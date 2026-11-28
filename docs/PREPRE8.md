@@ -133,6 +133,11 @@ Decoder: `python3 -I tools/prepre8_text.py TOMBA.EXE [--raw]` (prints to stdout;
   The TIM000 16x16 strip is a cache of glyphs for the titles on screen, which is why it held only fragments.
   One kanji is still unread (in the item name 花の〓); the other unread ones and the 具/空 swap were fixed on
   2026-11-27 (see [PREPRE8_EVENTS.md](PREPRE8_EVENTS.md), "How the list was read").
+  The later demos keep this format for the sub-screen names: PrePre 9 (`TOMBA/DSPSUB.BIN` +0x7094) and Hyper 12
+  (`SYSTEM/DSPSUB.BIN` +0x4444) hold a 377-record table (hiragana 0x3F, katakana 0x76, dakuten 0xAD/0xAE, 200 kanji
+  0xAF..0x176) and 263 / 262 names (99 event titles, item names, place names) ended by 0xFFFD 0xFFFF 0xFFFF; no
+  description or hint bank on either disc (full sweep: [PREPRE8_EVENTS.md](PREPRE8_EVENTS.md), "How the list was
+  read").
 - **Dialogue**: tables 0x800A2BCC, 0x800A4060, 0x800A5E74, 0x800AB130 (file 0x933CC, 0x94860, 0x96674, 0x9B930,
   0x9CDC4). Three of them (0x933CC, 0x96674, 0x9B930) use the TIM001 font (kanji from code 0x95, 94 kanji, decoded) and
   carry the same 104-line area-0 script; the other two (305-glyph tables, file 0x94860 and 0x9CDC4) carry the same

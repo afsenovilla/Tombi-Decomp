@@ -21,19 +21,19 @@ Retail event id = PrePre 8 index - 1, for the whole list: 69 titles are the JP r
 
 ## Source tags
 
-PrePre 8 has no event descriptions or hint bank: a scan of TOMBA.EXE and of every file of the disc (GAMs unpacked) for glyph tables of 5-byte records followed by u16 strings ending in 0xFFFE finds only the six known blocks (the title table and the five dialogue tables). So each description comes from the best source available, tagged. Priority: Pure 8 dialogue, Pure 9, the other demos, retail EN, JP hint (translated), none. Where an earlier build differs from retail, the earlier line comes first and says so.
+PrePre 8 has no event descriptions or hint bank: a scan of TOMBA.EXE and of every file of the disc (GAMs unpacked) for glyph tables of 5-byte records followed by u16 strings ending in 0xFFFE finds only the six known blocks (the title table and the five dialogue tables). Neither do PrePre 9 and Hyper 12: a sweep of every file of both discs (GAMs unpacked; WFM, MFNT, glyph tables, u16 strings, Shift-JIS) finds their dialogue, title blocks and sub-screen name banks, and no description or hint bank. So each description comes from the best source available, tagged. Priority: Pure 8 dialogue, Pure 9 dialogue, the other demos, retail EN, JP hint (translated), none. Where an earlier build differs from retail, the earlier line comes first and says so.
 
 | Tag | Source |
 |---|---|
 | Pure 8 dialogue | PrePre 8's own dialogue (TOMBA.EXE) talks about the event; translated. The forest bank's unlabelled kanji are read from the same lines in the JP demo's early forest bank. |
-| Pure 9 | PrePre 9 (PCPX-96093, 1997-10-20). It has no event hint bank (its DSPSUB.BIN holds no WFM text block), so no description carries this tag. |
-| JP demo / Yoiko 2 / Dengeki D5 | The hint bank of a 1997 JP demo (SLPM-80165 and Yoi Ko 2 `SYSTEM/A00014` / `A00013`, 1997-10-10; Dengeki D5 `SYSTEM/A00014`, 1997-11-06), translated. Shown only where it differs from the JP retail hint of the same id. Hyper 12 (1997-09-22) has no hint bank. |
+| Pure 9 dialogue | PrePre 9's own dialogue (PCPX-96093, 1997-10-20) talks about the event in a line retail does not have; translated. PrePre 9 has no hint bank: a sweep of every file of the disc finds WFM1 dialogue and title blocks and a sub-screen name bank (titles, items, places), but no descriptions. |
+| JP demo / Yoiko 2 / Dengeki D5 | The hint bank of a 1997 JP demo (SLPM-80165 and Yoi Ko 2 `SYSTEM/A00014` / `A00013`, 1997-10-10; Dengeki D5 `SYSTEM/A00014`, 1997-11-06), translated. Shown only where it differs from the JP retail hint of the same id. Hyper 12 (1997-09-22) has no hint bank (the same full sweep), and its event dialogue is the JP retail text. |
 | beta 980203 | The English hint of the 1998-02-03 prototype, quoted where its wording differs from retail. |
 | retail EN | The PAL English hint of the retail id (the balloon of the event list, `D0SPSUB.BIN`), quoted. |
 | JP hint (translated) | The JP retail hint (`DSPSUB.BIN` block 1) where the PAL English is a placeholder. |
 | none | No description in any build; one factual line says what is known (a placeholder, or what the id became in retail). |
 
-First (best) description per event: retail EN 83, none 49, Pure 8 dialogue 18, Dengeki D5 14, JP hint (translated) 4, JP demo 1.
+First (best) description per event: retail EN 82, none 49, Pure 8 dialogue 18, Dengeki D5 14, JP hint (translated) 4, JP demo 1, Pure 9 dialogue 1.
 
 ## Overview
 

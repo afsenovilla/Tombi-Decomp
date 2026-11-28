@@ -4,9 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.7.2 (not released)
 
+- PrePre 9 / Hyper 12 text sweep (2026-11-28, docs/PREPRE8_EVENTS.md "PrePre 9 and Hyper 12: full text sweep"): every
+  file of both discs (GAMs unpacked) scanned for WFM, MFNT, glyph tables + u16 strings, u16 glyph strings, 0xFFFE
+  clusters and Shift-JIS. No description or hint bank on either disc. New: both keep PrePre 8's u16 glyph format for
+  a sub-screen name bank in `DSPSUB*.BIN` (PrePre 9 +0x7094, Hyper +0x4444: 99 event titles in an order of their own,
+  59 items, 104 places; strings end 0xFFFD 0xFFFF 0xFFFF), so the earlier "no sub-screen name table" (2026-11-04,
+  below) and "DSPSUB.BIN holds no text block" came from WFM-only checks. Two PrePre 9 lines added as "Pure 9
+  dialogue" (18, 68).
 - PrePre 8 event descriptions and wiki (2026-11-28): docs/PREPRE8_EVENTS.md has a "Description (source)" column
-  (Pure 8 dialogue 18, Dengeki D5 14, JP demo 1, retail EN 83, JP hint translated 4, none 49; PrePre 8, PrePre 9 and
-  Hyper 12 have no hint bank). `python3 tools/prepre8_wiki.py --check` builds docs/wiki/PrePre8-*.md from it (index,
+  (Pure 8 dialogue 18, Dengeki D5 14, JP demo 1, Pure 9 dialogue 1, retail EN 82, JP hint translated 4, none 49;
+  PrePre 8, PrePre 9 and Hyper 12 have no hint bank). `python3 tools/prepre8_wiki.py --check` builds docs/wiki/PrePre8-*.md from it (index,
   19 area pages with a section per event, Tomba! 2 / candies / Civilization pages) and checks the links.
 - PrePre 8 event areas audited (2026-11-27, docs/PREPRE8_EVENTS.md): every title's area now carries a level and a
   one-line argument (87 evidence, 19 strong, 16 weak = list position, 47 unknown / title clusters); 78 in retail / 91

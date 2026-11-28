@@ -141,6 +141,7 @@ In list order: previous: [16. Flower Seeds](PrePre8-Events-Forest-and-Dwarf-Vill
 Descriptions (source):
 
 - **Pure 8 dialogue**: The dwarf elder: "Right now many of our companions have gone missing deep in this forest..."
+- **Pure 9 dialogue**: The dwarf elder: "Four of our companions were swallowed by the plants of the forest and are missing... Probably they are inside the spore buns stuck on top of the pointed trees, or caught by the hanging spore balls and cannot move." *(differs from retail: seven companions, "inside the bigger plants")*
 - **beta 980203**: Find the missing dwarfs in the forest. *(earlier English wording)*
 - **retail EN**: Find the missing dwarves in the forest.
 

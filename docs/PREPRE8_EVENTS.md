@@ -46,10 +46,11 @@ Browsable version, one page per area with a section per event (descriptions, nei
   Crystal Cave) has the Civilization reunion "the magic fades and the three towns become one".
 - **Descriptions.** PrePre 8 has no event descriptions: a scan of TOMBA.EXE and every file of the disc (GAMs
   unpacked) for 5-byte glyph tables followed by u16 strings ending in 0xFFFE finds only the six known blocks (the
-  title table and the five dialogue tables). Nor does PrePre 9 (its `DSPSUB.BIN` holds no text block) or Hyper 12.
+  title table and the five dialogue tables). Nor do PrePre 9 or Hyper 12 (full sweep in the next point).
   So the "Description (source)" column gives, for each title, what each build says, best source first: **Pure 8
   dialogue** (PrePre 8's own dialogue about the event, translated; the forest bank's unlabelled kanji read from the
-  same lines in the JP demo's early forest bank `AREA08/A003`), the 1997 demo hint banks **JP demo** / **Yoiko 2**
+  same lines in the JP demo's early forest bank `AREA08/A003`), **Pure 9 dialogue** (a PrePre 9 line about the event
+  that retail does not have), the 1997 demo hint banks **JP demo** / **Yoiko 2**
   (`SYSTEM/A00014` / `A00013`, 1997-10-10) and **Dengeki D5** (`SYSTEM/A00014`, 1997-11-06), translated and listed
   only where they differ from JP retail, **beta 980203** (the prototype's English, where its wording differs),
   **retail EN** (the PAL English hint of the retail id, `D0SPSUB.BIN`), **JP hint (translated)** (JP retail
@@ -58,6 +59,35 @@ Browsable version, one page per area with a section per event (descriptions, nei
   titles whose early hint echoes the PrePre 8 title (29 "the door has shut and you cannot get out", 82 "careful not
   to bite!", 84 "a dinner party with lots of feast", 88 "melt it and a path appears", 89 "become a snowball and roll
   down", 122 "the thing she forgot is a memory?").
+- **PrePre 9 and Hyper 12: full text sweep (2026-11-28).** Read: every file of PrePre 9 (PCPX-96093: `TOMBA/` and the
+  disc menu `MAIN.EXE`) and of Hyper 12 (SLPM-80167: `TOMBA/`, `MAINMENU.`), with every GAM stream unpacked (also
+  those inside other files): `TOMBA.EXE`, the overlays (`DSPSUB*.BIN`, `INFO.BIN`, `X01` / `X02` / `A00.BIN`), the
+  system files (`A000nn` / `SYS0nn`), the area files and the WSS scripts. Searched for: WFM headers and headerless
+  WFM word streams (glyph words 0x8xxx and the WFM controls, ended by 0xFFFE / 0xFFFF); MFNT blocks; glyph tables of
+  5-byte records followed by u16 strings; u16 glyph-index strings ended by any of 0xFFFB..0xFFFF; 0xFFFE clusters;
+  Shift-JIS. The text there is:
+  - **WFM1** (the later demos' format): PrePre 9 `AREA01/A008.GAM` block 0 (137 lines: AREA01 dialogue and the
+    "used <item>" lines) and block 1 (the 30 forest titles), `AREA02/A003.GAM` block 0 (216 lines, AREA02 dialogue)
+    and block 1 (the same 30 titles); Hyper 12 `AREA00/DATA000.GAM` block 0 (64 lines) and block 1 (the 16 area-0
+    titles). No MFNT block (retail only).
+  - **A sub-screen name bank in the PrePre 8 glyph format**, which the earlier check (WFM only) missed: a 377-record
+    glyph table (kana 10x10; 200 kanji 12x12 in on-reading order; "100", "1000"), then strings ended by 0xFFFD 0xFFFF
+    0xFFFF: 99 event titles (ジィちゃんの形見 ... 「大団円」, in an order of their own, not the id order of the PrePre 8
+    list), the `・・・・・・・・・・・` placeholder, 59 item names and 104 place names. PrePre 9 `DSPSUB.BIN` +0x7094
+    (263 strings; the same bank in `DSPSUB3.BIN` +0x4424, font page `A00012.000` at x=768); Hyper 12 `SYSTEM/DSPSUB.BIN`
+    +0x4444 and `DSPSUB3.BIN` +0x3408 (262: two item names swapped, one place fewer) and `DSPSUB2.BIN` +0x2B80 (the
+    same plus 15 memory-card messages). Names only, one line each.
+  - **Shift-JIS**: PrePre 9's menu blurb for the demo in `MAIN.EXE` ("an all-new system aimed at clearing more than
+    150 events lets players make their own discoveries and take on challenges"); on Hyper 12 only the memory-card
+    file name オレっ！トンバ　テストファイル (`DSPSUB2.BIN`) and テストデータ in the menu.
+  - **No description or hint bank on either disc**: no string table parallel to the 30 / 16 title blocks or to the 99
+    sub-screen titles, and no file in the place of the JP demo's `A00013` / `A00014` (between `DSPSUB.BIN` and
+    `DSPSUB3.BIN` the load lists have only a VRAM page: PrePre 9 `A00026.000`, Hyper 12 `SYS012.000`).
+  - **Dialogue about events**: Hyper 12's event lines (Yan, the swim gate, the 100 Year Old Man, the seal bags) are
+    the JP retail lines. Most of PrePre 9's are retail lines or already PrePre 8's; the two that are neither and name
+    an event are quoted as **Pure 9 dialogue** (18 Save the Dwarves: four missing dwarves where retail has seven; 68
+    the graffiti rock). Others: a butterfly "said to live among the dead leaves" (the sub-screen title
+    伝説のカレハチョウ, not in the PrePre 8 list) and the demo's ending ("this version ends here").
 - **Fate.** *retail (same)*: the same event, same or near-same JP title (the English may differ). *retail
   (renamed)*: the same event under another title: the JP title differs, but the goal is the same (the language
   lesson, a place-named pig bag, ten friends that became seven...). *retail, other id*: the same title at another id.
@@ -261,7 +291,7 @@ brackets, the JP retail title where JP titles it. "JP X10" = the JP retail AREA1
 | 15 | まいごのドワーフ | The Lost Dwarf | retail (same): A Lost Child | 14: A Lost Child (まいごのドワーフ) | evidence | same JP title; PrePre 8's dwarf dialogue has the lost dwarf child; forest title block of PrePre 9; retail AREA02 s0 |  | **Pure 8 dialogue**: A dwarf: "My child went into the forest to look for flower seeds and never came back..."<br>**retail EN**: Look for the child that is lost in the forest. |
 | 16 | 花のたね | Flower Seeds | retail (same): Flower Seeds | 15: Flower Seeds (花のたね) | evidence | same JP title in the forest title blocks of PrePre 9 and the JP demo, and JP X01 / X02 |  | **beta 980203**: Pick up some seeds. *(earlier English wording)*<br>**retail EN**: Where should I plant the seeds? |
 | 17 | AP・ゲート | AP Gate | retail (renamed): The AP Box | 16: The AP Box (ＡＰボックス) | evidence | PrePre 8's dwarf dialogue talks of the AP 'point gate' (retail moved the AP Box to AREA00 s2) |  | **Pure 8 dialogue**: A dwarf: "Seen the strange thing with AP written on it? Rumour says it is called a point gate... we cannot get in."<br>**retail EN**: Collect AP points for something special. |
-| 18 | ドワーフを救え | Save the Dwarves | retail (same): Save the Dwarves | 17: Save the Dwarves (ドワーフを救え) | evidence | same JP title; PrePre 9's live AREA01 scripts award it; retail AREA02 s1 |  | **Pure 8 dialogue**: The dwarf elder: "Right now many of our companions have gone missing deep in this forest..."<br>**beta 980203**: Find the missing dwarfs in the forest. *(earlier English wording)*<br>**retail EN**: Find the missing dwarves in the forest. |
+| 18 | ドワーフを救え | Save the Dwarves | retail (same): Save the Dwarves | 17: Save the Dwarves (ドワーフを救え) | evidence | same JP title; PrePre 9's live AREA01 scripts award it; retail AREA02 s1 |  | **Pure 8 dialogue**: The dwarf elder: "Right now many of our companions have gone missing deep in this forest..."<br>**Pure 9 dialogue**: The dwarf elder: "Four of our companions were swallowed by the plants of the forest and are missing... Probably they are inside the spore buns stuck on top of the pointed trees, or caught by the hanging spore balls and cannot move." *(differs from retail: seven companions, "inside the bigger plants")*<br>**beta 980203**: Find the missing dwarfs in the forest. *(earlier English wording)*<br>**retail EN**: Find the missing dwarves in the forest. |
 | 19 | ドワーフの助け | The Dwarves' Help | cut | 18: untitled in PAL (JP ドワーフの助け), never triggered; JP hint: "have the lumberjack dwarf cut a tree" | evidence | same JP title in the forest title blocks of PrePre 9 and the JP demo (between Save the Dwarves and the witch) and JP X01 / X02 |  | **retail EN**: Ask the lumberjack dwarf for some wood. |
 | 20 | 5つの箱の忘れもの | The Things Left in the Five Boxes | retail (renamed): Lost and Found | 19: Lost and Found (魔女の忘れもの) | strong | retail id 19 (JP 'the witch's forgotten things') is an item object in AREA01 s3; the 'forgotten things' goal is kept |  | **Pure 8 dialogue**: A dwarf: "Long ago a witch came to this village from the sea. The boxes in the forest that won't open are her forgotten things."<br>**Dengeki D5**: Something is inside the crystal of the mysterious forest. *(differs from retail)*<br>**beta 980203**: Three Crystals that the witch left behind *(earlier English wording)*<br>**retail EN**: Find the remaining crystal balls and return them to their owner. |
 | 21 | 消えた長老 | The Elder Has Vanished | cut, id reused for Stop the Fight! | 20: Stop the Fight! (ケンカをとめて) | weak | between 20 and 22, both Dwarf Village |  | **Pure 8 dialogue**: A dwarf: "Oh, are you looking for the elder too? Two dwarves started a fight... if the elder were here he'd stop them."<br>**retail EN, other event**: "Break up the fight among the dwarves." *(the id's retail hint, for Stop the Fight!)* |
@@ -493,7 +523,7 @@ brackets, the JP retail title where JP titles it. "JP X10" = the JP retail AREA1
 |---|---|---|---|---|---|---|---|---|
 | 46 | APスロットマシーン | AP Slot Machine | cut | 45: untitled in PAL (JP ＡＰスロットマシーン), never triggered; JP hint: "the more AP, the better the item" | evidence | same JP title in two lists: Baccus (X05) and Dwarf Village (X02) |  | **retail EN**: The greater the AP points, the better the item. |
 | 64 | ポンプ岩のナゾ | Riddle of the Pump Rocks | retail (same): The Pump Rocks | 63: The Pump Rocks (ポンプ岩のナゾ) | evidence | same JP title; retail code sets it in every area; JP lists X00, X01, X03, X09, X10 |  | **beta 980203**: All the Pump Rocks have secrets. *(earlier English wording)*<br>**retail EN**: Jump on all of the Pump Rocks to feed the Tree of Knowledge. |
-| 68 | 解読?らくがき岩 | Decode the Graffiti Rock? | cut | 67: untitled in PAL (JP 解読？らくがき岩), never triggered; JP hint: "decode the letters of the graffiti rock" | evidence | same JP title in the forest (X01) and Civilization (X16, X18) lists; graffiti plaques exist in AREA01 / AREA04 rooms |  | **retail EN**: Decipher the code on the Doodle Rocks. |
+| 68 | 解読?らくがき岩 | Decode the Graffiti Rock? | cut | 67: untitled in PAL (JP 解読？らくがき岩), never triggered; JP hint: "decode the letters of the graffiti rock" | evidence | same JP title in the forest (X01) and Civilization (X16, X18) lists; graffiti plaques exist in AREA01 / AREA04 rooms |  | **Pure 9 dialogue**: A speaker of PrePre 9's AREA01 bank: "I found the same thing as the strange graffiti near the village entrance in the Monster Mansion..." *(not in retail)*<br>**retail EN**: Decipher the code on the Doodle Rocks. |
 | 75 | 電気うなぎを捕まえろ! | Catch the Electric Eel! | cut | 74: untitled in PAL (JP 電気うなぎを捕まえろ！), never triggered | evidence | same JP title in the jungle (X10) and Iron Town / Civilization (X17, X18) lists; unused item 108 Electric Eel |  | **retail EN**: Catch the dangerous electric eel. |
 | 117 | 道具が強くなる!? | Tools Get Stronger!? | retail (same): Power Up for Tools?! | 116: Power Up for Tools?! (道具が強くなる！？) | evidence | same JP title; retail code in AREA10 and AREA18 (JP X10 / X18) |  | **beta 980203**: Tool receive a power up!? *(earlier English wording)*<br>**retail EN**: Tool receives a power up!? |
 | 120 | おいしい?万能魚 | Tasty? The Mighty Fish | retail (same): Mighty Fish Food | 119: Mighty Fish Food (おいしい？万能魚) | evidence | same JP title; retail code in AREA00, AREA04, AREA10, AREA13 |  | **beta 980203**: Is that fish edible? *(earlier English wording)*<br>**retail EN**: Catch a Mighty Fish? |

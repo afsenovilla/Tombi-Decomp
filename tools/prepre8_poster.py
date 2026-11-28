@@ -64,11 +64,12 @@ PANEL = (27, 30, 38)
 TEXT = (232, 234, 240)
 MUTED = (150, 156, 170)
 FATE = {"same": (110, 214, 140), "cut": (235, 110, 110), "t2n": (205, 140, 255), "t2t": (240, 170, 80)}
-SRC = {"Pure 8 dialogue": (255, 214, 102), "JP demo": (120, 200, 255), "Yoiko 2": (120, 200, 255),
-       "Dengeki D5": (120, 200, 255), "retail EN": (190, 196, 210), "JP hint (translated)": (255, 160, 200),
-       "none": (120, 124, 136)}
+SRC = {"Pure 8 dialogue": (255, 214, 102), "Pure 9 dialogue": (255, 214, 102), "JP demo": (120, 200, 255),
+       "Yoiko 2": (120, 200, 255), "Dengeki D5": (120, 200, 255), "retail EN": (190, 196, 210),
+       "JP hint (translated)": (255, 160, 200), "none": (120, 124, 136)}
 SHORT = {"JP hint (translated)": "JP HINT, TRANSLATED", "retail EN": "RETAIL EN", "none": "NONE",
-         "Pure 8 dialogue": "PURE 8 DIALOGUE", "Dengeki D5": "DENGEKI D5 DEMO", "JP demo": "JP DEMO", "Yoiko 2": "YOIKO 2"}
+         "Pure 8 dialogue": "PURE 8 DIALOGUE", "Pure 9 dialogue": "PURE 9 DIALOGUE", "Dengeki D5": "DENGEKI D5 DEMO",
+         "JP demo": "JP DEMO", "Yoiko 2": "YOIKO 2"}
 DTXT = (196, 200, 212)
 LVC = {"E": ((60, 140, 255), "EVIDENCE"), "S": ((48, 170, 190), "STRONG"), "W": ((150, 130, 60), "WEAK"),
        "U": ((85, 88, 98), "UNKNOWN")}
@@ -270,7 +271,7 @@ def draw(groups, events):
         d.text((x1 + TAGW + 16, yy), txt, font=f_leg, fill=TEXT)
     x2 = MARGIN + 30 + 4 * (COLW + GAP) - 300
     d.text((x2, ly + 20), "Description source (third line)", font=f_legb, fill=TEXT)
-    sl = [("Pure 8 dialogue", "PrePre 8's own dialogue about it"),
+    sl = [("Pure 8 dialogue", "PrePre 8's own dialogue about it (PURE 9 DIALOGUE: PrePre 9's)"),
           ("Dengeki D5", "the Dengeki D5 demo's hint (Nov 1997; also JP DEMO, Oct 1997), when it differs"),
           ("retail EN", "PAL English hint of the retail id"),
           ("JP hint (translated)", "JP retail hint, when the PAL one is ???"),
@@ -322,8 +323,8 @@ def draw(groups, events):
 
 
 FOOT = ("Sources: PrePre 8 TOMBA.EXE; Hyper 12, PrePre 9, Dengeki D5 and JP demo title blocks; JP retail SLPS-01144 "
-        "per-area title tables; PAL retail event code; Tomba! 2 USA MAIN.EXE. Descriptions: PrePre 8 dialogue; JP "
-        "demo, Yoiko 2 and Dengeki D5 hint banks; PAL English and JP retail event hints. Details: "
+        "per-area title tables; PAL retail event code; Tomba! 2 USA MAIN.EXE. Descriptions: PrePre 8 and PrePre 9 "
+        "dialogue; JP demo, Yoiko 2 and Dengeki D5 hint banks; PAL English and JP retail event hints. Details: "
         "docs/PREPRE8_EVENTS.md and docs/wiki/PrePre8-Events.md. Drawn by tools/prepre8_poster.py.")
 
 

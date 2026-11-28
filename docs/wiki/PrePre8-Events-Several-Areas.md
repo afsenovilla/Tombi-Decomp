@@ -70,6 +70,7 @@ In list order: previous: [63. The Wise Tree Knows](PrePre8-Events-Masakari-Jungl
 
 Descriptions (source):
 
+- **Pure 9 dialogue**: A speaker of PrePre 9's AREA01 bank: "I found the same thing as the strange graffiti near the village entrance in the Monster Mansion..." *(not in retail)*
 - **retail EN**: Decipher the code on the Doodle Rocks.
 
 In list order: previous: [67. The Stolen Island Picture Book](PrePre8-Events-Cluster-Island.md#67-the-stolen-island-picture-book) · next: [69. Secret of the Island, Part 1](PrePre8-Events-Cluster-Island.md#69-secret-of-the-island-part-1) · [all events](PrePre8-Events.md#all-169-events)
