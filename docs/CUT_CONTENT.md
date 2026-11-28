@@ -770,6 +770,79 @@ consistent design is an equation or a sequence: e.g. the six numbers in rock ord
 known sum to 223) give the tiles to step on, or each rock's number picks one of the ten symbols. The known values 2, 5,
 18, 59, 139 do not form an obvious series, and with one rock missing the intended answer cannot be recovered.
 
+### PrePre Vol. 9: a dwarf links the "2" rock to the "5" rock (2026-11-28)
+
+The full text sweep of PrePre 9 (docs/PREPRE8_EVENTS.md, "PrePre 9 and Hyper 12: full text sweep") found one line
+that no retail build has and that talks about the graffiti rocks. Checked on `game_prepre9` (PCPX-96093,
+`tools/disc_fetch.sh PREPRE9`), text dumped with `tools/jpdemo_text.py`, scripts with `tools/wss.py --ops 39`, run in
+`tools/psxemu` (build `prepre9`). Levels as in docs/PREPRE8_EVENTS.md: **evidence** (read from data or code, or seen
+at run time), **strong** (one inference step from evidence), **weak**, **unknown**.
+
+**The line** (`TOMBA/AREA01/A008.GAM` WFM1 block 0, dialogue #125, one page, one speaker):
+わし、村の入口ちかくにある、へんならくがきと同じもの、**怪物マンション**で見つけた・・・
+"Me, I found the same thing as that strange graffiti near the entrance of the village, in the **Monster
+Mansion**..." (わし is the dwarves' "I"; 怪物マンション, kaibutsu manshon, is a name no other text uses).
+It is not a conversation: the dialogues of this bank are single talks, one per villager. Its neighbours in the bank
+are other villagers of the same square: #124 "sometimes you hear noises from under the forest ground... a bit scary",
+#126 "go through the Leaf Slider and left at the Mushroom Forest and you reach the **beach**", #127 "past the
+Mushroom Forest are the **Baby Village** and **Baccus Lake**" (both retail lines, except retail's "Baccus village"
+for 赤ちゃん村).
+
+| Point | Finding | Level |
+|---|---|---|
+| Who | Villager **object 7** of `TOMBA/AREA01/0140.WSS`, a dwarf (`SpawnObject 7, class 2, subtype 3` at **(2639, -451, z 2176)**, anim 20, frame 0, `SetObjEnabled 7, 3`). The talk loop of entry 0 gives object *n* `ObjCmd n, 4, 62, r(n+1)`, so object 7 says `62 + r08`; entry 15 sets `r08 = 63`: 62 + 63 = **#125**. No other script opens #125 (k 62 is also used by SCR0100, 0120 and 0130, with `dx` 43, 67 and 23), and neither do the calls of the message function with immediate arguments in TOMBA.EXE / X01 (X01: 13 + 2, 59 + 2); calls with computed arguments were not resolved. | evidence (the script); strong (no other opener) |
+| Where | **Charity Square** (恵みの広場, retail AREA01 section 4). 0140 is the script of that room in retail (`loadAreaSoundBank` area 1 section 4, events 187 / 188), its 16 villager spawns use the same coordinates as Pre9's 13 (e.g. objects 0..4 and 8 at identical x/y/z), and the bank's first lines for these talkers say "this is Charity Square" (#106, #111). | evidence (script = retail Charity Square script); strong (that Pre9 would have run it there) |
+| When | 0140 entry 0 picks a dialogue stage by script flags (`ReadFlag`, 255 = done): flag 20 not done, or 35 not done -> entry 14 (stages with #106..#117); **flags 20 and 35 done and 27 not done -> entry 15**: objects 0..4 say #118..#122 (Charity statue / tears / Baccus Lake), 5 and 6 #124, **7 #125**, 8 #126, 9 #127; flag 27 done -> entry 16 (only `r0D = 65`). With retail ids, 20 is Stop the Fight!, 27 The Broken Fountain (the Charity Fountain quest, which fits the lines about reviving the statue), 35 The Master of the Skies; that Pre9 used the retail ids is shown for 14, 20 and 177 (0200 / 0210 above), not for 35. | evidence (the logic); weak (what flags 35 and 27 meant in Pre9) |
+| Reachable in the demo | **No.** Pre9's file table (TOMBA.EXE 0x8007423E, 82 entries of 0x40 bytes) has only two AREA01 rooms (`B0xx`/`CLUT01`/`D003`/`D004` and `B1xx`/`CLUT02`/`D103`/`D104`); there is no Charity Square data on the disc. At run time AREA01 s0 and s1 load no WSS at all (RAM searched after entering each room; the village, AREA02 s1, holds 0210), and an area-loader transition to AREA01 s2 or s4 runs into data (`unknown SPECIAL 00FFFFFF at 800A3030`). So 0140, its 13 dwarves and line #125 are on the disc but cannot run. | evidence |
+| Seen on screen | Shown with the demo's own message box: from an AREA01 s1 state, `TOMBA.EXE 0x8003112C(k 62, dx 63, &PLAYER.x, 0)` (the function behind `ObjCmd 4`: it allocates the box object, type 0x1A, and reads the bank pointer `0x1F800398`) draws the line letter by letter in the demo's font, with 怪物マンション in the highlight colour. One forced call; nothing else changed. Frames in the scratchpad only. | evidence |
+| Retail | The same slot holds another line. The talk is gone from every retail bank; between "noises under the forest" and "the Leaf Slider" retail has the **Haunted Mansion** line (JP AREA01 #265 シーフマンション、たくさんの小部屋がある... "the Thief Mansion has lots of small rooms... did you see them all?"; PAL EN MFNT010 (2,62) "The Haunted Mansion... There are lots of small rooms."), spoken by villager 11 of retail 0140 (entry 19, `r0C = 62`). The square lost the graffiti hint and kept a mansion hint. | evidence |
+
+**What it refers to.**
+- **"The strange graffiti near the village entrance" = the "2" rock** (strong). The only graffiti object in PrePre 9
+  is the examinable "2" plaque, layer 4 type 0x13 at (4110, -399, z 48) in AREA01 s1, at the east end of the forest
+  just left of the exit to the Dwarf Village (section "PrePre Vol. 9: the "2" rock can be examined" above). Nothing
+  else in the demo is graffiti: no other type 0x13 record, and no other line about rocks, marks or symbols (below).
+  The speaker's "village" is the Dwarf Village, whose dwarves fill this square.
+- **"The same thing in the Monster Mansion" = the "5" rock** (strong). Retail places exactly two graffiti rocks
+  as decor models: the "2" in AREA01 s1/s3 at the same spot, and the **"5" in the Haunted Mansion**, AREA04 s0/s1, a
+  stone block with the plaque on the terrace right of the mansion's face door (1080, -675, z 940). Same plaque tile,
+  same layer-4 type 0x13, only the numeral differs. PrePre 9 has no AREA04, so the "5" rock was not in the demo.
+- **怪物マンション is the mansion's early name** (strong). It is in no other bank of any build (Pre9 AREA01 /
+  AREA02, Hyper 12, JP retail, JP demo); retail calls the place シーフマンション "Thief Mansion" (PAL "Haunted
+  Mansion"), and the retail line in the same slot is about it. PrePre 9's own sub-screen place list
+  (`DSPSUB.BIN` +0x7E90, the PrePre 8 glyph format) already has a two-kanji マンション name, glyphs 0x13A 0x121: by
+  their place in the reading-ordered kanji set (139th and 114th of 200; PrePre 8's set has 盗 139th and 賊 112th) it
+  reads **盗賊マンション** "Thieves' Mansion" (weak: the glyph pixels were not decoded). So by October 1997 the
+  mansion had its thief name in the menus while the dialogue still had the older "monster" one. (Pre9's #112 "they say a
+  **monster** lives in the Mushroom Forest" is a retail line too.)
+- **Graphics compared** (sheet in the scratchpad, not committed): the "2" (AREA01/A003, page 12 u 102..143 v
+  64..114, CLUT (144,481)) and the "5" (AREA04/A003, page 15 u 142..183 v 192..242, CLUT (240,491)) are the same
+  42 x 51 framed stone with one level of marks (two dots; one bar); the B301 tunnel sheet has the same dot-and-bar
+  numerals but as 24 x 24 floor tiles with a different stone and frame, plus the ten boxed symbols. The whole-disc scan for
+  the plaque tile (section above) finds no other copy in the mansion's pages. In PrePre 9 the plaque
+  seen at run time (the examine, `tools/psxemu/pre9_rock.py`) is the same two-dot stone; its texels were not compared
+  pixel for pixel (its page was not located), its model is retail's polygon for polygon.
+
+**What it shows about the planned puzzle** (strong for the facts, weak for the design):
+- The line is the only in-game pointer that ties **two rocks in two areas** together and tells the player they are
+  **the same kind of thing**: a first step of the chain the later texts describe (AREA16 villager: "six graffiti
+  rocks in all... solve the riddle... '·' is 1, '–' is 5, base twenty"; AREA02 digger: "the rock graffiti left by
+  whoever built the contraption... six of them on the surface"). In October 1997 the chain was told from the forest
+  (2) to the mansion (5), the same two rocks retail kept placed as decor.
+- The planned chain then was: rocks on the surface (forest "2", mansion "5", Stormy Mountain "18", Jungle "139",
+  Lumberjack Town "59", one more not on any disc) -> event 67 / PrePre 8 68 解読？らくがき岩 "Decode the Graffiti
+  Rock" -> PrePre 8 163 らくがき床のナゾ "Riddle of the Graffiti Floor" and 164 かくされた入口 "The Hidden Entrance"
+  -> the B301 numeral / symbol floor under the forest -> the vault (retail event 161, now a time chest). The line
+  supports the first link (graffiti in several places, meant to be compared); nothing in PrePre 9 names a floor, a
+  vault or decoding, and its examine handler for the rock sets no flag (section above).
+- **No other related text** in PrePre 9 or Hyper 12: the 137 AREA01 lines, the 216 AREA02 lines and Hyper 12's 64
+  AREA00 lines were searched for らくがき, 岩, 石, 記号, 文字 / もじ, 点, 線, 解読, ナゾ / なぞ / 謎, 暗号, 印, 絵,
+  仕掛 and 宝: only #125 matches the subject. The ○◎◆△口 lines (#105 and a dozen AREA02 lines) are the dwarves'
+  language before Tombi learns it (retail has them too); the 宝 hits are retail lines (the thief in the prison, the
+  "big mansion seen from the beach, they say it has treasure" villager, a "reach my hidden treasure before me"
+  race); 森の地下迷宮 "the
+  maze under the forest" is a title. Hyper 12's lines are JP retail lines.
+
 ## Placement records across PAL / USA / JP (2026-11-09)
 
 Every room's object placement records (APD blocks) compared between the three retail discs. Checked statically on

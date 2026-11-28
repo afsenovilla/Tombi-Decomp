@@ -70,7 +70,7 @@ In list order: previous: [63. The Wise Tree Knows](PrePre8-Events-Masakari-Jungl
 
 Descriptions (source):
 
-- **Pure 9 dialogue**: A speaker of PrePre 9's AREA01 bank: "I found the same thing as the strange graffiti near the village entrance in the Monster Mansion..." *(not in retail)*
+- **Pure 9 dialogue**: A dwarf of Charity Square (`0140.WSS` villager 7, line #125; the square is not on the demo disc, so it never shows): "Me, I found the same thing as that strange graffiti near the entrance of the village, in the Monster Mansion..." *(not in retail, whose same slot is a Haunted Mansion line; the graffiti are the "2" rock by the Dwarf Village exit and the "5" rock of the mansion, CUT_CONTENT.md "PrePre Vol. 9: a dwarf links the "2" rock to the "5" rock")*
 - **retail EN**: Decipher the code on the Doodle Rocks.
 
 In list order: previous: [67. The Stolen Island Picture Book](PrePre8-Events-Cluster-Island.md#67-the-stolen-island-picture-book) · next: [69. Secret of the Island, Part 1](PrePre8-Events-Cluster-Island.md#69-secret-of-the-island-part-1) · [all events](PrePre8-Events.md#all-169-events)

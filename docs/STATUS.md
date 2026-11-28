@@ -695,6 +695,12 @@ Stop after about 90 minutes on one function: write what was tried under "tried" 
 - [ ] x04 func_80115FD0 (6472 B), x00 func_800F4CDC (5464 B), x10 func_8011DCC8 (3872 B): no PAL twin, from scratch.
 
 ## Recently done (context)
+- PrePre 9 graffiti line (2026-11-28, docs/CUT_CONTENT.md "PrePre Vol. 9: a dwarf links the "2" rock to the "5"
+  rock"): AREA01 bank #125 "I found the same thing as the strange graffiti near the village entrance in the Monster
+  Mansion" is villager 7 of `0140.WSS` (Charity Square; flags 20 and 35 done, 27 not); the square is not on the demo
+  disc, so it never runs (shown once in tools/psxemu by calling the demo's message function). It ties the "2" rock
+  (forest, by the village exit) to the "5" rock (Haunted Mansion, retail's other placed rock); retail replaced the
+  line in the same slot with a Haunted Mansion line. No other graffiti text in PrePre 9 or Hyper 12.
 - Graffiti rock in PrePre 9 (2026-11-12, docs/CUT_CONTENT.md "PrePre Vol. 9: the "2" rock can be examined"): layer 4
   type 0x13 at AREA01 (4110,-399) is examinable in PCPX-96093 (X01 0x800F1980): the plaque flies to the camera at
   twice the size until Circle, and the big "?" bubble (unused in retail) pops over Tombi; no text, event or flag.
