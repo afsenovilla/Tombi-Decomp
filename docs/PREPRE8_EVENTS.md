@@ -54,7 +54,7 @@ Browsable version, one page per area with a section per event (descriptions, nei
   only where they differ from JP retail, **beta 980203** (the prototype's English, where its wording differs),
   **retail EN** (the PAL English hint of the retail id, `D0SPSUB.BIN`), **JP hint (translated)** (JP retail
   `DSPSUB.BIN` where the PAL English is a placeholder), or **none**. Where retail reused the id, its retail hint is
-  for the other event and is marked so. Dengeki's hints differ from retail for 15 of these ids, most of them cut
+  for the other event and is marked so. the Dengeki D5 demo's hints differ from retail for 15 of these ids, most of them cut
   titles whose early hint echoes the PrePre 8 title (29 "the door has shut and you cannot get out", 82 "careful not
   to bite!", 84 "a dinner party with lots of feast", 88 "melt it and a path appears", 89 "become a snowball and roll
   down", 122 "the thing she forgot is a memory?").
@@ -68,7 +68,7 @@ Browsable version, one page per area with a section per event (descriptions, nei
 Each title's area is rated by what supports it, with the argument in the "Argument" column:
 
 - **evidence** (87): data places it. PrePre 8 itself (its code constants, the area 0 room 0 record, the area-0 and
-  Dwarf Village dialogue banks); a demo's area title block (Hyper 12, the JP demo and Dengeki have the same area-0
+  Dwarf Village dialogue banks); a demo's area title block (Hyper 12, the JP demo and the Dengeki D5 demo have the same area-0
   block: ids 0-12, 166, 167; PrePre 9's AREA01 / AREA02 and the JP demo's AREA08 have the same 30-title forest block);
   a JP retail per-area title table that holds the same title (see "The JP per-area title tables" for how far they are
   per area); or a retail event with the same JP title (near-same: one word or a number changed) that retail sets in
@@ -508,7 +508,7 @@ brackets, the JP retail title where JP titles it. "JP X10" = the JP retail AREA1
 | 29 | 大脱出 | The Great Escape | cut, id reused for Familiar Looking Mansion | 28: Familiar Looking Mansion (見た事あるやしき) | unknown | its neighbours are forest (28) and Phoenix Mountain (30); the theme (an escape) is all there is |  | **Dengeki D5**: The door has shut and you cannot get out. *(differs from retail)*<br>**retail EN, other event**: "I've seen this mansion before...but where?" *(the id's retail hint, for Familiar Looking Mansion)* |
 | 37 | そこ、どいて | Move Over, Please | cut, id reused for What's a Funga? | 36: What's a Funga? (フンガのタイコ) | unknown | neighbours Phoenix Mountain (36) and Mushroom Forest (38); no link to the Funga event shown |  | **none**: No description in any build. Its id 36 became What's a Funga? in retail. *(its retail hint, for the other event: "Bring him a Funga.")* |
 | 79 | 進め!きかんしゃ | Go, Locomotive! | cut, id reused for Find Charles!; Tomba! 2 has a similar idea (theme only) | 78: Find Charles! (サンタを探せ！) | unknown | neighbours Civilization (78) and forest (80); the machine theme is all there is | theme only: Quick! The Trolley! | **none**: No description in any build. Its id 78 became Find Charles! in retail. *(its retail hint, for the other event: "Find Charles and return the miner's hat")* |
-| 84 | お城の食事会 | The Castle Banquet | cut; Tomba! 2 has a similar idea (theme only) | 83: PAL #126 "The Rusty Steel Car" (JP 動かない鉄の車), never triggered | unknown | Dengeki's hint for id 83 is still a dinner party, but no area; neighbours forest and the cold cluster | theme only: Cooking with Tomba! | **Dengeki D5**: A dinner party with lots of feast. *(differs from retail)*<br>**JP hint (translated)**: How do you move the iron car? *(retail JP, for the later event The Rusty Steel Car)* |
+| 84 | お城の食事会 | The Castle Banquet | cut; Tomba! 2 has a similar idea (theme only) | 83: PAL #126 "The Rusty Steel Car" (JP 動かない鉄の車), never triggered | unknown | the Dengeki D5 demo's hint for id 83 is still a dinner party, but no area; neighbours forest and the cold cluster | theme only: Cooking with Tomba! | **Dengeki D5**: A dinner party with lots of feast. *(differs from retail)*<br>**JP hint (translated)**: How do you move the iron car? *(retail JP, for the later event The Rusty Steel Car)* |
 | 93 | 白いケムリの家 | The House of White Smoke | cut | 92: untitled everywhere | unknown | next to Pig Town (92) on one side only; no data |  | **none**: No description in any build. Retail id 92 has no hint text in any build (placeholder only). |
 | 94 | コトバをおぼえよう!Ⅲ | Let's Learn the Language! III | cut; Tomba! 2 has a similar idea (theme only) | 93: untitled everywhere | unknown | theme only (a third language, after the dwarves and the Masakari) | theme only: Use Pig Suit to Talk! | **none**: No description in any build. Retail id 93 has no hint text in any build (placeholder only). |
 | 107 | 森の案内人 | The Forest Guide | cut | 106: untitled everywhere; JP hint: "nobody beats me in a footrace!" | unknown | neighbours Civilization (106) and Pig Town (110, three titles on); no data |  | **retail EN**: Who's the fastest of them all? |

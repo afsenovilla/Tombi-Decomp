@@ -126,7 +126,7 @@ In list order: previous: [78. The Civilization Machine](PrePre8-Events-Civilizat
 | Id reused for | - |
 | Area | [Area unknown](PrePre8-Events-Area-Unknown.md) |
 | Evidence level | **unknown** |
-| Argument | Dengeki's hint for id 83 is still a dinner party, but no area; neighbours forest and the cold cluster |
+| Argument | the Dengeki D5 demo's hint for id 83 is still a dinner party, but no area; neighbours forest and the cold cluster |
 | Tomba! 2 | theme only: Cooking with Tomba! |
 
 Descriptions (source):

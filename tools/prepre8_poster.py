@@ -68,7 +68,7 @@ SRC = {"Pure 8 dialogue": (255, 214, 102), "JP demo": (120, 200, 255), "Yoiko 2"
        "Dengeki D5": (120, 200, 255), "retail EN": (190, 196, 210), "JP hint (translated)": (255, 160, 200),
        "none": (120, 124, 136)}
 SHORT = {"JP hint (translated)": "JP HINT, TRANSLATED", "retail EN": "RETAIL EN", "none": "NONE",
-         "Pure 8 dialogue": "PURE 8 DIALOGUE", "Dengeki D5": "DENGEKI D5", "JP demo": "JP DEMO", "Yoiko 2": "YOIKO 2"}
+         "Pure 8 dialogue": "PURE 8 DIALOGUE", "Dengeki D5": "DENGEKI D5 DEMO", "JP demo": "JP DEMO", "Yoiko 2": "YOIKO 2"}
 DTXT = (196, 200, 212)
 LVC = {"E": ((60, 140, 255), "EVIDENCE"), "S": ((48, 170, 190), "STRONG"), "W": ((150, 130, 60), "WEAK"),
        "U": ((85, 88, 98), "UNKNOWN")}
@@ -271,7 +271,7 @@ def draw(groups, events):
     x2 = MARGIN + 30 + 4 * (COLW + GAP) - 300
     d.text((x2, ly + 20), "Description source (third line)", font=f_legb, fill=TEXT)
     sl = [("Pure 8 dialogue", "PrePre 8's own dialogue about it"),
-          ("Dengeki D5", "a 1997 demo hint (also JP DEMO), when it differs"),
+          ("Dengeki D5", "the Dengeki D5 demo's hint (Nov 1997; also JP DEMO, Oct 1997), when it differs"),
           ("retail EN", "PAL English hint of the retail id"),
           ("JP hint (translated)", "JP retail hint, when the PAL one is ???"),
           ("none", "no description in any build")]
