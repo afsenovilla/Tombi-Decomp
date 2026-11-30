@@ -993,8 +993,13 @@ static int gp0(const u32 *p, int n) {
                 if (v[i].y < y0) y0 = v[i].y;
                 if (v[i].y > y1) y1 = v[i].y;
             }
+            int fl = 0;   /* flipped: the leftmost / topmost vertex samples the far edge of the texture box */
+            for (int i = 0; i < nv; i++) {
+                if (v[i].x == x0 && u1 > u0 && v[i].u == u1) fl |= 1;
+                if (v[i].y == y0 && v1 > v0 && v[i].v == v1) fl |= 2;
+            }
             port_drawdump(&vram[0][0], t.tx, t.ty, t.depth, t.cx, t.cy, tpage, clut, u0, v0, u1 - u0 + 1, v1 - v0 + 1,
-                          x0, y0, x1 - x0, y1 - y0, semi ? 1 : 0, quad ? 1 : 0);
+                          x0, y0, x1 - x0, y1 - y0, semi ? 1 : 0, (quad ? 1 : 0) | fl << 4);
         }
         if (port_primlog_on) {   /* PORT_PRIMLOG (research) */
             int u0 = 255,

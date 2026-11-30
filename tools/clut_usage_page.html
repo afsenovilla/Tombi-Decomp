@@ -67,14 +67,19 @@ function stats(){const c={};for(const e of DATA.rows){const k=e.evidence;c[k]=(c
  $("stats").textContent=`${DATA.rows.length} disc rows: ${c.exact||0} seen exactly, ${c.position||0} at their VRAM spot only, ${c.none||0} not seen · ${DATA.runtime.length} run-time palettes · marked: ${Object.entries(m).map(x=>x.join(" ")).join(", ")||"none"} · capture: ${DATA.capture}`}
 async function inflate(b64){const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
  const s=new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate"));return new Uint8Array(await new Response(s).arrayBuffer())}
-async function drawSprite(cv,s,words){const idx=await inflate(s.idx);const k=Math.max(1,Math.floor(72/Math.max(s.w,s.h)));
- cv.width=s.w;cv.height=s.h;cv.style.width=s.w*k+"px";cv.style.height=s.h*k+"px";
- const ctx=cv.getContext("2d"),im=ctx.createImageData(s.w,s.h);
- for(let i=0;i<idx.length;i++){const v=words[idx[i]&15]??0;if(!v)continue;
-  im.data[i*4]=(v&31)*255/31;im.data[i*4+1]=(v>>5&31)*255/31;im.data[i*4+2]=(v>>10&31)*255/31;im.data[i*4+3]=255}
- ctx.putImageData(im,0,0)}
+const PCACHE={};
+async function partIdx(i){if(!PCACHE[i])PCACHE[i]=inflate(DATA.parts[i][2]);return PCACHE[i]}
+async function drawSprite(cv,s,words){const W=s.w,H=s.h,big=Math.max(W,H);const k=big>=96?96/big:Math.max(1,Math.floor(96/big));
+ cv.width=W;cv.height=H;cv.style.width=Math.round(W*k)+"px";cv.style.height=Math.round(H*k)+"px";
+ const ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
+ for(const [i,x,y,fl,pk,cx,cy,depth] of s.parts){const [w,h]=DATA.parts[i];const idx=await partIdx(i);
+  const pal=(depth===0&&cx===s.t[0]&&cy===s.t[1])?words:(DATA.pals[pk]||words);
+  const t=document.createElement("canvas");t.width=w;t.height=h;const tc=t.getContext("2d"),im=tc.createImageData(w,h);
+  for(let j=0;j<idx.length;j++){const v=pal[idx[j]]??0;if(!v)continue;
+   im.data[j*4]=(v&31)*255/31;im.data[j*4+1]=(v>>5&31)*255/31;im.data[j*4+2]=(v>>10&31)*255/31;im.data[j*4+3]=255}
+  tc.putImageData(im,0,0);ctx.save();ctx.translate(x+(fl&1?w:0),y+(fl&2?h:0));ctx.scale(fl&1?-1:1,fl&2?-1:1);ctx.drawImage(t,0,0);ctx.restore()}}
 const io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){io.unobserve(x.target);x.target._draw()}},{rootMargin:"300px"});
-const SRC=["drawn with these colours","captured sprite at this spot, shown with this row","drawn by the game with another row of the same CLUT column (a variant slot), shown with this row's colours"];
+const SRC=["drawn with these colours","captured sprite at this spot, shown with this row","a game object with a part that uses another row of the same CLUT column (a variant slot); only those parts take this row's colours"];
 function card(e){const d=document.createElement("div");d.className="card";const m=marks[e.hash]||{};if(m.status)d.classList.add("m-"+m.status);
  const where=e.where.slice(0,4).map(w=>`<b>${w.file}</b> ${w.kind} 0x${w.offset.toString(16).toUpperCase()} r${w.row} c${w.col}${w.vram?` → VRAM ${w.vram}`:""}`).join("<br>")+(e.where.length>4?`<br>+${e.where.length-4} more`:"");
  const rooms=(e.rooms||[]).length?`Drawn in: ${e.rooms.slice(0,12).join(", ")}${e.rooms.length>12?"…":""} (${e.draws} draws)`:"";
@@ -93,7 +98,7 @@ function card(e){const d=document.createElement("div");d.className="card";const 
   if((m.fits||[]).includes(s.id))f.classList.add("fit");
   f.onclick=()=>openSprite(s,e.hash);cv._draw=()=>drawSprite(cv,s,e.words);io.observe(cv)}
  if(!(e.sprites||[]).length)sp.innerHTML=`<span class="meta">No sprite: nothing the game drew uses this palette column. Mark it unknown, or leave it.</span>`;
- else if(e.sprites.some(s=>s.base))sp.insertAdjacentHTML("beforeend",`<span class="meta">* real game sprite that uses a neighbouring row of this palette column, recoloured with this row: a candidate, not proof. Tap a sprite to try it with every palette of its column</span>`);
+ else if(e.sprites.some(s=>s.base))sp.insertAdjacentHTML("beforeend",`<span class="meta">* real game object, put together from its parts as the game draws them; only the parts that use this palette column take this row's colours: a candidate, not proof. Tap a sprite to try it with every palette of its column</span>`);
  const [sel,inp]=d.querySelectorAll(".mark select,.mark input");sel.value=m.status||"";
  const upd=()=>{const v={status:sel.value,label:inp.value.trim()};if(!v.status&&!v.label)delete marks[e.hash];else marks[e.hash]=v;
   d.classList.remove("m-used","m-unused","m-unknown");if(v.status)d.classList.add("m-"+v.status);save();stats()};

@@ -23,7 +23,7 @@ Captured palettes that match no catalog row (built or changed at run time) are l
 review.html is self-contained (open it in a browser): filters, swatches, the captured sprites drawn with the row's colours,
 a free label and a status per row, kept in the browser and exported as JSON.  OUT holds game colours: keep it out of the repo.
 """
-import argparse, base64, json, os, struct, sys, zlib
+import argparse, base64, gzip, json, os, struct, sys, zlib
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,24 +82,63 @@ def room_name(d):
     return "title" if (d.area, d.section) == (0, 0) and d.frame < 1300 else "%02d:%d" % (d.area, d.section)
 
 
-def sprite(d, base):
-    """Small sprite record for the page: indices (4/8 bpp) of the draw, cropped, zlib + base64."""
-    w, h = d.w, d.h
-    if w * h > MAX_PIX:
-        s = (MAX_PIX / (w * h)) ** 0.5
-        w2, h2 = max(1, int(w * s)), max(1, int(h * s))
-        idx = bytes(d.tex[int(y * h / h2) * d.w + int(x * w / w2)] for y in range(h2) for x in range(w2))
-        w, h = w2, h2
-    else:
-        idx = bytes(d.tex)
-    b64 = base64.b64encode(zlib.compress(idx, 9)).decode()
-    return {"w": w, "h": h, "base": base, "room": room_name(d), "clut": [d.cx, d.cy],
-            "col": "%d:%d" % (AREA_ALIAS.get(d.area, d.area), d.cx), "id": "%08x" % zlib.crc32(idx + bytes(str(d.cx), "ascii")), "idx": b64}
+class Sprites:
+    """Parts, palettes and sprites for the page.  A sprite is a list of parts, each drawn with its own palette, and a target
+    (cx, cy): the parts that use that CLUT row are the ones a row of the page is tried on."""
+
+    def __init__(self):
+        self.parts, self.part_ix, self.pals = [], {}, {}
+
+    def part(self, d):
+        k = d.key()
+        if k not in self.part_ix:
+            w, h = d.w, d.h
+            if w * h > MAX_PIX:
+                sc = (MAX_PIX / (w * h)) ** 0.5
+                w2, h2 = max(1, int(w * sc)), max(1, int(h * sc))
+                idx = bytes(d.tex[int(y * h / h2) * d.w + int(x * w / w2)] for y in range(h2) for x in range(w2))
+                w, h = w2, h2
+            else:
+                idx = bytes(d.tex)
+            self.part_ix[k] = len(self.parts)
+            self.parts.append([w, h, base64.b64encode(zlib.compress(idx, 9)).decode()])
+        pk = CC.h(list(d.pal))
+        self.pals.setdefault(pk, list(d.pal))
+        return self.part_ix[k], pk
+
+    def make(self, room, area, w, h, placed, target, base):
+        """placed: [(Draw, x, y, flags)]; target (cx, cy)."""
+        parts = []
+        for d, x, y, fl in placed:
+            i, pk = self.part(d)
+            parts.append([i, x, y, fl, pk, d.cx, d.cy, d.depth])
+        key = "%s|%d,%d" % (",".join("%d:%d:%d:%d" % tuple(p[:4]) for p in parts), target[0], target[1])
+        return {"room": room, "col": "%d:%d" % (AREA_ALIAS.get(area, area), target[0]), "t": list(target), "base": base,
+                "w": max(1, w), "h": max(1, h), "parts": parts, "id": "%08x" % zlib.crc32(key.encode())}
+
+    def single(self, d, base):
+        i, pk = self.part(d)
+        w, h = self.parts[i][0], self.parts[i][1]
+        return self.make(room_name(d), d.area, w, h, [(d, 0, 0, 0)], (d.cx, d.cy), base)
 
 
-def build(out, fs, capture):
+def load_objects(path):
+    """(objects, {key hex: Draw}) of a clut_compose.py run."""
+    with gzip.open(path, "rt") as f:
+        o = json.load(f)
+    draws = GC.load(os.path.join(os.path.dirname(path), o["draws"]))
+    return o["objects"], {d.key().hex(): d for d in draws}, draws
+
+
+def build(out, fs, capture, objects=None):
     rows = rows_of(fs)
-    draws = GC.load(capture)
+    SP = Sprites()
+    objs, by_key = [], {}
+    if objects:
+        objs, by_key, draws = load_objects(objects)
+        capture = objects
+    else:
+        draws = GC.load(capture)
     by_area_pos = defaultdict(list)      # (area, vram x, y) -> catalog rows of AREAarea/CLUT* at that spot
     for e in rows.values():
         for w in e["where"]:
@@ -125,7 +164,7 @@ def build(out, fs, capture):
                     e["spots"].append(spot)
                 e["draws"] += 1
                 if d.depth == 0 and len(e["sprites"]) < MAX_SPRITES and d.w * d.h >= 16:
-                    e["sprites"].append(sprite(d, 0))
+                    e["sprites"].append(SP.single(d, 0))
             else:
                 r = runtime.setdefault(k, {"hash": k, "words": seg, "rooms": [], "spots": [], "draws": 0, "sprites": []})
                 if room not in r["rooms"]:
@@ -134,14 +173,14 @@ def build(out, fs, capture):
                     r["spots"].append([d.cx, d.cy])
                 r["draws"] += 1
                 if d.depth == 0 and len(r["sprites"]) < MAX_SPRITES and d.w * d.h >= 16:
-                    r["sprites"].append(sprite(d, 0))
+                    r["sprites"].append(SP.single(d, 0))
                 # a palette changed at run time still tells which VRAM row was in use
                 if d.depth == 0:
                     for e2 in by_area_pos.get((d.area, d.cx, d.cy), ()):
                         if room not in e2["pos_rooms"]:
                             e2["pos_rooms"].append(room)
                         if len(e2["sprites"]) < MAX_SPRITES and d.w * d.h >= 16:
-                            e2["sprites"].append(sprite(d, 1))
+                            e2["sprites"].append(SP.single(d, 1))
     for fn, r, label in SEED:
         for e in rows.values():
             if not e["label"] and any(w["file"] == fn and w["kind"] == "clut" and w["row"] * 16 + w["col"] // 16 == r
@@ -150,6 +189,53 @@ def build(out, fs, capture):
     for e in rows.values():
         if e["evidence"] == "none" and e["pos_rooms"]:
             e["evidence"] = "position"
+    # whole objects (clut_compose.py): replace the single parts by the objects that hold them
+    if objs:
+        by_pal, by_col_o = defaultdict(list), defaultdict(list)
+        for o in objs:
+            placed = [(by_key[k], x, y, fl) for k, x, y, fl in o["parts"] if k in by_key]
+            if not placed:
+                continue
+            o["placed"] = placed
+            o["n"] = len(placed)
+            spots = {}
+            for d, x, y, fl in placed:
+                if d.depth == 0:
+                    spots[d.cx, d.cy] = CC.h(list(d.pal))
+            for (cx, cy), ph in spots.items():
+                by_pal[ph].append((o, (cx, cy)))
+                by_col_o[AREA_ALIAS.get(o["area"], o["area"]), cx].append((o, cy))
+        def pick(cands, n):
+            out, shapes = [], set()
+            for o, t in sorted(cands, key=lambda c: -min(c[0]["n"], 40)):
+                shp = (o["room"].split(":")[0], o["n"], o["w"] // 8, o["h"] // 8, t)
+                if shp in shapes:
+                    continue
+                shapes.add(shp)
+                out.append((o, t))
+                if len(out) >= n:
+                    break
+            return out
+        for e in list(rows.values()) + list(runtime.values()):
+            c = pick(by_pal.get(e["hash"], ()), MAX_SPRITES)
+            if c:
+                e["sprites"] = [SP.make(o["room"], o["area"], o["w"], o["h"], o["placed"], t, 0) for o, t in c]
+        for e in rows.values():
+            if e["sprites"]:
+                continue
+            cands = []
+            for w in e["where"]:
+                a = area_of(w["file"])
+                if w["kind"] == "clut" and a is not None:
+                    x, y = w["vram"]
+                    cands += [(o, (x, cy)) for o, cy in by_col_o.get((AREA_ALIAS.get(a, a), x), ()) if cy != y]
+            by_y = defaultdict(list)
+            for o, t in cands:
+                by_y[t[1]].append((o, t))
+            ys = sorted(by_y, key=lambda cy: min(abs(cy - w["vram"][1]) for w in e["where"] if "vram" in w))
+            for cy in ys[:MAX_SPRITES]:
+                (o, t), = pick(by_y[cy], 1)
+                e["sprites"].append(SP.make(o["room"], o["area"], o["w"], o["h"], o["placed"], t, 2))
     # rows with no sprite of their own: the sprites the game drew in that area with another row of the same CLUT column
     # (same VRAM x, other y: the variants of one object are stacked there, e.g. rows 32 apart), shown with this row's colours
     by_col = defaultdict(list)
@@ -169,7 +255,7 @@ def build(out, fs, capture):
                 if d.cy == y or d.cy in seen_y or len(e["sprites"]) >= MAX_SPRITES:
                     continue
                 seen_y.add(d.cy)
-                e["sprites"].append(dict(sprite(d, 2), from_row=[d.cx, d.cy]))
+                e["sprites"].append(SP.single(d, 2))
             if len(e["sprites"]) >= MAX_SPRITES:
                 break
     # every row that loads into each VRAM CLUT column of an area: the palettes a sprite of that column can be tried with
@@ -179,7 +265,7 @@ def build(out, fs, capture):
             a = area_of(w["file"])
             if w["kind"] == "clut" and a is not None:
                 columns["%d:%d" % (AREA_ALIAS.get(a, a), w["vram"][0])].setdefault(e["hash"], w["vram"][1])
-    data = {"columns": {k: [h for h, y in sorted(v.items(), key=lambda t: (t[1], t[0]))] for k, v in columns.items()},
+    data = {"parts": SP.parts, "pals": SP.pals, "columns": {k: [h for h, y in sorted(v.items(), key=lambda t: (t[1], t[0]))] for k, v in columns.items()},
             "disc": "PAL SCES-01331", "capture": os.path.basename(capture), "rows": sorted(rows.values(), key=sortkey),
             "runtime": sorted(runtime.values(), key=lambda r: (-r["draws"], r["hash"]))}
     write(out, data)
@@ -248,14 +334,15 @@ def main(argv=None):
     s.add_argument("out")
     s.add_argument("--fs", default=os.path.join(ROOT, "game/disc/fs"))
     s.add_argument("--capture", default=GC.default_store())
+    s.add_argument("--objects", help="clut_compose.py output: whole objects instead of single parts")
     s = sub.add_parser("import")
     s.add_argument("out")
     s.add_argument("matches")
     a = ap.parse_args(argv)
     if a.c == "build":
-        if not os.path.isfile(a.capture):
+        if not a.objects and not os.path.isfile(a.capture):
             sys.exit("no capture at %s: run python3 tools/gfx_capture.py run first" % a.capture)
-        build(a.out, a.fs, a.capture)
+        build(a.out, a.fs, a.capture, a.objects)
     else:
         do_import(a.out, a.matches)
     return 0
