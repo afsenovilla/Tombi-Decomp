@@ -46,7 +46,7 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
 const DATA=/*DATA*/null;
 const KEY="clut_usage_marks_v1";
 let marks={};try{marks=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-for(const e of DATA.rows)if(e.status&&!marks[e.hash])marks[e.hash]={status:e.status,label:e.label};
+for(const e of DATA.rows)if((e.status||e.label)&&!marks[e.hash])marks[e.hash]={status:e.status,label:e.label};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(marks))}catch(e){}};
 const rgb=v=>`rgb(${(v&31)*255/31|0},${(v>>5&31)*255/31|0},${(v>>10&31)*255/31|0})`;
 const items=[...DATA.rows.map(e=>({...e,ev:e.evidence})),...DATA.runtime.map(r=>({...r,ev:"runtime",where:[]}))];

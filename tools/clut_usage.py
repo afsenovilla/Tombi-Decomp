@@ -37,6 +37,18 @@ CLUT_XY = (128, 480)          # AREAnn/CLUTnn load position (256 x 32 words)
 MAX_SPRITES = 4               # sprites shown per row on the page
 MAX_PIX = 64 * 64
 
+# Rows already identified elsewhere (docs/CIVILIZATION.md, tools/civ_sheets.py, the shared civ_towns sheet): starting labels
+# for the review page.  (file, row of the file's 16-colour rows, label)
+SEED = [
+    ("AREA11/CLUT02.GAM", 4, "Cut Lumberjack Town: Lumberjack Factory Worker (TCRF colours)"),
+    ("AREA11/CLUT02.GAM", 36, "Cut Lumberjack Town: male resident, old man (TCRF colours)"),
+    ("AREA11/CLUT02.GAM", 68, "Cut Lumberjack Town: old man, cursed variant (TCRF colours)"),
+    ("AREA16/CLUT07.GAM", 21, "Cut Stonetown: Female Stonetown Resident (by likeness)"),
+    ("AREA16/CLUT07.GAM", 37, "Cut Stonetown: Stonetown boy (TCRF colours)"),
+    ("AREA16/CLUT07.GAM", 53, "Cut Stonetown: Male Stonetown Resident, strongman (pixel-exact with TCRF)"),
+    ("AREA17/CLUT03.GAM", 1, "Iron Town resident (side-view NPC; also the cut top-down town)"),
+]
+
 
 def area_of(name):
     p = name.replace("\\", "/").split("/")[0]
@@ -128,6 +140,11 @@ def build(out, fs, capture):
                             e2["pos_rooms"].append(room)
                         if len(e2["sprites"]) < MAX_SPRITES and d.w * d.h >= 16:
                             e2["sprites"].append(sprite(d, 1))
+    for fn, r, label in SEED:
+        for e in rows.values():
+            if not e["label"] and any(w["file"] == fn and w["kind"] == "clut" and w["row"] * 16 + w["col"] // 16 == r
+                                      for w in e["where"]):
+                e["label"] = label
     for e in rows.values():
         if e["evidence"] == "none" and e["pos_rooms"]:
             e["evidence"] = "position"
