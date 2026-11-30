@@ -65,7 +65,7 @@ async function drawSprite(cv,s,words){const idx=await inflate(s.idx);const k=Mat
   im.data[i*4]=(v&31)*255/31;im.data[i*4+1]=(v>>5&31)*255/31;im.data[i*4+2]=(v>>10&31)*255/31;im.data[i*4+3]=255}
  ctx.putImageData(im,0,0)}
 const io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){io.unobserve(x.target);x.target._draw()}},{rootMargin:"300px"});
-const SRC=["drawn with these colours","captured sprite at this spot, shown with this row","nearest captured palette's sprite, shown with this row"];
+const SRC=["drawn with these colours","captured sprite at this spot, shown with this row","drawn by the game with another row of the same CLUT column (a variant slot), shown with this row's colours"];
 function card(e){const d=document.createElement("div");d.className="card";const m=marks[e.hash]||{};if(m.status)d.classList.add("m-"+m.status);
  const where=e.where.slice(0,4).map(w=>`<b>${w.file}</b> ${w.kind} 0x${w.offset.toString(16).toUpperCase()} r${w.row} c${w.col}${w.vram?` → VRAM ${w.vram}`:""}`).join("<br>")+(e.where.length>4?`<br>+${e.where.length-4} more`:"");
  const rooms=(e.rooms||[]).length?`Drawn in: ${e.rooms.slice(0,12).join(", ")}${e.rooms.length>12?"…":""} (${e.draws} draws)`:"";
@@ -83,7 +83,7 @@ function card(e){const d=document.createElement("div");d.className="card";const 
   f.title=SRC[s.base]+(s.room?" — "+s.room:"");f.append(cv);f.insertAdjacentHTML("beforeend",`<span>${s.room} ${s.base?"*":""}</span>`);sp.append(f);
   cv._draw=()=>drawSprite(cv,s,e.words);io.observe(cv)}
  if(!(e.sprites||[]).length)sp.innerHTML=`<span class="meta">No sprite.</span>`;
- else if(e.sprites.some(s=>s.base))sp.insertAdjacentHTML("beforeend",`<span class="meta">* not drawn with this row by the game: preview only</span>`);
+ else if(e.sprites.some(s=>s.base))sp.insertAdjacentHTML("beforeend",`<span class="meta">* real game sprite that uses a neighbouring row of this palette column, recoloured with this row: a likely candidate, not proof</span>`);
  const [sel,inp]=d.querySelectorAll(".mark select,.mark input");sel.value=m.status||"";
  const upd=()=>{const v={status:sel.value,label:inp.value.trim()};if(!v.status&&!v.label)delete marks[e.hash];else marks[e.hash]=v;
   d.classList.remove("m-used","m-unused","m-unknown");if(v.status)d.classList.add("m-"+v.status);save();stats()};

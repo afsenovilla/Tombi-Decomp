@@ -33,7 +33,8 @@ sys.path.insert(0, HERE)
 import clut_catalog as CC
 import gfx_capture as GC
 
-CLUT_XY = (128, 480)          # AREAnn/CLUTnn load position (256 x 32 words)
+CLUT_XY = (128, 480)
+AREA_ALIAS = {7: 1, 12: 4}   # the game runs AREA07 / AREA12 as area 1 / 4 (their lists are copies)          # AREAnn/CLUTnn load position (256 x 32 words)
 MAX_SPRITES = 4               # sprites shown per row on the page
 MAX_PIX = 64 * 64
 
@@ -148,15 +149,28 @@ def build(out, fs, capture):
     for e in rows.values():
         if e["evidence"] == "none" and e["pos_rooms"]:
             e["evidence"] = "position"
-    # nearest captured palette for the rows with no sprite of their own: its sprites drawn with the row's colours
-    shown = [e for e in rows.values() if e["evidence"] == "exact" and e["sprites"]] + \
-            [r for r in runtime.values() if r["sprites"]]
+    # rows with no sprite of their own: the sprites the game drew in that area with another row of the same CLUT column
+    # (same VRAM x, other y: the variants of one object are stacked there, e.g. rows 32 apart), shown with this row's colours
+    by_col = defaultdict(list)
+    for d in draws:
+        if d.depth == 0 and d.pal and d.w * d.h >= 16:
+            by_col[AREA_ALIAS.get(d.area, d.area), d.cx].append(d)
     for e in rows.values():
-        if e["sprites"] or not shown:
+        if e["sprites"]:
             continue
-        best = min(shown, key=lambda s: dist(e["words"], s["words"]))
-        e["nearest"] = best["hash"]
-        e["sprites"] = [dict(s, base=2) for s in best["sprites"][:2]]
+        seen_y = set()
+        for w in e["where"]:
+            a = area_of(w["file"])
+            if w["kind"] != "clut" or a is None:
+                continue
+            x, y = w["vram"]
+            for d in sorted(by_col.get((AREA_ALIAS.get(a, a), x), ()), key=lambda d: abs(d.cy - y)):
+                if d.cy == y or d.cy in seen_y or len(e["sprites"]) >= MAX_SPRITES:
+                    continue
+                seen_y.add(d.cy)
+                e["sprites"].append(dict(sprite(d, 2), from_row=[d.cx, d.cy]))
+            if len(e["sprites"]) >= MAX_SPRITES:
+                break
     data = {"disc": "PAL SCES-01331", "capture": os.path.basename(capture), "rows": sorted(rows.values(), key=sortkey),
             "runtime": sorted(runtime.values(), key=lambda r: (-r["draws"], r["hash"]))}
     write(out, data)
