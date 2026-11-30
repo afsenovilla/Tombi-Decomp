@@ -92,8 +92,9 @@ def sprite(d, base):
         w, h = w2, h2
     else:
         idx = bytes(d.tex)
+    b64 = base64.b64encode(zlib.compress(idx, 9)).decode()
     return {"w": w, "h": h, "base": base, "room": room_name(d), "clut": [d.cx, d.cy],
-            "idx": base64.b64encode(zlib.compress(idx, 9)).decode()}
+            "col": "%d:%d" % (AREA_ALIAS.get(d.area, d.area), d.cx), "id": "%08x" % zlib.crc32(idx + bytes(str(d.cx), "ascii")), "idx": b64}
 
 
 def build(out, fs, capture):
@@ -171,7 +172,15 @@ def build(out, fs, capture):
                 e["sprites"].append(dict(sprite(d, 2), from_row=[d.cx, d.cy]))
             if len(e["sprites"]) >= MAX_SPRITES:
                 break
-    data = {"disc": "PAL SCES-01331", "capture": os.path.basename(capture), "rows": sorted(rows.values(), key=sortkey),
+    # every row that loads into each VRAM CLUT column of an area: the palettes a sprite of that column can be tried with
+    columns = defaultdict(dict)
+    for e in rows.values():
+        for w in e["where"]:
+            a = area_of(w["file"])
+            if w["kind"] == "clut" and a is not None:
+                columns["%d:%d" % (AREA_ALIAS.get(a, a), w["vram"][0])].setdefault(e["hash"], w["vram"][1])
+    data = {"columns": {k: [h for h, y in sorted(v.items(), key=lambda t: (t[1], t[0]))] for k, v in columns.items()},
+            "disc": "PAL SCES-01331", "capture": os.path.basename(capture), "rows": sorted(rows.values(), key=sortkey),
             "runtime": sorted(runtime.values(), key=lambda r: (-r["draws"], r["hash"]))}
     write(out, data)
 
@@ -222,7 +231,7 @@ def do_import(out, path):
     for e in data["rows"]:
         v = marks.get(e["hash"])
         if v:
-            e["status"], e["label"] = v.get("status", ""), v.get("label", "")
+            e["status"], e["label"], e["fits"] = v.get("status", ""), v.get("label", ""), v.get("fits", [])
             n += 1
     for r in data["runtime"]:
         v = marks.get(r["hash"])

@@ -28,7 +28,15 @@ main{padding:12px 16px;display:grid;gap:10px;grid-template-columns:repeat(auto-f
 canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/8px 8px;border-radius:3px}
 .mark{display:flex;gap:6px}.mark input{flex:1;min-width:0}
 .card.m-used{outline:2px solid var(--exact)}.card.m-unused{outline:2px solid var(--none)}.card.m-unknown{outline:2px dashed var(--mute)}
-#more{grid-column:1/-1;justify-self:center}code{font-size:12px}
+#more{grid-column:1/-1;justify-self:center}
+.spr figure{cursor:pointer;padding:2px;border-radius:5px;border:2px solid transparent}.spr figure.fit{border-color:var(--exact)}
+#dlg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
+#dlg.on{display:flex}#dlg .box{background:var(--card);border-radius:10px;padding:14px;max-width:900px;width:100%}
+#dlg .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+#dlg .opt{border:2px solid var(--line);border-radius:8px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:var(--mute)}
+#dlg .opt.fit{border-color:var(--exact);background:color-mix(in srgb,var(--exact) 12%,transparent)}
+#dlg .opt.cur{box-shadow:0 0 0 2px var(--acc)}#dlg .sw{height:10px;width:100%}
+#dlg .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#dlg .head input{flex:1;min-width:160px}code{font-size:12px}
 @media (max-width:420px){main{grid-template-columns:1fr}}
 </style></head><body>
 <header>
@@ -44,6 +52,7 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
  <button id="exp">Export marks</button>
 </div></header>
 <main id="list"></main>
+<div id="dlg"><div class="box"></div></div>
 <script>
 const DATA=/*DATA*/null;
 const KEY="clut_usage_marks_v1";
@@ -54,7 +63,7 @@ const rgb=v=>`rgb(${(v&31)*255/31|0},${(v>>5&31)*255/31|0},${(v>>10&31)*255/31|0
 const items=[...DATA.rows.map(e=>({...e,ev:e.evidence})),...DATA.runtime.map(r=>({...r,ev:"runtime",where:[]}))];
 const $=id=>document.getElementById(id);
 function stats(){const c={};for(const e of DATA.rows){const k=e.evidence;c[k]=(c[k]||0)+1}
- const m={};for(const k in marks)if(marks[k].status)m[marks[k].status]=(m[marks[k].status]||0)+1;
+ const m={};for(const k in marks)if(!k.startsWith("sprite:")&&marks[k].status)m[marks[k].status]=(m[marks[k].status]||0)+1;
  $("stats").textContent=`${DATA.rows.length} disc rows: ${c.exact||0} seen exactly, ${c.position||0} at their VRAM spot only, ${c.none||0} not seen · ${DATA.runtime.length} run-time palettes · marked: ${Object.entries(m).map(x=>x.join(" ")).join(", ")||"none"} · capture: ${DATA.capture}`}
 async function inflate(b64){const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
  const s=new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate"));return new Uint8Array(await new Response(s).arrayBuffer())}
@@ -81,9 +90,10 @@ function card(e){const d=document.createElement("div");d.className="card";const 
  const sp=d.querySelector(".spr");
  for(const s of e.sprites||[]){const f=document.createElement("figure"),cv=document.createElement("canvas");
   f.title=SRC[s.base]+(s.room?" — "+s.room:"");f.append(cv);f.insertAdjacentHTML("beforeend",`<span>${s.room} ${s.base?"*":""}</span>`);sp.append(f);
-  cv._draw=()=>drawSprite(cv,s,e.words);io.observe(cv)}
- if(!(e.sprites||[]).length)sp.innerHTML=`<span class="meta">No sprite.</span>`;
- else if(e.sprites.some(s=>s.base))sp.insertAdjacentHTML("beforeend",`<span class="meta">* real game sprite that uses a neighbouring row of this palette column, recoloured with this row: a likely candidate, not proof</span>`);
+  if((m.fits||[]).includes(s.id))f.classList.add("fit");
+  f.onclick=()=>openSprite(s,e.hash);cv._draw=()=>drawSprite(cv,s,e.words);io.observe(cv)}
+ if(!(e.sprites||[]).length)sp.innerHTML=`<span class="meta">No sprite: nothing the game drew uses this palette column. Mark it unknown, or leave it.</span>`;
+ else if(e.sprites.some(s=>s.base))sp.insertAdjacentHTML("beforeend",`<span class="meta">* real game sprite that uses a neighbouring row of this palette column, recoloured with this row: a candidate, not proof. Tap a sprite to try it with every palette of its column</span>`);
  const [sel,inp]=d.querySelectorAll(".mark select,.mark input");sel.value=m.status||"";
  const upd=()=>{const v={status:sel.value,label:inp.value.trim()};if(!v.status&&!v.label)delete marks[e.hash];else marks[e.hash]=v;
   d.classList.remove("m-used","m-unused","m-unknown");if(v.status)d.classList.add("m-"+v.status);save();stats()};
@@ -104,5 +114,25 @@ $("exp").onclick=()=>{const t=JSON.stringify({disc:DATA.disc,rows:marks});let o=
   document.querySelector("header").append(o);o.querySelector("button").onclick=()=>{const ta=o.querySelector("textarea");ta.select();
   (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).catch(()=>document.execCommand("copy"))}}
  o.querySelector("textarea").value=t};
+const BY={};for(const e of items)BY[e.hash]=e;
+const spriteName=id=>(marks["sprite:"+id]||{}).name||"";
+function openSprite(s,from){const D=$("dlg"),B=D.querySelector(".box");const col=(DATA.columns[s.col]||[]).slice();
+ for(const h of [from])if(!col.includes(h))col.unshift(h);
+ B.innerHTML=`<div class="head"><b>Sprite from room ${s.room}</b><input placeholder="What is this sprite? (e.g. Treasure chest)" value="${spriteName(s.id).replace(/"/g,"&quot;")}"><button>Done</button></div>
+ <div class="meta" style="margin-top:6px">The same sprite drawn with every palette that loads into its CLUT column (VRAM x ${s.col.split(":")[1]}). Tap every one that looks right (green border = fits); tap again to undo. The name you type becomes the label of the palettes that fit. Blue outline: the card you came from.</div>
+ <div class="grid"></div>`;
+ const G=B.querySelector(".grid"),inp=B.querySelector("input");
+ for(const h of col){const e=BY[h];if(!e)continue;const m=marks[h]||{};const o=document.createElement("div");o.className="opt";
+  if((m.fits||[]).includes(s.id))o.classList.add("fit");if(h===from)o.classList.add("cur");
+  const cv=document.createElement("canvas");o.append(cv);
+  o.insertAdjacentHTML("beforeend",`<div class="sw" style="display:flex">${e.words.map(v=>`<div style="flex:1;background:${v?rgb(v):"transparent"}"></div>`).join("")}</div><span class="tag t-${e.ev}">${{exact:"seen",position:"spot",none:"not seen",runtime:"run-time"}[e.ev]}</span><span>${(m.label||"").slice(0,40)}</span>`);
+  o.onclick=()=>{const mm=marks[h]||(marks[h]={status:"",label:""});mm.fits=mm.fits||[];const i=mm.fits.indexOf(s.id);
+   if(i<0){mm.fits.push(s.id);if(!mm.label&&inp.value.trim())mm.label=inp.value.trim();o.classList.add("fit")}else{mm.fits.splice(i,1);o.classList.remove("fit")}
+   save();stats()};
+  G.append(o);drawSprite(cv,s,e.words)}
+ const close=()=>{const nm=inp.value.trim(),old=spriteName(s.id);if(nm)marks["sprite:"+s.id]={name:nm};
+  for(const h in marks){const mm=marks[h];if(mm.fits&&mm.fits.includes(s.id)&&nm&&(!mm.label||mm.label===old))mm.label=nm}
+  save();D.classList.remove("on");stats();const y=scrollY;filt();scrollTo(0,y)};
+ B.querySelector("button").onclick=close;D.onclick=ev=>{if(ev.target===D)close()};D.classList.add("on");D.scrollTop=0}
 stats();filt();
 </script></body></html>
