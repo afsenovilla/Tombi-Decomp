@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLUT Usage Review</title>
+<!-- Template of tools/clut_usage.py: the build replaces the data marker below with the catalog of the user's disc. -->
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--fg:#1d1d1b;--mute:#6b6b66;--line:#ddd;--acc:#2a62c9;
+ --exact:#2e8b57;--position:#c98a1a;--none:#b03a3a;--runtime:#7a4fc0;--chk:#e8e8e8}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#20201f;--fg:#eceae4;--mute:#9a9890;--line:#3a3a37;
+ --acc:#7aa5ff;--chk:#2c2c2a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+h1{font-size:17px;margin:0 0 6px}.stats{color:var(--mute);font-size:13px;margin-bottom:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+main{padding:12px 16px;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.top{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:10px;color:#fff}
+.t-exact{background:var(--exact)}.t-position{background:var(--position)}.t-none{background:var(--none)}.t-runtime{background:var(--runtime)}
+.sw{display:grid;grid-template-columns:repeat(16,1fr);height:22px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.sw div{position:relative}.sw div.tr{background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/8px 8px}
+.meta{font-size:12px;color:var(--mute);word-break:break-word}.meta b{color:var(--fg);font-weight:600}
+.spr{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}
+.spr figure{margin:0;display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--mute)}
+canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/8px 8px;border-radius:3px}
+.mark{display:flex;gap:6px}.mark input{flex:1;min-width:0}
+.card.m-used{outline:2px solid var(--exact)}.card.m-unused{outline:2px solid var(--none)}.card.m-unknown{outline:2px dashed var(--mute)}
+#more{grid-column:1/-1;justify-self:center}code{font-size:12px}
+@media (max-width:420px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header>
+<h1>CLUT usage — PAL retail</h1>
+<div class="stats" id="stats"></div>
+<div class="bar">
+ <select id="fEv"><option value="">All evidence</option><option value="exact">Seen exactly</option>
+  <option value="position">Seen at its VRAM spot (other colours)</option><option value="none">Not seen</option>
+  <option value="runtime">Run-time palettes (no disc row)</option></select>
+ <select id="fSt"><option value="">Any mark</option><option value="_">Not marked</option><option value="used">Marked used</option>
+  <option value="unused">Marked unused</option><option value="unknown">Marked unknown</option></select>
+ <input id="fTx" placeholder="File, room, hash, label…" size="22">
+ <button id="exp">Export marks</button><label><button id="impb">Import marks</button><input id="imp" type="file" accept=".json" hidden></label>
+</div></header>
+<main id="list"></main>
+<script>
+const DATA=/*DATA*/null;
+const KEY="clut_usage_marks_v1";
+let marks={};try{marks=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+for(const e of DATA.rows)if(e.status&&!marks[e.hash])marks[e.hash]={status:e.status,label:e.label};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(marks))}catch(e){}};
+const rgb=v=>`rgb(${(v&31)*255/31|0},${(v>>5&31)*255/31|0},${(v>>10&31)*255/31|0})`;
+const items=[...DATA.rows.map(e=>({...e,ev:e.evidence})),...DATA.runtime.map(r=>({...r,ev:"runtime",where:[]}))];
+const $=id=>document.getElementById(id);
+function stats(){const c={};for(const e of DATA.rows){const k=e.evidence;c[k]=(c[k]||0)+1}
+ const m={};for(const k in marks)if(marks[k].status)m[marks[k].status]=(m[marks[k].status]||0)+1;
+ $("stats").textContent=`${DATA.rows.length} disc rows: ${c.exact||0} seen exactly, ${c.position||0} at their VRAM spot only, ${c.none||0} not seen · ${DATA.runtime.length} run-time palettes · marked: ${Object.entries(m).map(x=>x.join(" ")).join(", ")||"none"} · capture: ${DATA.capture}`}
+async function inflate(b64){const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+ const s=new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate"));return new Uint8Array(await new Response(s).arrayBuffer())}
+async function drawSprite(cv,s,words){const idx=await inflate(s.idx);const k=Math.max(1,Math.floor(72/Math.max(s.w,s.h)));
+ cv.width=s.w;cv.height=s.h;cv.style.width=s.w*k+"px";cv.style.height=s.h*k+"px";
+ const ctx=cv.getContext("2d"),im=ctx.createImageData(s.w,s.h);
+ for(let i=0;i<idx.length;i++){const v=words[idx[i]&15]??0;if(!v)continue;
+  im.data[i*4]=(v&31)*255/31;im.data[i*4+1]=(v>>5&31)*255/31;im.data[i*4+2]=(v>>10&31)*255/31;im.data[i*4+3]=255}
+ ctx.putImageData(im,0,0)}
+const io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){io.unobserve(x.target);x.target._draw()}},{rootMargin:"300px"});
+const SRC=["drawn with these colours","captured sprite at this spot, shown with this row","nearest captured palette's sprite, shown with this row"];
+function card(e){const d=document.createElement("div");d.className="card";const m=marks[e.hash]||{};if(m.status)d.classList.add("m-"+m.status);
+ const where=e.where.slice(0,4).map(w=>`<b>${w.file}</b> ${w.kind} 0x${w.offset.toString(16).toUpperCase()} r${w.row} c${w.col}${w.vram?` → VRAM ${w.vram}`:""}`).join("<br>")+(e.where.length>4?`<br>+${e.where.length-4} more`:"");
+ const rooms=(e.rooms||[]).length?`Drawn in: ${e.rooms.slice(0,12).join(", ")}${e.rooms.length>12?"…":""} (${e.draws} draws)`:"";
+ const pos=(e.pos_rooms||[]).length?`Spot used in: ${e.pos_rooms.slice(0,12).join(", ")}`:"";
+ const lbl={exact:"seen",position:"spot only",none:"not seen",runtime:"run-time"}[e.ev];
+ d.innerHTML=`<div class="top"><code>${e.hash}</code><span class="tag t-${e.ev}">${lbl}</span></div>
+ <div class="sw">${e.words.map(v=>`<div class="${v?"":"tr"}" style="${v?"background:"+rgb(v):""}" title="${v.toString(16).padStart(4,"0").toUpperCase()}"></div>`).join("")}</div>
+ <div class="meta">${where||"No disc row: built or changed at run time. VRAM: "+e.spots.slice(0,4).map(s=>s.join(",")).join("; ")}</div>
+ ${rooms||pos?`<div class="meta">${[rooms,pos].filter(Boolean).join("<br>")}</div>`:""}
+ <div class="spr"></div>
+ <div class="mark"><select><option value="">— mark —</option><option value="used">used</option><option value="unused">unused</option><option value="unknown">unknown</option></select>
+ <input placeholder="What is it? (label)" value="${(m.label||"").replace(/"/g,"&quot;")}"></div>`;
+ const sp=d.querySelector(".spr");
+ for(const s of e.sprites||[]){const f=document.createElement("figure"),cv=document.createElement("canvas");
+  f.title=SRC[s.base]+(s.room?" — "+s.room:"");f.append(cv);f.insertAdjacentHTML("beforeend",`<span>${s.room} ${s.base?"*":""}</span>`);sp.append(f);
+  cv._draw=()=>drawSprite(cv,s,e.words);io.observe(cv)}
+ if(!(e.sprites||[]).length)sp.innerHTML=`<span class="meta">No sprite.</span>`;
+ else if(e.sprites.some(s=>s.base))sp.insertAdjacentHTML("beforeend",`<span class="meta">* not drawn with this row by the game: preview only</span>`);
+ const [sel,inp]=d.querySelectorAll(".mark select,.mark input");sel.value=m.status||"";
+ const upd=()=>{const v={status:sel.value,label:inp.value.trim()};if(!v.status&&!v.label)delete marks[e.hash];else marks[e.hash]=v;
+  d.classList.remove("m-used","m-unused","m-unknown");if(v.status)d.classList.add("m-"+v.status);save();stats()};
+ sel.onchange=upd;inp.onchange=upd;return d}
+let shown=[],n=0;
+function filt(){const ev=$("fEv").value,st=$("fSt").value,tx=$("fTx").value.trim().toLowerCase();
+ shown=items.filter(e=>{if(ev&&e.ev!==ev)return false;const m=marks[e.hash]||{};
+  if(st==="_"&&m.status)return false;if(st&&st!=="_"&&m.status!==st)return false;
+  if(tx){const h=[e.hash,m.label||"",...e.where.map(w=>w.file),...(e.rooms||[]),...(e.pos_rooms||[])].join(" ").toLowerCase();if(!h.includes(tx))return false}
+  return true});n=0;$("list").innerHTML="";more()}
+function more(){const L=$("list");$("more")?.remove();const end=Math.min(shown.length,n+150);for(;n<end;n++)L.append(card(shown[n]));
+ if(n<shown.length){const b=document.createElement("button");b.id="more";b.textContent=`Show more (${shown.length-n} left)`;b.onclick=more;L.append(b)}
+ if(!shown.length)L.innerHTML=`<p class="meta">Nothing matches.</p>`}
+for(const id of["fEv","fSt"])$(id).onchange=filt;let t;$("fTx").oninput=()=>{clearTimeout(t);t=setTimeout(filt,250)};
+$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({disc:DATA.disc,rows:marks},null,1)],{type:"application/json"}));a.download="clut_marks.json";a.click()};
+$("impb").onclick=()=>$("imp").click();
+$("imp").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const j=JSON.parse(await f.text());Object.assign(marks,j.rows||j);save();stats();filt()};
+stats();filt();
+</script></body></html>
