@@ -41,7 +41,7 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
  <select id="fSt"><option value="">Any mark</option><option value="_">Not marked</option><option value="used">Marked used</option>
   <option value="unused">Marked unused</option><option value="unknown">Marked unknown</option></select>
  <input id="fTx" placeholder="File, room, hash, label…" size="22">
- <button id="exp">Export marks</button><label><button id="impb">Import marks</button><input id="imp" type="file" accept=".json" hidden></label>
+ <button id="exp">Export marks</button>
 </div></header>
 <main id="list"></main>
 <script>
@@ -98,8 +98,11 @@ function more(){const L=$("list");$("more")?.remove();const end=Math.min(shown.l
  if(n<shown.length){const b=document.createElement("button");b.id="more";b.textContent=`Show more (${shown.length-n} left)`;b.onclick=more;L.append(b)}
  if(!shown.length)L.innerHTML=`<p class="meta">Nothing matches.</p>`}
 for(const id of["fEv","fSt"])$(id).onchange=filt;let t;$("fTx").oninput=()=>{clearTimeout(t);t=setTimeout(filt,250)};
-$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({disc:DATA.disc,rows:marks},null,1)],{type:"application/json"}));a.download="clut_marks.json";a.click()};
-$("impb").onclick=()=>$("imp").click();
-$("imp").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const j=JSON.parse(await f.text());Object.assign(marks,j.rows||j);save();stats();filt()};
+$("exp").onclick=()=>{const t=JSON.stringify({disc:DATA.disc,rows:marks});let o=$("expo");
+ if(!o){o=document.createElement("div");o.id="expo";o.style.cssText="margin-top:8px;display:flex;gap:6px";
+  o.innerHTML='<textarea readonly style="flex:1;height:70px;font:12px monospace;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px"></textarea><button>Copy</button>';
+  document.querySelector("header").append(o);o.querySelector("button").onclick=()=>{const ta=o.querySelector("textarea");ta.select();
+  (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).catch(()=>document.execCommand("copy"))}}
+ o.querySelector("textarea").value=t};
 stats();filt();
 </script></body></html>
