@@ -1,17 +1,51 @@
-"""CARGAR / GUARDAR: the Spanish redraw of the memory card screen title (LOAD / SAVE), --lang 5, port only.
+"""CARGAR / GUARDAR: the redraw of the memory card screen title (LOAD / SAVE) in the PAL disc's languages, port only.
 
 The originals are 40x16 sprites at u=168 v=136 (LOAD) / v=120 (SAVE) of the SYSTEM/A00400 page (768x256 4bpp at VRAM x 64,
-CLUT (304,499)). C, G, R, U are drawn on the letters' horizontal colour bands; A and D are cut from LOAD. CARGAR (64x16)
-goes to u=0 v=160 and GUARDAR (72x16) to u=0 v=176, free space of the same page (port/fixes.txt: memCardDrawModeTitle).
+CLUT (304,499)). The letters of SAVE and LOAD are cut from them (S A V E / L O A D); the others are drawn on the letters'
+horizontal colour bands (GRIDS: C, G, R, U for Spanish, then the letters the other languages need). The LOAD word goes to
+u=0 v=160 and the SAVE word to u=0 v=176, free space of the same page (port/fixes.txt: memCardDrawModeTitle, which reads
+the width from the loaded rect). Rows 2-3 hold the accents (Ä): drawn in the top band's colour.
+
+WORDS[lang] = ((load word, width, letter width), (save word, width, letter width)); width 0 = the word's own, rounded up
+to 4 px.  The words are the disc's own (title menu "LOAD GAME" and the save point question "Save DATA?").
 """
 VRAM_X = 64
-BAND = {4: 9, 5: 7, 6: 7, 7: 6, 8: 6, 9: 6, 10: 1, 11: 1, 12: 8, 13: 8}   # row -> colour of the letters' bands
+BAND = {2: 9, 3: 9, 4: 9, 5: 7, 6: 7, 7: 6, 8: 6, 9: 6, 10: 1, 11: 1, 12: 8, 13: 8}   # row -> colour of the letters' bands
 AA = {9: 6, 7: 6, 6: 5, 1: 5, 8: 5}                                        # band colour -> its antialias colour
 
-C = [".+######", "+#######", "##+.....", "##......", "##......", "##......", "##......", "###.....", "########", ".#######"]
-G = [".+######", "+#######", "##+.....", "##......", "##..####", "##..####", "##....##", "###..###", "########", ".######."]
-R = ["######..", "#######.", "##...###", "##....##", "##...###", "#######.", "######..", "##..###.", "##...###", "##....##"]
-U = ["##....##"] * 7 + ["###..###", "########", ".######."]
+GRIDS = {
+    'C': [".+######", "+#######", "##+.....", "##......", "##......", "##......", "##......", "###.....", "########", ".#######"],
+    'G': [".+######", "+#######", "##+.....", "##......", "##..####", "##..####", "##....##", "###..###", "########", ".######."],
+    'R': ["######..", "#######.", "##...###", "##....##", "##...###", "#######.", "######..", "##..###.", "##...###", "##....##"],
+    'U': ["##....##"] * 7 + ["###..###", "########", ".######."],
+    'H': ["##....##"] * 4 + ["########"] * 2 + ["##....##"] * 4,
+    'I': ["##"] * 10,
+    'T': ["########"] * 2 + ["...##..."] * 8,
+    'N': ["##....##", "###...##", "####..##", "##+#+.##", "##.##.##", "##.+#+##", "##..####", "##...###", "##....##", "##....##"],
+    'M': ["##....##", "###..###", "########", "##+##+##", "##.##.##", "##....##", "##....##", "##....##", "##....##", "##....##"],
+    'P': ["######..", "#######.", "##...###", "##....##", "##...###", "#######.", "######..", "##......", "##......", "##......"],
+    'B': ["######..", "#######.", "##...###", "##...###", "#######.", "#######.", "##...###", "##....##", "########", "#######."],
+    'W': ["##....##"] * 5 + ["##.##.##", "##.##.##", "########", "###++###", "##....##"],
+    'Æ': [".+#########", "+##########", "##....##...", "##....##...", "###########", "###########", "##....##...",
+          "##....##...", "##....#####", "##....#####"],
+}
+WIDE = {'Æ'}                                   # drawn at their own width (not narrowed to the word's letter width)
+ACCENT = {'Ä': ('A', "..##.##.")}              # letter + the dots over it (rows 2-3)
+# cut from the originals: letter -> (v of the sprite, first column, last column)
+CUT = {'S': (120, 1, 8), 'V': (120, 21, 29), 'E': (120, 31, 38), 'L': (136, 1, 8), 'O': (136, 11, 19),
+       'A': (136, 21, 29), 'D': (136, 31, 38)}
+
+WORDS = {
+    1: (("CHARGER", 0, 8), ("ENREGISTRER", 0, 7)),
+    2: (("LADEN", 0, 8), ("SPEICHERN", 0, 8)),
+    3: (("CARICA", 0, 8), ("SALVA", 0, 8)),
+    4: (("LAAD", 0, 8), ("BEWAAR", 0, 8)),
+    5: (("CARGAR", 64, 8), ("GUARDAR", 72, 7)),
+    6: (("CARREGAR", 0, 8), ("GRAVAR", 0, 8)),
+    7: (("HÄMTA", 0, 8), ("SPARA", 0, 8)),
+    8: (("INDLÆS", 0, 8), ("GEM", 0, 8)),
+}
+V_LOAD, V_SAVE = 160, 176
 
 
 def key(page):
@@ -20,7 +54,7 @@ def key(page):
     return page_key(page, 384, VRAM_X, 0, 168, 120, 40, 32)
 
 
-def build(page):
+def build(page, lang=5):
     """page: SYSTEM/A00400.000 as stored (384 bytes a row). Returns [(vram_x, vram_y, w_words, h, words)]."""
     idx = lambda u, v: (page[v*384+(u >> 1)] >> (4*(u & 1))) & 15
 
@@ -52,9 +86,12 @@ def build(page):
             out.append(row)
         return out
 
-    load = tomask(136)
-    cut = lambda a, b: [r[a:b+1].replace('?', '#') for r in load[4:14]]
-    A, D = cut(21, 29), cut(31, 38)
+    masks = {v0: tomask(v0) for v0 in (120, 136)}
+
+    def letter(ch):
+        if ch in GRIDS: return GRIDS[ch]
+        v0, a, b = CUT[ch]
+        return [r[a:b+1].replace('?', '#') for r in masks[v0][4:14]]
 
     def narrow(L, w=7):                                          # drop repeated interior columns down to w wide
         while len(L[0]) > w:
@@ -62,16 +99,22 @@ def build(page):
             L = [r[:i] + r[i+1:] for r in L]
         return L
 
-    def word(ls, W, lw):                                         # lw-wide letters, 1 px gap (the shadow): fits left of the dialog box
-        rows = [''] * 10
-        for L in (narrow(L, lw) for L in ls):
-            for i in range(10): rows[i] += L[i] + '.'
+    def word(text, W, lw):                                       # lw-wide letters, 1 px gap (the shadow)
+        rows = [''] * 12                                          # 2 accent rows + the 10 of the letters
+        for ch in text:
+            base, dots = ACCENT.get(ch, (ch, ''))
+            L = letter(base)
+            if base not in WIDE: L = narrow(L, lw)
+            top = [(dots + '.' * len(L[0]))[:len(L[0])], '.' * len(L[0])] if dots else ['.' * len(L[0])] * 2
+            for i, r in enumerate(top + L): rows[i] += r + '.'
         x0 = 1                                                  # left edge of the ink at column 1, as in LOAD
+        if not W: W = (x0 + len(rows[0]) + 3) // 4 * 4
         rows = ['.' * x0 + r for r in rows]; rows = [(r + '.' * W)[:W] for r in rows]
-        return ['.' * W] * 4 + rows + ['.' * W] * 2
+        return ['.' * W] * 2 + rows + ['.' * W] * 2
 
     out = []
-    for g, v in ((render(word([C, A, R, G, A, R], 64, 8)), 160), (render(word([G, U, A, R, D, A, R], 72, 7)), 176)):
+    (lw_text, lW, llw), (sw_text, sW, slw) = WORDS[lang]
+    for g, v in ((render(word(lw_text, lW, llw)), V_LOAD), (render(word(sw_text, sW, slw)), V_SAVE)):
         words = [sum(r[x+k] << (4*k) for k in range(4)) for r in g for x in range(0, len(r), 4)]
         out.append((VRAM_X, v, len(g[0]) // 4, 16, words))
     return out

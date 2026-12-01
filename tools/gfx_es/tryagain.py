@@ -126,8 +126,34 @@ G = {   # letter skeletons (stroke centres), box ~ w x 10
 }
 
 
+G.update({   # the letters the other PAL languages need
+ 'S': ([[(6, 0.8), (3.5, 0), (0.8, 0.8), (0.3, 2.6), (1.8, 4.2), (4.8, 5.4), (6.4, 7.2), (5.6, 9.2), (3, 9.9), (0.2, 9)]], 7, 10),
+ 'C': ([[(6.6, 0.8), (3.8, 0), (1.0, 1.0), (0, 4.8), (0.9, 8.6), (3.6, 9.9), (6.6, 9.0)]], 7, 10),
+ 'H': ([[(0.2, 0), (0, 5), (0.2, 9.8)], [(6.4, 0), (6.6, 5), (6.4, 9.8)], [(0.2, 4.8), (6.4, 4.8)]], 7, 10),
+ 'M': ([[(0, 9.8), (0.4, 0.2), (4, 6), (7.6, 0.2), (8, 9.8)]], 8, 10),
+ 'P': ([[(0.2, 9.8), (0, 4.8), (0.2, 0), (4.4, 0.2), (6.2, 1.6), (6, 3.6), (4.2, 5), (0.4, 5)]], 7, 10),
+ 'D': ([[(0.2, 0), (0, 5), (0.2, 9.8), (3.6, 9.8), (6.2, 8), (6.8, 5), (6, 1.8), (3.6, 0), (0.2, 0)]], 7, 10),
+ 'W': ([[(0, 0), (1.4, 9.6), (4, 3.8), (6.6, 9.6), (8, 0)]], 8, 10),
+ 'B': ([[(0.2, 9.8), (0, 5), (0.2, 0), (4.2, 0.2), (5.8, 1.6), (5.4, 3.8), (3.6, 4.8), (0.4, 4.8)],
+        [(3.6, 4.8), (6, 5.6), (6.4, 8), (4.6, 9.8), (0.2, 9.8)]], 7, 10),
+ 'F': ([[(6, 0.2), (0.4, 0), (0, 4.6), (0.2, 9.8)], [(0.2, 4.8), (4.6, 4.6)]], 6, 10),
+ 'K': ([[(0.2, 0), (0, 5), (0.2, 9.8)], [(6.2, 0), (0.6, 5.4)], [(2.4, 4.2), (6.6, 9.8)]], 7, 10),
+})
+ACCENTS = {'Ö': ('O', [[(2, 0.4), (2.1, 0.5)], [(5.2, 0.4), (5.3, 0.5)]]), 'É': ('E', [[(2.4, 1.2), (4.6, -0.4)]]),
+           'Ø': ('O', None)}
+
+
+def glyph(ch):
+    """(strokes, w, h) of a drawn letter; an accented one is its letter 3.4 lower with the accent strokes over it"""
+    if ch not in ACCENTS: return G[ch]
+    base, acc = ACCENTS[ch]; st, w, h = G[base]
+    if acc is None:   # Ø: the O crossed by a slash
+        return st + [[(w + 0.6, -0.4), (-0.6, h + 0.4)]], w, h
+    return [[(x, y + 3.4) for x, y in pl] for pl in st] + acc, w, h + 3.4
+
+
 def letter(ch, fam, seed, rot, dy, wid=3.7):
-    st, w, h = G[ch]; k = 1 if ch == 'E' else .85; st = [[(x, y*k) for x, y in pl] for pl in st]; h = round(10*k)
+    st, w, h = glyph(ch); k = 1 if ch in 'EÉ' else .85; st = [[(x, y*k) for x, y in pl] for pl in st]; h = round(h*k)
     return colour(render(st, w, h, rot, seed, wid), fam, seed, dy)
 
 
@@ -137,21 +163,72 @@ def key(page):
     return page_key(page, 128, PAGE_X, PAGE_Y, 184, 192, 56, 32)
 
 
-def build(page):
+# LINES[lang]: the two lines (the second may be empty), each a list of: None (a space), ('cut', letter, colour or None)
+# (A1 A2 G I N R T Y: the original letters, recoloured to colour), ('draw', letter, colour, seed, rotation, dy[, width])
+# (a drawn one, glyph()).  The words are the disc's own (the "Try again?" question of AREA06 and its translations).
+D = lambda ch, fam, seed, rot, dy, *w: ('draw', ch, fam, seed, rot, dy) + w
+C = lambda ch, fam=None: ('cut', ch, fam)
+LINES = {
+    1: ([C('R', 'red'), D('É', 'yellow', 31, -5, 0, 3.0), D('E', 'green', 33, 4, 1, 3.0), D('S', 'pink', 35, -6, 2, 3.0),
+         D('S', 'orange', 37, 5, 1, 3.0), C('A1', 'blue'), C('Y'), D('E', 'red', 39, 6, 1, 3.0), C('R', 'green')], []),
+    2: ([C('N'), D('O', 'orange', 41, 6, 2), D('C', 'pink', 43, -5, 1), D('H', 'blue', 45, 4, 2)],
+        [D('E', 'yellow', 47, -4, 2, 3.0), C('I'), C('N', 'red'), D('M', 'green', 49, 5, 2), C('A2'),
+         D('L', 'orange', 51, -6, 2)]),
+    3: ([D('P', 'pink', 53, -5, 1, 3.0), C('R', 'green'), D('O', 'orange', 55, 6, 2), D('V', 'blue', 57, -4, 1), C('A1')],
+        [D('D', 'yellow', 59, 5, 2, 3.0), C('I'), None, C('N'), D('U', 'pink', 61, -5, 2), D('O', 'green', 63, 7, 2),
+         D('V', 'red', 65, -4, 2), D('O', 'blue', 67, 5, 2)]),
+    4: ([D('O', 'orange', 69, 6, 1), D('P', 'pink', 71, -5, 1, 3.0), C('N', 'green'), C('I'), D('E', 'red', 73, 4, 1, 3.0),
+         D('U', 'yellow', 75, -6, 2), D('W', 'blue', 77, 5, 1)],
+        [D('P', 'green', 79, -4, 2, 3.0), C('R', 'red'), D('O', 'yellow', 81, 6, 2), D('B', 'pink', 83, -5, 2, 3.0),
+         D('E', 'orange', 85, 4, 2, 3.0), C('R'), D('E', 'blue', 87, -5, 2, 3.0), C('N')]),
+    6: ([C('T'), D('E', 'yellow', 89, 5, 1, 3.0), C('N', 'pink'), C('T', 'blue'), C('A1'), C('R', 'green')],
+        [D('D', 'orange', 91, -5, 2, 3.0), D('E', 'red', 93, 4, 2, 3.0), None, C('N'), D('O', 'pink', 95, -6, 2),
+         D('V', 'green', 97, 5, 2), D('O', 'blue', 99, -4, 2)]),
+    7: ([D('F', 'pink', 101, -5, 1, 3.0), D('Ö', 'green', 103, 6, 0, 3.0), C('R', 'red'), D('S', 'yellow', 105, -4, 2, 3.0),
+         D('Ö', 'blue', 107, 5, 0, 3.0), D('K', 'orange', 109, -6, 1)],
+        [C('I'), C('G'), D('E', 'pink', 111, 5, 2, 3.0), C('N')]),
+    8: ([D('P', 'yellow', 113, -5, 1, 3.0), C('R', 'pink'), D('Ø', 'green', 115, 6, 1, 2.4), D('V', 'blue', 117, -4, 1)],
+        [C('I'), C('G'), D('E', 'orange', 119, 5, 2, 3.0), C('N')]),
+}
+
+
+def _line(L, items):
+    out = []
+    for it in items:
+        if it is None: out.append(None)
+        elif it[0] == 'cut': out.append(recolour(L[it[1]], it[2]) if it[2] else L[it[1]])
+        else: out.append(letter(*it[1:]))
+    return out
+
+
+def build(page, lang=5):
     """page: the unpacked A10003 page (256x256 4bpp, 32768 bytes). Returns [(vram_x, vram_y, w_words, h, words)]."""
     px = lambda x, y: (page[y*128+(x >> 1)] >> (4*(x & 1))) & 15
     L = cut_letters(px); rc = recolour
-    line1 = [letter('V', 'pink', 3, -6, 1), letter('U', 'green', 7, 5, 2), letter('E', 'yellow', 11, -4, 1, 3.0),
-             letter('L', 'orange', 5, 7, 2), letter('V', 'blue', 9, 4, 1), letter('E', 'red', 13, -6, 2, 3.0), None,
-             rc(L['A1'], 'pink')]
-    line2 = [L['I'], L['N'], L['T'], letter('E', 'yellow', 21, 5, 2, 3.0), rc(L['N'], 'green'), rc(L['T'], 'pink'),
-             L['A2'], rc(L['R'], 'red'), letter('L', 'blue', 23, -5, 2), letter('O', 'orange', 29, 8, 2)]
-    r1, r2 = kern(line1), kern(line2, gap=1, DY=(0,))
+    if lang == 5:
+        line1 = [letter('V', 'pink', 3, -6, 1), letter('U', 'green', 7, 5, 2), letter('E', 'yellow', 11, -4, 1, 3.0),
+                 letter('L', 'orange', 5, 7, 2), letter('V', 'blue', 9, 4, 1), letter('E', 'red', 13, -6, 2, 3.0), None,
+                 rc(L['A1'], 'pink')]
+        line2 = [L['I'], L['N'], L['T'], letter('E', 'yellow', 21, 5, 2, 3.0), rc(L['N'], 'green'), rc(L['T'], 'pink'),
+                 L['A2'], rc(L['R'], 'red'), letter('L', 'blue', 23, -5, 2), letter('O', 'orange', 29, 8, 2)]
+    else:
+        line1, line2 = (_line(L, x) for x in LINES[lang])
+    r1 = kern(line1)
+    r2 = kern(line2, gap=1, DY=(0,)) if line2 else {}
     wd = lambda r: max(p[0] for p in r)+1
     top = lambda r: min(p[1] for p in r)
-    W = max(112, (max(wd(r1), wd(r2))+2+3)//4*4); H = 32
+    bot = lambda r: max(p[1] for p in r)
+    W = max(112, (max(wd(r1), wd(r2) if r2 else 0)+2+3)//4*4); H = 32
     g = [[0]*W for _ in range(H)]
-    for r, y0 in ((r1, 1 - top(r1)), (r2, 17 - top(r2))):
+    if not r2:   # one line: centred vertically
+        rows = [(r1, (H - (bot(r1) - top(r1) + 1))//2 - top(r1))]
+    elif lang == 5:
+        rows = [(r1, 1 - top(r1)), (r2, 17 - top(r2))]
+    else:        # two lines, the first one's accents allowed above its letters
+        y1 = 0 - top(r1); y2 = max(17, y1 + bot(r1) + 2) - top(r2)
+        if y2 + bot(r2) >= H: raise ValueError("TRY AGAIN does not fit %dx%d" % (W, H))
+        rows = [(r1, y1), (r2, y2)]
+    for r, y0 in rows:
         x0 = (W-wd(r))//2
         for (x, y), v in r.items():
             g[y+y0][x+x0] = v

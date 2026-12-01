@@ -272,29 +272,215 @@ def _soften(g):
     return out
 
 
-def image_v2(raw):
-    """version 2: the 108x34 grid of palette indices"""
+# the other letters the PAL languages need, in the logo's style: 9 = white rim, F = fill, S = shade (the letter's colour
+# family, FAM), 2 = a dark hole
+GRIDS = {
+    'E': ["99999999999",
+          "9FFFFFFFFS9",
+          "9FFFFFFFFS9",
+          "9FFFS999999",
+          "9FFFS9.....",
+          "9FFFS9999..",
+          "9FFFFFFFS9.",
+          "9FFFFFFFS9.",
+          "9FFFS9999..",
+          "9FFFS9.....",
+          "9FFFS999999",
+          "9FFFFFFFFS9",
+          "9FFFFFFFFS9",
+          "99999999999"],
+    'T': ["9999999999999",
+          "9FFFFFFFFFFS9",
+          "9FFFFFFFFFFS9",
+          "99999FFFS9999",
+          "....9FFFS9...",
+          "....9FFFS9...",
+          "....9FFFS9...",
+          "....9FFFS9...",
+          "....9FFFS9...",
+          "....9FFFS9...",
+          "....9FFFS9...",
+          "....9FFFS9...",
+          "....9FFFS9...",
+          "....99999...."],
+    'H': ["999999.999999",
+          "9FFFS9.9FFFS9",
+          "9FFFS9.9FFFS9",
+          "9FFFS9.9FFFS9",
+          "9FFFS9.9FFFS9",
+          "9FFFS999FFFS9",
+          "9FFFFFFFFFFS9",
+          "9FFFFFFFFFFS9",
+          "9FFFS999FFFS9",
+          "9FFFS9.9FFFS9",
+          "9FFFS9.9FFFS9",
+          "9FFFS9.9FFFS9",
+          "9FFFS9.9FFFS9",
+          "999999.999999"],
+    'M': ["999999...999999",
+          "9FFFS99.99FFFS9",
+          "9FFFFS999FFFFS9",
+          "9FFFFFS9FFFFFS9",
+          "9FFFFFFFFFFFFS9",
+          "9FFFS9FFF9FFFS9",
+          "9FFFS99F99FFFS9",
+          "9FFFS9.9.9FFFS9",
+          "9FFFS9...9FFFS9",
+          "9FFFS9...9FFFS9",
+          "9FFFS9...9FFFS9",
+          "9FFFS9...9FFFS9",
+          "9FFFS9...9FFFS9",
+          "999999...999999"],
+    'S': [".9999999999",
+          "9FFFFFFFFS9",
+          "9FFFFFFFFS9",
+          "9FFFS999999",
+          "9FFFS9.....",
+          "9FFFS9999..",
+          "9FFFFFFFS9.",
+          ".9FFFFFFFS9",
+          "..9999FFFS9",
+          ".....9FFFS9",
+          "999999FFFS9",
+          "9FFFFFFFFS9",
+          "9FFFFFFFS9.",
+          "999999999.."],
+    'c': ["..999999999",
+          ".9FFFFFFFS9",
+          "9FFFFFFFFS9",
+          "9FFFS99999.",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS99999.",
+          "9FFFFFFFFS9",
+          ".9FFFFFFFS9",
+          "..999999999"],
+    'L': ["999999.....",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS9.....",
+          "9FFFS999999",
+          "9FFFFFFFFS9",
+          "9FFFFFFFFS9",
+          "99999999999"],
+    'I': ["999999"] + ["9FFFS9"] * 12 + ["999999"],
+    'N': ["999999.999999"] + [r for r in ("9FFFFS99FFFS9", "9FFFFFS9FFFS9", "9FFFFFFSFFFS9", "9FFFSFFFFFFS9",
+                                          "9FFFS9FFFFFS9", "9FFFS99FFFFS9") for _ in (0, 1)] + ["999999.999999"],
+    'Æ': ["..99999999999999",
+          ".9FFFFFFFFFFFFS9",
+          "9FFFFFFFFFFFFFS9",
+          "9FFFS22FFFS99999",
+          "9FFFS22FFFS9....",
+          "9FFFS22FFFS9999.",
+          "9FFFFFFFFFFFFS9.",
+          "9FFFFFFFFFFFFS9.",
+          "9FFFS99FFFS9999.",
+          "9FFFS99FFFS9....",
+          "9FFFS99FFFS99999",
+          "9FFFS99FFFFFFFS9",
+          "9FFFS99FFFFFFFS9",
+          "9999999999999999"],
+    'dots': [".99..99.", "9FS99FS9", "9SS99SS9", ".99..99."],
+}
+FAM = {'red': (8, 12), 'yellow': (5, 4), 'orange': (4, 5), 'green': (6, 15), 'blue': (7, 14), 'pink': (1, 9)}
+
+# WORDS[lang]: the letters of the arch, left to right: (letter, colour) where letter is a cut one (O A D N G: kept as
+# they are when colour is None, else re-shaded with _shade), a GRIDS one, 'C' / 'R' (Spanish C_GRID / R_GRID, own
+# colours; a C after the first letter is GRIDS 'c'), 'Ä' (the cut A with GRIDS dots over it) or ' ' (a gap); N is the cut one only in Spanish (it reads as a V elsewhere).  The words are the
+# disc's own (the memory card's "loading data" messages).
+WORDS = {
+    1: [('C', None), ('H', 'yellow'), ('A', None), ('R', None), ('G', None), ('E', 'pink'), ('M', 'orange'),
+        ('E', 'red'), ('N', 'yellow'), ('T', 'blue')],                                              # CHARGEMENT
+    2: [('L', 'pink'), ('A', None), ('D', None), ('E', 'red'), ('N', 'yellow')],                     # LADEN
+    3: [('C', None), ('A', 'yellow'), ('R', None), ('I', 'orange'), ('C', 'green'), ('A', None), ('M', 'pink'),
+        ('E', 'orange'), ('N', 'blue'), ('T', 'red'), ('O', None)],                              # CARICAMENTO
+    4: [('I', 'yellow'), ('N', 'red'), ('L', 'pink'), ('A', None), ('D', None), ('E', 'orange'), ('N', 'yellow')],   # INLADEN
+    6: [('A', 'pink'), (' ', None), ('C', 'red'), ('A', 'yellow'), ('R', None), ('R', None), ('E', 'orange'),
+        ('G', None), ('A', None), ('R', None)],                                                 # A CARREGAR
+    7: [('H', 'red'), ('Ä', None), ('M', 'yellow'), ('T', 'pink'), ('A', 'blue'), ('R', None)],           # HÄMTAR
+    8: [('I', 'yellow'), ('N', 'red'), ('D', None), ('L', 'pink'), ('Æ', 'green'), ('S', 'red'), ('E', 'yellow'),
+        ('R', None)],                                                                           # INDLÆSER
+}
+
+
+def _arch(n):
+    """the arch of n letters: the Spanish one (11, 6, 2, 0, 0, 2, 6, 11) for 8, the same curve for any n"""
+    if n == 8: return [11, 6, 2, 0, 0, 2, 6, 11]
+    c = (n - 1) / 2
+    return [int(11 * (i - c) ** 2 / (c * c) + 0.5) if c else 0 for i in range(n)]
+
+
+def _fill(rows, fam):
+    f, s = FAM[fam]
+    return {(x, y): (f if ch == 'F' else s if ch == 'S' else int(ch, 16)) for y, r in enumerate(rows)
+            for x, ch in enumerate(r) if ch != '.'}
+
+
+def _word(L, lang):
+    """[(map, extra gap before it, own y offset or None)] for WORDS[lang]"""
+    out = []; gap = 0
+    for ch, col in WORDS[lang]:
+        if ch == ' ': gap += 6; continue
+        if ch == 'C' and not out and not gap: m = _grid(C_GRID)
+        elif ch == 'C': m = _fill(GRIDS['c'], col or 'red'); ch = 'c'
+        elif ch == 'R': m = _grid(R_GRID)
+        elif ch in GRIDS: m = _fill(GRIDS[ch], col or 'yellow')
+        elif ch == 'Ä':
+            a = L['A']; d = _fill(GRIDS['dots'], 'blue')
+            wa = max(p[0] for p in a) + 1; wd = max(p[0] for p in d) + 1
+            m = {(x, y + 5): v for (x, y), v in a.items()}
+            m.update({(x + (wa - wd) // 2, y): v for (x, y), v in d.items()})
+        else:
+            m = L[ch]
+            if col: m = _shade(m, *FAM[col])
+        out.append((m, gap, -7 if ch == 'C' else None)); gap = 0
+    return out
+
+
+def image_v2(raw, lang=5):
+    """version 2: the grid of palette indices (108x34 for Spanish)"""
     L = _letters(raw)
-    row = [_grid(C_GRID), {p: (5 if v in (6, 15) else v) for p, v in L['A'].items()}, _grid(R_GRID), L['G'],
-           _shade(L['A'], 1, 9), L['N'], L['D'], L['O']]
-    arc = [11, 6, 2, 0, 0, 2, 6, 11]
-    gap, W, H, top, cbase = -3, 180, 60, 4, -7
+    if lang == 5:
+        items = [(m, 0, -7 if i == 0 else None) for i, m in enumerate(
+            [_grid(C_GRID), {p: (5 if v in (6, 15) else v) for p, v in L['A'].items()}, _grid(R_GRID), L['G'],
+             _shade(L['A'], 1, 9), L['N'], L['D'], L['O']])]
+    else:
+        items = _word(L, lang)
+    arc = _arch(len(items))
+    gap, top = (-3 if lang == 5 else -2), 4
     wd = lambda m: max(p[0] for p in m) + 1
     ht = lambda m: max(p[1] for p in m) + 1
-    hmax = max(ht(m) for m in row[1:])
-    x = (W - (sum(wd(m) for m in row) + gap*7))//2; its = []
-    for i, (m, a) in enumerate(zip(row, arc)):
-        its.append((m, x, top + a + (cbase if i == 0 else hmax - ht(m)))); x += wd(m) + gap
+    hmax = max(ht(m) for m, g, dy in items if dy is None)
+    W, H = (180, 60) if lang == 5 else (4 + sum(wd(m) + g + gap for m, g, dy in items) + 40, 70)
+    x = (W - (sum(wd(m) + g for m, g, dy in items) + gap*(len(items)-1)))//2; its = []
+    for (m, g, dy), a in zip(items, arc):
+        x += g
+        its.append((m, x, top + a + (dy if dy is not None else hmax - ht(m)))); x += wd(m) + gap
     g = _soften(_render(its[::-1], W, H))
     xs = [x for r in g for x, v in enumerate(r) if v]; ys = [y for y, r in enumerate(g) if any(r)]
     x0, y0 = min(xs), min(ys)
-    if max(xs) - x0 + 1 > OUT_W2 or max(ys) - y0 + 1 > OUT_H2:
-        raise ValueError("CARGANDO does not fit %dx%d" % (OUT_W2, OUT_H2))
-    return [[g[y0+y][x0+x] if y0+y < H and x0+x < W else 0 for x in range(OUT_W2)] for y in range(OUT_H2)]
+    w, h = max(xs) - x0 + 1, max(ys) - y0 + 1
+    if lang == 5:
+        if w > OUT_W2 or h > OUT_H2:
+            raise ValueError("CARGANDO does not fit %dx%d" % (OUT_W2, OUT_H2))
+        w, h = OUT_W2, OUT_H2
+    else:
+        w = (w + 3) // 4 * 4
+    return [[g[y0+y][x0+x] if y0+y < H and x0+x < W else 0 for x in range(w)] for y in range(h)]
 
 
-def image(raw):
-    return image_v2(raw) if VERSION == 2 else image_v1(raw)
+def image(raw, lang=5):
+    return image_v2(raw, lang) if VERSION == 2 else image_v1(raw)
 
 
 def key(raw):
@@ -303,10 +489,11 @@ def key(raw):
     return page_key(raw, 128, 0, 0, 0, 0, 256, 72)
 
 
-def build(raw):
-    g = image(raw)
+def build(raw, lang=5):
+    g = image(raw, lang)
+    w, h = len(g[0]), len(g)
     words = []
     for r in g:
-        for x in range(0, OUT_W, 4):
+        for x in range(0, w, 4):
             words.append(r[x] | r[x+1] << 4 | r[x+2] << 8 | r[x+3] << 12)
-    return [(VRAM_X, VRAM_Y, OUT_W//4, OUT_H, words)]
+    return [(VRAM_X, VRAM_Y, w//4, h, words)]
