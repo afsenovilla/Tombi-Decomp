@@ -51,6 +51,8 @@ RUNS = [
      {1800: ("panel-detail", "panel", (1240, 1080))}),
     ("panel-items", "0", "1", WIDE + ["--second-screen", "--panel-size", "1240x1080"] + UNLOCK + ["--panel-input", "1700:tabr,1720:tabr,1740:tabr"], WALK, True,
      {1800: ("panel-items", "panel", (1240, 1080))}),
+    ("panel-status", "0", "1", WIDE + ["--second-screen", "--panel-size", "1240x1080"] + UNLOCK, WALK, True,
+     {1800: ("panel-status", "panel", (1240, 1080))}),
     ("tr-talk-disc", None, None, DISC_ES, NEW_GAME, False, {1300: ("tr-talk-disc", "frame", F43)}),
     ("tr-talk-new", None, None, ES, NEW_GAME, False, {1300: ("tr-talk-new", "frame", F43)}),
     ("tr-load-disc", None, None, DISC_ES, LOAD, False, {1200: ("tr-load-disc", "frame", F43)}),

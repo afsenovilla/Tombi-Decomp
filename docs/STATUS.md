@@ -16,6 +16,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   track / hide, items, status, finger scrolling), how to turn it on (Android first, 3DS, the PC switch), the event
   page and the items tab (`tools/site_shots.py` runs `panel`, `panel-detail`, `panel-items`). The menu has 11 / 12
   entries: to keep one row, "Nintendo 3DS" is "3DS" and the Spanish "Antes y después" is "Mejoras".
+  The panel pictures show the Status tab first (the user: not only the events); it is shot with every event
+  unlocked, so "Next goal" reads "Nothing in progress" and the place line's "..." cut (open bug) is not in it.
+  The redrawn Spanish sprites are shown as sprites, old -> new (the user: no screenshots for these): `run_assets`
+  reads them from the raw VRAM (`--dump-vram` + `PORT_VRAM_RAW`) with their palette; VUELVE A INTENTARLO comes from
+  `tools/gfx_es` (it is only in VRAM on the game over screen). The Tools page was removed (the user).
 - **The panel's map tab (the user, 2026-12-01).** It is gone on the 3DS and he is thinking of removing it on the Thor
   too ("it is drawn as you appear on the map and sometimes you appear from above: useless"); its zoom buttons should
   not carry L1 / R1. Not decided, nothing changed in the panel. The website and the README no longer mention or show

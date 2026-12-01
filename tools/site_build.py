@@ -128,7 +128,7 @@ def page_home():
 <p class="lead">{T("On dual-screen Android handhelds and on the Nintendo 3DS the second screen is a touch panel drawn with the game's own graphics: vitality, the event list with where each one is, and your items. The top screen keeps the game with nothing over it.",
                    "En las consolas Android de dos pantallas y en Nintendo 3DS la segunda pantalla es un panel táctil dibujado con los gráficos del propio juego: vitalidad, la lista de eventos con el lugar de cada uno y tus objetos. La pantalla superior muestra el juego sin nada encima.")}</p>
 <p><a href="second-screen.html">{T("More about the second screen", "Más sobre la segunda pantalla")}</a></p></div>
-{shot("panel", T("The panel's event list", "La lista de eventos del panel"), both=True)}</div></section>
+{shot("panel-status", T("The panel's status tab", "La pestaña de estado del panel"), both=True)}</div></section>
 
 <section><h2>{T("Around the world of Tombi!", "Por el mundo de Tombi!")}</h2>
 <p class="lead">{T("Straight from the port at 16:9.", "Directamente del port a 16:9.")}</p>
@@ -332,7 +332,7 @@ def page_screens():
 <li>{T("<b>Nintendo 3DS</b>: the bottom screen is always the panel. <a href='3ds.html'>The 3DS version</a>", "<b>Nintendo 3DS</b>: la pantalla inferior es siempre el panel. <a href='3ds.html'>La versión de 3DS</a>")}</li>
 <li>{T("<b>PC</b>: the command-line switch <code>--second-screen</code> opens the panel in a window of its own.", "<b>PC</b>: la opción de línea de comandos <code>--second-screen</code> abre el panel en una ventana propia.")}</li></ul></div>
 <div class="device">{shot("hero", T("Top screen: the game", "Pantalla superior: el juego"))}
-{shot("panel", T("Bottom screen: the panel", "Pantalla inferior: el panel"), both=True, cls="bottom")}</div></div></section>
+{shot("panel-status", T("Bottom screen: the panel", "Pantalla inferior: el panel"), both=True, cls="bottom")}</div></div></section>
 <section><h2>{T("What the panel does", "Qué hace el panel")}</h2>
 {cards([
  (T("Every event at a glance", "Todos los eventos de un vistazo"),
@@ -348,13 +348,16 @@ def page_screens():
   T("Look at your items, sort them, and use or equip one with a tap while the game goes on.",
     "Mira tus objetos, ordénalos, y usa o equipa uno con un toque mientras el juego sigue."), ""),
  (T("Status", "Estado"),
-  T("Vitality, AP, lives, events completed, play time and your next goal.",
-    "Vitalidad, AP, vidas, eventos completados, tiempo de juego y tu próximo objetivo."), ""),
+  T("Vitality, AP, lives, what Tombi has equipped, events completed, play time and your next goal.",
+    "Vitalidad, AP, vidas, lo que Tombi lleva equipado, eventos completados, tiempo de juego y tu próximo objetivo."), ""),
  (T("Made for fingers", "Hecho para el dedo"),
   T("Lists scroll under your finger and glide when you let go; buttons work too.",
     "Las listas se desplazan bajo el dedo y siguen deslizándose al soltar; los botones también funcionan."), "")], "three")}
-<div class="pair" style="max-width:none;margin-top:18px">{shot("panel-detail", T("An event's page (the line of keys only shows on PC)", "La página de un evento (la línea de teclas solo sale en PC)"), both=True)}
-{shot("panel-items", T("The items tab", "La pestaña de objetos"), both=True)}</div></section>"""
+<h3 style="margin-top:26px">{T("Its tabs", "Sus pestañas")}</h3>
+<div class="pair" style="max-width:none">{shot("panel-status", T("Status: vitality, lives, AP, what you wear, progress and your next goal", "Estado: vitalidad, vidas, AP, lo que llevas puesto, progreso y tu próximo objetivo"), both=True)}
+{shot("panel", T("Events: the list, here the completed ones", "Eventos: la lista, aquí los completados"), both=True)}
+{shot("panel-detail", T("An event's page: where and who (the line of keys only shows on PC)", "La página de un evento: dónde y quién (la línea de teclas solo sale en PC)"), both=True)}
+{shot("panel-items", T("Items: look, sort, use and equip", "Objetos: mirar, ordenar, usar y equipar"), both=True)}</div></section>"""
 
 
 def page_controls():
