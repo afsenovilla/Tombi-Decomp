@@ -265,7 +265,7 @@ def summary_lines(res, cov, ovl, tot, matching):
 
 
 def update_readme(summary):
-    path = N("README.md")
+    path = N("docs/DECOMP.md")
     a, b = "<!-- progress:start -->", "<!-- progress:end -->"
     t = open(path).read()
     if a not in t: return

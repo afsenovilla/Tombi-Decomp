@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **README split (2026-12-01).** README.md is now the players' page (website link, downloads per system, what the
+  port adds, the 3DS section, the decomp.dev shields; 128 lines, was 584). Everything else moved unchanged to
+  docs/DECOMP.md (per-part progress blocks, versions, build, matching, target files, tools, releases), links made
+  relative to docs/. `tools/progress.py` and `tools/progress_jp.py` now write their blocks there; `jp-sweep.yml` adds
+  the file. Checked: every relative link of both files exists; both generators ran here on the new file (PAL and JP;
+  the USA report is not built in this container). Not run: the jp-sweep and report workflows.
 - **Players' website (2026-12-01; the user's goal: a project as polished as GSRecomp and its site).** Static site in
   English and Spanish (es/), look "A / jungle" chosen by the user out of three mockups: home, getting started,
   features (each option with its launcher path), controls, Nintendo 3DS, translation & tools, what's new (release
@@ -13,8 +19,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   decision: the one exception to "no screenshots in the repo"). docs/AGENT_GUIDE.md section 7 has how to rebuild and
   publish. Checked: every local link and picture (`site_build.py --check`), all 18 pages rendered in Chromium at 1280
   px with no script errors, no horizontal overflow at 390 px, the release notes and download links filled from the
-  live API. Not checked: on a real phone. Open, in this order (agreed plan): the README split (players first, the
-  decompilation detail moved to docs/), release notes by sections in `tools/release_notes.py` (today a commit list
+  live API. Not checked: on a real phone. Open, in this order (agreed plan): release notes by sections in `tools/release_notes.py` (today a commit list
   with "[skip ci]" and "Readability:" lines), the repo's description / topics / website link. Spanish captions of
   four gallery places use the debug-select names (Aldea de los Enanos en flor, Embarcadero Baco, Bosque de Setas,
   Castillo de Hierro): to confirm with the user against the improved translation.

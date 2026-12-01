@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """README block for the Japanese release (SLPS-01144) and the demo builds: byte-matching progress per program from
 build/<ver>/report.json (tools/build_report.py --version <ver>). Rewrites the text between
-<!-- jp-progress:start --> and <!-- jp-progress:end --> in README.md (the release) or, with --version slpm80165 /
+<!-- jp-progress:start --> and <!-- jp-progress:end --> in docs/DECOMP.md (the release) or, with --version slpm80165 /
 beta980203 / pcpx96084 / scus94236, between <!-- <ver>-progress:start --> and <!-- <ver>-progress:end -->.
 
   python3 tools/progress_jp.py [--version slps01144|slpm80165|beta980203|pcpx96084|scus94236]"""
@@ -14,7 +14,7 @@ from collections import OrderedDict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from versions import version_arg
-README = os.path.join(ROOT, "README.md")
+README = os.path.join(ROOT, "docs", "DECOMP.md")
 LABEL = {"slps01144": "SLPS_011.44: engine", "x00": "X00.BIN: shared object code", "slpm80165": "SLPM_801.65: boot exe",
          "beta980203": "SLPS_011.44 (beta): boot exe", "tomba": "TOMBA.EXE: whole demo",
          "scus94236": "SCUS_942.36: engine"}
@@ -71,7 +71,7 @@ def main():
     new = "<!-- %s-progress:start -->\n" % marker + block(r, ver) + "\n<!-- %s-progress:end -->" % marker
     s2, n = re.subn(r"<!-- %s-progress:start -->.*?<!-- %s-progress:end -->" % (marker, marker), lambda _: new, s, flags=re.S)
     if not n:
-        sys.exit("README.md has no %s-progress markers" % marker)
+        sys.exit("docs/DECOMP.md has no %s-progress markers" % marker)
     open(README, "w", encoding="utf-8").write(s2)
     print(block(r, ver).splitlines()[0])
 
