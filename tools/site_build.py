@@ -126,7 +126,7 @@ def page_home():
 <section><div class="two"><div><h2>{T("Two screens", "Dos pantallas")}</h2>
 <p class="lead">{T("On dual-screen Android handhelds and on the Nintendo 3DS the second screen is a touch panel drawn with the game's own graphics: vitality, the event list with where each one is, and your items. The top screen keeps the game with nothing over it.",
                    "En las consolas Android de dos pantallas y en Nintendo 3DS la segunda pantalla es un panel táctil dibujado con los gráficos del propio juego: vitalidad, la lista de eventos con el lugar de cada uno y tus objetos. La pantalla superior muestra el juego sin nada encima.")}</p>
-<p><a href="3ds.html">{T("More about the Nintendo 3DS version", "Más sobre la versión de Nintendo 3DS")}</a></p></div>
+<p><a href="features.html#screens">{T("More about the second screen", "Más sobre la segunda pantalla")}</a></p></div>
 {shot("panel", T("The panel's event list", "La lista de eventos del panel"), both=True)}</div></section>
 
 <section><h2>{T("Around the world of Tombi!", "Por el mundo de Tombi!")}</h2>
