@@ -676,7 +676,7 @@ def render(slug, title, body):
 <link rel="alternate" hreflang="{T('es', 'en')}" href="{other}"><link rel="icon" href="{PRE}logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{PRE}site.css"></head><body>
+<link rel="stylesheet" href="{PRE}site.css?v={STAMP}"></head><body>
 <a class="skip" href="#main">{T("Skip to the content", "Saltar al contenido")}</a>
 <header><div class="wrap"><nav aria-label="{T('Pages', 'Páginas')}">{nav}</nav>
 <a class="lang" href="{other}" lang="{T('es', 'en')}">{T("Español", "English")}</a></div></header>
@@ -685,7 +685,7 @@ def render(slug, title, body):
 "Un proyecto gratuito y sin ánimo de lucro hecho por un aficionado. Tombi! / Tomba! es © Whoopee Camp / Sony Computer Entertainment. Aquí no se distribuye ningún dato del juego: necesitas tu propia copia.")}</p>
 <p>{T("AI tools helped build parts of this project.", "Partes de este proyecto se han hecho con ayuda de herramientas de IA.")} · <a href="{REPO}">GitHub</a> ·
 {T("Source code under the MIT licence", "Código fuente con licencia MIT")}</p></div></footer>
-<script src="{PRE}site.js" defer></script></body></html>
+<script src="{PRE}site.js?v={STAMP}" defer></script></body></html>
 """
 
 
@@ -699,7 +699,7 @@ def check(out):
             for ref in re.findall(r'(?:href|src)="([^"#]+)(?:#[^"]*)?"', t) + re.findall(r"href='([^'#]+)'", t):
                 if re.match(r"https?:", ref):
                     continue
-                if not os.path.exists(os.path.normpath(os.path.join(d, ref))):
+                if not os.path.exists(os.path.normpath(os.path.join(d, ref.split("?")[0]))):
                     print(f"BROKEN {os.path.relpath(os.path.join(d, f), out)}: {ref}")
                     bad += 1
     print("links and pictures: OK" if not bad else f"{bad} broken")
@@ -707,13 +707,17 @@ def check(out):
 
 
 def main():
-    global LANG, PRE, VERSION
+    global LANG, PRE, VERSION, STAMP
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "site"))
     ap.add_argument("--version", default=open(os.path.join(ROOT, "VERSION")).read().strip())
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     VERSION = a.version
+    # the stylesheet's and the script's address changes with their content: a browser never pairs a new page with
+    # the old files it has cached
+    import hashlib
+    STAMP = hashlib.sha1(b"".join(open(os.path.join(ROOT, "site", f), "rb").read() for f in ("site.css", "site.js"))).hexdigest()[:8]
     os.makedirs(os.path.join(a.out, "es"), exist_ok=True)
     for f in ("site.css", "site.js"):
         shutil.copy(os.path.join(ROOT, "site", f), a.out)
