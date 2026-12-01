@@ -707,13 +707,12 @@ def _ae(L):
 
 
 def _a_dots(L, fam=None):
-    """Ä: the cut A with two square dots of its own colour over it (3x3, no rim), clear of the apex"""
-    a = L['A']; fam = fam or _family(a) or 'green'
-    if fam != _family(a): a = _shade(a, *FAM[fam])
-    wa = max(p[0] for p in a) + 1
-    dots = {(x, y) for x0 in ((wa - 10) // 2, (wa - 10) // 2 + 7) for x in range(x0, x0 + 3) for y in range(3)}
-    m = {(x, y + 5): v for (x, y), v in a.items()}
-    m.update({p: FAM[fam][0] for p in dots})          # plain dots (a rim would make them eyes)
+    """Ä: the cut A with the two rimmed dots (GRIDS 'dots', blue) over its left side, the right one a pixel higher"""
+    a = L['A']
+    if fam and fam != _family(a): a = _shade(a, *FAM[fam])
+    d = _fill(GRIDS['dots'], 'blue')
+    m = {(x + 1, y + 6): v for (x, y), v in a.items()}
+    m.update({(x, y + (1 if x < 4 else 0)): v for (x, y), v in d.items()})
     return m
 
 
