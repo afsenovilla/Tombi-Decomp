@@ -71,6 +71,7 @@ def _letters(raw):
         'D': grab((60, 45), lambda p: near(p, {7, 14}) < near(p, {6, 15})),
         'N': grab((80, 45)),
         'G': grab((93, 47)),
+        'NC': grab((36, 9)), 'OC': grab((51, 14)), 'I': grab((70, 36)), 'L': grab((15, 42)), 'W': grab((58, 12)),
     }
 
 
@@ -546,23 +547,45 @@ GRIDS = {
 }
 FAM = {'red': (8, 12), 'yellow': (5, 4), 'orange': (4, 5), 'green': (6, 15), 'blue': (7, 14), 'pink': (1, 9)}
 
-# WORDS[lang]: the letters of the arch, left to right: (letter, colour) where letter is a cut one (O A D N G: kept as
-# they are when colour is None, else re-shaded with _shade), a GRIDS one, 'C' / 'R' (Spanish C_GRID / R_GRID, own
-# colours; a C after the first letter is GRIDS 'c'), 'Ä' (the cut A with GRIDS dots over it) or ' ' (a gap).  The words are the
-# disc's own (the memory card's "loading data" messages).
+# The other languages' words, letter by letter: (letter, colour family or None, turn in degrees (positive =
+# clockwise), dx, dy).
+#   cut from the disc: A D G N (small n) O (CARGANDO's), NC (NOW's capital N), OC (NOW's O), I L W (LOADING's);
+#   'C' the big C (C_GRID), 'c' the same C smaller, 'R' R_GRID; the others are LGRIDS, drawn with the R's stroke.
+#   colour None keeps the letter's own colours; two letters side by side never share a colour (_fix_colours).
+#   The words are the disc's own (the memory card's "loading data" messages).
 WORDS = {
-    1: [('C', None), ('H', 'yellow'), ('A', None), ('R', None), ('G', None), ('E', 'pink'), ('M', 'orange'),
-        ('E', 'red'), ('N', None), ('T', 'blue')],                                              # CHARGEMENT
-    2: [('L', 'pink'), ('A', None), ('D', None), ('E', 'red'), ('N', None)],                     # LADEN
-    3: [('C', None), ('A', 'yellow'), ('R', None), ('I', 'orange'), ('C', 'green'), ('A', None), ('M', 'pink'),
-        ('E', 'orange'), ('N', None), ('T', 'red'), ('O', None)],                              # CARICAMENTO
-    4: [('I', 'yellow'), ('N', None), ('L', 'pink'), ('A', None), ('D', None), ('E', 'orange'), ('N', None)],   # INLADEN
-    6: [('A', 'pink'), (' ', None), ('C', 'red'), ('A', 'yellow'), ('R', None), ('R', None), ('E', 'orange'),
-        ('G', None), ('A', None), ('R', None)],                                                 # A CARREGAR
-    7: [('H', 'red'), ('Ä', None), ('M', 'yellow'), ('T', 'pink'), ('A', 'blue'), ('R', None)],           # HÄMTAR
-    8: [('I', 'yellow'), ('N', None), ('D', None), ('L', 'pink'), ('Æ', 'green'), ('S', 'red'), ('E', 'yellow'),
-        ('R', None)],                                                                           # INDLÆSER
+    1: [('C', None, 0, 0, 0), ('H', 'yellow', 6, 0, 0), ('A', None, 0, 0, 0), ('R', None, 0, 0, 0), ('G', None, 0, 0, 0),
+        ('E', 'pink', -7, 0, 0), ('M', 'orange', 5, 0, 0), ('E', 'red', -6, 0, 0), ('N', None, 0, 0, 0),
+        ('T', 'blue', 9, -6, 0)],                                                               # CHARGEMENT
+    2: [('L', None, 0, 0, -5), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0), ('E', 'red', 7, 0, 0), ('N', None, 0, 0, 0)],   # LADEN
+    3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', None, 0, 0, 0), ('c', 'green', 6, 0, 0),
+        ('A', None, 0, 0, 0), ('M', 'pink', -6, 0, 0), ('E', 'orange', 7, 0, 0), ('N', None, 0, 0, 0),
+        ('T', 'red', -7, 0, 0), ('OC', None, 0, 0, 0)],                                          # CARICAMENTO
+    4: [('I', None, -45, 0, 0), ('N', None, 0, 0, 0), ('L', None, 0, 0, 0), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0),
+        ('E', 'pink', -10, 0, 0), ('N', None, 0, 0, 0)],                                          # INLADEN
+    6: [('A', 'pink', 0, 0, 0), (' ', None, 0, 0, 0), ('c', 'red', -6, 0, 0), ('A', 'yellow', 0, 0, 0),
+        ('R', None, -7, 0, 0), ('R', 'green', 4, 0, 0), ('E', 'orange', -6, 0, 0), ('G', None, 0, 0, 0),
+        ('A', 'yellow', 0, 0, 0), ('R', 'red', 8, 0, 0)],                                        # A CARREGAR
+    7: [('H', 'red', 6, 0, 0), ('Ä', None, 0, 0, 0), ('M', 'yellow', -6, 0, 0), ('T', 'pink', 7, 0, 0),
+        ('A', 'blue', 0, 0, 0), ('R', 'green', 0, 0, 0)],                                        # HÄMTAR
+    8: [('I', None, 0, 0, 0), ('N', None, 0, 0, 0), ('D', None, 0, 0, 0), ('L', None, 0, 0, 0), ('Æ', None, 0, 0, 0),
+        ('S', 'red', -7, 0, 0), ('E', 'yellow', 6, 0, 0), ('R', None, 0, 0, 0)],                 # INDLÆSER
 }
+
+# letters drawn with the R's stroke (R_GRID: 9 white rim, F fill, S shade on the right, 2 the holes)
+LGRIDS = {
+    'E': ["9999999999.", "9FFFFFFFFS9", "9FFFFFFFFS9", "9FFFS999999", "9FFFS9.....", "9FFFFFFFS9.", "9FFFFFFFS9.",
+          "9FFFS9999..", "9FFFS9.....", "9FFFS9.....", "9FFFS999999", "9FFFFFFFFS9", "9FFFFFFFFS9", "99999999999"],
+    'T': ["9999999999999", "9FFFFFFFFFFS9", "9FFFFFFFFFFS9", "99999FFFS9999"] + ["....9FFFS9..."] * 9 + ["....99999...."],
+    'H': ["999999.999999"] + ["9FFFS9.9FFFS9"] * 4 + ["9FFFS999FFFS9", "9FFFFFFFFFFS9", "9FFFFFFFFFFS9", "9FFFS999FFFS9"]
+         + ["9FFFS9.9FFFS9"] * 4 + ["999999.999999"],
+    'M': ["9999.....9999", "9FFS9...9FFS9", "9FFFS9.9FFFS9", "9FFFFS9FFFFS9", "9FFFFFFFFFFS9", "9FFS9FFF9FFS9",
+          "9FFS99F99FFS9", "9FFS9.9.9FFS9"] + ["9FFS9...9FFS9"] * 5 + ["99999...99999"],
+    'S': [".999999999.", "9FFFFFFFFS9", "9FFFFFFFFS9", "9FFFS99999.", "9FFFS9.....", "9FFFFFFFS9.", ".9FFFFFFFS9",
+          "..99999FFS9", ".....9FFFS9", "999999FFFS9", "9FFFFFFFFS9", "9FFFFFFFS9.", ".99999999.."],
+}
+FAMS = ['red', 'yellow', 'orange', 'green', 'blue', 'pink']
+FAM_OF = {8: 'red', 5: 'yellow', 4: 'orange', 6: 'green', 7: 'blue', 1: 'pink'}
 
 
 def _arch(n):
@@ -578,63 +601,110 @@ def _fill(rows, fam):
             for x, ch in enumerate(r) if ch != '.'}
 
 
-def _dance(m, deg, wob, fill, shd):
-    """a drawn letter made to dance like the logo's: its silhouette wobbled (each row shifted by a smooth sine), rotated
-    deg degrees (supersampled), then shaded again: white rim outside, shade on the right edge and round the holes"""
-    from PIL import Image
+def _norm(m):
+    x0 = min(p[0] for p in m); y0 = min(p[1] for p in m)
+    return {(x-x0, y-y0): v for (x, y), v in m.items()}
+
+
+def _turn(m, deg):
+    """a coloured letter turned deg degrees (nearest pixel of a 4x supersampled grid, majority colour), its own
+    colours kept"""
+    if not deg: return m
     import math
-    k = 8
-    W0 = max(x for x, y in m) + 1; H0 = max(y for x, y in m) + 1; pad = 6
-    sz = ((W0 + 2*pad) * k, (H0 + 2*pad) * k)
-    ib = Image.new('L', sz, 0); ih = Image.new('L', sz, 0); pb = ib.load(); ph = ih.load()
-    for (x, y), v in m.items():
-        for j in range(k):
-            yy = y * k + j
-            sx = int(round(wob * k * math.sin(yy / (H0 * k) * math.pi * 1.3 + deg)))
-            for i in range(k):
-                p = ((x + pad) * k + i + sx, (y + pad) * k + j)
-                if v == 2: ph[p] = 255
-                else: pb[p] = 255
-    ib = ib.rotate(deg, Image.BICUBIC); ih = ih.rotate(deg, Image.BICUBIC)
-    w1, h1 = sz[0] // k, sz[1] // k
-    sb = ib.resize((w1, h1), Image.BOX); sh = ih.resize((w1, h1), Image.BOX)
-    body = {(x, y) for y in range(h1) for x in range(w1) if sb.getpixel((x, y)) >= 128}
-    holes = {(x, y) for y in range(h1) for x in range(w1) if sh.getpixel((x, y)) >= 128 and (x, y) not in body}
-    body = _despike(body)
-    r = _colour(body, holes, fill, shd)
-    x0 = min(p[0] for p in r); y0 = min(p[1] for p in r)
-    return {(x-x0, y-y0): v for (x, y), v in r.items()}
+    a = math.radians(deg); ca, sa = math.cos(a), math.sin(a)
+    W = max(x for x, y in m) + 1; H = max(y for x, y in m) + 1; cx, cy = W / 2, H / 2
+    R = int(max(W, H) * 0.8) + 2; out = {}
+    for y in range(-R, R + int(cy) + 2):
+        for x in range(-R, R + int(cx) + 2):
+            votes = {}
+            for i in range(4):
+                for j in range(4):
+                    px, py = x + (i + .5) / 4 - cx, y + (j + .5) / 4 - cy
+                    sx, sy = px * ca + py * sa + cx, -px * sa + py * ca + cy
+                    v = m.get((int(math.floor(sx)), int(math.floor(sy))))
+                    if v is not None: votes[v] = votes.get(v, 0) + 1
+            if sum(votes.values()) >= 8: out[(x, y)] = max(votes, key=lambda k: (votes[k], -k))
+    return _norm(out)
+
+
+def _family(m):
+    cnt = {}
+    for v in m.values():
+        if v in FAM_OF: cnt[v] = cnt.get(v, 0) + 1
+    return FAM_OF[max(cnt, key=cnt.get)] if cnt else None
+
+
+def _small_c(fam):
+    """the big C (C_GRID) at about 60 %: its silhouette scaled (supersampled), shaded again in fam"""
+    from PIL import Image
+    big = _grid(C_GRID); W = max(x for x, y in big) + 1; H = max(y for x, y in big) + 1; k = 8
+    im = Image.new('L', (W*k, H*k)); p = im.load()
+    for (x, y) in big:
+        for i in range(k):
+            for j in range(k): p[x*k+i, y*k+j] = 255
+    w1, h1 = round(W * .62), round(H * .62)
+    sm = im.resize((w1, h1), Image.BOX)
+    body = _despike({(x, y) for y in range(h1) for x in range(w1) if sm.getpixel((x, y)) >= 110})
+    return _colour(body, set(), *FAM[fam])
+
+
+def _ae(L):
+    """Æ: the approved A with the E's three arms grown from its right leg"""
+    a = L['A']; wa = max(p[0] for p in a) + 1; ha = max(p[1] for p in a) + 1
+    fam = _family(a) or 'green'
+    arms = _fill([r[4:] for r in LGRIDS['E']], fam)
+    he = max(p[1] for p in arms) + 1
+    m = {(x + wa - 5, y + ha - he): v for (x, y), v in arms.items()}
+    for p, v in a.items():
+        if v != 2 or p not in m: m[p] = v
+    return m
+
+
+def _a_dots(L):
+    a = L['A']; d = _fill(GRIDS['dots'], 'blue')
+    m = {(x, y + 5): v for (x, y), v in a.items()}
+    m.update({(x + 1, y): v for (x, y), v in d.items()})          # the dots over the A's left half
+    return m
+
+
+def _fix_colours(items):
+    """no two neighbours of the same colour family: the second one is re-shaded to the first free family"""
+    prev = None
+    for i, it in enumerate(items):
+        if it is None: prev = None; continue
+        f = _family(it[0])
+        nxt = _family(items[i+1][0]) if i + 1 < len(items) and items[i+1] is not None else None
+        if f and f == prev:
+            new = next(x for x in FAMS if x not in (prev, nxt))
+            items[i] = (_shade(it[0], *FAM[new]),) + it[1:]; f = new
+        prev = f
+    return items
 
 
 def _word(L, lang):
-    """[(map, extra gap before it, own y offset or None)] for WORDS[lang]"""
+    """[(map, extra gap before it, own y offset or None, dx)] for WORDS[lang]"""
     out = []; gap = 0
-    for ch, col in WORDS[lang]:
+    for ch, col, rot, dx, dy in WORDS[lang]:
         if ch == ' ': gap += 6; continue
-        if ch == 'C' and not out and not gap: m = _grid(C_GRID)
+        if ch == 'C': m = _grid(C_GRID)
+        elif ch == 'c': m = _small_c(col or 'red'); col = None
         elif ch == 'R': m = _grid(R_GRID)
-        elif ch in GRIDS or ch == 'C':
-            g = GRIDS['c' if ch == 'C' else ch]; fam = col or ('red' if ch == 'C' else 'yellow')
-            deg = (-9, 7, -5, 10, -7, 5, -10, 8)[(len(out) + len(WORDS[lang])) % 8]
-            m = _dance(_fill(g, fam), deg, 0.6, *FAM[fam])
-            if ch == 'C': ch = 'c'
-        elif ch == 'Ä':
-            a = L['A']; d = _fill(GRIDS['dots'], 'blue')
-            wa = max(p[0] for p in a) + 1; wd = max(p[0] for p in d) + 1
-            m = {(x, y + 5): v for (x, y), v in a.items()}
-            m.update({(x + (wa - wd) // 2, y): v for (x, y), v in d.items()})
-        else:
-            m = L[ch]
-            if col: m = _shade(m, *FAM[col])
-        out.append((m, gap, -7 if ch == 'C' else None)); gap = 0
-    return out
+        elif ch in LGRIDS: m = _fill(LGRIDS[ch], col or 'yellow'); col = None
+        elif ch == 'Ä': m = _a_dots(L)
+        elif ch == 'Æ': m = _ae(L)
+        else: m = L[ch]
+        if col: m = _shade(m, *FAM[col])
+        m = _turn(m, rot)
+        out.append((m, gap, (-7 if ch == 'C' and not out else None), dx, dy)); gap = 0
+    fixed = _fix_colours([(m, g, d, dx, dy) for m, g, d, dx, dy in out])
+    return fixed
 
 
 def image_v2(raw, lang=5):
     """version 2: the grid of palette indices (108x34 for Spanish)"""
     L = _letters(raw)
     if lang == 5:
-        items = [(m, 0, -7 if i == 0 else None) for i, m in enumerate(
+        items = [(m, 0, -7 if i == 0 else None, 0, 0) for i, m in enumerate(
             [_grid(C_GRID), {p: (5 if v in (6, 15) else v) for p, v in L['A'].items()}, _grid(R_GRID), L['G'],
              _shade(L['A'], 1, 9), L['N'], L['D'], L['O']])]
     else:
@@ -643,12 +713,12 @@ def image_v2(raw, lang=5):
     gap, top = (-3 if lang == 5 else -2), 4
     wd = lambda m: max(p[0] for p in m) + 1
     ht = lambda m: max(p[1] for p in m) + 1
-    hmax = max(ht(m) for m, g, dy in items if dy is None)
-    W, H = (180, 60) if lang == 5 else (4 + sum(wd(m) + g + gap for m, g, dy in items) + 40, 70)
-    x = (W - (sum(wd(m) + g for m, g, dy in items) + gap*(len(items)-1)))//2; its = []
-    for (m, g, dy), a in zip(items, arc):
-        x += g
-        its.append((m, x, top + a + (dy if dy is not None else hmax - ht(m)))); x += wd(m) + gap
+    hmax = max(ht(m) for m, g, dy, dx, ddy in items if dy is None)
+    W, H = (180, 60) if lang == 5 else (4 + sum(wd(m) + g + gap + abs(dx) for m, g, dy, dx, ddy in items) + 40, 70)
+    x = (W - (sum(wd(m) + g for m, g, dy, dx, ddy in items) + gap*(len(items)-1)))//2; its = []
+    for (m, g, dy, dx, ddy), a in zip(items, arc):
+        x += g + dx
+        its.append((m, x, top + (0 if lang == 5 else 8) + a + ddy + (dy if dy is not None else hmax - ht(m)))); x += wd(m) + gap
     g = _soften(_render(its[::-1], W, H))
     xs = [x for r in g for x, v in enumerate(r) if v]; ys = [y for y, r in enumerate(g) if any(r)]
     x0, y0 = min(xs), min(ys)
