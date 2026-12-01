@@ -8,8 +8,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   too ("it is drawn as you appear on the map and sometimes you appear from above: useless"); its zoom buttons should
   not carry L1 / R1. Not decided, nothing changed in the panel. The website and the README no longer mention or show
   the map (the panel picture is the Events tab's Completed list); the tab still shows in the panel's tab row.
-- **Website: translation comparison page (the user's request, 2026-12-01).** `translation.html` (EN + ES, in the
-  menu): the panel's event list and first weapon with the disc's Spanish text and with the improved translation
+- **Website: translation comparison page (the user's request, 2026-12-01).** `translation.html` (Spanish only, the user's decision: no
+  English page or menu entry; a page with an empty title in `PAGES` is skipped for that language): the panel's event list and first weapon with the disc's Spanish text and with the improved translation
   side by side (`tools/site_shots.py` runs `tr-*`), a before / after table of 15 names read from the patch at build
   time with the reason for each, and the patch's counts. Checked: links, renders at 1280 and 390 px, the menu on one
   row in both languages. The "why" notes for events 104 / 132 / 167 come from the 2026-11-24 review entry below.

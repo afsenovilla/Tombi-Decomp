@@ -75,7 +75,7 @@ def page_home():
         (T("Improved Spanish", "Español mejorado"),
          T("A revised Spanish translation, checked against the Japanese script, with accents and ñ.",
            "Una traducción al español revisada, contrastada con el guion japonés, con tildes y ñ."),
-         T("Play → Text patch → Improved translation · <a href='translation.html'>before and after</a>",
+         T("Play → Text patch → Improved translation",
            "Jugar → Parche de texto → Traducción mejorada · <a href='translation.html'>antes y después</a>")),
         (T("Second screen", "Segunda pantalla"),
          T("On dual-screen Android handhelds and the Nintendo 3DS: a touch panel with status, events and items.",
@@ -410,8 +410,8 @@ def page_tools():
   T("Inside the PC launcher: <b>Play → Saves → Edit save…</b>. Opens memory cards of the port and of emulators.",
     "Dentro del launcher de PC: <b>Jugar → Partidas → Editar partida…</b>. Abre tarjetas de memoria del port y de emuladores."), "")], "two")}</section>
 <section><h2>{T("The improved Spanish translation", "La traducción mejorada al español")}</h2>
-<p>{T("Made with these tools and bundled with the port:", "Hecha con estas herramientas e incluida en el port:")}
-<a href="translation.html">{T("see what it changes, before and after", "mira qué cambia, antes y después")}</a>.</p></section>
+<p>{T("Made with these tools and bundled with the port: a revised Spanish text, checked against the Japanese script, applied as a patch when the game starts. Your disc is never changed.",
+      'Hecha con estas herramientas e incluida en el port: <a href="translation.html">mira qué cambia, antes y después</a>.')}</p></section>
 <section><h2>{T("Make a translation into your language", "Haz una traducción a tu idioma")}</h2>
 {steps([
  (T("Open your disc in tombi-text", "Abre tu disco en tombi-text"), T("Start a new translation from the disc's text.", "Empieza una traducción nueva desde el texto del disco.")),
@@ -552,15 +552,17 @@ def page_decomp():
 
 PAGES = [("index", ("Home", "Inicio"), page_home), ("getting-started", ("Getting started", "Instalación"), page_start),
          ("features", ("Features", "Funciones"), page_features), ("controls", ("Controls", "Controles"), page_controls),
-         ("3ds", ("Nintendo 3DS", "Nintendo 3DS"), page_3ds), ("translation", ("Spanish translation", "Traducción"), page_translation),
+         ("3ds", ("Nintendo 3DS", "Nintendo 3DS"), page_3ds), ("translation", ("", "Traducción"), page_translation),      # Spanish only: no English page
          ("tools", ("Tools", "Herramientas"), page_tools),
          ("whats-new", ("What's new", "Novedades"), page_news), ("faq", ("FAQ", "FAQ"), page_faq),
          ("decomp", ("Decompilation", "Decompilación"), page_decomp)]
 
 
 def render(slug, title, body):
-    nav = "".join(f'<a href="{s}.html"{" class=on aria-current=page" if s == slug else ""}>{T(*t)}</a>' for s, t, _ in PAGES)
-    other = f'{PRE}{T("es/", "")}{slug}.html'
+    nav = "".join(f'<a href="{s}.html"{" class=on aria-current=page" if s == slug else ""}>{T(*t)}</a>'
+                  for s, t, _ in PAGES if T(*t))
+    twin = slug if all(all(t) for s, t, _ in PAGES if s == slug) else "index"      # a page of one language: the other's home
+    other = f'{PRE}{T("es/", "")}{twin}.html'
     full = ("Tombi! port" if slug == "index" else f"{title} | Tombi! port")
     desc = T("Tombi! (Tomba!) as a native program for Windows, Linux, Android and Nintendo 3DS: widescreen, high frame rates, nine languages. Free; bring your own disc.",
              "Tombi! (Tomba!) como programa nativo para Windows, Linux, Android y Nintendo 3DS: panorámico, más imágenes por segundo, nueve idiomas. Gratis; el disco lo pones tú.")
@@ -618,9 +620,14 @@ def main():
     open(os.path.join(a.out, ".nojekyll"), "w").close()
     for LANG, PRE, sub in (("en", "", ""), ("es", "../", "es")):
         for slug, title, fn in PAGES:
+            if not T(*title):
+                stale = os.path.join(a.out, sub, slug + ".html")
+                if os.path.exists(stale):
+                    os.remove(stale)
+                continue
             with open(os.path.join(a.out, sub, slug + ".html"), "w", encoding="utf-8") as f:
                 f.write(render(slug, T(*title), fn()))
-    print(f"{2 * len(PAGES)} pages in {os.path.relpath(a.out, ROOT)}")
+    print(f"{sum(bool(x) for _, t, _ in PAGES for x in t)} pages in {os.path.relpath(a.out, ROOT)}")
     if a.check:
         sys.exit(1 if check(a.out) else 0)
 
