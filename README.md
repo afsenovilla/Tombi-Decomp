@@ -73,7 +73,7 @@ too, with a few things turned down).
   with each polygon at its depth (taken from the PlayStation's geometry unit), so the world goes into the screen and
   things in front of the camera come out of it. The 3D slider sets the depth; flat screens (menus, maps) stay flat.
 - **Two screens**: the top screen is the game with nothing over it; the bottom screen is a touch panel drawn with
-  the game's own graphics (vitality, AP and lives, the event list, the area map, the items to look at and use), the
+  the game's own graphics (vitality, AP and lives, the event list, the items to look at and use), the
   same panel as on dual-screen Android handhelds.
 - **Widescreen 5:3**: the whole 400-pixel top screen, with the same widescreen work as the PC (side strips of
   pre-rendered rooms, widened scenery and culls, the top-down maps filled to the edge).
@@ -82,9 +82,8 @@ too, with a few things turned down).
   read from your disc at run time. The improved Spanish translation is built in and prepared on the SD card once.
 - **Saves**: the game's memory card is `sdmc:/3ds/tombi/tombi_mc0.mcd`, the same file as on PC and Android, so a
   save moves between them by copying it; it stays on the SD card when the title is uninstalled.
-- **New vs Old 3DS**: on a New 3DS everything is on (its faster clock and L2 cache, 44.1 kHz sound with reverb, the
-  panel's map tab). An Old 3DS mixes the sound at 22 kHz without reverb on its second core, leaves out the panel's
-  map tab, and draws fewer frames when it falls behind, so the game keeps its speed.
+- **New vs Old 3DS**: on a New 3DS everything is on (its faster clock and L2 cache, 44.1 kHz sound with reverb). An Old 3DS
+  mixes the sound at 22 kHz without reverb on its second core and draws fewer frames when it falls behind, so the game keeps its speed.
 
 ## Progress
 

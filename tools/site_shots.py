@@ -23,10 +23,12 @@ STAND = "1000:start,1300:circle:3"
 #                       {frame: (file name, "frame" | "panel", output size)})
 RUNS = [
     ("first43", "0", "1", [], WALK, False, {1600: ("wide-43", "frame", (960, 720))}),
-    ("first169", "0", "1", ["--widescreen", "16:9", "--second-screen", "--panel-size", "1240x1080",
-                              "--panel-input", "1700:tabr,1720:tabr"], WALK, True,
-     {1600: ("wide-169", "frame", (1280, 720)), 1800: ("hero", "frame", (1280, 720)),
-      1801: ("panel", "panel", (1240, 1080))}),
+    ("first169", "0", "1", ["--widescreen", "16:9"], WALK, False,
+     {1600: ("wide-169", "frame", (1280, 720)), 1800: ("hero", "frame", (1280, 720))}),
+    # the panel: the Events tab, Completed list, with every event unlocked (the launcher's mod) so the list is full
+    ("panel", "0", "1", ["--widescreen", "16:9", "--second-screen", "--panel-size", "1240x1080",
+                         "--poke", "g1:SCRIPT_FLAGS:FF:1x130", "--panel-input", "1700:tabr,1720:right"], WALK, True,
+     {1800: ("panel", "panel", (1240, 1080))}),
     ("blossom", "13", "1", ["--widescreen", "16:9"], STAND, False, {1800: ("room-blossom", "frame", (1280, 720))}),
     ("baccus", "5", "0", ["--widescreen", "16:9"], STAND, False, {1800: ("room-baccus", "frame", (1280, 720))}),
     ("pier", "8", "1", ["--widescreen", "16:9"], STAND, False, {1650: ("room-pier", "frame", (1280, 720))}),

@@ -77,8 +77,8 @@ def page_home():
            "Una traducción al español revisada, contrastada con el guion japonés, con tildes y ñ."),
          T("Play → Text patch → Improved translation", "Jugar → Parche de texto → Traducción mejorada")),
         (T("Second screen", "Segunda pantalla"),
-         T("On dual-screen Android handhelds and the Nintendo 3DS: a touch panel with status, events, map and items.",
-           "En consolas Android de dos pantallas y en Nintendo 3DS: un panel táctil con estado, eventos, mapa y objetos."),
+         T("On dual-screen Android handhelds and the Nintendo 3DS: a touch panel with status, events and items.",
+           "En consolas Android de dos pantallas y en Nintendo 3DS: un panel táctil con estado, eventos y objetos."),
          T("Android: Picture → Second screen", "Android: Imagen → Segunda pantalla")),
         (T("Your saves", "Tus partidas"),
          T("Import memory cards from emulators; one save file moves between PC, Android and 3DS.",
@@ -123,10 +123,10 @@ def page_home():
         (T("Play", "Juega"), T("Choose language and picture, press Play.", "Elige idioma e imagen y pulsa Jugar."))])}</section>
 
 <section><div class="two"><div><h2>{T("Two screens", "Dos pantallas")}</h2>
-<p class="lead">{T("On dual-screen Android handhelds and on the Nintendo 3DS the second screen is a touch panel drawn with the game's own graphics: vitality, the event list, the area map and your items. The top screen keeps the game with nothing over it.",
-                   "En las consolas Android de dos pantallas y en Nintendo 3DS la segunda pantalla es un panel táctil dibujado con los gráficos del propio juego: vitalidad, lista de eventos, mapa de la zona y tus objetos. La pantalla superior muestra el juego sin nada encima.")}</p>
+<p class="lead">{T("On dual-screen Android handhelds and on the Nintendo 3DS the second screen is a touch panel drawn with the game's own graphics: vitality, the event list with where each one is, and your items. The top screen keeps the game with nothing over it.",
+                   "En las consolas Android de dos pantallas y en Nintendo 3DS la segunda pantalla es un panel táctil dibujado con los gráficos del propio juego: vitalidad, la lista de eventos con el lugar de cada uno y tus objetos. La pantalla superior muestra el juego sin nada encima.")}</p>
 <p><a href="3ds.html">{T("More about the Nintendo 3DS version", "Más sobre la versión de Nintendo 3DS")}</a></p></div>
-{shot("panel", T("The panel's map tab", "La pestaña de mapa del panel"), both=True)}</div></section>
+{shot("panel", T("The panel's event list", "La lista de eventos del panel"), both=True)}</div></section>
 
 <section><h2>{T("Around the world of Tombi!", "Por el mundo de Tombi!")}</h2>
 <p class="lead">{T("Straight from the port at 16:9.", "Directamente del port a 16:9.")}</p>
@@ -255,8 +255,8 @@ def page_features():
         ]),
         ("screens", T("Second screen", "Segunda pantalla"), [
             (T("Touch panel", "Panel táctil"),
-             T("Status, events (in progress, completed, pending), the area map with zoom, and items to look at and use, drawn with the game's graphics. Lists scroll with your finger.",
-               "Estado, eventos (en curso, completados, pendientes), el mapa de la zona con zoom y los objetos para mirar y usar, dibujado con los gráficos del juego. Las listas se desplazan con el dedo."),
+             T("Status, events (in progress, completed, pending) with the place of each one, and items to look at, use and equip, drawn with the game's graphics. Lists scroll with your finger.",
+               "Estado, eventos (en curso, completados, pendientes) con el lugar de cada uno, y los objetos para mirar, usar y equipar, dibujado con los gráficos del juego. Las listas se desplazan con el dedo."),
              T("Android: Picture → Second screen: map and status · 3DS: always on", "Android: Imagen → Segunda pantalla: mapa y estado · 3DS: siempre activo")),
             (T("HUD on the bottom screen", "HUD en la pantalla inferior"),
              T("Move vitality, AP and lives off the game picture.", "Saca vitalidad, AP y vidas de la imagen del juego."),
@@ -309,7 +309,7 @@ def page_features():
                      f'<div style="max-width:640px;margin:14px auto 0">'
                      f'{shot("launcher-gfx", T("Graphics & performance in the PC launcher", "Gráficos y rendimiento en el launcher de PC"), both=True)}</div>')
         if i == "screens":
-            extra = f'<div style="max-width:520px;margin-top:14px">{shot("panel", T("The map tab", "La pestaña de mapa"), both=True)}</div>'
+            extra = f'<div style="max-width:520px;margin-top:14px">{shot("panel", T("The event list", "La lista de eventos"), both=True)}</div>'
         body += f'<section id="{i}"><h2>{t}</h2>{cards(items, "three" if len(items) == 3 else "two")}{extra}</section>'
     return f"""<h1 class="title">{T("Features", "Funciones")}</h1>
 <p class="subtitle">{T("What the port adds to the game, and where each option is.", "Lo que el port añade al juego y dónde está cada opción.")}</p>{jump}{body}"""
@@ -370,8 +370,8 @@ def page_3ds():
   T("Experimental. Each polygon is drawn at its real depth for the second eye, so the world goes into the screen; the 3D slider sets the depth. Menus and maps stay flat.",
     "Experimental. Cada polígono se dibuja a su profundidad real para el segundo ojo, así que el mundo entra en la pantalla; el regulador 3D ajusta la profundidad. Menús y mapas se quedan planos."), ""),
  (T("Two screens", "Dos pantallas"),
-  T("The top screen is the game with nothing over it; the bottom one is the touch panel: vitality, AP and lives, events, the area map, items.",
-    "La pantalla superior es el juego sin nada encima; la inferior es el panel táctil: vitalidad, AP y vidas, eventos, mapa de la zona, objetos."), ""),
+  T("The top screen is the game with nothing over it; the bottom one is the touch panel: vitality, AP and lives, events, items.",
+    "La pantalla superior es el juego sin nada encima; la inferior es el panel táctil: vitalidad, AP y vidas, eventos, objetos."), ""),
  (T("Widescreen 5:3", "Panorámico 5:3"),
   T("The whole 400-pixel top screen, with the same widescreen work as on PC.", "Toda la pantalla superior de 400 píxeles, con el mismo trabajo panorámico que en PC."), ""),
  (T("A start screen like the game's", "Una pantalla de inicio como la del juego"),
@@ -383,10 +383,10 @@ def page_3ds():
  (T("Improved Spanish built in", "Español mejorado incluido"),
   T("Prepared on the SD card the first time.", "Se prepara en la tarjeta SD la primera vez."), "")], "three")}</section>
 <section><h2>New 3DS {T("and", "y")} Old 3DS</h2>
-<p>{T("A New 3DS or New 2DS XL is recommended: everything is on there (44.1 kHz sound with reverb, the panel's map tab).",
-      "Se recomienda una New 3DS o New 2DS XL: ahí está todo activado (sonido a 44,1 kHz con reverberación, la pestaña de mapa del panel).")}</p>
-<p>{T("An Old 3DS or 2DS runs it too, with a few things turned down: sound at 22 kHz without reverb, no map tab on the panel, and fewer frames drawn when it falls behind so that the game keeps its speed.",
-      "Una Old 3DS o 2DS también lo ejecuta, con algunas cosas rebajadas: sonido a 22 kHz sin reverberación, sin pestaña de mapa en el panel, y menos imágenes dibujadas cuando va justa para que el juego mantenga su velocidad.")}</p></section>"""
+<p>{T("A New 3DS or New 2DS XL is recommended: everything is on there, with 44.1 kHz sound and reverb.",
+      "Se recomienda una New 3DS o New 2DS XL: ahí está todo activado, con sonido a 44,1 kHz y reverberación.")}</p>
+<p>{T("An Old 3DS or 2DS runs it too, with a few things turned down: sound at 22 kHz without reverb, and fewer frames drawn when it falls behind so that the game keeps its speed.",
+      "Una Old 3DS o 2DS también lo ejecuta, con algunas cosas rebajadas: sonido a 22 kHz sin reverberación, y menos imágenes dibujadas cuando va justa para que el juego mantenga su velocidad.")}</p></section>"""
 
 
 def page_tools():
@@ -455,8 +455,8 @@ def page_faq():
          T("<p>50 Hz is the speed of the European game. 60 Hz plays like the American and Japanese versions: the same game logic, 60 times a second. The frame rate option is separate: it only makes the picture smoother.</p>",
            "<p>50 Hz es la velocidad del juego europeo. 60 Hz se juega como las versiones americana y japonesa: la misma lógica, 60 veces por segundo. La opción de imágenes por segundo es aparte: solo hace la imagen más fluida.</p>")),
         (T("Does it work on an Old 3DS?", "¿Funciona en una Old 3DS?"),
-         T("<p>Yes, with a few things turned down (22 kHz sound, no map tab, frames skipped when it falls behind). A New 3DS is recommended. See the <a href='3ds.html'>3DS page</a>.</p>",
-           "<p>Sí, con algunas cosas rebajadas (sonido a 22 kHz, sin pestaña de mapa, se saltan imágenes cuando va justa). Se recomienda una New 3DS. Mira la <a href='3ds.html'>página de 3DS</a>.</p>")),
+         T("<p>Yes, with a few things turned down (22 kHz sound, frames skipped when it falls behind). A New 3DS is recommended. See the <a href='3ds.html'>3DS page</a>.</p>",
+           "<p>Sí, con algunas cosas rebajadas (sonido a 22 kHz, se saltan imágenes cuando va justa). Se recomienda una New 3DS. Mira la <a href='3ds.html'>página de 3DS</a>.</p>")),
         (T("The game does not start on Linux", "El juego no arranca en Linux"),
          T("<p>The game is a 32-bit program: install the 32-bit libraries listed in <a href='getting-started.html'>Getting started</a>.</p>",
            "<p>El juego es un programa de 32 bits: instala las bibliotecas de 32 bits que aparecen en <a href='getting-started.html'>Primeros pasos</a>.</p>")),

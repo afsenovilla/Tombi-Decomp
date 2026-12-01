@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The panel's map tab (the user, 2026-12-01).** It is gone on the 3DS and he is thinking of removing it on the Thor
+  too ("it is drawn as you appear on the map and sometimes you appear from above: useless"); its zoom buttons should
+  not carry L1 / R1. Not decided, nothing changed in the panel. The website and the README no longer mention or show
+  the map (the panel picture is the Events tab's Completed list); the tab still shows in the panel's tab row.
 - **README split (2026-12-01).** README.md is now the players' page (website link, downloads per system, what the
   port adds, the 3DS section, the decomp.dev shields; 128 lines, was 584). Everything else moved unchanged to
   docs/DECOMP.md (per-part progress blocks, versions, build, matching, target files, tools, releases), links made
