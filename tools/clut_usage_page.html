@@ -29,6 +29,13 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
 .mark{display:flex;gap:6px}.mark input{flex:1;min-width:0}
 .card.m-used{outline:2px solid var(--exact)}.card.m-unused{outline:2px solid var(--none)}.card.m-unknown{outline:2px dashed var(--mute)}
 #more{grid-column:1/-1;justify-self:center}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#quiz{padding:16px;max-width:900px;margin:0 auto}#quiz .q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+#quiz .pair{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-end}
+#quiz figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+#quiz .ans{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#quiz .ans button{font-size:16px;padding:8px 22px}
+#quiz .yes{background:var(--exact);color:#fff;border-color:var(--exact)}#quiz .no{background:var(--none);color:#fff;border-color:var(--none)}
+#quiz .sw{width:min(480px,100%)}#quiz input{width:min(480px,100%)}
 .spr figure{cursor:pointer;padding:2px;border-radius:5px;border:2px solid transparent}.spr figure.fit{border-color:var(--exact)}
 #dlg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
 #dlg.on{display:flex}#dlg .box{background:var(--card);border-radius:10px;padding:14px;max-width:900px;width:100%}
@@ -41,8 +48,9 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
 </style></head><body>
 <header>
 <h1>CLUT usage — PAL retail</h1>
+<div class="tabs"><button id="tQ" class="on">Quick check</button><button id="tL">Full list</button><button onclick="document.getElementById('exp').click()">Export marks</button></div>
 <div class="stats" id="stats"></div>
-<div class="bar">
+<div class="bar" id="bar">
  <select id="fEv"><option value="">All evidence</option><option value="exact">Seen exactly</option>
   <option value="position">Seen at its VRAM spot (other colours)</option><option value="none">Not seen</option>
   <option value="runtime">Run-time palettes (no disc row)</option></select>
@@ -51,6 +59,7 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
  <input id="fTx" placeholder="File, room, hash, label…" size="22">
  <button id="exp">Export marks</button>
 </div></header>
+<div id="quiz"></div>
 <main id="list"></main>
 <div id="dlg"><div class="box"></div></div>
 <script>
@@ -69,15 +78,15 @@ async function inflate(b64){const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(
  const s=new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate"));return new Uint8Array(await new Response(s).arrayBuffer())}
 const PCACHE={};
 async function partIdx(i){if(!PCACHE[i])PCACHE[i]=inflate(DATA.parts[i][2]);return PCACHE[i]}
-async function drawSprite(cv,s,words){const W=s.w,H=s.h,big=Math.max(W,H);const k=big>=96?96/big:Math.max(1,Math.floor(96/big));
+async function drawSprite(cv,s,words,opt={}){const SZ=opt.size||96,W=s.w,H=s.h,big=Math.max(W,H);const k=big>=SZ?SZ/big:Math.max(1,Math.floor(SZ/big));
  cv.width=W;cv.height=H;cv.style.width=Math.round(W*k)+"px";cv.style.height=Math.round(H*k)+"px";
  const ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
  for(const [i,x,y,fl,pk,cx,cy,depth] of s.parts){const [w,h]=DATA.parts[i];const idx=await partIdx(i);
-  const pal=(depth===0&&cx===s.t[0]&&cy===s.t[1])?words:(DATA.pals[pk]||words);
+  const tgt=depth===0&&cx===s.t[0]&&cy===s.t[1];const pal=tgt&&!opt.orig?words:(DATA.pals[pk]||words);
   const t=document.createElement("canvas");t.width=w;t.height=h;const tc=t.getContext("2d"),im=tc.createImageData(w,h);
   for(let j=0;j<idx.length;j++){const v=pal[idx[j]]??0;if(!v)continue;
    im.data[j*4]=(v&31)*255/31;im.data[j*4+1]=(v>>5&31)*255/31;im.data[j*4+2]=(v>>10&31)*255/31;im.data[j*4+3]=255}
-  tc.putImageData(im,0,0);ctx.save();ctx.translate(x+(fl&1?w:0),y+(fl&2?h:0));ctx.scale(fl&1?-1:1,fl&2?-1:1);ctx.drawImage(t,0,0);ctx.restore()}}
+  tc.putImageData(im,0,0);ctx.save();ctx.globalAlpha=tgt||!opt.dim?1:opt.dim;ctx.translate(x+(fl&1?w:0),y+(fl&2?h:0));ctx.scale(fl&1?-1:1,fl&2?-1:1);ctx.drawImage(t,0,0);ctx.restore()}}
 const io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){io.unobserve(x.target);x.target._draw()}},{rootMargin:"300px"});
 const SRC=["drawn with these colours","captured sprite at this spot, shown with this row","a game object with a part that uses another row of the same CLUT column (a variant slot); only those parts take this row's colours"];
 function card(e){const d=document.createElement("div");d.className="card";const m=marks[e.hash]||{};if(m.status)d.classList.add("m-"+m.status);
@@ -139,5 +148,31 @@ function openSprite(s,from){const D=$("dlg"),B=D.querySelector(".box");const col
   for(const h in marks){const mm=marks[h];if(mm.fits&&mm.fits.includes(s.id)&&nm&&(!mm.label||mm.label===old))mm.label=nm}
   save();D.classList.remove("on");stats();const y=scrollY;filt();scrollTo(0,y)};
  B.querySelector("button").onclick=close;D.onclick=ev=>{if(ev.target===D)close()};D.classList.add("on");D.scrollTop=0}
-stats();filt();
+// ---- Quick check: one object with one proposed palette at a time; Yes / No / Not sure
+function questions(){const Q=[];for(const e of items){if(e.ev!=="none"&&e.ev!=="position")continue;const m=marks[e.hash]||{};
+ if(m.status||(m.fits||[]).length)continue;const no=m.nofits||[];const s=(e.sprites||[]).find(s=>!no.includes(s.id));if(s)Q.push([e,s])}return Q}
+let qi=0;
+function quiz(){const Z=$("quiz");const Q=questions();if(qi>=Q.length)qi=0;
+ if(!Q.length){Z.innerHTML=`<div class="q"><b>Nothing left to check.</b><span class="meta">Use Export marks and paste the text in the chat.</span></div>`;return}
+ const [e,s]=Q[qi];const m=marks[e.hash]||{};
+ Z.innerHTML=`<div class="q"><div class="meta">${Q.length} questions left · ${e.where[0].file} row ${e.where[0].row*16+e.where[0].col/16|0} · room ${s.room}</div>
+ <b style="font-size:17px">Does the highlighted object look right with this palette?</b>
+ <div class="pair"><figure><canvas id="qa"></canvas>As the game drew it</figure><figure><canvas id="qb"></canvas><b style="color:var(--fg)">With this palette</b></figure></div>
+ <div class="sw">${e.words.map(v=>`<div class="${v?"":"tr"}" style="${v?"background:"+rgb(v):""}"></div>`).join("")}</div>
+ <span class="meta">Faded parts are other things drawn next to it: ignore them.</span>
+ <input id="qn" placeholder="If you know it: what is it? (optional)" value="${(m.label||"").replace(/"/g,"&quot;")}">
+ <div class="ans"><button class="yes" id="qy">Yes (Y)</button><button class="no" id="qno">No (N)</button><button id="qs">Not sure (S)</button><button id="qk">Skip →</button></div></div>`;
+ drawSprite($("qa"),s,e.words,{size:240,dim:.3,orig:1});drawSprite($("qb"),s,e.words,{size:240,dim:.3});
+ const lab=()=>$("qn").value.trim();
+ const ans=a=>{const mm=marks[e.hash]||(marks[e.hash]={status:"",label:""});if(lab())mm.label=lab();
+  if(a==="y"){mm.fits=[...(mm.fits||[]),s.id]}else if(a==="n"){mm.nofits=[...(mm.nofits||[]),s.id]}else if(a==="s"){mm.status="unknown"}
+  else{qi++}
+  save();stats();quiz()};
+ $("qy").onclick=()=>ans("y");$("qno").onclick=()=>ans("n");$("qs").onclick=()=>ans("s");$("qk").onclick=()=>ans("k")}
+document.addEventListener("keydown",ev=>{if($("quiz").style.display==="none"||ev.target.tagName==="INPUT")return;
+ const b={y:"qy",n:"qno",s:"qs",ArrowRight:"qk"}[ev.key];if(b&&$(b)){ev.preventDefault();$(b).click()}});
+function mode(q){$("quiz").style.display=q?"":"none";$("list").style.display=q?"none":"";$("bar").style.display=q?"none":"";
+ $("tQ").classList.toggle("on",q);$("tL").classList.toggle("on",!q);if(q)quiz();else filt()}
+$("tQ").onclick=()=>mode(true);$("tL").onclick=()=>mode(false);
+stats();mode(true);
 </script></body></html>
