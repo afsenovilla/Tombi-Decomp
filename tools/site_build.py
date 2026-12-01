@@ -517,8 +517,8 @@ def render(slug, title, body):
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{PRE}site.css"></head><body>
 <a class="skip" href="#main">{T("Skip to the content", "Saltar al contenido")}</a>
-<header><div class="wrap"><a class="brand" href="index.html">Tombi! port</a><nav aria-label="{T('Pages', 'Páginas')}">{nav}
-<a class="lang" href="{other}" lang="{T('es', 'en')}">{T("Español", "English")}</a></nav></div></header>
+<header><div class="wrap"><nav aria-label="{T('Pages', 'Páginas')}">{nav}</nav>
+<a class="lang" href="{other}" lang="{T('es', 'en')}">{T("Español", "English")}</a></div></header>
 <main id="main" class="wrap">{body}</main>
 <footer><div class="wrap"><p>{T("A free, non-commercial fan project. Tombi! / Tomba! is © Whoopee Camp / Sony Computer Entertainment. No game data is distributed here: you need your own copy of the game.",
 "Un proyecto gratuito y sin ánimo de lucro hecho por un aficionado. Tombi! / Tomba! es © Whoopee Camp / Sony Computer Entertainment. Aquí no se distribuye ningún dato del juego: necesitas tu propia copia.")}</p>
