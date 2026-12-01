@@ -75,7 +75,8 @@ def page_home():
         (T("Improved Spanish", "Español mejorado"),
          T("A revised Spanish translation, checked against the Japanese script, with accents and ñ.",
            "Una traducción al español revisada, contrastada con el guion japonés, con tildes y ñ."),
-         T("Play → Text patch → Improved translation", "Jugar → Parche de texto → Traducción mejorada")),
+         T("Play → Text patch → Improved translation · <a href='translation.html'>before and after</a>",
+           "Jugar → Parche de texto → Traducción mejorada · <a href='translation.html'>antes y después</a>")),
         (T("Second screen", "Segunda pantalla"),
          T("On dual-screen Android handhelds and the Nintendo 3DS: a touch panel with status, events and items.",
            "En consolas Android de dos pantallas y en Nintendo 3DS: un panel táctil con estado, eventos y objetos."),
@@ -149,7 +150,7 @@ def page_home():
 
 def page_start():
     return f"""
-<h1 class="title">{T("Getting started", "Primeros pasos")}</h1>
+<h1 class="title">{T("Getting started", "Instalación")}</h1>
 <p class="subtitle">{T("Set up the port on Windows, Linux, Android or Nintendo 3DS.", "Instala el port en Windows, Linux, Android o Nintendo 3DS.")}</p>
 <section class="first"><div class="box"><p><b>{T("Before you start", "Antes de empezar")}</b></p>
 <p>{T("No game data is included. You need an image of your own Tombi! disc: the European release (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1; both hold all nine languages) or the American Tomba! (<code>SCUS-94236</code>).",
@@ -409,15 +410,70 @@ def page_tools():
   T("Inside the PC launcher: <b>Play → Saves → Edit save…</b>. Opens memory cards of the port and of emulators.",
     "Dentro del launcher de PC: <b>Jugar → Partidas → Editar partida…</b>. Abre tarjetas de memoria del port y de emuladores."), "")], "two")}</section>
 <section><h2>{T("The improved Spanish translation", "La traducción mejorada al español")}</h2>
-<p>{T("The Spanish text of the European disc has missing accents, shortened names and lines that drifted from the original. The improved translation fixes them, checking the doubtful lines against the Japanese script. It ships with the port as a patch that is applied when the game starts: your disc is never changed.",
-      "El texto en español del disco europeo tiene tildes que faltan, nombres acortados y frases que se alejaron del original. La traducción mejorada los corrige, contrastando las frases dudosas con el guion japonés. Viene con el port como un parche que se aplica al arrancar el juego: tu disco no se modifica nunca.")}</p>
-<div style="max-width:640px">{shot("room-mansion", T("An event title", "Un título de evento"), both=True)}</div></section>
+<p>{T("Made with these tools and bundled with the port:", "Hecha con estas herramientas e incluida en el port:")}
+<a href="translation.html">{T("see what it changes, before and after", "mira qué cambia, antes y después")}</a>.</p></section>
 <section><h2>{T("Make a translation into your language", "Haz una traducción a tu idioma")}</h2>
 {steps([
  (T("Open your disc in tombi-text", "Abre tu disco en tombi-text"), T("Start a new translation from the disc's text.", "Empieza una traducción nueva desde el texto del disco.")),
  (T("Translate", "Traduce"), T("The validator warns about missing letters and text that does not fit its box.", "El validador avisa de letras que faltan y de textos que no caben en su cuadro.")),
  (T("Install in the game", "Instálala en el juego"), T("Or import the file from the launcher: <b>Play → Import translation…</b>", "O importa el archivo desde el launcher: <b>Jugar → Importar traducción…</b>")),
  (T("Share it", "Compártela"), T("The patch file holds only your text, no game data.", "El archivo del parche solo contiene tu texto, ningún dato del juego."))])}</section>"""
+
+
+def patch_names():
+    """The name tables of the improved translation: {disc text: new text} for items, events and places."""
+    import json
+    j = json.load(open(os.path.join(ROOT, "patches", "es_mejorada.tombipatch.json"), encoding="utf-8"))
+    sub = j["menus"]["SYSTEM/D5SPSUB.BIN"]
+    names = {}
+    for k in ("itemNames", "eventNames", "placeNames"):
+        names.update(sub[k])
+    edits = sum(len(v) for v in j["edits"].values())
+    return names, len(sub["itemNames"]), len(sub["eventNames"]), edits
+
+
+def page_translation():
+    names, n_items, n_events, n_edits = patch_names()
+    rows = [   # disc text (a key of the patch: the build fails if it is no longer there), what was wrong
+        ("Daseo la medalla bronce", T("A typo in the disc's text.", "Una errata del texto del disco.")),
+        ("Bolsa Cerbiablo marino", T("A typo (the enemies are Cerdiablos) and the wrong gender.", "Una errata (los enemigos son Cerdiablos) y el género equivocado.")),
+        ("Hierb. curativ. p/Barón", T("Abbreviations spelled out.", "Abreviaturas escritas enteras.")),
+        ("Idioma Enano Princip.", T("A cut word spelled out.", "Una palabra cortada, escrita entera.")),
+        ("Comida x carburante", T("Checked against the Japanese title, which asks what \"feed fuel\" is.", "Contrastado con el título japonés, que pregunta qué es el «pienso-combustible».")),
+        ("Coge dos de estos", T("A literal \"take two of these\"; the Japanese hint quotes a cold-medicine advert.", "Un «take two of these» literal; la pista japonesa cita un anuncio de antigripal.")),
+        ("Gas flor melocotón", T("The Japanese title is about the shrunken pig, not about a gas.", "El título japonés habla del cerdito encogido, no de un gas.")),
+        ("Medicina fría", T("\"Cold medicine\" translated word for word.", "«Cold medicine» traducido palabra por palabra.")),
+        ("Letra", T("\"Letter\" as in mail, not as in alphabet.", "«Letter» de correo, no de abecedario.")),
+        ("Bola", T("The weapon is a flail.", "El arma es un mangual.")),
+        ("Bumerang madera", T("Spanish spelling and the missing \"de\".", "Grafía española y el «de» que faltaba.")),
+        ("La caja PA", T("The game's points are AP everywhere else.", "Los puntos del juego son AP en todo lo demás.")),
+        ("Gran panel de llave 1", T("It is a piece of a giant key.", "Es un trozo de una llave gigante.")),
+        ("Presto, listo, ya", T("The usual Spanish phrase.", "La frase habitual en español.")),
+        ("Tengo mucha hambre", T("More natural.", "Más natural.")),
+    ]
+    clean = lambda s: html.escape(" ".join(s.replace("\n", " ").split()))
+    tr = "".join(f"<tr><td>{clean(a)}</td><td><b>{clean(names[a])}</b></td><td>{why}</td></tr>" for a, why in rows)
+    pair = lambda a, b, cap: (f'<div class="pair">{shot(a, T("Disc text", "Texto del disco"))}'
+                              f'{shot(b, T("Improved translation", "Traducción mejorada"))}</div><p class="where">{cap}</p>')
+    return f"""<h1 class="title">{T("The improved Spanish translation", "La traducción mejorada al español")}</h1>
+<p class="subtitle">{T("What it changes, before and after.", "Qué cambia, antes y después.")}</p>
+<section class="first"><p>{T("The Spanish text of the European disc has missing accents, shortened and abbreviated names, typos, and lines that drifted from the original. The improved translation fixes them, checking the doubtful ones against the Japanese script. It ships with the port as a patch applied when the game starts: your disc is never changed.",
+      "El texto en español del disco europeo tiene tildes que faltan, nombres acortados y abreviados, erratas y frases que se alejaron del original. La traducción mejorada los corrige, contrastando los dudosos con el guion japonés. Viene con el port como un parche que se aplica al arrancar el juego: tu disco no se modifica nunca.")}</p>
+<div class="stat"><div><b>{n_events}</b><span>{T("event names revised", "nombres de eventos revisados")}</span></div>
+<div><b>{n_items}</b><span>{T("item and place names revised", "nombres de objetos y lugares revisados")}</span></div>
+<div><b>{n_edits}</b><span>{T("dialogue and title entries in the patch", "entradas de diálogos y títulos en el parche")}</span></div></div>
+<p style="margin-top:14px">{T("Turn it on: choose <b>Español</b> as the game language, then <b>Play → Text patch → Improved translation (bundled)</b> on PC or <b>Improved Spanish translation</b> on Android. On the 3DS it is built in.",
+      "Para activarla: elige <b>Español</b> como idioma del juego y luego <b>Jugar → Parche de texto → Traducción mejorada (incluida)</b> en PC o <b>Traducción mejorada</b> en Android. En la 3DS viene integrada.")}</p></section>
+<section><h2>{T("Side by side", "Lado a lado")}</h2>
+<p class="lead">{T("The same screens of the second-screen panel, in Spanish, with the disc's text and with the improved translation.",
+                   "Las mismas pantallas del panel de segunda pantalla, en español, con el texto del disco y con la traducción mejorada.")}</p>
+{pair("tr-events-disc", "tr-events-new", T("The event list: five of these seven titles change.", "La lista de eventos: cambian cinco de estos siete títulos."))}
+{pair("tr-item-disc", "tr-item-new", T("Tombi's first weapon.", "La primera arma de Tombi."))}</section>
+<section><h2>{T("Before and after", "Antes y después")}</h2>
+<p class="lead">{T("A few of the changes, with the reason for each (the names are in Spanish, as in the game).", "Algunos de los cambios, con el motivo de cada uno.")}</p>
+<div class="scroll"><table class="wide"><tr><th>{T("Disc", "Disco")}</th><th>{T("Improved", "Mejorada")}</th><th>{T("Why", "Por qué")}</th></tr>{tr}</table></div>
+<p style="margin-top:16px">{T("Want to adapt it or translate into another language?", "¿Quieres adaptarla o traducir a otro idioma?")}
+<a href="tools.html">{T("The translation editor", "El editor de traducciones")}</a></p></section>"""
 
 
 def page_news():
@@ -459,7 +515,7 @@ def page_faq():
            "<p>Sí, con algunas cosas rebajadas (sonido a 22 kHz, se saltan imágenes cuando va justa). Se recomienda una New 3DS. Mira la <a href='3ds.html'>página de 3DS</a>.</p>")),
         (T("The game does not start on Linux", "El juego no arranca en Linux"),
          T("<p>The game is a 32-bit program: install the 32-bit libraries listed in <a href='getting-started.html'>Getting started</a>.</p>",
-           "<p>El juego es un programa de 32 bits: instala las bibliotecas de 32 bits que aparecen en <a href='getting-started.html'>Primeros pasos</a>.</p>")),
+           "<p>El juego es un programa de 32 bits: instala las bibliotecas de 32 bits que aparecen en <a href='getting-started.html'>Instalación</a>.</p>")),
         (T("How do I report a problem?", "¿Cómo aviso de un problema?"),
          T(f"<p>Open an <a href='{REPO}/issues'>issue on GitHub</a> and attach the log: <b>Copy log</b> at the bottom of the PC launcher, or <b>App → View last log</b> on Android. Say which room you were in and what you did.</p>",
            f"<p>Abre una <a href='{REPO}/issues'>incidencia en GitHub</a> y adjunta el registro: <b>Copiar el registro</b> en la parte inferior del launcher de PC, o <b>App → Ver último registro</b> en Android. Di en qué sala estabas y qué hiciste.</p>")),
@@ -494,9 +550,10 @@ def page_decomp():
 <a href="{REPO}/blob/master/docs/wiki/Builds.md">{T("list of builds", "lista de versiones")}</a></p></section>"""
 
 
-PAGES = [("index", ("Home", "Inicio"), page_home), ("getting-started", ("Getting started", "Primeros pasos"), page_start),
+PAGES = [("index", ("Home", "Inicio"), page_home), ("getting-started", ("Getting started", "Instalación"), page_start),
          ("features", ("Features", "Funciones"), page_features), ("controls", ("Controls", "Controles"), page_controls),
-         ("3ds", ("Nintendo 3DS", "Nintendo 3DS"), page_3ds), ("tools", ("Translation & tools", "Traducción y herramientas"), page_tools),
+         ("3ds", ("Nintendo 3DS", "Nintendo 3DS"), page_3ds), ("translation", ("Spanish translation", "Traducción"), page_translation),
+         ("tools", ("Tools", "Herramientas"), page_tools),
          ("whats-new", ("What's new", "Novedades"), page_news), ("faq", ("FAQ", "FAQ"), page_faq),
          ("decomp", ("Decompilation", "Decompilación"), page_decomp)]
 

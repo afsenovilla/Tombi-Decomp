@@ -19,6 +19,11 @@ ES = ["--lang", "5", "--text-patch", os.path.join(ROOT, "patches", "es_mejorada.
 WALK = "1000:start,1300:circle:3,1600:right:200"
 STAND = "1000:start,1300:circle:3"
 
+PANEL = ["--second-screen", "--panel-size", "1240x1080", "--poke", "g1:SCRIPT_FLAGS:FF:1x130"]   # every event unlocked
+# Events tab, Completed list, 70 rows down (a stretch of the list where many titles changed); the Items tab
+EVENTS_70 = "1500:tabr,1520:right," + ",".join("%d:down" % (1540 + 3 * k) for k in range(1, 71))
+ITEMS = "1500:tabr,1520:tabr,1540:tabr"
+
 # One run of the game: (key, area (hex), section, extra arguments, pad script, both languages?,
 #                       {frame: (file name, "frame" | "panel", output size)})
 RUNS = [
@@ -29,6 +34,15 @@ RUNS = [
     ("panel", "0", "1", ["--widescreen", "16:9", "--second-screen", "--panel-size", "1240x1080",
                          "--poke", "g1:SCRIPT_FLAGS:FF:1x130", "--panel-input", "1700:tabr,1720:right"], WALK, True,
      {1800: ("panel", "panel", (1240, 1080))}),
+    # the translation page: the same panel lists with the disc's Spanish text and with the improved translation
+    ("tr-events-disc", "0", "1", PANEL + ["--lang", "5", "--no-translation-file", "--panel-input", EVENTS_70], STAND,
+     False, {1850: ("tr-events-disc", "panel", (1240, 1080))}),
+    ("tr-events-new", "0", "1", PANEL + ES + ["--panel-input", EVENTS_70], STAND, False,
+     {1850: ("tr-events-new", "panel", (1240, 1080))}),
+    ("tr-item-disc", "0", "1", PANEL + ["--lang", "5", "--no-translation-file", "--panel-input", ITEMS], STAND, False,
+     {1850: ("tr-item-disc", "panel", (1240, 1080))}),
+    ("tr-item-new", "0", "1", PANEL + ES + ["--panel-input", ITEMS], STAND, False,
+     {1850: ("tr-item-new", "panel", (1240, 1080))}),
     ("blossom", "13", "1", ["--widescreen", "16:9"], STAND, False, {1800: ("room-blossom", "frame", (1280, 720))}),
     ("baccus", "5", "0", ["--widescreen", "16:9"], STAND, False, {1800: ("room-baccus", "frame", (1280, 720))}),
     ("pier", "8", "1", ["--widescreen", "16:9"], STAND, False, {1650: ("room-pier", "frame", (1280, 720))}),
