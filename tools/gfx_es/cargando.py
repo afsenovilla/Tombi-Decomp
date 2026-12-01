@@ -542,7 +542,7 @@ FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'b
 #   The words are the disc's own (the memory card's "loading data" messages).
 WORDS = {
     1: [('C', None, 0, 0, 0), ('H', 'yellow', -11, 0, 0), ('A', None, 0, 0, 0), ('R', None, 0, 0, 0), ('G', None, 0, 0, 0),
-        ('E', 'pink', -7, 0, 0), ('M', 'orange', 0, 0, 0), ('E', 'red', -6, 0, 0), ('N', None, 0, 0, 0),
+        ('E', 'pink', 6, 0, 0), ('M', 'orange', 0, 0, 0), ('E', 'red', 10, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'blue', 12, -1, 0)],                                                               # CHARGEMENT
     2: [('L', None, 0, 0, -5), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0), ('E', 'red', 7, 0, 0), ('N', None, 0, 0, 0)],   # LADEN
     3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', None, 0, 0, 0), ('c', 'green', 6, 0, 0),
