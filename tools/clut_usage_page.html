@@ -101,7 +101,7 @@ async function drawSprite(cv,s,words,opt={}){const SZ=opt.size||96,W=s.w,H=s.h,b
     const c=a!==b?[230,40,40]:[128,128,128];im.data[j*4]=c[0];im.data[j*4+1]=c[1];im.data[j*4+2]=c[2];im.data[j*4+3]=255;continue}
    const v=pal[idx[j]]??0;if(!v)continue;
    im.data[j*4]=(v&31)*255/31;im.data[j*4+1]=(v>>5&31)*255/31;im.data[j*4+2]=(v>>10&31)*255/31;im.data[j*4+3]=255}
-  tc.putImageData(im,0,0);ctx.save();ctx.globalAlpha=(tgt||!opt.dim?1:opt.dim)*(semi&&!opt.mask?.5:1);   // semi-transparent parts: the GPU averages them with what is behindctx.translate(x+(fl&1?W2:0),y+(fl&2?H2:0));ctx.scale(fl&1?-1:1,fl&2?-1:1);ctx.drawImage(t,0,0,W2,H2);ctx.restore()}}
+  tc.putImageData(im,0,0);ctx.save();ctx.globalAlpha=(tgt||!opt.dim?1:opt.dim)*(semi&&!opt.mask?.5:1);ctx.translate(x+(fl&1?W2:0),y+(fl&2?H2:0));ctx.scale(fl&1?-1:1,fl&2?-1:1);ctx.drawImage(t,0,0,W2,H2);ctx.restore()}}
 const io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){io.unobserve(x.target);x.target._draw()}},{rootMargin:"300px"});
 const SRC=["drawn with these colours","captured sprite at this spot, shown with this row","a game object with a part that uses another row of the same CLUT column (a variant slot); only those parts take this row's colours"];
 function card(e){const d=document.createElement("div");d.className="card";const m=marks[e.hash]||{};if(m.status)d.classList.add("m-"+m.status);
