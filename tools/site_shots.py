@@ -231,6 +231,11 @@ def grab_android(out):
     done = []
     jp = os.path.join(ROOT, "game_jp", "disc", "tomba_jp.bin")       # the Japanese card with its logo, as extracted
     jp = ["--jp", jp, "--jp-ready"] if os.path.exists(jp) else []
+    usa = os.path.join(ROOT, "game_usa", "fs")                       # bash tools/disc_fetch.sh USA: the card's own logo
+    if os.path.isdir(usa):
+        jp += ["--usa", usa]
+    else:
+        print("no game_usa/fs: the American card shows its name instead of its logo", file=sys.stderr)
     for lang, n in (("", "1"), ("-es", "2")):
         d = os.path.join(ROOT, "build", "android-shots" + lang)
         shutil.rmtree(d, ignore_errors=True)

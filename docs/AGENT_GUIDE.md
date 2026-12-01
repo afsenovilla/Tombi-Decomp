@@ -172,7 +172,9 @@ The players' site is GitHub Pages from the `gh-pages` branch: English at the roo
   `build/site/media/*.webp`: game frames at 16:9 / 4:3, the panel, the PC launcher's pages grabbed offscreen, English
   and Spanish (`-es`) where text shows. The sprites of the Spanish redraws come straight from the raw VRAM, the 3DS
   start screen from `PORT_LAUNCHER_PREVIEW`; the Android launcher's pages only with `--android` (Robolectric: Java,
-  Maven, network, ~700 MB while it runs, minutes). They are game graphics: **never commit them to master**; they live only on
+  Maven, network, ~700 MB while it runs, minutes). For the three cards with their logos it wants the Japanese image
+  (`game_jp/disc/tomba_jp.bin`, from the bootstrap) and the American files (`bash tools/disc_fetch.sh USA` ->
+  `game_usa/fs`); without them a card shows the game's name. They are game graphics: **never commit them to master**; they live only on
   `gh-pages` (the user's decision). Choose shots with the user (real renders, a numbered sheet), like any other UI.
 - Build and check: `python3 tools/site_build.py --check` -> `build/site/` (18 pages; fails on a broken local link).
   Look at it: `python3 -m http.server -d build/site 8765` + Playwright (`require('playwright')`, Chromium is
