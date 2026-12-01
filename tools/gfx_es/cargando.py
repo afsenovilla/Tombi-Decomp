@@ -532,7 +532,7 @@ GRIDS = {
           "999999999999"],
     'dots': [".99..99.", "9FS99FS9", "9SS99SS9", ".99..99."],
 }
-FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'blue': (7, 14), 'pink': (1, 9)}   # fill, second tone: the tone only recolours a cut letter that already has two; drawn letters are one colour
+FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'blue': (7, 14), 'pink': (1, 1)}   # fill, second tone: the tone only recolours a cut letter that already has two; drawn letters are one colour
 
 # The other languages' words, letter by letter: (letter, colour family or None, turn in degrees (positive =
 # clockwise), dx, dy).
