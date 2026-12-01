@@ -88,18 +88,14 @@ def ui_refs():
     return [(word(*e["clut"]), "ui", e["page"]) for e in ui_cluts.ENTRIES]
 
 
-def list_tables(lst):
-    """(spr tables, models) of one load list: [(name, kind, data)]."""
+def list_tables(ld, idx):
+    """(spr tables, models) of one load list: [(name, kind, data)], including the blocks packed in another record's buffer
+    (type 0xFFFFFFFF: the SPR tables and models of LD0SYS.BIN and the area lists, area000.list_blocks)."""
     spr, mdl = [], []
-    for r in lst:
-        k = r["kind"]
-        if r["type"] == 0xFFFFFFFF:
-            continue
-        if (k & 0xF0) == 0x30 or (k & 0xF0) == 0x50:
-            d = V.resource(r["name"])
-            if not d:
-                continue
-            (spr if (k & 0xF0) == 0x30 else mdl).append((r["name"], k, d))
+    for r, d in A.list_blocks(ld, idx):
+        k = r["kind"] & 0xF0
+        if k in (0x30, 0x50) and d and len(d) >= 8:
+            (spr if k == 0x30 else mdl).append((r["name"], r["kind"], d))
     return spr, mdl
 
 
@@ -143,10 +139,10 @@ def contexts():
         for idx in range(1, len(L[ld])):
             extra = V.sys_lists_for(ld, idx)
             v = V.area_context(ld, idx, extra=extra)
-            yield "%s:%d" % (ld, idx), v, [L[ld][0], L[ld][idx]] + [L["SYS"][k] for k in extra]
+            yield "%s:%d" % (ld, idx), v, [(ld, 0), (ld, idx)] + [("SYS", k) for k in extra]
     for k in range(1, len(L["SYS"])):
         v = V.load_list(V.resident(V.Vram()), L["SYS"][k])
-        yield "SYS:%d" % k, v, [L["SYS"][0], L["SYS"][k]]
+        yield "SYS:%d" % k, v, [("SYS", 0), ("SYS", k)]
 
 
 def run(out, usage=None):
@@ -156,8 +152,8 @@ def run(out, usage=None):
     seen = set()
     for label, v, lists in contexts():
         tabs = []
-        for lst in lists:
-            s, m = list_tables(lst)
+        for ld_, i_ in lists:
+            s, m = list_tables(ld_, i_)
             tabs += table_refs(s, m)
         items = [(c, b, k, n) for c, b, k, n in tabs] + [(c, 4, k, n) for c, k, n in glob]
         for clut, bpp, kind, name in items:
