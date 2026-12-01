@@ -538,7 +538,7 @@ FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'b
 # clockwise), dx, dy).
 #   cut from the disc (a '<' after the name mirrors it): A D G N (small n) O (CARGANDO's), NC (NOW's capital N), OC (NOW's O), I L W (LOADING's);
 #   'C' the big C (C_GRID), 'c' the same C smaller, 'R' R_GRID; the others are LGRIDS, drawn with the R's stroke.
-#   a '^' before the name puts the letter over the word (centred, moved dx; dy = how far its foot dips into it), in front of it.
+#   a '^' before the name puts the letter over the word (centred, moved dx; dy = how far its foot dips into it), behind it.
 #   colour None keeps the letter's own colours; two letters side by side never share a colour (_fix_colours).
 #   The words are the disc's own (the memory card's "loading data" messages).
 WORDS = {
@@ -553,7 +553,7 @@ WORDS = {
         ('E', 'orange', -10, 0, 0), ('N', 'yellow', 0, 0, 0)],                                   # INLADEN
     6: [('^A', 'pink', -8, 0, -3), ('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0),
         ('R', None, -7, 0, 0), ('R', 'green', 4, 0, 0), ('E', 'orange', -6, 0, 0), ('G', None, 0, 0, 0),
-        ('A', 'yellow', 0, 0, 0), ('R', 'red', 8, 0, 0)],                                        # A CARREGAR
+        ('A', 'yellow', 0, 0, -2), ('R', 'red', 8, 0, -3)],                                      # A CARREGAR
     7: [('H', 'red', 6, 0, 0), ('Ä', None, 0, 0, 0), ('M', 'yellow', 0, 0, 0), ('T', 'pink', 7, 0, 0),
         ('A', 'blue', 0, 0, 0), ('R', 'green', 0, 0, 0)],                                        # HÄMTAR
     8: [('I', None, 0, 0, 0), ('N', None, 0, 0, 0), ('D', None, 0, 0, 0), ('L', None, 0, 0, 0), ('Æ', None, 0, 0, 0),
@@ -787,7 +787,7 @@ def image_v2(raw, lang=5):
             xa = (x0r + x1r - wd(m)) // 2 + dx
             ups.append((m, xa, roof(xa, xa + wd(m)) + dy - ht(m)))
         push = max(0, 2 - min(y for m, x, y in ups))
-        its = [(m, x, y + push) for m, x, y in ups] + [(m, x, y + push) for m, x, y in its]     # in front of the row
+        its = [(m, x, y + push) for m, x, y in its] + [(m, x, y + push) for m, x, y in ups]     # behind the row
         H += push
     g = _soften(_render(its[::-1], W, H))
     xs = [x for r in g for x, v in enumerate(r) if v]; ys = [y for y, r in enumerate(g) if any(r)]
