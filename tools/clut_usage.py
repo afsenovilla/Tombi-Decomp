@@ -319,7 +319,7 @@ def do_import(out, path):
     for e in data["rows"]:
         v = marks.get(e["hash"])
         if v:
-            e["status"], e["label"], e["fits"] = v.get("status", ""), v.get("label", ""), v.get("fits", [])
+            e["status"], e["label"], e["fits"], e["nofits"] = v.get("status", ""), v.get("label", ""), v.get("fits", []), v.get("nofits", [])
             n += 1
     for r in data["runtime"]:
         v = marks.get(r["hash"])
