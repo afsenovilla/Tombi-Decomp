@@ -570,6 +570,13 @@ def page_graphics():
 {asset("tryagain", "TRY AGAIN", "VUELVE A INTENTARLO", T("The game over prompt: the disc's letters reused and recoloured, the missing ones painted to match.", "El aviso de fin de partida: letras del disco reutilizadas y recoloreadas, y las que faltan pintadas a juego."))}
 <p class="lead" style="margin-top:22px">{T("And in the game: the Select menu, with the same text on both sides.", "Y dentro del juego: el menú de Select, con el mismo texto en los dos lados.")}</p>
 {pair("gfx-sub-disc", "gfx-sub-new", T("The Select menu: the tab \"Elmto.\" becomes \"Objetos\" and the button \"Usar elmto\" becomes \"Usar objeto\".", "El menú de Select: la pestaña «Elmto.» pasa a «Objetos» y el botón «Usar elmto» a «Usar objeto»."))}
+
+<h3 style="margin-top:28px">{T("A whole font from nine languages", "Una fuente completa a partir de nueve idiomas")}</h3>
+<p>{T("Those words are not typed with a font: the disc only holds the finished labels, one set per language. To write \"Objetos\" the port collects the letters the original artist drew across the labels of all nine languages (the \"O b j e\" come from the Swedish \"Objekt\"), and the letters no language uses were drawn by hand in the same style. The result is a complete alphabet in the two letterings of the menu, the wooden planks and the leaves, with accents, digits and punctuation: 130 characters each.",
+      "Esas palabras no están escritas con una fuente: el disco solo trae los rótulos ya hechos, un juego por idioma. Para escribir «Objetos» el port reúne las letras que dibujó el artista original en los rótulos de los nueve idiomas (la «O b j e» sale del «Objekt» sueco), y las letras que ningún idioma usa se han dibujado a mano con el mismo estilo. El resultado es un alfabeto completo en las dos rotulaciones del menú, la de los tablones y la de las hojas, con tildes, cifras y puntuación: 130 caracteres en cada una.")}</p>
+<p>{T("And there is a box to try it: in the PC launcher, <b>Play → Quick options → Select menu labels (game in Spanish)</b> takes your own words for the five tabs and the three buttons, and the game shows them in that lettering.",
+      "Y hay un recuadro para probarla: en el launcher de PC, <b>Jugar → Opciones rápidas → Rótulos del menú Select (juego en español)</b> admite tus propias palabras para las cinco pestañas y los tres botones, y el juego las muestra con esa rotulación.")}</p>
+<div style="max-width:560px">{shot("gfx-sub-free", T("Every label rewritten from the launcher's box", "Todos los rótulos reescritos desde el recuadro del launcher"))}</div>
 </section>"""
 
 
