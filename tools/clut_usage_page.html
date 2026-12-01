@@ -206,7 +206,7 @@ async function quiz(){const Z=$("quiz");let Q=questions();if(qi>=Q.length)qi=0;
 document.addEventListener("keydown",ev=>{if($("quiz").style.display==="none"||ev.target.tagName==="INPUT")return;
  const b={y:"qy",n:"qno",s:"qs",ArrowRight:"qk"}[ev.key];if(b&&$(b)){ev.preventDefault();$(b).click()}});
 // ---- Pick palette: one game object as the game drew it + the same object with every unidentified palette of its column
-function unknownRow(h){const e=BY[h];if(!e||(e.ev!=="none"&&e.ev!=="position"))return false;const m=marks[h]||{};return !m.status&&!(m.fits||[]).length}
+function unknownRow(h){const e=BY[h];if(!e||(e.ev!=="none"&&e.ev!=="position"))return false;if(new Set(e.words.filter(v=>v)).size<4)return false;const m=marks[h]||{};return !m.status&&!(m.fits||[]).length}
 let PK=null,pskip=new Set();
 const gk=s=>s.col+":"+s.t[1];   // one question per object: the sprites that use the same seen palette row
 async function pickQueue(){if(PK)return PK;const best={};
