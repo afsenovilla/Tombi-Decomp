@@ -30,6 +30,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   The Japanese game is supported (the user, 2026-12-01): the site and the README list SLPS-01144 on PC and
   Android, and the Android launcher is drawn with its card "ready" (`render.py --jp IMAGE --jp-ready`, new: the
   render test's library had the Japanese game without data, so its card read "no disc image" in red).
+- **Website: a box to try the Select menu's lettering (the user, 2026-12-01).** `improvements.html#graphics`: free
+  text shown in Tombi Plank and Tombi Leaf, the two fonts `tools/subscreen_font.py` builds from the disc's letters of
+  all nine languages plus our own (`site_shots.py` run `fonts`, needs fontTools; the .ttf files are on gh-pages
+  only, like the pictures). No made-up game screens on the site (the user rejected a menu render with invented
+  labels): show what the game or the port really shows.
 - **The panel's map tab (the user, 2026-12-01).** It is gone on the 3DS and he is thinking of removing it on the Thor
   too ("it is drawn as you appear on the map and sometimes you appear from above: useless"); its zoom buttons should
   not carry L1 / R1. Not decided, nothing changed in the panel. The website and the README no longer mention or show

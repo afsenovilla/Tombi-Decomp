@@ -574,9 +574,13 @@ def page_graphics():
 <h3 style="margin-top:28px">{T("A whole font from nine languages", "Una fuente completa a partir de nueve idiomas")}</h3>
 <p>{T("Those words are not typed with a font: the disc only holds the finished labels, one set per language. To write \"Objetos\" the port collects the letters the original artist drew across the labels of all nine languages (the \"O b j e\" come from the Swedish \"Objekt\"), and the letters no language uses were drawn by hand in the same style. The result is a complete alphabet in the two letterings of the menu, the wooden planks and the leaves, with accents, digits and punctuation: 130 characters each.",
       "Esas palabras no están escritas con una fuente: el disco solo trae los rótulos ya hechos, un juego por idioma. Para escribir «Objetos» el port reúne las letras que dibujó el artista original en los rótulos de los nueve idiomas (la «O b j e» sale del «Objekt» sueco), y las letras que ningún idioma usa se han dibujado a mano con el mismo estilo. El resultado es un alfabeto completo en las dos rotulaciones del menú, la de los tablones y la de las hojas, con tildes, cifras y puntuación: 130 caracteres en cada una.")}</p>
-<p>{T("And there is a box to try it: in the PC launcher, <b>Play → Quick options → Select menu labels (game in Spanish)</b> takes your own words for the five tabs and the three buttons, and the game shows them in that lettering.",
-      "Y hay un recuadro para probarla: en el launcher de PC, <b>Jugar → Opciones rápidas → Rótulos del menú Select (juego en español)</b> admite tus propias palabras para las cinco pestañas y los tres botones, y el juego las muestra con esa rotulación.")}</p>
-<div style="max-width:560px">{shot("gfx-sub-free", T("Every label rewritten from the launcher's box", "Todos los rótulos reescritos desde el recuadro del launcher"))}</div>
+<p>{T("Try it here: type anything and see it in both letterings.", "Pruébala aquí: escribe lo que quieras y míralo en las dos rotulaciones.")}</p>
+<div class="fontbox"><label for="fonttry">{T("Your text", "Tu texto")}</label>
+<input id="fonttry" type="text" maxlength="40" value="{T("Tombi! 100 % matched", "¡Tombi! Ñu y pingüino")}" autocomplete="off" spellcheck="false">
+<div class="fontout"><figure><div class="plank" data-font-out></div><figcaption>{T("Plank lettering (the tabs)", "Rotulación de los tablones (las pestañas)")}</figcaption></figure>
+<figure><div class="leaf" data-font-out></div><figcaption>{T("Leaf lettering (the buttons)", "Rotulación de las hojas (los botones)")}</figcaption></figure></div></div>
+<p class="where">{T("In the game: PC launcher, Play → Quick options → Select menu labels (game in Spanish) rewrites the five tabs and the three buttons with your own words.",
+                   "En el juego: launcher de PC, Jugar → Opciones rápidas → Rótulos del menú Select (juego en español) reescribe las cinco pestañas y los tres botones con tus propias palabras.")}</p>
 </section>"""
 
 

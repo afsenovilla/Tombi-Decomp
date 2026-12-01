@@ -65,9 +65,6 @@ RUNS = [
     ("tr-menu-new", "0", "1", ES, ITEMS, False,
      {1800: ("tr-menu-new", "frame", F43), 1950: ("gfx-sub-new", "frame", F43)}),
     ("gfx-sub-off", "0", "1", GFX_OFF, ITEMS, False, {1950: ("gfx-sub-disc", "frame", F43)}),
-    # the same screen with labels of the player's own, written in the lettering built from all nine languages
-    ("gfx-sub-free", "0", "1", ES + ["--subscreen-labels", "item=Mochila,event=Misiones,status=Tombi,exit=Volver,map=Mundo,use=Usar|cosa,view=Mirar,sort=Colocar"],
-     ITEMS, False, {1950: ("gfx-sub-free", "frame", F43)}),
     ("tr-events-disc", "0", "1", DISC_ES + UNLOCK, EVENTS, False, {2400: ("tr-events-disc", "frame", F43)}),
     ("tr-events-new", "0", "1", ES + UNLOCK, EVENTS, False, {2400: ("tr-events-new", "frame", F43)}),
     ("order-disc", "0", "1", DISC_ES + WIDE + ["--debug-menu"], GIVE, False, {2000: ("order-disc", "frame", (960, 480), POPUP)}),
@@ -205,6 +202,17 @@ def run_assets(run, out, tmp):
     return done
 
 
+def build_fonts(out):
+    """The Select menu's two letterings as fonts (tools/subscreen_font.py: the disc's letters of all nine languages plus
+    our own), for the website's "try it" box.  Needs fontTools."""
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "subscreen_font.py"), "--data",
+                        os.path.join(ROOT, "data"), "-o", out], capture_output=True, text=True, timeout=600)
+    if r.returncode:
+        print("fonts not built (pip install fonttools?):\n" + r.stderr[-400:], file=sys.stderr)
+        return []
+    return [os.path.join(out, f) for f in ("TombiPlank.ttf", "TombiLeaf.ttf")]
+
+
 def grab_3ds(out, tmp):
     """The 3DS start screen, drawn by the PC build with the disc's graphics (PORT_LAUNCHER_PREVIEW): top + bottom."""
     from PIL import Image
@@ -332,6 +340,9 @@ def main():
             for run in ASSET_RUNS:
                 for f in run_assets(run, a.out, tmp):
                     print(os.path.relpath(f, ROOT))
+        if not only or "fonts" in only:
+            for f in build_fonts(a.out):
+                print(os.path.relpath(f, ROOT))
         if not only or "3ds" in only:
             for f in grab_3ds(a.out, tmp):
                 print(os.path.relpath(f, ROOT))
