@@ -8,7 +8,8 @@ own palette, so a palette can be tried on the parts that really use it while the
 
   run(exe, out, data)   drive the port through every room (debug select, the gfx_capture pad script) and write OUT
                         (gzip JSON: {"draws": capture file name, "objects": [...]}) next to the merged draw store OUT.drw.gz
-Object: {"room": "AA:S", "area": n, "w", "h", "parts": [[draw key hex, x, y, flags], ...]} in draw order.
+Object: {"room": "AA:S", "area": n, "w", "h", "parts": [[draw key hex, x, y, flags, screen w, screen h], ...]} in draw order
+(a part drawn stretched has a screen size other than its texture size).
 """
 import gzip, json, os, struct, subprocess, sys, tempfile
 from collections import defaultdict
@@ -86,7 +87,7 @@ def objects(draws, frames):
             groups[find(i)].append(i)
         for r, idx in groups.items():
             x0, y0, x1, y1 = box[r]
-            parts = [[P[i][0].key().hex(), P[i][1] - x0, P[i][2] - y0, P[i][5]] for i in idx]
+            parts = [[P[i][0].key().hex(), P[i][1] - x0, P[i][2] - y0, P[i][5], P[i][3], P[i][4]] for i in idx]
             k = json.dumps(parts)
             if k not in found:
                 found[k] = {"w": x1 - x0, "h": y1 - y0, "parts": parts}

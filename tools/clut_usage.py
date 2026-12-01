@@ -109,9 +109,10 @@ class Sprites:
     def make(self, room, area, w, h, placed, target, base):
         """placed: [(Draw, x, y, flags)]; target (cx, cy)."""
         parts = []
-        for d, x, y, fl in placed:
+        for d, x, y, fl, *sz in placed:
             i, pk = self.part(d)
-            parts.append([i, x, y, fl, pk, d.cx, d.cy, d.depth])
+            sw, sh = (sz + [None, None])[:2]
+            parts.append([i, x, y, fl, pk, d.cx, d.cy, d.depth, sw or d.w, sh or d.h])
         key = "%s|%d,%d" % (",".join("%d:%d:%d:%d" % tuple(p[:4]) for p in parts), target[0], target[1])
         return {"room": room, "col": "%d:%d" % (AREA_ALIAS.get(area, area), target[0]), "t": list(target), "base": base,
                 "w": max(1, w), "h": max(1, h), "parts": parts, "id": "%08x" % zlib.crc32(key.encode())}
@@ -119,7 +120,7 @@ class Sprites:
     def single(self, d, base):
         i, pk = self.part(d)
         w, h = self.parts[i][0], self.parts[i][1]
-        return self.make(room_name(d), d.area, w, h, [(d, 0, 0, 0)], (d.cx, d.cy), base)
+        return self.make(room_name(d), d.area, w, h, [(d, 0, 0, 0, w, h)], (d.cx, d.cy), base)
 
 
 def load_objects(path):
@@ -193,13 +194,14 @@ def build(out, fs, capture, objects=None):
     if objs:
         by_pal, by_col_o = defaultdict(list), defaultdict(list)
         for o in objs:
-            placed = [(by_key[k], x, y, fl) for k, x, y, fl in o["parts"] if k in by_key]
+            placed = [(by_key[k], p[1], p[2], p[3], p[4] if len(p) > 4 else None, p[5] if len(p) > 5 else None)
+                      for p in o["parts"] for k in [p[0]] if k in by_key]
             if not placed:
                 continue
             o["placed"] = placed
             o["n"] = len(placed)
             spots = {}
-            for d, x, y, fl in placed:
+            for d, x, y, fl, *_ in placed:
                 if d.depth == 0:
                     spots[d.cx, d.cy] = CC.h(list(d.pal))
             for (cx, cy), ph in spots.items():
