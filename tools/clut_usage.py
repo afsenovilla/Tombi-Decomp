@@ -112,7 +112,7 @@ class Sprites:
         for d, x, y, fl, *sz in placed:
             i, pk = self.part(d)
             sw, sh = (sz + [None, None])[:2]
-            parts.append([i, x, y, fl, pk, d.cx, d.cy, d.depth, sw or d.w, sh or d.h])
+            parts.append([i, x, y, fl, pk, d.cx, d.cy, d.depth, sw or d.w, sh or d.h, d.semi])
         key = "%s|%d,%d" % (",".join("%d:%d:%d:%d" % tuple(p[:4]) for p in parts), target[0], target[1])
         return {"room": room, "col": "%d:%d" % (AREA_ALIAS.get(area, area), target[0]), "t": list(target), "base": base,
                 "w": max(1, w), "h": max(1, h), "parts": parts, "id": "%08x" % zlib.crc32(key.encode())}
