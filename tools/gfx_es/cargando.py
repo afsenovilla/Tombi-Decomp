@@ -545,9 +545,9 @@ WORDS = {
         ('E', 'pink', 6, 0, 0), ('M', 'orange', 0, 0, 0), ('E', 'red', 6, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'blue', 12, -1, 0)],                                                               # CHARGEMENT
     2: [('L', None, 0, 0, -1), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0), ('E', 'red', 9, 1, 0), ('N', None, 0, 0, 0)],   # LADEN
-    3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', None, -20, 1, 0), ('c', 'green', 0, 1, 0),
-        ('A', 'red', 0, 2, 0), ('M', 'pink', 0, 1, 0), ('E', 'orange', 7, 0, 0), ('N', None, 0, 0, 0),
-        ('T', 'red', -7, 0, 0), ('OC', None, 0, 0, 0)],                                          # CARICAMENTO
+    3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', 'orange', -20, 1, 0), ('c', 'green', 0, 1, 0),
+        ('A', 'blue', 0, 2, 0), ('M', 'pink', 0, 1, 0), ('E', 'red', 7, 0, 0), ('N', None, 0, 0, 0),
+        ('T', 'blue', 9, 0, 0), ('OC', None, 0, 0, 0)],                                          # CARICAMENTO
     4: [('I', None, -45, 0, 0), ('N', None, 0, 0, 0), ('L', None, 0, 0, 0), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0),
         ('E', 'pink', -10, 0, 0), ('N', None, 0, 0, 0)],                                          # INLADEN
     6: [('A', 'pink', 0, 0, 0), (' ', None, 0, 0, 0), ('c', 'red', -6, 0, 0), ('A', 'yellow', 0, 0, 0),
