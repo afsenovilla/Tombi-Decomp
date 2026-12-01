@@ -89,10 +89,10 @@ def page_home():
          T("Optional: lines, signs, event titles and three towns that the finished game left out.",
            "Opcional: frases, carteles, títulos de eventos y tres pueblos que el juego final dejó fuera."),
          T("Cut content", "Contenido recortado")),
-        (T("Translate it yourself", "Tradúcelo tú"),
-         T("A translation editor that draws each text box as the game does; the port loads your file by itself.",
-           "Un editor de traducciones que dibuja cada cuadro de texto como el juego; el port carga tu archivo él solo."),
-         T("Tombi Tools → tombi-text", "Tombi Tools → tombi-text")),
+        (T("Your own buttons", "Tus propios botones"),
+         T("The game's button prompts as PlayStation, Xbox or Nintendo icons, or in colours you choose.",
+           "Los iconos de botones del juego como PlayStation, Xbox o Nintendo, o con los colores que tú elijas."),
+         T("Controls → Button icons", "Controles → Iconos de botones")),
     ]
     return f"""
 <div class="hero"><div><h1><img class="logo" src="{PRE}logo.png" width="600" height="244" alt="Tombi!"></h1>
@@ -251,8 +251,8 @@ def page_features():
                "Diálogos y nombres de objetos y eventos revisados con el original japonés, con sus tildes y su ñ. Viene incluida en el port."),
              T("PC: Play → Text patch · Android: Play → Improved Spanish translation", "PC: Jugar → Parche de texto · Android: Jugar → Traducción mejorada")),
             (T("Your own translation", "Tu propia traducción"),
-             T("Make one with the translation editor and load it without touching the disc.",
-               "Haz una con el editor de traducciones y cárgala sin tocar el disco."),
+             T("Load a translation file made with the project's translation editor, without touching the disc.",
+               "Carga un archivo de traducción hecho con el editor de traducciones del proyecto, sin tocar el disco."),
              T("PC: Play → Import translation… · Android: Extras → Import translation…", "PC: Jugar → Importar traducción… · Android: Extras → Importar traducción…")),
         ]),
         ("screens", T("Second screen", "Segunda pantalla"), [
@@ -431,36 +431,6 @@ def page_3ds():
       "Una Old 3DS o 2DS también lo ejecuta, con algunas cosas rebajadas: sonido a 22 kHz sin reverberación, y menos imágenes dibujadas cuando va justa para que el juego mantenga su velocidad.")}</p></section>"""
 
 
-def page_tools():
-    tools = f"{REPO}/releases/latest"
-    return f"""<h1 class="title">{T("Translation and tools", "Traducción y herramientas")}</h1>
-<p class="subtitle">{T("Tombi Tools: the programs made along the way, for Windows and Linux.", "Tombi Tools: los programas hechos por el camino, para Windows y Linux.")}</p>
-<section class="first"><p>{T(f'Download <code>Tombi-Tools-…-windows-x64.zip</code> or <code>…-linux-x64.tar.gz</code> from the <a href="{tools}">latest release</a>. Every tool works on your own disc image and has its interface in several languages.',
-  f'Descarga <code>Tombi-Tools-…-windows-x64.zip</code> o <code>…-linux-x64.tar.gz</code> de la <a href="{tools}">última versión</a>. Todas las herramientas trabajan sobre tu propia imagen de disco y tienen la interfaz en varios idiomas.')}</p>
-{cards([
- (T("tombi-text · translation editor", "tombi-text · editor de traducciones"),
-  T("Every text of the game by category: dialogue, signs, items, events, places, menus. The disc's original, the improved translation and your text side by side, with the text box drawn as the game draws it and checks while you type. <b>Install in the game…</b> puts your translation next to the port.",
-    "Todos los textos del juego por categoría: diálogos, carteles, objetos, eventos, lugares, menús. El original del disco, la traducción mejorada y tu texto lado a lado, con el cuadro dibujado como lo dibuja el juego y comprobaciones mientras escribes. <b>Instalar en el juego…</b> deja tu traducción junto al port."), ""),
- (T("tombi-gfx · graphics editor", "tombi-gfx · editor de gráficos"),
-  T("Browse screens, HUD pieces, sprite frames and palettes; export and import PNG; save the result as a mod or build a new disc image.",
-    "Explora pantallas, piezas del HUD, sprites y paletas; exporta e importa PNG; guarda el resultado como mod o crea una imagen de disco nueva."), ""),
- (T("tombi-assets · extractor", "tombi-assets · extractor"),
-  T("Sprites, sounds, music and movies from your disc as PNG, WAV, MIDI and video.",
-    "Sprites, sonidos, música y vídeos de tu disco como PNG, WAV, MIDI y vídeo."), ""),
- (T("Save editor", "Editor de partidas"),
-  T("Inside the PC launcher: <b>Play → Saves → Edit save…</b>. Opens memory cards of the port and of emulators.",
-    "Dentro del launcher de PC: <b>Jugar → Partidas → Editar partida…</b>. Abre tarjetas de memoria del port y de emuladores."), "")], "two")}</section>
-<section><h2>{T("The improved Spanish translation", "La traducción mejorada al español")}</h2>
-<p>{T("Made with these tools and bundled with the port: a revised Spanish text, checked against the Japanese script, applied as a patch when the game starts. Your disc is never changed.",
-      'Hecha con estas herramientas e incluida en el port: <a href="translation.html">mira qué cambia, antes y después</a>.')}</p></section>
-<section><h2>{T("Make a translation into your language", "Haz una traducción a tu idioma")}</h2>
-{steps([
- (T("Open your disc in tombi-text", "Abre tu disco en tombi-text"), T("Start a new translation from the disc's text.", "Empieza una traducción nueva desde el texto del disco.")),
- (T("Translate", "Traduce"), T("The validator warns about missing letters and text that does not fit its box.", "El validador avisa de letras que faltan y de textos que no caben en su cuadro.")),
- (T("Install in the game", "Instálala en el juego"), T("Or import the file from the launcher: <b>Play → Import translation…</b>", "O importa el archivo desde el launcher: <b>Jugar → Importar traducción…</b>")),
- (T("Share it", "Compártela"), T("The patch file holds only your text, no game data.", "El archivo del parche solo contiene tu texto, ningún dato del juego."))])}</section>"""
-
-
 def patch_names():
     """The name tables of the improved translation: {disc text: new text} for items, events and places."""
     import json
@@ -515,14 +485,16 @@ def page_translation():
 <p>Los rótulos dibujados (CARGANDO, CARGAR, las pestañas del menú) tienen su propia página: <a href="improvements.html#graphics">gráficos en español</a>.</p></section>
 <section><h2>{T("Before and after", "Antes y después")}</h2>
 <p class="lead">{T("A few of the changes, with the reason for each (the names are in Spanish, as in the game).", "Algunos de los cambios, con el motivo de cada uno.")}</p>
-<div class="scroll"><table class="wide"><tr><th>{T("Disc", "Disco")}</th><th>{T("Improved", "Mejorada")}</th><th>{T("Why", "Por qué")}</th></tr>{tr}</table></div>
-<p style="margin-top:16px">{T("Want to adapt it or translate into another language?", "¿Quieres adaptarla o traducir a otro idioma?")}
-<a href="tools.html">{T("The translation editor", "El editor de traducciones")}</a></p></section>"""
+<div class="scroll"><table class="wide"><tr><th>{T("Disc", "Disco")}</th><th>{T("Improved", "Mejorada")}</th><th>{T("Why", "Por qué")}</th></tr>{tr}</table></div></section>"""
 
 
 def page_graphics():
     pair = lambda a, b, cap: (f'<div class="pair">{shot(a, T("The disc's graphic", "Gráfico del disco"))}'
                               f'{shot(b, T("Redrawn by the port", "Redibujado por el port"))}</div><p class="where">{cap}</p>')
+    def asset(n, old, new, cap):
+        img = lambda v, alt: f'<div><img src="{PRE}media/asset-{n}-{v}.webp" alt="{alt}" loading="lazy"></div>'
+        return (f'<div class="assets">{img("disc", old)}<span aria-hidden="true">→</span>{img("new", new)}</div>'
+                f'<p class="where">{cap}</p>')
     ws = lambda n, cap: (f'<div class="pair">{shot("ws-%s-off" % n, T("16:9 with the disc\'s picture alone", "16:9 solo con la imagen del disco"))}'
                          f'{shot("ws-%s-on" % n, T("16:9 with the generated sides", "16:9 con los lados generados"))}</div><p class="where">{cap}</p>')
     return f"""<h1 class="title">{T("Before and after", "Antes y después")}</h1>
@@ -553,12 +525,15 @@ def page_graphics():
 <p>{T("None of these pictures is in the download. When the game starts in Spanish, the port builds them with code from the graphics of your own disc: it samples the colours and the style of the signs that are already there and draws the new words to match. That is why they look like the original ones, and why the project never has to distribute the game's art.",
       "Ninguno de estos dibujos está en la descarga. Cuando el juego arranca en español, el port los construye por código a partir de los gráficos de tu propio disco: toma los colores y el estilo de los rótulos que ya están ahí y dibuja las palabras nuevas a juego. Por eso se parecen a los originales, y por eso el proyecto nunca tiene que distribuir el arte del juego.")}</p></div>
 <p>{T("They are on whenever the game language is Spanish; nothing to turn on.", "Están activos siempre que el idioma del juego es el español; no hay nada que activar.")}</p>
-<p class="lead">{T("Both sides are the port in Spanish with the same text; only the redrawn graphics change.",
-                   "Los dos lados son el port en español con el mismo texto; solo cambian los gráficos redibujados.")}</p>
-{pair("gfx-loading-disc", "gfx-loading-new", T("The loading sign (enlarged): NOW LOADING becomes CARGANDO, letter by letter in the same style.", "El rótulo de carga (ampliado): NOW LOADING pasa a CARGANDO, letra a letra y con el mismo estilo."))}
-{pair("gfx-load-disc", "gfx-load-new", T("The memory card screen: the LOAD badge becomes CARGAR (and SAVE becomes GUARDAR).", "La pantalla de la tarjeta de memoria: la placa LOAD pasa a CARGAR (y SAVE a GUARDAR)."))}
+<p class="lead">{T("The sprites themselves, as the game holds them in video memory: the disc's on the left, the port's on the right, with the same palette.",
+                   "Los sprites tal cual, como el juego los tiene en memoria de vídeo: a la izquierda el del disco, a la derecha el del port, con la misma paleta.")}</p>
+{asset("loading", "NOW LOADING", "CARGANDO", T("The loading sign. A, G, N, D and O are cut from the disc's own letters; C and R are drawn in the same style.", "El rótulo de carga. A, G, N, D y O salen de las letras del propio disco; C y R se dibujan con el mismo estilo."))}
+{asset("load", "LOAD", "CARGAR", T("The title of the memory card screen when loading.", "El título de la pantalla de la tarjeta de memoria al cargar."))}
+{asset("save", "SAVE", "GUARDAR", T("The same title when saving.", "El mismo título al guardar."))}
+{asset("tryagain", "TRY AGAIN", "VUELVE A INTENTARLO", T("The game over prompt: the disc's letters reused and recoloured, the missing ones painted to match.", "El aviso de fin de partida: letras del disco reutilizadas y recoloreadas, y las que faltan pintadas a juego."))}
+<p class="lead" style="margin-top:22px">{T("And in the game: the Select menu, with the same text on both sides.", "Y dentro del juego: el menú de Select, con el mismo texto en los dos lados.")}</p>
 {pair("gfx-sub-disc", "gfx-sub-new", T("The Select menu: the tab \"Elmto.\" becomes \"Objetos\" and the button \"Usar elmto\" becomes \"Usar objeto\".", "El menú de Select: la pestaña «Elmto.» pasa a «Objetos» y el botón «Usar elmto» a «Usar objeto»."))}
-<p>{T("Also redrawn, not pictured here: the game over screen's TRY AGAIN (VUELVE A INTENTARLO).", "También redibujado, sin captura aquí: el TRY AGAIN de la pantalla de fin de partida (VUELVE A INTENTARLO).")}</p></section>"""
+</section>"""
 
 
 def page_news():
@@ -640,7 +615,6 @@ PAGES = [("index", ("Home", "Inicio"), page_home), ("getting-started", ("Getting
          ("controls", ("Controls", "Controles"), page_controls),
          ("3ds", ("3DS", "3DS"), page_3ds), ("translation", ("", "Traducción"), page_translation),
          ("improvements", ("Before & after", "Mejoras"), page_graphics),      # Spanish only: no English page
-         ("tools", ("Tools", "Herramientas"), page_tools),
          ("whats-new", ("What's new", "Novedades"), page_news), ("faq", ("FAQ", "FAQ"), page_faq),
          ("decomp", ("Decompilation", "Decompilación"), page_decomp)]
 

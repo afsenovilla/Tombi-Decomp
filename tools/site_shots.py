@@ -35,7 +35,6 @@ GIVE = (STAND + ",1700:select+l1+r1:3," + ",".join("%d:down:3" % (1735 + 15 * k)
         + ",1830:right:3,1845:right:3,1860:right:3,1875:right:3,1900:cross:3,1950:triangle:3")
 POPUP = (53, 96, 373, 256)                                          # the 16:9 frame's 4:3 middle, lower part
 WIDE = ["--widescreen", "16:9"]
-SIGN = (160, 128, 320, 256)                                         # the frame's lower right quarter (the loading sign)
 F43 = (960, 720)
 
 # One run of the game: (key, area (hex), section, extra arguments, pad script, both languages?,
@@ -53,13 +52,9 @@ RUNS = [
     ("panel-items", "0", "1", WIDE + ["--second-screen", "--panel-size", "1240x1080"] + UNLOCK + ["--panel-input", "1700:tabr,1720:tabr,1740:tabr"], WALK, True,
      {1800: ("panel-items", "panel", (1240, 1080))}),
     ("tr-talk-disc", None, None, DISC_ES, NEW_GAME, False, {1300: ("tr-talk-disc", "frame", F43)}),
-    ("tr-talk-new", None, None, ES, NEW_GAME, False,
-     {1300: ("tr-talk-new", "frame", F43), 1100: ("gfx-loading-new", "frame", F43, SIGN)}),
-    ("gfx-loading-off", None, None, GFX_OFF, NEW_GAME, False, {1100: ("gfx-loading-disc", "frame", F43, SIGN)}),
+    ("tr-talk-new", None, None, ES, NEW_GAME, False, {1300: ("tr-talk-new", "frame", F43)}),
     ("tr-load-disc", None, None, DISC_ES, LOAD, False, {1200: ("tr-load-disc", "frame", F43)}),
-    ("tr-load-new", None, None, ES, LOAD, False,
-     {1200: ("tr-load-new", "frame", F43), 1250: ("gfx-load-new", "frame", F43)}),
-    ("gfx-load-off", None, None, GFX_OFF, LOAD, False, {1250: ("gfx-load-disc", "frame", F43)}),
+    ("tr-load-new", None, None, ES, LOAD, False, {1200: ("tr-load-new", "frame", F43)}),
     ("tr-menu-disc", "0", "1", DISC_ES, MENU, False, {1800: ("tr-menu-disc", "frame", F43)}),
     ("tr-menu-new", "0", "1", ES, ITEMS, False,
      {1800: ("tr-menu-new", "frame", F43), 1950: ("gfx-sub-new", "frame", F43)}),
@@ -118,6 +113,75 @@ def run_game(run, es, out, tmp):
             im = im.resize(size, Image.LANCZOS)
         dst = os.path.join(out, name + ("-es" if es else "") + ".webp")
         im.save(dst, "WEBP", quality=90, method=6)
+        done.append(dst)
+    shutil.rmtree(d, ignore_errors=True)
+    return done
+
+
+# The sprites themselves, old and new, read from the game's VRAM while their screen is up (Spanish, redraws on): the
+# page the game uploaded holds the disc's sprite, the port's redraw sits in free space of the same page, and both use
+# the same palette.  (name, page origin in VRAM, (u, v, w, h) in page pixels, CLUT position)
+ASSET_RUNS = [
+    (None, NEW_GAME, 1100, [("asset-loading-disc", (0, 0), (0, 0, 112, 64), (16, 71)),
+                            ("asset-loading-new", (0, 0), (0, 72, 108, 34), (16, 71))]),
+    (None, LOAD, 1200, [("asset-load-disc", (64, 0), (168, 136, 40, 16), (304, 499)),
+                        ("asset-save-disc", (64, 0), (168, 120, 40, 16), (304, 499)),
+                        ("asset-load-new", (64, 0), (0, 160, 64, 16), (304, 499)),
+                        ("asset-save-new", (64, 0), (0, 176, 72, 16), (304, 499))]),
+    # TRY (40 wide) over AGAIN (56 wide): two sprites of the HUD page; the redraw is only in VRAM on the game over
+    # screen, so it is made here by the generator itself ("gen") and coloured with the palette read from VRAM
+    ("0", STAND, 1700, [("asset-tryagain-disc", (256, 256), [(184, 192, 40, 16), (184, 208, 56, 16)], (352, 509)),
+                        ("asset-tryagain-new", "gen", None, (352, 509))]),
+]
+
+
+def run_assets(run, out, tmp):
+    import struct
+    from PIL import Image
+    area, pad, frame, sprites = run
+    d = os.path.join(tmp, "assets-%d" % frame)
+    os.makedirs(os.path.join(d, "f"))
+    raw = os.path.join(d, "vram.bin")
+    cmd = [PORT, "--data", os.path.join(ROOT, "data"), "--headless", "--skip-movies", "--save-dir", d, "--pad-script", pad,
+           "--dump-frames", os.path.join(d, "f"), "--dump-every", "50", "--dump-from", str(frame), "--dump-vram",
+           "--frames", str(frame + 1)] + ES
+    if area is not None:
+        cmd += ["--poke", "900:1F8001B4:1", "--poke", f"1250:8009C960:{area}:2", "--poke", "1250:8009C962:1:2"]
+    env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", PORT_VRAM_RAW=raw)
+    subprocess.run(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+    if not os.path.exists(raw):
+        print("MISSING the VRAM of frame %d" % frame, file=sys.stderr)
+        return []
+    vram = struct.unpack("<%dH" % (1024 * 512), open(raw, "rb").read())
+    word = lambda x, y: vram[y * 1024 + x]
+    done = []
+    for name, origin, rects, (cx, cy) in sprites:
+        if origin == "gen":                    # VUELVE A INTENTARLO from tools/gfx_es (the port's C twin draws the same)
+            sys.path.insert(0, os.path.join(ROOT, "tools"))
+            import gfx_es
+            from gfx_es import tryagain
+            _, _, ww, h, words = tryagain.build(gfx_es._gam(os.path.join(ROOT, "data"), "SYSTEM/A10003"))[0]
+            index = lambda x, y: words[y * ww + x // 4] >> 4 * (x & 3) & 15
+            parts = [(0, 0, ww * 4, h)]
+        else:
+            ox, oy = origin
+            index = lambda x, y: word(ox + x // 4, oy + y) >> 4 * (x & 3) & 15
+            parts = [rects] if isinstance(rects, tuple) else rects
+        im = Image.new("RGBA", (max(p[2] for p in parts), sum(p[3] for p in parts)))
+        y0 = 0
+        for u, v, w, h in parts:
+            for y in range(h):
+                for x in range(w):
+                    c = word(cx + index(u + x, v + y), cy)
+                    if c:
+                        im.putpixel((x, y0 + y), tuple((c >> s & 31) * 255 // 31 for s in (0, 5, 10)) + (255,))
+            y0 += h
+        box = im.getbbox()
+        if box:
+            im = im.crop(box)
+        im = im.resize((im.width * 4, im.height * 4), Image.NEAREST)
+        dst = os.path.join(out, name + ".webp")
+        im.save(dst, "WEBP", lossless=True)
         done.append(dst)
     shutil.rmtree(d, ignore_errors=True)
     return done
@@ -188,6 +252,10 @@ def main():
         with ThreadPoolExecutor(a.j) as ex:
             for files in ex.map(lambda j: run_game(j[0], j[1], a.out, tmp), jobs):
                 for f in files:
+                    print(os.path.relpath(f, ROOT))
+        if not only or "assets" in only:
+            for run in ASSET_RUNS:
+                for f in run_assets(run, a.out, tmp):
                     print(os.path.relpath(f, ROOT))
         if not a.no_launcher and not only:
             for f in grab_launcher(a.out, tmp):
