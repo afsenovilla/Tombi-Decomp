@@ -735,7 +735,7 @@ def _word(L, lang):
         elif ch == 'c': m = _small_c(col or 'red'); col = None
         elif ch == 'R': m = _grid(R_GRID)
         elif ch == 'M': m = _m_from_n(L, col or 'orange'); col = None
-        elif ch == 'n': m = _poly_letter(N_POLY, rot, col or 'orange', shade=False); col = None; rot = 0
+        elif ch == 'n': m = _poly_letter([[(x * .82, y) for x, y in p] for p in N_POLY], rot, col or 'orange', shade=False); col = None; rot = 0
         elif ch == 'E': m = _poly_letter([[(x, y * .93) for x, y in p] for p in E_POLY], rot, col or 'red', shade=False); col = None; rot = 0
         elif ch in LGRIDS and any('#' in r for r in LGRIDS[ch]):    # a silhouette: rim, fill and shade computed
             m = _colour({(x, y) for y, r in enumerate(LGRIDS[ch]) for x, k in enumerate(r) if k == '#'}, set(),
