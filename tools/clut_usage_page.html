@@ -30,6 +30,10 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
 .card.m-used{outline:2px solid var(--exact)}.card.m-unused{outline:2px solid var(--none)}.card.m-unknown{outline:2px dashed var(--mute)}
 #more{grid-column:1/-1;justify-self:center}
 .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#rev{padding:16px;max-width:1100px;margin:0 auto}
+#rev .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+#rev .card{gap:8px}#rev .pair{display:flex;gap:10px;justify-content:center;align-items:flex-end}
+#rev figure{margin:0;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);gap:4px}
 #pick{padding:16px;max-width:1100px;margin:0 auto}
 #pick .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;width:100%}
 #pick .opt{border:3px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--mute);background:var(--card)}
@@ -54,7 +58,7 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
 </style></head><body>
 <header>
 <h1>CLUT usage — PAL retail</h1>
-<div class="tabs"><button id="tP" class="on">Pick palette</button><button id="tQ">Quick check</button><button id="tL">Full list</button><button onclick="document.getElementById('exp').click()">Export marks</button></div>
+<div class="tabs"><button id="tP" class="on">Pick palette</button><button id="tQ">Quick check</button><button id="tR">Review picks</button><button id="tL">Full list</button><button onclick="document.getElementById('exp').click()">Export marks</button></div>
 <div class="stats" id="stats"></div>
 <div class="bar" id="bar">
  <select id="fEv"><option value="">All evidence</option><option value="exact">Seen exactly</option>
@@ -66,6 +70,7 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
  <button id="exp">Export marks</button>
 </div></header>
 <div id="pick"></div>
+<div id="rev"></div>
 <div id="quiz"></div>
 <main id="list"></main>
 <div id="dlg"><div class="box"></div></div>
@@ -244,8 +249,22 @@ async function pick(){const Z=$("pick");const Q=await pickQueue();let s=null,C=[
 document.addEventListener("keydown",ev=>{if($("pick").style.display==="none"||ev.target.tagName==="INPUT")return;
  if(ev.key==="Enter")$("pnext")?.click();else if(ev.key==="n")$("pnone")?.click();else if(ev.key==="ArrowRight")$("pskip")?.click();
  else if(/^[1-9]$/.test(ev.key)){const o=document.querySelectorAll("#pick .opt:not(.ref)")[+ev.key-1];o?.click()}});
-function mode(m){for(const [id,c] of [["pick","P"],["quiz","Q"],["list","L"]]){$(id).style.display=m===c?"":"none";$("t"+c).classList.toggle("on",m===c)}
- $("bar").style.display=m==="L"?"":"none";if(m==="P")pick();else if(m==="Q")quiz();else filt()}
-$("tP").onclick=()=>mode("P");$("tQ").onclick=()=>mode("Q");$("tL").onclick=()=>mode("L");
+// ---- Review picks: every palette chosen for an object, next to the object as the game drew it
+const SID={};for(const e of items)for(const sp of e.sprites||[])if(!SID[sp.id])SID[sp.id]=sp;
+function review(){const Z=$("rev");const L=[];
+ for(const h in marks){if(h.startsWith("sprite:"))continue;const m=marks[h],e=BY[h];if(!e)continue;for(const id of m.fits||[])if(SID[id])L.push([e,SID[id],m])}
+ L.sort((a,b)=>a[1].col<b[1].col?-1:a[1].col>b[1].col?1:a[0].where[0].row-b[0].where[0].row);
+ Z.innerHTML=`<div class="meta" style="margin-bottom:10px">${L.length} picks. Remove the ones that do not make sense; the palette goes back to Pick palette.</div><div class="grid"></div>`;
+ const G=Z.querySelector(".grid");
+ for(const [e,sp,m] of L){const d=document.createElement("div");d.className="card";const w=e.where[0];
+  d.innerHTML=`<div class="meta"><b>${w.file}</b> row ${w.row*16+(w.col>>4)} · room ${sp.room}${m.label?" · "+m.label:""}</div>
+  <div class="pair"><figure><canvas></canvas>As the game drew it</figure><figure><canvas></canvas><b style="color:var(--fg)">Your pick</b></figure></div>
+  <div class="sw">${e.words.map(v=>`<div class="${v?"":"tr"}" style="${v?"background:"+rgb(v):""}"></div>`).join("")}</div>
+  <div style="display:flex;justify-content:flex-end"><button>Remove this pick</button></div>`;
+  const [a,b]=d.querySelectorAll("canvas");drawSprite(a,sp,e.words,{size:140,dim:.3,orig:1});drawSprite(b,sp,e.words,{size:140,dim:.3});
+  d.querySelector("button").onclick=()=>{m.fits=(m.fits||[]).filter(x=>x!==sp.id);save();stats();PK=null;d.remove()};G.append(d)}}
+function mode(m){for(const [id,c] of [["pick","P"],["rev","R"],["quiz","Q"],["list","L"]]){$(id).style.display=m===c?"":"none";$("t"+c).classList.toggle("on",m===c)}
+ $("bar").style.display=m==="L"?"":"none";if(m==="P")pick();else if(m==="R")review();else if(m==="Q")quiz();else filt()}
+$("tP").onclick=()=>mode("P");$("tR").onclick=()=>mode("R");$("tQ").onclick=()=>mode("Q");$("tL").onclick=()=>mode("L");
 stats();mode("P");
 </script></body></html>
