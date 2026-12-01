@@ -554,8 +554,8 @@ WORDS = {
     6: [('^A', 'pink', -8, 0, -3), ('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0),
         ('R', None, -7, 0, 0), ('R', 'green', 4, 0, 0), ('E', 'orange', -6, 0, 0), ('G', None, 0, 0, 0),
         ('A', 'yellow', 0, 0, -2), ('R', 'red', 8, 0, -3)],                                      # A CARREGAR
-    7: [('H', 'red', 6, 0, 0), ('Ä', None, 0, 0, 0), ('M', 'yellow', 0, 0, 0), ('T', 'pink', 7, 0, 0),
-        ('A', 'blue', 0, 0, 0), ('R', 'green', 0, 0, 0)],                                        # HÄMTAR
+    7: [('H', 'red', -6, 0, 0), ('Ä', 'green', 0, 0, 0), ('M', 'yellow', 0, 0, 0), ('T', 'blue', 7, 0, 0),
+        ('A', 'pink', 0, 0, 0), ('R', 'orange', 6, 0, 0)],                                       # HÄMTAR
     8: [('I', None, 0, 0, 0), ('N', None, 0, 0, 0), ('D', None, 0, 0, 0), ('L', None, 0, 0, 0), ('Æ', None, 0, 0, 0),
         ('S', 'red', -7, 0, 0), ('E', 'yellow', 6, 0, 0), ('R', None, 0, 0, 0)],                 # INDLÆSER
 }
@@ -594,7 +594,7 @@ def _norm(m):
     return {(x-x0, y-y0): v for (x, y), v in m.items()}
 
 
-def _turn(m, deg, fam=None):
+def _turn(m, deg, fam=None, shade=True):
     """a letter turned deg degrees (positive = clockwise) as two shears: every row slides sideways by a whole number of
     pixels, then every column up or down, so each stroke keeps its exact width and its edges step evenly (no stray
     pixels); then it is shaded again in its colour family (white rim, fill, shade)"""
@@ -607,7 +607,7 @@ def _turn(m, deg, fam=None):
     W2 = max(x for x, y in rows) + 1; x0 = min(x for x, y in rows)
     cols = {(x, y + int(round((x - (x0 + W2) / 2) * sn))): v for (x, y), v in rows.items()}
     body = _despike({p for p, v in cols.items() if v != 2}); holes = {p for p, v in cols.items() if v == 2} - body
-    return _norm(_colour(body, holes, *FAM[fam]))
+    return _norm(_colour(body, holes, FAM[fam][0], FAM[fam][1] if shade else FAM[fam][0]))
 
 
 def _turn_px(m, deg):
@@ -706,10 +706,14 @@ def _ae(L):
     return m
 
 
-def _a_dots(L):
-    a = L['A']; d = _fill(GRIDS['dots'], 'blue')
+def _a_dots(L, fam=None):
+    """Ä: the cut A with two square dots of its own colour over it (3x3, no rim), clear of the apex"""
+    a = L['A']; fam = fam or _family(a) or 'green'
+    if fam != _family(a): a = _shade(a, *FAM[fam])
+    wa = max(p[0] for p in a) + 1
+    dots = {(x, y) for x0 in ((wa - 10) // 2, (wa - 10) // 2 + 7) for x in range(x0, x0 + 3) for y in range(3)}
     m = {(x, y + 5): v for (x, y), v in a.items()}
-    m.update({(x + 1, y): v for (x, y), v in d.items()})          # the dots over the A's left half
+    m.update({p: FAM[fam][0] for p in dots})          # plain dots (a rim would make them eyes)
     return m
 
 
@@ -742,15 +746,18 @@ def _word(L, lang):
         elif ch in LGRIDS and any('#' in r for r in LGRIDS[ch]):    # a silhouette: rim, fill and shade computed
             m = _colour({(x, y) for y, r in enumerate(LGRIDS[ch]) for x, k in enumerate(r) if k == '#'}, set(),
                         *FAM[col or 'yellow']); col = None
-        elif ch in LGRIDS: m = _fill(LGRIDS[ch], col or 'yellow'); col = None
-        elif ch == 'Ä': m = _a_dots(L)
+        elif ch in LGRIDS:                           # one colour: the grid's shade pixels take the fill
+            f = FAM[col or 'yellow'][0]
+            m = {p: (f if v == FAM[col or 'yellow'][1] and v != 9 else v) for p, v in _fill(LGRIDS[ch], col or 'yellow').items()}
+            col = None
+        elif ch == 'Ä': m = _a_dots(L, col); col = None
         elif ch == 'Æ': m = _ae(L)
         elif ch.endswith('<'):                       # a cut letter mirrored (it leans the other way)
             m = L[ch[:-1]]; w = max(p[0] for p in m)
             m = {(w - x, y): v for (x, y), v in m.items()}
         else: m = L[ch]
         if col: m = _shade(m, *FAM[col])
-        m = _turn_px(m, rot) if rot and ch.rstrip('<') in L else _turn(m, rot, col if col in FAM else None)
+        m = _turn_px(m, rot) if rot and ch.rstrip('<') in L else _turn(m, rot, col if col in FAM else None, shade=ch not in LGRIDS)
         if up: over.append((m, dx, dy)); continue          # a second line over the word (like NOW over LOADING)
         out.append((m, gap, (-7 if ch == 'C' and not out else None), dx, dy)); gap = 0
     fixed = _fix_colours([(m, g, d, dx, dy) for m, g, d, dx, dy in out])

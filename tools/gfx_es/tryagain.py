@@ -152,10 +152,10 @@ G.update({   # the letters the other PAL languages need
  'W': ([[(0, 0), (1.6, 9.6), (4.5, 2.6), (7.4, 9.6), (9, 0)]], 9, 10),
  'B': ([[(0.2, 10.6), (0, 5), (0.2, 0), (4.4, 0.2), (6, 1.6), (5.6, 3.8), (3.8, 5), (0.4, 5)],
         [(3.8, 5), (6.6, 6), (7, 8.6), (5, 10.6), (0.2, 10.6)]], 8, 11),
- 'F': ([[(6, 0.2), (0.4, 0), (0, 4.6), (0.2, 9.8)], [(0.2, 4.8), (4.6, 4.6)]], 6, 10),
+ 'F': ([[(7, 0.2), (0.4, 0), (0, 4.6), (0.2, 10.6)], [(0.2, 5.4), (5, 5.2)]], 7, 11),
  'K': ([[(0.2, 0), (0, 5), (0.2, 9.8)], [(6.2, 0), (0.6, 5.4)], [(2.4, 4.2), (6.6, 9.8)]], 7, 10),
 })
-ACCENTS = {'Ö': ('O', [[(2, 0.4), (2.1, 0.5)], [(5.2, 0.4), (5.3, 0.5)]]), 'É': ('E', [[(2.6, 1.4), (4.8, 0)]]),
+ACCENTS = {'Ö': ('O', [[(1.2, 0), (2.3, 0)], [(4.9, 0), (6, 0)]]), 'É': ('E', [[(2.6, 1.4), (4.8, 0)]]),
            'Ø': ('O', None)}
 
 
@@ -165,7 +165,7 @@ def glyph(ch):
     base, acc = ACCENTS[ch]; st, w, h = G[base]
     if acc is None:   # Ø: the O crossed by a slash
         return st + [[(w + 0.6, -0.4), (-0.6, h + 0.4)]], w, h
-    lift = 5.2 if ch == 'É' else 3.4            # the acute needs clear air over the E
+    lift = 5.2 if ch == 'É' else 4.4            # the acute needs clear air over the E
     return [[(x, y + lift) for x, y in pl] for pl in st] + acc, w, h + lift
 
 
@@ -201,9 +201,9 @@ LINES = {
     6: ([C('T'), D('E', 'yellow', 89, 5, 1, 3.0), D('N', 'pink', 90, -4, 1, 3.3), C('T', 'blue'), C('A1'), C('R', 'green')],
         [D('D', 'orange', 91, -5, 2, 3.0), D('E', 'red', 93, 4, 2, 3.0), None, D('N', 'blue', 94, 4, 2, 3.3), D('O', 'pink', 95, -6, 2),
          D('V', 'green', 97, 5, 2), D('O', 'blue', 99, -4, 2)]),
-    7: ([D('F', 'pink', 101, -5, 1, 3.0), D('Ö', 'green', 103, 6, 0, 3.0), C('R', 'red'), D('S', 'yellow', 105, -4, 2, 3.0),
-         D('Ö', 'blue', 107, 5, 0, 3.0), D('K', 'orange', 109, -6, 1)],
-        [C('I'), C('G'), D('E', 'pink', 111, 5, 2, 3.0), C('N')]),
+    7: ([D('F', 'pink', 101, -5, 1, 2.6), D('Ö', 'green', 107, -4, 0, 2.6), C('R', 'red'), D('S', 'yellow', 105, -4, 2, 3.0),
+         D('Ö', 'blue', 107, 5, 0, 2.6), D('K', 'orange', 109, -6, 1)],
+        [C('I'), C('G'), D('E', 'pink', 111, 5, 2, 3.0), D('N', 'blue', 112, 4, 2, 3.3)]),
     8: ([D('P', 'yellow', 113, -5, 1, 3.0), C('R', 'pink'), D('Ø', 'green', 115, 6, 1, 2.4), D('V', 'blue', 117, -4, 1)],
         [C('I'), C('G'), D('E', 'orange', 119, 5, 2, 3.0), C('N')]),
 }
@@ -243,6 +243,7 @@ def build(page, lang=5):
         rows = [(r1, 1 - top(r1)), (r2, 17 - top(r2))]
     else:        # two lines, the first one's accents allowed above its letters
         y1 = 0 - top(r1); y2 = max(17, y1 + bot(r1) + 2) - top(r2)
+        if y2 + bot(r2) >= H: y2 = y1 + bot(r1) + 1 - top(r2)      # tight (accents over line 1): the lines touch
         if y2 + bot(r2) >= H: raise ValueError("TRY AGAIN does not fit %dx%d" % (W, H))
         rows = [(r1, y1), (r2, y2)]
     for r, y0 in rows:
