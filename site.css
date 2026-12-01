@@ -108,6 +108,18 @@ details .a p { margin: 0 0 8px; }
 .assets img { max-width: 100%; height: auto; image-rendering: pixelated; }
 .assets span { color: var(--acc2); font-size: 26px; font-weight: 700; }
 .assets + .where { margin: 6px 0 0; }
+@font-face { font-family: "Tombi Plank"; src: url("media/TombiPlank.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Tombi Leaf"; src: url("media/TombiLeaf.ttf") format("truetype"); font-display: swap; }
+.fontbox { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; max-width: 900px; }
+.fontbox label { display: block; font-weight: 700; margin-bottom: 6px; }
+.fontbox input { width: 100%; font: 18px var(--body); padding: 10px 12px; border-radius: 10px; border: 2px solid var(--line); background: #0a1710; color: var(--text); }
+.fontbox input:focus-visible { outline: 3px solid var(--acc2); outline-offset: 1px; }
+.fontout { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.fontout figure { margin: 0; min-width: 0; }
+.fontout div { min-height: 110px; border-radius: 10px; display: grid; place-items: center; padding: 14px; text-align: center;
+  font-size: 44px; line-height: 1.15; overflow-wrap: anywhere; -webkit-font-smoothing: none; font-smooth: never; }
+.fontout .plank { font-family: "Tombi Plank", var(--head); color: #2a1206; background: linear-gradient(#b9853f, #a06a2c 45%, #8a5722); border: 3px solid #5d3712; }
+.fontout .leaf { font-family: "Tombi Leaf", var(--head); color: #fff; background: radial-gradient(circle at 50% 40%, #4f9a2e, #2f6f1c); border: 3px solid #1d4a12; text-shadow: 2px 2px 0 #173b0e; }
 .device { display: grid; gap: 10px; justify-items: center; background: #06100a; border: 2px solid var(--line); border-radius: 22px; padding: 16px; }
 .device figure { width: 100%; }
 .device figure.bottom { width: 64.6%; }
@@ -120,6 +132,7 @@ footer p { margin: 0 0 4px; }
 @media (max-width: 860px) {
   .hero, .two, .cmp { grid-template-columns: 1fr; }
   .assets { grid-template-columns: 1fr; justify-items: stretch; }
+  .fontout { grid-template-columns: 1fr; }
   .assets span { justify-self: center; transform: rotate(90deg); }
   .cards, .cards.three, .steps, .gallery { grid-template-columns: 1fr 1fr; }
   header { position: static; }

@@ -1,6 +1,13 @@
 // Tombi! port website: the download buttons follow the latest GitHub release (a page with #release-notes would
 // also get the latest notes; none has it now).
 (function () {
+  var tryBox = document.getElementById("fonttry");                 // the "try the lettering" box
+  if (tryBox) {
+    var outs = document.querySelectorAll("[data-font-out]");
+    var show = function () { outs.forEach(function (o) { o.textContent = tryBox.value || " "; }); };
+    tryBox.addEventListener("input", show);
+    show();
+  }
   var REPO = "afsenovilla/Tombi-Decomp", API = "https://api.github.com/repos/" + REPO + "/releases";
   var es = document.documentElement.lang === "es";
   function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
