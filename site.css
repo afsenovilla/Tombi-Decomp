@@ -111,6 +111,8 @@ details .a p { margin: 0 0 8px; }
 .device { display: grid; gap: 10px; justify-items: center; background: #06100a; border: 2px solid var(--line); border-radius: 22px; padding: 16px; }
 .device figure { width: 100%; }
 .device figure.bottom { width: 64.6%; }
+.device figure.bottom3ds { width: 80%; }
+.shot img { image-rendering: auto; }
 .qr { background: #fff; padding: 8px; border-radius: 12px; width: 176px; height: auto; display: block; }
 ul.plain { padding-left: 20px; margin: 6px 0; } ul.plain li { margin-bottom: 4px; }
 footer { border-top: 2px solid var(--line); background: var(--bg2); color: var(--dim); font-size: 13.5px; padding: 22px 0; margin-top: 30px; }

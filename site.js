@@ -1,4 +1,5 @@
-// Tombi! port website: the download buttons follow the latest GitHub release, and "What's new" shows its notes.
+// Tombi! port website: the download buttons follow the latest GitHub release (a page with #release-notes would
+// also get the latest notes; none has it now).
 (function () {
   var REPO = "afsenovilla/Tombi-Decomp", API = "https://api.github.com/repos/" + REPO + "/releases";
   var es = document.documentElement.lang === "es";
