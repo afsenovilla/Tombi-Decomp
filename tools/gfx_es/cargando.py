@@ -532,7 +532,7 @@ GRIDS = {
           "999999999999"],
     'dots': [".99..99.", "9FS99FS9", "9SS99SS9", ".99..99."],
 }
-FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'blue': (7, 14), 'pink': (1, 9)}   # fill, shade (one colour each)
+FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'blue': (7, 14), 'pink': (1, 9)}   # fill, second tone: the tone only recolours a cut letter that already has two; drawn letters are one colour
 
 # The other languages' words, letter by letter: (letter, colour family or None, turn in degrees (positive =
 # clockwise), dx, dy).
@@ -573,7 +573,6 @@ LGRIDS = {
           "..99999FFS9", ".....9FFFS9", "999999FFFS9", "9FFFFFFFFS9", "9FFFFFFFS9.", ".99999999.."],
 }
 FAMS = ['red', 'yellow', 'orange', 'green', 'blue', 'pink']
-TONAL = ('blue', 'green', 'orange', 'yellow')      # families whose shade is a tone of the fill (red's is pink, pink's white)
 FAM_OF = {8: 'red', 5: 'yellow', 4: 'orange', 6: 'green', 7: 'blue', 1: 'pink'}
 
 
@@ -608,7 +607,7 @@ def _turn(m, deg, fam=None, shade=True):
     W2 = max(x for x, y in rows) + 1; x0 = min(x for x, y in rows)
     cols = {(x, y + int(round((x - (x0 + W2) / 2) * sn))): v for (x, y), v in rows.items()}
     body = _despike({p for p, v in cols.items() if v != 2}); holes = {p for p, v in cols.items() if v == 2} - body
-    return _norm(_colour(body, holes, FAM[fam][0], FAM[fam][1] if shade or fam in TONAL else FAM[fam][0]))
+    return _norm(_colour(body, holes, FAM[fam][0], FAM[fam][0]))
 
 
 def _turn_px(m, deg):
@@ -666,7 +665,7 @@ def _poly_letter(polys, deg, fam, shade=True):
     sm = im.resize((W, H), Image.BOX)
     body = {(x, y) for y in range(H) for x in range(W) if sm.getpixel((x, y)) >= 128}
     f, sh = FAM[fam]
-    return _norm(_colour(_despike(body), set(), f, sh if shade else f))
+    return _norm(_colour(_despike(body), set(), f, f))
 
 
 def _m_from_n(L, fam):
@@ -678,7 +677,7 @@ def _m_from_n(L, fam):
     for p in M_POLY: d.polygon([(x*k, y*k) for x, y in p], fill=255)
     sm = im.resize((W, H), Image.BOX)
     body = {(x, y) for y in range(H) for x in range(W) if sm.getpixel((x, y)) >= 128}
-    return _norm(_colour(_despike(body), set(), *FAM[fam]))
+    return _norm(_colour(_despike(body), set(), FAM[fam][0], FAM[fam][0]))
 
 
 def _small_c(fam):
@@ -692,14 +691,14 @@ def _small_c(fam):
     w1, h1 = round(W * .7), round(H * .7)
     sm = im.resize((w1, h1), Image.BOX)
     body = _despike({(x, y) for y in range(h1) for x in range(w1) if sm.getpixel((x, y)) >= 110})
-    return _colour(body, set(), *FAM[fam])
+    return _colour(body, set(), FAM[fam][0], FAM[fam][0])
 
 
 def _ae(L):
     """Æ: the approved A with the E's three arms grown from its right leg"""
     a = L['A']; wa = max(p[0] for p in a) + 1; ha = max(p[1] for p in a) + 1
     fam = _family(a) or 'green'
-    arms = _colour({(x, y) for y, r in enumerate(LGRIDS['E']) for x, k in enumerate(r[3:]) if k == '#'}, set(), *FAM[fam])
+    arms = _colour({(x, y) for y, r in enumerate(LGRIDS['E']) for x, k in enumerate(r[3:]) if k == '#'}, set(), FAM[fam][0], FAM[fam][0])
     he = max(p[1] for p in arms) + 1
     m = {(x + wa - 5, y + ha - he): v for (x, y), v in arms.items()}
     for p, v in a.items():
@@ -744,8 +743,9 @@ def _word(L, lang):
         elif ch == 'n': m = _poly_letter([[(x * .82, y) for x, y in p] for p in N_POLY], rot, col or 'orange', shade=False); col = None; rot = 0
         elif ch == 'E': m = _poly_letter([[(x, y * .93) for x, y in p] for p in E_POLY], rot, col or 'red', shade=False); col = None; rot = 0
         elif ch in LGRIDS and any('#' in r for r in LGRIDS[ch]):    # a silhouette: rim, fill and shade computed
-            m = _colour({(x, y) for y, r in enumerate(LGRIDS[ch]) for x, k in enumerate(r) if k == '#'}, set(),
-                        *FAM[col or 'yellow']); col = None
+            f = FAM[col or 'yellow'][0]
+            m = _colour({(x, y) for y, r in enumerate(LGRIDS[ch]) for x, k in enumerate(r) if k == '#'}, set(), f, f)
+            col = None
         elif ch in LGRIDS:                           # one colour: the grid's shade pixels take the fill
             f = FAM[col or 'yellow'][0]
             m = {p: (f if v == FAM[col or 'yellow'][1] and v != 9 else v) for p, v in _fill(LGRIDS[ch], col or 'yellow').items()}
