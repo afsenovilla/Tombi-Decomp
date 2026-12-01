@@ -757,7 +757,8 @@ def _word(L, lang):
             m = {(w - x, y): v for (x, y), v in m.items()}
         else: m = L[ch]
         if col: m = _shade(m, *FAM[col])
-        m = _turn_px(m, rot) if rot and ch.rstrip('<') in L else _turn(m, rot, col if col in FAM else None, shade=ch not in LGRIDS)
+        if rot and ch.rstrip('<') in L and not col: m = _turn_px(m, rot)       # a cut letter in its own colours
+        else: m = _turn(m, rot, col if col in FAM else None)                    # anything else: clean silhouette, one colour
         if up: over.append((m, dx, dy)); continue          # a second line over the word (like NOW over LOADING)
         out.append((m, gap, (-7 if ch == 'C' and not out else None), dx, dy)); gap = 0
     fixed = _fix_colours([(m, g, d, dx, dy) for m, g, d, dx, dy in out])
