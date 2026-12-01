@@ -125,8 +125,8 @@ def page_home():
         (T("Play", "Juega"), T("Choose language and picture, press Play.", "Elige idioma e imagen y pulsa Jugar."))])}</section>
 
 <section><div class="two"><div><h2>{T("Two screens", "Dos pantallas")}</h2>
-<p class="lead">{T("On dual-screen Android handhelds and on the Nintendo 3DS the second screen is a touch panel drawn with the game's own graphics: vitality, the event list with where each one is, and your items. The top screen keeps the game with nothing over it.",
-                   "En las consolas Android de dos pantallas y en Nintendo 3DS la segunda pantalla es un panel táctil dibujado con los gráficos del propio juego: vitalidad, la lista de eventos con el lugar de cada uno y tus objetos. La pantalla superior muestra el juego sin nada encima.")}</p>
+<p class="lead">{T("On dual-screen Android handhelds and on the Nintendo 3DS the second screen is a touch panel drawn with the game's own graphics: vitality, the event list with where each one is, and your items. The game's own HUD can move down there too, leaving the top screen with nothing over it.",
+                   "En las consolas Android de dos pantallas y en Nintendo 3DS la segunda pantalla es un panel táctil dibujado con los gráficos del propio juego: vitalidad, la lista de eventos con el lugar de cada uno y tus objetos. El HUD del juego también puede bajar ahí, y la pantalla superior se queda sin nada encima.")}</p>
 <p><a href="second-screen.html">{T("More about the second screen", "Más sobre la segunda pantalla")}</a></p></div>
 {shot("panel-status", T("The panel's status tab", "La pestaña de estado del panel"), both=True)}</div></section>
 
@@ -333,6 +333,11 @@ def page_screens():
 <li>{T("<b>PC</b>: the command-line switch <code>--second-screen</code> opens the panel in a window of its own.", "<b>PC</b>: la opción de línea de comandos <code>--second-screen</code> abre el panel en una ventana propia.")}</li></ul></div>
 <div class="device">{shot("screens-top", T("Top screen: the game, with the HUD moved down", "Pantalla superior: el juego, con el HUD abajo"), both=True)}
 {shot("screens-bottom", T("Bottom screen: the panel", "Pantalla inferior: el panel"), both=True, cls="bottom")}</div></div></section>
+<section id="hud"><h2>{T("A clean game picture", "La imagen del juego, limpia")}</h2>
+<p>{T("With <b>HUD on the bottom screen</b> the vitality meter, the AP counter and the lives leave the game picture and live on the panel instead: nothing is drawn over the scenery, and you still see them at a glance below. On Android it is an option of its own (<b>Picture → HUD on the bottom screen</b>); on the Nintendo 3DS it is always like this.",
+      "Con <b>HUD en la pantalla inferior</b> el medidor de vitalidad, el contador de AP y las vidas salen de la imagen del juego y pasan al panel: no se dibuja nada encima del escenario, y los sigues viendo de un vistazo abajo. En Android es una opción aparte (<b>Imagen → HUD en la pantalla inferior</b>); en Nintendo 3DS siempre es así.")}</p>
+<div class="pair" style="max-width:none">{shot("hero", T("The game's HUD over the picture", "El HUD del juego sobre la imagen"))}
+{shot("screens-top", T("HUD on the bottom screen", "HUD en la pantalla inferior"), both=True)}</div></section>
 <section><h2>{T("What the panel does", "Qué hace el panel")}</h2>
 {cards([
  (T("Every event at a glance", "Todos los eventos de un vistazo"),
