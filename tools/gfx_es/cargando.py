@@ -545,7 +545,7 @@ GRIDS = {
           "999999999999"],
     'dots': [".99..99.", "9FS99FS9", "9SS99SS9", ".99..99."],
 }
-FAM = {'red': (8, 12), 'yellow': (5, 4), 'orange': (4, 5), 'green': (6, 15), 'blue': (7, 14), 'pink': (1, 9)}
+FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'blue': (7, 14), 'pink': (1, 9)}   # fill, shade (one colour each)
 
 # The other languages' words, letter by letter: (letter, colour family or None, turn in degrees (positive =
 # clockwise), dx, dy).
@@ -554,9 +554,9 @@ FAM = {'red': (8, 12), 'yellow': (5, 4), 'orange': (4, 5), 'green': (6, 15), 'bl
 #   colour None keeps the letter's own colours; two letters side by side never share a colour (_fix_colours).
 #   The words are the disc's own (the memory card's "loading data" messages).
 WORDS = {
-    1: [('C', None, 0, 0, 0), ('H', 'yellow', 6, 0, 0), ('A', None, 0, 0, 0), ('R', None, 0, 0, 0), ('G', None, 0, 0, 0),
+    1: [('C', None, 0, 0, 0), ('H', 'yellow', -6, 0, 0), ('A', None, 0, 0, 0), ('R', None, 0, 0, 0), ('G', None, 0, 0, 0),
         ('E', 'pink', -7, 0, 0), ('M', 'orange', 5, 0, 0), ('E', 'red', -6, 0, 0), ('N', None, 0, 0, 0),
-        ('T', 'blue', 9, -6, 0)],                                                               # CHARGEMENT
+        ('T', 'blue', 12, -1, 0)],                                                               # CHARGEMENT
     2: [('L', None, 0, 0, -5), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0), ('E', 'red', 7, 0, 0), ('N', None, 0, 0, 0)],   # LADEN
     3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', None, 0, 0, 0), ('c', 'green', 6, 0, 0),
         ('A', None, 0, 0, 0), ('M', 'pink', -6, 0, 0), ('E', 'orange', 7, 0, 0), ('N', None, 0, 0, 0),
@@ -606,25 +606,26 @@ def _norm(m):
     return {(x-x0, y-y0): v for (x, y), v in m.items()}
 
 
-def _turn(m, deg):
-    """a coloured letter turned deg degrees (nearest pixel of a 4x supersampled grid, majority colour), its own
-    colours kept"""
+def _turn(m, deg, fam=None):
+    """a letter turned deg degrees, clean: its silhouette and holes rotated 8x supersampled without smoothing, then
+    shaded again in its colour family (white rim, fill, shade), so edges and corners stay sharp"""
     if not deg: return m
-    import math
-    a = math.radians(deg); ca, sa = math.cos(a), math.sin(a)
-    W = max(x for x, y in m) + 1; H = max(y for x, y in m) + 1; cx, cy = W / 2, H / 2
-    R = int(max(W, H) * 0.8) + 2; out = {}
-    for y in range(-R, R + int(cy) + 2):
-        for x in range(-R, R + int(cx) + 2):
-            votes = {}
-            for i in range(4):
-                for j in range(4):
-                    px, py = x + (i + .5) / 4 - cx, y + (j + .5) / 4 - cy
-                    sx, sy = px * ca + py * sa + cx, -px * sa + py * ca + cy
-                    v = m.get((int(math.floor(sx)), int(math.floor(sy))))
-                    if v is not None: votes[v] = votes.get(v, 0) + 1
-            if sum(votes.values()) >= 8: out[(x, y)] = max(votes, key=lambda k: (votes[k], -k))
-    return _norm(out)
+    from PIL import Image
+    fam = fam or _family(m) or 'yellow'
+    k = 8; W0 = max(x for x, y in m) + 1; H0 = max(y for x, y in m) + 1; pad = 6
+    sz = ((W0 + 2*pad) * k, (H0 + 2*pad) * k)
+    ib = Image.new('L', sz, 0); ih = Image.new('L', sz, 0); pb = ib.load(); ph = ih.load()
+    for (x, y), v in m.items():
+        t = ph if v == 2 else pb
+        for i in range(k):
+            for j in range(k): t[(x + pad) * k + i, (y + pad) * k + j] = 255
+    ib = ib.rotate(-deg, Image.NEAREST); ih = ih.rotate(-deg, Image.NEAREST)
+    w1, h1 = sz[0] // k, sz[1] // k
+    sb = ib.resize((w1, h1), Image.BOX); sh = ih.resize((w1, h1), Image.BOX)
+    body = {(x, y) for y in range(h1) for x in range(w1) if sb.getpixel((x, y)) >= 128}
+    holes = {(x, y) for y in range(h1) for x in range(w1) if sh.getpixel((x, y)) >= 128}
+    body = _despike(body - holes)
+    return _norm(_colour(body, holes - body, *FAM[fam]))
 
 
 def _family(m):
@@ -694,7 +695,7 @@ def _word(L, lang):
         elif ch == 'Æ': m = _ae(L)
         else: m = L[ch]
         if col: m = _shade(m, *FAM[col])
-        m = _turn(m, rot)
+        m = _turn(m, rot, col if col in FAM else None)
         out.append((m, gap, (-7 if ch == 'C' and not out else None), dx, dy)); gap = 0
     fixed = _fix_colours([(m, g, d, dx, dy) for m, g, d, dx, dy in out])
     return fixed
