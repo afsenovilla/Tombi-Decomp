@@ -536,7 +536,7 @@ FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'b
 
 # The other languages' words, letter by letter: (letter, colour family or None, turn in degrees (positive =
 # clockwise), dx, dy).
-#   cut from the disc: A D G N (small n) O (CARGANDO's), NC (NOW's capital N), OC (NOW's O), I L W (LOADING's);
+#   cut from the disc (a '<' after the name mirrors it): A D G N (small n) O (CARGANDO's), NC (NOW's capital N), OC (NOW's O), I L W (LOADING's);
 #   'C' the big C (C_GRID), 'c' the same C smaller, 'R' R_GRID; the others are LGRIDS, drawn with the R's stroke.
 #   colour None keeps the letter's own colours; two letters side by side never share a colour (_fix_colours).
 #   The words are the disc's own (the memory card's "loading data" messages).
@@ -548,7 +548,7 @@ WORDS = {
     3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', 'orange', -20, 1, 0), ('c', 'green', 0, 1, 0),
         ('A', 'blue', 0, 2, 0), ('M', 'pink', 0, 1, 0), ('E', 'red', 7, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'blue', 9, 0, 0), ('OC', None, 0, 0, 0)],                                          # CARICAMENTO
-    4: [('I', None, -30, 0, 0), ('N', None, 0, 0, 0), ('L', None, 0, 0, 0), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0),
+    4: [('I<', None, 0, 0, 0), ('n', 'orange', -12, 0, 0), ('L', None, 0, 0, 0), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0),
         ('E', 'pink', -10, 0, 0), ('N', None, 0, 0, 0)],                                          # INLADEN
     6: [('A', 'pink', 0, 0, 0), (' ', None, 0, 0, 0), ('c', 'red', -6, 0, 0), ('A', 'yellow', 0, 0, 0),
         ('R', None, -7, 0, 0), ('R', 'green', 4, 0, 0), ('E', 'orange', -6, 0, 0), ('G', None, 0, 0, 0),
@@ -609,6 +609,25 @@ def _turn(m, deg, fam=None):
     return _norm(_colour(body, holes, *FAM[fam]))
 
 
+def _turn_px(m, deg):
+    """a cut letter turned deg degrees with its own pixels (4x supersampled, majority colour): its inner rims and
+    highlights stay, which re-shading a silhouette would lose"""
+    import math
+    a = math.radians(deg); ca, sa = math.cos(a), math.sin(a)
+    W = max(x for x, y in m) + 1; H = max(y for x, y in m) + 1; cx, cy = W / 2, H / 2
+    R = int(max(W, H) * 0.8) + 2; out = {}
+    for y in range(-R, R + int(cy) + 2):
+        for x in range(-R, R + int(cx) + 2):
+            votes = {}
+            for i in range(4):
+                for j in range(4):
+                    px, py = x + (i + .5) / 4 - cx, y + (j + .5) / 4 - cy
+                    v = m.get((int(math.floor(px * ca + py * sa + cx)), int(math.floor(-px * sa + py * ca + cy))))
+                    if v is not None: votes[v] = votes.get(v, 0) + 1
+            if sum(votes.values()) >= 8: out[(x, y)] = max(votes, key=lambda k: (votes[k], -k))
+    return _norm(out)
+
+
 def _family(m):
     cnt = {}
     for v in m.values():
@@ -625,6 +644,11 @@ M_POLY = [[(2, 0), (6.5, 0), (4.5, 13), (0, 13)], [(2.5, 0), (6.5, 0), (10.5, 11
 # quite parallel); drawn 8x already turned, then reduced; one colour (no shade: flecks at three arm tips read as dirt)
 E_POLY = [[(0, 0), (5.2, 0), (4.6, 17), (0.4, 17)], [(0, 0), (11, -.6), (11.4, 4.6), (0, 3.6)],
           [(0, 6.6), (9, 6), (9.2, 10.6), (0, 10.2)], [(0.3, 13.2), (11.2, 12.4), (11.6, 17.4), (0.4, 17)]]
+
+
+# N drawn (for where the disc's N must lean the other way): two stems and the diagonal, the stems a little tapered
+N_POLY = [[(0.4, 0), (4.8, 0), (4.4, 15), (0, 15)], [(0.4, 0), (5.2, 0), (13, 15), (8.4, 15)],
+          [(8.8, 0), (13, 0), (13, 15), (8.4, 15)]]
 
 
 def _poly_letter(polys, deg, fam, shade=True):
@@ -711,6 +735,7 @@ def _word(L, lang):
         elif ch == 'c': m = _small_c(col or 'red'); col = None
         elif ch == 'R': m = _grid(R_GRID)
         elif ch == 'M': m = _m_from_n(L, col or 'orange'); col = None
+        elif ch == 'n': m = _poly_letter(N_POLY, rot, col or 'orange'); col = None; rot = 0
         elif ch == 'E': m = _poly_letter([[(x, y * .93) for x, y in p] for p in E_POLY], rot, col or 'red', shade=False); col = None; rot = 0
         elif ch in LGRIDS and any('#' in r for r in LGRIDS[ch]):    # a silhouette: rim, fill and shade computed
             m = _colour({(x, y) for y, r in enumerate(LGRIDS[ch]) for x, k in enumerate(r) if k == '#'}, set(),
@@ -718,9 +743,12 @@ def _word(L, lang):
         elif ch in LGRIDS: m = _fill(LGRIDS[ch], col or 'yellow'); col = None
         elif ch == 'Ä': m = _a_dots(L)
         elif ch == 'Æ': m = _ae(L)
+        elif ch.endswith('<'):                       # a cut letter mirrored (it leans the other way)
+            m = L[ch[:-1]]; w = max(p[0] for p in m)
+            m = {(w - x, y): v for (x, y), v in m.items()}
         else: m = L[ch]
         if col: m = _shade(m, *FAM[col])
-        m = _turn(m, rot, col if col in FAM else None)
+        m = _turn_px(m, rot) if rot and ch.rstrip('<') in L else _turn(m, rot, col if col in FAM else None)
         out.append((m, gap, (-7 if ch == 'C' and not out else None), dx, dy)); gap = 0
     fixed = _fix_colours([(m, g, d, dx, dy) for m, g, d, dx, dy in out])
     return fixed
