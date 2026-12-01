@@ -555,18 +555,18 @@ FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'b
 #   The words are the disc's own (the memory card's "loading data" messages).
 WORDS = {
     1: [('C', None, 0, 0, 0), ('H', 'yellow', -11, 0, 0), ('A', None, 0, 0, 0), ('R', None, 0, 0, 0), ('G', None, 0, 0, 0),
-        ('E', 'pink', -7, 0, 0), ('M', 'orange', 6, 0, 0), ('E', 'red', -6, 0, 0), ('N', None, 0, 0, 0),
+        ('E', 'pink', -7, 0, 0), ('M', 'orange', 0, 0, 0), ('E', 'red', -6, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'blue', 12, -1, 0)],                                                               # CHARGEMENT
     2: [('L', None, 0, 0, -5), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0), ('E', 'red', 7, 0, 0), ('N', None, 0, 0, 0)],   # LADEN
     3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', None, 0, 0, 0), ('c', 'green', 6, 0, 0),
-        ('A', None, 0, 0, 0), ('M', 'pink', -6, 0, 0), ('E', 'orange', 7, 0, 0), ('N', None, 0, 0, 0),
+        ('A', None, 0, 0, 0), ('M', 'pink', 0, 0, 0), ('E', 'orange', 7, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'red', -7, 0, 0), ('OC', None, 0, 0, 0)],                                          # CARICAMENTO
     4: [('I', None, -45, 0, 0), ('N', None, 0, 0, 0), ('L', None, 0, 0, 0), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0),
         ('E', 'pink', -10, 0, 0), ('N', None, 0, 0, 0)],                                          # INLADEN
     6: [('A', 'pink', 0, 0, 0), (' ', None, 0, 0, 0), ('c', 'red', -6, 0, 0), ('A', 'yellow', 0, 0, 0),
         ('R', None, -7, 0, 0), ('R', 'green', 4, 0, 0), ('E', 'orange', -6, 0, 0), ('G', None, 0, 0, 0),
         ('A', 'yellow', 0, 0, 0), ('R', 'red', 8, 0, 0)],                                        # A CARREGAR
-    7: [('H', 'red', 6, 0, 0), ('Ä', None, 0, 0, 0), ('M', 'yellow', -6, 0, 0), ('T', 'pink', 7, 0, 0),
+    7: [('H', 'red', 6, 0, 0), ('Ä', None, 0, 0, 0), ('M', 'yellow', 0, 0, 0), ('T', 'pink', 7, 0, 0),
         ('A', 'blue', 0, 0, 0), ('R', 'green', 0, 0, 0)],                                        # HÄMTAR
     8: [('I', None, 0, 0, 0), ('N', None, 0, 0, 0), ('D', None, 0, 0, 0), ('L', None, 0, 0, 0), ('Æ', None, 0, 0, 0),
         ('S', 'red', -7, 0, 0), ('E', 'yellow', 6, 0, 0), ('R', None, 0, 0, 0)],                 # INDLÆSER
@@ -629,6 +629,15 @@ def _family(m):
     return FAM_OF[max(cnt, key=cnt.get)] if cnt else None
 
 
+def _m_from_n(L, fam):
+    """M: a long N. The disc's small N (CARGANDO's) with one more leg: its own left leg mirrored and hung from the
+    top of its right stroke; shaded again as one letter"""
+    n = L['N']
+    leg = {p for p in n if p[0] < 4 - 0.36 * p[1] + 5}
+    body = set(n) | {(21 - x, y + 2) for x, y in leg}
+    return _norm(_colour(_despike(body), set(), *FAM[fam]))
+
+
 def _small_c(fam):
     """the big C (C_GRID) at about 60 %: its silhouette scaled (supersampled), shaded again in fam"""
     from PIL import Image
@@ -684,6 +693,7 @@ def _word(L, lang):
         if ch == 'C': m = _grid(C_GRID)
         elif ch == 'c': m = _small_c(col or 'red'); col = None
         elif ch == 'R': m = _grid(R_GRID)
+        elif ch == 'M': m = _m_from_n(L, col or 'orange'); col = None
         elif ch in LGRIDS and any('#' in r for r in LGRIDS[ch]):    # a silhouette: rim, fill and shade computed
             m = _colour({(x, y) for y, r in enumerate(LGRIDS[ch]) for x, k in enumerate(r) if k == '#'}, set(),
                         *FAM[col or 'yellow']); col = None
