@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Changelog of a PC release: the player-facing commits between two refs (local git history).
 
-  python3 tools/release_notes.py PREV_TAG SHA      prints "- subject" lines, oldest first
+  python3 tools/release_notes.py PREV_TAG SHA      prints "#### Section" headings with "- subject" lines, oldest first
+
+The lines are grouped by what a player would look for (Nintendo 3DS, Second screen, Android, Widescreen, Translation
+and text, Launcher, Cut content and mods, Fixes, Other changes; SECTIONS below); "[skip ci]" tails are removed and
+form-only commits ("Readability: ..."), merges and workflow-only lines ("x.yml: ...") are left out.
 
 A commit is listed when it touches something that ships in the PC build: the game / port sources (src/, port/,
 port2/, the Android app included: the release ships the APK too), the text patches (patches/), or the PC launcher and
@@ -16,6 +20,29 @@ cut off), and a commit that hides / removes something a later commit of the same
 import re, subprocess, sys
 
 SHIPS = re.compile(r"^(src/|port/|patches/|port2/|tools/(port_launcher|save_import|prompt_custom|i18n|port_mods|game_library)\.py)")
+
+
+# Commits that only change the code's form (no behaviour): not news for a player.
+FORM_ONLY = re.compile(r"^((Readability|Format|Formatting|Comments?|Rename[sd]?|Tidy)\b[^:]*:|Merge \b|[\w.-]+\.yml:)", re.I)
+# The notes' sections, in the order they are printed: the first whose pattern is found in the subject takes it.
+SECTIONS = [
+    ("Nintendo 3DS", re.compile(r"\b(3DS|n3ds|pica|citro|cia|3dsx)\b", re.I)),
+    ("Second screen", re.compile(r"\b(panel|second[- ]screen|bottom screen)\b", re.I)),
+    ("Android", re.compile(r"\b(android|apk|thor|odin|wasm2c|arm64)\b", re.I)),
+    ("Widescreen", re.compile(r"\b(widescreen|wide|strips?|16:9|21:9|32:9|pop-in|backdrop)\b|\bws_", re.I)),
+    ("Translation and text", re.compile(r"\b(translation|spanish|text patch|tpatch|event titles?|dialogue|glyphs?)\b", re.I)),
+    ("Launcher", re.compile(r"\blauncher\b", re.I)),
+    ("Cut content and mods", re.compile(r"\b(cut[- ]content|mods?|funga|civilization|debug menu)\b", re.I)),
+    ("Fixes", re.compile(r"\b(fix(es|ed)?|crash(es|ed)?|freez(e|es)|hang|wrong|broken)\b", re.I)),
+]
+OTHER_SECTION = "Other changes"
+
+
+def section(subject):
+    for name, pat in SECTIONS:
+        if pat.search(subject):
+            return name
+    return OTHER_SECTION
 
 
 def git(*a):
@@ -65,7 +92,18 @@ def main():
                     drop.add(h)
     tidy = lambda t: re.split(r";\s*TEMP\b", t)[0].strip()
     out = [tidy(s) for h, s, b, f in commits if h not in drop and any(SHIPS.match(x) for x in f)]
-    print("\n".join("- " + s for s in out[-150:]) if out else "- (no player-facing changes)")
+    out = [re.sub(r"\s*\[skip (ci|changelog)\]", "", s).strip() for s in out]
+    out = [s for s in out if not FORM_ONLY.match(s)][-150:]
+    if not out:
+        print("- (no player-facing changes)")
+        return
+    groups = {}
+    for s in out:
+        groups.setdefault(section(s), []).append(s)
+    for name in [n for n, _ in SECTIONS] + [OTHER_SECTION]:
+        if name in groups:
+            print("#### " + name)
+            print("\n".join("- " + s for s in groups[name]) + "\n")
 
 
 if __name__ == "__main__":

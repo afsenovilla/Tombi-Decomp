@@ -19,8 +19,12 @@ Update this file whenever something lands or a task is decided. Newest first.
   decision: the one exception to "no screenshots in the repo"). docs/AGENT_GUIDE.md section 7 has how to rebuild and
   publish. Checked: every local link and picture (`site_build.py --check`), all 18 pages rendered in Chromium at 1280
   px with no script errors, no horizontal overflow at 390 px, the release notes and download links filled from the
-  live API. Not checked: on a real phone. Open, in this order (agreed plan): release notes by sections in `tools/release_notes.py` (today a commit list
-  with "[skip ci]" and "Readability:" lines), the repo's description / topics / website link. Spanish captions of
+  live API. Not checked: on a real phone. Release notes: `tools/release_notes.py` now prints sections (Nintendo 3DS, Second screen, Android,
+  Widescreen, Translation and text, Launcher, Cut content and mods, Fixes, Other changes), without "[skip ci]",
+  "Readability:", merges or workflow-only lines (checked on v0.7.2..v0.8.0; the lines are still commit subjects: a
+  few hand-written sentences on top of each release would read better). Open: GitHub Pages must be switched by the
+  user to the `gh-pages` branch (it served a Jekyll page of master's README on 2026-12-01), and the repo's
+  description / topics / website link. Spanish captions of
   four gallery places use the debug-select names (Aldea de los Enanos en flor, Embarcadero Baco, Bosque de Setas,
   Castillo de Hierro): to confirm with the user against the improved translation.
 
