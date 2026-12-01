@@ -554,7 +554,7 @@ WORDS = {
     6: [('^A', 'pink', -8, 0, -3), ('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0),
         ('R', None, -7, 0, 0), ('R', 'green', 4, 0, 0), ('E', 'orange', -6, 0, 0), ('G', None, 0, 0, 0),
         ('A', 'yellow', 0, 0, -2), ('R', 'red', 8, 0, -3)],                                      # A CARREGAR
-    7: [('H', 'red', -6, 0, 0), ('Ä', 'green', 0, 0, 0), ('M', 'yellow', 0, 0, 0), ('T', 'blue', 7, 0, 0),
+    7: [('H', 'red', -13, 0, 0), ('Ä', 'green', 0, -2, 0), ('M', 'yellow', 0, 0, 0), ('T', 'blue', 7, 0, 0),
         ('A', 'pink', 0, 0, 0), ('R', 'orange', 6, 0, 0)],                                       # HÄMTAR
     8: [('I', None, 0, 0, 0), ('N', None, 0, 0, 0), ('D', None, 0, 0, 0), ('L', None, 0, 0, 0), ('Æ', None, 0, 0, 0),
         ('S', 'red', -7, 0, 0), ('E', 'yellow', 6, 0, 0), ('R', None, 0, 0, 0)],                 # INDLÆSER
@@ -711,7 +711,7 @@ def _a_dots(L, fam=None):
     a = L['A']
     if fam and fam != _family(a): a = _shade(a, *FAM[fam])
     d = _fill(GRIDS['dots'], 'blue')
-    m = {(x + 1, y + 6): v for (x, y), v in a.items()}
+    m = {(x + 3, y + 6): v for (x, y), v in a.items()}
     m.update({(x, y + (1 if x < 4 else 0)): v for (x, y), v in d.items()})
     return m
 
