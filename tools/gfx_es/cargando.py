@@ -545,8 +545,8 @@ WORDS = {
         ('E', 'pink', 6, 0, 0), ('M', 'orange', 0, 0, 0), ('E', 'red', 6, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'blue', 12, -1, 0)],                                                               # CHARGEMENT
     2: [('L', None, 0, 0, -1), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0), ('E', 'red', 9, 1, 0), ('N', None, 0, 0, 0)],   # LADEN
-    3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', None, 0, 0, 0), ('c', 'green', 6, 0, 0),
-        ('A', None, 0, 0, 0), ('M', 'pink', 0, 0, 0), ('E', 'orange', 7, 0, 0), ('N', None, 0, 0, 0),
+    3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', None, -20, 1, 0), ('c', 'green', 0, 1, 0),
+        ('A', 'red', 0, 2, 0), ('M', 'pink', 0, 1, 0), ('E', 'orange', 7, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'red', -7, 0, 0), ('OC', None, 0, 0, 0)],                                          # CARICAMENTO
     4: [('I', None, -45, 0, 0), ('N', None, 0, 0, 0), ('L', None, 0, 0, 0), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0),
         ('E', 'pink', -10, 0, 0), ('N', None, 0, 0, 0)],                                          # INLADEN
@@ -656,14 +656,14 @@ def _m_from_n(L, fam):
 
 
 def _small_c(fam):
-    """the big C (C_GRID) at about 60 %: its silhouette scaled (supersampled), shaded again in fam"""
+    """the big C (C_GRID) at 70 %: its silhouette scaled (supersampled), shaded again in fam"""
     from PIL import Image
     big = _grid(C_GRID); W = max(x for x, y in big) + 1; H = max(y for x, y in big) + 1; k = 8
     im = Image.new('L', (W*k, H*k)); p = im.load()
     for (x, y) in big:
         for i in range(k):
             for j in range(k): p[x*k+i, y*k+j] = 255
-    w1, h1 = round(W * .62), round(H * .62)
+    w1, h1 = round(W * .7), round(H * .7)
     sm = im.resize((w1, h1), Image.BOX)
     body = _despike({(x, y) for y in range(h1) for x in range(w1) if sm.getpixel((x, y)) >= 110})
     return _colour(body, set(), *FAM[fam])
