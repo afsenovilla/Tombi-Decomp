@@ -11,6 +11,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   now, the user: the other languages will follow); then the Spanish graphics. The item message is shot by giving
   item 5 through the debug menu; new `PORT_DEBUG_QUIET` (runtime/debugmenu.c) hides the menu's status line for such
   captures (no effect without the variable; i386 rebuilt, the wasm2c build not rebuilt).
+- **Website: "Two screens" page in the menu (the user's request, 2026-12-01).** `second-screen.html`, both
+  languages: the game frame over the panel as on a dual-screen handheld, what the panel does (events, event page,
+  track / hide, items, status, finger scrolling), how to turn it on (Android first, 3DS, the PC switch), the event
+  page and the items tab (`tools/site_shots.py` runs `panel`, `panel-detail`, `panel-items`). The menu has 11 / 12
+  entries: to keep one row, "Nintendo 3DS" is "3DS" and the Spanish "Antes y después" is "Mejoras".
 - **The panel's map tab (the user, 2026-12-01).** It is gone on the 3DS and he is thinking of removing it on the Thor
   too ("it is drawn as you appear on the map and sometimes you appear from above: useless"); its zoom buttons should
   not carry L1 / R1. Not decided, nothing changed in the panel. The website and the README no longer mention or show

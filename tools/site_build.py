@@ -127,7 +127,7 @@ def page_home():
 <section><div class="two"><div><h2>{T("Two screens", "Dos pantallas")}</h2>
 <p class="lead">{T("On dual-screen Android handhelds and on the Nintendo 3DS the second screen is a touch panel drawn with the game's own graphics: vitality, the event list with where each one is, and your items. The top screen keeps the game with nothing over it.",
                    "En las consolas Android de dos pantallas y en Nintendo 3DS la segunda pantalla es un panel táctil dibujado con los gráficos del propio juego: vitalidad, la lista de eventos con el lugar de cada uno y tus objetos. La pantalla superior muestra el juego sin nada encima.")}</p>
-<p><a href="features.html#screens">{T("More about the second screen", "Más sobre la segunda pantalla")}</a></p></div>
+<p><a href="second-screen.html">{T("More about the second screen", "Más sobre la segunda pantalla")}</a></p></div>
 {shot("panel", T("The panel's event list", "La lista de eventos del panel"), both=True)}</div></section>
 
 <section><h2>{T("Around the world of Tombi!", "Por el mundo de Tombi!")}</h2>
@@ -315,6 +315,46 @@ def page_features():
         body += f'<section id="{i}"><h2>{t}</h2>{cards(items, "three" if len(items) == 3 else "two")}{extra}</section>'
     return f"""<h1 class="title">{T("Features", "Funciones")}</h1>
 <p class="subtitle">{T("What the port adds to the game, and where each option is.", "Lo que el port añade al juego y dónde está cada opción.")}</p>{jump}{body}"""
+
+
+def page_screens():
+    return f"""<h1 class="title">{T("Two screens", "Dos pantallas")}</h1>
+<p class="subtitle">{T("On dual-screen handhelds the game fills the top screen and the bottom one becomes a live touch panel.",
+                       "En las consolas de dos pantallas el juego ocupa la de arriba y la de abajo se convierte en un panel táctil en vivo.")}</p>
+<section class="first"><div class="two top"><div>
+<p>{T("The original game hides its event list and its items behind the Select menu, which stops the action. With a second screen they are always in view: the panel reads the game as it runs and never pauses it.",
+      "El juego original esconde la lista de eventos y los objetos tras el menú de Select, que detiene la acción. Con una segunda pantalla están siempre a la vista: el panel lee el juego mientras funciona y nunca lo pausa.")}</p>
+<p>{T("It is drawn in the look of the game's own menus, with the game's graphics and fonts read from your disc, in any of the nine languages.",
+      "Está dibujado con el aspecto de los menús del propio juego, con sus gráficos y sus fuentes leídos de tu disco, en cualquiera de los nueve idiomas.")}</p>
+<h3>{T("Turn it on", "Para activarlo")}</h3>
+<ul class="plain"><li>{T("<b>Android</b> (dual-screen handhelds such as the AYN Thor): <b>Picture → Second screen: map and status</b>. <b>HUD on the bottom screen</b> also moves vitality, AP and lives off the game picture.",
+  "<b>Android</b> (consolas de dos pantallas como la AYN Thor): <b>Imagen → Segunda pantalla: mapa y estado</b>. <b>HUD en la pantalla inferior</b> saca además vitalidad, AP y vidas de la imagen del juego.")}</li>
+<li>{T("<b>Nintendo 3DS</b>: the bottom screen is always the panel. <a href='3ds.html'>The 3DS version</a>", "<b>Nintendo 3DS</b>: la pantalla inferior es siempre el panel. <a href='3ds.html'>La versión de 3DS</a>")}</li>
+<li>{T("<b>PC</b>: the command-line switch <code>--second-screen</code> opens the panel in a window of its own.", "<b>PC</b>: la opción de línea de comandos <code>--second-screen</code> abre el panel en una ventana propia.")}</li></ul></div>
+<div class="device">{shot("hero", T("Top screen: the game", "Pantalla superior: el juego"))}
+{shot("panel", T("Bottom screen: the panel", "Pantalla inferior: el panel"), both=True, cls="bottom")}</div></div></section>
+<section><h2>{T("What the panel does", "Qué hace el panel")}</h2>
+{cards([
+ (T("Every event at a glance", "Todos los eventos de un vistazo"),
+  T("In progress, completed and not started, each with its icon, its title and the place it belongs to.",
+    "En curso, completados y pendientes, cada uno con su icono, su título y el lugar al que pertenece."), ""),
+ (T("Where to go next", "Adónde ir ahora"),
+  T("Open an event to see where it happens (here, in this area or in another one) and who gives it.",
+    "Abre un evento para ver dónde ocurre (aquí, en esta zona o en otra) y quién lo da."), ""),
+ (T("Track and hide", "Seguir y ocultar"),
+  T("Track the events you are working on; hide the ones you do not want in the lists.",
+    "Sigue los eventos en los que estás; oculta los que no quieras ver en las listas."), ""),
+ (T("Items without pausing", "Objetos sin pausar"),
+  T("Look at your items, sort them, and use or equip one with a tap while the game goes on.",
+    "Mira tus objetos, ordénalos, y usa o equipa uno con un toque mientras el juego sigue."), ""),
+ (T("Status", "Estado"),
+  T("Vitality, AP, lives, events completed, play time and your next goal.",
+    "Vitalidad, AP, vidas, eventos completados, tiempo de juego y tu próximo objetivo."), ""),
+ (T("Made for fingers", "Hecho para el dedo"),
+  T("Lists scroll under your finger and glide when you let go; buttons work too.",
+    "Las listas se desplazan bajo el dedo y siguen deslizándose al soltar; los botones también funcionan."), "")], "three")}
+<div class="pair" style="max-width:none;margin-top:18px">{shot("panel-detail", T("An event's page (the line of keys only shows on PC)", "La página de un evento (la línea de teclas solo sale en PC)"), both=True)}
+{shot("panel-items", T("The items tab", "La pestaña de objetos"), both=True)}</div></section>"""
 
 
 def page_controls():
@@ -596,9 +636,10 @@ def page_decomp():
 
 
 PAGES = [("index", ("Home", "Inicio"), page_home), ("getting-started", ("Getting started", "Instalación"), page_start),
-         ("features", ("Features", "Funciones"), page_features), ("controls", ("Controls", "Controles"), page_controls),
-         ("3ds", ("Nintendo 3DS", "Nintendo 3DS"), page_3ds), ("translation", ("", "Traducción"), page_translation),
-         ("improvements", ("Before & after", "Antes y después"), page_graphics),      # Spanish only: no English page
+         ("features", ("Features", "Funciones"), page_features), ("second-screen", ("Two screens", "Dos pantallas"), page_screens),
+         ("controls", ("Controls", "Controles"), page_controls),
+         ("3ds", ("3DS", "3DS"), page_3ds), ("translation", ("", "Traducción"), page_translation),
+         ("improvements", ("Before & after", "Mejoras"), page_graphics),      # Spanish only: no English page
          ("tools", ("Tools", "Herramientas"), page_tools),
          ("whats-new", ("What's new", "Novedades"), page_news), ("faq", ("FAQ", "FAQ"), page_faq),
          ("decomp", ("Decompilation", "Decompilación"), page_decomp)]

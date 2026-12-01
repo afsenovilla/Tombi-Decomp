@@ -103,6 +103,9 @@ details .a p { margin: 0 0 8px; }
 .notes .rel-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
 .notes article { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
 .notes ul { padding-left: 20px; margin: 6px 0; }
+.device { display: grid; gap: 10px; justify-items: center; background: #06100a; border: 2px solid var(--line); border-radius: 22px; padding: 16px; }
+.device figure { width: 100%; }
+.device figure.bottom { width: 64.6%; }
 .qr { background: #fff; padding: 8px; border-radius: 12px; width: 176px; height: auto; display: block; }
 ul.plain { padding-left: 20px; margin: 6px 0; } ul.plain li { margin-bottom: 4px; }
 footer { border-top: 2px solid var(--line); background: var(--bg2); color: var(--dim); font-size: 13.5px; padding: 22px 0; margin-top: 30px; }
