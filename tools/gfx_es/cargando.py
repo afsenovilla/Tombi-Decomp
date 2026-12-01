@@ -544,7 +544,7 @@ WORDS = {
     1: [('C', None, 0, 0, 0), ('H', 'yellow', -11, 0, 0), ('A', None, 0, 0, 0), ('R', None, 0, 0, 0), ('G', None, 0, 0, 0),
         ('E', 'pink', 6, 0, 0), ('M', 'orange', 0, 0, 0), ('E', 'red', 6, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'blue', 12, -1, 0)],                                                               # CHARGEMENT
-    2: [('L', None, 0, 0, -1), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0), ('E', 'red', 4, 1, 0), ('N', None, 0, 0, 0)],   # LADEN
+    2: [('L', None, 0, 0, -1), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0), ('E', 'red', 9, 1, 0), ('N', None, 0, 0, 0)],   # LADEN
     3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', None, 0, 0, 0), ('c', 'green', 6, 0, 0),
         ('A', None, 0, 0, 0), ('M', 'pink', 0, 0, 0), ('E', 'orange', 7, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'red', -7, 0, 0), ('OC', None, 0, 0, 0)],                                          # CARICAMENTO
