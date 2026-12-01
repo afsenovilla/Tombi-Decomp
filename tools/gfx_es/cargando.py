@@ -621,13 +621,13 @@ M_POLY = [[(2, 0), (6.5, 0), (4.5, 13), (0, 13)], [(2.5, 0), (6.5, 0), (10.5, 11
           [(12, 1), (16, 1), (10.5, 12), (7.5, 11)], [(12, 1), (16.5, 1), (18.5, 14), (14, 14)]]
 
 
-# E: its stem and three arms as rectangles in pixels; drawn 8x already turned, then reduced (finer steps than turning
-# the finished pixels)
-E_POLY = [[(0, 0), (5.4, 0), (5.4, 17), (0, 17)], [(0, 0), (11, 0), (11, 4.4), (0, 4.4)],
-          [(0, 6.3), (9, 6.3), (9, 10.7), (0, 10.7)], [(0, 12.6), (11, 12.6), (11, 17), (0, 17)]]
+# E: cut paper. Its stem and three arms as four-sided shapes in pixels (the arms widen towards their tips, nothing is
+# quite parallel); drawn 8x already turned, then reduced; one colour (no shade: flecks at three arm tips read as dirt)
+E_POLY = [[(0, 0), (5.2, 0), (4.6, 17), (0.4, 17)], [(0, 0), (11, -.6), (11.4, 4.6), (0, 3.6)],
+          [(0, 6.6), (9, 6), (9.2, 10.6), (0, 10.2)], [(0.3, 13.2), (11.2, 12.4), (11.6, 17.4), (0.4, 17)]]
 
 
-def _poly_letter(polys, deg, fam):
+def _poly_letter(polys, deg, fam, shade=True):
     from PIL import Image, ImageDraw
     import math
     k = 8; a = math.radians(deg); ca, sa = math.cos(a), math.sin(a)
@@ -639,7 +639,8 @@ def _poly_letter(polys, deg, fam):
         d.polygon([(((x-cx)*ca - (y-cy)*sa + W/2) * k, ((x-cx)*sa + (y-cy)*ca + H/2) * k) for x, y in p], fill=255)
     sm = im.resize((W, H), Image.BOX)
     body = {(x, y) for y in range(H) for x in range(W) if sm.getpixel((x, y)) >= 128}
-    return _norm(_colour(_despike(body), set(), *FAM[fam]))
+    f, sh = FAM[fam]
+    return _norm(_colour(_despike(body), set(), f, sh if shade else f))
 
 
 def _m_from_n(L, fam):
@@ -710,7 +711,7 @@ def _word(L, lang):
         elif ch == 'c': m = _small_c(col or 'red'); col = None
         elif ch == 'R': m = _grid(R_GRID)
         elif ch == 'M': m = _m_from_n(L, col or 'orange'); col = None
-        elif ch == 'E': m = _poly_letter(E_POLY, rot, col or 'red'); col = None; rot = 0
+        elif ch == 'E': m = _poly_letter([[(x, y * .93) for x, y in p] for p in E_POLY], rot, col or 'red', shade=False); col = None; rot = 0
         elif ch in LGRIDS and any('#' in r for r in LGRIDS[ch]):    # a silhouette: rim, fill and shade computed
             m = _colour({(x, y) for y, r in enumerate(LGRIDS[ch]) for x, k in enumerate(r) if k == '#'}, set(),
                         *FAM[col or 'yellow']); col = None
