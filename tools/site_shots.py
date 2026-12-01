@@ -54,6 +54,9 @@ RUNS = [
      {1800: ("panel-items", "panel", (1240, 1080))}),
     ("panel-status", "0", "1", WIDE + ["--second-screen", "--panel-size", "1240x1080"] + UNLOCK, WALK, True,
      {1800: ("panel-status", "panel", (1240, 1080))}),
+    # the two screens together with "HUD on the bottom screen" on: the game picture with nothing over it
+    ("screens", "0", "1", WIDE + ["--second-screen", "--hud-bottom", "--panel-size", "1240x1080"] + UNLOCK, WALK, True,
+     {1800: ("screens-top", "frame", (1280, 720)), 1801: ("screens-bottom", "panel", (1240, 1080))}),
     ("tr-talk-disc", None, None, DISC_ES, NEW_GAME, False, {1300: ("tr-talk-disc", "frame", F43)}),
     ("tr-talk-new", None, None, ES, NEW_GAME, False, {1300: ("tr-talk-new", "frame", F43)}),
     ("tr-load-disc", None, None, DISC_ES, LOAD, False, {1200: ("tr-load-disc", "frame", F43)}),

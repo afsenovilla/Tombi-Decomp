@@ -331,8 +331,8 @@ def page_screens():
   "<b>Android</b> (consolas de dos pantallas como la AYN Thor): <b>Imagen → Segunda pantalla: mapa y estado</b>. <b>HUD en la pantalla inferior</b> saca además vitalidad, AP y vidas de la imagen del juego.")}</li>
 <li>{T("<b>Nintendo 3DS</b>: the bottom screen is always the panel. <a href='3ds.html'>The 3DS version</a>", "<b>Nintendo 3DS</b>: la pantalla inferior es siempre el panel. <a href='3ds.html'>La versión de 3DS</a>")}</li>
 <li>{T("<b>PC</b>: the command-line switch <code>--second-screen</code> opens the panel in a window of its own.", "<b>PC</b>: la opción de línea de comandos <code>--second-screen</code> abre el panel en una ventana propia.")}</li></ul></div>
-<div class="device">{shot("hero", T("Top screen: the game", "Pantalla superior: el juego"))}
-{shot("panel-status", T("Bottom screen: the panel", "Pantalla inferior: el panel"), both=True, cls="bottom")}</div></div></section>
+<div class="device">{shot("screens-top", T("Top screen: the game, with the HUD moved down", "Pantalla superior: el juego, con el HUD abajo"), both=True)}
+{shot("screens-bottom", T("Bottom screen: the panel", "Pantalla inferior: el panel"), both=True, cls="bottom")}</div></div></section>
 <section><h2>{T("What the panel does", "Qué hace el panel")}</h2>
 {cards([
  (T("Every event at a glance", "Todos los eventos de un vistazo"),
