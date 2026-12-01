@@ -548,8 +548,8 @@ WORDS = {
     3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', 'orange', -20, 1, 0), ('c', 'green', 0, 1, 0),
         ('A', 'blue', 0, 2, 0), ('M', 'pink', 0, 1, 0), ('E', 'red', 7, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'blue', 9, 0, 0), ('OC', None, 0, 0, 0)],                                          # CARICAMENTO
-    4: [('I<', None, 0, 0, 0), ('n', 'orange', -12, 0, 0), ('L', None, 0, 0, 0), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0),
-        ('E', 'pink', -10, 0, 0), ('N', None, 0, 0, 0)],                                          # INLADEN
+    4: [('I<', None, 0, 0, 0), ('n', 'red', -20, 0, 0), ('L', None, 0, 0, 0), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0),
+        ('E', 'orange', -10, 0, 0), ('N', 'yellow', 0, 0, 0)],                                   # INLADEN
     6: [('A', 'pink', 0, 0, 0), (' ', None, 0, 0, 0), ('c', 'red', -6, 0, 0), ('A', 'yellow', 0, 0, 0),
         ('R', None, -7, 0, 0), ('R', 'green', 4, 0, 0), ('E', 'orange', -6, 0, 0), ('G', None, 0, 0, 0),
         ('A', 'yellow', 0, 0, 0), ('R', 'red', 8, 0, 0)],                                        # A CARREGAR
@@ -735,7 +735,7 @@ def _word(L, lang):
         elif ch == 'c': m = _small_c(col or 'red'); col = None
         elif ch == 'R': m = _grid(R_GRID)
         elif ch == 'M': m = _m_from_n(L, col or 'orange'); col = None
-        elif ch == 'n': m = _poly_letter(N_POLY, rot, col or 'orange'); col = None; rot = 0
+        elif ch == 'n': m = _poly_letter(N_POLY, rot, col or 'orange', shade=False); col = None; rot = 0
         elif ch == 'E': m = _poly_letter([[(x, y * .93) for x, y in p] for p in E_POLY], rot, col or 'red', shade=False); col = None; rot = 0
         elif ch in LGRIDS and any('#' in r for r in LGRIDS[ch]):    # a silhouette: rim, fill and shade computed
             m = _colour({(x, y) for y, r in enumerate(LGRIDS[ch]) for x, k in enumerate(r) if k == '#'}, set(),
