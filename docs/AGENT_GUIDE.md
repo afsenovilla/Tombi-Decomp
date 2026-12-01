@@ -160,3 +160,25 @@ and that rooms draw; it says nothing about the console's speed or its kernel.
 **PC memory checks of the runtime.** An AddressSanitizer build of the i386 port needs `--param asan-stack=0` (the
 game's tasks are coroutines on their own stacks: ASan reports false stack overflows in `switch_to`) and
 `ASAN_OPTIONS=handle_segv=0:allow_user_segv_handler=1`.
+
+## 7. Website (2026-12-01)
+
+The players' site is GitHub Pages from the `gh-pages` branch: English at the root, Spanish under `es/`.
+
+- Sources (master): `site/site.css`, `site/site.js` (download buttons and "What's new" follow the latest release
+  through the GitHub API), and every text in `tools/site_build.py` as `T(english, spanish)`. Option paths quote the
+  launchers' own labels (`tools/port_launcher.py`, the Android `strings.xml`): change them together.
+- Pictures: `python3 tools/site_shots.py` (needs `build/port2/tombi2` and `data/`; ~10 s) writes
+  `build/site/media/*.webp`: game frames at 16:9 / 4:3, the panel, the PC launcher's pages grabbed offscreen, English
+  and Spanish (`-es`) where text shows. They are game graphics: **never commit them to master**; they live only on
+  `gh-pages` (the user's decision). Choose shots with the user (real renders, a numbered sheet), like any other UI.
+- Build and check: `python3 tools/site_build.py --check` -> `build/site/` (18 pages; fails on a broken local link).
+  Look at it: `python3 -m http.server -d build/site 8765` + Playwright (`require('playwright')`, Chromium is
+  installed), at 1280 and 390 px.
+- Publish: a worktree of `gh-pages`, replace its contents with `build/site/`, commit, push (no force):
+  `git worktree add /tmp/ghp gh-pages && rsync -a --delete --exclude .git build/site/ /tmp/ghp/ && git -C /tmp/ghp add -A`
+  (`git add -A` is fine there: the worktree holds nothing but the site), then `git worktree remove /tmp/ghp`.
+- After a release nothing needs rebuilding (site.js reads the latest release); rebuild when `VERSION` changes so the
+  links also work without JavaScript, and when a launcher label changes.
+- Rules for the text: plain language for players, each option with where to find it, nothing claimed that the docs or
+  the code do not state; Spanish uses the improved translation's names.

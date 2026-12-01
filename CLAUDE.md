@@ -50,7 +50,8 @@ Main references: `README.md`, `docs/PORT.md` (long; search it), `docs/STATUS.md`
 
 - **Never commit** game/SDK binaries, disc images, extracted assets, game graphics, text dumps, screenshots or
   saves. "Ship scripts, not pixels": glyphs/graphics are rebuilt at run time from the user's disc; tables hold
-  coordinates only. Game URLs live only in secrets (GitHub Actions `GAME_FILES_URL*`; e.g. `GAME_FILES_URL_SCES01330`
+  coordinates only. The one exception: the website's pictures
+  (`tools/site_shots.py`) on the `gh-pages` branch only, never on master (docs/AGENT_GUIDE.md section 7). Game URLs live only in secrets (GitHub Actions `GAME_FILES_URL*`; e.g. `GAME_FILES_URL_SCES01330`
   for the FR/DE/IT/NL disc).
 - `tombi_mc*.mcd` in the repo root are the user's: read-only, work on copies.
 - Never modify `.claude/settings.json`.

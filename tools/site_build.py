@@ -1,0 +1,572 @@
+#!/usr/bin/env python3
+"""Builds the players' website (English + Spanish) into build/site/.
+
+  python3 tools/site_shots.py          # the pictures, from your own disc (build/site/media/, never in master)
+  python3 tools/site_build.py          # the pages (site/site.css + site/site.js + the text below)
+  python3 tools/site_build.py --check  # also checks every local link and picture of the built pages
+
+The result is a static site: English at the root, Spanish under es/. It is published on the gh-pages branch
+(docs/AGENT_GUIDE.md "Website"). The download buttons point at the release named in VERSION; site.js moves them to
+the newest release when the page is opened. Texts: `T(english, spanish)`; every option names the launcher's own
+labels (tools/port_launcher.py, the Android app's strings.xml): keep them in step.
+"""
+import argparse, html, os, re, shutil, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = "https://github.com/afsenovilla/Tombi-Decomp"
+LANG = "en"
+
+
+def T(en, es):
+    return es if LANG == "es" else en
+
+
+def shot(name, caption, both=False, cls=""):
+    """A picture of build/site/media; both=True: it has a Spanish version (NAME-es.webp)."""
+    f = name + ("-es" if both and LANG == "es" else "") + ".webp"
+    return (f'<figure class="shot {cls}"><img src="{PRE}media/{f}" alt="{html.escape(caption)}" loading="lazy">'
+            f'<figcaption>{caption}</figcaption></figure>')
+
+
+def cards(items, cls=""):
+    out = [f'<ul class="cards {cls}">']
+    for name, text, where in items:
+        out.append(f"<li><b>{name}</b><span>{text}</span>" + (f"<i>{where}</i>" if where else "") + "</li>")
+    return "".join(out) + "</ul>"
+
+
+def steps(items, cls=""):
+    return f'<ol class="steps {cls}">' + "".join(f"<li><b>{a}</b>{b}</li>" for a, b in items) + "</ol>"
+
+
+def faq(items):
+    return '<div class="faq">' + "".join(f'<details><summary>{q}</summary><div class="a">{a}</div></details>'
+                                         for q, a in items) + "</div>"
+
+
+def dl(asset):
+    return f"{REPO}/releases/latest/download/tombi-port-{VERSION}{asset}"
+
+
+def buttons():
+    b = [("-windows-x64.exe", "Windows", T(".exe · 64-bit", ".exe · 64 bits")),
+         ("-linux-x64.tar.gz", "Linux", ".tar.gz · x64"),
+         ("-android.apk", "Android", T(".apk · Android 6.0 or newer", ".apk · Android 6.0 o posterior")),
+         ("-3ds.cia", "Nintendo 3DS", T(".cia · .3dsx on GitHub", ".cia · .3dsx en GitHub"))]
+    return '<div class="btns">' + "".join(
+        f'<a class="btn" data-asset="{a}" href="{dl(a)}">{n}<small>{s}</small></a>' for a, n, s in b) + "</div>"
+
+
+# ------------------------------------------------------------------------------------------------------- pages
+def page_home():
+    feats = [
+        (T("Widescreen", "Panorámico"),
+         T("16:9, 21:9 and 32:9: the rooms were widened and checked one by one, with more scenery at the sides.",
+           "16:9, 21:9 y 32:9: las salas se han ensanchado y revisado una a una, con más escenario a los lados."),
+         T("Graphics & performance → Picture", "Gráficos y rendimiento → Imagen")),
+        (T("Smooth and sharp", "Fluido y nítido"),
+         T("Up to 144 frames per second and 4x internal resolution with OpenGL, at the 50 Hz PAL or the 60 Hz speed.",
+           "Hasta 144 imágenes por segundo y resolución interna 4x con OpenGL, a la velocidad PAL de 50 Hz o a 60 Hz."),
+         T("Graphics & performance → Speed and frame rate", "Gráficos y rendimiento → Velocidad e imágenes por segundo")),
+        (T("Nine languages", "Nueve idiomas"),
+         T("English, French, German, Italian, Dutch, Spanish, Portuguese, Swedish and Danish, from either PAL disc.",
+           "Inglés, francés, alemán, italiano, neerlandés, español, portugués, sueco y danés, desde cualquiera de los dos discos PAL."),
+         T("Play → Game language", "Jugar → Idioma del juego")),
+        (T("Improved Spanish", "Español mejorado"),
+         T("A revised Spanish translation, checked against the Japanese script, with accents and ñ.",
+           "Una traducción al español revisada, contrastada con el guion japonés, con tildes y ñ."),
+         T("Play → Text patch → Improved translation", "Jugar → Parche de texto → Traducción mejorada")),
+        (T("Second screen", "Segunda pantalla"),
+         T("On dual-screen Android handhelds and the Nintendo 3DS: a touch panel with status, events, map and items.",
+           "En consolas Android de dos pantallas y en Nintendo 3DS: un panel táctil con estado, eventos, mapa y objetos."),
+         T("Android: Picture → Second screen", "Android: Imagen → Segunda pantalla")),
+        (T("Your saves", "Tus partidas"),
+         T("Import memory cards from emulators; one save file moves between PC, Android and 3DS.",
+           "Importa tarjetas de memoria de emuladores; un mismo archivo de partida pasa entre PC, Android y 3DS."),
+         T("Play → Saves → Import save…", "Jugar → Partidas → Importar partida…")),
+        (T("Cut content", "Contenido recortado"),
+         T("Optional: lines, signs, event titles and three towns that the finished game left out.",
+           "Opcional: frases, carteles, títulos de eventos y tres pueblos que el juego final dejó fuera."),
+         T("Cut content", "Contenido recortado")),
+        (T("Translate it yourself", "Tradúcelo tú"),
+         T("A translation editor that draws each text box as the game does; the port loads your file by itself.",
+           "Un editor de traducciones que dibuja cada cuadro de texto como el juego; el port carga tu archivo él solo."),
+         T("Tombi Tools → tombi-text", "Tombi Tools → tombi-text")),
+    ]
+    return f"""
+<div class="hero"><div><h1><img class="logo" src="{PRE}logo.png" width="600" height="244" alt="Tombi!"></h1>
+<p class="tag">{T("Tombi! rebuilt as a real program for Windows, Linux, Android and Nintendo 3DS.",
+                  "Tombi! reconstruido como un programa de verdad para Windows, Linux, Android y Nintendo 3DS.")}</p>
+<p class="sub">{T("Widescreen, high frame rates, nine languages, a second-screen panel and your own saves. Free; you bring your own disc.",
+                  "Panorámico, más imágenes por segundo, nueve idiomas, panel de segunda pantalla y tus propias partidas. Gratis; el disco lo pones tú.")}</p>
+{buttons()}
+<p class="rel">{T("Release", "Versión")} <span data-version>{VERSION}</span> · <a href="{REPO}">GitHub</a> ·
+<a href="{REPO}/releases">{T("All releases", "Todas las versiones")}</a> ·
+<a href="{PRE}{T('', 'es/')}getting-started.html">{T("How to install", "Cómo instalarlo")}</a></p></div>
+{shot("hero", T("The Village of All Beginnings at 16:9", "La Ciudad de todo principio a 16:9"))}</div>
+
+<section><h2>{T("What you get", "Qué incluye")}</h2>
+<p class="lead">{T("Every option says where to find it in the launcher.", "Cada opción indica dónde está en el launcher.")}
+<a href="features.html">{T("All the features", "Todas las funciones")}</a></p>{cards(feats)}</section>
+
+<section><h2>{T("Same room, wider view", "La misma sala, más ancha")}</h2>
+<p class="lead">{T("The original 4:3 picture and the port at 16:9, on the same frame.",
+                   "La imagen original 4:3 y el port a 16:9, en el mismo instante.")}</p>
+<div class="cmp">{shot("wide-43", T("Original 4:3", "Original 4:3"))}{shot("wide-169", T("Widescreen 16:9", "Panorámico 16:9"))}</div></section>
+
+<section><h2>{T("Up and running in four steps", "Listo en cuatro pasos")}</h2>
+<p class="lead">{T("You need your own Tombi! disc image.", "Necesitas tu propia imagen de disco de Tombi!")}
+<a href="getting-started.html">{T("The full guide", "La guía completa")}</a></p>
+{steps([(T("Download", "Descarga"), T("Pick the file for your system above.", "Elige arriba el archivo de tu sistema.")),
+        (T("Open the launcher", "Abre el launcher"), T("One file, no installer.", "Un solo archivo, sin instalador.")),
+        (T("Add your disc", "Añade tu disco"), T("It is recognised and extracted once.", "Se reconoce y se extrae una sola vez.")),
+        (T("Play", "Juega"), T("Choose language and picture, press Play.", "Elige idioma e imagen y pulsa Jugar."))])}</section>
+
+<section><div class="two"><div><h2>{T("Two screens", "Dos pantallas")}</h2>
+<p class="lead">{T("On dual-screen Android handhelds and on the Nintendo 3DS the second screen is a touch panel drawn with the game's own graphics: vitality, the event list, the area map and your items. The top screen keeps the game with nothing over it.",
+                   "En las consolas Android de dos pantallas y en Nintendo 3DS la segunda pantalla es un panel táctil dibujado con los gráficos del propio juego: vitalidad, lista de eventos, mapa de la zona y tus objetos. La pantalla superior muestra el juego sin nada encima.")}</p>
+<p><a href="3ds.html">{T("More about the Nintendo 3DS version", "Más sobre la versión de Nintendo 3DS")}</a></p></div>
+{shot("panel", T("The panel's map tab", "La pestaña de mapa del panel"), both=True)}</div></section>
+
+<section><h2>{T("Around the world of Tombi!", "Por el mundo de Tombi!")}</h2>
+<p class="lead">{T("Straight from the port at 16:9.", "Directamente del port a 16:9.")}</p>
+<div class="gallery">
+{shot("room-blossom", T("Dwarf Village in blossom", "Aldea de los Enanos en flor"))}
+{shot("room-baccus", T("Baccus Village", "Ciudad Baco"))}
+{shot("room-pier", T("Baccus Pier", "Embarcadero Baco"))}
+{shot("room-mansion", T("Haunted Mansion, south side", "Mansión encantada, lado sur"), both=True)}
+{shot("room-mushroom", T("Mushroom Forest", "Bosque de Setas"))}
+{shot("room-castle", T("Iron Castle", "Castillo de Hierro"))}
+</div></section>
+
+<section><h2>{T("Built on a full decompilation", "Sobre una decompilación completa")}</h2>
+<p class="lead">{T("The port is not an emulator: it is the game's own code, rewritten as C. Every function of the three retail releases compiles back to exactly the bytes of the disc.",
+                   "El port no es un emulador: es el código del propio juego, reescrito en C. Cada función de las tres versiones comerciales vuelve a compilar exactamente a los bytes del disco.")}
+<a href="decomp.html">{T("About the decompilation", "Sobre la decompilación")}</a></p>
+<div class="stat"><div><b>100 %</b><span>{T("Europe", "Europa")} · SCES-01331</span></div><div><b>100 %</b><span>USA · SCUS-94236</span></div>
+<div><b>100 %</b><span>{T("Japan", "Japón")} · SLPS-01144</span></div></div></section>"""
+
+
+def page_start():
+    return f"""
+<h1 class="title">{T("Getting started", "Primeros pasos")}</h1>
+<p class="subtitle">{T("Set up the port on Windows, Linux, Android or Nintendo 3DS.", "Instala el port en Windows, Linux, Android o Nintendo 3DS.")}</p>
+<section class="first"><div class="box"><p><b>{T("Before you start", "Antes de empezar")}</b></p>
+<p>{T("No game data is included. You need an image of your own Tombi! disc: the European release (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1; both hold all nine languages) or the American Tomba! (<code>SCUS-94236</code>).",
+      "No se incluye ningún dato del juego. Necesitas una imagen de tu propio disco de Tombi!: la versión europea (<code>SCES-01331</code> o <code>SCES-01330</code>, Rev 1; las dos traen los nueve idiomas) o el Tomba! americano (<code>SCUS-94236</code>).")}</p>
+<p>{T("Accepted files: <code>.bin</code> + <code>.cue</code>, <code>.iso</code>, <code>.img</code>, <code>.chd</code>, or a <code>.zip</code> / <code>.7z</code> holding one of them.",
+      "Archivos admitidos: <code>.bin</code> + <code>.cue</code>, <code>.iso</code>, <code>.img</code>, <code>.chd</code>, o un <code>.zip</code> / <code>.7z</code> que contenga uno de ellos.")}</p></div>
+<h2>Windows {T("and", "y")} Linux</h2>
+<div class="two top"><div>{steps([
+ (T("Download the file for your system", "Descarga el archivo de tu sistema"),
+  T(f'<a data-asset="-windows-x64.exe" href="{dl("-windows-x64.exe")}">Windows (.exe)</a> or <a data-asset="-linux-x64.tar.gz" href="{dl("-linux-x64.tar.gz")}">Linux (.tar.gz)</a>. On Linux, extract the archive first.',
+    f'<a data-asset="-windows-x64.exe" href="{dl("-windows-x64.exe")}">Windows (.exe)</a> o <a data-asset="-linux-x64.tar.gz" href="{dl("-linux-x64.tar.gz")}">Linux (.tar.gz)</a>. En Linux, extrae antes el archivo.')),
+ (T("Open the launcher", "Abre el launcher"),
+  T("Run <code>tombi-port</code>. There is no installer; keep it in a folder of its own, because it stores its settings and the game data next to itself.",
+    "Ejecuta <code>tombi-port</code>. No hay instalador; déjalo en una carpeta propia, porque guarda sus ajustes y los datos del juego junto a él.")),
+ (T("Add your game", "Añade tu juego"),
+  T("On the <b>Play</b> page press <b>Add game…</b> and pick your disc image. It is recognised by its boot program and extracted once; after that the image is no longer needed.",
+    "En la página <b>Jugar</b> pulsa <b>Añadir juego…</b> y elige tu imagen de disco. Se reconoce por su programa de arranque y se extrae una sola vez; después la imagen ya no hace falta.")),
+ (T("Choose language and picture", "Elige idioma e imagen"),
+  T("<b>Game language</b> is on the Play page; widescreen, renderer and frame rate are under <b>Graphics & performance</b>.",
+    "<b>Idioma del juego</b> está en la página Jugar; el panorámico, el dibujado y las imágenes por segundo, en <b>Gráficos y rendimiento</b>.")),
+ (T("Press Play", "Pulsa Jugar"),
+  T("A controller works as soon as it is plugged in; the keyboard keys are on the <a href='controls.html'>Controls</a> page.",
+    "Un mando funciona en cuanto lo conectas; las teclas están en la página <a href='controls.html'>Controles</a>."))], "col")}</div>
+{shot("launcher-play", T("The launcher with a game added", "El launcher con un juego añadido"), both=True)}</div>
+<h3>{T("Linux: 32-bit libraries", "Linux: bibliotecas de 32 bits")}</h3>
+<p>{T("The game itself is a 32-bit program, so a 64-bit system needs the 32-bit runtime.", "El juego en sí es un programa de 32 bits, así que un sistema de 64 bits necesita las bibliotecas de 32 bits.")}</p>
+<ul class="plain"><li>Debian / Ubuntu: <code>sudo dpkg --add-architecture i386 &amp;&amp; sudo apt install libc6:i386 libsdl2-2.0-0:i386 libxcb-cursor0</code></li>
+<li>Fedora: <code>sudo dnf install glibc.i686 SDL2.i686 xcb-util-cursor</code></li></ul>
+<p>{T("The OpenGL renderer needs OpenGL 2.1; without it the port falls back to the software renderer.",
+      "El dibujado OpenGL necesita OpenGL 2.1; si no lo hay, el port pasa al dibujado por software.")}</p></section>
+
+<section><h2>Android</h2>
+<p class="lead">{T("Android 6.0 or newer; one APK for 64-bit and 32-bit ARM devices.", "Android 6.0 o posterior; un solo APK para dispositivos ARM de 64 y 32 bits.")}</p>
+{steps([
+ (T("Install the APK", "Instala el APK"),
+  T(f'Download <a data-asset="-android.apk" href="{dl("-android.apk")}">the .apk</a> and open it; Android asks you to allow installing from that app.',
+    f'Descarga <a data-asset="-android.apk" href="{dl("-android.apk")}">el .apk</a> y ábrelo; Android te pedirá permiso para instalar desde esa aplicación.')),
+ (T("Add your game", "Añade tu juego"),
+  T("Press <b>Add game</b> and pick the disc image with the system's file picker. It is copied into the app (about 500 MB).",
+    "Pulsa <b>Añadir juego</b> y elige la imagen de disco con el selector de archivos del sistema. Se copia dentro de la aplicación (unos 500 MB).")),
+ (T("Set it up", "Ajústalo"),
+  T("Language, the improved Spanish translation and the aspect are on the Play page; renderer and frame rate under <b>Picture</b>.",
+    "Idioma, traducción mejorada y aspecto están en la página Jugar; renderizador y fotogramas por segundo, en <b>Imagen</b>.")),
+ (T("Let's play!", "¡A jugar!"),
+  T("On a dual-screen handheld turn on <b>Picture → Second screen: map and status</b>.",
+    "En una consola de dos pantallas activa <b>Imagen → Segunda pantalla: mapa y estado</b>."))])}</section>
+
+<section><h2>Nintendo 3DS</h2><p>{T("The 3DS has a page of its own:", "La 3DS tiene su propia página:")}
+<a href="3ds.html">{T("install with FBI or the Homebrew Launcher", "instalación con FBI o con el Homebrew Launcher")}</a>.</p></section>
+
+<section><h2>{T("Your saves", "Tus partidas")}</h2>
+<p>{T("The game saves to a memory card file, <code>tombi_mc0.mcd</code>, the same on every platform. Keep a copy of it before you change anything; the launcher also keeps the last five as backups.",
+      "El juego guarda en un archivo de tarjeta de memoria, <code>tombi_mc0.mcd</code>, el mismo en todas las plataformas. Haz una copia antes de cambiar nada; el launcher también conserva las cinco últimas como copia de seguridad.")}</p>
+<p>{T("To bring a save from an emulator: <b>Play → Saves → Import save…</b> (Android: <b>Disc → Import save</b>).",
+      "Para traer una partida de un emulador: <b>Jugar → Partidas → Importar partida…</b> (Android: <b>Disco → Importar partida</b>).")}</p></section>"""
+
+
+def page_features():
+    secs = [
+        ("picture", T("Picture", "Imagen"), [
+            (T("Widescreen", "Panorámico"),
+             T("16:9, 21:9, 32:9 or Auto (fills your display). Pre-rendered rooms get new side strips, 3D rooms get more scenery, and room exits move to the new edge where it makes sense.",
+               "16:9, 21:9, 32:9 o Auto (llena tu pantalla). Las salas prerrenderizadas reciben franjas laterales nuevas, las salas 3D más escenario, y las salidas se mueven al nuevo borde donde tiene sentido."),
+             T("PC: Graphics & performance → Picture · Android: Picture → Aspect", "PC: Gráficos y rendimiento → Imagen · Android: Imagen → Aspecto")),
+            (T("Internal resolution", "Resolución interna"),
+             T("Draw the 3D scene at 2x, 3x or 4x the original resolution (OpenGL renderer).",
+               "Dibuja la escena 3D a 2x, 3x o 4x la resolución original (dibujado OpenGL)."),
+             T("PC: Graphics & performance → Internal resolution", "PC: Gráficos y rendimiento → Resolución interna")),
+            (T("OpenGL or software", "OpenGL o software"),
+             T("A renderer for your graphics card and one that needs nothing but the CPU.",
+               "Un dibujado para tu tarjeta gráfica y otro que solo necesita la CPU."),
+             T("PC: Graphics & performance → Renderer · Android: Picture → Renderer", "PC: Gráficos y rendimiento → Dibujado · Android: Imagen → Renderizador")),
+            (T("4:3 or square pixels", "4:3 o píxeles cuadrados"),
+             T("The picture as on a TV, or with square pixels.", "La imagen como en la tele, o con píxeles cuadrados."),
+             T("PC: Graphics & performance → Picture", "PC: Gráficos y rendimiento → Imagen")),
+        ]),
+        ("speed", T("Speed and frame rate", "Velocidad e imágenes por segundo"), [
+            (T("50 Hz or 60 Hz", "50 Hz o 60 Hz"),
+             T("The original PAL speed, or 60 Hz, which plays like the American and Japanese versions.",
+               "La velocidad PAL original, o 60 Hz, que se juega como las versiones americana y japonesa."),
+             T("PC: Graphics & performance → Speed · Android: Picture → 60 Hz (NTSC speed)", "PC: Gráficos y rendimiento → Velocidad · Android: Imagen → 60 Hz (velocidad NTSC)")),
+            (T("High frame rates", "Más imágenes por segundo"),
+             T("Same as the game, Auto, 60, 90, 120, 144 or unlimited: in-between frames are drawn while the game logic keeps its own pace.",
+               "Igual que el juego, Auto, 60, 90, 120, 144 o sin límite: se dibujan imágenes intermedias mientras la lógica del juego mantiene su ritmo."),
+             T("PC: Graphics & performance → Frame rate · Android: Picture → Frame rate", "PC: Gráficos y rendimiento → Imágenes por segundo · Android: Imagen → Fotogramas por segundo")),
+            (T("Skip the intro", "Saltar la intro"),
+             T("Straight to the title screen.", "Directo a la pantalla de título."),
+             T("Play → Quick options → Skip logos and intro", "Jugar → Opciones rápidas → Saltar logos e intro")),
+        ]),
+        ("language", T("Languages and text", "Idiomas y textos"), [
+            (T("Nine languages from one disc", "Nueve idiomas con un solo disco"),
+             T("Either European disc gives English, French, German, Italian, Dutch, Spanish, Portuguese, Swedish and Danish.",
+               "Cualquiera de los dos discos europeos da inglés, francés, alemán, italiano, neerlandés, español, portugués, sueco y danés."),
+             T("Play → Game language", "Jugar → Idioma del juego")),
+            (T("Improved Spanish translation", "Traducción mejorada al español"),
+             T("Dialogue, item and event names revised against the Japanese original, with proper accents and ñ. Bundled with the port.",
+               "Diálogos y nombres de objetos y eventos revisados con el original japonés, con sus tildes y su ñ. Viene incluida en el port."),
+             T("PC: Play → Text patch · Android: Play → Improved Spanish translation", "PC: Jugar → Parche de texto · Android: Jugar → Traducción mejorada")),
+            (T("Your own translation", "Tu propia traducción"),
+             T("Make one with the translation editor and load it without touching the disc.",
+               "Haz una con el editor de traducciones y cárgala sin tocar el disco."),
+             T("PC: Play → Import translation… · Android: Extras → Import translation…", "PC: Jugar → Importar traducción… · Android: Extras → Importar traducción…")),
+        ]),
+        ("screens", T("Second screen", "Segunda pantalla"), [
+            (T("Touch panel", "Panel táctil"),
+             T("Status, events (in progress, completed, pending), the area map with zoom, and items to look at and use, drawn with the game's graphics. Lists scroll with your finger.",
+               "Estado, eventos (en curso, completados, pendientes), el mapa de la zona con zoom y los objetos para mirar y usar, dibujado con los gráficos del juego. Las listas se desplazan con el dedo."),
+             T("Android: Picture → Second screen: map and status · 3DS: always on", "Android: Imagen → Segunda pantalla: mapa y estado · 3DS: siempre activo")),
+            (T("HUD on the bottom screen", "HUD en la pantalla inferior"),
+             T("Move vitality, AP and lives off the game picture.", "Saca vitalidad, AP y vidas de la imagen del juego."),
+             T("Android: Picture → HUD on the bottom screen", "Android: Imagen → HUD en la pantalla inferior")),
+        ]),
+        ("saves", T("Saves", "Partidas"), [
+            (T("Import from emulators", "Importar de emuladores"),
+             T("Whole memory cards (.mcd, .mcr, .srm, .gme, .vgs…) and single saves (.mcs, .psv…).",
+               "Tarjetas de memoria completas (.mcd, .mcr, .srm, .gme, .vgs…) y partidas sueltas (.mcs, .psv…)."),
+             T("PC: Play → Saves → Import save… · Android: Disc → Import save", "PC: Jugar → Partidas → Importar partida… · Android: Disco → Importar partida")),
+            (T("One file everywhere", "Un archivo para todo"),
+             T("<code>tombi_mc0.mcd</code> is the same on PC, Android and 3DS, and DuckStation and ePSXe read it too.",
+               "<code>tombi_mc0.mcd</code> es el mismo en PC, Android y 3DS, y DuckStation y ePSXe también lo leen."),
+             T("PC: Play → Saves → Export save…", "PC: Jugar → Partidas → Exportar partida…")),
+            (T("Save editor", "Editor de partidas"),
+             T("Change AP, vitality, items and events of a save.", "Cambia AP, vitalidad, objetos y eventos de una partida."),
+             T("PC: Play → Saves → Edit save…", "PC: Jugar → Partidas → Editar partida…")),
+        ]),
+        ("controls", T("Controls", "Controles"), [
+            (T("Any controller", "Cualquier mando"),
+             T("Remap every button, turn on the analog DualShock mode and set the vibration from off to 200 %.",
+               "Reasigna cada botón, activa el modo analógico DualShock y ajusta la vibración de apagada a 200 %."),
+             T("Controls → Controller", "Controles → Mando")),
+            (T("Button icons to match", "Iconos de botones a juego"),
+             T("The game's button prompts as PlayStation, Xbox, Nintendo or your own.",
+               "Los iconos de botones del juego como PlayStation, Xbox, Nintendo o los tuyos."),
+             T("Controls → Button icons", "Controles → Iconos de botones")),
+        ]),
+        ("extras", T("Mods and cut content", "Mods y contenido recortado"), [
+            (T("Cheats and helpers", "Trucos y ayudas"),
+             T("Infinite lives, infinite vitality, start with AP or lives, unlock all 130 events, area select.",
+               "Vidas infinitas, vitalidad infinita, empezar con AP o vidas, desbloquear los 130 eventos, selección de área."),
+             T("PC: Patches and mods → Mods · Android: Extras", "PC: Parches y mods → Mods · Android: Extras")),
+            (T("Cut text and extras", "Textos y extras recortados"),
+             T("The boatman's lines, the Baccus Village letter, a notice board and an extra save point, silver and golden berries, event titles the European version left empty.",
+               "Las frases del barquero, la carta de Ciudad Baco, un tablón de anuncios y un punto de guardado extra, bayas de plata y oro, títulos de eventos que la versión europea dejó vacíos."),
+             T("PC: Cut content · Android: Extras", "PC: Contenido recortado · Android: Extras")),
+            (T("Cut towns, rebuilt", "Pueblos recortados, reconstruidos"),
+             T("Lumberjack Town, Stonetown and Iron Town, three places the finished game never shows.",
+               "El pueblo de Leñadores, la Ciudad de Piedra y la Ciudad de hierro, tres lugares que el juego final nunca muestra."),
+             T("PC: Cut content → Cut towns (rebuilt)", "PC: Contenido recortado → Pueblos recortados (reconstruidos)")),
+        ]),
+    ]
+    jump = '<ul class="jump">' + "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t, _ in secs) + "</ul>"
+    body = ""
+    for i, t, items in secs:
+        extra = ""
+        if i == "picture":
+            extra = (f'<div class="cmp" style="margin-top:14px">{shot("wide-43", "4:3")}{shot("wide-169", "16:9")}</div>'
+                     f'<div style="max-width:640px;margin:14px auto 0">'
+                     f'{shot("launcher-gfx", T("Graphics & performance in the PC launcher", "Gráficos y rendimiento en el launcher de PC"), both=True)}</div>')
+        if i == "screens":
+            extra = f'<div style="max-width:520px;margin-top:14px">{shot("panel", T("The map tab", "La pestaña de mapa"), both=True)}</div>'
+        body += f'<section id="{i}"><h2>{t}</h2>{cards(items, "three" if len(items) == 3 else "two")}{extra}</section>'
+    return f"""<h1 class="title">{T("Features", "Funciones")}</h1>
+<p class="subtitle">{T("What the port adds to the game, and where each option is.", "Lo que el port añade al juego y dónde está cada opción.")}</p>{jump}{body}"""
+
+
+def page_controls():
+    keys = [(T("D-pad", "Cruceta"), "↑ ↓ ← →"), ("✕", "X"), ("○", "D"), ("□", "Z"), ("△", "S"), ("L1", "Q"), ("R1", "W"),
+            ("L2", "A"), ("R2", "E"), ("Start", "Enter"), ("Select", T("Backspace / Right Shift", "Retroceso / Mayús derecha"))]
+    pad = [("✕", "A"), ("○", "B"), ("□", "X"), ("△", "Y"), ("L1 / R1", T("Shoulder buttons", "Botones superiores")),
+           ("L2 / R2", T("Triggers", "Gatillos")), ("Start", "Start"), ("Select", "Back")]
+    rows = "".join(f"<tr><td>{a}</td><td>{' '.join('<kbd>%s</kbd>' % k for k in b.split(' ')) if i == 0 else '<kbd>%s</kbd>' % b}</td></tr>"
+                   for i, (a, b) in enumerate(keys))
+    prow = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in pad)
+    return f"""<h1 class="title">{T("Controls", "Controles")}</h1>
+<p class="subtitle">{T("Default keys and buttons on PC. Everything can be changed on the launcher's Controls page.",
+                       "Teclas y botones por defecto en PC. Todo se puede cambiar en la página Controles del launcher.")}</p>
+<section class="first"><div class="two top"><div><h2>{T("Keyboard", "Teclado")}</h2>
+<div class="scroll"><table><tr><th>PlayStation</th><th>{T("Key", "Tecla")}</th></tr>{rows}</table></div></div>
+<div><h2>{T("Controller", "Mando")}</h2>
+<div class="scroll"><table><tr><th>PlayStation</th><th>{T("Xbox-style controller", "Mando tipo Xbox")}</th></tr>{prow}</table></div>
+<h3>{T("In the game window", "En la ventana del juego")}</h3>
+<div class="scroll"><table><tr><td>{T("Fullscreen", "Pantalla completa")}</td><td><kbd>F11</kbd></td></tr>
+<tr><td>{T("Quit the game", "Salir del juego")}</td><td><kbd>Esc</kbd></td></tr>
+<tr><td>{T("Debug menu (when its mod is on)", "Menú de depuración (con su mod activado)")}</td><td><kbd>F1</kbd> / Select + L1 + R1</td></tr></table></div></div></div></section>
+<section><div class="two top"><div><h2>{T("Make it yours", "A tu gusto")}</h2><ul class="plain">
+<li>{T("<b>Controls → Keyboard</b> and <b>Controls → Controller</b>: click a button's key, then press the new one (Esc cancels).",
+       "<b>Controles → Teclado</b> y <b>Controles → Mando</b>: pulsa la tecla de un botón y luego la nueva (Esc cancela).")}</li>
+<li>{T("<b>DualShock controller (analog)…</b>: the analog controller mode and its sticks.", "<b>Mando DualShock (analógico)…</b>: el modo de mando analógico y sus sticks.")}</li>
+<li>{T("<b>Vibration intensity</b>: off, or 25 % to 200 %.", "<b>Intensidad de vibración</b>: apagada, o del 25 % al 200 %.")}</li>
+<li>{T("<b>Button icons</b>: Auto, PlayStation, Xbox, Nintendo, Generic or Custom.", "<b>Iconos de botones</b>: Auto, PlayStation, Xbox, Nintendo, Genérico o Personalizado.")}</li>
+<li>{T("<b>Restore defaults</b> brings back the table above.", "<b>Restaurar predeterminados</b> devuelve la tabla de arriba.")}</li></ul></div>
+{shot("launcher-controls", T("The Controls page of the PC launcher", "La página Controles del launcher de PC"), both=True)}</div></section>"""
+
+
+def page_3ds():
+    cia = f"{REPO}/releases/latest/download/tombi-3ds.cia"
+    return f"""<h1 class="title">Nintendo 3DS</h1>
+<p class="subtitle">{T("The port runs natively on the 3DS family as homebrew.", "El port funciona de forma nativa en la familia 3DS como homebrew.")}</p>
+<section class="first"><div class="two top"><div><h2>{T("Install", "Instalación")}</h2>
+{steps([
+ (T("With FBI", "Con FBI"),
+  T(f'<i>Remote Install → Scan QR Code</i> and scan the code on this page: it always points at the newest <a href="{cia}">tombi-3ds.cia</a>. The title then sits on the HOME Menu.',
+    f'<i>Remote Install → Scan QR Code</i> y escanea el código de esta página: siempre apunta al último <a href="{cia}">tombi-3ds.cia</a>. El título queda en el menú HOME.')),
+ (T("Or with the Homebrew Launcher", "O con el Homebrew Launcher"),
+  T(f'Copy <a data-asset="-3ds.3dsx" href="{dl("-3ds.3dsx")}">the .3dsx</a> to <code>sdmc:/3ds/</code>.',
+    f'Copia <a data-asset="-3ds.3dsx" href="{dl("-3ds.3dsx")}">el .3dsx</a> a <code>sdmc:/3ds/</code>.')),
+ (T("Copy your disc image", "Copia tu imagen de disco"),
+  T("Put your own Tombi! disc image (European release, <code>SCES-01331</code> / <code>SCES-01330</code>; .bin + .cue, .iso or .chd) in <code>sdmc:/3ds/tombi/</code>. Hold SELECT at boot to pick another one.",
+    "Pon tu propia imagen de disco de Tombi! (versión europea, <code>SCES-01331</code> / <code>SCES-01330</code>; .bin + .cue, .iso o .chd) en <code>sdmc:/3ds/tombi/</code>. Mantén SELECT al arrancar para elegir otra.")),
+ (T("Start", "Arranca"),
+  T("The first time (or with L held at boot) the start screen asks for language, movies, speed and picture.",
+    "La primera vez (o con L pulsado al arrancar) la pantalla de inicio pregunta idioma, vídeos, velocidad e imagen."))], "col")}</div>
+<div><img class="qr" src="{PRE}qr_3ds_cia.png" width="160" height="160" alt="{T('QR code of the latest tombi-3ds.cia, for FBI', 'Código QR del último tombi-3ds.cia, para FBI')}">
+<p class="where">{T("QR code for FBI: the latest tombi-3ds.cia", "Código QR para FBI: el último tombi-3ds.cia")}</p></div></div></section>
+<section><h2>{T("What is special on the 3DS", "Lo especial de la 3DS")}</h2>
+{cards([
+ (T("Stereoscopic 3D", "3D estereoscópico"),
+  T("Experimental. Each polygon is drawn at its real depth for the second eye, so the world goes into the screen; the 3D slider sets the depth. Menus and maps stay flat.",
+    "Experimental. Cada polígono se dibuja a su profundidad real para el segundo ojo, así que el mundo entra en la pantalla; el regulador 3D ajusta la profundidad. Menús y mapas se quedan planos."), ""),
+ (T("Two screens", "Dos pantallas"),
+  T("The top screen is the game with nothing over it; the bottom one is the touch panel: vitality, AP and lives, events, the area map, items.",
+    "La pantalla superior es el juego sin nada encima; la inferior es el panel táctil: vitalidad, AP y vidas, eventos, mapa de la zona, objetos."), ""),
+ (T("Widescreen 5:3", "Panorámico 5:3"),
+  T("The whole 400-pixel top screen, with the same widescreen work as on PC.", "Toda la pantalla superior de 400 píxeles, con el mismo trabajo panorámico que en PC."), ""),
+ (T("A start screen like the game's", "Una pantalla de inicio como la del juego"),
+  T("Drawn like the game's OPTIONS screen, with its graphics, music and cursor sound, all read from your disc.",
+    "Dibujada como la pantalla OPTIONS del juego, con sus gráficos, su música y su sonido de cursor, todo leído de tu disco."), ""),
+ (T("Saves you can carry", "Partidas que te llevas"),
+  T("<code>sdmc:/3ds/tombi/tombi_mc0.mcd</code>, the same file as on PC and Android. It stays on the SD card if you uninstall the title.",
+    "<code>sdmc:/3ds/tombi/tombi_mc0.mcd</code>, el mismo archivo que en PC y Android. Se queda en la SD si desinstalas el título."), ""),
+ (T("Improved Spanish built in", "Español mejorado incluido"),
+  T("Prepared on the SD card the first time.", "Se prepara en la tarjeta SD la primera vez."), "")], "three")}</section>
+<section><h2>New 3DS {T("and", "y")} Old 3DS</h2>
+<p>{T("A New 3DS or New 2DS XL is recommended: everything is on there (44.1 kHz sound with reverb, the panel's map tab).",
+      "Se recomienda una New 3DS o New 2DS XL: ahí está todo activado (sonido a 44,1 kHz con reverberación, la pestaña de mapa del panel).")}</p>
+<p>{T("An Old 3DS or 2DS runs it too, with a few things turned down: sound at 22 kHz without reverb, no map tab on the panel, and fewer frames drawn when it falls behind so that the game keeps its speed.",
+      "Una Old 3DS o 2DS también lo ejecuta, con algunas cosas rebajadas: sonido a 22 kHz sin reverberación, sin pestaña de mapa en el panel, y menos imágenes dibujadas cuando va justa para que el juego mantenga su velocidad.")}</p></section>"""
+
+
+def page_tools():
+    tools = f"{REPO}/releases/latest"
+    return f"""<h1 class="title">{T("Translation and tools", "Traducción y herramientas")}</h1>
+<p class="subtitle">{T("Tombi Tools: the programs made along the way, for Windows and Linux.", "Tombi Tools: los programas hechos por el camino, para Windows y Linux.")}</p>
+<section class="first"><p>{T(f'Download <code>Tombi-Tools-…-windows-x64.zip</code> or <code>…-linux-x64.tar.gz</code> from the <a href="{tools}">latest release</a>. Every tool works on your own disc image and has its interface in several languages.',
+  f'Descarga <code>Tombi-Tools-…-windows-x64.zip</code> o <code>…-linux-x64.tar.gz</code> de la <a href="{tools}">última versión</a>. Todas las herramientas trabajan sobre tu propia imagen de disco y tienen la interfaz en varios idiomas.')}</p>
+{cards([
+ (T("tombi-text · translation editor", "tombi-text · editor de traducciones"),
+  T("Every text of the game by category: dialogue, signs, items, events, places, menus. The disc's original, the improved translation and your text side by side, with the text box drawn as the game draws it and checks while you type. <b>Install in the game…</b> puts your translation next to the port.",
+    "Todos los textos del juego por categoría: diálogos, carteles, objetos, eventos, lugares, menús. El original del disco, la traducción mejorada y tu texto lado a lado, con el cuadro dibujado como lo dibuja el juego y comprobaciones mientras escribes. <b>Instalar en el juego…</b> deja tu traducción junto al port."), ""),
+ (T("tombi-gfx · graphics editor", "tombi-gfx · editor de gráficos"),
+  T("Browse screens, HUD pieces, sprite frames and palettes; export and import PNG; save the result as a mod or build a new disc image.",
+    "Explora pantallas, piezas del HUD, sprites y paletas; exporta e importa PNG; guarda el resultado como mod o crea una imagen de disco nueva."), ""),
+ (T("tombi-assets · extractor", "tombi-assets · extractor"),
+  T("Sprites, sounds, music and movies from your disc as PNG, WAV, MIDI and video.",
+    "Sprites, sonidos, música y vídeos de tu disco como PNG, WAV, MIDI y vídeo."), ""),
+ (T("Save editor", "Editor de partidas"),
+  T("Inside the PC launcher: <b>Play → Saves → Edit save…</b>. Opens memory cards of the port and of emulators.",
+    "Dentro del launcher de PC: <b>Jugar → Partidas → Editar partida…</b>. Abre tarjetas de memoria del port y de emuladores."), "")], "two")}</section>
+<section><h2>{T("The improved Spanish translation", "La traducción mejorada al español")}</h2>
+<p>{T("The Spanish text of the European disc has missing accents, shortened names and lines that drifted from the original. The improved translation fixes them, checking the doubtful lines against the Japanese script. It ships with the port as a patch that is applied when the game starts: your disc is never changed.",
+      "El texto en español del disco europeo tiene tildes que faltan, nombres acortados y frases que se alejaron del original. La traducción mejorada los corrige, contrastando las frases dudosas con el guion japonés. Viene con el port como un parche que se aplica al arrancar el juego: tu disco no se modifica nunca.")}</p>
+<div style="max-width:640px">{shot("room-mansion", T("An event title", "Un título de evento"), both=True)}</div></section>
+<section><h2>{T("Make a translation into your language", "Haz una traducción a tu idioma")}</h2>
+{steps([
+ (T("Open your disc in tombi-text", "Abre tu disco en tombi-text"), T("Start a new translation from the disc's text.", "Empieza una traducción nueva desde el texto del disco.")),
+ (T("Translate", "Traduce"), T("The validator warns about missing letters and text that does not fit its box.", "El validador avisa de letras que faltan y de textos que no caben en su cuadro.")),
+ (T("Install in the game", "Instálala en el juego"), T("Or import the file from the launcher: <b>Play → Import translation…</b>", "O importa el archivo desde el launcher: <b>Jugar → Importar traducción…</b>")),
+ (T("Share it", "Compártela"), T("The patch file holds only your text, no game data.", "El archivo del parche solo contiene tu texto, ningún dato del juego."))])}</section>"""
+
+
+def page_news():
+    return f"""<h1 class="title">{T("What's new", "Novedades")}</h1>
+<p class="subtitle">{T("The latest release notes, straight from GitHub (in English).", "Las notas de las últimas versiones, directamente de GitHub (en inglés).")}</p>
+<section class="first notes"><div id="release-notes"><p>{T("The notes load from GitHub.", "Las notas se cargan desde GitHub.")}
+<a href="{REPO}/releases">{T("Read them on GitHub", "Léelas en GitHub")}</a></p></div>
+<p><a class="btn alt" style="max-width:260px" href="{REPO}/releases">{T("All releases", "Todas las versiones")}</a></p></section>"""
+
+
+def page_faq():
+    q = [
+        (T("Which discs work?", "¿Qué discos sirven?"),
+         T("<p>The European Tombi! (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1) and the American Tomba! (<code>SCUS-94236</code>) on PC and Android; the 3DS takes the European disc. The European Rev 0 disc is recognised but not supported, and Tombi! 2 is another game.</p>",
+           "<p>El Tombi! europeo (<code>SCES-01331</code> o <code>SCES-01330</code>, Rev 1) y el Tomba! americano (<code>SCUS-94236</code>) en PC y Android; la 3DS usa el disco europeo. El disco europeo Rev 0 se reconoce pero no está soportado, y Tombi! 2 es otro juego.</p>")),
+        (T("Do you provide the game?", "¿Dais el juego?"),
+         T("<p>No. Nothing of the game is in the downloads or in the repository: the port reads everything from the image of your own disc.</p>",
+           "<p>No. No hay nada del juego en las descargas ni en el repositorio: el port lo lee todo de la imagen de tu propio disco.</p>")),
+        (T("Is this an emulator?", "¿Es un emulador?"),
+         T("<p>No. It is the game's own code, decompiled to C and built as a program for each system, with the PlayStation's graphics, sound and disc functions written anew. That is why it can go widescreen or draw more frames than the console did.</p>",
+           "<p>No. Es el código del propio juego, decompilado a C y compilado como programa para cada sistema, con las funciones de gráficos, sonido y disco de la PlayStation escritas de nuevo. Por eso puede ir en panorámico o dibujar más imágenes que la consola.</p>")),
+        (T("Which file formats can I add?", "¿Qué formatos de archivo puedo añadir?"),
+         T("<p><code>.bin</code> + <code>.cue</code>, <code>.iso</code>, <code>.img</code>, <code>.chd</code>, and <code>.zip</code> or <code>.7z</code> archives. A <code>.rar</code> has to be extracted first.</p>",
+           "<p><code>.bin</code> + <code>.cue</code>, <code>.iso</code>, <code>.img</code>, <code>.chd</code>, y archivos <code>.zip</code> o <code>.7z</code>. Un <code>.rar</code> hay que extraerlo antes.</p>")),
+        (T("Can I use my emulator save?", "¿Puedo usar mi partida del emulador?"),
+         T("<p>Yes: <b>Play → Saves → Import save…</b> on PC, <b>Disc → Import save</b> on Android. It reads memory cards (.mcd, .mcr, .mc, .srm, .gme, .vgs…) and single saves (.mcs, .ps1, .mcb, .psv).</p>",
+           "<p>Sí: <b>Jugar → Partidas → Importar partida…</b> en PC, <b>Disco → Importar partida</b> en Android. Lee tarjetas de memoria (.mcd, .mcr, .mc, .srm, .gme, .vgs…) y partidas sueltas (.mcs, .ps1, .mcb, .psv).</p>")),
+        (T("Can I move my save between PC, Android and 3DS?", "¿Puedo pasar mi partida entre PC, Android y 3DS?"),
+         T("<p>Yes. It is one file, <code>tombi_mc0.mcd</code>, the same everywhere: export it on one device and import it on the other (on the 3DS it is <code>sdmc:/3ds/tombi/tombi_mc0.mcd</code>).</p>",
+           "<p>Sí. Es un solo archivo, <code>tombi_mc0.mcd</code>, igual en todas partes: expórtalo en un dispositivo e impórtalo en el otro (en la 3DS es <code>sdmc:/3ds/tombi/tombi_mc0.mcd</code>).</p>")),
+        (T("How do I play in Spanish with the improved translation?", "¿Cómo juego en español con la traducción mejorada?"),
+         T("<p>Choose <b>Español</b> as the game language; on PC pick <b>Text patch → Improved translation (bundled)</b>, on Android turn on <b>Improved Spanish translation</b>. On the 3DS it is built in.</p>",
+           "<p>Elige <b>Español</b> como idioma del juego; en PC selecciona <b>Parche de texto → Traducción mejorada (incluida)</b>, en Android activa <b>Traducción mejorada</b>. En la 3DS viene integrada.</p>")),
+        (T("50 Hz or 60 Hz?", "¿50 Hz o 60 Hz?"),
+         T("<p>50 Hz is the speed of the European game. 60 Hz plays like the American and Japanese versions: the same game logic, 60 times a second. The frame rate option is separate: it only makes the picture smoother.</p>",
+           "<p>50 Hz es la velocidad del juego europeo. 60 Hz se juega como las versiones americana y japonesa: la misma lógica, 60 veces por segundo. La opción de imágenes por segundo es aparte: solo hace la imagen más fluida.</p>")),
+        (T("Does it work on an Old 3DS?", "¿Funciona en una Old 3DS?"),
+         T("<p>Yes, with a few things turned down (22 kHz sound, no map tab, frames skipped when it falls behind). A New 3DS is recommended. See the <a href='3ds.html'>3DS page</a>.</p>",
+           "<p>Sí, con algunas cosas rebajadas (sonido a 22 kHz, sin pestaña de mapa, se saltan imágenes cuando va justa). Se recomienda una New 3DS. Mira la <a href='3ds.html'>página de 3DS</a>.</p>")),
+        (T("The game does not start on Linux", "El juego no arranca en Linux"),
+         T("<p>The game is a 32-bit program: install the 32-bit libraries listed in <a href='getting-started.html'>Getting started</a>.</p>",
+           "<p>El juego es un programa de 32 bits: instala las bibliotecas de 32 bits que aparecen en <a href='getting-started.html'>Primeros pasos</a>.</p>")),
+        (T("How do I report a problem?", "¿Cómo aviso de un problema?"),
+         T(f"<p>Open an <a href='{REPO}/issues'>issue on GitHub</a> and attach the log: <b>Copy log</b> at the bottom of the PC launcher, or <b>App → View last log</b> on Android. Say which room you were in and what you did.</p>",
+           f"<p>Abre una <a href='{REPO}/issues'>incidencia en GitHub</a> y adjunta el registro: <b>Copiar el registro</b> en la parte inferior del launcher de PC, o <b>App → Ver último registro</b> en Android. Di en qué sala estabas y qué hiciste.</p>")),
+        (T("Does it cost anything?", "¿Cuesta algo?"),
+         T("<p>No. It is a free fan project and its source code is open under the MIT licence. Tombi! belongs to its owners; you need your own copy of the game.</p>",
+           "<p>No. Es un proyecto gratuito de un aficionado y su código fuente es abierto, con licencia MIT. Tombi! pertenece a sus dueños; necesitas tu propia copia del juego.</p>")),
+    ]
+    return f"""<h1 class="title">FAQ</h1>
+<p class="subtitle">{T("Answers about discs, saves, languages and problems.", "Respuestas sobre discos, partidas, idiomas y problemas.")}</p>
+<section class="first">{faq(q)}</section>"""
+
+
+def page_decomp():
+    rows = [("Tombi! · " + T("Europe", "Europa"), "SCES-01331 / SCES-01330", "100 %"), ("Tomba! · USA", "SCUS-94236", "100 %"),
+            ("Ore! Tomba · " + T("Japan", "Japón"), "SLPS-01144", "100 %")]
+    tr = "".join(f"<tr><td>{a}</td><td><code>{b}</code></td><td><b>{c}</b></td></tr>" for a, b, c in rows)
+    return f"""<h1 class="title">{T("The decompilation", "La decompilación")}</h1>
+<p class="subtitle">{T("Where the port comes from.", "De dónde sale el port.")}</p>
+<section class="first"><p>{T("A matching decompilation rewrites a game's machine code as C that, built with the compiler the developers used in 1997, gives back exactly the same bytes as the disc. It is the proof that the C does what the game does.",
+  "Una decompilación exacta reescribe el código máquina de un juego en C que, compilado con el compilador que usaron sus desarrolladores en 1997, devuelve exactamente los mismos bytes que el disco. Es la prueba de que el C hace lo mismo que el juego.")}</p>
+<div class="scroll"><table><tr><th>{T("Release", "Versión")}</th><th>{T("Serial", "Código")}</th><th>{T("Code matched", "Código exacto")}</th></tr>{tr}</table></div>
+<p>{T("The three retail releases are complete since November 2026: the engine, the 20 area programs, the menus and Sony's library code. One source tree builds them all. Demos and prototypes are in progress:",
+      "Las tres versiones comerciales están completas desde noviembre de 2026: el motor, los 20 programas de área, los menús y el código de biblioteca de Sony. Un solo árbol de código las compila todas. Las demos y prototipos siguen en curso:")}
+<a href="https://decomp.dev/afsenovilla/Tombi-Decomp">decomp.dev</a>.</p></section>
+<section><h2>{T("What it made possible", "Lo que ha hecho posible")}</h2>
+{cards([
+ (T("The native port", "El port nativo"), T("The same C, built for Windows, Linux, Android and Nintendo 3DS.", "El mismo C, compilado para Windows, Linux, Android y Nintendo 3DS."), ""),
+ (T("Cut content", "Contenido recortado"), T("Unused rooms, lines and events found in the code and the data, documented and partly restored.", "Salas, frases y eventos sin usar encontrados en el código y los datos, documentados y en parte restaurados."), ""),
+ (T("Prototypes compared", "Prototipos comparados"), T("Demo discs and a 1998 beta studied function by function.", "Discos de demostración y una beta de 1998 estudiados función a función."), "")], "three")}
+<p style="margin-top:16px">{T("Source code, documentation and how to contribute:", "Código fuente, documentación y cómo colaborar:")} <a href="{REPO}">GitHub</a> ·
+<a href="{REPO}/blob/master/docs/CUT_CONTENT.md">{T("cut content", "contenido recortado")}</a> ·
+<a href="{REPO}/blob/master/docs/wiki/Builds.md">{T("list of builds", "lista de versiones")}</a></p></section>"""
+
+
+PAGES = [("index", ("Home", "Inicio"), page_home), ("getting-started", ("Getting started", "Primeros pasos"), page_start),
+         ("features", ("Features", "Funciones"), page_features), ("controls", ("Controls", "Controles"), page_controls),
+         ("3ds", ("Nintendo 3DS", "Nintendo 3DS"), page_3ds), ("tools", ("Translation & tools", "Traducción y herramientas"), page_tools),
+         ("whats-new", ("What's new", "Novedades"), page_news), ("faq", ("FAQ", "FAQ"), page_faq),
+         ("decomp", ("Decompilation", "Decompilación"), page_decomp)]
+
+
+def render(slug, title, body):
+    nav = "".join(f'<a href="{s}.html"{" class=on aria-current=page" if s == slug else ""}>{T(*t)}</a>' for s, t, _ in PAGES)
+    other = f'{PRE}{T("es/", "")}{slug}.html'
+    full = ("Tombi! port" if slug == "index" else f"{title} | Tombi! port")
+    desc = T("Tombi! (Tomba!) as a native program for Windows, Linux, Android and Nintendo 3DS: widescreen, high frame rates, nine languages. Free; bring your own disc.",
+             "Tombi! (Tomba!) como programa nativo para Windows, Linux, Android y Nintendo 3DS: panorámico, más imágenes por segundo, nueve idiomas. Gratis; el disco lo pones tú.")
+    return f"""<!doctype html>
+<html lang="{LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{full}</title><meta name="description" content="{desc}">
+<meta property="og:title" content="{full}"><meta property="og:description" content="{desc}">
+<meta property="og:image" content="https://afsenovilla.github.io/Tombi-Decomp/media/hero.webp"><meta name="theme-color" content="#0c1c13">
+<link rel="alternate" hreflang="{T('es', 'en')}" href="{other}"><link rel="icon" href="{PRE}logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{PRE}site.css"></head><body>
+<a class="skip" href="#main">{T("Skip to the content", "Saltar al contenido")}</a>
+<header><div class="wrap"><a class="brand" href="index.html">Tombi! port</a><nav aria-label="{T('Pages', 'Páginas')}">{nav}
+<a class="lang" href="{other}" lang="{T('es', 'en')}">{T("Español", "English")}</a></nav></div></header>
+<main id="main" class="wrap">{body}</main>
+<footer><div class="wrap"><p>{T("A free, non-commercial fan project. Tombi! / Tomba! is © Whoopee Camp / Sony Computer Entertainment. No game data is distributed here: you need your own copy of the game.",
+"Un proyecto gratuito y sin ánimo de lucro hecho por un aficionado. Tombi! / Tomba! es © Whoopee Camp / Sony Computer Entertainment. Aquí no se distribuye ningún dato del juego: necesitas tu propia copia.")}</p>
+<p>{T("AI tools helped build parts of this project.", "Partes de este proyecto se han hecho con ayuda de herramientas de IA.")} · <a href="{REPO}">GitHub</a> ·
+{T("Source code under the MIT licence", "Código fuente con licencia MIT")}</p></div></footer>
+<script src="{PRE}site.js" defer></script></body></html>
+"""
+
+
+def check(out):
+    bad = 0
+    for d, _, files in os.walk(out):
+        for f in files:
+            if not f.endswith(".html"):
+                continue
+            t = open(os.path.join(d, f), encoding="utf-8").read()
+            for ref in re.findall(r'(?:href|src)="([^"#]+)(?:#[^"]*)?"', t) + re.findall(r"href='([^'#]+)'", t):
+                if re.match(r"https?:", ref):
+                    continue
+                if not os.path.exists(os.path.normpath(os.path.join(d, ref))):
+                    print(f"BROKEN {os.path.relpath(os.path.join(d, f), out)}: {ref}")
+                    bad += 1
+    print("links and pictures: OK" if not bad else f"{bad} broken")
+    return bad
+
+
+def main():
+    global LANG, PRE, VERSION
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--out", default=os.path.join(ROOT, "build", "site"))
+    ap.add_argument("--version", default=open(os.path.join(ROOT, "VERSION")).read().strip())
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    VERSION = a.version
+    os.makedirs(os.path.join(a.out, "es"), exist_ok=True)
+    for f in ("site.css", "site.js"):
+        shutil.copy(os.path.join(ROOT, "site", f), a.out)
+    for f in ("logo.png", "qr_3ds_cia.png"):
+        shutil.copy(os.path.join(ROOT, "docs", f), a.out)
+    open(os.path.join(a.out, ".nojekyll"), "w").close()
+    for LANG, PRE, sub in (("en", "", ""), ("es", "../", "es")):
+        for slug, title, fn in PAGES:
+            with open(os.path.join(a.out, sub, slug + ".html"), "w", encoding="utf-8") as f:
+                f.write(render(slug, T(*title), fn()))
+    print(f"{2 * len(PAGES)} pages in {os.path.relpath(a.out, ROOT)}")
+    if a.check:
+        sys.exit(1 if check(a.out) else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -2,6 +2,23 @@
 
 Update this file whenever something lands or a task is decided. Newest first.
 
+## Since v0.8.0
+
+- **Players' website (2026-12-01; the user's goal: a project as polished as GSRecomp and its site).** Static site in
+  English and Spanish (es/), look "A / jungle" chosen by the user out of three mockups: home, getting started,
+  features (each option with its launcher path), controls, Nintendo 3DS, translation & tools, what's new (release
+  notes read from the GitHub API), FAQ, decompilation. Sources in master: `site/site.css`, `site/site.js`, the texts
+  in `tools/site_build.py`; the pictures are made from the disc by `tools/site_shots.py` (game frames through the
+  debug select, the panel, the PC launcher grabbed offscreen) and exist only on the `gh-pages` branch (the user's
+  decision: the one exception to "no screenshots in the repo"). docs/AGENT_GUIDE.md section 7 has how to rebuild and
+  publish. Checked: every local link and picture (`site_build.py --check`), all 18 pages rendered in Chromium at 1280
+  px with no script errors, no horizontal overflow at 390 px, the release notes and download links filled from the
+  live API. Not checked: on a real phone. Open, in this order (agreed plan): the README split (players first, the
+  decompilation detail moved to docs/), release notes by sections in `tools/release_notes.py` (today a commit list
+  with "[skip ci]" and "Readability:" lines), the repo's description / topics / website link. Spanish captions of
+  four gallery places use the debug-select names (Aldea de los Enanos en flor, Embarcadero Baco, Bosque de Setas,
+  Castillo de Hierro): to confirm with the user against the improved translation.
+
 ## Since v0.7.2 (not released)
 
 - PrePre 9 / Hyper 12 text sweep (2026-11-28, docs/PREPRE8_EVENTS.md "PrePre 9 and Hyper 12: full text sweep"): every
