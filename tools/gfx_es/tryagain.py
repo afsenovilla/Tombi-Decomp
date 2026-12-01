@@ -139,17 +139,18 @@ G.update({   # the letters the other PAL languages need
  'F': ([[(6, 0.2), (0.4, 0), (0, 4.6), (0.2, 9.8)], [(0.2, 4.8), (4.6, 4.6)]], 6, 10),
  'K': ([[(0.2, 0), (0, 5), (0.2, 9.8)], [(6.2, 0), (0.6, 5.4)], [(2.4, 4.2), (6.6, 9.8)]], 7, 10),
 })
-ACCENTS = {'Ö': ('O', [[(2, 0.4), (2.1, 0.5)], [(5.2, 0.4), (5.3, 0.5)]]), 'É': ('E', [[(2.4, 1.2), (4.6, -0.4)]]),
+ACCENTS = {'Ö': ('O', [[(2, 0.4), (2.1, 0.5)], [(5.2, 0.4), (5.3, 0.5)]]), 'É': ('E', [[(2.6, 1.4), (4.8, 0)]]),
            'Ø': ('O', None)}
 
 
 def glyph(ch):
-    """(strokes, w, h) of a drawn letter; an accented one is its letter 3.4 lower with the accent strokes over it"""
+    """(strokes, w, h) of a drawn letter; an accented one is its letter a few pixels lower with the accent strokes over it"""
     if ch not in ACCENTS: return G[ch]
     base, acc = ACCENTS[ch]; st, w, h = G[base]
     if acc is None:   # Ø: the O crossed by a slash
         return st + [[(w + 0.6, -0.4), (-0.6, h + 0.4)]], w, h
-    return [[(x, y + 3.4) for x, y in pl] for pl in st] + acc, w, h + 3.4
+    lift = 5.2 if ch == 'É' else 3.4            # the acute needs clear air over the E
+    return [[(x, y + lift) for x, y in pl] for pl in st] + acc, w, h + lift
 
 
 def letter(ch, fam, seed, rot, dy, wid=3.7):
@@ -170,7 +171,7 @@ D = lambda ch, fam, seed, rot, dy, *w: ('draw', ch, fam, seed, rot, dy) + w
 C = lambda ch, fam=None: ('cut', ch, fam)
 LINES = {
     1: ([C('R', 'red'), D('É', 'yellow', 31, -5, 0, 3.0), D('E', 'green', 33, 4, 1, 3.0), D('S', 'pink', 35, -6, 2, 3.0),
-         D('S', 'orange', 37, 5, 1, 3.0), C('A1', 'blue'), C('Y'), D('E', 'red', 39, 6, 1, 3.0), C('R', 'green')], []),
+         D('S', 'orange', 35, -2, 1, 3.0), C('A1', 'blue'), C('Y'), D('E', 'red', 39, 6, 1, 3.0), C('R', 'green')], []),
     2: ([C('N'), D('O', 'orange', 41, 6, 2), D('C', 'pink', 43, -5, 1), D('H', 'blue', 45, 4, 2)],
         [D('E', 'yellow', 47, -4, 2, 3.0), C('I'), C('N', 'red'), D('M', 'green', 49, 5, 2), C('A2'),
          D('L', 'orange', 51, -6, 2)]),
