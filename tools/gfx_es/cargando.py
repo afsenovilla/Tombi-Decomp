@@ -542,7 +542,7 @@ FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'b
 #   The words are the disc's own (the memory card's "loading data" messages).
 WORDS = {
     1: [('C', None, 0, 0, 0), ('H', 'yellow', -11, 0, 0), ('A', None, 0, 0, 0), ('R', None, 0, 0, 0), ('G', None, 0, 0, 0),
-        ('E', 'pink', 6, 0, 0), ('M', 'orange', 0, 0, 0), ('E', 'red', 10, 0, 0), ('N', None, 0, 0, 0),
+        ('E', 'pink', 6, 0, 0), ('M', 'orange', 0, 0, 0), ('E', 'red', 6, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'blue', 12, -1, 0)],                                                               # CHARGEMENT
     2: [('L', None, 0, 0, -5), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0), ('E', 'red', 7, 0, 0), ('N', None, 0, 0, 0)],   # LADEN
     3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', None, 0, 0, 0), ('c', 'green', 6, 0, 0),
@@ -562,7 +562,7 @@ WORDS = {
 # letters drawn with the R's stroke (R_GRID: 9 white rim, F fill, S shade on the right, 2 the holes), or given as a
 # silhouette ('#') that _colour shades the same way
 LGRIDS = {
-    'E': ["##########"] * 4 + ["####......"] * 2 + ["########.."] * 4 + ["####......"] * 2 + ["##########"] * 4,
+    'E': ["###########"] * 4 + ["#####......"] * 2 + ["#########.."] * 4 + ["#####......"] * 2 + ["###########"] * 4,
     'T': ["##############"] * 5 + ["....#####....."] * 10,
     'H': ["99999...99999"] + ["9FFS9...9FFS9"] * 4 + ["9FFS99999FFS9", "9FFFFFFFFFFS9", "9FFFFFFFFFFS9", "9FFS99999FFS9"]
          + ["9FFS9...9FFS9"] * 4 + ["99999...99999"],
