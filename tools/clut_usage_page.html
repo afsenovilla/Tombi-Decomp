@@ -150,18 +150,23 @@ function openSprite(s,from){const D=$("dlg"),B=D.querySelector(".box");const col
  B.querySelector("button").onclick=close;D.onclick=ev=>{if(ev.target===D)close()};D.classList.add("on");D.scrollTop=0}
 // ---- Quick check: one object with one proposed palette at a time; Yes / No / Not sure
 function questions(){const Q=[];for(const e of items){if(e.ev!=="none"&&e.ev!=="position")continue;const m=marks[e.hash]||{};
- if(m.status||(m.fits||[]).length)continue;const no=m.nofits||[];const s=(e.sprites||[]).find(s=>!no.includes(s.id));if(s)Q.push([e,s])}return Q}
-let qi=0;
-function quiz(){const Z=$("quiz");const Q=questions();if(qi>=Q.length)qi=0;
+ if(m.status||(m.fits||[]).length)continue;const no=m.nofits||[];const s=(e.sprites||[]).find(s=>!no.includes(s.id)&&!NODIFF.has(e.hash+"|"+s.id));if(s)Q.push([e,s])}return Q}
+let qi=0;const NODIFF=new Set();
+async function changed(s,words){let n=0;   // texels of the target parts whose colour differs from the game's palette
+ for(const [i,x,y,fl,pk,cx,cy,depth] of s.parts){if(!(depth===0&&cx===s.t[0]&&cy===s.t[1]))continue;const o=DATA.pals[pk];if(!o)continue;
+  const idx=await partIdx(i);for(let j=0;j<idx.length;j++)if(o[idx[j]]!==words[idx[j]])n++}return n}
+async function quiz(){const Z=$("quiz");let Q=questions();if(qi>=Q.length)qi=0;
+ while(Q.length){const [e0,s0]=Q[qi];if(await changed(s0,e0.words))break;NODIFF.add(e0.hash+"|"+s0.id);Q=questions();if(qi>=Q.length)qi=0}
  if(!Q.length){Z.innerHTML=`<div class="q"><b>Nothing left to check.</b><span class="meta">Use Export marks and paste the text in the chat.</span></div>`;return}
  const [e,s]=Q[qi];const m=marks[e.hash]||{};
  Z.innerHTML=`<div class="q"><div class="meta">${Q.length} questions left · ${e.where[0].file} row ${e.where[0].row*16+e.where[0].col/16|0} · room ${s.room}</div>
  <b style="font-size:17px">Does the highlighted object look right with this palette?</b>
  <div class="pair"><figure><canvas id="qa"></canvas>As the game drew it</figure><figure><canvas id="qb"></canvas><b style="color:var(--fg)">With this palette</b></figure></div>
  <div class="sw">${e.words.map(v=>`<div class="${v?"":"tr"}" style="${v?"background:"+rgb(v):""}"></div>`).join("")}</div>
- <span class="meta">Faded parts are other things drawn next to it: ignore them.</span>
+ <span class="meta"><b id="qd"></b> Faded parts are other things drawn next to it: ignore them.</span>
  <input id="qn" placeholder="If you know it: what is it? (optional)" value="${(m.label||"").replace(/"/g,"&quot;")}">
  <div class="ans"><button class="yes" id="qy">Yes (Y)</button><button class="no" id="qno">No (N)</button><button id="qs">Not sure (S)</button><button id="qk">Skip →</button></div></div>`;
+ changed(s,e.words).then(n=>{const el=$("qd");if(el)el.textContent=n<60?`Only ${n} pixels change: look closely.`:`${n} pixels change.`});
  drawSprite($("qa"),s,e.words,{size:240,dim:.3,orig:1});drawSprite($("qb"),s,e.words,{size:240,dim:.3});
  const lab=()=>$("qn").value.trim();
  const ans=a=>{const mm=marks[e.hash]||(marks[e.hash]={status:"",label:""});if(lab())mm.label=lab();
