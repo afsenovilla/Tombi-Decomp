@@ -538,7 +538,7 @@ FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'b
 # clockwise), dx, dy).
 #   cut from the disc (a '<' after the name mirrors it): A D G N (small n) O (CARGANDO's), NC (NOW's capital N), OC (NOW's O), I L W (LOADING's);
 #   'C' the big C (C_GRID), 'c' the same C smaller, 'R' R_GRID; the others are LGRIDS, drawn with the R's stroke.
-#   a '^' before the name puts the letter over the word (dx from its left edge, dy = how far its foot dips into it).
+#   a '^' before the name puts the letter over the word (centred, moved dx; dy = how far its foot dips into it), in front of it.
 #   colour None keeps the letter's own colours; two letters side by side never share a colour (_fix_colours).
 #   The words are the disc's own (the memory card's "loading data" messages).
 WORDS = {
@@ -551,7 +551,7 @@ WORDS = {
         ('T', 'blue', 9, 0, 0), ('OC', None, 0, 0, 0)],                                          # CARICAMENTO
     4: [('I<', None, 0, 0, 0), ('n', 'red', -27, -3, 2), ('L', None, 0, -3, 0), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0),
         ('E', 'orange', -10, 0, 0), ('N', 'yellow', 0, 0, 0)],                                   # INLADEN
-    6: [('^A', 'pink', -8, 30, 9), ('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0),
+    6: [('^A', 'pink', -8, 0, -3), ('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0),
         ('R', None, -7, 0, 0), ('R', 'green', 4, 0, 0), ('E', 'orange', -6, 0, 0), ('G', None, 0, 0, 0),
         ('A', 'yellow', 0, 0, 0), ('R', 'red', 8, 0, 0)],                                        # A CARREGAR
     7: [('H', 'red', 6, 0, 0), ('Ä', None, 0, 0, 0), ('M', 'yellow', 0, 0, 0), ('T', 'pink', 7, 0, 0),
@@ -778,10 +778,16 @@ def image_v2(raw, lang=5):
         x += g + dx
         its.append((m, x, top + (0 if lang == 5 else 8) + a + ddy + (dy if dy is not None else hmax - ht(m)))); x += wd(m) + gap
     if over:           # the upper line: dx from the row's left edge, its foot dy below the row's top
-        x0r = min(x for m, x, y in its); y0r = min(y for m, x, y in its); push = 0
-        ups = [(m, x0r + dx, y0r + dy - ht(m)) for m, dx, dy in over]
+        x0r = min(x for m, x, y in its); x1r = max(x + wd(m) for m, x, y in its); push = 0
+        def roof(xa, xb):          # the row's top edge under the columns xa..xb
+            return min(y + min(q for (p, q) in m if xa <= x + p < xb) for m, x, y in its
+                       if any(xa <= x + p < xb for (p, q) in m))
+        ups = []
+        for m, dx, dy in over:     # centred over the row (+ dx), standing on it: only dy pixels of its foot overlap
+            xa = (x0r + x1r - wd(m)) // 2 + dx
+            ups.append((m, xa, roof(xa, xa + wd(m)) + dy - ht(m)))
         push = max(0, 2 - min(y for m, x, y in ups))
-        its = [(m, x, y + push) for m, x, y in its] + [(m, x, y + push) for m, x, y in ups]
+        its = [(m, x, y + push) for m, x, y in ups] + [(m, x, y + push) for m, x, y in its]     # in front of the row
         H += push
     g = _soften(_render(its[::-1], W, H))
     xs = [x for r in g for x, v in enumerate(r) if v]; ys = [y for y, r in enumerate(g) if any(r)]
