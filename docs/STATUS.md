@@ -27,6 +27,9 @@ Update this file whenever something lands or a task is decided. Newest first.
   screen (`PORT_LAUNCHER_PREVIEW`), each with real pictures. `controls.html#buttons`: the button prompts of the load
   screen in six `--prompts` styles and what "Customise buttons" does. The "What's new" page was removed (the user:
   it adds nothing); site.js still moves the download buttons to the latest release.
+  The Japanese game is supported (the user, 2026-12-01): the site and the README list SLPS-01144 on PC and
+  Android, and the Android launcher is drawn with its card "ready" (`render.py --jp IMAGE --jp-ready`, new: the
+  render test's library had the Japanese game without data, so its card read "no disc image" in red).
 - **The panel's map tab (the user, 2026-12-01).** It is gone on the 3DS and he is thinking of removing it on the Thor
   too ("it is drawn as you appear on the map and sometimes you appear from above: useless"); its zoom buttons should
   not carry L1 / R1. Not decided, nothing changed in the panel. The website and the README no longer mention or show

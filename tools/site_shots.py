@@ -229,8 +229,8 @@ def grab_android(out):
     Maven, network; ~700 MB in build/android-render, deleted afterwards).  Slow: only with --android."""
     from PIL import Image
     done = []
-    jp = os.path.join(ROOT, "game_jp", "disc", "tomba_jp.bin")       # with it the Japanese game's card reads "ready"
-    jp = ["--jp", jp] if os.path.exists(jp) else []
+    jp = os.path.join(ROOT, "game_jp", "disc", "tomba_jp.bin")       # the Japanese card with its logo, as extracted
+    jp = ["--jp", jp, "--jp-ready"] if os.path.exists(jp) else []
     for lang, n in (("", "1"), ("-es", "2")):
         d = os.path.join(ROOT, "build", "android-shots" + lang)
         shutil.rmtree(d, ignore_errors=True)

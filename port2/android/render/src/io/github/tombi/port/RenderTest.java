@@ -190,9 +190,12 @@ public class RenderTest {
         shot(a0, "lib_empty");
         c0.pause().stop().destroy();
 
-        // 2. a library of three discs: PAL (ready), USA (ready), Japan (recognised, not supported)
+        // 2. a library of three discs: PAL (ready), USA (ready), Japan (ready with -Djpready, else recognised without data)
         game(app, "sces01331", pal, "pal");
         game(app, "scus94236", usa, "usa");
+        // -Djpready=1: the Japanese game extracted too (its card reads "ready"; its logo from -Djp=IMAGE); without it,
+        // recognised but no data yet
+        if (System.getProperty("jpready") != null) game(app, "slps01144", null, "jp");
         prefs.edit().putString("games", "sces01331,scus94236,slps01144").putString("game", "sces01331")
             .putString("g.sces01331.ver", "pal").putString("g.sces01331.serial", "SCES-01331").putString("g.sces01331.name", "Tombi! (Europe) (En,Es,Pt,Sv,Da).bin")
             .putString("g.sces01331.info", "1108 files, 209358 sectors (2352-byte source sectors), main0 bec8dc5f…")
