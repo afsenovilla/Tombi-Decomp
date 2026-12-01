@@ -554,7 +554,7 @@ FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'b
 #   colour None keeps the letter's own colours; two letters side by side never share a colour (_fix_colours).
 #   The words are the disc's own (the memory card's "loading data" messages).
 WORDS = {
-    1: [('C', None, 0, 0, 0), ('H', 'yellow', -6, 0, 0), ('A', None, 0, 0, 0), ('R', None, 0, 0, 0), ('G', None, 0, 0, 0),
+    1: [('C', None, 0, 0, 0), ('H', 'yellow', -11, 0, 0), ('A', None, 0, 0, 0), ('R', None, 0, 0, 0), ('G', None, 0, 0, 0),
         ('E', 'pink', -7, 0, 0), ('M', 'orange', 5, 0, 0), ('E', 'red', -6, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'blue', 12, -1, 0)],                                                               # CHARGEMENT
     2: [('L', None, 0, 0, -5), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0), ('E', 'red', 7, 0, 0), ('N', None, 0, 0, 0)],   # LADEN
@@ -577,8 +577,8 @@ LGRIDS = {
     'E': ["9999999999.", "9FFFFFFFFS9", "9FFFFFFFFS9", "9FFFS999999", "9FFFS9.....", "9FFFFFFFS9.", "9FFFFFFFS9.",
           "9FFFS9999..", "9FFFS9.....", "9FFFS9.....", "9FFFS999999", "9FFFFFFFFS9", "9FFFFFFFFS9", "99999999999"],
     'T': ["9999999999999", "9FFFFFFFFFFS9", "9FFFFFFFFFFS9", "99999FFFS9999"] + ["....9FFFS9..."] * 9 + ["....99999...."],
-    'H': ["999999.999999"] + ["9FFFS9.9FFFS9"] * 4 + ["9FFFS999FFFS9", "9FFFFFFFFFFS9", "9FFFFFFFFFFS9", "9FFFS999FFFS9"]
-         + ["9FFFS9.9FFFS9"] * 4 + ["999999.999999"],
+    'H': ["99999...99999"] + ["9FFS9...9FFS9"] * 4 + ["9FFS99999FFS9", "9FFFFFFFFFFS9", "9FFFFFFFFFFS9", "9FFS99999FFS9"]
+         + ["9FFS9...9FFS9"] * 4 + ["99999...99999"],
     'M': ["9999.....9999", "9FFS9...9FFS9", "9FFFS9.9FFFS9", "9FFFFS9FFFFS9", "9FFFFFFFFFFS9", "9FFS9FFF9FFS9",
           "9FFS99F99FFS9", "9FFS9.9.9FFS9"] + ["9FFS9...9FFS9"] * 5 + ["99999...99999"],
     'S': [".999999999.", "9FFFFFFFFS9", "9FFFFFFFFS9", "9FFFS99999.", "9FFFS9.....", "9FFFFFFFS9.", ".9FFFFFFFS9",
