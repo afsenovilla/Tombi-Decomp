@@ -572,15 +572,15 @@ WORDS = {
         ('S', 'red', -7, 0, 0), ('E', 'yellow', 6, 0, 0), ('R', None, 0, 0, 0)],                 # INDLÆSER
 }
 
-# letters drawn with the R's stroke (R_GRID: 9 white rim, F fill, S shade on the right, 2 the holes)
+# letters drawn with the R's stroke (R_GRID: 9 white rim, F fill, S shade on the right, 2 the holes), or given as a
+# silhouette ('#') that _colour shades the same way
 LGRIDS = {
-    'E': ["9999999999.", "9FFFFFFFFS9", "9FFFFFFFFS9", "9FFFS999999", "9FFFS9.....", "9FFFFFFFS9.", "9FFFFFFFS9.",
-          "9FFFS9999..", "9FFFS9.....", "9FFFS9.....", "9FFFS999999", "9FFFFFFFFS9", "9FFFFFFFFS9", "99999999999"],
+    'E': ["##########"] * 4 + ["#####....."] * 2 + ["########.."] * 3 + ["#####....."] * 2 + ["##########"] * 4,
     'T': ["9999999999999", "9FFFFFFFFFFS9", "9FFFFFFFFFFS9", "99999FFFS9999"] + ["....9FFFS9..."] * 9 + ["....99999...."],
     'H': ["99999...99999"] + ["9FFS9...9FFS9"] * 4 + ["9FFS99999FFS9", "9FFFFFFFFFFS9", "9FFFFFFFFFFS9", "9FFS99999FFS9"]
          + ["9FFS9...9FFS9"] * 4 + ["99999...99999"],
-    'M': ["9999.....9999", "9FFS9...9FFS9", "9FFFS9.9FFFS9", "9FFFFS9FFFFS9", "9FFFFFFFFFFS9", "9FFS9FFF9FFS9",
-          "9FFS99F99FFS9", "9FFS9.9.9FFS9"] + ["9FFS9...9FFS9"] * 5 + ["99999...99999"],
+    'M': ["######.....######", "#######...#######", "########.########", "#################", "#####.#####.#####",
+          "#####..###..#####", "#####...#...#####"] + ["#####.......#####"] * 8,
     'S': [".999999999.", "9FFFFFFFFS9", "9FFFFFFFFS9", "9FFFS99999.", "9FFFS9.....", "9FFFFFFFS9.", ".9FFFFFFFS9",
           "..99999FFS9", ".....9FFFS9", "999999FFFS9", "9FFFFFFFFS9", "9FFFFFFFS9.", ".99999999.."],
 }
@@ -653,7 +653,7 @@ def _ae(L):
     """Æ: the approved A with the E's three arms grown from its right leg"""
     a = L['A']; wa = max(p[0] for p in a) + 1; ha = max(p[1] for p in a) + 1
     fam = _family(a) or 'green'
-    arms = _fill([r[4:] for r in LGRIDS['E']], fam)
+    arms = _colour({(x, y) for y, r in enumerate(LGRIDS['E']) for x, k in enumerate(r[3:]) if k == '#'}, set(), *FAM[fam])
     he = max(p[1] for p in arms) + 1
     m = {(x + wa - 5, y + ha - he): v for (x, y), v in arms.items()}
     for p, v in a.items():
@@ -690,6 +690,9 @@ def _word(L, lang):
         if ch == 'C': m = _grid(C_GRID)
         elif ch == 'c': m = _small_c(col or 'red'); col = None
         elif ch == 'R': m = _grid(R_GRID)
+        elif ch in LGRIDS and any('#' in r for r in LGRIDS[ch]):    # a silhouette: rim, fill and shade computed
+            m = _colour({(x, y) for y, r in enumerate(LGRIDS[ch]) for x, k in enumerate(r) if k == '#'}, set(),
+                        *FAM[col or 'yellow']); col = None
         elif ch in LGRIDS: m = _fill(LGRIDS[ch], col or 'yellow'); col = None
         elif ch == 'Ä': m = _a_dots(L)
         elif ch == 'Æ': m = _ae(L)
