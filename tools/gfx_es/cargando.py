@@ -647,8 +647,8 @@ E_POLY = [[(0, 0), (5.2, 0), (4.6, 17), (0.4, 17)], [(0, 0), (11, -.6), (11.4, 4
           [(0, 6.6), (9, 6), (9.2, 10.6), (0, 10.2)], [(0.3, 13.2), (11.2, 12.4), (11.6, 17.4), (0.4, 17)]]
 
 
-# T: cut paper like the E (a bar that widens to its tips, a stem a little tapered), one colour
-T_POLY = [[(-0.4, 0.4), (14, -0.4), (14.4, 5), (-0.6, 4.4)], [(4.6, 0), (9.6, 0), (9.2, 16), (5.2, 16)]]
+# T: the E's own pieces: its stem, and its top arm as the bar, moved left so the stem stands under its middle
+T_POLY = [E_POLY[0], [(x - 3.1, y) for x, y in E_POLY[1]]]
 
 # N drawn (for where the disc's N must lean the other way): two stems and the diagonal, the stems a little tapered
 N_POLY = [[(1.4, 0), (5, 0), (6.4, 15.4), (-2.4, 15.4)], [(1.4, 0), (5.4, 0), (19.4, 15.4), (10.2, 15.4)],
@@ -743,7 +743,7 @@ def _word(L, lang):
         elif ch == 'c': m = _small_c(col or 'red'); col = None
         elif ch == 'R': m = _grid(R_GRID)
         elif ch == 'M': m = _m_from_n(L, col or 'orange'); col = None
-        elif ch == 'T': m = _poly_letter([[(x, y * .9) for x, y in p] for p in T_POLY], rot, col or 'blue', shade=False); col = None; rot = 0
+        elif ch == 'T': m = _poly_letter([[(x, y * .93) for x, y in p] for p in T_POLY], rot, col or 'blue', shade=False); col = None; rot = 0
         elif ch == 'n': m = _poly_letter([[(x * .82, y) for x, y in p] for p in N_POLY], rot, col or 'orange', shade=False); col = None; rot = 0
         elif ch == 'E': m = _poly_letter([[(x, y * .93) for x, y in p] for p in E_POLY], rot, col or 'red', shade=False); col = None; rot = 0
         elif ch in LGRIDS and any('#' in r for r in LGRIDS[ch]):    # a silhouette: rim, fill and shade computed
