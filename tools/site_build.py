@@ -453,8 +453,8 @@ def page_translation():
     ]
     clean = lambda s: html.escape(" ".join(s.replace("\n", " ").split()))
     tr = "".join(f"<tr><td>{clean(a)}</td><td><b>{clean(names[a])}</b></td><td>{why}</td></tr>" for a, why in rows)
-    pair = lambda a, b, cap: (f'<div class="pair">{shot(a, T("Disc text", "Texto del disco"))}'
-                              f'{shot(b, T("Improved translation", "Traducción mejorada"))}</div><p class="where">{cap}</p>')
+    pair = lambda a, b, cap: (f'<div class="pair">{shot(a, "Disco")}{shot(b, "Port, traducción mejorada")}</div>'
+                              f'<p class="where">{cap}</p>')
     return f"""<h1 class="title">{T("The improved Spanish translation", "La traducción mejorada al español")}</h1>
 <p class="subtitle">{T("What it changes, before and after.", "Qué cambia, antes y después.")}</p>
 <section class="first"><p>{T("The Spanish text of the European disc has missing accents, shortened and abbreviated names, typos, and lines that drifted from the original. The improved translation fixes them, checking the doubtful ones against the Japanese script. It ships with the port as a patch applied when the game starts: your disc is never changed.",
@@ -465,15 +465,39 @@ def page_translation():
 <p style="margin-top:14px">{T("Turn it on: choose <b>Español</b> as the game language, then <b>Play → Text patch → Improved translation (bundled)</b> on PC or <b>Improved Spanish translation</b> on Android. On the 3DS it is built in.",
       "Para activarla: elige <b>Español</b> como idioma del juego y luego <b>Jugar → Parche de texto → Traducción mejorada (incluida)</b> en PC o <b>Traducción mejorada</b> en Android. En la 3DS viene integrada.")}</p></section>
 <section><h2>{T("Side by side", "Lado a lado")}</h2>
-<p class="lead">{T("The same screens of the second-screen panel, in Spanish, with the disc's text and with the improved translation.",
-                   "Las mismas pantallas del panel de segunda pantalla, en español, con el texto del disco y con la traducción mejorada.")}</p>
-{pair("tr-events-disc", "tr-events-new", T("The event list: five of these seven titles change.", "La lista de eventos: cambian cinco de estos siete títulos."))}
-{pair("tr-item-disc", "tr-item-new", T("Tombi's first weapon.", "La primera arma de Tombi."))}</section>
+<p class="lead">{T("The same moments of the game in Spanish: as the disc has them, and in the port with the improved translation.",
+                   "Los mismos momentos del juego en español: tal como vienen en el disco, y en el port con la traducción mejorada.")}</p>
+{pair("tr-talk-disc", "tr-talk-new", "La primera frase del juego: signos de apertura y comas en su sitio.")}
+{pair("tr-load-disc", "tr-load-new", "La pantalla de carga: «No hay Tombi guardados» pasa a «No hay partidas guardadas», y los botones se explican en español.")}
+{pair("tr-menu-disc", "tr-menu-new", "El menú de Select: «Elmto» y «Evento» pasan a «Objetos» y «Eventos».")}
+{pair("tr-events-disc", "tr-events-new", "La lista de eventos del juego: cambian cinco de estos siete títulos.")}
+<p>Los rótulos dibujados (CARGANDO, CARGAR, las pestañas del menú) tienen su propia página: <a href="graphics.html">gráficos en español</a>.</p></section>
 <section><h2>{T("Before and after", "Antes y después")}</h2>
 <p class="lead">{T("A few of the changes, with the reason for each (the names are in Spanish, as in the game).", "Algunos de los cambios, con el motivo de cada uno.")}</p>
 <div class="scroll"><table class="wide"><tr><th>{T("Disc", "Disco")}</th><th>{T("Improved", "Mejorada")}</th><th>{T("Why", "Por qué")}</th></tr>{tr}</table></div>
 <p style="margin-top:16px">{T("Want to adapt it or translate into another language?", "¿Quieres adaptarla o traducir a otro idioma?")}
 <a href="tools.html">{T("The translation editor", "El editor de traducciones")}</a></p></section>"""
+
+
+def page_graphics():
+    pair = lambda a, b, cap: (f'<div class="pair">{shot(a, T("The disc's graphic", "Gráfico del disco"))}'
+                              f'{shot(b, T("Redrawn by the port", "Redibujado por el port"))}</div><p class="where">{cap}</p>')
+    return f"""<h1 class="title">{T("Spanish graphics, drawn by code", "Gráficos en español, dibujados por código")}</h1>
+<p class="subtitle">{T("Signs the Spanish version left in English, redrawn in Spanish without shipping a single pixel.",
+                       "Rótulos que la versión española dejó en inglés, redibujados en español sin distribuir ni un píxel.")}</p>
+<section class="first"><p>{T("Some of the game's texts are not text but pictures: the loading sign, the LOAD / SAVE badges of the memory card screens, the tabs and buttons of the Select menu. The Spanish version of the disc kept several of them in English or cut them short. The port draws them again in Spanish.",
+  "Algunos textos del juego no son texto sino dibujos: el rótulo de carga, las placas LOAD / SAVE de las pantallas de la tarjeta de memoria, las pestañas y botones del menú de Select. La versión española del disco dejó varios en inglés o los recortó. El port los vuelve a dibujar en español.")}</p>
+<div class="box"><p><b>{T("Scripts, not pixels", "Código, no píxeles")}</b></p>
+<p>{T("None of these pictures is in the download. When the game starts in Spanish, the port builds them with code from the graphics of your own disc: it samples the colours and the style of the signs that are already there and draws the new words to match. That is why they look like the original ones, and why the project never has to distribute the game's art.",
+      "Ninguno de estos dibujos está en la descarga. Cuando el juego arranca en español, el port los construye por código a partir de los gráficos de tu propio disco: toma los colores y el estilo de los rótulos que ya están ahí y dibuja las palabras nuevas a juego. Por eso se parecen a los originales, y por eso el proyecto nunca tiene que distribuir el arte del juego.")}</p></div>
+<p>{T("They are on whenever the game language is Spanish; nothing to turn on.", "Están activos siempre que el idioma del juego es el español; no hay nada que activar.")}</p></section>
+<section><h2>{T("Before and after", "Antes y después")}</h2>
+<p class="lead">{T("Both sides are the port in Spanish with the same text; only the redrawn graphics change.",
+                   "Los dos lados son el port en español con el mismo texto; solo cambian los gráficos redibujados.")}</p>
+{pair("gfx-loading-disc", "gfx-loading-new", T("The loading sign (enlarged): NOW LOADING becomes CARGANDO, letter by letter in the same style.", "El rótulo de carga (ampliado): NOW LOADING pasa a CARGANDO, letra a letra y con el mismo estilo."))}
+{pair("gfx-load-disc", "gfx-load-new", T("The memory card screen: the LOAD badge becomes CARGAR (and SAVE becomes GUARDAR).", "La pantalla de la tarjeta de memoria: la placa LOAD pasa a CARGAR (y SAVE a GUARDAR)."))}
+{pair("gfx-sub-disc", "gfx-sub-new", T("The Select menu: the tab \"Elmto.\" becomes \"Objetos\" and the button \"Usar elmto\" becomes \"Usar objeto\".", "El menú de Select: la pestaña «Elmto.» pasa a «Objetos» y el botón «Usar elmto» a «Usar objeto»."))}
+<p>{T("Also redrawn, not pictured here: the game over screen's TRY AGAIN (VUELVE A INTENTARLO).", "También redibujado, sin captura aquí: el TRY AGAIN de la pantalla de fin de partida (VUELVE A INTENTARLO).")}</p></section>"""
 
 
 def page_news():
@@ -552,7 +576,8 @@ def page_decomp():
 
 PAGES = [("index", ("Home", "Inicio"), page_home), ("getting-started", ("Getting started", "Instalación"), page_start),
          ("features", ("Features", "Funciones"), page_features), ("controls", ("Controls", "Controles"), page_controls),
-         ("3ds", ("Nintendo 3DS", "Nintendo 3DS"), page_3ds), ("translation", ("", "Traducción"), page_translation),      # Spanish only: no English page
+         ("3ds", ("Nintendo 3DS", "Nintendo 3DS"), page_3ds), ("translation", ("", "Traducción"), page_translation),
+         ("graphics", ("Spanish graphics", "Gráficos"), page_graphics),      # Spanish only: no English page
          ("tools", ("Tools", "Herramientas"), page_tools),
          ("whats-new", ("What's new", "Novedades"), page_news), ("faq", ("FAQ", "FAQ"), page_faq),
          ("decomp", ("Decompilation", "Decompilación"), page_decomp)]

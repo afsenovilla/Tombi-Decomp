@@ -8,6 +8,21 @@ Update this file whenever something lands or a task is decided. Newest first.
   too ("it is drawn as you appear on the map and sometimes you appear from above: useless"); its zoom buttons should
   not carry L1 / R1. Not decided, nothing changed in the panel. The website and the README no longer mention or show
   the map (the panel picture is the Events tab's Completed list); the tab still shows in the panel's tab row.
+- **Website: translation and Spanish graphics comparisons (the user's requests, 2026-12-01).** Both use the game's
+  own screens, not the panel (the user: the panel says nothing to most players). `translation.html`, Spanish only
+  (the user: it makes no sense in English; a page with an empty title in `PAGES` is skipped for that language): the
+  first dialogue line, the load screen, the Select menu and page 10 of the event list, disc vs port, plus a before /
+  after table of 15 names read from the patch at build time with the reason for each. `graphics.html`, both
+  languages: the graphics `shims/gfx_es.c` redraws (NOW LOADING -> CARGANDO, LOAD -> CARGAR, the Select menu's
+  "Elmto." tab and "Usar elmto" button), each with `--no-gfx-es` on the left and the same text on both sides. Not
+  pictured: GUARDAR and VUELVE A INTENTARLO (a save point and a game over need play; zeroing lives and vitality by
+  poke does not kill Tomba). Recipes in `tools/site_shots.py` (runs `tr-*`, `gfx-*`: the title's new game = pad
+  `1000:start:3`, its load screen = `1000:right:3,1050:cross:3`, the Select menu = `select` at 1700, events page N =
+  N - 1 presses of R1). Checked: links, renders at 1280 and 390 px, the menu on one row in both languages.
+- **The panel's map tab (the user, 2026-12-01).** It is gone on the 3DS and he is thinking of removing it on the Thor
+  too ("it is drawn as you appear on the map and sometimes you appear from above: useless"); its zoom buttons should
+  not carry L1 / R1. Not decided, nothing changed in the panel. The website and the README no longer mention or show
+  the map (the panel picture is the Events tab's Completed list); the tab still shows in the panel's tab row.
 - **Website: translation comparison page (the user's request, 2026-12-01).** `translation.html` (Spanish only, the user's decision: no
   English page or menu entry; a page with an empty title in `PAGES` is skipped for that language): the panel's event list and first weapon with the disc's Spanish text and with the improved translation
   side by side (`tools/site_shots.py` runs `tr-*`), a before / after table of 15 names read from the patch at build

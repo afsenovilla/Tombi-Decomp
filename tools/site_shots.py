@@ -19,13 +19,22 @@ ES = ["--lang", "5", "--text-patch", os.path.join(ROOT, "patches", "es_mejorada.
 WALK = "1000:start,1300:circle:3,1600:right:200"
 STAND = "1000:start,1300:circle:3"
 
-PANEL = ["--second-screen", "--panel-size", "1240x1080", "--poke", "g1:SCRIPT_FLAGS:FF:1x130"]   # every event unlocked
-# Events tab, Completed list, 70 rows down (a stretch of the list where many titles changed); the Items tab
-EVENTS_70 = "1500:tabr,1520:right," + ",".join("%d:down" % (1540 + 3 * k) for k in range(1, 71))
-ITEMS = "1500:tabr,1520:tabr,1540:tabr"
+# The translation page and the Spanish graphics page: the game itself in Spanish, as the disc has it (its text, its
+# graphics) and as the port shows it (improved translation, graphics redrawn by code); GFX_OFF changes the graphics alone
+DISC_ES = ["--lang", "5", "--no-translation-file", "--no-gfx-es"]
+GFX_OFF = ES + ["--no-gfx-es"]
+UNLOCK = ["--poke", "g1:SCRIPT_FLAGS:FF:1x130"]                     # every event unlocked: the event list is full
+NEW_GAME = "1000:start:3"                                           # title -> new game: loading sign, first dialogue
+LOAD = "1000:right:3,1050:cross:3"                                  # title -> load game: the memory card screen
+MENU = STAND + ",1700:select:3"                                     # the Select menu
+ITEMS = MENU + ",1850:cross:3"                                      # ... its first entry: the item screen
+EVENTS = MENU + ",1800:down:3,1850:cross:3," + ",".join("%d:r1:3" % (2000 + 40 * k) for k in range(9))   # page 10 / 14
+SIGN = (160, 128, 320, 256)                                         # the frame's lower right quarter (the loading sign)
+F43 = (960, 720)
 
 # One run of the game: (key, area (hex), section, extra arguments, pad script, both languages?,
-#                       {frame: (file name, "frame" | "panel", output size)})
+#                       {frame: (file name, "frame" | "panel", output size[, crop box in frame pixels])})
+# area None: no debug select, the pad script drives the title screen
 RUNS = [
     ("first43", "0", "1", [], WALK, False, {1600: ("wide-43", "frame", (960, 720))}),
     ("first169", "0", "1", ["--widescreen", "16:9"], WALK, False,
@@ -34,15 +43,20 @@ RUNS = [
     ("panel", "0", "1", ["--widescreen", "16:9", "--second-screen", "--panel-size", "1240x1080",
                          "--poke", "g1:SCRIPT_FLAGS:FF:1x130", "--panel-input", "1700:tabr,1720:right"], WALK, True,
      {1800: ("panel", "panel", (1240, 1080))}),
-    # the translation page: the same panel lists with the disc's Spanish text and with the improved translation
-    ("tr-events-disc", "0", "1", PANEL + ["--lang", "5", "--no-translation-file", "--panel-input", EVENTS_70], STAND,
-     False, {1850: ("tr-events-disc", "panel", (1240, 1080))}),
-    ("tr-events-new", "0", "1", PANEL + ES + ["--panel-input", EVENTS_70], STAND, False,
-     {1850: ("tr-events-new", "panel", (1240, 1080))}),
-    ("tr-item-disc", "0", "1", PANEL + ["--lang", "5", "--no-translation-file", "--panel-input", ITEMS], STAND, False,
-     {1850: ("tr-item-disc", "panel", (1240, 1080))}),
-    ("tr-item-new", "0", "1", PANEL + ES + ["--panel-input", ITEMS], STAND, False,
-     {1850: ("tr-item-new", "panel", (1240, 1080))}),
+    ("tr-talk-disc", None, None, DISC_ES, NEW_GAME, False, {1300: ("tr-talk-disc", "frame", F43)}),
+    ("tr-talk-new", None, None, ES, NEW_GAME, False,
+     {1300: ("tr-talk-new", "frame", F43), 1100: ("gfx-loading-new", "frame", F43, SIGN)}),
+    ("gfx-loading-off", None, None, GFX_OFF, NEW_GAME, False, {1100: ("gfx-loading-disc", "frame", F43, SIGN)}),
+    ("tr-load-disc", None, None, DISC_ES, LOAD, False, {1200: ("tr-load-disc", "frame", F43)}),
+    ("tr-load-new", None, None, ES, LOAD, False,
+     {1200: ("tr-load-new", "frame", F43), 1250: ("gfx-load-new", "frame", F43)}),
+    ("gfx-load-off", None, None, GFX_OFF, LOAD, False, {1250: ("gfx-load-disc", "frame", F43)}),
+    ("tr-menu-disc", "0", "1", DISC_ES, MENU, False, {1800: ("tr-menu-disc", "frame", F43)}),
+    ("tr-menu-new", "0", "1", ES, ITEMS, False,
+     {1800: ("tr-menu-new", "frame", F43), 1950: ("gfx-sub-new", "frame", F43)}),
+    ("gfx-sub-off", "0", "1", GFX_OFF, ITEMS, False, {1950: ("gfx-sub-disc", "frame", F43)}),
+    ("tr-events-disc", "0", "1", DISC_ES + UNLOCK, EVENTS, False, {2400: ("tr-events-disc", "frame", F43)}),
+    ("tr-events-new", "0", "1", ES + UNLOCK, EVENTS, False, {2400: ("tr-events-new", "frame", F43)}),
     ("blossom", "13", "1", ["--widescreen", "16:9"], STAND, False, {1800: ("room-blossom", "frame", (1280, 720))}),
     ("baccus", "5", "0", ["--widescreen", "16:9"], STAND, False, {1800: ("room-baccus", "frame", (1280, 720))}),
     ("pier", "8", "1", ["--widescreen", "16:9"], STAND, False, {1650: ("room-pier", "frame", (1280, 720))}),
@@ -62,15 +76,16 @@ def run_game(run, es, out, tmp):
         os.makedirs(p)
     last = max(shots)
     cmd = [PORT, "--data", os.path.join(ROOT, "data"), "--headless", "--skip-movies", "--save-dir", saves,
-           "--poke", "900:1F8001B4:1", "--poke", f"1250:8009C960:{area}:2", "--poke", f"1250:8009C962:{sec}:2",
            "--pad-script", pad, "--dump-frames", frames, "--dump-every", "50", "--frames", str(last + 50)]
+    if area is not None:                       # through the debug area select (None: the title screen's own flow)
+        cmd += ["--poke", "900:1F8001B4:1", "--poke", f"1250:8009C960:{area}:2", "--poke", f"1250:8009C962:{sec}:2"]
     cmd += extra + (ES if es else [])
     if "--second-screen" in extra:
         cmd += ["--dump-panel", panel]
     env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
     subprocess.run(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
     done = []
-    for frame, (name, kind, size) in shots.items():
+    for frame, (name, kind, size, *crop) in shots.items():
         frame -= frame % 50
         src = os.path.join(panel if kind == "panel" else frames, f"{'panel' if kind == 'panel' else 'frame'}_{frame:06d}.png")
         if not os.path.exists(src):
@@ -78,6 +93,8 @@ def run_game(run, es, out, tmp):
             continue
         im = Image.open(src).convert("RGB")
         if kind == "frame":
+            if crop:
+                im = im.crop(crop[0])
             im = im.resize(size, Image.LANCZOS)
         dst = os.path.join(out, name + ("-es" if es else "") + ".webp")
         im.save(dst, "WEBP", quality=90, method=6)
