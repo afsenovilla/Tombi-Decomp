@@ -53,7 +53,7 @@ figcaption { color: var(--dim); font-size: 13px; text-align: center; margin-top:
 .cards.three { grid-template-columns: repeat(3, 1fr); }
 .cards.two { grid-template-columns: repeat(2, 1fr); align-items: stretch; gap: 12px; }
 .cards li { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--acc2); border-radius: 12px; padding: 14px; }
-.cards b { display: block; font-family: var(--head); font-size: 18px; }
+.cards li > b { display: block; font-family: var(--head); font-size: 18px; }
 .cards span { display: block; font-size: 14.5px; }
 .cards i, .where { display: block; color: var(--dim); font-size: 12.5px; margin-top: 8px; font-style: italic; }
 .cmp { display: grid; grid-template-columns: 4fr 5.33fr; gap: 14px; align-items: end; }
@@ -68,7 +68,7 @@ figcaption { color: var(--dim); font-size: 13px; text-align: center; margin-top:
   content: counter(s); position: absolute; left: 14px; top: 14px; width: 32px; height: 32px; border-radius: 50%;
   background: var(--acc); color: var(--btntext); display: grid; place-items: center; font-family: var(--head); font-weight: 800;
 }
-.steps b { display: block; font-size: 16px; }
+.steps li > b:first-child { display: block; font-size: 16px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
 .two.top { align-items: start; }
 .stat { display: flex; gap: 12px; flex-wrap: wrap; }
