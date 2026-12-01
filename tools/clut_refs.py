@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Static CLUT references: which 16-colour palette rows of the PAL disc the game's data and code ask for (no game run).
+
+For every load list (each room of every area, plus the SYS lists: title, menus, NPC atlases) the VRAM is replayed as the game
+builds it (tools/vram.py area_context: resident SYS list 0 + area list 0 + room list + the SYS lists whose overlay the room
+loads), then every palette reference of that context is resolved to the 16 words sitting at its VRAM spot:
+  spr    the clut word of every part of every SPR table (load kinds 0x30..0x3F) of the lists (8 bpp parts: the 16 rows of the
+         256-colour window);
+  model  the clut word of every polygon of every WMD model (load kind 0x50 and the other model tables room.parse_wmd_ex reads);
+  code   GetClut(x, y) / FUN_8005e420(x, y) with constant x and y anywhere in src/ (exact), and with y = constant + a variable
+         (object colour / subtype / variant): the 16 rows from y up ("code+var", weaker);
+  item   the item descriptors' CLUT (initItemObject, tools/sprclut.py), with their variant rows (modes 1 and 3);
+  ui     tools/ui_cluts.py (HUD, menus, title: recorded from MAIN0 in the interpreter).
+A row (catalog hash, tools/clut_catalog.py) is referenced when one of those spots holds exactly its 16 words in a context.
+
+  python3 tools/clut_refs.py OUT.json [--usage clut_usage.json]
+
+OUT.json: {hash: [[kind, context, "x,y", detail], ...]}.  With --usage (tools/clut_usage.py output) it also prints how the
+static references compare with what the capture saw and with the hand marks (fits).  OUT holds no game data (hashes,
+coordinates, file names); keep it out of the repo anyway with the rest of the CLUT work.
+"""
+import argparse, json, os, re, sys
+from collections import defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import area000 as A
+import clut_catalog as CC
+import vram as V
+
+NUM = r"(0x[0-9a-fA-F]+|\d+)"
+CALL = re.compile(r"\b(?:GetClut|FUN_8005e420)\(\s*" + NUM + r"\s*,\s*([^()]*?)\s*\)")
+CONSTY = re.compile(r"^" + NUM + r"$")
+VARY = re.compile(r"(?:^|\+)\s*" + NUM + r"\s*(?:\+|$)")
+
+
+def word(x, y):
+    return (y << 6) | (x >> 4)
+
+
+def code_refs():
+    """[(clut word, 'code' | 'code+var', file)] from src/."""
+    out = []
+    for dp, _, fns in os.walk(os.path.join(ROOT, "src")):
+        for fn in fns:
+            if not fn.endswith((".c", ".h")):
+                continue
+            t = open(os.path.join(dp, fn), errors="replace").read()
+            for m in CALL.finditer(t):
+                x = int(m.group(1), 0)
+                ye = m.group(2).strip()
+                c = CONSTY.match(ye)
+                if c:
+                    out.append((word(x, int(c.group(1), 0)), "code", fn))
+                    continue
+                v = VARY.search(ye.replace(" ", ""))
+                if v and re.search(r"[A-Za-z_]", ye):
+                    y0 = int(v.group(1), 0)
+                    for dy in range(16):
+                        out.append((word(x, y0 + dy), "code+var", fn))
+    return out
+
+
+def item_refs():
+    out = []
+    try:
+        import sprclut
+        descs, _ = sprclut.item_descs()
+    except Exception as e:          # noqa: BLE001 - the descriptors need MAIN0 from the extracted disc
+        print("items: skipped (%s)" % e)
+        return out
+    for d in descs:
+        if d["clut"] is None:
+            continue
+        x, y = (d["clut"] & 0x3F) * 16, d["clut"] >> 6
+        n = {1: 8, 3: 3}.get(d["mode"], 1)
+        for dy in range(n):
+            out.append((word(x, y + dy), "item", "desc %d" % d["desc"]))
+    return out
+
+
+def ui_refs():
+    try:
+        import ui_cluts
+    except Exception:              # noqa: BLE001
+        return []
+    return [(word(*e["clut"]), "ui", e["page"]) for e in ui_cluts.ENTRIES]
+
+
+def list_tables(lst):
+    """(spr tables, models) of one load list: [(name, kind, data)]."""
+    spr, mdl = [], []
+    for r in lst:
+        k = r["kind"]
+        if r["type"] == 0xFFFFFFFF:
+            continue
+        if (k & 0xF0) == 0x30 or (k & 0xF0) == 0x50:
+            d = V.resource(r["name"])
+            if not d:
+                continue
+            (spr if (k & 0xF0) == 0x30 else mdl).append((r["name"], k, d))
+    return spr, mdl
+
+
+def table_refs(spr, mdl):
+    """[(clut word, bpp, kind, name)] of SPR parts and model polygons."""
+    out = []
+    for name, k, d in spr:
+        try:
+            frames = V.parse_spr(d)
+        except Exception:          # noqa: BLE001
+            continue
+        seen = set()
+        for fr in frames:
+            for p in fr:
+                clut, tpage = p[2], p[5]
+                key = (clut, tpage >> 7 & 3)
+                if key not in seen:
+                    seen.add(key)
+                    out.append((clut, 8 if key[1] == 1 else 4, "spr", "%s (kind %02X)" % (name, k)))
+    import room
+    for name, k, d in mdl:
+        try:
+            polys = room.parse_wmd_ex(d, lenient=True)
+        except Exception:          # noqa: BLE001
+            continue
+        seen = set()
+        for cl, tp, cmd, *_ in polys:
+            key = (cl, tp >> 7 & 3)
+            if key not in seen and key[1] < 2:
+                seen.add(key)
+                out.append((cl, 8 if key[1] == 1 else 4, "model", "%s (kind %02X)" % (name, k)))
+    return out
+
+
+def contexts():
+    """(label, Vram, list of the load lists in it) for every room of every area and every SYS list."""
+    L = A.load_lists()
+    for ld in sorted(L):
+        if ld == "SYS":
+            continue
+        for idx in range(1, len(L[ld])):
+            extra = V.sys_lists_for(ld, idx)
+            v = V.area_context(ld, idx, extra=extra)
+            yield "%s:%d" % (ld, idx), v, [L[ld][0], L[ld][idx]] + [L["SYS"][k] for k in extra]
+    for k in range(1, len(L["SYS"])):
+        v = V.load_list(V.resident(V.Vram()), L["SYS"][k])
+        yield "SYS:%d" % k, v, [L["SYS"][0], L["SYS"][k]]
+
+
+def run(out, usage=None):
+    glob = code_refs() + item_refs() + ui_refs()
+    print("code/item/ui references: %d" % len(glob))
+    refs = defaultdict(list)
+    seen = set()
+    for label, v, lists in contexts():
+        tabs = []
+        for lst in lists:
+            s, m = list_tables(lst)
+            tabs += table_refs(s, m)
+        items = [(c, b, k, n) for c, b, k, n in tabs] + [(c, 4, k, n) for c, k, n in glob]
+        for clut, bpp, kind, name in items:
+            ws = v.palette(clut, 256 if bpp == 8 else 16)[2]
+            x, y = (clut & 0x3F) * 16, clut >> 6 & 0x1FF
+            for r in range(0, len(ws), 16):
+                seg = list(ws[r:r + 16])
+                if len(set(seg)) < 2:
+                    continue
+                h = CC.h(seg)
+                key = (h, kind, label.split(":")[0], x + r, y)
+                if key in seen:
+                    continue
+                seen.add(key)
+                refs[h].append([kind, label, "%d,%d" % (x + r, y), name])
+        print("%-8s %4d refs, %5d rows referenced so far" % (label, len(items), len(refs)), flush=True)
+    json.dump(refs, open(out, "w"))
+    print("rows referenced: %d -> %s" % (len(refs), out))
+    if usage:
+        compare(refs, usage)
+
+
+def compare(refs, usage):
+    d = json.load(open(usage))
+    strong = {"spr", "model", "code", "item", "ui"}
+    tab = defaultdict(lambda: defaultdict(int))
+    for e in d["rows"]:
+        kinds = {r[0] for r in refs.get(e["hash"], ())}
+        st = "data/code" if kinds & strong else ("code+var only" if kinds else "none")
+        ev = e["evidence"] if e["evidence"] != "position" else "none"
+        tab[ev][st] += 1
+        if e.get("fits"):
+            tab["hand-picked (fits)"][st] += 1
+    cols = ["data/code", "code+var only", "none"]
+    print("\n%-20s %10s %14s %8s" % ("capture \\ static", *cols))
+    for ev in ("exact", "none", "hand-picked (fits)"):
+        print("%-20s %10d %14d %8d" % (ev, *(tab[ev][c] for c in cols)))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("out")
+    ap.add_argument("--usage")
+    a = ap.parse_args()
+    run(a.out, a.usage)
+
+
+if __name__ == "__main__":
+    main()
