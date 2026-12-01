@@ -154,8 +154,8 @@ def page_start():
 <h1 class="title">{T("Getting started", "Instalación")}</h1>
 <p class="subtitle">{T("Set up the port on Windows, Linux, Android or Nintendo 3DS.", "Instala el port en Windows, Linux, Android o Nintendo 3DS.")}</p>
 <section class="first"><div class="box"><p><b>{T("Before you start", "Antes de empezar")}</b></p>
-<p>{T("No game data is included. You need an image of your own Tombi! disc: the European release (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1; both hold all nine languages) or the American Tomba! (<code>SCUS-94236</code>).",
-      "No se incluye ningún dato del juego. Necesitas una imagen de tu propio disco de Tombi!: la versión europea (<code>SCES-01331</code> o <code>SCES-01330</code>, Rev 1; las dos traen los nueve idiomas) o el Tomba! americano (<code>SCUS-94236</code>).")}</p>
+<p>{T("No game data is included. You need an image of your own Tombi! disc: the European release (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1; both hold all nine languages), the American Tomba! (<code>SCUS-94236</code>) or the Japanese Ore! Tomba (<code>SLPS-01144</code>).",
+      "No se incluye ningún dato del juego. Necesitas una imagen de tu propio disco de Tombi!: la versión europea (<code>SCES-01331</code> o <code>SCES-01330</code>, Rev 1; las dos traen los nueve idiomas), el Tomba! americano (<code>SCUS-94236</code>) o el Ore! Tomba japonés (<code>SLPS-01144</code>).")}</p>
 <p>{T("Accepted files: <code>.bin</code> + <code>.cue</code>, <code>.iso</code>, <code>.img</code>, <code>.chd</code>, or a <code>.zip</code> / <code>.7z</code> holding one of them.",
       "Archivos admitidos: <code>.bin</code> + <code>.cue</code>, <code>.iso</code>, <code>.img</code>, <code>.chd</code>, o un <code>.zip</code> / <code>.7z</code> que contenga uno de ellos.")}</p></div>
 <h2>Windows {T("and", "y")} Linux</h2>
@@ -571,8 +571,8 @@ def page_graphics():
 def page_faq():
     q = [
         (T("Which discs work?", "¿Qué discos sirven?"),
-         T("<p>The European Tombi! (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1) and the American Tomba! (<code>SCUS-94236</code>) on PC and Android; the 3DS takes the European disc. The European Rev 0 disc is recognised but not supported, and Tombi! 2 is another game.</p>",
-           "<p>El Tombi! europeo (<code>SCES-01331</code> o <code>SCES-01330</code>, Rev 1) y el Tomba! americano (<code>SCUS-94236</code>) en PC y Android; la 3DS usa el disco europeo. El disco europeo Rev 0 se reconoce pero no está soportado, y Tombi! 2 es otro juego.</p>")),
+         T("<p>The European Tombi! (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1), the American Tomba! (<code>SCUS-94236</code>) and the Japanese Ore! Tomba (<code>SLPS-01144</code>) on PC and Android; the 3DS takes the European disc. The European Rev 0 disc is recognised but not supported, and Tombi! 2 is another game.</p>",
+           "<p>El Tombi! europeo (<code>SCES-01331</code> o <code>SCES-01330</code>, Rev 1), el Tomba! americano (<code>SCUS-94236</code>) y el Ore! Tomba japonés (<code>SLPS-01144</code>) en PC y Android; la 3DS usa el disco europeo. El disco europeo Rev 0 se reconoce pero no está soportado, y Tombi! 2 es otro juego.</p>")),
         (T("Do you provide the game?", "¿Dais el juego?"),
          T("<p>No. Nothing of the game is in the downloads or in the repository: the port reads everything from the image of your own disc.</p>",
            "<p>No. No hay nada del juego en las descargas ni en el repositorio: el port lo lee todo de la imagen de tu propio disco.</p>")),

@@ -38,7 +38,8 @@ guide, every feature with where to find it, controls and the FAQ.
 | Nintendo 3DS | `tombi-port-<ver>-3ds.cia` / `.3dsx` | New 3DS recommended; see below |
 
 Open the launcher and add your own disc image: Tombi! PAL Rev 1 (`SCES-01331` or `SCES-01330`; both hold all nine
-languages: EN FR DE IT NL ES PT SV DA) or Tomba! USA (`SCUS-94236`). It is recognised by its boot program and
+languages: EN FR DE IT NL ES PT SV DA), Tomba! USA (`SCUS-94236`) or Ore! Tomba Japan
+(`SLPS-01144`). It is recognised by its boot program and
 extracted once. Reference for every option and command-line switch: [docs/PORT.md](docs/PORT.md).
 
 **What the port adds**

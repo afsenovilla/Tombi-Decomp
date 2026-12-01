@@ -229,11 +229,13 @@ def grab_android(out):
     Maven, network; ~700 MB in build/android-render, deleted afterwards).  Slow: only with --android."""
     from PIL import Image
     done = []
+    jp = os.path.join(ROOT, "game_jp", "disc", "tomba_jp.bin")       # with it the Japanese game's card reads "ready"
+    jp = ["--jp", jp] if os.path.exists(jp) else []
     for lang, n in (("", "1"), ("-es", "2")):
         d = os.path.join(ROOT, "build", "android-shots" + lang)
         shutil.rmtree(d, ignore_errors=True)
         r = subprocess.run([sys.executable, os.path.join(ROOT, "port2", "android", "render", "render.py"), d,
-                            "--pal", os.path.join(ROOT, "data"), "--uilang", n, "--test", "render"],
+                            "--pal", os.path.join(ROOT, "data"), "--uilang", n, "--test", "render"] + jp,
                            capture_output=True, text=True, timeout=3600)
         if r.returncode:
             print("Android render failed:\n" + (r.stdout + r.stderr)[-1500:], file=sys.stderr)
