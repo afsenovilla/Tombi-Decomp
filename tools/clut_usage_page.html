@@ -151,18 +151,28 @@ function openSprite(s,from){const D=$("dlg"),B=D.querySelector(".box");const col
 // ---- Quick check: one object with one proposed palette at a time; Yes / No / Not sure
 function questions(){const Q=[];for(const e of items){if(e.ev!=="none"&&e.ev!=="position")continue;const m=marks[e.hash]||{};
  if(m.status||(m.fits||[]).length)continue;const no=m.nofits||[];const s=(e.sprites||[]).find(s=>!no.includes(s.id)&&!NODIFF.has(e.hash+"|"+s.id));if(s)Q.push([e,s])}return Q}
-let qi=0;const NODIFF=new Set();
-async function changed(s,words){let n=0;   // texels of the target parts whose colour differs from the game's palette
+let qi=0,AUTO=0;const NODIFF=new Set();
+async function changed(s,words,all){let n=0,n0=0;   // texels of the target parts whose colour differs from the game's palette (n0: at index 0)
  for(const [i,x,y,fl,pk,cx,cy,depth] of s.parts){if(!(depth===0&&cx===s.t[0]&&cy===s.t[1]))continue;const o=DATA.pals[pk];if(!o)continue;
-  const idx=await partIdx(i);for(let j=0;j<idx.length;j++)if(o[idx[j]]!==words[idx[j]])n++}return n}
+  const idx=await partIdx(i);for(let j=0;j<idx.length;j++)if(o[idx[j]]!==words[idx[j]]){n++;if(!idx[j])n0++}}return all?[n,n0]:n}
+const hex=v=>v.toString(16).toUpperCase().padStart(4,"0");
 async function quiz(){const Z=$("quiz");let Q=questions();if(qi>=Q.length)qi=0;
- while(Q.length){const [e0,s0]=Q[qi];if(await changed(s0,e0.words))break;NODIFF.add(e0.hash+"|"+s0.id);Q=questions();if(qi>=Q.length)qi=0}
+ let auto=0;
+ while(Q.length){const [e0,s0]=Q[qi];const [n,n0]=await changed(s0,e0.words,1);
+  if(n&&n===n0&&e0.words[0]){   // same colours as the game's palette except colour 0, which is opaque: marked, not asked
+   const mm=marks[e0.hash]||(marks[e0.hash]={status:"",label:""});mm.status="unknown";mm.auto="opaque0";mm.fits=[...(mm.fits||[]),s0.id];
+   if(!mm.label)mm.label="Same colours as the palette of the object in room "+s0.room+", but colour 0 is opaque ("+hex(e0.words[0])+"): draws a solid background";
+   auto++;save();Q=questions();if(qi>=Q.length)qi=0;continue}
+  if(n)break;NODIFF.add(e0.hash+"|"+s0.id);Q=questions();if(qi>=Q.length)qi=0}
+ if(auto)AUTO+=auto;
  if(!Q.length){Z.innerHTML=`<div class="q"><b>Nothing left to check.</b><span class="meta">Use Export marks and paste the text in the chat.</span></div>`;return}
  const [e,s]=Q[qi];const m=marks[e.hash]||{};
  Z.innerHTML=`<div class="q"><div class="meta">${Q.length} questions left · ${e.where[0].file} row ${e.where[0].row*16+e.where[0].col/16|0} · room ${s.room}</div>
  <b style="font-size:17px">Does the highlighted object look right with this palette?</b>
  <div class="pair"><figure><canvas id="qa"></canvas>As the game drew it</figure><figure><canvas id="qb"></canvas><b style="color:var(--fg)">With this palette</b></figure></div>
  <div class="sw">${e.words.map(v=>`<div class="${v?"":"tr"}" style="${v?"background:"+rgb(v):""}"></div>`).join("")}</div>
+ ${e.words[0]?`<span class="meta" style="color:var(--position)"><b>Colour 0 of this palette is opaque (${hex(e.words[0])}):</b> the sprite's background shows as a solid box. Judge the object only.</span>`:""}
+ ${AUTO?`<span class="meta">${AUTO} palettes marked automatically this session (same colours, colour 0 opaque): they are in Full list as unknown.</span>`:""}
  <span class="meta"><b id="qd"></b> Faded parts are other things drawn next to it: ignore them.</span>
  <input id="qn" placeholder="If you know it: what is it? (optional)" value="${(m.label||"").replace(/"/g,"&quot;")}">
  <div class="ans"><button class="yes" id="qy">Yes (Y)</button><button class="no" id="qno">No (N)</button><button id="qs">Not sure (S)</button><button id="qk">Skip →</button></div></div>`;
