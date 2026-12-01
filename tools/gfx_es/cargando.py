@@ -647,8 +647,8 @@ E_POLY = [[(0, 0), (5.2, 0), (4.6, 17), (0.4, 17)], [(0, 0), (11, -.6), (11.4, 4
 
 
 # N drawn (for where the disc's N must lean the other way): two stems and the diagonal, the stems a little tapered
-N_POLY = [[(-0.4, -1), (4.6, 0), (4.4, 15.2), (0, 15.2)], [(-0.4, -1), (4.4, 0), (14.6, 16), (9.8, 15)],
-          [(10, -0.2), (14.4, -0.2), (14.6, 16), (9.8, 15)]]     # full legs, square ends, the two corners of the diagonal pointed
+N_POLY = [[(-0.4, -1), (4.6, 0), (4.4, 14), (0, 17.4)], [(-0.4, -1), (4.4, 0), (14.6, 16), (9.8, 15)],
+          [(10, 1.8), (14.4, -2.4), (14.6, 16), (9.8, 15)]]     # full legs; the stroke starts and ends in a slanted cut (a point, like the top of the disc's L)
 
 
 def _poly_letter(polys, deg, fam, shade=True):
