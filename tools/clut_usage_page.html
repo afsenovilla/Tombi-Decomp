@@ -63,7 +63,7 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
 <div class="bar" id="bar">
  <select id="fEv"><option value="">All evidence</option><option value="exact">Seen exactly</option>
   <option value="position">Seen at its VRAM spot (other colours)</option><option value="none">Not seen</option>
-  <option value="runtime">Run-time palettes (no disc row)</option></select>
+  <option value="runtime">Run-time palettes (no disc row)</option><option value="S:none">Not seen, nothing refers to it</option><option value="S:data">Not seen, used by sprite/model data</option><option value="S:code">Not seen, asked for by code</option></select>
  <select id="fSt"><option value="">Any mark</option><option value="_">Not marked</option><option value="used">Marked used</option>
   <option value="unused">Marked unused</option><option value="unknown">Marked unknown</option></select>
  <input id="fTx" placeholder="File, room, hash, label…" size="22">
@@ -108,7 +108,7 @@ function card(e){const d=document.createElement("div");d.className="card";const 
  const where=e.where.slice(0,4).map(w=>`<b>${w.file}</b> ${w.kind} 0x${w.offset.toString(16).toUpperCase()} r${w.row} c${w.col}${w.vram?` → VRAM ${w.vram}`:""}`).join("<br>")+(e.where.length>4?`<br>+${e.where.length-4} more`:"");
  const rooms=(e.rooms||[]).length?`Drawn in: ${e.rooms.slice(0,12).join(", ")}${e.rooms.length>12?"…":""} (${e.draws} draws)`:"";
  const pos=(e.pos_rooms||[]).length?`Spot used in: ${e.pos_rooms.slice(0,12).join(", ")}`:"";
- const lbl={exact:"seen",position:"spot only",none:"not seen",runtime:"run-time"}[e.ev];
+ const lbl={exact:"seen",position:"spot only",none:"not seen",runtime:"run-time"}[e.ev]+(e.static&&e.ev!=="exact"?{data:" · used by sprite/model data",code:" · asked for by code","alt-clut":" · other CLUT set of the area",none:" · nothing refers to it"}[e.static]:"");
  d.innerHTML=`<div class="top"><code>${e.hash}</code><span class="tag t-${e.ev}">${lbl}</span></div>
  <div class="sw">${e.words.map(v=>`<div class="${v?"":"tr"}" style="${v?"background:"+rgb(v):""}" title="${v.toString(16).padStart(4,"0").toUpperCase()}"></div>`).join("")}</div>
  <div class="meta">${where||"No disc row: built or changed at run time. VRAM: "+e.spots.slice(0,4).map(s=>s.join(",")).join("; ")}</div>
@@ -129,7 +129,7 @@ function card(e){const d=document.createElement("div");d.className="card";const 
  sel.onchange=upd;inp.onchange=upd;return d}
 let shown=[],n=0;
 function filt(){const ev=$("fEv").value,st=$("fSt").value,tx=$("fTx").value.trim().toLowerCase();
- shown=items.filter(e=>{if(ev&&e.ev!==ev)return false;const m=marks[e.hash]||{};
+ shown=items.filter(e=>{if(ev.startsWith("S:")){if(e.ev==="exact"||e.static!==ev.slice(2))return false}else if(ev&&e.ev!==ev)return false;const m=marks[e.hash]||{};
   if(st==="_"&&m.status)return false;if(st&&st!=="_"&&m.status!==st)return false;
   if(tx){const h=[e.hash,m.label||"",...e.where.map(w=>w.file),...(e.rooms||[]),...(e.pos_rooms||[])].join(" ").toLowerCase();if(!h.includes(tx))return false}
   return true});n=0;$("list").innerHTML="";more()}
@@ -211,7 +211,7 @@ async function quiz(){const Z=$("quiz");let Q=questions();if(qi>=Q.length)qi=0;
 document.addEventListener("keydown",ev=>{if($("quiz").style.display==="none"||ev.target.tagName==="INPUT")return;
  const b={y:"qy",n:"qno",s:"qs",ArrowRight:"qk"}[ev.key];if(b&&$(b)){ev.preventDefault();$(b).click()}});
 // ---- Pick palette: one game object as the game drew it + the same object with every unidentified palette of its column
-function unknownRow(h){const e=BY[h];if(!e||(e.ev!=="none"&&e.ev!=="position"))return false;if(new Set(e.words.filter(v=>v)).size<4)return false;const m=marks[h]||{};return !m.status&&!(m.fits||[]).length}
+function unknownRow(h){const e=BY[h];if(!e||(e.ev!=="none"&&e.ev!=="position"))return false;if(e.static&&e.static!=="none")return false;if(new Set(e.words.filter(v=>v)).size<4)return false;const m=marks[h]||{};return !m.status&&!(m.fits||[]).length}
 let PK=null,pskip=new Set();
 const gk=s=>s.col+":"+s.t[1];   // one question per object: the sprites that use the same seen palette row
 async function pickQueue(){if(PK)return PK;const best={};

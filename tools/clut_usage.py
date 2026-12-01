@@ -131,7 +131,7 @@ def load_objects(path):
     return o["objects"], {d.key().hex(): d for d in draws}, draws
 
 
-def build(out, fs, capture, objects=None):
+def build(out, fs, capture, objects=None, refs=None):
     rows = rows_of(fs)
     SP = Sprites()
     objs, by_key = [], {}
@@ -267,6 +267,12 @@ def build(out, fs, capture, objects=None):
             a = area_of(w["file"])
             if w["kind"] == "clut" and a is not None:
                 columns["%d:%d" % (AREA_ALIAS.get(a, a), w["vram"][0])].setdefault(e["hash"], w["vram"][1])
+    if refs:
+        R = json.load(open(refs))
+        for e in rows.values():
+            k = {r[0] for r in R.get(e["hash"], ())}
+            e["static"] = "data" if k & {"spr", "model"} else ("code" if k - {"alt-clut"} else ("alt-clut" if k else "none"))
+            e["static_refs"] = R.get(e["hash"], [])[:6]
     data = {"parts": SP.parts, "pals": SP.pals, "columns": {k: [h for h, y in sorted(v.items(), key=lambda t: (t[1], t[0]))] for k, v in columns.items()},
             "disc": "PAL SCES-01331", "capture": os.path.basename(capture), "rows": sorted(rows.values(), key=sortkey),
             "runtime": sorted(runtime.values(), key=lambda r: (-r["draws"], r["hash"]))}
@@ -337,6 +343,7 @@ def main(argv=None):
     s.add_argument("--fs", default=os.path.join(ROOT, "game/disc/fs"))
     s.add_argument("--capture", default=GC.default_store())
     s.add_argument("--objects", help="clut_compose.py output: whole objects instead of single parts")
+    s.add_argument("--refs", help="tools/clut_refs.py output: static references (sprite / model data, code)")
     s = sub.add_parser("import")
     s.add_argument("out")
     s.add_argument("matches")
@@ -344,7 +351,7 @@ def main(argv=None):
     if a.c == "build":
         if not a.objects and not os.path.isfile(a.capture):
             sys.exit("no capture at %s: run python3 tools/gfx_capture.py run first" % a.capture)
-        build(a.out, a.fs, a.capture, a.objects)
+        build(a.out, a.fs, a.capture, a.objects, a.refs)
     else:
         do_import(a.out, a.matches)
     return 0

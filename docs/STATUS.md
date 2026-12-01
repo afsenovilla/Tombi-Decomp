@@ -4,6 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.7.2 (not released)
 
+- CLUT usage list (2026-12-01, branch claude/hopeful-meitner-38flj1, in progress): every 16-colour palette row of the PAL
+  disc (1981 distinct) marked by what the game draws and by what its data / code ask for. Tools: tools/clut_compose.py
+  (port draw log with placement, PORT_DRAWDUMP_PLACE in port2/shims/drawdump.c: whole objects), tools/clut_refs.py
+  (static references: SPR parts, models, GetClut constants incl. the 8 bpp backdrops, items, UI, other CLUTnn of the
+  area), tools/clut_usage.py + clut_usage_page.html (review page: Pick palette / Review picks / Full list; marks are
+  exported as JSON and merged with `import`). Result: 1271 rows drawn in the capture (1196 also found statically, 75
+  not: gaps of clut_refs), 707 not drawn: 331 used by sprite / model data, 271 asked for by code, 9 other CLUT set,
+  96 referenced by nothing (the real unused candidates, the only ones the Pick palette mode asks about). The user
+  marked 115 rows by hand (first batch). Outputs hold game colours: scratchpad only, never committed.
+
 - PrePre 9 / Hyper 12 text sweep (2026-11-28, docs/PREPRE8_EVENTS.md "PrePre 9 and Hyper 12: full text sweep"): every
   file of both discs (GAMs unpacked) scanned for WFM, MFNT, glyph tables + u16 strings, u16 glyph strings, 0xFFFE
   clusters and Shift-JIS. No description or hint bank on either disc. New: both keep PrePre 8's u16 glyph format for

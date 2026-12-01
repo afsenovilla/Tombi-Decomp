@@ -7,7 +7,8 @@ loads), then every palette reference of that context is resolved to the 16 words
   spr    the clut word of every part of every SPR table (load kinds 0x30..0x3F) of the lists (8 bpp parts: the 16 rows of the
          256-colour window);
   model  the clut word of every polygon of every WMD model (load kind 0x50 and the other model tables room.parse_wmd_ex reads);
-  code   GetClut(x, y) / FUN_8005e420(x, y) with constant x and y anywhere in src/ (exact), and with y = constant + a variable
+  code   GetClut(x, y) / FUN_8005e420(x, y) with constant x and y anywhere in src/ (exact; read as 16 colours and as the 256 of an
+         8 bpp backdrop, "code 8bpp"), and with y = constant + a variable
          (object colour / subtype / variant): the 16 rows from y up ("code+var", weaker);
   item   the item descriptors' CLUT (initItemObject, tools/sprclut.py), with their variant rows (modes 1 and 3);
   ui     tools/ui_cluts.py (HUD, menus, title: recorded from MAIN0 in the interpreter).
@@ -155,7 +156,10 @@ def run(out, usage=None):
         for ld_, i_ in lists:
             s, m = list_tables(ld_, i_)
             tabs += table_refs(s, m)
-        items = [(c, b, k, n) for c, b, k, n in tabs] + [(c, 4, k, n) for c, k, n in glob]
+        # a constant GetClut(x, y) of the code is used for 4 bpp sprites and for the 8 bpp backdrops alike (GetClut(0x80, 0x1ff):
+        # the 256 colours of the last row of the room's CLUTnn): both readings
+        items = [(c, b, k, n) for c, b, k, n in tabs] + [(c, 4, k, n) for c, k, n in glob] + \
+                [(c, 8, k + " 8bpp", n) for c, k, n in glob if k == "code"]
         for clut, bpp, kind, name in items:
             ws = v.palette(clut, 256 if bpp == 8 else 16)[2]
             x, y = (clut & 0x3F) * 16, clut >> 6 & 0x1FF
@@ -170,27 +174,58 @@ def run(out, usage=None):
                 seen.add(key)
                 refs[h].append([kind, label, "%d,%d" % (x + r, y), name])
         print("%-8s %4d refs, %5d rows referenced so far" % (label, len(items), len(refs)), flush=True)
+    if usage:
+        alt_clut(refs, usage)
     json.dump(refs, open(out, "w"))
     print("rows referenced: %d -> %s" % (len(refs), out))
     if usage:
         compare(refs, usage)
 
 
+ALIAS = {"AR07": "AR01", "AR12": "AR04"}
+
+
+def alt_clut(refs, usage):
+    """An area's CLUTnn.GAM files all load to the same 256 x 32 block (128, 480), and the area code swaps them at run time
+    (day / night, before / after an event): a spot the data or code of the area asks for also refers to the row every other
+    CLUTnn of the area puts there ("alt-clut")."""
+    spots = set()
+    for h, rs in refs.items():
+        for kind, label, xy, name in rs:
+            if kind in ("spr", "model", "code", "code 8bpp", "item"):
+                spots.add((ALIAS.get(label.split(":")[0], label.split(":")[0]), xy))
+    n = 0
+    for e in json.load(open(usage))["rows"]:
+        if e["hash"] in refs:
+            continue
+        for w in e["where"]:
+            f = w["file"]
+            if w["kind"] != "clut" or not f.startswith("AREA") or "vram" not in w:
+                continue
+            ld = ALIAS.get("AR" + f[4:6], "AR" + f[4:6])
+            xy = "%d,%d" % tuple(w["vram"])
+            if (ld, xy) in spots:
+                refs[e["hash"]].append(["alt-clut", ld, xy, f])
+                n += 1
+                break
+    print("rows referenced through another CLUTnn of their area: %d" % n)
+
+
 def compare(refs, usage):
     d = json.load(open(usage))
-    strong = {"spr", "model", "code", "item", "ui"}
+    strong = {"spr", "model", "code", "code 8bpp", "item", "ui"}
     tab = defaultdict(lambda: defaultdict(int))
     for e in d["rows"]:
         kinds = {r[0] for r in refs.get(e["hash"], ())}
-        st = "data/code" if kinds & strong else ("code+var only" if kinds else "none")
+        st = "data/code" if kinds & strong else ("alt-clut" if "alt-clut" in kinds else ("code+var only" if kinds else "none"))
         ev = e["evidence"] if e["evidence"] != "position" else "none"
         tab[ev][st] += 1
         if e.get("fits"):
             tab["hand-picked (fits)"][st] += 1
-    cols = ["data/code", "code+var only", "none"]
-    print("\n%-20s %10s %14s %8s" % ("capture \\ static", *cols))
+    cols = ["data/code", "alt-clut", "code+var only", "none"]
+    print("\n%-20s %10s %10s %14s %8s" % ("capture \\ static", *cols))
     for ev in ("exact", "none", "hand-picked (fits)"):
-        print("%-20s %10d %14d %8d" % (ev, *(tab[ev][c] for c in cols)))
+        print("%-20s %10d %10d %14d %8d" % (ev, *(tab[ev][c] for c in cols)))
 
 
 def main():
