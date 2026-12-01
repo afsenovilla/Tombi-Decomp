@@ -538,6 +538,7 @@ FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'b
 # clockwise), dx, dy).
 #   cut from the disc (a '<' after the name mirrors it): A D G N (small n) O (CARGANDO's), NC (NOW's capital N), OC (NOW's O), I L W (LOADING's);
 #   'C' the big C (C_GRID), 'c' the same C smaller, 'R' R_GRID; the others are LGRIDS, drawn with the R's stroke.
+#   a '^' before the name puts the letter over the word (dx from its left edge, dy = how far its foot dips into it).
 #   colour None keeps the letter's own colours; two letters side by side never share a colour (_fix_colours).
 #   The words are the disc's own (the memory card's "loading data" messages).
 WORDS = {
@@ -550,7 +551,7 @@ WORDS = {
         ('T', 'blue', 9, 0, 0), ('OC', None, 0, 0, 0)],                                          # CARICAMENTO
     4: [('I<', None, 0, 0, 0), ('n', 'red', -27, -3, 2), ('L', None, 0, -3, 0), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0),
         ('E', 'orange', -10, 0, 0), ('N', 'yellow', 0, 0, 0)],                                   # INLADEN
-    6: [('A', 'pink', 0, 0, 0), (' ', None, 0, 0, 0), ('c', 'red', -6, 0, 0), ('A', 'yellow', 0, 0, 0),
+    6: [('^A', 'pink', -8, 30, 9), ('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0),
         ('R', None, -7, 0, 0), ('R', 'green', 4, 0, 0), ('E', 'orange', -6, 0, 0), ('G', None, 0, 0, 0),
         ('A', 'yellow', 0, 0, 0), ('R', 'red', 8, 0, 0)],                                        # A CARREGAR
     7: [('H', 'red', 6, 0, 0), ('Ä', None, 0, 0, 0), ('M', 'yellow', 0, 0, 0), ('T', 'pink', 7, 0, 0),
@@ -728,9 +729,10 @@ def _fix_colours(items):
 
 def _word(L, lang):
     """[(map, extra gap before it, own y offset or None, dx)] for WORDS[lang]"""
-    out = []; gap = 0
+    out = []; gap = 0; over = []
     for ch, col, rot, dx, dy in WORDS[lang]:
         if ch == ' ': gap += 6; continue
+        up = ch.startswith('^'); ch = ch.lstrip('^')
         if ch == 'C': m = _grid(C_GRID)
         elif ch == 'c': m = _small_c(col or 'red'); col = None
         elif ch == 'R': m = _grid(R_GRID)
@@ -749,20 +751,22 @@ def _word(L, lang):
         else: m = L[ch]
         if col: m = _shade(m, *FAM[col])
         m = _turn_px(m, rot) if rot and ch.rstrip('<') in L else _turn(m, rot, col if col in FAM else None)
+        if up: over.append((m, dx, dy)); continue          # a second line over the word (like NOW over LOADING)
         out.append((m, gap, (-7 if ch == 'C' and not out else None), dx, dy)); gap = 0
     fixed = _fix_colours([(m, g, d, dx, dy) for m, g, d, dx, dy in out])
-    return fixed
+    return fixed, over
 
 
 def image_v2(raw, lang=5):
     """version 2: the grid of palette indices (108x34 for Spanish)"""
     L = _letters(raw)
     if lang == 5:
+        over = []
         items = [(m, 0, -7 if i == 0 else None, 0, 0) for i, m in enumerate(
             [_grid(C_GRID), {p: (5 if v in (6, 15) else v) for p, v in L['A'].items()}, _grid(R_GRID), L['G'],
              _shade(L['A'], 1, 9), L['N'], L['D'], L['O']])]
     else:
-        items = _word(L, lang)
+        items, over = _word(L, lang)
     arc = _arch(len(items))
     gap, top = (-3 if lang == 5 else -2), 4
     wd = lambda m: max(p[0] for p in m) + 1
@@ -773,6 +777,12 @@ def image_v2(raw, lang=5):
     for (m, g, dy, dx, ddy), a in zip(items, arc):
         x += g + dx
         its.append((m, x, top + (0 if lang == 5 else 8) + a + ddy + (dy if dy is not None else hmax - ht(m)))); x += wd(m) + gap
+    if over:           # the upper line: dx from the row's left edge, its foot dy below the row's top
+        x0r = min(x for m, x, y in its); y0r = min(y for m, x, y in its); push = 0
+        ups = [(m, x0r + dx, y0r + dy - ht(m)) for m, dx, dy in over]
+        push = max(0, 2 - min(y for m, x, y in ups))
+        its = [(m, x, y + push) for m, x, y in its] + [(m, x, y + push) for m, x, y in ups]
+        H += push
     g = _soften(_render(its[::-1], W, H))
     xs = [x for r in g for x, v in enumerate(r) if v]; ys = [y for y, r in enumerate(g) if any(r)]
     x0, y0 = min(xs), min(ys)
