@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nintendo 3DS | Tombi! port</title><meta name="description" content="Tombi! (Tomba!) como programa nativo para Windows, Linux, Android y Nintendo 3DS: panorámico, más imágenes por segundo, nueve idiomas. Gratis; el disco lo pones tú.">
+<meta property="og:title" content="Nintendo 3DS | Tombi! port"><meta property="og:description" content="Tombi! (Tomba!) como programa nativo para Windows, Linux, Android y Nintendo 3DS: panorámico, más imágenes por segundo, nueve idiomas. Gratis; el disco lo pones tú.">
+<meta property="og:image" content="https://afsenovilla.github.io/Tombi-Decomp/media/hero.webp"><meta name="theme-color" content="#0c1c13">
+<link rel="alternate" hreflang="en" href="../3ds.html"><link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css"></head><body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header><div class="wrap"><a class="brand" href="index.html">Tombi! port</a><nav aria-label="Páginas"><a href="index.html">Inicio</a><a href="getting-started.html">Primeros pasos</a><a href="features.html">Funciones</a><a href="controls.html">Controles</a><a href="3ds.html" class=on aria-current=page>Nintendo 3DS</a><a href="tools.html">Traducción y herramientas</a><a href="whats-new.html">Novedades</a><a href="faq.html">FAQ</a><a href="decomp.html">Decompilación</a>
+<a class="lang" href="../3ds.html" lang="en">English</a></nav></div></header>
+<main id="main" class="wrap"><h1 class="title">Nintendo 3DS</h1>
+<p class="subtitle">El port funciona de forma nativa en la familia 3DS como homebrew.</p>
+<section class="first"><div class="two top"><div><h2>Instalación</h2>
+<ol class="steps col"><li><b>Con FBI</b><i>Remote Install → Scan QR Code</i> y escanea el código de esta página: siempre apunta al último <a href="https://github.com/afsenovilla/Tombi-Decomp/releases/latest/download/tombi-3ds.cia">tombi-3ds.cia</a>. El título queda en el menú HOME.</li><li><b>O con el Homebrew Launcher</b>Copia <a data-asset="-3ds.3dsx" href="https://github.com/afsenovilla/Tombi-Decomp/releases/latest/download/tombi-port-0.8.0-3ds.3dsx">el .3dsx</a> a <code>sdmc:/3ds/</code>.</li><li><b>Copia tu imagen de disco</b>Pon tu propia imagen de disco de Tombi! (versión europea, <code>SCES-01331</code> / <code>SCES-01330</code>; .bin + .cue, .iso o .chd) en <code>sdmc:/3ds/tombi/</code>. Mantén SELECT al arrancar para elegir otra.</li><li><b>Arranca</b>La primera vez (o con L pulsado al arrancar) la pantalla de inicio pregunta idioma, vídeos, velocidad e imagen.</li></ol></div>
+<div><img class="qr" src="../qr_3ds_cia.png" width="160" height="160" alt="Código QR del último tombi-3ds.cia, para FBI">
+<p class="where">Código QR para FBI: el último tombi-3ds.cia</p></div></div></section>
+<section><h2>Lo especial de la 3DS</h2>
+<ul class="cards three"><li><b>3D estereoscópico</b><span>Experimental. Cada polígono se dibuja a su profundidad real para el segundo ojo, así que el mundo entra en la pantalla; el regulador 3D ajusta la profundidad. Menús y mapas se quedan planos.</span></li><li><b>Dos pantallas</b><span>La pantalla superior es el juego sin nada encima; la inferior es el panel táctil: vitalidad, AP y vidas, eventos, mapa de la zona, objetos.</span></li><li><b>Panorámico 5:3</b><span>Toda la pantalla superior de 400 píxeles, con el mismo trabajo panorámico que en PC.</span></li><li><b>Una pantalla de inicio como la del juego</b><span>Dibujada como la pantalla OPTIONS del juego, con sus gráficos, su música y su sonido de cursor, todo leído de tu disco.</span></li><li><b>Partidas que te llevas</b><span><code>sdmc:/3ds/tombi/tombi_mc0.mcd</code>, el mismo archivo que en PC y Android. Se queda en la SD si desinstalas el título.</span></li><li><b>Español mejorado incluido</b><span>Se prepara en la tarjeta SD la primera vez.</span></li></ul></section>
+<section><h2>New 3DS y Old 3DS</h2>
+<p>Se recomienda una New 3DS o New 2DS XL: ahí está todo activado (sonido a 44,1 kHz con reverberación, la pestaña de mapa del panel).</p>
+<p>Una Old 3DS o 2DS también lo ejecuta, con algunas cosas rebajadas: sonido a 22 kHz sin reverberación, sin pestaña de mapa en el panel, y menos imágenes dibujadas cuando va justa para que el juego mantenga su velocidad.</p></section></main>
+<footer><div class="wrap"><p>Un proyecto gratuito y sin ánimo de lucro hecho por un aficionado. Tombi! / Tomba! es © Whoopee Camp / Sony Computer Entertainment. Aquí no se distribuye ningún dato del juego: necesitas tu propia copia.</p>
+<p>Partes de este proyecto se han hecho con ayuda de herramientas de IA. · <a href="https://github.com/afsenovilla/Tombi-Decomp">GitHub</a> ·
+Código fuente con licencia MIT</p></div></footer>
+<script src="../site.js" defer></script></body></html>
