@@ -30,6 +30,12 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
 .card.m-used{outline:2px solid var(--exact)}.card.m-unused{outline:2px solid var(--none)}.card.m-unknown{outline:2px dashed var(--mute)}
 #more{grid-column:1/-1;justify-self:center}
 .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#pick{padding:16px;max-width:1100px;margin:0 auto}
+#pick .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;width:100%}
+#pick .opt{border:3px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--mute);background:var(--card)}
+#pick .opt.fit{border-color:var(--exact);background:color-mix(in srgb,var(--exact) 14%,var(--card))}
+#pick .ref{border-color:var(--acc);cursor:default}
+#pick .sw{height:10px;width:100%;display:flex}
 #quiz{padding:16px;max-width:900px;margin:0 auto}#quiz .q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center}
 #quiz .pair{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-end}
 #quiz figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
@@ -48,7 +54,7 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
 </style></head><body>
 <header>
 <h1>CLUT usage — PAL retail</h1>
-<div class="tabs"><button id="tQ" class="on">Quick check</button><button id="tL">Full list</button><button onclick="document.getElementById('exp').click()">Export marks</button></div>
+<div class="tabs"><button id="tP" class="on">Pick palette</button><button id="tQ">Quick check</button><button id="tL">Full list</button><button onclick="document.getElementById('exp').click()">Export marks</button></div>
 <div class="stats" id="stats"></div>
 <div class="bar" id="bar">
  <select id="fEv"><option value="">All evidence</option><option value="exact">Seen exactly</option>
@@ -59,6 +65,7 @@ canvas{image-rendering:pixelated;background:repeating-conic-gradient(var(--chk) 
  <input id="fTx" placeholder="File, room, hash, label…" size="22">
  <button id="exp">Export marks</button>
 </div></header>
+<div id="pick"></div>
 <div id="quiz"></div>
 <main id="list"></main>
 <div id="dlg"><div class="box"></div></div>
@@ -196,8 +203,47 @@ async function quiz(){const Z=$("quiz");let Q=questions();if(qi>=Q.length)qi=0;
  $("qy").onclick=()=>ans("y");$("qno").onclick=()=>ans("n");$("qs").onclick=()=>ans("s");$("qk").onclick=()=>ans("k")}
 document.addEventListener("keydown",ev=>{if($("quiz").style.display==="none"||ev.target.tagName==="INPUT")return;
  const b={y:"qy",n:"qno",s:"qs",ArrowRight:"qk"}[ev.key];if(b&&$(b)){ev.preventDefault();$(b).click()}});
-function mode(q){$("quiz").style.display=q?"":"none";$("list").style.display=q?"none":"";$("bar").style.display=q?"none":"";
- $("tQ").classList.toggle("on",q);$("tL").classList.toggle("on",!q);if(q)quiz();else filt()}
-$("tQ").onclick=()=>mode(true);$("tL").onclick=()=>mode(false);
-stats();mode(true);
+// ---- Pick palette: one game object as the game drew it + the same object with every unidentified palette of its column
+function unknownRow(h){const e=BY[h];if(!e||(e.ev!=="none"&&e.ev!=="position"))return false;const m=marks[h]||{};return !m.status&&!(m.fits||[]).length}
+let PK=null,pskip=new Set();
+const gk=s=>s.col+":"+s.t[1];   // one question per object: the sprites that use the same seen palette row
+async function pickQueue(){if(PK)return PK;const best={};
+ for(const e of items)for(const s of e.sprites||[]){if(s.base!==0||e.ev!=="exact"||tooSmall(s))continue;const g=gk(s);
+  if(!(DATA.columns[s.col]||[]).some(unknownRow))continue;const sz=s.parts.filter(p=>p[7]===0&&p[5]===s.t[0]&&p[6]===s.t[1]).length;
+  if(!best[g]||sz>best[g][1])best[g]=[s,sz]}
+ return PK=Object.values(best).map(x=>x[0]).sort((a,b)=>a.col<b.col?-1:a.col>b.col?1:a.t[1]-b.t[1])}
+async function cands(s){const ref=DATA.pals[s.parts.find(p=>p[7]===0&&p[5]===s.t[0]&&p[6]===s.t[1])[4]];const out=[];
+ for(const h of (DATA.columns[s.col]||[]).filter(unknownRow)){const m=marks[h]||{};if((m.nofits||[]).includes(gk(s)))continue;const e=BY[h];
+  const n=await changed(s,e.words),v=await visible(s,e.words);if(n>=20&&n>=v*.1&&v>=40)out.push(e)}return out}
+async function pick(){const Z=$("pick");const Q=await pickQueue();let s=null,C=[],left=0;
+ for(const q of Q){if(pskip.has(q.id)||!(DATA.columns[q.col]||[]).some(h=>unknownRow(h)&&!((marks[h]||{}).nofits||[]).includes(gk(q))))continue;
+  left++;if(!s){const c=await cands(q);if(c.length){s=q;C=c}else pskip.add(q.id)}}
+ if(!s){Z.innerHTML=`<div class="q" style="background:var(--card);padding:16px;border-radius:10px"><b>Nothing left to pick.</b> <span class="meta">Use Export marks and paste the text in the chat.</span></div>`;return}
+ const name=spriteName(s.id);
+ Z.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+ <div class="meta">${left} objects left · room ${s.room} · palette column x ${s.t[0]}</div>
+ <b style="font-size:17px;text-align:center">Which of these palettes belong to this object? Click every one that looks right, then Next.</b>
+ <span class="meta">Faded parts are other things drawn next to it. Only the solid parts change.</span>
+ <input id="pn" style="width:min(480px,100%)" placeholder="What is this object? (optional, becomes the label of the ones you pick)" value="${name.replace(/"/g,"&quot;")}">
+ <div class="ans" style="display:flex;gap:10px"><button class="yes" id="pnext" style="font-size:16px;padding:8px 22px;background:var(--exact);color:#fff;border-color:var(--exact)">Next (Enter)</button><button id="pnone" style="font-size:16px;padding:8px 22px">None of them (N)</button><button id="pskip" style="font-size:16px;padding:8px 22px">Skip →</button></div>
+ <div class="grid"></div></div>`;
+ const G=Z.querySelector(".grid"),chosen=new Set();
+ const ref=document.createElement("div");ref.className="opt ref";const rc=document.createElement("canvas");ref.append(rc);ref.insertAdjacentHTML("beforeend",`<b style="color:var(--fg)">As the game drew it</b>`);G.append(ref);
+ drawSprite(rc,s,[],{size:150,dim:.3,orig:1});
+ C.forEach((e,k)=>{const o=document.createElement("div");o.className="opt";const cv=document.createElement("canvas");o.append(cv);
+  const w=e.where[0];o.insertAdjacentHTML("beforeend",`<div class="sw">${e.words.map(v=>`<div style="flex:1;background:${v?rgb(v):"transparent"}"></div>`).join("")}</div><span>${k+1} · ${w.file.split("/").pop()} row ${w.row*16+(w.col>>4)}</span>`);
+  o.onclick=()=>{if(chosen.has(e.hash)){chosen.delete(e.hash);o.classList.remove("fit")}else{chosen.add(e.hash);o.classList.add("fit")}};
+  G.append(o);drawSprite(cv,s,e.words,{size:150,dim:.3})});
+ const done=none=>{const nm=$("pn").value.trim();if(nm)marks["sprite:"+s.id]={name:nm};
+  for(const e of C){const mm=marks[e.hash]||(marks[e.hash]={status:"",label:""});
+   if(!none&&chosen.has(e.hash)){mm.fits=[...(mm.fits||[]),s.id];if(nm&&!mm.label)mm.label=nm}else mm.nofits=[...(mm.nofits||[]),gk(s)]}
+  save();stats();pick();scrollTo(0,0)};
+ $("pnext").onclick=()=>done(false);$("pnone").onclick=()=>done(true);$("pskip").onclick=()=>{pskip.add(s.id);pick()}}
+document.addEventListener("keydown",ev=>{if($("pick").style.display==="none"||ev.target.tagName==="INPUT")return;
+ if(ev.key==="Enter")$("pnext")?.click();else if(ev.key==="n")$("pnone")?.click();else if(ev.key==="ArrowRight")$("pskip")?.click();
+ else if(/^[1-9]$/.test(ev.key)){const o=document.querySelectorAll("#pick .opt:not(.ref)")[+ev.key-1];o?.click()}});
+function mode(m){for(const [id,c] of [["pick","P"],["quiz","Q"],["list","L"]]){$(id).style.display=m===c?"":"none";$("t"+c).classList.toggle("on",m===c)}
+ $("bar").style.display=m==="L"?"":"none";if(m==="P")pick();else if(m==="Q")quiz();else filt()}
+$("tP").onclick=()=>mode("P");$("tQ").onclick=()=>mode("Q");$("tL").onclick=()=>mode("L");
+stats();mode("P");
 </script></body></html>
