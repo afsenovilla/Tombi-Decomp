@@ -621,6 +621,27 @@ M_POLY = [[(2, 0), (6.5, 0), (4.5, 13), (0, 13)], [(2.5, 0), (6.5, 0), (10.5, 11
           [(12, 1), (16, 1), (10.5, 12), (7.5, 11)], [(12, 1), (16.5, 1), (18.5, 14), (14, 14)]]
 
 
+# E: its stem and three arms as rectangles in pixels; drawn 8x already turned, then reduced (finer steps than turning
+# the finished pixels)
+E_POLY = [[(0, 0), (5.4, 0), (5.4, 17), (0, 17)], [(0, 0), (11, 0), (11, 4.4), (0, 4.4)],
+          [(0, 6.3), (9, 6.3), (9, 10.7), (0, 10.7)], [(0, 12.6), (11, 12.6), (11, 17), (0, 17)]]
+
+
+def _poly_letter(polys, deg, fam):
+    from PIL import Image, ImageDraw
+    import math
+    k = 8; a = math.radians(deg); ca, sa = math.cos(a), math.sin(a)
+    xs = [x for p in polys for x, y in p]; ys = [y for p in polys for x, y in p]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    W = int(max(xs) - min(xs)) + 14; H = int(max(ys) - min(ys)) + 14
+    im = Image.new('L', (W*k, H*k)); d = ImageDraw.Draw(im)
+    for p in polys:
+        d.polygon([(((x-cx)*ca - (y-cy)*sa + W/2) * k, ((x-cx)*sa + (y-cy)*ca + H/2) * k) for x, y in p], fill=255)
+    sm = im.resize((W, H), Image.BOX)
+    body = {(x, y) for y in range(H) for x in range(W) if sm.getpixel((x, y)) >= 128}
+    return _norm(_colour(_despike(body), set(), *FAM[fam]))
+
+
 def _m_from_n(L, fam):
     """M in the hand of the disc's N: leaning legs of the N's width, a V that stops above the feet, the right side one
     pixel lower than the left (so it dances without being turned)"""
@@ -689,6 +710,7 @@ def _word(L, lang):
         elif ch == 'c': m = _small_c(col or 'red'); col = None
         elif ch == 'R': m = _grid(R_GRID)
         elif ch == 'M': m = _m_from_n(L, col or 'orange'); col = None
+        elif ch == 'E': m = _poly_letter(E_POLY, rot, col or 'red'); col = None; rot = 0
         elif ch in LGRIDS and any('#' in r for r in LGRIDS[ch]):    # a silhouette: rim, fill and shade computed
             m = _colour({(x, y) for y, r in enumerate(LGRIDS[ch]) for x, k in enumerate(r) if k == '#'}, set(),
                         *FAM[col or 'yellow']); col = None
