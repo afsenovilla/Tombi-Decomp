@@ -578,8 +578,8 @@ FAM_OF = {8: 'red', 5: 'yellow', 4: 'orange', 6: 'green', 7: 'blue', 1: 'pink'}
 def _arch(n):
     """the arch of n letters: the Spanish one (11, 6, 2, 0, 0, 2, 6, 11) for 8, the same curve for any n"""
     if n == 8: return [11, 6, 2, 0, 0, 2, 6, 11]
-    c = (n - 1) / 2
-    return [int(11 * (i - c) ** 2 / (c * c) + 0.5) if c else 0 for i in range(n)]
+    c = (n - 1) / 2; top = min(11, 11 * (n - 1) / 7)        # a short word bends less (the same curvature)
+    return [int(top * (i - c) ** 2 / (c * c) + 0.5) if c else 0 for i in range(n)]
 
 
 def _fill(rows, fam):
