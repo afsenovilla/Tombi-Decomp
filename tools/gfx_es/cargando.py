@@ -554,7 +554,7 @@ WORDS = {
     6: [('^A', 'pink', -8, 0, -3), ('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0),
         ('R', None, -7, 0, 0), ('R', 'green', 4, 0, 0), ('E', 'orange', -6, 0, 0), ('G', None, 0, 0, 0),
         ('A', 'yellow', 0, 0, -2), ('R', 'red', 8, 0, -3)],                                      # A CARREGAR
-    7: [('H', 'red', -18, 0, 0), ('Ä', 'green', 0, -2, 0), ('M', 'yellow', 0, 0, 0), ('T', 'blue', 7, 0, 0),
+    7: [('H', 'red', -18, 0, 0), ('Ä', 'green', 0, -2, 0), ('M', 'yellow', 0, 0, 0), ('T', 'blue', 7, 2, 0),
         ('A', 'pink', 0, 0, 0), ('R', 'orange', 6, 0, 0)],                                       # HÄMTAR
     8: [('I', None, 0, 0, 0), ('N', None, 0, 0, 0), ('D', None, 0, 0, 0), ('L', None, 0, 0, 0), ('Æ', None, 0, 0, 0),
         ('S', 'red', -7, 0, 0), ('E', 'yellow', 6, 0, 0), ('R', None, 0, 0, 0)],                 # INDLÆSER
@@ -646,6 +646,9 @@ M_POLY = [[(2, 0), (6.5, 0), (4.5, 13), (0, 13)], [(2.5, 0), (6.5, 0), (10.5, 11
 E_POLY = [[(0, 0), (5.2, 0), (4.6, 17), (0.4, 17)], [(0, 0), (11, -.6), (11.4, 4.6), (0, 3.6)],
           [(0, 6.6), (9, 6), (9.2, 10.6), (0, 10.2)], [(0.3, 13.2), (11.2, 12.4), (11.6, 17.4), (0.4, 17)]]
 
+
+# T: cut paper like the E (a bar that widens to its tips, a stem a little tapered), one colour
+T_POLY = [[(-0.4, 0.4), (14, -0.4), (14.4, 5), (-0.6, 4.4)], [(4.6, 0), (9.6, 0), (9.2, 16), (5.2, 16)]]
 
 # N drawn (for where the disc's N must lean the other way): two stems and the diagonal, the stems a little tapered
 N_POLY = [[(1.4, 0), (5, 0), (6.4, 15.4), (-2.4, 15.4)], [(1.4, 0), (5.4, 0), (19.4, 15.4), (10.2, 15.4)],
@@ -740,6 +743,7 @@ def _word(L, lang):
         elif ch == 'c': m = _small_c(col or 'red'); col = None
         elif ch == 'R': m = _grid(R_GRID)
         elif ch == 'M': m = _m_from_n(L, col or 'orange'); col = None
+        elif ch == 'T': m = _poly_letter([[(x, y * .9) for x, y in p] for p in T_POLY], rot, col or 'blue', shade=False); col = None; rot = 0
         elif ch == 'n': m = _poly_letter([[(x * .82, y) for x, y in p] for p in N_POLY], rot, col or 'orange', shade=False); col = None; rot = 0
         elif ch == 'E': m = _poly_letter([[(x, y * .93) for x, y in p] for p in E_POLY], rot, col or 'red', shade=False); col = None; rot = 0
         elif ch in LGRIDS and any('#' in r for r in LGRIDS[ch]):    # a silhouette: rim, fill and shade computed
