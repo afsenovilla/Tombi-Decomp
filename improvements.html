@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before & after | Tombi! port</title><meta name="description" content="Tombi! (Tomba!) as a native program for Windows, Linux, Android and Nintendo 3DS: widescreen, high frame rates, nine languages. Free; bring your own disc.">
+<meta property="og:title" content="Before & after | Tombi! port"><meta property="og:description" content="Tombi! (Tomba!) as a native program for Windows, Linux, Android and Nintendo 3DS: widescreen, high frame rates, nine languages. Free; bring your own disc.">
+<meta property="og:image" content="https://afsenovilla.github.io/Tombi-Decomp/media/hero.webp"><meta name="theme-color" content="#0c1c13">
+<link rel="alternate" hreflang="es" href="es/improvements.html"><link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css"></head><body>
+<a class="skip" href="#main">Skip to the content</a>
+<header><div class="wrap"><nav aria-label="Pages"><a href="index.html">Home</a><a href="getting-started.html">Getting started</a><a href="features.html">Features</a><a href="controls.html">Controls</a><a href="3ds.html">Nintendo 3DS</a><a href="improvements.html" class=on aria-current=page>Before & after</a><a href="tools.html">Tools</a><a href="whats-new.html">What's new</a><a href="faq.html">FAQ</a><a href="decomp.html">Decompilation</a></nav>
+<a class="lang" href="es/improvements.html" lang="es">Español</a></div></header>
+<main id="main" class="wrap"><h1 class="title">Before and after</h1>
+<p class="subtitle">Things the port improves over the original game, each with its comparison.</p>
+<ul class="jump"><li><a href="#backdrops">Wider pre-rendered rooms</a></li>
+<li><a href="#order">Word order</a></li>
+<li><a href="#graphics">Spanish graphics</a></li></ul>
+<section id="backdrops"><h2>Pre-rendered rooms, widened pixel by pixel</h2>
+<p>Many rooms of the game are not 3D: their background is one fixed picture made for a 4:3 TV. On a wide screen there is simply nothing past its edges. For each of these rooms the port draws the missing sides itself, at run time, from the picture's own pixels: textures are rebuilt from the picture's texels, walls and floors go on along their perspective, and the light is matched row by row to the edge. Nothing is mirrored or stretched, and each room was reviewed by hand before it was turned on.</p>
+<p class="lead">As with the Spanish graphics, the new sides are not in the download: they are computed from your own disc the first time you enter a room and then kept in a cache.</p>
+<div class="pair"><figure class="shot "><img src="media/ws-blossom-off.webp" alt="16:9 with the disc&#x27;s picture alone" loading="lazy"><figcaption>16:9 with the disc's picture alone</figcaption></figure><figure class="shot "><img src="media/ws-blossom-on.webp" alt="16:9 with the generated sides" loading="lazy"><figcaption>16:9 with the generated sides</figcaption></figure></div><p class="where">Dwarf Village in blossom</p>
+<div class="pair"><figure class="shot "><img src="media/ws-pier-off.webp" alt="16:9 with the disc&#x27;s picture alone" loading="lazy"><figcaption>16:9 with the disc's picture alone</figcaption></figure><figure class="shot "><img src="media/ws-pier-on.webp" alt="16:9 with the generated sides" loading="lazy"><figcaption>16:9 with the generated sides</figcaption></figure></div><p class="where">Baccus Pier: trunks, leaves and light rays go on to both sides.</p>
+<div class="pair"><figure class="shot "><img src="media/ws-hall-off.webp" alt="16:9 with the disc&#x27;s picture alone" loading="lazy"><figcaption>16:9 with the disc's picture alone</figcaption></figure><figure class="shot "><img src="media/ws-hall-on.webp" alt="16:9 with the generated sides" loading="lazy"><figcaption>16:9 with the generated sides</figcaption></figure></div><p class="where">The treasure hall: the side walls continue along the room's perspective.</p>
+<div class="pair"><figure class="shot "><img src="media/ws-strange-off.webp" alt="16:9 with the disc&#x27;s picture alone" loading="lazy"><figcaption>16:9 with the disc's picture alone</figcaption></figure><figure class="shot "><img src="media/ws-strange-on.webp" alt="16:9 with the generated sides" loading="lazy"><figcaption>16:9 with the generated sides</figcaption></figure></div><p class="where">Small Strange Room: brick walls and ivy drawn from the picture's colours.</p>
+<p>Turn it on: <b>Graphics & performance → Picture → 16:9, 21:9, 32:9 or Auto</b>.</p></section>
+<section id="order"><h2>Word order that fits the language</h2>
+<p>When Tombi gets an item, the game builds the message from two pieces in the English order: the item's name, then the verb. In Spanish that gives "Campana centenaria Ganada". The port lets a translation put the verb first, so the improved Spanish translation says "Obtienes Campana centenaria". Spanish is the first language to use it; the others will follow.</p>
+<div class="pair"><figure class="shot "><img src="media/order-disc.webp" alt="Disc (Spanish)" loading="lazy"><figcaption>Disc (Spanish)</figcaption></figure><figure class="shot "><img src="media/order-new.webp" alt="Port, improved translation" loading="lazy"><figcaption>Port, improved translation</figcaption></figure></div></section>
+<section id="graphics"><h2>Spanish graphics, drawn by code</h2>
+<p class="lead">Signs the Spanish version left in English, redrawn in Spanish without shipping a single pixel.</p>
+<p>Some of the game's texts are not text but pictures: the loading sign, the LOAD / SAVE badges of the memory card screens, the tabs and buttons of the Select menu. The Spanish version of the disc kept several of them in English or cut them short. The port draws them again in Spanish.</p>
+<div class="box"><p><b>Scripts, not pixels</b></p>
+<p>None of these pictures is in the download. When the game starts in Spanish, the port builds them with code from the graphics of your own disc: it samples the colours and the style of the signs that are already there and draws the new words to match. That is why they look like the original ones, and why the project never has to distribute the game's art.</p></div>
+<p>They are on whenever the game language is Spanish; nothing to turn on.</p>
+<p class="lead">Both sides are the port in Spanish with the same text; only the redrawn graphics change.</p>
+<div class="pair"><figure class="shot "><img src="media/gfx-loading-disc.webp" alt="The disc&#x27;s graphic" loading="lazy"><figcaption>The disc's graphic</figcaption></figure><figure class="shot "><img src="media/gfx-loading-new.webp" alt="Redrawn by the port" loading="lazy"><figcaption>Redrawn by the port</figcaption></figure></div><p class="where">The loading sign (enlarged): NOW LOADING becomes CARGANDO, letter by letter in the same style.</p>
+<div class="pair"><figure class="shot "><img src="media/gfx-load-disc.webp" alt="The disc&#x27;s graphic" loading="lazy"><figcaption>The disc's graphic</figcaption></figure><figure class="shot "><img src="media/gfx-load-new.webp" alt="Redrawn by the port" loading="lazy"><figcaption>Redrawn by the port</figcaption></figure></div><p class="where">The memory card screen: the LOAD badge becomes CARGAR (and SAVE becomes GUARDAR).</p>
+<div class="pair"><figure class="shot "><img src="media/gfx-sub-disc.webp" alt="The disc&#x27;s graphic" loading="lazy"><figcaption>The disc's graphic</figcaption></figure><figure class="shot "><img src="media/gfx-sub-new.webp" alt="Redrawn by the port" loading="lazy"><figcaption>Redrawn by the port</figcaption></figure></div><p class="where">The Select menu: the tab "Elmto." becomes "Objetos" and the button "Usar elmto" becomes "Usar objeto".</p>
+<p>Also redrawn, not pictured here: the game over screen's TRY AGAIN (VUELVE A INTENTARLO).</p></section></main>
+<footer><div class="wrap"><p>A free, non-commercial fan project. Tombi! / Tomba! is © Whoopee Camp / Sony Computer Entertainment. No game data is distributed here: you need your own copy of the game.</p>
+<p>AI tools helped build parts of this project. · <a href="https://github.com/afsenovilla/Tombi-Decomp">GitHub</a> ·
+Source code under the MIT licence</p></div></footer>
+<script src="site.js" defer></script></body></html>
