@@ -83,8 +83,11 @@ async function drawSprite(cv,s,words,opt={}){const SZ=opt.size||96,W=s.w,H=s.h,b
  const ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
  for(const [i,x,y,fl,pk,cx,cy,depth] of s.parts){const [w,h]=DATA.parts[i];const idx=await partIdx(i);
   const tgt=depth===0&&cx===s.t[0]&&cy===s.t[1];const pal=tgt&&!opt.orig?words:(DATA.pals[pk]||words);
+  const op=DATA.pals[pk]||words;if(opt.mask&&!tgt)continue;
   const t=document.createElement("canvas");t.width=w;t.height=h;const tc=t.getContext("2d"),im=tc.createImageData(w,h);
-  for(let j=0;j<idx.length;j++){const v=pal[idx[j]]??0;if(!v)continue;
+  for(let j=0;j<idx.length;j++){if(opt.mask){const a=op[idx[j]]??0,b=words[idx[j]]??0;if(!a&&!b)continue;
+    const c=a!==b?[230,40,40]:[128,128,128];im.data[j*4]=c[0];im.data[j*4+1]=c[1];im.data[j*4+2]=c[2];im.data[j*4+3]=255;continue}
+   const v=pal[idx[j]]??0;if(!v)continue;
    im.data[j*4]=(v&31)*255/31;im.data[j*4+1]=(v>>5&31)*255/31;im.data[j*4+2]=(v>>10&31)*255/31;im.data[j*4+3]=255}
   tc.putImageData(im,0,0);ctx.save();ctx.globalAlpha=tgt||!opt.dim?1:opt.dim;ctx.translate(x+(fl&1?w:0),y+(fl&2?h:0));ctx.scale(fl&1?-1:1,fl&2?-1:1);ctx.drawImage(t,0,0);ctx.restore()}}
 const io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){io.unobserve(x.target);x.target._draw()}},{rootMargin:"300px"});
@@ -168,14 +171,15 @@ async function quiz(){const Z=$("quiz");let Q=questions();if(qi>=Q.length)qi=0;
    const mm=marks[e0.hash]||(marks[e0.hash]={status:"",label:""});mm.status="unknown";mm.auto="opaque0";mm.fits=[...(mm.fits||[]),s0.id];
    if(!mm.label)mm.label="Same colours as the palette of the object in room "+s0.room+", but colour 0 is opaque ("+hex(e0.words[0])+"): draws a solid background";
    auto++;save();Q=questions();if(qi>=Q.length)qi=0;continue}
-  if(n>=20&&!tooSmall(s0)&&await visible(s0,e0.words)>=40&&await visible(s0,DATA.pals[s0.parts.find(p=>p[7]===0&&p[5]===s0.t[0]&&p[6]===s0.t[1])[4]]||e0.words)>=40)break;
+  const vis0=await visible(s0,e0.words);
+  if(n>=20&&n>=vis0*.1&&!tooSmall(s0)&&vis0>=40&&await visible(s0,DATA.pals[s0.parts.find(p=>p[7]===0&&p[5]===s0.t[0]&&p[6]===s0.t[1])[4]]||e0.words)>=40)break;
   NODIFF.add(e0.hash+"|"+s0.id);Q=questions();if(qi>=Q.length)qi=0}
  if(auto)AUTO+=auto;
  if(!Q.length){Z.innerHTML=`<div class="q"><b>Nothing left to check.</b><span class="meta">Use Export marks and paste the text in the chat.</span></div>`;return}
  const [e,s]=Q[qi];const m=marks[e.hash]||{};
  Z.innerHTML=`<div class="q"><div class="meta">${Q.length} questions left · ${e.where[0].file} row ${e.where[0].row*16+e.where[0].col/16|0} · room ${s.room}</div>
  <b style="font-size:17px">Does the highlighted object look right with this palette?</b>
- <div class="pair"><figure><canvas id="qa"></canvas>As the game drew it</figure><figure><canvas id="qb"></canvas><b style="color:var(--fg)">With this palette</b></figure></div>
+ <div class="pair"><figure><canvas id="qa"></canvas>As the game drew it</figure><figure><canvas id="qb"></canvas><b style="color:var(--fg)">With this palette</b></figure><figure><canvas id="qc"></canvas>What changes (red)</figure></div>
  <div class="sw">${e.words.map(v=>`<div class="${v?"":"tr"}" style="${v?"background:"+rgb(v):""}"></div>`).join("")}</div>
  ${e.words[0]?`<span class="meta" style="color:var(--position)"><b>Colour 0 of this palette is opaque (${hex(e.words[0])}):</b> the sprite's background shows as a solid box. Judge the object only.</span>`:""}
  ${AUTO?`<span class="meta">${AUTO} palettes marked automatically this session (same colours, colour 0 opaque): they are in Full list as unknown.</span>`:""}
@@ -183,7 +187,7 @@ async function quiz(){const Z=$("quiz");let Q=questions();if(qi>=Q.length)qi=0;
  <input id="qn" placeholder="If you know it: what is it? (optional)" value="${(m.label||"").replace(/"/g,"&quot;")}">
  <div class="ans"><button class="yes" id="qy">Yes (Y)</button><button class="no" id="qno">No (N)</button><button id="qs">Not sure (S)</button><button id="qk">Skip →</button></div></div>`;
  changed(s,e.words).then(n=>{const el=$("qd");if(el)el.textContent=n<60?`Only ${n} pixels change: look closely.`:`${n} pixels change.`});
- drawSprite($("qa"),s,e.words,{size:240,dim:.3,orig:1});drawSprite($("qb"),s,e.words,{size:240,dim:.3});
+ drawSprite($("qa"),s,e.words,{size:240,dim:.3,orig:1});drawSprite($("qb"),s,e.words,{size:240,dim:.3});drawSprite($("qc"),s,e.words,{size:240,mask:1});
  const lab=()=>$("qn").value.trim();
  const ans=a=>{const mm=marks[e.hash]||(marks[e.hash]={status:"",label:""});if(lab())mm.label=lab();
   if(a==="y"){mm.fits=[...(mm.fits||[]),s.id]}else if(a==="n"){mm.nofits=[...(mm.nofits||[]),s.id]}else if(a==="s"){mm.status="unknown"}
