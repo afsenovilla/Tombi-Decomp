@@ -374,8 +374,6 @@ GRIDS = {
           "9FFFFFFFFS9",
           "99999999999"],
     'I': ["999999"] + ["9FFFS9"] * 12 + ["999999"],
-    'N': ["999999.999999"] + [r for r in ("9FFFFS99FFFS9", "9FFFFFS9FFFS9", "9FFFFFFSFFFS9", "9FFFSFFFFFFS9",
-                                          "9FFFS9FFFFFS9", "9FFFS99FFFFS9") for _ in (0, 1)] + ["999999.999999"],
     'Æ': ["..99999999999999",
           ".9FFFFFFFFFFFFS9",
           "9FFFFFFFFFFFFFS9",
@@ -396,19 +394,19 @@ FAM = {'red': (8, 12), 'yellow': (5, 4), 'orange': (4, 5), 'green': (6, 15), 'bl
 
 # WORDS[lang]: the letters of the arch, left to right: (letter, colour) where letter is a cut one (O A D N G: kept as
 # they are when colour is None, else re-shaded with _shade), a GRIDS one, 'C' / 'R' (Spanish C_GRID / R_GRID, own
-# colours; a C after the first letter is GRIDS 'c'), 'Ä' (the cut A with GRIDS dots over it) or ' ' (a gap); N is the cut one only in Spanish (it reads as a V elsewhere).  The words are the
+# colours; a C after the first letter is GRIDS 'c'), 'Ä' (the cut A with GRIDS dots over it) or ' ' (a gap).  The words are the
 # disc's own (the memory card's "loading data" messages).
 WORDS = {
     1: [('C', None), ('H', 'yellow'), ('A', None), ('R', None), ('G', None), ('E', 'pink'), ('M', 'orange'),
-        ('E', 'red'), ('N', 'yellow'), ('T', 'blue')],                                              # CHARGEMENT
-    2: [('L', 'pink'), ('A', None), ('D', None), ('E', 'red'), ('N', 'yellow')],                     # LADEN
+        ('E', 'red'), ('N', None), ('T', 'blue')],                                              # CHARGEMENT
+    2: [('L', 'pink'), ('A', None), ('D', None), ('E', 'red'), ('N', None)],                     # LADEN
     3: [('C', None), ('A', 'yellow'), ('R', None), ('I', 'orange'), ('C', 'green'), ('A', None), ('M', 'pink'),
-        ('E', 'orange'), ('N', 'blue'), ('T', 'red'), ('O', None)],                              # CARICAMENTO
-    4: [('I', 'yellow'), ('N', 'red'), ('L', 'pink'), ('A', None), ('D', None), ('E', 'orange'), ('N', 'yellow')],   # INLADEN
+        ('E', 'orange'), ('N', None), ('T', 'red'), ('O', None)],                              # CARICAMENTO
+    4: [('I', 'yellow'), ('N', None), ('L', 'pink'), ('A', None), ('D', None), ('E', 'orange'), ('N', None)],   # INLADEN
     6: [('A', 'pink'), (' ', None), ('C', 'red'), ('A', 'yellow'), ('R', None), ('R', None), ('E', 'orange'),
         ('G', None), ('A', None), ('R', None)],                                                 # A CARREGAR
     7: [('H', 'red'), ('Ä', None), ('M', 'yellow'), ('T', 'pink'), ('A', 'blue'), ('R', None)],           # HÄMTAR
-    8: [('I', 'yellow'), ('N', 'red'), ('D', None), ('L', 'pink'), ('Æ', 'green'), ('S', 'red'), ('E', 'yellow'),
+    8: [('I', 'yellow'), ('N', None), ('D', None), ('L', 'pink'), ('Æ', 'green'), ('S', 'red'), ('E', 'yellow'),
         ('R', None)],                                                                           # INDLÆSER
 }
 
@@ -426,15 +424,46 @@ def _fill(rows, fam):
             for x, ch in enumerate(r) if ch != '.'}
 
 
+def _dance(m, deg, wob, fill, shd):
+    """a drawn letter made to dance like the logo's: its silhouette wobbled (each row shifted by a smooth sine), rotated
+    deg degrees (supersampled), then shaded again: white rim outside, shade on the right edge and round the holes"""
+    from PIL import Image
+    import math
+    k = 8
+    W0 = max(x for x, y in m) + 1; H0 = max(y for x, y in m) + 1; pad = 6
+    sz = ((W0 + 2*pad) * k, (H0 + 2*pad) * k)
+    ib = Image.new('L', sz, 0); ih = Image.new('L', sz, 0); pb = ib.load(); ph = ih.load()
+    for (x, y), v in m.items():
+        for j in range(k):
+            yy = y * k + j
+            sx = int(round(wob * k * math.sin(yy / (H0 * k) * math.pi * 1.3 + deg)))
+            for i in range(k):
+                p = ((x + pad) * k + i + sx, (y + pad) * k + j)
+                if v == 2: ph[p] = 255
+                else: pb[p] = 255
+    ib = ib.rotate(deg, Image.BICUBIC); ih = ih.rotate(deg, Image.BICUBIC)
+    w1, h1 = sz[0] // k, sz[1] // k
+    sb = ib.resize((w1, h1), Image.BOX); sh = ih.resize((w1, h1), Image.BOX)
+    body = {(x, y) for y in range(h1) for x in range(w1) if sb.getpixel((x, y)) >= 128}
+    holes = {(x, y) for y in range(h1) for x in range(w1) if sh.getpixel((x, y)) >= 128 and (x, y) not in body}
+    body = _despike(body)
+    r = _colour(body, holes, fill, shd)
+    x0 = min(p[0] for p in r); y0 = min(p[1] for p in r)
+    return {(x-x0, y-y0): v for (x, y), v in r.items()}
+
+
 def _word(L, lang):
     """[(map, extra gap before it, own y offset or None)] for WORDS[lang]"""
     out = []; gap = 0
     for ch, col in WORDS[lang]:
         if ch == ' ': gap += 6; continue
         if ch == 'C' and not out and not gap: m = _grid(C_GRID)
-        elif ch == 'C': m = _fill(GRIDS['c'], col or 'red'); ch = 'c'
         elif ch == 'R': m = _grid(R_GRID)
-        elif ch in GRIDS: m = _fill(GRIDS[ch], col or 'yellow')
+        elif ch in GRIDS or ch == 'C':
+            g = GRIDS['c' if ch == 'C' else ch]; fam = col or ('red' if ch == 'C' else 'yellow')
+            deg = (-9, 7, -5, 10, -7, 5, -10, 8)[(len(out) + len(WORDS[lang])) % 8]
+            m = _dance(_fill(g, fam), deg, 0.6, *FAM[fam])
+            if ch == 'C': ch = 'c'
         elif ch == 'Ä':
             a = L['A']; d = _fill(GRIDS['dots'], 'blue')
             wa = max(p[0] for p in a) + 1; wd = max(p[0] for p in d) + 1
