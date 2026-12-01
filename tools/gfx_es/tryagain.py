@@ -74,7 +74,7 @@ def kern(row, gap=1, space=5, DY=(-1, 0, 1)):
     return out
 
 
-def render(strokes, w, h, rot, seed, wid):
+def render(strokes, w, h, rot, seed, wid, flat=False):
     """strokes: polylines in letter units (x right, y down, box w x h). Thick round strokes, jittered, rotated."""
     from PIL import Image, ImageDraw
     rnd = random.Random(seed)
@@ -86,12 +86,27 @@ def render(strokes, w, h, rot, seed, wid):
     for pl in strokes:
         sw = wid*rnd.uniform(.9, 1.12)
         pts = [tf(p) for p in pl]
+        if flat:                            # this stroke on its own layer, so its ends can be cut square
+            from PIL import ImageChops
+            main, im = im, Image.new('L', im.size, 0); dr = ImageDraw.Draw(im)
+            if math.dist(pts[0], pts[-1]) > 1.5*S:      # the square end sits where the round cap reached
+                for i, j in ((0, 1), (-1, -2)):
+                    d = math.dist(pts[i], pts[j]) or 1; e = sw*S*.42
+                    pts[i] = (pts[i][0]+(pts[i][0]-pts[j][0])/d*e, pts[i][1]+(pts[i][1]-pts[j][1])/d*e)
         for a, b in zip(pts, pts[1:]):     # densified so the width varies along the stroke (blobby)
             n = max(2, int(math.dist(a, b)/S*2))
             for k in range(n+1):
                 t = k/n; x = a[0]+(b[0]-a[0])*t; y = a[1]+(b[1]-a[1])*t
                 r = sw*S/2*(1+.12*math.sin(t*5+seed))
                 dr.ellipse((x-r, y-r, x+r, y+r), fill=255)
+        if flat:
+            if math.dist(pts[0], pts[-1]) > 1.5*S:      # an open stroke (not an O, not a dot): no round caps
+                R = sw*S*.75
+                for e, q in ((pts[0], pts[1]), (pts[-1], pts[-2])):
+                    d = math.dist(e, q) or 1; ux, uy = (e[0]-q[0])/d, (e[1]-q[1])/d
+                    dr.polygon([(e[0]-uy*R, e[1]+ux*R), (e[0]+uy*R, e[1]-ux*R),
+                                (e[0]+uy*R+ux*R, e[1]-ux*R+uy*R), (e[0]-uy*R+ux*R, e[1]+ux*R+uy*R)], fill=0)
+            im = ImageChops.lighter(main, im); dr = ImageDraw.Draw(im)
     small = im.resize((w+6, h+6), Image.BOX)
     m = {(x, y) for y in range(h+6) for x in range(w+6) if small.getpixel((x, y)) >= 128}
     for _ in range(2):   # clean: drop spurs, fill pinholes
@@ -153,9 +168,9 @@ def glyph(ch):
     return [[(x, y + lift) for x, y in pl] for pl in st] + acc, w, h + lift
 
 
-def letter(ch, fam, seed, rot, dy, wid=3.7):
+def letter(ch, fam, seed, rot, dy, wid=3.7, flat=False):
     st, w, h = glyph(ch); k = 1 if ch in 'EÉ' else .85; st = [[(x, y*k) for x, y in pl] for pl in st]; h = round(h*k)
-    return colour(render(st, w, h, rot, seed, wid), fam, seed, dy)
+    return colour(render(st, w, h, rot, seed, wid, flat), fam, seed, dy)
 
 
 def key(page):
@@ -198,7 +213,7 @@ def _line(L, items):
     for it in items:
         if it is None: out.append(None)
         elif it[0] == 'cut': out.append(recolour(L[it[1]], it[2]) if it[2] else L[it[1]])
-        else: out.append(letter(*it[1:]))
+        else: out.append(letter(*(it[1:] + (3.7,))[:6], flat=True))      # the other languages: strokes end flat
     return out
 
 
