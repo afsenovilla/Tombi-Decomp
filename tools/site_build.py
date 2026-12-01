@@ -92,7 +92,7 @@ def page_home():
         (T("Your own buttons", "Tus propios botones"),
          T("The game's button prompts as PlayStation, Xbox or Nintendo icons, or in colours you choose.",
            "Los iconos de botones del juego como PlayStation, Xbox o Nintendo, o con los colores que tú elijas."),
-         T("Controls → Button icons", "Controles → Iconos de botones")),
+         T("Controls → Button icons · <a href='controls.html#buttons'>see them</a>", "Controles → Iconos de botones · <a href='controls.html#buttons'>míralos</a>")),
     ]
     return f"""
 <div class="hero"><div><h1><img class="logo" src="{PRE}logo.png" width="600" height="244" alt="Tombi!"></h1>
@@ -360,6 +360,27 @@ def page_screens():
 {shot("panel-items", T("Items: look, sort, use and equip", "Objetos: mirar, ordenar, usar y equipar"), both=True)}</div></section>"""
 
 
+def page_launchers():
+    return f"""<h1 class="title">{T("A launcher for each system", "Un launcher para cada sistema")}</h1>
+<p class="subtitle">{T("The same options everywhere, in the form that suits each device.", "Las mismas opciones en todas partes, con la forma que le va a cada dispositivo.")}</p>
+<ul class="jump"><li><a href="#pc">Windows / Linux</a></li><li><a href="#android">Android</a></li><li><a href="#n3ds">Nintendo 3DS</a></li></ul>
+<section id="pc"><h2>Windows {T("and", "y")} Linux</h2>
+<p>{T("A desktop window with a page for each thing: <b>Play</b> (your games, language, text patch, saves), <b>Graphics &amp; performance</b>, <b>Controls</b>, <b>Patches and mods</b>, <b>Cut content</b> and <b>Log</b>. It keeps a library of the discs you add, each extracted once, imports and exports saves, opens the save editor and checks for new releases. The launcher itself speaks nine languages.",
+      "Una ventana de escritorio con una página para cada cosa: <b>Jugar</b> (tus juegos, idioma, parche de texto, partidas), <b>Gráficos y rendimiento</b>, <b>Controles</b>, <b>Parches y mods</b>, <b>Contenido recortado</b> y <b>Registro</b>. Guarda una biblioteca con los discos que añades, cada uno extraído una sola vez, importa y exporta partidas, abre el editor de partidas y busca versiones nuevas. El propio launcher habla nueve idiomas.")}</p>
+<div class="pair" style="max-width:none">{shot("launcher-play", T("Play", "Jugar"), both=True)}{shot("launcher-gfx", T("Graphics & performance", "Gráficos y rendimiento"), both=True)}
+{shot("launcher-controls", T("Controls", "Controles"), both=True)}</div></section>
+<section id="android"><h2>Android</h2>
+<p>{T("Made for a handheld: big targets for the finger, and every option reachable with the controller alone (D-pad to move, A to open, L1 / R1 to change page). Pages: <b>Play</b>, <b>Picture</b>, <b>Controls</b>, <b>Extras</b> (cut content and cheats), <b>Disc</b> (saves and data) and <b>App</b>. You add your disc with the system's file picker, and each game gets its card with the logo cut from your own disc.",
+      "Hecho para una consola portátil: zonas grandes para el dedo, y todas las opciones al alcance solo con el mando (cruceta para moverse, A para abrir, L1 / R1 para cambiar de página). Páginas: <b>Jugar</b>, <b>Imagen</b>, <b>Mando</b>, <b>Extras</b> (contenido recortado y trucos), <b>Disco</b> (partidas y datos) y <b>App</b>. El disco se añade con el selector de archivos del sistema, y cada juego tiene su tarjeta con el logotipo recortado de tu propio disco.")}</p>
+<div class="pair" style="max-width:none">{shot("android-play", T("Play: your games", "Jugar: tus juegos"), both=True)}{shot("android-picture", T("Picture and screen", "Imagen y pantalla"), both=True)}
+{shot("android-controls", T("Controls", "Controles"), both=True)}{shot("android-extras", T("Extras", "Extras"), both=True)}</div></section>
+<section id="n3ds"><h2>Nintendo 3DS</h2>
+<div class="two top"><div><p>{T("On the 3DS the launcher is a start screen drawn like the game's own OPTIONS screen, with its graphics, its music and its cursor sound, all read from your disc. It asks for language, movies, speed and picture; the bottom screen explains the selected option and starts the game with a touch. It shows the first time, or when you hold L while the game starts.",
+      "En la 3DS el launcher es una pantalla de inicio dibujada como la pantalla OPTIONS del propio juego, con sus gráficos, su música y su sonido de cursor, todo leído de tu disco. Pregunta idioma, vídeos, velocidad e imagen; la pantalla inferior explica la opción elegida y arranca el juego con un toque. Aparece la primera vez, o al mantener L mientras arranca el juego.")}</p>
+<p><a href="3ds.html">{T("More about the 3DS version", "Más sobre la versión de 3DS")}</a></p></div>
+<div class="device">{shot("launcher-3ds-top", T("Top screen", "Pantalla superior"))}{shot("launcher-3ds-bottom", T("Bottom screen", "Pantalla inferior"), cls="bottom3ds")}</div></div></section>"""
+
+
 def page_controls():
     keys = [(T("D-pad", "Cruceta"), "↑ ↓ ← →"), ("✕", "X"), ("○", "D"), ("□", "Z"), ("△", "S"), ("L1", "Q"), ("R1", "W"),
             ("L2", "A"), ("R2", "E"), ("Start", "Enter"), ("Select", T("Backspace / Right Shift", "Retroceso / Mayús derecha"))]
@@ -379,6 +400,14 @@ def page_controls():
 <div class="scroll"><table><tr><td>{T("Fullscreen", "Pantalla completa")}</td><td><kbd>F11</kbd></td></tr>
 <tr><td>{T("Quit the game", "Salir del juego")}</td><td><kbd>Esc</kbd></td></tr>
 <tr><td>{T("Debug menu (when its mod is on)", "Menú de depuración (con su mod activado)")}</td><td><kbd>F1</kbd> / Select + L1 + R1</td></tr></table></div></div></div></section>
+<section id="buttons"><h2>{T("Button icons that match your controller", "Iconos de botones a juego con tu mando")}</h2>
+<p>{T("The game shows PlayStation buttons in its menus and tutorials. The port can draw them in the style of the controller you hold, so the screen says the button you actually press: <b>Auto</b> picks it from the connected controller, or choose PlayStation, Xbox, Nintendo, the AYN Thor's styles or a neutral one.",
+      "El juego muestra botones de PlayStation en sus menús y tutoriales. El port puede dibujarlos con el estilo del mando que tienes en las manos, para que la pantalla diga el botón que pulsas de verdad: <b>Auto</b> lo elige según el mando conectado, o puedes escoger PlayStation, Xbox, Nintendo, los estilos de la AYN Thor o uno neutro.")}</p>
+<p>{T("<b>Custom</b> goes further: <b>Customise buttons…</b> lets you set the colour of each button and of its symbol and which symbols to use (shapes, A B X Y or B A Y X), starting from presets such as Xbox, GameCube, SNES, Famicom or the three Thor styles.",
+      "<b>Personalizado</b> va más allá: <b>Personalizar botones…</b> te deja elegir el color de cada botón y de su símbolo y qué símbolos usar (formas, A B X Y o B A Y X), partiendo de modelos como Xbox, GameCube, SNES, Famicom o los tres estilos de la Thor.")}</p>
+<p class="where">{T("PC: Controls → Button icons · Android: Controls → Button icons", "PC: Controles → Iconos de botones · Android: Mando → Iconos de botones")}</p>
+<div class="gallery" style="margin-top:14px">{shot("prompt-playstation", T("PlayStation", "PlayStation"))}{shot("prompt-xbox", T("Xbox", "Xbox"))}{shot("prompt-nintendo", T("Nintendo", "Nintendo"))}{shot("prompt-thor", T("Thor (rainbow)", "Thor (arcoíris)"))}{shot("prompt-thor-black", T("Thor (black)", "Thor (negro)"))}{shot("prompt-generic", T("Generic", "Genérico"))}</div>
+<p class="where">{T("The same two lines of the load screen in six styles.", "Las mismas dos líneas de la pantalla de carga en seis estilos.")}</p></section>
 <section><div class="two top"><div><h2>{T("Make it yours", "A tu gusto")}</h2><ul class="plain">
 <li>{T("<b>Controls → Keyboard</b> and <b>Controls → Controller</b>: click a button's key, then press the new one (Esc cancels).",
        "<b>Controles → Teclado</b> y <b>Controles → Mando</b>: pulsa la tecla de un botón y luego la nueva (Esc cancela).")}</li>
@@ -539,14 +568,6 @@ def page_graphics():
 </section>"""
 
 
-def page_news():
-    return f"""<h1 class="title">{T("What's new", "Novedades")}</h1>
-<p class="subtitle">{T("The latest release notes, straight from GitHub (in English).", "Las notas de las últimas versiones, directamente de GitHub (en inglés).")}</p>
-<section class="first notes"><div id="release-notes"><p>{T("The notes load from GitHub.", "Las notas se cargan desde GitHub.")}
-<a href="{REPO}/releases">{T("Read them on GitHub", "Léelas en GitHub")}</a></p></div>
-<p><a class="btn alt" style="max-width:260px" href="{REPO}/releases">{T("All releases", "Todas las versiones")}</a></p></section>"""
-
-
 def page_faq():
     q = [
         (T("Which discs work?", "¿Qué discos sirven?"),
@@ -615,10 +636,11 @@ def page_decomp():
 
 PAGES = [("index", ("Home", "Inicio"), page_home), ("getting-started", ("Getting started", "Instalación"), page_start),
          ("features", ("Features", "Funciones"), page_features), ("second-screen", ("Two screens", "Dos pantallas"), page_screens),
+         ("launchers", ("Launchers", "Launchers"), page_launchers),
          ("controls", ("Controls", "Controles"), page_controls),
          ("3ds", ("3DS", "3DS"), page_3ds), ("translation", ("", "Traducción"), page_translation),
          ("improvements", ("Before & after", "Mejoras"), page_graphics),      # Spanish only: no English page
-         ("whats-new", ("What's new", "Novedades"), page_news), ("faq", ("FAQ", "FAQ"), page_faq),
+         ("faq", ("FAQ", "FAQ"), page_faq),
          ("decomp", ("Decompilation", "Decompilación"), page_decomp)]
 
 

@@ -21,6 +21,12 @@ Update this file whenever something lands or a task is decided. Newest first.
   The redrawn Spanish sprites are shown as sprites, old -> new (the user: no screenshots for these): `run_assets`
   reads them from the raw VRAM (`--dump-vram` + `PORT_VRAM_RAW`) with their palette; VUELVE A INTENTARLO comes from
   `tools/gfx_es` (it is only in VRAM on the game over screen). The Tools page was removed (the user).
+- **Website: launchers page and button icons (the user's requests, 2026-12-01).** `launchers.html` (in the menu):
+  the PC launcher (grabbed offscreen), the Android launcher (the app's own code through
+  `port2/android/render/render.py`: `site_shots.py --android`, slow, needs Java + Maven + network) and the 3DS start
+  screen (`PORT_LAUNCHER_PREVIEW`), each with real pictures. `controls.html#buttons`: the button prompts of the load
+  screen in six `--prompts` styles and what "Customise buttons" does. The "What's new" page was removed (the user:
+  it adds nothing); site.js still moves the download buttons to the latest release.
 - **The panel's map tab (the user, 2026-12-01).** It is gone on the 3DS and he is thinking of removing it on the Thor
   too ("it is drawn as you appear on the map and sometimes you appear from above: useless"); its zoom buttons should
   not carry L1 / R1. Not decided, nothing changed in the panel. The website and the README no longer mention or show

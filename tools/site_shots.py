@@ -36,9 +36,10 @@ GIVE = (STAND + ",1700:select+l1+r1:3," + ",".join("%d:down:3" % (1735 + 15 * k)
 POPUP = (53, 96, 373, 256)                                          # the 16:9 frame's 4:3 middle, lower part
 WIDE = ["--widescreen", "16:9"]
 F43 = (960, 720)
+PROMPTS = (40, 190, 280, 250)                                       # the two "Button X: ..." lines of the load screen
 
 # One run of the game: (key, area (hex), section, extra arguments, pad script, both languages?,
-#                       {frame: (file name, "frame" | "panel", output size[, crop box in frame pixels])})
+#                       {frame: (file name, "frame" | "panel" | "pixel", output size[, crop box in frame pixels])})
 # area None: no debug select, the pad script drives the title screen
 RUNS = [
     ("first43", "0", "1", [], WALK, False, {1600: ("wide-43", "frame", (960, 720))}),
@@ -74,6 +75,13 @@ RUNS = [
     ("ws-hall-on", "9", "3", WIDE, STAND, False, {1700: ("ws-hall-on", "frame", (1280, 720))}),
     ("ws-strange-off", "2", "5", WIDE + ["--ws-backdrop", "off"], STAND, False, {1700: ("ws-strange-off", "frame", (1280, 720))}),
     ("ws-strange-on", "2", "5", WIDE, STAND, False, {1700: ("ws-strange-on", "frame", (1280, 720))}),
+    # the button prompts of the load screen in six icon styles (--prompts), cut out and enlarged
+    ("prompt-playstation", None, None, ES + ["--prompts", "playstation"], LOAD, False, {1200: ("prompt-playstation", "pixel", (960, 240), PROMPTS)}),
+    ("prompt-xbox", None, None, ES + ["--prompts", "xbox"], LOAD, False, {1200: ("prompt-xbox", "pixel", (960, 240), PROMPTS)}),
+    ("prompt-nintendo", None, None, ES + ["--prompts", "nintendo"], LOAD, False, {1200: ("prompt-nintendo", "pixel", (960, 240), PROMPTS)}),
+    ("prompt-thor", None, None, ES + ["--prompts", "thor"], LOAD, False, {1200: ("prompt-thor", "pixel", (960, 240), PROMPTS)}),
+    ("prompt-thor-black", None, None, ES + ["--prompts", "thor-black"], LOAD, False, {1200: ("prompt-thor-black", "pixel", (960, 240), PROMPTS)}),
+    ("prompt-generic", None, None, ES + ["--prompts", "generic"], LOAD, False, {1200: ("prompt-generic", "pixel", (960, 240), PROMPTS)}),
     ("blossom", "13", "1", ["--widescreen", "16:9"], STAND, False, {1800: ("room-blossom", "frame", (1280, 720))}),
     ("baccus", "5", "0", ["--widescreen", "16:9"], STAND, False, {1800: ("room-baccus", "frame", (1280, 720))}),
     ("pier", "8", "1", ["--widescreen", "16:9"], STAND, False, {1650: ("room-pier", "frame", (1280, 720))}),
@@ -113,6 +121,8 @@ def run_game(run, es, out, tmp):
             if crop:
                 im = im.crop(crop[0])
             im = im.resize(size, Image.LANCZOS)
+        elif kind == "pixel":                  # a detail, enlarged with hard pixels
+            im = im.crop(crop[0]).resize(size, Image.NEAREST)
         dst = os.path.join(out, name + ("-es" if es else "") + ".webp")
         im.save(dst, "WEBP", quality=90, method=6)
         done.append(dst)
@@ -189,6 +199,55 @@ def run_assets(run, out, tmp):
     return done
 
 
+def grab_3ds(out, tmp):
+    """The 3DS start screen, drawn by the PC build with the disc's graphics (PORT_LAUNCHER_PREVIEW): top + bottom."""
+    from PIL import Image
+    d = os.path.join(tmp, "n3ds")
+    os.makedirs(d)
+    env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", PORT_LAUNCHER_PREVIEW=d)
+    subprocess.run([PORT, "--data", os.path.join(ROOT, "data"), "--headless", "--skip-movies", "--second-screen",
+                    "--save-dir", d, "--frames", "50"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                   timeout=300)
+    done = []
+    for part in ("top", "bottom"):
+        src = os.path.join(d, "launcher_0_%s.png" % part)
+        if not os.path.exists(src):
+            print("MISSING the 3DS start screen (%s)" % part, file=sys.stderr)
+            continue
+        im = Image.open(src).convert("RGB")
+        dst = os.path.join(out, "launcher-3ds-%s.webp" % part)
+        im.resize((im.width * 3, im.height * 3), Image.NEAREST).save(dst, "WEBP", lossless=True)
+        done.append(dst)
+    return done
+
+
+ANDROID_PAGES = {"lib_pal": "play", "page_pal_image": "picture", "page_pal_pad": "controls", "page_pal_extras": "extras"}
+
+
+def grab_android(out):
+    """The Android launcher's pages, drawn by the app's own code on the PC (port2/android/render/render.py: Java 17+,
+    Maven, network; ~700 MB in build/android-render, deleted afterwards).  Slow: only with --android."""
+    from PIL import Image
+    done = []
+    for lang, n in (("", "1"), ("-es", "2")):
+        d = os.path.join(ROOT, "build", "android-shots" + lang)
+        shutil.rmtree(d, ignore_errors=True)
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "port2", "android", "render", "render.py"), d,
+                            "--pal", os.path.join(ROOT, "data"), "--uilang", n, "--test", "render"],
+                           capture_output=True, text=True, timeout=3600)
+        if r.returncode:
+            print("Android render failed:\n" + (r.stdout + r.stderr)[-1500:], file=sys.stderr)
+            continue
+        for f in sorted(os.listdir(d)):
+            if f[:-4] in ANDROID_PAGES:
+                dst = os.path.join(out, "android-%s%s.webp" % (ANDROID_PAGES[f[:-4]], lang))
+                Image.open(os.path.join(d, f)).convert("RGB").save(dst, "WEBP", quality=90, method=6)
+                done.append(dst)
+        shutil.rmtree(d, ignore_errors=True)
+    shutil.rmtree(os.path.join(ROOT, "build", "android-render"), ignore_errors=True)
+    return done
+
+
 def grab_launcher(out, tmp):
     """The PC launcher's pages with the PAL game in its library, English and Spanish (a child process per language)."""
     code = r'''
@@ -242,6 +301,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "site", "media"))
     ap.add_argument("--only", help="comma-separated run keys (%s)" % ", ".join(r[0] for r in RUNS))
     ap.add_argument("--no-launcher", action="store_true")
+    ap.add_argument("--android", action="store_true", help="also the Android launcher's pages (slow, needs Java + Maven)")
     ap.add_argument("-j", type=int, default=4)
     a = ap.parse_args()
     if not os.path.exists(PORT) or not os.path.isdir(os.path.join(ROOT, "data")):
@@ -259,6 +319,12 @@ def main():
             for run in ASSET_RUNS:
                 for f in run_assets(run, a.out, tmp):
                     print(os.path.relpath(f, ROOT))
+        if not only or "3ds" in only:
+            for f in grab_3ds(a.out, tmp):
+                print(os.path.relpath(f, ROOT))
+        if a.android:
+            for f in grab_android(a.out):
+                print(os.path.relpath(f, ROOT))
         if not a.no_launcher and not only:
             for f in grab_launcher(a.out, tmp):
                 print(os.path.relpath(f, ROOT))
