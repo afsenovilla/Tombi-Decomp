@@ -555,7 +555,7 @@ FAM = {'red': (8, 12), 'yellow': (5, 5), 'orange': (4, 11), 'green': (6, 15), 'b
 #   The words are the disc's own (the memory card's "loading data" messages).
 WORDS = {
     1: [('C', None, 0, 0, 0), ('H', 'yellow', -11, 0, 0), ('A', None, 0, 0, 0), ('R', None, 0, 0, 0), ('G', None, 0, 0, 0),
-        ('E', 'pink', -7, 0, 0), ('M', 'orange', 0, 0, 0), ('E', 'red', -6, 0, 0), ('N', None, 0, 0, 0),
+        ('E', 'pink', -7, 0, 0), ('M', 'orange', 6, 0, 0), ('E', 'red', -6, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'blue', 12, -1, 0)],                                                               # CHARGEMENT
     2: [('L', None, 0, 0, -5), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0), ('E', 'red', 7, 0, 0), ('N', None, 0, 0, 0)],   # LADEN
     3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', None, 0, 0, 0), ('c', 'green', 6, 0, 0),
@@ -579,8 +579,8 @@ LGRIDS = {
     'T': ["9999999999999", "9FFFFFFFFFFS9", "9FFFFFFFFFFS9", "99999FFFS9999"] + ["....9FFFS9..."] * 9 + ["....99999...."],
     'H': ["99999...99999"] + ["9FFS9...9FFS9"] * 4 + ["9FFS99999FFS9", "9FFFFFFFFFFS9", "9FFFFFFFFFFS9", "9FFS99999FFS9"]
          + ["9FFS9...9FFS9"] * 4 + ["99999...99999"],
-    'M': ["####.....####", "#####...#####", "######.######", "#############", "####.###.####", "####..#..####"]
-         + ["####.....####"] * 9,
+    'M': ["####.....####", "#####...#####", "######.######", "#############", "#############", "####.###.####",
+          "####..#..####"] + ["####.....####"] * 8,
     'S': [".999999999.", "9FFFFFFFFS9", "9FFFFFFFFS9", "9FFFS99999.", "9FFFS9.....", "9FFFFFFFS9.", ".9FFFFFFFS9",
           "..99999FFS9", ".....9FFFS9", "999999FFFS9", "9FFFFFFFFS9", "9FFFFFFFS9.", ".99999999.."],
 }
@@ -607,25 +607,19 @@ def _norm(m):
 
 
 def _turn(m, deg, fam=None):
-    """a letter turned deg degrees, clean: its silhouette and holes rotated 8x supersampled without smoothing, then
-    shaded again in its colour family (white rim, fill, shade), so edges and corners stay sharp"""
+    """a letter turned deg degrees (positive = clockwise) as two shears: every row slides sideways by a whole number of
+    pixels, then every column up or down, so each stroke keeps its exact width and its edges step evenly (no stray
+    pixels); then it is shaded again in its colour family (white rim, fill, shade)"""
     if not deg: return m
-    from PIL import Image
+    import math
     fam = fam or _family(m) or 'yellow'
-    k = 8; W0 = max(x for x, y in m) + 1; H0 = max(y for x, y in m) + 1; pad = 6
-    sz = ((W0 + 2*pad) * k, (H0 + 2*pad) * k)
-    ib = Image.new('L', sz, 0); ih = Image.new('L', sz, 0); pb = ib.load(); ph = ih.load()
-    for (x, y), v in m.items():
-        t = ph if v == 2 else pb
-        for i in range(k):
-            for j in range(k): t[(x + pad) * k + i, (y + pad) * k + j] = 255
-    ib = ib.rotate(-deg, Image.NEAREST); ih = ih.rotate(-deg, Image.NEAREST)
-    w1, h1 = sz[0] // k, sz[1] // k
-    sb = ib.resize((w1, h1), Image.BOX); sh = ih.resize((w1, h1), Image.BOX)
-    body = {(x, y) for y in range(h1) for x in range(w1) if sb.getpixel((x, y)) >= 128}
-    holes = {(x, y) for y in range(h1) for x in range(w1) if sh.getpixel((x, y)) >= 128}
-    body = _despike(body - holes)
-    return _norm(_colour(body, holes - body, *FAM[fam]))
+    t = math.tan(math.radians(deg)); sn = math.sin(math.radians(deg))
+    H = max(y for x, y in m) + 1; W = max(x for x, y in m) + 1
+    rows = {(x + int(round((H / 2 - y) * t)), y): v for (x, y), v in m.items()}
+    W2 = max(x for x, y in rows) + 1; x0 = min(x for x, y in rows)
+    cols = {(x, y + int(round((x - (x0 + W2) / 2) * sn))): v for (x, y), v in rows.items()}
+    body = _despike({p for p, v in cols.items() if v != 2}); holes = {p for p, v in cols.items() if v == 2} - body
+    return _norm(_colour(body, holes, *FAM[fam]))
 
 
 def _family(m):
