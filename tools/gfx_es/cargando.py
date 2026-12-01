@@ -629,12 +629,20 @@ def _family(m):
     return FAM_OF[max(cnt, key=cnt.get)] if cnt else None
 
 
+# M: four slanted strokes (left leg, the two diagonals of its V, right leg) as polygons in pixels, drawn 8x and reduced
+M_POLY = [[(2, 0), (6.5, 0), (4.5, 13), (0, 13)], [(2.5, 0), (6.5, 0), (10.5, 11), (7.5, 12)],
+          [(12, 1), (16, 1), (10.5, 12), (7.5, 11)], [(12, 1), (16.5, 1), (18.5, 14), (14, 14)]]
+
+
 def _m_from_n(L, fam):
-    """M: a long N. The disc's small N (CARGANDO's) with one more leg: its own left leg mirrored and hung from the
-    top of its right stroke; shaded again as one letter"""
-    n = L['N']
-    leg = {p for p in n if p[0] < 4 - 0.36 * p[1] + 5}
-    body = set(n) | {(21 - x, y + 2) for x, y in leg}
+    """M in the hand of the disc's N: leaning legs of the N's width, a V that stops above the feet, the right side one
+    pixel lower than the left (so it dances without being turned)"""
+    from PIL import Image, ImageDraw
+    W, H, k = 20, 17, 8
+    im = Image.new('L', (W*k, H*k)); d = ImageDraw.Draw(im)
+    for p in M_POLY: d.polygon([(x*k, y*k) for x, y in p], fill=255)
+    sm = im.resize((W, H), Image.BOX)
+    body = {(x, y) for y in range(H) for x in range(W) if sm.getpixel((x, y)) >= 128}
     return _norm(_colour(_despike(body), set(), *FAM[fam]))
 
 
