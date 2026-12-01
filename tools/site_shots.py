@@ -29,6 +29,12 @@ LOAD = "1000:right:3,1050:cross:3"                                  # title -> l
 MENU = STAND + ",1700:select:3"                                     # the Select menu
 ITEMS = MENU + ",1850:cross:3"                                      # ... its first entry: the item screen
 EVENTS = MENU + ",1800:down:3,1850:cross:3," + ",".join("%d:r1:3" % (2000 + 40 * k) for k in range(9))   # page 10 / 14
+# an item given through the debug menu (Select+L1+R1, 6 x down to "Give item", 4 x right = item 5, Cross, Triangle):
+# the "obtained" message (PORT_DEBUG_QUIET keeps the menu's own status line out of the picture)
+GIVE = (STAND + ",1700:select+l1+r1:3," + ",".join("%d:down:3" % (1735 + 15 * k) for k in range(6))
+        + ",1830:right:3,1845:right:3,1860:right:3,1875:right:3,1900:cross:3,1950:triangle:3")
+POPUP = (53, 96, 373, 256)                                          # the 16:9 frame's 4:3 middle, lower part
+WIDE = ["--widescreen", "16:9"]
 SIGN = (160, 128, 320, 256)                                         # the frame's lower right quarter (the loading sign)
 F43 = (960, 720)
 
@@ -57,6 +63,17 @@ RUNS = [
     ("gfx-sub-off", "0", "1", GFX_OFF, ITEMS, False, {1950: ("gfx-sub-disc", "frame", F43)}),
     ("tr-events-disc", "0", "1", DISC_ES + UNLOCK, EVENTS, False, {2400: ("tr-events-disc", "frame", F43)}),
     ("tr-events-new", "0", "1", ES + UNLOCK, EVENTS, False, {2400: ("tr-events-new", "frame", F43)}),
+    ("order-disc", "0", "1", DISC_ES + WIDE + ["--debug-menu"], GIVE, False, {2000: ("order-disc", "frame", (960, 480), POPUP)}),
+    ("order-new", "0", "1", ES + WIDE + ["--debug-menu"], GIVE, False, {2000: ("order-new", "frame", (960, 480), POPUP)}),
+    # pre-rendered rooms at 16:9 without and with the generated side strips
+    ("ws-blossom-off", "13", "1", WIDE + ["--ws-backdrop", "off"], STAND, False, {1700: ("ws-blossom-off", "frame", (1280, 720))}),
+    ("ws-blossom-on", "13", "1", WIDE, STAND, False, {1700: ("ws-blossom-on", "frame", (1280, 720))}),
+    ("ws-pier-off", "8", "1", WIDE + ["--ws-backdrop", "off"], STAND, False, {1700: ("ws-pier-off", "frame", (1280, 720))}),
+    ("ws-pier-on", "8", "1", WIDE, STAND, False, {1700: ("ws-pier-on", "frame", (1280, 720))}),
+    ("ws-hall-off", "9", "3", WIDE + ["--ws-backdrop", "off"], STAND, False, {1700: ("ws-hall-off", "frame", (1280, 720))}),
+    ("ws-hall-on", "9", "3", WIDE, STAND, False, {1700: ("ws-hall-on", "frame", (1280, 720))}),
+    ("ws-strange-off", "2", "5", WIDE + ["--ws-backdrop", "off"], STAND, False, {1700: ("ws-strange-off", "frame", (1280, 720))}),
+    ("ws-strange-on", "2", "5", WIDE, STAND, False, {1700: ("ws-strange-on", "frame", (1280, 720))}),
     ("blossom", "13", "1", ["--widescreen", "16:9"], STAND, False, {1800: ("room-blossom", "frame", (1280, 720))}),
     ("baccus", "5", "0", ["--widescreen", "16:9"], STAND, False, {1800: ("room-baccus", "frame", (1280, 720))}),
     ("pier", "8", "1", ["--widescreen", "16:9"], STAND, False, {1650: ("room-pier", "frame", (1280, 720))}),
@@ -82,7 +99,7 @@ def run_game(run, es, out, tmp):
     cmd += extra + (ES if es else [])
     if "--second-screen" in extra:
         cmd += ["--dump-panel", panel]
-    env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
+    env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", PORT_DEBUG_QUIET="1")
     subprocess.run(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
     done = []
     for frame, (name, kind, size, *crop) in shots.items():

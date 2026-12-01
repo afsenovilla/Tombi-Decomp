@@ -530,7 +530,10 @@ void port_debug_draw(void) {
             text(4, 31, b, 0x001F);
         }
     }
-    if (msg_t > 0) text(4, 220, msg, yellow);
+    /* PORT_DEBUG_QUIET: no status line (captures of what an action shows, e.g. the item message of "Give item") */
+    static int quiet = -1;
+    if (quiet < 0) quiet = getenv("PORT_DEBUG_QUIET") != NULL;
+    if (msg_t > 0 && !quiet) text(4, 220, msg, yellow);
     if (menu_open) {
         int x0 = 20,
             y0 = 50,

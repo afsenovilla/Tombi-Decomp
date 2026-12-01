@@ -5828,7 +5828,8 @@ Hooks, all inert without the flag: `shims/pad.c` (input), `shims/gpu.c` `port_gp
 style fills into the displayed frame before the present and the dump, so it shows on both renderers, in
 `--widescreen` and in the PNG dumps; a built-in 5x7 font, no game graphics), `port/fixes.txt` `gameMainTask`
 (`port_debug_tick`: the game's own functions run between two frames of the game loop, never from the vblank)
-and `pushOutOfWallSegments`, `runtime/sdl.c` (F1). `PORT_DEBUG_WALLLOG=1` logs every wall hit of the player.
+and `pushOutOfWallSegments`, `runtime/sdl.c` (F1). `PORT_DEBUG_WALLLOG=1` logs every wall hit of the player. `PORT_DEBUG_QUIET=1`
+hides the menu's status line ("ITEM 5 GIVEN") for captures of what an action shows (`tools/site_shots.py`).
 
 Verified headless (soft renderer; the overlay also on OpenGL under xvfb and with `--widescreen 16:9`):
 - flag off: the standard run (`--pad-script 1000:start,1300:cross:3x45/30,3200:right:400`, 36 frames to 3600)

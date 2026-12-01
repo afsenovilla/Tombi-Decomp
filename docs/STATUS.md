@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Website: "Before and after" page (the user's request, 2026-12-01; replaces `graphics.html`).**
+  `improvements.html`, both languages: four pre-rendered rooms at 16:9 with `--ws-backdrop off` and with the
+  generated strips (Dwarf Village in blossom, Baccus Pier, the treasure hall, Small Strange Room); the item message's
+  word order ("Campana centenaria Ganada" -> "Obtienes Campana centenaria", the patch's `verbFirst`; Spanish only for
+  now, the user: the other languages will follow); then the Spanish graphics. The item message is shot by giving
+  item 5 through the debug menu; new `PORT_DEBUG_QUIET` (runtime/debugmenu.c) hides the menu's status line for such
+  captures (no effect without the variable; i386 rebuilt, the wasm2c build not rebuilt).
 - **The panel's map tab (the user, 2026-12-01).** It is gone on the 3DS and he is thinking of removing it on the Thor
   too ("it is drawn as you appear on the map and sometimes you appear from above: useless"); its zoom buttons should
   not carry L1 / R1. Not decided, nothing changed in the panel. The website and the README no longer mention or show
