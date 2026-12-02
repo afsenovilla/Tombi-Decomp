@@ -39,7 +39,7 @@ WORDS = {
     1: (("CHARGER", 0, 8), ("ENREGISTRER", 0, 7)),
     2: (("LADEN", 0, 8), ("SPEICHERN", 0, 8)),
     3: (("CARICA", 0, 8), ("SALVA", 0, 8)),
-    4: (("LAAD", 0, 8), ("BEWAAR", 0, 8)),
+    4: (("LADEN", 0, 8), ("OPSLAAN", 0, 8)),      # a Dutch player's advice (the disc says "Laad spel" / "Bewaar data")
     5: (("CARGAR", 64, 8), ("GUARDAR", 72, 7)),
     6: (("CARREGAR", 0, 8), ("GRAVAR", 0, 8)),
     7: (("HÄMTA", 0, 8), ("SPARA", 0, 8)),

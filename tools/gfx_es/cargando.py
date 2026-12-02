@@ -549,8 +549,6 @@ WORDS = {
     3: [('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0), ('R', None, 0, 0, 0), ('I', 'orange', -20, 1, 0), ('c', 'green', 0, 1, 0),
         ('A', 'blue', 0, 2, 0), ('M', 'pink', 0, 1, 0), ('E', 'red', 7, 0, 0), ('N', None, 0, 0, 0),
         ('T', 'blue', 9, 0, 0), ('OC', None, 0, 0, 0)],                                          # CARICAMENTO
-    4: [('I<', None, 0, 0, 0), ('n', 'red', -27, -3, 2), ('L', None, 0, -3, 0), ('A', None, 0, 0, 0), ('D', None, 0, 0, 0),
-        ('E', 'orange', -10, 0, 0), ('N', 'yellow', 0, 0, 0)],                                   # INLADEN
     6: [('^A', 'pink', -8, 0, -3), ('C', None, 0, 0, 0), ('A', 'yellow', 0, 0, 0),
         ('R', None, -7, 0, 0), ('R', 'green', 4, 0, 0), ('E', 'orange', -6, 0, 0), ('G', None, 0, 0, 0),
         ('A', 'yellow', 0, 0, -2), ('R', 'red', 8, 0, -3)],                                      # A CARREGAR
@@ -559,6 +557,8 @@ WORDS = {
     8: [('I', None, 0, 0, 0), ('N', None, 0, 0, 0), ('D', None, 0, 0, 0), ('L', None, 0, 0, 0), ('Æ', None, 0, 0, 0),
         ('S', 'red', -7, 0, 0), ('E', 'yellow', 6, 0, 0), ('R', None, 0, 0, 0)],                 # INDLÆSER
 }
+
+WORDS[4] = WORDS[2]      # Dutch: LADEN too (a Dutch player's advice: better than the disc's "Inladen"), set like the German one
 
 # letters drawn with the R's stroke (R_GRID: 9 white rim, F fill, S shade on the right, 2 the holes), or given as a
 # silhouette ('#') that _colour shades the same way
