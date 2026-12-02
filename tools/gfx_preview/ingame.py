@@ -32,7 +32,7 @@ SECS = {
                "ŁADOWANIE", ("Hej, ty z różowymi włosami!", "dialogue font, 16 px, with the Polish letters built from the disc's"), "Stuletni mędrzec",
                options=("OPCJE", "text speed, sound, the screen adjust page; the capitals Ź, Ę and Ł are built from the options font's own letters")),
     "hy": rows("hy", NOTE % ("Armenian", ", and the wording needs a native speaker"), ("ՍԵՂՄԵՔ START", "capitals drawn from a free font on free space of the title font page, 12 px wide"),
-               "ԲԵՌՆՈՒՄ", ("Հե՜յ, վարդագույն մազերով։", "letters drawn from a free monospaced font in the dialogue font's cell and greys"), "Հարյուրամյա իմաստունը",
+               "ԲԵՌՆՈՒՄ", ("Հե՜յ, վարդագույն մազերով։", "letters drawn from a free monospaced font in the dialogue font's cell: a semibold with the grey fade of the disc's letters"), "Հարյուրամյա իմաստունը",
                options=("ԸՆՏՐԱՆՔՆԵՐ", "text speed, sound, the screen adjust page; the help lines' letters take two cells of the small font, one over the other, to be readable")),
 }
 EMPTY = '<p class="sub">No in-game captures for this language yet: only Polish and Armenian run in the port so far.</p>'
