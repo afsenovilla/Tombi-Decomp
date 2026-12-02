@@ -78,7 +78,7 @@ def stroke():
 HY_CAPS = "ՍԵՂՄՔԿԱՆՈՐԽԲՌԼԸՏ"          # glyphs 96..111: the letters of the title screen's texts
 
 import os
-HY_STYLE = os.environ.get("HY_STYLE", "A")         # A 6x11 bold, B 6x13 bold (8 px cells); C 10x11 regular, D 10x11 bold (12 px cells)
+HY_STYLE = os.environ.get("HY_STYLE", "C")         # A 6x11 bold, B 6x13 bold (8 px cells); C 10x11 regular, D 10x11 bold (12 px cells)
 HY_W, HY_H, HY_BOLD = {"A": (6, 11, 1), "B": (6, 13, 1), "C": (10, 11, 0), "D": (10, 11, 1)}[HY_STYLE]
 CELL = 8 if HY_W == 6 else 12
 

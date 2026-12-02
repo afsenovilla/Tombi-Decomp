@@ -29,7 +29,7 @@ NOTE = "The port running %s as English plus a text patch (headless PC renders, n
 SECS = {
     "pl": rows("pl", NOTE % ("Polish", ""), ("WCIŚNIJ START", "the capitals Ś and Ę are drawn over unused cells of the title font"),
                "ŁADOWANIE", ("Hej, ty z różowymi włosami!", "dialogue font, 16 px, with the Polish letters built from the disc's"), "Stuletni mędrzec"),
-    "hy": rows("hy", NOTE % ("Armenian", ", and the wording needs a native speaker"), ("ՍԵՂՄԵՔ START", "capitals drawn from a free font over unused cells of the title font"),
+    "hy": rows("hy", NOTE % ("Armenian", ", and the wording needs a native speaker"), ("ՍԵՂՄԵՔ START", "capitals drawn from a free font on free space of the title font page, 12 px wide"),
                "ԲԵՌՆՈՒՄ", ("Հե՜յ, վարդագույն մազերով։", "letters drawn from a free monospaced font in the dialogue font's cell and greys"), "Հարյուրամյա իմաստունը"),
 }
 EMPTY = '<p class="sub">No in-game captures for this language yet: only Polish and Armenian run in the port so far.</p>'
