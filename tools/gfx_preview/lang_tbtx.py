@@ -7,7 +7,7 @@
 
   python3 tools/gfx_preview/lang_tbtx.py SCRATCH OUT.tbtx [pl|hy]      (from the repository root; SCRATCH as newlangs.py)
 """
-import sys, struct
+import sys, struct, os
 S = sys.argv[1]; out = sys.argv[2]; LANG = sys.argv[3] if len(sys.argv) > 3 else 'pl'
 sys.path.insert(0, "tools"); sys.path.insert(0, "tools/gfx_preview")
 import newlangs as N, gfx_es
@@ -77,7 +77,6 @@ def stroke():
 
 HY_CAPS = "ՍԵՂՄՔԿԱՆՈՐԽԲՌԼԸՏ"          # glyphs 96..111: the letters of the title screen's texts
 
-import os
 HY_STYLE = os.environ.get("HY_STYLE", "C")         # A 6x11 bold, B 6x13 bold (8 px cells); C 10x11 regular, D 10x11 bold (12 px cells)
 HY_W, HY_H, HY_BOLD = {"A": (6, 11, 1), "B": (6, 13, 1), "C": (10, 11, 0), "D": (10, 11, 1)}[HY_STYLE]
 CELL = 8 if HY_W == 6 else 12
@@ -142,6 +141,58 @@ if LANG == 'pl':
     og = [sum((L[r] for L in OL), []) for r in range(16)]
     rects.append((576, 48, og, gfx_es.page_key(op, 128, 576, 0, 0, 16, 256, 16)))
     for r in og: print("".join(".123456789abcdef"[v] for v in r))
+
+# ---- Armenian: the options screens' two fonts.  The capitals their texts use, drawn from the free system font:
+#   * the labels' font (A00804, as above): 8x16 cells from u 0, v 48 (glyphs 96.. of OPTIONS_FONT), letters 7x12 with
+#     the font's greys on the edges;
+#   * the help lines' small font (8x8 cells of the page at VRAM (128,0), here read from SYSTEM/A00401.000): too small
+#     for these letters, so each takes two cells one over the other (8x16 from u 0, v 24; the patch makes the records
+#     of glyphs 264.. that tall, "optionsFont"), letters 7x11.  That page keeps another picture in the same texels (values 14 / 6 under the letters),
+#     so a cell's old letter goes out by value and its background (14, drawn as nothing) stays.
+HY_OPT_BIG = "ԸՆՏՐԱՔԵՍՁՅԹՌՈՒՄԷԿԻԴՎՂԳՋՑԼ"
+HY_OPT_SMALL = "ԿՈՃԱՓԽԵԼՉՂՐՔՏԻՊՀՄՆՅՒՎԾՑ"
+if LANG == 'hy':
+    from PIL import Image, ImageDraw, ImageFont
+    _ft = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 96)
+    _ftb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 96)
+
+    def cover(ch, w, h, ft=None):                   # the capital's ink coverage (0..1) in a w x h box
+        ft = ft or _ft
+        x0, y0, x1, y1 = ft.getbbox(ch); cy0 = ft.getbbox("Հ")[1]; base = ft.getmetrics()[0]
+        im = Image.new("L", (x1 - x0, base - cy0), 0)
+        ImageDraw.Draw(im).text((-x0, -cy0), ch, font=ft, fill=255)
+        sm = im.resize((w, h), Image.LANCZOS).load()
+        return [[sm[x, y] / 255.0 for x in range(w)] for y in range(h)]
+
+    GREYS = ((.42, 1), (.32, 3), (.25, 4), (.19, 5), (.13, 2))        # coverage -> the labels font's value (1 solid)
+    op = open("data/SYSTEM/A00804.000", "rb").read()
+    og = [[0] * (8 * len(HY_OPT_BIG)) for _ in range(16)]
+    for k, ch in enumerate(HY_OPT_BIG):
+        c = cover(ch, 7, 12)
+        for y in range(12):
+            for x in range(7): og[2 + y][8 * k + x] = next((v for t, v in GREYS if c[y][x] >= t), 0)
+    while len(og[0]) % 4: og = [r + [0] for r in og]
+    rects.append((576, 48, og, gfx_es.page_key(op, 128, 576, 0, 0, 16, 256, 16)))
+
+    sp = open("data/SYSTEM/A00401.000", "rb").read()
+    si = lambda u, v: (sp[v * 128 + (u >> 1)] >> (4 * (u & 1))) & 15
+    n = len(HY_OPT_SMALL); W = (8 * n + 3) // 4 * 4
+    sg = [[si(u, 24 + r) for u in range(W)] for r in range(16)]      # two rows of small cells: one 8x16 cell a letter
+    for k in range(n):                                # the cells' old letters out: their background values back
+        for half in (0, 8):
+            pat = any(sg[half + r][8 * k + x] == 14 for r in range(8) for x in range(8))
+            for r in range(half, half + 8):
+                for x in range(8):
+                    if sg[r][8 * k + x] in (1, 2, 3, 4, 5, 6): sg[r][8 * k + x] = 14 if pat else 0      # 6 would show as grey dots under the letters
+    for k, ch in enumerate(HY_OPT_SMALL):
+        c = cover(ch, 7, 11)
+        for y in range(11):
+            for x in range(7):
+                v = next((v for t, v in GREYS if c[y][x] >= t), 0)
+                if v: sg[y][8 * k + x] = v
+    rects.append((128, 24, sg, gfx_es.page_key(sp, 128, 128, 0, 0, 8, 256, 8)))
+    for r in og: print("".join(".123456789abcdef"[v] for v in r)[:120])
+    for r in sg: print("".join(".123456789abcdef"[v] for v in r)[:120])
 
 b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
 for x, y, g, (kx, ky, kw, kh, kwords) in rects:

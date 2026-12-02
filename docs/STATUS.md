@@ -362,6 +362,10 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   letters are drawn from a free system font (DejaVu Sans Mono: one 8 px cell a letter) by `wfm_py._synth_armenian`
   (16 px dialogue greys, 24 px outlined titles) and go into the `.tpatch` as literals (`"ownGlyphs": true`); the result
   depends on the font file installed. The wording is a draft that needs a native speaker.
+- Armenian options screens (`menus.options`, `optionsFont`, `cursorRects` of `hy_test`): capitals drawn from the free
+  font for the labels' font, and for the help lines' small font as 8x16 letters over two rows of its 8x8 cells (8x8
+  was unreadable; `"optionsFont"` makes those records 16 tall). That page shares its texels with another picture:
+  the rect keeps value 14 as background and the frames differ from before only inside the help lines.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
   Armenian has only the graphics drafts.

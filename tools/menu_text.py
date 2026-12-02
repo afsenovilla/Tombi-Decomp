@@ -23,6 +23,7 @@ Edits (the "menus" section of a *.tombipatch.json, keyed by file):
   "optionsSprites": {"<i>": [x, y]}         OPTIONS_MENU_SPRITES (0/1 = the (x) / (o) icons of the help lines)
   "buttonSprites":  {"<i>": [x, y]}         BUTTON_CONFIG_SPRITES (same first two entries on the controls screen)
   "adjustSprites":  {"<i>": [x, y]}         SCREEN_ADJUST_SPRITES (the two icons of the screen adjust help lines)
+  "optionsFont":    {"<glyph>": [u, v, w, h]} an OPTIONS_FONT record, the same way (a small 8x8 glyph may become 8x16)
   "titleFont":      {"<glyph>": [u, v, w, h]} a TITLE_FONT record: where the glyph is on the font's page and its size (the
                                             native port's new languages draw their letters on free space of the page)
   "optionsAfter":   {"<i>": "TEXT"}         an extra string stored right behind options string i, in no
@@ -209,6 +210,10 @@ def apply(data, spec):
                     d[p + j] = v
                 elif d[p + j] != v:
                     raise MenuError("title string %d: palette %d runs past its array into a different value" % (i, j))
+    for k, v in (spec.get("optionsFont") or {}).items():       # OPTIONS_FONT records {u v w h big}
+        if len(v) != 4 or not 0 <= int(k, 0) < L.font_o_n:
+            raise MenuError("optionsFont %s: [u, v, w, h] of a glyph 0..%d expected" % (k, L.font_o_n - 1))
+        d[L.font_o + 5 * int(k, 0):L.font_o + 5 * int(k, 0) + 4] = bytes(v)
     tf = spec.get("titleFont") or {}
     if tf:                                  # TITLE_FONT records {u v w h big}: found by its first two (space, '!')
         at = bytes(d).find(bytes([0, 32, 8, 16, 0, 8, 32, 8, 16, 0]))
