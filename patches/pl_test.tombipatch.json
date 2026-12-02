@@ -10,12 +10,16 @@
   "size": 492370032,
   "sha1": "ec50074b6fd98f611bae11e3de68d6e76ffdd6d4"
  },
+ "freeTitles": true,
  "glyphShift": {
   "16": {
    ",": 2
   }
  },
  "edits": {
+  "AREA00/CFNT999B.WFM": {
+   "3": "Stuletni{NL}\nmędrzec"
+  },
   "AREA00/MFNT000B.WFM": {
    "128": "{BOX 240 29}\n{VOICE 11 12288}{MOVE 0 0}{POSE 5}Hej, ty z różowymi włosami!{WAIT}{CLEAR}\n",
    "120": "{BOX 240 55}\n{VOICE 11 0}{MOVE 0 0}Nigdy cię tu wcześniej{NL}\nnie widziałem.{C04D}{WAIT}{CLEAR}\nKiedyś tu mieszkałem,{NL}\nale wiele się zmieniło.{C04D}{WAIT}{CLEAR}\nJeśli chcesz się czegoś{NL}\ndowiedzieć, idź do chatki{NL}\nna szczycie tego wzgórza.{C04D}{WAIT}{CLEAR}\nMieszka tam zwariowany{NL}\nstaruszek, ale powinien{NL}\nci pomóc.{C04D}{WAIT}{CLEAR}\nZanim pójdziesz, przeczytaj{NL}\nwszystkie tabliczki{NL}\npo drodze.{C04D}{WAIT}{CLEAR}\nMiejscowe biuro podróży{NL}\nzadbało o przydatne{NL}\nwskazówki dla gości.{C04D}{WAIT}{CLEAR}\nAby przeczytać tabliczkę,{NL}\nnaciśnij ⮉ na krzyżaku{NL}\ni przycisk □.{C04D}{WAIT}{CLEAR}\nA tak w ogóle, o co chodzi{NL}\nz tymi różowymi włosami?{C04D}{WAIT}{CLEAR}\nNieważne...{NL}\nNie chcę wiedzieć.{NL}\nNa razie!{WAIT}{CLEAR}\n",

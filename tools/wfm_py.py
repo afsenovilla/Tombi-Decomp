@@ -414,6 +414,8 @@ class GlyphPool:
         b = self.get(base, h, clut)
         if b is None:
             return None
+        if h == TITLE_HEIGHT:
+            return self._synth_polish_title(ch, b, base, mark, clut)
         wd = b.width
         row = lambda g, r: g.pixels()[r * wd:(r + 1) * wd]
         ink = lambda g: [r for r in range(h) if any(row(g, r))]
@@ -491,6 +493,98 @@ class GlyphPool:
             if not fits(R, dx):
                 return b
             out[mid] = shift(R, dx)
+        return _glyph_from_pixels(clut, h, wd, b.hand, [x for R in out for x in R], ch)
+
+    def _synth_polish_title(self, ch, b, base, mark, clut):
+        """The 24 px font of the event titles (outlined letters; 0 and 10 are both background): the same idea as
+        _synth_polish, every row a row of a disc glyph.  The marks: the acute of i-acute, the dot of i, the comma's
+        tail under the right foot (the letter raised and a row or two shorter, as the disc does for its c-cedilla),
+        the t's crossbar through l, its rows stepped to lean like the stroke."""
+        h, wd = TITLE_HEIGHT, b.width
+        BG = (0, 10)
+        row = lambda g, r: g.pixels()[r * wd:(r + 1) * wd]
+        cols = lambda R: [c for c, x in enumerate(R) if x not in BG]
+        ink = lambda g: [r for r in range(h) if cols(row(g, r))]
+        mid = lambda R: (min(cols(R)) + max(cols(R))) / 2.0
+        shift = lambda R, dx: [R[c - dx] if 0 <= c - dx < wd else 0 for c in range(wd)]
+        fits = lambda R, dx: all(0 <= c + dx < wd for c in cols(R))
+        blank = [0] * wd
+        body = [list(row(b, r)) for r in ink(b)]
+        top0 = ink(b)[0]
+
+        def squeeze(body, n):                       # n rows out: the ones most like the row above (a stem's repeats)
+            body = list(body)
+            for _ in range(n):
+                k = min(range(2, len(body) - 2), key=lambda i: (sum(a != c for a, c in zip(body[i], body[i - 1])), abs(i - len(body) // 2)))
+                del body[k]
+            return body
+
+        if mark in ("acute", "dot"):
+            src = self.get("\u00ed" if mark == "acute" else "i", h, clut)
+            if src is None or src.width != wd:
+                return b
+            si = ink(src)
+            if mark == "acute":
+                m = [r for r in si if all(q in si for q in range(si[0], r + 1))]          # up to the first empty row
+            else:                                                                      # the dot: down to the row that repeats its first
+                k = next((k for k in range(2, 8) if si[0] + k in si and row(src, si[0] + k) == row(src, si[0])), None)
+                m = list(range(si[0], si[0] + k + 1)) if k else []
+            if not m or len(m) > 6:
+                return b
+            n = len(m)
+            first = max(0, top0 - n - 1)             # a free row between mark and letter where the cell has it
+            body = squeeze(body, max(0, first + n - top0))
+            dx = int(round(sum(mid(R) for R in body) / len(body) - sum(mid(row(src, r)) for r in m) / n))
+            if mark == "acute" and base.islower():
+                dx += 1
+            out = [blank] * h
+            for k, r in enumerate(m):
+                if not fits(row(src, r), dx):
+                    return b
+                out[first + k] = shift(row(src, r), dx)
+            y = h - (h - 1 - ink(b)[-1]) - len(body)
+            for k, R in enumerate(body):
+                out[y + k] = R
+        elif mark == "ogonek":
+            comma = self.get(",", h, clut)
+            if comma is None or comma.width != wd:
+                return b
+            tail = [row(comma, r) for r in ink(comma)[-4:]]
+            end = h - len(tail)                       # the letter ends here, the tail fills the cell's last rows
+            y = max(1 if base.isupper() else 4, top0 - 2)
+            body = squeeze(body, max(0, y + len(body) - end))
+            y = end - len(body)
+            out = [blank] * h
+            for k, R in enumerate(body):
+                out[y + k] = R
+            foot = max(cols(body[-1]))
+            for k, R in enumerate(tail):
+                dx = foot - max(cols(tail[0]))
+                while not fits(R, dx) and dx > 0:
+                    dx -= 1
+                out[end + k] = shift(R, dx)
+        else:                                          # stroke
+            t = self.get("t", h, clut)
+            if t is None or t.width != wd:
+                return b
+            ti = ink(t)
+            wide = max(len(cols(row(t, r))) for r in ti)
+            bar = [r for r in ti if len(cols(row(t, r))) >= wide - 1]
+            bar = [r for r in bar if r - bar[0] < 6]
+            bi = ink(b)
+            y = bi[len(bi) // 2] - len(bar) // 2 - (2 if base.isupper() else 0)
+            st = lambda g, r: min(cols(row(g, r)))
+            dx = st(b, bi[len(bi) // 2]) - st(t, ti[0])
+            out = [list(row(b, r)) for r in range(h)]
+            for k, r in enumerate(bar):
+                lean = (1 if k < len(bar) // 2 else -1 if k > len(bar) // 2 else 0)
+                R = row(t, r)
+                d = dx + lean
+                while not fits(R, d) and d < 0:
+                    d += 1
+                if not fits(R, d):
+                    return b
+                out[y + k] = shift(R, d)
         return _glyph_from_pixels(clut, h, wd, b.hand, [x for R in out for x in R], ch)
 
     def _synth_colon(self, h, clut):

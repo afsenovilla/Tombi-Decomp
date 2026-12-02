@@ -173,8 +173,14 @@ class Glyphs:
             ink = R[nz[0]:nz[-1] + 1]
             hit = self.rows((prefer, w, h)).get(ink) if prefer is not None else None
             hit = hit or self.rows((None, w, h)).get(ink)
-            if not hit:
-                return None
+            if not hit:              # a disc row moved partly out of the cell (its background is not always 0)
+                sp = next(((si, o2, r, dx) for span, (si, o2, r, c0) in self.rows((None, w, h)).items()
+                           for dx in range(nz[0] - c0 - w, nz[0] - c0 + w + 1)
+                           if tuple(span[c - dx - c0] if 0 <= c - dx - c0 < len(span) and 0 <= c - dx < w else 0 for c in range(w)) == tuple(R)), None)
+                if sp is None:
+                    return None
+                spec.append(sp)
+                continue
             spec.append((hit[0], hit[1], hit[2], nz[0] - hit[3]))
         op = (2, w, h, spec)
         return op if render_glyph(self.sources, op) == new[o:o + (w * h + 1) // 2] else None
