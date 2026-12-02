@@ -96,6 +96,13 @@ discs, by frame/sample comparison, or by eye.
       The same two retail village rows (128,480 / 128,481) colour it cleanly (brown fur, pink or green cloth). Not
       identified.
     The colours are retail's, not this disc's: the original rows are not known.
+12. **Pig frames 29-31 have no animation script (2026-12-02).** The pig SPR table (`DATA000` kind 0x32, 175 frames
+    0..174, its own CLUT00 rows) has three front-facing poses, frames 29, 30, 31 (`TIM000` (320..463, 192..247)): one
+    leg raised, arms and ears spread. The pigs' script table in `TOMBA.EXE` is at `0x800133C8`, 68 scripts, frames up
+    to 174 (so table 0x32; 0x33 has 206 frames): run with the pitchfork 18-25 (3 ticks each, loop), raise it 26-27,
+    hold it upright 28, and so on. **No script uses 29, 30 or 31.** Code near the pig script starts
+    (`0x80071B48`..`0x80071F48`) stores 29/30/31 into an object field `+0xA8`, which looks like a timer / state, not
+    the frame; not checked. Most likely unused poses.
 
 ## Civilization top-down data (checked 2026-10-29)
 
