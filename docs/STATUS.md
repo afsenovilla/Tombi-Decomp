@@ -366,6 +366,11 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   font for the labels' font, and for the help lines' small font as 8x16 letters over two rows of its 8x8 cells (8x8
   was unreadable; `"optionsFont"` makes those records 16 tall). That page shares its texels with another picture:
   the rect keeps value 14 as background and the frames differ from before only inside the help lines.
+- Full translation of the dialogue text into both languages is in progress (asked 2026-12-02): `tools/lang_kit.py`
+  exports the unique English texts (1313 dialogue texts + 136 event titles; the 41 `*B.WFM` files repeat the rest) in
+  chunks with the improved Spanish text as context, checks a translated chunk with check_text_patch's rules and merges
+  the chunks into a patch's `edits`. Agents translate the chunks (a glossary per language first); the menus' texts
+  (item / event lists, memory card, pause) need their fonts' letters first and are not started.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
   Armenian has only the graphics drafts.

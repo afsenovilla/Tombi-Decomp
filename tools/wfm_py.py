@@ -599,8 +599,33 @@ class GlyphPool:
 
     def _synth_armenian(self, ch, h, clut):
         ref = self.get("a", h, clut)
-        if ref is None or h not in (16, TITLE_HEIGHT):
+        if ref is None or h not in (8, 16, TITLE_HEIGHT):
             return None
+        if h == 8:
+            # the 8 px font (item names, short notices): the cell is too small for the lowercase shapes, so both cases
+            # are the capital, 7 x 7 and solid
+            try:
+                from PIL import Image, ImageDraw, ImageFont
+                font = ImageFont.truetype(self.ARMENIAN_FONTS[0], 96)
+            except Exception:
+                return None
+            up = ch.upper() if len(ch.upper()) == 1 and 0x0531 <= ord(ch.upper()) <= 0x0556 else ch
+            x0, y0, x1, y1 = font.getbbox(up)
+            if x1 <= x0 or y1 <= y0:
+                return None
+            cy0, base = font.getbbox("\u0540")[1], font.getmetrics()[0]
+            letter = 0x0531 <= ord(up) <= 0x0556
+            top, bot = (cy0, base) if letter else (min(y0, cy0), max(y1, base))
+            im = Image.new("L", (x1 - x0, bot - top), 0)
+            ImageDraw.Draw(im).text((-x0, -top), up, font=font, fill=255)
+            wd = ref.width
+            sm = im.resize((7 if letter else max(2, min(7, int(round((x1 - x0) * 7.0 / (base - cy0))))), 7), Image.LANCZOS)
+            px = [0] * (wd * h)
+            for y in range(7):
+                for x in range(sm.width):
+                    if sm.getpixel((x, y)) >= 80 and x < wd:
+                        px[y * wd + x] = 1
+            return _glyph_from_pixels(clut, h, wd, ref.hand, px, ch)
         try:
             from PIL import Image, ImageDraw, ImageFont
             if h == 16:
