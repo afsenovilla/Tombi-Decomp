@@ -156,9 +156,13 @@ G.update({   # the letters the other PAL languages need
  'F': ([[(5.8, 0.2), (0.4, 0), (0, 4.6), (0.2, 9.8)], [(0.2, 4.8), (4.6, 4.6)]], 6, 10),      # the E without its bottom arm
  'K': ([[(0.2, 0), (0, 5), (0.2, 9.8)], [(6.2, 0), (0.6, 5.4)], [(2.4, 4.2), (6.6, 9.8)]], 7, 10),
 })
-G['J'] = ([[(2.4, 0.2), (6.4, 0), (6.4, 6.8), (5.2, 9.2), (3, 9.8), (0.8, 9), (0.2, 6.6)]], 7, 10)
+G['J'] = ([[(5.8, 0), (6, 7), (4.8, 9.2), (2.8, 9.9), (0.4, 8.6)]], 7, 10)                  # a stem and its hook, no top bar
+G['P2'] = ([[(0.2, 9.8), (0, 4.8), (0.2, 0), (5, 0.2), (7.2, 1.8), (7, 4.2), (5, 5.8), (0.4, 5.8)]], 8, 10)   # a P with a roomier bowl
+G['B2'] = ([[(0.2, 9.8), (0, 5), (0.2, 0), (4.6, 0.2), (6.4, 1.6), (6, 3.6), (4, 4.8), (0.4, 4.8)],
+            [(4, 4.8), (7, 5.8), (7.4, 8), (5.4, 9.8), (0.2, 9.8)]], 8, 10)                         # a B with two open bowls
+FULL = {'E', 'É', 'F', 'p', 'J', 'P2', 'B2'}        # drawn at full height (the others at 85 %)
 G['p'] = G['P']        # the P at full height (like E and F)
-ACCENTS = {'Ö': ('O', [[(0.9, 0.2), (1.6, 0.2)], [(5.6, 0.2), (6.3, 0.2)]]), 'É': ('E', [[(2.6, 1.4), (4.8, 0)]]), 'Ó': ('O', [[(3, 1.2), (5.2, -0.2)]]),
+ACCENTS = {'Ö': ('O', [[(0.9, 0.2), (1.6, 0.2)], [(5.6, 0.2), (6.3, 0.2)]]), 'É': ('E', [[(2.6, 1.4), (4.8, 0)]]), 'Ó': ('O', [[(2.6, 1.6), (5.4, -0.6)]]),
            'Ø': ('O', None)}
 
 
@@ -171,12 +175,12 @@ def glyph(ch):
         return st + [[(w + 1.2, -1.4), (-1.2, h + 1.4)]], int(w + .5), int(h + .5)
     if ch in 'ÖÓ':                               # a lower O (two lines must fit 32 px), its two dots well apart
         st = [[(x, y * .8) for x, y in pl] for pl in st]; h = h * .8
-    lift = 5.2 if ch == 'É' else 4.6            # the acute needs clear air over the E
+    lift = 5.2 if ch in 'ÉÓ' else 4.6            # the acute needs clear air over the E
     return [[(x, y + lift) for x, y in pl] for pl in st] + acc, w, h + lift
 
 
 def letter(ch, fam, seed, rot, dy, wid=3.7, flat=False):
-    st, w, h = glyph(ch); k = 1 if ch in 'EÉFp' else .85; st = [[(x, y*k) for x, y in pl] for pl in st]; h = round(h*k)
+    st, w, h = glyph(ch); k = 1 if ch in FULL else .85; st = [[(x, y*k) for x, y in pl] for pl in st]; h = round(h*k)
     return colour(render(st, w, h, rot, seed, wid, flat), fam, seed, dy)
 
 
