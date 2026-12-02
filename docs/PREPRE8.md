@@ -83,6 +83,20 @@ discs, by frame/sample comparison, or by eye.
     examinable rock (close-up of the plaque and a "?" over Tombi) is PrePre 9's: docs/CUT_CONTENT.md "PrePre Vol. 9: the
     "2" rock can be examined".
 
+11. **Texture sweep against PAL and JP retail (2026-12-02).** 8 x 8 texel blocks of every page-sized file, PAL + JP
+    retail as the reference (throw-away script). Besides items 1-7, three pieces had not been listed:
+    - **Old vitality ring** (`SYSTEM/SYS000.GAM` (0,88) 128x80): the HUD ring in eight steps numbered 8..1 (retail's
+      ring has fewer). Hyper Re-mix 12 (`TOMBA/SYSTEM/SYS000.GAM`) has the same art.
+    - **Robed old man** (`AREA00/TIM007.GAM` (8,0) 48x64, 4 bpp): full-body elder with a long black beard and a white
+      robe. No palette on this disc fits (the CLUT00 rows that keep it clean are single-hue ramps); retail AREA00
+      `CLUT01` rows 0 and 1 col 0 (CLUT (128,480) / (128,481), the village NPC rows) colour it cleanly: skin face,
+      black beard, white robe lined pink (480) or green (481). Probably an early villager / elder sprite.
+    - **Furry figure** (`AREA00/TIM010.GAM` (0,96) 64x72, the page of room 5, "house with pig sign"): a side-view
+      character with a pig- or bear-like face, a tunic and something like a cape or wing behind, plus a separate hand.
+      The same two retail village rows (128,480 / 128,481) colour it cleanly (brown fur, pink or green cloth). Not
+      identified.
+    The colours are retail's, not this disc's: the original rows are not known.
+
 ## Civilization top-down data (checked 2026-10-29)
 
 No trace. The disc has only `AREA00` (no AREA11/16/17/18 directories or names: the exe file table lists only the
