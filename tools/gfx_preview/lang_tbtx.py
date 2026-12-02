@@ -194,6 +194,65 @@ if LANG == 'hy':
     for r in og: print("".join(".123456789abcdef"[v] for v in r)[:120])
     for r in sg: print("".join(".123456789abcdef"[v] for v in r)[:120])
 
+# ---- the pause / Select menu letters: the strip of 8x16 cells at v 144 of HUD page 1 (SYSTEM/A10003.GAM at VRAM
+# (256,256)), all 32 cells, in the order of the patch's "pauseStrip" (tools/pause_text.py apply_strip).  Polish: each
+# letter from the strip of the first of the disc's nine languages that has it (their pages SYSTEM/A{n}0003.GAM), a
+# small z from the capital, W from the M turned over, the marks added.  Armenian: drawn from the free system font.
+import json as _json, area000 as _A
+from gfx_es import tryagain as _TA
+_pstrip = _json.load(open("patches/%s_test.tombipatch.json" % LANG, encoding="utf-8")).get("menus", {}).get("EXE/MAIN0.EXE", {}).get("pauseStrip")
+if _pstrip:
+    STRIPS9 = ["EGILMNPSY?adeimnopstuvx", "ACEFGHIMNOPQRSTUabeghijnortu?", "ABDEIJKLMNOPSU\xdcabdegijklnprstu?",
+               "ACEIMNOPRSUacdegi\x01lnoprstv?", "ADEGIJKLMNPRSTUVZabdeilnoprstuvw?", "ACEGILMNPRSUadegi\xedjlmnoprstuv\xbf?",
+               "ACEGIJMNPRSUa\xe3degimnoprstv?", "ABEHJKMNOPRSTUVYa\xe4bceijkmnorstuv?y", "ADEFHIJKL\x01NOPSTU\xc6abdefgijklnoprstu"]
+    UVTAB = [0x70b02, 0x70b02, 0x70b02, 0x70b02, 0x70b02, 0x70aea, 0x70b02, 0x70b02, 0x70b02]   # in EXE/MAINn.EXE: (u, v) of code 1..
+    _pages, _exes = {}, {}
+    def _cell9(n, k):
+        if n not in _pages:
+            _pages[n] = _A.read_resource("SYSTEM/A%d0003" % (n + 1), "data")
+            _exes[n] = open("data/EXE/MAIN%d.EXE" % n, "rb").read()
+        pg = _pages[n]; u, v = _exes[n][UVTAB[n] + 2 * k], _exes[n][UVTAB[n] + 2 * k + 1]
+        return [[(pg[(v + r) * 128 + ((u + c) >> 1)] >> (4 * ((u + c) & 1))) & 15 for c in range(8)] for r in range(16)]
+    def pick(ch):
+        for n, st in enumerate(STRIPS9):
+            if ch in st: return _cell9(n, st.index(ch))
+        return None
+    def p_small(cap):                     # a capital at the x-height (rows 6..13): three rows out
+        b = pick(cap); rows = [r for r in b if any(r)]; body = squeeze(rows, len(rows) - 8)
+        o = [[0] * 8 for _ in range(16)]
+        for k, r in enumerate(body): o[6 + k] = r
+        return o
+    def p_letter(ch):
+        g = pick(ch)
+        if g: return g
+        if ch == "W":                     # the M turned over
+            m = pick("M"); rows = [i for i, r in enumerate(m) if any(r)]
+            o = [[0] * 8 for _ in range(16)]
+            for k, i in enumerate(rows): o[rows[0] + k] = list(m[rows[-1] - k])
+            return o
+        if ch == "z": return p_small("Z")
+        if ch == "\u017a":                # z-acute: the acute of the Spanish i-acute over the small z
+            o = p_small("Z"); ia = pick("\xed")
+            for r in (3, 4): o[r] = [0] + list(ia[r][:7])
+            return o
+        if ch == "\u0119":                # e-ogonek: a tail under the e
+            o = [list(r) for r in pick("e")]
+            o[14][5], o[14][6], o[15][6], o[15][7] = 3, 1, 1, 4
+            return o
+        raise SystemExit("pause strip: no way to draw %r" % ch)
+    def p_drawn(ch):                      # Armenian: the font at 13 px, baseline on row 13, the strip's greys
+        from PIL import Image, ImageDraw, ImageFont
+        ft = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 13)
+        im = Image.new("L", (8, 18), 0); ImageDraw.Draw(im).text((0, -1), ch, font=ft, fill=255)
+        G = ((.45, 1), (.34, 3), (.26, 4), (.19, 5), (.12, 2))
+        return [[next((v for t, v in G if im.getpixel((x, y)) / 255.0 >= t), 0) for x in range(8)] for y in range(16)]
+    cells = [(p_drawn(c) if 0x0531 <= ord(c) <= 0x058F else p_letter(c)) for c in _pstrip]
+    cells += [[[0] * 8 for _ in range(16)]] * (32 - len(cells))
+    pgrid = [sum((c[r] for c in cells), []) for r in range(16)]
+    hud = _A.read_resource("SYSTEM/A10003", "data")
+    rects.append((256, 400, pgrid, _TA.key(hud)))
+    for r in pgrid: print("".join(".123456789abcdef"[v] for v in r)[:8 * len(_pstrip)])
+
 b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
 for x, y, g, (kx, ky, kw, kh, kwords) in rects:
     w = len(g[0]); words = [r[i] | r[i+1] << 4 | r[i+2] << 8 | r[i+3] << 12 for r in g for i in range(0, w, 4)]

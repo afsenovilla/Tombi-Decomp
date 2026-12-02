@@ -552,6 +552,48 @@ void port_tpatch_fix_links(void) {
 #else
 void port_tpatch_fix_links(void) {}
 #endif
+/* The pause / Select menu words of a language the disc lacks (--lang 0 + a patch + its --patch-tex pack, --gfx-loc).
+   They live in MAIN0's data, which is compiled into the port, so the patch's rebuilt EXE/MAIN0.EXE (tools/pause_text.py
+   apply_strip: the words written with the letters the pack draws into the strip's cells) never reaches the game by
+   itself: the four entry lists of drawPauseMenu take their x, y and strings from it here.  port_pause_strip then makes
+   drawPauseMenu take a glyph's place from its code (cell = code - 1, port/fixes.txt), as the strip has more letters
+   than MAIN0's 23-entry UV table. */
+int port_pause_strip;
+unsigned char *port_tpatch_named(const char *path, unsigned *size);
+#if PORT_VERSION_PAL
+void port_tpatch_install_pause(void) {
+    typedef struct {
+        short x, y;
+        unsigned char *s;
+    } Ent;
+    extern Ent D_8008037c[], D_8008039c[], D_800803bc[], D_800803dc[];
+    static const unsigned off[4] = { 0x70B7C, 0x70B9C, 0x70BBC, 0x70BDC };       /* file offsets: RAM - 0x8000F800 */
+    Ent *const list[4] = { D_8008037c, D_8008039c, D_800803bc, D_800803dc };
+    unsigned n = 0;
+    unsigned char *exe = port_tpatch_named("EXE/MAIN0.EXE", &n);
+    if (!exe) return;
+    if (n < 0x70C00) {
+        free(exe);
+        return;
+    }
+    for (int k = 0; k < 4; k++) {
+        const unsigned char *q = exe + off[k];
+        Ent *e = list[k];
+        for (; e->x != -1 && q + 8 <= exe + n; e++, q += 8) {
+            short x = (short)(q[0] | q[1] << 8), y = (short)(q[2] | q[3] << 8);
+            unsigned ptr = q[4] | q[5] << 8 | q[6] << 16 | (unsigned)q[7] << 24;
+            if (x == -1 || ptr < 0x8000F800u || ptr - 0x8000F800u >= n) break;
+            e->x = x;
+            e->y = y;
+            e->s = exe + (ptr - 0x8000F800u);            /* exe stays allocated: the lists point into it */
+        }
+    }
+    port_pause_strip = 1;
+    port_printf("[tpatch] pause / Select menu words from the patch's EXE/MAIN0.EXE\n");
+}
+#else
+void port_tpatch_install_pause(void) {}
+#endif
 /* a malloc'd copy of a patched file read by name (EXE/MAIN5.EXE...), else 0 */
 unsigned char *port_tpatch_named(const char *path, unsigned *size) {
     if (tp_busy) return 0;

@@ -17,6 +17,10 @@
   }
  },
  "menus": {
+  "EXE/MAIN0.EXE": {
+   "pauseStrip": "DalejWydźzgrctęTkNi?RZnSusMp",
+   "pause": {"Pause": "Dalej", "Exit Game": "Wyjdź z gry", "Load Game": "Wczytaj grę", "Yes    No": "Tak    Nie", "?": "?", "Item": "Rzeczy", "Event": "Zadania", "Status": "Status", "Map": "Mapa"}
+  },
   "SYSTEM/O0PTSUB0.BIN": {
    "options": {
     "0": "OPCJE", "1": "TEKST", "2": "D{102}WI{98}K", "3": "WIBRACJE", "4": "USTAW EKRAN", "5": "STEROWANIE",

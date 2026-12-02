@@ -1167,3 +1167,7 @@ src/o0ptsub0/titleDrawMenuCarousel.c | port_es_x1 + 8 : | port_es_x1 + port_es_g
 src/o0ptsub0/titleDrawMenuCarousel.c | port_es_x0 - 8 - | port_es_x0 - port_es_gap -
 # --gfx-loc: the titles of the options screens are centred on their own width too (the code's x fit the English ones)
 src/o0ptsub0/optionsDrawLabel.c | if (port_lang == 5 && y < 0x30 && (i == 0 || i == 4 || i == 5)) | extern int port_gfx_loc; if ((port_lang == 5 || port_gfx_loc) && y < 0x30 && (i == 0 || i == 4 || i == 5))
+# a new language's pause / Select menu (--gfx-loc, shims/tpatch.c port_tpatch_install_pause): its letters are drawn by
+# the --patch-tex pack over the whole strip (VRAM (256,400), 32 cells), a glyph's place comes from its code
+src/drawPauseMenu.c | sp->u0 = ((UV *)port_lang_item(PAUSE_MENU_SPRITE_UVS))[c].u; | { extern int port_pause_strip; extern int port_tex_patch_has(int, int); if (port_pause_strip && port_tex_patch_has(256, 400)) sp->u0 = (c - 1) * 8; else sp->u0 = ((UV *)port_lang_item(PAUSE_MENU_SPRITE_UVS))[c].u; }
+src/drawPauseMenu.c | sp->v0 = ((UV *)port_lang_item(PAUSE_MENU_SPRITE_UVS))[c].v; | { extern int port_pause_strip; if (port_pause_strip) sp->v0 = 144; else sp->v0 = ((UV *)port_lang_item(PAUSE_MENU_SPRITE_UVS))[c].v; }

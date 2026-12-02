@@ -9,6 +9,9 @@ cells (256 px), and it has no 'O' nor 'b', so the Spanish disc wrote "Elmto" for
 glyphs for --lang 5 from the strip itself (port/fixes.txt, drawPauseMenu): 0x20 'O' (the 'U' closed by its own bottom
 turned upside down) and 0x21 'b' (the 'd' mirrored).  They show garbage on a console: a patch that uses them is port only.
 
+A language the disc lacks runs in the native port over MAIN0 ("EXE/MAIN0.EXE"): "pauseStrip": "LETTERS" names the
+letters drawn into the strip's cells for it and "pause" must then give every entry (see apply_strip).
+
 Edits (the "menus" section of a *.tombipatch.json, key "EXE/MAIN5.EXE"):
   "pause": {"OLD": "NEW"}     every entry whose string is OLD gets NEW, rewritten in place: NEW must fit the room of OLD
                               (its bytes up to the next 4-byte boundary, which hold only zero padding); the entry's x
@@ -19,7 +22,7 @@ Edits (the "menus" section of a *.tombipatch.json, key "EXE/MAIN5.EXE"):
 import struct, sys
 
 # glyph codes of the strip of each executable (index = code; code 0 is the blank cell)
-STRIPS = {5: " ACEGILMNPRSUadegiíjlmnoprstuv¿?"}
+STRIPS = {0: " EGILMNPSY?adeimnopstuvx", 5: " ACEGILMNPRSUadegiíjlmnoprstuv¿?"}
 PORT_EXTRA = {5: {"O": 0x20, "b": 0x21}}     # drawn by the native port only (see above)
 
 
@@ -34,8 +37,8 @@ def _base(exe):
     return struct.unpack_from("<I", exe, 0x18)[0] - 0x800
 
 
-def encode(text, lang=5):
-    strip = STRIPS.get(lang)
+def encode(text, lang=5, strip=None):
+    strip = strip or STRIPS.get(lang)
     if strip is None:
         raise PauseError("no glyph strip known for MAIN%d" % lang)
     out = bytearray()
@@ -50,7 +53,7 @@ def encode(text, lang=5):
 
 
 def decode(b, lang=5):
-    strip = STRIPS[lang]
+    strip = STRIPS.get(lang) or STRIPS[5]
     rev = {v: k for k, v in PORT_EXTRA.get(lang, {}).items()}
     return "".join(strip[c] if c < len(strip) else rev.get(c, "{%02X}" % c) for c in b)
 
@@ -79,7 +82,55 @@ def entries(exe):
     return out
 
 
+def apply_strip(exe, spec, lang):
+    """A language the disc lacks (the native port, over MAIN0): "pauseStrip" names the letters the port draws into the
+    strip's cells (code = place + 1, up to 32; tools/gfx_preview/lang_tbtx.py makes the picture), and every string is
+    written with them.  The strings are repacked in their own pool one after another (no padding: a longer word takes
+    the room a shorter one leaves) and the entries' pointers rewritten; x keeps each text's centre."""
+    strip = " " + spec["pauseStrip"]
+    if len(strip) > 33:
+        raise PauseError("pauseStrip: %d letters, the strip has 32 cells" % (len(strip) - 1))
+    old_strip = STRIPS.get(lang)
+    if old_strip is None:
+        raise PauseError("no glyph strip known for MAIN%d" % lang)
+    d = bytearray(exe)
+    base = _base(exe)
+    ents = entries(exe)
+    strs = {}
+    for o, x, y, s in ents:
+        strs.setdefault(s, exe[s:exe.index(b"\xff", s)])
+    lo, hi = min(strs), max(s + ((len(b) + 1 + 3) & ~3) for s, b in strs.items())
+    words = dict(spec.get("pause") or {})
+    new, at, pool = {}, {}, bytearray()
+    for s in sorted(strs):
+        old = "".join(old_strip[c] if c < len(old_strip) else "?" for c in strs[s])
+        text = words.pop(old, None)
+        if text is None:
+            raise PauseError("pauseStrip: the entry %r has no translation in \"pause\"" % old)
+        new[s] = encode(text, lang, strip)
+        at[s] = lo + len(pool)
+        pool += new[s] + b"\xff"
+    if words:
+        raise PauseError("no pause menu entry reads %r" % sorted(words)[0])
+    if len(pool) > hi - lo:
+        raise PauseError("the pause menu texts need %d bytes, their pool holds %d" % (len(pool), hi - lo))
+    d[lo:hi] = pool.ljust(hi - lo, b"\0")
+    prev = None                                   # (offset, old x, new x, y, string) of the entry before, in file order
+    for o, x, y, s in ents:
+        if prev and prev[0] + 8 == o and prev[3] == y and x == prev[1] + 8 * len(strs[prev[4]]):
+            nx = prev[2] + 8 * len(new[prev[4]])                 # a mark right after a text ("Exit Game" + "?"): stays attached
+        elif b"\0\0" in strs[s]:
+            nx = x                                               # a row of choices ("Yes    No"): the cursor's places are fixed
+        else:
+            nx = x + 4 * (len(strs[s]) - len(new[s]))            # the text keeps its centre
+        struct.pack_into("<hhI", d, o, nx, y, base + at[s])
+        prev = (o, x, nx, y, s)
+    return bytes(d)
+
+
 def apply(exe, spec, lang=5):
+    if spec.get("pauseStrip"):
+        return apply_strip(exe, spec, lang)
     d = bytearray(exe)
     ents = entries(exe)
     for old, new in (spec.get("pause") or {}).items():

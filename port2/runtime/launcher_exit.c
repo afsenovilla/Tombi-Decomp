@@ -330,7 +330,11 @@ void *port_lx_pause_list(void *list) {
     static unsigned char txt[44];
     ENT *e = (ENT *)list;
     int n, a, b, len;
+    extern int port_pause_strip;
     ent_x0 = ent_x1 = 0;
+    /* a new language's own strip (shims/tpatch.c port_tpatch_install_pause): the codes below 0x40 are its letters, not
+       the English strip's, so the list stays as the patch wrote it (its first entry is the place for "continue") */
+    if (port_pause_strip) return list;
     for (n = 0; n < 6 && e[n].x != -1; n++) out[n] = e[n];
     if (n != 3 || !span(e, n, &a, &b)) return list;
     out[3] = e[3];
