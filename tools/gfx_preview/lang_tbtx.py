@@ -253,6 +253,70 @@ if _pstrip:
     rects.append((256, 400, pgrid, _TA.key(hud)))
     for r in pgrid: print("".join(".123456789abcdef"[v] for v in r)[:8 * len(_pstrip)])
 
+# ---- the sub-screens' list font: the 8x16 letters of the page at VRAM (128,0) (SYSTEM/A00401.000; rows v 64 capitals,
+# 80 small letters, 96 / 112 the accented ones, glyph = latin-1 + 140, + 74 from 0xC0).  The patch writes the new
+# letters with the glyphs of the cells they are drawn over ("listChars", tools/subscreen_text.py); LIST_CHARS below is
+# that table (print it with LIST=1).
+#   Polish: capitals over A-grave.., small ones over a-grave.. (cells 0..7 of rows 96 and 112), built from the font's
+#   own letters as the disc builds its O-acute.
+#   Armenian: its 38 capitals, 38 small letters and marks over rows 80, 96 and 112 (the small Latin letters go too).
+lp = open("data/SYSTEM/A00401.000", "rb").read()
+li = lambda u, v: (lp[v * 128 + (u >> 1)] >> (4 * (u & 1))) & 15
+lcell = lambda u, v: [[li(u + c, v + r) for c in range(8)] for r in range(16)]
+LIST_CHARS = {}
+if LANG == 'pl':
+    LCAP = lambda ch: lcell((ord(ch) - 0x40) * 8, 64)
+    LLOW = lambda ch: lcell((ord(ch) - 0x60) * 8, 80)
+    l_acute_c = lcell(152, 96)[3:5]                     # O-acute: its accent rows
+    l_acute_s = lcell(152, 112)[3:5]                    # o-acute's
+    l_dot = [[0] + r[:7] for r in lcell(72, 80)[3:5]]   # the i's dot
+    l_comma = [r for r in lcell(96, 48) if any(r)][:2]
+
+    def l_mark(b, mark, small):
+        rows = [r for r in b if any(r)]; top = next(i for i, r in enumerate(b) if any(r))
+        o = [[0] * 8 for _ in range(16)]
+        if small:                                       # the mark over the letter, which keeps its height
+            for k, r in enumerate(mark): o[top - 3 + k] = list(r)
+            for k, r in enumerate(rows): o[top + k] = r
+        else:                                           # a capital: the mark on its first rows, the letter shorter
+            body = squeeze(rows, len(mark))
+            for k, r in enumerate(mark): o[top + k] = list(r)
+            for k, r in enumerate(body): o[top + len(mark) + k] = r
+        return o
+
+    def l_tail(b):
+        o = [list(r) for r in b]; low = max(i for i, r in enumerate(o) if any(r))
+        foot = max(x for x in range(8) if o[low][x])
+        for k, r in enumerate(l_comma):
+            w = max(x for x in range(8) if r[x]); dx = min(foot - w + k, 7 - w)
+            for x in range(8):
+                if r[x] and 0 <= x + dx < 8 and low + 1 + k < 16: o[low + 1 + k][x + dx] = r[x]
+        return o
+
+    def l_stroke(b, small):
+        o = [list(r) for r in b]
+        for (x, y), v in ({(5, 6): 3, (4, 6): 1, (4, 7): 1, (2, 8): 1, (2, 9): 3} if small else {(4, 6): 3, (3, 6): 1, (3, 7): 1, (0, 8): 1, (0, 9): 3}).items(): o[y][x] = v
+        return o
+
+    caps = [l_tail(LCAP('A')), l_mark(LCAP('C'), l_acute_c, 0), l_tail(LCAP('E')), l_stroke(LCAP('L'), 0), l_mark(LCAP('N'), l_acute_c, 0),
+            l_mark(LCAP('S'), l_acute_c, 0), l_mark(LCAP('Z'), l_acute_c, 0), l_mark(LCAP('Z'), l_dot, 0)]
+    lows = [l_tail(LLOW('a')), l_mark(LLOW('c'), l_acute_s, 1), l_tail(LLOW('e')), l_stroke(LLOW('l'), 1), l_mark(LLOW('n'), l_acute_s, 1),
+            l_mark(LLOW('s'), l_acute_s, 1), l_mark(LLOW('z'), l_acute_s, 1), l_mark(LLOW('z'), l_dot, 1)]
+    lg = [sum((L[r] for L in caps), []) for r in range(16)] + [sum((L[r] for L in lows), []) for r in range(16)]
+    rects.append((128, 96, lg, gfx_es.page_key(lp, 128, 128, 0, 0, 64, 256, 16)))
+    for k, ch in enumerate("ĄĆĘŁŃŚŹŻ"): LIST_CHARS[ch] = 266 + k
+    for k, ch in enumerate("ąćęłńśźż"): LIST_CHARS[ch] = 298 + k
+elif LANG == 'hy':
+    HY_ALL = [chr(c) for c in range(0x0531, 0x0557)] + [chr(c) for c in range(0x0561, 0x0587)] + ["\u0587", "\u0589", "\u055d", "\u055e", "\u055c"]
+    lcells = [p_drawn(c) for c in HY_ALL] + [[[0] * 8 for _ in range(16)]] * (96 - len(HY_ALL))
+    lg = []
+    for row in range(3):
+        lg += [sum((lcells[row * 32 + k][r] for k in range(32)), []) for r in range(16)]
+    rects.append((128, 80, lg, gfx_es.page_key(lp, 128, 128, 0, 0, 64, 256, 16)))
+    for k, ch in enumerate(HY_ALL): LIST_CHARS[ch] = (236, 266, 298)[k // 32] + k % 32
+if os.environ.get("LIST"):
+    print(_json.dumps(LIST_CHARS, ensure_ascii=False))
+
 b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
 for x, y, g, (kx, ky, kw, kh, kwords) in rects:
     w = len(g[0]); words = [r[i] | r[i+1] << 4 | r[i+2] << 8 | r[i+3] << 12 for r in g for i in range(0, w, 4)]

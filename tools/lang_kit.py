@@ -14,6 +14,8 @@ ones.
   lang_kit.py merge PATCH TRANSLATED.json... writes the texts into PATCH's "edits" (every copy of each text), the rest
                                              of the patch untouched
   lang_kit.py left PATCH                     how many unique texts PATCH does not translate yet
+  lang_kit.py lists PATCH [--extra E.json] [--chars JSON] [--left OUT.json]
+                                             fills the sub-screen lists' names of PATCH's "menus" (see cmd_lists)
 
 The id of a text is the sha1 of its English text (12 hex digits), so chunks stay valid when the kit changes.
 """
@@ -155,6 +157,76 @@ def cmd_merge(a):
     print("%d texts merged, %d entries in %d files" % (n, sum(len(v) for v in edits.values()), len(edits)))
 
 
+def _menus_span(s):
+    """(start, end) of the value of "menus" in the patch text s"""
+    a0 = s.index('"menus"')
+    b0 = s.index("{", a0)
+    depth, i, instr = 0, b0, False
+    while True:
+        c = s[i]
+        if instr:
+            if c == "\\":
+                i += 1
+            elif c == '"':
+                instr = False
+        elif c == '"':
+            instr = True
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return b0, i + 1
+        i += 1
+
+
+def cmd_lists(a):
+    """The sub-screen lists' names (SYSTEM/D0SPSUB*.BIN) from what the patch already translates: an event name is its
+    title (CFNT999B), an item name the item's own dialogue entry; EXTRA.json gives the others ({"English": "text"})."""
+    import subscreen_text as SS
+    proj = project()
+    s = open(a.patch, encoding="utf-8").read()
+    patch = json.loads(s)
+    edits = patch["edits"]
+    flat = lambda t: re.sub(r"\{NL\}\n?", " ", t).strip()
+    titles, items = {}, {}
+    for k, t, uses in english(proj):
+        p, i = uses[0]
+        tr = edits.get(p, {}).get(str(i))
+        if tr is None:
+            continue
+        if is_title(p):
+            titles[flat(t)] = flat(tr)
+        else:
+            m, n = re.fullmatch(r"\{BOX \d+ \d+\}\n(.*)\{NL\}\n", t, re.S), re.fullmatch(r"\{BOX \d+ \d+\}\n(.*)\{NL\}\n", tr, re.S)
+            if m and n and "{" not in m.group(1):
+                items[m.group(1).strip()] = n.group(1).strip()
+    extra = json.load(open(a.extra, encoding="utf-8")) if a.extra else {}
+    chars = json.loads(a.chars) if a.chars else {}
+    menus = patch.get("menus") or {}
+    left = set()
+    for f in ("SYSTEM/D0SPSUB.BIN", "SYSTEM/D0SPSUB3.BIN"):       # D0SPSUB2 (memory card screen) keeps its few names in place
+        data = proj.src.read_any(f)
+        strs = sorted({t for o, t in SS.dump(data)})
+        ev = {x: titles[x] for x in strs if x in titles and titles[x] != x}
+        it = {x: (extra.get(x) or items.get(x)) for x in strs if (x in extra or x in items) and (extra.get(x) or items.get(x)) != x}
+        left |= {x for x in strs if x.strip() and x not in titles and x not in items and x not in extra}
+        spec = dict(menus.get(f) or {})
+        if chars:
+            spec["listChars"] = chars
+        if ev and not f.endswith("SUB2.BIN"):
+            spec["eventNames"] = ev
+        if it:
+            spec["itemNames"] = it
+        menus[f] = spec
+    b0, b1 = _menus_span(s)
+    body = "{\n" + ",\n".join("  %s: {\n%s\n  }" % (json.dumps(f), ",\n".join("   %s: %s" % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in spec.items())) for f, spec in menus.items()) + "\n }"
+    open(a.patch, "w", encoding="utf-8").write(s[:b0] + body + s[b1:])
+    print("%d list texts without a translation yet" % len(left))
+    if a.left:
+        json.dump({x: "" for x in sorted(left)}, open(a.left, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 def cmd_left(a):
     proj = project()
     edits = json.load(open(a.patch, encoding="utf-8")).get("edits") or {}
@@ -171,8 +243,9 @@ def main():
     c = sub.add_parser("check"); c.add_argument("patch"); c.add_argument("translated")
     m = sub.add_parser("merge"); m.add_argument("patch"); m.add_argument("translated", nargs="+")
     l = sub.add_parser("left"); l.add_argument("patch")
+    ls = sub.add_parser("lists"); ls.add_argument("patch"); ls.add_argument("--extra"); ls.add_argument("--chars"); ls.add_argument("--left")
     a = ap.parse_args()
-    return {"export": cmd_export, "check": cmd_check, "merge": cmd_merge, "left": cmd_left}[a.cmd](a)
+    return {"export": cmd_export, "check": cmd_check, "merge": cmd_merge, "left": cmd_left, "lists": cmd_lists}[a.cmd](a)
 
 
 if __name__ == "__main__":

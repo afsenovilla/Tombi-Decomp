@@ -586,6 +586,7 @@ class Project:
                 continue
             mod = MC if re.search(r"D\dSPSUB2\.BIN$", path, re.I) else SS if re.search(r"D\dSPSUB3?\.BIN$", path, re.I) else MT
             spec = dict(spec)
+            SS.CHARS = dict(spec.pop("listChars", None) or {})
             names = spec.pop("itemNames", None)
             events = spec.pop("eventNames", None)
             places = spec.pop("placeNames", None)

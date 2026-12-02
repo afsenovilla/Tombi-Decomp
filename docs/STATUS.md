@@ -377,8 +377,18 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 - Port fix found on the way: MAIN0's file table is compiled in, so with `--lang 0` a patched file bigger than its
   original sectors was read cut (event titles stored past the cut drew as glyph 0). `port_tpatch_fix_links`
   (shims/tpatch.c) makes the table follow the rebuilt files' place and size.
-- Not translated yet: the menus' texts (item / event lists and descriptions, memory card, pause, Select menu): their
-  fonts have no Polish / Armenian letters. The 8 px dialogue font shows Armenian in capitals only.
+- Menus of the two languages (2026-12-02), all through `--gfx-loc` + the pack of `tools/gfx_preview/lang_tbtx.py`:
+  * pause / Select menu: the words in `menus."EXE/MAIN0.EXE"` (`pauseStrip` + `pause`, tools/pause_text.py
+    apply_strip); the pack draws the letters over the strip, the port installs the lists from the patch's rebuilt
+    EXE/MAIN0.EXE at start (shims/tpatch.c port_tpatch_install_pause) and takes glyph places from the codes;
+  * sub-screen lists (item / event / place names of SYSTEM/D0SPSUB.BIN and D0SPSUB3.BIN): `lang_kit.py lists` fills
+    them from the titles and item entries the patch already translates plus `patches/lang/<lang>_list_names.json`
+    (88 names); the letters go over cells of the list font (`listChars`; Armenian also takes the small Latin
+    letters' row). Six place names were shortened to fit pools that cannot be repacked.
+  Seen in game (headless): both menus, the item and event lists with the first entries.
+- Not done yet: the event / item descriptions (the overlays' WFM3 banks), the Select screen's plank and leaf labels
+  (graphics; drafts in tools/gfx_preview/menu.py), the memory card screen, the map's place popups. The 8 px dialogue
+  font shows Armenian in capitals only.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
   Armenian has only the graphics drafts.

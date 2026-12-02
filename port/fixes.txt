@@ -1171,3 +1171,8 @@ src/o0ptsub0/optionsDrawLabel.c | if (port_lang == 5 && y < 0x30 && (i == 0 || i
 # the --patch-tex pack over the whole strip (VRAM (256,400), 32 cells), a glyph's place comes from its code
 src/drawPauseMenu.c | sp->u0 = ((UV *)port_lang_item(PAUSE_MENU_SPRITE_UVS))[c].u; | { extern int port_pause_strip; extern int port_tex_patch_has(int, int); if (port_pause_strip && port_tex_patch_has(256, 400)) sp->u0 = (c - 1) * 8; else sp->u0 = ((UV *)port_lang_item(PAUSE_MENU_SPRITE_UVS))[c].u; }
 src/drawPauseMenu.c | sp->v0 = ((UV *)port_lang_item(PAUSE_MENU_SPRITE_UVS))[c].v; | { extern int port_pause_strip; if (port_pause_strip) sp->v0 = 144; else sp->v0 = ((UV *)port_lang_item(PAUSE_MENU_SPRITE_UVS))[c].v; }
+# a new language's letters in the sub-screens' list font (the 8x16 font of the page at VRAM (128,0): the --patch-tex
+# pack draws them over the accented letters' cells, from (128,96), or from (128,80) when it also takes the small
+# Latin letters'): asked for while a sub-screen draws its strings, so the rect stays in VRAM
+src/d0spsub/subScreenDrawString.c |     str = SUBSCREEN_DRAW_STR; |     { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); if (port_gfx_loc) { port_tex_patch_has(128, 96); port_tex_patch_has(128, 80); } } str = SUBSCREEN_DRAW_STR;
+src/d0spsub3/subScreenDrawString.c |     str = SUBSCREEN_DRAW_STR; |     { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); if (port_gfx_loc) { port_tex_patch_has(128, 96); port_tex_patch_has(128, 80); } } str = SUBSCREEN_DRAW_STR;

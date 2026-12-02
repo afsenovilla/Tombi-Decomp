@@ -27,6 +27,9 @@ Edits (the "menus" section of a *.tombipatch.json, key "itemNames" under each of
                                   {WAIT}{CLEAR}); letters the bank lacks are borrowed from the disc's 16 px fonts. The bank
                                   is rewritten in its own room (it cannot grow: the list strings follow it)
 
+  "listChars": {"CHAR": glyph}    letters the list font lacks: the glyph id each is written with (the native port draws
+                                  them over those glyphs' cells for a new language)
+
   Glyphs above latin-1 + 74: "¡" 332, "ª" 333, "¿" 337 (the list font has them; "¿Qué es esto?").
 
   subscreen_text.py dump FILE.BIN      prints the strings
@@ -46,12 +49,18 @@ def _glyph_ch(x):
     return "\n" if x == -3 else EXTRA_CH[x] if x in EXTRA_CH else chr(x - 140) if x < 267 else chr(x - 74)   # 267: Á (not DEL)
 
 
+CHARS = {}     # a patch's own letters -> glyph id ("listChars" of the file's spec: a language the disc lacks draws them
+               # over cells of the list font's page, tools/gfx_preview/lang_tbtx.py; set by text_core while it applies)
+
+
 def encode(text):
     out = []
     for c in text:
         o = ord(c)
         if c == "\n":
             out.append(-3)  # in-string line break
+        elif c in CHARS:
+            out.append(CHARS[c])
         elif c in EXTRA:
             out.append(EXTRA[c])
         elif 32 <= o < 0x80:
