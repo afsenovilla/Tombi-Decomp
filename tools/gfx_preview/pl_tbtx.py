@@ -1,16 +1,88 @@
-import sys, struct, os
+"""A --patch-tex pack (TBTK) with the Polish drafts for the port, to try them in the game (--gfx-loc):
+  * the loading word (newlangs.py) at the NOW LOADING page;
+  * the capitals the title font lacks, over cells the Polish texts do not use (A-grave ... C-cedilla, glyphs 96..103
+    of SYSTEM/OnPTSUB0's TITLE_FONT, written "{96}" ... in the patch's title strings): each is built from the font's
+    own letters (the acute of O-acute, the dot of i, a tail under the right foot, a stroke across the L).
+
+  python3 tools/gfx_preview/pl_tbtx.py SCRATCH OUT.tbtx      (from the repository root; SCRATCH as newlangs.py)
+"""
+import sys, struct
 S = sys.argv[1]; out = sys.argv[2]
 sys.path.insert(0, "tools"); sys.path.insert(0, "tools/gfx_preview")
 import newlangs as N, gfx_es
 from gfx_es import cargando as C
+
+rects = []
+
+# ---- the loading word
 g = N.loading(N.LANGS['pl']['loading'])
 xs = [x for r in g for x, v in enumerate(r) if v]; ys = [y for y, r in enumerate(g) if any(r)]
 x0, y0 = min(xs), min(ys); w = (max(xs) - x0 + 1 + 3) // 4 * 4; h = max(ys) - y0 + 1
 g = [[r[x0 + x] if x0 + x < len(r) else 0 for x in range(w)] for r in g[y0:y0 + h]]
-words = [r[x] | r[x+1] << 4 | r[x+2] << 8 | r[x+3] << 12 for r in g for x in range(0, w, 4)]
 raw = open("data/SYSTEM/A00900.000", "rb").read()
-kx, ky, kw, kh, kwords = C.key(raw)
-b = bytearray(b"TBTK" + struct.pack("<I", 1))
-b += struct.pack("<8HI", C.VRAM_X, C.VRAM_Y, w // 4, h, kx, ky, kw, kh, gfx_es.fnv1a(struct.pack("<%dH" % len(kwords), *kwords)))
-b += struct.pack("<%dH" % len(words), *words)
-open(out, "wb").write(b); print(w, h)
+rects.append((C.VRAM_X, C.VRAM_Y, g, C.key(raw)))
+
+# ---- the title font (SYSTEM/A00204.000: 256x256 4bpp at VRAM (384,0); cells of 8x16)
+TITLE_X, TITLE_V = 384, 80
+page = open("data/SYSTEM/A00204.000", "rb").read()
+idx = lambda u, v: (page[v * 128 + (u >> 1)] >> (4 * (u & 1))) & 15
+cell = lambda u, v: [[idx(u + c, v + r) for c in range(8)] for r in range(16)]
+LAT = lambda ch: ((ord(ch) - 0x40) * 8, 48)          # '@' is the first cell of the capitals' row
+FILL = (1, 2, 3, 4, 5)
+
+def squeeze(body, n):                               # n rows out: the ones most like the row above
+    body = [list(r) for r in body]
+    for _ in range(n):
+        k = min(range(2, len(body) - 2), key=lambda i: (sum(a != c for a, c in zip(body[i], body[i-1])), abs(i - len(body) // 2)))
+        del body[k]
+    return body
+
+def with_mark(base, mark):                          # the mark's rows on top, the letter a row or two shorter under it
+    b = cell(*LAT(base)); rows = [r for r in b if any(r)]
+    top = next(i for i, r in enumerate(b) if any(r)); end = top + len(rows)
+    n = len(mark)
+    body = squeeze(rows, max(0, n - top))
+    o = [[0] * 8 for _ in range(16)]
+    for k, r in enumerate(mark): o[end - len(body) - n + k] = list(r)
+    for k, r in enumerate(body): o[end - len(body) + k] = r
+    return o
+
+def paint(o, pts):                                  # fill pixels with their rim
+    for x, y in pts:
+        if 0 <= x < 8 and 0 <= y < 16: o[y][x] = 1
+    for x, y in pts:
+        for dx, dy in ((-1, 0), (0, -1), (1, 0), (0, 1)):
+            a, c = x + dx, y + dy
+            if 0 <= a < 8 and 0 <= c < 16 and o[c][a] not in FILL: o[c][a] = 15
+    return o
+
+oa = cell(152, 80); acute = [r for r in oa if any(r)][:3]                 # O-acute: its first three rows are the accent
+ic = cell(72, 64); irows = [r for r in ic if any(r)]
+dot = [[0] + r[:7] for r in (irows[0], irows[1], irows[3])]              # the i's dot, a row shorter, centred
+
+def tail(base):                                     # a small hook under the right foot
+    b = cell(*LAT(base)); rows = [r for r in b if any(r)]
+    top = next(i for i, r in enumerate(b) if any(r))
+    body = squeeze(rows, 1)
+    o = [[0] * 8 for _ in range(16)]
+    for k, r in enumerate(body): o[top + k] = r
+    y = top + len(body) - 1                          # the foot's rim row
+    fx = max(x for x in range(8) if o[y - 1][x] in FILL)
+    return paint(o, [(fx, y), (fx - 1, y + 1), (fx, y + 1)])
+
+def stroke():
+    o = cell(*LAT('L'))
+    return paint(o, [(3, 8), (4, 7), (5, 6), (0, 9)])
+
+LETTERS = [tail('A'), with_mark('C', acute), tail('E'), stroke(), with_mark('N', acute), with_mark('S', acute),
+           with_mark('Z', acute), with_mark('Z', dot)]
+tg = [sum((L[r] for L in LETTERS), []) for r in range(16)]
+rects.append((TITLE_X, TITLE_V, tg, gfx_es.page_key(page, 128, TITLE_X, 0, 0, 48, 256, 16)))
+
+b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
+for x, y, g, (kx, ky, kw, kh, kwords) in rects:
+    w = len(g[0]); words = [r[i] | r[i+1] << 4 | r[i+2] << 8 | r[i+3] << 12 for r in g for i in range(0, w, 4)]
+    b += struct.pack("<8HI", x, y, w // 4, len(g), kx, ky, kw, kh, gfx_es.fnv1a(struct.pack("<%dH" % len(kwords), *kwords)))
+    b += struct.pack("<%dH" % len(words), *words)
+open(out, "wb").write(b)
+for r in tg: print("".join(".123456789abcdef"[v] for v in r))

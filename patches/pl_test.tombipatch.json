@@ -16,6 +16,14 @@
    ",": 2
   }
  },
+ "menus": {
+  "SYSTEM/O0PTSUB0.BIN": {
+   "title": {
+    "0": {"text": "WCI{101}NIJ [START] lub {176}", "pal": [2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0]},
+    "2": {"text": "   NOWA GRA     WCZYTAJ GR{98}       OPCJE", "pal": [4, 4, 4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6, 6, 6, 6, 6]}
+   }
+  }
+ },
  "edits": {
   "AREA00/CFNT999B.WFM": {
    "3": "Stuletni{NL}\nmędrzec"
