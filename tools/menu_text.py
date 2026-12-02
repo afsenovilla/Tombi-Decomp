@@ -23,6 +23,8 @@ Edits (the "menus" section of a *.tombipatch.json, keyed by file):
   "optionsSprites": {"<i>": [x, y]}         OPTIONS_MENU_SPRITES (0/1 = the (x) / (o) icons of the help lines)
   "buttonSprites":  {"<i>": [x, y]}         BUTTON_CONFIG_SPRITES (same first two entries on the controls screen)
   "adjustSprites":  {"<i>": [x, y]}         SCREEN_ADJUST_SPRITES (the two icons of the screen adjust help lines)
+  "titleFont":      {"<glyph>": [u, v, w, h]} a TITLE_FONT record: where the glyph is on the font's page and its size (the
+                                            native port's new languages draw their letters on free space of the page)
   "optionsAfter":   {"<i>": "TEXT"}         an extra string stored right behind options string i, in no
                                             table: --lang 5 of the native port draws it as the controls screen title
 Positions given in the code (x of each label) are not data: the native port moves those through port/fixes.txt.
@@ -207,6 +209,15 @@ def apply(data, spec):
                     d[p + j] = v
                 elif d[p + j] != v:
                     raise MenuError("title string %d: palette %d runs past its array into a different value" % (i, j))
+    tf = spec.get("titleFont") or {}
+    if tf:                                  # TITLE_FONT records {u v w h big}: found by its first two (space, '!')
+        at = bytes(d).find(bytes([0, 32, 8, 16, 0, 8, 32, 8, 16, 0]))
+        if at < 0:
+            raise MenuError("titleFont: TITLE_FONT not found")
+        for k, v in tf.items():
+            if len(v) != 4 or not 0 <= int(k, 0) < 179:
+                raise MenuError("titleFont %s: [u, v, w, h] of a glyph 0..178 expected" % k)
+            d[at + 5 * int(k, 0):at + 5 * int(k, 0) + 4] = bytes(v)
     for key, at, n in (("cursorRects", L.ts + TS_TO_RECTS, 4), ("optionsSprites", L.ts + TS_TO_OPT_SPRITES, 2),
                        ("buttonSprites", L.ts + TS_TO_BTN_SPRITES, 2), ("adjustSprites", L.ts + TS_TO_ADJ_SPRITES, 2)):
         size = 8 if n == 4 else 16

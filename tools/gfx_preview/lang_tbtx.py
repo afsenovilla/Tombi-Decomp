@@ -50,11 +50,11 @@ def with_mark(base, mark):                          # the mark's rows on top, th
 
 def paint(o, pts, diag=False):                                  # fill pixels with their rim
     for x, y in pts:
-        if 0 <= x < 8 and 0 <= y < 16: o[y][x] = 1
+        if 0 <= x < len(o[0]) and 0 <= y < 16: o[y][x] = 1
     for x, y in pts:
         for dx, dy in ((-1, 0), (0, -1), (1, 0), (0, 1)) + (((-1, -1), (1, -1), (-1, 1), (1, 1)) if diag else ()):
             a, c = x + dx, y + dy
-            if 0 <= a < 8 and 0 <= c < 16 and o[c][a] not in FILL: o[c][a] = 15
+            if 0 <= a < len(o[0]) and 0 <= c < 16 and o[c][a] not in FILL: o[c][a] = 15
     return o
 
 oa = cell(152, 80); acute = [r for r in oa if any(r)][:3]                 # O-acute: its first three rows are the accent
@@ -77,15 +77,20 @@ def stroke():
 
 HY_CAPS = "ՍԵՂՄՔԿԱՆՈՐԽԲՌԼԸՏ"          # glyphs 96..111: the letters of the title screen's texts
 
-def drawn(ch):                                      # a capital from the system font: 6 x 11 of fill inside the rim
+import os
+HY_STYLE = os.environ.get("HY_STYLE", "A")         # A 6x11 bold, B 6x13 bold (8 px cells); C 10x11 regular, D 10x11 bold (12 px cells)
+HY_W, HY_H, HY_BOLD = {"A": (6, 11, 1), "B": (6, 13, 1), "C": (10, 11, 0), "D": (10, 11, 1)}[HY_STYLE]
+CELL = 8 if HY_W == 6 else 12
+
+def drawn(ch):                                      # a capital from the system font: HY_W x HY_H of fill inside the rim
     from PIL import Image, ImageDraw, ImageFont
-    ft = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 96)
+    ft = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono%s.ttf" % ("-Bold" if HY_BOLD else ""), 96)
     x0, y0, x1, y1 = ft.getbbox(ch); cy0 = ft.getbbox("Հ")[1]; base = ft.getmetrics()[0]
     im = Image.new("L", (x1 - x0, base - cy0), 0)
     ImageDraw.Draw(im).text((-x0, -cy0), ch, font=ft, fill=255)
-    sm = im.resize((6, 11), Image.LANCZOS).load()
-    o = [[0] * 8 for _ in range(16)]
-    return paint(o, [(1 + x, 3 + y) for y in range(11) for x in range(6) if sm[x, y] >= 100], diag=True)
+    sm = im.resize((HY_W, HY_H), Image.LANCZOS).load()
+    o = [[0] * CELL for _ in range(16)]
+    return paint(o, [(1 + x, 14 - HY_H + y) for y in range(HY_H) for x in range(HY_W) if sm[x, y] >= (100 if HY_BOLD else 70)], diag=True)
 
 if LANG == 'pl':
     LETTERS = [tail('A'), with_mark('C', acute), tail('E'), stroke(), with_mark('N', acute), with_mark('S', acute),
@@ -93,7 +98,10 @@ if LANG == 'pl':
 else:
     LETTERS = [drawn(c) for c in HY_CAPS]
 tg = [sum((L[r] for L in LETTERS), []) for r in range(16)]
-rects.append((TITLE_X, TITLE_V, tg, gfx_es.page_key(page, 128, TITLE_X, 0, 0, 48, 256, 16)))
+if LANG == 'hy' and CELL == 12:      # wide letters: free space of the page (u 48.., v 128), their records in the patch (titleFont)
+    rects.append((TITLE_X + 12, 128, tg, gfx_es.page_key(page, 128, TITLE_X, 0, 0, 48, 256, 16)))
+else:
+    rects.append((TITLE_X, TITLE_V, tg, gfx_es.page_key(page, 128, TITLE_X, 0, 0, 48, 256, 16)))
 
 b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
 for x, y, g, (kx, ky, kw, kh, kwords) in rects:
