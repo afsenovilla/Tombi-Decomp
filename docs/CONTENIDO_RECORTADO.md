@@ -683,6 +683,23 @@ de las rocas (o sumados/combinados; los cinco conocidos suman 223) dan las baldo
 cada roca elige uno de los diez símbolos. Los valores conocidos 2, 5, 18, 59, 139 no forman una serie evidente y, con
 una roca perdida, la respuesta buscada no se puede recuperar.
 
+### Submenú: los iconos sin uso del "cuerpo de Tombi" (fotogramas 4-6 del banco) y su paleta japonesa (2026-12-02)
+
+`SYSTEM/A10301.000` (página del submenú en (64, 0)) tiene, junto a las tres caras de estado, un icono de 24x24 del
+cuerpo de Tombi (torso, pantalones con cinturón, piernas) en un recuadro: el fotograma 4 del banco de sprites del
+submenú (PAL `AREA19/A103.GAM`, JP / beta 980203 `AREA19/A003.GAM`), u 32 v 8, con los fotogramas 5 (u 104) y 6 (u 128)
+al lado, los tres con la fila de CLUT 481 del banco (las caras, fotogramas 7/8/9, usan la 482).
+
+- **Nunca se dibuja.** PAL: la página Status dibuja `m->p54[...]` = fotogramas 7, 9, 8 (D0SPSUB `0x800FE8D8`); `m->p50`
+  apunta a la misma tabla y ninguna otra tabla del submenú (iconos de eventos, pestañas, dígitos) tiene los fotogramas
+  4-6. JP: el inicio del menú (`func_800F0AC0`, DSPSUB en 0x800E9AF8) pone en `p50` (`D_800A6170`) su propia tabla
+  **4, 6, 5** (`D_80104308`), pero nada en DSPSUB / DSPSUB2 / DSPSUB3 (C o asm) lee `D_800A6170`: tampoco se usa en JP.
+- **La paleta solo sobrevive en el disco japonés.** `SYSTEM/DSPCLUT.TIM` (48 x 32 en (288, 480)) fila 481 col 288: JP
+  `0000 6F7B 0421 7D00 7F60 0160 7E00 001B 000E 7FFF 55A4 4515 0171 01C0 2A3A 4F3F` (hermana de la fila 482 de las
+  caras) pinta el icono como se diseñó: torso y piernas en color piel, pantalones verdes, recuadro azul. PAL y la beta
+  980203 usan esa fila para otra cosa (marrones) y el icono sale mal. El resto de filas de DSPCLUT comprobadas (482,
+  489, columnas 304 / 320) son idénticas en los tres discos.
+
 ## PrePre Vol. 9: animaciones de Tombi que retail no tiene (2026-11-10)
 
 Ver la sección "PrePre Vol. 9 (PCPX-96093): Tombi animations and art retail does not have" de [CUT_CONTENT.md](CUT_CONTENT.md) (la documentación nueva se escribe en inglés).

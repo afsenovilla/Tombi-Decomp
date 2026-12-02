@@ -1104,6 +1104,23 @@ identification; the frames are retouched / on another page there, so the block m
 retail JP); the feather, the Evil Pig trident and the logs (sampled, or in retail JP). JP AREA00/AREA08 room pages, the
 Pre9 AREA01 object atlases and AREA02 room pages hold no other unreferenced art. USA and SCES-01330 discs not checked.
 
+### Sub-screen: the unused "Tomba's body" icons (bank frames 4-6) and their JP palette (2026-12-02)
+
+`SYSTEM/A10301.000` (sub-screen page at (64, 0)) holds, next to the three status faces, a 24x24 icon of Tomba's body
+(skin torso, belted shorts, legs) in a framed box: frame 4 of the sub-screen sprite bank (PAL `AREA19/A103.GAM`, JP /
+beta 980203 `AREA19/A003.GAM`), u 32 v 8, with frames 5 (u 104) and 6 (u 128) beside it, all three with the bank CLUT
+row 481 (the faces, frames 7/8/9, use row 482).
+
+- **Never drawn.** PAL: the Status page draws `m->p54[...]` = frames 7, 9, 8 (D0SPSUB `0x800FE8D8`); `m->p50` points to
+  the same table, and no other sub-screen table (event icons, tab / digit frames) holds frames 4-6. JP: the menu init
+  (`func_800F0AC0`, DSPSUB at 0x800E9AF8) sets `p50` (`D_800A6170`) to its own table **4, 6, 5** (`D_80104308`), but
+  nothing in DSPSUB / DSPSUB2 / DSPSUB3 (C or asm) reads `D_800A6170`: unused in JP as well.
+- **The palette survives only on the JP disc.** `SYSTEM/DSPCLUT.TIM` (48 x 32 at (288, 480)) row 481 col 288: JP
+  `0000 6F7B 0421 7D00 7F60 0160 7E00 001B 000E 7FFF 55A4 4515 0171 01C0 2A3A 4F3F` (a sibling of the face row 482)
+  colours the icon as intended: skin torso and legs, green shorts, blue box. PAL and beta 980203 reuse that row for
+  something else (browns), so the icon comes out wrong there. All other DSPCLUT rows checked (482, 489, cols 304 / 320)
+  are identical on the three discs.
+
 ## WSS event scripts across builds: orphan entries, dead branches, build-only reward changes (2026-11-12)
 
 Tool: `tools/wss.py` (disassembler, reachability walk, census `sem` / `semdiff` of events, items, dialogue, flags and
