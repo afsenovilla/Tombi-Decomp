@@ -17,6 +17,7 @@ int port_mc_prop_gap = 1;       /* px after a glyph's shadow */
 int port_mc_prop_space = 4;     /* advance of an empty glyph (the space) */
 int port_mc_prop_on;            /* set around memCardDrawFileLocation's memCardDrawString call */
 int port_mc_last_x;             /* start of the last advancing glyph's cell (a flag glyph is placed from it) */
+int port_str_fit;               /* subScreenDrawString spreads a longer line over this many px (fixes.txt: popups) */
 int port_mc_box_dx;             /* the memory card message box moved right by this (fixes.txt: a wide title word) */
 int port_mc_left;               /* first opaque column of the glyph port_mc_advance measured (drawn that much left) */
 

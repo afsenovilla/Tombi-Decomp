@@ -787,6 +787,13 @@ src/d0spsub/subScreenDrawString.c |                 else s->y0 = y; |           
 src/d0spsub3/subScreenDrawString.c | y = SUBSCREEN_DRAW_Y; | y = SUBSCREEN_DRAW_Y; int port_tall = 0; if (((unsigned char *)font)[0x20 * 5 + 3] == 16) { unsigned short *q = str; int two = 0; for (; (short)*q != -1; q++) { if ((short)*q >= 0x20 && (short)*q < 0x49) port_tall = 1; if ((short)*q == -3 && (short)q[1] != -1) two = 1; } if (port_tall) y += pri == 1 && multiline ? (two ? -5 : 2) : -2; } if (!port_tall && pri == 1 && multiline) { unsigned short *q = str; while ((short)*q != -1) if ((short)*q++ == -3) { y -= 1; break; } }
 src/d0spsub3/subScreenDrawString.c | y += 8; | y += port_tall ? 14 : pri == 1 ? 10 : 8;
 src/d0spsub3/subScreenDrawString.c |                 else s->y0 = y; |                 else s->y0 = port_tall && g.h != 16 ? y + 4 : y;
+# A popup line with more letters than the highlight bar holds (18; Polish "Sala Tysiącletniego", 19) is drawn with its
+# letters spread over the bar's width instead of 8 px each (port_str_fit, set by subScreenDrawPopupMenu around its
+# strings; trailing spaces do not count)
+src/d0spsub/subScreenDrawString.c | x += g.w; | { extern int port_str_fit; int n = 0, k = 0; if (port_str_fit) { unsigned short *a = str - 1, *b; while (a > SUBSCREEN_DRAW_STR && (short)a[-1] >= 0) a--; k = str - a; for (b = a; (short)*b >= 0; b++) if (*b) n = b - a + 1; } if (n * 8 > port_str_fit && k <= n) x = SUBSCREEN_DRAW_PARAMS + k * port_str_fit / n; else x += g.w; }
+src/d0spsub/subScreenDrawPopupMenu.c | subScreenDrawString(1, 1); | { extern int port_str_fit; port_str_fit = 0x90; subScreenDrawString(1, 1); port_str_fit = 0; }
+src/d0spsub3/subScreenDrawString.c | x += g.w; | { extern int port_str_fit; int n = 0, k = 0; if (port_str_fit) { unsigned short *a = str - 1, *b; while (a > SUBSCREEN_DRAW_STR && (short)a[-1] >= 0) a--; k = str - a; for (b = a; (short)*b >= 0; b++) if (*b) n = b - a + 1; } if (n * 8 > port_str_fit && k <= n) x = SUBSCREEN_DRAW_PARAMS + k * port_str_fit / n; else x += g.w; }
+src/d0spsub3/subScreenDrawPopupMenu.c | subScreenDrawString(1, 1); | { extern int port_str_fit; port_str_fit = 0x90; subScreenDrawString(1, 1); port_str_fit = 0; }
 #
 # Event list (Menu mode 2): the page counter ("1/ 14") and the page arrows ("<-L1", "R1->") sat on the foot line, over the
 # 10th row since the rows are 18 px apart (and R1 over a long 10th name even before); they go to the left column, under
