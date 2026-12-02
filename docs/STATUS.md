@@ -398,8 +398,8 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
     The screen draws its 8x8 font from tpage 4: the same page as SYSTEM/A00401.000 (A00501.000) but loaded at VRAM
     (256,0), so the pack's rects are at (256,24) (Polish, 16 letters) and (256,8) (Armenian, capitals for both
     cases). The Armenian letters are cells two rows tall (8x16, letter 7x11): the patch's `font` records give the
-    glyphs 0x20.. h 16, and three fixes.txt rules on memCardDrawString (active when glyph 0x20 has h 16) put those
-    letters 2 px up and the 8x8 glyphs 2 px down (one baseline) and make a line 13 px instead of 9. Seen in game: the "no saves" message and the footer in both languages; the other messages and the place
+    glyphs 0x20.. h 16, and three fixes.txt rules on memCardDrawString (active when glyph 0x20 has h 16) put the
+    8x8 glyphs 4 px down (the tall letters' baseline) and make a line 13 px instead of 9. Seen in game: the "no saves" message and the footer in both languages; the other messages and the place
     names of a save were not looked at.
 - Not done yet: the map's place popups, the LOAD / SAVE title picture of the memory card screen and TRY AGAIN for
   these two languages. The 8 px dialogue font shows Armenian in capitals only (hard to read); the memory card

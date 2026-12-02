@@ -1185,8 +1185,8 @@ src/d0spsub3/subScreenDrawTabs.c |     Slot *s; |     Slot *s; { extern int port
 # draws its strings
 src/d0spsub2/memCardDrawString.c |     str = MEMCARD_DRAW_PARAMS.str; |     { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); if (port_gfx_loc) { port_tex_patch_has(256, 24); port_tex_patch_has(256, 8); } } str = MEMCARD_DRAW_PARAMS.str;
 # The memory card screen with a font of tall letters (a language pack's 8x16 cells: the font table's glyph 0x20 has
-# h 16): the letters sit 2 higher and the 8x8 glyphs 2 lower (one baseline, centred in the box), a line is 13 down
+# h 16): the letters stay at the line's y and the 8x8 glyphs sit 4 lower (one baseline), a line is 13 down
 # instead of 9.
-src/d0spsub2/memCardDrawString.c |                 else s->y0 = y; |                 else s->y0 = g.h == 16 ? y - 2 : ((Glyph *)((unsigned long)font + 0x20 * 5))->h == 16 ? y + 2 : y;
+src/d0spsub2/memCardDrawString.c |                 else s->y0 = y; |                 else s->y0 = ((Glyph *)((unsigned long)font + 0x20 * 5))->h != 16 ? y : g.h == 16 ? y : y + 4;
 src/d0spsub2/memCardDrawString.c |                 y += 9; |                 y += ((Glyph *)((unsigned long)font + 0x20 * 5))->h == 16 ? 13 : 9;
 src/d0spsub2/memCardDrawString.c |                 D_1F8003D6 += 8; |                 D_1F8003D6 += ((Glyph *)((unsigned long)font + 0x20 * 5))->h == 16 ? 12 : 8;
