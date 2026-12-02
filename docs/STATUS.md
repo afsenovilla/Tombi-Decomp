@@ -397,11 +397,13 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
     `patches/lang/{pl,hy}_card.json`). `tools/memcard_text.py` now finds the tables of all nine disc languages.
     The screen draws its 8x8 font from tpage 4: the same page as SYSTEM/A00401.000 (A00501.000) but loaded at VRAM
     (256,0), so the pack's rects are at (256,24) (Polish, 16 letters) and (256,8) (Armenian, capitals for both
-    cases). Seen in game: the "no saves" message and the footer in both languages; the other messages and the place
+    cases). The Armenian letters are cells two rows tall (8x16, letter 7x11): the patch's `font` records give the
+    glyphs 0x20.. h 16, and three fixes.txt rules on memCardDrawString (active when glyph 0x20 has h 16) lift those
+    letters 4 px to the digits' baseline and make a line 13 px instead of 9. Seen in game: the "no saves" message and the footer in both languages; the other messages and the place
     names of a save were not looked at.
 - Not done yet: the map's place popups, the LOAD / SAVE title picture of the memory card screen and TRY AGAIN for
-  these two languages. The 8 px dialogue font and the memory card font show Armenian in capitals only (hard to
-  read; taller letters need the card screen's 9 px line step changed).
+  these two languages. The 8 px dialogue font shows Armenian in capitals only (hard to read); the memory card
+  font is capitals only too, but tall.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
   Armenian has only the graphics drafts.

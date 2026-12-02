@@ -380,23 +380,33 @@ if LANG == 'pl':
     if os.environ.get("CARD"):
         for r in sgrid: print("".join(".123456789abcdef"[v] for v in r).replace("e", "."))
 if LANG == 'hy':
-    # Armenian in the same small font: the 38 capitals (a small letter is written with its capital: 8x8 has no room
-    # for the lower-case shapes) and the marks, over the two rows of Latin letters (glyphs 0x20.. and 0x40..).  A first
-    # pass: hard to read at this size; letters two cells tall, as on the options screens, need the screen's line step
-    # changed.
+    # Armenian: 8x8 cells cannot hold these letters legibly, so each of the 38 capitals (a small letter is written
+    # with its capital) and the marks gets a cell two rows tall (8x16, the letter 7x11 like on the options screens)
+    # over the rows of Latin and accented letters (v 8..39).  The patch's "font" records (CARD_FONT, printed with
+    # CARD=1) point the glyphs 0x20.. at those cells with h 16; fixes.txt gives the screen the taller line step.
     HC = [chr(c) for c in range(0x0531, 0x0557)] + ["\u0589", "\u055d", "\u055e", "\u055c"]
-    hg = [[0] * 256 for _ in range(8)] + [[14] * 256 for _ in range(8)]
+    hg = [[li(u, 8 + r) for u in range(256)] for r in range(32)]
+    for r0 in range(0, 32, 8):                           # the old letters out: each cell's background value back
+        for x0 in range(0, 256, 8):
+            pat = any(hg[r0 + r][x0 + x] == 14 for r in range(8) for x in range(8))
+            for r in range(8):
+                for x in range(8): hg[r0 + r][x0 + x] = 14 if pat else 0
+    CARD_FONT = {}
     for k, ch in enumerate(HC):
         letter = k < 38
-        c = cover(ch, 7 if letter else 3, 7)
-        r0, x0 = 8 * (k // 32), 8 * (k % 32)
-        for y in range(7):
-            for x in range(len(c[0])):
-                if c[y][x] >= .3: hg[r0 + y][x0 + x] = 1
+        w = 7 if letter else 3
+        c = cover(ch, w, 11) if letter else cover(ch, w, 7)
+        r0, x0 = 16 * (k // 32), 8 * (k % 32)
+        for y in range(len(c)):
+            for x in range(w):
+                v = next((v for t, v in GREYS if c[y][x] >= t), 0)
+                if v: hg[r0 + (0 if letter else 4) + y][x0 + x] = v
         CARD_CHARS[ch] = 0x20 + k
+        CARD_FONT["0x%X" % (0x20 + k)] = [x0, 8 + r0, 8, 16, 0]
         if letter: CARD_CHARS[chr(ord(ch) + 0x30)] = 0x20 + k
-    CARD_CHARS["\u0587"] = CARD_CHARS["\u0535"]          # the ligature ev: as the capital E (no room for more cells)
+    CARD_CHARS["\u0587"] = CARD_CHARS["\u0535"]          # the ligature ev: as the capital E
     rects.append((256, 8, hg, gfx_es.page_key(lp, 128, 256, 0, 0, 0, 256, 8)))
+    if os.environ.get("CARD"): print(_json.dumps(CARD_FONT))
 if os.environ.get("CARD"):
     print(_json.dumps(CARD_CHARS, ensure_ascii=False))
 
