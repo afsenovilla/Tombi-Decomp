@@ -409,6 +409,10 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
     tools/test_save_import.py `fake_save`), the messages 4, 7, 12, 14, 16 under the LOAD and SAVE words (forced
     with temporary getenv rules, not committed), TRY AGAIN (a death forced with `--poke 1700:8009C938:2:1` after
     the debug select). The Spanish load screen was looked at after the box rule too (CARGAR, the box 8 px right).
+    The other seven disc languages too, each with a pack of its `tools/gfx_es/cargar_guardar.py` words (`--lang N
+    --patch-tex PACK --gfx-loc`): load, and save with the overwrite / format questions; no word touches its box and
+    the highlight is on Yes. A word wider than its slot (ENREGISTRER 84 px, CARREGAR 76 px) started left of the
+    screen edge: the title rule now keeps it at x >= 2.
 - Not done yet: the map's place popups for these two languages. The 8 px dialogue font shows Armenian in capitals only (hard to read); the memory card
   font is capitals only too, but tall.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
