@@ -386,6 +386,7 @@ static int open_translation_file(const char *argv0) {
 static void open_text_patches(const char *argv0) {
     int own = port_no_translation_file ? 0 : open_translation_file(argv0);
     for (int i = 0; i < port_text_patch_n; i++) port_tpatch_load(port_text_patches[i]);
+    { extern void port_tpatch_fix_links(void); extern int port_lang; if (!port_lang) port_tpatch_fix_links(); }
     if (own || port_text_patch_n || !port_cut_content || port_lang) return;
     char buf[1200];
     FILE *f;

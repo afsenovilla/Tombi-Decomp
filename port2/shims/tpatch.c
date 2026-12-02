@@ -510,6 +510,48 @@ int port_tpatch_sector(int lba, unsigned char *d, int bytes) {
     }
     return 0;
 }
+/* MAIN0's file table is compiled into the port (src/cdLoadTask.c FILE_LINKS: CdlLOC + size of every file), so with
+   --lang 0 the game asks for a patched file at its original place with its original size: a file a patch made bigger
+   than its sectors (the event titles of a new language, AREAnn/CFNT999B.WFM) reached memory cut at that size, and
+   every title stored past the cut showed tiles of glyph 0.  The entries of the rebuilt files follow the patch here:
+   the place of the file's longest range (tools/data_patch.py moves a grown file past the end of the disc) and its
+   real size.  The other languages read MAINn's own table, which the patch rebuilds. */
+#if PORT_VERSION_PAL
+void port_tpatch_fix_links(void) {
+    extern struct {
+        unsigned char m, s, f, pad;
+        int size;
+    } FILE_LINKS[1119];
+    int fixed = 0;
+    for (int i = 0; i < tp_nfiles; i++) {
+        TpFile *f = &tp_files[i];
+        if (f->nr <= 0) continue;
+        int nr = f->nr < 4 ? f->nr : 4, best = 0;
+        for (int r = 1; r < nr; r++)
+            if (f->sec[r] > f->sec[best]) best = r;
+        for (int e = 0; e < 1119; e++) {
+            unsigned char *q = &FILE_LINKS[e].m;
+            unsigned lba = ((q[0] >> 4) * 10 + (q[0] & 15)) * 60u * 75u + ((q[1] >> 4) * 10 + (q[1] & 15)) * 75u
+                           + ((q[2] >> 4) * 10 + (q[2] & 15)) - 150u;
+            int hit = 0;
+            for (int r = 0; r < nr; r++)
+                if (lba == f->lba[r]) hit = 1;
+            if (!hit) continue;
+            if ((unsigned)FILE_LINKS[e].size == f->size && lba == f->lba[best]) break;
+            unsigned n = f->lba[best] + 150u;
+            q[0] = (unsigned char)((n / 4500 / 10) << 4 | (n / 4500 % 10));
+            q[1] = (unsigned char)((n / 75 % 60 / 10) << 4 | (n / 75 % 60 % 10));
+            q[2] = (unsigned char)((n % 75 / 10) << 4 | (n % 75 % 10));
+            FILE_LINKS[e].size = (int)f->size;
+            fixed++;
+            break;
+        }
+    }
+    if (fixed) port_printf("[tpatch] %d entries of MAIN0's file table follow the patched files\n", fixed);
+}
+#else
+void port_tpatch_fix_links(void) {}
+#endif
 /* a malloc'd copy of a patched file read by name (EXE/MAIN5.EXE...), else 0 */
 unsigned char *port_tpatch_named(const char *path, unsigned *size) {
     if (tp_busy) return 0;

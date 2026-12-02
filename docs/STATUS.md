@@ -366,11 +366,19 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   font for the labels' font, and for the help lines' small font as 8x16 letters over two rows of its 8x8 cells (8x8
   was unreadable; `"optionsFont"` makes those records 16 tall). That page shares its texels with another picture:
   the rect keeps value 14 as background and the frames differ from before only inside the help lines.
-- Full translation of the dialogue text into both languages is in progress (asked 2026-12-02): `tools/lang_kit.py`
-  exports the unique English texts (1313 dialogue texts + 136 event titles; the 41 `*B.WFM` files repeat the rest) in
-  chunks with the improved Spanish text as context, checks a translated chunk with check_text_patch's rules and merges
-  the chunks into a patch's `edits`. Agents translate the chunks (a glossary per language first); the menus' texts
-  (item / event lists, memory card, pause) need their fonts' letters first and are not started.
+- Full translation of the dialogue text, both languages (2026-12-02): `patches/pl_test.*` and `patches/hy_test.*` now
+  hold every dialogue and event title (8542 entries each = 1313 unique dialogue texts + 136 titles; glossaries in
+  `patches/lang/`). Made with `tools/lang_kit.py` (export the unique English texts in chunks with the improved Spanish
+  text as context / check a chunk with check_text_patch's rules / merge into a patch's `edits`): one agent per language
+  wrote the glossary, the titles and chunk 0, nine more translated the other chunks against the glossary.
+  check_text_patch: 0 problems for both. Build with `tools/tpatch_build.py ... --max-literal 131072` (the texts are our
+  own, the default cap is for small patches). Seen in game (headless): the opening talk and the first event title only.
+  The wording is machine-made and unreviewed; Armenian cannot be judged here.
+- Port fix found on the way: MAIN0's file table is compiled in, so with `--lang 0` a patched file bigger than its
+  original sectors was read cut (event titles stored past the cut drew as glyph 0). `port_tpatch_fix_links`
+  (shims/tpatch.c) makes the table follow the rebuilt files' place and size.
+- Not translated yet: the menus' texts (item / event lists and descriptions, memory card, pause, Select menu): their
+  fonts have no Polish / Armenian letters. The 8 px dialogue font shows Armenian in capitals only.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
   Armenian has only the graphics drafts.
