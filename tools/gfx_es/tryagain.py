@@ -164,7 +164,7 @@ def glyph(ch):
     if ch not in ACCENTS: return G[ch]
     base, acc = ACCENTS[ch]; st, w, h = G[base]
     if acc is None:   # Ø: the O crossed by a slash
-        return st + [[(w + 0.6, -0.4), (-0.6, h + 0.4)]], w, h
+        return st + [[(w - 0.2, 0.2), (0.2, h - 0.2)]], w, h
     if ch == 'Ö':                               # a lower O (two lines must fit 32 px), its two dots well apart
         st = [[(x, y * .8) for x, y in pl] for pl in st]; h = h * .8
     lift = 5.2 if ch == 'É' else 4.6            # the acute needs clear air over the E
@@ -206,8 +206,8 @@ LINES = {
     7: ([D('F', 'pink', 11, -4, 1, 3.0), D('Ö', 'green', 107, -4, 0, 2.9), C('R', 'red'), D('S', 'yellow', 35, -6, 1, 3.0),
          D('Ö', 'blue', 107, 4, 0, 2.9), D('K', 'orange', 109, -6, 1)],
         [C('I'), C('G'), D('E', 'pink', 11, -4, 0, 3.0), D('N', 'blue', 112, 4, 1, 3.3)]),
-    8: ([D('P', 'yellow', 113, -5, 1, 3.0), C('R', 'pink'), D('Ø', 'green', 115, 6, 1, 2.4), D('V', 'blue', 117, -4, 1)],
-        [C('I'), C('G'), D('E', 'orange', 119, 5, 2, 3.0), C('N')]),
+    8: ([D('P', 'yellow', 113, -5, 1, 3.0), C('R', 'pink'), D('Ø', 'green', 115, 6, 1, 2.2), D('V', 'blue', 117, -4, 1)],
+        [C('I'), C('G'), D('E', 'orange', 119, 5, 2, 3.0), D('N', 'blue', 120, 4, 2, 3.3)]),
 }
 
 
