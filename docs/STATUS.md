@@ -427,7 +427,16 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
     (not committed) from `--menu 1700:7`; not reached by using a bell in a real save.
     The memory card screen has no slot choice in the port (card 2 is "no card"): "Checking..." goes straight to
     the file list (seen in a capture).
-- Not done yet for these two languages: "Next" / "Normal" on the Status page are still English.
+- Status page words that are sprites (done for both): "Next", "Normal" and the other bitten states ("Frog", "Banana",
+  "Crying", "Fat") plus "Dwarf Language" are frames of the areas' `.GAM` sprite bank (one bank per area and language,
+  letters of the sub-screen page; a frame cannot grow), so the patch does not rewrite them: `"statusLabels"` of the
+  D0SPSUB spec stores the words as list-font strings in the padding of `EXE/MAIN0.EXE`'s header
+  (`tools/subscreen_text.py` `status_block`), `port_tpatch_install_status` (port2/shims/tpatch.c) reads them, and
+  `subScreenDrawSprite` draws the string in place of the frame (port/fixes.txt). A word with more letters than its
+  frame starts 1 px to the right, and the gauge's number moves 3 px right when "Next" has more than 4 letters (Polish
+  "Nast." touched the gauge, then the number). Checked in a PC headless render of the
+  Status page only ("Nast." / "Normalny", "Հաջ." / "Սովորական"); the other five words were not seen in a render (they
+  need a bitten state / the dwarf language event), and nothing on the device.
   The 8 px dialogue font shows Armenian in capitals only (hard to read); the memory card
   font is capitals only too, but tall.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the

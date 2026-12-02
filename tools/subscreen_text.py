@@ -31,6 +31,12 @@ Edits (the "menus" section of a *.tombipatch.json, key "itemNames" under each of
                                   table, for a language whose letters are cells of another size (apply_font);
                                   "cardChars" (as in DnSPSUB2) gives the glyph of each letter "placeNames" writes
 
+  "statusLabels": {"Next": TEXT, "Normal": TEXT, "Frog": .., "Banana": .., "Crying": .., "Fat": ..,
+                   "Dwarf Language": ..}   DnSPSUB only, the native port only: the Status page's words that are sprite
+                                  frames of the areas' .GAM banks (letters of the sub-screen page, one bank per area and
+                                  language, a frame cannot grow).  The words go, as list-font strings, into the padding of
+                                  EXE/MAINn.EXE's header (status_block), and the port draws them in place of the frames
+
   "listChars": {"CHAR": glyph}    letters the list font lacks: the glyph id each is written with (the native port draws
                                   them over those glyphs' cells for a new language)
 
@@ -55,6 +61,33 @@ def _glyph_ch(x):
 
 CHARS = {}     # a patch's own letters -> glyph id ("listChars" of the file's spec: a language the disc lacks draws them
                # over cells of the list font's page, tools/gfx_preview/lang_tbtx.py; set by text_core while it applies)
+
+
+STATUS_FRAMES = {"Next": 31, "Normal": 36, "Frog": 27, "Banana": 28, "Crying": 33, "Fat": 35, "Dwarf Language": 30}
+STATUS_OFF, STATUS_MAGIC, STATUS_ROOM = 0x400, b"TSLB", 0x400       # in the PS-X EXE header's padding (0x7C..0x7FF)
+
+
+def status_block(labels):
+    """The "statusLabels" block: magic, then {frame, glyphs..., -3, -1} per word, then frame -1."""
+    out = STATUS_MAGIC
+    for k, text in sorted(labels.items()):
+        if k not in STATUS_FRAMES:
+            raise SubscreenError("statusLabels: %r is not one of %s" % (k, ", ".join(sorted(STATUS_FRAMES))))
+        if "\n" in text or not text:
+            raise SubscreenError("statusLabels: %r must be one line" % k)
+        out += struct.pack("<h", STATUS_FRAMES[k]) + encode(text) + struct.pack("<hh", -3, -1)
+    out += struct.pack("<h", -1)
+    if len(out) > STATUS_ROOM:
+        raise SubscreenError("statusLabels: %d bytes, the room is %d" % (len(out), STATUS_ROOM))
+    return out
+
+
+def apply_status(exe, labels):
+    """EXE/MAINn.EXE with the block in its header padding."""
+    if exe[:8] != b"PS-X EXE" or any(exe[STATUS_OFF:STATUS_OFF + STATUS_ROOM]) and exe[STATUS_OFF:STATUS_OFF + 4] != STATUS_MAGIC:
+        raise SubscreenError("statusLabels: no room in the EXE header")
+    blk = status_block(labels)
+    return exe[:STATUS_OFF] + blk + bytes(STATUS_ROOM - len(blk)) + exe[STATUS_OFF + STATUS_ROOM:]
 
 
 def encode(text):

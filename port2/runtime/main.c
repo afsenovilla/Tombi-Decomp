@@ -387,7 +387,7 @@ static void open_text_patches(const char *argv0) {
     int own = port_no_translation_file ? 0 : open_translation_file(argv0);
     for (int i = 0; i < port_text_patch_n; i++) port_tpatch_load(port_text_patches[i]);
     { extern void port_tpatch_fix_links(void), port_tpatch_install_pause(void); extern int port_lang;
-      if (!port_lang) { port_tpatch_fix_links(); if (port_gfx_loc) port_tpatch_install_pause(); } }
+      if (!port_lang) { port_tpatch_fix_links(); if (port_gfx_loc) { extern void port_tpatch_install_status(void); port_tpatch_install_pause(); port_tpatch_install_status(); } } }
     if (own || port_text_patch_n || !port_cut_content || port_lang) return;
     char buf[1200];
     FILE *f;

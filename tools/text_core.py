@@ -592,6 +592,7 @@ class Project:
             events = spec.pop("eventNames", None)
             places = spec.pop("placeNames", None)
             pfont = spec.pop("popupFont", None)
+            status = spec.pop("statusLabels", None)
             descs = [(spec.pop(k, None), n) for k, n in (("eventDescriptions", 200), ("itemDescriptions", 205))]
             try:
                 data = files[path] if path in files else self.src.read_any(path)
@@ -615,6 +616,17 @@ class Project:
                 continue
             if new != data:
                 files[path] = new
+            if status and mod is SS:
+                # the Status page's sprite words, for the native port: into the header padding of the language's EXE
+                exe = "EXE/MAIN%s.EXE" % re.search(r"D(\d)SPSUB", path, re.I).group(1)
+                try:
+                    SS.CHARS = dict(self.menus[path].get("listChars") or {})
+                    old = files[exe] if exe in files else self.src.read_any(exe)
+                    files[exe] = SS.apply_status(old, status)
+                except (OSError, KeyError):
+                    errors.append(tr("tc.nofilein", exe))
+                except SS.SubscreenError as ex:
+                    errors.append("%s: %s" % (path, ex))
 
     def _title_patches(self, files, errors):
         """Event titles: the spacing and line breaks of the edited titles go into the overlays that hold the layout (same number of

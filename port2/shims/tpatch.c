@@ -594,6 +594,34 @@ void port_tpatch_install_pause(void) {
 #else
 void port_tpatch_install_pause(void) {}
 #endif
+/* The Status page's words that are sprite frames ("Next", "Normal", the bitten states...) of a language the disc lacks:
+   the patch stores them as list-font strings in the padding of EXE/MAIN0.EXE's header (tools/subscreen_text.py
+   status_block: "TSLB", then {frame, glyphs..., -3, -1} per word, then frame -1), and the Status page draws a string
+   where port_status_label has one for the frame (port/fixes.txt, func_800EFD6C). */
+short *port_status_label[64];
+void port_tpatch_install_status(void) {
+    unsigned n = 0;
+    unsigned char *exe = port_tpatch_named("EXE/MAIN0.EXE", &n);
+    if (!exe) return;
+    int got = 0;
+    if (n >= 0x800 && !memcmp(exe + 0x400, "TSLB", 4)) {
+        static short text[0x200];
+        memcpy(text, exe + 0x404, 0x3FC);
+        text[0x1FE] = -1;                                  /* a cut block still ends */
+        for (int i = 0; i < 0x1FE && text[i] != -1;) {
+            int frame = text[i++], at = i;
+            while (i < 0x1FD && !(text[i] == -3 && text[i + 1] == -1)) i++;
+            if (i >= 0x1FD) break;
+            i += 2;
+            if (frame >= 0 && frame < 64) {
+                port_status_label[frame] = text + at;
+                got++;
+            }
+        }
+    }
+    free(exe);
+    if (got) port_printf("[tpatch] %d Status page words from the patch's EXE/MAIN0.EXE\n", got);
+}
 /* a malloc'd copy of a patched file read by name (EXE/MAIN5.EXE...), else 0 */
 unsigned char *port_tpatch_named(const char *path, unsigned *size) {
     if (tp_busy) return 0;
