@@ -27,6 +27,10 @@ Edits (the "menus" section of a *.tombipatch.json, key "itemNames" under each of
                                   {WAIT}{CLEAR}); letters the bank lacks are borrowed from the disc's 16 px fonts. The bank
                                   is rewritten in its own room (it cannot grow: the list strings follow it)
 
+  "popupFont": {"<glyph>": [u, v, w, h, flag]}   records of the small font's glyphs (0..0xA7) in the overlay's glyph
+                                  table, for a language whose letters are cells of another size (apply_font);
+                                  "cardChars" (as in DnSPSUB2) gives the glyph of each letter "placeNames" writes
+
   "listChars": {"CHAR": glyph}    letters the list font lacks: the glyph id each is written with (the native port draws
                                   them over those glyphs' cells for a new language)
 
@@ -278,6 +282,22 @@ def _place_at(d, o):
         if not (c < 0xA8 or c == 0xFFFD):
             return None
     return None
+
+
+def apply_font(data, records):
+    """{"<glyph>": [u, v, w, h, flag]}: records of the overlay's glyph table (SUBSCREEN_FONT; the small font is glyphs
+    0..0xA7, as in the memory card screen), for a language whose letters are cells of another size"""
+    import memcard_text as MC
+    d = bytearray(data)
+    f = d.find(MC.FONT_SIG)
+    if f < 0 or d.find(MC.FONT_SIG, f + 1) >= 0:
+        raise SubscreenError("glyph table not found")
+    for k, r in records.items():
+        i = int(k, 0)
+        if len(r) != 5 or not 0 <= i < 0xA8:
+            raise SubscreenError("font record %s: [u, v, w, h, flag] of a glyph 0..0xA7" % k)
+        d[f - 40 + 5 * i:f - 40 + 5 * i + 5] = bytes(r)
+    return bytes(d)
 
 
 def apply_places(data, names):

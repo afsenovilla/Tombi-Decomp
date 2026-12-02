@@ -591,6 +591,7 @@ class Project:
             names = spec.pop("itemNames", None)
             events = spec.pop("eventNames", None)
             places = spec.pop("placeNames", None)
+            pfont = spec.pop("popupFont", None)
             descs = [(spec.pop(k, None), n) for k, n in (("eventDescriptions", 200), ("itemDescriptions", 205))]
             try:
                 data = files[path] if path in files else self.src.read_any(path)
@@ -604,6 +605,8 @@ class Project:
                     new = SS.apply_names(new, names)
                 if places:
                     new = SS.apply_places(new, places)
+                if pfont:
+                    new = SS.apply_font(new, pfont)
             except (OSError, KeyError):
                 errors.append(tr("tc.nofilein", path))
                 continue

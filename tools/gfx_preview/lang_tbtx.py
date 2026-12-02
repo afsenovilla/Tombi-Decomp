@@ -409,6 +409,17 @@ if LANG == 'hy':
     CARD_CHARS["\u0587"] = CARD_CHARS["\u0535"]          # the ligature ev: as the capital E
     rects.append((256, 8, hg, gfx_es.page_key(lp, 128, 256, 0, 0, 0, 256, 8)))
     if os.environ.get("CARD"): print(_json.dumps(CARD_FONT))
+    # The same tall letters for the Select menu's small font (the place names), where that screen loads the page
+    # (VRAM (128,0)): the first 32 cells at v 8..23, the other letters and three marks at u 184.. v 24..39, right of
+    # the options screen's letters (the rect at (128,24)).  POPUP_FONT: the patch's "popupFont" records.
+    POPUP_FONT = {}
+    pa = [r[:] for r in hg[:16]]
+    pb = [[hg[16 + y][8 * k + x] for k in range(9) for x in range(8)] for y in range(16)]
+    for k in range(41):
+        POPUP_FONT["0x%X" % (0x20 + k)] = [8 * k, 8, 8, 16, 0] if k < 32 else [184 + 8 * (k - 32), 24, 8, 16, 0]
+    rects.append((128, 8, pa, gfx_es.page_key(lp, 128, 128, 0, 0, 0, 256, 8)))
+    rects.append((174, 24, pb, gfx_es.page_key(lp, 128, 128, 0, 0, 0, 256, 8)))
+    if os.environ.get("CARD"): print("POPUP " + _json.dumps(POPUP_FONT))
 if os.environ.get("CARD"):
     print(_json.dumps(CARD_CHARS, ensure_ascii=False))
 

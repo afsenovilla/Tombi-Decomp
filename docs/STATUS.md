@@ -413,7 +413,22 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
     --patch-tex PACK --gfx-loc`): load, and save with the overwrite / format questions; no word touches its box and
     the highlight is on Yes. A word wider than its slot (ENREGISTRER 84 px, CARREGAR 76 px) started left of the
     screen edge: the title rule now keeps it at x >= 2.
-- Not done yet: the map's place popups for these two languages. The 8 px dialogue font shows Armenian in capitals only (hard to read); the memory card
+  * the place names of the Select menu's small font (the warp popups of the bells / Baron / the Wings: region list
+    and place list; `placeNames` of D0SPSUB and D0SPSUB3, 83 strings): `tools/lang_kit.py places PATCH CARD.json
+    [--chars JSON] [--font JSON]` takes each from the name the patch already has (lists, CARD.json "places"), one
+    line up to 16 letters, else two. `apply_places` falls back to packing all touched runs together when a name
+    does not fit its own run (Spanish output byte-identical). The small font is the page of the memory card's, at
+    VRAM (128,0) here: Polish letters in a rect at (128,24); Armenian tall cells at (128,8) and (174,24) with the
+    patch's `popupFont` records (`subscreen_text.apply_font`) and `cardChars`. fixes.txt: a string with tall letters
+    has lines 14 px apart and its 8x8 glyphs on the letters' baseline; each popup entry has its own height (16 px,
+    30 px with a line break; `port_pop_h`, the other languages keep the uniform 16 / 20 px rows).
+    Seen in headless PC renders: the Status and Map pages (their place lines use the list font and were already
+    translated), and the two popups in both languages with 5 and 11 regions, forced with temporary getenv rules
+    (not committed) from `--menu 1700:7`; not reached by using a bell in a real save.
+    The memory card screen has no slot choice in the port (card 2 is "no card"): "Checking..." goes straight to
+    the file list (seen in a capture).
+- Not done yet for these two languages: "Next" / "Normal" on the Status page are still English.
+  The 8 px dialogue font shows Armenian in capitals only (hard to read); the memory card
   font is capitals only too, but tall.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
