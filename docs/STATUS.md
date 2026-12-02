@@ -401,8 +401,12 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
     glyphs 0x20.. h 16, and three fixes.txt rules on memCardDrawString (active when glyph 0x20 has h 16) put the
     8x8 glyphs 4 px down (the tall letters' baseline) and make a line 13 px instead of 9. Seen in game: the "no saves" message and the footer in both languages; the other messages and the place
     names of a save were not looked at.
-- Not done yet: the map's place popups, the LOAD / SAVE title picture of the memory card screen and TRY AGAIN for
-  these two languages. The 8 px dialogue font shows Armenian in capitals only (hard to read); the memory card
+  * the memory card screen's title word (LOAD / SAVE) and TRY AGAIN, as `tools/gfx_preview/newlangs.py` draws them,
+    in the pack at the Spanish rects ((64,160) / (64,176) and (279,479)); the title rule of fixes.txt now takes the
+    word's width from the rect. Seen in game: the LOAD word and TRY AGAIN in both languages (a death forced with
+    `--poke 1700:8009C938:2:1` after the debug select); SAVE not looked at. The Polish LOAD word (WCZYTAJ, 62 px)
+    ends flush against the message box.
+- Not done yet: the map's place popups for these two languages. The 8 px dialogue font shows Armenian in capitals only (hard to read); the memory card
   font is capitals only too, but tall.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;

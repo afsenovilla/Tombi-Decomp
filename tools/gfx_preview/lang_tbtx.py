@@ -410,6 +410,16 @@ if LANG == 'hy':
 if os.environ.get("CARD"):
     print(_json.dumps(CARD_CHARS, ensure_ascii=False))
 
+# ---- the memory card screen's title words (LOAD / SAVE) and TRY AGAIN, as newlangs.py draws them: the same rects and
+# keys as the Spanish ones of tools/gfx_es (fixes.txt draws them from the rects' own sizes).
+from gfx_es import cargar_guardar as _CG
+for _r in N.bands(LANG, *N.LANGS[LANG]['bands']):
+    rects.append((_r[0], _r[1], N.rect_grid(_r), _CG.key(N.p4)))
+_g = N.painted(N.LANGS[LANG]['painted'], 200 if LANG == 'pl' else 300)
+_w = len(_g[0]); assert _w <= 116 and not any(any(r) for r in _g[32:])
+_pad = (116 - _w) // 2
+rects.append((_TA.VRAM_X, _TA.VRAM_Y, [[0] * _pad + r + [0] * (116 - _w - _pad) for r in _g[:32]], _TA.key(N.gam)))
+
 b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
 for x, y, g, (kx, ky, kw, kh, kwords) in rects:
     w = len(g[0]); words = [r[i] | r[i+1] << 4 | r[i+2] << 8 | r[i+3] << 12 for r in g for i in range(0, w, 4)]
