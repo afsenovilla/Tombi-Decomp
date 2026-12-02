@@ -438,6 +438,18 @@ class GlyphPool:
             if mark == "acute" and base.islower():
                 dx += 1                                   # the acute leans right: over the letter's right half
             first = bi[0] - n - (1 if bi[0] - n - 1 >= 0 and base.islower() else 0)
+            if base.isupper() and h >= 16 and len(bi) > 2 * n + 4:
+                # a capital: as the disc draws its own accented capitals (O-acute), the mark takes the letter's top
+                # rows and the letter is n rows shorter, so the rows over the cell's letters stay free and two lines of
+                # text never touch.  The rows taken out are the ones most like their neighbour (a stem's repeats).
+                body = [out[r] for r in bi]
+                for _ in range(n):
+                    k = min(range(2, len(body) - 2), key=lambda i: (sum(a != c for a, c in zip(body[i], body[i - 1])), abs(i - len(body) // 2)))
+                    del body[k]
+                out = [[0] * wd for _ in range(h)]
+                for k, R in enumerate(body):
+                    out[bi[0] + n + k] = R
+                first = bi[0]
             if first < 0:                               # no room above: move the letter down if the cell has it
                 down = -first
                 if bi[-1] + down >= h:
