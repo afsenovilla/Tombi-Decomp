@@ -375,6 +375,8 @@ if LANG == 'pl':
     slows = [s_tail('a'), s_mark('c', s_acute), s_tail('e'), s_stroke('l', 4), s_mark('n', s_acute), s_mark('s', s_acute), s_mark('z', s_acute), s_mark('z', s_dot)]
     sgrid = [sum((L[r] for L in scaps), []) for r in range(8)] + [sum((L[r] for L in slows), []) for r in range(8)]
     rects.append((256, 24, sgrid, gfx_es.page_key(lp, 128, 256, 0, 0, 8, 256, 8)))
+    # the same letters where the Select menu loads the page (VRAM (128,0)): its small font writes the place names
+    rects.append((128, 24, [list(r) for r in sgrid], gfx_es.page_key(lp, 128, 128, 0, 0, 8, 256, 8)))
     for k, ch in enumerate("ĄĆĘŁŃŚŹŻ"): CARD_CHARS[ch] = 0x60 + k
     for k, ch in enumerate("ąćęłńśźż"): CARD_CHARS[ch] = 0x80 + k
     if os.environ.get("CARD"):

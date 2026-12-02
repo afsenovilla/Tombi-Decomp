@@ -376,6 +376,51 @@ def cmd_card(a):
     print("memory card screen: %d messages, %d place entries, %d places without a name %s" % (len(spec["messages"]), len(locs), len(set(missing)), sorted(set(missing))[:5]))
 
 
+def cmd_places(a):
+    """The place names of the Select menu's small font (the map's names, the warp popup; "placeNames" of DnSPSUB and
+    DnSPSUB3): each from the name the patch already gives the place in the lists or CARD.json's "places", one line when
+    it has at most 16 letters, else two, broken at the space that leaves the shorter longest line."""
+    import subscreen_text as SS, memcard_text as MC
+    proj = project()
+    s = open(a.patch, encoding="utf-8").read()
+    menus = json.loads(s).get("menus") or {}
+    card = json.load(open(a.card, encoding="utf-8"))
+    known = {}
+    for k in ("eventNames", "itemNames"):
+        known.update((menus.get("SYSTEM/D0SPSUB.BIN") or {}).get(k) or {})
+    known.update({k: v for k, v in (card.get("places") or {}).items() if v})
+    flat = lambda t: re.sub(r"\s+", " ", t.replace("\n", " ")).strip()
+    missing = set()
+    for f in ("SYSTEM/D0SPSUB.BIN", "SYSTEM/D0SPSUB3.BIN"):
+        d = proj.src.read_any(f)
+        base, names = SS._base(d, 0), {}
+        for w in set(SS._words(d)):
+            o = w - base
+            g = SS._place_at(bytearray(d), o) if 0 <= o < len(d) and not o & 1 else None
+            en = MC.decode(g) if g else ""
+            if not re.search("[a-z]{3}", en):
+                continue
+            tr = known.get(flat(en))
+            if not tr:
+                missing.add(flat(en))
+            elif len(tr) <= 16 or " " not in tr:
+                names[en] = tr + "\n"
+            else:
+                cut = min((k for k, c in enumerate(tr) if c == " "), key=lambda k: max(k, len(tr) - k - 1))
+                names[en] = tr[:cut] + " \n" + tr[cut + 1:] + "\n"
+        spec = dict(menus.get(f) or {})
+        if a.chars:
+            spec["cardChars"] = json.loads(a.chars)
+        if a.font:
+            spec["popupFont"] = json.loads(a.font)
+        spec["placeNames"] = names
+        menus[f] = spec
+    b0, b1 = _menus_span(s)
+    body = "{\n" + ",\n".join("  %s: {\n%s\n  }" % (json.dumps(f), ",\n".join("   %s: %s" % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in sp.items())) for f, sp in menus.items()) + "\n }"
+    open(a.patch, "w", encoding="utf-8").write(s[:b0] + body + s[b1:])
+    print("place names: %d strings, without a name: %s" % (len(names), sorted(missing)))
+
+
 def cmd_left(a):
     proj = project()
     edits = json.load(open(a.patch, encoding="utf-8")).get("edits") or {}
@@ -396,10 +441,11 @@ def main():
     dc = sub.add_parser("descs-check"); dc.add_argument("patch"); dc.add_argument("translated")
     dm = sub.add_parser("descs-merge"); dm.add_argument("patch"); dm.add_argument("translated")
     cd = sub.add_parser("card"); cd.add_argument("patch"); cd.add_argument("card"); cd.add_argument("--chars")
+    pc = sub.add_parser("places"); pc.add_argument("patch"); pc.add_argument("card"); pc.add_argument("--chars"); pc.add_argument("--font")
     ls = sub.add_parser("lists"); ls.add_argument("patch"); ls.add_argument("--extra"); ls.add_argument("--chars"); ls.add_argument("--left")
     a = ap.parse_args()
     return {"export": cmd_export, "check": cmd_check, "merge": cmd_merge, "left": cmd_left, "lists": cmd_lists, "descs-export": cmd_descs_export,
-            "descs-check": cmd_descs_check, "descs-merge": cmd_descs_merge, "card": cmd_card}[a.cmd](a)
+            "descs-check": cmd_descs_check, "descs-merge": cmd_descs_merge, "card": cmd_card, "places": cmd_places}[a.cmd](a)
 
 
 if __name__ == "__main__":

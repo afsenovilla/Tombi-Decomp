@@ -312,25 +312,57 @@ def apply_places(data, names):
         while hi + 1 < len(targets) and targets[hi] + 2 * len(strs[targets[hi]]) <= targets[hi + 1] <= targets[hi] + 2 * len(strs[targets[hi]]) + 6:
             hi += 1
         runs.add((lo, hi))
-    moved = {}
-    for lo, hi in sorted(runs):
-        pool = targets[lo:hi + 1]
-        start = pool[0]
-        stop = pool[-1] + 2 * len(strs[pool[-1]])
-        while stop + 2 <= len(d) and d[stop:stop + 2] == b"\xff\xff":
-            stop += 2
-        out, where = bytearray(), {}
-        for o in pool:
-            g = enc.get(strs[o], strs[o])
-            if g not in where:
-                while (start + len(out)) & 3:
-                    out += b"\xff\xff"
-                where[g] = start + len(out)
-                out += struct.pack("<%dH" % len(g), *g)
-            moved[o] = where[g]
-        if len(out) > stop - start:
-            raise SubscreenError("the place names need %d bytes, the pool has %d" % (len(out), stop - start))
-        d[start:stop] = out + b"\xff" * (stop - start - len(out))
+    def per_run(d):                      # each run repacked in its own room: None when a run is too small
+        moved = {}
+        for lo, hi in sorted(runs):
+            pool = targets[lo:hi + 1]
+            start = pool[0]
+            stop = pool[-1] + 2 * len(strs[pool[-1]])
+            while stop + 2 <= len(d) and d[stop:stop + 2] == b"\xff\xff":
+                stop += 2
+            out, where = bytearray(), {}
+            for o in pool:
+                g = enc.get(strs[o], strs[o])
+                if g not in where:
+                    while (start + len(out)) & 3:
+                        out += b"\xff\xff"
+                    where[g] = start + len(out)
+                    out += struct.pack("<%dH" % len(g), *g)
+                moved[o] = where[g]
+            if len(out) > stop - start:
+                return None
+            d[start:stop] = out + b"\xff" * (stop - start - len(out))
+        return moved
+    d0 = bytearray(d)
+    moved = per_run(d)
+    if moved is None:
+        d = d0
+        # every run of place strings touched is room for all of them: the unique strings, longest first, go to the first
+        # run with room (identical ones shared), so a name longer than its own slot fits where another run has space
+        bins, olds = [], []
+        for lo, hi in sorted(runs):
+            pool = targets[lo:hi + 1]
+            start = pool[0]
+            stop = pool[-1] + 2 * len(strs[pool[-1]])
+            while stop + 2 <= len(d) and d[stop:stop + 2] == b"\xff\xff":
+                stop += 2
+            bins.append([start, stop, start])
+            olds += pool
+        where = {}
+        for g in sorted({enc.get(strs[o], strs[o]) for o in olds}, key=lambda g: (-len(g), g)):
+            for bn in bins:
+                at = (bn[2] + 3) & ~3
+                if at + 2 * len(g) <= bn[1]:
+                    where[g] = at
+                    bn[2] = at + 2 * len(g)
+                    break
+            else:
+                raise SubscreenError("the place names do not fit: %d bytes of room in %d runs" % (sum(bn[1] - bn[0] for bn in bins), len(bins)))
+        for start, stop, _ in bins:
+            d[start:stop] = b"\xff" * (stop - start)
+        for g, at in where.items():
+            struct.pack_into("<%dH" % len(g), d, at, *g)
+        moved = {o: where[enc.get(strs[o], strs[o])] for o in olds}
     for i, w in enumerate(words):
         if w - base in moved:
             struct.pack_into("<I", d, 4 * i, base + moved[w - base])
