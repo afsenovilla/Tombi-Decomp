@@ -421,7 +421,9 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
     VRAM (128,0) here: Polish letters in a rect at (128,24); Armenian tall cells at (128,8) and (174,24) with the
     patch's `popupFont` records (`subscreen_text.apply_font`) and `cardChars`. fixes.txt: a string with tall letters
     has lines 14 px apart and its 8x8 glyphs on the letters' baseline; each popup entry has its own height (16 px,
-    30 px with a line break; `port_pop_h`, the other languages keep the uniform 16 / 20 px rows). A popup line with more
+    30 px with a line break; `port_pop_h`; a new language with 8 px letters, Polish: 16 px, 26 px with a line break, the text at the
+    top of its row so every name has the same 8 px under it, `port_pop_dy`; the disc's languages keep the uniform
+    16 / 20 px rows). A popup line with more
     letters than the highlight bar holds (18; three Polish names have 19: "Sala Tysiącletniego", "Sala
     Milionletniego", "Sala 10000-letniego") is drawn with its letters spread over the bar's 144 px instead of 8 px
     each (`port_str_fit`, set by `subScreenDrawPopupMenu` around its strings); checked in a PC headless render with a
