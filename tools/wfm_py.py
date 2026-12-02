@@ -354,7 +354,8 @@ def borrow(w, ch, font, pool):
 POLISH = {"\u0105": ("a", "ogonek"), "\u0119": ("e", "ogonek"), "\u0104": ("A", "ogonek"), "\u0118": ("E", "ogonek"),
           "\u0107": ("c", "acute"), "\u0144": ("n", "acute"), "\u015b": ("s", "acute"), "\u017a": ("z", "acute"),
           "\u0106": ("C", "acute"), "\u0143": ("N", "acute"), "\u015a": ("S", "acute"), "\u0179": ("Z", "acute"),
-          "\u017c": ("z", "dot"), "\u017b": ("Z", "dot"), "\u0142": ("l", "stroke"), "\u0141": ("L", "stroke")}
+          "\u017c": ("z", "dot"), "\u017b": ("Z", "dot"), "\u0142": ("l", "stroke"), "\u0141": ("L", "stroke"),
+          "\u00d3": ("O", "acute")}      # O-acute: on the disc in the 8 and 16 px fonts, not in the 24 px one
 
 
 class GlyphPool:
