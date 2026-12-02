@@ -102,7 +102,8 @@ def render(strokes, w, h, rot, seed, wid, flat=False):
         if flat:
             if math.dist(pts[0], pts[-1]) > 1.5*S:      # an open stroke (not an O, not a dot): no round caps
                 R = sw*S*.75
-                for e, q in ((pts[0], pts[1]), (pts[-1], pts[-2])):
+                for e, q, rest in ((pts[0], pts[1], pts[3:]), (pts[-1], pts[-2], pts[:-3])):
+                    if any(math.dist(e, r) < R * 1.5 for r in rest): continue     # the end rests on its own stroke (a P's bowl): nothing to square
                     d = math.dist(e, q) or 1; ux, uy = (e[0]-q[0])/d, (e[1]-q[1])/d
                     dr.polygon([(e[0]-uy*R, e[1]+ux*R), (e[0]+uy*R, e[1]-ux*R),
                                 (e[0]+uy*R+ux*R, e[1]-ux*R+uy*R), (e[0]-uy*R+ux*R, e[1]+ux*R+uy*R)], fill=0)
@@ -155,8 +156,9 @@ G.update({   # the letters the other PAL languages need
  'F': ([[(5.8, 0.2), (0.4, 0), (0, 4.6), (0.2, 9.8)], [(0.2, 4.8), (4.6, 4.6)]], 6, 10),      # the E without its bottom arm
  'K': ([[(0.2, 0), (0, 5), (0.2, 9.8)], [(6.2, 0), (0.6, 5.4)], [(2.4, 4.2), (6.6, 9.8)]], 7, 10),
 })
+G['J'] = ([[(2.4, 0.2), (6.4, 0), (6.4, 6.8), (5.2, 9.2), (3, 9.8), (0.8, 9), (0.2, 6.6)]], 7, 10)
 G['p'] = G['P']        # the P at full height (like E and F)
-ACCENTS = {'Ö': ('O', [[(0.9, 0.2), (1.6, 0.2)], [(5.6, 0.2), (6.3, 0.2)]]), 'É': ('E', [[(2.6, 1.4), (4.8, 0)]]),
+ACCENTS = {'Ö': ('O', [[(0.9, 0.2), (1.6, 0.2)], [(5.6, 0.2), (6.3, 0.2)]]), 'É': ('E', [[(2.6, 1.4), (4.8, 0)]]), 'Ó': ('O', [[(3, 1.2), (5.2, -0.2)]]),
            'Ø': ('O', None)}
 
 
@@ -167,7 +169,7 @@ def glyph(ch):
     if acc is None:   # Ø: the O crossed by a slash
         st = [[(x * 1.2, y * 1.2) for x, y in pl] for pl in st]; w, h = w * 1.2, h * 1.2   # a bigger O, the slash right through it
         return st + [[(w + 1.2, -1.4), (-1.2, h + 1.4)]], int(w + .5), int(h + .5)
-    if ch == 'Ö':                               # a lower O (two lines must fit 32 px), its two dots well apart
+    if ch in 'ÖÓ':                               # a lower O (two lines must fit 32 px), its two dots well apart
         st = [[(x, y * .8) for x, y in pl] for pl in st]; h = h * .8
     lift = 5.2 if ch == 'É' else 4.6            # the acute needs clear air over the E
     return [[(x, y + lift) for x, y in pl] for pl in st] + acc, w, h + lift
