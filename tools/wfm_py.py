@@ -600,10 +600,55 @@ class GlyphPool:
     DIALOGUE_BOLD = ((.59, 1), (.47, 3), (.38, 4), (.30, 5), (.21, 2))    # the same steps for the reduced bold face
     ARMENIAN_MARKS = "\u055b\u055c\u055d\u055e"      # emphasis, exclamation, comma, question: set over / after a letter
 
+    # a pixel font with the Armenian alphabet for the 8 px cell: Monocraft (https://github.com/IdreesInc/Monocraft,
+    # SIL OFL 1.1), looked for in $TOMBI_PIXEL_FONT, tools/fonts/ and the user's font folders; without it the 8 px
+    # letters fall back to the capitals drawn from the system font
+    PIXEL_FONT_NAMES = ("Monocraft.ttc", "Monocraft.ttf", "Monocraft.otf")
+    _pixel = False
+
+    def _pixel_font(self):
+        if GlyphPool._pixel is False:
+            GlyphPool._pixel = None
+            here = os.path.dirname(os.path.abspath(__file__))
+            dirs = [os.path.join(here, "fonts"), os.path.expanduser("~/.fonts"), os.path.expanduser("~/.local/share/fonts"),
+                    "/usr/share/fonts/truetype/monocraft", "/usr/local/share/fonts"]
+            paths = [os.environ.get("TOMBI_PIXEL_FONT", "")] + [os.path.join(d, n) for d in dirs for n in self.PIXEL_FONT_NAMES]
+            for path in paths:
+                if path and os.path.isfile(path):
+                    try:
+                        from PIL import ImageFont
+                        GlyphPool._pixel = ImageFont.truetype(path, 9)
+                        break
+                    except Exception:
+                        pass
+        return GlyphPool._pixel
+
     def _synth_armenian(self, ch, h, clut):
         ref = self.get("a", h, clut)
         if ref is None or h not in (8, 16, TITLE_HEIGHT):
             return None
+        if h == 8 and self._pixel_font() is not None:
+            # the 8 px font (item names, short notices) from a pixel font made for this size (Monocraft, SIL OFL 1.1:
+            # 5 px letters on a 6 px advance, 8 rows with the descender, both cases): its own pixels at its native
+            # 9 px size, nothing scaled.  The bitmap keeps the cell's row size; only the advance is the font's
+            from PIL import Image, ImageDraw
+            font = self._pixel_font()
+            wd = ref.width
+            im = Image.new("L", (wd + 4, h + 4), 0)
+            ImageDraw.Draw(im).text((0, -1), ch, font=font, fill=255)
+            im = im.point(lambda v: 255 if v >= 128 else 0)
+            box = im.getbbox()
+            missing = Image.new("L", im.size, 0)
+            ImageDraw.Draw(missing).text((0, -1), "\uffff", font=font, fill=255)
+            if box is not None and box[3] <= h and im.tobytes() != missing.point(lambda v: 255 if v >= 128 else 0).tobytes():
+                adv = max(2, min(wd, int(round(font.getlength(ch)))))
+                if ch in self.ARMENIAN_MARKS:
+                    im, adv = im.crop((box[0], 0, box[0] + wd, h)), min(wd, box[2] - box[0] + 1)   # a mark: its own columns
+                px = [1 if v else 0 for v in im.crop((0, 0, wd, h)).tobytes()]
+                g = _glyph_from_pixels(clut, h, wd, ref.hand, px, ch)
+                g.width = adv
+                return g
+            # a character the pixel font lacks: the system font's shape below
         if h == 8:
             # the 8 px font (item names, short notices): the cell is too small for the lowercase shapes, so both cases
             # are the capital, 7 x 7 and solid

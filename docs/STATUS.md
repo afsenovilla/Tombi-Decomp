@@ -449,7 +449,13 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   "Nast." touched the gauge, then the number). Checked in a PC headless render of the
   Status page only ("Nast." / "Normalny", "Հաջ." / "Սովորական"); the other five words were not seen in a render (they
   need a bitten state / the dwarf language event), and nothing on the device.
-  The 8 px font of the WFM files (item names, short notices) still shows Armenian in capitals only; the memory card
+  The 8 px font of the WFM files (item names, "Used the" / "Equipped the" / "Acquired!" notices) takes its Armenian
+  letters from a pixel font made for that size, Monocraft (SIL OFL 1.1; 5 px letters on a 6 px advance, both cases,
+  its own pixels at its native 9 px size): `bash tools/fetch_pixel_font.sh` downloads it to `tools/fonts/`
+  (git-ignored; only rebuilding the patch needs it, the `.tpatch` holds the letters), `wfm_py._pixel_font` finds it
+  there or in `$TOMBI_PIXEL_FONT`, and without it the tool falls back to the first draft (both cases as 7x7 capitals
+  from the system font). The Armenian full stop is not in Monocraft and keeps the system font's shape. Seen in a PC
+  headless render of the "Equipped the Flail" notice only (item menu -> Use -> Flail). The memory card
   font is capitals only too, but tall.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;

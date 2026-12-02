@@ -66,3 +66,4 @@ game_jp_demo
 game_yoiko2
 # the widescreen strips cache the port writes next to the memory cards (runtime/ws_cache.c)
 ws_cache/
+tools/fonts/
