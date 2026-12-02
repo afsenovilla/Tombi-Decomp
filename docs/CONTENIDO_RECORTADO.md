@@ -700,6 +700,23 @@ al lado, los tres con la fila de CLUT 481 del banco (las caras, fotogramas 7/8/9
   980203 usan esa fila para otra cosa (marrones) y el icono sale mal. El resto de filas de DSPCLUT comprobadas (482,
   489, columnas 304 / 320) son idénticas en los tres discos.
 
+### Beta 980203: una pantalla de configuración de botones y una hoja antigua de un anciano encapuchado (2026-12-02)
+
+Bloques de textura de la beta que no tiene ninguna página del PAL (bloques md5 de 8 x 8 texels sobre cada archivo con
+tamaño de página, script de usar y tirar), pintados después con las paletas de la propia beta:
+
+- **CONFIG MENU** (`SYSTEM/A00026.GAM`, texels 512..767 x 16..63; se carga con `A00027.000` (256 colores) y
+  `A00028.000` (3 x 16)): "CONFIG MENU", "Button : OPTION", "EXIT  Jump  Attack  Menu  Special", "Pattern  Default",
+  los cuatro botones del mando y una barra. Con la fila 2 de `A00028` el texto sale azul; con la fila 1 los botones
+  salen con sus colores de siempre (círculo rojo, cuadrado rosa, triángulo verde, aspa azul). Una pantalla para asignar
+  botones que el juego final no tiene (ni PAL ni JP tienen ese texto). No se ha buscado el código que la dibujaba.
+- **Anciano encapuchado** (`AREA02/B501.GAM` texels 512..591 x 0..199, cargado por la lista de AREA02 sección 5 de la
+  beta en x 384 con `CLUT06.GAM`): una docena de poses de una figura con capucha y barba blanca larga. De todas las
+  paletas que el juego final dibuja en AREA02 (y en las salas de los ancianos de 100, 1000 y 10000 años), solo
+  **AREA02 s4 (Anciano de Un Millón de Años) CLUT 304,496** pinta limpias todas las poses (cara color piel, barba
+  blanca, túnica morada, capucha amarilla): casi seguro un sprite antiguo del Anciano de Un Millón de Años, redibujado
+  para el juego final. Aún no comparado con el sprite final.
+
 ## PrePre Vol. 9: animaciones de Tombi que retail no tiene (2026-11-10)
 
 Ver la sección "PrePre Vol. 9 (PCPX-96093): Tombi animations and art retail does not have" de [CUT_CONTENT.md](CUT_CONTENT.md) (la documentación nueva se escribe en inglés).

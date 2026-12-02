@@ -1121,6 +1121,22 @@ row 481 (the faces, frames 7/8/9, use row 482).
   something else (browns), so the icon comes out wrong there. All other DSPCLUT rows checked (482, 489, cols 304 / 320)
   are identical on the three discs.
 
+### Beta 980203: a button-config screen and an old hooded sprite sheet (2026-12-02)
+
+Texture blocks of the beta that no PAL texture page has (8 x 8 texel md5 blocks over every page-sized file, a throw-away
+script), then coloured with the beta's own palettes:
+
+- **CONFIG MENU** (`SYSTEM/A00026.GAM`, texels 512..767 x 16..63; loaded with `A00027.000` (256 colours) and `A00028.000`
+  (3 x 16)): "CONFIG MENU", "Button : OPTION", "EXIT  Jump  Attack  Menu  Special", "Pattern  Default", the four pad
+  buttons and a bar. With `A00028` row 2 the text is blue, with row 1 the buttons get their usual colours (red circle,
+  pink square, green triangle, blue cross). A button-assignment screen the final game does not have (PAL / JP have no
+  such text). The code that drew it was not looked for.
+- **Hooded old man** (`AREA02/B501.GAM` texels 512..591 x 0..199, loaded by the beta's AREA02 section 5 list at x 384
+  with `CLUT06.GAM`): about a dozen poses of a hooded figure with a long white beard. Of every palette retail draws in
+  AREA02 (and in the 100 / 1000 / 10000 year old men's rooms), only **AREA02 s4 (Million Year Old Man) CLUT 304,496**
+  colours every pose cleanly (skin face, white beard, purple robe, yellow hood): most likely an older sprite of the
+  Million Year Old Man, redrawn for retail. Not compared with the retail sprite yet.
+
 ## WSS event scripts across builds: orphan entries, dead branches, build-only reward changes (2026-11-12)
 
 Tool: `tools/wss.py` (disassembler, reachability walk, census `sem` / `semdiff` of events, items, dialogue, flags and
