@@ -597,7 +597,9 @@ class GlyphPool:
     # pixel value from the ink coverage of the pixel: the strokes solid black as the disc's letters (value 1), the greys
     # (3 dark .. 2 light) only on their edges
     DIALOGUE_GREYS = ((.38, 1), (.30, 3), (.24, 4), (.18, 5), (.12, 2))
-    DIALOGUE_BOLD = ((.59, 1), (.47, 3), (.38, 4), (.30, 5), (.21, 2))    # the same steps for the reduced bold face
+    # the same for the reduced semibold face, with a wider fade: the disc's dialogue letters have greys on every side
+    # of a stroke (anti-aliasing), not a shade on one side
+    DIALOGUE_BOLD = ((.48, 1), (.36, 3), (.26, 4), (.17, 5), (.09, 2))
     ARMENIAN_MARKS = "\u055b\u055c\u055d\u055e"      # emphasis, exclamation, comma, question: set over / after a letter
 
     # a pixel font with the Armenian alphabet for the 8 px cell: Monocraft (https://github.com/IdreesInc/Monocraft,
@@ -644,11 +646,12 @@ class GlyphPool:
                 adv = max(2, min(wd, int(round(font.getlength(ch)))))
                 if ch in self.ARMENIAN_MARKS:
                     im, adv = im.crop((box[0], 0, box[0] + wd, h)), min(wd, box[2] - box[0] + 1)   # a mark: its own columns
-                # bold the bitmap way: every pixel doubled to the right, one more pixel of advance (the font's own
-                # bold faces are not on the pixel grid at this size, and 1 px strokes looked thin beside the disc's)
+                # bold the bitmap way: every pixel doubled to the right (the font's own bold faces are not on the pixel
+                # grid at this size, and 1 px strokes looked thin beside the disc's), and two more pixels of advance:
+                # one for the wider strokes, one so that the bold letters do not touch (the whole 8 px cell)
                 from PIL import ImageChops
                 im = ImageChops.lighter(im, ImageChops.offset(im, 1, 0))
-                adv = min(wd, adv + 1)
+                adv = min(wd, adv + 2)
                 px = [1 if v else 0 for v in im.crop((0, 0, wd, h)).tobytes()]
                 # ... and the disc letters' shade: a grey pixel (value 2) to the right of every stroke
                 for i in range(len(px)):
@@ -690,9 +693,9 @@ class GlyphPool:
             return None
         wd = ref.width
         if h == 16:
-            # the dialogue font: the bold face drawn 8 times the size and reduced to the 8 x 16 cell, so the letters are
-            # as tall as the disc's (baseline on row 12, x-height 8 rows) with strokes of its weight; the regular face at
-            # 13 px was two rows lower and one pixel thin, hard to read next to the disc's letters
+            # the dialogue font: a semibold drawn 8 times the size and reduced to the 8 x 16 cell, so the letters are
+            # as tall as the disc's (baseline on row 12, x-height 8 rows); the regular face at 13 px was two rows lower
+            # and one pixel thin, hard to read next to the disc's letters, and the bold one alone too heavy
             K = 8
             try:
                 bold = ImageFont.truetype(self.ARMENIAN_FONTS[1], int(14.5 * K))
@@ -700,6 +703,11 @@ class GlyphPool:
                 return None
             big = Image.new("L", (int(bold.getlength("\u0561")), h * K), 0)
             ImageDraw.Draw(big).text((0, 12 * K - bold.getmetrics()[0]), ch, font=bold, fill=255)
+            # semibold: the font has no such face, so the regular and the bold ones half and half
+            reg = ImageFont.truetype(self.ARMENIAN_FONTS[0], int(14.5 * K))
+            thin = Image.new("L", big.size, 0)
+            ImageDraw.Draw(thin).text((0, 12 * K - reg.getmetrics()[0]), ch, font=reg, fill=255)
+            big = Image.blend(big, thin, 0.5)
             sm = big.resize((wd, h), Image.LANCZOS)
             width = wd
             if ch in self.ARMENIAN_MARKS:

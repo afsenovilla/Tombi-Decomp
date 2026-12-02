@@ -361,9 +361,11 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 - Armenian the same way (`patches/hy_test.*`, `lang_tbtx.py ... hy`): a script the disc has no letter of, so its
   letters are drawn from a free system font (DejaVu Sans Mono: one 8 px cell a letter) by `wfm_py._synth_armenian`
   (16 px dialogue greys, 24 px outlined titles) and go into the `.tpatch` as literals (`"ownGlyphs": true`); the result
-  depends on the font file installed. The 16 px dialogue letters are the bold face drawn 8x and reduced to the 8x16
-  cell (baseline on row 12, x-height 8 rows, strokes of the disc font's weight; the first draft, the regular face at
-  13 px, was two rows lower and one pixel thin: the user picked the bold one from four real renders). The marks inside
+  depends on the font file installed. The 16 px dialogue letters are a semibold (the regular and the bold faces half and
+  half, the font has no such face) drawn 8x and reduced to the 8x16 cell, with a wide grey fade on every side of the
+  strokes as the disc's letters have (anti-aliasing, not a shade on one side) (baseline on row 12, x-height 8 rows;
+  the first draft, the regular face at 13 px, was two rows lower and one pixel thin; then the bold face; the user
+  picked the semibold with the wider fade from real renders). The marks inside
   a word (4 px advance) keep the cell's row size in their bitmap: the glyph header's first word is the row size in
   16-bit words (wfm_py calls it `clut`), not the advance, and a bitmap packed 4 px a row made the game read every
   other row and then the next glyph's data (a stray green pixel under the mark). Seen in PC headless renders of the
@@ -451,8 +453,9 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   need a bitten state / the dwarf language event), and nothing on the device.
   The 8 px font of the WFM files (item names, "Used the" / "Equipped the" / "Acquired!" notices) takes its Armenian
   letters from a pixel font made for that size, Monocraft (SIL OFL 1.1; 5 px letters on a 6 px advance, both cases,
-  its own pixels at its native 9 px size, then made bold the bitmap way: every pixel doubled to the right and one
-  more pixel of advance, as the font's own bold faces are not on the pixel grid at 9 px; plus the disc letters'
+  its own pixels at its native 9 px size, then made bold the bitmap way: every pixel doubled to the right and two
+  more pixels of advance (the whole 8 px cell: with one the bold letters touched), as the font's own bold faces are
+  not on the pixel grid at 9 px; plus the disc letters'
   shade, a grey pixel, value 2, to the right of every stroke): `bash tools/fetch_pixel_font.sh` downloads it to `tools/fonts/`
   (git-ignored; only rebuilding the patch needs it, the `.tpatch` holds the letters), `wfm_py._pixel_font` finds it
   there or in `$TOMBI_PIXEL_FONT`, and without it the tool falls back to the first draft (both cases as 7x7 capitals
