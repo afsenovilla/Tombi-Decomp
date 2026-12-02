@@ -10,6 +10,11 @@
   "size": 492370032,
   "sha1": "ec50074b6fd98f611bae11e3de68d6e76ffdd6d4"
  },
+ "glyphShift": {
+  "16": {
+   ",": 2
+  }
+ },
  "edits": {
   "AREA00/MFNT000B.WFM": {
    "128": "{BOX 240 29}\n{VOICE 11 12288}{MOVE 0 0}{POSE 5}Hej, ty z różowymi włosami!{WAIT}{CLEAR}\n",
