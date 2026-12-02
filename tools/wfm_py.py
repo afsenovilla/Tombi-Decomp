@@ -350,6 +350,13 @@ def borrow(w, ch, font, pool):
     return len(w.glyphs) - 1
 
 
+# Polish letters built from the disc's own glyph rows (GlyphPool._synth_polish): letter -> (base letter, mark)
+POLISH = {"\u0105": ("a", "ogonek"), "\u0119": ("e", "ogonek"), "\u0104": ("A", "ogonek"), "\u0118": ("E", "ogonek"),
+          "\u0107": ("c", "acute"), "\u0144": ("n", "acute"), "\u015b": ("s", "acute"), "\u017a": ("z", "acute"),
+          "\u0106": ("C", "acute"), "\u0143": ("N", "acute"), "\u015a": ("S", "acute"), "\u0179": ("Z", "acute"),
+          "\u017c": ("z", "dot"), "\u017b": ("Z", "dot"), "\u0142": ("l", "stroke"), "\u0141": ("L", "stroke")}
+
+
 class GlyphPool:
     """Glyph bitmaps of every character seen in a set of decoded files, to add characters a file lacks.
     find() gives a glyph of exactly the font's height (same clut preferred); a character that exists at no file at that height
@@ -377,6 +384,8 @@ class GlyphPool:
         """Characters no file has at height h: (1) the 8 px glyph stretched to h vertically (16 px glyphs are as wide as 8 px
         ones, only taller; h a multiple of 8); (2) an accented capital: the base capital with the accent rows of the lowercase
         accented letter (its difference from the plain lowercase) set just above it."""
+        if ch in POLISH:
+            return self._synth_polish(ch, h, clut)
         base = unicodedata.normalize("NFD", ch)
         if len(base) == 2 and base[0].isupper():
             cap, low, low_acc = self.get(base[0], h, clut), self.get(base[0].lower(), h, clut), \
@@ -394,6 +403,83 @@ class GlyphPool:
             out = [px[r * wd + c] for r in range(g8.height) for _ in range(f) for c in range(wd)]
             return _glyph_from_pixels(clut, h, wd, g8.hand, out, ch)
         return None
+
+    def _synth_polish(self, ch, h, clut):
+        """The Polish letters no disc has (POLISH: letter -> base letter, mark), each row a row of a disc glyph (so a
+        .tpatch rebuilds them from the player's disc, tools/tpatch_build.py GLYPH): the acute of the font's own
+        o-acute and the dot of its i set over the base letter, a two-row tail cut from the comma under its right foot
+        (ogonek), the t's crossbar through the stem of l.  Glyphs as wide as the base only (the 8 and 16 px fonts);
+        where the cell has no room for the mark (8 px capitals) the base letter stands in."""
+        base, mark = POLISH[ch]
+        b = self.get(base, h, clut)
+        if b is None:
+            return None
+        wd = b.width
+        row = lambda g, r: g.pixels()[r * wd:(r + 1) * wd]
+        ink = lambda g: [r for r in range(h) if any(row(g, r))]
+        cols = lambda R: [c for c, x in enumerate(R) if x]
+        centre = lambda g: sum(min(cols(row(g, r))) + max(cols(row(g, r))) for r in ink(g)) / (2.0 * len(ink(g)))
+        shift = lambda R, dx: [R[c - dx] if 0 <= c - dx < wd else 0 for c in range(wd)]
+        fits = lambda R, dx: all(0 <= c + dx < wd for c in cols(R))
+        out = [list(row(b, r)) for r in range(h)]
+        bi = ink(b)
+        if mark in ("acute", "dot"):
+            src, plain = (self.get("\u00f3", h, clut), self.get("o", h, clut)) if mark == "acute" else (self.get("i", h, clut), None)
+            if src is None or src.width != wd:
+                return b
+            si = ink(src)
+            top = [r for r in si if r < si[0] + 4 and all(q in si for q in range(si[0], r + 1))]      # the mark: ink rows before the first gap
+            if len(top) == len(si):                    # no gap (the 16 px o-acute): the rows the plain letter lacks
+                top = [r for r in si if plain is not None and not any(row(plain, r))]
+            if not top:
+                return b
+            n = len(top)
+            dx = int(round(centre(b) - sum(min(cols(row(src, r))) + max(cols(row(src, r))) for r in top) / (2.0 * n)))
+            if mark == "acute" and base.islower():
+                dx += 1                                   # the acute leans right: over the letter's right half
+            first = bi[0] - n - (1 if bi[0] - n - 1 >= 0 and base.islower() else 0)
+            if first < 0:                               # no room above: move the letter down if the cell has it
+                down = -first
+                if bi[-1] + down >= h:
+                    return b
+                out = [[0] * wd] * down + out[:h - down]
+                first = 0
+            for k, r in enumerate(top):
+                R = row(src, r)
+                if not fits(R, dx):
+                    return b
+                out[first + k] = shift(R, dx)
+        elif mark == "ogonek":
+            comma = self.get(",", h, clut)
+            if comma is None or comma.width != wd or bi[-1] + 1 >= h:
+                return b
+            ci = ink(comma)[:2]
+            foot = max(cols(row(b, bi[-1])))
+            for k, r in enumerate(ci):
+                if bi[-1] + 1 + k >= h:
+                    break
+                R = row(comma, r)
+                dx = foot - max(cols(R)) + k               # under the right foot, the second row a step right (a hook)
+                while not fits(R, dx) and dx > 0:
+                    dx -= 1
+                out[bi[-1] + 1 + k] = shift(R, dx)
+        elif mark == "stroke":
+            t = self.get("t", h, clut)
+            if t is None or t.width != wd:
+                return b
+            ti = ink(t)
+            bar = max(ti, key=lambda r: (len(cols(row(t, r))), -r))          # the crossbar: t's widest row
+            stem_t = min(cols(row(t, ti[0])))               # the stem above the bar
+            mid = bi[len(bi) // 2 - (1 if base.isupper() else 0)]
+            stem_b = min(cols(row(b, mid)))
+            R = row(t, bar)
+            dx = stem_b - stem_t
+            while not fits(R, dx) and dx < 0:
+                dx += 1
+            if not fits(R, dx):
+                return b
+            out[mid] = shift(R, dx)
+        return _glyph_from_pixels(clut, h, wd, b.hand, [x for R in out for x in R], ch)
 
     def _synth_colon(self, h, clut):
         """':' is on no disc: the '.' glyph plus a copy of its dot raised to where ';' has its upper dot (or, without ';',
