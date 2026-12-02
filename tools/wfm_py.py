@@ -597,6 +597,7 @@ class GlyphPool:
     # pixel value from the ink coverage of the pixel: the strokes solid black as the disc's letters (value 1), the greys
     # (3 dark .. 2 light) only on their edges
     DIALOGUE_GREYS = ((.38, 1), (.30, 3), (.24, 4), (.18, 5), (.12, 2))
+    DIALOGUE_BOLD = ((.59, 1), (.47, 3), (.38, 4), (.30, 5), (.21, 2))    # the same steps for the reduced bold face
     ARMENIAN_MARKS = "\u055b\u055c\u055d\u055e"      # emphasis, exclamation, comma, question: set over / after a letter
 
     def _synth_armenian(self, ch, h, clut):
@@ -630,34 +631,39 @@ class GlyphPool:
             return _glyph_from_pixels(clut, h, wd, ref.hand, px, ch)
         try:
             from PIL import Image, ImageDraw, ImageFont
-            if h == 16:
-                font = ImageFont.truetype(self.ARMENIAN_FONTS[0], 13)
-            else:
-                font = ImageFont.truetype(self.ARMENIAN_FONTS[0], 80)
+            font = ImageFont.truetype(self.ARMENIAN_FONTS[0], 80)
         except Exception:
             return None
         wd = ref.width
-        if h == 16 and ch in self.ARMENIAN_MARKS:
-            # a mark inside a word: a 4 px cell (a whole one split the word in two), the mark's own columns only
-            im = Image.new("L", (wd, h), 0)
-            ImageDraw.Draw(im).text((0, 0), ch, font=font, fill=255)
-            box = im.getbbox()
-            if box is None:
-                return None
-            x0 = max(0, min(box[0], wd - 4))
-            cov = list(im.crop((x0, 0, x0 + 4, h)).tobytes())
-            px = [next((v for t, v in self.DIALOGUE_GREYS if c / 255.0 >= t), 0) for c in cov]
-            return _glyph_from_pixels(clut, h, 4, ref.hand, px, ch)
         if h == 16:
-            im = Image.new("L", (wd, h), 0)
-            ImageDraw.Draw(im).text((0, 0), ch, font=font, fill=255)
-            cov = list(im.tobytes())
-            if any(cov[(h - 1) * wd:]) and not any(cov[:3 * wd]):          # a long descender: the letter a row up
-                im = Image.new("L", (wd, h), 0)
-                ImageDraw.Draw(im).text((0, -1), ch, font=font, fill=255)
-                cov = list(im.tobytes())
-            px = [next((v for t, v in self.DIALOGUE_GREYS if c / 255.0 >= t), 0) for c in cov]
-            return _glyph_from_pixels(clut, h, wd, ref.hand, px, ch)
+            # the dialogue font: the bold face drawn 8 times the size and reduced to the 8 x 16 cell, so the letters are
+            # as tall as the disc's (baseline on row 12, x-height 8 rows) with strokes of its weight; the regular face at
+            # 13 px was two rows lower and one pixel thin, hard to read next to the disc's letters
+            K = 8
+            try:
+                bold = ImageFont.truetype(self.ARMENIAN_FONTS[1], int(14.5 * K))
+            except Exception:
+                return None
+            big = Image.new("L", (int(bold.getlength("\u0561")), h * K), 0)
+            ImageDraw.Draw(big).text((0, 12 * K - bold.getmetrics()[0]), ch, font=bold, fill=255)
+            sm = big.resize((wd, h), Image.LANCZOS)
+            width = wd
+            if ch in self.ARMENIAN_MARKS:
+                # a mark inside a word: a 4 px cell (a whole one split the word in two), the mark's own columns only
+                box = sm.point(lambda v: 255 if v >= 90 else 0).getbbox()
+                if box is None:
+                    return None
+                x0 = max(0, min(box[0], wd - 4))
+                mark = Image.new("L", (wd, h), 0)
+                mark.paste(sm.crop((x0, 0, x0 + 4, h)), (0, 0))
+                sm, width = mark, 4
+            px = [next((v for t, v in self.DIALOGUE_BOLD if c / 255.0 >= t), 0) for c in sm.tobytes()]
+            g = _glyph_from_pixels(clut, h, wd, ref.hand, px, ch)
+            # the bitmap keeps the cell's row size (the header's first word, rows of 16-bit words, which the game loads
+            # the glyph with); only the advance is 4.  Packed 4 px a row, the game read every other row and then the
+            # next glyph's data (a stray pixel under the mark)
+            g.width = width
+            return g
         # event titles: 16 x 24, a fill (2) inside a 1 px outline (1); drawn big, narrowed to the cell and thresholded
         asc, desc = font.getmetrics()
         adv = int(round(font.getlength(ch)))

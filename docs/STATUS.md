@@ -361,7 +361,13 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 - Armenian the same way (`patches/hy_test.*`, `lang_tbtx.py ... hy`): a script the disc has no letter of, so its
   letters are drawn from a free system font (DejaVu Sans Mono: one 8 px cell a letter) by `wfm_py._synth_armenian`
   (16 px dialogue greys, 24 px outlined titles) and go into the `.tpatch` as literals (`"ownGlyphs": true`); the result
-  depends on the font file installed. The wording is a draft that needs a native speaker.
+  depends on the font file installed. The 16 px dialogue letters are the bold face drawn 8x and reduced to the 8x16
+  cell (baseline on row 12, x-height 8 rows, strokes of the disc font's weight; the first draft, the regular face at
+  13 px, was two rows lower and one pixel thin: the user picked the bold one from four real renders). The marks inside
+  a word (4 px advance) keep the cell's row size in their bitmap: the glyph header's first word is the row size in
+  16-bit words (wfm_py calls it `clut`), not the advance, and a bitmap packed 4 px a row made the game read every
+  other row and then the next glyph's data (a stray green pixel under the mark). Seen in PC headless renders of the
+  opening talk only. The wording is a draft that needs a native speaker.
 - Armenian options screens (`menus.options`, `optionsFont`, `cursorRects` of `hy_test`): capitals drawn from the free
   font for the labels' font, and for the help lines' small font as 8x16 letters over two rows of its 8x8 cells (8x8
   was unreadable; `"optionsFont"` makes those records 16 tall). That page shares its texels with another picture:
@@ -443,7 +449,7 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   "Nast." touched the gauge, then the number). Checked in a PC headless render of the
   Status page only ("Nast." / "Normalny", "Հաջ." / "Սովորական"); the other five words were not seen in a render (they
   need a bitten state / the dwarf language event), and nothing on the device.
-  The 8 px dialogue font shows Armenian in capitals only (hard to read); the memory card
+  The 8 px font of the WFM files (item names, short notices) still shows Armenian in capitals only; the memory card
   font is capitals only too, but tall.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
