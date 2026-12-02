@@ -16,10 +16,11 @@ def row(key, word, src, cap, alt):
 
 webp = lambda n: uri(open(S + "/" + n + ".webp", "rb").read(), "image/webp")
 frame = lambda d, n: sorted(glob.glob("%s/%s/frame_*.png" % (S, d)))[n]
-def rows(k, note, title, load, talk, event):
+def rows(k, note, title, load, talk, event, options=None):
     return "".join([
         '<p class="sub">%s</p>' % note,
         row("Title screen", title[0], webp(k + "_title"), "Animated: the menu turns through its three entries and back (%s)" % title[1], "Title screen, the menu turning"),
+        row("Options", options[0], webp(k + "_options"), "Animated: the options screens (%s)" % options[1], "Options screens") if options else "",
         row("Loading", load, webp(k + "_loading"), "Animated: the word pulses like the disc's NOW LOADING (draft drawing)", "Loading screen, the word pulsing"),
         row("First talk", talk[0], webp(k + "_talk"), "Animated: the whole opening talk (%s)" % talk[1], "Opening talk"),
         row("New event", event, webp(k + "_event"), "Animated: the letters of the event title dance in and leave (24 px font)", "Event title animation"),
@@ -28,7 +29,8 @@ def rows(k, note, title, load, talk, event):
 NOTE = "The port running %s as English plus a text patch (headless PC renders, not a device). A test: only these texts are translated%s."
 SECS = {
     "pl": rows("pl", NOTE % ("Polish", ""), ("WCIŚNIJ START", "the capitals Ś and Ę are drawn over unused cells of the title font"),
-               "ŁADOWANIE", ("Hej, ty z różowymi włosami!", "dialogue font, 16 px, with the Polish letters built from the disc's"), "Stuletni mędrzec"),
+               "ŁADOWANIE", ("Hej, ty z różowymi włosami!", "dialogue font, 16 px, with the Polish letters built from the disc's"), "Stuletni mędrzec",
+               options=("OPCJE", "text speed, sound, the screen adjust page; the capitals Ź, Ę and Ł are built from the options font's own letters")),
     "hy": rows("hy", NOTE % ("Armenian", ", and the wording needs a native speaker"), ("ՍԵՂՄԵՔ START", "capitals drawn from a free font on free space of the title font page, 12 px wide"),
                "ԲԵՌՆՈՒՄ", ("Հե՜յ, վարդագույն մազերով։", "letters drawn from a free monospaced font in the dialogue font's cell and greys"), "Հարյուրամյա իմաստունը"),
 }

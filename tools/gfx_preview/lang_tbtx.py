@@ -103,10 +103,49 @@ if LANG == 'hy' and CELL == 12:      # wide letters: free space of the page (u 4
 else:
     rects.append((TITLE_X, TITLE_V, tg, gfx_es.page_key(page, 128, TITLE_X, 0, 0, 48, 256, 16)))
 
+# ---- the options font (SYSTEM/A00804.000 at VRAM (576,0): thin 8x16 letters with grey edges, no rim), Polish only:
+# the same eight capitals over the same unused cells (A-grave ..., glyphs 96..103 of OPTIONS_FONT), built the way the
+# disc builds its own O-acute: the mark on the letter's first two rows and the letter two rows shorter
+if LANG == 'pl':
+    op = open("data/SYSTEM/A00804.000", "rb").read()
+    oi = lambda u, v: (op[v * 128 + (u >> 1)] >> (4 * (u & 1))) & 15
+    ocell = lambda u, v: [[oi(u + c, v + r) for c in range(8)] for r in range(16)]
+    OCAP = lambda ch: ocell((ord(ch) - 0x40) * 8, 16)
+    o_acute = ocell(152, 48)[2:4]                                       # O-acute: its accent
+    o_dot = [[0] + r[:7] for r in ocell(72, 32)[2:4]]                   # the i's dot, centred
+    comma = [r for r in ocell(96, 0) if any(r)][:2]
+
+    def o_mark(base, mark):
+        b = OCAP(base); rows = [r for r in b if any(r)]; top = next(i for i, r in enumerate(b) if any(r))
+        body = squeeze(rows, len(mark))
+        o = [[0] * 8 for _ in range(16)]
+        for k, r in enumerate(mark): o[top + k] = list(r)
+        for k, r in enumerate(body): o[top + len(mark) + k] = r
+        return o
+
+    def o_tail(base):                                                   # the comma's first rows under the right foot
+        o = OCAP(base); low = max(i for i, r in enumerate(o) if any(r))
+        foot = max(x for x in range(8) if o[low][x])
+        for k, r in enumerate(comma):
+            w = max(x for x in range(8) if r[x]); dx = min(foot - w + k, 7 - w)
+            for x in range(8):
+                if r[x] and 0 <= x + dx < 8 and low + 1 + k < 16: o[low + 1 + k][x + dx] = r[x]
+        return o
+
+    def o_stroke():
+        o = OCAP('L')
+        for (x, y), v in {(4, 6): 3, (3, 6): 1, (3, 7): 1, (0, 8): 1, (0, 9): 3}.items(): o[y][x] = v
+        return o
+
+    OL = [o_tail('A'), o_mark('C', o_acute), o_tail('E'), o_stroke(), o_mark('N', o_acute), o_mark('S', o_acute),
+          o_mark('Z', o_acute), o_mark('Z', o_dot)]
+    og = [sum((L[r] for L in OL), []) for r in range(16)]
+    rects.append((576, 48, og, gfx_es.page_key(op, 128, 576, 0, 0, 16, 256, 16)))
+    for r in og: print("".join(".123456789abcdef"[v] for v in r))
+
 b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
 for x, y, g, (kx, ky, kw, kh, kwords) in rects:
     w = len(g[0]); words = [r[i] | r[i+1] << 4 | r[i+2] << 8 | r[i+3] << 12 for r in g for i in range(0, w, 4)]
     b += struct.pack("<8HI", x, y, w // 4, len(g), kx, ky, kw, kh, gfx_es.fnv1a(struct.pack("<%dH" % len(kwords), *kwords)))
     b += struct.pack("<%dH" % len(words), *words)
 open(out, "wb").write(b)
-for r in tg: print("".join(".123456789abcdef"[v] for v in r))

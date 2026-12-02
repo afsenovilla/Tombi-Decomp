@@ -355,6 +355,9 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   `tools/gfx_preview/lang_tbtx.py` (written `{96}`..`{103}` in the patch). Checked in headless PC renders only.
   Run: `python3 tools/gfx_preview/lang_tbtx.py SCRATCH pl.tbtx`, then
   `--lang 0 --text-patch patches/pl_test.tombipatch.json --patch-tex pl.tbtx --gfx-loc`.
+- Polish options screens too (`menus.options` + `cursorRects` of the test patch): the eight capitals of the options
+  font (SYSTEM/A00804.000 at VRAM (576,0)) over its unused cells, built like the disc's own O-acute. The small help
+  font (page at VRAM (128,0), shared bit planes) has no Polish letters yet: those lines use words without them.
 - Armenian the same way (`patches/hy_test.*`, `lang_tbtx.py ... hy`): a script the disc has no letter of, so its
   letters are drawn from a free system font (DejaVu Sans Mono: one 8 px cell a letter) by `wfm_py._synth_armenian`
   (16 px dialogue greys, 24 px outlined titles) and go into the `.tpatch` as literals (`"ownGlyphs": true`); the result
