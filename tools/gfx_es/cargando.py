@@ -648,13 +648,39 @@ E_POLY = [[(0, 0), (5.2, 0), (4.6, 17), (0.4, 17)], [(0, 0), (11, -.6), (11.4, 4
 
 
 # Æ: cut paper like the E: the A's slanted leg and crossbar, then the E (its stem is the A's right leg)
-AE_POLY = [[(-3, 17), (1.6, 17), (8.4, 0), (4.4, 0)], [(9.6, 0), (14.2, 0), (13.8, 17), (10, 17)],
-           [(4.4, 0), (20, -.6), (20.4, 4.6), (4, 3.8)], [(0.6, 10), (10, 10), (10, 13.2), (-0.4, 13.2)],
+AE_POLY = [[(-2.2, 17), (2.4, 17), (9, 0), (5, 0)], [(9.6, 0), (14.2, 0), (13.8, 17), (10, 17)],
+           [(5, 0), (20, -.6), (20.4, 4.6), (4.6, 3.8)], [(1.2, 9), (10, 9), (10, 12.4), (0.2, 12.4)],
            [(13.4, 6.6), (18.2, 6.1), (18.4, 10.5), (13.4, 10.2)], [(13.4, 13.2), (20.2, 12.4), (20.6, 17.4), (13.4, 17)]]
-# S: cut paper too: three bars and the two short uprights that join them
-S_POLY = [[(0, 0), (11, -.5), (11.3, 4.4), (0, 3.8)], [(0, 0), (4.8, 0), (4.8, 9.6), (0, 9.2)],
-          [(0, 6.4), (11, 6), (11, 10.4), (0, 10)], [(6.4, 6.2), (11.2, 6), (11.4, 17), (6.6, 17)],
-          [(-0.2, 13), (11.4, 12.6), (11.4, 17.2), (-0.4, 17)]]
+# S: one thick curved stroke (two arcs, drawn 8x with round joints and square ends), in pixels: centre, radius, the
+# angles it runs between (degrees, y down), then the stroke's width
+S_ARCS = [((5.8, 4.5), 3.3, -35, -270), ((5.8, 11.1), 3.3, -90, 145)]
+S_WIDTH = 4.6
+
+
+def _s_letter(deg, fam):
+    from PIL import Image, ImageDraw
+    import math
+    k = 8; W, H = 26, 30; ox, oy = 7, 7
+    a = math.radians(deg); ca, sa = math.cos(a), math.sin(a); cx, cy = 5.8, 7.8
+    pts = []
+    for (ax, ay), r, a0, a1 in S_ARCS:
+        n = 40
+        for i in range(n + 1):
+            t = math.radians(a0 + (a1 - a0) * i / n)
+            pts.append((ax + r * math.cos(t), ay + r * math.sin(t)))
+    tf = lambda p: (((p[0]-cx)*ca - (p[1]-cy)*sa + cx + ox) * k, ((p[0]-cx)*sa + (p[1]-cy)*ca + cy + oy) * k)
+    q = [tf(p) for p in pts]; R = S_WIDTH * k / 2
+    im = Image.new('L', (W*k, H*k)); d = ImageDraw.Draw(im)
+    for x, y in q: d.ellipse((x-R, y-R, x+R, y+R), fill=255)
+    for e, f in ((q[0], q[3]), (q[-1], q[-4])):          # square ends: what lies beyond each end is cut away
+        dd = math.dist(e, f) or 1; ux, uy = (e[0]-f[0])/dd, (e[1]-f[1])/dd; B = R * 1.6
+        d.polygon([(e[0]-uy*B, e[1]+ux*B), (e[0]+uy*B, e[1]-ux*B), (e[0]+uy*B+ux*B, e[1]-ux*B+uy*B),
+                   (e[0]-uy*B+ux*B, e[1]+ux*B+uy*B)], fill=0)
+    sm = im.resize((W, H), Image.BOX)
+    body = _despike({(x, y) for y in range(H) for x in range(W) if sm.getpixel((x, y)) >= 128})
+    f = FAM[fam][0]
+    return _norm(_colour(body, set(), f, f))
+
 
 # N drawn (for where the disc's N must lean the other way): two stems and the diagonal, the stems a little tapered
 N_POLY = [[(1.4, 0), (5, 0), (6.4, 15.4), (-2.4, 15.4)], [(1.4, 0), (5.4, 0), (19.4, 15.4), (10.2, 15.4)],
@@ -766,7 +792,7 @@ def _word(L, lang):
             m = {p: (f if v == FAM[col or 'yellow'][1] and v != 9 else v) for p, v in _fill(LGRIDS[ch], col or 'yellow').items()}
             col = None
         elif ch == 'Ä': m = _a_dots(L, col); col = None
-        elif ch == 'S': m = _poly_letter([[(x, y * .93) for x, y in p] for p in S_POLY], rot, col or 'red'); col = None; rot = 0
+        elif ch == 'S': m = _s_letter(rot, col or 'red'); col = None; rot = 0
         elif ch == 'Æ': m = _poly_letter([[(x, y * .93) for x, y in p] for p in AE_POLY], rot, col or 'green'); col = None; rot = 0
         elif ch.endswith('<'):                       # a cut letter mirrored (it leans the other way)
             m = L[ch[:-1]]; w = max(p[0] for p in m)
