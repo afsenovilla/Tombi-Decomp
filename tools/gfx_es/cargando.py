@@ -569,8 +569,6 @@ LGRIDS = {
          + ["9FFS9...9FFS9"] * 4 + ["99999...99999"],
     'M': ["####.....####", "#####...#####", "######.######", "#############", "#############", "####.###.####",
           "####..#..####"] + ["####.....####"] * 8,
-    'S': [".999999999.", "9FFFFFFFFS9", "9FFFFFFFFS9", "9FFFS99999.", "9FFFS9.....", "9FFFFFFFS9.", ".9FFFFFFFS9",
-          "..99999FFS9", ".....9FFFS9", "999999FFFS9", "9FFFFFFFFS9", "9FFFFFFFS9.", ".99999999.."],
 }
 FAMS = ['red', 'yellow', 'orange', 'green', 'blue', 'pink']
 FAM_OF = {8: 'red', 5: 'yellow', 4: 'orange', 6: 'green', 7: 'blue', 1: 'pink'}
@@ -653,15 +651,15 @@ AE_POLY = [[(-2.2, 17), (2.4, 17), (9, 0), (5, 0)], [(9.6, 0), (14.2, 0), (13.8,
            [(13.4, 6.6), (18.2, 6.1), (18.4, 10.5), (13.4, 10.2)], [(13.4, 13.2), (20.2, 12.4), (20.6, 17.4), (13.4, 17)]]
 # S: one thick curved stroke (two arcs, drawn 8x with round joints and square ends), in pixels: centre, radius, the
 # angles it runs between (degrees, y down), then the stroke's width
-S_ARCS = [((5.8, 4.5), 3.3, -35, -270), ((5.8, 11.1), 3.3, -90, 145)]
-S_WIDTH = 4.6
+S_ARCS = [((6, 4.6), 3.5, -20, -270), ((6, 11.6), 3.5, -90, 160)]
+S_WIDTH = 4.4
 
 
 def _s_letter(deg, fam):
     from PIL import Image, ImageDraw
     import math
-    k = 8; W, H = 26, 30; ox, oy = 7, 7
-    a = math.radians(deg); ca, sa = math.cos(a), math.sin(a); cx, cy = 5.8, 7.8
+    k = 8; W, H = 30, 34; ox, oy = 8, 8
+    a = math.radians(deg); ca, sa = math.cos(a), math.sin(a); cx, cy = 6, 8.1
     pts = []
     for (ax, ay), r, a0, a1 in S_ARCS:
         n = 40
