@@ -18,7 +18,7 @@ webp = lambda n: uri(open(S + "/" + n + ".webp", "rb").read(), "image/webp")
 frame = lambda d, n: sorted(glob.glob("%s/%s/frame_*.png" % (S, d)))[n]
 PL = "".join([
     '<p class="sub">The port running Polish as English plus a text patch (headless PC renders, not a device). A test: only these texts are translated.</p>',
-    row("Title screen", "WCIŚNIJ START", webp("pl_title"), "Animated: the menu turns through NOWA GRA, WCZYTAJ GRĘ and OPCJE (the capitals Ś and Ę are drawn over unused cells of the title font)", "Title screen in Polish, the menu turning"),
+    row("Title screen", "WCIŚNIJ START", webp("pl_title"), "Animated: the menu turns through NOWA GRA, WCZYTAJ GRĘ and OPCJE and back (the capitals Ś and Ę are drawn over unused cells of the title font)", "Title screen in Polish, the menu turning"),
     row("Loading", "ŁADOWANIE", webp("pl_loading"), "Animated: the word pulses like the disc's NOW LOADING (draft drawing)", "Loading screen, the word pulsing"),
     row("First talk", "Hej, ty z różowymi włosami!", webp("pl_talk"), "Animated: the whole opening talk, dialogue font (16 px) with the Polish letters", "Opening talk in Polish"),
     row("New event", "Stuletni mędrzec", webp("pl_event"), "Animated: the letters of the event title dance in and leave (24 px font)", "Event title animation in Polish"),
