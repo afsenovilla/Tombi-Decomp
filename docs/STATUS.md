@@ -386,8 +386,10 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
     (88 names); the letters go over cells of the list font (`listChars`; Armenian also takes the small Latin
     letters' row). Six place names were shortened to fit pools that cannot be repacked.
   Seen in game (headless): both menus, the item and event lists with the first entries.
-- Not done yet: the event / item descriptions (the overlays' WFM3 banks), the Select screen's plank and leaf labels
-  (graphics; drafts in tools/gfx_preview/menu.py), the memory card screen, the map's place popups. The 8 px dialogue
+  * the Select screen's plank and leaf labels (pictures): the pack rewrites each label's rect of the screen's page
+    (SYSTEM/A10301.000 at VRAM (64,0)) with menu.py's composer and its NEW words; seen in game in both languages.
+- Not done yet: the event / item descriptions (the overlays' WFM3 banks), the memory card screen, the map's place
+  popups. The 8 px dialogue
   font shows Armenian in capitals only.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;

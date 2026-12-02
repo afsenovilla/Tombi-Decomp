@@ -317,6 +317,17 @@ elif LANG == 'hy':
 if os.environ.get("LIST"):
     print(_json.dumps(LIST_CHARS, ensure_ascii=False))
 
+# ---- the Select screen's wooden tabs and leaf buttons (pictures, not text): each label rewritten in its own rect of
+# the screen's page (SYSTEM/A10301.000 at VRAM (64,0)) by menu.py's composer, with the words of its NEW table.
+import menu as _M, subscreen_glyphs as _G
+if LANG in _M.NEW:
+    mp = open("data/SYSTEM/A10301.000", "rb").read()
+    mkey = gfx_es.page_key(mp, 128, 64, 0, 0, 0, 256, 16)
+    for (font, slot), text in _M.NEW[LANG].items():
+        u, v, w, h = _G.FONTS[font]["slots"][slot]
+        grid = _M.compose(font, slot, 1, text)[0]
+        rects.append((64 + u // 4, v, [list(r) for r in grid], mkey))
+
 b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
 for x, y, g, (kx, ky, kw, kh, kwords) in rects:
     w = len(g[0]); words = [r[i] | r[i+1] << 4 | r[i+2] << 8 | r[i+3] << 12 for r in g for i in range(0, w, 4)]
