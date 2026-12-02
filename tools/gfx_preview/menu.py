@@ -58,6 +58,7 @@ def original(font, slot, n):
     return [[G.texel(pages[n], r[0] + x, r[1] + y) for x in range(r[2])] for y in range(r[3])]
 
 TIGHT = {}      # (font, slot, language) -> texels taken off each step to make the word fit
+NUDGE = {('tab', 'exit', 5, 'Terug'): {1: -2}}      # (font, slot, language, text) -> {letter index: texels moved (left < 0)}
 
 def compose(font, slot, n, text):
     """the slot's picture (indices) with `text` ("line1|line2") in place of language n's label; also how wide it is"""
@@ -81,9 +82,10 @@ def compose(font, slot, n, text):
         widest = max(widest, width); x = int(round(centre - width / 2))
         ti = table["fonts"][font]["text_indices"]
         for ink in (False, True):              # every edge first, then every letter: a neighbour's edge never eats ink
-            xx = x
-            for tx, adv in gl:
+            xx = x; nudge = NUDGE.get((font, slot, n, text), {})
+            for k, (tx, adv) in enumerate(gl):
                 for (dx, dy), t in tx.items():
+                    dx += nudge.get(k, 0)
                     if (t in ti) == ink and 0 <= xx + dx < r[2] and 0 <= base + dy < r[3]: g[base + dy][xx + dx] = t
                 xx += adv
     return g, widest, r[2]
