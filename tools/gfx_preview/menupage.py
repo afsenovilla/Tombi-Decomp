@@ -26,9 +26,11 @@ def menu_html(n):
             t = M.TIGHT.get((font, slot, n), 0)
             flag = "Disc: abbreviated. Port: the full word, not abbreviated"
             if n == 3 and slot == "sort": flag = "Disc: abbreviated. Port: not abbreviated, but another word"
+            reword = not (why.startswith("the disc abbreviates") or why.startswith("already in the port"))
+            if reword: flag = "Disc: not abbreviated. Port: another word"        # a wording change, not an abbreviation
             if t: flag += f"; letters set {t} texel{'s' if t > 1 else ''} closer to fit"
             why = why.replace("the disc abbreviates: ", "disc text: ").replace("already in the port (the disc says ", "already in the port (disc text: ")
-            out += f'''<div class="row abbr"><div class="lab"><span class="k">{title}</span><span class="w">{word}</span><span class="flag ab">{flag}</span><span class="why">{why}</span></div>
+            out += f'''<div class="row{"" if reword else " abbr"}"><div class="lab"><span class="k">{title}</span><span class="w">{word}</span><span class="flag{"" if reword else " ab"}">{flag}</span><span class="why">{why}</span></div>
 <figure><img src="{uri(a)}" alt="{disc}"><figcaption>Disc</figcaption></figure><div class="arrow" aria-hidden="true">→</div>
 <figure class="new"><img src="{uri(b)}" alt="{word}"><figcaption>{cap}</figcaption></figure></div>'''
         else:

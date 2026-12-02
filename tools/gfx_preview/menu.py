@@ -98,7 +98,8 @@ def png(grid, pal, sc=4):
 CHANGES = {
     3: [("tab", "event", "Ereignis", 'the disc abbreviates: "Ereign."'), ("leaf", "use", "Objekt|nutzen", 'the disc abbreviates: "Obj. verw."'),
         ("leaf", "sort", "Ordnen", 'the disc abbreviates: "Sort." ("Sortieren" does not fit the leaf)')],
-    5: [("tab", "item", "Voorwerp", 'the disc abbreviates: "Vrwerp."')],
+    5: [("tab", "item", "Voorwerp", 'the disc abbreviates: "Vrwerp."'),
+        ("tab", "exit", "Terug", 'a Dutch player\'s advice (the disc says "Weg")')],
     6: [("tab", "item", "Objetos", 'already in the port (the disc says "Elmto.")'), ("leaf", "use", "Usar|objeto", 'already in the port (the disc says "Usar elmto")')],
     8: [("leaf", "use", "Använd|objekt", 'the disc abbreviates: "Anv Obj"'), ("leaf", "sort", "Sortera", 'the disc abbreviates: "Sort"')],
     9: [("tab", "event", "Handling", 'the disc abbreviates: "Handln."')],
