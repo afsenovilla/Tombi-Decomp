@@ -596,7 +596,8 @@ class GlyphPool:
     ARMENIAN_FONTS = ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf")
     # pixel value from the ink coverage of the pixel: the strokes solid black as the disc's letters (value 1), the greys
     # (3 dark .. 2 light) only on their edges
-    DIALOGUE_GREYS = ((.45, 1), (.34, 3), (.26, 4), (.19, 5), (.12, 2))
+    DIALOGUE_GREYS = ((.38, 1), (.30, 3), (.24, 4), (.18, 5), (.12, 2))
+    ARMENIAN_MARKS = "\u055b\u055c\u055d\u055e"      # emphasis, exclamation, comma, question: set over / after a letter
 
     def _synth_armenian(self, ch, h, clut):
         ref = self.get("a", h, clut)
@@ -636,6 +637,17 @@ class GlyphPool:
         except Exception:
             return None
         wd = ref.width
+        if h == 16 and ch in self.ARMENIAN_MARKS:
+            # a mark inside a word: a 4 px cell (a whole one split the word in two), the mark's own columns only
+            im = Image.new("L", (wd, h), 0)
+            ImageDraw.Draw(im).text((0, 0), ch, font=font, fill=255)
+            box = im.getbbox()
+            if box is None:
+                return None
+            x0 = max(0, min(box[0], wd - 4))
+            cov = list(im.crop((x0, 0, x0 + 4, h)).tobytes())
+            px = [next((v for t, v in self.DIALOGUE_GREYS if c / 255.0 >= t), 0) for c in cov]
+            return _glyph_from_pixels(clut, h, 4, ref.hand, px, ch)
         if h == 16:
             im = Image.new("L", (wd, h), 0)
             ImageDraw.Draw(im).text((0, 0), ch, font=font, fill=255)

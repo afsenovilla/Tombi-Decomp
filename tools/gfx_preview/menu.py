@@ -43,7 +43,9 @@ def font_glyph(font, ch):
     f = table["fonts"][font]; k = 8; cap = 11
     ft = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", int(cap * k / 0.729))
     x0, y0, x1, y1 = ft.getbbox(ch); asc = ft.getmetrics()[0]
-    im = Image.new('L', (x1 - x0 + 2 * k, asc + 6 * k)); ImageDraw.Draw(im).text((k - x0, 0), ch, font=ft, fill=255, stroke_width=2 if font == 'tab' else 1, stroke_fill=255)
+    im = Image.new('L', (x1 - x0 + 2 * k, asc + 6 * k)); ImageDraw.Draw(im).text((k - x0, 0), ch, font=ft, fill=255, stroke_width=1, stroke_fill=255)
+    # narrowed to 4/5: six-letter words fit their plank without pushing the letters into each other
+    im = im.resize((max(k, im.width * 4 // 5), im.height), Image.LANCZOS)
     sm = im.resize((im.width // k, im.height // k), Image.BOX); base = asc // k
     ink = {(x, y - base) for y in range(sm.height) for x in range(sm.width) if sm.getpixel((x, y)) >= 120}
     mx = min(p[0] for p in ink); ink = {(x - mx, y) for x, y in ink}
@@ -58,7 +60,8 @@ def original(font, slot, n):
     return [[G.texel(pages[n], r[0] + x, r[1] + y) for x in range(r[2])] for y in range(r[3])]
 
 TIGHT = {}      # (font, slot, language) -> texels taken off each step to make the word fit
-NUDGE = {('tab', 'exit', 5, 'Terug'): {1: -2}}      # (font, slot, language, text) -> {letter index: texels moved (left < 0)}
+NUDGE = {('tab', 'exit', 5, 'Terug'): {1: -2},
+         ('leaf', 'sort', 1, 'Sortuj'): {0: -2, 1: -2, 2: -1, 4: 1, 5: 3}}      # (font, slot, language, text) -> {letter index: texels moved (left < 0)}
 
 def compose(font, slot, n, text):
     """the slot's picture (indices) with `text` ("line1|line2") in place of language n's label; also how wide it is"""
@@ -108,7 +111,7 @@ CHANGES = {
 }
 # languages the disc does not have: the eight labels, written over the English page's layout
 NEW = {
-    "pl": {("tab", "item"): "Rzeczy", ("tab", "event"): "Zadania", ("tab", "status"): "Status", ("tab", "map"): "Mapa", ("tab", "exit"): "Wyjdź",
+    "pl": {("tab", "item"): "Rzeczy", ("tab", "event"): "Zadania", ("tab", "status"): "Status", ("tab", "map"): "Mapa", ("tab", "exit"): "Wróć",
            ("leaf", "use"): "Użyj|rzeczy", ("leaf", "view"): "Zobacz", ("leaf", "sort"): "Sortuj"},
     "hy": {("tab", "item"): "Իրեր", ("tab", "event"): "Դեպքեր", ("tab", "status"): "Վիճակ", ("tab", "map"): "Քարտեզ", ("tab", "exit"): "Ելք",
            ("leaf", "use"): "Օգտվել", ("leaf", "view"): "Դիտել", ("leaf", "sort"): "Շարել"},
