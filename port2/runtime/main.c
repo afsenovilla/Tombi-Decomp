@@ -347,6 +347,8 @@ static void open_game_data(const char *argv0) {
 static const char *port_text_patches[8];
 static int port_text_patch_n;
 int port_gfx_es = 1;          /* --no-gfx-es: no native Spanish redraws (--lang 5) */
+int port_gfx_loc;             /* the localized graphic redraws are drawn where their rects are loaded: --lang 5, or
+                                 --gfx-loc with a --patch-tex pack of another language (tools/gfx_es) */
 void port_gfx_es_load(void);
 static const char *port_patch_dir;
 extern int port_cut_content, port_lang;
@@ -447,7 +449,7 @@ static int usage(const char *argv0) {
                 "[--fullscreen] [--keys up=Up,cross=X,...] [--pad-map r1=rightshoulder,l2=lefttrigger,...]]\n"
                 "       [--renderer gl|soft] [--internal-res 1..4] [--fps N|auto|unlimited] "
                 "[--dump-presents DIR[:FROM:TO]] [--realtime] [--hz 50|60] [--picture ntsc|pal] [--show-fps [1|2]] "
-                "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--subscreen-labels "
+                "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--subscreen-labels "
                 "item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..] "
                 "[--text-patch FILE.tpatch|.tombipatch.json]... [--no-translation-file] [--patch-dir DIR] "
                 "[--title-bg FILE] [--early-title PREPRE8_DIR] [--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR]\n"
@@ -1720,6 +1722,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(a, "--dump-audio") && v) port_audio_path = argv[++i];
         else if (!strcmp(a, "--gfx-es")) port_gfx_es = 1;
         else if (!strcmp(a, "--no-gfx-es")) port_gfx_es = 0;
+        else if (!strcmp(a, "--gfx-loc")) port_gfx_loc = 1;
         else if (!strcmp(a, "--subscreen-labels") && v) {
             extern int port_subscreen_labels(const char *);
             if (!port_subscreen_labels(argv[++i])) return usage(argv[0]);
@@ -1912,6 +1915,7 @@ int main(int argc, char **argv) {
     /* --lang 5: the Spanish graphic redraws (CARGANDO, CARGAR / GUARDAR, VUELVE A INTENTARLO) built from the disc data
        (shims/gfx_es.c, the twin of tools/gfx_es) and loaded as --patch-tex rects; --no-gfx-es keeps the English
        sprites */
+    if (port_lang == 5) port_gfx_loc = 1;
     if (port_lang == 5 && port_gfx_es) port_gfx_es_load();
 #if PORT_VERSION_PAL
     /* what the boot executable (SCES_013.31) leaves in the scratchpad before LoadExec (notes/cdfiles.md) */

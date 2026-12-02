@@ -1445,6 +1445,16 @@ static void tex_patch_evict(int i) {
     tex_patch_resident--;
     vram_write_rect(tex_patches[i].x, tex_patches[i].y, tex_patches[i].w, tex_patches[i].h, tex_patches[i].saved);
 }
+/* the size in 4bpp pixels and rows of the --patch-tex rect that starts at VRAM word (x, y); 0 when there is none */
+int port_tex_patch_size(int x, int y, int *w, int *h) {
+    for (int i = 0; i < n_tex_patches; i++)
+        if (tex_patches[i].x == x && tex_patches[i].y == y) {
+            *w = tex_patches[i].w * 4;
+            *h = tex_patches[i].h;
+            return 1;
+        }
+    return 0;
+}
 /* 1 when a --patch-tex rect starting at VRAM word (x, y) is loaded and in VRAM: port/fixes.txt rules that draw a
    redrawn sprite ask it every frame they draw it, so the game keeps the original sprite otherwise.  A keyed rect is put
    in VRAM here, only while its key holds the original texels. */
