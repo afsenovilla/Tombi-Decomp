@@ -398,14 +398,17 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
     The screen draws its 8x8 font from tpage 4: the same page as SYSTEM/A00401.000 (A00501.000) but loaded at VRAM
     (256,0), so the pack's rects are at (256,24) (Polish, 16 letters) and (256,8) (Armenian, capitals for both
     cases). The Armenian letters are cells two rows tall (8x16, letter 7x11): the patch's `font` records give the
-    glyphs 0x20.. h 16, and three fixes.txt rules on memCardDrawString (active when glyph 0x20 has h 16) put the
-    8x8 glyphs 4 px down (the tall letters' baseline) and make a line 13 px instead of 9. Seen in game: the "no saves" message and the footer in both languages; the other messages and the place
-    names of a save were not looked at.
+    glyphs 0x20.. h 16, and fixes.txt rules on memCardDrawString / memCardDrawMessage (active when glyph 0x20 has
+    h 16) put the 8x8 glyphs on the letters' baseline, make a line 15 px instead of 9 and move the Yes / No
+    highlight down with its line; the one-line place names of the save list sit 2 px higher, inside the row.
   * the memory card screen's title word (LOAD / SAVE) and TRY AGAIN, as `tools/gfx_preview/newlangs.py` draws them,
-    in the pack at the Spanish rects ((64,160) / (64,176) and (279,479)); the title rule of fixes.txt now takes the
-    word's width from the rect. Seen in game: the LOAD word and TRY AGAIN in both languages (a death forced with
-    `--poke 1700:8009C938:2:1` after the debug select); SAVE not looked at. The Polish LOAD word (WCZYTAJ, 62 px)
-    ends flush against the message box.
+    in the pack at the Spanish rects ((64,160) / (64,176) and (279,479)); the title rule of fixes.txt takes the
+    word's width from the rect, and a word that reaches the message box moves the box, its text and the Yes / No
+    highlight right (`port_mc_box_dx`, port2/runtime/mcprop.c; with the Spanish words too).
+    Seen in headless PC renders, both languages: the save list with place names (a card of fake saves made with
+    tools/test_save_import.py `fake_save`), the messages 4, 7, 12, 14, 16 under the LOAD and SAVE words (forced
+    with temporary getenv rules, not committed), TRY AGAIN (a death forced with `--poke 1700:8009C938:2:1` after
+    the debug select). The Spanish load screen was looked at after the box rule too (CARGAR, the box 8 px right).
 - Not done yet: the map's place popups for these two languages. The 8 px dialogue font shows Armenian in capitals only (hard to read); the memory card
   font is capitals only too, but tall.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the

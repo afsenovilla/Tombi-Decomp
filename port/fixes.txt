@@ -430,8 +430,11 @@ src/drawNowLoading.c | g(0x68, 0x60, 1, v, p); | if (port_es_tryagain()) g(0x68,
 src/drawNowLoading.c | g(0xa0, 0x60, 2, v, p); | if (!port_es_tryagain()) g(0xa0, 0x60, 2, v, p);
 # memory card screen title LOAD/SAVE (40x16 at u=168 v=136/120 of the SYSTEM/A00400 page) -> CARGAR (64x16 at u=0 v=160) /
 # GUARDAR (72x16 at u=0 v=176), free 4bpp space of the same page and CLUT; raised 14 px so the wider word sits above the box
-# (a language pack's words: the rects' own widths, centred where the Spanish ones are)
-src/d0spsub2/memCardDrawModeTitle.c | s->w = 0x28; | { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); extern int port_tex_patch_size(int x, int y, int *w, int *h); int es = port_gfx_loc && port_tex_patch_has(64, 160) && port_tex_patch_has(64, 176), ww = no ? 0x48 : 0x40, hh; if (es) { port_tex_patch_size(64, no ? 176 : 160, &ww, &hh); S->u0 = 0; S->v0 = no ? 0xB0 : 0xA0; S->x0 = x - 12 + ((no ? 0x48 : 0x40) - ww) / 2; } s->w = es ? ww : 0x28; }
+# (a language pack's words: the rects' own widths, centred where the Spanish ones are).  A word that reaches the message
+# box (x 0x40) moves the box, its text and its Yes / No highlight right (port_mc_box_dx, 4 px clear of the word).
+src/d0spsub2/memCardDrawMessage.c |     x = 0x40; |     { extern int port_mc_box_dx; x = 0x40 + port_mc_box_dx; }
+src/d0spsub2/memCardDrawMessage.c |     MEMCARD_DRAW_PARAMS.x = 0x48; |     { extern int port_mc_box_dx; MEMCARD_DRAW_PARAMS.x = 0x48 + port_mc_box_dx; }
+src/d0spsub2/memCardDrawModeTitle.c | s->w = 0x28; | { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); extern int port_tex_patch_size(int x, int y, int *w, int *h); int es = port_gfx_loc && port_tex_patch_has(64, 160) && port_tex_patch_has(64, 176), ww = no ? 0x48 : 0x40, hh; if (es) { port_tex_patch_size(64, no ? 176 : 160, &ww, &hh); S->u0 = 0; S->v0 = no ? 0xB0 : 0xA0; S->x0 = x - 12 + ((no ? 0x48 : 0x40) - ww) / 2; } { extern int port_mc_box_dx; port_mc_box_dx = es && S->x0 + ww > 0x3C ? S->x0 + ww + 4 - 0x40 : 0; } s->w = es ? ww : 0x28; }
 #
 # --widescreen: the area background's block selection (camera X window of 80-unit blocks) also takes the blocks
 # just outside the 4:3 window (port2/runtime/main0_handwritten.c port_ws_area_model_link; identity when off)
@@ -1186,8 +1189,11 @@ src/d0spsub3/subScreenDrawTabs.c |     Slot *s; |     Slot *s; { extern int port
 # draws its strings
 src/d0spsub2/memCardDrawString.c |     str = MEMCARD_DRAW_PARAMS.str; |     { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); if (port_gfx_loc) { port_tex_patch_has(256, 24); port_tex_patch_has(256, 8); } } str = MEMCARD_DRAW_PARAMS.str;
 # The memory card screen with a font of tall letters (a language pack's 8x16 cells: the font table's glyph 0x20 has
-# h 16): the letters stay at the line's y and the 8x8 glyphs sit 4 lower (one baseline), a line is 13 down
+# h 16): in a message the letters stay at the line's y and the 8x8 glyphs sit 4 lower (one baseline); in the one-line
+# strings of the save list (mode 0) the letters sit 2 higher and the 8x8 glyphs 2 lower, inside the row.  A line is 15 down
 # instead of 9.
-src/d0spsub2/memCardDrawString.c |                 else s->y0 = y; |                 else s->y0 = ((Glyph *)((unsigned long)font + 0x20 * 5))->h != 16 ? y : g.h == 16 ? y : y + 4;
-src/d0spsub2/memCardDrawString.c |                 y += 9; |                 y += ((Glyph *)((unsigned long)font + 0x20 * 5))->h == 16 ? 13 : 9;
-src/d0spsub2/memCardDrawString.c |                 D_1F8003D6 += 8; |                 D_1F8003D6 += ((Glyph *)((unsigned long)font + 0x20 * 5))->h == 16 ? 12 : 8;
+src/d0spsub2/memCardDrawString.c |                 else s->y0 = y; |                 else s->y0 = ((Glyph *)((unsigned long)font + 0x20 * 5))->h != 16 ? y : g.h == 16 ? (mode ? y : y - 2) : (mode ? y + 4 : y + 2);
+src/d0spsub2/memCardDrawString.c |                 y += 9; |                 y += ((Glyph *)((unsigned long)font + 0x20 * 5))->h == 16 ? 15 : 9;
+src/d0spsub2/memCardDrawString.c |                 D_1F8003D6 += 8; |                 D_1F8003D6 += ((Glyph *)((unsigned long)font + 0x20 * 5))->h == 16 ? 14 : 8;
+# ... and the Yes / No highlight of the messages 7, 12 and 16 follows its line down (6 px a line) and is as tall as the letters.
+src/d0spsub2/memCardDrawMessage.c |         *p = *T; |         if (((unsigned char *)MEMCARD_FONT)[0x20 * 5 + 3] == 16) { T->y0 += 6 * ((T->y0 - y - 4) / 9); T->h += 3; } *p = *T;
