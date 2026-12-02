@@ -340,6 +340,25 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
+### Localized graphics for the other languages, and new languages (branch `claude/dazzling-rubin-6anu1p`, not on master)
+
+- `tools/gfx_es/` (Python only) draws the four redraws (loading word, LOAD / SAVE, TRY AGAIN) for FR DE IT NL PT SV DA
+  (`build(raw, lang)`); the user reviewed every word on the preview page (scripts in `tools/gfx_preview/`). The C twin
+  `port2/shims/gfx_es.c` still builds Spanish only, and the Select-menu labels of the other languages exist only as
+  proposals (`tools/gfx_preview/menu.py`).
+- Port: `--gfx-loc` draws the redraws of a `--patch-tex` pack at any `--lang` (the rules are gated on `port_gfx_loc`;
+  the loading word takes its size from the rect).
+- Polish as the proof of a new language (the port runs it as English + a text patch, no language is replaced):
+  `patches/pl_test.*` (opening talk, first event title, title screen). Polish letters: dialogue fonts (8 / 16 px) and
+  the event title font (24 px) in `tools/wfm_py.py` (`_synth_polish`, every row a disc glyph row, so the `.tpatch`
+  ships no pixels); title-screen capitals drawn over unused cells of the title font page by
+  `tools/gfx_preview/pl_tbtx.py` (written `{96}`..`{103}` in the patch). Checked in headless PC renders only.
+  Run: `python3 tools/gfx_preview/pl_tbtx.py SCRATCH pl.tbtx`, then
+  `--lang 0 --text-patch patches/pl_test.tombipatch.json --patch-tex pl.tbtx --gfx-loc`.
+- Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
+  launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
+  Armenian has only the graphics drafts.
+
 0. **Nintendo 3DS port (branch `claude/wizardly-heisenberg-5fllxj`, tested by the user on an Old 3DS, 2026-11-13)**:
    `--renderer pica` (n3ds/pica_c3d.c + shims/gpu_pica.c), 60 Hz with frameskip, the panel on the bottom screen
    (no map tab on an Old 3DS, the game's HUD there: `--hud-bottom`), improved Spanish translation stored on the SD.
