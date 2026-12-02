@@ -155,6 +155,7 @@ G.update({   # the letters the other PAL languages need
  'F': ([[(5.8, 0.2), (0.4, 0), (0, 4.6), (0.2, 9.8)], [(0.2, 4.8), (4.6, 4.6)]], 6, 10),      # the E without its bottom arm
  'K': ([[(0.2, 0), (0, 5), (0.2, 9.8)], [(6.2, 0), (0.6, 5.4)], [(2.4, 4.2), (6.6, 9.8)]], 7, 10),
 })
+G['p'] = G['P']        # the P at full height (like E and F)
 ACCENTS = {'Ö': ('O', [[(0.9, 0.2), (1.6, 0.2)], [(5.6, 0.2), (6.3, 0.2)]]), 'É': ('E', [[(2.6, 1.4), (4.8, 0)]]),
            'Ø': ('O', None)}
 
@@ -164,7 +165,8 @@ def glyph(ch):
     if ch not in ACCENTS: return G[ch]
     base, acc = ACCENTS[ch]; st, w, h = G[base]
     if acc is None:   # Ø: the O crossed by a slash
-        return st + [[(w - 0.2, 0.2), (0.2, h - 0.2)]], w, h
+        st = [[(x * 1.2, y * 1.2) for x, y in pl] for pl in st]; w, h = w * 1.2, h * 1.2   # a bigger O, the slash right through it
+        return st + [[(w + 1.2, -1.4), (-1.2, h + 1.4)]], int(w + .5), int(h + .5)
     if ch == 'Ö':                               # a lower O (two lines must fit 32 px), its two dots well apart
         st = [[(x, y * .8) for x, y in pl] for pl in st]; h = h * .8
     lift = 5.2 if ch == 'É' else 4.6            # the acute needs clear air over the E
@@ -172,7 +174,7 @@ def glyph(ch):
 
 
 def letter(ch, fam, seed, rot, dy, wid=3.7, flat=False):
-    st, w, h = glyph(ch); k = 1 if ch in 'EÉF' else .85; st = [[(x, y*k) for x, y in pl] for pl in st]; h = round(h*k)
+    st, w, h = glyph(ch); k = 1 if ch in 'EÉFp' else .85; st = [[(x, y*k) for x, y in pl] for pl in st]; h = round(h*k)
     return colour(render(st, w, h, rot, seed, wid, flat), fam, seed, dy)
 
 
@@ -206,8 +208,8 @@ LINES = {
     7: ([D('F', 'pink', 11, -4, 1, 3.0), D('Ö', 'green', 107, -4, 0, 2.9), C('R', 'red'), D('S', 'yellow', 35, -6, 1, 3.0),
          D('Ö', 'blue', 107, 4, 0, 2.9), D('K', 'orange', 109, -6, 1)],
         [C('I'), C('G'), D('E', 'pink', 11, -4, 0, 3.0), D('N', 'blue', 112, 4, 1, 3.3)]),
-    8: ([D('P', 'yellow', 113, -5, 1, 3.0), C('R', 'pink'), D('Ø', 'green', 115, 6, 1, 2.2), D('V', 'blue', 117, -4, 1)],
-        [C('I'), C('G'), D('E', 'orange', 119, 5, 2, 3.0), D('N', 'blue', 120, 4, 2, 3.3)]),
+    8: ([D('p', 'yellow', 11, -4, 1, 2.8), C('R', 'pink'), D('Ø', 'green', 115, 6, 0, 2.4), D('V', 'blue', 117, -4, 1)],
+        [C('I'), C('G'), D('E', 'orange', 11, -4, 0, 3.0), D('N', 'blue', 120, 4, 2, 3.3)]),
 }
 
 

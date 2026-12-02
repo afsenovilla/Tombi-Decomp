@@ -554,8 +554,8 @@ WORDS = {
         ('A', 'yellow', 0, 0, -2), ('R', 'red', 8, 0, -3)],                                      # A CARREGAR
     7: [('H', 'red', -18, 0, 0), ('Ä', 'green', 0, -2, 0), ('M', 'yellow', 0, 0, 0), ('T', 'blue', 12, 1, 0),
         ('A', 'pink', 0, 0, 0), ('R', 'orange', 6, 0, 0)],                                       # HÄMTAR
-    8: [('I<', None, 0, 0, 0), ('n', 'red', -27, 0, 2), ('D', None, 0, -2, 0), ('L', None, 0, 0, 0), ('Æ', 'green', 4, 0, 0),
-        ('S', 'orange', 6, 0, 0), ('E', 'yellow', 8, 0, 0), ('R', None, 0, 0, 0)],                 # INDLÆSER
+    8: [('I<', None, 0, 0, 0), ('n', 'red', -27, 0, 2), ('D', None, 0, 1, 0), ('L', 'pink', 9, 0, 0), ('Æ', 'green', 10, 0, 0),
+        ('S', 'orange', 6, 2, 0), ('E', 'yellow', 8, 0, 0), ('R', None, 0, 0, 0)],                 # INDLÆSER
 }
 
 WORDS[4] = WORDS[2]      # Dutch: LADEN too (a Dutch player's advice: better than the disc's "Inladen"), set like the German one
@@ -648,9 +648,13 @@ E_POLY = [[(0, 0), (5.2, 0), (4.6, 17), (0.4, 17)], [(0, 0), (11, -.6), (11.4, 4
 
 
 # Æ: cut paper like the E: the A's slanted leg and crossbar, then the E (its stem is the A's right leg)
-AE_POLY = [[(0, 17), (4.6, 17), (10.8, 0), (6.6, 0)], [(8.6, 0), (13.2, 0), (12.8, 17), (9, 17)],
-           [(6.6, 0), (19, -.6), (19.4, 4.6), (6.2, 3.8)], [(2.6, 9.4), (9.4, 9.4), (9.4, 12.8), (1.6, 12.8)],
-           [(12.4, 6.6), (17.2, 6.1), (17.4, 10.5), (12.4, 10.2)], [(12.4, 13.2), (19.2, 12.4), (19.6, 17.4), (12.4, 17)]]
+AE_POLY = [[(-3, 17), (1.6, 17), (8.4, 0), (4.4, 0)], [(9.6, 0), (14.2, 0), (13.8, 17), (10, 17)],
+           [(4.4, 0), (20, -.6), (20.4, 4.6), (4, 3.8)], [(0.6, 10), (10, 10), (10, 13.2), (-0.4, 13.2)],
+           [(13.4, 6.6), (18.2, 6.1), (18.4, 10.5), (13.4, 10.2)], [(13.4, 13.2), (20.2, 12.4), (20.6, 17.4), (13.4, 17)]]
+# S: cut paper too: three bars and the two short uprights that join them
+S_POLY = [[(0, 0), (11, -.5), (11.3, 4.4), (0, 3.8)], [(0, 0), (4.8, 0), (4.8, 9.6), (0, 9.2)],
+          [(0, 6.4), (11, 6), (11, 10.4), (0, 10)], [(6.4, 6.2), (11.2, 6), (11.4, 17), (6.6, 17)],
+          [(-0.2, 13), (11.4, 12.6), (11.4, 17.2), (-0.4, 17)]]
 
 # N drawn (for where the disc's N must lean the other way): two stems and the diagonal, the stems a little tapered
 N_POLY = [[(1.4, 0), (5, 0), (6.4, 15.4), (-2.4, 15.4)], [(1.4, 0), (5.4, 0), (19.4, 15.4), (10.2, 15.4)],
@@ -668,9 +672,15 @@ def _poly_letter(polys, deg, fam, shade=True):
     for p in polys:
         d.polygon([(((x-cx)*ca - (y-cy)*sa + W/2) * k, ((x-cx)*sa + (y-cy)*ca + H/2) * k) for x, y in p], fill=255)
     sm = im.resize((W, H), Image.BOX)
-    body = {(x, y) for y in range(H) for x in range(W) if sm.getpixel((x, y)) >= 128}
+    body = _despike({(x, y) for y in range(H) for x in range(W) if sm.getpixel((x, y)) >= 128})
+    out = set(); st = [(0, 0)]                     # what the border reaches is outside; the rest of the empties are holes
+    while st:
+        p = st.pop()
+        if p in out or p in body or not (0 <= p[0] < W and 0 <= p[1] < H): continue
+        out.add(p); st += [(p[0]+1, p[1]), (p[0]-1, p[1]), (p[0], p[1]+1), (p[0], p[1]-1)]
+    holes = {(x, y) for y in range(H) for x in range(W) if (x, y) not in body and (x, y) not in out}
     f, sh = FAM[fam]
-    return _norm(_colour(_despike(body), set(), f, f))
+    return _norm(_colour(body, holes, f, f))
 
 
 def _m_from_n(L, fam):
@@ -756,6 +766,7 @@ def _word(L, lang):
             m = {p: (f if v == FAM[col or 'yellow'][1] and v != 9 else v) for p, v in _fill(LGRIDS[ch], col or 'yellow').items()}
             col = None
         elif ch == 'Ä': m = _a_dots(L, col); col = None
+        elif ch == 'S': m = _poly_letter([[(x, y * .93) for x, y in p] for p in S_POLY], rot, col or 'red'); col = None; rot = 0
         elif ch == 'Æ': m = _poly_letter([[(x, y * .93) for x, y in p] for p in AE_POLY], rot, col or 'green'); col = None; rot = 0
         elif ch.endswith('<'):                       # a cut letter mirrored (it leans the other way)
             m = L[ch[:-1]]; w = max(p[0] for p in m)
