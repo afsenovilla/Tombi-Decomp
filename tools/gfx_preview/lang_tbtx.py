@@ -1,13 +1,14 @@
-"""A --patch-tex pack (TBTK) with the Polish drafts for the port, to try them in the game (--gfx-loc):
+"""A --patch-tex pack (TBTK) with the drafts of a new language for the port, to try them in the game (--gfx-loc):
   * the loading word (newlangs.py) at the NOW LOADING page;
-  * the capitals the title font lacks, over cells the Polish texts do not use (A-grave ... C-cedilla, glyphs 96..103
-    of SYSTEM/OnPTSUB0's TITLE_FONT, written "{96}" ... in the patch's title strings): each is built from the font's
-    own letters (the acute of O-acute, the dot of i, a tail under the right foot, a stroke across the L).
+  * the capitals the title font lacks, over cells the language's texts do not use (A-grave ..., glyphs 96.. of
+    SYSTEM/OnPTSUB0's TITLE_FONT, written "{96}" ... in the patch's title strings).  Polish: built from the font's own
+    letters (the acute of O-acute, the dot of i, a tail under the right foot, a stroke across the L).  Armenian: drawn
+    from a free system font (DejaVu Sans Mono Bold) with the font's fill and rim.
 
-  python3 tools/gfx_preview/pl_tbtx.py SCRATCH OUT.tbtx      (from the repository root; SCRATCH as newlangs.py)
+  python3 tools/gfx_preview/lang_tbtx.py SCRATCH OUT.tbtx [pl|hy]      (from the repository root; SCRATCH as newlangs.py)
 """
 import sys, struct
-S = sys.argv[1]; out = sys.argv[2]
+S = sys.argv[1]; out = sys.argv[2]; LANG = sys.argv[3] if len(sys.argv) > 3 else 'pl'
 sys.path.insert(0, "tools"); sys.path.insert(0, "tools/gfx_preview")
 import newlangs as N, gfx_es
 from gfx_es import cargando as C
@@ -15,7 +16,7 @@ from gfx_es import cargando as C
 rects = []
 
 # ---- the loading word
-g = N.loading(N.LANGS['pl']['loading'])
+g = N.loading(N.LANGS[LANG]['loading'])
 xs = [x for r in g for x, v in enumerate(r) if v]; ys = [y for y, r in enumerate(g) if any(r)]
 x0, y0 = min(xs), min(ys); w = (max(xs) - x0 + 1 + 3) // 4 * 4; h = max(ys) - y0 + 1
 g = [[r[x0 + x] if x0 + x < len(r) else 0 for x in range(w)] for r in g[y0:y0 + h]]
@@ -47,11 +48,11 @@ def with_mark(base, mark):                          # the mark's rows on top, th
     for k, r in enumerate(body): o[end - len(body) + k] = r
     return o
 
-def paint(o, pts):                                  # fill pixels with their rim
+def paint(o, pts, diag=False):                                  # fill pixels with their rim
     for x, y in pts:
         if 0 <= x < 8 and 0 <= y < 16: o[y][x] = 1
     for x, y in pts:
-        for dx, dy in ((-1, 0), (0, -1), (1, 0), (0, 1)):
+        for dx, dy in ((-1, 0), (0, -1), (1, 0), (0, 1)) + (((-1, -1), (1, -1), (-1, 1), (1, 1)) if diag else ()):
             a, c = x + dx, y + dy
             if 0 <= a < 8 and 0 <= c < 16 and o[c][a] not in FILL: o[c][a] = 15
     return o
@@ -74,8 +75,23 @@ def stroke():
     o = cell(*LAT('L'))
     return paint(o, [(3, 8), (4, 7), (5, 6), (0, 9)])
 
-LETTERS = [tail('A'), with_mark('C', acute), tail('E'), stroke(), with_mark('N', acute), with_mark('S', acute),
-           with_mark('Z', acute), with_mark('Z', dot)]
+HY_CAPS = "ՍԵՂՄՔԿԱՆՈՐԽԲՌԼԸՏ"          # glyphs 96..111: the letters of the title screen's texts
+
+def drawn(ch):                                      # a capital from the system font: 6 x 11 of fill inside the rim
+    from PIL import Image, ImageDraw, ImageFont
+    ft = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 96)
+    x0, y0, x1, y1 = ft.getbbox(ch); cy0 = ft.getbbox("Հ")[1]; base = ft.getmetrics()[0]
+    im = Image.new("L", (x1 - x0, base - cy0), 0)
+    ImageDraw.Draw(im).text((-x0, -cy0), ch, font=ft, fill=255)
+    sm = im.resize((6, 11), Image.LANCZOS).load()
+    o = [[0] * 8 for _ in range(16)]
+    return paint(o, [(1 + x, 3 + y) for y in range(11) for x in range(6) if sm[x, y] >= 100], diag=True)
+
+if LANG == 'pl':
+    LETTERS = [tail('A'), with_mark('C', acute), tail('E'), stroke(), with_mark('N', acute), with_mark('S', acute),
+               with_mark('Z', acute), with_mark('Z', dot)]
+else:
+    LETTERS = [drawn(c) for c in HY_CAPS]
 tg = [sum((L[r] for L in LETTERS), []) for r in range(16)]
 rects.append((TITLE_X, TITLE_V, tg, gfx_es.page_key(page, 128, TITLE_X, 0, 0, 48, 256, 16)))
 

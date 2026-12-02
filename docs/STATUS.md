@@ -352,9 +352,13 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   `patches/pl_test.*` (opening talk, first event title, title screen). Polish letters: dialogue fonts (8 / 16 px) and
   the event title font (24 px) in `tools/wfm_py.py` (`_synth_polish`, every row a disc glyph row, so the `.tpatch`
   ships no pixels); title-screen capitals drawn over unused cells of the title font page by
-  `tools/gfx_preview/pl_tbtx.py` (written `{96}`..`{103}` in the patch). Checked in headless PC renders only.
-  Run: `python3 tools/gfx_preview/pl_tbtx.py SCRATCH pl.tbtx`, then
+  `tools/gfx_preview/lang_tbtx.py` (written `{96}`..`{103}` in the patch). Checked in headless PC renders only.
+  Run: `python3 tools/gfx_preview/lang_tbtx.py SCRATCH pl.tbtx`, then
   `--lang 0 --text-patch patches/pl_test.tombipatch.json --patch-tex pl.tbtx --gfx-loc`.
+- Armenian the same way (`patches/hy_test.*`, `lang_tbtx.py ... hy`): a script the disc has no letter of, so its
+  letters are drawn from a free system font (DejaVu Sans Mono: one 8 px cell a letter) by `wfm_py._synth_armenian`
+  (16 px dialogue greys, 24 px outlined titles) and go into the `.tpatch` as literals (`"ownGlyphs": true`); the result
+  depends on the font file installed. The wording is a draft that needs a native speaker.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
   Armenian has only the graphics drafts.

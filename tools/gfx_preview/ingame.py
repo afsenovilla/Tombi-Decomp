@@ -16,18 +16,27 @@ def row(key, word, src, cap, alt):
 
 webp = lambda n: uri(open(S + "/" + n + ".webp", "rb").read(), "image/webp")
 frame = lambda d, n: sorted(glob.glob("%s/%s/frame_*.png" % (S, d)))[n]
-PL = "".join([
-    '<p class="sub">The port running Polish as English plus a text patch (headless PC renders, not a device). A test: only these texts are translated.</p>',
-    row("Title screen", "WCIŚNIJ START", webp("pl_title"), "Animated: the menu turns through NOWA GRA, WCZYTAJ GRĘ and OPCJE and back (the capitals Ś and Ę are drawn over unused cells of the title font)", "Title screen in Polish, the menu turning"),
-    row("Loading", "ŁADOWANIE", webp("pl_loading"), "Animated: the word pulses like the disc's NOW LOADING (draft drawing)", "Loading screen, the word pulsing"),
-    row("First talk", "Hej, ty z różowymi włosami!", webp("pl_talk"), "Animated: the whole opening talk, dialogue font (16 px) with the Polish letters", "Opening talk in Polish"),
-    row("New event", "Stuletni mędrzec", webp("pl_event"), "Animated: the letters of the event title dance in and leave (24 px font)", "Event title animation in Polish"),
-])
-EMPTY = '<p class="sub">No in-game captures for this language yet: only Polish runs in the port so far.</p>'
+def rows(k, note, title, load, talk, event):
+    return "".join([
+        '<p class="sub">%s</p>' % note,
+        row("Title screen", title[0], webp(k + "_title"), "Animated: the menu turns through its three entries and back (%s)" % title[1], "Title screen, the menu turning"),
+        row("Loading", load, webp(k + "_loading"), "Animated: the word pulses like the disc's NOW LOADING (draft drawing)", "Loading screen, the word pulsing"),
+        row("First talk", talk[0], webp(k + "_talk"), "Animated: the whole opening talk (%s)" % talk[1], "Opening talk"),
+        row("New event", event, webp(k + "_event"), "Animated: the letters of the event title dance in and leave (24 px font)", "Event title animation"),
+    ])
+
+NOTE = "The port running %s as English plus a text patch (headless PC renders, not a device). A test: only these texts are translated%s."
+SECS = {
+    "pl": rows("pl", NOTE % ("Polish", ""), ("WCIŚNIJ START", "the capitals Ś and Ę are drawn over unused cells of the title font"),
+               "ŁADOWANIE", ("Hej, ty z różowymi włosami!", "dialogue font, 16 px, with the Polish letters built from the disc's"), "Stuletni mędrzec"),
+    "hy": rows("hy", NOTE % ("Armenian", ", and the wording needs a native speaker"), ("ՍԵՂՄԵՔ START", "capitals drawn from a free font over unused cells of the title font"),
+               "ԲԵՌՆՈՒՄ", ("Հե՜յ, վարդագույն մազերով։", "letters drawn from a free monospaced font in the dialogue font's cell and greys"), "Հարյուրամյա իմաստունը"),
+}
+EMPTY = '<p class="sub">No in-game captures for this language yet: only Polish and Armenian run in the port so far.</p>'
 h = re.sub(r'<div class="sec" data-sec="ingame">.*?</div><!--/ingame-->', '', h, flags=re.S)
 for m in list(re.finditer(r'<section class="panel" id="p(\w+)"', h))[::-1]:
     b = h.index('</section>', m.start())
-    h = h[:b] + '<div class="sec" data-sec="ingame">' + (PL if m.group(1) == "pl" else EMPTY) + '</div><!--/ingame-->' + h[b:]
+    h = h[:b] + '<div class="sec" data-sec="ingame">' + SECS.get(m.group(1), EMPTY) + '</div><!--/ingame-->' + h[b:]
 if 'data-sec="ingame" aria-pressed' not in h:
     h = h.replace('Select menu (plank and leaf)</button>', 'Select menu (plank and leaf)</button><button type="button" data-sec="ingame" aria-pressed="false">In game (new languages)</button>', 1)
     h = h.replace("[hidden]{display:none!important}", ".shot img{width:min(100%,640px);height:auto;image-rendering:pixelated}\n[hidden]{display:none!important}", 1)

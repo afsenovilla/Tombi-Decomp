@@ -344,6 +344,7 @@ def build(data_dir, patch_path, out, max_literal, work=None, log=print, partial=
     log("indexing %d source files (%d KB)" % (len(sources), sum(len(b) for _, b in sources) >> 10))
     idx, gp = Index(sources), Glyphs(sources)
     entries = []
+    own = 0
     for p, new, ranges in targets:
         segs = []      # the glyph bitmaps of a WFM: a COPY of the same disc glyph, else a GLYPH op (never literal pixels)
         if p.upper().endswith(".WFM"):
@@ -351,6 +352,9 @@ def build(data_dir, patch_path, out, max_literal, work=None, log=print, partial=
                 n = (w * h + 1) // 2
                 hit = gp.img.get((w, h, new[o:o + n]))
                 op = (0, hit[0], hit[1], n) if hit else gp.explain(new, o, w, h, sidx.get(p))
+                if not op and patch.get("ownGlyphs"):
+                    own += 1         # a letter of a script the disc lacks, drawn by tools/wfm_py.py from a free font:
+                    continue         # its bytes go in as literals (the check below still refuses game data)
                 if not op:
                     raise SystemExit("%s: glyph bitmap at %#x (%dx%d) is not made of rows of the disc's glyphs" % (p, o, w, h))
                 segs.append((o, o + n, op))
@@ -366,6 +370,8 @@ def build(data_dir, patch_path, out, max_literal, work=None, log=print, partial=
             ops += idx.delta(new[pos:], sidx.get(p))
         # the original range first (manifest order is by LBA; the moved copy is past the end of the disc)
         entries.append([p, new, sorted((lba, n) for lba, n, _ in ranges), ops])
+    if own:
+        log("%d glyph bitmaps of the patch's own letters kept as literals (ownGlyphs)" % own)
     log("checking the literals against the source files")
     copy_disc_runs(entries, sources, disc_grams(entries, sources))
     left = disc_grams(entries, sources)

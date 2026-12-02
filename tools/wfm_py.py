@@ -386,6 +386,8 @@ class GlyphPool:
         accented letter (its difference from the plain lowercase) set just above it."""
         if ch in POLISH:
             return self._synth_polish(ch, h, clut)
+        if 0x0531 <= ord(ch) <= 0x058F:
+            return self._synth_armenian(ch, h, clut)
         base = unicodedata.normalize("NFD", ch)
         if len(base) == 2 and base[0].isupper():
             cap, low, low_acc = self.get(base[0], h, clut), self.get(base[0].lower(), h, clut), \
@@ -586,6 +588,71 @@ class GlyphPool:
                     return b
                 out[y + k] = shift(R, d)
         return _glyph_from_pixels(clut, h, wd, b.hand, [x for R in out for x in R], ch)
+
+    # Armenian: a script the disc has no letter of, so nothing can be built from its glyphs.  The letters are drawn from
+    # a free system font (DejaVu Sans Mono: every letter is one 8 px cell wide at 13 px, like the game's own font) with
+    # the dialogue font's grey levels, or with the event titles' outline.  A draft: the result depends on the font file.
+    ARMENIAN_FONTS = ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf")
+    # pixel value from the ink coverage of the pixel: the strokes solid black as the disc's letters (value 1), the greys
+    # (3 dark .. 2 light) only on their edges
+    DIALOGUE_GREYS = ((.45, 1), (.34, 3), (.26, 4), (.19, 5), (.12, 2))
+
+    def _synth_armenian(self, ch, h, clut):
+        ref = self.get("a", h, clut)
+        if ref is None or h not in (16, TITLE_HEIGHT):
+            return None
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+            if h == 16:
+                font = ImageFont.truetype(self.ARMENIAN_FONTS[0], 13)
+            else:
+                font = ImageFont.truetype(self.ARMENIAN_FONTS[0], 80)
+        except Exception:
+            return None
+        wd = ref.width
+        if h == 16:
+            im = Image.new("L", (wd, h), 0)
+            ImageDraw.Draw(im).text((0, 0), ch, font=font, fill=255)
+            cov = list(im.tobytes())
+            if any(cov[(h - 1) * wd:]) and not any(cov[:3 * wd]):          # a long descender: the letter a row up
+                im = Image.new("L", (wd, h), 0)
+                ImageDraw.Draw(im).text((0, -1), ch, font=font, fill=255)
+                cov = list(im.tobytes())
+            px = [next((v for t, v in self.DIALOGUE_GREYS if c / 255.0 >= t), 0) for c in cov]
+            return _glyph_from_pixels(clut, h, wd, ref.hand, px, ch)
+        # event titles: 16 x 24, a fill (2) inside a 1 px outline (1); drawn big, narrowed to the cell and thresholded
+        asc, desc = font.getmetrics()
+        adv = int(round(font.getlength(ch)))
+        big = Image.new("L", (adv, asc + desc), 0)
+        ImageDraw.Draw(big).text((0, 0), ch, font=font, fill=255)
+        cap = font.getbbox("\u0540")                                     # a capital's top .. baseline
+        sy = 19.0 / (asc - cap[1])                                         # capitals: 19 rows of fill (rows 3..21)
+        small = big.resize((13, max(1, int(round((asc + desc) * sy)))), Image.LANCZOS)
+        top = 3 - int(round(cap[1] * sy))
+        fill = set()
+        sp = small.load()
+        for y in range(small.height):
+            for x in range(13):
+                if sp[x, y] >= 96:
+                    fill.add((x + 1, y + top))
+        if not fill:
+            return None
+        low = max(y for x, y in fill)
+        if low > 22:                                                       # descenders: the letter goes up, as the disc's g
+            fill = {(x, y - (low - 22)) for x, y in fill}
+        hi = min(y for x, y in fill)
+        if hi < 1:
+            fill = {(x, y + 1 - hi) for x, y in fill if y + 1 - hi <= 22}
+        px = [0] * (wd * h)
+        for x, y in fill:
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    if 0 <= x + dx < wd and 0 <= y + dy < h:
+                        px[(y + dy) * wd + x + dx] = 1
+        for x, y in fill:
+            if 0 <= x < wd and 0 <= y < h:
+                px[y * wd + x] = 2
+        return _glyph_from_pixels(clut, h, wd, ref.hand, px, ch)
 
     def _synth_colon(self, h, clut):
         """':' is on no disc: the '.' glyph plus a copy of its dot raised to where ';' has its upper dot (or, without ';',
