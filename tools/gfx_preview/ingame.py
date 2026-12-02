@@ -14,14 +14,14 @@ def row(key, word, src, cap, alt):
     return ('<div class="row big"><div class="lab"><span class="k">%s</span><span class="w">%s</span></div>'
             '<figure class="new shot"><img src="%s" alt="%s"><figcaption>%s</figcaption></figure></div>' % (key, word, src, alt, cap))
 
+webp = lambda n: uri(open(S + "/" + n + ".webp", "rb").read(), "image/webp")
 frame = lambda d, n: sorted(glob.glob("%s/%s/frame_*.png" % (S, d)))[n]
 PL = "".join([
     '<p class="sub">The port running Polish as English plus a text patch (headless PC renders, not a device). A test: only these texts are translated.</p>',
-    row("Title screen", "WCIŚNIJ START", still(S + "/v13/frame_000930.png"), "The capital Ś is drawn over an unused cell of the title font", "Title screen in Polish"),
-    row("Title menu", "WCZYTAJ GRĘ", still(S + "/v13/frame_001050.png"), "Load game, on the carousel", "Title carousel in Polish"),
-    row("Loading", "ŁADOWANIE", uri(open(S + "/pl_loading.webp", "rb").read(), "image/webp"), "Animated: the word pulses like the disc's NOW LOADING (draft drawing)", "Loading screen, the word pulsing"),
-    row("First line", "Hej, ty z różowymi włosami!", still(frame("v7", 0)), "Dialogue font (16 px) with the Polish letters", "First dialogue line in Polish"),
-    row("New event", "Stuletni mędrzec", uri(open(S + "/pl_event.webp", "rb").read(), "image/webp"), "Animated: the letters of the event title dance in (24 px font)", "Event title animation in Polish"),
+    row("Title screen", "WCIŚNIJ START", webp("pl_title"), "Animated: the menu turns through NOWA GRA, WCZYTAJ GRĘ and OPCJE (the capitals Ś and Ę are drawn over unused cells of the title font)", "Title screen in Polish, the menu turning"),
+    row("Loading", "ŁADOWANIE", webp("pl_loading"), "Animated: the word pulses like the disc's NOW LOADING (draft drawing), then the game starts", "Loading screen, the word pulsing"),
+    row("First talk", "Hej, ty z różowymi włosami!", webp("pl_talk"), "Animated: the whole opening talk, dialogue font (16 px) with the Polish letters", "Opening talk in Polish"),
+    row("New event", "Stuletni mędrzec", webp("pl_event"), "Animated: the letters of the event title dance in and leave (24 px font)", "Event title animation in Polish"),
 ])
 EMPTY = '<p class="sub">No in-game captures for this language yet: only Polish runs in the port so far.</p>'
 h = re.sub(r'<div class="sec" data-sec="ingame">.*?</div><!--/ingame-->', '', h, flags=re.S)
