@@ -644,7 +644,16 @@ class GlyphPool:
                 adv = max(2, min(wd, int(round(font.getlength(ch)))))
                 if ch in self.ARMENIAN_MARKS:
                     im, adv = im.crop((box[0], 0, box[0] + wd, h)), min(wd, box[2] - box[0] + 1)   # a mark: its own columns
+                # bold the bitmap way: every pixel doubled to the right, one more pixel of advance (the font's own
+                # bold faces are not on the pixel grid at this size, and 1 px strokes looked thin beside the disc's)
+                from PIL import ImageChops
+                im = ImageChops.lighter(im, ImageChops.offset(im, 1, 0))
+                adv = min(wd, adv + 1)
                 px = [1 if v else 0 for v in im.crop((0, 0, wd, h)).tobytes()]
+                # ... and the disc letters' shade: a grey pixel (value 2) to the right of every stroke
+                for i in range(len(px)):
+                    if not px[i] and i % wd and px[i - 1] == 1:
+                        px[i] = 2
                 g = _glyph_from_pixels(clut, h, wd, ref.hand, px, ch)
                 g.width = adv
                 return g

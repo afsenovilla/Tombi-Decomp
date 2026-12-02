@@ -451,7 +451,9 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   need a bitten state / the dwarf language event), and nothing on the device.
   The 8 px font of the WFM files (item names, "Used the" / "Equipped the" / "Acquired!" notices) takes its Armenian
   letters from a pixel font made for that size, Monocraft (SIL OFL 1.1; 5 px letters on a 6 px advance, both cases,
-  its own pixels at its native 9 px size): `bash tools/fetch_pixel_font.sh` downloads it to `tools/fonts/`
+  its own pixels at its native 9 px size, then made bold the bitmap way: every pixel doubled to the right and one
+  more pixel of advance, as the font's own bold faces are not on the pixel grid at 9 px; plus the disc letters'
+  shade, a grey pixel, value 2, to the right of every stroke): `bash tools/fetch_pixel_font.sh` downloads it to `tools/fonts/`
   (git-ignored; only rebuilding the patch needs it, the `.tpatch` holds the letters), `wfm_py._pixel_font` finds it
   there or in `$TOMBI_PIXEL_FONT`, and without it the tool falls back to the first draft (both cases as 7x7 capitals
   from the system font). The Armenian full stop is not in Monocraft and keeps the system font's shape. Seen in a PC
