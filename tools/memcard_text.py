@@ -20,6 +20,8 @@ Edits (the "menus" section of a *.tombipatch.json, keyed by file, like tools/men
                                            pointing at the same string changes with it.  A name longer than its room:
                                            the whole place-name pool is repacked (identical names shared, which frees
                                            room) and the location tables rewritten
+  "cardChars": {"CHAR": glyph}             letters the font lacks: the glyph each is written with (a new language of the
+                                           native port draws them over those glyphs' cells)
   "font":      {"<glyph>": [u, v, w, h, flag]}   MEMCARD_FONT records (0xA0.. = 12x12 button icons: 0xA8 (o), 0xAB (x);
                                            w = 0 draws nothing and does not advance)
   "iconParts": {"<i>": [x, y, u, v, w, h, cx, cy]}  MEMCARD_FILE_ICON_PARTS (0..2 = the "LV." of a save entry, 8x16 cells
@@ -47,12 +49,14 @@ class Layout:
     def __init__(self, data):
         d = self.d = bytes(data)
         starts = set(o for o in range(4, len(d) - 2, 2) if _h(d, o - 2) == 0xFFFF and _h(d, o) != 0xFFFF)
+        padded = set(o for o in range(6, len(d) - 2, 2) if _h(d, o - 2) == 0 and _h(d, o - 4) == 0xFFFF and _h(d, o) != 0xFFFF)
         self.base = self.msg = None
         for i in range(0, len(d) - 4 * N_MESSAGES, 4):
             t = struct.unpack_from("<%dI" % N_MESSAGES, d, i)
             if not all(0x800E0000 < x < 0x80100000 for x in t) or any(t[k] >= t[k + 1] for k in range(N_MESSAGES - 1)):
                 continue
-            for base in sorted({t[0] - s for s in starts}):
+            # the first message may follow a zero pad word (the English overlay's does): both kinds of start give bases
+            for base in sorted({t[0] - s for s in starts} | {t[0] - s for s in padded}):
                 offs = [x - base for x in t]
                 if all(4 <= o < len(d) - 2 and (o in starts or (_h(d, o - 2) == 0 and _h(d, o - 4) == 0xFFFF)) for o in offs):
                     self.base, self.msg = base, i
@@ -109,6 +113,10 @@ class Layout:
         return max(end, min(nxt)) - o if nxt and min(nxt) - o <= end - o + 4 else end - o
 
 
+CHARS = {}     # a patch's own letters -> glyph ("cardChars" of the file's spec: a language the disc lacks draws them over
+               # cells of the small font's page, tools/gfx_preview/lang_tbtx.py; set by text_core while it applies)
+
+
 def encode(text):
     out, i = [], 0
     while i < len(text):
@@ -122,6 +130,8 @@ def encode(text):
         o = ord(ch)
         if ch == "\n":
             c = 0xFFFD
+        elif ch in CHARS:
+            c = CHARS[ch]
         elif 0x20 <= o < 0x7F:
             c = o - 32
         elif ch == "¿":

@@ -14,6 +14,11 @@ ones.
   lang_kit.py merge PATCH TRANSLATED.json... writes the texts into PATCH's "edits" (every copy of each text), the rest
                                              of the patch untouched
   lang_kit.py left PATCH                     how many unique texts PATCH does not translate yet
+  lang_kit.py descs-export OUT.json          the unique event hints / item texts of the sub-screens (their WFM3 banks)
+  lang_kit.py descs-check PATCH TR.json      TR.json {"id": "text"}: control codes, line widths, and that each bank
+                                             still fits its room (the banks cannot grow)
+  lang_kit.py descs-merge PATCH TR.json      writes them into PATCH's "menus"
+  lang_kit.py card PATCH CARD.json [--chars JSON]   the memory card screen's messages and save-list place names
   lang_kit.py lists PATCH [--extra E.json] [--chars JSON] [--left OUT.json]
                                              fills the sub-screen lists' names of PATCH's "menus" (see cmd_lists)
 
@@ -227,6 +232,150 @@ def cmd_lists(a):
         json.dump({x: "" for x in sorted(left)}, open(a.left, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
+# ---- the sub-screens' description banks (WFM3 inside SYSTEM/D0SPSUB.BIN / D0SPSUB3.BIN): 200 event hints, 205 item texts
+DESC_BANKS = (("eventDescriptions", 200, ("SYSTEM/D0SPSUB.BIN",)), ("itemDescriptions", 205, ("SYSTEM/D0SPSUB.BIN", "SYSTEM/D0SPSUB3.BIN")))
+
+
+def _desc_texts(proj):
+    """{bank key: [English text of each dialogue]}"""
+    import subscreen_text as SS, wfm_py as W
+    data = proj.src.read_any("SYSTEM/D0SPSUB.BIN")
+    out = {}
+    for a0, b0 in SS._wfm_spans(data):
+        try:
+            w = W.decode(data[a0:b0])
+        except Exception:      # noqa: BLE001
+            continue
+        for key, n, _ in DESC_BANKS:
+            if len(w.dialogues) == n:
+                out[key] = [W.words_to_text(w, dl.words, dl.font) for dl in w.dialogues]
+    return out
+
+
+def cmd_descs_export(a):
+    proj = project()
+    items, seen = [], set()
+    for key, texts in _desc_texts(proj).items():
+        for t in texts:
+            if (key, t) not in seen:
+                seen.add((key, t))
+                items.append({"id": tid(key + t), "bank": key, "en": t})
+    json.dump(items, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("%d unique descriptions" % len(items))
+
+
+def _desc_specs(proj, tr):
+    """{bank key: {index: text}} from {id: text}, and the ids that are unknown"""
+    by, specs = {}, {}
+    for key, texts in _desc_texts(proj).items():
+        for i, t in enumerate(texts):
+            by.setdefault(tid(key + t), []).append((key, i, t))
+    bad = [k for k in tr if k not in by]
+    for k, text in tr.items():
+        for key, i, t in by.get(k, ()):
+            specs.setdefault(key, {})[str(i)] = text
+    return specs, bad, by
+
+
+def cmd_descs_check(a):
+    """Control codes kept, and each bank still fits its room with the translated texts (the banks cannot grow)."""
+    import subscreen_text as SS, check_text_patch as K
+    K2, proj, patch = configured(a.patch)
+    tr = json.load(open(a.translated, encoding="utf-8"))
+    specs, bad, by = _desc_specs(proj, tr)
+    n = len(bad)
+    for k in bad:
+        print("%s: no such description" % k)
+    for k, text in tr.items():
+        for key, i, t in by.get(k, ())[:1]:
+            if K.tags(text) != K.tags(t):
+                n += 1
+                print("%s (%s #%d): control codes differ: %s vs %s" % (k, key, i, K.tags(text), K.tags(t)))
+            m, o = K.box(text), K.box(t)
+            if m and o and m[1] > o[1]:
+                n += 1
+                print("%s (%s #%d): BOX taller than the original" % (k, key, i))
+            for ln in re.sub(r"\{[^}]*\}", lambda q: "\n" if q.group(0) in ("{NL}", "{CLEAR}") else "", text).split("\n"):
+                if m and 8 * len(ln) > m[0] - 16:
+                    n += 1
+                    print("%s (%s #%d): line %r is %d px, the box holds %d" % (k, key, i, ln, 8 * len(ln), m[0] - 16))
+    data = proj.src.read_any("SYSTEM/D0SPSUB.BIN")
+    for key, nd, _ in DESC_BANKS:
+        if key in specs:
+            try:
+                SS.apply_descriptions(data, specs[key], nd, proj.pool())
+                print("%s: %d texts, the bank fits" % (key, len(specs[key])))
+            except SS.SubscreenError as e:
+                n += 1
+                print("%s: %s" % (key, e))
+    print("%d descriptions checked, %d problems" % (len(tr), n))
+    return 1 if n else 0
+
+
+def cmd_descs_merge(a):
+    proj = project()
+    s = open(a.patch, encoding="utf-8").read()
+    menus = json.loads(s).get("menus") or {}
+    specs, bad, _ = _desc_specs(proj, json.load(open(a.translated, encoding="utf-8")))
+    for key, nd, files in DESC_BANKS:
+        for f in files:
+            if key in specs:
+                menus.setdefault(f, {})[key] = dict(sorted(specs[key].items(), key=lambda kv: int(kv[0])))
+    b0, b1 = _menus_span(s)
+    body = "{\n" + ",\n".join("  %s: {\n%s\n  }" % (json.dumps(f), ",\n".join("   %s: %s" % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in spec.items())) for f, spec in menus.items()) + "\n }"
+    open(a.patch, "w", encoding="utf-8").write(s[:b0] + body + s[b1:])
+    print("descriptions merged: %s" % {k: len(v) for k, v in specs.items()})
+
+
+def cmd_card(a):
+    """The memory card screen (SYSTEM/D0SPSUB2.BIN): its 22 messages from CARD.json ({"messages": {i: text}, "places":
+    {English: text}}), and the place names of the save list from the names the patch already gives the sub-screen
+    lists (same places), laid out in two lines like the English ones."""
+    import struct, memcard_text as MC
+    proj = project()
+    s = open(a.patch, encoding="utf-8").read()
+    menus = json.loads(s).get("menus") or {}
+    card = json.load(open(a.card, encoding="utf-8"))
+    data = proj.src.read_any("SYSTEM/D0SPSUB2.BIN")
+    L = MC.Layout(data)
+
+    def text_at(addr):
+        o, g = addr - L.base, []
+        while True:
+            v = struct.unpack_from("<H", data, o)[0]
+            o += 2
+            if v == 0xFFFF:
+                return MC.decode(g)
+            g.append(v)
+    known = {}
+    for k in ("eventNames", "itemNames"):
+        known.update((menus.get("SYSTEM/D0SPSUB.BIN") or {}).get(k) or {})
+    known.update({k: v for k, v in (card.get("places") or {}).items() if v})
+    flat = lambda t: re.sub(r"\s+", " ", t.replace("\n", " ")).strip()
+    locs, missing = {}, []
+    for i, addr in enumerate(L.locations):
+        en = flat(text_at(addr))
+        tr = known.get(en)
+        if not tr:
+            missing.append(en)
+            continue
+        if len(tr) <= 14 or " " not in tr:
+            locs[str(i)] = tr + "\n"
+        else:                                    # two lines, broken at the space nearest the middle (the space stays)
+            cut = min((k for k, c in enumerate(tr) if c == " "), key=lambda k: abs(k - len(tr) / 2.0))
+            locs[str(i)] = tr[:cut] + " \n" + tr[cut + 1:] + "\n"
+    spec = dict(menus.get("SYSTEM/D0SPSUB2.BIN") or {})
+    if a.chars:
+        spec["cardChars"] = json.loads(a.chars)
+    spec["messages"] = dict(card["messages"])
+    spec["locations"] = locs
+    menus["SYSTEM/D0SPSUB2.BIN"] = spec
+    b0, b1 = _menus_span(s)
+    body = "{\n" + ",\n".join("  %s: {\n%s\n  }" % (json.dumps(f), ",\n".join("   %s: %s" % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in sp.items())) for f, sp in menus.items()) + "\n }"
+    open(a.patch, "w", encoding="utf-8").write(s[:b0] + body + s[b1:])
+    print("memory card screen: %d messages, %d place entries, %d places without a name %s" % (len(spec["messages"]), len(locs), len(set(missing)), sorted(set(missing))[:5]))
+
+
 def cmd_left(a):
     proj = project()
     edits = json.load(open(a.patch, encoding="utf-8")).get("edits") or {}
@@ -243,9 +392,14 @@ def main():
     c = sub.add_parser("check"); c.add_argument("patch"); c.add_argument("translated")
     m = sub.add_parser("merge"); m.add_argument("patch"); m.add_argument("translated", nargs="+")
     l = sub.add_parser("left"); l.add_argument("patch")
+    de = sub.add_parser("descs-export"); de.add_argument("out")
+    dc = sub.add_parser("descs-check"); dc.add_argument("patch"); dc.add_argument("translated")
+    dm = sub.add_parser("descs-merge"); dm.add_argument("patch"); dm.add_argument("translated")
+    cd = sub.add_parser("card"); cd.add_argument("patch"); cd.add_argument("card"); cd.add_argument("--chars")
     ls = sub.add_parser("lists"); ls.add_argument("patch"); ls.add_argument("--extra"); ls.add_argument("--chars"); ls.add_argument("--left")
     a = ap.parse_args()
-    return {"export": cmd_export, "check": cmd_check, "merge": cmd_merge, "left": cmd_left, "lists": cmd_lists}[a.cmd](a)
+    return {"export": cmd_export, "check": cmd_check, "merge": cmd_merge, "left": cmd_left, "lists": cmd_lists, "descs-export": cmd_descs_export,
+            "descs-check": cmd_descs_check, "descs-merge": cmd_descs_merge, "card": cmd_card}[a.cmd](a)
 
 
 if __name__ == "__main__":

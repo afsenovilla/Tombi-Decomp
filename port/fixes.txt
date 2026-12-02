@@ -1180,3 +1180,7 @@ src/d0spsub3/subScreenDrawString.c |     str = SUBSCREEN_DRAW_STR; |     { exter
 # labels' places in the screen's page (VRAM (64,0)), asked for while the tabs are drawn
 src/d0spsub/subScreenDrawTabs.c |     Slot *s; |     Slot *s; { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); if (port_gfx_loc) { port_tex_patch_has(102, 56); port_tex_patch_has(102, 80); port_tex_patch_has(94, 104); port_tex_patch_has(110, 104); port_tex_patch_has(94, 128); port_tex_patch_has(74, 64); port_tex_patch_has(66, 104); port_tex_patch_has(80, 104); } }
 src/d0spsub3/subScreenDrawTabs.c |     Slot *s; |     Slot *s; { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); if (port_gfx_loc) { port_tex_patch_has(102, 56); port_tex_patch_has(102, 80); port_tex_patch_has(94, 104); port_tex_patch_has(110, 104); port_tex_patch_has(94, 128); port_tex_patch_has(74, 64); port_tex_patch_has(66, 104); port_tex_patch_has(80, 104); } }
+# a new language's letters in the memory card screen's font (the small 8x8 font, which this screen loads at VRAM (256,0),
+# tpage 4: the pack's rect from (256,24), or (256,8) when it takes the Latin letters' rows): asked for while the screen
+# draws its strings
+src/d0spsub2/memCardDrawString.c |     str = MEMCARD_DRAW_PARAMS.str; |     { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); if (port_gfx_loc) { port_tex_patch_has(256, 24); port_tex_patch_has(256, 8); } } str = MEMCARD_DRAW_PARAMS.str;

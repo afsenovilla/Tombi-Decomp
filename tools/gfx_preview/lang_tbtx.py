@@ -328,6 +328,78 @@ if LANG in _M.NEW:
         grid = _M.compose(font, slot, 1, text)[0]
         rects.append((64 + u // 4, v, [list(r) for r in grid], mkey))
 
+# ---- the small 8x8 font of the memory card screen's texts: the same page (SYSTEM/A00501.000 is A00401.000), but this
+# screen loads it at VRAM (256,0) (tpage 4); glyph g at u 8 * (g % 32), v 8 * (g / 32).
+#
+# Polish: the sixteen letters over the first eight cells of the two accented rows (glyphs 0x60.. and 0x80..), built as
+# the disc builds its own O-acute there: the mark on rows 0-1, a capital shortened under it.  CARD_CHARS is the
+# patch's "cardChars" (print it with CARD=1).
+CARD_CHARS = {}
+if LANG == 'pl':
+    sc_ = lambda g: [[li(8 * (g % 32) + c, 8 * (g // 32) + r) for c in range(8)] for r in range(8)]
+    SG = lambda ch: sc_(ord(ch) - 32 if ord(ch) < 0x80 else ord(ch) - 0x60)
+    BG = 14                                              # the accented rows' background value
+
+    def s_ink(v): return v in (1, 2, 3, 4, 5)
+    def s_norm(c): return [[v if s_ink(v) else BG for v in r] for r in c]
+    def s_squeeze(rows, n):
+        rows = [list(r) for r in rows]
+        for _ in range(n):
+            k = min(range(1, len(rows) - 1), key=lambda i: (sum(a != c for a, c in zip(rows[i], rows[i - 1])), abs(i - len(rows) // 2)))
+            del rows[k]
+        return rows
+    s_acute = [r for r in s_norm(SG("\u00d3"))[:2]]     # O-acute's two accent rows
+    s_dot = [[BG, BG, BG, 1, 2, BG, BG, BG], [BG] * 8]
+
+    def s_mark(ch, mark):
+        c = s_norm(SG(ch)); rows = [r for r in c if any(s_ink(v) for v in r)]
+        body = s_squeeze(rows, max(0, len(rows) - 6))     # the letter in rows 2..7
+        return [list(r) for r in mark] + [[BG] * 8] * (6 - len(body)) + body
+
+    def s_tail(ch):
+        c = s_norm(SG(ch)); rows = [r for r in c if any(s_ink(v) for v in r)]
+        top = next(i for i, r in enumerate(c) if any(s_ink(v) for v in r))
+        body = s_squeeze(rows, 1)
+        foot = max(x for x in range(8) if s_ink(body[-1][x]))
+        tail = [BG] * 8
+        tail[max(0, foot - 1)] = 2; tail[foot] = 1
+        return [[BG] * 8] * top + body + [tail]
+
+    def s_stroke(ch, stem):
+        c = s_norm(SG(ch))
+        for (x, y), v in {(stem + 2, 2): 2, (stem + 1, 3): 1, (stem - 2, 5): 1 if stem >= 2 else 0}.items():
+            if 0 <= x < 8 and v: c[y][x] = v
+        return c
+
+    scaps = [s_tail('A'), s_mark('C', s_acute), s_tail('E'), s_stroke('L', 1), s_mark('N', s_acute), s_mark('S', s_acute), s_mark('Z', s_acute), s_mark('Z', s_dot)]
+    slows = [s_tail('a'), s_mark('c', s_acute), s_tail('e'), s_stroke('l', 4), s_mark('n', s_acute), s_mark('s', s_acute), s_mark('z', s_acute), s_mark('z', s_dot)]
+    sgrid = [sum((L[r] for L in scaps), []) for r in range(8)] + [sum((L[r] for L in slows), []) for r in range(8)]
+    rects.append((256, 24, sgrid, gfx_es.page_key(lp, 128, 256, 0, 0, 8, 256, 8)))
+    for k, ch in enumerate("ĄĆĘŁŃŚŹŻ"): CARD_CHARS[ch] = 0x60 + k
+    for k, ch in enumerate("ąćęłńśźż"): CARD_CHARS[ch] = 0x80 + k
+    if os.environ.get("CARD"):
+        for r in sgrid: print("".join(".123456789abcdef"[v] for v in r).replace("e", "."))
+if LANG == 'hy':
+    # Armenian in the same small font: the 38 capitals (a small letter is written with its capital: 8x8 has no room
+    # for the lower-case shapes) and the marks, over the two rows of Latin letters (glyphs 0x20.. and 0x40..).  A first
+    # pass: hard to read at this size; letters two cells tall, as on the options screens, need the screen's line step
+    # changed.
+    HC = [chr(c) for c in range(0x0531, 0x0557)] + ["\u0589", "\u055d", "\u055e", "\u055c"]
+    hg = [[0] * 256 for _ in range(8)] + [[14] * 256 for _ in range(8)]
+    for k, ch in enumerate(HC):
+        letter = k < 38
+        c = cover(ch, 7 if letter else 3, 7)
+        r0, x0 = 8 * (k // 32), 8 * (k % 32)
+        for y in range(7):
+            for x in range(len(c[0])):
+                if c[y][x] >= .3: hg[r0 + y][x0 + x] = 1
+        CARD_CHARS[ch] = 0x20 + k
+        if letter: CARD_CHARS[chr(ord(ch) + 0x30)] = 0x20 + k
+    CARD_CHARS["\u0587"] = CARD_CHARS["\u0535"]          # the ligature ev: as the capital E (no room for more cells)
+    rects.append((256, 8, hg, gfx_es.page_key(lp, 128, 256, 0, 0, 0, 256, 8)))
+if os.environ.get("CARD"):
+    print(_json.dumps(CARD_CHARS, ensure_ascii=False))
+
 b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
 for x, y, g, (kx, ky, kw, kh, kwords) in rects:
     w = len(g[0]); words = [r[i] | r[i+1] << 4 | r[i+2] << 8 | r[i+3] << 12 for r in g for i in range(0, w, 4)]

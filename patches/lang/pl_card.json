@@ -1,0 +1,29 @@
+{
+ "messages": {
+  "0": "Błąd wczytywania\n",
+  "1": "Sprawdzanie...\n",
+  "2": "Nie włożono karty\npamięci\n",
+  "3": "Włożono nową kartę\npamięci.\n",
+  "4": "Za mało wolnych\nbloków, by zapisać\n",
+  "5": "Zapisywanie gry.\n",
+  "6": "Nie udało się\nsformatować karty.\n",
+  "7": "Czy chcesz\n  nadpisać?\n  \n    Tak   Nie\n",
+  "8": "Wczytywanie danych\n",
+  "9": "Formatowanie\nkarty pamięci.\n",
+  "10": "Sformatowano.\n",
+  "11": "Wybierz blok.\n",
+  "12": " Ta karta pamięci nie\n  jest sformatowana.\n  Sformatować kartę\n      pamięci?\n \n    Tak   Nie\n",
+  "13": "Wybierz blok.\n(nadpisywanie)\n",
+  "14": "Brak zapisów Tombi\n",
+  "15": "Nowy blok.\n",
+  "16": "Czy ten blok?\n \n    Tak   Nie\n",
+  "17": "Wybierz gniazdo karty.\n",
+  "18": "{0xAB}Przycisk:Wybierz  {0xA8}Przycisk:Anuluj\n",
+  "19": "Błąd zapisu\n",
+  "20": "Zapisano\n",
+  "21": "Wczytano\n"
+ },
+ "places": {
+  "Village of Civilization": "Wioska Cywilizacji"
+ }
+}

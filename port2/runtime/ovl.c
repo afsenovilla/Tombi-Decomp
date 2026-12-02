@@ -67,7 +67,13 @@ unsigned port_wfm3_len(const unsigned char *p, unsigned n) {
         if (t + 2 > n) return 0;
         if (t + 2 > end) end = t + 2;
     }
-    for (unsigned k = 0; k < (off8 - 0x90) / 2; k++) {
+    /* the glyph table has the header's glyph count (+0xE) entries, and the first glyph image follows it: walking it up
+       to the message table (as this did) read image texels as offsets, and one that looked like an image could put
+       the end past the next bank of the file (D0SPSUB's item bank reached into its event bank once a text patch
+       added letters: the second bank was then never found and its glyph pairs were relocated as pointers) */
+    unsigned ng = p[0xE] | p[0xF] << 8;
+    if (ng > (off8 - 0x90) / 2) ng = (off8 - 0x90) / 2;
+    for (unsigned k = 0; k < ng; k++) {
         unsigned g = p[0x90 + 2 * k] | p[0x91 + 2 * k] << 8;
         if (!g || g + 8 > n) continue;
         unsigned w = p[g] | p[g + 1] << 8,

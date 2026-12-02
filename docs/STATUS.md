@@ -388,9 +388,20 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   Seen in game (headless): both menus, the item and event lists with the first entries.
   * the Select screen's plank and leaf labels (pictures): the pack rewrites each label's rect of the screen's page
     (SYSTEM/A10301.000 at VRAM (64,0)) with menu.py's composer and its NEW words; seen in game in both languages.
-- Not done yet: the event / item descriptions (the overlays' WFM3 banks), the memory card screen, the map's place
-  popups. The 8 px dialogue
-  font shows Armenian in capitals only.
+  * the event / item descriptions (the hint boxes of the lists; `eventDescriptions` / `itemDescriptions` of D0SPSUB
+    and D0SPSUB3): 281 unique texts each, `tools/lang_kit.py descs-export / descs-check / descs-merge`, sources in
+    `patches/lang/{pl,hy}_descriptions.json`. Needed a port fix: `port_wfm3_len` (port2/runtime/ovl.c) walked the
+    glyph table past the header's glyph count, so a grown first bank left the second bank open to relocation
+    (garbled hint boxes). Seen in game in both languages.
+  * the memory card screen's texts (`messages`, `locations`, `cardChars` of D0SPSUB2; `lang_kit.py card`, sources in
+    `patches/lang/{pl,hy}_card.json`). `tools/memcard_text.py` now finds the tables of all nine disc languages.
+    The screen draws its 8x8 font from tpage 4: the same page as SYSTEM/A00401.000 (A00501.000) but loaded at VRAM
+    (256,0), so the pack's rects are at (256,24) (Polish, 16 letters) and (256,8) (Armenian, capitals for both
+    cases). Seen in game: the "no saves" message and the footer in both languages; the other messages and the place
+    names of a save were not looked at.
+- Not done yet: the map's place popups, the LOAD / SAVE title picture of the memory card screen and TRY AGAIN for
+  these two languages. The 8 px dialogue font and the memory card font show Armenian in capitals only (hard to
+  read; taller letters need the card screen's 9 px line step changed).
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
   Armenian has only the graphics drafts.
