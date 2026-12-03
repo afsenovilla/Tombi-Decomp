@@ -291,6 +291,12 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
+v0.8.5 (2026-12-03, built from master 38cd205): the same game as v0.8.1 with the version number in every build
+(the exe workflow now runs when `VERSION` changes) and the first hand-written release notes
+(`notes/releases/0.8.5.md`, covering everything since v0.8.0; docs/AGENT_GUIDE.md section 5). Windows exe and Android
+APK runs of the head green before the release; the 3DS files are the newest green 3ds run of master. Nothing new was
+tried on a device.
+
 v0.8.1 (2026-12-03, built from master 6ca32fd): Polski and Հայերեն as testing languages in the PC launcher (text
 patch + graphics pack drawn from data/ + `--gfx-loc`; the Android launcher does not offer them), the whole new-language
 work behind them, and Spanish event title rewordings. Windows exe and Android APK runs of the head green before the
