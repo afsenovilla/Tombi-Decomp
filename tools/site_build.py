@@ -673,7 +673,7 @@ def render(slug, title, body):
 <title>{full}</title><meta name="description" content="{desc}">
 <meta property="og:title" content="{full}"><meta property="og:description" content="{desc}">
 <meta property="og:image" content="https://afsenovilla.github.io/Tombi-Decomp/media/hero.webp"><meta name="theme-color" content="#0c1c13">
-<link rel="alternate" hreflang="{T('es', 'en')}" href="{other}"><link rel="icon" href="{PRE}logo.png">
+<link rel="alternate" hreflang="{T('es', 'en')}" href="{other}"><link rel="icon" type="image/png" href="{PRE}favicon.png?v={STAMP}"><link rel="apple-touch-icon" href="{PRE}favicon.png?v={STAMP}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{PRE}site.css?v={STAMP}"></head><body>
@@ -723,6 +723,9 @@ def main():
         shutil.copy(os.path.join(ROOT, "site", f), a.out)
     for f in ("logo.png", "qr_3ds_cia.png"):
         shutil.copy(os.path.join(ROOT, "docs", f), a.out)
+    # the port's own icon (the pig nose on blue: tools/icons/port.png, the PC exe's), also as /favicon.ico
+    shutil.copy(os.path.join(ROOT, "tools", "icons", "port.png"), os.path.join(a.out, "favicon.png"))
+    shutil.copy(os.path.join(ROOT, "tools", "icons", "port.ico"), os.path.join(a.out, "favicon.ico"))
     open(os.path.join(a.out, ".nojekyll"), "w").close()
     for LANG, PRE, sub in (("en", "", ""), ("es", "../", "es")):
         for slug, title, fn in PAGES:
