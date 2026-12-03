@@ -2640,6 +2640,13 @@ extern unsigned char *port_cd_read_named(const char *path, unsigned *size);
 extern void port_printf(const char *fmt, ...);
 extern int port_tex_patch_add_mem(const char *name, unsigned char *buf, unsigned n);
 static void port_log(const char *m) { port_printf("[gfx_es] %s\n", m); }
+/* a .GAM file unpacked (malloc'd, *out_n bytes; 0 when it is not one): shims/gfx_recipe.c reads its sources with it */
+unsigned char *port_gam_unpack(const unsigned char *d, unsigned n, unsigned *out_n) {
+    size_t m = 0;
+    u8 *u = gam_unpack(d, n, &m);
+    *out_n = (unsigned)m;
+    return u;
+}
 /* --lang 5: build the redraws from the disc data now (a few ms) and hand them to the --patch-tex loader */
 void port_gfx_es_load(void) {
     size_t n;

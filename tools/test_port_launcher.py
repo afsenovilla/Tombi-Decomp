@@ -118,7 +118,7 @@ class TestLauncher(unittest.TestCase):
 
     def test_testing_language(self):
         """A language in testing (Polski): listed after the disc's own; the English game with its bundled text patch,
-        its graphics pack and --gfx-loc once the pack is there, plain English until then; no text patch on data/."""
+        the recipe of its graphics and --gfx-loc, from data/ or the disc image; no text patch on data/."""
         d = self.launcher("testlang", {"lang": 5, "test_lang": "pl", "patch_on": True}, data=True)
         ids = [n for n, _ in L.GAME_LANGS] + [k for k, _, _ in L.TEST_LANGS]
         self.assertEqual(self.w.lang_cb.count(), len(ids))
@@ -126,16 +126,12 @@ class TestLauncher(unittest.TestCase):
         self.assertEqual(self.w.lang_cb.currentText(), "Polski (testing)")
         self.assertFalse(self.w.test_hint.isHidden())
         got = self.args()
-        for flag in ("--lang", "--text-patch", "--gfx-loc", "--patch-tex"):      # no pack yet: English
+        tp, tr = (os.path.join(L.ROOT, "patches", "pl_test" + e) for e in (".tpatch", ".tbtr"))
+        self.assertTrue(os.path.isfile(tp) and os.path.isfile(tr))
+        self.assertEqual(got[got.index("--text-patch"):got.index("--text-patch") + 5], ["--text-patch", tp, "--gfx-recipe", tr, "--gfx-loc"])
+        for flag in ("--lang", "--patch-tex"):
             self.assertNotIn(flag, got)
-        pack = os.path.join(d, "data", "port_gfx_pl.tbtx")
-        open(pack, "wb").write(b"t")
-        got = self.args()
-        tp = os.path.join(L.ROOT, "patches", "pl_test.tpatch")
-        self.assertEqual(got[got.index("--text-patch"):got.index("--text-patch") + 5], ["--text-patch", tp, "--patch-tex", pack, "--gfx-loc"])
-        self.assertNotIn("--lang", got)
         self.assertIn("--no-translation-file", got)
-        self.assertNotIn(os.path.join(d, "data", "port_gfx_es.tbtx"), got)
         # back to a language of the disc: the testing language is off again
         self.w.lang_cb.setCurrentIndex(ids.index(5))
         self.w.lang_cb.activated.emit(ids.index(5))

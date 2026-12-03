@@ -11,7 +11,7 @@ drawn by Robolectric's native graphics (Android's Skia, the same Canvas the devi
   LauncherActivity.UI_LANGS index (default 2 = Español, 1 = English).  --discs: a folder of files to add as the player would pick them (disc
   images, .zip files ...: RenderTest.addFlow, in name order), with the real disc check: port2/android/disccheck.c built
   for the PC (gcc + the JDK's jni.h, no .chd) and loaded by the launcher as on the device.  --test: one test method
-  (render, migrateAndKeys, addFlow).  The PNGs and what RenderTest prints (migration, key / touch navigation,
+  (render, migrateAndKeys, addFlow, testLang).  The PNGs and what RenderTest prints (migration, key / touch navigation,
   the arguments per version) are the result.
 
 Needs java + javac (17+), mvn and network access to Maven Central (its Google mirror) and Google's Maven: aapt2
@@ -63,6 +63,10 @@ plain = fetch(CENTRAL + "/" + ALL_PLAIN, os.path.join(W, os.path.basename(ALL_PL
 deps = os.path.join(W, "deps")
 for p in ALL_INSTR: fetch(CENTRAL + "/" + p, os.path.join(deps, os.path.basename(p)))
 for n, u in FONTS.items(): fetch(u, os.path.join(W, "assets", "fonts", n))
+# the text patches and graphics recipes the APK carries in assets/patches (android-apk.yml copies them from patches/)
+os.makedirs(os.path.join(W, "assets", "patches"), exist_ok=True)
+for f in glob.glob(os.path.join(ROOT, "patches", "*.tpatch")) + glob.glob(os.path.join(ROOT, "patches", "*.tbtr")):
+    shutil.copy(f, os.path.join(W, "assets", "patches"))
 
 # 2. Robolectric + JUnit (Maven, a local repository under the work dir; the proxy of $HTTPS_PROXY when there is one)
 cpf = os.path.join(W, "cp.txt")

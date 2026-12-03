@@ -276,4 +276,28 @@ public class RenderTest {
         shot(a, "lib_jp_play");
         c.pause().stop().destroy();
     }
+
+    /** The languages in testing (Polski, Հայերեն): the main page with each chosen as the game language, and the
+     *  arguments Play would start the game with (the text patch, the graphics recipe and --gfx-loc over --lang 0). */
+    @Test
+    public void testLang() throws Exception {
+        Application app = RuntimeEnvironment.getApplication();
+        SharedPreferences prefs = app.getSharedPreferences("launcher", 0);
+        prefs.edit().putInt("uilang", Integer.parseInt(System.getProperty("uilang", "2"))).commit();
+        game(app, "sces01331", System.getProperty("pal"), "pal");
+        prefs.edit().putString("games", "sces01331").putString("game", "sces01331")
+            .putString("g.sces01331.ver", "pal").putString("g.sces01331.serial", "SCES-01331").putString("g.sces01331.name", "Tombi! (Europe) (En,Es,Pt,Sv,Da).bin").commit();
+        for (int i = 0; i < LauncherActivity.LANG_N.length; i++) {
+            if (LauncherActivity.LANG_N[i] >= 0 && LauncherActivity.LANG_N[i] != 5) continue;
+            prefs.edit().putInt("lang", i).commit();
+            ActivityController<LauncherActivity> c = Robolectric.buildActivity(LauncherActivity.class).setup();
+            LauncherActivity a = c.get();
+            a.view.page = LauncherActivity.LauncherView.PG_PLAY;
+            a.view.setScreen(LauncherActivity.LauncherView.MAIN);
+            a.view.focus = indexOfPlay(a) + 1;       // on the game language row
+            System.out.println("args " + LauncherActivity.LANG_NAME[i] + ": " + java.util.Arrays.toString(a.buildArgs()));
+            if (LauncherActivity.LANG_N[i] < 0) shot(a, "testlang_" + LauncherActivity.TEST_PATCH[-LauncherActivity.LANG_N[i] - 1]);
+            c.pause().stop().destroy();
+        }
+    }
 }

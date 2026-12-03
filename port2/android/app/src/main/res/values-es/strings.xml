@@ -9,6 +9,7 @@
     <string name="on">Sí</string>
     <string name="off">No</string>
     <string name="opt_lang">Idioma del juego</string>
+    <string name="lang_testing">%1$s (en pruebas)</string>
     <string name="opt_aspect">Aspecto</string>
     <string name="opt_cut">Contenido recortado</string>
     <string name="cat_cut">Contenido recortado</string>

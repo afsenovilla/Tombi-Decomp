@@ -47,8 +47,11 @@ public class LauncherActivity extends Activity {
     static final int BG = 0xff2f6b3a, CIRCLE_BL = 0xff275a31, CIRCLE_TR = 0xff3a7c45, ACCENT = 0xffff6aa8,
             ACCENT_SH = 0xff7a2e00, ACCENT_TEXT = 0xff4a1530, CREAM = 0xfffff8e6, CREAM_SH = 0xff1d4424,
             SUB = 0xffffe8a8, CHIP = 0x40000000;
-    static final int[] LANG_N = {0, 5, 6, 7, 8, 1, 2, 3, 4};   // --lang; appended, stored indices keep their meaning
-    static final String[] LANG_NAME = {"English", "Español", "Português", "Svenska", "Dansk", "Français", "Deutsch", "Italiano", "Nederlands"};
+    // --lang; appended, stored indices keep their meaning.  Negative: a language in testing the disc does not have
+    // (TEST_PATCH[-n - 1]; docs/PORT.md "Testing languages"), played over the English game
+    static final int[] LANG_N = {0, 5, 6, 7, 8, 1, 2, 3, 4, -1, -2};
+    static final String[] LANG_NAME = {"English", "Español", "Português", "Svenska", "Dansk", "Français", "Deutsch", "Italiano", "Nederlands", "Polski", "Հայերեն"};
+    static final String[] TEST_PATCH = {"pl_test", "hy_test"};   // assets/patches/<name>.tpatch (text) and .tbtr (graphics recipe)
     static final String[] ASPECTS = {"auto", "4:3", "16:9", "21:9"};
     static final String[] PROMPTS = {"auto", "playstation", "xbox", "nintendo", "generic", "thor", "thor-black", "thor-white", "custom"};   // button icons (--prompts); new ones appended: stored indices keep their meaning; custom last (pcSet)
     static final int REQ_DISC = 2, REQ_EXPORT = 3, REQ_SAVE_IMPORT = 4, REQ_SAVE_EXPORT = 5, REQ_TRANSLATION = 6, REQ_WINGS_JP = 7, REQ_WINGS_P9 = 8;
@@ -225,6 +228,9 @@ public class LauncherActivity extends Activity {
         int def = Locale.getDefault().getLanguage().equals("es") ? 1 : 0;
         return clamp(prefs.getInt("lang", def), LANG_N.length);
     }
+    /** the testing language chosen (its patch name), null for a language of the disc */
+    String testPatch() { int n = LANG_N[langIdx()]; return n < 0 ? TEST_PATCH[-n - 1] : null; }
+    String langName(int i) { return LANG_N[i] < 0 ? getString(R.string.lang_testing, LANG_NAME[i]) : LANG_NAME[i]; }
     int aspectIdx() { return clamp(prefs.getInt("aspect", 0), ASPECTS.length); }
     static final int[] RUMBLE = { 0, 25, 50, 75, 100, 125, 150, 200 };   // --rumble steps, %
     int rumbleIdx() { return clamp(prefs.getInt("rumble", 4), RUMBLE.length); }
@@ -557,12 +563,22 @@ public class LauncherActivity extends Activity {
         a.add("--save-sub"); a.add(v != null && v.saveSub != null ? v.saveSub : "saves");
         a.add("--files-dir"); a.add(filesDir().getAbsolutePath());   // the loader's files dir (taken out before port_main)
         if (!palGame()) return buildArgsOther(a);
-        if (translationFile().isFile()) { a.add("--text-patch"); a.add(translationFile().getAbsolutePath()); }
+        // a testing language: the English game with the language's text patch, the recipe of its graphics (tombi2
+        // rebuilds them from the disc data at startup, shims/gfx_recipe.c) and the port's rules for them; the
+        // player's own translation is not loaded with it
+        String test = testPatch();
+        File testText = test == null ? null : patchAsset(test + ".tpatch"), testGfx = test == null ? null : patchAsset(test + ".tbtr");
+        boolean testing = testText != null && testGfx != null;
+        if (testing) {
+            a.add("--text-patch"); a.add(testText.getAbsolutePath());
+            a.add("--gfx-recipe"); a.add(testGfx.getAbsolutePath());
+            a.add("--gfx-loc");
+        } else if (translationFile().isFile()) { a.add("--text-patch"); a.add(translationFile().getAbsolutePath()); }
         if (textPatchOn() && LANG_N[langIdx()] == 5) {
             File tp = textPatch();
             if (tp != null) { a.add("--text-patch"); a.add(tp.getAbsolutePath()); }
         }
-        a.add("--lang"); a.add(String.valueOf(LANG_N[langIdx()]));
+        a.add("--lang"); a.add(String.valueOf(Math.max(0, LANG_N[langIdx()])));
         // Spanish: the graphic redraws (CARGANDO, CARGAR / GUARDAR, VUELVE A INTENTARLO), built by tombi2 itself from
         // the disc data at startup (shims/gfx_es.c; the PC launcher's tools/gfx_es file is not needed)
         if (LANG_N[langIdx()] == 5) a.add("--gfx-es");
@@ -1476,7 +1492,7 @@ public class LauncherActivity extends Activity {
                 if (!mainFocusSet) { mainFocusSet = true; focus = items.size() - 1; }   // first time: on Play
                 if (updateVer != null) items.add(new Item(getString(R.string.upd_new, updateVer), new Runnable() { public void run() { openUpdate(); } }));
                 if (pal) {
-                    items.add(valueRow(R.string.opt_lang, LANG_NAME[langIdx()], new Adjust() { public void by(int d) {
+                    items.add(valueRow(R.string.opt_lang, langName(langIdx()), new Adjust() { public void by(int d) {
                         prefs.edit().putInt("lang", (langIdx() + d + LANG_N.length) % LANG_N.length).apply(); } }));
                     Item tpi = new Item(getString(R.string.opt_textpatch), null);
                     tpi.check = textPatchOn() ? 1 : 0;

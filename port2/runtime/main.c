@@ -350,6 +350,9 @@ int port_gfx_es = 1;          /* --no-gfx-es: no native Spanish redraws (--lang 
 int port_gfx_loc;             /* the localized graphic redraws are drawn where their rects are loaded: --lang 5, or
                                  --gfx-loc with a --patch-tex pack of another language (tools/gfx_es) */
 void port_gfx_es_load(void);
+void port_gfx_recipe_load(const char *path);
+static const char *port_gfx_recipe; /* --gfx-recipe FILE: the graphics pack of a language the disc does not have,
+                                       rebuilt from the disc data at startup (shims/gfx_recipe.c, tools/tbtx_recipe.py) */
 static const char *port_patch_dir;
 extern int port_cut_content, port_lang;
 int port_tpatch_load(const char *path);
@@ -451,7 +454,7 @@ static int usage(const char *argv0) {
                 "[--fullscreen] [--keys up=Up,cross=X,...] [--pad-map r1=rightshoulder,l2=lefttrigger,...]]\n"
                 "       [--renderer gl|soft] [--internal-res 1..4] [--fps N|auto|unlimited] "
                 "[--dump-presents DIR[:FROM:TO]] [--realtime] [--hz 50|60] [--picture ntsc|pal] [--show-fps [1|2]] "
-                "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--subscreen-labels "
+                "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--subscreen-labels "
                 "item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..] "
                 "[--text-patch FILE.tpatch|.tombipatch.json]... [--no-translation-file] [--patch-dir DIR] "
                 "[--title-bg FILE] [--early-title PREPRE8_DIR] [--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR]\n"
@@ -1725,6 +1728,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(a, "--gfx-es")) port_gfx_es = 1;
         else if (!strcmp(a, "--no-gfx-es")) port_gfx_es = 0;
         else if (!strcmp(a, "--gfx-loc")) port_gfx_loc = 1;
+        else if (!strcmp(a, "--gfx-recipe") && v) port_gfx_recipe = argv[++i];
         else if (!strcmp(a, "--subscreen-labels") && v) {
             extern int port_subscreen_labels(const char *);
             if (!port_subscreen_labels(argv[++i])) return usage(argv[0]);
@@ -1919,6 +1923,7 @@ int main(int argc, char **argv) {
        sprites */
     if (port_lang == 5) port_gfx_loc = 1;
     if (port_lang == 5 && port_gfx_es) port_gfx_es_load();
+    else if (port_gfx_recipe) port_gfx_recipe_load(port_gfx_recipe);
 #if PORT_VERSION_PAL
     /* what the boot executable (SCES_013.31) leaves in the scratchpad before LoadExec (notes/cdfiles.md) */
     SPAD16(0x3D8) = 1;

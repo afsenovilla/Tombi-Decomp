@@ -2503,27 +2503,38 @@ Items / Events / Status / Map, the Triangle item screen with a message, AREA02/0
 Triangle): no `not composed`, no fault, no new stub (AREA06's `X006_area6ScriptOp` stub is there in English too;
 AREA17 section 0 crashes in every language, see above). English, Spanish and Portuguese frames are unchanged.
 
-### Testing languages (Polski, Հայերեն) in the PC launcher
+### Testing languages (Polski, Հայերեն) in the launchers
 
-Languages the disc does not have run as the English game plus three things, and the PC launcher
-(`tools/port_launcher.py`, `TEST_LANGS`) offers them in the game language list after the disc's nine, marked
-"(testing)" (setting `test_lang`: `"pl"` / `"hy"`, with `lang` 0):
+Languages the disc does not have run as the English game plus three things. Both launchers offer them in the game
+language list after the disc's nine, marked "(testing)": the PC launcher (`tools/port_launcher.py`, `TEST_LANGS`,
+setting `test_lang`: `"pl"` / `"hy"`, with `lang` 0) and the Android launcher (`LauncherActivity`, `LANG_N` -1 / -2,
+`TEST_PATCH`, string `lang_testing`).
 
-- the language's text patch, bundled with the launcher (`patches/<name>_test.tpatch`, copied next to the exe like the
-  other bundled patches) and applied in memory by tombi-pc: `--text-patch FILE.tpatch`. data/ stays original, so the
-  text patch card is ignored while a testing language is chosen (`sync_patch`), and so is `translation.tpatch`
-  (`--no-translation-file`);
-- a pack of graphics (`--patch-tex data/port_gfx_<key>.tbtx`) drawn on the player's computer at Play from data/ and the
-  free DejaVu fonts by `tools/gfx_preview/lang_tbtx.py` `build(out, lang, data, patch)` (`sync_test_lang`; a second or
-  two, redone when the generator or the patch changes: `pack_id` in the `.ver` file beside it). Nothing is shipped:
-  the loading word, the letters of every menu font, the Select screen's labels and the memory card words are made from
-  the disc's own pictures;
+- the language's text patch, bundled with the launcher (`patches/<name>_test.tpatch`: next to the exe on PC, in the
+  APK's `assets/patches` on Android) and applied in memory by the game: `--text-patch FILE.tpatch`. data/ stays
+  original, so the text patch card is ignored while a testing language is chosen (`sync_patch`), and so is
+  `translation.tpatch` (PC: `--no-translation-file`; Android: its `--text-patch` is not passed);
+- the graphics recipe `patches/<name>_test.tbtr`, bundled the same way: `--gfx-recipe FILE`
+  (`port2/shims/gfx_recipe.c`). The game rebuilds the graphics pack (the TBTK image of `--patch-tex`) at startup from
+  the player's disc data: every run of texels is "copy N texels from this disc file, from this texel on" (about 96 %
+  of the Polish pack, 93 % of the Armenian one) and the rest are short literal fragments (the strokes the generator
+  drew that no disc file has). Each source file is checked by hash (FNV-1a); any mismatch or read error leaves the
+  English graphics and logs `[gfx_recipe] ...`. No Python, Pillow or fonts on the player's side, so it works on every
+  platform; like a `.tpatch`, the recipe is useless without the disc;
 - `--gfx-loc`, which switches on the port's source rules for those graphics.
 
-The saves are the English game's. If the pack cannot be drawn (Pillow or a font missing) the launcher says so and the
-game starts in plain English. The fonts: `tools/port_fonts.py` looks in the exe's `fonts/`, `tools/fonts/`
-(`bash tools/fetch_fonts.sh`, DejaVu 2.37; the exe workflow packs the four faces) and the system's folders. The
-Android launcher does not offer these languages yet.
+The saves are the English game's.
+
+Rebuilding a recipe after the generator or the patch changes (needs Pillow and the DejaVu fonts: `tools/port_fonts.py`
+looks in `tools/fonts/`, filled by `bash tools/fetch_fonts.sh`, and the system's folders):
+
+    python3 tools/gfx_preview/lang_tbtx.py OUT.tbtx pl data
+    python3 tools/tbtx_recipe.py data OUT.tbtx -o patches/pl_test.tbtr      # checks the round trip
+
+Format (TBTR) in the header of `tools/tbtx_recipe.py`. Checked on PC only (2026-12-03): the i386 build and the wasm2c
+build (`build/wasm/tombi2w`, the Android arm64 code) give the same frames with `--gfx-recipe` as with the
+`--patch-tex` pack it was made from, for both languages; the Android launcher's row and arguments in the Robolectric
+render (`render.py --test testLang`). Not run on a device.
 
 ### LZ overlap: `lzDecompress`'s copy must be a forward byte loop (fixed 2026-11-17)
 

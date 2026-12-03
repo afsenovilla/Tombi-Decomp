@@ -483,7 +483,16 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   along (system fonts and the downloaded DejaVu 2.37), the game started headless with the launcher's own command line
   (title, opening talk, Status page, both languages), and a PyInstaller build on Linux of the generator alone with the
   bundled fonts. Not checked: the Windows exe (port2-exe.yml only runs on master), a real window, the device. The
-  Android launcher does not have them.
+  Android launcher does not have them. (Superseded the same day by the recipe below.)
+- **Testing languages on every platform through a graphics recipe (2026-12-03)**: the pack is no longer drawn with
+  Python at Play. `patches/<l>_test.tbtr` (made by `tools/tbtx_recipe.py` from the `lang_tbtx.py` pack) says which
+  texels of which disc files make each rect, plus short literal fragments (4 % Polish, 7 % Armenian); the game
+  rebuilds the pack at startup (`--gfx-recipe FILE`, `port2/shims/gfx_recipe.c`, source files checked by hash). The PC
+  launcher passes `--text-patch <l>_test.tpatch --gfx-recipe <l>_test.tbtr --gfx-loc` (fonts and the generator are out
+  of the exe), and the Android launcher now offers "Polski (testing)" / "Հայերեն (testing)" too (`LANG_N` -1 / -2,
+  the two files from `assets/patches`). Checked on PC: i386 and wasm2c (`tombi2w`) frames identical to the
+  `--patch-tex` runs, both languages; the PC launcher's tests; the Android launcher's row and `buildArgs()` in the
+  Robolectric render (`render.py --test testLang`). Not checked: the device, the Windows exe in a real window.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
   Armenian has only the graphics drafts.

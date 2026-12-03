@@ -10,6 +10,7 @@
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="opt_lang">Game language</string>
+    <string name="lang_testing">%1$s (testing)</string>
     <string name="opt_aspect">Aspect</string>
     <string name="opt_cut">Cut content</string>
     <string name="cat_cut">Cut content</string>
