@@ -58,6 +58,7 @@ on:
       - tools/gfx_es/**
       - tools/i18n.py
       - tools/icons/**
+      - VERSION
       - .github/workflows/port2-exe.yml
   workflow_dispatch:
 

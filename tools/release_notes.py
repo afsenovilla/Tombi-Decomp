@@ -7,6 +7,11 @@ The lines are grouped by what a player would look for (Nintendo 3DS, Second scre
 and text, Launcher, Cut content and mods, Fixes, Other changes; SECTIONS below); "[skip ci]" tails are removed and
 form-only commits ("Readability: ..."), merges and workflow-only lines ("x.yml: ...") are left out.
 
+Only what matters to a player is listed line by line: the commits no section claims ("Other changes") and the
+housekeeping ones (MINOR below: rebuilt patches, work in progress, drafts, tests) are not printed, only counted in one
+closing line ("Plus N smaller changes and internal work.").  A release with hand-written notes
+(notes/releases/X.Y.Z.md, which release.yml prints instead of this list) does not use this script at all.
+
 A commit is listed when it touches something that ships in the PC build: the game / port sources (src/, port/,
 port2/, the Android app included: the release ships the APK too), the text patches (patches/), or the PC launcher and
 its helpers. Commits that only touch docs, notes, CI or research tools are left out. A commit and the change that undoes it both drop
@@ -36,6 +41,8 @@ SECTIONS = [
     ("Fixes", re.compile(r"\b(fix(es|ed)?|crash(es|ed)?|freez(e|es)|hang|wrong|broken)\b", re.I)),
 ]
 OTHER_SECTION = "Other changes"
+# Housekeeping subjects: counted in the closing line, never listed.
+MINOR = re.compile(r"\b(rebuilt|recompiled|compiled with|work in progress|wip|drafts?|test patch|_test\b|tests?:|proof)", re.I)
 
 
 def section(subject):
@@ -97,13 +104,19 @@ def main():
     if not out:
         print("- (no player-facing changes)")
         return
-    groups = {}
+    groups, small = {}, 0
     for s in out:
-        groups.setdefault(section(s), []).append(s)
-    for name in [n for n, _ in SECTIONS] + [OTHER_SECTION]:
+        name = section(s)
+        if name == OTHER_SECTION or MINOR.search(s):
+            small += 1
+        else:
+            groups.setdefault(name, []).append(s)
+    for name in [n for n, _ in SECTIONS]:
         if name in groups:
             print("#### " + name)
             print("\n".join("- " + s for s in groups[name]) + "\n")
+    if small:
+        print(("Plus %d smaller changes and internal work." if groups else "%d smaller changes and internal work.") % small)
 
 
 if __name__ == "__main__":

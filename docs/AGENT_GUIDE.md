@@ -92,8 +92,12 @@ the floor), make the numbered picture sheet, let the user decide. Details and th
 - No `gh` CLI: read CI with `curl -s "https://api.github.com/repos/afsenovilla/Tombi-Decomp/actions/runs?head_sha=SHA"`
   and trigger workflows with the GitHub MCP tool `actions_run_trigger` (`run_workflow`, `release.yml`, ref master,
   inputs `{"version": "X.Y.Z", "include_tools": true}`). Job logs: the MCP `get_job_logs` tool (save to a file, grep).
-- Release checklist: (1) bump `VERSION` (the Android launcher shows it; v0.5.8 went out with 0.5.7 and had to be
-  republished as v0.5.9), commit, push; (2) wait for both "Native port (Windows exe)" and "Native port (Android APK)"
+- Release notes: write `notes/releases/X.Y.Z.md` by hand before the release (release.yml prints it instead of the
+  commit list): only the changes a player cares about, a few lines each in plain words, and one generic closing
+  line for everything else. Without the file the list comes from `tools/release_notes.py`, which prints the
+  sectioned commits and only counts the rest.
+- Release checklist: (1) bump `VERSION` (the launchers show it; v0.5.8 went out with 0.5.7 and had to be
+  republished as v0.5.9) and write the notes file, commit, push; (2) wait for both "Native port (Windows exe)" and "Native port (Android APK)"
   runs of the master head to be `success`; (3) check master did not move since (another agent may push); (4) trigger
   the release; (5) update "Last release" in docs/STATUS.md. Release title is "Tombi port X.Y.Z" (the workflow sets it).
 - Timing: Windows/Linux exe ~8 min; Android APK ~22 min cold. The game sources were never ccache hits until
