@@ -44,6 +44,12 @@ GAME_LANGS = [(0, "English"), (5, "Español"), (1, "Français"), (2, "Deutsch"),
               (6, "Português"), (7, "Svenska"), (8, "Dansk")]   # the nine MAINn.EXE of the PAL disc (1..4 are not in its boot menu)
 
 
+# Languages the disc does not have, in testing (docs/PORT.md "Testing languages"): the English game (--lang 0) with a
+# bundled text patch tombi-pc applies in memory (--text-patch patches/<name>.tpatch), a pack of graphics drawn on this
+# computer from data/ (tools/gfx_preview/lang_tbtx.py -> data/port_gfx_<key>.tbtx, --patch-tex) and --gfx-loc.
+# (key of the "test_lang" setting, name shown, patch name)
+TEST_LANGS = [("pl", "Polski", "pl_test"), ("hy", "Հայերեն", "hy_test")]
+
 UI_TO_GAME_LANG = {"en": 0, "fr": 1, "de": 2, "it": 3, "nl": 4, "es": 5, "pt": 6, "sv": 7, "da": 8}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -229,6 +235,10 @@ i18n.add({   # the game library (tools/game_library.py); the other languages: po
                         "arranque y se extrae una vez a su propia carpeta; el logotipo sale de tu propio disco.",
            "l.addgame": "Tombi! PAL o Tomba! USA",
            "c.options": "Opciones del juego", "l.onlylang": "{0} (el único idioma de este disco)",
+           "l.testlang": "{0} (en pruebas)",
+           "l.testhint": "Idioma en pruebas: solo están traducidos algunos textos y gráficos, el resto sale en inglés. Se juega sobre el inglés (mismas partidas) y sin parche de texto.",
+           "s.testbuild": "Dibujando los gráficos de {0}…", "s.testfail": "No se han podido dibujar los gráficos del idioma en pruebas ({0}): el juego arranca en inglés.",
+           "s.testnopatch": "Falta el parche de texto del idioma en pruebas ({0}): el juego arranca en inglés.",
            "l.unsupported": "{0}: disco reconocido, pero el port todavía no lo ejecuta.",
            "l.unsupported2": "Puedes dejarlo en la biblioteca: se podrá jugar cuando el port lo admita. Las versiones que "
                              "funcionan ahora son Tombi! PAL (SCES-01331 / SCES-01330, revisión de agosto de 1998) y Tomba! USA (SCUS-94236).",
@@ -249,6 +259,10 @@ i18n.add({   # the game library (tools/game_library.py); the other languages: po
                         "executable and extracted once into a folder of its own; the logo comes from your own disc.",
            "l.addgame": "Tombi! PAL or Tomba! USA",
            "c.options": "Game options", "l.onlylang": "{0} (the only language of this disc)",
+           "l.testlang": "{0} (testing)",
+           "l.testhint": "A language in testing: only some texts and graphics are translated, the rest shows in English. It plays over the English game (the same saves), with no text patch.",
+           "s.testbuild": "Drawing the graphics of {0}…", "s.testfail": "The graphics of the testing language could not be drawn ({0}): the game starts in English.",
+           "s.testnopatch": "The text patch of the testing language is missing ({0}): the game starts in English.",
            "l.unsupported": "{0}: disc recognised, but the port does not run it yet.",
            "l.unsupported2": "You can keep it in the library: it becomes playable once the port supports it. The versions that "
                              "run now are Tombi! PAL (SCES-01331 / SCES-01330, August 1998 revision) and Tomba! USA (SCUS-94236).",
@@ -510,9 +524,37 @@ def remove_translation(d=None):
             os.remove(f)
 
 
+def test_lang(s):
+    """The key of the testing language chosen ("pl", "hy"), "" for a language of the disc."""
+    k = s.get("test_lang") or ""
+    return k if has("lang") and k in [t[0] for t in TEST_LANGS] else ""
+
+
+def test_lang_files(key):
+    """(json, tpatch) of a testing language's bundled text patch; None for a missing file."""
+    name = dict((t[0], t[2]) for t in TEST_LANGS)[key]
+    return bundled_patch(name + ".tombipatch.json"), bundled_patch(name + ".tpatch")
+
+
+def test_lang_pack(key):
+    """The pack of graphics of a testing language, built from data/ at Play."""
+    return os.path.join(data_dir(), "port_gfx_%s.tbtx" % key)
+
+
+def _lang_tbtx():
+    try:
+        import lang_tbtx
+    except ImportError:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "gfx_preview"))
+        import lang_tbtx
+    return lang_tbtx
+
+
 def translation_native(s):
     """True when tombi2 should load the installed translation by itself: chosen, and not applied to data/ by the launcher
     (no data/, or only the compiled .tpatch was imported)."""
+    if test_lang(s):
+        return False        # a testing language brings its own text patch
     j, t = translation_files()
     if not (s.get("patch_on") and (s.get("patch") or "") in (j or "", t or "") and (j or t)):
         return False
@@ -1322,6 +1364,13 @@ def flag_pixmap(n, w=24, h=16):
             if i < 6:
                 fill(0, h * (2 * i + 1) / 13, w, h * (2 * i + 2) / 13, "white")
         fill(0, 0, w * 0.42, h * 7 / 13, "#3C3B6E")
+    elif n == "pl":   # Poland
+        fill(0, 0, w, h / 2, "white")
+        fill(0, h / 2, w, h, "#DC143C")
+    elif n == "hy":   # Armenia
+        fill(0, 0, w, h / 3, "#D90012")
+        fill(0, h / 3, w, h * 2 / 3, "#0033A0")
+        fill(0, h * 2 / 3, w, h, "#F2A800")
     elif n == 10:     # Japan (the Japanese disc)
         fill(0, 0, w, h, "white")
         p.setPen(Qt.NoPen)
@@ -1369,6 +1418,9 @@ def build_command(s, civ_play=None):
     """The tombi-pc command line for the settings s (and a rebuilt town button's civ_play, never saved); returns
     (cmd, gfx_note), gfx_note telling the log why the Spanish redraws (--patch-tex) are or are not passed."""
     s = dict(s, civ_play=civ_play)
+    tl = test_lang(s)
+    if tl:
+        s["lang"] = 0          # a testing language runs over the English game
     exe = game_binary()
     source = ["--data", data_dir()] if data_ready() else ["--disc", bin_of_cue(s["disc"])]
     cmd = [exe] + source + ["--window", "--scale", str(s.get("scale", 2)),
@@ -1403,6 +1455,17 @@ def build_command(s, civ_play=None):
     else:
         cmd += ["--patch-tex", gfx]
         note = "yes (%s)" % gfx
+    if tl:
+        tp, pack = test_lang_files(tl)[1], test_lang_pack(tl)
+        if cmd[1] != "--data":
+            note = "testing language %s: no (running from the disc image, not data/)" % tl
+        elif not tp:
+            note = "testing language %s: no (its text patch is missing)" % tl
+        elif not os.path.isfile(pack):
+            note = "testing language %s: no (%s missing: its graphics could not be drawn)" % (tl, pack)
+        else:
+            cmd += ["--text-patch", tp, "--patch-tex", pack, "--gfx-loc"]
+            note = "testing language %s: yes (%s, %s)" % (tl, tp, pack)
     if not translation_native(s):
         cmd += ["--no-translation-file"]      # tombi2 would load translation.tpatch from its cwd: only when it is the choice
     sd = version_save_dir(s.get("savedir") or "")
@@ -2587,15 +2650,27 @@ class App(QMainWindow):
         else:
             # game language (the boot menu's MAINn.EXE): a combobox with the flags
             default_lang = UI_TO_GAME_LANG.get(i18n.current(), 0)     # the launcher's language, English otherwise
-            cur = self.v("lang", int, default_lang)
-            ids = [n for n, _name in GAME_LANGS]
+            cur = test_lang(self.s) or self.v("lang", int, default_lang)
+            ids = [n for n, _name in GAME_LANGS] + [k for k, _name, _patch in TEST_LANGS]
             self.lang_cb = QComboBox()
             self.lang_cb.setIconSize(QSize(24, 16))
             for n, name in GAME_LANGS:
                 self.lang_cb.addItem(QIcon(flag_pixmap(n)), name)
+            for k, name, _patch in TEST_LANGS:      # after the disc's own: languages in testing
+                self.lang_cb.addItem(QIcon(flag_pixmap(k)), tr("l.testlang", name))
             self.lang_cb.setCurrentIndex(ids.index(cur) if cur in ids else 0)
-            self.lang_cb.activated.connect(lambda i: (self.setv("lang", ids[i]), self._sync_patch_choice()))
+            self.test_hint = wrap_label(tr("l.testhint"), "muted")
+            self.test_hint.setVisible(bool(test_lang(self.s)))
+
+            def pick_lang(i):
+                test = isinstance(ids[i], str)
+                self.setv("test_lang", ids[i] if test else "")
+                self.setv("lang", 0 if test else ids[i])
+                self.test_hint.setVisible(test)
+                self._sync_patch_choice()
+            self.lang_cb.activated.connect(pick_lang)
             lay.addWidget(self.lang_cb)
+            lay.addWidget(self.test_hint)
         # quick options under the language, in the same column (the text patch card on the right is taller)
         lay.addSpacing(14)
         t = QLabel(tr("c.quick"))
@@ -3705,7 +3780,9 @@ class App(QMainWindow):
             want = ""        # only the compiled translation.tpatch: data/ stays original and tombi2 applies it in memory
         if want and str(s.get("lang")) != "5" and self._patch_mode() == "bundled":
             want = ""        # the bundled translation is for the Spanish game only: other languages play the original data
-        if not want and set(cut_items(s)) & {"boatman", "letter", "board"} and str(s.get("lang") or 0) == "0":
+        if test_lang(s):
+            want = ""        # a testing language: the original data, its own text patch goes to tombi-pc (--text-patch)
+        elif not want and set(cut_items(s)) & {"boatman", "letter", "board"} and str(s.get("lang") or 0) == "0":
             # --cut-content in English: the English text of the cut lines (data/ holds one patch at a time; with another
             # text patch chosen that one wins and the cut lines show the disc's filler)
             want = bundled_patch("en_cut_content.tombipatch.json") or ""
@@ -3747,6 +3824,31 @@ class App(QMainWindow):
             self.error(tr("s.patchfail", e))
             return False
 
+
+    def sync_test_lang(self):
+        """The graphics pack of the testing language chosen, drawn from data/ when it is missing or older than its
+        generator (a second or two).  A failure is only reported: the game then starts in plain English."""
+        k = test_lang(self.s)
+        if not k:
+            return
+        j, t = test_lang_files(k)
+        if not (j and t):
+            self.say(tr("s.testnopatch", k), "bad")
+            return
+        pack = test_lang_pack(k)
+        try:
+            lt = _lang_tbtx()
+            if lt.is_current(pack, k, j):
+                return
+            self.say(tr("s.testbuild", dict((x[0], x[1]) for x in TEST_LANGS)[k]), "busy")
+            self.app_events()
+            lt.build(pack, k, data_dir(), j)
+        except Exception as e:          # Pillow or a font missing, unexpected data...
+            try:
+                os.remove(pack)
+            except OSError:
+                pass
+            self.say(tr("s.testfail", e), "bad")
 
     def pick_wings(self, key, disc):
         """A demo disc image of the wings glide: the files WINGS_DISCS[disc] are pulled out of it into .wings/<disc>/
@@ -4144,6 +4246,7 @@ class App(QMainWindow):
         if cmd[1] == "--data" and has("patch"):
             if not self.sync_patch():
                 return
+            self.sync_test_lang()
             cmd = self.command()     # sync_patch may just have (re)built the redraws: --patch-tex must see them
             self._show_cmd(cmd)
         elif self.s.get("patch_on") and has("patch"):
@@ -4159,7 +4262,7 @@ class App(QMainWindow):
         log = open(self.log_path, "w", encoding="utf-8", errors="replace")
         log.write("[launcher] build %s\n" % BUILD_ID)
         log.write("[launcher] game: %s %s (%s)\n" % ((e or {}).get("serial") or "?", (v or {}).get("region", "PAL"), data_dir()))
-        log.write("[launcher] Spanish graphics (--patch-tex): %s\n" % getattr(self, "gfx_note", "?"))
+        log.write("[launcher] graphics pack (--patch-tex): %s\n" % getattr(self, "gfx_note", "?"))
         log.write("[launcher] command: %s\n" % " ".join(cmd))      # the exe then prints its own id: [port2] build <sha> <date>
         log.flush()
         flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0

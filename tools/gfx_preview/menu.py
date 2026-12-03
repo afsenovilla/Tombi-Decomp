@@ -1,13 +1,20 @@
 """Select menu labels (the wooden tabs, the leaf buttons) rewritten with the disc's own letters: a Python composer on
 tools/subscreen_glyphs.py (what port2/runtime/subscreen_es.c does for Spanish), for the preview page"""
-import sys, json, io, base64
-sys.path.insert(0, "/home/user/Tombi-Decomp/tools")
-import subscreen_glyphs as G, subscreen_extra_glyphs as E
+import sys, os, json, io, base64
+HERE = os.path.dirname(os.path.abspath(__file__))
+if os.path.dirname(HERE) not in sys.path:
+    sys.path.insert(0, os.path.dirname(HERE))
+import subscreen_glyphs as G, subscreen_extra_glyphs as E, port_fonts
 from PIL import Image
-S = sys.argv[1]
-pages = G.read_pages(data="/home/user/Tombi-Decomp/data")
-table, cleans = G.build(pages)
-PAL = {k: {int(i): tuple(c) for i, c in v.items()} for k, v in json.load(open(S + "/v3/pal.json")).items()}
+pages = table = cleans = None
+
+
+def init(data=None):
+    """Reads the Select screen's pages from the extracted data/ folder; called before compose (lang_tbtx.build does)."""
+    global pages, table, cleans
+    pages = G.read_pages(data=data or os.path.join(os.path.dirname(os.path.dirname(HERE)), "data"))
+    table, cleans = G.build(pages)
+
 EXTRA = {"tab": E.TAB, "leaf": getattr(E, "LEAF", {})}
 MARKED = {"ż": ("z", ("##", "##")), "ź": ("z", E.ACUTE), "ś": ("s", E.ACUTE), "ó": ("o", E.ACUTE), "ä": ("a", E.DIAERESIS), "ö": ("o", E.DIAERESIS), "ü": ("u", E.DIAERESIS), "å": ("a", (".##.", "#..#", ".##."))}
 
@@ -41,7 +48,7 @@ def font_glyph(font, ch):
     size, as ink in the text colour (+ the tab's shaded edge)"""
     from PIL import ImageFont, ImageDraw
     f = table["fonts"][font]; k = 8; cap = 11
-    ft = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", int(cap * k / 0.729))
+    ft = ImageFont.truetype(port_fonts.dejavu("DejaVuSans.ttf"), int(cap * k / 0.729))
     x0, y0, x1, y1 = ft.getbbox(ch); asc = ft.getmetrics()[0]
     im = Image.new('L', (x1 - x0 + 2 * k, asc + 6 * k)); ImageDraw.Draw(im).text((k - x0, 0), ch, font=ft, fill=255, stroke_width=1, stroke_fill=255)
     # narrowed to 4/5: six-letter words fit their plank without pushing the letters into each other
@@ -117,6 +124,9 @@ NEW = {
            ("leaf", "use"): "Օգտվել", ("leaf", "view"): "Դիտել", ("leaf", "sort"): "Շարել"},
 }
 if __name__ == "__main__":
+    S = sys.argv[1]
+    init()
+    PAL = {k: {int(i): tuple(c) for i, c in v.items()} for k, v in json.load(open(S + "/v3/pal.json")).items()}      # a palette dump of the port
     ims = []
     for n, ch in CHANGES.items():
         for font, slot, text, why in ch:

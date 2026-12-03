@@ -116,6 +116,35 @@ class TestLauncher(unittest.TestCase):
                 self.w.deleteLater()
                 self.w = None
 
+    def test_testing_language(self):
+        """A language in testing (Polski): listed after the disc's own; the English game with its bundled text patch,
+        its graphics pack and --gfx-loc once the pack is there, plain English until then; no text patch on data/."""
+        d = self.launcher("testlang", {"lang": 5, "test_lang": "pl", "patch_on": True}, data=True)
+        ids = [n for n, _ in L.GAME_LANGS] + [k for k, _, _ in L.TEST_LANGS]
+        self.assertEqual(self.w.lang_cb.count(), len(ids))
+        self.assertEqual(self.w.lang_cb.currentIndex(), ids.index("pl"))
+        self.assertEqual(self.w.lang_cb.currentText(), "Polski (testing)")
+        self.assertFalse(self.w.test_hint.isHidden())
+        got = self.args()
+        for flag in ("--lang", "--text-patch", "--gfx-loc", "--patch-tex"):      # no pack yet: English
+            self.assertNotIn(flag, got)
+        pack = os.path.join(d, "data", "port_gfx_pl.tbtx")
+        open(pack, "wb").write(b"t")
+        got = self.args()
+        tp = os.path.join(L.ROOT, "patches", "pl_test.tpatch")
+        self.assertEqual(got[got.index("--text-patch"):got.index("--text-patch") + 5], ["--text-patch", tp, "--patch-tex", pack, "--gfx-loc"])
+        self.assertNotIn("--lang", got)
+        self.assertIn("--no-translation-file", got)
+        self.assertNotIn(os.path.join(d, "data", "port_gfx_es.tbtx"), got)
+        # back to a language of the disc: the testing language is off again
+        self.w.lang_cb.setCurrentIndex(ids.index(5))
+        self.w.lang_cb.activated.emit(ids.index(5))
+        got = self.args()
+        self.assertEqual(self.w.s.get("test_lang"), "")
+        self.assertIn("--lang", got)
+        self.assertNotIn("--gfx-loc", got)
+        self.assertTrue(self.w.test_hint.isHidden())
+
     def test_import_translation(self):
         """Import translation...: the file and its compiled twin get the fixed names next to the launcher, "Your translation"
         is chosen, and tombi2 loads it by itself (no --no-translation-file) when data/ cannot take the JSON."""

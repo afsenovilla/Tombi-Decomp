@@ -353,7 +353,7 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   the event title font (24 px) in `tools/wfm_py.py` (`_synth_polish`, every row a disc glyph row, so the `.tpatch`
   ships no pixels); title-screen capitals drawn over unused cells of the title font page by
   `tools/gfx_preview/lang_tbtx.py` (written `{96}`..`{103}` in the patch). Checked in headless PC renders only.
-  Run: `python3 tools/gfx_preview/lang_tbtx.py SCRATCH pl.tbtx`, then
+  Run: `python3 tools/gfx_preview/lang_tbtx.py pl.tbtx pl`, then
   `--lang 0 --text-patch patches/pl_test.tombipatch.json --patch-tex pl.tbtx --gfx-loc`.
 - Polish options screens too (`menus.options` + `cursorRects` of the test patch): the eight capitals of the options
   font (SYSTEM/A00804.000 at VRAM (576,0)) over its unused cells, built like the disc's own O-acute. The small help
@@ -462,6 +462,15 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   from the system font). The Armenian full stop is not in Monocraft and keeps the system font's shape. Seen in a PC
   headless render of the "Equipped the Flail" notice only (item menu -> Use -> Flail). The memory card
   font is capitals only too, but tall.
+- **In the PC launcher as testing languages (2026-12-03)**: "Polski (testing)" and "Հայերեն (testing)" at the end of
+  the game language list (`TEST_LANGS`, setting `test_lang`; docs/PORT.md "Testing languages"). Play draws the
+  graphics pack from data/ (`lang_tbtx.build`, now a module: no scratch folder, no fixed paths, fonts through
+  `tools/port_fonts.py`) and starts `--text-patch patches/<l>_test.tpatch --patch-tex data/port_gfx_<l>.tbtx
+  --gfx-loc`. Checked: the launcher's tests (`test_testing_language`), the packs byte-identical to the ones used all
+  along (system fonts and the downloaded DejaVu 2.37), the game started headless with the launcher's own command line
+  (title, opening talk, Status page, both languages), and a PyInstaller build on Linux of the generator alone with the
+  bundled fonts. Not checked: the Windows exe (port2-exe.yml only runs on master), a real window, the device. The
+  Android launcher does not have them.
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
   Armenian has only the graphics drafts.

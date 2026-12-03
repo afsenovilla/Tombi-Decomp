@@ -2503,6 +2503,28 @@ Items / Events / Status / Map, the Triangle item screen with a message, AREA02/0
 Triangle): no `not composed`, no fault, no new stub (AREA06's `X006_area6ScriptOp` stub is there in English too;
 AREA17 section 0 crashes in every language, see above). English, Spanish and Portuguese frames are unchanged.
 
+### Testing languages (Polski, Հայերեն) in the PC launcher
+
+Languages the disc does not have run as the English game plus three things, and the PC launcher
+(`tools/port_launcher.py`, `TEST_LANGS`) offers them in the game language list after the disc's nine, marked
+"(testing)" (setting `test_lang`: `"pl"` / `"hy"`, with `lang` 0):
+
+- the language's text patch, bundled with the launcher (`patches/<name>_test.tpatch`, copied next to the exe like the
+  other bundled patches) and applied in memory by tombi-pc: `--text-patch FILE.tpatch`. data/ stays original, so the
+  text patch card is ignored while a testing language is chosen (`sync_patch`), and so is `translation.tpatch`
+  (`--no-translation-file`);
+- a pack of graphics (`--patch-tex data/port_gfx_<key>.tbtx`) drawn on the player's computer at Play from data/ and the
+  free DejaVu fonts by `tools/gfx_preview/lang_tbtx.py` `build(out, lang, data, patch)` (`sync_test_lang`; a second or
+  two, redone when the generator or the patch changes: `pack_id` in the `.ver` file beside it). Nothing is shipped:
+  the loading word, the letters of every menu font, the Select screen's labels and the memory card words are made from
+  the disc's own pictures;
+- `--gfx-loc`, which switches on the port's source rules for those graphics.
+
+The saves are the English game's. If the pack cannot be drawn (Pillow or a font missing) the launcher says so and the
+game starts in plain English. The fonts: `tools/port_fonts.py` looks in the exe's `fonts/`, `tools/fonts/`
+(`bash tools/fetch_fonts.sh`, DejaVu 2.37; the exe workflow packs the four faces) and the system's folders. The
+Android launcher does not offer these languages yet.
+
 ### LZ overlap: `lzDecompress`'s copy must be a forward byte loop (fixed 2026-11-17)
 
 `lzDecompress` (0x8003BAFC) copies a back-reference with Psy-Q's `bcopy` (0x8005BD24): `bcopy(dst - off, dst, n)`, a

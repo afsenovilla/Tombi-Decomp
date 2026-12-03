@@ -1,20 +1,30 @@
 """first drafts for languages the disc does not have (Polish, Armenian): shapes the generators lack come from a
 system font (DejaVu Sans Bold) as silhouettes and get the same treatment (rim, fill, arch, bands, hand-painted)"""
-import sys, struct, base64, io, math, random
-sys.path.insert(0, "/home/user/Tombi-Decomp/tools")
+import sys, os, struct, base64, io, math, random
+HERE = os.path.dirname(os.path.abspath(__file__))
+if os.path.dirname(HERE) not in sys.path:
+    sys.path.insert(0, os.path.dirname(HERE))
 from gfx_es import cargando as C, cargar_guardar as G, tryagain as T
-import area000 as A
+import area000 as A, port_fonts
 from PIL import Image, ImageFont, ImageDraw
-S = sys.argv[1]
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-raw = open("/home/user/Tombi-Decomp/data/SYSTEM/A00900.000", "rb").read()
-p4 = open("/home/user/Tombi-Decomp/data/SYSTEM/A00400.000", "rb").read()
-gam = A.read_resource("SYSTEM/A10003", "/home/user/Tombi-Decomp/data")
-L = C._letters(raw)
+raw = p4 = gam = L = TL = None
+
+
+def init(data=None):
+    """Reads the disc's pictures the drafts are made from (the loading page, the memory card page, HUD page 1) from the
+    extracted data/ folder; called before anything else here (lang_tbtx.build does)."""
+    global raw, p4, gam, L, TL
+    data = data or os.path.join(os.path.dirname(os.path.dirname(HERE)), "data")
+    raw = open(os.path.join(data, "SYSTEM", "A00900.000"), "rb").read()
+    p4 = open(os.path.join(data, "SYSTEM", "A00400.000"), "rb").read()
+    gam = A.read_resource("SYSTEM/A10003", data)
+    L = C._letters(raw)
+    TL = T.cut_letters(px)
+
 
 def sil(ch, height, deg=0, k=8, bold=0):
     """silhouette of a font glyph, cap height `height` px, turned deg (clockwise), as a set of pixels"""
-    ft = ImageFont.truetype(FONT, int(height * k / 0.729))          # DejaVu cap height = 0.729 em
+    ft = ImageFont.truetype(port_fonts.dejavu("DejaVuSans-Bold.ttf"), int(height * k / 0.729))          # DejaVu cap height = 0.729 em
     x0, y0, x1, y1 = ft.getbbox(ch)
     im = Image.new('L', (x1 - x0 + 8*k, y1 - y0 + 8*k)); d = ImageDraw.Draw(im)
     d.text((4*k - x0, 4*k - y0), ch, font=ft, fill=255, stroke_width=bold, stroke_fill=255)
@@ -127,13 +137,16 @@ def painted(lines, seed0):
             if 0 <= y + y0 < H: g[y+y0][x+x0] = v
     return g
 px = lambda x, y: (gam[y*128+(x >> 1)] >> (4*(x & 1))) & 15
-TL = T.cut_letters(px)
 
 # ---------------------------------------------------------------- palettes / png
 def vp(f, cx, cy):
     v = open(f, "rb").read(); return [None]+[((c&31)*255//31, ((c>>5)&31)*255//31, ((c>>10)&31)*255//31) for c in (struct.unpack_from("<H", v, 2*(cy*1024+cx+i))[0] for i in range(1, 16))]
-P_LOAD = [None]+[((c&31)*255//31, ((c>>5)&31)*255//31, ((c>>10)&31)*255//31) for c in (struct.unpack_from('<H', raw, 71*128+32+2*i)[0] for i in range(1, 16))]
-P_CG = vp(S+"/v1/vram.bin", 304, 499); P_TA = vp(S+"/v2/vram.bin", 352, 509)
+P_LOAD = P_CG = P_TA = None
+def palettes(S):
+    """the previews' palettes: the loading page's own, and two read from VRAM dumps of the port (SCRATCH/v1, v2)"""
+    global P_LOAD, P_CG, P_TA
+    P_LOAD = [None]+[((c&31)*255//31, ((c>>5)&31)*255//31, ((c>>10)&31)*255//31) for c in (struct.unpack_from('<H', raw, 71*128+32+2*i)[0] for i in range(1, 16))]
+    P_CG = vp(S+"/v1/vram.bin", 304, 499); P_TA = vp(S+"/v2/vram.bin", 352, 509)
 def png(g, pal, sc=3, bg=None):
     im = Image.new("RGBA", (len(g[0]), len(g)), bg or (0, 0, 0, 0))
     for y, r in enumerate(g):
@@ -168,6 +181,8 @@ def build(key):
     return dict(loading=png(loading(sp['loading']), P_LOAD), load=png(rect_grid(l), P_CG), save=png(rect_grid(s), P_CG),
                 tryagain=png(painted(sp['painted'], 200 if key == 'pl' else 300), P_TA))
 if __name__ == "__main__":
+    S = sys.argv[1]
+    init(); palettes(S)
     BG = (29, 43, 34, 255)
     for key in LANGS:
         ims = list(build(key).values())
