@@ -291,6 +291,13 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
+v0.8.1 (2026-12-03, built from master 6ca32fd): Polski and Հայերեն as testing languages in the PC launcher (text
+patch + graphics pack drawn from data/ + `--gfx-loc`; the Android launcher does not offer them), the whole new-language
+work behind them, and Spanish event title rewordings. Windows exe and Android APK runs of the head green before the
+release. Checked on the PC only (headless renders with the launcher's command line; English and Spanish still as
+before in three screens); the Windows exe itself and the device were not tried. v0.7.x and v0.8.0 were not noted
+here. Before them:
+
 v0.6.1 (2026-11-17, built from master 186beea): the widescreen fixes from the user's device feedback (Dwarf Village
 back lane and prison hatch, the engine room's pipes in front of the actors, the Lumberjack Factory's jamb and sand,
 the boat scene's left strip, the rock wall past the stone house of the Forest of 100 Flowers) and the Baccus notice
