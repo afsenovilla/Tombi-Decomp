@@ -91,7 +91,7 @@ the floor), make the numbered picture sheet, let the user decide. Details and th
 
 - No `gh` CLI: read CI with `curl -s "https://api.github.com/repos/afsenovilla/Tombi-Decomp/actions/runs?head_sha=SHA"`
   and trigger workflows with the GitHub MCP tool `actions_run_trigger` (`run_workflow`, `release.yml`, ref master,
-  inputs `{"version": "X.Y.Z", "include_tools": true}`). Job logs: the MCP `get_job_logs` tool (save to a file, grep).
+  inputs `{"version": "X.Y.Z"}`; a release holds one file per platform and nothing else: no Tombi-Tools (`include_tools`) unless the owner asks for them in that release, no loose `.cia`). Job logs: the MCP `get_job_logs` tool (save to a file, grep).
 - Release notes: write `notes/releases/X.Y.Z.md` by hand before the release (release.yml prints it instead of the
   commit list): only the changes a player cares about, a few lines each in plain words, and one generic closing
   line for everything else. Without the file the list comes from `tools/release_notes.py`, which prints the

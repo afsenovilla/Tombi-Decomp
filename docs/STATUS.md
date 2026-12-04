@@ -392,7 +392,7 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   names). Seen: Robolectric renders (Android; Armenian page titles in the system fallback font) and offscreen Qt grabs
   of five pages per language (PC; the nav names and the update checkbox shortened to keep the 236 px sidebar);
   launcher tests green. Not seen on a device or in the Windows exe. v0.8.9 was published before this
-  (title "Tombi port 0.8.9", one file per platform plus `tombi-3ds.cia`; the first dispatch hung in "Collect the newest
+  (title "Tombi port 0.8.9"; its loose `tombi-3ds.cia` was removed afterwards: from now on a release holds one file per platform and nothing else, so no loose `.cia` (it is inside the 3DS zip; the FBI QR code of the README and the website is gone with it) and no Tombi-Tools unless the owner asks for them in that release; the first dispatch hung in "Collect the newest
   green builds" for 14 minutes and was cancelled and dispatched again).
 - The testing languages' graphics pack already redraws everything the Spanish one does (loading word, LOAD / SAVE,
   TRY AGAIN, Select tabs and buttons, pause strip, the fonts of titles, options, lists and memory card): only the USA

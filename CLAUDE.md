@@ -70,8 +70,9 @@ Main references: `README.md`, `docs/PORT.md` (long; search it), `docs/STATUS.md`
 - The user does not review PRs (they approve them all by default): verified work goes straight to master, and
   Claude is responsible for judging that the code is correct before pushing. Open a PR only when asked.
 - Releases only when the user says so: bump `VERSION` first, then `release.yml` (workflow_dispatch, inputs `version`,
-  `include_tools: true`) after the Windows exe and Android APK CI runs of the head commit are green and master has not
-  moved since. Release title "Tombi port X". Checklist in docs/AGENT_GUIDE.md.
+  never `include_tools` unless the user asks for the Tombi-Tools in that release) after the Windows exe and Android
+  APK CI runs of the head commit are green and master has not moved since. One file per platform, nothing else.
+  Release title "Tombi port X". Checklist in docs/AGENT_GUIDE.md.
 - Disk in the cloud container is small: delete builds/dumps when done; agents in worktrees must clean up.
 
 ## CI and the game discs

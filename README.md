@@ -51,19 +51,16 @@ extracted once. Reference for every option and command-line switch: [docs/PORT.m
 - **Second-screen touch panel** (status, events, map, items) on dual-screen Android handhelds and the Nintendo 3DS.
 - **Saves**: import memory cards from emulators; one `tombi_mc0.mcd` moves between PC, Android and 3DS; a save editor.
 - **Mods and cut content**: cheats, the debug area select, restored lines, signs and event titles, three rebuilt towns.
-- **Tools** (`Tombi-Tools-<ver>`): translation editor, graphics editor, assets extractor.
+- **Tools** (run from this repository, `tools/`): translation editor, graphics editor, assets extractor.
 
 ### Nintendo 3DS
-
-<img src="docs/qr_3ds_cia.png" alt="QR code: the latest tombi-3ds.cia, for FBI" width="160" align="right">
 
 The port runs natively on the 3DS family as homebrew (New 3DS / New 2DS XL recommended; the Old 3DS / 2DS runs it
 too, with a few things turned down).
 
 **Install**
-- **FBI**: *Remote Install > Scan QR Code* and scan the code on the right; it always points at the latest release's
-  `tombi-3ds.cia` (`https://github.com/afsenovilla/Tombi-Decomp/releases/latest/download/tombi-3ds.cia`). The title
-  then sits on the HOME Menu.
+- **FBI**: copy the `.cia` of `tombi-port-<ver>-3ds.zip` to the SD card and install it; the title then sits on the
+  HOME Menu.
 - **Homebrew Launcher**: copy the `.3dsx` of `tombi-port-<ver>-3ds.zip` to `sdmc:/3ds/`.
 - Then copy your own disc image (Tombi! PAL, `SCES-01331` / `SCES-01330`; `.bin`+`.cue`, `.iso` or `.chd`) to
   `sdmc:/3ds/tombi/`. The port takes the image it finds there (or lets you pick one from the SD card when there is

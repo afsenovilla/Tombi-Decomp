@@ -424,14 +424,13 @@ def page_controls():
 
 
 def page_3ds():
-    cia = f"{REPO}/releases/latest/download/tombi-3ds.cia"
     return f"""<h1 class="title">Nintendo 3DS</h1>
 <p class="subtitle">{T("The port runs natively on the 3DS family as homebrew.", "El port funciona de forma nativa en la familia 3DS como homebrew.")}</p>
-<section class="first"><div class="two top"><div><h2>{T("Install", "Instalación")}</h2>
+<section class="first"><h2>{T("Install", "Instalación")}</h2>
 {steps([
  (T("With FBI", "Con FBI"),
-  T(f'<i>Remote Install → Scan QR Code</i> and scan the code on this page: it always points at the newest <a href="{cia}">tombi-3ds.cia</a>. The title then sits on the HOME Menu.',
-    f'<i>Remote Install → Scan QR Code</i> y escanea el código de esta página: siempre apunta al último <a href="{cia}">tombi-3ds.cia</a>. El título queda en el menú HOME.')),
+  T(f'Copy the .cia of <a data-asset="-3ds.zip" href="{dl("-3ds.zip")}">the .zip</a> to the SD card and install it with FBI. The title then sits on the HOME Menu.',
+    f'Copia el .cia de <a data-asset="-3ds.zip" href="{dl("-3ds.zip")}">el .zip</a> a la tarjeta SD e instálalo con FBI. El título queda en el menú HOME.')),
  (T("Or with the Homebrew Launcher", "O con el Homebrew Launcher"),
   T(f'Copy the .3dsx of <a data-asset="-3ds.zip" href="{dl("-3ds.zip")}">the .zip</a> to <code>sdmc:/3ds/</code>.',
     f'Copia el .3dsx de <a data-asset="-3ds.zip" href="{dl("-3ds.zip")}">el .zip</a> a <code>sdmc:/3ds/</code>.')),
@@ -440,9 +439,7 @@ def page_3ds():
     "Pon tu propia imagen de disco de Tombi! (versión europea, <code>SCES-01331</code> / <code>SCES-01330</code>; .bin + .cue, .iso o .chd) en <code>sdmc:/3ds/tombi/</code>. Mantén SELECT al arrancar para elegir otra.")),
  (T("Start", "Arranca"),
   T("The first time (or with L held at boot) the start screen asks for language, movies, speed and picture.",
-    "La primera vez (o con L pulsado al arrancar) la pantalla de inicio pregunta idioma, vídeos, velocidad e imagen."))], "col")}</div>
-<div><img class="qr" src="{PRE}qr_3ds_cia.png" width="160" height="160" alt="{T('QR code of the latest tombi-3ds.cia, for FBI', 'Código QR del último tombi-3ds.cia, para FBI')}">
-<p class="where">{T("QR code for FBI: the latest tombi-3ds.cia", "Código QR para FBI: el último tombi-3ds.cia")}</p></div></div></section>
+    "La primera vez (o con L pulsado al arrancar) la pantalla de inicio pregunta idioma, vídeos, velocidad e imagen."))], "col")}</section>
 <section><h2>{T("What is special on the 3DS", "Lo especial de la 3DS")}</h2>
 {cards([
  (T("Stereoscopic 3D", "3D estereoscópico"),
@@ -721,7 +718,7 @@ def main():
     os.makedirs(os.path.join(a.out, "es"), exist_ok=True)
     for f in ("site.css", "site.js"):
         shutil.copy(os.path.join(ROOT, "site", f), a.out)
-    for f in ("logo.png", "qr_3ds_cia.png"):
+    for f in ("logo.png",):
         shutil.copy(os.path.join(ROOT, "docs", f), a.out)
     # the port's own icon (the pig nose on blue: tools/icons/port.png, the PC exe's), also as /favicon.ico
     shutil.copy(os.path.join(ROOT, "tools", "icons", "port.png"), os.path.join(a.out, "favicon.png"))
