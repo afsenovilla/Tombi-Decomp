@@ -379,6 +379,14 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
+- **Fixed on master, not released (2026-12-04): the fog-clearing movie flickered on Android with `--fps unlimited`**
+  (the user's report; his log: Retroid Pocket Nova, 120 Hz panel, software renderer, `--hz 60 --fps unlimited`).
+  That movie is shown in the 15-bit mode (pictures uploaded into the two display buffers), so the interpolation
+  (`port2/shims/hfr.inc` `hfr_sync`) took the last game frames recorded for the two buffers as the displayed
+  frames and replayed them over every other present. A picture uploaded into the displayed area after the last
+  record that drew there now makes the present plain. Reproduced and checked on PC only (`--window --renderer soft
+  --fps unlimited --dump-presents`, i386 and wasm2c: 100 jumps between the movie and the stale frame before, none
+  after; gameplay still interpolates); **not on a device**. The intro was never affected (24-bit mode).
 - **Fixed on master, not released (2026-12-04): the testing languages had no "leave the game" entry in the Start
   menu** (the user, on Android: the only way out was closing the app). The patches now carry it (`pauseQuit`,
   docs/PORT.md "Back to the launcher"); the strip got one more letter each, so `patches/*_test.tpatch` and

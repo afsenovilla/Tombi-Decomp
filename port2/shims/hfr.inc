@@ -832,6 +832,23 @@ static void hfr_sync(void) {
                 }
             }
         }
+    /* a picture uploaded into the displayed area after the last record that drew there (a movie shown in the 15-bit
+       mode: the fog clearing; a still screen): what is on display is that picture, not the record's frame.  Pairing
+       the two stale records of the buffers the movie flips between replayed the game's last frame over every other
+       picture (the movie flickered with --fps unlimited, an Android report of 2026-12-04) */
+    if (nd)
+        for (int i = 0; i < HNREC && nd; i++) {
+            const HRec *q = &hrec[i];
+            if (q->id <= nd) continue;
+            for (int j = 0; j < q->nops; j++) {
+                const HOp *o = &q->ops[j];
+                if (o->kind == H_UP && o->wide == wide && o->a[0] < x + w && o->a[0] + o->a[2] > x && o->a[1] < y + h
+                    && o->a[1] + o->a[3] > y) {
+                    nd = 0;
+                    break;
+                }
+            }
+        }
     if (nd != h_disp) {
         HRec *C = h_by_id(nd),
              *P = h_by_id(h_disp);
