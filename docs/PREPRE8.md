@@ -103,7 +103,12 @@ discs, by frame/sample comparison, or by eye.
       man) are in no script.** Entry 13 is used by one function only, `0x800352D4` (264 bytes), reached through the
       class-4 object handler table `0x800A2760` (pointer at `0x800A27BC`, **type 23**). No class-4 type-23 record is in
       any room's object list (DATA000..004), so the object is either spawned by code not found yet or never used in
-      this build.
+      this build. **The handler** (read 2026-12-04, disassembly only) is a bare 4-step machine on `o->b04`: step 0 sets
+      the SPR table from the scratchpad slot `0x1F80015C`, the script 0x80014890 (frame 193), the page offset
+      `o->w1e = 7` (VRAM x 448 = `TIM010`, the right page), `o->b0f = 5`, no CLUT override (`b0d = 0`), then moves to
+      step 1; step 1 calls `0x80018550` every frame (an on-screen check against the camera, x window 0x1C1, then the
+      draw); step 2 jumps to 3; step 3 calls `0x8001A87C` (frees the object). No input, no collision, no dialogue, no
+      movement, no change of frame: a static prop / NPC stub standing in its arm-down pose.
     An earlier guess with retail AREA00 `CLUT01` rows (128,480 / 128,481) was wrong (Folkin's check).
 12. **Pig frames 29-31 have no animation script (2026-12-02).** The pig SPR table (`DATA000` kind 0x32, 175 frames
     0..174, its own CLUT00 rows) has three front-facing poses, frames 29, 30, 31 (`TIM000` (320..463, 192..247)): one
