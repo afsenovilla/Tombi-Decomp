@@ -313,6 +313,12 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
+v0.9.0 (2026-12-04, release requested by the user, built from master a1d91f3; see notes/releases/0.9.0.md): the testing
+languages on the USA disc (game and both launchers), the launchers' interface in Polish and Armenian, the memory card
+screen's boxes and taller slots, the Android launcher's larger text. Windows exe and Android APK runs of the head green
+before the release; four files (windows exe, linux tar.gz, android apk, 3ds zip), no Tombi-Tools. Checked on PC headless
+only; nothing on a device.
+
 v0.8.9 (2026-12-04, release requested by the user; see notes/releases/0.8.9.md): the Android launcher's value rows by touch and the rail at the left edge on phones, the testing languages' Yes / No highlight boxes, the path-only fallback for "/" in the wasm host (the OnePlus 7T Pro start failure, unconfirmed). Next task asked by the user: the testing languages on the USA disc.
 
 v0.8.8 (2026-12-04, release requested by the user; see notes/releases/0.8.8.md): the fog movie flicker fix with `--fps unlimited`, the testing languages' Start menu entry that leaves the game (`pauseQuit`), the Android in-app updater (first usable when updating from 0.8.8 to a later version; untested on a device).
