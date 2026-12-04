@@ -1,6 +1,7 @@
 package io.github.tombi.port;
 
 import android.app.Application;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -299,5 +300,117 @@ public class RenderTest {
             if (LauncherActivity.LANG_N[i] < 0) shot(a, "testlang_" + LauncherActivity.TEST_PATCH[-LauncherActivity.LANG_N[i] - 1]);
             c.pause().stop().destroy();
         }
+    }
+
+    /** The update row: it finds the release's APK, downloads it (a local server stands in for GitHub), hands it to the
+     *  system installer (a PackageInstaller session) and follows the installer's answers; shots of the row's states. */
+    @Test
+    public void testUpdate() throws Exception {
+        Application app = RuntimeEnvironment.getApplication();
+        SharedPreferences prefs = app.getSharedPreferences("launcher", 0);
+        prefs.edit().putInt("uilang", Integer.parseInt(System.getProperty("uilang", "2"))).putBoolean("checkupdates", false).commit();
+        game(app, "sces01331", System.getProperty("pal"), "pal");
+        prefs.edit().putString("games", "sces01331").putString("game", "sces01331")
+            .putString("g.sces01331.ver", "pal").putString("g.sces01331.serial", "SCES-01331").putString("g.sces01331.name", "Tombi! (Europe) (En,Es,Pt,Sv,Da).bin").commit();
+        final byte[] apk = new byte[3 * 1024 * 1024 + 123];
+        new java.util.Random(7).nextBytes(apk);
+        final java.net.ServerSocket srv = new java.net.ServerSocket(0, 5, java.net.InetAddress.getByName("127.0.0.1"));
+        Thread st = new Thread(new Runnable() { public void run() {
+            try {
+                while (true) {
+                    java.net.Socket c = srv.accept();
+                    java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream()));
+                    String line = r.readLine(), l;
+                    while ((l = r.readLine()) != null && l.length() > 0) { }
+                    java.io.OutputStream o = c.getOutputStream();
+                    if (line != null && line.contains("-android.apk")) {
+                        o.write(("HTTP/1.1 200 OK\r\nContent-Length: " + apk.length + "\r\nConnection: close\r\n\r\n").getBytes());
+                        o.write(apk);
+                    } else o.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes());
+                    o.flush(); c.close();
+                }
+            } catch (Exception e) { }
+        } });
+        st.setDaemon(true); st.start();
+        String base = "http://127.0.0.1:" + srv.getLocalPort() + "/dl/";
+        LauncherActivity.updatePrefix = base;
+        // the release JSON: only the -android.apk asset under the allowed prefix is taken
+        org.json.JSONObject rel = new org.json.JSONObject("{\"assets\":[{\"name\":\"tombi-port-9.9.9-windows-x64.exe\",\"browser_download_url\":\"" + base + "x.exe\"},"
+            + "{\"name\":\"tombi-port-9.9.9-android.apk\",\"browser_download_url\":\"https://example.com/tombi-port-9.9.9-android.apk\"},"
+            + "{\"name\":\"tombi-port-9.9.9-android.apk\",\"browser_download_url\":\"" + base + "tombi-port-9.9.9-android.apk\"}]}");
+        String found = LauncherActivity.apkAsset(rel);
+        System.out.println("update: asset " + found);
+        if (!(base + "tombi-port-9.9.9-android.apk").equals(found)) throw new AssertionError("apkAsset: " + found);
+        if (LauncherActivity.apkAsset(new org.json.JSONObject("{}")) != null) throw new AssertionError("apkAsset of a release without assets");
+
+        ActivityController<LauncherActivity> c = Robolectric.buildActivity(LauncherActivity.class).setup();
+        LauncherActivity a = c.get();
+        a.view.page = LauncherActivity.LauncherView.PG_PLAY;
+        a.view.setScreen(LauncherActivity.LauncherView.MAIN);
+        a.updateVer = "9.9.9"; a.updateUrl = "https://github.com/"; a.updateApk = found;
+        a.view.build(); a.view.focus = indexOfPlay(a) + 1;
+        shot(a, "update_1_new");
+        a.updateBusy = a.getString(R.string.upd_downloading, "9.9.9", 42);
+        a.view.build(); a.view.focus = indexOfPlay(a) + 1;
+        shot(a, "update_2_downloading");
+        a.updateBusy = a.getString(R.string.upd_installing, "9.9.9");
+        a.view.build(); a.view.focus = indexOfPlay(a) + 1;
+        shot(a, "update_3_installing");
+        a.updateBusy = null; a.view.build();
+
+        // the real path: the row's action downloads the file and commits an installer session
+        a.openUpdate();
+        if (a.updateBusy == null) throw new AssertionError("the row does not say it is downloading");
+        java.io.File f = new java.io.File(a.getCacheDir(), "update.apk");
+        android.content.pm.PackageInstaller pi = a.getPackageManager().getPackageInstaller();
+        long t0 = System.currentTimeMillis();
+        while (pi.getAllSessions().isEmpty() && System.currentTimeMillis() - t0 < 30000) {
+            Thread.sleep(50);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        }
+        Thread.sleep(300); org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        System.out.println("update: downloaded " + f.length() + " of " + apk.length + " bytes, sessions " + pi.getAllSessions().size() + ", row \"" + a.updateBusy + "\"");
+        if (f.length() != apk.length) throw new AssertionError("download size " + f.length());
+        if (!java.util.Arrays.equals(java.nio.file.Files.readAllBytes(f.toPath()), apk)) throw new AssertionError("download differs");
+        if (pi.getAllSessions().size() != 1) throw new AssertionError("no installer session");
+        if (!a.getString(R.string.upd_installing, "9.9.9").equals(a.updateBusy)) throw new AssertionError("row: " + a.updateBusy);
+
+        // (the shadow installer sends the commit's PendingIntent right away: not an activity the launcher started)
+        while (org.robolectric.Shadows.shadowOf(app).getNextStartedActivity() != null) { }
+        // the installer's answers: cancelled by the player -> the row offers the update again and no browser opens
+        Intent ab = new Intent(a, LauncherActivity.class).setAction(LauncherActivity.ACTION_UPDATE)
+            .putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED);
+        c.newIntent(ab);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        Intent next = org.robolectric.Shadows.shadowOf(app).getNextStartedActivity();
+        System.out.println("update: after a cancel, row busy " + a.updateBusy + ", started " + next + ", file left " + f.exists());
+        if (a.updateBusy != null || next != null || f.exists()) throw new AssertionError("cancel handling");
+        // a failure (another signing key...) -> the release page opens
+        c.newIntent(new Intent(a, LauncherActivity.class).setAction(LauncherActivity.ACTION_UPDATE)
+            .putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_FAILURE_CONFLICT));
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        next = org.robolectric.Shadows.shadowOf(app).getNextStartedActivity();
+        System.out.println("update: after a failure, started " + next);
+        if (next == null || !Intent.ACTION_VIEW.equals(next.getAction())) throw new AssertionError("failure handling");
+        // the confirmation the system asks for is started as it comes
+        Intent confirm = new Intent("test.CONFIRM_INSTALL");
+        c.newIntent(new Intent(a, LauncherActivity.class).setAction(LauncherActivity.ACTION_UPDATE)
+            .putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION)
+            .putExtra(Intent.EXTRA_INTENT, confirm));
+        next = org.robolectric.Shadows.shadowOf(app).getNextStartedActivity();
+        System.out.println("update: pending user action, started " + next);
+        if (next == null || !"test.CONFIRM_INSTALL".equals(next.getAction())) throw new AssertionError("confirm handling");
+        // a download that fails -> the release page
+        a.updateApk = base + "missing.bin"; a.updateBusy = null;
+        a.openUpdate();
+        t0 = System.currentTimeMillis();
+        while ((next = org.robolectric.Shadows.shadowOf(app).getNextStartedActivity()) == null && System.currentTimeMillis() - t0 < 15000) {
+            Thread.sleep(50);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        }
+        System.out.println("update: after a failed download, started " + next + ", row busy " + a.updateBusy);
+        if (next == null || !Intent.ACTION_VIEW.equals(next.getAction()) || a.updateBusy != null) throw new AssertionError("download failure handling");
+        srv.close();
+        c.pause().stop().destroy();
     }
 }

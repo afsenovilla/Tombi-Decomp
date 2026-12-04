@@ -196,6 +196,8 @@
     <string name="rail_disc">Disco</string>
     <string name="rail_app">App</string>
     <string name="page_extras">Extras</string>
-    <string name="upd_new">Nueva versión %1$s: descargar</string>
+    <string name="upd_new">Nueva versión %1$s: actualizar</string>
+    <string name="upd_downloading">Descargando %1$s… %2$d%%</string>
+    <string name="upd_installing">Instalando %1$s…</string>
     <string name="opt_checkupd">Buscar actualizaciones al abrir</string>
 </resources>

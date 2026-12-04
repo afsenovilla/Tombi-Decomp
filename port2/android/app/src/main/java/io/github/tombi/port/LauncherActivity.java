@@ -124,7 +124,13 @@ public class LauncherActivity extends Activity {
     }
 
     // ---- the update check at start (one request to GitHub's releases API; silent offline or on any error) ----
-    volatile String updateVer, updateUrl;
+    // The update row then installs the update itself: the release's APK is downloaded to the cache and handed to the
+    // system's installer (a PackageInstaller session: no file provider, no storage permission), which asks the player
+    // to confirm.  Anything that fails (no APK in the release, the download, a different signing key) opens the
+    // release page in the browser, as the row did before.
+    volatile String updateVer, updateUrl, updateApk, updateBusy;      // updateBusy: the row's text while it works
+    static String updatePrefix = "https://github.com/afsenovilla/Tombi-Decomp/releases/download/";   // the only place an APK may come from
+    static final String ACTION_UPDATE = "io.github.tombi.port.UPDATE_STATUS";
     static int[] verTuple(String v) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)$").matcher(v == null ? "" : v.trim());
         return m.matches() ? new int[]{Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3))} : null;
@@ -132,6 +138,17 @@ public class LauncherActivity extends Activity {
     static boolean newer(int[] a, int[] b) {
         for (int i = 0; i < 3; i++) if (a[i] != b[i]) return a[i] > b[i];
         return false;
+    }
+    /** The APK of a release (GitHub's JSON): the asset named ...-android.apk, from this project's downloads only. */
+    static String apkAsset(org.json.JSONObject release) {
+        org.json.JSONArray as = release.optJSONArray("assets");
+        for (int i = 0; as != null && i < as.length(); i++) {
+            org.json.JSONObject a = as.optJSONObject(i);
+            if (a == null) continue;
+            String u = a.optString("browser_download_url", "");
+            if (a.optString("name", "").endsWith("-android.apk") && u.startsWith(updatePrefix)) return u;
+        }
+        return null;
     }
     void checkUpdate() {
         final String cur = version().substring(1);
@@ -153,16 +170,108 @@ public class LauncherActivity extends Activity {
                 int[] t = verTuple(j.optString("tag_name"));
                 if (t == null || !newer(t, c) || j.optBoolean("draft") || j.optBoolean("prerelease")) return;
                 final String v = t[0] + "." + t[1] + "." + t[2], url = j.optString("html_url", "https://github.com/afsenovilla/Tombi-Decomp/releases/latest");
+                final String apk = apkAsset(j);
                 runOnUiThread(new Runnable() { public void run() {
-                    updateVer = v; updateUrl = url;
+                    updateVer = v; updateUrl = url; updateApk = apk;
                     if (view != null) { view.build(); view.invalidate(); }
                 } });
             } catch (Throwable ignored) { }
         } }, "tombi-update").start();
     }
-    void openUpdate() {
+    void openUpdatePage() {
         try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(updateUrl))); }
         catch (Throwable t) { status(updateUrl); }
+    }
+    /** The update row's text while it works (null: the row offers the update again). */
+    void updateRow(final String text) {
+        runOnUiThread(new Runnable() { public void run() {
+            updateBusy = text;
+            if (view != null) { view.build(); view.invalidate(); }
+        } });
+    }
+    void updateFailed(final boolean page) {
+        runOnUiThread(new Runnable() { public void run() {
+            updateBusy = null;
+            if (view != null) { view.build(); view.invalidate(); }
+            if (page) openUpdatePage();
+        } });
+    }
+    void openUpdate() {
+        if (updateBusy != null) return;                    // already downloading
+        if (updateApk == null) { openUpdatePage(); return; }
+        final String ver = updateVer, apk = updateApk;
+        updateBusy = getString(R.string.upd_downloading, ver, 0);
+        if (view != null) { view.build(); view.invalidate(); }
+        new Thread(new Runnable() { public void run() {
+            java.io.File f = new java.io.File(getCacheDir(), "update.apk");
+            try {
+                downloadUpdate(apk, f, ver);
+                updateRow(getString(R.string.upd_installing, ver));
+                installUpdate(f);
+            } catch (Throwable t) {
+                android.util.Log.w("tombi", "update: " + t);
+                f.delete();
+                updateFailed(true);
+            }
+        } }, "tombi-update-get").start();
+    }
+    void downloadUpdate(String url, java.io.File to, String ver) throws Exception {
+        java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+        h.setConnectTimeout(15000); h.setReadTimeout(30000);
+        h.setRequestProperty("User-Agent", "tombi-port-launcher");
+        try {
+            if (h.getResponseCode() != 200) throw new java.io.IOException("HTTP " + h.getResponseCode());
+            long total = h.getContentLength(), got = 0;
+            int shown = 0, n;
+            java.io.InputStream in = h.getInputStream();
+            java.io.OutputStream out = new java.io.FileOutputStream(to);
+            try {
+                byte[] buf = new byte[65536];
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    got += n;
+                    int pct = total > 0 ? (int) (got * 100 / total) : 0;
+                    if (pct != shown) { shown = pct; updateRow(getString(R.string.upd_downloading, ver, pct)); }
+                }
+            } finally { out.close(); in.close(); }
+            if (got < 1000000 || (total > 0 && got != total)) throw new java.io.IOException("short download: " + got);
+        } finally { h.disconnect(); }
+    }
+    /** Hands the APK to the system's installer; its answer comes back to onNewIntent (ACTION_UPDATE). */
+    void installUpdate(java.io.File f) throws Exception {
+        android.content.pm.PackageInstaller pi = getPackageManager().getPackageInstaller();
+        android.content.pm.PackageInstaller.SessionParams sp = new android.content.pm.PackageInstaller.SessionParams(
+            android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        sp.setAppPackageName(getPackageName());
+        int id = pi.createSession(sp);
+        android.content.pm.PackageInstaller.Session se = pi.openSession(id);
+        try {
+            java.io.OutputStream out = se.openWrite("update.apk", 0, f.length());
+            java.io.InputStream in = new java.io.FileInputStream(f);
+            try {
+                byte[] buf = new byte[65536]; int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                se.fsync(out);
+            } finally { in.close(); out.close(); }
+            Intent back = new Intent(this, LauncherActivity.class).setAction(ACTION_UPDATE).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            int fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 31 ? 0x02000000 /* FLAG_MUTABLE */ : 0);
+            se.commit(android.app.PendingIntent.getActivity(this, id, back, fl).getIntentSender());
+        } finally { se.close(); }
+    }
+    @Override
+    protected void onNewIntent(Intent in) {
+        super.onNewIntent(in);
+        if (in == null || !ACTION_UPDATE.equals(in.getAction())) return;
+        int st = in.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_FAILURE);
+        if (st == android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION) {      // the system's "install this update?" screen
+            try { startActivity((Intent) in.getParcelableExtra(Intent.EXTRA_INTENT)); }
+            catch (Throwable t) { updateFailed(true); }
+            return;
+        }
+        new java.io.File(getCacheDir(), "update.apk").delete();
+        if (st == android.content.pm.PackageInstaller.STATUS_SUCCESS) return;            // the new version replaces this process
+        android.util.Log.w("tombi", "update: installer status " + st + " " + in.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE));
+        updateFailed(st != android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED);   // cancelled by the player: just the row again
     }
 
     @Override
@@ -1493,7 +1602,7 @@ public class LauncherActivity extends Activity {
                 Item a = new Item(getString(R.string.play), new Runnable() { public void run() { play(); } });
                 a.primary = true; a.dim = !ready(); items.add(a);
                 if (!mainFocusSet) { mainFocusSet = true; focus = items.size() - 1; }   // first time: on Play
-                if (updateVer != null) items.add(new Item(getString(R.string.upd_new, updateVer), new Runnable() { public void run() { openUpdate(); } }));
+                if (updateVer != null) items.add(new Item(updateBusy != null ? updateBusy : getString(R.string.upd_new, updateVer), new Runnable() { public void run() { openUpdate(); } }));
                 if (pal) {
                     items.add(valueRow(R.string.opt_lang, langName(langIdx()), new Adjust() { public void by(int d) {
                         prefs.edit().putInt("lang", (langIdx() + d + LANG_N.length) % LANG_N.length).apply(); } }));

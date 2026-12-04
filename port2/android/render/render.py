@@ -11,7 +11,7 @@ drawn by Robolectric's native graphics (Android's Skia, the same Canvas the devi
   LauncherActivity.UI_LANGS index (default 2 = Español, 1 = English).  --discs: a folder of files to add as the player would pick them (disc
   images, .zip files ...: RenderTest.addFlow, in name order), with the real disc check: port2/android/disccheck.c built
   for the PC (gcc + the JDK's jni.h, no .chd) and loaded by the launcher as on the device.  --test: one test method
-  (render, migrateAndKeys, addFlow, testLang).  The PNGs and what RenderTest prints (migration, key / touch navigation,
+  (render, migrateAndKeys, addFlow, testLang, testUpdate).  The PNGs and what RenderTest prints (migration, key / touch navigation,
   the arguments per version) are the result.
 
 Needs java + javac (17+), mvn and network access to Maven Central (its Google mirror) and Google's Maven: aapt2

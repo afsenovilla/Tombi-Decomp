@@ -306,7 +306,7 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
-v0.8.7 (2026-12-04): the Polish dub of the intro movie (`--movie-audio`), the Armenian music fix (`cd_keep_seq`),
+v0.8.7 (2026-12-04, built from master 6a62c50, published): the Polish dub of the intro movie (`--movie-audio`), the Armenian music fix (`cd_keep_seq`),
 the item popup's box fitted to its text in the testing languages and the reworded Armenian notice; notes in
 `notes/releases/0.8.7.md`. Windows exe and Android APK runs of the head green before the release. Checked on PC only;
 the fog cutscene's flicker on Android (the user's report) is open and named in the notes.
@@ -379,15 +379,12 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
-- **Next version: the Android launcher's update button installs the update itself (the user, 2026-12-04).** Today
-  `checkUpdate()` (`LauncherActivity`, one request to GitHub's releases API) shows the new version and its button
-  opens the release page in the browser (`ACTION_VIEW`), so the player has to download and install the APK by hand.
-  Wanted: the button downloads the release's `tombi-port-X.Y.Z-android.apk` (progress shown) and starts the system
-  installer (a `FileProvider` URI + `ACTION_VIEW` / `PackageInstaller`, permission `REQUEST_INSTALL_PACKAGES`; the
-  APK must be signed with the same key as the installed one, which the release workflow's builds are). Not started.
-
-### Localized graphics for the other languages, and new languages (branch `claude/dazzling-rubin-6anu1p`, not on master)
-
+- **For the next version: the Android launcher's update row installs the update itself (the user, 2026-12-04).**
+  Implemented (docs/PORT.md "Android: the update row installs the update"): download of the release's
+  `-android.apk` with progress on the row, then a `PackageInstaller` session; fallback to the release page on any
+  failure. Tested on PC with Robolectric (`render.py --test testUpdate`), **not on a device**: the first real
+  check is updating from the build that carries this to a later release (v0.8.7 does not have it, so the test
+  needs this build installed first, signed with the release key).
 - `tools/gfx_es/` (Python only) draws the four redraws (loading word, LOAD / SAVE, TRY AGAIN) for FR DE IT NL PT SV DA
   (`build(raw, lang)`); the user reviewed every word on the preview page (scripts in `tools/gfx_preview/`). The C twin
   `port2/shims/gfx_es.c` still builds Spanish only, and the Select-menu labels of the other languages exist only as

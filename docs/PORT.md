@@ -2552,6 +2552,29 @@ build (`build/wasm/tombi2w`, the Android arm64 code) give the same frames with `
 `--patch-tex` pack it was made from, for both languages; the Android launcher's row and arguments in the Robolectric
 render (`render.py --test testLang`). Not run on a device.
 
+### Android: the update row installs the update (2026-12-04)
+
+`LauncherActivity.checkUpdate()` asks GitHub's releases API once at start (setting `checkupdates`); a newer release
+puts a row under Play. The row used to open the release page in the browser. Now `openUpdate()`:
+
+- takes the release's APK: the asset whose name ends in `-android.apk` and whose URL starts with this repository's
+  `releases/download/` (`apkAsset`, `updatePrefix`); a release without one opens the page as before;
+- downloads it to the cache (`update.apk`), the row showing "Downloading X… N%" (`upd_downloading`);
+- hands it to the system installer through a `PackageInstaller` session (`installUpdate`: no file provider, no
+  storage permission; the manifest declares `REQUEST_INSTALL_PACKAGES`). The installer's answers come back to
+  `onNewIntent` (`ACTION_UPDATE`, a `PendingIntent` to the launcher itself with `FLAG_ACTIVITY_SINGLE_TOP`):
+  "pending user action" starts the system's confirmation screen (the first time Android also asks to allow installs
+  from this app), a cancel puts the row back, any other failure (a different signing key, a broken file) opens the
+  release page.
+
+The update only installs over an app signed with the same key, i.e. the release workflow's signed APKs (the four
+`ANDROID_KEY*` secrets); a debug-signed build ends in the release page.
+
+Checked on PC only (`port2/android/render/render.py OUT --test testUpdate`, Robolectric): the asset rule (also
+against the real v0.8.7 release JSON by hand), a 3 MB download from a local server byte for byte, the committed
+installer session, the row's three texts (shots `update_*.png`), and the handling of cancel / failure / confirmation
+/ a failed download. Not run on a device: the system installer's own screens are not covered by the test.
+
 ### A grown text patch over the area's music sequence (fixed 2026-12-04)
 
 A sound set (MAIN0's sound set lists, `loadSoundSet`) is a WVD body read at a fixed address and its music sequence
