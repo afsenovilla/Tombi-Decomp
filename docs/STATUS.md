@@ -306,6 +306,11 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
+v0.8.7 (2026-12-04): the Polish dub of the intro movie (`--movie-audio`), the Armenian music fix (`cd_keep_seq`),
+the item popup's box fitted to its text in the testing languages and the reworded Armenian notice; notes in
+`notes/releases/0.8.7.md`. Windows exe and Android APK runs of the head green before the release. Checked on PC only;
+the fog cutscene's flicker on Android (the user's report) is open and named in the notes.
+
 v0.8.6 (2026-12-03): the testing languages in the Android app and the graphics recipe (`--gfx-recipe`,
 `patches/<l>_test.tbtr`) on every platform; notes in `notes/releases/0.8.6.md`. Windows exe and Android APK runs of
 the head green before the release; the 3DS files are the newest green 3ds run of master (no testing languages there:
