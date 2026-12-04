@@ -87,15 +87,15 @@ discs, by frame/sample comparison, or by eye.
     retail as the reference (throw-away script). Besides items 1-7, three pieces had not been listed:
     - **Old vitality ring** (`SYSTEM/SYS000.GAM` (0,88) 128x80): the HUD ring in eight steps numbered 8..1 (retail's
       ring has fewer). Hyper Re-mix 12 (`TOMBA/SYSTEM/SYS000.GAM`) has the same art.
-    - **Robed old man** (`AREA00/TIM007.GAM` (8,0) 48x64, 4 bpp): full-body elder with a long black beard and a white
-      robe. No palette on this disc fits (the CLUT00 rows that keep it clean are single-hue ramps); retail AREA00
-      `CLUT01` rows 0 and 1 col 0 (CLUT (128,480) / (128,481), the village NPC rows) colour it cleanly: skin face,
-      black beard, white robe lined pink (480) or green (481). Probably an early villager / elder sprite.
+    - **Robed old man** (`AREA00/TIM007.GAM` (8,0) 48x64, 4 bpp): full-body elder, bald with white tufts, white
+      moustache and beard, tan robe over a light green gown, dark belt. Palette: this disc's **CLUT00 (448,480)**
+      (row 0, col 4) (found 2026-12-04 by scoring every 16-colour row of the disc against Folkin's render; the next best
+      row is far behind). No SPR table of `DATA000` samples it, so the code that drew it (if any) is not known.
     - **Furry figure** (`AREA00/TIM010.GAM` (0,96) 64x72, the page of room 5, "house with pig sign"): a side-view
-      character with a pig- or bear-like face, a tunic and something like a cape or wing behind, plus a separate hand.
-      The same two retail village rows (128,480 / 128,481) colour it cleanly (brown fur, pink or green cloth). Not
-      identified.
-    The colours are retail's, not this disc's: the original rows are not known.
+      creature with brown fur, a purple tunic with a sparkling blue cape / sack, holding something pale, plus a separate
+      hand. Palette: this disc's **CLUT00 (560,483)** (row 3, col 11), found the same way. Not identified; no SPR table
+      samples it either.
+    An earlier guess with retail AREA00 `CLUT01` rows (128,480 / 128,481) was wrong (Folkin's check).
 12. **Pig frames 29-31 have no animation script (2026-12-02).** The pig SPR table (`DATA000` kind 0x32, 175 frames
     0..174, its own CLUT00 rows) has three front-facing poses, frames 29, 30, 31 (`TIM000` (320..463, 192..247)): one
     leg raised, arms and ears spread. The pigs' script table in `TOMBA.EXE` is at `0x800133C8`, 68 scripts, frames up
