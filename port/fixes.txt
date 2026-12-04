@@ -1223,3 +1223,5 @@ src/d0spsub2/memCardDrawString.c |                 y += 9; |                 y +
 src/d0spsub2/memCardDrawString.c |                 D_1F8003D6 += 8; |                 D_1F8003D6 += ((Glyph *)((unsigned long)font + 0x20 * 5))->h == 16 ? 14 : 8;
 # ... and the Yes / No highlight of the messages 7, 12 and 16 follows its line down (6 px a line) and is as tall as the letters.
 src/d0spsub2/memCardDrawMessage.c |         *p = *T; |         if (((unsigned char *)MEMCARD_FONT)[0x20 * 5 + 3] == 16) { T->y0 += 6 * ((T->y0 - y - 4) / 9); T->h += 3; } *p = *T;
+# ... and sits on the chosen word when a text patch wrote other words than the disc's (runtime/mcprop.c port_mc_yesno).
+src/d0spsub2/memCardDrawMessage.c |         p = NEXT_PRIM; |         { extern void port_mc_yesno(const unsigned short *, const unsigned char *, int, int, short *, short *); port_mc_yesno((const unsigned short *)MEMCARD_MESSAGE_STRINGS[n], (const unsigned char *)MEMCARD_FONT, MEMCARD_YESNO_CURSOR, x, &T->x0, &T->w); } p = NEXT_PRIM;

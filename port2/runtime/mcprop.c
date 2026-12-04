@@ -83,3 +83,49 @@ int port_mc_advance(int tpage, int clut, int u, int v, int w, int h, int c) {
     port_mc_left = l;
     return r - l + port_mc_prop_gap;
 }
+
+/* The Yes / No highlight of the memory card messages 7, 12 and 16 (memCardDrawMessage, port/fixes.txt).  The retail
+ * tile rects (MEMCARD_YESNO_TILE_RECTS*) are fixed for the disc's own words: a text patch that writes other words on
+ * the choice line ("Tak   Nie") left the tile over part of a word.  The words are the two runs of glyphs of the
+ * message's last line that has any (the messages are monospaced: 8 px a glyph, the text starts 8 px into the box at
+ * boxx); when the chosen word is not inside the retail tile, the tile is put on it: as wide as the wider word (at
+ * least the retail width), centred on the word.  The disc's own texts keep their tiles. */
+void port_mc_yesno(const unsigned short *str, const unsigned char *font, int cursor, int boxx, short *x0, short *w) {
+    int col = 0, n = 0, a[4], b[4], la[4], lb[4], ln = 0, in = 0;
+    if (!str || !font || cursor < 0 || cursor > 1) return;
+    for (int guard = 0; guard < 400; guard++) {
+        short c = (short)*str++;
+        if (c == -1 || c == -3) {
+            if (in) b[n++] = col;
+            if (n) {
+                ln = n;
+                for (int i = 0; i < n; i++) la[i] = a[i], lb[i] = b[i];
+            }
+            if (c == -1) break;
+            col = n = in = 0;
+            continue;
+        }
+        if (c == -7 || c == -5) continue;
+        if (c == -6) {
+            str += 3;
+            continue;
+        }
+        if (c < 0 || !font[c * 5 + 2]) continue;        /* (w 0: draws nothing, does not advance) */
+        if (c == 0) {                                   /* the space */
+            if (in && n < 4) b[n++] = col;
+            in = 0;
+        } else if (!in && n < 4) {
+            a[n] = col;
+            in = 1;
+        }
+        col++;
+        if (n >= 4) in = 0;
+    }
+    if (ln != 2) return;
+    int wx0 = boxx + 8 + 8 * la[cursor], wx1 = boxx + 8 + 8 * lb[cursor];
+    if (wx0 >= *x0 && wx1 <= *x0 + *w) return;
+    int W = *w;
+    for (int i = 0; i < 2; i++) if (8 * (lb[i] - la[i]) > W) W = 8 * (lb[i] - la[i]);
+    *x0 = (short)(wx0 - (W - (wx1 - wx0)) / 2);
+    *w = (short)W;
+}
