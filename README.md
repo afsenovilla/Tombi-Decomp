@@ -35,7 +35,7 @@ guide, every feature with where to find it, controls and the FAQ.
 | Windows | `tombi-port-<ver>-windows-x64.exe` | one file, no installer |
 | Linux | `tombi-port-<ver>-linux-x64.tar.gz` | the game is a 32-bit program: `libc6:i386 libsdl2-2.0-0:i386` ([details](https://afsenovilla.github.io/Tombi-Decomp/getting-started.html)) |
 | Android | `tombi-port-<ver>-android.apk` | Android 6.0 or newer, arm64 and 32-bit ARM in one APK |
-| Nintendo 3DS | `tombi-port-<ver>-3ds.cia` / `.3dsx` | New 3DS recommended; see below |
+| Nintendo 3DS | `tombi-port-<ver>-3ds.zip` (the `.cia` and the `.3dsx`) | New 3DS recommended; see below |
 
 Open the launcher and add your own disc image: Tombi! PAL Rev 1 (`SCES-01331` or `SCES-01330`; both hold all nine
 languages: EN FR DE IT NL ES PT SV DA), Tomba! USA (`SCUS-94236`) or Ore! Tomba Japan
@@ -64,7 +64,7 @@ too, with a few things turned down).
 - **FBI**: *Remote Install > Scan QR Code* and scan the code on the right; it always points at the latest release's
   `tombi-3ds.cia` (`https://github.com/afsenovilla/Tombi-Decomp/releases/latest/download/tombi-3ds.cia`). The title
   then sits on the HOME Menu.
-- **Homebrew Launcher**: copy `tombi-port-<ver>-3ds.3dsx` to `sdmc:/3ds/`.
+- **Homebrew Launcher**: copy the `.3dsx` of `tombi-port-<ver>-3ds.zip` to `sdmc:/3ds/`.
 - Then copy your own disc image (Tombi! PAL, `SCES-01331` / `SCES-01330`; `.bin`+`.cue`, `.iso` or `.chd`) to
   `sdmc:/3ds/tombi/`. The port takes the image it finds there (or lets you pick one from the SD card when there is
   none) and remembers it; hold SELECT at boot to pick another.

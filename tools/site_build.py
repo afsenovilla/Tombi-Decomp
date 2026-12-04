@@ -52,7 +52,7 @@ def buttons():
     b = [("-windows-x64.exe", "Windows", T(".exe · 64-bit", ".exe · 64 bits")),
          ("-linux-x64.tar.gz", "Linux", ".tar.gz · x64"),
          ("-android.apk", "Android", T(".apk · Android 6.0 or newer", ".apk · Android 6.0 o posterior")),
-         ("-3ds.cia", "Nintendo 3DS", T(".cia · .3dsx on GitHub", ".cia · .3dsx en GitHub"))]
+         ("-3ds.zip", "Nintendo 3DS", T(".zip · the .cia and the .3dsx", ".zip · el .cia y el .3dsx"))]
     return '<div class="btns">' + "".join(
         f'<a class="btn" data-asset="{a}" href="{dl(a)}">{n}<small>{s}</small></a>' for a, n, s in b) + "</div>"
 
@@ -433,8 +433,8 @@ def page_3ds():
   T(f'<i>Remote Install → Scan QR Code</i> and scan the code on this page: it always points at the newest <a href="{cia}">tombi-3ds.cia</a>. The title then sits on the HOME Menu.',
     f'<i>Remote Install → Scan QR Code</i> y escanea el código de esta página: siempre apunta al último <a href="{cia}">tombi-3ds.cia</a>. El título queda en el menú HOME.')),
  (T("Or with the Homebrew Launcher", "O con el Homebrew Launcher"),
-  T(f'Copy <a data-asset="-3ds.3dsx" href="{dl("-3ds.3dsx")}">the .3dsx</a> to <code>sdmc:/3ds/</code>.',
-    f'Copia <a data-asset="-3ds.3dsx" href="{dl("-3ds.3dsx")}">el .3dsx</a> a <code>sdmc:/3ds/</code>.')),
+  T(f'Copy the .3dsx of <a data-asset="-3ds.zip" href="{dl("-3ds.zip")}">the .zip</a> to <code>sdmc:/3ds/</code>.',
+    f'Copia el .3dsx de <a data-asset="-3ds.zip" href="{dl("-3ds.zip")}">el .zip</a> a <code>sdmc:/3ds/</code>.')),
  (T("Copy your disc image", "Copia tu imagen de disco"),
   T("Put your own Tombi! disc image (European release, <code>SCES-01331</code> / <code>SCES-01330</code>; .bin + .cue, .iso or .chd) in <code>sdmc:/3ds/tombi/</code>. Hold SELECT at boot to pick another one.",
     "Pon tu propia imagen de disco de Tombi! (versión europea, <code>SCES-01331</code> / <code>SCES-01330</code>; .bin + .cue, .iso o .chd) en <code>sdmc:/3ds/tombi/</code>. Mantén SELECT al arrancar para elegir otra.")),
