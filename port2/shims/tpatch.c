@@ -705,19 +705,29 @@ void port_tpatch_fix_links(void) {
 int port_pause_strip;
 unsigned char *port_pause_quit[2];   /* the 4th Start menu entry and its question (runtime/launcher_exit.c), or 0 */
 unsigned char *port_tpatch_named(const char *path, unsigned *size);
-#if PORT_VERSION_PAL
+#if PORT_VERSION_PAL || PORT_VERSION_USA
 void port_tpatch_install_pause(void) {
     typedef struct {
         short x, y;
         unsigned char *s;
     } Ent;
+#if PORT_VERSION_USA      /* the one executable of the USA disc: the same lists (func_8004F5A4), no entry of the port */
+    extern Ent D_8007ED10[], D_8007ED30[], D_8007ED50[], D_8007ED70[];
+    static const unsigned off[4] = { 0x6F510, 0x6F530, 0x6F550, 0x6F570 };       /* file offsets: RAM - 0x8000F800 */
+    Ent *const list[4] = { D_8007ED10, D_8007ED30, D_8007ED50, D_8007ED70 };
+    static const char name[] = "SCUS_942.36";
+    const unsigned need = 0x6F590;
+#else
     extern Ent D_8008037c[], D_8008039c[], D_800803bc[], D_800803dc[];
     static const unsigned off[4] = { 0x70B7C, 0x70B9C, 0x70BBC, 0x70BDC };       /* file offsets: RAM - 0x8000F800 */
     Ent *const list[4] = { D_8008037c, D_8008039c, D_800803bc, D_800803dc };
+    static const char name[] = "EXE/MAIN0.EXE";
+    const unsigned need = 0x70C00;
+#endif
     unsigned n = 0;
-    unsigned char *exe = port_tpatch_named("EXE/MAIN0.EXE", &n);
+    unsigned char *exe = port_tpatch_named(name, &n);
     if (!exe) return;
-    if (n < 0x70C00) {
+    if (n < need) {
         free(exe);
         return;
     }
@@ -743,7 +753,7 @@ void port_tpatch_install_pause(void) {
             port_pause_quit[1] = b + 1;
         }
     }
-    port_printf("[tpatch] pause / Select menu words from the patch's EXE/MAIN0.EXE%s\n",
+    port_printf("[tpatch] pause / Select menu words from the patch's %s%s\n", name,
                 port_pause_quit[0] ? " (with the entry that leaves the game)" : "");
 }
 #else

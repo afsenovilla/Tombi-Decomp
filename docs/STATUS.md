@@ -405,13 +405,25 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   TRY AGAIN, Select tabs and buttons, pause strip, the fonts of titles, options, lists and memory card): only the USA
   disc has none of it. The old man's intro movie is dubbed in Polish only (the user's file); Armenian plays the English
   audio, the user was asked: subtitles or a dub made like the Polish one.
+- **USA disc, testing languages: the pause and Select popups (2026-12-04).** Words: `usa_text.py` applies the
+  patch's `pauseStrip` / `pause` (written for PAL's `EXE/MAIN0.EXE`) to `SCUS_942.36` with `pause_text.apply_strip`
+  and the `.tpatch` carries the executable as a 230-byte delta (50 files); `port_tpatch_install_pause` (tpatch.c) has
+  a USA branch (lists `D_8007ED10/30/50/70`, file offsets 0x6F510..). Letters: `tools/gfx_preview/usa_tbtx.py`, the
+  USA twin of `lang_tbtx.py`, makes the pack's one rect so far, the strip at VRAM (256,400), from the disc's own list
+  font (`SYSTEM/A00014.000`, 512 bytes a row, font rows from row 104, small letters one cell to the right) because
+  the USA disc has no other language to borrow from; `tbtx_recipe.py` picks `SOURCES_USA` when the data folder has
+  `SCUS_942.36` (Polish: 3 literal texels of 4096, Armenian 82). Game: `port/fixes.txt` lines on
+  `func_8004F5A4_scus94236.c` (the glyph's place from its code, the box and the highlight bar follow the words).
+  Seen headless on the USA build with `--text-patch`, `--gfx-recipe` and `--gfx-loc`: Start and Select popups in
+  Polish and Armenian; PAL unchanged (its recipe still runs, its popup words still load). Not done: the port's own
+  4th Start entry on USA (not offered there), the Yes / No boxes were not looked at. Nothing of this is committed as
+  a patch file or offered by a launcher yet.
 - **USA disc, testing languages: the sub-screens' message banks (2026-12-04).** `usa_text.py` applies a patch's
   `eventDescriptions` / `itemDescriptions` (PAL `SYSTEM/D0SPSUB.BIN`, `D0SPSUB3.BIN` -> USA `SYSTEM/DSPSUB.BIN`,
   `DSPSUB3.BIN`, `MENU_FILES`) with `subscreen_text.apply_descriptions`, in the banks' own room, and the `.tpatch`
   carries both files (49 files, 10581 texts; Polish still without a stored glyph bitmap). Seen headless with the
   Polish patch: Select -> Item -> Use item on the pants gives the equip notice in Polish. Not seen: the event hints'
-  balloon, "View". Still English in that render, i.e. the work left: the pause popup (Item / Event / Status / Map, the
-  exe's strip), the Select screen's tabs and leaf buttons (graphics), the list names (USA list strings are s16 glyphs
+  balloon, "View". Still English in that render, i.e. the work left: the Select screen's tabs and leaf buttons (graphics), the list names (USA list strings are s16 glyphs
   = ASCII - 33, not PAL's latin-1 + 140, and the USA font page has no accented cells: `apply_names` /
   `apply_event_names` / `apply_places` fail on the USA files as they are), memory card, options, loading word.
   USA files of the pages the graphics pack redraws (found by content, 2026-12-04; PAL -> USA): HUD page with the

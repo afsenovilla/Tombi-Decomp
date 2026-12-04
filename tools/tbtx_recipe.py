@@ -29,6 +29,9 @@ if HERE not in sys.path:
 # the files a pack's generator reads, and the same pages of the other languages (their letters and backgrounds)
 SOURCES = (["SYSTEM/A00900.000", "SYSTEM/A00204.000", "SYSTEM/A00804.000", "SYSTEM/A00401.000", "SYSTEM/A00400.000"]
            + ["SYSTEM/A%d0301.000" % n for n in range(1, 10)] + ["SYSTEM/A%d0003.GAM" % n for n in range(1, 10)])
+# the same for the USA disc (tools/gfx_preview/usa_tbtx.py): one language, the list font inside A00014
+SOURCES_USA = ["SYSTEM/A00014.000", "SYSTEM/A00003.GAM", "SYSTEM/A00030.000", "SYSTEM/A00029A.000", "SYSTEM/A00021.000",
+               "SYSTEM/A00023.000"]
 GRAM = 6           # the shortest run worth a copy (5 bytes); shorter ones are literals
 PER_GRAM = 64      # places remembered per gram
 
@@ -68,7 +71,8 @@ def read_pack(b):
 
 def build(data_dir, pack):
     srcs = []
-    for name in SOURCES:
+    usa = os.path.exists(os.path.join(data_dir, "SCUS_942.36"))
+    for name in (SOURCES_USA if usa else SOURCES):
         raw, page = read_source(data_dir, name)
         srcs.append((name, fnv1a(raw), texels(page)))
     index = collections.defaultdict(list)

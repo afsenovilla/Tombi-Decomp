@@ -34,6 +34,7 @@ BANKS = {136: "CFNT999B", 174: "MFNT000B", 118: "MFNT001B", 345: "MFNT010B", 461
          424: "MFNT190B"}
 ENTRY = struct.Struct("<hBBIIIi")
 # a patch's "menus" file (PAL, English) -> the USA file with the same tables
+EXE = "SCUS_942.36"
 MENU_FILES = {"SYSTEM/D0SPSUB.BIN": "SYSTEM/DSPSUB.BIN", "SYSTEM/D0SPSUB3.BIN": "SYSTEM/DSPSUB3.BIN"}
 Z8 = (("P", 0, 0), ("'", 1, 0), ("'", 1, -1), ("'", 1, -2), ("'", 1, -3), ("'", 1, -4), ("+", 3, 0))   # add_missing
 
@@ -315,6 +316,15 @@ def rebuild(fs, patch):
             raise SystemExit("%s: %s" % (rel, ex))
         if d != data:
             plain[rel] = d
+    # the pause / Select menu words (tools/pause_text.py): the lists of the executable, which is PAL's MAIN0 here.  The
+    # port has the executable compiled in and takes the lists from the patch's copy (port_tpatch_install_pause)
+    spec = (patch.get("menus") or {}).get("EXE/MAIN0.EXE") or {}
+    if spec.get("pauseStrip"):
+        import pause_text as PT
+        try:
+            lists[EXE] = PT.apply_strip(open(os.path.join(fs, EXE), "rb").read(), spec, 0)
+        except PT.PauseError as ex:
+            raise SystemExit("%s: %s" % (EXE, ex))
     return bs, cont, new, out, lists, done, plain
 
 
