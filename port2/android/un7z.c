@@ -144,8 +144,8 @@ done:
 static const char *un7z(const char *archive, const char *outDir, char *res, int rlen) {
     un_done = 0; un_total = 0; ex_cancel = 0;
     static int crc_ready; if (!crc_ready) { CrcGenerateTable(); crc_ready = 1; }
-    FILE *f = fopen(archive, "rb");
-    if (!f) { snprintf(res, rlen, "err:cannot open %s", archive); return res; }
+    FILE *f = img_fopen(archive);   /* (disccheck.c, which includes this file) */
+    if (!f) { snprintf(res, rlen, "err:cannot open %s (%s)", archive, strerror(errno)); return res; }
     UnFile uf; uf.vt.Read = un_read; uf.vt.Seek = un_seek; uf.f = f;
     CLookToRead2 look; LookToRead2_CreateVTable(&look, 0);
     look.buf = malloc(1 << 16); look.bufSize = 1 << 16; look.realStream = &uf.vt; LookToRead2_INIT(&look);

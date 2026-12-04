@@ -64,6 +64,27 @@ static void sha1_hex(Sha1 *s, char *out) {
     for (int i = 0; i < 5; i++) sprintf(out + 8 * i, "%08x", s->h[i]);
 }
 
+/* fopen for a picked image or archive.  The launcher passes "/proc/self/fd/N" for a document's descriptor; reopening
+ * that by path fails where the app may not open the file itself (seen on an AYN Thor with the USA image: "cannot open
+ * /proc/self/fd/134"), so it is then read through a duplicate of the descriptor, rewound (the launcher reads nothing
+ * from its own copy meanwhile). */
+static FILE *img_fopen(const char *path) {
+    FILE *f = fopen(path, "rb");
+    int n = -1, e = errno;
+    char c;
+    if (f) return f;
+    if (sscanf(path, "/proc/self/fd/%d%c", &n, &c) == 1 && n >= 0) {
+        int d = dup(n);
+        if (d >= 0) {
+            lseek(d, 0, SEEK_SET);
+            f = fdopen(d, "rb");
+            if (!f) close(d);
+        }
+    }
+    if (!f) errno = e;
+    return f;
+}
+
 static off_t img_size;
 /* opens the image (sets is_chd / sec_size / sec_off / img_size); 0 = ok, else res holds "err:..." */
 static int open_img(const char *path, char *res, int rlen) {
@@ -76,8 +97,8 @@ static int open_img(const char *path, char *res, int rlen) {
         if (port_chd_open(path, &ns, err, sizeof err)) { snprintf(res, rlen, "err:%s", err); return -1; }
         img_size = (off_t)ns * 2352;
     } else {
-        img = fopen(path, "rb");
-        if (!img) { snprintf(res, rlen, "err:cannot open %s", path); return -1; }
+        img = img_fopen(path);
+        if (!img) { snprintf(res, rlen, "err:cannot open %s (%s)", path, strerror(errno)); return -1; }
         {   /* a .chd under another name (/proc/self/fd/N of a picked file): its magic */
             char mg[8] = { 0 };
             if (fread(mg, 1, 8, img) == 8 && !memcmp(mg, "MComprHD", 8)) {

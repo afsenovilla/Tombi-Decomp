@@ -459,6 +459,12 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   String 0 is drawn from a fixed x, so spaces go in front of a shorter line. The carousel's USA twins got PAL's
   --gfx-loc hooks (arrows follow the word, 12 px letters). Seen headless in pl and hy: the three menu words and the
   press-start line. Not done: the orange box PAL draws behind the letters was not looked at.
+- **Android: "cannot open /proc/self/fd/134" when adding a game (2026-12-04, reported by the user on 0.9.0 with the
+  USA .bin).** The launcher passes a picked document as `/proc/self/fd/N` and the native disc check reopened it by
+  path, which fails where the app may not open the file itself. `port2/android/disccheck.c` `img_fopen` (also the
+  .7z reader) and `port_chd_open` now fall back to a duplicate of the descriptor, rewound; the message carries the
+  OS error. Tested on PC only: the helper as an unprivileged user on a file it cannot reopen (plain fopen: Permission
+  denied; the fallback reads and seeks), the PC build of the disc check compiles. Not confirmed on the device.
 - **USA disc, testing languages: the memory card screen's boxes (2026-12-04).** The USA message box
   (`func_800EAD70_scus94236.c`) has a fixed size per message; with a text patch it now fits the text as on PAL (the
   widest line plus 16 px; before: a multiple of 16, 160 at least, which the user found too wide), and the Yes / No

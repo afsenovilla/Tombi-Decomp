@@ -20,6 +20,9 @@
 #ifdef PORT_HAVE_CHD
 #include <libchdr/chd.h>
 #include <libchdr/cdrom.h>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 typedef struct { int lba, frames, chd_frame, cooked; } ChdTrack;
 static chd_file *chd;
@@ -28,10 +31,13 @@ static unsigned hunk_bytes, hunk_frames;
 static int hunk_cached = -1;
 static ChdTrack tracks[99];
 static int track_count, total_sectors;
+static FILE *chd_fp;   /* the image when it was opened from a descriptor (chd_open_file never closes it) */
 
 void port_chd_close(void) {
     if (chd) chd_close(chd);
     chd = 0;
+    if (chd_fp) fclose(chd_fp);
+    chd_fp = 0;
     free(hunk);
     hunk = 0;
     hunk_cached = -1;
@@ -42,6 +48,27 @@ void port_chd_close(void) {
 int port_chd_open(const char *path, int *sectors, char *err, int errlen) {
     port_chd_close();
     chd_error open_err = chd_open(path, CHD_OPEN_READ, NULL, &chd);
+#ifndef _WIN32
+    /* Android: "/proc/self/fd/N" of a picked document that cannot be reopened by path is read through a duplicate of
+       the descriptor (port2/android/disccheck.c img_fopen) */
+    if (open_err != CHDERR_NONE) {
+        int n = -1;
+        char c;
+        if (sscanf(path, "/proc/self/fd/%d%c", &n, &c) == 1 && n >= 0) {
+            int d = dup(n);
+            if (d >= 0) {
+                lseek(d, 0, SEEK_SET);
+                chd_fp = fdopen(d, "rb");
+                if (!chd_fp) close(d);
+            }
+            if (chd_fp) {
+                chd = 0;
+                open_err = chd_open_file(chd_fp, CHD_OPEN_READ, NULL, &chd);
+                if (open_err != CHDERR_NONE) { fclose(chd_fp); chd_fp = 0; }
+            }
+        }
+    }
+#endif
     if (open_err != CHDERR_NONE) {
         snprintf(err, errlen, "chd_open: %s", chd_error_string(open_err));
         chd = 0;
