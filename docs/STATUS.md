@@ -464,7 +464,8 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   on PAL. The messages 2, 4, 7 and 12 were seen too, forced with a temporary getenv rule (not committed): 12, the
   format question, was still English because `apply_card_usa` only repacked strings of up to 64 glyphs (`_is_str`);
   the message table's own 20 strings are now always targets, and both `_usa.tpatch` files were rebuilt. Not seen:
-  the save screen (SAVE word).
+  the save screen (SAVE word). The box is 9 px a line high (the line pitch; it was 8) plus 4 under a Yes / No line: the
+  user found the choices of the Polish format question stuck to the frame.
 - **USA disc, testing languages: in the launchers (2026-12-04).** `patches/pl_test_usa.tpatch` / `.tbtr` and
   `hy_test_usa.*` are committed (rebuild them when the translation JSON, `usa_text.py` or `usa_tbtx.py` change:
   docs/PORT.md "Testing languages"). PC launcher: a USA game's language box lists English and the testing languages
