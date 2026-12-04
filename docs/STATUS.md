@@ -4,6 +4,21 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Polish: the dubbed intro movie (the user's request, 2026-12-04).** New `--movie-audio NAME=FILE.wav`
+  (`port2/shims/psyq.c`, `port_sound_xa_pcm` in `sound.c`; docs/PORT.md "Testing languages"): a movie plays a WAV
+  (16-bit PCM or IMA ADPCM) in place of its XA audio, sector for sector, so the picture and the game's CD volume are
+  as before. `patches/pl_test.intro.wav` is the user's Polish dub of the old man's intro (`100_B.STR`, made with
+  ElevenLabs from the English track; voice over the movie's music, IMA ADPCM 37800 Hz stereo, 1.2 MB). It is the one
+  audio file in the repository: the user decided to ship it with the background music (2026-12-04) instead of a
+  voice-only file. Both launchers pass it with the Polish testing language (PC `test_lang_intro`, Android
+  `patchAsset(test + ".intro.wav")`); the exe and APK workflows bundle it. Checked on PC only, headless (i386 and the
+  wasm2c build): the dumped audio matches the file over the whole movie, no underrun, nothing else changes. Not
+  listened to by Claude (no ears) and not run on a device. Armenian has no dub yet: the same file name
+  (`patches/hy_test.intro.wav`) is picked up by the launchers, but the two workflows list / glob the files, so check
+  `port2-exe.yml` (`--add-data`, two lines) when it is added.
+  Measured while looking for a voice-free music bed (not used): the eight non-English tracks of `100_?.STR` carry the
+  same music at fixed offsets from one another (D 0, F -15, G +3, H -6, I -9, P -15, S +809, W +6 samples at 37800 Hz)
+  and the English one drifts against them by about 1.15 samples per second.
 - **Website: "Before and after" page (the user's request, 2026-12-01; replaces `graphics.html`).**
   `improvements.html`, both languages: four pre-rendered rooms at 16:9 with `--ws-backdrop off` and with the
   generated strips (Dwarf Village in blossom, Baccus Pier, the treasure hall, Small Strange Room); the item message's

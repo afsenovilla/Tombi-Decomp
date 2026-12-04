@@ -424,6 +424,21 @@ void port_sound_xa_sector(int coding, const unsigned char *payload) {
     xa_sector(coding, payload);
     UNLOCK();
 }
+/* --movie-audio (psyq.c): PCM frames in place of the XA sector the stream just read; ch 1 or 2, any rate (xa_next
+   resamples from xa_rate); pcm 0 = silence (the replacement is shorter than the movie) */
+void port_sound_xa_pcm(const short *pcm, int frames, int ch, int rate) {
+    LOCK();
+    xa_rate = rate;
+    xa_prime = frames * 2 < XA_FIFO / 2 ? frames * 2 : XA_FIFO / 2;
+    for (int i = 0; i < frames; i++) {
+        if (!pcm) xa_push(0, 0);
+        else if (ch == 2) xa_push(pcm[i * 2], pcm[i * 2 + 1]);
+        else xa_push(pcm[i], pcm[i]);
+    }
+    xa_sectors++;
+    xa_ended = 0;
+    UNLOCK();
+}
 void port_sound_xa_reset(void) {
     LOCK();
     xa_reset();

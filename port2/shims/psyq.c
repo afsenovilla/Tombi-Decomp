@@ -1972,6 +1972,234 @@ static struct {
 } fake_st_header;
 static u32 fake_st_frame[16];
 
+/* ---- --movie-audio NAME=FILE.wav: a movie plays FILE (16-bit PCM WAV, mono or stereo, any rate) in place of its XA
+   audio: the dubbed intro of a language the disc does not have (docs/PORT.md "Testing languages").  NAME is the
+   movie's file ("100_B", or a whole ISO path "MOVIE/100_B.STR").  Every XA sector the stream reads is replaced by
+   the PCM of the same time span (2016 stereo frames at 37800 Hz), so the picture and the sound keep the disc's
+   own interleave; past the end of FILE the movie is silent.  The video sectors are untouched. */
+#define MOVIE_AUDIO_MAX 8
+static struct {
+    char iso[80], path[1024];
+    int state;                         /* 0 not resolved yet, 1 ready, -1 failed (logged once) */
+    int lba, sectors;
+    s16 *pcm;
+    int frames, ch, rate;
+} mov_audio[MOVIE_AUDIO_MAX];
+static int mov_audio_n;
+static int st_repl = -1;               /* the entry of the stream that is playing, -1: the disc's audio */
+static long long st_repl_num;          /* the stream's audio time so far, in frames * rate of the replacement */
+static int st_repl_pos;
+int port_movie_audio_add(const char *spec) {
+    const char *eq = strchr(spec, '=');
+    if (!eq || eq == spec || !eq[1] || mov_audio_n >= MOVIE_AUDIO_MAX) return 0;
+    int n = (int)(eq - spec);
+    char name[64];
+    if (n >= (int)sizeof name) return 0;
+    memcpy(name, spec, n);
+    name[n] = 0;
+    if (strchr(name, '/')) snprintf(mov_audio[mov_audio_n].iso, sizeof mov_audio[0].iso, "%s", name);
+    else snprintf(mov_audio[mov_audio_n].iso, sizeof mov_audio[0].iso, "MOVIE/%s.STR", name);
+    snprintf(mov_audio[mov_audio_n].path, sizeof mov_audio[0].path, "%s", eq + 1);
+    mov_audio_n++;
+    return 1;
+}
+/* where a file of the disc is (its first sector and its length in sectors): the data folder's manifest or the ISO
+   directory */
+static int cd_named_range(const char *path, int *lba, int *sectors) {
+    if (cd_data) {
+        for (int i = 0; i < cd_nranges; i++)
+            if (cd_ranges[i].path && cd_ieq(cd_ranges[i].path, path)) {
+                *lba = cd_ranges[i].lba;
+                *sectors = cd_ranges[i].sectors;
+                return 1;
+            }
+        return 0;
+    }
+    if (!cd_fp && !cd_chd) return 0;
+    u8 pvd[2048];
+    if (port_cd_read_sectors(16, 1, pvd, 2048)) return 0;
+    int l = pvd[158] | pvd[159] << 8 | pvd[160] << 16 | pvd[161] << 24,
+        sz = pvd[166] | pvd[167] << 8 | pvd[168] << 16 | pvd[169] << 24,
+        isdir = 1;
+    char comp[64];
+    while (*path) {
+        const char *e = strchr(path, '/');
+        int n = e ? (int)(e - path) : (int)strlen(path);
+        if (n <= 0 || n >= (int)sizeof comp || !isdir) return 0;
+        memcpy(comp, path, n);
+        comp[n] = 0;
+        if (!cd_dir_find(l, sz, comp, &l, &sz, &isdir)) return 0;
+        path += n;
+        if (*path == '/') path++;
+    }
+    if (isdir || sz <= 0) return 0;
+    *lba = l;
+    *sectors = (sz + 2047) / 2048;
+    return 1;
+}
+static unsigned wav_u32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
+/* IMA ADPCM (WAV format 0x11, 4 bits a sample: a quarter of the PCM's size, the quality of the disc's own XA audio):
+   every block starts with a 4-byte header per channel (the first sample, the step index), then 4 bytes per channel
+   in turn, 8 samples each, low nibble first */
+static const signed char ima_index[16] = {-1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8};
+static const short ima_step[89] = {
+    7,     8,     9,     10,    11,    12,    13,    14,    16,    17,    19,    21,    23,    25,    28,
+    31,    34,    37,    41,    45,    50,    55,    60,    66,    73,    80,    88,    97,    107,   118,
+    130,   143,   157,   173,   190,   209,   230,   253,   279,   307,   337,   371,   408,   449,   494,
+    544,   598,   658,   724,   796,   876,   963,   1060,  1166,  1282,  1411,  1552,  1707,  1878,  2066,
+    2272,  2499,  2749,  3024,  3327,  3660,  4026,  4428,  4871,  5358,  5894,  6484,  7132,  7845,  8630,
+    9493,  10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767};
+static s16 *ima_decode(const u8 *d, unsigned bytes, int ch, int align, int *frames) {
+    const int spb = (align / ch - 4) * 2 + 1;
+    const unsigned blocks = bytes / align;
+    if (spb < 1 || !blocks) return 0;
+    s16 *pcm = malloc((size_t)blocks * spb * ch * 2);
+    if (!pcm) return 0;
+    for (unsigned b = 0; b < blocks; b++) {
+        const u8 *blk = d + (size_t)b * align;
+        s16 *out = pcm + (size_t)b * spb * ch;
+        int pred[2], idx[2];
+        for (int c = 0; c < ch; c++) {
+            pred[c] = (s16)(blk[c * 4] | blk[c * 4 + 1] << 8);
+            idx[c] = blk[c * 4 + 2] > 88 ? 88 : blk[c * 4 + 2];
+            out[c] = (s16)pred[c];
+        }
+        const u8 *p = blk + 4 * ch;
+        for (int k = 1; k < spb; k += 8)
+            for (int c = 0; c < ch; c++, p += 4)
+                for (int j = 0; j < 8; j++) {
+                    const int nib = (p[j >> 1] >> ((j & 1) * 4)) & 15,
+                              st = ima_step[idx[c]];
+                    int diff = st >> 3;
+                    if (nib & 1) diff += st >> 2;
+                    if (nib & 2) diff += st >> 1;
+                    if (nib & 4) diff += st;
+                    pred[c] += (nib & 8) ? -diff : diff;
+                    if (pred[c] > 32767) pred[c] = 32767;
+                    if (pred[c] < -32768) pred[c] = -32768;
+                    idx[c] += ima_index[nib];
+                    if (idx[c] < 0) idx[c] = 0;
+                    if (idx[c] > 88) idx[c] = 88;
+                    out[(k + j) * ch + c] = (s16)pred[c];
+                }
+    }
+    *frames = (int)(blocks * spb);
+    return pcm;
+}
+/* a RIFF WAVE file as 16-bit PCM: format 1 (or 0xFFFE extensible with the PCM subtype) at 16 bits, or IMA ADPCM
+   (0x11); malloc'd frames, 0 on error */
+static s16 *wav_load(const char *path, int *frames, int *ch, int *rate, const char **err) {
+    FILE *f = fopen(path, "rb");
+    *err = "cannot open the file";
+    if (!f) return 0;
+    u8 h[12], c[8], fmt[40];
+    s16 *pcm = 0;
+    int have_fmt = 0, tag = 0, align = 0, fact = 0;
+    *err = "not a RIFF WAVE file";
+    if (fread(h, 1, 12, f) != 12 || memcmp(h, "RIFF", 4) || memcmp(h + 8, "WAVE", 4)) goto out;
+    while (fread(c, 1, 8, f) == 8) {
+        unsigned n = wav_u32(c + 4);
+        if (!memcmp(c, "fmt ", 4)) {
+            unsigned k = n < sizeof fmt ? n : sizeof fmt;
+            memset(fmt, 0, sizeof fmt);
+            *err = "a short fmt chunk";
+            if (n < 16 || fread(fmt, 1, k, f) != k) goto out;
+            tag = fmt[0] | fmt[1] << 8;
+            if (tag == 0xFFFE && n >= 26) tag = fmt[24] | fmt[25] << 8;
+            *ch = fmt[2] | fmt[3] << 8;
+            *rate = (int)wav_u32(fmt + 4);
+            align = fmt[12] | fmt[13] << 8;
+            const int bits = fmt[14] | fmt[15] << 8;
+            *err = "not 16-bit PCM or IMA ADPCM, mono or stereo, 8000..96000 Hz";
+            if ((*ch != 1 && *ch != 2) || *rate < 8000 || *rate > 96000) goto out;
+            if (!(tag == 1 && bits == 16) && !(tag == 0x11 && bits == 4 && align >= 8 * *ch && align % (4 * *ch) == 0))
+                goto out;
+            have_fmt = 1;
+            n -= k;
+        } else if (!memcmp(c, "fact", 4) && n >= 4) {
+            u8 v[4];
+            if (fread(v, 1, 4, f) != 4) break;
+            fact = (int)wav_u32(v);
+            n -= 4;
+        } else if (!memcmp(c, "data", 4)) {
+            *err = "the data chunk comes before the fmt chunk";
+            if (!have_fmt) goto out;
+            long long here = ftello(f);
+            fseeko(f, 0, SEEK_END);
+            long long left = ftello(f) - here;
+            fseeko(f, here, SEEK_SET);
+            if (n > left) n = (unsigned)left;      /* (a streamed file: the size field is 0xFFFFFFFF or too long) */
+            *err = "no samples";
+            if (n > 0x10000000u) goto out;
+            if (tag == 1) {
+                *frames = (int)(n / (2 * *ch));
+                if (*frames <= 0) goto out;
+                pcm = malloc((size_t)*frames * 2 * *ch);
+                *err = "out of memory or a short read";
+                if (!pcm || fread(pcm, 2 * *ch, *frames, f) != (size_t)*frames) {
+                    free(pcm);
+                    pcm = 0;
+                }
+            } else {
+                u8 *raw = n ? malloc(n) : 0;
+                *err = "out of memory or a short read";
+                if (raw && fread(raw, 1, n, f) == n) {
+                    pcm = ima_decode(raw, n, *ch, align, frames);
+                    if (!pcm) *err = "no samples";
+                    else if (fact > 0 && fact < *frames) *frames = fact;   /* (the last block is padded) */
+                }
+                free(raw);
+            }
+            goto out;
+        }
+        fseeko(f, (long long)n + (n & 1), SEEK_CUR);
+    }
+    *err = "no data chunk";
+out:
+    fclose(f);
+    return pcm;
+}
+/* the replacement of the stream that starts at lba (CdRead2), -1 for none; resolved and loaded at its first use */
+static int mov_audio_find(int lba) {
+    for (int i = 0; i < mov_audio_n; i++) {
+        if (mov_audio[i].state == 0) {
+            const char *err = "";
+            mov_audio[i].state = -1;
+            if (!cd_named_range(mov_audio[i].iso, &mov_audio[i].lba, &mov_audio[i].sectors))
+                port_printf("[port] --movie-audio: the disc has no %s\n", mov_audio[i].iso);
+            else if (!(mov_audio[i].pcm = wav_load(mov_audio[i].path, &mov_audio[i].frames, &mov_audio[i].ch,
+                                                   &mov_audio[i].rate, &err)))
+                port_printf("[port] --movie-audio: %s: %s\n", mov_audio[i].path, err);
+            else {
+                mov_audio[i].state = 1;
+                port_printf("[port] --movie-audio: %s (lba %d) plays %s: %d frames, %d Hz, %d ch (%d.%d s)\n",
+                            mov_audio[i].iso, mov_audio[i].lba, mov_audio[i].path, mov_audio[i].frames,
+                            mov_audio[i].rate, mov_audio[i].ch, mov_audio[i].frames / mov_audio[i].rate,
+                            mov_audio[i].frames % mov_audio[i].rate * 10 / mov_audio[i].rate);
+            }
+        }
+        if (mov_audio[i].state == 1 && lba >= mov_audio[i].lba && lba < mov_audio[i].lba + mov_audio[i].sectors)
+            return i;
+    }
+    return -1;
+}
+/* the stream read an XA sector of that coding: the replacement's PCM of the same time span */
+static void mov_audio_sector(int coding) {
+    const int xa_rate = (coding & 4) ? 18900 : 37800,
+              xa_frames = (coding & 1) ? 2016 : 4032;
+    const int rate = mov_audio[st_repl].rate;
+    st_repl_num += (long long)xa_frames * rate;
+    int end = (int)(st_repl_num / xa_rate),
+        n = end - st_repl_pos,
+        have = mov_audio[st_repl].frames - st_repl_pos;
+    if (have < 0) have = 0;
+    if (have > n) have = n;
+    if (have > 0)
+        port_sound_xa_pcm(mov_audio[st_repl].pcm + (size_t)st_repl_pos * mov_audio[st_repl].ch, have,
+                          mov_audio[st_repl].ch, rate);
+    if (n - have > 0) port_sound_xa_pcm(0, n - have, 2, rate);
+    st_repl_pos = end;
+}
 static void st_log_sector(const StHEADER *h) {
     if (port_verbose >= 2 || port_trace_cd)
         port_printf("[port] st: lba %d frame %u chunk %u/%u %ux%u v%u q%u size %u (frame %d)\n", st_lba - 1,
@@ -1995,7 +2223,10 @@ static int st_deliver(void) {
             if (submode & 0x24) {
                 if ((submode & 4)
                     && (!(cd_mode & 0x08) || (st_pending[4] == cd_filter_file && st_pending[5] == cd_filter_chan)))
-                    port_sound_xa_sector(st_pending[7], st_pending + 12);
+{
+                    if (st_repl >= 0) mov_audio_sector(st_pending[7]);
+                    else port_sound_xa_sector(st_pending[7], st_pending + 12);
+                }
                 st_have_pending = 0;
                 return 1;
             }
@@ -2116,6 +2347,13 @@ int CdRead2(int mode) {
     st_start_vblank = port_frame;
     st_start_lba = cd_pos;
     port_sound_xa_reset();
+    st_repl = mov_audio_n ? mov_audio_find(cd_pos) : -1;
+    st_repl_num = 0;
+    st_repl_pos = 0;
+    if (st_repl >= 0 && cd_pos > mov_audio[st_repl].lba) {       /* (a stream that starts inside the file: one XA sector in 8) */
+        st_repl_num = (long long)((cd_pos - mov_audio[st_repl].lba) / 8) * 2016 * mov_audio[st_repl].rate;
+        st_repl_pos = (int)(st_repl_num / 37800);
+    }
     if (port_verbose)
         port_printf("[port] st: stream started at lba %d, mode %03x, ring %d sectors (frame %d)%s\n", st_lba, mode,
                     st_ring_n, port_frame, st_skipped() ? ", skipped (--skip-movies/--skip-intro)" : "");

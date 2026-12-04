@@ -2505,7 +2505,7 @@ AREA17 section 0 crashes in every language, see above). English, Spanish and Por
 
 ### Testing languages (Polski, Հայերեն) in the launchers
 
-Languages the disc does not have run as the English game plus three things. Both launchers offer them in the game
+Languages the disc does not have run as the English game plus three things (four with a dubbed intro). Both launchers offer them in the game
 language list after the disc's nine, marked "(testing)": the PC launcher (`tools/port_launcher.py`, `TEST_LANGS`,
 setting `test_lang`: `"pl"` / `"hy"`, with `lang` 0) and the Android launcher (`LauncherActivity`, `LANG_N` -1 / -2,
 `TEST_PATCH`, string `lang_testing`).
@@ -2521,9 +2521,25 @@ setting `test_lang`: `"pl"` / `"hy"`, with `lang` 0) and the Android launcher (`
   drew that no disc file has). Each source file is checked by hash (FNV-1a); any mismatch or read error leaves the
   English graphics and logs `[gfx_recipe] ...`. No Python, Pillow or fonts on the player's side, so it works on every
   platform; like a `.tpatch`, the recipe is useless without the disc;
-- `--gfx-loc`, which switches on the port's source rules for those graphics.
+- `--gfx-loc`, which switches on the port's source rules for those graphics;
+- optionally the dubbed audio of the old man's intro movie, `patches/<name>_test.intro.wav` (Polish has one since
+  2026-12-04, Armenian none yet), bundled the same way: `--movie-audio 100_B=FILE` (below).
 
 The saves are the English game's.
+
+**`--movie-audio NAME=FILE.wav`** (`port2/shims/psyq.c`, repeatable, up to 8): the movie `MOVIE/NAME.STR` (or a whole
+ISO path) plays FILE in place of its XA audio. FILE is a WAV, mono or stereo at any rate, 16-bit PCM or IMA ADPCM
+(format 0x11: a quarter of the size, the quality class of the disc's own 4-bit XA; `ffmpeg -i in.wav -ar 37800 -c:a
+adpcm_ima_wav out.wav`). The movie is found by name (the data folder's manifest or the ISO directory) and the file is
+loaded when the first stream starts. Every XA sector the stream reads is replaced by the PCM of the same time span
+(2016 stereo frames at 37800 Hz) through the same queue to the SPU's CD input (`port_sound_xa_pcm` in `sound.c`), so the
+picture keeps the disc's interleave, the game's CD volume applies as before and a file shorter than the movie ends
+in silence. The video sectors are untouched. `patches/pl_test.intro.wav` is the owner's Polish dub of `100_B.STR`
+(31.2 s, voice over the movie's music: the one audio file in the repository, by the owner's decision). Checked on PC
+only (2026-12-04), headless with `--movie 3300:3` (MOVIE_ID 3 is the intro) and `--dump-audio`: 464 frames handed out
+as without the option, no underrun, the dumped audio matches the file (correlation 0.9997 over the whole movie, a
+constant 0.1 s after the stream start, no drift), the audio outside the movie is byte-identical; the IMA file against
+the PCM one: 32 dB. Not listened to on a device.
 
 Rebuilding a recipe after the generator or the patch changes (needs Pillow and the DejaVu fonts: `tools/port_fonts.py`
 looks in `tools/fonts/`, filled by `bash tools/fetch_fonts.sh`, and the system's folders):

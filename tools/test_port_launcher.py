@@ -132,6 +132,10 @@ class TestLauncher(unittest.TestCase):
         for flag in ("--lang", "--patch-tex"):
             self.assertNotIn(flag, got)
         self.assertIn("--no-translation-file", got)
+        # its dubbed intro replaces the audio of the English intro movie
+        wav = os.path.join(L.ROOT, "patches", "pl_test.intro.wav")
+        self.assertTrue(os.path.isfile(wav))
+        self.assertEqual(got[got.index("--movie-audio") + 1], "100_B=" + wav)
         # back to a language of the disc: the testing language is off again
         self.w.lang_cb.setCurrentIndex(ids.index(5))
         self.w.lang_cb.activated.emit(ids.index(5))

@@ -51,7 +51,7 @@ public class LauncherActivity extends Activity {
     // (TEST_PATCH[-n - 1]; docs/PORT.md "Testing languages"), played over the English game
     static final int[] LANG_N = {0, 5, 6, 7, 8, 1, 2, 3, 4, -1, -2};
     static final String[] LANG_NAME = {"English", "Español", "Português", "Svenska", "Dansk", "Français", "Deutsch", "Italiano", "Nederlands", "Polski", "Հայերեն"};
-    static final String[] TEST_PATCH = {"pl_test", "hy_test"};   // assets/patches/<name>.tpatch (text) and .tbtr (graphics recipe)
+    static final String[] TEST_PATCH = {"pl_test", "hy_test"};   // assets/patches/<name>.tpatch (text), .tbtr (graphics recipe), .intro.wav (dubbed intro, optional)
     static final String[] ASPECTS = {"auto", "4:3", "16:9", "21:9"};
     static final String[] PROMPTS = {"auto", "playstation", "xbox", "nintendo", "generic", "thor", "thor-black", "thor-white", "custom"};   // button icons (--prompts); new ones appended: stored indices keep their meaning; custom last (pcSet)
     static final int REQ_DISC = 2, REQ_EXPORT = 3, REQ_SAVE_IMPORT = 4, REQ_SAVE_EXPORT = 5, REQ_TRANSLATION = 6, REQ_WINGS_JP = 7, REQ_WINGS_P9 = 8;
@@ -573,6 +573,9 @@ public class LauncherActivity extends Activity {
             a.add("--text-patch"); a.add(testText.getAbsolutePath());
             a.add("--gfx-recipe"); a.add(testGfx.getAbsolutePath());
             a.add("--gfx-loc");
+            // its dubbed intro, when it has one: played in place of the audio of the English game's intro movie
+            File intro = patchAsset(test + ".intro.wav");
+            if (intro != null) { a.add("--movie-audio"); a.add("100_B=" + intro.getAbsolutePath()); }
         } else if (translationFile().isFile()) { a.add("--text-patch"); a.add(translationFile().getAbsolutePath()); }
         if (textPatchOn() && LANG_N[langIdx()] == 5) {
             File tp = textPatch();
