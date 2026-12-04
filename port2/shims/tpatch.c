@@ -473,6 +473,54 @@ int port_tpatch_load(const char *arg) {
                     }
                 }
                 o += len;
+            } else if (pbuf[pos] == 3) {     /* SPANS (tools/usa_text.py explain_spans): w x h 4bpp bitmap, each row a
+                                                 few stretches of rows of disc glyphs: u8 count, count * (u16 source,
+                                                 u32 glyph offset, u8 row, i8 dx, u8 first column, u8 end column) */
+                unsigned w = u16(pbuf + pos + 1),
+                         h = u16(pbuf + pos + 3),
+                         len = (w * h + 1) / 2,
+                         r,
+                         c;
+                pos += 5;
+                if (o + len > f->size) {
+                    ok = 0;
+                    break;
+                }
+                memset(f->data + o, 0, len);
+                for (r = 0; r < h && ok; r++) {
+                    if (pos >= (unsigned)n) {
+                        ok = 0;
+                        break;
+                    }
+                    unsigned count = pbuf[pos++];
+                    for (; count && ok; count--, pos += 10) {
+                        if (pos + 10 > (unsigned)n) {
+                            ok = 0;
+                            break;
+                        }
+                        unsigned s = u16(pbuf + pos),
+                                 off = u32(pbuf + pos + 2),
+                                 src_row = pbuf[pos + 6],
+                                 c0 = pbuf[pos + 8],
+                                 c1 = pbuf[pos + 9];
+                        int dx = (signed char)pbuf[pos + 7];
+                        NEED(s);
+                        if (!ok) break;
+                        if (s >= n_sources || src_row >= h || c1 > w || off + len > src_size[s]) {
+                            ok = 0;
+                            break;
+                        }
+                        for (c = c0; c < c1; c++) {
+                            int src_col = (int)c - dx;
+                            if (src_col < 0 || src_col >= (int)w) continue;
+                            unsigned k2 = src_row * w + src_col,
+                                     q = r * w + c,
+                                     pix = src[s][off + k2 / 2] >> (k2 & 1 ? 4 : 0) & 15;
+                            f->data[o + q / 2] |= (unsigned char)(pix << (q & 1 ? 4 : 0));
+                        }
+                    }
+                }
+                o += len;
             } else {                    /* LITERAL: len bytes of the patch itself */
                 unsigned len = u32(pbuf + pos + 1);
                 pos += 5;

@@ -455,6 +455,10 @@ static void tt_place(int n, const short *gap, short *px, short *py, int maxcol) 
         }
     }
 }
+#if !PORT_VERSION_PAL && !PORT_VERSION_JP     /* the USA exe's banner tables (src/spawnEventTitle_scus94236.c) */
+#define D_800804E0 D_800774F8
+#define D_800804EC D_80077508
+#endif
 int port_title_layout(int completed, const signed char *p, const unsigned char *src, short *out) {
     extern unsigned short D_800804E0[];
     extern struct {

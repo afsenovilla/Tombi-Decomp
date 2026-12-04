@@ -398,6 +398,18 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   TRY AGAIN, Select tabs and buttons, pause strip, the fonts of titles, options, lists and memory card): only the USA
   disc has none of it. The old man's intro movie is dubbed in Polish only (the user's file); Armenian plays the English
   audio, the user was asked: subtitles or a dub made like the Polish one.
+- **USA disc, testing languages: event titles too (2026-12-04).** `usa_text.py` now writes the CFNT999B bank with the
+  layout tail of the free-form titles, and the USA `spawnEventTitle` got the PAL `#ifdef PORT2` block through
+  `port/fixes.txt` (tiles from `port_title_layout`, which reads the USA banner tables `D_800774F8` / `D_80077508`).
+  The 24 px font lacks Z, j, i-acute, o-acute and '-' on the USA disc: `tools/usa_glyphs24.json` (made by
+  `tools/usa_glyph_recipes.py PAL_DATA USA_DATA`) writes each as the PAL disc draws it out of spans of rows of USA
+  24 px glyphs (coordinates only, at most 3 spans a row), `add_title_glyphs` builds them, and the `.tpatch` carries
+  them as a new op 3 (SPANS, `tpatch.c`). Polish patch: 9971 texts in 47 files, no glyph bitmap stored; Armenian: its
+  own drawn letters as on PAL. Seen headless: "Rozwiej mgle" / the Armenian title of event 2 flying in (`--title
+  2000:2`), the completed banner in both. Known and not mine: the title tiles have an orange box behind each letter
+  in the USA build, in English and without any patch as well (compared with the fix line removed: identical frames);
+  not looked into yet. Next: the sub-screen banks of `SYSTEM/DSPSUB.BIN`, memory card / options / pause texts, the
+  graphics recipe, the launchers.
 - **USA disc, testing languages: the dialogues run in the game (2026-12-04).** `tools/usa_text.py tpatch data_usa
   PATCH.json -o OUT.tpatch` compiles a patch for the USA port in tpatch_build's format with one addition: a name ending
   in "|gam" is a GAM file taken unpacked (source: the unpacked bytes; rebuilt file: the operations make the unpacked

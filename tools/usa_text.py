@@ -15,8 +15,8 @@ same order (docs/USA.md "English text: USA vs PAL"), told apart by its number of
   usa_text.py build USA_FS PATCH.json OUT_DIR  the patched files (containers repacked, load lists with the new sizes)
                                                under OUT_DIR, and a check that every new bank reads back from them
 
-Not done here (docs/STATUS.md): the event titles (the CFNT999B bank: its layout lists live in the overlays), the
-sub-screens' banks of SYSTEM/DSPSUB*.BIN, the file table of SCUS_942.36 (the repacked containers change size), the
+The event titles (the CFNT999B bank) carry their own layout after the letters (free-form titles of the port).
+Not done here (docs/STATUS.md): the sub-screens' banks of SYSTEM/DSPSUB*.BIN, the file table of SCUS_942.36 (the repacked containers change size), the
 .tpatch form and the runtime side.
 """
 import argparse, glob, json, os, struct, sys
@@ -24,6 +24,7 @@ import argparse, glob, json, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import gam_py
+import title_layout as TL
 import wfm_py as W
 
 # dialogues in the bank -> the PAL English file with the same dialogues (every count is different)
@@ -139,6 +140,70 @@ def add_missing(pool):
         pool.by.setdefault("-", {}).setdefault(8, {})[clut] = W._glyph_from_pixels(clut, 8, 8, plus.hand, px, "-")
 
 
+def add_title_glyphs(pool):
+    """The 24 px letters of tools/usa_glyphs24.json (Z, j, i-acute, '-': tools/usa_glyph_recipes.py), built from spans
+    of rows of the USA disc's own 24 px glyphs; the Polish title letters (wfm_py.GlyphPool._synth_polish_title) take
+    their base letters and the acute from them."""
+    table = json.load(open(os.path.join(HERE, "usa_glyphs24.json"), encoding="utf-8"))
+    for clut, t in list(pool.by.get("T", {}).get(24, {}).items()):
+        wd = t.width
+        for ch, rec in table.items():
+            if pool.get(ch, 24, clut):
+                continue
+            px = [0] * (wd * 24)
+            for r, row in enumerate(rec):
+                for sch, sr, dx, c0, c1 in row:
+                    g = pool.get(sch, 24, clut)
+                    if g is None or g.width != wd:
+                        px = None
+                        break
+                    spx = g.pixels()
+                    for c in range(c0, c1):
+                        px[r * wd + c] = spx[sr * wd + c - dx]
+                if px is None:
+                    break
+            if px is not None:
+                pool.by.setdefault(ch, {}).setdefault(24, {})[clut] = W._glyph_from_pixels(clut, 24, wd, t.hand, px, ch)
+
+
+def explain_spans(TB, gp, d, o, w, h, most=4):
+    """A span op (3, w, h, rows) for a bitmap whose rows are made of stretches of rows of the disc's glyphs
+    (add_title_glyphs and the letters built on them): rows = [[(source, glyph offset, row, dx, first column, end
+    column), ...]]; None when a row needs more than `most` spans."""
+    key = ("spans", w, h)
+    if key not in gp.rowidx:
+        seen = {}
+        for si, go in gp.byfile.get((None, w, h), ()):
+            for r, R in enumerate(TB.glyph_rows(gp.sources[si][1], go, w, h)):
+                seen.setdefault(R, (si, go, r))
+        gp.rowidx[key] = list(seen.items())
+    rows, out = gp.rowidx[key], []
+    for T in TB.glyph_rows(d, o, w, h):
+        spans, c = [], 0
+        while c < w:
+            if not T[c]:
+                c += 1
+                continue
+            best = None
+            for R, (si, go, r) in rows:
+                for dx in range(-10, 11):
+                    e = c
+                    while e < w and 0 <= e - dx < w and R[e - dx] == T[e]:
+                        e += 1
+                    while e > c and not T[e - 1]:
+                        e -= 1
+                    if e > c and (best is None or e - c > best[5] - best[4]):
+                        best = (si, go, r, dx, c, e)
+            if best is None:
+                return None
+            spans.append(best)
+            c = best[5]
+        if len(spans) > most:
+            return None
+        out.append(spans)
+    return (3, w, h, out)
+
+
 def fix_list(lst, area_rel, old, new):
     """the load list with the size of every bank section of `old` bytes (4-aligned) set to `new`; the count changed"""
     lst, n = bytearray(lst), 0
@@ -176,16 +241,29 @@ def rebuild(fs, patch):
     for b in bs:
         pool.add(b.w)
     add_missing(pool)
+    add_title_glyphs(pool)
     shifts = {int(h): v for h, v in patch.get("glyphShift", {}).items()}
     new, done, errors = {}, 0, []
     for b in bs:
         e = edits.get(b.pal)
-        if not e or b.pal.startswith("CFNT"):    # (the titles: not yet, see the module text)
+        if not e:
             continue
         for idx, text in sorted(e.items()):
             d = b.w.dialogues[idx]
             try:
                 d.words = W.text_to_words(b.w, text, d.font, pool)
+                if b.pal.startswith("CFNT") and d.words:
+                    # an event title: its own layout after the letters, as tools/text_core.py writes it (the port lays
+                    # the tiles out from it, port2/shims/psyq.c port_title_layout; the lists of the overlays stay)
+                    lines = TL.text_to_lines(text)[0]
+                    if idx == 0:                 # the "completed" banner: one line
+                        flat = []
+                        for l in lines:
+                            flat += [1 if flat and j == 0 else g for j, g in enumerate(l)]
+                        lines = [flat] if flat else []
+                    if sum(map(len, lines)) != len(d.words):
+                        raise W.WfmError("the title's letters and its layout differ")
+                    d.words = d.words + W.title_tail(lines)
                 done += 1
             except W.WfmError as ex:
                 errors.append("%s (%s) #%d: %s" % (b.rel, b.pal, idx, ex))
@@ -250,6 +328,15 @@ def cmd_build(a):
         if d[o:o + len(data)] != data:
             bad += 1
     print("%d dialogues written in %d banks; %d banks do not read back" % (done, len(new), bad))
+
+
+def cached_spans(TB, gp, d, o, w, h, memo={}):
+    if h != 24:
+        return None
+    k = (w, h, d[o:o + (w * h + 1) // 2])
+    if k not in memo:
+        memo[k] = explain_spans(TB, gp, d, o, w, h)
+    return memo[k]
 
 
 class BankGlyphs:
@@ -330,7 +417,7 @@ def cmd_tpatch(a):
                 o += off
                 n = (w * h + 1) // 2
                 hit = gp.img.get((w, h, d[o:o + n]))
-                op = (0, hit[0], hit[1], n) if hit else gp.explain(d, o, w, h, sidx[rel]) or explain_rows(TB, gp, d, o, w, h, sidx[rel])
+                op = (0, hit[0], hit[1], n) if hit else gp.explain(d, o, w, h, sidx[rel]) or explain_rows(TB, gp, d, o, w, h, sidx[rel]) or cached_spans(TB, gp, d, o, w, h)
                 if op:
                     segs.append((o, o + n, op))
                 else:
@@ -367,9 +454,11 @@ def cmd_tpatch(a):
                 used.add(op[1])
             elif op[0] == 1:
                 total += len(op[1])
+            elif op[0] == 3:
+                used |= {sp[0] for row in op[3] for sp in row}
             else:
                 used |= {sp[0] for sp in op[3] if sp and sp[0] is not None}
-            o += TB.op_len(op)
+            o += (op[1] * op[2] + 1) // 2 if op[0] == 3 else TB.op_len(op)
         assert o == len(d), p
     used = sorted(used)
     remap = {si: k for k, si in enumerate(used)}
@@ -388,6 +477,10 @@ def cmd_tpatch(a):
                 out += struct.pack("<BHII", 0, remap[o[1]], o[2], o[3])
             elif o[0] == 1:
                 out += struct.pack("<BI", 1, len(o[1])) + o[1]
+            elif o[0] == 3:
+                out += struct.pack("<BHH", 3, o[1], o[2])
+                for row in o[3]:
+                    out += struct.pack("<B", len(row)) + b"".join(struct.pack("<HIBbBB", remap[sp[0]], *sp[1:]) for sp in row)
             else:
                 out += struct.pack("<BHH", 2, o[1], o[2])
                 for sp in o[3]:
