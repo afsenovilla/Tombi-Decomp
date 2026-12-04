@@ -1842,6 +1842,25 @@ static int cd_reads, cd_sectors;
 /* A load list (SYS/LD0SYS.BIN, SYS/LD0ARnn.BIN: FILE_LINKS ids 0..19, read into MAIN0's data) and an overlay (an
    area X0nn or a SYSTEM file into the overlay region) carry retail pointers: they become native.  Everything else
    (assets, compressed files in the load buffers) is left as it is. */
+/* A sound set's music sequence (MAIN0's sound set lists: a WVD body at a fixed address, then its SEQ right after it,
+   0x801F4244..0x801F7264) stays in memory while the area plays, and the area's own files are loaded below it
+   afterwards.  The game left 18 KB free under it in the first area; a text patch whose files grew more than that
+   (the Armenian test patch: +23.5 KB, the event title font and the dialogue file) loaded its text over the sequence
+   and the music stopped (SsSeqOpen on garbage).  With a text patch, a sequence read as a file of its own is kept in
+   the port's memory instead and SEQ_DATA points there: the area may then grow up to 0x801FB000 (the Select screen's
+   StoreImage buffer), 24 KB more.  Without a patch nothing changes. */
+extern char *SEQ_DATA[];
+static void cd_keep_seq(u8 *buf, int n) {
+    static u8 keep[16][0x3000];
+    if (!port_tpatch_count || n <= 8 || n > (int)sizeof keep[0] || memcmp(buf, "pQES", 4)) return;
+    for (int k = 0; k < 16; k++)
+        if ((u8 *)SEQ_DATA[k] == buf) {
+            memcpy(keep[k], buf, (size_t)n);
+            SEQ_DATA[k] = (char *)keep[k];
+            if (port_verbose || port_trace_cd)
+                port_printf("[port] cd: sequence %d kept out of the area's memory (%d bytes)\n", k, n);
+        }
+}
 static void cd_after_read(u8 *buf, int n) {
     u8 *lo = (u8 *)port_ram,
        *hi = lo + (PORT_OVL_END - 0x80000000u);
@@ -1871,6 +1890,7 @@ int CdRead(int sectors, u32 *buf, int mode) {
     cd_reads++;
     cd_sectors += sectors;
     cd_after_read((u8 *)buf, sectors * bytes);
+    if (bytes == 2048) cd_keep_seq((u8 *)buf, sectors * bytes);
     return 1;
 }
 /* The older libcd's reader (the JP game's cdLoadTask, src/cdLoadTask.c JP branch): CdControlF(CdlReadN) after

@@ -514,6 +514,25 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   the two files from `assets/patches`). Checked on PC: i386 and wasm2c (`tombi2w`) frames identical to the
   `--patch-tex` runs, both languages; the PC launcher's tests; the Android launcher's row and `buildArgs()` in the
   Robolectric render (`render.py --test testLang`). Not checked: the device, the Windows exe in a real window.
+- **Armenian on the device, the user's first report (2026-12-04, v0.8.6 on Android):**
+  - No background music in the first area: fixed in the port (`cd_keep_seq`, docs/PORT.md "A grown text patch over
+    the area's music sequence"): the bigger text files were loaded over the sound set's sequence. Checked with
+    `--dump-audio` on PC (i386 and wasm2c, identical, music back; English and Polish dumps unchanged). Not yet on the
+    device, not released.
+  - The capture notice read "Գորտ քո՜նն է։" (name + suffix, no article): the suffix is now "՝ քո՜նն է։" in the 22
+    dialogue files, so the bare name works ("Գորտ՝ քո՜նն է։"). The "Used" prefix could not take the same mark (its
+    box is at the game's limit of 88) and stays. Unreviewed by a native speaker.
+    Seen in a headless render (`--test-item 4600:4`: "Կատաղի մորիկ՝ քո՜նն է։"). The `.tpatch` is built with
+    `--max-literal 131072` (about 40 minutes here).
+  - "։" at the end of sentences is the Armenian full stop, as intended.
+  - **Open: the movies flicker badly on the device.** Not reproduced on PC: no alternating frames in `--dump-frames`
+    of the logos, the title and the opening movie, i386 and wasm2c, with and without `--hz 60 --fit`, English and
+    Armenian (the frames of both languages differ only where text is drawn). The user: it is the fog cutscene
+    (movie 2, `--movie 4000:2`), the intro is fine, Android, only Armenian tried. That movie does not flicker on PC
+    either: soft and GL, `--hz 60 --fit`, 4:3 and 16:9, soft with `--second-screen` (GL + second screen under xvfb
+    dumps black frames: no test). So it is in the Android presentation, which the dumps do not show. Asked for the
+    app log, the renderer, whether the bottom screen is on, and the same movie in a disc language.
+  - Seen in the PC log: with Armenian the panel reads its names as garbage (no Armenian letters in the panel).
 - Open: the comma shift was copied from Spanish; options / memory card / pause / Select menu fonts, the panel and the
   launchers have no Polish letters; the loading word uses a system font for the W (a draft); nothing native-reviewed;
   Armenian has only the graphics drafts.

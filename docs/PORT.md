@@ -2552,6 +2552,30 @@ build (`build/wasm/tombi2w`, the Android arm64 code) give the same frames with `
 `--patch-tex` pack it was made from, for both languages; the Android launcher's row and arguments in the Robolectric
 render (`render.py --test testLang`). Not run on a device.
 
+### A grown text patch over the area's music sequence (fixed 2026-12-04)
+
+A sound set (MAIN0's sound set lists, `loadSoundSet`) is a WVD body read at a fixed address and its music sequence
+(SEQ, type 0xB0) right after it, at 0x801F4244..0x801F7264 depending on the set. The body is only there until it is
+sent to the SPU; the sequence stays while the area plays (`SsSeqOpen(SEQ_DATA[n])`, libsnd reads it from memory). The
+area's own files are loaded afterwards from the area list's fixed start upwards (`queueLoadList`: the next file at
+base + the list's size), then the area's WSS. In the first area (AREA00 sections 0-2, the highest of the game) the
+English data ends at 0x801F0BD1 and the sequence starts at 0x801F5264: 18 KB free.
+
+A text patch makes the event title font (`CFNT999B.WFM`, in every area's list) and the area's dialogue file bigger:
+Polish +6..10 KB, Armenian +21..28 KB. In Armenian AREA00 then ended at 0x801F67D5: the dialogue file was read over
+the sequence and the area had no music (`SsSeqOpen` on text; the player's report on the device, reproduced on PC
+with `--dump-audio`).
+
+Fix (`port2/shims/psyq.c` `cd_keep_seq`): with a text patch, a sequence read as a file of its own (it starts with
+"pQES" and a `SEQ_DATA[]` entry points at the read buffer) is copied to the port's memory and `SEQ_DATA` points
+there, so the area may grow up to 0x801FB000 (the Select screen's `StoreImage` buffer), 24 KB more. Without a patch
+nothing changes (the English and Polish audio dumps are byte-identical to before). The sequences inside an area's
+packed file (types 0xB2 / 0xB3 of the area list) are part of the area's own chain and are not touched.
+
+Checked on PC only: `--dump-audio` of the first area, Armenian, i386 and wasm2c builds (identical, with music at the
+English levels). A new language must keep each area under 0x801FB000 including its WSS: the simulation of the load
+lists (the area list's first chain, then each section's chain) gives Armenian's highest end as 0x801F67D5.
+
 ### LZ overlap: `lzDecompress`'s copy must be a forward byte loop (fixed 2026-11-17)
 
 `lzDecompress` (0x8003BAFC) copies a back-reference with Psy-Q's `bcopy` (0x8005BD24): `bcopy(dst - off, dst, n)`, a
