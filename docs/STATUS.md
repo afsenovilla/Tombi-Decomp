@@ -510,6 +510,11 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
     Seen in a headless render (`--test-item 4600:4`: "Կատաղի մորիկ՝ քո՜նն է։"). The `.tpatch` is built with
     `--max-literal 131072` (about 40 minutes here).
   - "։" at the end of sentences is the Armenian full stop, as intended.
+  - The item popup's box was wider than its text (the user): `port_fit_box` (src/printInfoMessage.c) only shrank
+    the box to the text with `--lang 5`; now also with `--gfx-loc` (a language in testing: the widths are still the
+    English tables'). Armenian "Կատաղի մորիկ՝ քո՜նն է։": 216 -> 187 px. Renders of Armenian, Polish and English
+    (unchanged), i386; the wasm2c frame is identical. A change in `src/` reaches the port only after
+    `PORT_STALE_FULL=warn cmake .` in build/port2 (the filtered sources are written at configure time).
   - **Open: the movies flicker badly on the device.** Not reproduced on PC: no alternating frames in `--dump-frames`
     of the logos, the title and the opening movie, i386 and wasm2c, with and without `--hz 60 --fit`, English and
     Armenian (the frames of both languages differ only where text is drawn). The user: it is the fog cutscene
