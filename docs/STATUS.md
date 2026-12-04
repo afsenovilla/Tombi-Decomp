@@ -381,6 +381,13 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
+- **Open, a guess fixed on master (2026-12-04): v0.8.8 does not start on a OnePlus 7T Pro (Android 12, arm64)**
+  with the USA disc: `FATAL: no data/manifest.txt` although the loader had just read that manifest (a tester's log).
+  The wasm2c host opens "/" for reading as the one WASI preopen (`port2/wasm/host.c`); if a device refuses that,
+  every file open of the game fails. It now falls back to a path-only handle (`O_PATH`) and logs it. Checked on PC
+  only by forcing the branch (`PORT_W2C_ROOT_OPATH=1`: same frames). **Not confirmed as the cause**: it could also
+  be specific to the USA library; ask for a new log after the next version (the line `wasm host: "/" does not open
+  for reading` tells), and whether the PAL disc starts on that phone.
 - **Fixed on master, not released (2026-12-04, after v0.8.8): green highlight boxes that did not follow a text
   patch's words** (the user's photo: Polish "Czy chcesz nadpisać?" with the green over half of "Nie").
   * Memory card screen, the Yes / No of messages 7 (overwrite), 12 (format) and 16 (new block): the retail tile

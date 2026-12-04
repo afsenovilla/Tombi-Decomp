@@ -229,7 +229,17 @@ __attribute__((visibility("default"))) int port_main(int argc, char **argv) {
     char cwd[4096]; if (!getcwd(cwd, sizeof cwd)) strcpy(cwd, "/");
     snprintf(pwd_env, sizeof pwd_env, "PWD=%s", cwd);
     for (int i = 0; i < 256; i++) fdmap[i] = -1;
-    fdmap[0] = 0; fdmap[1] = 1; fdmap[2] = 2; fdmap[3] = open("/", O_RDONLY | O_DIRECTORY);
+    fdmap[0] = 0; fdmap[1] = 1; fdmap[2] = 2; fdmap[3] = getenv("PORT_W2C_ROOT_OPATH") ? -1 : open("/", O_RDONLY | O_DIRECTORY);
+    if (fdmap[3] < 0) {
+        /* some Android devices do not let an app open "/" for reading (SELinux: rootfs:dir read); every file the game
+           opens goes through this preopen, so the start then failed with "no data/manifest.txt" although the file was
+           there (a OnePlus 7T Pro on Android 12, v0.8.8).  A path-only handle needs search permission alone and is
+           all openat() wants.  (PORT_W2C_ROOT_OPATH: test hook, takes this branch on any system) */
+        int e = errno;
+        fdmap[3] = open("/", O_PATH | O_DIRECTORY);
+        fprintf(stderr, "[port2] wasm host: \"/\" does not open for reading (%s): path-only handle %s\n", strerror(e),
+                fdmap[3] >= 0 ? "ok" : strerror(errno));
+    }
     wasm_rt_init();
     wasm2c_tombi_instantiate(&inst, 0, 0);
     port_w2c_low_base = *w2c_tombi_port_ram(&inst);
