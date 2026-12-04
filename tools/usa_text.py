@@ -330,6 +330,10 @@ def rebuild(fs, patch):
                 if names:
                     d = fn(d, names)
                     done += len(names)
+            if spec.get("placeNames"):       # the warp popup's places: the small font (SS.apply_places_usa)
+                names = {o.rstrip("\n") if o.endswith("\n") else o: n[:-1] if n.endswith("\n") else n for o, n in spec["placeNames"].items()}
+                d = SS.apply_places_usa(d, {o: n for o, n in names.items() if o != n}, SS.usa_small_chars(spec))
+                done += len(names)
         except SS.SubscreenError as ex:
             raise SystemExit("%s: %s" % (rel, ex))
         finally:

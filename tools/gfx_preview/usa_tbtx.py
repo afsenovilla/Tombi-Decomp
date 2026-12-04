@@ -147,6 +147,77 @@ def build(out, LANG, data=None, patch=None):
         if SHOW:
             for r in lg: print("".join(".123456789abcdef"[v] for v in r)[:8 * min(len(new), 32)])
 
+    # ---- the small font's own letters (the place names of the warp popup; tools/subscreen_text.py usa_small_chars):
+    # 8x8 cells from (160,0), right of the font in its own page, or 8x16 cells for a tall language.  Polish: the
+    # font's letters with the marks, a capital shortened under its mark; Armenian: one capital per letter, 7x11.
+    small = sorted({g: c for c, g in sorted(SS.usa_small_chars(spec).items(), reverse=True)}.items())
+    if small:
+        fp = b"".join(lp[r * LIST_STRIDE + 128:r * LIST_STRIDE + 256] for r in range(256))
+        tall = small[0][0] >= SS.USA_TALL
+        ink = lambda v: v in (1, 2)
+
+        def scell(ch):
+            g = struct.unpack("<h", SS.usa_small_encode(ch, {}))[0] - 90
+            return [[(lambda v: v if ink(v) else 0)((fp[(8 * (g // 16) + r) * 128 + (((g % 16) * 8 + c) >> 1)] >> (4 * (c & 1))) & 15)
+                     for c in range(8)] for r in range(8)]
+
+        def squeeze(rows, n):
+            rows = [list(r) for r in rows]
+            for _ in range(n):
+                k = min(range(1, len(rows) - 1), key=lambda i: (sum(a != c for a, c in zip(rows[i], rows[i - 1])), abs(i - len(rows) // 2)))
+                del rows[k]
+            return rows
+        S_ACUTE = ([0, 0, 0, 0, 1, 2, 0, 0], [0, 0, 0, 1, 2, 0, 0, 0])
+        S_DOT = ([0, 0, 0, 1, 2, 0, 0, 0], [0] * 8)
+
+        def s_mark(ch, mark):
+            rows = [r for r in scell(ch) if any(r)]
+            body = squeeze(rows, max(0, len(rows) - 6))
+            return [list(r) for r in mark] + [[0] * 8] * (6 - len(body)) + body
+
+        def s_tail(ch):
+            c = scell(ch); rows = [r for r in c if any(r)]; top = next(i for i, r in enumerate(c) if any(r))
+            body = squeeze(rows, 1) if top + len(rows) >= 8 else rows
+            foot = max(x for x in range(8) if body[-1][x] == 1)
+            t = [0] * 8; t[max(0, foot - 1)] = 2; t[foot] = 1
+            out = [[0] * 8] * top + body + [t]
+            return out + [[0] * 8] * (8 - len(out))
+
+        def s_stroke(ch, stem):
+            c = scell(ch)
+            for (x, y), v in {(stem + 2, 2): 2, (stem + 1, 3): 1, (stem - 2, 5): 1 if stem >= 2 else 0}.items():
+                if 0 <= x < 8 and v: c[y][x] = v
+            return c
+        SB = {"Ą": lambda: s_tail("A"), "ą": lambda: s_tail("a"), "Ę": lambda: s_tail("E"), "ę": lambda: s_tail("e"),
+              "Ł": lambda: s_stroke("L", 1), "ł": lambda: s_stroke("l", 4), "Ż": lambda: s_mark("Z", S_DOT), "ż": lambda: s_mark("z", S_DOT)}
+        for cap, low, a, z in zip("ĆŃŚŹÓ", "ćńśźó", "CNSZO", "cnszo"):
+            SB[cap] = (lambda a=a: s_mark(a, S_ACUTE)); SB[low] = (lambda z=z: s_mark(z, S_ACUTE))
+
+        def s_drawn(ch):                         # a capital (or mark) from the free font, 7x11 in an 8x16 cell
+            from PIL import Image, ImageDraw, ImageFont
+            ft = ImageFont.truetype(port_fonts.dejavu("DejaVuSans.ttf"), 40)
+            x0, y0, x1, y1 = ft.getbbox(ch); cy0 = ft.getbbox("\u0540")[1]; base = ft.getmetrics()[0]
+            im = Image.new("L", (x1 - x0, base - cy0), 0); ImageDraw.Draw(im).text((-x0, -cy0), ch, font=ft, fill=255)
+            letter = 0x0531 <= ord(ch) <= 0x0556
+            w, hh = (7, 11) if letter else (3, 7)
+            sm = im.resize((w, hh), Image.LANCZOS).load()
+            o = [[0] * 8 for _ in range(16)]
+            for y in range(hh):
+                for x in range(w):
+                    v = sm[x, y] / 255.0
+                    o[(2 if letter else 6) + y][x] = 1 if v >= .36 else 2 if v >= .2 else 0
+            return o
+        ch_h = 16 if tall else 8
+        scells = [(s_drawn(c) if tall else SB[c]()) for g, c in small]
+        srows = (len(scells) + 15) // 16
+        scells += [[[0] * 8 for _ in range(ch_h)]] * (srows * 16 - len(scells))
+        sg = []
+        for row in range(srows):
+            sg += [sum((scells[row * 16 + k][r] for k in range(16)), []) for r in range(ch_h)]
+        rects.append((160, 0, sg, gfx_es.page_key(fp, 128, 128, 0, 0, 0, 128, 16)))
+        if SHOW:
+            for r in sg: print("".join(".123456789abcdef"[v] for v in r))
+
     b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
     for x, y, g, (kx, ky, kw, kh, kwords) in rects:
         w = len(g[0]); words = [r[i] | r[i+1] << 4 | r[i+2] << 8 | r[i+3] << 12 for r in g for i in range(0, w, 4)]

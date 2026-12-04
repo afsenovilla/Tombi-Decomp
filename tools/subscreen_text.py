@@ -73,6 +73,63 @@ def usa_chars(spec):
     return {c: USA_NEW + k for k, c in enumerate(chars)}
 
 
+USA_SMALL, USA_TALL = 0x800, 0xC00
+# The USA disc's small 8x8 font (the place names of the warp popup; the page at VRAM (128,0)): digits 90.., "A".."F"
+# 100.. (the hex digits' row), every other character ASCII + 74; -3 breaks a line, -3 -1 ends the string.  A patch's
+# own letters: glyph USA_SMALL + k, 8x8 cell k of the rows the port draws from (160,0) of that page, or USA_TALL + k,
+# 8x16 cell k there, for a language with "popupFont" (Armenian: one tall capital per letter).
+
+
+def usa_small_chars(spec):
+    """{letter: USA glyph} of the small font's own letters: "cardChars" in the order of their PAL glyphs (letters that
+    share one share a cell), then the other letters of "placeNames" the USA font lacks, by code point."""
+    base = USA_TALL if spec.get("popupFont") else USA_SMALL
+    card = spec.get("cardChars") or {}
+    cells = sorted(set(card.values()))
+    chars = {c: base + cells.index(g) for c, g in card.items()}
+    rest = set()
+    for text in (spec.get("placeNames") or {}).values():
+        rest.update(c for c in text if c != "\n" and c not in chars and not 32 <= ord(c) <= 122)
+    for k, c in enumerate(sorted(rest)):
+        chars[c] = base + len(cells) + k
+    return chars
+
+
+def usa_small_encode(text, chars):
+    out = []
+    for c in text:
+        o = ord(c)
+        if c == "\n": out.append(-3)
+        elif c in chars: out.append(chars[c])
+        elif "0" <= c <= "9": out.append(90 + o - 48)
+        elif "A" <= c <= "F": out.append(100 + o - 65)
+        elif 32 <= o <= 122: out.append(o + 74)
+        else: raise SubscreenError("character %r not in the USA disc's small font" % c)
+    return b"".join(struct.pack("<h", g) for g in out)
+
+
+def apply_places_usa(data, names, chars):
+    """placeNames on the USA disc: {USA name: new name} (no trailing line break); the pools of pointed strings around
+    them repacked, copies no pointer reaches rewritten where they fit."""
+    global USA
+    end = struct.pack("<2h", -3, -1)
+    enc = {usa_small_encode(o, {}) + end: usa_small_encode(n, chars) + end for o, n in names.items()}
+    d = bytearray(data)
+    hits = sorted({i for i in range(0, len(d), 2) for k in enc if d[i:i + len(k)] == k and (i < 2 or d[i - 2:i] in (b"\xff\xff", b"\0\0"))})
+    if not hits:
+        raise SubscreenError("no place name found")
+    was, USA = USA, True
+    try:
+        d = bytearray(_repack(d, hits, lambda o, body: enc.get(body, body)))
+    finally:
+        USA = was
+    for old, new in enc.items():
+        for i in range(0, len(d) - len(old) + 1, 2):
+            if d[i:i + len(old)] == old and (i < 2 or d[i - 2:i] in (b"\xff\xff", b"\0\0")) and len(new) <= len(old):
+                d[i:i + len(old)] = new + b"\xff\xff" * ((len(old) - len(new)) // 2)
+    return bytes(d)
+
+
 def _glyph_ok(x):
     return 0 <= x <= 90 or x >= USA_NEW
 
@@ -209,7 +266,7 @@ def _is_str(d, o):
         g = struct.unpack_from("<h", d, o)[0]
         if g == -1:
             return n > 1
-        if not (g == -3 or (_glyph_ok(g) and (n or g) if USA else 160 <= g < 340)):
+        if not (g == -3 or ((0 <= g <= 196 or g >= USA_NEW) and (n or g) if USA else 160 <= g < 340)):
             return False
         o += 2; n += 1
     return False

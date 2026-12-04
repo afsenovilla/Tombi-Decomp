@@ -436,8 +436,14 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   a patch's own letters are glyphs `USA_NEW` (0x400) + k (`usa_chars`), which the port draws from 8x16 cells at
   (128,56) of the next page, between two draw modes (port/fixes.txt, `subScreenDrawString`), and `usa_tbtx.py` draws
   those cells (Polish built from the font's letters, Armenian from the free font). Seen headless in pl and hy: item
-  list and event list. Not done: the place names of the warp popup and the map (small font), the Status page's sprite
-  words, the second-screen panel with these glyphs. PAL build rebuilt and its Select page seen unchanged.
+  list and event list. PAL build rebuilt and its Select page seen unchanged.
+  The warp popup's place names came next (same day): the small 8x8 font of the page at (128,0), digits 90.., "A".."F"
+  100.., everything else ASCII + 74, -3 line breaks; all 83 PAL keys exist on USA without the trailing break.
+  `subscreen_text.apply_places_usa` repacks them; own letters are glyphs 0x800 + k (8x8 cells) or 0xC00 + k (8x16
+  cells, Armenian's tall capitals with PAL's taller line step) drawn by the pack from (160,0). Seen headless with a
+  poked Charity Wings (`--poke 5200:8009C60C:1:2 --poke 5200:8009C50C:7:1`, Select, Cross x4) in pl and hy; PAL's same
+  popup seen unchanged in both. Not done: the Status page's sprite words, the map page's names not looked at, the
+  second-screen panel with these glyphs, the wide-line spreading of PAL's popup (port_str_fit) on the USA twin.
 - **USA disc, testing languages: the sub-screens' message banks (2026-12-04).** `usa_text.py` applies a patch's
   `eventDescriptions` / `itemDescriptions` (PAL `SYSTEM/D0SPSUB.BIN`, `D0SPSUB3.BIN` -> USA `SYSTEM/DSPSUB.BIN`,
   `DSPSUB3.BIN`, `MENU_FILES`) with `subscreen_text.apply_descriptions`, in the banks' own room, and the `.tpatch`
