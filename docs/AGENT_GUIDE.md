@@ -54,6 +54,10 @@ is the reference for each feature (it is long: search it).
 
 - Debug area select: `--skip-movies --poke 900:1F8001B4:1 --poke 1250:8009C960:AREA:2 --poke 1250:8009C962:SECTION:2
   --pad-script 1000:start,1300:circle:3` (hex values). Gameplay starts at about frame 1400-1500.
+  On the USA build (`build/port2-scus94236/tombi2 --data data_usa`) the same with the addresses 0xC98 lower:
+  `8009BCC8` (area), `8009BCCA` (section); a forced death is `--poke 1700:8009BCA0:2:1` (PAL `8009C938`).
+- A USA card of fake saves for the memory card screen: `tools/test_save_import.py` `fake_save` with bytes 10..21 of
+  the frame set to `BASCUS-94236` and the frame's XOR byte redone, imported into a `blank_card()` in a `--save-dir`.
 - AREA19 (the Dwarf Village in blossom) is loaded with area 0x13 but runs as area 2 section 1: the game state reads
   2:1, so code keyed on 2:1 applies to both villages.
 - Addresses (PAL): GAME area / section 0x8009C960 / 0x8009C962; PLAYER object 0x800A6038 (whole x 0x800A604A, y

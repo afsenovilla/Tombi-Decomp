@@ -480,7 +480,9 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   `SYSTEM/A00017.000` (512 bytes a row; the small font's page is its last quarter), same u / v and VRAM place as
   PAL's `A00400.000`. So `usa_tbtx.py` feeds those to `newlangs.py` and the rects, keys and code hooks are PAL's
   (the sources with the hooks are shared). Seen headless in pl and hy: the loading word and the card screen's LOAD
-  word. Not seen: SAVE, TRY AGAIN (same code path as PAL's).
+  word. TRY AGAIN seen later in pl and hy (USA debug select: PAL's pokes 0xC98 lower, `--poke 900:1F8001B4:1 --poke
+  1250:8009BCC8:AREA:2 --poke 1250:8009BCCA:SECTION:2 --pad-script 1000:start,1300:circle:3`, death with `--poke
+  1700:8009BCA0:2:1`). Not seen: SAVE (same code path as PAL's).
 - **USA disc, testing languages: the controls screen (2026-12-04), done.** Its words are pictures on the USA disc
   (`BUTTON_CONFIG_SEL_SPRITES[6]` at 0x800EA2A4: the layout name or letter, then the four actions, told apart by
   their u: 144 Menu, 96 Attack, 48 Jump, 184 Special; the first of `BUTTON_CONFIG_SPRITES` is the title), so options
