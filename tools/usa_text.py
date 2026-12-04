@@ -33,6 +33,8 @@ BANKS = {136: "CFNT999B", 174: "MFNT000B", 118: "MFNT001B", 345: "MFNT010B", 461
          267: "MFNT110B", 208: "MFNT130B", 227: "MFNT140B", 249: "MFNT160B", 290: "MFNT170B", 247: "MFNT180B",
          424: "MFNT190B"}
 ENTRY = struct.Struct("<hBBIIIi")
+# a patch's "menus" file (PAL, English) -> the USA file with the same tables
+MENU_FILES = {"SYSTEM/D0SPSUB.BIN": "SYSTEM/DSPSUB.BIN", "SYSTEM/D0SPSUB3.BIN": "SYSTEM/DSPSUB3.BIN"}
 Z8 = (("P", 0, 0), ("'", 1, 0), ("'", 1, -1), ("'", 1, -2), ("'", 1, -3), ("'", 1, -4), ("+", 3, 0))   # add_missing
 
 
@@ -294,7 +296,26 @@ def rebuild(fs, patch):
                     raise SystemExit("%s @%X: no entry of %d bytes in %s" % (rel, b.off, old, lrel))
         lists[lrel] = lst
         out[rel] = bytes(d)
-    return bs, cont, new, out, lists, done
+    # the sub-screens' description banks ("Ver" of the item list, the event list's hints): WFM3 banks inside the
+    # overlays' files, rewritten in their own room (tools/subscreen_text.py apply_descriptions)
+    import subscreen_text as SS
+    plain = {}
+    for pal_path, spec in sorted((patch.get("menus") or {}).items()):
+        rel = MENU_FILES.get(pal_path)
+        if rel is None:
+            continue
+        data = open(os.path.join(fs, rel), "rb").read()
+        d = data
+        try:
+            for key, n in (("eventDescriptions", 200), ("itemDescriptions", 205)):
+                if spec.get(key):
+                    d = SS.apply_descriptions(d, spec[key], n, pool)
+                    done += len(spec[key])
+        except SS.SubscreenError as ex:
+            raise SystemExit("%s: %s" % (rel, ex))
+        if d != data:
+            plain[rel] = d
+    return bs, cont, new, out, lists, done, plain
 
 
 def new_offset(bs, new, rel, off):
@@ -305,7 +326,11 @@ def new_offset(bs, new, rel, off):
 
 def cmd_build(a):
     patch = json.load(open(a.patch, encoding="utf-8"))
-    bs, cont, new, newcont, lists, done = rebuild(a.fs, patch)
+    bs, cont, new, newcont, lists, done, plain = rebuild(a.fs, patch)
+    for rel, d in plain.items():
+        os.makedirs(os.path.dirname(os.path.join(a.out, rel)), exist_ok=True)
+        open(os.path.join(a.out, rel), "wb").write(d)
+        print("%-18s descriptions rewritten in place" % rel)
     for rel, d in newcont.items():
         out = os.path.join(a.out, rel)
         os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -389,7 +414,8 @@ def cmd_tpatch(a):
     import tpatch_build as TB
     import extract_data as X
     patch = json.load(open(a.patch, encoding="utf-8"))
-    bs, cont, new, newcont, lists, done = rebuild(a.data, patch)
+    import subscreen_text as SS
+    bs, cont, new, newcont, lists, done, plain = rebuild(a.data, patch)
     man = X.read_manifest(a.data)
     place = {p: (lba, n) for lba, n, stored, nbytes, p in man["files"] if stored == 2048}
     end = max(lba + n for lba, n, _, _, _ in man["files"])
@@ -403,6 +429,10 @@ def cmd_tpatch(a):
     where = {}
     for b in bs:
         where.setdefault(sidx[b.rel], []).append((b.off, b.size))
+    for rel in sorted(plain):                    # the overlays with the description banks: sources, their glyphs too
+        sidx[rel] = len(sources)
+        sources.append((rel, open(os.path.join(a.data, rel), "rb").read()))
+        where[sidx[rel]] = [(s0, e0 - s0) for s0, e0 in SS._wfm_spans(sources[-1][1])]
     print("indexing %d sources (%d KB)" % (len(sources), sum(len(d) for _, d in sources) >> 10))
     idx, gp = TB.Index(sources), BankGlyphs(TB, sources, where)
     entries, own = [], 0
@@ -442,6 +472,29 @@ def cmd_tpatch(a):
         entries.append([name(rel), d, ranges, ops])
     for lrel in sorted(lists):
         entries.append([lrel, lists[lrel], [place[lrel]], idx.delta(lists[lrel], sidx[lrel])])
+    for rel in sorted(plain):
+        d, segs = plain[rel], []
+        for s0, e0 in SS._wfm_spans(d):
+            for o, w, h in TB.wfm_glyphs(d[s0:e0]):
+                o += s0
+                n = (w * h + 1) // 2
+                hit = gp.img.get((w, h, d[o:o + n]))
+                op = (0, hit[0], hit[1], n) if hit else gp.explain(d, o, w, h, sidx[rel]) or explain_rows(TB, gp, d, o, w, h, sidx[rel])
+                if op:
+                    segs.append((o, o + n, op))
+                else:
+                    own += 1
+        ops, pos = [], 0
+        for s0, e0, op in sorted(segs):
+            if s0 < pos:
+                continue
+            if s0 > pos:
+                ops += idx.delta(d[pos:s0], sidx[rel])
+            ops.append(op)
+            pos = e0
+        if pos < len(d):
+            ops += idx.delta(d[pos:], sidx[rel])
+        entries.append([rel, d, [place[rel]], ops])
     TB.copy_disc_runs(entries, sources, TB.disc_grams(entries, sources))
     left = TB.disc_grams(entries, sources)
     if left:
