@@ -73,8 +73,8 @@ public class LauncherActivity extends Activity {
      * system's, else one of the translations in res/values-xx.  Applied without a restart: getResources() hands out
      * resources for that locale (every getString / getStringArray / Toast / dialog of this activity goes through it)
      * and the view rebuilds its rows on the next draw */
-    static final String[] UI_LANGS = {"", "en", "es", "fr", "de", "it", "nl", "pt", "sv", "da"};
-    static final String[] UI_LANG_NAME = {null, "English", "Español", "Français", "Deutsch", "Italiano", "Nederlands", "Português", "Svenska", "Dansk"};
+    static final String[] UI_LANGS = {"", "en", "es", "fr", "de", "it", "nl", "pt", "sv", "da", "pl", "hy"};
+    static final String[] UI_LANG_NAME = {null, "English", "Español", "Français", "Deutsch", "Italiano", "Nederlands", "Português", "Svenska", "Dansk", "Polski", "Հայերեն"};
     Resources uiRes;
 
     int uiLangIdx() { return prefs == null ? 0 : clamp(prefs.getInt("uilang", 0), UI_LANGS.length); }
