@@ -306,6 +306,8 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
+v0.8.9 (2026-12-04, release requested by the user; see notes/releases/0.8.9.md): the Android launcher's value rows by touch and the rail at the left edge on phones, the testing languages' Yes / No highlight boxes, the path-only fallback for "/" in the wasm host (the OnePlus 7T Pro start failure, unconfirmed). Next task asked by the user: the testing languages on the USA disc.
+
 v0.8.8 (2026-12-04, release requested by the user; see notes/releases/0.8.8.md): the fog movie flicker fix with `--fps unlimited`, the testing languages' Start menu entry that leaves the game (`pauseQuit`), the Android in-app updater (first usable when updating from 0.8.8 to a later version; untested on a device).
 
 v0.8.7 (2026-12-04, built from master 6a62c50, published): the Polish dub of the intro movie (`--movie-audio`), the Armenian music fix (`cd_keep_seq`),
