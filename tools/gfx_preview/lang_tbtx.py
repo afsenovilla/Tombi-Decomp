@@ -400,8 +400,9 @@ def build(out, LANG, data=None, patch=None):
 
         def s_mark(ch, mark):
             c = s_norm(SG(ch)); rows = [r for r in c if any(s_ink(v) for v in r)]
-            body = s_squeeze(rows, max(0, len(rows) - 6))     # the letter in rows 2..7
-            return [list(r) for r in mark] + [[BG] * 8] * (6 - len(body)) + body
+            room = 8 - len(mark)                              # the letter in rows 2..7 (1..7 under a one-row mark)
+            body = s_squeeze(rows, max(0, len(rows) - room))
+            return [list(r) for r in mark] + [[BG] * 8] * (room - len(body)) + body
 
         def s_tail(ch):
             c = s_norm(SG(ch)); rows = [r for r in c if any(s_ink(v) for v in r)]
@@ -418,7 +419,7 @@ def build(out, LANG, data=None, patch=None):
                 if 0 <= x < 8 and v: c[y][x] = v
             return c
 
-        scaps = [s_tail('A'), s_mark('C', s_acute), s_tail('E'), s_stroke('L', 1), s_mark('N', s_acute), s_mark('S', s_acute), s_mark('Z', s_acute), s_mark('Z', s_dot)]
+        scaps = [s_tail('A'), s_mark('C', s_acute), s_tail('E'), s_stroke('L', 1), s_mark('N', s_acute), s_mark('S', s_acute), s_mark('Z', s_acute), s_mark('Z', s_dot[:1])]   # (Z-dot: 7 rows under a one-row dot, or it reads as the small letter)
         slows = [s_tail('a'), s_mark('c', s_acute), s_tail('e'), s_stroke('l', 4), s_mark('n', s_acute), s_mark('s', s_acute), s_mark('z', s_acute), s_mark('z', s_dot)]
         sgrid = [sum((L[r] for L in scaps), []) for r in range(8)] + [sum((L[r] for L in slows), []) for r in range(8)]
         rects.append((256, 24, sgrid, gfx_es.page_key(lp, 128, 256, 0, 0, 8, 256, 8)))

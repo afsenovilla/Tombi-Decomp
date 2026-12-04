@@ -453,6 +453,15 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   String 0 is drawn from a fixed x, so spaces go in front of a shorter line. The carousel's USA twins got PAL's
   --gfx-loc hooks (arrows follow the word, 12 px letters). Seen headless in pl and hy: the three menu words and the
   press-start line. Not done: the orange box PAL draws behind the letters was not looked at.
+- **USA disc, testing languages: the memory card screen's boxes (2026-12-04).** The USA message box
+  (`func_800EAD70_scus94236.c`) has a fixed size per message; with a text patch it now fits the text as on PAL (the
+  widest line plus 16 px; before: a multiple of 16, 160 at least, which the user found too wide), and the Yes / No
+  highlight sits on the chosen word (`port_mc_yesno`, which now knows the USA space glyph 106 and a patch's own
+  glyphs from 0x800; with tall letters it follows the 14-px lines and is 16 high). The small fonts' capital Z-dot
+  keeps 7 rows under a one-row dot (it read as the small letter; `lang_tbtx.py` and `usa_tbtx.py`, both Polish packs
+  rebuilt). Seen headless on the load screen with a card of fake saves (`tools/test_save_import.py` `fake_save`,
+  product code changed to BASCUS-94236): message 16 with both choices, the list's place names, pl and hy on USA, pl
+  on PAL. Not seen: the messages 7 and 12 (overwrite, format), the save screen.
 - **USA disc, testing languages: in the launchers (2026-12-04).** `patches/pl_test_usa.tpatch` / `.tbtr` and
   `hy_test_usa.*` are committed (rebuild them when the translation JSON, `usa_text.py` or `usa_tbtx.py` change:
   docs/PORT.md "Testing languages"). PC launcher: a USA game's language box lists English and the testing languages

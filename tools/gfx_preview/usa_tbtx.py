@@ -174,8 +174,9 @@ def build(out, LANG, data=None, patch=None):
 
         def s_mark(ch, mark):
             rows = [r for r in scell(ch) if any(r)]
-            body = squeeze(rows, max(0, len(rows) - 6))
-            return [list(r) for r in mark] + [[0] * 8] * (6 - len(body)) + body
+            room = 8 - len(mark)
+            body = squeeze(rows, max(0, len(rows) - room))
+            return [list(r) for r in mark] + [[0] * 8] * (room - len(body)) + body
 
         def s_tail(ch):
             c = scell(ch); rows = [r for r in c if any(r)]; top = next(i for i, r in enumerate(c) if any(r))
@@ -191,7 +192,7 @@ def build(out, LANG, data=None, patch=None):
                 if 0 <= x < 8 and v: c[y][x] = v
             return c
         SB = {"Ą": lambda: s_tail("A"), "ą": lambda: s_tail("a"), "Ę": lambda: s_tail("E"), "ę": lambda: s_tail("e"),
-              "Ł": lambda: s_stroke("L", 1), "ł": lambda: s_stroke("l", 4), "Ż": lambda: s_mark("Z", S_DOT), "ż": lambda: s_mark("z", S_DOT)}
+              "Ł": lambda: s_stroke("L", 1), "ł": lambda: s_stroke("l", 4), "Ż": lambda: s_mark("Z", S_DOT[:1]), "ż": lambda: s_mark("z", S_DOT)}
         for cap, low, a, z in zip("ĆŃŚŹÓ", "ćńśźó", "CNSZO", "cnszo"):
             SB[cap] = (lambda a=a: s_mark(a, S_ACUTE)); SB[low] = (lambda z=z: s_mark(z, S_ACUTE))
 

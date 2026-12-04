@@ -10,6 +10,8 @@
  * glyph with no opaque texel (the space) advances port_mc_prop_space.  Only memCardDrawFileLocation turns it on, so the
  * messages, the footer and the empty-slot label keep the retail spacing. */
 
+#include "port_runtime.h"
+
 extern const unsigned short *port_gpu_vram(int x, int y, int w, int h);
 
 int port_mc_prop = 1;           /* on by default; --memcard-mono: off (retail 8-px cells) */
@@ -110,8 +112,9 @@ void port_mc_yesno(const unsigned short *str, const unsigned char *font, int cur
             str += 3;
             continue;
         }
-        if (c < 0 || !font[c * 5 + 2]) continue;        /* (w 0: draws nothing, does not advance) */
-        if (c == 0) {                                   /* the space */
+        if (c < 0 || (c < 0x800 && !font[c * 5 + 2])) continue; /* (w 0: draws nothing, does not advance; from 0x800: a
+                                                                 * text patch's own glyph on the USA disc, 8 px) */
+        if (c == (PORT_VERSION_USA ? 106 : 0)) {        /* the space (the USA small font: ASCII + 74) */
             if (in && n < 4) b[n++] = col;
             in = 0;
         } else if (!in && n < 4) {
