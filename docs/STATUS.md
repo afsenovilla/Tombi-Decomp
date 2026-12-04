@@ -313,6 +313,11 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
+v0.9.1 (2026-12-04, release requested by the user, built from master c7d576e; see notes/releases/0.9.1.md): the Android
+fix for "cannot open /proc/self/fd/N" when adding a game. Windows exe and Android APK runs of the head green before the
+release; four files, no Tombi-Tools. The published APK was downloaded and its libtombidisc.so (both ABIs) carries the
+new message; the fix itself is not confirmed on the device.
+
 v0.9.0 (2026-12-04, release requested by the user, built from master a1d91f3; see notes/releases/0.9.0.md): the testing
 languages on the USA disc (game and both launchers), the launchers' interface in Polish and Armenian, the memory card
 screen's boxes and taller slots, the Android launcher's larger text. Windows exe and Android APK runs of the head green
