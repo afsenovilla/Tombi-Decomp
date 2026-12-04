@@ -398,6 +398,19 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   TRY AGAIN, Select tabs and buttons, pause strip, the fonts of titles, options, lists and memory card): only the USA
   disc has none of it. The old man's intro movie is dubbed in Polish only (the user's file); Armenian plays the English
   audio, the user was asked: subtitles or a dub made like the Polish one.
+- **USA disc, testing languages: the dialogues run in the game (2026-12-04).** `tools/usa_text.py tpatch data_usa
+  PATCH.json -o OUT.tpatch` compiles a patch for the USA port in tpatch_build's format with one addition: a name ending
+  in "|gam" is a GAM file taken unpacked (source: the unpacked bytes; rebuilt file: the operations make the unpacked
+  container, checked by sha1, and `tpatch.c` packs it again with a C twin of `gam_py.encode`, byte-identical on the 27
+  containers). Containers that need more sectors get a second range past the disc's end, and `port_tpatch_fix_links`
+  (now also in the USA build; the table is game memory there) follows them. The acute rows of the 8 px letters, which no
+  USA glyph has, go inside the GLYPH op (row code 0xFE: the row's nibbles), so the Polish patch holds no glyph bitmap;
+  the Armenian one holds its own drawn letters, as on PAL. `--text-patch` is accepted by the USA build (JP still
+  ignores it). Seen headless on the PC (`build/port2-scus94236/tombi2 --data data_usa --text-patch ...`): the old
+  man's opening talk in Polish and Armenian, nine boxes each; PAL with `pl_test.tpatch` still applies (113 files).
+  No USA `.tpatch` is committed or offered by a launcher yet. Still to do, in order: event titles (CFNT999B bank; the
+  24 px font lacks j q Q X Z 2 3 4 6 7 9), the sub-screen banks of `SYSTEM/DSPSUB.BIN`, memory card / options / pause
+  texts, the graphics recipe against USA files, the launchers' USA options, then the Windows / Android USA builds.
 - **Started (2026-12-04, asked by the user): the testing languages (pl, hy) on the USA disc.** Findings so far, nothing
   built yet:
   - The USA build ignores `--text-patch` (runtime/main.c, `!PORT_VERSION_PAL`) and a `.tpatch` is a delta against the

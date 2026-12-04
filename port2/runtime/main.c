@@ -1822,13 +1822,14 @@ int main(int argc, char **argv) {
     /* another version (gen/version/port_version.h): the PAL-only features (the language overlays, the text patches,
        the PAL->NTSC picture, the cut-content and Civilization rebuilds) read PAL addresses and the PAL disc's files:
        off, said once.  The second-screen panel reads the version's own addresses (runtime/panel_addrs.h) and files */
-    if (port_lang || port_text_patch_n || picture > 0 || port_cut_content || port_civ_test) {
+    /* (a USA text patch is made for that disc, tools/usa_text.py tpatch: its banks are in the area containers) */
+    if (port_lang || (port_text_patch_n && PORT_VERSION_JP) || picture > 0 || port_cut_content || port_civ_test) {
         extern int port_panel_on;
-        port_printf("[port2] %s build: --lang, --text-patch, --picture ntsc, --cut-content and --civ-test are PAL-only "
+        port_printf("[port2] %s build: --lang,%s --picture ntsc, --cut-content and --civ-test are PAL-only "
                     "(ignored)\n",
-                    PORT_VERSION_SERIAL);
+                    PORT_VERSION_SERIAL, PORT_VERSION_JP ? " --text-patch," : "");
         port_lang = 0;
-        port_text_patch_n = 0;
+        if (PORT_VERSION_JP) port_text_patch_n = 0;
         picture = 0;
         port_cut_content = 0;
         port_civ_test = 0;

@@ -147,6 +147,76 @@ static unsigned char *slurp(const char *path, long *n) {
 static unsigned u32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
 static unsigned u16(const unsigned char *p) { return p[0] | p[1] << 8; }
 
+/* ---- GAM files taken unpacked (the USA disc: its text banks are sections of GAM-packed area containers,
+   tools/usa_text.py cmd_tpatch).  A name ending in "|gam": as a source, the file unpacked; as a rebuilt file, the
+   operations make the unpacked bytes and the game gets them packed again under the name without the suffix. */
+extern unsigned char *port_gam_unpack(const unsigned char *d, unsigned n, unsigned *out_n);
+static int tp_is_gam(const char *name) {
+    size_t l = strlen(name);
+    return l > 4 && !strcmp(name + l - 4, "|gam");
+}
+static unsigned char *tp_read_source(const char *name, unsigned *size) {
+    extern unsigned char *port_cd_read_named(const char *path, unsigned *size);
+    if (!tp_is_gam(name)) return port_cd_read_named(name, size);
+    char plain[256];
+    snprintf(plain, sizeof plain, "%.*s", (int)(strlen(name) - 4), name);
+    unsigned raw_n = 0;
+    unsigned char *raw = port_cd_read_named(plain, &raw_n), *u;
+    if (!raw) return 0;
+    u = port_gam_unpack(raw, raw_n, size);
+    free(raw);
+    return u;
+}
+/* tools/gam_py.py encode(), the same stream byte for byte: "GAM\0", u32 size, 16-bit flag words (bit 0 first; 1 = a
+   copy: back offset byte, length byte; 0 = a literal byte).  Greedy; a copy is 5..255 bytes from at most 255 back and
+   no longer than its offset (a 5-byte one may be), the candidates ranked by (min(length, offset), length), a full tie
+   to the farthest; a full last flag word is followed by one more empty word. */
+static unsigned char *tp_gam_pack(const unsigned char *d, unsigned n, unsigned *out_n) {
+    unsigned char *out = malloc(8 + n + n / 8 + 16);
+    unsigned o = 8, i = 0, flag_at = 0, toks = 0;
+    if (!out) return 0;
+    memcpy(out, "GAM", 4);
+    out[4] = (unsigned char)n; out[5] = (unsigned char)(n >> 8); out[6] = (unsigned char)(n >> 16); out[7] = (unsigned char)(n >> 24);
+    while (i < n) {
+        unsigned best_off = 0, best_len = 0, bk0 = 0, bk1 = 0;
+        if (!(toks & 15)) {
+            flag_at = o;
+            out[o++] = 0;
+            out[o++] = 0;
+        }
+        if (i + 5 <= n) {
+            unsigned lim = n - i < 255 ? n - i : 255, max_off = i < 255 ? i : 255;
+            for (unsigned off = 1; off <= max_off; off++) {     /* nearest first; a tie goes to the farthest */
+                const unsigned char *p = d + i - off;
+                if (p[0] != d[i] || memcmp(p, d + i, 5)) continue;
+                unsigned mx = lim < off ? lim : off, ln = 5;
+                while (ln < mx && p[ln] == d[i + ln]) ln++;
+                unsigned k0 = ln < off ? ln : off;
+                if (!best_len || k0 > bk0 || (k0 == bk0 && ln >= bk1)) {
+                    bk0 = k0;
+                    bk1 = ln;
+                    best_off = off;
+                    best_len = ln;
+                }
+            }
+        }
+        if (best_len) {
+            out[flag_at + (toks & 15) / 8] |= (unsigned char)(1u << (toks & 7));
+            out[o++] = (unsigned char)best_off;
+            out[o++] = (unsigned char)best_len;
+            i += best_len;
+        } else
+            out[o++] = d[i++];
+        toks++;
+    }
+    if (toks && !(toks & 15)) {
+        out[o++] = 0;
+        out[o++] = 0;
+    }
+    *out_n = o;
+    return out;
+}
+
 /* returns the number of files installed, -1 on error (nothing installed) */
 int port_tpatch_load(const char *arg) {
     char path[1200], json_sha[48] = "";
@@ -244,7 +314,7 @@ int port_tpatch_load(const char *arg) {
             pos += 20;
             continue;
         }
-        src[i] = port_cd_read_named(name, &src_size[i]);
+        src[i] = tp_read_source(name, &src_size[i]);
         if (!src[i] || src_size[i] != want) {
             port_printf("[tpatch] source %s: %s\n", name,
                         src[i] ? "size differs (not the PAL disc SCES-01331?)" : "not on the disc");
@@ -304,6 +374,10 @@ int port_tpatch_load(const char *arg) {
         pos += 4;
         f->off = store_off;
         store_off += f->size;
+        if (made && tp_is_gam(f->path)) {
+            ok = 0;
+            break;
+        }
         if (made) {   /* in the store: the operations are only stepped over */
             for (k = 0; k < op_count; k++) {
                 if (pbuf[pos] == 0) pos += 11;
@@ -326,7 +400,7 @@ int port_tpatch_load(const char *arg) {
                 unsigned got = 0; \
                 snprintf(name, sizeof name, "%.*s", (int)name_len, (char *)pbuf + q + 2); \
                 tp_busy = 1; \
-                src[s__] = port_cd_read_named(name, &got); \
+                src[s__] = tp_read_source(name, &got); \
                 tp_busy = 0; \
                 if (!src[s__] || got != src_size[s__]) { \
                     port_printf("[tpatch] source %s: %s\n", name, \
@@ -376,6 +450,13 @@ int port_tpatch_load(const char *arg) {
                              src_row = pbuf[pos + 6];
                     int dx = (signed char)pbuf[pos + 7];
                     if (src_row == 0xFF) continue;
+                    if (src_row == 0xFE) {   /* the row's own pixels, a nibble each (w <= 8): tools/usa_text.py */
+                        for (c = 0; c < w && c < 8; c++) {
+                            unsigned q = r * w + c;
+                            f->data[o + q / 2] |= (unsigned char)((off >> 4 * c & 15) << (q & 1 ? 4 : 0));
+                        }
+                        continue;
+                    }
                     NEED(s);
                     if (!ok) break;
                     if (s >= n_sources || src_row >= h || off + (w * h + 1) / 2 > src_size[s]) {
@@ -412,6 +493,21 @@ int port_tpatch_load(const char *arg) {
             free(f->data);
             f->data = 0;
             break;
+        }
+        if (tp_is_gam(f->path)) {   /* the unpacked bytes are right: packed for the game, under the file's own name */
+            unsigned packed_n = 0;
+            unsigned char *packed = store ? 0 : tp_gam_pack(f->data, f->size, &packed_n);
+            if (!packed) {
+                port_printf("[tpatch] %s: %s\n", f->path, store ? "a packed file cannot go to a store" : "no memory");
+                free(f->data);
+                f->data = 0;
+                ok = 0;
+                break;
+            }
+            free(f->data);
+            f->data = packed;
+            f->size = packed_n;
+            f->path[strlen(f->path) - 4] = 0;
         }
         if (store) {   /* to the store, and out of memory; the sources too once they add up */
             if (fwrite(f->data, 1, f->size, tp_store) != f->size) {
@@ -516,7 +612,9 @@ int port_tpatch_sector(int lba, unsigned char *d, int bytes) {
    every title stored past the cut showed tiles of glyph 0.  The entries of the rebuilt files follow the patch here:
    the place of the file's longest range (tools/data_patch.py moves a grown file past the end of the disc) and its
    real size.  The other languages read MAINn's own table, which the patch rebuilds. */
-#if PORT_VERSION_PAL
+#if PORT_VERSION_JP      /* (no text patches there, and its table has another name) */
+void port_tpatch_fix_links(void) {}
+#else
 void port_tpatch_fix_links(void) {
     extern struct {
         unsigned char m, s, f, pad;
@@ -549,8 +647,6 @@ void port_tpatch_fix_links(void) {
     }
     if (fixed) port_printf("[tpatch] %d entries of MAIN0's file table follow the patched files\n", fixed);
 }
-#else
-void port_tpatch_fix_links(void) {}
 #endif
 /* The pause / Select menu words of a language the disc lacks (--lang 0 + a patch + its --patch-tex pack, --gfx-loc).
    They live in MAIN0's data, which is compiled into the port, so the patch's rebuilt EXE/MAIN0.EXE (tools/pause_text.py

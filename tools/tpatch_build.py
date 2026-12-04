@@ -29,6 +29,7 @@ Format (little endian): "TPCH" u32 version=2, u32 n_sources, u32 n_entries, char
         | u8 2 = GLYPH u16 width, u16 height, height * (u16 source, u32 offset, u8 row, i8 dx): writes (width*height+1)/2
           bytes of 4bpp pixels (low nibble first); output row r = row `row` of the width x height 4bpp image at `offset`
           of source `source`, moved dx pixels right (pixels moved out are dropped, the rest are 0); row 0xFF = empty
+          (row 0xFE, USA patches only: the row's pixels are the nibbles of `offset`, tools/usa_text.py explain_rows)
 """
 import argparse, hashlib, json, os, shutil, struct, sys, tempfile
 import numpy as np

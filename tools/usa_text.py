@@ -10,6 +10,8 @@ same order (docs/USA.md "English text: USA vs PAL"), told apart by its number of
 
   usa_text.py list USA_FS                      the banks: file, offset, size, dialogues, glyphs, PAL twin
   usa_text.py dump USA_FS PAL_NAME [N]         the first N (all) dialogues of the bank paired with e.g. MFNT000B
+  usa_text.py tpatch USA_DATA PATCH.json -o OUT.tpatch   the patch compiled for the USA port (USA_DATA: data_usa of
+                                               tools/extract_data.py; cmd_tpatch)
   usa_text.py build USA_FS PATCH.json OUT_DIR  the patched files (containers repacked, load lists with the new sizes)
                                                under OUT_DIR, and a check that every new bank reads back from them
 
@@ -163,12 +165,13 @@ def cmd_dump(a):
         print("#%d %r" % (k, W.words_to_text(b.w, d.words, d.font)))
 
 
-def cmd_build(a):
-    patch = json.load(open(a.patch, encoding="utf-8"))
+def rebuild(fs, patch):
+    """the patch's dialogue edits applied: (banks, unpacked containers, {(rel, offset): new bank}, {rel: new unpacked
+    container}, {load list path: new bytes}, dialogues written)"""
     edits = {}                                   # PAL base name -> {index: text} (the copies in other areas agree)
     for path, e in patch.get("edits", {}).items():
         edits.setdefault(os.path.splitext(os.path.basename(path))[0], {}).update({int(k): v for k, v in e.items()})
-    bs, cont = banks(a.fs)
+    bs, cont = banks(fs)
     pool = W.GlyphPool()
     for b in bs:
         pool.add(b.w)
@@ -192,14 +195,14 @@ def cmd_build(a):
     if errors:
         print("\n".join(errors[:40]))
         raise SystemExit("%d errors, nothing written" % len(errors))
-    lists = {}
+    lists, out = {}, {}
     for rel, d in cont.items():
         mine = sorted((b for b in bs if b.rel == rel and (rel, b.off) in new), key=lambda b: -b.off)
         if not mine:
             continue
         d = bytearray(d)
         lrel = "SYS/LDAR%s.BIN" % rel[4:6]
-        lst = lists.get(lrel) or open(os.path.join(a.fs, lrel), "rb").read()
+        lst = lists.get(lrel) or open(os.path.join(fs, lrel), "rb").read()
         for b in mine:
             data = new[(rel, b.off)]
             old, size = b.size + 3 & ~3, len(data) + 3 & ~3
@@ -212,11 +215,25 @@ def cmd_build(a):
                 if not n:
                     raise SystemExit("%s @%X: no entry of %d bytes in %s" % (rel, b.off, old, lrel))
         lists[lrel] = lst
+        out[rel] = bytes(d)
+    return bs, cont, new, out, lists, done
+
+
+def new_offset(bs, new, rel, off):
+    """where the bank at `off` of the container rel is after the banks before it changed size"""
+    return off + sum((len(new[(rel, b.off)]) + 3 & ~3) - (b.size + 3 & ~3)
+                     for b in bs if b.rel == rel and b.off < off and (rel, b.off) in new)
+
+
+def cmd_build(a):
+    patch = json.load(open(a.patch, encoding="utf-8"))
+    bs, cont, new, newcont, lists, done = rebuild(a.fs, patch)
+    for rel, d in newcont.items():
         out = os.path.join(a.out, rel)
         os.makedirs(os.path.dirname(out), exist_ok=True)
         raw = open(os.path.join(a.fs, rel), "rb").read()
-        packed = gam_py.pack(bytes(d)) if raw[:4] == b"GAM\0" else bytes(d)
-        if raw[:4] == b"GAM\0" and gam_py.unpack(packed) != bytes(d):
+        packed = gam_py.pack(d) if raw[:4] == b"GAM\0" else d
+        if raw[:4] == b"GAM\0" and gam_py.unpack(packed) != d:
             raise SystemExit("%s: the repacked container does not unpack to itself" % rel)
         open(out, "wb").write(packed)
         print("%-18s %7d -> %7d bytes (unpacked %d -> %d)" % (rel, len(raw), len(packed), len(cont[rel]), len(d)))
@@ -229,10 +246,157 @@ def cmd_build(a):
     for (rel, off), data in new.items():
         raw = open(os.path.join(a.out, rel), "rb").read()
         d = gam_py.unpack(raw) if raw[:4] == b"GAM\0" else raw
-        shift = sum((len(new[(rel, b.off)]) + 3 & ~3) - (b.size + 3 & ~3) for b in bs if b.rel == rel and b.off < off and (rel, b.off) in new)
-        if d[off + shift:off + shift + len(data)] != data:
+        o = new_offset(bs, new, rel, off)
+        if d[o:o + len(data)] != data:
             bad += 1
     print("%d dialogues written in %d banks; %d banks do not read back" % (done, len(new), bad))
+
+
+class BankGlyphs:
+    """tpatch_build.Glyphs over the banks inside the unpacked containers (sources: [(name, bytes)]; where: {source
+    index: [(bank offset, bank size)]})"""
+
+    def __new__(cls, TB, sources, where):
+        g = TB.Glyphs([])
+        g.sources = sources
+        for si, spans in where.items():
+            b = sources[si][1]
+            for off, size in spans:
+                for o, w, h in TB.wfm_glyphs(b[off:off + size]):
+                    o += off
+                    g.img.setdefault((w, h, b[o:o + (w * h + 1) // 2]), (si, o))
+                    g.byfile.setdefault((si, w, h), []).append((si, o))
+                    g.byfile.setdefault((None, w, h), []).append((si, o))
+        return g
+
+
+def explain_rows(TB, gp, d, o, w, h, prefer, most=2):
+    """A GLYPH op for a bitmap of which at most `most` rows are no row of a disc glyph (add_missing's acute of the 8 px
+    letters): those rows go in the op itself, (None, their 8 pixels as nibbles, 0, 0) -> row code 0xFE in the file."""
+    if w > 8:
+        return None
+    spec, lit = [], 0
+    for r, R in enumerate(TB.glyph_rows(d, o, w, h)):
+        if not any(R):
+            spec.append(None)
+            continue
+        one = bytearray((w * h + 1) // 2)
+        for c, v in enumerate(R):
+            k = r * w + c
+            one[k // 2] |= v << (4 if k & 1 else 0)
+        op = gp.explain(bytes(one), 0, w, h, prefer)
+        if op:
+            spec.append(op[3][r])
+        else:
+            lit += 1
+            spec.append((None, sum(v << 4 * c for c, v in enumerate(R)), 0, 0))
+    return (2, w, h, spec) if lit <= most else None
+
+
+def cmd_tpatch(a):
+    """The .tpatch of the USA disc (tools/tpatch_build.py's format; port2/shims/tpatch.c).  A name ending in "|gam" is a
+    GAM file taken unpacked: as a source its size and sha1 are the unpacked bytes'; as a rebuilt file the operations
+    make the unpacked bytes (size and sha1 checked on them) and the game gets them packed again (the encoder of
+    tools/gam_py.py, the same in C), under the name without the suffix."""
+    import hashlib
+    import tpatch_build as TB
+    import extract_data as X
+    patch = json.load(open(a.patch, encoding="utf-8"))
+    bs, cont, new, newcont, lists, done = rebuild(a.data, patch)
+    man = X.read_manifest(a.data)
+    place = {p: (lba, n) for lba, n, stored, nbytes, p in man["files"] if stored == 2048}
+    end = max(lba + n for lba, n, _, _, _ in man["files"])
+    is_gam = lambda rel: open(os.path.join(a.data, rel), "rb").read(4) == b"GAM\0"
+    name = lambda rel: rel + "|gam" if is_gam(rel) else rel
+    sources = [(name(rel), d) for rel, d in sorted(cont.items())]
+    sidx = {rel: i for i, (rel, _) in enumerate(sorted(cont.items()))}
+    for lrel in sorted(lists):
+        sidx[lrel] = len(sources)
+        sources.append((lrel, open(os.path.join(a.data, lrel), "rb").read()))
+    where = {}
+    for b in bs:
+        where.setdefault(sidx[b.rel], []).append((b.off, b.size))
+    print("indexing %d sources (%d KB)" % (len(sources), sum(len(d) for _, d in sources) >> 10))
+    idx, gp = TB.Index(sources), BankGlyphs(TB, sources, where)
+    entries, own = [], 0
+    for rel in sorted(newcont):
+        d, segs = newcont[rel], []
+        for b in bs:
+            if b.rel != rel:
+                continue
+            off = new_offset(bs, new, rel, b.off)
+            size = len(new[(rel, b.off)]) if (rel, b.off) in new else b.size
+            for o, w, h in TB.wfm_glyphs(d[off:off + size]):
+                o += off
+                n = (w * h + 1) // 2
+                hit = gp.img.get((w, h, d[o:o + n]))
+                op = (0, hit[0], hit[1], n) if hit else gp.explain(d, o, w, h, sidx[rel]) or explain_rows(TB, gp, d, o, w, h, sidx[rel])
+                if op:
+                    segs.append((o, o + n, op))
+                else:
+                    own += 1                     # drawn by tools/wfm_py.py from a free font (the patch's ownGlyphs)
+        ops, pos = [], 0
+        for s, e, op in sorted(segs):
+            if s < pos:
+                continue
+            if s > pos:
+                ops += idx.delta(d[pos:s], sidx[rel])
+            ops.append(op)
+            pos = e
+        if pos < len(d):
+            ops += idx.delta(d[pos:], sidx[rel])
+        lba, n = place[rel]
+        ranges = [(lba, n)]
+        if is_gam(rel):
+            need = len(gam_py.encode(d)) + 2047 >> 11
+            if need > n:
+                ranges.append((end, need))
+                end += need
+        entries.append([name(rel), d, ranges, ops])
+    for lrel in sorted(lists):
+        entries.append([lrel, lists[lrel], [place[lrel]], idx.delta(lists[lrel], sidx[lrel])])
+    TB.copy_disc_runs(entries, sources, TB.disc_grams(entries, sources))
+    left = TB.disc_grams(entries, sources)
+    if left:
+        raise SystemExit("FAIL: %d literal %d-byte runs still occur in the source files (game data)" % (len(left), TB.CHECK))
+    used, total = set(), 0
+    for p, d, _, ops in entries:
+        o = 0
+        for op in ops:
+            if op[0] == 0:
+                used.add(op[1])
+            elif op[0] == 1:
+                total += len(op[1])
+            else:
+                used |= {sp[0] for sp in op[3] if sp and sp[0] is not None}
+            o += TB.op_len(op)
+        assert o == len(d), p
+    used = sorted(used)
+    remap = {si: k for k, si in enumerate(used)}
+    title = (patch.get("title") or "").encode("utf-8")
+    out = bytearray(b"TPCH" + struct.pack("<III", 2, len(used), len(entries)))
+    out += hashlib.sha1(open(a.patch, "rb").read()).hexdigest().encode() + struct.pack("<H", len(title)) + title
+    for si in used:
+        p, d = sources[si]
+        out += struct.pack("<H", len(p)) + p.encode() + struct.pack("<I", len(d)) + hashlib.sha1(d).digest()
+    for p, d, ranges, ops in entries:
+        out += struct.pack("<H", len(p)) + p.encode() + struct.pack("<I", len(d)) + hashlib.sha1(d).digest()
+        out += struct.pack("<B", len(ranges)) + b"".join(struct.pack("<II", l, n) for l, n in ranges)
+        out += struct.pack("<I", len(ops))
+        for o in ops:
+            if o[0] == 0:
+                out += struct.pack("<BHII", 0, remap[o[1]], o[2], o[3])
+            elif o[0] == 1:
+                out += struct.pack("<BI", 1, len(o[1])) + o[1]
+            else:
+                out += struct.pack("<BHH", 2, o[1], o[2])
+                for sp in o[3]:
+                    out += (struct.pack("<HIBb", 0, 0, 0xFF, 0) if not sp else struct.pack("<HIBb", 0, sp[1], 0xFE, 0) if sp[0] is None
+                            else struct.pack("<HIBb", remap[sp[0]], sp[1], sp[2], sp[3]))
+    open(a.out, "wb").write(out)
+    print("%s: %d dialogues, %d files from %d sources, %d literal bytes (%d glyph bitmaps among them), %d moved past "
+          "the disc's end, %d bytes" % (a.out, done, len(entries), len(used), total, own,
+                                        sum(len(e[2]) > 1 for e in entries), len(out)))
 
 
 def main():
@@ -241,6 +405,7 @@ def main():
     p = sub.add_parser("list"); p.add_argument("fs"); p.set_defaults(f=cmd_list)
     p = sub.add_parser("dump"); p.add_argument("fs"); p.add_argument("name"); p.add_argument("n", nargs="?", type=int); p.set_defaults(f=cmd_dump)
     p = sub.add_parser("build"); p.add_argument("fs"); p.add_argument("patch"); p.add_argument("out"); p.set_defaults(f=cmd_build)
+    p = sub.add_parser("tpatch"); p.add_argument("data"); p.add_argument("patch"); p.add_argument("-o", "--out", required=True); p.set_defaults(f=cmd_tpatch)
     a = ap.parse_args()
     a.f(a)
 
