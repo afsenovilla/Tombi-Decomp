@@ -191,7 +191,7 @@
     <string name="disc_zip_cue">“%1$s” holds the .cue sheet but not the data track it names (%2$s).</string>
     <string name="disc_zip_bad">“%1$s” cannot be read (a damaged archive, or a compression method the app does not know: %2$s). Extract it and pick the disc image.</string>
     <string-array name="lib_styles"><item>Carousel</item><item>List</item><item>Cover</item></string-array>
-    <string-array name="lib_regions"><item>Europe</item><item>USA</item><item>Japan</item></string-array>
+    <string-array name="lib_regions"><item>PAL</item><item>USA</item><item>Japan</item></string-array>
     <!-- the launcher's rail (LauncherView.drawRail): one page each -->
     <string name="rail_play">Play</string>
     <string name="rail_image">Picture</string>

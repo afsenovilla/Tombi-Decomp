@@ -180,7 +180,7 @@
     <string name="disc_zip_cue">«%1$s»-ը պարունակում է .cue ֆայլը, բայց ոչ դրանում նշված տվյալների թրեքը (%2$s)։</string>
     <string name="disc_zip_bad">«%1$s»-ը հնարավոր չէ կարդալ (վնասված արխիվ կամ հավելվածին անհայտ սեղմման մեթոդ՝ %2$s)։ Բացազատիր այն և ընտրիր սկավառակի պատկերը։</string>
     <string-array name="lib_styles"><item>Կարուսել</item><item>Ցանկ</item><item>Շապիկ</item></string-array>
-    <string-array name="lib_regions"><item>Եվրոպա</item><item>ԱՄՆ</item><item>Ճապոնիա</item></string-array>
+    <string-array name="lib_regions"><item>PAL</item><item>ԱՄՆ</item><item>Ճապոնիա</item></string-array>
     <!-- the launcher's rail (LauncherView.drawRail): one page each -->
     <string name="rail_play">Խաղալ</string>
     <string name="rail_image">Պատկեր</string>

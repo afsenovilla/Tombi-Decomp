@@ -180,7 +180,7 @@
     <string name="disc_zip_cue">„%1$s” zawiera plik .cue, ale nie ścieżkę danych, którą on wskazuje (%2$s).</string>
     <string name="disc_zip_bad">Nie można odczytać „%1$s” (uszkodzone archiwum albo metoda kompresji nieznana aplikacji: %2$s). Wypakuj je i wybierz obraz płyty.</string>
     <string-array name="lib_styles"><item>Karuzela</item><item>Lista</item><item>Okładka</item></string-array>
-    <string-array name="lib_regions"><item>Europa</item><item>USA</item><item>Japonia</item></string-array>
+    <string-array name="lib_regions"><item>PAL</item><item>USA</item><item>Japonia</item></string-array>
     <!-- the launcher's rail (LauncherView.drawRail): one page each -->
     <string name="rail_play">Graj</string>
     <string name="rail_image">Obraz</string>

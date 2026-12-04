@@ -180,7 +180,7 @@
     <string name="disc_zip_cue">« %1$s » contient le .cue, mais pas la piste de données qu\'il désigne (%2$s).</string>
     <string name="disc_zip_bad">Impossible de lire « %1$s » (archive endommagée, ou méthode de compression inconnue de l\'application : %2$s). Décompressez-le et choisissez l\'image du disque.</string>
     <string-array name="lib_styles"><item>Carrousel</item><item>Liste</item><item>Couverture</item></string-array>
-    <string-array name="lib_regions"><item>Europe</item><item>États-Unis</item><item>Japon</item></string-array>
+    <string-array name="lib_regions"><item>PAL</item><item>États-Unis</item><item>Japon</item></string-array>
     <!-- the launcher's rail (LauncherView.drawRail): one page each -->
     <string name="rail_play">Jouer</string>
     <string name="rail_image">Image</string>
