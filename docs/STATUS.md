@@ -397,6 +397,11 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   - PAL English and USA banks pair 1:1 by bank and index (docs/USA.md "English text: USA vs PAL"), and
     `tools/wfm_charmap_usa.json` names the retouched USA glyphs, so the patch JSON's edits can be encoded against the
     USA banks (glyphs must come from the USA disc: a USA owner has no PAL files).
+  - Checked: `wfm_py.decode` / `encode` round-trip a USA bank byte for byte and, with `wfm_charmap_usa.json` merged into
+    the character table, its dialogues read as text. All 19 USA area banks pair with one PAL English file by dialogue
+    count and control-code skeleton (D003 = MFNT000B, D303 = MFNT001B, AREA01/A008 = MFNT010B ... AREA19/D208 =
+    MFNT190B; the 24 px title bank, in 21 files, = CFNT999B), and the two banks of `SYSTEM/DSPSUB.BIN` (205 and 200
+    entries) are the sub-screens' description banks.
   - Plan: (1) a USA source for `text_core.Project` (each bank as a pseudo WFM file under its PAL twin's name) and the
     encoder run on it; (2) `.tpatch` sources / outputs that are GAM sections (the C side unpacks, and writes a stored,
     all-literal GAM), the load-list sizes and the file table in `SCUS_942.36`; (3) `--text-patch` enabled in the USA
