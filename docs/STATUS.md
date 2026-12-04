@@ -383,6 +383,21 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
+- **The launchers' own interface in Polish and Armenian (2026-12-04, asked by the user).** Android: `values-pl` /
+  `values-hy` (181 strings, 8 arrays) and `UI_LANGS`; the first region of `lib_regions` reads "PAL" in every language
+  (the user: "Europa" is the Spanish word). PC: `pl` / `hy` in `tools/i18n.py` `LANGS`, all 345 keys at the end of
+  `tools/port_launcher_lang.py`, the save editor's three tables at the end of `tools/tombi_save_editor_lang.py`
+  (tombi-gfx / tombi-text fall back to English). Translated by agents, not reviewed by a native speaker (their unsure
+  lists: vitality / health wording differs between the two launchers in Polish, AP as "PP", the towns' Armenian
+  names). Seen: Robolectric renders (Android; Armenian page titles in the system fallback font) and offscreen Qt grabs
+  of five pages per language (PC; the nav names and the update checkbox shortened to keep the 236 px sidebar);
+  launcher tests green. Not seen on a device or in the Windows exe. v0.8.9 was published before this
+  (title "Tombi port 0.8.9", one file per platform plus `tombi-3ds.cia`; the first dispatch hung in "Collect the newest
+  green builds" for 14 minutes and was cancelled and dispatched again).
+- The testing languages' graphics pack already redraws everything the Spanish one does (loading word, LOAD / SAVE,
+  TRY AGAIN, Select tabs and buttons, pause strip, the fonts of titles, options, lists and memory card): only the USA
+  disc has none of it. The old man's intro movie is dubbed in Polish only (the user's file); Armenian plays the English
+  audio, the user was asked: subtitles or a dub made like the Polish one.
 - **Started (2026-12-04, asked by the user): the testing languages (pl, hy) on the USA disc.** Findings so far, nothing
   built yet:
   - The USA build ignores `--text-patch` (runtime/main.c, `!PORT_VERSION_PAL`) and a `.tpatch` is a delta against the
