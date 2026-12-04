@@ -93,8 +93,10 @@ discs, by frame/sample comparison, or by eye.
       row is far behind). No SPR table of `DATA000` samples it, so the code that drew it (if any) is not known.
     - **Furry figure** (`AREA00/TIM010.GAM` (0,96) 64x72, the page of room 5, "house with pig sign"): a side-view
       creature with brown fur, a purple tunic with a sparkling blue cape / sack, holding something pale, plus a separate
-      hand. Palette: this disc's **CLUT00 (560,483)** (row 3, col 11), found the same way. Not identified; no SPR table
-      samples it either.
+      hand. Palette: this disc's **CLUT00 (560,483)** (row 3, col 11), found the same way. Not identified. It *is* in
+      an SPR table: `DATA000` kind 0x33, frames **193** (arm down, in front of the body) and **194** (arm held out, open
+      hand), three parts each (body 32x72, cape 16x40, arm 16x32 or 24x24), CLUT words 0x78E3 / 0xF8E3 (same row, the
+      second with bit 15 set). The separate arm pieces of the page are those two arm parts.
     An earlier guess with retail AREA00 `CLUT01` rows (128,480 / 128,481) was wrong (Folkin's check).
 12. **Pig frames 29-31 have no animation script (2026-12-02).** The pig SPR table (`DATA000` kind 0x32, 175 frames
     0..174, its own CLUT00 rows) has three front-facing poses, frames 29, 30, 31 (`TIM000` (320..463, 192..247)): one
