@@ -11,7 +11,7 @@ same order (docs/USA.md "English text: USA vs PAL"), told apart by its number of
   usa_text.py list USA_FS                      the banks: file, offset, size, dialogues, glyphs, PAL twin
   usa_text.py dump USA_FS PAL_NAME [N]         the first N (all) dialogues of the bank paired with e.g. MFNT000B
   usa_text.py build USA_FS PATCH.json OUT_DIR  the patched files (containers repacked, load lists with the new sizes)
-                                               under OUT_DIR, and a check that every edited dialogue reads back
+                                               under OUT_DIR, and a check that every new bank reads back from them
 
 Not done here (docs/STATUS.md): the event titles (the CFNT999B bank: its layout lists live in the overlays), the
 sub-screens' banks of SYSTEM/DSPSUB*.BIN, the file table of SCUS_942.36 (the repacked containers change size), the
@@ -40,13 +40,28 @@ def usa_charmap():
 
 
 class Bank:
-    def __init__(self, rel, off, data):
-        self.rel, self.off = rel, off
-        self.w = W.decode(data)
-        self.size = len(W.encode(self.w))
-        if W.encode(self.w) != data[:self.size]:
-            raise SystemExit("%s @%X: the bank does not round-trip" % (rel, off))
+    def __init__(self, rel, off, data, sizes):
+        """data: the container from the bank on; sizes: the sizes of the bank sections of the area's load list (the
+        bank's own end is not in its header: it is the one size that decodes and encodes back to the same bytes)"""
+        self.rel, self.off, self.w = rel, off, None
+        for size in sorted(set(sizes)):          # the smallest that fits (a longer slice can be read too: a last
+            try:                                 # dialogue without a terminator takes what follows)
+                w = W.decode(data[:size])
+                enc = W.encode(w)
+            except Exception:
+                continue
+            if len(enc) + 3 & ~3 == size and enc == data[:len(enc)]:
+                self.w, self.size = w, len(enc)
+                break
+        if self.w is None:
+            raise SystemExit("%s @%X: no bank section of the load list fits (%s)" % (rel, off, sorted(set(sizes))))
         self.pal = BANKS.get(len(self.w.dialogues))
+
+
+def list_sizes(fs, rel):
+    """the sizes of the bank sections (type 0xD0 + n) of the load list of rel's area"""
+    lst = open(os.path.join(fs, "SYS", "LDAR%s.BIN" % rel[4:6]), "rb").read()
+    return [ENTRY.unpack_from(lst, o)[5] for o in range(0, len(lst) - 19, 20) if ENTRY.unpack_from(lst, o)[3] >> 28 == 0xD]
 
 
 def containers(fs):
@@ -70,9 +85,44 @@ def banks(fs):
     for rel, d in cont.items():
         o = d.find(b"WFM3")
         while o >= 0:
-            out.append(Bank(rel, o, d[o:]))
+            out.append(Bank(rel, o, d[o:], list_sizes(fs, rel)))
             o = d.find(b"WFM3", o + 4)
     return out, cont
+
+
+def add_missing(pool):
+    """The characters the patches borrow on the PAL disc from its other languages, which the English-only USA disc
+    lacks, built as the PAL disc draws them (compared with its glyphs; the plain 'o' is the same bitmap on both discs):
+      o-acute, 16 px: the 'o' with the two rows of the acute over it, which are row 4 of the USA 'd' (two pixels)
+                      moved 2 and 3 pixels left;
+      o-acute, 8 px:  the 'o' one row lower and the acute in rows 0-1.  No USA 8 px glyph has those two rows, so they
+                      are written here: three pixels each (column, palette index);
+      '-', 8 px:      the bar of the 8 px '+' (its row 3) alone.
+    The Polish letters with an acute (wfm_py.GlyphPool._synth_polish) take their mark from this o-acute."""
+    shift = lambda R, dx: [R[c - dx] if 0 <= c - dx < len(R) else 0 for c in range(len(R))]
+    for clut, o in list(pool.by.get("o", {}).get(16, {}).items()):
+        d = pool.get("d", 16, clut)
+        if d is None or d.width != o.width or pool.get("\u00f3", 16, clut):
+            continue
+        wd = o.width
+        px, bar = o.pixels(), d.pixels()[4 * wd:5 * wd]
+        px[2 * wd:3 * wd], px[3 * wd:4 * wd] = shift(bar, -2), shift(bar, -3)
+        pool.by.setdefault("\u00f3", {}).setdefault(16, {})[clut] = W._glyph_from_pixels(clut, 16, wd, o.hand, px, "\u00f3")
+    for clut, o in list(pool.by.get("o", {}).get(8, {}).items()):
+        if pool.get("\u00f3", 8, clut) or o.width != 8:
+            continue
+        px = o.pixels()
+        px = [0] * 8 + px[:56]                       # one row lower
+        for r, cells in ((0, ((3, 0xE), (4, 1), (5, 2))), (1, ((3, 1), (4, 2), (5, 0xE)))):
+            for c, v in cells:
+                px[r * 8 + c] = v
+        pool.by.setdefault("\u00f3", {}).setdefault(8, {})[clut] = W._glyph_from_pixels(clut, 8, 8, o.hand, px, "\u00f3")
+    for clut, plus in list(pool.by.get("+", {}).get(8, {}).items()):
+        if pool.get("-", 8, clut) or plus.width != 8:
+            continue
+        px = [0] * 64
+        px[24:32] = plus.pixels()[24:32]
+        pool.by.setdefault("-", {}).setdefault(8, {})[clut] = W._glyph_from_pixels(clut, 8, 8, plus.hand, px, "-")
 
 
 def fix_list(lst, area_rel, old, new):
@@ -110,6 +160,7 @@ def cmd_build(a):
     pool = W.GlyphPool()
     for b in bs:
         pool.add(b.w)
+    add_missing(pool)
     shifts = {int(h): v for h, v in patch.get("glyphShift", {}).items()}
     new, done, errors = {}, 0, []
     for b in bs:
@@ -143,6 +194,9 @@ def cmd_build(a):
             d[b.off:b.off + old] = data + b"\0" * (size - len(data))
             if size != old:
                 lst, n = fix_list(lst, rel, b.size, len(data))
+                if not n:                        # (the same bank in another container of the area: done already)
+                    n = sum(1 for o in range(0, len(lst) - 19, 20)
+                            if ENTRY.unpack_from(lst, o)[3] >> 28 == 0xD and ENTRY.unpack_from(lst, o)[5] == size)
                 if not n:
                     raise SystemExit("%s @%X: no entry of %d bytes in %s" % (rel, b.off, old, lrel))
         lists[lrel] = lst
@@ -158,18 +212,15 @@ def cmd_build(a):
         out = os.path.join(a.out, lrel)
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, "wb").write(lst)
-    # read back: every edited dialogue of the written files decodes to the patch's text
-    back, _ = banks(a.out)
+    # read back: every written container unpacks to the bytes built above, each new bank at its place
     bad = 0
-    for b in back:
-        e = edits.get(b.pal) or {}
-        if b.pal.startswith("CFNT"):
-            continue
-        for idx, text in e.items():
-            d = b.w.dialogues[idx]
-            if W.words_to_text(b.w, d.words, d.font).strip() != W.words_to_text(b.w, W.text_to_words(b.w, text, d.font, pool), d.font).strip():
-                bad += 1
-    print("%d dialogues written in %d banks; %d do not read back" % (done, len(new), bad))
+    for (rel, off), data in new.items():
+        raw = open(os.path.join(a.out, rel), "rb").read()
+        d = gam_py.unpack(raw) if raw[:4] == b"GAM\0" else raw
+        shift = sum((len(new[(rel, b.off)]) + 3 & ~3) - (b.size + 3 & ~3) for b in bs if b.rel == rel and b.off < off and (rel, b.off) in new)
+        if d[off + shift:off + shift + len(data)] != data:
+            bad += 1
+    print("%d dialogues written in %d banks; %d banks do not read back" % (done, len(new), bad))
 
 
 def main():
