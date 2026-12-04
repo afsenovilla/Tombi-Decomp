@@ -1659,13 +1659,6 @@ public class LauncherActivity extends Activity {
                     for (int m : CUT_MORE) more |= m == k;
                     if (!more) items.add(toggle(CUT_LABELS[k], "cut_" + CUT_ITEMS[k]));
                 }
-                {
-                    int on = 0;
-                    for (int k : CUT_MORE) if (flag("cut_" + CUT_ITEMS[k], false)) on++;
-                    Item mi = new Item(getString(R.string.cut_more), new Runnable() { public void run() { extrasMore = true; openPage(PG_EXTRAS); } });
-                    mi.sub = on + " / " + CUT_MORE.length;   // (how many of them are on)
-                    items.add(mi);
-                }
                 items.add(toggle(R.string.opt_wings, "wings"));
                 for (int w = 0; w < 2; w++) {
                     final int which = w;
@@ -1681,6 +1674,13 @@ public class LauncherActivity extends Activity {
                 if (translationFile().isFile())
                     items.add(new Item(getString(R.string.tr_remove), new Runnable() { public void run() {
                         translationFile().delete(); status(getString(R.string.tr_removed)); setScreen(screen); } }));
+                {   // the last row: the section of the smaller cut-content items
+                    int on = 0;
+                    for (int k : CUT_MORE) if (flag("cut_" + CUT_ITEMS[k], false)) on++;
+                    Item mi = new Item(getString(R.string.cut_more), new Runnable() { public void run() { extrasMore = true; openPage(PG_EXTRAS); } });
+                    mi.sub = on + " / " + CUT_MORE.length;   // (how many of them are on)
+                    items.add(mi);
+                }
             } else if (pg == PG_DISC) {
                 items.add(new Item(getString(R.string.save_import), new Runnable() { public void run() { pickSaveImport(); } }));
                 items.add(new Item(getString(R.string.save_export), new Runnable() { public void run() { pickSaveExport(); } }));
