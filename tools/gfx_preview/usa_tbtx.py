@@ -268,6 +268,131 @@ def build(out, LANG, data=None, patch=None):
                 g += [sum((cells[row * 15 + k][r] for k in range(15)), []) for r in range(hh)]
             rects.append((162, 104, g, gfx_es.page_key(fp, 128, 128, 0, 0, 0, 128, 16)))
 
+    # ---- the title screen (tools/menu_text.py usa_title_plan): its texts' letters with the dark rim of the title font
+    # (SYSTEM/A000131.000 at VRAM (384,0)), which has the rimmed letters of the English texts only.  The cells go to the
+    # free rows from v 216.  Polish: the missing plain letters drawn in the font's strokes (verticals two texels wide
+    # with a shade, horizontals one), b from the font's d, the marks added to its S and E; Armenian: capitals from the
+    # free system font, 10x11 of fill in 12 px cells, as the PAL pack draws them.
+    if ospec.get("title"):
+        _, _, _, _, town, _, tw = MT.usa_title_plan(rd("SYSTEM/OPTSUB00.BIN"), ospec, LANG)
+        tp = rd("SYSTEM/A000131.000")
+        TFILL = (1, 2, 3, 4, 5)
+
+        def tcell(ch):
+            g = ord(ch) - 32 if ord(ch) < 64 else ord(ch) - 33
+            u, v = (8 * g, 152) if g < 31 else (8 * (g - 31), 168) if g < 62 else (8 * (g - 62), 184)
+            return [[(tp[(v + r) * 128 + ((u + c) >> 1)] >> (4 * ((u + c) & 1))) & 15 for c in range(8)] for r in range(16)]
+
+        def rim(o, diag=15):                     # the font's rim: f beside the fill, e at its corners
+            w = len(o[0])
+            fill = [(x, y) for y in range(16) for x in range(w) if o[y][x] in TFILL]
+            for x, y in fill:
+                for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+                    if 0 <= x + dx < w and 0 <= y + dy < 16 and o[y + dy][x + dx] == 0: o[y + dy][x + dx] = diag
+            for x, y in fill:
+                for dx, dy in ((-1, 0), (0, -1), (1, 0), (0, 1)):
+                    if 0 <= x + dx < w and 0 <= y + dy < 16 and o[y + dy][x + dx] not in TFILL: o[y + dy][x + dx] = 15
+            return o
+
+        def hand(rows, top=3):                   # six columns of fill from column 1
+            o = [[0] * 8 for _ in range(16)]
+            for k, r in enumerate(rows):
+                for x, c in enumerate(r):
+                    if c != ".": o[top + k][1 + x] = int(c)
+            return rim(o, 14)
+        def tsqueeze(rows, n):                   # n rows out: the ones most like the row above
+            rows = [list(r) for r in rows]
+            for _ in range(n):
+                k = min(range(2, len(rows) - 2), key=lambda i: (sum(x != y for x, y in zip(rows[i], rows[i - 1])), abs(i - len(rows) // 2)))
+                del rows[k]
+            return rows
+        fill_of = lambda ch: [[v if v in TFILL else 0 for v in r] for r in tcell(ch)]
+
+        def t_b():                               # the d mirrored, the shade of its bare stem kept on the right
+            o = [r[::-1] for r in fill_of("d")]
+            for r in o:
+                if sum(1 for v in r if v) == 2:
+                    x = next(i for i, v in enumerate(r) if v)
+                    r[x], r[x + 1] = 1, 3
+            return rim(o, 14)
+
+        def t_l():                               # the d's stem alone, centred
+            o = [[0] * 8 for _ in range(16)]
+            for y, r in enumerate(fill_of("d")):
+                if r[5] or r[6]: o[y][3], o[y][4] = 1, 3
+            return rim(o, 14)
+
+        def t_u():                               # the o open at the top
+            f = fill_of("o"); mid = f[9]
+            o = [[0] * 8 for _ in range(16)]
+            for y in range(6, 12): o[y] = list(mid)
+            o[12], o[13] = list(f[12]), list(f[13])
+            return rim(o, 14)
+
+        def t_acute(ch):                         # a two-row acute on top, the letter two rows shorter under it
+            f = fill_of(ch); rows = [r for r in f if any(r)]; top = next(i for i, r in enumerate(f) if any(r))
+            body = tsqueeze(rows, 2)
+            o = [[0] * 8 for _ in range(16)]
+            o[top - 1][4], o[top - 1][5], o[top][3], o[top][4] = 1, 4, 1, 4
+            for k, r in enumerate(body): o[top + 2 + k] = list(r)
+            return rim(o, 14)
+
+        def t_tail(ch):                          # the letter a row shorter, a hook under its right foot
+            f = fill_of(ch); rows = [r for r in f if any(r)]; top = next(i for i, r in enumerate(f) if any(r))
+            body = tsqueeze(rows, 1)
+            o = [[0] * 8 for _ in range(16)]
+            for k, r in enumerate(body): o[top + k] = list(r)
+            y = top + len(body) - 1
+            fx = max(x for x in range(8) if o[y][x])
+            o[y + 1][fx - 1], o[y + 1][fx] = 4, 1
+            return rim(o, 14)
+
+        def t_stroke():
+            o = fill_of("L")
+            for x, y in ((3, 8), (4, 7), (5, 6), (0, 9)): o[y][x] = 1
+            return rim(o, 14)
+        TB = {"J": lambda: hand(("....14", "....14", "....14", "....14", "....14", "....14", "....14", "14..14", "14..14", "411114", ".4114.")),
+              "Z": lambda: hand(("111111", "....14", "....14", "...14.", "...14.", "..14..", "..14..", ".14...", ".14...", "14....", "111111")),
+              "Y": lambda: hand(("14..14", "14..14", "14..14", "41..14", ".1414.", ".4114.", "..14..", "..14..", "..14..", "..14..", "..14..")),
+              "b": t_b, "l": t_l, "u": t_u, "Ł": t_stroke}
+        Zc = TB["Z"]
+        for cap, a in zip("ĆŃŚÓ", "CNSO"):
+            TB[cap] = (lambda a=a: t_acute(a))
+        TB["Ą"], TB["Ę"] = (lambda: t_tail("A")), (lambda: t_tail("E"))
+
+        def t_z(mark):                           # Z has no rimmed cell on the disc: the mark over the hand-drawn one
+            z = [[v if v in TFILL else 0 for v in r] for r in Zc()]
+            rows = tsqueeze([r for r in z if any(r)], 2)
+            o = [[0] * 8 for _ in range(16)]
+            if mark == "acute": o[2][4], o[2][5], o[3][3], o[3][4] = 1, 4, 1, 4
+            else: o[3][3], o[3][4] = 1, 4
+            for k, r in enumerate(rows): o[5 + k] = list(r)
+            return rim(o, 14)
+        TB["Ź"], TB["Ż"] = (lambda: t_z("acute")), (lambda: t_z("dot"))
+
+        def t_drawn(ch):                         # an Armenian capital, 10x11 of fill, rimmed on every side
+            from PIL import Image, ImageDraw, ImageFont
+            ft = ImageFont.truetype(port_fonts.dejavu("DejaVuSansMono.ttf"), 96)
+            x0, y0, x1, y1 = ft.getbbox(ch); cy0 = ft.getbbox("\u0540")[1]; base_ = ft.getmetrics()[0]
+            im = Image.new("L", (x1 - x0, base_ - cy0), 0); ImageDraw.Draw(im).text((-x0, -cy0), ch, font=ft, fill=255)
+            sm = im.resize((10, 11), Image.LANCZOS).load()
+            o = [[0] * 12 for _ in range(16)]
+            for y in range(11):
+                for x in range(10):
+                    if sm[x, y] >= 70: o[3 + y][1 + x] = 1
+            return rim(o, 15)
+        if town:
+            cells = [(t_drawn(c) if 0x0531 <= ord(c) <= 0x058F else TB[c]()) for c in town]
+            wide = 256
+            tg = [[0] * wide for _ in range(16 * (1 + MT.usa_title_cell(len(cells) - 1, tw)[1] // 16 - MT.USA_TITLE_V // 16))]
+            for k, c in enumerate(cells):
+                u, v = MT.usa_title_cell(k, tw)
+                for r in range(16):
+                    tg[v - MT.USA_TITLE_V + r][u:u + tw] = c[r]
+            rects.append((384, MT.USA_TITLE_V, tg, gfx_es.page_key(tp, 128, 384, 0, 0, 152, 256, 16)))
+            if SHOW:
+                for r in tg: print("".join(".123456789abcdef"[v] for v in r)[:tw * len(cells)])
+
     b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
     for x, y, g, (kx, ky, kw, kh, kwords) in rects:
         w = len(g[0]); words = [r[i] | r[i+1] << 4 | r[i+2] << 8 | r[i+3] << 12 for r in g for i in range(0, w, 4)]

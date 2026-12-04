@@ -444,17 +444,26 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   poked Charity Wings (`--poke 5200:8009C60C:1:2 --poke 5200:8009C50C:7:1`, Select, Cross x4) in pl and hy; PAL's same
   popup seen unchanged in both. Not done: the Status page's sprite words, the map page's names not looked at, the
   second-screen panel with these glyphs, the wide-line spreading of PAL's popup (port_str_fit) on the USA twin.
-- **USA disc, testing languages: the options screens (2026-12-04), done; the title screen is not.**
+- **USA disc, testing languages: the title screen (2026-12-04), done.** `menu_text.apply_usa_title` (called by
+  `usa_text.py` before `apply_usa`): the patch's PAL "title" strings 0 and 2 with their palettes, rewritten in place
+  ({96 + k} = `TITLE_TOKENS`, {176} = glyph 108, the (x) button; the palette pointers are the five words after the
+  palette bytes, 24 bytes of room each). The font's page is at VRAM **(384,0)** (tpage 6; `SYSTEM/A000131.000`), free
+  from v 216. Own letters, and the plain ones the page only has without a rim (J Z Y l u b), take the records of
+  unused marks (`USA_TITLE_FREE`), repointed to cells `usa_tbtx.py` draws at (384,216): 8 px wide, 12 for Armenian.
+  String 0 is drawn from a fixed x, so spaces go in front of a shorter line. The carousel's USA twins got PAL's
+  --gfx-loc hooks (arrows follow the word, 12 px letters). Seen headless in pl and hy: the three menu words and the
+  press-start line. Not done: the orange box PAL draws behind the letters was not looked at.
+- **USA disc, testing languages: the options screens (2026-12-04), done.**
   `menu_text.apply_usa` (called by `usa_text.py`): the patch's PAL "options" texts ({96 + k} / {264 + k} are the
   letters of `USA_TOKENS`), own letters on the records no string uses (`usa_plan`), cells drawn by `usa_tbtx.py` at
   (576,144) (big) and (162,104) (small; 8x16 for Armenian), "cursorRects" 16 px higher. A record byte 0x80 must be
   avoided: the port takes an aligned 0x80xxxxxx word of the overlay's data for a pointer (v 128 broke two letters).
   Seen headless: the first options page in pl and hy; PAL's still builds and renders. Not seen: screen adjust,
-  controls page. The facts below stay for the title screen.
+  controls page.
 - **USA disc, testing languages: options and title screens, facts found (2026-12-04).**
   `SYSTEM/OPTSUB00.BIN` loads at 0x800E7388 (as the DSPSUB files). TITLE_STRINGS[5] at file 0x2908, OPTIONS_STRINGS[45]
   at 0x2980 (same order as PAL's; PAL's `TS_TO_OPTIONS` 0x30 is 0x78 here, so `menu_text.Layout` does not find them).
-  Title font: 106 five-byte records at 0x1FC0 (8x16 cells, v 152.. of the page at VRAM (512,0), `SYSTEM/A000131.000`,
+  Title font: 106 five-byte records at 0x1FC0 (8x16 cells, v 152.. of the page at VRAM (384,0), `SYSTEM/A000131.000`,
   128 bytes a row; its outlined letters exist only for the English words). Options font: 170 records at 0x22C0: 0..89
   the big 8x16 font (the list font's encoding: ASCII - 32 up to "?", ASCII - 33 from "A"; page at (576,0),
   `SYSTEM/A00029A.000`, v 0 / 16 / 32, rows from v 128 free), 90..169 the small 8x8 font ("0".."~" as 90 + ASCII - 0x30,

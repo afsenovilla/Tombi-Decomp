@@ -326,7 +326,7 @@ def usa_plan(data, spec, lang):
 
 
 def apply_usa(data, spec, lang):
-    """The USA overlay with the patch's "options" and "cursorRects" (PAL's spec; the title strings are not done)."""
+    """The USA overlay with the patch's "options" and "cursorRects" (PAL's spec; the title strings: apply_usa_title)."""
     L, old, new, big, small, rb, rs, tall = usa_plan(data, spec, lang)
     d = bytearray(data)
     for k, c in enumerate(big):
@@ -354,6 +354,93 @@ def apply_usa(data, spec, lang):
     if L.rects is not None:
         for k, r in (spec.get("cursorRects") or {}).items():
             struct.pack_into("<4h", d, L.rects + 8 * int(k, 0), r[0], r[1] + USA_RECTS_Y, r[2], r[3])
+    return bytes(d)
+
+
+# ---- the USA title screen: TITLE_STRINGS[5] (0 "PRESS [START] or (x) BUTTON", 2 the carousel's words) followed by their
+# palette bytes and the table of pointers to those; TITLE_FONT is 109 records before the options font (8x16 cells of
+# the page at VRAM (384,0), SYSTEM/A000131.000; 106 / 107 the arrows, 108 the (x) button).  The page has the rimmed
+# letters of the English texts only (USA_TITLE_RIMMED); the others are the thin font.  A patch's own letters, and the
+# plain ones the pack can draw with a rim (USA_TITLE_DRAWN), take records of marks no title text uses, repointed to
+# cells from v 216 of the page (free): 8 px wide, or 12 for a language with "titleFont" (PAL's wide capitals).
+TITLE_TOKENS = {"pl": "ĄĆĘŁŃŚŹŻ", "hy": "ՍԵՂՄՔԿԱՆՈՐԽԲՌԼԸՏ"}          # {96 + k} of a patch's PAL title strings
+USA_TITLE_RIMMED = ",.1789ABCDEGHILMNOPRSTUW[]dort"
+USA_TITLE_DRAWN = "JZYlub"
+USA_TITLE_FREE = list(range(2, 11)) + [27, 28, 29, 30, 59, 61, 62, 63]
+USA_TITLE_V = 216
+
+
+def usa_title_cell(k, w):
+    """(u, v) of own title cell k; no u of 128 (a record byte 0x80 can make a word the port takes for a pointer)."""
+    cols = [u for u in range(0, 256 - w + 1, w) if u != 128]
+    return cols[k % len(cols)], USA_TITLE_V + 16 * (k // len(cols))
+
+
+def usa_title_plan(data, spec, lang):
+    """(L, font offset, table offset, {index: glyphs}, own letters, {letter: record}, cell width)."""
+    L = UsaLayout(data)
+    d = L.d
+    font = d.find(bytes([0, 152, 8, 16, 0, 8, 152, 8, 16, 0]))
+    W = struct.unpack_from("<%dI" % (len(d) // 4), d)
+    ok = lambda w: 0 <= w - L.base < len(d) - 6
+    t = next((i for i in range(len(W) - 5) if all(ok(w) for w in W[i:i + 5]) and L.string(W[i + 3]) == [106, -3, -1]
+              and L.string(W[i + 4]) == [107, -3, -1]), None)
+    if font < 0 or t is None:
+        raise MenuError("USA TITLE_STRINGS / TITLE_FONT not found")
+    toks = TITLE_TOKENS[lang]
+
+    def text(s):
+        def tok(m):
+            g = int(m.group(1))
+            return "\x01" if g == 176 else toks[g - 96] if 96 <= g < 96 + len(toks) else m.group(0)
+        s = re.sub(r"\{(\d+)\}", tok, s)
+        if "{" in s:
+            raise MenuError("title: no USA glyph for %r" % s)
+        return s
+    texts = {int(k, 0): text(e["text"]) for k, e in (spec.get("title") or {}).items()}
+    plain = lambda c: c in " \x01" or (32 < ord(c) < 123 and c != "@" and c not in USA_TITLE_DRAWN) or c in USA_TITLE_RIMMED
+    own = []
+    for i in sorted(texts):
+        for c in texts[i]:
+            if not plain(c) and c not in own:
+                own.append(c)
+    if len(own) > len(USA_TITLE_FREE):
+        raise MenuError("title: %d own letters, %d free records" % (len(own), len(USA_TITLE_FREE)))
+    rec = dict(zip(own, USA_TITLE_FREE))
+    enc = lambda c: 0 if c == " " else 108 if c == "\x01" else rec[c] if c in rec else ord(c) - 32 if ord(c) < 64 else ord(c) - 33
+    return L, font, 4 * t, {i: [enc(c) for c in s] + [-3, -1] for i, s in texts.items()}, own, rec, 12 if spec.get("titleFont") else 8
+
+
+def apply_usa_title(data, spec, lang):
+    """The USA overlay with the patch's "title" strings (PAL's spec) and the records of their own letters."""
+    if not spec.get("title"):
+        return data
+    L, font, t, new, own, rec, w = usa_title_plan(data, spec, lang)
+    d = bytearray(data)
+    ptr = [_u32(d, t + 4 * i) - L.base for i in range(5)]
+    pt = next((o for o in range(t + 20, len(d) - 20, 4) if _u32(d, o) - L.base == t + 20), None)
+    if pt is None:
+        raise MenuError("USA title palettes not found")
+    pal = [_u32(d, pt + 4 * i) - L.base for i in range(5)]
+    for k, c in enumerate(own):
+        u, v = usa_title_cell(k, w)
+        d[font + 5 * rec[c]:font + 5 * rec[c] + 5] = bytes([u, v, w, 16, 0])
+    for i, g in new.items():
+        room = min([x for x in ptr + [font] if x > ptr[i]]) - ptr[i]
+        if i == 0:              # drawn from a fixed x: spaces in front keep a shorter line in the middle of the screen
+            wd = lambda q: sum(d[font + 5 * c + 2] for c in q if c >= 0)
+            n = max(0, min((wd(L.string(_u32(data, t))) - wd(g) + 8) // 16, room // 2 - len(g)))
+            g = new[i] = [0] * n + g
+        if 2 * len(g) > room:
+            raise MenuError("title string %d: %d bytes, %d of room" % (i, 2 * len(g), room))
+        d[ptr[i]:ptr[i] + 2 * len(g)] = _pack(g)
+        p = spec["title"][str(i)].get("pal")
+        if p:
+            n = sum(1 for c in g if c > 0)
+            proom = min([x for x in pal + [pt] if x > pal[i]]) - pal[i]
+            if len(p) != n or n > proom:
+                raise MenuError("title string %d: %d palettes for %d glyphs, %d of room" % (i, len(p), n, proom))
+            d[pal[i]:pal[i] + n] = bytes(p)
     return bytes(d)
 
 

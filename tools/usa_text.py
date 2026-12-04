@@ -344,13 +344,13 @@ def rebuild(fs, patch):
             SS.USA, SS.CHARS = False, {}
         if d != data:
             plain[rel] = d
-    # the options screens' texts (tools/menu_text.py apply_usa; the title screen's strings are not done)
+    # the options screens' texts and the title screen's (tools/menu_text.py apply_usa, apply_usa_title)
     spec = (patch.get("menus") or {}).get("SYSTEM/O0PTSUB0.BIN") or {}
     if spec.get("options"):
         import menu_text as MT
         rel = "SYSTEM/OPTSUB00.BIN"
         try:
-            plain[rel] = MT.apply_usa(open(os.path.join(fs, rel), "rb").read(), spec, MT.usa_lang(spec))
+            plain[rel] = MT.apply_usa(MT.apply_usa_title(open(os.path.join(fs, rel), "rb").read(), spec, MT.usa_lang(spec)), spec, MT.usa_lang(spec))
         except MT.MenuError as ex:
             raise SystemExit("%s: %s" % (rel, ex))
         done += len(spec["options"])
