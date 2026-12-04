@@ -340,6 +340,25 @@ class TestLauncher(unittest.TestCase):
         self.assertEqual(self.args()[:2], ["--data", os.path.join(d, "data")])
         self.assertEqual(len(self.w.tiles), 1)
 
+    def test_usa_testing_language(self):
+        """USA: a language in testing runs the game with its USA text patch and graphics recipe (patches/<name>_usa.*)
+        and --gfx-loc; no --lang, and no dubbed intro (the dub was made for the PAL disc's movie)."""
+        d = self.library("usa", "SCUS-94236")
+        self.w.lang_cb.setCurrentIndex(1)
+        self.w.lang_cb.activated.emit(1)
+        self.assertEqual(self.w.s.get("test_lang"), L.TEST_LANGS[0][0])
+        self.assertFalse(self.w.test_hint.isHidden())
+        got = self.args()
+        tp, tr = (os.path.join(L.ROOT, "patches", L.TEST_LANGS[0][2] + "_usa" + e) for e in (".tpatch", ".tbtr"))
+        self.assertTrue(os.path.isfile(tp) and os.path.isfile(tr))
+        self.assertEqual(got[got.index("--text-patch"):got.index("--text-patch") + 5], ["--text-patch", tp, "--gfx-recipe", tr, "--gfx-loc"])
+        for flag in ("--lang", "--patch-tex", "--movie-audio"):
+            self.assertNotIn(flag, got)
+        self.w.lang_cb.setCurrentIndex(0)
+        self.w.lang_cb.activated.emit(0)
+        self.assertEqual(self.w.s.get("test_lang"), "")
+        self.assertNotIn("--gfx-loc", self.args())
+
     def test_usa_game_gets_its_own_options(self):
         """USA: its own data folder and binary, no --lang / --hz / text patch / cut content / title DEBUG / prompts,
         no language box, no Cut content page; the portable options stay, the area select and debug menu included (their
@@ -362,7 +381,13 @@ class TestLauncher(unittest.TestCase):
         self.assertEqual(self.w.card_file(), os.path.join(d, "saves_usa", "tombi_mc0.mcd"))
         exe = self.w.command()[0].replace("\\", "/")
         self.assertTrue(exe.endswith(("port2-scus94236/tombi2", "port2-scus94236-win/tombi2.exe", "tombi-pc-usa", "tombi-pc-usa.exe")), exe)
-        self.assertFalse(hasattr(self.w, "lang_cb"))
+        # the language box: English and the languages in testing (their USA files), English chosen
+        self.assertEqual([self.w.lang_cb.itemText(i) for i in range(self.w.lang_cb.count())],
+                         ["English"] + ["%s (testing)" % n for _k, n, _p in L.TEST_LANGS])
+        self.assertEqual(self.w.lang_cb.currentIndex(), 0)
+        self.assertTrue(self.w.test_hint.isHidden())
+        for flag in ("--gfx-loc", "--text-patch", "--gfx-recipe"):
+            self.assertNotIn(flag, a)
         self.assertTrue(self.w.nav["cut"].isHidden())
         self.assertEqual([t.d["selected"] for t in self.w.tiles], [False, True, False])
         self.assertIn("60 Hz", self.w.summary.text())
@@ -395,7 +420,7 @@ class TestLauncher(unittest.TestCase):
         self.assertEqual(self.w.card_file(), os.path.join(d, "saves_jp", "tombi_mc0.mcd"))
         exe = self.w.command()[0].replace("\\", "/")
         self.assertTrue(exe.endswith(("port2-slps01144/tombi2", "port2-slps01144-win/tombi2.exe", "tombi-pc-jp", "tombi-pc-jp.exe")), exe)
-        self.assertFalse(hasattr(self.w, "lang_cb"))
+        self.assertFalse(hasattr(self.w, "lang_cb"))        # (no testing languages for the Japanese disc)
         self.assertTrue(self.w.nav["cut"].isHidden())
         self.assertEqual([t.d["selected"] for t in self.w.tiles], [False, False, True])
         self.assertIn("60 Hz", self.w.summary.text())

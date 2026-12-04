@@ -2551,6 +2551,19 @@ as without the option, no underrun, the dumped audio matches the file (correlati
 constant 0.1 s after the stream start, no drift), the audio outside the movie is byte-identical; the IMA file against
 the PCM one: 32 dB. Not listened to on a device.
 
+**On the USA disc (Tomba!, SCUS-94236)** the same two languages run over its one English game: the launchers offer
+"English" and the testing languages for a USA game (PC: the language box of a USA game, the same `test_lang`
+setting; Android: the row of a USA game, preference `lang_usa`) and pass the USA twins of the files,
+`patches/<name>_test_usa.tpatch` and `.tbtr`, with `--gfx-loc`. They are made from the same translation JSON:
+
+    python3 tools/usa_text.py tpatch data_usa patches/pl_test.tombipatch.json -o patches/pl_test_usa.tpatch
+    python3 tools/gfx_preview/usa_tbtx.py OUT.tbtx pl data_usa
+    python3 tools/tbtx_recipe.py data_usa OUT.tbtx -o patches/pl_test_usa.tbtr
+
+(`data_usa/`: `bash tools/disc_fetch.sh USA`, then the extracted files.) No dubbed intro there: the dub was made for
+the PAL disc's English movie. What is translated and how each screen was done: docs/STATUS.md, "USA disc, testing
+languages".
+
 Rebuilding a recipe after the generator or the patch changes (needs Pillow and the DejaVu fonts: `tools/port_fonts.py`
 looks in `tools/fonts/`, filled by `bash tools/fetch_fonts.sh`, and the system's folders):
 

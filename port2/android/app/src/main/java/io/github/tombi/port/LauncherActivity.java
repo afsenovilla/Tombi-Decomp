@@ -340,6 +340,15 @@ public class LauncherActivity extends Activity {
     /** the testing language chosen (its patch name), null for a language of the disc */
     String testPatch() { int n = LANG_N[langIdx()]; return n < 0 ? TEST_PATCH[-n - 1] : null; }
     String langName(int i) { return LANG_N[i] < 0 ? getString(R.string.lang_testing, LANG_NAME[i]) : LANG_NAME[i]; }
+    /** the USA game's language: 0 English, k the k-th testing language (assets/patches/<TEST_PATCH[k - 1]>_usa.tpatch /
+     *  .tbtr, made from the same translations by tools/usa_text.py and tools/gfx_preview/usa_tbtx.py) */
+    boolean usaGame() { Library.Version v = ver(); return v != null && "usa".equals(v.key); }
+    int usaLangIdx() { return clamp(prefs.getInt("lang_usa", 0), TEST_PATCH.length + 1); }
+    String usaLangName(int k) {
+        if (k == 0) return LANG_NAME[0];
+        for (int i = 0; i < LANG_N.length; i++) if (LANG_N[i] == -k) return langName(i);
+        return LANG_NAME[0];
+    }
     int aspectIdx() { return clamp(prefs.getInt("aspect", 0), ASPECTS.length); }
     static final int[] RUMBLE = { 0, 25, 50, 75, 100, 125, 150, 200 };   // --rumble steps, %
     int rumbleIdx() { return clamp(prefs.getInt("rumble", 4), RUMBLE.length); }
@@ -735,9 +744,18 @@ public class LauncherActivity extends Activity {
         // loading a save keeps the saved vitality (port/fixes.txt memCardFileListStep; PAL and USA refill it, JP never does)
         if (flag("nosaveheal", false)) a.add("--no-save-heal");
     }
-    /** another version (USA): English only and its own 60 Hz; the language, text, panel, NTSC picture, cut content and
+    /** another version (USA): English (or a testing language) and its own 60 Hz; the disc languages, text patch, panel, NTSC picture, cut content and
      *  button icons are PAL-only in the port (docs/USA.md "Native port"); the debug menu and the cheats run in both */
     String[] buildArgsOther(List<String> a) {
+        if (usaGame() && usaLangIdx() > 0) {   // a testing language over the USA game: its USA text patch and graphics recipe
+            String test = TEST_PATCH[usaLangIdx() - 1] + "_usa";
+            File testText = patchAsset(test + ".tpatch"), testGfx = patchAsset(test + ".tbtr");
+            if (testText != null && testGfx != null) {
+                a.add("--text-patch"); a.add(testText.getAbsolutePath());
+                a.add("--gfx-recipe"); a.add(testGfx.getAbsolutePath());
+                a.add("--gfx-loc");
+            }
+        }
         a.add("--aspect"); a.add(ASPECTS[aspectIdx()]);
         a.add("--renderer"); a.add(flag("gl", false) ? "gl" : "soft");
         if (flag("dualshock", false)) a.add("--dualshock");
@@ -1618,6 +1636,10 @@ public class LauncherActivity extends Activity {
                     tpi.check = textPatchOn() ? 1 : 0;
                     tpi.adj = new Adjust() { public void by(int d) { prefs.edit().putBoolean("textpatch", !textPatchOn()).apply(); } };
                     items.add(tpi);
+                } else if (usaGame()) {   // English, or a language in testing
+                    items.add(valueRow(R.string.opt_lang, usaLangName(usaLangIdx()), new Adjust() { public void by(int d) {
+                        int n = TEST_PATCH.length + 1;
+                        prefs.edit().putInt("lang_usa", (usaLangIdx() + d + n) % n).apply(); } }));
                 }
                 items.add(aspectSeg());
                 items.add(toggle(R.string.opt_skipintro, "skipintro"));

@@ -522,20 +522,32 @@ def remove_translation(d=None):
             os.remove(f)
 
 
+def test_lang_suffix():
+    """What the selected game's version adds to the names of the testing languages' files: "" for the PAL disc, "_usa"
+    for the USA one (patches/pl_test_usa.tpatch, made by tools/usa_text.py and tools/gfx_preview/usa_tbtx.py); None for
+    a version that has no testing languages."""
+    if has("lang"):
+        return ""
+    return "_usa" if (GL.version_of(current_sha1()) or {}).get("key") == "usa" else None
+
+
 def test_lang(s):
     """The key of the testing language chosen ("pl", "hy"), "" for a language of the disc."""
     k = s.get("test_lang") or ""
-    return k if has("lang") and k in [t[0] for t in TEST_LANGS] else ""
+    return k if test_lang_suffix() is not None and k in [t[0] for t in TEST_LANGS] else ""
 
 
 def test_lang_files(key):
     """(tpatch, tbtr) of a testing language: its bundled text patch and graphics recipe; None for a missing file."""
-    name = dict((t[0], t[2]) for t in TEST_LANGS)[key]
+    name = dict((t[0], t[2]) for t in TEST_LANGS)[key] + (test_lang_suffix() or "")
     return bundled_patch(name + ".tpatch"), bundled_patch(name + ".tbtr")
 
 
 def test_lang_intro(key):
-    """The dubbed audio of the intro movie of a testing language (patches/<name>.intro.wav), None when it has none."""
+    """The dubbed audio of the intro movie of a testing language (patches/<name>.intro.wav), None when it has none
+    (the dubs were made for the PAL disc's English movie: none on the USA disc)."""
+    if test_lang_suffix():
+        return None
     return bundled_patch(dict((t[0], t[2]) for t in TEST_LANGS)[key] + ".intro.wav")
 
 
@@ -2629,7 +2641,27 @@ class App(QMainWindow):
             g.addWidget(box, row, col, Qt.AlignTop)
             return lay
         lay = cell(0, 0, tr("c.game"))
-        if not has("lang"):
+        usa_test = [t for t in TEST_LANGS if not has("lang") and test_lang_suffix() and all(test_lang_files(t[0]))]
+        if usa_test:
+            # the USA disc: English, and the languages in testing (their USA text patch and graphics recipe)
+            ids = [""] + [k for k, _name, _patch in usa_test]
+            self.lang_cb = QComboBox()
+            self.lang_cb.setIconSize(QSize(24, 16))
+            self.lang_cb.addItem(QIcon(flag_pixmap(9)), "English")
+            for k, name, _patch in usa_test:
+                self.lang_cb.addItem(QIcon(flag_pixmap(k)), tr("l.testlang", name))
+            cur = test_lang(self.s)
+            self.lang_cb.setCurrentIndex(ids.index(cur) if cur in ids else 0)
+            self.test_hint = wrap_label(tr("l.testhint"), "muted")
+            self.test_hint.setVisible(bool(cur))
+
+            def pick_usa_lang(i):
+                self.setv("test_lang", ids[i])
+                self.test_hint.setVisible(bool(ids[i]))
+            self.lang_cb.activated.connect(pick_usa_lang)
+            lay.addWidget(self.lang_cb)
+            lay.addWidget(self.test_hint)
+        elif not has("lang"):
             # one language on the disc (USA: English, JP: Japanese): nothing to choose
             key = (v or {}).get("key")
             lb = QLabel()

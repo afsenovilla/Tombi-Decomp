@@ -453,6 +453,12 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   String 0 is drawn from a fixed x, so spaces go in front of a shorter line. The carousel's USA twins got PAL's
   --gfx-loc hooks (arrows follow the word, 12 px letters). Seen headless in pl and hy: the three menu words and the
   press-start line. Not done: the orange box PAL draws behind the letters was not looked at.
+- **USA disc, testing languages: in the launchers (2026-12-04).** `patches/pl_test_usa.tpatch` / `.tbtr` and
+  `hy_test_usa.*` are committed (rebuild them when the translation JSON, `usa_text.py` or `usa_tbtx.py` change:
+  docs/PORT.md "Testing languages"). PC launcher: a USA game's language box lists English and the testing languages
+  (`test_lang_suffix`, the same `test_lang` setting; `tools/test_port_launcher.py` covers it), bundled by
+  port2-exe.yml. Android: a USA game's language row (`lang_usa`, `buildArgsOther`); the APK already takes every
+  `patches/*.tpatch` / `*.tbtr`. Not run: the Android launcher's render test, any device. No dubbed intro on USA.
 - **USA disc, testing languages: the Status page's sprite words (2026-12-04), done.** "statusLabels" goes into the
   header padding of `SCUS_942.36` (`usa_text.py`, `subscreen_text.apply_status` with the USA glyphs; the frames are
   PAL's: Next 31, Normal 36...), `port_tpatch_install_status` reads that file on the USA build, and the hook in
