@@ -383,6 +383,26 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
+- **Started (2026-12-04, asked by the user): the testing languages (pl, hy) on the USA disc.** Findings so far, nothing
+  built yet:
+  - The USA build ignores `--text-patch` (runtime/main.c, `!PORT_VERSION_PAL`) and a `.tpatch` is a delta against the
+    PAL files, so nothing of today's patches applies to a USA disc.
+  - USA dialogue banks are the same WFM3 format, one section of a GAM-compressed container (`AREAnn/D*.GAM`,
+    `A0xx.GAM`) or inside `SYSTEM/DSPSUB*.BIN`. Checked on `AREA00/D003.GAM` with `SYS/LDAR00.BIN`: the unpacked file is
+    the sections of the load list one after another (20-byte entries, type in the top byte of the word at +4, size at
+    +12, 4-aligned; file index -1 = the next section of the same file), the bank is the type 0xD0 section (offset
+    0x4578C = the sum of the sizes before it, size 0x8A7C) and the sizes add up to the file's 0x50000. So a rebuilt bank
+    means: splice the section, write its new size in the list, repack the GAM (`tools/gam_py.py` pack / unpack round
+    trips on USA files; it does not reproduce the disc's bytes).
+  - PAL English and USA banks pair 1:1 by bank and index (docs/USA.md "English text: USA vs PAL"), and
+    `tools/wfm_charmap_usa.json` names the retouched USA glyphs, so the patch JSON's edits can be encoded against the
+    USA banks (glyphs must come from the USA disc: a USA owner has no PAL files).
+  - Plan: (1) a USA source for `text_core.Project` (each bank as a pseudo WFM file under its PAL twin's name) and the
+    encoder run on it; (2) `.tpatch` sources / outputs that are GAM sections (the C side unpacks, and writes a stored,
+    all-literal GAM), the load-list sizes and the file table in `SCUS_942.36`; (3) `--text-patch` enabled in the USA
+    build, dialogue first; (4) then the rest, each a PAL-offset tool today: event titles, sub-screen lists and
+    descriptions (DSPSUB), memory card and options screens, the pause strip, the graphics recipe (`.tbtr`), and the
+    launchers' USA options (`game_library.VERSIONS[...]["text_patches"]`, Android `buildArgsOther`).
 - **Android launcher by touch, after a tester's report (2026-12-04, on master, not released; Robolectric renders and
   taps only, not on a device):** a tap on a "◀ value ▶" row always gave the next value (the tap handler rebuilt the
   items before reading the row's rectangle), so a tap on the left arrow at the last value wrapped to the first; and the
