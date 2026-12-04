@@ -220,6 +220,54 @@ def build(out, LANG, data=None, patch=None):
         if SHOW:
             for r in sg: print("".join(".123456789abcdef"[v] for v in r))
 
+    # ---- the options screens (tools/menu_text.py usa_plan): the own letters of the labels as 8x16 cells from (576,144),
+    # free rows of the big font's page (SYSTEM/A00029A.000), and those of the help lines' small font as cells from
+    # (162,104) of the page at (128,0), 8x8, or 8x16 for a tall language
+    import menu_text as MT
+    ospec = json.load(open(patch, encoding="utf-8")).get("menus", {}).get("SYSTEM/O0PTSUB0.BIN") or {}
+    if ospec.get("options") and new and small:
+        _, _, _, obig, osmall, _, _, otall = MT.usa_plan(rd("SYSTEM/OPTSUB00.BIN"), ospec, LANG)
+        op = rd("SYSTEM/A00029A.000")
+
+        def ocell(ch):
+            g = ord(ch) - 32 if ord(ch) < 64 else ord(ch) - 33
+            u, v = (8 * g, 0) if g < 31 else (8 * (g - 31), 16) if g < 62 else (8 * (g - 62), 32)
+            return [[(op[(v + r) * 128 + ((u + c) >> 1)] >> (4 * ((u + c) & 1))) & 15 for c in range(8)] for r in range(16)]
+        OB = {"Ą": lambda: tail(ocell("A")), "Ę": lambda: tail(ocell("E")), "Ł": lambda: stroke(ocell("L"), 0),
+              "Ż": lambda: marked(ocell("Z"), DOT, 0), "ą": lambda: tail(ocell("a")), "ę": lambda: tail(ocell("e")),
+              "ł": lambda: stroke(ocell("l"), 1), "ż": lambda: marked(ocell("z"), DOT, 1)}
+        for cap, low, a, z in zip("ĆŃŚŹÓ", "ćńśźó", "CNSZO", "cnszo"):
+            OB[cap] = (lambda a=a: marked(ocell(a), ACUTE, 0)); OB[low] = (lambda z=z: marked(ocell(z), ACUTE, 1))
+
+        def cap_drawn(ch):                       # an Armenian capital 7x12 in the cell, as the PAL pack draws the labels' ones
+            from PIL import Image, ImageDraw, ImageFont
+            ft = ImageFont.truetype(port_fonts.dejavu("DejaVuSansMono.ttf"), 96)
+            x0, y0, x1, y1 = ft.getbbox(ch); cy0 = ft.getbbox("\u0540")[1]; base_ = ft.getmetrics()[0]
+            im = Image.new("L", (x1 - x0, base_ - cy0), 0); ImageDraw.Draw(im).text((-x0, -cy0), ch, font=ft, fill=255)
+            sm = im.resize((7, 12), Image.LANCZOS).load()
+            o = [[0] * 8 for _ in range(16)]
+            for y in range(12):
+                for x in range(7):
+                    o[2 + y][x] = next((v for t, v in ((.42, 1), (.32, 3), (.25, 4), (.19, 5), (.13, 2)) if sm[x, y] / 255.0 >= t), 0)
+            return o
+        if obig:
+            cells = [(cap_drawn(c) if 0x0531 <= ord(c) <= 0x058F else OB[c]()) for c in obig]
+            n = (len(cells) + 31) // 32
+            cells += [[[0] * 8 for _ in range(16)]] * (n * 32 - len(cells))
+            g = []
+            for row in range(n):
+                g += [sum((cells[row * 32 + k][r] for k in range(32)), []) for r in range(16)]
+            rects.append((576, 144, g, gfx_es.page_key(op, 128, 576, 0, 0, 0, 256, 16)))
+        if osmall:
+            hh = 16 if otall else 8
+            cells = [(s_drawn(c) if otall else SB[c]()) for c in osmall]
+            n = (len(cells) + 14) // 15
+            cells += [[[0] * 8 for _ in range(hh)]] * (n * 15 - len(cells))
+            g = []
+            for row in range(n):
+                g += [sum((cells[row * 15 + k][r] for k in range(15)), []) for r in range(hh)]
+            rects.append((162, 104, g, gfx_es.page_key(fp, 128, 128, 0, 0, 0, 128, 16)))
+
     b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
     for x, y, g, (kx, ky, kw, kh, kwords) in rects:
         w = len(g[0]); words = [r[i] | r[i+1] << 4 | r[i+2] << 8 | r[i+3] << 12 for r in g for i in range(0, w, 4)]

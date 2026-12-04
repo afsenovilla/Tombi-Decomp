@@ -444,7 +444,14 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   poked Charity Wings (`--poke 5200:8009C60C:1:2 --poke 5200:8009C50C:7:1`, Select, Cross x4) in pl and hy; PAL's same
   popup seen unchanged in both. Not done: the Status page's sprite words, the map page's names not looked at, the
   second-screen panel with these glyphs, the wide-line spreading of PAL's popup (port_str_fit) on the USA twin.
-- **USA disc, testing languages: options and title screens, NOT DONE, facts found (2026-12-04).**
+- **USA disc, testing languages: the options screens (2026-12-04), done; the title screen is not.**
+  `menu_text.apply_usa` (called by `usa_text.py`): the patch's PAL "options" texts ({96 + k} / {264 + k} are the
+  letters of `USA_TOKENS`), own letters on the records no string uses (`usa_plan`), cells drawn by `usa_tbtx.py` at
+  (576,144) (big) and (162,104) (small; 8x16 for Armenian), "cursorRects" 16 px higher. A record byte 0x80 must be
+  avoided: the port takes an aligned 0x80xxxxxx word of the overlay's data for a pointer (v 128 broke two letters).
+  Seen headless: the first options page in pl and hy; PAL's still builds and renders. Not seen: screen adjust,
+  controls page. The facts below stay for the title screen.
+- **USA disc, testing languages: options and title screens, facts found (2026-12-04).**
   `SYSTEM/OPTSUB00.BIN` loads at 0x800E7388 (as the DSPSUB files). TITLE_STRINGS[5] at file 0x2908, OPTIONS_STRINGS[45]
   at 0x2980 (same order as PAL's; PAL's `TS_TO_OPTIONS` 0x30 is 0x78 here, so `menu_text.Layout` does not find them).
   Title font: 106 five-byte records at 0x1FC0 (8x16 cells, v 152.. of the page at VRAM (512,0), `SYSTEM/A000131.000`,

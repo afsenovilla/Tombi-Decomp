@@ -1185,7 +1185,7 @@ src/x019/playerCheckPerchLanding.c | extern TObj *GRABBED_OBJECT; | extern TObj 
 src/x019/playerCheckPerchLanding.c | if (GRABBED_OBJECT && GRABBED_OBJECT->type == 0x14 | if (GRABBED_OBJECT && ((unsigned long)GRABBED_OBJECT >= 0x10000 ? GRABBED_OBJECT : (TObj *)((char *)port_page0() + (unsigned long)GRABBED_OBJECT))->type == 0x14
 # title font: letters of a language the disc lacks (--gfx-loc) are drawn over unused cells of the font's page by a
 # --patch-tex rect at VRAM (384,80), or (396,128) for wider letters (and the options fonts' at (576,48) / (128,24)); asking for it here keeps it in VRAM while the title screen draws its texts
-src/o0ptsub0/titleDrawString.c |     s = m->str; |     { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); if (port_gfx_loc) { port_tex_patch_has(384, 80); port_tex_patch_has(396, 128); port_tex_patch_has(576, 48); port_tex_patch_has(128, 24); } } s = m->str;
+src/o0ptsub0/titleDrawString.c |     s = m->str; |     { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); if (port_gfx_loc) { port_tex_patch_has(384, 80); port_tex_patch_has(396, 128); port_tex_patch_has(576, 48); port_tex_patch_has(128, 24); port_tex_patch_has(576, 144); port_tex_patch_has(162, 104); } } s = m->str;
 # --gfx-loc (a new language's title labels): the arrows follow the selected word's own width, as with --lang 5
 src/o0ptsub0/titleDrawMenuCarousel.c | static int port_es_x0, port_es_x1; | extern int port_gfx_loc; static int port_es_x0, port_es_x1;
 src/o0ptsub0/titleDrawMenuCarousel.c | if (port_lang == 5 || port_title_extra) port_es_carousel_span(*s, idx); | if (port_lang == 5 || port_title_extra || port_gfx_loc) port_es_carousel_span(*s, idx);

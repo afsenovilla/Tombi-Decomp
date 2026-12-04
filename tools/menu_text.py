@@ -233,6 +233,130 @@ def apply(data, spec):
     return bytes(d)
 
 
+# ---- the USA disc (Tomba!, SYSTEM/OPTSUB00.BIN): one English overlay.  OPTIONS_STRINGS[45] in PAL's order; the options
+# font is 170 records: 0..89 the big 8x16 font (" " 0, ASCII - 32 up to "?", ASCII - 33 from "A"; the page at VRAM
+# (576,0), rows from v 128 free), 90..169 the small 8x8 font ("0".."~" as 90 + ASCII - 0x30, 169 a space; the page at
+# (128,0)).  The table cannot grow, so a patch's own letters take the records no string uses, repointed to cells the
+# --patch-tex pack draws (tools/gfx_preview/usa_tbtx.py): big cell k at (8 * (k % 32), 144 + 16 * (k / 32)), small cell
+# k at (136 + 8 * (k % 15), 104 + h * (k / 15)), h 8, or 16 for a language with "optionsFont" (tall letters).  No
+# record byte may be 0x80: the port takes an aligned word 0x80xxxxxx of the overlay's data for a pointer (v 128, u 128).
+# A patch's PAL texts name its own letters by PAL glyph: {96 + k} the k-th of USA_TOKENS' big list, {264 + k} of the small.
+USA_TOKENS = {"pl": ("ĄĆĘŁŃŚŹŻ", ""), "hy": ("ԸՆՏՐԱՔԵՍՁՅԹՌՈՒՄԷԿԻԴՎՂԳՋՑԼ", "ԿՈՃԱՓԽԵԼՉՂՐՔՏԻՊՀՄՆՅՒՎԾՑ")}
+USA_RECTS_Y = -16          # the cursor boxes sit 16 px higher on the NTSC screen
+
+
+def usa_lang(spec):
+    """Which of USA_TOKENS a patch's spec uses (a language with tall small letters carries "optionsFont")."""
+    return "hy" if spec.get("optionsFont") else "pl"
+
+
+def _usa_text(text, lang):
+    big, small = USA_TOKENS[lang]
+    def tok(m):
+        g = int(m.group(1))
+        if 96 <= g < 96 + len(big): return big[g - 96]
+        if 264 <= g < 264 + len(small): return small[g - 264]
+        return m.group(0)
+    return re.sub(r"\{(\d+)\}", tok, text)
+
+
+class UsaLayout:
+    def __init__(self, data):
+        d = self.d = bytes(data)
+        f = d.find(bytes([0, 0, 8, 16, 0, 8, 0, 8, 16, 0]))
+        if f < 0:
+            raise MenuError("not the USA title/options overlay (OPTSUB00.BIN)")
+        self.font = f
+        W = struct.unpack_from("<%dI" % (len(d) // 4), d)
+        import collections
+        ends = [o + 4 for o in range(0, len(d) - 4, 2) if d[o:o + 4] == b"\xfd\xff\xff\xff"]
+        c = collections.Counter(w - ((o + 3) & ~3) for o in ends[::3] for w in set(W) if 0x800E0000 <= w < 0x80100000)
+        for base, _ in c.most_common(8):
+            ok = lambda w: f + 850 <= w - base < len(d)
+            one = lambda w, g: ok(w) and _string(d, w - base) == [g, -3, -1]         # entries 15..19: "A".."E"
+            t = next((i for i in range(len(W) - 45) if all(ok(w) for w in W[i:i + 45]) and one(W[i + 15], 32) and one(W[i + 19], 36)), None)
+            if t is not None:
+                break
+        else:
+            raise MenuError("OPTIONS_STRINGS not found")
+        self.base, self.table = base, 4 * t
+        self.options = list(W[t:t + 45])
+        r = next((i for i in range(0, len(d) - 64, 2) if all(struct.unpack_from("<4h", d, i + 8 * k)[3] == 24 and
+                 0 < struct.unpack_from("<4h", d, i + 8 * k)[2] < 200 and 0 < struct.unpack_from("<4h", d, i + 8 * k)[0] < 320 and
+                 0 < struct.unpack_from("<4h", d, i + 8 * k)[1] < 240 for k in range(8))), None)
+        self.rects = r
+
+    def string(self, a):
+        return _string(self.d, a - self.base)
+
+
+def usa_plan(data, spec, lang):
+    """(new glyph strings by index, big letters, small letters, {letter: record} big, {letter: record} small, tall):
+    the options strings of spec in USA glyphs and the records its own letters take."""
+    L = UsaLayout(data)
+    old = [L.string(a) for a in L.options]
+    texts = {int(k, 0): _usa_text(t, lang) for k, t in (spec.get("options") or {}).items() if int(k, 0) < len(old)}
+    small_i = {i for i, g in enumerate(old) if any(90 <= c < 170 for c in g)}
+    ascii_big = lambda c: c == " " or 32 < ord(c) < 64 or 65 <= ord(c) <= 122
+    ascii_small = lambda c: c == " " or 0x30 <= ord(c) <= 0x7E
+    big = sorted({c for i, t in texts.items() if i not in small_i for c in t if not ascii_big(c)})
+    small = sorted({c for i, t in texts.items() if i in small_i for c in t if not ascii_small(c)})
+    enc_b = lambda c: 0 if c == " " else ord(c) - 32 if ord(c) < 64 else ord(c) - 33
+    enc_s = lambda c: 169 if c == " " else 90 + ord(c) - 0x30
+    used = set()
+    for i, g in enumerate(old):
+        if i in texts:
+            t = texts[i]
+            used.update((enc_s(c) for c in t if ascii_small(c)) if i in small_i else (enc_b(c) for c in t if ascii_big(c)))
+        else:
+            used.update(c for c in g if c >= 0)
+    keep = set(range(16, 26)) | {0, 11, 13, 26, 169}            # the digits, + - : and the spaces the code draws itself
+    free_b = [g for g in list(range(27, 32)) + list(range(1, 16)) + list(range(58, 64)) + list(range(32, 58)) + list(range(64, 90)) if g not in used and g not in keep]
+    free_s = [g for g in list(range(101, 107)) + list(range(133, 139)) + list(range(165, 169)) + list(range(107, 133)) + list(range(139, 165)) if g not in used and g not in keep]
+    if len(big) > len(free_b) or len(small) > len(free_s):
+        raise MenuError("options: %d + %d own letters, %d + %d free records" % (len(big), len(small), len(free_b), len(free_s)))
+    rb, rs = dict(zip(big, free_b)), dict(zip(small, free_s))
+    new = {}
+    for i, t in texts.items():
+        if i in small_i:
+            new[i] = [rs[c] if c in rs else enc_s(c) for c in t] + [-3, -1]
+        else:
+            new[i] = [rb[c] if c in rb else enc_b(c) for c in t] + [-3, -1]
+    return L, old, new, big, small, rb, rs, bool(spec.get("optionsFont"))
+
+
+def apply_usa(data, spec, lang):
+    """The USA overlay with the patch's "options" and "cursorRects" (PAL's spec; the title strings are not done)."""
+    L, old, new, big, small, rb, rs, tall = usa_plan(data, spec, lang)
+    d = bytearray(data)
+    for k, c in enumerate(big):
+        d[L.font + 5 * rb[c]:L.font + 5 * rb[c] + 5] = bytes([8 * (k % 32), 144 + 16 * (k // 32), 8, 16, 0])
+    h = 16 if tall else 8
+    for k, c in enumerate(small):
+        d[L.font + 5 * rs[c]:L.font + 5 * rs[c] + 5] = bytes([136 + 8 * (k % 15), 104 + h * (k // 15), 8, h, 0])
+    if new:
+        strs = [new.get(i, g) for i, g in enumerate(old)]
+        lo = min(L.options) - L.base
+        hi = (max(a - L.base + 2 * len(g) for a, g in zip(L.options, old)) + 3) & ~3
+        pool, ptrs = bytearray(), []
+        for g in strs:
+            b = _pack(g)
+            at = next((k for k in range(0, len(pool) - len(b) + 1, 4) if pool[k:k + len(b)] == b), -1)
+            if at < 0:
+                at = len(pool)
+                pool += b + b"\xff\xff" * ((-len(b) // 2) % 2)
+            ptrs.append(L.base + lo + at)
+        if len(pool) > hi - lo:
+            raise MenuError("options strings: %d bytes, the pool holds %d" % (len(pool), hi - lo))
+        d[lo:hi] = pool + b"\xff" * (hi - lo - len(pool))
+        for i, p in enumerate(ptrs):
+            struct.pack_into("<I", d, L.table + 4 * i, p)
+    if L.rects is not None:
+        for k, r in (spec.get("cursorRects") or {}).items():
+            struct.pack_into("<4h", d, L.rects + 8 * int(k, 0), r[0], r[1] + USA_RECTS_Y, r[2], r[3])
+    return bytes(d)
+
+
 def dump(data):
     L = Layout(data)
     print("load address %08x, TITLE_STRINGS at file %#x, options font at %#x" % (L.base, L.ts, L.font_o))
