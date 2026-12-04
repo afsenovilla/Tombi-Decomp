@@ -444,6 +444,19 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   poked Charity Wings (`--poke 5200:8009C60C:1:2 --poke 5200:8009C50C:7:1`, Select, Cross x4) in pl and hy; PAL's same
   popup seen unchanged in both. Not done: the Status page's sprite words, the map page's names not looked at, the
   second-screen panel with these glyphs, the wide-line spreading of PAL's popup (port_str_fit) on the USA twin.
+- **USA disc, testing languages: options and title screens, NOT DONE, facts found (2026-12-04).**
+  `SYSTEM/OPTSUB00.BIN` loads at 0x800E7388 (as the DSPSUB files). TITLE_STRINGS[5] at file 0x2908, OPTIONS_STRINGS[45]
+  at 0x2980 (same order as PAL's; PAL's `TS_TO_OPTIONS` 0x30 is 0x78 here, so `menu_text.Layout` does not find them).
+  Title font: 106 five-byte records at 0x1FC0 (8x16 cells, v 152.. of the page at VRAM (512,0), `SYSTEM/A000131.000`,
+  128 bytes a row; its outlined letters exist only for the English words). Options font: 170 records at 0x22C0: 0..89
+  the big 8x16 font (the list font's encoding: ASCII - 32 up to "?", ASCII - 33 from "A"; page at (576,0),
+  `SYSTEM/A00029A.000`, v 0 / 16 / 32, rows from v 128 free), 90..169 the small 8x8 font ("0".."~" as 90 + ASCII - 0x30,
+  169 a space) of the help lines and the controls screen, drawn with tpage 2 (VRAM (128,0), the layout of the DSP small
+  font). Strings end with -3, -1. The tables cannot grow, but unused records can be repointed in the file (big: the
+  punctuation; small: ; < = > ? @ [ \ ] ^ _ ` { | } ~), so no code hook is needed, only the pack's cells and the
+  `port_tex_patch_has` calls (titleDrawString.c is shared with PAL). The patches' PAL specs use PAL glyph ids ({96}.. =
+  the pack's cells there) and need a mapping. Headless: `--skip-movies` reaches the title at frame ~900;
+  `--pad-script 950:right:4,1050:right:4,1150:right:4,1300:cross:4` opens the options (frame 1600).
 - **USA disc, testing languages: the memory card screen (2026-12-04).** `SYSTEM/DSPSUB2.BIN`: the same small font
   and encoding as the warp popup's; a table of 20 messages (PAL's first 20, same order) and one of 136 locations whose
   132 distinct strings are PAL's 132 indices in address order. `subscreen_text.apply_card_usa` packs all touched
