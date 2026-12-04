@@ -10,7 +10,9 @@ glyphs for --lang 5 from the strip itself (port/fixes.txt, drawPauseMenu): 0x20 
 turned upside down) and 0x21 'b' (the 'd' mirrored).  They show garbage on a console: a patch that uses them is port only.
 
 A language the disc lacks runs in the native port over MAIN0 ("EXE/MAIN0.EXE"): "pauseStrip": "LETTERS" names the
-letters drawn into the strip's cells for it and "pause" must then give every entry (see apply_strip).
+letters drawn into the strip's cells for it and "pause" must then give every entry (see apply_strip).  With it,
+"pauseQuit": {"entry": "...", "question": "..."} gives the words of the port's own 4th Start menu entry (leave the game:
+--launcher-exit) and of its Yes / No question, in the same letters; without it that entry is not offered.
 
 Edits (the "menus" section of a *.tombipatch.json, key "EXE/MAIN5.EXE"):
   "pause": {"OLD": "NEW"}     every entry whose string is OLD gets NEW, rewritten in place: NEW must fit the room of OLD
@@ -24,6 +26,9 @@ import struct, sys
 # glyph codes of the strip of each executable (index = code; code 0 is the blank cell)
 STRIPS = {0: " EGILMNPSY?adeimnopstuvx", 5: " ACEGILMNPRSUadegiíjlmnoprstuv¿?"}
 PORT_EXTRA = {5: {"O": 0x20, "b": 0x21}}     # drawn by the native port only (see above)
+
+
+QUIT_OFF, QUIT_MAGIC, QUIT_ROOM = 0x300, b"PQLX", 0x60       # "pauseQuit", in the PS-X EXE header's padding (0x7C..0x7FF)
 
 
 class PauseError(Exception):
@@ -125,6 +130,21 @@ def apply_strip(exe, spec, lang):
             nx = x + 4 * (len(strs[s]) - len(new[s]))            # the text keeps its centre
         struct.pack_into("<hhI", d, o, nx, y, base + at[s])
         prev = (o, x, nx, y, s)
+    quit_ = spec.get("pauseQuit")
+    if quit_:
+        # the port's own 4th Start menu entry (--launcher-exit, port2/runtime/launcher_exit.c) and its question, in the
+        # strip's letters: a block in the PS-X EXE header's padding, read by port_tpatch_install_pause
+        if any(exe[QUIT_OFF:QUIT_OFF + QUIT_ROOM]) and exe[QUIT_OFF:QUIT_OFF + 4] != QUIT_MAGIC:
+            raise PauseError("pauseQuit: no room in the EXE header")
+        if sorted(quit_) != ["entry", "question"]:
+            raise PauseError("pauseQuit: needs \"entry\" and \"question\"")
+        blk = QUIT_MAGIC
+        for k in ("entry", "question"):
+            b = encode(quit_[k], lang, strip)
+            if not b or len(b) > 40:
+                raise PauseError("pauseQuit: %r must have 1 to 40 letters" % k)
+            blk += b + b"\xff"
+        d[QUIT_OFF:QUIT_OFF + QUIT_ROOM] = blk.ljust(QUIT_ROOM, b"\0")
     return bytes(d)
 
 

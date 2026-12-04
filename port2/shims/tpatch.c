@@ -559,6 +559,7 @@ void port_tpatch_fix_links(void) {}
    drawPauseMenu take a glyph's place from its code (cell = code - 1, port/fixes.txt), as the strip has more letters
    than MAIN0's 23-entry UV table. */
 int port_pause_strip;
+unsigned char *port_pause_quit[2];   /* the 4th Start menu entry and its question (runtime/launcher_exit.c), or 0 */
 unsigned char *port_tpatch_named(const char *path, unsigned *size);
 #if PORT_VERSION_PAL
 void port_tpatch_install_pause(void) {
@@ -589,7 +590,17 @@ void port_tpatch_install_pause(void) {
         }
     }
     port_pause_strip = 1;
-    port_printf("[tpatch] pause / Select menu words from the patch's EXE/MAIN0.EXE\n");
+    /* "pauseQuit" (tools/pause_text.py): the words of the port's own 4th Start menu entry and of its question, in the
+       strip's letters, in the header's padding */
+    if (!memcmp(exe + 0x300, "PQLX", 4)) {
+        unsigned char *a = exe + 0x304, *end = exe + 0x360, *b = memchr(a, 0xff, end - a);
+        if (b && b > a && b + 1 < end && b[1] != 0xff && memchr(b + 1, 0xff, end - (b + 1))) {
+            port_pause_quit[0] = a;
+            port_pause_quit[1] = b + 1;
+        }
+    }
+    port_printf("[tpatch] pause / Select menu words from the patch's EXE/MAIN0.EXE%s\n",
+                port_pause_quit[0] ? " (with the entry that leaves the game)" : "");
 }
 #else
 void port_tpatch_install_pause(void) {}

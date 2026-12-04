@@ -379,6 +379,12 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
+- **Fixed on master, not released (2026-12-04): the testing languages had no "leave the game" entry in the Start
+  menu** (the user, on Android: the only way out was closing the app). The patches now carry it (`pauseQuit`,
+  docs/PORT.md "Back to the launcher"); the strip got one more letter each, so `patches/*_test.tpatch` and
+  `*_test.tbtr` were rebuilt. Seen on PC (headless, i386 and wasm2c: the menu, the question, Yes ends the game with
+  status 0); not on a device. The app's log (`tombi.log` in the app's files dir) survives closing the app: it is
+  only rotated at the next game start.
 - **For the next version: the Android launcher's update row installs the update itself (the user, 2026-12-04).**
   Implemented (docs/PORT.md "Android: the update row installs the update"): download of the release's
   `-android.apk` with progress on the row, then a `PackageInstaller` session; fallback to the release page on any

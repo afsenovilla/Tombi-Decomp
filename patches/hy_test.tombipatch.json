@@ -10,7 +10,8 @@
  "ownGlyphs": true,
  "menus": {
   "EXE/MAIN0.EXE": {
-   "pauseStrip": "ՇարունկելԵքխղիցԲռըԱյՈչ?ԻԴպՎճՔտզ",
+   "pauseStrip": "ՇարունկելԵքխղիցԲռըԱյՈչ?ԻԴպՎճՔտզՓ",
+   "pauseQuit": {"entry": "Փակել խաղը", "question": "Փակել խաղը?"},
    "pause": {"Pause": "Շարունակել", "Exit Game": "Ելք խաղից", "Load Game": "Բեռնել խաղը", "Yes    No": "Այո    Ոչ", "?": "?", "Item": "Իրեր", "Event": "Դեպքեր", "Status": "Վիճակ", "Map": "Քարտեզ"}
   },
   "SYSTEM/O0PTSUB0.BIN": {

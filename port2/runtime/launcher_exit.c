@@ -302,7 +302,17 @@ typedef struct {
     short x, y;
     unsigned char *s;
 } ENT;
-int port_lx_on(void) { return port_launcher_exit; }
+/* a new language's own strip (shims/tpatch.c port_tpatch_install_pause): the codes below 0x40 are its letters, not the
+   English strip's, so the entry and its question are the patch's ("pauseQuit", tools/pause_text.py); a patch without
+   them has no 4th entry */
+extern int port_pause_strip;
+extern unsigned char *port_pause_quit[2];
+int port_lx_on(void) { return port_launcher_exit && (!port_pause_strip || port_pause_quit[0]); }
+static int plen(const unsigned char *s) {
+    int n = 0;
+    while (n < 40 && s[n] != 0xff) n++;
+    return n;
+}
 int port_lx_dy;                  /* > 0 while drawing the 4-entry pause menu: the frame grows by this many px */
 static int fy0, fy1, ent_x0, ent_x1;
 static int span(const ENT *e, int n, int *x0, int *x1) {
@@ -330,15 +340,13 @@ void *port_lx_pause_list(void *list) {
     static unsigned char txt[44];
     ENT *e = (ENT *)list;
     int n, a, b, len;
-    extern int port_pause_strip;
     ent_x0 = ent_x1 = 0;
-    /* a new language's own strip (shims/tpatch.c port_tpatch_install_pause): the codes below 0x40 are its letters, not
-       the English strip's, so the list stays as the patch wrote it (its first entry is the place for "continue") */
-    if (port_pause_strip) return list;
+    /* a new language's own strip: the list stays as the patch wrote it (its first entry is the place for "continue") */
+    if (port_pause_strip && !port_lx_on()) return list;
     for (n = 0; n < 6 && e[n].x != -1; n++) out[n] = e[n];
     if (n != 3 || !span(e, n, &a, &b)) return list;
     out[3] = e[3];
-    {   /* entry 0 reads "continue", centred where the original was (every platform) */
+    if (!port_pause_strip) {   /* entry 0 reads "continue", centred where the original was (every platform) */
         static unsigned char ct[44];
         int c0, c1, cl = encode(CONT[lang()], ct, 0);
         if (span(e, 1, &c0, &c1)) {
@@ -347,8 +355,13 @@ void *port_lx_pause_list(void *list) {
         }
     }
     if (!port_lx_on()) return out;   /* the 4th entry (quit to the launcher): --launcher-exit only */
-    len = encode(ENTRY[lang()], txt, 0);
-    out[3].s = txt;
+    if (port_pause_strip) {
+        len = plen(port_pause_quit[0]);
+        out[3].s = port_pause_quit[0];
+    } else {
+        len = encode(ENTRY[lang()], txt, 0);
+        out[3].s = txt;
+    }
     out[3].y = out[2].y + 16;
     out[3].x = (short)((a + b) / 2 - 4 * len);
     out[4] = e[3];
@@ -384,8 +397,13 @@ void *port_lx_confirm_list(void *list) {
     }
     for (n = 0; n < 6 && e[n].x != -1; n++) if (e[n].y == ly) confirm[1 + k++] = e[n];
     if (!k || !span(confirm + 1, k, &a, &b)) return list;
-    len = encode(QUEST[lang()], quest, 0);
-    confirm[0].s = quest;
+    if (port_pause_strip && port_pause_quit[1]) {
+        len = plen(port_pause_quit[1]);
+        confirm[0].s = port_pause_quit[1];
+    } else {
+        len = encode(QUEST[lang()], quest, 0);
+        confirm[0].s = quest;
+    }
     confirm[0].y = (short)qy;
     confirm[0].x = (short)((a + b) / 2 - 4 * len);
     confirm[1 + k] = e[n];
@@ -471,6 +489,13 @@ void port_lx_title_draw(void) {
     if (!title_open) return;
     /* the words: the question, and the Yes / No of the language's quit box, all as library glyphs */
     len = encode(QUEST[lang()], q, 1);
+    if (!ny && port_pause_strip) {     /* a new language's strip is not in the library: the title's box is English */
+        encode("Yes", yn[0], 1);
+        encode("No", yn[1], 1);
+        yx[0] = 0x7c;
+        yx[1] = 0xac;
+        ny = 2;
+    }
     if (!ny) {                         /* the cells of the quit box's last line ("Yes    No"), word by word */
         ENT *e = (ENT *)port_lang_item(D_8008039c);
         int ly = -1, nst = (int)strlen(STRIP[lang()]);

@@ -1387,6 +1387,16 @@ naar launcher?", "¿Volver al launcher?", "Voltar ao launcher?", "Till launchern
 tiles moved, interior tiles stretched); the highlight bar covers the entry. The first entry, PAUSE (it resumes the game), reads "Continue" / "CONTINUAR" / "CONTINUER" / "WEITER" /
 "CONTINUA" / "VERDER" / "FORTSäTT" (as the Swedish disc writes HäMTA) / "FORTSÆT" with the flag.
 
+A testing language (Polski, Հայերեն: English plus a text patch whose `pauseStrip` replaces the strip's letters) cannot
+use those words, since the codes below 0x40 are then the patch's letters. Its patch gives the entry and the question
+itself: `menus."EXE/MAIN0.EXE"."pauseQuit": {"entry": "...", "question": "..."}`, written with the letters of
+`pauseStrip` (`tools/pause_text.py` stores them in the EXE header's padding at 0x300, magic `PQLX`;
+`port_tpatch_install_pause` reads them). Polish: "Zamknij grę" / "Zamknij grę?"; Armenian: "Փակել խաղը" /
+"Փակել խաղը?". A patch with a strip and no `pauseQuit` has no 4th entry (and the cursor does not reach it). The first
+entry stays as the patch wrote it. On the title the carousel entry and its box are English for these languages (the
+title font and the glyph library have Latin letters only). Until 2026-12-04 these languages lost the 4th entry
+altogether, so on Android the game could only be left by closing the app.
+
 The pause font is a strip of 8x16 glyphs per language (`SYSTEM/A{n+1}0003.GAM`, v 144, addressed by MAINn's UV table)
 holding only the letters that language's menus use. A letter of the current strip is drawn by the game (its code); any
 other gets a code `0x40 +` index of a glyph built at run time from the user's disc and drawn as flat TILE runs in the

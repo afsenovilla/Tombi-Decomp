@@ -18,7 +18,8 @@
  },
  "menus": {
   "EXE/MAIN0.EXE": {
-   "pauseStrip": "DalejWydźzgrctęTkNi?RZnSusMp",
+   "pauseStrip": "DalejWydźzgrctęTkNi?RZnSusMpm",
+   "pauseQuit": {"entry": "Zamknij grę", "question": "Zamknij grę?"},
    "pause": {"Pause": "Dalej", "Exit Game": "Wyjdź z gry", "Load Game": "Wczytaj grę", "Yes    No": "Tak    Nie", "?": "?", "Item": "Rzeczy", "Event": "Zadania", "Status": "Status", "Map": "Mapa"}
   },
   "SYSTEM/O0PTSUB0.BIN": {
