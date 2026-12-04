@@ -47,6 +47,8 @@ GAME_LANGS = [(0, "English"), (5, "Español"), (1, "Français"), (2, "Deutsch"),
 # Languages the disc does not have, in testing (docs/PORT.md "Testing languages"): the English game (--lang 0) with a
 # bundled text patch tombi-pc applies in memory (--text-patch patches/<name>.tpatch), the recipe of its graphics, which
 # tombi-pc rebuilds from the disc at startup (--gfx-recipe patches/<name>.tbtr, tools/tbtx_recipe.py) and --gfx-loc.
+# A language with a dubbed intro also brings patches/<name>.intro.wav, played in place of the audio of the old man's
+# intro movie (--movie-audio 100_B=FILE, docs/PORT.md "Testing languages").
 # (key of the "test_lang" setting, name shown, patch name)
 TEST_LANGS = [("pl", "Polski", "pl_test"), ("hy", "Հայերեն", "hy_test")]
 
@@ -530,6 +532,11 @@ def test_lang_files(key):
     """(tpatch, tbtr) of a testing language: its bundled text patch and graphics recipe; None for a missing file."""
     name = dict((t[0], t[2]) for t in TEST_LANGS)[key]
     return bundled_patch(name + ".tpatch"), bundled_patch(name + ".tbtr")
+
+
+def test_lang_intro(key):
+    """The dubbed audio of the intro movie of a testing language (patches/<name>.intro.wav), None when it has none."""
+    return bundled_patch(dict((t[0], t[2]) for t in TEST_LANGS)[key] + ".intro.wav")
 
 
 def translation_native(s):
@@ -1444,6 +1451,10 @@ def build_command(s, civ_play=None):
         else:
             cmd += ["--text-patch", tp, "--gfx-recipe", recipe, "--gfx-loc"]
             note = "testing language %s: yes (%s, %s)" % (tl, tp, recipe)
+            intro = test_lang_intro(tl)
+            if intro:
+                cmd += ["--movie-audio", "100_B=" + intro]      # the English game's intro movie, dubbed
+                note += ", dubbed intro (%s)" % intro
     if not translation_native(s):
         cmd += ["--no-translation-file"]      # tombi2 would load translation.tpatch from its cwd: only when it is the choice
     sd = version_save_dir(s.get("savedir") or "")

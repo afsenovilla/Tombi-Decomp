@@ -158,6 +158,8 @@ void port_sound_vblank(void);                    /* no audio device: mixes 44100
 int port_sound_pull(short *out, int frames);     /* the audio device's callback: mixes `frames` stereo frames */
 void port_sound_pulled(int on);                  /* 1 while an audio device drives the mixer through port_sound_pull */
 void port_sound_xa_sector(int coding, const unsigned char *payload);   /* an XA audio sector (2324 bytes) the stream ring read */
+void port_sound_xa_pcm(const short *pcm, int frames, int ch, int rate);   /* --movie-audio: PCM in place of that sector */
+int port_movie_audio_add(const char *spec);     /* --movie-audio NAME=FILE.wav (psyq.c); 0 = bad spec */
 void port_sound_xa_reset(void);                  /* a new stream starts */
 void port_sound_xa_end(void);                    /* the stream stopped: the queued audio plays out */
 void port_sound_cd_mute(int mute);               /* CdlMute / CdlDemute */
