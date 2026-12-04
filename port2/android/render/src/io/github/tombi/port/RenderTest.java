@@ -31,7 +31,11 @@ import java.io.OutputStream;
 @Config(sdk = 34, qualifiers = "w1920dp-h1080dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class RenderTest {
-    static final int W = 1920, H = 1080;
+    static int W = 1920, H = 1080;   // --size WxH of render.py: another screen shape (a phone: 2400x1080)
+    static {
+        String z = System.getProperty("size");
+        if (z != null) { W = Integer.parseInt(z.split("x")[0]); H = Integer.parseInt(z.split("x")[1]); }
+    }
 
     static void copy(File a, File b) throws Exception {
         b.getParentFile().mkdirs();
@@ -275,6 +279,54 @@ public class RenderTest {
         a.view.setScreen(LauncherActivity.LauncherView.MAIN);
         a.play();
         shot(a, "lib_jp_play");
+        c.pause().stop().destroy();
+    }
+
+    /** The "◀ value ▶" rows by touch: a tap on the left arrow gives the previous value, on the right arrow (or on the
+     *  label) the next; the library and the controls page at the size asked (--size 2400x1080: the rail stays at the
+     *  screen's left edge). */
+    @Test
+    public void taps() throws Exception {
+        Application app = RuntimeEnvironment.getApplication();
+        SharedPreferences prefs = app.getSharedPreferences("launcher", 0);
+        prefs.edit().putInt("uilang", Integer.parseInt(System.getProperty("uilang", "2"))).commit();
+        game(app, "sces01331", System.getProperty("pal"), "pal");
+        prefs.edit().putString("games", "sces01331").putString("game", "sces01331").putString("g.sces01331.ver", "pal")
+            .putString("g.sces01331.serial", "SCES-01331").commit();
+        ActivityController<LauncherActivity> c = Robolectric.buildActivity(LauncherActivity.class).setup();
+        LauncherActivity a = c.get();
+        a.view.setScreen(LauncherActivity.LauncherView.MAIN);
+        shot(a, "taps_lib");
+        a.view.openPage(LauncherActivity.LauncherView.PG_PAD);
+        draw(a);
+        int row = -1;
+        for (int i = 0; i < a.view.items.size(); i++) if (row < 0 && a.view.items.get(i).v1 > a.view.items.get(i).v0) row = i;
+        a.view.focus = row;
+        shot(a, "taps_pad");
+        // 0 = on the left arrow, 1 = on the right arrow, 2 = on the label
+        int[] where = {0, 0, 0, 1, 1, 1, 1, 2, 0};
+        for (int w : where) {
+            LauncherActivity.Item it = a.view.items.get(row);
+            float vx = w == 0 ? it.v0 + 12 : w == 1 ? it.v1 - 12 : it.r.left + 60;
+            float x = a.view.ox + vx * a.view.s, y = a.view.oy + it.r.centerY() * a.view.s;
+            a.view.onTouchEvent(android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, x, y, 0));
+            a.view.onTouchEvent(android.view.MotionEvent.obtain(0, 10, android.view.MotionEvent.ACTION_UP, x, y, 0));
+            draw(a);
+            System.out.println("tap " + (w == 0 ? "left arrow " : w == 1 ? "right arrow" : "label      ") + " -> " + a.view.items.get(row).label
+                + " = " + a.view.items.get(row).value);
+        }
+        // the rail by touch (it is drawn at the screen's left edge)
+        android.graphics.RectF rr = a.view.items.get(1).r;
+        float x = a.view.ox + rr.centerX() * a.view.s, y = a.view.oy + rr.centerY() * a.view.s;
+        for (int t = 0; t < 2; t++) {
+            a.view.onTouchEvent(android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, x, y, 0));
+            a.view.onTouchEvent(android.view.MotionEvent.obtain(0, 10, android.view.MotionEvent.ACTION_UP, x, y, 0));
+            draw(a);
+        }
+        System.out.println("rail tap at x " + x + " of " + W + " -> page " + a.view.page);
+        shot(a, "taps_image");
+        a.view.setScreen(LauncherActivity.LauncherView.CUSTOM); a.view.focus = 1;
+        shot(a, "taps_custom");
         c.pause().stop().destroy();
     }
 

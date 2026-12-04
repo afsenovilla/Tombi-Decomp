@@ -381,6 +381,16 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
+- **Android launcher by touch, after a tester's report (2026-12-04, on master, not released; Robolectric renders and
+  taps only, not on a device):** a tap on a "◀ value ▶" row always gave the next value (the tap handler rebuilt the
+  items before reading the row's rectangle), so a tap on the left arrow at the last value wrapped to the first; and the
+  left arrow was glued to the value's text, so it moved with every change. Now the value sits centred in a slot of a
+  fixed width with an arrow at each end (`Item.v0/v1`, `LauncherView.row`, `drawCustom`); a tap on the slot's left half
+  is "previous", anywhere else on the row "next". The rail is drawn at the screen's left edge on screens wider than
+  16:9 (phones) instead of floating with the centred 1280x720 canvas. `render.py --size WxH --test taps` renders a
+  phone shape and prints the taps. Open: the user finds the texts small on a phone (the canvas scales with the screen's
+  height; larger text needs pages that scroll), and asks for the testing languages on the USA disc (PAL-only today:
+  the .tpatch is built against the PAL files and the USA game gets no text patch arguments).
 - **Open, a guess fixed on master (2026-12-04): v0.8.8 does not start on a OnePlus 7T Pro (Android 12, arm64)**
   with the USA disc: `FATAL: no data/manifest.txt` although the loader had just read that manifest (a tester's log).
   The wasm2c host opens "/" for reading as the one WASI preopen (`port2/wasm/host.c`); if a device refuses that,

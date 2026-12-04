@@ -1287,6 +1287,7 @@ public class LauncherActivity extends Activity {
         Runnable act; Adjust adj;
         int check = -1;   // on/off option: 0/1, drawn as a tick box instead of a value
         int swatch = -1;  // a colour row (custom buttons): its RGB, drawn as a swatch next to the value
+        float v0, v1;     // a "◀ value ▶" row: the x range of its value slot (the arrows at its two ends), set when drawn
         boolean actFirst; // A / tap runs act (open the editor); left / right still adjust
         int game = -1;    // the library: a game card (index in LauncherView.games)
         boolean add, dim; // the library: the "Add game" card; a button that cannot act now (drawn faded)
@@ -1806,14 +1807,15 @@ public class LauncherActivity extends Activity {
             // the library: a tap on another game's card only selects it; a tap on the selected card plays
             if (act == MotionEvent.ACTION_UP && screen == MAIN && hit >= 0 && hit < items.size() && items.get(hit).game >= 0 && downFocus != hit) return true;
             if (act == MotionEvent.ACTION_UP && hit >= 0 && hit == focus) {
+                float v0 = items.get(hit).v0, v1 = items.get(hit).v1;   // (as drawn: build() makes new items)
                 build();
-                if ((screen == MAIN || screen == CUSTOM || screen == COLOR) && hit < items.size()) {   // value button: left half = previous, right half = next
+                if ((screen == MAIN || screen == CUSTOM || screen == COLOR) && hit < items.size()) {   // value button: the half of its value slot under the finger
                     Item it = items.get(hit);
                     if (it.opts != null && it.optR != null) {   // a segment: the chip under the finger
                         for (int k = 0; k < it.optR.length; k++) if (it.optR[k] != null && it.optR[k].contains(x, y) && k != it.sel) { it.adj.by(k - it.sel); invalidate(); return true; }
                         if (it.opts != null) return true;
                     }
-                    if (it.adj != null && it.check < 0 && !it.actFirst && it.value != null) { it.adj.by(x < it.r.centerX() + it.r.width() / 4 ? -1 : 1); invalidate(); return true; }
+                    if (it.adj != null && it.check < 0 && !it.actFirst && it.value != null) { it.adj.by(v1 > v0 && x >= v0 - 14 && x < (v0 + v1) / 2 ? -1 : 1); invalidate(); return true; }   // the slot's left half (its ◀): previous; its right half and the label: next
                 }
                 if (hit < items.size()) activate(items.get(hit));
             }
@@ -2081,13 +2083,14 @@ public class LauncherActivity extends Activity {
         /** the rail: one icon per page down the left edge, the open page's in the accent colour */
         void drawRail() {
             p.setStyle(Paint.Style.FILL); p.setColor(CHIP);
-            canvas.drawRect(0, 0, RAIL_W, 720, p);
+            float x0 = -ox / s;   // at the screen's left edge, whatever its shape (a phone is wider than 16:9)
+            canvas.drawRect(x0, -oy / s, x0 + RAIL_W, 720 + oy / s, p);
             int rc = railCount();
             float h = 100, gap = 6, top = 352 - (rc * h + (rc - 1) * gap) / 2;
             for (int i = 0; i < rc; i++) {
                 Item it = items.get(i);
                 boolean f = i == focus, open = it.rail == page;
-                it.r.set(8, top, RAIL_W - 8, top + h);
+                it.r.set(x0 + 8, top, x0 + RAIL_W - 8, top + h);
                 // the icon on a rounded square: accent when its page is open, faint when focused; the label under it
                 float bx = it.r.centerX() - 30, by = it.r.top + 8;
                 tmp.set(bx, by, bx + 60, by + 60);
@@ -2109,7 +2112,7 @@ public class LauncherActivity extends Activity {
                 top += h + gap;
             }
             text(nunito, 13, SUB);
-            canvas.drawText("L1 / R1", RAIL_W / 2, 710, p);
+            canvas.drawText("L1 / R1", x0 + RAIL_W / 2, 710, p);
         }
         /** a simple drawn icon for a page (no image files), centred at (cx, cy), about 36 wide */
         void railIcon(int pg, float cx, float cy, int col) {
@@ -2287,14 +2290,16 @@ public class LauncherActivity extends Activity {
                 drawFit(it.label, it.r.left + pad, it.r, it.r.width() - 2 * pad - sw - 20);
             } else if (it.value == null) {   // an action
                 drawFit(it.label, it.r.centerX(), it.r, it.r.width() - 2 * pad);
-            } else {   // "◀ value ▶"
-                float vr = it.r.right - pad - 26, cy = it.r.centerY();
+            } else {   // "◀ value ▶": a slot of a fixed width on the right, an arrow at each end, the value centred
+                float cy = it.r.centerY(), vw = p.measureText(it.value);
+                it.v1 = it.r.right - pad;
+                it.v0 = it.v1 - Math.max(vw + 80, Math.min(300, it.r.width() * 0.36f));   // (the arrows do not move as the value changes)
                 p.setTextAlign(Paint.Align.LEFT);
-                drawFit(it.label, it.r.left + pad, it.r, vr - p.measureText(it.value) - 40 - (it.r.left + pad));
-                p.setTextAlign(Paint.Align.RIGHT);
-                canvas.drawText(it.value, vr, midBase(it.r), p);
-                arrow(vr + 14, cy, 1);
-                arrow(vr - p.measureText(it.value) - 14, cy, -1);
+                drawFit(it.label, it.r.left + pad, it.r, it.v0 - 14 - (it.r.left + pad));
+                p.setTextAlign(Paint.Align.CENTER);
+                canvas.drawText(it.value, (it.v0 + it.v1) / 2, midBase(it.r), p);
+                arrow(it.v1 - 12, cy, 1);
+                arrow(it.v0 + 12, cy, -1);
             }
         }
 
@@ -2320,21 +2325,22 @@ public class LauncherActivity extends Activity {
                 int col = f ? ACCENT_TEXT : BG;
                 text(nunito, 19, col);
                 if (it.value == null) { drawFit(it.label, it.r.centerX(), it.r, it.r.width() - 40); continue; }
-                float vr = it.r.right - 44, cy = it.r.centerY(), vw = p.measureText(it.value) + (it.swatch >= 0 ? 40 : 0);
+                float cy = it.r.centerY(), tw = p.measureText(it.value), vw = tw + (it.swatch >= 0 ? 40 : 0);
+                it.v1 = it.r.right - 20;
+                it.v0 = it.v1 - Math.max(vw + 80, Math.min(280, it.r.width() * 0.42f));   // a fixed slot, as LauncherView.row
                 p.setTextAlign(Paint.Align.LEFT);
-                drawFit(it.label, it.r.left + 22, it.r, vr - vw - 40 - (it.r.left + 22));
-                p.setTextAlign(Paint.Align.RIGHT);
-                canvas.drawText(it.value, vr, midBase(it.r), p);
-                float vl = vr - p.measureText(it.value);
+                drawFit(it.label, it.r.left + 22, it.r, it.v0 - 14 - (it.r.left + 22));
+                float vl = (it.v0 + it.v1) / 2 - vw / 2 + (it.swatch >= 0 ? 40 : 0);
+                canvas.drawText(it.value, vl, midBase(it.r), p);
                 if (it.swatch >= 0) {
                     tmp.set(vl - 40, cy - 13, vl - 12, cy + 13);
                     p.setColor(0xFF000000 | it.swatch); canvas.drawRoundRect(tmp, 6, 6, p);
                     p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2); p.setColor(col); canvas.drawRoundRect(tmp, 6, 6, p);
-                    p.setStyle(Paint.Style.FILL); vl -= 40;
+                    p.setStyle(Paint.Style.FILL);
                 }
                 p.setColor(col);
-                arrow(vr + 12, cy, 1);
-                arrow(vl - 12, cy, -1);
+                arrow(it.v1 - 12, cy, 1);
+                arrow(it.v0 + 12, cy, -1);
             }
             // preview panel
             tmp.set(740, 100, 1240, 640);
