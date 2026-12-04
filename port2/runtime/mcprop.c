@@ -129,3 +129,23 @@ void port_mc_yesno(const unsigned short *str, const unsigned char *font, int cur
     *x0 = (short)(wx0 - (W - (wx1 - wx0)) / 2);
     *w = (short)W;
 }
+
+/* The green box of the controls screen's layout name (buttonConfigDrawCursor, port/fixes.txt): 64 px in the code, which
+ * is "Default" (7 glyphs from x 0x20, the box from 0x1C).  A longer name of a text patch ("Standard", 8 glyphs) ran out
+ * of it: the box is as wide as the name plus 4 px each side, never narrower than the retail one.  str: the options
+ * screen's string (s16 glyph ids, -1 ends; titleDrawString's control codes), font: its 5-byte glyph records. */
+int port_opt_name_box(const short *str, const unsigned char *font, int retail) {
+    int w = 0;
+    if (!str || !font) return retail;
+    for (int guard = 0; guard < 64; guard++) {
+        short c = *str++;
+        if (c == -1 || c == -3) break;
+        if (c == -7 || c == -5) continue;
+        if (c == -6) {
+            str += 3;
+            continue;
+        }
+        if (c >= 0) w += font[c * 5 + 2];
+    }
+    return w + 8 > retail ? w + 8 : retail;
+}

@@ -400,7 +400,9 @@ src/bootLogoState.c | case 5: | case 5: skip_intro:
 src/titleSequenceTask.c | void titleSequenceTask(void) | extern int port_skip_movies; void titleSequenceTask(void)
 src/titleSequenceTask.c | (JOYPAD_STATE & (JOY_CROSS | (port_skip_movies == 2 ? 1 : JOYPAD_STATE & (JOY_CROSS
 # --lang 5: the green box of the controls screen's layout name is 64 px wide in the code; the patch's "Por defecto" is 88
-src/o0ptsub0/buttonConfigDrawCursor.c | D_1F800000.w = 0x40; | { extern int port_lang; D_1F800000.w = port_lang == 5 ? 0x60 : 0x40; }
+# ... and any other text patch's layout name ("Standard", 8 glyphs) gets a box as wide as the name (runtime/mcprop.c
+# port_opt_name_box); the layouts A..E keep the retail box.
+src/o0ptsub0/buttonConfigDrawCursor.c | D_1F800000.w = 0x40; | { extern int port_lang; extern int OPTIONS_STRINGS[]; extern char OPTIONS_FONT[]; extern short BUTTON_CONFIG_INDEX; extern int port_opt_name_box(const short *, const unsigned char *, int); D_1F800000.w = port_lang == 5 ? 0x60 : BUTTON_CONFIG_INDEX == 0 ? port_opt_name_box((const short *)OPTIONS_STRINGS[0x18], (const unsigned char *)OPTIONS_FONT, 0x40) : 0x40; }
 # The memory card screen (LOAD / SAVE) skips the card slot prompt: on PC both cards are files (tombi_mc0.mcd / mc1),
 # so once the probe finds card 1 its file list opens at once (no select sound); a Cancel that would go back to the
 # prompt (the file list's -1, a declined format, Cancel on an unformatted / unreadable card) leaves the screen as

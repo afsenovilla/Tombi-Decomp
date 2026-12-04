@@ -381,6 +381,19 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
+- **Fixed on master, not released (2026-12-04, after v0.8.8): green highlight boxes that did not follow a text
+  patch's words** (the user's photo: Polish "Czy chcesz nadpisać?" with the green over half of "Nie").
+  * Memory card screen, the Yes / No of messages 7 (overwrite), 12 (format) and 16 (new block): the retail tile
+    rects are fixed for the disc's words; `port_mc_yesno` (runtime/mcprop.c, port/fixes.txt on memCardDrawMessage)
+    puts the tile on the chosen word when it is not inside the retail rect. The Polish texts of those boxes were
+    also centred (`patches/pl_test.*` rebuilt).
+  * Controls screen, the box of the layout name: 64 px in the code; "Standard" / the Armenian name (8 glyphs) ran
+    out of it. `port_opt_name_box` makes it as wide as the name (Spanish keeps its own rule).
+  * Checked and fine: the options screen (per-language `cursorRects`), the pause / Select menus, the item list.
+    By the code, text-independent (full-row bars): the item popup menu, the event list. The slot-select tile is
+    not shown in the port.
+  Seen on PC only (i386 headless; the three memory card boxes forced with gdb on the load screen: `break
+  *D0SPSUB2_memCardDrawMessage`, set the argument and MEMCARD_YESNO_CURSOR); the wasm2c build compiles with it.
 - **Fixed on master, not released (2026-12-04): the fog-clearing movie flickered on Android with `--fps unlimited`**
   (the user's report; his log: Retroid Pocket Nova, 120 Hz panel, software renderer, `--hz 60 --fps unlimited`).
   That movie is shown in the 15-bit mode (pictures uploaded into the two display buffers), so the interpolation
