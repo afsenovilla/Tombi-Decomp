@@ -90,7 +90,8 @@ discs, by frame/sample comparison, or by eye.
     - **Robed old man** (`AREA00/TIM007.GAM` (8,0) 48x64, 4 bpp): full-body elder, bald with white tufts, white
       moustache and beard, tan robe over a light green gown, dark belt. Palette: this disc's **CLUT00 (448,480)**
       (row 0, col 4) (found 2026-12-04 by scoring every 16-colour row of the disc against Folkin's render; the next best
-      row is far behind). No SPR table of `DATA000` samples it, so the code that drew it (if any) is not known.
+      row is far behind). It is `DATA000` SPR table 0x33 **frame 203**: one part, uv (8,0) 48x64, CLUT word 0x781C =
+      (448,480), so the table confirms the palette.
     - **Furry figure** (`AREA00/TIM010.GAM` (0,96) 64x72, the page of room 5, "house with pig sign"): a side-view
       creature with brown fur, a purple tunic with a sparkling blue cape / sack, holding something pale, plus a separate
       hand. Palette: this disc's **CLUT00 (560,483)** (row 3, col 11), found the same way. Not identified. It *is* in
