@@ -442,7 +442,7 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   `subscreen_text.apply_places_usa` repacks them; own letters are glyphs 0x800 + k (8x8 cells) or 0xC00 + k (8x16
   cells, Armenian's tall capitals with PAL's taller line step) drawn by the pack from (160,0). Seen headless with a
   poked Charity Wings (`--poke 5200:8009C60C:1:2 --poke 5200:8009C50C:7:1`, Select, Cross x4) in pl and hy; PAL's same
-  popup seen unchanged in both. Not done: the Status page's sprite words, the map page's names not looked at, the
+  popup seen unchanged in both. Not done: the
   second-screen panel with these glyphs, the wide-line spreading of PAL's popup (port_str_fit) on the USA twin.
 - **USA disc, testing languages: the title screen (2026-12-04), done.** `menu_text.apply_usa_title` (called by
   `usa_text.py` before `apply_usa`): the patch's PAL "title" strings 0 and 2 with their palettes, rewritten in place
@@ -453,6 +453,12 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   String 0 is drawn from a fixed x, so spaces go in front of a shorter line. The carousel's USA twins got PAL's
   --gfx-loc hooks (arrows follow the word, 12 px letters). Seen headless in pl and hy: the three menu words and the
   press-start line. Not done: the orange box PAL draws behind the letters was not looked at.
+- **USA disc, testing languages: the Status page's sprite words (2026-12-04), done.** "statusLabels" goes into the
+  header padding of `SCUS_942.36` (`usa_text.py`, `subscreen_text.apply_status` with the USA glyphs; the frames are
+  PAL's: Next 31, Normal 36...), `port_tpatch_install_status` reads that file on the USA build, and the hook in
+  subScreenDrawSprite.c takes the font's page from `port_status_dp` (PAL: the next page; USA: the sprites' own).
+  Seen headless in pl and hy (Next, Normal). "Experience" stays a picture, as on PAL. The map page's names were
+  already right. PAL rebuilt, its Status page not rendered again (same constants).
 - **USA disc, testing languages: the loading word, LOAD / SAVE and TRY AGAIN (2026-12-04).** The USA disc has
   PAL's pictures under other names: the loading page `SYSTEM/A00030.000` is byte for byte PAL's `A00900.000`, HUD
   `A00003.GAM` is PAL's `A10003.GAM`, and the memory card page is the first 768 texels of each row of

@@ -764,9 +764,17 @@ void port_tpatch_install_pause(void) {}
    status_block: "TSLB", then {frame, glyphs..., -3, -1} per word, then frame -1), and the Status page draws a string
    where port_status_label has one for the frame (port/fixes.txt, func_800EFD6C). */
 short *port_status_label[64];
+/* where the list font is from a word sprite's place: strings are drawn 16 px lower than sprites; PAL has the font on
+   the next texture page, the USA disc on the sprites' own page */
+const int port_status_dy = 16, port_status_dp = PORT_VERSION_USA ? 0 : 1;
 void port_tpatch_install_status(void) {
     unsigned n = 0;
-    unsigned char *exe = port_tpatch_named("EXE/MAIN0.EXE", &n);
+#if PORT_VERSION_USA
+    static const char name[] = "SCUS_942.36";      /* the USA disc's one executable (tools/usa_text.py) */
+#else
+    static const char name[] = "EXE/MAIN0.EXE";
+#endif
+    unsigned char *exe = port_tpatch_named(name, &n);
     if (!exe) return;
     int got = 0;
     if (n >= 0x800 && !memcmp(exe + 0x400, "TSLB", 4)) {
@@ -785,7 +793,7 @@ void port_tpatch_install_status(void) {
         }
     }
     free(exe);
-    if (got) port_printf("[tpatch] %d Status page words from the patch's EXE/MAIN0.EXE\n", got);
+    if (got) port_printf("[tpatch] %d Status page words from the patch's %s\n", got, name);
 }
 /* a malloc'd copy of a patched file read by name (EXE/MAIN5.EXE...), else 0 */
 unsigned char *port_tpatch_named(const char *path, unsigned *size) {

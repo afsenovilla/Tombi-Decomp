@@ -363,6 +363,16 @@ def rebuild(fs, patch):
             lists[EXE] = PT.apply_strip(open(os.path.join(fs, EXE), "rb").read(), spec, 0)
         except PT.PauseError as ex:
             raise SystemExit("%s: %s" % (EXE, ex))
+    # the Status page's sprite words ("statusLabels" of the list screen's spec): the block in the executable's header
+    # padding, as on PAL (subscreen_text.apply_status; the port reads it from the patch's copy, port_tpatch_install_status)
+    sspec = (patch.get("menus") or {}).get("SYSTEM/D0SPSUB.BIN") or {}
+    if sspec.get("statusLabels"):
+        import subscreen_text as SS
+        SS.USA, SS.CHARS = True, SS.usa_chars(sspec)
+        try:
+            lists[EXE] = SS.apply_status(lists.get(EXE) or open(os.path.join(fs, EXE), "rb").read(), sspec["statusLabels"])
+        except SS.SubscreenError as ex:
+            raise SystemExit("%s: %s" % (EXE, ex))
     return bs, cont, new, out, lists, done, plain
 
 
