@@ -182,9 +182,11 @@ def apply_card_usa(data, spec, chars):
     # first, go to the first pool with room (identical ones shared), so a text longer than its own pool fits
     was, USA = USA, True
     try:
-        targets = sorted({w - base for w in W if inside(w) and _is_str(d, w - base)})
+        targets = {w - base for w in W if inside(w) and _is_str(d, w - base)}
     finally:
         USA = was
+    # (_is_str stops at 64 glyphs: the format question, message 12, is longer and was left in English)
+    targets = sorted(targets | {W[msg + k] - base for k in range(20)})
     bins, olds, i = [], [], 0
     while i < len(targets):
         j = i

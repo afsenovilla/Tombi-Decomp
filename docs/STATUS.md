@@ -461,7 +461,10 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   keeps 7 rows under a one-row dot (it read as the small letter; `lang_tbtx.py` and `usa_tbtx.py`, both Polish packs
   rebuilt). Seen headless on the load screen with a card of fake saves (`tools/test_save_import.py` `fake_save`,
   product code changed to BASCUS-94236): message 16 with both choices, the list's place names, pl and hy on USA, pl
-  on PAL. Not seen: the messages 7 and 12 (overwrite, format), the save screen.
+  on PAL. The messages 2, 4, 7 and 12 were seen too, forced with a temporary getenv rule (not committed): 12, the
+  format question, was still English because `apply_card_usa` only repacked strings of up to 64 glyphs (`_is_str`);
+  the message table's own 20 strings are now always targets, and both `_usa.tpatch` files were rebuilt. Not seen:
+  the save screen (SAVE word).
 - **USA disc, testing languages: in the launchers (2026-12-04).** `patches/pl_test_usa.tpatch` / `.tbtr` and
   `hy_test_usa.*` are committed (rebuild them when the translation JSON, `usa_text.py` or `usa_tbtx.py` change:
   docs/PORT.md "Testing languages"). PC launcher: a USA game's language box lists English and the testing languages
