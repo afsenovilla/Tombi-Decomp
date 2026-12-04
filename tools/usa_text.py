@@ -30,6 +30,7 @@ BANKS = {136: "CFNT999B", 174: "MFNT000B", 118: "MFNT001B", 345: "MFNT010B", 461
          267: "MFNT110B", 208: "MFNT130B", 227: "MFNT140B", 249: "MFNT160B", 290: "MFNT170B", 247: "MFNT180B",
          424: "MFNT190B"}
 ENTRY = struct.Struct("<hBBIIIi")
+Z8 = (("P", 0, 0), ("'", 1, 0), ("'", 1, -1), ("'", 1, -2), ("'", 1, -3), ("'", 1, -4), ("+", 3, 0))   # add_missing
 
 
 def usa_charmap():
@@ -98,6 +99,8 @@ def add_missing(pool):
       o-acute, 8 px:  the 'o' one row lower and the acute in rows 0-1.  No USA 8 px glyph has those two rows, so they
                       are written here: three pixels each (column, palette index);
       '-', 8 px:      the bar of the 8 px '+' (its row 3) alone.
+      'Z', 8 px:      every row of the PAL 'Z' is a row of a USA 8 px glyph moved sideways (Z8: source letter, row,
+                      pixels to the right): the top of 'P', the apostrophe's stroke stepping left, the bar of '+'.
     The Polish letters with an acute (wfm_py.GlyphPool._synth_polish) take their mark from this o-acute."""
     shift = lambda R, dx: [R[c - dx] if 0 <= c - dx < len(R) else 0 for c in range(len(R))]
     for clut, o in list(pool.by.get("o", {}).get(16, {}).items()):
@@ -117,6 +120,15 @@ def add_missing(pool):
             for c, v in cells:
                 px[r * 8 + c] = v
         pool.by.setdefault("\u00f3", {}).setdefault(8, {})[clut] = W._glyph_from_pixels(clut, 8, 8, o.hand, px, "\u00f3")
+    for clut, p8 in list(pool.by.get("P", {}).get(8, {}).items()):
+        src = {ch: pool.get(ch, 8, clut) for ch, _, _ in Z8}
+        if pool.get("Z", 8, clut) or any(g is None or g.width != 8 for g in src.values()):
+            continue
+        px = []
+        for ch, r, dx in Z8:
+            px += shift(src[ch].pixels()[r * 8:r * 8 + 8], dx)
+        px += [0] * (64 - len(px))
+        pool.by.setdefault("Z", {}).setdefault(8, {})[clut] = W._glyph_from_pixels(clut, 8, 8, p8.hand, px, "Z")
     for clut, plus in list(pool.by.get("+", {}).get(8, {}).items()):
         if pool.get("-", 8, clut) or plus.width != 8:
             continue
