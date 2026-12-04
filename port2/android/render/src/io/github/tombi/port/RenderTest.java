@@ -325,6 +325,21 @@ public class RenderTest {
         }
         System.out.println("rail tap at x " + x + " of " + W + " -> page " + a.view.page);
         shot(a, "taps_image");
+        // a page with more rows than fit (Extras): it scrolls, following the focus and by finger
+        a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
+        shot(a, "taps_extras_top");
+        for (int k = 0; k < 13; k++) { a.view.key(android.view.KeyEvent.KEYCODE_DPAD_DOWN); draw(a); }
+        System.out.println("extras: " + (a.view.items.size() - a.view.railCount()) + " rows, after 13 x down: focus " + a.view.focus
+            + " (" + a.view.items.get(a.view.focus).label + "), scroll " + a.view.listScroll + " of " + a.view.listMax);
+        shot(a, "taps_extras_end");
+        float dx = a.view.ox + 700 * a.view.s, dy0 = a.view.oy + 300 * a.view.s, dy1 = a.view.oy + 500 * a.view.s;
+        a.view.onTouchEvent(android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, dx, dy0, 0));
+        for (int k = 1; k <= 10; k++)
+            a.view.onTouchEvent(android.view.MotionEvent.obtain(0, 400 * k, android.view.MotionEvent.ACTION_MOVE, dx, dy0 + (dy1 - dy0) * k / 10, 0));
+        a.view.onTouchEvent(android.view.MotionEvent.obtain(0, 5000, android.view.MotionEvent.ACTION_UP, dx, dy1, 0));
+        draw(a);
+        System.out.println("extras: after a drag of 200 down: scroll " + a.view.listScroll + " of " + a.view.listMax);
+        shot(a, "taps_extras_drag");
         a.view.setScreen(LauncherActivity.LauncherView.CUSTOM); a.view.focus = 1;
         shot(a, "taps_custom");
         c.pause().stop().destroy();

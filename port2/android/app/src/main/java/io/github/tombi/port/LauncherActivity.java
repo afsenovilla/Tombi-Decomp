@@ -1323,7 +1323,7 @@ public class LauncherActivity extends Activity {
         VelocityTracker vt;
         final OverScroller scroller = new OverScroller(getContext());
 
-        boolean scrolls() { return screen == PADMAP && listMax > 0; }
+        boolean scrolls() { return (screen == PADMAP || screen == MAIN && page != PG_PLAY) && listMax > 0; }
 
         boolean wheel(float v) {
             if (!scrolls() || v == 0) return false;
@@ -1572,6 +1572,7 @@ public class LauncherActivity extends Activity {
         /** the rail: open a page, the focus on its first row */
         void openPage(int pg) {
             page = pg; confirmWipe = false;
+            listScroll = 0; followFocus = true; scroller.forceFinished(true);
             build();
             focus = Math.min(railCount(), items.size() - 1);
             invalidate();
@@ -2232,11 +2233,28 @@ public class LauncherActivity extends Activity {
             List<Item> rows = new ArrayList<>();
             for (Item it : items) if (it.rail < 0) rows.add(it);
             // rows (at most 68 tall incl. the gap) between 96 and 650; the help text in its own band below
-            float top = 96, bottom = 650, rowH = Math.min(68, (bottom - top + 10) / Math.max(1, rows.size())), bh = rowH - 10;
+            // (a page with more rows than fit scrolls, by finger or following the focus: the rows are never squeezed)
+            float top = 96, bottom = 650, rowH = 68, bh = rowH - 10;
+            int fr = -1;
+            for (int i = 0; i < rows.size(); i++) if (items.indexOf(rows.get(i)) == focus) fr = i;
+            listMax = Math.max(0, rows.size() * rowH - 10 - (bottom - top));
+            if (followFocus && fr >= 0)
+                listScroll = Math.max(fr * rowH - (bottom - top) + bh, Math.min(listScroll, fr * rowH));
+            listScroll = Math.max(0, Math.min(listMax, listScroll));
+            canvas.save();
+            if (listMax > 0) canvas.clipRect(left - 20, top - 12, right + 20, bottom + 8);
             for (int i = 0; i < rows.size(); i++) {
                 Item it = rows.get(i);
-                it.r.set(left, top + i * rowH, right, top + i * rowH + bh);
-                row(it, items.indexOf(it) == focus, bh >= 50 ? 22 : 19);
+                float y = top + i * rowH - listScroll;
+                it.r.set(left, y, right, y + bh);
+                if (y + bh < top - 12 || y > bottom + 8) { it.r.set(-1, -1, -1, -1); continue; }
+                row(it, items.indexOf(it) == focus, 22);
+            }
+            canvas.restore();
+            if (listMax > 0) {   // a scroll bar at the right edge
+                float th = (bottom - top) * (bottom - top) / (rows.size() * rowH - 10), ty = top + (bottom - top - th) * listScroll / listMax;
+                p.setStyle(Paint.Style.FILL); p.setColor(0x50ffffff);
+                canvas.drawRoundRect(new RectF(right + 12, ty, right + 18, ty + th), 3, 3, p);
             }
             tp.setTypeface(nunito); tp.setTextSize(14); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
             wrapped(getString(R.string.opt_hint), 660, 1000);

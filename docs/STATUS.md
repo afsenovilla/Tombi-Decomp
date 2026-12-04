@@ -389,7 +389,7 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   left arrow was glued to the value's text, so it moved with every change. Now the value sits centred in a slot of a
   fixed width with an arrow at each end (`Item.v0/v1`, `LauncherView.row`, `drawCustom`); a tap on the slot's left half
   is "previous", anywhere else on the row "next". The rail is drawn at the screen's left edge on screens wider than
-  16:9 (phones) instead of floating with the centred 1280x720 canvas. `render.py --size WxH --test taps` renders a
+  16:9 (phones) instead of floating with the centred 1280x720 canvas. A flat page with more rows than fit (Extras: 14) now scrolls (`drawPage`, the pad-mapping list's `listScroll`) instead of squeezing its rows. `render.py --size WxH --test taps` renders a
   phone shape and prints the taps. Open: the user finds the texts small on a phone (the canvas scales with the screen's
   height; larger text needs pages that scroll), and asks for the testing languages on the USA disc (PAL-only today:
   the .tpatch is built against the PAL files and the USA game gets no text patch arguments).
