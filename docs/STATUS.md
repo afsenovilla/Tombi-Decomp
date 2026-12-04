@@ -36,6 +36,13 @@ Update this file whenever something lands or a task is decided. Newest first.
   The redrawn Spanish sprites are shown as sprites, old -> new (the user: no screenshots for these): `run_assets`
   reads them from the raw VRAM (`--dump-vram` + `PORT_VRAM_RAW`) with their palette; VUELVE A INTENTARLO comes from
   `tools/gfx_es` (it is only in VRAM on the game over screen). The Tools page was removed (the user).
+- **Android launcher: text 15 % larger (the user's choice among 100 / 115 / 130 / 145 %, 2026-12-04).**
+  `LauncherActivity.LauncherView.TS = 1.15f` multiplies every text size (`text()`, the `tp` sizes, the row chips);
+  nothing else is scaled. So that nothing leaves its box: the Play page's cards are 500 wide and up to 124 tall, the
+  flags shrink until they end inside the card, a long status and the "Add game" formats take a second line
+  (`wrapLeft`), and a row label that would shrink below 4/5 goes on two lines when that comes out larger
+  (`drawLabel`; a word is never broken). Seen: Robolectric renders at 2400x1080 and 1920x1080 in Spanish, German,
+  Polish and Armenian, `render.py` tests render / taps / addFlow / migrateAndKeys green. Not seen on a device.
 - **Website: launchers page and button icons (the user's requests, 2026-12-01).** `launchers.html` (in the menu):
   the PC launcher (grabbed offscreen), the Android launcher (the app's own code through
   `port2/android/render/render.py`: `site_shots.py --android`, slow, needs Java + Maven + network) and the 3DS start

@@ -1309,6 +1309,8 @@ public class LauncherActivity extends Activity {
          *  (pcEdit = 2 * position + 0 disc / 1 letter): R G B, H S V, a palette of swatches */
         static final int PG_PLAY = 0, PG_IMAGE = 1, PG_PAD = 2, PG_EXTRAS = 3, PG_DISC = 4, PG_APP = 5;
         static final float RAIL_W = 124;
+        /** every text of the launcher is drawn this much larger than the sizes written in the code (text(), tp sizes) */
+        static final float TS = 1.15f;
         int pcEdit;
         final RectF[] pcSw = new RectF[PC_PALETTE.length];
         int screen = MAIN, focus = 0, page = PG_PLAY;
@@ -1847,7 +1849,7 @@ public class LauncherActivity extends Activity {
 
         // ---- drawing ----
         void text(Typeface tf, float size, int color) {
-            p.setTypeface(tf); p.setTextSize(size); p.setColor(color); p.setLetterSpacing(0);
+            p.setTypeface(tf); p.setTextSize(size * TS); p.setColor(color); p.setLetterSpacing(0);
             p.setTextAlign(Paint.Align.CENTER); p.setStyle(Paint.Style.FILL);
         }
 
@@ -1885,6 +1887,7 @@ public class LauncherActivity extends Activity {
 
         void bigTitle(String t, float size, float base) {
             text(lilita, size, ACCENT_SH);
+            size *= TS;
             float w = p.measureText(t);
             if (w > 1200) { size = size * 1200 / w; p.setTextSize(size); }
             canvas.drawText(t, 640, base + size * 6 / 108, p);
@@ -1943,6 +1946,7 @@ public class LauncherActivity extends Activity {
             String t = g != null && g.ver != null ? g.ver.logoText : "?";
             float size = big ? 96 : 48;
             text(lilita, size, ACCENT_SH);
+            size *= TS;
             float w = p.measureText(t), max = r.width() - 8;
             if (w > max) { size = size * max / w; p.setTextSize(size); }
             float base = r.centerY() + size * 0.36f;
@@ -1952,11 +1956,16 @@ public class LauncherActivity extends Activity {
         }
 
         /** a ready / not-ready dot + text, left aligned at x (or centred when centre) */
-        void statusLine(Library.Game g, float x, float base, float maxW, boolean centre, int col) {
+        void statusLine(Library.Game g, float x, float base, float maxW, boolean centre, int col) { statusLine(g, x, base, maxW, centre, col, 1); }
+        void statusLine(Library.Game g, float x, float base, float maxW, boolean centre, int col, int lines) {
             boolean ok = okOf(g);
             String t = (ok ? "✓ " : "✗ ") + statusOf(g);
             text(nunito, 16, ok ? col : ACCENT_SH);
             p.setTextAlign(centre ? Paint.Align.CENTER : Paint.Align.LEFT);
+            if (lines > 1 && !centre && p.measureText(t) > maxW * 1.12f) {   // a long status takes a second line
+                wrapLeft(t, x, base + p.ascent(), maxW, 16, ok ? col : ACCENT_SH, lines);
+                return;
+            }
             drawFitAt(t, x, base, maxW);
         }
 
@@ -1974,8 +1983,10 @@ public class LauncherActivity extends Activity {
                 float cy = r.centerY(), cx = r.left + 52;
                 p.setColor(ACCENT); canvas.drawCircle(cx, cy, 26, p);
                 p.setColor(Color.WHITE); canvas.drawRect(cx - 13, cy - 3.5f, cx + 13, cy + 3.5f, p); canvas.drawRect(cx - 3.5f, cy - 13, cx + 3.5f, cy + 13, p);
+                boolean tall = r.height() >= 96;   // room for the formats on two lines
                 text(nunito, 22, Color.WHITE); p.setTextAlign(Paint.Align.LEFT);
-                drawFitAt(it.label, r.left + 96, cy - 4, r.width() - 116);
+                drawFitAt(it.label, r.left + 96, tall ? cy - 14 : cy - 4, r.width() - 116);
+                if (tall) { wrapLeft(getString(R.string.lib_add_sub), r.left + 96, cy - 6, r.width() - 116, 15, SUB, 2); return; }
                 text(nunito, 15, SUB); p.setTextAlign(Paint.Align.LEFT);
                 drawFitAt(getString(R.string.lib_add_sub), r.left + 96, cy + 20, r.width() - 116);
                 return;
@@ -1985,7 +1996,7 @@ public class LauncherActivity extends Activity {
             p.setColor(Color.WHITE); canvas.drawRect(cx - rr / 2, cy - rr / 7, cx + rr / 2, cy + rr / 7, p); canvas.drawRect(cx - rr / 7, cy - rr / 2, cx + rr / 7, cy + rr / 2, p);
             text(nunito, 22, Color.WHITE);
             drawFitAt(it.label, cx, r.top + r.height() * 0.70f, r.width() - 30);
-            tp.setTypeface(nunito); tp.setTextSize(14); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
+            tp.setTypeface(nunito); tp.setTextSize(14 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
             @SuppressWarnings("deprecation")
             StaticLayout l = new StaticLayout(getString(R.string.lib_add_sub), tp, (int) (r.width() - 36), Layout.Alignment.ALIGN_CENTER, 1.05f, 0, false);
             canvas.save(); canvas.translate(r.left + 18, r.top + r.height() * 0.76f); l.draw(canvas); canvas.restore();
@@ -2184,8 +2195,8 @@ public class LauncherActivity extends Activity {
             p.setColor(ACCENT); canvas.drawText(getString(R.string.lib_title), left + 4, 66, p);
             List<Item> rows = new ArrayList<>(), rest = new ArrayList<>();
             for (Item it : items) { if (it.rail >= 0) continue; (it.game >= 0 || it.add ? rows : rest).add(it); }
-            float top = 92, bottom = 690, gap = 14, cw = 470;
-            float rh = Math.min(104, (bottom - top - (rows.size() - 1) * gap) / Math.max(1, rows.size()));
+            float top = 92, bottom = 690, gap = 14, cw = 500;
+            float rh = Math.min(124, (bottom - top - (rows.size() - 1) * gap) / Math.max(1, rows.size()));
             float y = top;
             for (Item it : rows) {
                 int i = items.indexOf(it);
@@ -2199,12 +2210,14 @@ public class LauncherActivity extends Activity {
                     drawLogo(g, lr, false);
                     float tx = it.r.left + 180, tw = it.r.right - 16 - tx;
                     text(nunito, 20, BG); p.setTextAlign(Paint.Align.LEFT);
-                    drawFitAt(versionName(g.ver), tx, it.r.top + rh * 0.36f, tw);
-                    float r2 = tag(g.serial, tx, it.r.top + rh * 0.6f, 0x262f6b3a, BG);
+                    boolean tall = rh >= 118;   // three lines with air, and a long status on two
+                    float ny = it.r.top + (tall ? 33 : rh * 0.36f), ty = it.r.top + (tall ? 55 : rh * 0.6f);
+                    drawFitAt(versionName(g.ver), tx, ny, tw);
+                    float r2 = tag(g.serial, tx, ty, 0x262f6b3a, BG);
                     float fh = 13;
-                    while (fh > 8 && r2 + 10 + flagsWidth(g, fh) > it.r.right - 16) fh -= 1;
-                    if (flagsWidth(g, fh) > 0) flags(g, r2 + 10, it.r.top + rh * 0.6f, fh);
-                    statusLine(g, tx, it.r.top + rh * 0.6f + 30, tw, false, 0xff2a7a3a);
+                    while (fh > 5 && r2 + 10 + flagsWidth(g, fh) > it.r.right - 16) fh -= 0.5f;   // (always inside the card)
+                    if (flagsWidth(g, fh) > 0) flags(g, r2 + 10, ty, fh);
+                    statusLine(g, tx, tall ? it.r.top + 88 : ty + 30, tw, false, 0xff2a7a3a, tall ? 2 : 1);
                 }
                 y += rh + gap;
             }
@@ -2224,7 +2237,7 @@ public class LauncherActivity extends Activity {
                 if (fw > 0) flags(g, pane.centerX() - all / 2 + sw + 14, py + 192, 15);
                 py += 228;   // (air between the flags and the Play button's focus ring)
             } else {
-                tp.setTypeface(nunito); tp.setTextSize(17); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
+                tp.setTypeface(nunito); tp.setTextSize(17 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
                 @SuppressWarnings("deprecation")
                 StaticLayout l = new StaticLayout(getString(R.string.lib_empty), tp, (int) pane.width() - 60, Layout.Alignment.ALIGN_CENTER, 1.1f, 0, false);
                 canvas.save(); canvas.translate(pane.left + 30, py + 30); l.draw(canvas); canvas.restore();
@@ -2281,7 +2294,7 @@ public class LauncherActivity extends Activity {
                 p.setStyle(Paint.Style.FILL); p.setColor(0x50ffffff);
                 canvas.drawRoundRect(new RectF(right + 12, ty, right + 18, ty + th), 3, 3, p);
             }
-            tp.setTypeface(nunito); tp.setTextSize(14); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
+            tp.setTypeface(nunito); tp.setTextSize(14 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
             wrapped(getString(R.string.opt_hint), 660, 1000);
         }
 
@@ -2291,10 +2304,11 @@ public class LauncherActivity extends Activity {
             pill(it.r, f ? ACCENT : CREAM, f ? ACCENT_SH : CREAM_SH, 4, f);
             int col = f ? ACCENT_TEXT : BG;
             text(nunito, sz, col);
+            sz *= TS;   // (the sizes below are set on the paint directly)
             float pad = 24;
             if (it.check >= 0) {   // a switch on the right
                 p.setTextAlign(Paint.Align.LEFT);
-                drawFit(it.label, it.r.left + pad, it.r, it.r.width() - pad - 80 - 16);
+                drawLabel(it.label, it.r.left + pad, it.r, it.r.width() - pad - 80 - 16);
                 float sw = 54, sh = 28, sx = it.r.right - pad - sw, sy = it.r.centerY() - sh / 2;
                 tmp.set(sx, sy, sx + sw, sy + sh);
                 p.setColor(it.check == 1 ? (f ? ACCENT_TEXT : ACCENT) : (f ? 0x60ffffff : 0x30000000));
@@ -2304,13 +2318,13 @@ public class LauncherActivity extends Activity {
             } else if (it.opts != null) {   // the choices as chips, the chosen one filled
                 p.setTextAlign(Paint.Align.LEFT);
                 if (it.optR == null || it.optR.length != it.opts.length) it.optR = new RectF[it.opts.length];
-                float csz = Math.min(sz - 2, 19);
+                float csz = Math.min(sz - 2 * TS, 19 * TS);
                 p.setTextSize(csz);
                 float total = -8;
                 for (String o : it.opts) total += p.measureText(o) + 28 + 8;
                 float x = it.r.right - pad - total, ch = Math.min(36, it.r.height() - 12);
                 p.setTextSize(sz);
-                drawFit(it.label, it.r.left + pad, it.r, x - 16 - (it.r.left + pad));
+                drawLabel(it.label, it.r.left + pad, it.r, x - 16 - (it.r.left + pad));
                 p.setTextSize(csz);
                 for (int k = 0; k < it.opts.length; k++) {
                     float w = p.measureText(it.opts[k]) + 28;
@@ -2326,11 +2340,11 @@ public class LauncherActivity extends Activity {
                     x += w + 8;
                 }
             } else if (it.sub != null) {   // an action with its status on the right
-                p.setTextSize(Math.min(sz, 17)); p.setTextAlign(Paint.Align.RIGHT);
+                p.setTextSize(Math.min(sz, 17 * TS)); p.setTextAlign(Paint.Align.RIGHT);
                 float sw = Math.min(p.measureText(it.sub), 380);
                 drawFit(it.sub, it.r.right - pad, it.r, 380);
                 p.setTextSize(sz); p.setTextAlign(Paint.Align.LEFT);
-                drawFit(it.label, it.r.left + pad, it.r, it.r.width() - 2 * pad - sw - 20);
+                drawLabel(it.label, it.r.left + pad, it.r, it.r.width() - 2 * pad - sw - 20);
             } else if (it.value == null) {   // an action
                 drawFit(it.label, it.r.centerX(), it.r, it.r.width() - 2 * pad);
             } else {   // "◀ value ▶": a slot of a fixed width on the right, an arrow at each end, the value centred
@@ -2338,7 +2352,7 @@ public class LauncherActivity extends Activity {
                 it.v1 = it.r.right - pad;
                 it.v0 = it.v1 - Math.max(vw + 80, Math.min(300, it.r.width() * 0.36f));   // (the arrows do not move as the value changes)
                 p.setTextAlign(Paint.Align.LEFT);
-                drawFit(it.label, it.r.left + pad, it.r, it.v0 - 14 - (it.r.left + pad));
+                drawLabel(it.label, it.r.left + pad, it.r, it.v0 - 14 - (it.r.left + pad));
                 p.setTextAlign(Paint.Align.CENTER);
                 canvas.drawText(it.value, (it.v0 + it.v1) / 2, midBase(it.r), p);
                 arrow(it.v1 - 12, cy, 1);
@@ -2410,7 +2424,7 @@ public class LauncherActivity extends Activity {
                     }
                 }
             }
-            tp.setTypeface(nunito); tp.setTextSize(14); tp.setColor(SUB);
+            tp.setTypeface(nunito); tp.setTextSize(14 * TS); tp.setColor(SUB);
             tp.setTextAlign(Paint.Align.LEFT);
             wrapped(getString(R.string.pc_hint), 656);
         }
@@ -2517,7 +2531,7 @@ public class LauncherActivity extends Activity {
                 y += rowH;
             }
             canvas.restore();
-            tp.setTypeface(nunito); tp.setTextSize(14); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
+            tp.setTypeface(nunito); tp.setTextSize(14 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
             wrapped(padStatus != null ? padStatus : getString(R.string.pad_hint), 650);
             if (capture >= 0) {   // the waiting card over the list
                 String[] names = getResources().getStringArray(R.array.pad_names);
@@ -2533,6 +2547,38 @@ public class LauncherActivity extends Activity {
         }
 
         /** t wrapped (never cut) in a centred column 900 wide from top; returns its height */
+        /** t from x, its first line's top at top, wrapped to w in the body font at size (before TS) and at most
+         *  maxLines lines: a text that needs more is drawn smaller until it fits, never cut; returns its height */
+        float wrapLeft(String t, float x, float top, float w, float size, int color, int maxLines) {
+            tp.setTypeface(nunito); tp.setColor(color); tp.setTextAlign(Paint.Align.LEFT);
+            StaticLayout l = wrapFit(t, w, size * TS, maxLines, 0);
+            canvas.save(); canvas.translate(x, top); l.draw(canvas); canvas.restore();
+            return l.getHeight();
+        }
+        /** t in tp, wrapped to w, from size down until it takes at most maxLines lines (and maxH of height, 0 = any) */
+        StaticLayout wrapFit(String t, float w, float size, int maxLines, float maxH) {
+            String[] words = t.split("\\s+");
+            for (float sz = size; ; sz *= 0.94f) {
+                tp.setTextSize(sz);
+                boolean whole = true;   // (a word is never broken in two)
+                for (String wd : words) if (tp.measureText(wd) > w) whole = false;
+                if (!whole && sz >= 8) continue;
+                @SuppressWarnings("deprecation")
+                StaticLayout k = new StaticLayout(t, tp, (int) w, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0, false);
+                if ((k.getLineCount() <= maxLines && (maxH <= 0 || k.getHeight() <= maxH)) || sz < 8) return k;
+            }
+        }
+        /** a row's label from x, centred in r's height: on one line, or on two when one line would have to shrink
+         *  below 4/5 of its size (the current paint p gives font, size and colour) */
+        void drawLabel(String t, float x, RectF r, float maxW) {
+            if (maxW <= 0 || p.measureText(t) <= maxW * 1.25f) { drawFit(t, x, r, maxW); return; }
+            tp.setTypeface(p.getTypeface()); tp.setColor(p.getColor()); tp.setTextAlign(Paint.Align.LEFT);
+            StaticLayout l = wrapFit(t, maxW, p.getTextSize(), 2, r.height() - 4);
+            // (two lines only when they come out larger than the one shrunk line would)
+            if (l.getLineCount() < 2 || tp.getTextSize() < p.getTextSize() * maxW / p.measureText(t) * 1.15f) { drawFit(t, x, r, maxW); return; }
+            canvas.save(); canvas.translate(x, r.centerY() - l.getHeight() / 2f); l.draw(canvas); canvas.restore();
+        }
+
         float wrapped(String t, float top) { return wrapped(t, top, 900); }
         float wrapped(String t, float top, int width) {
             @SuppressWarnings("deprecation")
@@ -2588,7 +2634,7 @@ public class LauncherActivity extends Activity {
 
         /** the result of an import / a removal: a tinted box as tall as its wrapped text; returns its bottom */
         float resultBox(boolean ok, String msg, float top) {
-            tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(18); tp.setColor(Color.WHITE);
+            tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(18 * TS); tp.setColor(Color.WHITE);
             @SuppressWarnings("deprecation")
             StaticLayout l = new StaticLayout((ok ? "✓  " : "✗  ") + msg, tp, 680, Layout.Alignment.ALIGN_CENTER, 1.05f, 0, false);
             tmp.set(640 - 370, top, 640 + 370, top + Math.max(64, l.getHeight() + 28));
@@ -2607,12 +2653,12 @@ public class LauncherActivity extends Activity {
         void drawLog() {
             boolean crash = screen == CRASH;
             bigTitle(getString(crash ? R.string.crash_title : R.string.log_title), crash ? 44 : 50, 58);
-            tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(15); tp.setColor(SUB);
+            tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(15 * TS); tp.setColor(SUB);
             if (crash) wrapped(getString(R.string.crash_hint), 70);
             tmp.set(40, 110, 1240, 620);
             p.setStyle(Paint.Style.FILL); p.setColor(0xb0000000);
             canvas.drawRoundRect(tmp, 16, 16, p);
-            p.setTypeface(Typeface.MONOSPACE); p.setTextSize(11.5f); p.setTextAlign(Paint.Align.LEFT); p.setLetterSpacing(0);
+            p.setTypeface(Typeface.MONOSPACE); p.setTextSize(11.5f * TS); p.setTextAlign(Paint.Align.LEFT); p.setLetterSpacing(0);
             canvas.save();
             canvas.clipRect(tmp.left + 8, tmp.top + 4, tmp.right - 8, tmp.bottom - 4);
             if (logLines.isEmpty()) { p.setColor(Color.WHITE); canvas.drawText(getString(R.string.log_none), 56, 140, p); }
@@ -2647,7 +2693,7 @@ public class LauncherActivity extends Activity {
                 String nm = addName;
                 text(nunito, 19, Color.WHITE);
                 String t = nm != null ? getString(R.string.disc_adding, nm) : getString(R.string.lib_add_sub);
-                tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(19); tp.setColor(nm != null ? Color.WHITE : SUB);
+                tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(19 * TS); tp.setColor(nm != null ? Color.WHITE : SUB);
                 @SuppressWarnings("deprecation")
                 StaticLayout l = new StaticLayout(t, tp, 860, Layout.Alignment.ALIGN_CENTER, 1.05f, 0, false);
                 tmp.set(640 - 450, y, 640 + 450, y + Math.max(40, l.getHeight() + 14));
@@ -2666,18 +2712,18 @@ public class LauncherActivity extends Activity {
                 drawFit((ok ? "✓  " : "✗  ") + head, 640, tmp, tmp.width() - 30);
                 y = tmp.bottom + 10;
                 tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT);
-                tp.setTextSize(14); tp.setColor(0xd0ffffff);
+                tp.setTextSize(14 * TS); tp.setColor(0xd0ffffff);
                 if (g != null && dataReady()) y += wrapped(getString(R.string.disc_data, g.name == null || g.name.isEmpty() ? "?" : g.name, g.info == null ? "" : g.info), y, 1060) + 12;
                 else if (disc != null) y += wrapped(getString(R.string.disc_path, disc.getAbsolutePath()), y, 1060) + 12;
             }
             tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT);
-            tp.setTextSize(16); tp.setColor(SUB);
+            tp.setTextSize(16 * TS); tp.setColor(SUB);
             y += wrapped(getString(R.string.disc_howto), y, 1000) + 16;
             int ph = phase;
             if (ph != IDLE) { progressBar(ph, y + 6); y += 92; postInvalidateDelayed(100); }   // ~10 Hz while busy
             else if (result != 0 && importStatus != null) y = resultBox(result > 0, importStatus, y) + 14;
-            else if (importStatus != null) { tp.setColor(Color.WHITE); tp.setTextSize(18); y += wrapped(importStatus, y) + 14; }
-            if (confirmWipe) { tp.setColor(ACCENT); tp.setTextSize(18); y += wrapped(getString(R.string.disc_wipe_confirm), y) + 14; }
+            else if (importStatus != null) { tp.setColor(Color.WHITE); tp.setTextSize(18 * TS); y += wrapped(importStatus, y) + 14; }
+            if (confirmWipe) { tp.setColor(ACCENT); tp.setTextSize(18 * TS); y += wrapped(getString(R.string.disc_wipe_confirm), y) + 14; }
             // the buttons: from y (at least 384 as before), the spacing shrinks to fit above the bottom edge
             int n = items.size();
             float top = Math.max(y, n > 2 ? 384 : 400), bh = n > 2 ? 52 : 58, step = bh + 19;
