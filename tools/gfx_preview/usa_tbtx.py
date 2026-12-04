@@ -79,6 +79,8 @@ def build(out, LANG, data=None, patch=None):
         mp = b"".join(lp[r * LIST_STRIDE:r * LIST_STRIDE + 128] for r in range(256))
         M.pages = {1: mp}
         M.table, M.cleans = G.build(M.pages)
+        M.OWN_FIRST = {("tab", "i"), ("leaf", "r")}      # the English page's only copies lean or drag a neighbour
+        M.NUDGE = {}                                     # (tuned for the PAL disc's letters)
         mkey = gfx_es.page_key(mp, 128, 64, 0, 0, 0, 256, 16)
         for (font, slot), text in M.NEW[LANG].items():
             u, v, w, h = G.FONTS[font]["slots"][slot]

@@ -385,6 +385,8 @@ def build(pages):
                               "seeds": [[r[0] + x, r[1] + y] for x, y in sd]}
                         line["glyphs"].append(gl)
                         pick = PREFER.get((font, ch))
+                        if pick and pick[0] not in pages:      # a disc with fewer languages (USA): the first one found
+                            pick = None
                         src = {"file": n, "lang": LANG[n], "slot": slot, "index": gi}
                         if (pick is None and ch not in glyphs) or pick == (n, slot, gi):
                             glyphs[ch] = dict(src, **{k: gl[k] for k in ("u", "v", "w", "h", "baseline", "advance", "seeds")})

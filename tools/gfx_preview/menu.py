@@ -16,7 +16,9 @@ def init(data=None):
     table, cleans = G.build(pages)
 
 EXTRA = {"tab": E.TAB, "leaf": getattr(E, "LEAF", {})}
-MARKED = {"ż": ("z", ("##", "##")), "ź": ("z", E.ACUTE), "ś": ("s", E.ACUTE), "ó": ("o", E.ACUTE), "ä": ("a", E.DIAERESIS), "ö": ("o", E.DIAERESIS), "ü": ("u", E.DIAERESIS), "å": ("a", (".##.", "#..#", ".##."))}
+MARKED = {"ż": ("z", ("##", "##")), "ź": ("z", E.ACUTE), "ć": ("c", E.ACUTE), "ń": ("n", E.ACUTE), "ś": ("s", E.ACUTE), "ó": ("o", E.ACUTE), "ä": ("a", E.DIAERESIS), "ö": ("o", E.DIAERESIS), "ü": ("u", E.DIAERESIS), "å": ("a", (".##.", "#..#", ".##."))}
+
+OWN_FIRST = set()     # (font, letter): ours even when the disc has one (a disc with one language: its only copy is a bad cut)
 
 def glyph(font, ch):
     """({(dx, dy): index} relative to the pen and the baseline, advance) of a letter: the disc's, else ours"""
@@ -31,7 +33,7 @@ def glyph(font, ch):
         if font == "tab":
             for (x, y) in mark: tx.setdefault((x + 1, y + 1), f["edge"])
         return tx, adv
-    if g:
+    if g and (font, ch) not in OWN_FIRST:
         tx = G.glyph_texels(pages[g["file"]], font, g["slot"], g, cleans[(font, g["slot"])])
         return {(x - g["u"], y - g["baseline"]): t for (x, y), t in tx.items()}, g["advance"]
     if ch not in EXTRA[font]: return font_glyph(font, ch)

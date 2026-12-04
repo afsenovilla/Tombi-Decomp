@@ -422,7 +422,12 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   place), so `usa_tbtx.py` runs `menu.py`'s composer over it with the one English page (more letters drawn from the
   free font than on PAL: 4.6 % literal texels in Polish, 6.3 % in Armenian). Seen headless: the tabs and the three
   leaf buttons of the Item page in both languages; the list names there are still English. Nothing of this is committed as
-  a patch file or offered by a launcher yet.
+  a patch file or offered by a launcher yet. Polish letters redone after the user saw mixed stroke weights: the
+  composer's `PREFER` picks pointed at language pages the USA disc lacks, so those letters fell to the thin free font;
+  `subscreen_glyphs.build` now takes the first copy found when the preferred page is missing, the missing letters are
+  hand-drawn at the game's weight (`subscreen_extra_glyphs.py` TAB c o r d y i W, LEAF a c b r j), c-acute / n-acute
+  are built from c / n + acute (`menu.py` MARKED; this also changed PAL's `pl_test.tbtr`, rebuilt and seen), and
+  `usa_tbtx.py` sets `OWN_FIRST` / empties `NUDGE`.
 - **USA disc, testing languages: the sub-screens' message banks (2026-12-04).** `usa_text.py` applies a patch's
   `eventDescriptions` / `itemDescriptions` (PAL `SYSTEM/D0SPSUB.BIN`, `D0SPSUB3.BIN` -> USA `SYSTEM/DSPSUB.BIN`,
   `DSPSUB3.BIN`, `MENU_FILES`) with `subscreen_text.apply_descriptions`, in the banks' own room, and the `.tpatch`
