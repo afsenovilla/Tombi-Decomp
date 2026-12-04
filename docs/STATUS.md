@@ -467,6 +467,12 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   the save screen (SAVE word). The box is 9 px a line high (the line pitch; it was 8) plus 4 under a Yes / No line: the
   user found the choices of the Polish format question stuck to the frame. With tall letters (Armenian) 4 more under
   the text and 8 under a Yes / No line, for the same reason.
+- **Save list with tall letters: taller slot boxes (2026-12-04, PAL and USA).** The user found the Armenian place
+  names stuck to the slot's bottom edge (and to the icon above when raised), and asked for bigger boxes: with a font
+  of 8x16 cells the slot boxes and the selection frame are 4 px taller (`port_mc_grow`, fixes.txt: the box sprites
+  repeat their plain rows 24..27), the wallpaper part in front of the list's lower edge starts 4 px lower, the rows
+  stay 40 px apart. Seen headless in Armenian on both discs (three saves, first slot selected); the Polish USA list
+  is pixel-identical to before. Not seen: a card with more than three saves (scrolling), the save screen.
 - **USA disc, testing languages: in the launchers (2026-12-04).** `patches/pl_test_usa.tpatch` / `.tbtr` and
   `hy_test_usa.*` are committed (rebuild them when the translation JSON, `usa_text.py` or `usa_tbtx.py` change:
   docs/PORT.md "Testing languages"). PC launcher: a USA game's language box lists English and the testing languages

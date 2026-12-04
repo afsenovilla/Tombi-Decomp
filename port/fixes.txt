@@ -1118,7 +1118,7 @@ src/d0spsub2/func_800E7ECC_scus94236.c | D_8009C960g.f10 = D_8009C960g.f11; | { 
 # a fixed width; only the memCardDrawFileLocation call turns it on (messages, footer and the empty-slot label keep the
 # 8-px cells).  A flag glyph (drawn at x - 11 without advancing) keeps its place relative to the glyph before it.
 src/d0spsub2/memCardDrawFileLocation.c | memCardDrawString(5, 0); | { extern int port_mc_prop, port_mc_prop_on; port_mc_prop_on = port_mc_prop; memCardDrawString(5, 0); port_mc_prop_on = 0; }
-src/d0spsub2/memCardDrawString.c | void memCardDrawString(int pri, int mode) | extern int port_mc_prop_on, port_mc_last_x, port_mc_left; extern int port_mc_advance(int tpage, int clut, int u, int v, int w, int h, int c); void memCardDrawString(int pri, int mode)
+src/d0spsub2/memCardDrawString.c | void memCardDrawString(int pri, int mode) | extern int port_mc_grow; extern int port_mc_prop_on, port_mc_last_x, port_mc_left; extern int port_mc_advance(int tpage, int clut, int u, int v, int w, int h, int c); void memCardDrawString(int pri, int mode)
 src/d0spsub2/memCardDrawString.c | { int t = g.w; x += t; } | { int t = g.w; if (port_mc_prop_on) { port_mc_last_x = (short)x; t = port_mc_advance(MEMCARD_DRAW_PARAMS.w, MEMCARD_DRAW_PARAMS.attr, g.u, g.v, g.w, g.h, (short)c); s->x0 = x - port_mc_left; } x += t; }
 src/d0spsub2/memCardDrawString.c | s->x0 = x - 0xB; | s->x0 = port_mc_prop_on ? port_mc_last_x + 8 - 0xB : x - 0xB;
 #
@@ -1262,7 +1262,7 @@ src/d0spsub2/memCardDrawString.c |     str = MEMCARD_DRAW_PARAMS.str; |     { ex
 # h 16): in a message the letters stay at the line's y and the 8x8 glyphs sit 4 lower (one baseline); in the one-line
 # strings of the save list (mode 0) the letters sit 2 higher and the 8x8 glyphs 2 lower, inside the row.  A line is 15 down
 # instead of 9.
-src/d0spsub2/memCardDrawString.c |                 else s->y0 = y; |                 else s->y0 = ((Glyph *)((unsigned long)font + 0x20 * 5))->h != 16 ? y : g.h == 16 ? (mode ? y : y - 2) : (mode ? y + 4 : y + 2);
+src/d0spsub2/memCardDrawString.c |                 else s->y0 = y; |                 else s->y0 = ((Glyph *)((unsigned long)font + 0x20 * 5))->h != 16 ? y : g.h == 16 ? (mode ? y : y - 2 + port_mc_grow / 2) : (mode ? y + 4 : y + 2 + port_mc_grow / 2);
 src/d0spsub2/memCardDrawString.c |                 y += 9; |                 y += ((Glyph *)((unsigned long)font + 0x20 * 5))->h == 16 ? 15 : 9;
 src/d0spsub2/memCardDrawString.c |                 D_1F8003D6 += 8; |                 D_1F8003D6 += ((Glyph *)((unsigned long)font + 0x20 * 5))->h == 16 ? 14 : 8;
 # ... and the Yes / No highlight of the messages 7, 12 and 16 follows its line down (6 px a line) and is as tall as the letters.
@@ -1288,3 +1288,16 @@ src/o0ptsub0/func_800E8570_scus94236.c | void buttonConfigDrawText(unsigned int 
 src/o0ptsub0/func_800E8570_scus94236.c |     tp = GetTPage(0, 0, 0x200, 0); |     tp = GetTPage(0, 0, 0x200, 0); if (port_gfx_loc && port_tpatch_count) { port_ctl_text(sel, tp); optionsDrawLabelPal2(0x60, 0xB0, 0x14); optionsDrawLabelPal2(0x60, 0xC0, 0x16); optionsDrawLabelPal2(0x20, 0x48, 0x17); return; }
 # ... and the green box of the layout name is as wide as the patch's name (56 px in the USA code)
 src/o0ptsub0/buttonConfigDrawCursor.c | D_1F800000.w = 0x38; | { extern int port_gfx_loc, port_tpatch_count; extern int OPTIONS_STRINGS[]; extern char OPTIONS_FONT[]; extern short BUTTON_CONFIG_INDEX; extern int port_opt_name_box(const short *, const unsigned char *, int); D_1F800000.w = port_gfx_loc && port_tpatch_count && BUTTON_CONFIG_INDEX == 0 ? port_opt_name_box((const short *)OPTIONS_STRINGS[0x18], (const unsigned char *)OPTIONS_FONT, 0x38) : 0x38; }
+# The save list with a font of tall letters (8x16 cells: a pack of a testing language, Armenian): the place name did
+# not fit between the level line and the slot's bottom edge, so the slot boxes are 4 px taller (runtime/mcprop.c
+# port_mc_grow, set each frame by the list's draw function).  A box part (three sprites 32 high) is drawn as its rows
+# 0..27 and then its rows 24..31 below them (rows 24..27 are the plain inside); the selection frame (two sprites 48
+# high) the same way.  The rows stay 40 px apart.  On PAL the one-line strings sit half of it lower (memCardDrawString
+# rule above), in the middle of the room.
+src/d0spsub2/memCardDrawFileIcon.c |         p = NEXT_PRIM; |         { extern int port_mc_grow; if (port_mc_grow && S->h == 32) { SPRT *b = NEXT_PRIM; *b = *S; b->y0 += 24 + port_mc_grow; b->v0 += 24; b->h = 8; addPrim(CURRENT_OT + pri + 4, b); NEXT_PRIM++; S->h = 24 + port_mc_grow; } } p = NEXT_PRIM;
+src/d0spsub2/memCardDrawFileCursor.c |         p = NEXT_PRIM; |         { extern int port_mc_grow; if (port_mc_grow && S->h == 48) { SPRT *b = NEXT_PRIM; *b = *S; b->y0 += 24 + port_mc_grow; b->v0 += 24; b->h = 24; addPrim(CURRENT_OT + pri, b); NEXT_PRIM++; S->h = 24 + port_mc_grow; } } p = NEXT_PRIM;
+src/d0spsub2/func_800E9EF8_scus94236.c |     m = &MENU_STATE; |     m = &MENU_STATE; { extern int port_mc_grow; extern int MEMCARD_FOOTER_STRING; unsigned short *q = (unsigned short *)MEMCARD_FOOTER_STRING; port_mc_grow = 0; for (; (short)*q != -1; q++) if ((short)*q >= 0xC00) port_mc_grow = 4; }
+src/d0spsub2/memCardScreenDraw.c |     m = &MENU_STATE; |     m = &MENU_STATE; { extern int port_mc_grow; extern char MEMCARD_FONT[]; port_mc_grow = ((unsigned char *)MEMCARD_FONT)[0x20 * 5 + 3] == 16 ? 4 : 0; }
+# ... and the wallpaper part in front of the list's lower edge (the list scrolls under it: the parts at priority 0
+# below the top one, from y 184 on USA / 200 on PAL) starts that much lower, the part behind the list reaching down to it
+src/d0spsub2/memCardDrawBackground.c |         S->h = s->h; |         S->h = s->h; { extern int port_mc_grow; if (port_mc_grow) { if (s->pri == 0 && s->y > 0) { S->y0 += port_mc_grow; S->v0 += port_mc_grow; S->h -= port_mc_grow; } else if (s->pri != 0 && s->y + s->h > 150) S->h += port_mc_grow; } }

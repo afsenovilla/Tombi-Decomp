@@ -22,6 +22,7 @@ int port_mc_last_x;             /* start of the last advancing glyph's cell (a f
 int port_str_fit;               /* subScreenDrawString spreads a longer line over this many px (fixes.txt: popups) */
 int port_mc_box_dx;             /* the memory card message box moved right by this (fixes.txt: a wide title word) */
 int port_mc_left;               /* first opaque column of the glyph port_mc_advance measured (drawn that much left) */
+int port_mc_grow;               /* the save list's slot boxes are this much taller (fixes.txt: tall letters) */
 
 /* the last span measured per character code (key: where and how it was drawn) */
 static struct {
