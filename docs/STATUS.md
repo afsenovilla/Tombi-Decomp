@@ -453,6 +453,13 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   String 0 is drawn from a fixed x, so spaces go in front of a shorter line. The carousel's USA twins got PAL's
   --gfx-loc hooks (arrows follow the word, 12 px letters). Seen headless in pl and hy: the three menu words and the
   press-start line. Not done: the orange box PAL draws behind the letters was not looked at.
+- **USA disc, testing languages: the loading word, LOAD / SAVE and TRY AGAIN (2026-12-04).** The USA disc has
+  PAL's pictures under other names: the loading page `SYSTEM/A00030.000` is byte for byte PAL's `A00900.000`, HUD
+  `A00003.GAM` is PAL's `A10003.GAM`, and the memory card page is the first 768 texels of each row of
+  `SYSTEM/A00017.000` (512 bytes a row; the small font's page is its last quarter), same u / v and VRAM place as
+  PAL's `A00400.000`. So `usa_tbtx.py` feeds those to `newlangs.py` and the rects, keys and code hooks are PAL's
+  (the sources with the hooks are shared). Seen headless in pl and hy: the loading word and the card screen's LOAD
+  word. Not seen: SAVE, TRY AGAIN (same code path as PAL's).
 - **USA disc, testing languages: the controls screen (2026-12-04), done.** Its words are pictures on the USA disc
   (`BUTTON_CONFIG_SEL_SPRITES[6]` at 0x800EA2A4: the layout name or letter, then the four actions, told apart by
   their u: 144 Menu, 96 Attack, 48 Jump, 184 Special; the first of `BUTTON_CONFIG_SPRITES` is the title), so options

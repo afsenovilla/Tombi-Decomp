@@ -3,6 +3,8 @@ which reads the PAL disc.  The USA disc has one language, so nothing can be borr
 every letter comes from the disc's own English art, with the marks added.
 
 Done so far:
+  * the loading word, the memory card screen's LOAD / SAVE and TRY AGAIN (at the end, through newlangs.py);
+  * the title screen's and the options screens' own letters;
   * the lists' own letters (accented Polish ones, the Armenian alphabet), further down;
   * the Select screen's wooden tabs and leaf buttons (below);
   * the pause / Select menu letters: the strip of 8x16 cells at v 144 of the HUD page (SYSTEM/A00003.GAM at VRAM
@@ -392,6 +394,31 @@ def build(out, LANG, data=None, patch=None):
             rects.append((384, MT.USA_TITLE_V, tg, gfx_es.page_key(tp, 128, 384, 0, 0, 152, 256, 16)))
             if SHOW:
                 for r in tg: print("".join(".123456789abcdef"[v] for v in r)[:tw * len(cells)])
+
+    # ---- the loading word, the memory card screen's title words (LOAD / SAVE) and TRY AGAIN, as tools/gfx_preview/
+    # newlangs.py draws them for the PAL disc: the same rects, keys and code hooks.  The USA disc has the same pictures:
+    # the loading page is SYSTEM/A00030.000 (PAL's A00900.000), HUD page SYSTEM/A00003.GAM (PAL's A10003.GAM), and the
+    # memory card page is the first 768 texels of every row of SYSTEM/A00017.000 (512 bytes a row; PAL's A00400.000 is
+    # 384 bytes a row), at the same place in VRAM.
+    import newlangs as N
+    from gfx_es import cargando as C, cargar_guardar as CG
+    if LANG in N.LANGS:
+        card = rd("SYSTEM/A00017.000")
+        N.raw = rd("SYSTEM/A00030.000")
+        N.p4 = b"".join(card[r * 512:r * 512 + 384] for r in range(256))
+        N.gam = A.read_resource(HUD, data)
+        N.L = C._letters(N.raw)
+        N.TL = TA.cut_letters(N.px)
+        g = N.loading(N.LANGS[LANG]["loading"])
+        xs = [x for r in g for x, v in enumerate(r) if v]; ys = [y for y, r in enumerate(g) if any(r)]
+        x0, y0 = min(xs), min(ys); w = (max(xs) - x0 + 1 + 3) // 4 * 4; h = max(ys) - y0 + 1
+        rects.append((C.VRAM_X, C.VRAM_Y, [[r[x0 + x] if x0 + x < len(r) else 0 for x in range(w)] for r in g[y0:y0 + h]], C.key(N.raw)))
+        for _r in N.bands(LANG, *N.LANGS[LANG]["bands"]):
+            rects.append((_r[0], _r[1], N.rect_grid(_r), CG.key(N.p4)))
+        _g = N.painted(N.LANGS[LANG]["painted"], 200 if LANG == "pl" else 300)
+        _w = len(_g[0]); assert _w <= 116 and not any(any(r) for r in _g[32:])
+        _pad = (116 - _w) // 2
+        rects.append((TA.VRAM_X, TA.VRAM_Y, [[0] * _pad + r + [0] * (116 - _w - _pad) for r in _g[:32]], TA.key(N.gam)))
 
     b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
     for x, y, g, (kx, ky, kw, kh, kwords) in rects:
