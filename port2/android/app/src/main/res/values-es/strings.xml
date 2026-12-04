@@ -195,6 +195,8 @@
     <string name="rail_extras">Extras</string>
     <string name="rail_disc">Disco</string>
     <string name="rail_app">App</string>
+    <string name="cut_more">Más contenido recortado…</string>
+    <string name="cut_more_title">Más contenido recortado</string>
     <string name="page_extras">Extras</string>
     <string name="upd_new">Nueva versión %1$s: actualizar</string>
     <string name="upd_downloading">Descargando %1$s… %2$d%%</string>

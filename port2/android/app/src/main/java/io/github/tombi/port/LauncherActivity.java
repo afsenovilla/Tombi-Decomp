@@ -464,6 +464,7 @@ public class LauncherActivity extends Activity {
 
     // ---- cut content: one switch per item (port/fixes.txt, --cut-content=LIST; the PC launcher's CUT_ITEMS) ----
     static final String[] CUT_ITEMS = {"boatman", "letter", "board", "berries", "bubble", "titles", "funga"};
+    static final int[] CUT_MORE = {1, 2, 3, 4, 5};   // the items of the Extras page's section "More cut content"
     static final int[] CUT_LABELS = {R.string.cut_boatman, R.string.cut_letter, R.string.cut_board, R.string.cut_berries, R.string.cut_bubble, R.string.cut_titles, R.string.cut_funga};
     /** the items switched on; settings saved with the old single switch ("cut") meant every item */
     List<String> cutItems() {
@@ -1310,6 +1311,7 @@ public class LauncherActivity extends Activity {
         int pcEdit;
         final RectF[] pcSw = new RectF[PC_PALETTE.length];
         int screen = MAIN, focus = 0, page = PG_PLAY;
+        boolean extrasMore;   // the Extras page shows its section "More cut content"
         int[] lastFocus = new int[9];
         /* Scrolling list (only the pad-mapping list overflows now; the 1280x720 canvas is scaled to fit any screen,
          *  so Options needs none): listScroll/listMax in canvas units. Keys keep the focused row visible
@@ -1564,13 +1566,14 @@ public class LauncherActivity extends Activity {
         }
         int pageTitle(int pg) {
             switch (pg) {
-                case PG_IMAGE: return R.string.cat_image; case PG_PAD: return R.string.cat_pad; case PG_EXTRAS: return R.string.page_extras;
+                case PG_IMAGE: return R.string.cat_image; case PG_PAD: return R.string.cat_pad; case PG_EXTRAS: return extrasMore ? R.string.cut_more_title : R.string.page_extras;
                 case PG_DISC: return R.string.cat_disc; default: return R.string.cat_launchdbg;
             }
         }
         int railCount() { int n = 0; for (Item it : items) if (it.rail >= 0) n++; return n; }
         /** the rail: open a page, the focus on its first row */
         void openPage(int pg) {
+            if (pg != PG_EXTRAS) extrasMore = false;
             page = pg; confirmWipe = false;
             listScroll = 0; followFocus = true; scroller.forceFinished(true);
             build();
@@ -1646,7 +1649,23 @@ public class LauncherActivity extends Activity {
                 items.add(new Item(getString(R.string.opt_padmap), new Runnable() { public void run() { setScreen(PADMAP); } }));
             } else if (pg == PG_EXTRAS) {   // (PAL only: the rail hides it otherwise)
                 cutItems();
-                for (int k = 0; k < CUT_ITEMS.length; k++) items.add(toggle(CUT_LABELS[k], "cut_" + CUT_ITEMS[k]));
+                if (extrasMore) {   // the section "More cut content": the smaller items, and Back
+                    for (int k : CUT_MORE) items.add(toggle(CUT_LABELS[k], "cut_" + CUT_ITEMS[k]));
+                    items.add(new Item(getString(R.string.back), new Runnable() { public void run() { extrasMore = false; openPage(PG_EXTRAS); } }));
+                    return;
+                }
+                for (int k = 0; k < CUT_ITEMS.length; k++) {
+                    boolean more = false;
+                    for (int m : CUT_MORE) more |= m == k;
+                    if (!more) items.add(toggle(CUT_LABELS[k], "cut_" + CUT_ITEMS[k]));
+                }
+                {
+                    int on = 0;
+                    for (int k : CUT_MORE) if (flag("cut_" + CUT_ITEMS[k], false)) on++;
+                    Item mi = new Item(getString(R.string.cut_more), new Runnable() { public void run() { extrasMore = true; openPage(PG_EXTRAS); } });
+                    mi.sub = on + " / " + CUT_MORE.length;   // (how many of them are on)
+                    items.add(mi);
+                }
                 items.add(toggle(R.string.opt_wings, "wings"));
                 for (int w = 0; w < 2; w++) {
                     final int which = w;
@@ -1729,7 +1748,7 @@ public class LauncherActivity extends Activity {
                 case KeyEvent.KEYCODE_BUTTON_B: case KeyEvent.KEYCODE_BACK: case KeyEvent.KEYCODE_ESCAPE:
                     if (phase != IDLE) requestCancel();
                     else if (screen == CRASH || screen == LOG) closeLog();
-                    else if (screen == MAIN) { if (page == PG_PLAY) finish(); else openPage(PG_PLAY); }
+                    else if (screen == MAIN) { if (page == PG_PLAY) finish(); else if (extrasMore) { extrasMore = false; openPage(PG_EXTRAS); } else openPage(PG_PLAY); }
                     else if (screen == COLOR) setScreen(CUSTOM);
                     else setScreen(MAIN);
                     break;

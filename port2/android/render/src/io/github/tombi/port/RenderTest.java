@@ -340,6 +340,16 @@ public class RenderTest {
         draw(a);
         System.out.println("extras: after a drag of 200 down: scroll " + a.view.listScroll + " of " + a.view.listMax);
         shot(a, "taps_extras_drag");
+        // the section "More cut content": opened from its row, B returns to Extras
+        a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
+        draw(a);
+        for (int i = 0; i < a.view.items.size(); i++) if (a.getString(R.string.cut_more).equals(a.view.items.get(i).label)) a.view.focus = i;
+        a.view.key(android.view.KeyEvent.KEYCODE_BUTTON_A);
+        shot(a, "taps_extras_more");
+        System.out.println("extras more: " + a.view.extrasMore + ", rows " + (a.view.items.size() - a.view.railCount()));
+        a.view.key(android.view.KeyEvent.KEYCODE_BUTTON_B);
+        draw(a);
+        System.out.println("after B: more " + a.view.extrasMore + ", page " + a.view.page + ", rows " + (a.view.items.size() - a.view.railCount()));
         a.view.setScreen(LauncherActivity.LauncherView.CUSTOM); a.view.focus = 1;
         shot(a, "taps_custom");
         c.pause().stop().destroy();
