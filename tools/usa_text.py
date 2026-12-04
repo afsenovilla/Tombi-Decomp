@@ -40,7 +40,8 @@ USA_NAMES = {"Treasures of the Mansion?": "Treasures from the Mansion?", "The Gr
              "The Greatest Pout?": "The World's Greatest Pout?", "Familiar Looking Mansion": "A Familiar Looking Mansion",
              "When the Wind Dies...": "When the Wind Dies Down...", "Precious Treasure Chest?": "A Precious Treasure Chest?",
              "The Black Water": "Wonders of the Black Water"}
-MENU_FILES = {"SYSTEM/D0SPSUB.BIN": "SYSTEM/DSPSUB.BIN", "SYSTEM/D0SPSUB3.BIN": "SYSTEM/DSPSUB3.BIN"}
+MENU_FILES = {"SYSTEM/D0SPSUB.BIN": "SYSTEM/DSPSUB.BIN", "SYSTEM/D0SPSUB3.BIN": "SYSTEM/DSPSUB3.BIN",
+              "SYSTEM/D0SPSUB2.BIN": "SYSTEM/DSPSUB2.BIN"}
 Z8 = (("P", 0, 0), ("'", 1, 0), ("'", 1, -1), ("'", 1, -2), ("'", 1, -3), ("'", 1, -4), ("+", 3, 0))   # add_missing
 
 
@@ -330,6 +331,9 @@ def rebuild(fs, patch):
                 if names:
                     d = fn(d, names)
                     done += len(names)
+            if spec.get("messages") or spec.get("locations"):      # the memory card screen (SS.apply_card_usa)
+                d = SS.apply_card_usa(d, spec, SS.usa_small_chars(spec))
+                done += len(spec.get("messages") or {}) + len(spec.get("locations") or {})
             if spec.get("placeNames"):       # the warp popup's places: the small font (SS.apply_places_usa)
                 names = {o.rstrip("\n") if o.endswith("\n") else o: n[:-1] if n.endswith("\n") else n for o, n in spec["placeNames"].items()}
                 d = SS.apply_places_usa(d, {o: n for o, n in names.items() if o != n}, SS.usa_small_chars(spec))

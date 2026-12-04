@@ -444,6 +444,15 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   poked Charity Wings (`--poke 5200:8009C60C:1:2 --poke 5200:8009C50C:7:1`, Select, Cross x4) in pl and hy; PAL's same
   popup seen unchanged in both. Not done: the Status page's sprite words, the map page's names not looked at, the
   second-screen panel with these glyphs, the wide-line spreading of PAL's popup (port_str_fit) on the USA twin.
+- **USA disc, testing languages: the memory card screen (2026-12-04).** `SYSTEM/DSPSUB2.BIN`: the same small font
+  and encoding as the warp popup's; a table of 20 messages (PAL's first 20, same order) and one of 136 locations whose
+  132 distinct strings are PAL's 132 indices in address order. `subscreen_text.apply_card_usa` packs all touched
+  pools together (a text longer than its own pool fits); PAL's button glyphs {0xA8..0xAB} are 197..200. The page is at
+  VRAM (256,0) on that screen: the pack's cells again at (288,0). port/fixes.txt on the USA twins: own glyphs and the
+  tall line step in `subScreenDrawString_scus94236.c`, a footer wider than the screen broken before its second
+  button, and the message box sized from the text when a text patch is loaded (the disc's frames are fixed per
+  message; the user saw them too wide). Seen headless (pause, Load Game, Yes): the "no saves" message and the footer
+  in pl and hy. Not seen: the other messages, the save list's location names, the Yes / No boxes.
 - **USA disc, testing languages: the sub-screens' message banks (2026-12-04).** `usa_text.py` applies a patch's
   `eventDescriptions` / `itemDescriptions` (PAL `SYSTEM/D0SPSUB.BIN`, `D0SPSUB3.BIN` -> USA `SYSTEM/DSPSUB.BIN`,
   `DSPSUB3.BIN`, `MENU_FILES`) with `subscreen_text.apply_descriptions`, in the banks' own room, and the `.tpatch`

@@ -44,7 +44,7 @@ Edits (the "menus" section of a *.tombipatch.json, key "itemNames" under each of
 
   subscreen_text.py dump FILE.BIN      prints the strings
 """
-import struct, sys
+import re, struct, sys
 
 
 class SubscreenError(Exception):
@@ -83,12 +83,13 @@ USA_SMALL, USA_TALL = 0x800, 0xC00
 def usa_small_chars(spec):
     """{letter: USA glyph} of the small font's own letters: "cardChars" in the order of their PAL glyphs (letters that
     share one share a cell), then the other letters of "placeNames" the USA font lacks, by code point."""
-    base = USA_TALL if spec.get("popupFont") else USA_SMALL
+    base = USA_TALL if spec.get("popupFont") or spec.get("font") else USA_SMALL
     card = spec.get("cardChars") or {}
     cells = sorted(set(card.values()))
     chars = {c: base + cells.index(g) for c, g in card.items()}
     rest = set()
-    for text in (spec.get("placeNames") or {}).values():
+    for text in list((spec.get("placeNames") or {}).values()) + list((spec.get("messages") or {}).values()) + list((spec.get("locations") or {}).values()):
+        text = re.sub(r"\{(?:0x[0-9A-Fa-f]+|\d+)\}", "", text)
         rest.update(c for c in text if c != "\n" and c not in chars and not 32 <= ord(c) <= 122)
     for k, c in enumerate(sorted(rest)):
         chars[c] = base + len(cells) + k
@@ -127,6 +128,92 @@ def apply_places_usa(data, names, chars):
         for i in range(0, len(d) - len(old) + 1, 2):
             if d[i:i + len(old)] == old and (i < 2 or d[i - 2:i] in (b"\xff\xff", b"\0\0")) and len(new) <= len(old):
                 d[i:i + len(old)] = new + b"\xff\xff" * ((len(old) - len(new)) // 2)
+    return bytes(d)
+
+
+def apply_card_usa(data, spec, chars):
+    """The memory card screen of the USA disc (SYSTEM/DSPSUB2.BIN): "messages" {i: TEXT} (its table has PAL's first 20)
+    and "locations" {i: TEXT} (PAL's index i is the i-th distinct string of the table of 136, in address order), in the
+    small font; PAL's button glyphs {0xA8..0xAB} are 197..200 here; the pools repacked, pointers rewritten."""
+    import collections, re
+    global USA
+    d = bytearray(data)
+    nw = len(d) // 4
+    W = struct.unpack_from("<%dI" % nw, d)
+    starts = [o for o in range(4, len(d) - 2, 4) if d[o - 2:o] in (b"\xff\xff", b"\0\0") and 90 <= struct.unpack_from("<h", d, o)[0] <= 200]
+    c = collections.Counter(w - o for o in starts[::5] for w in set(W) if 0x80000000 <= w < 0x80200000)
+    if not c:
+        raise SubscreenError("overlay load address not found")
+    base = c.most_common(1)[0][0]
+    inside = lambda w: 0 <= w - base < len(d) and not (w - base) & 1
+    msg = next((i for i in range(nw - 22) if all(inside(W[i + k]) for k in range(20)) and W[i + 20] == 0 and W[i + 21] == 0
+                and all(W[i + k] < W[i + k + 1] for k in range(19))), None)
+    was, USA = USA, True
+    try:
+        loc = next((i for i in range(nw - 136) if all(inside(W[i + k]) for k in range(136)) and len(set(W[i:i + 136])) > 100
+                    and all(_is_str(d, w - base) for w in W[i:i + 136])), None)
+    finally:
+        USA = was
+    if msg is None or loc is None:
+        raise SubscreenError("memory card tables not found")
+    end = struct.pack("<2h", -3, -1)
+
+    def enc(text):
+        text = text[:-1] if text.endswith("\n") else text
+        out = b""
+        for part in re.split(r"(\{(?:0x[0-9A-Fa-f]+|\d+)\})", text):
+            if part.startswith("{") and part.endswith("}"):
+                g = int(part[1:-1], 0)
+                out += struct.pack("<h", g - 0xA8 + 197 if 0xA8 <= g <= 0xAB else g)
+            else:
+                out += usa_small_encode(part, chars)
+        return out + end
+    new = {}
+    for k, text in (spec.get("messages") or {}).items():
+        if int(k) < 20:
+            new[W[msg + int(k)] - base] = enc(text)
+    uniq = sorted(set(W[loc:loc + 136]))
+    for k, text in (spec.get("locations") or {}).items():
+        if int(k) < len(uniq):
+            new[uniq[int(k)] - base] = enc(text)
+    if not new:
+        return bytes(d)
+    # every pool of pointed strings that holds an edited one is room for all of them: the distinct strings, longest
+    # first, go to the first pool with room (identical ones shared), so a text longer than its own pool fits
+    was, USA = USA, True
+    try:
+        targets = sorted({w - base for w in W if inside(w) and _is_str(d, w - base)})
+    finally:
+        USA = was
+    bins, olds, i = [], [], 0
+    while i < len(targets):
+        j = i
+        while j + 1 < len(targets) and targets[j + 1] - _strend(d, targets[j]) <= 4:
+            j += 1
+        pool = targets[i:j + 1]
+        if any(o in new for o in pool):
+            nxt = targets[j + 1] if j + 1 < len(targets) else len(d)
+            bins.append([pool[0], _slack(d, _strend(d, pool[-1]), nxt) & ~3, pool[0]])
+            olds += pool
+        i = j + 1
+    body = {o: new.get(o, bytes(d[o:_strend(d, o)])) for o in olds}
+    where = {}
+    for b in sorted(set(body.values()), key=lambda b: (-len(b), b)):
+        for bn in bins:
+            at = (bn[2] + 3) & ~3
+            if at + len(b) <= bn[1]:
+                where[b] = at
+                bn[2] = at + len(b)
+                break
+        else:
+            raise SubscreenError("the memory card texts do not fit: %d bytes of room in %d pools" % (sum(bn[1] - bn[0] for bn in bins), len(bins)))
+    for start, stop, _ in bins:
+        d[start:stop] = bytes(stop - start)
+    for b, at in where.items():
+        d[at:at + len(b)] = b
+    for i, w in enumerate(W):
+        if w - base in body:
+            struct.pack_into("<I", d, 4 * i, base + where[body[w - base]])
     return bytes(d)
 
 
@@ -266,7 +353,7 @@ def _is_str(d, o):
         g = struct.unpack_from("<h", d, o)[0]
         if g == -1:
             return n > 1
-        if not (g == -3 or ((0 <= g <= 196 or g >= USA_NEW) and (n or g) if USA else 160 <= g < 340)):
+        if not (g == -3 or ((0 <= g <= 200 or g >= USA_NEW) and (n or g) if USA else 160 <= g < 340)):
             return False
         o += 2; n += 1
     return False
@@ -354,10 +441,10 @@ def decode_body(b):
     return "".join(_glyph_ch(x) for x in g if x != -1)
 
 
-def _repack(d, hits, new_body):
+def _repack(d, hits, new_body, base=None):
     """Repacks the pools of pointed strings around the offsets `hits` (new_body(offset, old body) -> body) and rewrites the
     pointers. A pool's room runs to the padding after its last string (the -1 / 0 words)."""
-    base = _base(bytes(d), hits[0])
+    base = _base(bytes(d), hits[0]) if base is None else base
     nw = len(d) // 4
     words = _words(d)
     targets = sorted({w - base for w in words if 0 <= w - base < len(d) and _is_str(d, w - base)})

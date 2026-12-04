@@ -215,6 +215,8 @@ def build(out, LANG, data=None, patch=None):
         for row in range(srows):
             sg += [sum((scells[row * 16 + k][r] for k in range(16)), []) for r in range(ch_h)]
         rects.append((160, 0, sg, gfx_es.page_key(fp, 128, 128, 0, 0, 0, 128, 16)))
+        # the same cells where the memory card screen loads the page (VRAM (256,0)); its spec's letters are the same
+        rects.append((288, 0, [list(r) for r in sg], gfx_es.page_key(fp, 128, 256, 0, 0, 0, 128, 16)))
         if SHOW:
             for r in sg: print("".join(".123456789abcdef"[v] for v in r))
 
