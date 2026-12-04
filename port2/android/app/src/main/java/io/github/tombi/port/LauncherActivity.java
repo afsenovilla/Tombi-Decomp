@@ -1288,6 +1288,7 @@ public class LauncherActivity extends Activity {
         Runnable act; Adjust adj;
         int check = -1;   // on/off option: 0/1, drawn as a tick box instead of a value
         int swatch = -1;  // a colour row (custom buttons): its RGB, drawn as a swatch next to the value
+        float gap;        // a page row: extra space above it
         float v0, v1;     // a "◀ value ▶" row: the x range of its value slot (the arrows at its two ends), set when drawn
         boolean actFirst; // A / tap runs act (open the editor); left / right still adjust
         int game = -1;    // the library: a game card (index in LauncherView.games)
@@ -1670,17 +1671,19 @@ public class LauncherActivity extends Activity {
                 items.add(toggle(R.string.opt_inflives, "inflives"));   // (named fields: every version, cheatArgs)
                 items.add(toggle(R.string.opt_infhealth, "infhealth"));
                 items.add(toggle(R.string.opt_nosaveheal, "nosaveheal"));
-                items.add(new Item(getString(R.string.tr_import), new Runnable() { public void run() { pickTranslation(); } }));
-                if (translationFile().isFile())
-                    items.add(new Item(getString(R.string.tr_remove), new Runnable() { public void run() {
-                        translationFile().delete(); status(getString(R.string.tr_removed)); setScreen(screen); } }));
-                {   // the last row: the section of the smaller cut-content items
+                {   // the section of the smaller cut-content items, after the switches
                     int on = 0;
                     for (int k : CUT_MORE) if (flag("cut_" + CUT_ITEMS[k], false)) on++;
                     Item mi = new Item(getString(R.string.cut_more), new Runnable() { public void run() { extrasMore = true; openPage(PG_EXTRAS); } });
                     mi.sub = on + " / " + CUT_MORE.length;   // (how many of them are on)
                     items.add(mi);
                 }
+                Item ti = new Item(getString(R.string.tr_import), new Runnable() { public void run() { pickTranslation(); } });
+                ti.gap = 18;   // (another matter than the switches above: a little apart, at the end)
+                items.add(ti);
+                if (translationFile().isFile())
+                    items.add(new Item(getString(R.string.tr_remove), new Runnable() { public void run() {
+                        translationFile().delete(); status(getString(R.string.tr_removed)); setScreen(screen); } }));
             } else if (pg == PG_DISC) {
                 items.add(new Item(getString(R.string.save_import), new Runnable() { public void run() { pickSaveImport(); } }));
                 items.add(new Item(getString(R.string.save_export), new Runnable() { public void run() { pickSaveExport(); } }));
@@ -2256,22 +2259,25 @@ public class LauncherActivity extends Activity {
             float top = 96, bottom = 650, rowH = 68, bh = rowH - 10;
             int fr = -1;
             for (int i = 0; i < rows.size(); i++) if (items.indexOf(rows.get(i)) == focus) fr = i;
-            listMax = Math.max(0, rows.size() * rowH - 10 - (bottom - top));
+            float[] ry = new float[rows.size() + 1];   // each row's y in the list (Item.gap: extra space above a row)
+            for (int i = 0; i < rows.size(); i++) { ry[i] = (i > 0 ? ry[i - 1] + rowH : 0) + rows.get(i).gap; }
+            float total = rows.isEmpty() ? 0 : ry[rows.size() - 1] + bh;
+            listMax = Math.max(0, total - (bottom - top));
             if (followFocus && fr >= 0)
-                listScroll = Math.max(fr * rowH - (bottom - top) + bh, Math.min(listScroll, fr * rowH));
+                listScroll = Math.max(ry[fr] - (bottom - top) + bh, Math.min(listScroll, ry[fr]));
             listScroll = Math.max(0, Math.min(listMax, listScroll));
             canvas.save();
             if (listMax > 0) canvas.clipRect(left - 20, top - 12, right + 20, bottom + 8);
             for (int i = 0; i < rows.size(); i++) {
                 Item it = rows.get(i);
-                float y = top + i * rowH - listScroll;
+                float y = top + ry[i] - listScroll;
                 it.r.set(left, y, right, y + bh);
                 if (y + bh < top - 12 || y > bottom + 8) { it.r.set(-1, -1, -1, -1); continue; }
                 row(it, items.indexOf(it) == focus, 22);
             }
             canvas.restore();
             if (listMax > 0) {   // a scroll bar at the right edge
-                float th = (bottom - top) * (bottom - top) / (rows.size() * rowH - 10), ty = top + (bottom - top - th) * listScroll / listMax;
+                float th = (bottom - top) * (bottom - top) / total, ty = top + (bottom - top - th) * listScroll / listMax;
                 p.setStyle(Paint.Style.FILL); p.setColor(0x50ffffff);
                 canvas.drawRoundRect(new RectF(right + 12, ty, right + 18, ty + th), 3, 3, p);
             }
