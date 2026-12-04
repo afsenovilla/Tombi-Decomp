@@ -35,6 +35,11 @@ BANKS = {136: "CFNT999B", 174: "MFNT000B", 118: "MFNT001B", 345: "MFNT010B", 461
 ENTRY = struct.Struct("<hBBIIIi")
 # a patch's "menus" file (PAL, English) -> the USA file with the same tables
 EXE = "SCUS_942.36"
+# list names the USA disc words differently: PAL's English name (the patches' key) -> the USA one
+USA_NAMES = {"Treasures of the Mansion?": "Treasures from the Mansion?", "The Greatest Smile!": "The World's Greatest Smile!",
+             "The Greatest Pout?": "The World's Greatest Pout?", "Familiar Looking Mansion": "A Familiar Looking Mansion",
+             "When the Wind Dies...": "When the Wind Dies Down...", "Precious Treasure Chest?": "A Precious Treasure Chest?",
+             "The Black Water": "Wonders of the Black Water"}
 MENU_FILES = {"SYSTEM/D0SPSUB.BIN": "SYSTEM/DSPSUB.BIN", "SYSTEM/D0SPSUB3.BIN": "SYSTEM/DSPSUB3.BIN"}
 Z8 = (("P", 0, 0), ("'", 1, 0), ("'", 1, -1), ("'", 1, -2), ("'", 1, -3), ("'", 1, -4), ("+", 3, 0))   # add_missing
 
@@ -312,8 +317,23 @@ def rebuild(fs, patch):
                 if spec.get(key):
                     d = SS.apply_descriptions(d, spec[key], n, pool)
                     done += len(spec[key])
+            # the lists' names (events, items): the same strings as PAL's English ones but for USA_NAMES, in the USA
+            # disc's own glyph encoding; the patch's own letters as the glyphs the port draws (SS.usa_chars)
+            SS.USA, SS.CHARS = True, SS.usa_chars(spec)
+            have = {t for _, t in SS.dump(d)}
+            for key, fn in (("eventNames", SS.apply_event_names), ("itemNames", SS.apply_names)):
+                names = {}
+                for old, name in (spec.get(key) or {}).items():
+                    old = USA_NAMES.get(old, old)
+                    if old in have and old != name:
+                        names[old] = name
+                if names:
+                    d = fn(d, names)
+                    done += len(names)
         except SS.SubscreenError as ex:
             raise SystemExit("%s: %s" % (rel, ex))
+        finally:
+            SS.USA, SS.CHARS = False, {}
         if d != data:
             plain[rel] = d
     # the pause / Select menu words (tools/pause_text.py): the lists of the executable, which is PAL's MAIN0 here.  The

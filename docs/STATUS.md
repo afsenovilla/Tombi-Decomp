@@ -428,6 +428,16 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   hand-drawn at the game's weight (`subscreen_extra_glyphs.py` TAB c o r d y i W, LEAF a c b r j), c-acute / n-acute
   are built from c / n + acute (`menu.py` MARKED; this also changed PAL's `pl_test.tbtr`, rebuilt and seen), and
   `usa_tbtx.py` sets `OWN_FIRST` / empties `NUDGE`.
+- **USA disc, testing languages: the lists' item and event names (2026-12-04).** The USA overlays keep the names as
+  on PAL but in their own glyph encoding (ASCII - 32 up to "?", ASCII - 33 from "A"; table of 201 five-byte records at
+  0x17ABC of `DSPSUB.BIN`, 0xE718 of `DSPSUB3.BIN`, 0x5A08 of `DSPSUB2.BIN`); the 8x16 list font sits in the Select page
+  (VRAM (64,0), v 152 / 168 / 184), which has no free cells and no accented letters. `subscreen_text.py` has a `USA`
+  mode (set by `usa_text.py`, which maps the patch's PAL English keys, `USA_NAMES` for the seven worded differently);
+  a patch's own letters are glyphs `USA_NEW` (0x400) + k (`usa_chars`), which the port draws from 8x16 cells at
+  (128,56) of the next page, between two draw modes (port/fixes.txt, `subScreenDrawString`), and `usa_tbtx.py` draws
+  those cells (Polish built from the font's letters, Armenian from the free font). Seen headless in pl and hy: item
+  list and event list. Not done: the place names of the warp popup and the map (small font), the Status page's sprite
+  words, the second-screen panel with these glyphs. PAL build rebuilt and its Select page seen unchanged.
 - **USA disc, testing languages: the sub-screens' message banks (2026-12-04).** `usa_text.py` applies a patch's
   `eventDescriptions` / `itemDescriptions` (PAL `SYSTEM/D0SPSUB.BIN`, `D0SPSUB3.BIN` -> USA `SYSTEM/DSPSUB.BIN`,
   `DSPSUB3.BIN`, `MENU_FILES`) with `subscreen_text.apply_descriptions`, in the banks' own room, and the `.tpatch`

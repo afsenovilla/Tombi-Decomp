@@ -3,6 +3,7 @@ which reads the PAL disc.  The USA disc has one language, so nothing can be borr
 every letter comes from the disc's own English art, with the marks added.
 
 Done so far:
+  * the lists' own letters (accented Polish ones, the Armenian alphabet), further down;
   * the Select screen's wooden tabs and leaf buttons (below);
   * the pause / Select menu letters: the strip of 8x16 cells at v 144 of the HUD page (SYSTEM/A00003.GAM at VRAM
     (256,256)), all 32 cells, in the order of the patch's "pauseStrip" (tools/pause_text.py apply_strip).  The letters
@@ -85,6 +86,66 @@ def build(out, LANG, data=None, patch=None):
         for (font, slot), text in M.NEW[LANG].items():
             u, v, w, h = G.FONTS[font]["slots"][slot]
             rects.append((64 + u // 4, v, [list(r) for r in M.compose(font, slot, 1, text)[0]], mkey))
+
+    # ---- the lists' own letters: the USA font (8x16 cells of the Select page, VRAM (64,0): v 152 marks and digits,
+    # 168 capitals, 184 small letters) has no accented letters and its page no free room, so the patch writes them as
+    # glyphs USA_NEW + k (tools/subscreen_text.py usa_chars) and the port draws cell k of the rows from (128,56), free
+    # room of the next page.  Polish: built from the font's letters; Armenian: drawn from the free system font.
+    import subscreen_text as SS
+    spec = json.load(open(patch, encoding="utf-8")).get("menus", {}).get("SYSTEM/D0SPSUB.BIN") or {}
+    new = sorted(SS.usa_chars(spec).items(), key=lambda cg: cg[1])
+    if new:
+        fp = b"".join(lp[r * LIST_STRIDE + 128:r * LIST_STRIDE + 256] for r in range(256))     # the page at (128,0)
+        base = lambda ch: letter(ch)
+        ACUTE = ([0, 0, 0, 0, 1, 3, 0, 0], [0, 0, 0, 1, 3, 0, 0, 0])
+        DOT = ([0, 0, 0, 1, 3, 0, 0, 0], [0, 0, 0, 1, 3, 0, 0, 0])
+
+        def marked(b, mark, small):
+            rows = [r for r in b if any(r)]; top = next(i for i, r in enumerate(b) if any(r))
+            o = [[0] * 8 for _ in range(16)]
+            if small:                                   # the mark over the letter, which keeps its height
+                for k, r in enumerate(mark): o[top - 3 + k] = list(r)
+                for k, r in enumerate(rows): o[top + k] = r
+            else:                                       # a capital: the mark on its first rows, the letter two rows shorter
+                n, m = len(rows), len(rows) - len(mark)
+                body = [rows[min(n - 1, (k * n + m // 2) // m)] for k in range(m)]
+                for k, r in enumerate(mark): o[top + k] = list(r)
+                for k, r in enumerate(body): o[top + len(mark) + k] = r
+            return o
+
+        def tail(b):                                    # the ogonek: two texels under the letter's right foot
+            o = [list(r) for r in b]; low = max(i for i, r in enumerate(o) if any(r))
+            foot = max(x for x in range(8) if o[low][x])
+            for k, (dx, v) in enumerate(((-1, 3), (0, 1))):
+                x = min(foot + dx + k, 7)
+                if low + 1 + k < 16: o[low + 1 + k][x - 1], o[low + 1 + k][x] = v, 1
+            return o
+
+        def stroke(b, small):                           # the l's slash
+            o = [list(r) for r in b]
+            for (x, y), v in ({(5, 6): 3, (4, 6): 1, (4, 7): 1, (2, 8): 1, (2, 9): 3} if small else
+                              {(4, 6): 3, (3, 6): 1, (3, 7): 1, (0, 8): 1, (0, 9): 3}).items(): o[y][x] = v
+            return o
+
+        BUILT = {"Ą": lambda: tail(base("A")), "ą": lambda: tail(base("a")), "Ę": lambda: tail(base("E")), "ę": lambda: tail(base("e")),
+                 "Ł": lambda: stroke(base("L"), 0), "ł": lambda: stroke(base("l"), 1),
+                 "Ż": lambda: marked(base("Z"), DOT, 0), "ż": lambda: marked(base("z"), DOT, 1)}
+        for cap, low in ("Ćć", "Ńń", "Śś", "Źź", "Óó"):
+            BUILT[cap] = (lambda c=cap: marked(base("CNSZO"["ĆŃŚŹÓ".index(c)]), ACUTE, 0))
+            BUILT[low] = (lambda c=low: marked(base("cnszo"["ćńśźó".index(c)]), ACUTE, 1))
+        cells = []
+        for ch, g in new:
+            if ch in BUILT: cells.append(BUILT[ch]())
+            elif 0x0531 <= ord(ch) <= 0x058F: cells.append(drawn(ch))
+            else: raise ValueError("list font: no way to draw %r" % ch)
+        nrows = (len(cells) + 31) // 32
+        cells += [[[0] * 8 for _ in range(16)]] * (nrows * 32 - len(cells))
+        lg = []
+        for row in range(nrows):
+            lg += [sum((cells[row * 32 + k][r] for k in range(32)), []) for r in range(16)]
+        rects.append((128, 56, lg, gfx_es.page_key(fp, 128, 128, 0, 0, 0, 128, 16)))
+        if SHOW:
+            for r in lg: print("".join(".123456789abcdef"[v] for v in r)[:8 * min(len(new), 32)])
 
     b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
     for x, y, g, (kx, ky, kw, kh, kwords) in rects:

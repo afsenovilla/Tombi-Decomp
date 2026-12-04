@@ -55,7 +55,33 @@ EXTRA = {"\u00a1": 332, "\u00aa": 333, "\u00bf": 337}      # ¡ ª ¿
 EXTRA_CH = {g: c for c, g in EXTRA.items()}
 
 
+USA = False    # the USA disc (Tomba!, SYSTEM/DSPSUB*.BIN): one English font, glyph = ASCII - 32 up to "?", ASCII - 33 from "A"
+               # (no "@"), so 0 is the space as well as the padding; set by tools/usa_text.py while it applies a patch
+USA_NEW = 0x400   # a patch's own letters there: glyph USA_NEW + k, cell k of the rows the port draws from v 56 of the page
+
+
+def usa_chars(spec):
+    """The USA glyphs of the letters a file's spec writes that the USA font lacks: USA_NEW + k, first the "listChars"
+    letters in the order of their PAL glyph ids, then every other letter of the names (PAL's font has the accented
+    Latin letters, the USA one does not) by code point.  tools/gfx_preview/usa_tbtx.py draws the cells in this order."""
+    chars = [c for c, g in sorted((spec.get("listChars") or {}).items(), key=lambda cg: (cg[1], cg[0]))]
+    rest = set()
+    for key in ("eventNames", "itemNames", "statusLabels"):
+        for text in (spec.get(key) or {}).values():
+            rest.update(c for c in text if c != "\n" and not (32 <= ord(c) < 64 or 65 <= ord(c) <= 123))
+    chars += sorted(rest - set(chars))
+    return {c: USA_NEW + k for k, c in enumerate(chars)}
+
+
+def _glyph_ok(x):
+    return 0 <= x <= 90 or x >= USA_NEW
+
+
 def _glyph_ch(x):
+    if USA:
+        if x >= USA_NEW:
+            return next((c for c, g in CHARS.items() if g == x), "?")
+        return "\n" if x == -3 else chr(x + 32) if x < 32 else chr(x + 33)
     return "\n" if x == -3 else EXTRA_CH[x] if x in EXTRA_CH else chr(x - 140) if x < 267 else chr(x - 74)   # 267: Á (not DEL)
 
 
@@ -98,6 +124,13 @@ def encode(text):
             out.append(-3)  # in-string line break
         elif c in CHARS:
             out.append(CHARS[c])
+        elif USA:
+            if 32 <= o < 64:
+                out.append(o - 32)
+            elif 65 <= o <= 123:
+                out.append(o - 33)
+            else:
+                raise SubscreenError("character %r not in the USA disc's list font" % c)
         elif c in EXTRA:
             out.append(EXTRA[c])
         elif 32 <= o < 0x80:
@@ -176,7 +209,7 @@ def _is_str(d, o):
         g = struct.unpack_from("<h", d, o)[0]
         if g == -1:
             return n > 1
-        if not (g == -3 or 160 <= g < 340):
+        if not (g == -3 or (_glyph_ok(g) and (n or g) if USA else 160 <= g < 340)):
             return False
         o += 2; n += 1
     return False
@@ -529,14 +562,14 @@ def dump(data):
     h = array.array("h", bytes(data[:2 * n]))
     if sys.byteorder != "little":
         h.byteswap()
-    ok = [172 <= x <= 329 or x in EXTRA_CH for x in h]
+    ok = [_glyph_ok(x) for x in h] if USA else [172 <= x <= 329 or x in EXTRA_CH for x in h]
     nxt_bad = [n] * (n + 1)
     for i in range(n - 1, -1, -1):
         nxt_bad[i] = nxt_bad[i + 1] if ok[i] else i
     ends = [i for i in range(n - 1) if h[i] == -3 and h[i + 1] == -1]
     s, i = [], 0
     while i < n:
-        if ok[i]:
+        if ok[i] and not (USA and h[i] == 0):          # (USA: a string never starts with a space; 0 is padding too)
             k = bisect.bisect_left(ends, i)
             if k == len(ends):
                 break
