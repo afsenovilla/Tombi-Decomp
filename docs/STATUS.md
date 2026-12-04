@@ -407,6 +407,14 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   exe's strip), the Select screen's tabs and leaf buttons (graphics), the list names (USA list strings are s16 glyphs
   = ASCII - 33, not PAL's latin-1 + 140, and the USA font page has no accented cells: `apply_names` /
   `apply_event_names` / `apply_places` fail on the USA files as they are), memory card, options, loading word.
+  USA files of the pages the graphics pack redraws (found by content, 2026-12-04; PAL -> USA): HUD page with the
+  pause strip `SYSTEM/A10003.GAM` -> `A00003.GAM` (same texels); loading word `A00900.000` -> `A00030.000` (same);
+  options labels font `A00804.000` -> `A00029A.000` (same page, most bands identical); Select page `A10301.000` and
+  list font page `A00401.000` -> both inside `A00014.000` (rows of 384 bytes: three pages side by side), `A00021.000`
+  (256 a row) and `A00023.000` (128 a row, two pages one over the other): the Select page's rows are at the same v,
+  the list font's rows are 48 lower in PAL (PAL v 64 capitals = USA v 16 of the second page; some rows 8 texels to
+  the right), and the USA page has no accented rows. The title screen font `A00204.000` has no USA twin by content.
+  Where each USA screen uploads these pages, and the USA glyph tables, are not looked up yet.
 - **USA disc, testing languages: event titles too (2026-12-04).** `usa_text.py` now writes the CFNT999B bank with the
   layout tail of the free-form titles, and the USA `spawnEventTitle` got the PAL `#ifdef PORT2` block through
   `port/fixes.txt` (tiles from `port_title_layout`, which reads the USA banner tables `D_800774F8` / `D_80077508`).
