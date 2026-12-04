@@ -402,6 +402,11 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
     count and control-code skeleton (D003 = MFNT000B, D303 = MFNT001B, AREA01/A008 = MFNT010B ... AREA19/D208 =
     MFNT190B; the 24 px title bank, in 21 files, = CFNT999B), and the two banks of `SYSTEM/DSPSUB.BIN` (205 and 200
     entries) are the sub-screens' description banks.
+  - `tools/usa_text.py` (first stage, dev side): `list` / `dump` read the 48 banks of 28 area files; `build USA_FS
+    PATCH.json OUT` encodes a patch's edits into the USA banks, splices them, fixes the load-list sizes and repacks the
+    containers. It stops today on missing glyphs: the USA disc is English only, so the Polish patch has no 'ó' to
+    borrow (2004 dialogues; PAL takes it from the Spanish / Portuguese files) and the Armenian one no '-' at one height
+    (215). Next: synthesise those from USA glyphs (`wfm_py.GlyphPool._synth*`), then the rest of the plan.
   - Plan: (1) a USA source for `text_core.Project` (each bank as a pseudo WFM file under its PAL twin's name) and the
     encoder run on it; (2) `.tpatch` sources / outputs that are GAM sections (the C side unpacks, and writes a stored,
     all-literal GAM), the load-list sizes and the file table in `SCUS_942.36`; (3) `--text-patch` enabled in the USA
