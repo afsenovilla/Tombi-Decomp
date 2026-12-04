@@ -7,12 +7,13 @@ persisted choice.  Separate from the game languages of the text editor (those ar
   i18n.tr("key", 5)                                                   # -> "text 5" (current language; falls back to en, es, then the key)
   i18n.selector(parent, on_change)                                    # tk combobox "Idioma / Language" -> sets, saves and calls on_change()
 
-Languages: es, en, fr, de, it, nl, pt, sv, da.  Default = saved choice, else the system UI language, else English.  The choice is stored in
+Languages: es, en, fr, de, it, nl, pt, sv, da, pl, hy (the last two: the port launcher and the save editor; the other
+tools fall back to English).  Default = saved choice, else the system UI language, else English.  The choice is stored in
 %APPDATA%/TombiTools/settings.json (Windows) or ~/.config/TombiTools/settings.json."""
 import json, locale, os, sys
 
 LANGS = {"es": "Español", "en": "English", "fr": "Français", "de": "Deutsch", "it": "Italiano", "nl": "Nederlands", "pt": "Português",
-         "sv": "Svenska", "da": "Dansk"}
+         "sv": "Svenska", "da": "Dansk", "pl": "Polski", "hy": "Հայերեն"}
 CAT = {k: {} for k in LANGS}
 _cur = "en"
 

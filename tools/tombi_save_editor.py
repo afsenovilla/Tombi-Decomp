@@ -134,7 +134,7 @@ FIELD_HINTS = {
 # the seven other languages of the PC launcher (tools/i18n.py) live in tombi_save_editor_lang.py; a missing key = English
 import tombi_save_editor_lang as _LANG  # noqa: E402
 LANG_NAMES = {"en": "English", "es": "Español", "fr": "Français", "de": "Deutsch", "it": "Italiano", "nl": "Nederlands",
-              "pt": "Português", "sv": "Svenska", "da": "Dansk"}
+              "pt": "Português", "sv": "Svenska", "da": "Dansk", "pl": "Polski", "hy": "Հայերեն"}
 NAMES_LANG = {"en": "B", "es": "S", "fr": "F", "de": "G", "it": "I", "nl": "H", "pt": "P", "sv": "W", "da": "D"}
 for _tab, _extra in ((UI, _LANG.UI), (FIELD_LABELS, _LANG.FIELD_LABELS), (FIELD_HINTS, _LANG.FIELD_HINTS)):
     for _code in LANG_NAMES:
