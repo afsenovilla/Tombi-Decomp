@@ -416,7 +416,12 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   `func_8004F5A4_scus94236.c` (the glyph's place from its code, the box and the highlight bar follow the words).
   Seen headless on the USA build with `--text-patch`, `--gfx-recipe` and `--gfx-loc`: Start and Select popups in
   Polish and Armenian; PAL unchanged (its recipe still runs, its popup words still load). Not done: the port's own
-  4th Start entry on USA (not offered there), the Yes / No boxes were not looked at. Nothing of this is committed as
+  4th Start entry on USA (not offered there), the Yes / No boxes were not looked at. The Select screen's wooden tabs
+  and leaf buttons came next (same day): the screen's page is the first 256 texels of every row of
+  `SYSTEM/A00014.000` (a 1024 x 256 sheet; that part equals PAL's English `A10301.000` and sits at the same VRAM
+  place), so `usa_tbtx.py` runs `menu.py`'s composer over it with the one English page (more letters drawn from the
+  free font than on PAL: 4.6 % literal texels in Polish, 6.3 % in Armenian). Seen headless: the tabs and the three
+  leaf buttons of the Item page in both languages; the list names there are still English. Nothing of this is committed as
   a patch file or offered by a launcher yet.
 - **USA disc, testing languages: the sub-screens' message banks (2026-12-04).** `usa_text.py` applies a patch's
   `eventDescriptions` / `itemDescriptions` (PAL `SYSTEM/D0SPSUB.BIN`, `D0SPSUB3.BIN` -> USA `SYSTEM/DSPSUB.BIN`,

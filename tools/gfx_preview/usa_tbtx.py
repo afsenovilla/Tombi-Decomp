@@ -3,6 +3,7 @@ which reads the PAL disc.  The USA disc has one language, so nothing can be borr
 every letter comes from the disc's own English art, with the marks added.
 
 Done so far:
+  * the Select screen's wooden tabs and leaf buttons (below);
   * the pause / Select menu letters: the strip of 8x16 cells at v 144 of the HUD page (SYSTEM/A00003.GAM at VRAM
     (256,256)), all 32 cells, in the order of the patch's "pauseStrip" (tools/pause_text.py apply_strip).  The letters
     are those of the sub-screens' list font, which is drawn with the same strokes (SYSTEM/A00014.000: 512 bytes a row,
@@ -68,6 +69,20 @@ def build(out, LANG, data=None, patch=None):
         rects.append((256, 400, grid, TA.key(A.read_resource(HUD, data))))
         if SHOW:
             for r in grid: print("".join(".123456789abcdef"[v] for v in r)[:8 * len(strip)])
+
+    # ---- the Select screen's wooden tabs and leaf buttons (pictures, not text): the screen's page is the first 256
+    # texels of every row of the list font's file, the same texels as PAL's English SYSTEM/A10301.000, at the same place
+    # in VRAM (64,0).  menu.py's composer rewrites each label in its own rect with the words of its NEW table; with one
+    # language on the disc it finds fewer letters there and draws the rest from the free font.
+    import menu as M, subscreen_glyphs as G
+    if LANG in M.NEW:
+        mp = b"".join(lp[r * LIST_STRIDE:r * LIST_STRIDE + 128] for r in range(256))
+        M.pages = {1: mp}
+        M.table, M.cleans = G.build(M.pages)
+        mkey = gfx_es.page_key(mp, 128, 64, 0, 0, 0, 256, 16)
+        for (font, slot), text in M.NEW[LANG].items():
+            u, v, w, h = G.FONTS[font]["slots"][slot]
+            rects.append((64 + u // 4, v, [list(r) for r in M.compose(font, slot, 1, text)[0]], mkey))
 
     b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
     for x, y, g, (kx, ky, kw, kh, kwords) in rects:
