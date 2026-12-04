@@ -2199,7 +2199,7 @@ public class LauncherActivity extends Activity {
                 p.setTextAlign(Paint.Align.LEFT);
                 canvas.drawText(g.serial, pane.centerX() - all / 2, py + 197, p);
                 if (fw > 0) flags(g, pane.centerX() - all / 2 + sw + 14, py + 192, 15);
-                py += 214;
+                py += 228;   // (air between the flags and the Play button's focus ring)
             } else {
                 tp.setTypeface(nunito); tp.setTextSize(17); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
                 @SuppressWarnings("deprecation")
