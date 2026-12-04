@@ -403,12 +403,16 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
     MFNT190B; the 24 px title bank, in 21 files, = CFNT999B), and the two banks of `SYSTEM/DSPSUB.BIN` (205 and 200
     entries) are the sub-screens' description banks.
   - `tools/usa_text.py` (first stage, dev side): `list` / `dump` read the 48 banks of 28 area files; `build USA_FS
-    PATCH.json OUT` encodes a patch's edits into the USA banks, splices them, fixes the load-list sizes and repacks the
-    containers. It stops today on missing glyphs: the USA disc is English only, so the Polish patch has no 'ó' to
-    borrow (2004 dialogues; PAL takes it from the Spanish / Portuguese files) and the Armenian one no '-' at one height
-    (215). Next: synthesise those from USA glyphs (`wfm_py.GlyphPool._synth*`), then the rest of the plan.
-  - Plan: (1) a USA source for `text_core.Project` (each bank as a pseudo WFM file under its PAL twin's name) and the
-    encoder run on it; (2) `.tpatch` sources / outputs that are GAM sections (the C side unpacks, and writes a stored,
+    PATCH.json OUT` encodes a patch's edits into the USA dialogue banks, splices them, fixes the load-list sizes and
+    repacks the containers. Both testing patches build (7115 dialogues in 27 banks each, every new bank reads back
+    from the written containers; the 24 px title bank is skipped). A bank's size comes from the load list (its header
+    has no end, and a last dialogue without a terminator makes a longer slice decode too). The USA disc is English
+    only, so the letters PAL borrows from its other languages are built from USA glyph rows as the PAL disc draws them
+    (`add_missing`, compared bitmap by bitmap with PAL: identical): o-acute 16 px (the 'o' plus row 4 of 'd' moved 2
+    and 3 px left), o-acute 8 px (the 'o' one row lower; its two accent rows exist in no USA glyph, so those six
+    pixels are written in the code, with the user's go-ahead "replicate it with code"), the 8 px '-' (the bar of '+')
+    and the 8 px 'Z' (rows of 'P', the apostrophe and '+'). Nothing of this has run in the game yet.
+  - Plan, what is left: (2) `.tpatch` sources / outputs that are GAM sections (the C side unpacks, and writes a stored,
     all-literal GAM), the load-list sizes and the file table in `SCUS_942.36`; (3) `--text-patch` enabled in the USA
     build, dialogue first; (4) then the rest, each a PAL-offset tool today: event titles, sub-screen lists and
     descriptions (DSPSUB), memory card and options screens, the pause strip, the graphics recipe (`.tbtr`), and the
