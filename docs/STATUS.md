@@ -306,6 +306,8 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
+v0.8.8 (2026-12-04, release requested by the user; see notes/releases/0.8.8.md): the fog movie flicker fix with `--fps unlimited`, the testing languages' Start menu entry that leaves the game (`pauseQuit`), the Android in-app updater (first usable when updating from 0.8.8 to a later version; untested on a device).
+
 v0.8.7 (2026-12-04, built from master 6a62c50, published): the Polish dub of the intro movie (`--movie-audio`), the Armenian music fix (`cd_keep_seq`),
 the item popup's box fitted to its text in the testing languages and the reworded Armenian notice; notes in
 `notes/releases/0.8.7.md`. Windows exe and Android APK runs of the head green before the release. Checked on PC only;
