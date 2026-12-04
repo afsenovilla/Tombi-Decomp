@@ -453,13 +453,20 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   String 0 is drawn from a fixed x, so spaces go in front of a shorter line. The carousel's USA twins got PAL's
   --gfx-loc hooks (arrows follow the word, 12 px letters). Seen headless in pl and hy: the three menu words and the
   press-start line. Not done: the orange box PAL draws behind the letters was not looked at.
+- **USA disc, testing languages: the controls screen (2026-12-04), done.** Its words are pictures on the USA disc
+  (`BUTTON_CONFIG_SEL_SPRITES[6]` at 0x800EA2A4: the layout name or letter, then the four actions, told apart by
+  their u: 144 Menu, 96 Attack, 48 Jump, 184 Special; the first of `BUTTON_CONFIG_SPRITES` is the title), so options
+  strings 5 and 0x18..0x1C never showed. Under `--gfx-loc` with a text patch the USA twin
+  (`func_800E8570_scus94236.c`, port/fixes.txt) draws those strings with the font, as PAL's code does; a box grows
+  to its word in 8 px slices (left box to the left, right ones clamped to x 320, covered connector pieces left out)
+  and the green name box follows the name (`port_opt_name_box`). Seen headless in pl and hy, patterns Standard and
+  B; the English screen is untouched (no text patch).
 - **USA disc, testing languages: the options screens (2026-12-04), done.**
   `menu_text.apply_usa` (called by `usa_text.py`): the patch's PAL "options" texts ({96 + k} / {264 + k} are the
   letters of `USA_TOKENS`), own letters on the records no string uses (`usa_plan`), cells drawn by `usa_tbtx.py` at
   (576,144) (big) and (162,104) (small; 8x16 for Armenian), "cursorRects" 16 px higher. A record byte 0x80 must be
   avoided: the port takes an aligned 0x80xxxxxx word of the overlay's data for a pointer (v 128 broke two letters).
-  Seen headless: the first options page in pl and hy; PAL's still builds and renders. Not seen: screen adjust,
-  controls page.
+  Seen headless: the options page and screen adjust in pl and hy; PAL's still builds and renders.
 - **USA disc, testing languages: options and title screens, facts found (2026-12-04).**
   `SYSTEM/OPTSUB00.BIN` loads at 0x800E7388 (as the DSPSUB files). TITLE_STRINGS[5] at file 0x2908, OPTIONS_STRINGS[45]
   at 0x2980 (same order as PAL's; PAL's `TS_TO_OPTIONS` 0x30 is 0x78 here, so `menu_text.Layout` does not find them).
