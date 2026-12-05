@@ -39,7 +39,8 @@ is the reference for each feature (it is long: search it).
   sha1 OK) before the generator accepts it; `PORT_STALE_FULL=warn` only skips the check (for a quick try).
 - Merges from master can add runtime files: a link error like `undefined reference to port_ws_floor3d_blocks` means
   "re-run cmake".
-- The device build: `PORT_STALE_FULL=warn python3 port2/wasm/build.py -j 8` (~5 min) gives `build/wasm/tombi2w`, the
+- The device build: `PORT_STALE_FULL=warn python3 port2/wasm/build.py -j 8` (4 min on 2026-12-05, PAL and
+  USA alike, for a rebuild after one changed shim file) gives `build/wasm/tombi2w`, the
   same 64-bit code as the Android arm64 library, with the same command line as `build/port2/tombi2`. Run the same
   headless test on both when a change touches game logic.
 - Code of `port2/shims/` and `port2/runtime/` is also compiled into the wasm module (wasm32-wasi), where a POSIX call
@@ -112,8 +113,9 @@ the floor), make the numbered picture sheet, let the user decide. Details and th
   runs of the master head to be `success`; (3) check master did not move since (another agent may push); (4) trigger
   the release; (5) update "Last release" in docs/STATUS.md. Release title is "Tombi port X.Y.Z" (the workflow sets it).
 - Timing: never quote a duration to the user from memory; read the last runs (`run_started_at` / `updated_at` of the
-  Actions API) and give those. Measured 2026-12-04 with a warm cache: Android APK 6.5 to 12 min. Windows/Linux exe ~8
-  min; Android APK ~22 min only when cold. The game sources were never ccache hits until
+  Actions API) and give those. Measured over the successful runs of 2026-12-04 (warm caches): Windows exe 1.5 to 9 min,
+  Android APK 6.5 to 12 min, Nintendo 3DS 11 to 17 min. The old "Android APK ~22 min" was a cold-cache run of
+  November and is not what a normal push takes. The game sources were never ccache hits until
   2026-11-16 (their `#line 1 "src/..."` was resolved from the build directory and failed; `port2/CMakeLists.txt` now
   links `src` into the build directory). The APK job saves its ccache even when cancelled; later runs should be
   much faster once the cache is warm.

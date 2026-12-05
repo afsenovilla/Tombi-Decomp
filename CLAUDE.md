@@ -8,7 +8,7 @@ before the first task.
 **First thing in a new cloud session:** run `bash tools/session_bootstrap.sh`, without being asked. It installs the
 packages and the PS1 toolchain, downloads the PAL disc from the `GAME_FILES_URL` environment variable, extracts `game/`
 and `data/`, builds the matching build, `build/port2/tombi2` and the Android arm64 code for the PC
-(`build/wasm/tombi2w`), and runs a smoke test (about 10 minutes plus the download). It skips whatever is already there. If `GAME_FILES_URL` is
+(`build/wasm/tombi2w`), and runs a smoke test (about 10 minutes plus the download; an old figure, not measured again: time it before quoting it). It skips whatever is already there. If `GAME_FILES_URL` is
 missing, tell the user to add it in the cloud environment's settings and start a new session.
 
 ## The project
@@ -29,6 +29,9 @@ Main references: `README.md`, `docs/PORT.md` (long; search it), `docs/STATUS.md`
 
 ## How to talk to the user
 
+- **Never give the user a duration or any other figure from memory or from an old note**: measure it or read it (CI: the
+  last runs' `run_started_at` / `updated_at`), and say when it is not measured. Times in these notes carry their date;
+  correct a note the moment a figure in it turns out wrong.
 - Reply in **Spanish**, short and direct, first person **singular** ("he mirado", "no lo he comprobado"; never "hemos"), also in Discord texts ("I", not "we"). Never claim something works without verifying it; say
   plainly what was tested (PC headless renders) and what was not (the device).
 - Show real renders/screenshots of UI changes (send the PNGs), not descriptions.
@@ -39,7 +42,7 @@ Main references: `README.md`, `docs/PORT.md` (long; search it), `docs/STATUS.md`
 - The user tests on an AYN Thor (Android 13, Snapdragon 8 Gen 2 → arm64 = wasm2c build, top 1920x1080 60 Hz,
   bottom 1240x1080) and an Odin 3. Bugs that only show on the device usually come from the wasm2c build or Android
   glue: reproduce with `build/wasm/tombi2w` (PC build of the same 64-bit code: `PORT_STALE_FULL=warn python3
-  port2/wasm/build.py -j 8`, ~5 min). Ask for the app log (Opciones → Ver último log → Compartir) when needed.
+  port2/wasm/build.py -j 8`, 4 min measured on 2026-12-05 for a rebuild after one changed file). Ask for the app log (Opciones → Ver último log → Compartir) when needed.
 - Discord texts: English, plain paragraphs, under 2000 characters, never credit Folkin.
 - **Everything generated is in English**: reports, agents' reports, index/summary files, notes, docs, and also the
   labels, titles and captions inside generated images (sprite sheets, comparison GIFs, charts). Only the chat replies
