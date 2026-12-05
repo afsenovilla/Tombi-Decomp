@@ -313,7 +313,13 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
-v0.9.3 (2026-12-05, built from master 3ac72be; see notes/releases/0.9.3.md): the USA disc's port features (widescreen
+v0.9.4 (2026-12-05, built from master 3c9a8b8; see notes/releases/0.9.4.md): the USA memory card screen in the
+tall-letter testing language (button glyphs, box clear of the title and the list). Windows exe and Android APK runs of
+3c9a8b8 green before the release; four files, no Tombi-Tools. The published APK was downloaded: its manifest reads
+0.9.4 and its arm64 USA library differs from 0.9.3's. Not confirmed on a device, nor that this is the "green selector"
+the user saw (no capture).
+
+Before it: v0.9.3 (2026-12-05, built from master 3ac72be; see notes/releases/0.9.3.md): the USA disc's port features (widescreen
 backdrops, 224-line pads, chest handlers / Old Tree Hill crash on 64-bit, skip intro, icons, launcher entries, cut
 content). Windows exe and Android APK runs of 3ac72be green before the release; four files, no Tombi-Tools. Before
 it: a new game started from the title on the four PC builds (PAL / USA, i386 and 64-bit, rc 0, frames looked at) and
