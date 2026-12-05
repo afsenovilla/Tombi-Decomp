@@ -313,7 +313,12 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
-v0.9.4 (2026-12-05, built from master 3c9a8b8; see notes/releases/0.9.4.md): the USA memory card screen in the
+v0.9.5 (2026-12-05, built from master b0b8cf0; see notes/releases/0.9.5.md): the USA menu button icons take the
+icon style's colours (they came out mixed with the game's own). Windows exe and Android APK runs of b0b8cf0 green
+before the release; four files, no Tombi-Tools. The published APK was downloaded: its manifest reads 0.9.5 and its
+arm64 USA library differs from 0.9.4's. Not confirmed on a device.
+
+Before it: v0.9.4 (2026-12-05, built from master 3c9a8b8; see notes/releases/0.9.4.md): the USA memory card screen in the
 tall-letter testing language (button glyphs, box clear of the title and the list). Windows exe and Android APK runs of
 3c9a8b8 green before the release; four files, no Tombi-Tools. The published APK was downloaded: its manifest reads
 0.9.4 and its arm64 USA library differs from 0.9.3's. Not confirmed on a device, nor that this is the "green selector"
