@@ -7,7 +7,9 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Achievements (the user's request, 2026-12-05): engine in, nothing shown yet.** Based on the 32 trophies of
   Tomba! Special Edition; `docs/ACHIEVEMENTS.md` has each condition, its source and confidence, the check against the
   user's save, what is implemented and what was decided. `port2/runtime/achievements.c` detects them and writes
-  `achievements.txt` next to the memory cards (`--no-achievements` turns it off; off on JP). Checked headless on the
+  `achievements.txt` next to the memory cards (off on JP). **The user tries the achievements on the branch `dev`
+  (2026-12-05): master has them off unless `--achievements`, `dev` has them on; push achievements work to `dev`,
+  not to master, and merge master into `dev` to keep it current (never the other way until he says so).** Checked headless on the
   i386 and wasm2c builds (PAL); not on USA, not on a device. Decided: the list goes inside the Events screen (a second
   leaf under "View" swaps the list; no new tab, the word is drawn on the leaf per language). Next: that leaf and
   list in D0SPSUB (`subScreenEventListStep` / `subScreenDrawEventList` / `SUBSCREEN_TAB_IDS[2][1]`, a leaf texture

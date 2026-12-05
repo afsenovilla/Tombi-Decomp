@@ -79,7 +79,7 @@ pigs.
 `fog`, `pig_fire`, `all`), looked at while a game is on (`GAME.totalTimePlayed != 0`); a condition must hold for 30
 looks in a row. Unlocked ones go to `achievements.txt` next to the memory cards (`id unix-time` per line), so they
 belong to the port, not to a save: loading an older save gives what that save had earned and takes nothing away.
-`--no-achievements` turns it off. Off on the JP build (no address column in `panel_addrs.h`). For whoever shows
+**On master it is off unless `--achievements` is given; the branch `dev`, where the user tries the feature, has it on (`--no-achievements` turns it off): the one line that differs is `port_ach_off`'s initial value. All achievements work goes to `dev` until the user says it moves to master.** Off on the JP build (no address column in `panel_addrs.h`). For whoever shows
 them: `port_ach_count / port_ach_id / port_ach_unlocked / port_ach_pop_fresh`.
 
 Checked headless on `build/port2/tombi2` and `build/wasm/tombi2w` (PAL): poked flags, items and exp level unlock
