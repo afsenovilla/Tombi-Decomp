@@ -313,6 +313,11 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
+**v0.9.1 is broken on arm64 Android (closes when a game starts, any disc)**: its `cd_chd.c` change put a stub `close`
+in the wasm module (docs/AGENT_GUIDE.md section 2). Seen in the user's device log (Retroid Pocket Nova, USA disc, Polish),
+reproduced with `build/wasm-usa/tombi2w`, fixed in 55a829d: with the fix the USA 64-bit build reaches the memory card
+screen headless (plain and Polish). The same log shows the import fix of 0.9.1 working on that device.
+
 v0.9.1 (2026-12-04, release requested by the user, built from master c7d576e; see notes/releases/0.9.1.md): the Android
 fix for "cannot open /proc/self/fd/N" when adding a game. Windows exe and Android APK runs of the head green before the
 release; four files, no Tombi-Tools. The published APK was downloaded and its libtombidisc.so (both ABIs) carries the
