@@ -313,7 +313,13 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
-v0.9.2 (2026-12-05, built from master 962db6a; see notes/releases/0.9.2.md): the fix for 0.9.1 closing at start on arm64
+v0.9.3 (2026-12-05, built from master 3ac72be; see notes/releases/0.9.3.md): the USA disc's port features (widescreen
+backdrops, 224-line pads, chest handlers / Old Tree Hill crash on 64-bit, skip intro, icons, launcher entries, cut
+content). Windows exe and Android APK runs of 3ac72be green before the release; four files, no Tombi-Tools. Before
+it: a new game started from the title on the four PC builds (PAL / USA, i386 and 64-bit, rc 0, frames looked at) and
+the 96 rooms at 16:9 on USA i386 and 64-bit. Not confirmed on a device.
+
+Before it: v0.9.2 (2026-12-05, built from master 962db6a; see notes/releases/0.9.2.md): the fix for 0.9.1 closing at start on arm64
 Android. Windows exe and Android APK runs of 1355102 green before the release (the two later commits only touch
 CLAUDE.md and docs/AGENT_GUIDE.md and start no build); four files, no Tombi-Tools. The published APK was downloaded:
 none of its three arm64 game libraries (PAL, JP, USA) holds the `signature_mismatch` stub that all three of 0.9.1
