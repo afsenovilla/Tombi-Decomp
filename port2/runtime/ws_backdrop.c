@@ -1875,7 +1875,9 @@ const u16 *port_ws_backdrop(const u16 *vram, int pad, int x, int y, int w, int h
     if (ws_heap_failed) return 0;
     ws_on_room(backdrop_reset);
     ws_cache_last = -1;
-    s = backdrop(vram, pad, x, y, w, h, u, v, tx, ty, depth, cx, cy, rows);
+    /* the rooms' tests are in PAL frame rows: the 256-line frame shows the 224-line pictures from row 16, a 224-line
+       build (USA, JP) from row 0 */
+    s = backdrop(vram, pad, x, y + (PORT_VERSION_PAL ? 0 : 16), w, h, u, v, tx, ty, depth, cx, cy, rows);
     if (port_verbose && (ws_heap_peak > peak || ws_cache_last > 0)) {   /* (a generation, or strips from the cache: the
                                                                           time and the tables it needed) */
         u8 *g = port_ram_ptr(PORT_A_GAME);

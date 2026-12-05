@@ -1614,7 +1614,11 @@ static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *
     /* (1: the left strip, 2: the right one; a picture with one end to fill) */
     extern int port_ws_backdrop_side;
     int sd = port_ws_backdrop_side;
-    if (!s || y < 0 || y + h > 512 || bx + 320 + 2 * P > WS_STRIDE) return;
+    /* a picture taller than the drawing area (the 256-row pictures on a 224-line build start above it): only the
+       rows inside it, as the game's own sprite is clipped */
+    if (s && y < gs.y1) { s += (size_t)(gs.y1 - y) * 2 * P; h -= gs.y1 - y; y = gs.y1; }
+    if (s && y + h > gs.y2 + 1) h = gs.y2 + 1 - y;
+    if (!s || h <= 0 || y < 0 || y + h > 512 || bx + 320 + 2 * P > WS_STRIDE) return;
     ws_ov_frame = port_frame;
     ws_ov_bx = bx;
     ws_ov_y = y;

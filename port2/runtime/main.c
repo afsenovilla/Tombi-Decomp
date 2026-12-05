@@ -405,7 +405,7 @@ static void open_text_patches(const char *argv0) {
     }
     for (int i = 0; i < 3; i++) {
         if (!dirs[i]) continue;
-        snprintf(buf, sizeof buf, "%s/en_cut_content.tpatch", dirs[i]);
+        snprintf(buf, sizeof buf, "%s/en_cut_content%s.tpatch", dirs[i], PORT_VERSION_USA ? "_usa" : "");
         if ((f = fopen(buf, "rb"))) {
             fclose(f);
             port_tpatch_load(buf);
@@ -1832,7 +1832,10 @@ int main(int argc, char **argv) {
        the PAL->NTSC picture, the cut-content and Civilization rebuilds) read PAL addresses and the PAL disc's files:
        off, said once.  The second-screen panel reads the version's own addresses (runtime/panel_addrs.h) and files */
     /* (a USA text patch is made for that disc, tools/usa_text.py tpatch: its banks are in the area containers) */
-    if (port_lang || (port_text_patch_n && PORT_VERSION_JP) || picture > 0 || port_cut_content || port_civ_test) {
+    /* the USA build has the cut-content hooks of its own code (port/fixes.txt reaches its twins); the event titles
+       (32) read PAL's title index table: off there */
+    if (PORT_VERSION_USA && (port_cut_content & 32)) port_cut_content &= ~32;
+    if (port_lang || (port_text_patch_n && PORT_VERSION_JP) || picture > 0 || (port_cut_content && !PORT_VERSION_USA) || port_civ_test) {
         extern int port_panel_on;
         port_printf("[port2] %s build: --lang,%s --picture ntsc, --cut-content and --civ-test are PAL-only "
                     "(ignored)\n",
@@ -1840,7 +1843,7 @@ int main(int argc, char **argv) {
         port_lang = 0;
         if (PORT_VERSION_JP) port_text_patch_n = 0;
         picture = 0;
-        port_cut_content = 0;
+        if (!PORT_VERSION_USA) port_cut_content = 0;
         port_civ_test = 0;
         (void)port_panel_on;
     }

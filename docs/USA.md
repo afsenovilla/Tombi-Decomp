@@ -184,8 +184,8 @@ GAME 0x8009BCC8) for the runtime. `gen_port.sources_version` builds every USA un
   `runtime/main0_handwritten.c` / `x000_handwritten.c` (PAL units by PAL address) are PAL-only.
 
 Runtime: the data folder's boot sha1 decides; a folder of another known release is refused with a message naming the
-right build (both ways). `--lang`, `--text-patch`, `--picture ntsc`, `--cut-content`, `--civ-test` are PAL-only (ignored
-with a message). The second-screen panel works (U3, below: "Second-screen panel"). Default 60 Hz; the play time counts 1/60 s natively (port_play_time_tick
+right build (both ways). `--picture ntsc`, `--civ-test` and `--cut-content`'s event titles are PAL-only (ignored
+with a message; `--cut-content` otherwise works, its lines from `patches/en_cut_content_usa.tpatch`). The second-screen panel works (U3, below: "Second-screen panel"). Default 60 Hz; the play time counts 1/60 s natively (port_play_time_tick
 off).
 
 Checked (headless, i386): logos, title (NEW GAME / LOAD carousel), new game, AREA00: the 100 Year Old Wise Man's
@@ -237,7 +237,7 @@ write named fields. Working in the USA build (headless): `--debug-menu` (noclip,
 warp, overlay; no Cut content line), the debug area select (`--poke 900:IS_DEBUG_MODE_ENABLED:1 --poke 1250:GAME:A:2
 --poke 1250:GAME+2:0:2 --pad-script 1000:start,1300:circle:3`: AREA10 with the port's place names), start AP / lives,
 infinite vitality / lives, unlock all events. Still PAL-only: `--title-debug` (the USA title carousel is
-`titleDrawMenuCarousel_scus94236.c`, which the fixes.txt hook does not reach), `--cut-content`, `--civ-*`. The PC
+`titleDrawMenuCarousel_scus94236.c`, which the fixes.txt hook does not reach), `--cut-content=titles`, `--civ-*`. The PC
 launcher keeps the USA card in `saves_usa/` (as Android's `files/saves_usa`).
 
 ## Feature parity: fixes, room sweep, movies (stage U3, 2026-11-09)

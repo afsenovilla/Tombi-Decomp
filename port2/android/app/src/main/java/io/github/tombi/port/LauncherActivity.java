@@ -473,6 +473,7 @@ public class LauncherActivity extends Activity {
 
     // ---- cut content: one switch per item (port/fixes.txt, --cut-content=LIST; the PC launcher's CUT_ITEMS) ----
     static final String[] CUT_ITEMS = {"boatman", "letter", "board", "berries", "bubble", "titles", "funga"};
+    static final String CUT_PAL_ONLY = "titles";   // (reads PAL's title table: not offered for a USA game)
     static final int[] CUT_MORE = {1, 2, 3, 4, 5};   // the items of the Extras page's section "More cut content"
     static final int[] CUT_LABELS = {R.string.cut_boatman, R.string.cut_letter, R.string.cut_board, R.string.cut_berries, R.string.cut_bubble, R.string.cut_titles, R.string.cut_funga};
     /** the items switched on; settings saved with the old single switch ("cut") meant every item */
@@ -763,6 +764,16 @@ public class LauncherActivity extends Activity {
         if (usaGame()) {   // the button icons of the pad in use, as on PAL
             a.add("--prompts"); a.add(PROMPTS[promptIdx()]);
             if ("custom".equals(PROMPTS[promptIdx()])) { a.add("--prompt-colors"); a.add(pcArg()); }
+        }
+        if (usaGame()) {   // the cut content the USA build has (runtime/main.c): every item but the event titles
+            List<String> cut = cutItems();
+            cut.remove(CUT_PAL_ONLY);
+            if (!cut.isEmpty()) {
+                a.add("--cut-content=" + android.text.TextUtils.join(",", cut));
+                // English cut lines: tombi2 picks en_cut_content_usa.tpatch from --patch-dir (not over a testing language)
+                if (usaLangIdx() == 0 && (cut.contains("boatman") || cut.contains("letter") || cut.contains("board"))
+                        && patchAsset("en_cut_content_usa.tpatch") != null) { a.add("--patch-dir"); a.add(new File(filesDir(), "patches").getAbsolutePath()); }
+            }
         }
         if (flag("skipintro", false)) a.add("--skip-intro");
         if (fpsIdx() > 0) { a.add("--fps"); a.add(FPS[fpsIdx()]); }
@@ -1462,7 +1473,7 @@ public class LauncherActivity extends Activity {
         void build() {
             items.clear();
             if (screen == MAIN) {   // the rail, then the page's rows (buildPage)
-                int[] pages = palGame() ? new int[]{PG_PLAY, PG_IMAGE, PG_PAD, PG_EXTRAS, PG_DISC, PG_APP} : new int[]{PG_PLAY, PG_IMAGE, PG_PAD, PG_DISC, PG_APP};
+                int[] pages = palGame() || usaGame() ? new int[]{PG_PLAY, PG_IMAGE, PG_PAD, PG_EXTRAS, PG_DISC, PG_APP} : new int[]{PG_PLAY, PG_IMAGE, PG_PAD, PG_DISC, PG_APP};
                 boolean have = false;
                 for (int pg : pages) have |= pg == page;
                 if (!have) page = PG_PLAY;
@@ -1676,10 +1687,11 @@ public class LauncherActivity extends Activity {
                     items.add(new Item(getString(R.string.pc_open), new Runnable() { public void run() { setScreen(CUSTOM); } }));
                 }
                 items.add(new Item(getString(R.string.opt_padmap), new Runnable() { public void run() { setScreen(PADMAP); } }));
-            } else if (pg == PG_EXTRAS) {   // (PAL only: the rail hides it otherwise)
+            } else if (pg == PG_EXTRAS) {   // (PAL and USA: the rail hides it otherwise)
                 cutItems();
+                final boolean pal = palGame();   // (USA: the items but the event titles, no glide, no translation file)
                 if (extrasMore) {   // the section "More cut content": the smaller items, and Back
-                    for (int k : CUT_MORE) items.add(toggle(CUT_LABELS[k], "cut_" + CUT_ITEMS[k]));
+                    for (int k : CUT_MORE) if (pal || !CUT_PAL_ONLY.equals(CUT_ITEMS[k])) items.add(toggle(CUT_LABELS[k], "cut_" + CUT_ITEMS[k]));
                     items.add(new Item(getString(R.string.back), new Runnable() { public void run() { extrasMore = false; openPage(PG_EXTRAS); } }));
                     return;
                 }
@@ -1688,8 +1700,8 @@ public class LauncherActivity extends Activity {
                     for (int m : CUT_MORE) more |= m == k;
                     if (!more) items.add(toggle(CUT_LABELS[k], "cut_" + CUT_ITEMS[k]));
                 }
-                items.add(toggle(R.string.opt_wings, "wings"));
-                for (int w = 0; w < 2; w++) {
+                if (pal) items.add(toggle(R.string.opt_wings, "wings"));
+                for (int w = 0; pal && w < 2; w++) {
                     final int which = w;
                     Item wi = new Item(getString(w == 0 ? R.string.wings_jp : R.string.wings_p9), new Runnable() { public void run() {
                         if (wingsStatus[which] == null) pickWings(which); } });
@@ -1700,12 +1712,13 @@ public class LauncherActivity extends Activity {
                 items.add(toggle(R.string.opt_infhealth, "infhealth"));
                 items.add(toggle(R.string.opt_nosaveheal, "nosaveheal"));
                 {   // the section of the smaller cut-content items, after the switches
-                    int on = 0;
-                    for (int k : CUT_MORE) if (flag("cut_" + CUT_ITEMS[k], false)) on++;
+                    int on = 0, n = 0;
+                    for (int k : CUT_MORE) if (pal || !CUT_PAL_ONLY.equals(CUT_ITEMS[k])) { n++; if (flag("cut_" + CUT_ITEMS[k], false)) on++; }
                     Item mi = new Item(getString(R.string.cut_more), new Runnable() { public void run() { extrasMore = true; openPage(PG_EXTRAS); } });
-                    mi.sub = on + " / " + CUT_MORE.length;   // (how many of them are on)
+                    mi.sub = on + " / " + n;   // (how many of them are on)
                     items.add(mi);
                 }
+                if (!pal) return;   // (the translation file is a PAL text patch)
                 Item ti = new Item(getString(R.string.tr_import), new Runnable() { public void run() { pickTranslation(); } });
                 ti.gap = 18;   // (another matter than the switches above: a little apart, at the end)
                 items.add(ti);

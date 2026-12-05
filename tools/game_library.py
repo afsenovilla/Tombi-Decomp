@@ -32,7 +32,7 @@ JP_SHA1 = "07d577698ad31ec1a69b9d7b80a7c3f90b650888"      # SLPS_011.44
 #   prompts    the button-icon styles (--prompts: redraws the fonts' and menus' button glyphs; PAL and USA)
 #   texdump    "Dump all textures" (tools/dump_all_textures.py reads the PAL disc layout)
 PAL_FEATURES = frozenset(("lang", "patch", "hz", "cut", "pokes", "prompts", "texdump"))
-USA_FEATURES = frozenset(("prompts",))   # (the JP build: none)
+USA_FEATURES = frozenset(("prompts", "cutitems"))   # (the JP build: none)
 
 # Every version the launcher knows. key: the boot executable's sha1.
 #   version    port version (port/tools/portver.py: PORT_VERSION; "" = PAL)

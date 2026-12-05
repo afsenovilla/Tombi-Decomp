@@ -438,10 +438,26 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   button config (shims/prompts.c USA table; the message-box glyphs already matched); both launchers offer the icon
   style for USA games (`USA_FEATURES`, `LauncherActivity`). Run headless on `build/port2-scus94236/tombi2` and
   `build/wasm-usa/tombi2w` (rc 0, renders looked at), PAL rechecked on `build/port2/tombi2` and `build/wasm/tombi2w`.
-  Not run: the Android Java change (CI compiles it), any device. Open: `--cut-content` on USA (hooks are in the USA
-  code except the event titles; runtime/main.c still turns the switch off outside PAL; needs a USA text source for
-  the cut lines), and a "green selector not on its button" the user reports on USA that was not reproduced on the
-  options / button-config screens (asked which screen).
+  Not run: the Android Java change (CI compiles it), any device.
+  `--cut-content` on USA: the hooks were already in the USA code; runtime/main.c lets the switch through except the
+  event titles (bit 32: USA reads per-area title index tables, PAL one table), the cut lines come from
+  `patches/en_cut_content_usa.tpatch` (built with `tools/usa_text.py tpatch` from the same JSON; shipped next to the
+  PAL one), and both launchers offer the Extras page for USA without the titles, the wings glide and the rebuilt
+  towns. Run: the Village notice board read with its text (i386 and 64-bit); the letter sign of Lava Caves only seen
+  spawned; the boatman, berries, bubble and funga not triggered.
+  Widescreen on USA: the rooms whose backdrop the port draws (`runtime/ws_backdrop.c`) were not extended: its tests
+  are in PAL frame rows (pictures from row 16), a 224-line build draws from row 0; `port_ws_backdrop` now adds the 16
+  rows outside PAL, and `shims/gpu.c` clips the strips to the drawing area. All 96 debug-select rooms rendered at
+  16:9 on both discs (i386) and compared: USA matches PAL; PAL identical before / after. Not swept on USA: the camera
+  limits of scrolling rooms (tools/ws_survey.py `sweep` uses PAL addresses), 21:9 / 32:9, the GL renderer, a device.
+  USA wrong handlers (fixed in `port2/tools/gen2.py`): addrmap.c named a function by its unit, and a source built
+  once per address (the 32-byte call thunks, `setUnusedGlobal8007A108`, ...) shares one unit name, so ten USA
+  addresses were relocated to another function when an overlay loaded: the chest idle handler 0x80111C48 ran the
+  player's collision thunk (no chest drawn anywhere; the 64-bit build crashed in Old Tree Hill, also in 0.9.2),
+  0x800ED5BC, 0x800EE7C0, 0x80110DA0, 0x80110E30, 0x80112AEC, 0x80113BE0, 0x8005B874, 0x800664DC. Shared unit names
+  now take the function map's per-address name; PAL's addrmap.c is byte-identical.
+  Open: the USA event titles, wings glide and rebuilt towns; a "green selector not on its button" the user reports
+  on USA that was not reproduced on the options / button-config screens (asked which screen).
 - **USA disc, testing languages: the pause and Select popups (2026-12-04).** Words: `usa_text.py` applies the
   patch's `pauseStrip` / `pause` (written for PAL's `EXE/MAIN0.EXE`) to `SCUS_942.36` with `pause_text.apply_strip`
   and the `.tpatch` carries the executable as a 230-byte delta (50 files); `port_tpatch_install_pause` (tpatch.c) has

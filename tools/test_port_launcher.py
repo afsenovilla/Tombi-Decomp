@@ -360,8 +360,8 @@ class TestLauncher(unittest.TestCase):
         self.assertNotIn("--gfx-loc", self.args())
 
     def test_usa_game_gets_its_own_options(self):
-        """USA: its own data folder and binary, no --lang / --hz / text patch / cut content / title DEBUG,
-        no language box, no Cut content page; the portable options stay, the area select and debug menu included (their
+        """USA: its own data folder and binary, no --lang / --hz / text patch / title DEBUG, no language box,
+        the Cut content page with the items only (no event titles, glide or towns); the portable options stay, the area select and debug menu included (their
         pokes name the field: GAME, IS_DEBUG_MODE_ENABLED, resolved by the USA build), and the button icons' style
         (shims/prompts.c has the USA menus' cells)."""
         d = self.library("usa", "SCUS-94236")
@@ -370,6 +370,9 @@ class TestLauncher(unittest.TestCase):
         for flag in ("--lang", "--hz", "--cut-content", "--title-debug",
                      "--subscreen-labels", "--patch-tex", "--civ-maps"):
             self.assertNotIn(flag, a)
+        # the cut-content items the USA build has: all but the event titles (PAL's title table)
+        self.assertIn("--cut-content=boatman,letter,board,berries,bubble,funga", a)
+        self.assertEqual(a[a.index("--patch-dir") + 1], os.path.join(L.ROOT, "patches"))   # en_cut_content_usa.tpatch
         self.assertEqual(a[a.index("--prompts"):a.index("--prompts") + 2], ["--prompts", "xbox"])
         self.assertIn("--skip-intro", a)
         self.assertIn("--debug-menu", a)
@@ -390,7 +393,11 @@ class TestLauncher(unittest.TestCase):
         self.assertTrue(self.w.test_hint.isHidden())
         for flag in ("--gfx-loc", "--text-patch", "--gfx-recipe"):
             self.assertNotIn(flag, a)
-        self.assertTrue(self.w.nav["cut"].isHidden())
+        self.assertFalse(self.w.nav["cut"].isHidden())                    # the items' page, without the titles
+        labels = [c.text() for c in self.w.findChildren(L.QCheckBox)]
+        self.assertIn(L.tr("l.cut.board"), labels)
+        self.assertNotIn(L.tr("l.cut.titles"), labels)
+        self.assertNotIn(L.tr("l.wingson"), labels)
         self.assertEqual([t.d["selected"] for t in self.w.tiles], [False, True, False])
         self.assertIn("60 Hz", self.w.summary.text())
         # back to PAL: everything is there again, the settings untouched

@@ -1408,8 +1408,17 @@ def cut_items(s):
     return list(CUT_ITEMS) if s.get("cut_content") else []
 
 
-def cut_args(s):
-    items = cut_items(s)
+def cut_offered():
+    """The cut-content items the selected game's version has: all of them on PAL ("cut"), on the USA disc every one
+    but the event titles ("cutitems": they read PAL's title table), none elsewhere."""
+    if has("cut"):
+        return list(CUT_ITEMS)
+    return [k for k in CUT_ITEMS if k != "titles"] if has("cutitems") else []
+
+
+def cut_args(s, offered=None):
+    offered = list(CUT_ITEMS) if offered is None else offered
+    items = [k for k in cut_items(s) if k in offered]
     if not items:
         return []
     return ["--cut-content"] if len(items) == len(CUT_ITEMS) else ["--cut-content=" + ",".join(items)]
@@ -1438,8 +1447,12 @@ def build_command(s, civ_play=None):
         cmd += ["--lang", str(s["lang"])]
     if lang and str(s.get("lang")) == "5" and (s.get("subscreen_labels") or "").strip():
         cmd += ["--subscreen-labels", s["subscreen_labels"].strip()]   # the Select tabs / leaf buttons, in the disc's lettering
-    if has("cut"):
-        cmd += cut_args(s)                                            # the pick list (all items = the plain switch)
+    if has("cut") or has("cutitems"):
+        cmd += cut_args(s, cut_offered())                             # the pick list (all items = the plain switch)
+    if has("cutitems") and not has("cut") and not test_lang(s) and set(cut_items(s)) & {"boatman", "letter", "board"}:
+        usa_cut = bundled_patch("en_cut_content_usa.tpatch")          # the English cut lines for the USA disc: tombi-pc
+        if usa_cut:                                                   # picks the file from --patch-dir by itself
+            cmd += ["--patch-dir", os.path.dirname(usa_cut)]
     if has("cut") and s.get("wings_on"):
         wd = wings_dirs(s)                                            # both demo discs are needed
         if wd:
@@ -2430,8 +2443,9 @@ class App(QMainWindow):
             b.clicked.connect(lambda _=False, n=n: self.show_page(n))
             sl.addWidget(b)
             self.nav[n] = b
-        self.nav["cut"].setVisible(has("cut"))      # the cut content is PAL-only (port2: --cut-content, the rebuilt towns)
-        if self.page == "cut" and not has("cut"):
+        cut_page = has("cut") or has("cutitems")    # PAL: everything; USA: the --cut-content items (no glide, no towns)
+        self.nav["cut"].setVisible(cut_page)
+        if self.page == "cut" and not cut_page:
             self.page = "play"
         # wide enough for the longest page name in bold (the checked style), in any launcher language
         bf = QFont(QApplication.font())            # the style sheet's nav font: 10.5 pt, 600 when checked
@@ -3669,9 +3683,14 @@ class App(QMainWindow):
         c.addWidget(wrap_label(tr("cut.text.d"), "muted"))
         c.addSpacing(4)
         on = set(cut_items(self.s))                               # one switch per item (--cut-content=LIST, port/fixes.txt)
+        offered = cut_offered() or list(CUT_ITEMS)
         for k in CUT_ITEMS:
             self.s.setdefault("cut_i_" + k, k in on)
-            c.addWidget(self.check("cut_i_" + k, tr("l.cut." + k), k in on))
+            if k in offered:
+                c.addWidget(self.check("cut_i_" + k, tr("l.cut." + k), k in on))
+        if not has("cut") and has("cutitems"):                # (the glide and the rebuilt towns read the PAL disc's files)
+            f.addStretch(1)
+            return
         c = self.card(f, tr("cut.c.wings"))                   # the lost Charity Wings glide (docs/CUT_CONTENT.md), its own switch
         c.addWidget(self.check("wings_on", tr("l.wingson"), False))
         d = wrap_label(tr("cut.wings.d"), "muted")
