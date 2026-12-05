@@ -1689,7 +1689,7 @@ public class LauncherActivity extends Activity {
                 items.add(new Item(getString(R.string.opt_padmap), new Runnable() { public void run() { setScreen(PADMAP); } }));
             } else if (pg == PG_EXTRAS) {   // (PAL and USA: the rail hides it otherwise)
                 cutItems();
-                final boolean pal = palGame();   // (USA: the items but the event titles, no glide, no translation file)
+                // (pal, above. USA: the items but the event titles, no glide, no translation file)
                 if (extrasMore) {   // the section "More cut content": the smaller items, and Back
                     for (int k : CUT_MORE) if (pal || !CUT_PAL_ONLY.equals(CUT_ITEMS[k])) items.add(toggle(CUT_LABELS[k], "cut_" + CUT_ITEMS[k]));
                     items.add(new Item(getString(R.string.back), new Runnable() { public void run() { extrasMore = false; openPage(PG_EXTRAS); } }));
