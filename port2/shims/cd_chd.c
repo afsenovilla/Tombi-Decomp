@@ -20,7 +20,10 @@
 #ifdef PORT_HAVE_CHD
 #include <libchdr/chd.h>
 #include <libchdr/cdrom.h>
-#ifndef _WIN32
+/* (not in the wasm module: WASI has no dup, and gen2 then emits stubs named dup and close inside the module; that
+   close replaced libc's, so every fclose trapped and the arm64 Android build of 0.9.1 died at start) */
+#if !defined(_WIN32) && !defined(__wasm__)
+#define PORT_CHD_FD 1
 #include <unistd.h>
 #endif
 
@@ -48,7 +51,7 @@ void port_chd_close(void) {
 int port_chd_open(const char *path, int *sectors, char *err, int errlen) {
     port_chd_close();
     chd_error open_err = chd_open(path, CHD_OPEN_READ, NULL, &chd);
-#ifndef _WIN32
+#ifdef PORT_CHD_FD
     /* Android: "/proc/self/fd/N" of a picked document that cannot be reopened by path is read through a duplicate of
        the descriptor (port2/android/disccheck.c img_fopen) */
     if (open_err != CHDERR_NONE) {

@@ -42,6 +42,13 @@ is the reference for each feature (it is long: search it).
 - The device build: `PORT_STALE_FULL=warn python3 port2/wasm/build.py -j 8` (~5 min) gives `build/wasm/tombi2w`, the
   same 64-bit code as the Android arm64 library, with the same command line as `build/port2/tombi2`. Run the same
   headless test on both when a change touches game logic.
+- Code of `port2/shims/` and `port2/runtime/` is also compiled into the wasm module (wasm32-wasi), where a POSIX call
+  WASI lacks (`dup`, ...) does not fail the link: `gen2.py` writes a stub for it in `gen/stubs.c`, and a stub with a
+  libc name replaces libc's function inside the module. 0.9.1 died at start on every arm64 Android device that way
+  (a `dup` + `close` in `cd_chd.c` made a stub `close`, so every `fclose` trapped). Guard such code with
+  `!defined(__wasm__)`, check that `grep -nw "close\|dup" build/wasm/gen/stubs.c` prints nothing, and **run
+  `build/wasm/tombi2w` before a release whenever shims or runtime changed**: CI builds the arm64 library but never
+  runs it.
 - Memory the game reads must be in game RAM or the port's data image; the collision view checks pointers with
   `port_is_ram_ptr` (a buffer of the runtime, like the WHM copies of `ws_exits.c`, needs its own check).
 - Layout-only or rename-only edits of port2/runtime / port2/shims: prove them with `python3 tools/same_code.py
