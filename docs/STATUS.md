@@ -434,6 +434,16 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   TRY AGAIN, Select tabs and buttons, pause strip, the fonts of titles, options, lists and memory card): only the USA
   disc has none of it. The old man's intro movie is dubbed in Polish only (the user's file); Armenian plays the English
   audio, the user was asked: subtitles or a dub made like the Polish one.
+- **USA disc, testing languages: the memory card screen again (2026-12-05, after 0.9.3).** The user's "green selector
+  not on its button" is on the save / load screen in the testing languages. The Yes / No highlight was on its word in
+  every render (pl, hy; save, overwrite, load from the title and in game; 4:3, 16:9, 21:9; i386 = 64-bit); what was
+  off, in Armenian only (tall letters): the footer's button glyphs rode 4 px above the text (the green A of the Xbox
+  style), the wide title word ran into the message box (`port_mc_box_dx` was computed and not used by the USA box)
+  and the taller Yes / No box covered the top of the first save row. Three port/fixes.txt lines on
+  `subScreenDrawString_scus94236.c` / `func_800EAD70_scus94236.c`. Run on `build/port2-scus94236/tombi2` and
+  `build/wasm-usa/tombi2w` (identical frames; a save written and a load done in hy), PAL hy frame unchanged. Not in a
+  release yet. Not confirmed that this is what the user saw (no capture); the GL renderer does not start under xvfb in
+  this container (`--window` hangs at frame 0, PAL too), so GL was not looked at.
 - **USA disc: port features that were PAL-only (2026-12-05), in progress.** The user's list: skip intro, button
   icons, aspect ratio, the back-to-launcher entries, the extras (cut content); the second-screen panel is not wanted
   now. Done: `--skip-intro` (USA twins `bootSequenceTask_scus94236.c` / `bootLogoState_scus94236.c`, port/fixes.txt
