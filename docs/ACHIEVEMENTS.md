@@ -56,6 +56,23 @@ found, not when the pig is caught, so they are not used.
 
 All 25 events used are in the pause menu's 130, so every one is also visible to the player in the Events list.
 
+## Checked against a save (2026-12-05)
+
+The user's own save (one 6:21 h game, in the Mushroom Forest, read with `tools/tombi_save.py`; not in the repo) agrees
+with the table wherever it can speak:
+
+- pigs: events 30, 34 and 54 are completed and `GAME.purifiedAreas` is 14 = the boss bits 2, 4 and 8 of the gates of
+  rooms 0, 3 and 6 (notes/names.md "Evil pig bag portal"), so "pig room event completed" and "area purified" are
+  the same fact for Storm, Fire and Ghost; 80 is only started and 85, 111, 124, 160 are untouched;
+- completed there, as expected that far into the game: 1, 2, 3, 8, 10, 13, 17, 35, 41, 42, 63, 73, 78, 112 (153
+  too, so the dive talk closes both);
+- event 126 is completed and no Math Bead (67..76) is left in the inventory: the "or event 126" of row 18 is needed;
+- red exp level is 9 (green 4, blue 3): the stored range does reach 9;
+- not done in that save, so nothing learnt: 181 (the race), 127, 135, Flash Pants, max vitality above 8.
+
+This confirms the state, not the moment each one unlocks, and not the names given to the Mouse, Forest and Jungle
+pigs.
+
 ## Open
 
 - Confirm the B / C rows by playing or with a finished save (a memory card of a completed game would settle the
