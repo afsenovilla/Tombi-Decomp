@@ -744,8 +744,8 @@ public class LauncherActivity extends Activity {
         // loading a save keeps the saved vitality (port/fixes.txt memCardFileListStep; PAL and USA refill it, JP never does)
         if (flag("nosaveheal", false)) a.add("--no-save-heal");
     }
-    /** another version (USA): English (or a testing language) and its own 60 Hz; the disc languages, text patch, panel, NTSC picture, cut content and
-     *  button icons are PAL-only in the port (docs/USA.md "Native port"); the debug menu and the cheats run in both */
+    /** another version (USA): English (or a testing language) and its own 60 Hz; the disc languages, text patch, panel, NTSC picture and cut content
+     *  are PAL-only in the port (docs/USA.md "Native port"); the debug menu and the cheats run in both */
     String[] buildArgsOther(List<String> a) {
         if (usaGame() && usaLangIdx() > 0) {   // a testing language over the USA game: its USA text patch and graphics recipe
             String test = TEST_PATCH[usaLangIdx() - 1] + "_usa";
@@ -760,6 +760,10 @@ public class LauncherActivity extends Activity {
         a.add("--renderer"); a.add(flag("gl", false) ? "gl" : "soft");
         if (flag("dualshock", false)) a.add("--dualshock");
         a.add("--rumble"); a.add(String.valueOf(RUMBLE[rumbleIdx()]));
+        if (usaGame()) {   // the button icons of the pad in use, as on PAL
+            a.add("--prompts"); a.add(PROMPTS[promptIdx()]);
+            if ("custom".equals(PROMPTS[promptIdx()])) { a.add("--prompt-colors"); a.add(pcArg()); }
+        }
         if (flag("skipintro", false)) a.add("--skip-intro");
         if (fpsIdx() > 0) { a.add("--fps"); a.add(FPS[fpsIdx()]); }
         if (flag("showfps", false)) a.add("--show-fps");
@@ -1666,7 +1670,7 @@ public class LauncherActivity extends Activity {
                 items.add(valueRow(R.string.opt_rumble, rumbleName(rumbleIdx()), new Adjust() { public void by(int d) {   // --rumble (runtime/sdl.c)
                     int n = (rumbleIdx() + d + RUMBLE.length) % RUMBLE.length;
                     prefs.edit().putInt("rumble", n).apply(); rumbleTest(); } }));
-                if (pal) {   // (the button icons are PAL-only in the port)
+                if (pal || usaGame()) {   // (the button icons: PAL and USA, shims/prompts.c)
                     items.add(valueRow(R.string.opt_prompts, getResources().getStringArray(R.array.prompt_names)[promptIdx()], new Adjust() { public void by(int d) {
                         prefs.edit().putInt("prompts", (promptIdx() + d + PROMPTS.length) % PROMPTS.length).apply(); } }));
                     items.add(new Item(getString(R.string.pc_open), new Runnable() { public void run() { setScreen(CUSTOM); } }));

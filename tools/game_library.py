@@ -29,10 +29,10 @@ JP_SHA1 = "07d577698ad31ec1a69b9d7b80a7c3f90b650888"      # SLPS_011.44
 #   cut        the Cut content page (--cut-content, --early-title, the rebuilt towns)
 #   pokes      every mod of tools/port_mods.py; without it only port_mods.PORTABLE_MODS (the cheats, area select and
 #              debug menu name their fields and run in the USA build too; title DEBUG and the 50/60 Hz switch do not)
-#   prompts    the button-icon styles (--prompts: redraws the PAL fonts' glyphs)
+#   prompts    the button-icon styles (--prompts: redraws the fonts' and menus' button glyphs; PAL and USA)
 #   texdump    "Dump all textures" (tools/dump_all_textures.py reads the PAL disc layout)
 PAL_FEATURES = frozenset(("lang", "patch", "hz", "cut", "pokes", "prompts", "texdump"))
-USA_FEATURES = frozenset()          # (the JP build: the same, none)
+USA_FEATURES = frozenset(("prompts",))   # (the JP build: none)
 
 # Every version the launcher knows. key: the boot executable's sha1.
 #   version    port version (port/tools/portver.py: PORT_VERSION; "" = PAL)

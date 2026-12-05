@@ -360,15 +360,17 @@ class TestLauncher(unittest.TestCase):
         self.assertNotIn("--gfx-loc", self.args())
 
     def test_usa_game_gets_its_own_options(self):
-        """USA: its own data folder and binary, no --lang / --hz / text patch / cut content / title DEBUG / prompts,
+        """USA: its own data folder and binary, no --lang / --hz / text patch / cut content / title DEBUG,
         no language box, no Cut content page; the portable options stay, the area select and debug menu included (their
-        pokes name the field: GAME, IS_DEBUG_MODE_ENABLED, resolved by the USA build)."""
+        pokes name the field: GAME, IS_DEBUG_MODE_ENABLED, resolved by the USA build), and the button icons' style
+        (shims/prompts.c has the USA menus' cells)."""
         d = self.library("usa", "SCUS-94236")
         a = self.args()
         self.assertEqual(a[:2], ["--data", os.path.join(d, "data-scus94236")])
-        for flag in ("--lang", "--hz", "--cut-content", "--title-debug", "--prompts",
+        for flag in ("--lang", "--hz", "--cut-content", "--title-debug",
                      "--subscreen-labels", "--patch-tex", "--civ-maps"):
             self.assertNotIn(flag, a)
+        self.assertEqual(a[a.index("--prompts"):a.index("--prompts") + 2], ["--prompts", "xbox"])
         self.assertIn("--skip-intro", a)
         self.assertIn("--debug-menu", a)
         self.assertIn("--no-save-heal", a)                                # port/fixes.txt @version usa

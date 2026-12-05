@@ -3360,7 +3360,7 @@ class App(QMainWindow):
         row, _ = hbox(self.prompt_cb, self.cust_btn, None)
         c.addWidget(row)
         self._prompts_sync()
-        c.frame.setVisible(has("prompts"))      # the icons are redrawn in the PAL fonts (port2/shims/prompts.c)
+        c.frame.setVisible(has("prompts"))      # PAL and USA (port2/shims/prompts.c)
 
         # ---- keyboard
         c = self.card(f, tr("c.keyboard"))
