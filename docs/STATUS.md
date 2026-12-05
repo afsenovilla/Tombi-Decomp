@@ -313,6 +313,12 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
+v0.9.2 (2026-12-05, built from master 962db6a; see notes/releases/0.9.2.md): the fix for 0.9.1 closing at start on arm64
+Android. Windows exe and Android APK runs of 1355102 green before the release (the two later commits only touch
+CLAUDE.md and docs/AGENT_GUIDE.md and start no build); four files, no Tombi-Tools. The published APK was downloaded:
+none of its three arm64 game libraries (PAL, JP, USA) holds the `signature_mismatch` stub that all three of 0.9.1
+hold. Not confirmed on a device.
+
 **v0.9.1 is broken on arm64 Android (closes when a game starts, any disc)**: its `cd_chd.c` change put a stub `close`
 in the wasm module (docs/AGENT_GUIDE.md section 2). Seen in the user's device log (Retroid Pocket Nova, USA disc, Polish),
 reproduced with `build/wasm-usa/tombi2w`, fixed in 55a829d: with the fix the USA 64-bit build reaches the memory card
