@@ -417,9 +417,13 @@ static void open_text_patches(const char *argv0) {
    W x H screen wants 320 * (W/H) / (4/3) columns: pad = (that - 320) / 2, rounded (16:9 -> 53, 21:9 -> 120,
    32:9 -> 267), 0 below 4:3 (letterboxed), at most 267 (the widest mode tested; wvram allows up to 352) */
 static int port_ws_auto, port_ws_disp_w, port_ws_disp_h;
+/* The 224-line picture (the USA / JP builds, --picture ntsc) is shown with the pixels of a 240-line 4:3 screen and
+   fills the height with its 224 lines, so unpadded it is 10:7 and a W x H screen wants 224 * W / H columns: with PAL's
+   pads the picture came out wider than the display and left bars above and below (16:9 -> 39, 21:9 -> 101, 32:9 -> 238) */
+static int port_ws_224(void) { return !PORT_VERSION_PAL || port_ntsc; }
 int port_ws_pad_for(int W, int H) {
     if (W <= 0 || H <= 0) return 0;
-    double cols = 320.0 * W * 3.0 / (4.0 * H);
+    double cols = port_ws_224() ? 224.0 * W / H : 320.0 * W * 3.0 / (4.0 * H);
     int pad = (int)((cols - 320.0) / 2.0 + 0.5);
     if (cols <= 320.0 || pad < 0) pad = 0;
     return pad > 267 ? 267 : pad;
@@ -1863,6 +1867,11 @@ int main(int argc, char **argv) {
     if (port_ws_auto) {
         extern int port_widescreen;
         port_widescreen = port_ws_resolve();
+    } else if (port_ws_224()) {     /* the named aspects' pads are PAL's: the same shapes for the 224-line picture */
+        extern int port_widescreen;
+        if (port_widescreen == 53) port_widescreen = port_ws_pad_for(16, 9);
+        else if (port_widescreen == 120) port_widescreen = port_ws_pad_for(21, 9);
+        else if (port_widescreen == 267) port_widescreen = port_ws_pad_for(32, 9);
     }
     {
         extern int port_widescreen, port_renderer, port_ws_cull;
