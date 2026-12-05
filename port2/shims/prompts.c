@@ -27,6 +27,7 @@
  * table instead of VRAM.  No game VRAM is used: 0xFFFF is not a value GetClut can return (bit 15 set). */
 #include <string.h>
 #include <stdlib.h>
+#include "port_runtime.h"   /* PORT_VERSION_USA: the menu icons' cells */
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -656,6 +657,17 @@ typedef struct {
     u32 hash;
 } MenuIcon;
 static const MenuIcon menu_icons[] = {
+#if PORT_VERSION_USA
+    /* the USA disc lays these pages out differently: the title's 12 x 12 X at (130,202) of page 384,0 (its word-aligned
+       16 x 12 box), the options pages' icons among the words of page 512,0 (16 x 16 at v 48, 12 x 12 at v 17) */
+    { 416, 202, 4, 12, PS_CROSS, 0, 0x9b052435 },
+    { 538, 48, 4, 16, PS_CIRCLE, 1, 0x3195cb41 }, { 542, 48, 4, 16, PS_SQUARE, 1, 0xcc36ee81 },   /* (PAL's texels) */
+    { 546, 48, 4, 16, PS_TRIANGLE, 1, 0x055e57e0 }, { 550, 48, 4, 16, PS_CROSS, 1, 0x721212d1 },
+    { 536, 17, 3, 12, PS_CIRCLE, 2, 0x58baff2d }, { 539, 17, 3, 12, PS_SQUARE, 2, 0xbe19c761 },
+    { 542, 17, 3, 12, PS_TRIANGLE, 2, 0x8abd892e }, { 545, 17, 3, 12, PS_CROSS, 2, 0xc2337551 },
+    { 270, 232, 3, 12, PS_CIRCLE, 3, 0x03fef59d }, { 273, 232, 3, 12, PS_SQUARE, 3, 0xf4f0d4c5 },   /* as PAL */
+    { 276, 232, 3, 12, PS_TRIANGLE, 3, 0xa28f628e }, { 279, 232, 3, 12, PS_CROSS, 3, 0xf26f9aa1 },
+#else
     { 384, 128, 4, 16, PS_CROSS, 0, 0x9e815eb5 },   /* title (page 384,0 u0 v128) */
     { 512, 144, 4, 16, PS_CIRCLE, 1, 0x3195cb41 }, { 516, 144, 4, 16, PS_SQUARE, 1, 0xcc36ee81 },   /* page 512,0: 16 x 16 */
     { 520, 144, 4, 16, PS_TRIANGLE, 1, 0x055e57e0 }, { 524, 144, 4, 16, PS_CROSS, 1, 0x721212d1 },
@@ -663,6 +675,7 @@ static const MenuIcon menu_icons[] = {
     { 534, 144, 3, 16, PS_TRIANGLE, 2, 0x695e1096 }, { 537, 144, 3, 16, PS_CROSS, 2, 0xa8c08971 },
     { 270, 232, 3, 12, PS_CIRCLE, 3, 0x03fef59d }, { 273, 232, 3, 12, PS_SQUARE, 3, 0xf4f0d4c5 },   /* page 256,0: 12 x 12 */
     { 276, 232, 3, 12, PS_TRIANGLE, 3, 0xa28f628e }, { 279, 232, 3, 12, PS_CROSS, 3, 0xf26f9aa1 },
+#endif
 };
 #define NMI (int)(sizeof menu_icons / sizeof menu_icons[0])
 static u16 mi_orig[NMI][16 * 4];
