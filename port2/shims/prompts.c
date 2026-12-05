@@ -926,7 +926,10 @@ int port_prompt_tex_clut(int tx, int ty, int u0, int v0, int u1, int v1) {
         const MenuIcon *m = &menu_icons[i];
         int ix = (m->x - tx) * 4,
             iy = m->y - ty;
-        if (u0 < ix || u1 >= ix + m->w * 4 || v0 < iy || v1 >= iy + m->h) continue;
+        /* (the USA sprites are 16 rows over a 12-row icon: up to 4 blank rows above / below still take the port CLUT;
+           without it the title's and the options footer's icons kept the game's colours next to coloured ones) */
+        const int slack = PORT_VERSION_USA ? 4 : 0;
+        if (u0 < ix || u1 >= ix + m->w * 4 || v0 < iy - slack || v1 >= iy + m->h + slack) continue;
         if (mi_gen[i] != g && mi_write) mi_apply(i);
         return mi_on[i] ? mi_pclut[i] : 0;
     }

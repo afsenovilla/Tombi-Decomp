@@ -440,6 +440,14 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   TRY AGAIN, Select tabs and buttons, pause strip, the fonts of titles, options, lists and memory card): only the USA
   disc has none of it. The old man's intro movie is dubbed in Polish only (the user's file); Armenian plays the English
   audio, the user was asked: subtitles or a dub made like the Polish one.
+- **USA disc: menu button icons kept the game's colours (2026-12-05, after 0.9.4).** The user: the coloured icon
+  styles came out mixed with the plain ones on USA. `port_prompt_tex_clut` (shims/prompts.c) gives the port CLUT only
+  to a primitive whose texels lie inside the icon's rect; the USA sprites are 16 rows over the table's 12-row rects
+  (title X at v 200..215 over 202..213, the options footer's 12 x 16 over v 17..28), so the title's icon and the
+  footer's B were our glyph drawn with the game's CLUT (bluish) next to correctly coloured ones. USA now allows 4 rows
+  above / below (PAL: none, its frames are identical before / after). Seen on title, options and button config in
+  xbox, thor and nintendo, and the default (no controller) still draws the PlayStation shapes; i386 = 64-bit on both
+  discs. The defaults are the same as PAL's in both launchers (`auto`). Not in a release yet; not run on a device.
 - **USA disc, testing languages: the memory card screen again (2026-12-05, after 0.9.3).** The user's "green selector
   not on its button" is on the save / load screen in the testing languages. The Yes / No highlight was on its word in
   every render (pl, hy; save, overwrite, load from the title and in game; 4:3, 16:9, 21:9; i386 = 64-bit); what was
