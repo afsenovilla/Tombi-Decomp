@@ -79,8 +79,8 @@ static long long when[N];
 static int loaded, fresh[N], nfresh;
 extern const char *port_save_file(const char *base, char *out, int n);   /* shims/card.c */
 
-/* master: off unless --achievements; the branch dev, where they are being tried, has them on (--no-achievements) */
-int port_ach_off = 1;
+/* the branch dev: on (--no-achievements turns them off); master has this at 1, off unless --achievements */
+int port_ach_off;
 
 static void load(void) {
     char path[1100], id[64];
