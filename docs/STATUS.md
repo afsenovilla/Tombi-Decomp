@@ -428,6 +428,20 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   TRY AGAIN, Select tabs and buttons, pause strip, the fonts of titles, options, lists and memory card): only the USA
   disc has none of it. The old man's intro movie is dubbed in Polish only (the user's file); Armenian plays the English
   audio, the user was asked: subtitles or a dub made like the Polish one.
+- **USA disc: port features that were PAL-only (2026-12-05), in progress.** The user's list: skip intro, button
+  icons, aspect ratio, the back-to-launcher entries, the extras (cut content); the second-screen panel is not wanted
+  now. Done: `--skip-intro` (USA twins `bootSequenceTask_scus94236.c` / `bootLogoState_scus94236.c`, port/fixes.txt
+  `@version usa`); the widescreen pads are computed for the 224-line picture (`port_ws_224` in runtime/main.c: 16:9
+  = pad 39, 398 columns; auto with a 1920x1080 display gives the same), so the picture fills the height;
+  `--launcher-exit` on the Start menu and the title ("End Game": the USA title font has no V; runtime/launcher_exit.c
+  reads `SCUS_942.36` + `SYSTEM/A00003.GAM`), also in Polish and Armenian; `--prompts` on the title, options and
+  button config (shims/prompts.c USA table; the message-box glyphs already matched); both launchers offer the icon
+  style for USA games (`USA_FEATURES`, `LauncherActivity`). Run headless on `build/port2-scus94236/tombi2` and
+  `build/wasm-usa/tombi2w` (rc 0, renders looked at), PAL rechecked on `build/port2/tombi2` and `build/wasm/tombi2w`.
+  Not run: the Android Java change (CI compiles it), any device. Open: `--cut-content` on USA (hooks are in the USA
+  code except the event titles; runtime/main.c still turns the switch off outside PAL; needs a USA text source for
+  the cut lines), and a "green selector not on its button" the user reports on USA that was not reproduced on the
+  options / button-config screens (asked which screen).
 - **USA disc, testing languages: the pause and Select popups (2026-12-04).** Words: `usa_text.py` applies the
   patch's `pauseStrip` / `pause` (written for PAL's `EXE/MAIN0.EXE`) to `SCUS_942.36` with `pause_text.apply_strip`
   and the `.tpatch` carries the executable as a 230-byte delta (50 files); `port_tpatch_install_pause` (tpatch.c) has
