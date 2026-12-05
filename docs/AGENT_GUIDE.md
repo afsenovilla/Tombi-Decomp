@@ -111,7 +111,9 @@ the floor), make the numbered picture sheet, let the user decide. Details and th
   republished as v0.5.9) and write the notes file, commit, push; (2) wait for both "Native port (Windows exe)" and "Native port (Android APK)"
   runs of the master head to be `success`; (3) check master did not move since (another agent may push); (4) trigger
   the release; (5) update "Last release" in docs/STATUS.md. Release title is "Tombi port X.Y.Z" (the workflow sets it).
-- Timing: Windows/Linux exe ~8 min; Android APK ~22 min cold. The game sources were never ccache hits until
+- Timing: never quote a duration to the user from memory; read the last runs (`run_started_at` / `updated_at` of the
+  Actions API) and give those. Measured 2026-12-04 with a warm cache: Android APK 6.5 to 12 min. Windows/Linux exe ~8
+  min; Android APK ~22 min only when cold. The game sources were never ccache hits until
   2026-11-16 (their `#line 1 "src/..."` was resolved from the build directory and failed; `port2/CMakeLists.txt` now
   links `src` into the build directory). The APK job saves its ccache even when cancelled; later runs should be
   much faster once the cache is warm.
