@@ -1,6 +1,6 @@
-# Achievements (planned): conditions for the Special Edition's list
+# Achievements: conditions for the Special Edition's list
 
-Not implemented. This is the map from the 32 trophies of Tomba! Special Edition (list read from a community tracker,
+The engine is in the port (`port2/runtime/achievements.c`, see "Implemented" below); nothing shows them yet. This is the map from the 32 trophies of Tomba! Special Edition (list read from a community tracker,
 trophieshunter.com, 2026-12-05; not an official list) to the game state the port can read. Everything here comes from
 reading the decompiled code and the disc's tables (2026-12-05); **no condition has been checked by playing yet**.
 
@@ -72,6 +72,29 @@ with the table wherever it can speak:
 
 This confirms the state, not the moment each one unlocks, and not the names given to the Mouse, Forest and Jungle
 pigs.
+
+## Implemented (2026-12-05): the engine only
+
+`port2/runtime/achievements.c`, called once per vblank from `shims/gpu.c`: the table above as 32 entries (ids such as
+`fog`, `pig_fire`, `all`), looked at while a game is on (`GAME.totalTimePlayed != 0`); a condition must hold for 30
+looks in a row. Unlocked ones go to `achievements.txt` next to the memory cards (`id unix-time` per line), so they
+belong to the port, not to a save: loading an older save gives what that save had earned and takes nothing away.
+`--no-achievements` turns it off. Off on the JP build (no address column in `panel_addrs.h`). For whoever shows
+them: `port_ach_count / port_ach_id / port_ach_unlocked / port_ach_pop_fresh`.
+
+Checked headless on `build/port2/tombi2` and `build/wasm/tombi2w` (PAL): poked flags, items and exp level unlock
+and are written; a second run reads the file and adds only what is new; a real new game from the title (to the first
+dialogue) unlocks nothing and writes no file. Not run: the USA build, a device. The debug area select itself sets
+event 2, so it unlocks `fog` (a cheat path, like the pokes).
+
+## Decided with the user (2026-12-05)
+
+- In the game the list lives **inside the Events screen**: a second leaf under "View" swaps the list between events
+  and achievements; the tab keeps reading "Event". A fifth tab was dropped: the four 64-px tabs fill the 4:3 width in
+  every language, and "Achievements" / "Trophies" do not fit a tab or a one-line leaf ("Awards" does; the leaf takes
+  two lines, "Achieve / ments"). The word is drawn on the leaf per language.
+- Storage: the port's own file, with a "reset progress" entry in the launchers (not written yet).
+- Still to choose: one line per achievement or name + description (five per page), the unlock notice, the names.
 
 ## Open
 

@@ -4,13 +4,15 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
-- **Achievements, planned (the user's request, 2026-12-05).** Based on the 32 trophies of Tomba! Special Edition.
-  `docs/ACHIEVEMENTS.md` maps each one to event flags, items, exp levels or max vitality, with a confidence per row;
-  read from the code and the disc tables only, nothing checked by playing, nothing implemented. Next: confirm the
-  B / C rows (a finished memory card from the user would settle most), then show the user rendered options for the
-  unlock notice and for the list inside the game (his idea: one more icon in the pause menu) and in the launchers
-  (with a "reset progress" option; storage proposal: a file of the port next to the memory cards).
-
+- **Achievements (the user's request, 2026-12-05): engine in, nothing shown yet.** Based on the 32 trophies of
+  Tomba! Special Edition; `docs/ACHIEVEMENTS.md` has each condition, its source and confidence, the check against the
+  user's save, what is implemented and what was decided. `port2/runtime/achievements.c` detects them and writes
+  `achievements.txt` next to the memory cards (`--no-achievements` turns it off; off on JP). Checked headless on the
+  i386 and wasm2c builds (PAL); not on USA, not on a device. Decided: the list goes inside the Events screen (a second
+  leaf under "View" swaps the list; no new tab, the word is drawn on the leaf per language). Next: that leaf and
+  list in D0SPSUB (`subScreenEventListStep` / `subScreenDrawEventList` / `SUBSCREEN_TAB_IDS[2][1]`, a leaf texture
+  composed as `runtime/subscreen_es.c` does), the unlock notice, "reset progress" in both launchers, names in every
+  language. Scratch renders of the options were made with temporary text patches (not in the repo).
 - **Polish: the dubbed intro movie (the user's request, 2026-12-04).** New `--movie-audio NAME=FILE.wav`
   (`port2/shims/psyq.c`, `port_sound_xa_pcm` in `sound.c`; docs/PORT.md "Testing languages"): a movie plays a WAV
   (16-bit PCM or IMA ADPCM) in place of its XA audio, sector for sector, so the picture and the game's CD volume are

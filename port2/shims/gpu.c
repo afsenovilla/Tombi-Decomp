@@ -2233,6 +2233,10 @@ void port_gpu_vblank(void) {
         if (port_debug_menu) port_debug_draw();
     }
     {
+        extern void port_ach_vblank(void);   /* runtime/achievements.c */
+        port_ach_vblank();
+    }
+    {
         extern int port_panel_on;
         extern void port_panel_vblank(void);
         extern unsigned long long port_prof_panel_us;
