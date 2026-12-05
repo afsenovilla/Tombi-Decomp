@@ -1026,6 +1026,14 @@ src/func_8002FA24_scus94236.c | freeEffectObject(o); | { extern void ObjFree(voi
 # `_scus94236.c` port or a JP twin, invisible to the audit), found by grepping the generated USA sources for the PAL
 # fixes' old text.
 @version usa
+# --skip-intro: USA builds the boot states from its own files (bootSequenceTask / bootLogoState _scus94236.c), which
+# the PAL rules never reached, so the option did nothing but skip the opening movie. Same jumps as PAL: the SCE logo
+# to its fade-out end, the Whoopee Camp movie and still never started
+src/bootSequenceTask_scus94236.c | void bootSequenceTask(void) | extern int port_skip_movies; void bootSequenceTask(void)
+src/bootSequenceTask_scus94236.c | switch (task8->state1) { | if (port_skip_movies == 2 && task8->state1 < 3) { task8->unk5A = 1U; task8->state1 = 3U; } switch (task8->state1) {
+src/bootLogoState_scus94236.c | void bootLogoState(void) | extern int port_skip_movies; void bootLogoState(void)
+src/bootLogoState_scus94236.c | case 2: | case 2: if (port_skip_movies == 2) { (CURRENT_TASK)->timer = 1; (CURRENT_TASK)->state1 = 5U; goto skip_intro; }
+src/bootLogoState_scus94236.c | case 5: | case 5: skip_intro:
 # --widescreen HUD: the lives counter at the wide frame's left edge (the USA branch draws it at y 208)
 src/drawHud.c | drawHudLives(o, 0x18, 0xd0); | drawHudLives(o, 0x18 - port_ws_cull, 0xd0);
 # --widescreen culls: drawObjectSpriteRotScaled (USA 0x80049994, psx_tomba port)
