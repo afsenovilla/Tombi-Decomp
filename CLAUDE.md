@@ -69,6 +69,12 @@ Main references: `README.md`, `docs/PORT.md` (long; search it), `docs/STATUS.md`
 - Long lists on the touch panel scroll by finger, smoothly (no paging).
 - The user does not review PRs (they approve them all by default): verified work goes straight to master, and
   Claude is responsible for judging that the code is correct before pushing. Open a PR only when asked.
+- **Run every change on every build it touches before pushing or releasing; a green CI is not a test.** Code in
+  `port2/shims/`, `port2/runtime/` or the game sources is also in the Android arm64 build: rebuild and run
+  `build/wasm/tombi2w` (and `build/wasm-usa/tombi2w` for the USA disc) headless, not only the i386 build. CI compiles
+  the arm64 library and never runs it: 0.9.1 went out closing at start on every arm64 device because a change was
+  pushed after an i386-only check (docs/AGENT_GUIDE.md section 2). What could not be run is said plainly to the user
+  before the release, not after.
 - Releases only when the user says so: bump `VERSION` first, then `release.yml` (workflow_dispatch, inputs `version`,
   never `include_tools` unless the user asks for the Tombi-Tools in that release) after the Windows exe and Android
   APK CI runs of the head commit are green and master has not moved since. One file per platform, nothing else.
