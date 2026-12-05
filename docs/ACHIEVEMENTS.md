@@ -1,0 +1,66 @@
+# Achievements (planned): conditions for the Special Edition's list
+
+Not implemented. This is the map from the 32 trophies of Tomba! Special Edition (list read from a community tracker,
+trophieshunter.com, 2026-12-05; not an official list) to the game state the port can read. Everything here comes from
+reading the decompiled code and the disc's tables (2026-12-05); **no condition has been checked by playing yet**.
+
+State used (PAL addresses; `port2/runtime/panel_addrs.h` has both versions):
+
+- event flags `SCRIPT_FLAGS[id]` (0x8009CDA4 + id): 0 not started, 1..0xFE started, 0xFF completed;
+- item quantities `GAME.item[id]` (0x8009D0A4 + id);
+- red / green / blue exp level (0x8009CD98..9A), stored 0..9 (`rewardJewel.c` treats 9 as the top, the "level 10" of
+  the screen: to confirm against the HUD);
+- max vitality (0x8009C971): `increaseMaxHealth` stops at 8, or at 16 once `GAME + 0x71F` is set.
+
+Confidence: **A** = the code shows the exact moment; **B** = the event's title matches, set by a script or object
+table not read yet; **C** = a guess to confirm.
+
+| # | Trophy | Condition | Source | Conf. |
+|---|---|---|---|---|
+| 1 | Me! Tomba! (platinum) | all the others | derived | A |
+| 2 | Blow Away The Thick Fog | event 2 "Clear the Fog" completed | `a00IntroEventScroll.c` | A |
+| 3 | The 100 Year Old Wise Man | event 1 "The 100 Year Old Wise Man" completed (and item 6, the 100 Year Old Key; event 10 "Tale of the Evil Pigs" is the other candidate) | object AREA00:3 (table) | B |
+| 4 | Beginner's Dwarf Language | event 13 completed | AREA15 script SCR0100.WSS | B |
+| 5 | Frog Friend | event 3 "Take Me Home" completed | `updateFrog.c` | A |
+| 6 | Seven Missing Dwarves | event 17 "Save the Dwarves" completed | AREA15 script 0210.WSS | B |
+| 7 | LAUGH! | event 41 "Smile!" completed | area mechanisms (AREA03:1) | B |
+| 8 | POUT! | event 42 "Cry Baby" completed | area mechanisms (AREA04:0) | B |
+| 9 | Civilized World | event 73 "We Need Power..." completed | `x017/waterfallElderHintScene.c` | B |
+| 10 | Ready, Set, Go! | event 181 completed | `x001/raceResult.c` | A |
+| 11 | Rise (and Shine) of the Phoenix | event 35 "The Master of the Skies" completed | `x003/masterOfTheSkiesScene.c` | B |
+| 12 | Animal Dash | event 78 "Find Charles!" completed | `x010/lostHatManTalk.c` | C |
+| 13 | Be Like Water, My Friend | event 8 "I Can't Swim..." completed | `x010/swimTeacherFloatTalk.c` | A |
+| 14 | Deep Blue | event 112 "The Mermaid's Necklace" completed (the same talk starts 153 "What's Underwater?") | `x004/mermaidDivingOfferTalk.c` | B |
+| 15 | Gold Medal Champ | item 89 "Gold Medal" owned (event 135 "I Want a Gold Medal" is the event side) | item table | B |
+| 16 | 5 Golden Items | event 127 "The 5 Golden Items" completed | `x010/powerFishCollectorTalk.c` | B |
+| 17 | Shred Threads | items 24, 28, 29 owned (Dashing, Flash, Jumping Pants; Normal Pants 32 is the fourth) | item table | B |
+| 18 | Math Lessons | items 67..76 all owned, or event 126 "The 10 Math Beads" completed (the beads are handed over) | `x010/tenThousandYearElderBeadsTalk.c` | B |
+| 19 | Green Thumb | event 63 "The Pump Rocks" completed | `villagerNpcWalkPath.c` | B |
+| 20 | Fire Fighter | red exp level >= 9 (shown as 10) | `rewardJewel.c` | B |
+| 21 | Wind Walker | green exp level >= 9 | `rewardJewel.c` | B |
+| 22 | Water Dancer | blue exp level >= 9 | `rewardJewel.c` | B |
+| 23 | Cat's Nine Lives | max vitality == 16 | `increaseMaxHealth.c` | B |
+| 24 | Eventful Evening | the 130 ids of `SUBSCREEN_EVENT_ORDER` all 0xFF (what the pause menu counts) | D0SPSUB table | A |
+| 25 | Capture The Fire Pig | event 34 "Lava Caves" completed (pig room 3) | `x014/updateSectionClearController.c` | A |
+| 26 | Capture the Ghost Pig | event 54 "The Haunted Mansion" completed (room 6) | same | A |
+| 27 | Capture the Mouse Pig | event 111 "Baccus Village" completed (room 1) | same; the pig by elimination | B |
+| 28 | Capture the Storm Pig | event 30 "Phoenix Mountain" completed (room 0) | same; "the Stormy Evil Pig" speech | A |
+| 29 | Capture the Water Pig | event 124 "Trick Village" completed (room 2) | same; the water speech | A |
+| 30 | Capture the Forest Pig | event 80 "The 100 Flower Forest" completed (room 4) | same; the name by the cursed place | B |
+| 31 | Capture the Jungle Pig | event 85 "The Deep Jungle Pig" completed (room 5) | same | B |
+| 32 | Capture the Real Evil Pig | event 160 "The Real Evil Pig" completed (room 7) | same | A |
+
+The pig rooms: `updateSectionClearController` (AREA14) completes `D_801256A8[section]` = 30, 111, 124, 34, 80, 85, 54,
+160 when the pig is captured. The "... Pig Bag" events (29, 53, 123, 172, 174, 183, 168) complete when the bag is
+found, not when the pig is caught, so they are not used.
+
+All 25 events used are in the pause menu's 130, so every one is also visible to the player in the Events list.
+
+## Open
+
+- Confirm the B / C rows by playing or with a finished save (a memory card of a completed game would settle the
+  state rows at once; the "moment" is only checked by playing).
+- Decisions for the user: where the unlocked list lives (a file of the port next to the memory cards, with "reset
+  progress" in the launchers, is the proposal), how an unlock is shown, and where the list is seen in the game
+  (an extra icon in the pause menu is the user's idea; options to be rendered).
+- Icons: nothing from the Special Edition; built at run time from the disc's event and item icons.

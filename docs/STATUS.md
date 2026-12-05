@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Achievements, planned (the user's request, 2026-12-05).** Based on the 32 trophies of Tomba! Special Edition.
+  `docs/ACHIEVEMENTS.md` maps each one to event flags, items, exp levels or max vitality, with a confidence per row;
+  read from the code and the disc tables only, nothing checked by playing, nothing implemented. Next: confirm the
+  B / C rows (a finished memory card from the user would settle most), then show the user rendered options for the
+  unlock notice and for the list inside the game (his idea: one more icon in the pause menu) and in the launchers
+  (with a "reset progress" option; storage proposal: a file of the port next to the memory cards).
+
 - **Polish: the dubbed intro movie (the user's request, 2026-12-04).** New `--movie-audio NAME=FILE.wav`
   (`port2/shims/psyq.c`, `port_sound_xa_pcm` in `sound.c`; docs/PORT.md "Testing languages"): a movie plays a WAV
   (16-bit PCM or IMA ADPCM) in place of its XA audio, sector for sector, so the picture and the game's CD volume are
