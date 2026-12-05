@@ -93,15 +93,25 @@ static const char *const STRIP[9] = {
     "ADEFHIJKL\x01NOPSTU\xc6" "abdefgijklnoprstu",    /* 8 Danish */
 };
 static const unsigned UVTAB[9] = { 0x70b02, 0x70b02, 0x70b02, 0x70b02, 0x70b02, 0x70aea, 0x70b02, 0x70b02, 0x70b02 };
+/* The USA disc has one strip, with the same 23 letters in the same cells as PAL's English one, and no other language's
+   strip to borrow a Q, a C or an h from; its title font page has only the capitals its own words use (A-E, G-I, L-P,
+   R-U, W).  Its entry and question are written with letters both have, and its first entry stays "Pause" */
+#if PORT_VERSION_USA
+#define LX_EN_ENTRY "End Game"
+#define LX_EN_QUEST "End Game?"
+#else
+#define LX_EN_ENTRY "Quit Game"
+#define LX_EN_QUEST "Quit the game?"
+#endif
 static const char *const ENTRY[9] = {     /* "quit game"; Swedish writes the small ä in capitals as its HäMTA does */
-    "Quit Game", "QUITTER LE JEU", "SPIEL BEENDEN", "CHIUDI GIOCO", "SPEL AFSLUITEN",
+    LX_EN_ENTRY, "QUITTER LE JEU", "SPIEL BEENDEN", "CHIUDI GIOCO", "SPEL AFSLUITEN",
     "CERRAR JUEGO", "FECHAR JOGO", "ST\xe4NG SPELET", "LUK SPILLET" };
 /* the first entry (PAUSE: it resumes the game) as "continue"; Swedish writes the small ä in capitals as its HäMTA
    does */
 static const char *const CONT[9] = {
     "Continue", "CONTINUER", "WEITER", "CONTINUA", "VERDER", "CONTINUAR", "CONTINUAR", "FORTS\xe4TT", "FORTS\xc6T" };
 static const char *const QUEST[9] = {
-    "Quit the game?", "Quitter le jeu?", "Spiel beenden?", "Chiudere il gioco?", "Spel afsluiten?",
+    LX_EN_QUEST, "Quitter le jeu?", "Spiel beenden?", "Chiudere il gioco?", "Spel afsluiten?",
     "\xbf" "Cerrar el juego?", "Fechar o jogo?", "St\xe4ng spelet?", "Luk spillet?" };
 static int lang(void) { return port_lang >= 0 && port_lang < 9 ? port_lang : 0; }
 
@@ -137,11 +147,19 @@ static int load(int L) {
     if (!tried[L]) {
         char nm[32];
         tried[L] = 1;
+#if PORT_VERSION_USA      /* the one executable and HUD page of the USA disc (UV table D_8007EC94) */
+        if (L) return 0;
+        exe[L] = pa_read("SCUS_942.36", &exen[L]);
+        page[L] = pa_read("SYSTEM/A00003.GAM", &pagen[L]);
+        if (!exe[L] || !page[L] || pagen[L] < 128 * 256 || exen[L] < 0x6F496 + 80) {
+#else
         snprintf(nm, sizeof nm, "EXE/MAIN%d.EXE", L);
         exe[L] = pa_read(nm, &exen[L]);
         snprintf(nm, sizeof nm, "SYSTEM/A%d0003.GAM", L + 1);
         page[L] = pa_read(nm, &pagen[L]);
         if (!exe[L] || !page[L] || pagen[L] < 128 * 256 || exen[L] < UVTAB[L] + 80) {
+#endif
+            (void)nm;
             port_printf("[port] --launcher-exit: the pause glyphs of language %d are not readable\n", L);
             free(exe[L]);
             free(page[L]);
@@ -165,7 +183,7 @@ static void load_clut(void) {
 /* glyph of code c (>= 1) of language L's strip */
 static int from_strip(int L, int code, GLY *g) {
     if (!load(L)) return 0;
-    const unsigned char *t = exe[L] + UVTAB[L] + 2 * (code - 1);
+    const unsigned char *t = exe[L] + (PORT_VERSION_USA ? 0x6F496 : UVTAB[L]) + 2 * (code - 1);   /* (USA: D_8007EC94[code]) */
     int u = t[0], v = t[1];
     if (v != 0x70 && v != 0x80 && v != 0x90) return 0;
     for (int y = 0; y < 16; y++)
@@ -346,7 +364,7 @@ void *port_lx_pause_list(void *list) {
     for (n = 0; n < 6 && e[n].x != -1; n++) out[n] = e[n];
     if (n != 3 || !span(e, n, &a, &b)) return list;
     out[3] = e[3];
-    if (!port_pause_strip) {   /* entry 0 reads "continue", centred where the original was (every platform) */
+    if (!port_pause_strip && !PORT_VERSION_USA) {   /* entry 0 reads "continue", centred where the original was */
         static unsigned char ct[44];
         int c0, c1, cl = encode(CONT[lang()], ct, 0);
         if (span(e, 1, &c0, &c1)) {
@@ -445,7 +463,16 @@ void port_lx_vmap(short *y0, short *y1, short *y2, short *y3) {
 /* ---------------------------------------------------------------- the title's Yes / No box (loopTitleScreen) */
 extern unsigned short JOYPAD_STATE;
 extern void playSFX(int);
+#if PORT_VERSION_USA       /* the USA quit box's list; its Yes / No highlight is 24 px wide, 52 px apart from x 120 */
+extern ENT D_8007ED30[];
+#define D_8008039c D_8007ED30
+#define LX_YN_X(sel) (0x78 + 0x34 * (sel))
+#define LX_YN_W 0x18
+#else
 extern ENT D_8008039c[];
+#define LX_YN_X(sel) (0x74 + 0x30 * (sel))
+#define LX_YN_W 0x28
+#endif
 extern void *port_lang_item(void *);
 #define TOT 0                           /* the title's OT slot 0: drawn last, over the logo (slot 1) */
 static int title_open, title_sel;      /* title_sel: 0 Yes, 1 No */
@@ -524,7 +551,7 @@ void port_lx_title_draw(void) {
     }
     title_text(q, 160 - 4 * len, 96);
     for (i = 0; i < ny; i++) title_text(yn[i], yx[i], 120);
-    tile(TOT, 0x74 + 0x30 * title_sel, 0x78, 0x28, 16, 0x00ffff, 1);   /* the highlight, as drawPauseMenu's Yes / No */
+    tile(TOT, LX_YN_X(title_sel), 0x78, LX_YN_W, 16, 0x00ffff, 1);   /* the highlight, as drawPauseMenu's Yes / No */
     /* the frame: a gold border (2 px) round a light translucent field, as the pause menu's */
     tile(TOT, x0, y0, x1 - x0, 2, 0x58c8e0, 0);
     tile(TOT, x0, y1 - 2, x1 - x0, 2, 0x58c8e0, 0);

@@ -1222,6 +1222,19 @@ src/func_8004F5A4_scus94236.c | extern MenuPos D_8007ED98[]; | extern MenuPos D_
 src/func_8004F5A4_scus94236.c | for (; l->x != -1; l++) { | port_us_text(l); for (; l->x != -1; l++) {
 src/func_8004F5A4_scus94236.c | f = (SprFrag *)(D_1F8002D8[0] + e[1]); | f = (SprFrag *)(D_1F8002D8[0] + e[1]); port_us_frame(f, n, D_8007ED98[kind].x); if (kind != 2) port_us_bar(tile);
 src/func_8004F5A4_scus94236.c | w = f->w; | w = f->w; if (port_us_dl || port_us_dr) { int port_a = port_us_map(poly->x0), port_b = port_us_map(poly->x0 + w); poly->x0 = port_a; w = port_b - port_a; }
+# USA --launcher-exit (runtime/launcher_exit.c, as drawPauseMenu's above): the 4th Start menu entry, its Yes / No box
+# as pause state 4 (the quit box's Yes / No line under our question), the frame 16 px taller, and box and bar following
+# the words as they do for a new language's strip
+src/func_8004F5A4_scus94236.c | static void port_us_text(MenuLine *q) { int i, x; port_us_tx0 = 0x7fff; port_us_tx1 = -0x7fff; if (!port_pause_strip) return; | extern int port_lx_dy; static int port_us_lx; static void port_us_text(MenuLine *q) { int i, x; port_us_tx0 = 0x7fff; port_us_tx1 = -0x7fff; if (!port_pause_strip && !port_lx_dy && !port_us_lx) return;
+src/func_8004F5A4_scus94236.c | void func_8004F5A4_scus94236(void) | extern void port_lx_glyph(int, int, int); extern void *port_lx_pause_list(void *), *port_lx_confirm_list(void *); extern void port_lx_frame(const void *, int, int), port_lx_vmap(short *, short *, short *, short *); void func_8004F5A4_scus94236(void)
+src/func_8004F5A4_scus94236.c | switch (SPAD->menuCloseMode) { | port_lx_dy = 0; port_us_lx = 0; switch (SPAD->menuCloseMode) { case 4: l = (MenuLine *)port_lx_confirm_list(D_8007ED30); kind = 2; port_us_lx = 1; break;
+src/func_8004F5A4_scus94236.c | l = D_8007ED10; | l = (MenuLine *)port_lx_pause_list(D_8007ED10);
+src/func_8004F5A4_scus94236.c | if (ch) { | if (ch >= 0x40) port_lx_glyph(ch, (short)x, y); else if (ch) {
+src/func_8004F5A4_scus94236.c | if (kind != 2) port_us_bar(tile); | if (kind != 2) port_us_bar(tile); if (port_lx_dy) port_lx_frame(f, n, D_8007ED98[kind].y);
+src/func_8004F5A4_scus94236.c | poly->y3 = poly->y2; | poly->y3 = poly->y2; if (port_lx_dy) port_lx_vmap(&poly->y0, &poly->y1, &poly->y2, &poly->y3);
+src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | if (port_title_debug) port_title_debug_list(&s, &pal); | { extern int port_launcher_exit; if (port_title_debug || port_launcher_exit) port_title_debug_list(&s, &pal); }
+# (the USA branch of loopTitleScreen calls the carousel as func_800E8E78: the Yes / No box of the title's entry after it)
+src/loopTitleScreen.c | func_800E8E78(TASK_C->b6a, TASK_C->b69); | func_800E8E78(TASK_C->b6a, TASK_C->b69); { extern void port_lx_title_draw(void); port_lx_title_draw(); }
 # a new language's letters in the sub-screens' list font (the 8x16 font of the page at VRAM (128,0): the --patch-tex
 # pack draws them over the accented letters' cells, from (128,96), or from (128,80) when it also takes the small
 # Latin letters'): asked for while a sub-screen draws its strings, so the rect stays in VRAM

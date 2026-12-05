@@ -898,6 +898,11 @@ void port_title_debug_list(short **ps, unsigned char **ppal) {
                 int um, c = title_base((unsigned char)words[j][i], &um);
                 last = k;
                 title_umlaut[k] = (unsigned char)um;
+                if (c == ' ') {         /* glyph 0, no palette byte (USA: ' ' - 33 was glyph -1, a stray width that
+                                           sent the entry's left arrow off the screen) */
+                    list[k++] = 0;
+                    continue;
+                }
                 list[k++] = (short)(c - PORT_TITLE_GLYPH_BASE);
                 pal[nz++] = 2;
             }
@@ -1850,12 +1855,12 @@ int main(int argc, char **argv) {
         port_panel_dump_dir = 0;
     }
 #endif
-    /* the back-to-launcher entries draw their words with the PAL disc's pause / title glyphs
+    /* the back-to-launcher entries draw their words with the PAL or USA disc's pause / title glyphs
        (runtime/launcher_exit.c) */
-    {
+    if (PORT_VERSION_JP) {
         extern int port_launcher_exit;
         if (port_launcher_exit) {
-            port_printf("[port2] %s build: --launcher-exit is PAL-only for now (off)\n", PORT_VERSION_SERIAL);
+            port_printf("[port2] %s build: --launcher-exit is not available yet (off)\n", PORT_VERSION_SERIAL);
             port_launcher_exit = 0;
         }
     }
