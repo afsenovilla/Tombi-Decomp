@@ -1736,6 +1736,10 @@ int main(int argc, char **argv) {
         else if (!strcmp(a, "--dump-audio") && v) port_audio_path = argv[++i];
         else if (!strcmp(a, "--gfx-es")) port_gfx_es = 1;
         else if (!strcmp(a, "--no-gfx-es")) port_gfx_es = 0;
+        else if (!strcmp(a, "--achievements") || !strcmp(a, "--no-achievements")) {
+            extern int port_ach_off;
+            port_ach_off = a[2] == 'n';   /* runtime/achievements.c */
+        }
         else if (!strcmp(a, "--gfx-loc")) port_gfx_loc = 1;
         else if (!strcmp(a, "--gfx-recipe") && v) port_gfx_recipe = argv[++i];
         else if (!strcmp(a, "--movie-audio") && v) {

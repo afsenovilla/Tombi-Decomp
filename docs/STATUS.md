@@ -4,6 +4,17 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Achievements (the user's request, 2026-12-05): engine in, nothing shown yet.** Based on the 32 trophies of
+  Tomba! Special Edition; `docs/ACHIEVEMENTS.md` has each condition, its source and confidence, the check against the
+  user's save, what is implemented and what was decided. `port2/runtime/achievements.c` detects them and writes
+  `achievements.txt` next to the memory cards (off on JP). **The user tries the achievements on the branch `dev`
+  (2026-12-05): master has them off unless `--achievements`, `dev` has them on; push achievements work to `dev`,
+  not to master, and merge master into `dev` to keep it current (never the other way until he says so).** Checked headless on the
+  i386 and wasm2c builds (PAL); not on USA, not on a device. Decided: the list goes inside the Events screen (a second
+  leaf under "View" swaps the list; no new tab, the word is drawn on the leaf per language). Next: that leaf and
+  list in D0SPSUB (`subScreenEventListStep` / `subScreenDrawEventList` / `SUBSCREEN_TAB_IDS[2][1]`, a leaf texture
+  composed as `runtime/subscreen_es.c` does), the unlock notice, "reset progress" in both launchers, names in every
+  language. Scratch renders of the options were made with temporary text patches (not in the repo).
 - **Polish: the dubbed intro movie (the user's request, 2026-12-04).** New `--movie-audio NAME=FILE.wav`
   (`port2/shims/psyq.c`, `port_sound_xa_pcm` in `sound.c`; docs/PORT.md "Testing languages"): a movie plays a WAV
   (16-bit PCM or IMA ADPCM) in place of its XA audio, sector for sector, so the picture and the game's CD volume are

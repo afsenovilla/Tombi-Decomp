@@ -1,0 +1,169 @@
+/* Achievements: the port's own list, modelled on the 32 trophies of Tomba! Special Edition (docs/ACHIEVEMENTS.md has
+ * the source of each condition and how sure it is).
+ *
+ * Every condition is a fact of the game state the pause menu also shows: event flags (SCRIPT_FLAGS), item
+ * quantities, the three exp levels, the max vitality.  The state is looked at once per vblank while a game is on
+ * (GAME.totalTimePlayed != 0: it is 0 at the title screen until a game starts or a save is loaded); a condition must
+ * hold for HOLD looks in a row before it counts, so a half-loaded save cannot unlock anything.  Loading an older
+ * save therefore gives what that save already earned, and never takes anything away: the unlocked list is the
+ * port's own file, achievements.txt next to the memory cards (one "id unix-time" line each), not part of a save.
+ *
+ * Ids and addresses only; the names are written by whoever shows the list (not here yet). */
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+#include "port_runtime.h"
+#include "panel_addrs.h"
+
+#define G8(a) (*(unsigned char *)PORT_M0(a))
+#define G32(a) (*(unsigned *)PORT_M0(a))
+#define EV(i) G8(PV_SCRIPT_FLAGS + (i))
+#define QTY(i) G8(PV_GAME_QTY + (i))
+#define DONE(i) (EV(i) == 0xFF)
+
+/* the 130 events of the pause menu's list (SUBSCREEN_EVENT_ORDER of D0SPSUB, value - 1; the overlay is only in memory
+   while the menu is open, so the ids are repeated here) */
+static const unsigned char menu_events[130] = {
+    0,   2,   1,   9,   10,  13,  17,  14,  12,  168, 175, 176, 26,  46,  50,  49,  11,  56,  55,  51,  57,  53,
+    174, 185, 29,  30,  172, 41,  34,  54,  171, 35,  78,  64,  8,   105, 102, 73,  77,  111, 183, 85,  79,  118,
+    112, 153, 126, 123, 124, 125, 128, 156, 145, 80,  144, 159, 157, 160, 3,   166, 4,   5,   16,  65,  179, 20,
+    21,  22,  181, 37,  187, 188, 189, 115, 25,  28,  173, 44,  27,  43,  38,  15,  39,  31,  86,  42,  58,  7,
+    82,  170, 178, 104, 121, 133, 134, 36,  103, 150, 24,  62,  87,  88,  23,  113, 40,  114, 19,  182, 120, 33,
+    116, 132, 161, 47,  90,  127, 119, 146, 63,  129, 177, 169, 151, 190, 191, 81,  135, 180, 167, 164};
+
+enum { K_EVENT, K_ITEMS, K_BEADS, K_EXP, K_VITALITY, K_ALL_EVENTS, K_ALL };
+typedef struct {
+    const char *id;       /* the name in achievements.txt: never change one */
+    unsigned char kind;
+    unsigned char a, b, c; /* K_EVENT: the event; K_ITEMS: up to three items, 0 ends; K_EXP: the colour 0..2 */
+} Ach;
+static const Ach list[] = {
+    {"fog", K_EVENT, 2},            /* Blow Away The Thick Fog */
+    {"wise_man", K_EVENT, 1},       /* The 100 Year Old Wise Man */
+    {"dwarf_language", K_EVENT, 13},
+    {"frog", K_EVENT, 3},
+    {"seven_dwarves", K_EVENT, 17},
+    {"laugh", K_EVENT, 41},
+    {"pout", K_EVENT, 42},
+    {"power", K_EVENT, 73},         /* Civilized World */
+    {"race", K_EVENT, 181},         /* Ready, Set, Go! */
+    {"phoenix", K_EVENT, 35},
+    {"animal_dash", K_EVENT, 78},
+    {"swim", K_EVENT, 8},
+    {"dive", K_EVENT, 112},
+    {"gold_medal", K_ITEMS, 89},
+    {"golden_items", K_EVENT, 127},
+    {"pants", K_ITEMS, 24, 28, 29}, /* Dashing, Flash, Jumping (the Normal Pants are there from the start) */
+    {"math_beads", K_BEADS},        /* items 67..76, or event 126 (the beads are handed over) */
+    {"pump_rocks", K_EVENT, 63},    /* Green Thumb */
+    {"exp_red", K_EXP, 0},
+    {"exp_green", K_EXP, 1},
+    {"exp_blue", K_EXP, 2},
+    {"vitality", K_VITALITY},
+    {"all_events", K_ALL_EVENTS},
+    {"pig_fire", K_EVENT, 34},      /* the pig rooms: x014 updateSectionClearController */
+    {"pig_ghost", K_EVENT, 54},
+    {"pig_mouse", K_EVENT, 111},
+    {"pig_storm", K_EVENT, 30},
+    {"pig_water", K_EVENT, 124},
+    {"pig_forest", K_EVENT, 80},
+    {"pig_jungle", K_EVENT, 85},
+    {"pig_real", K_EVENT, 160},
+    {"all", K_ALL},                 /* every other one; kept last */
+};
+#define N ((int)(sizeof list / sizeof list[0]))
+#define HOLD 30
+
+static unsigned char got[N], hold[N];
+static long long when[N];
+static int loaded, fresh[N], nfresh;
+extern const char *port_save_file(const char *base, char *out, int n);   /* shims/card.c */
+
+/* master: off unless --achievements; the branch dev, where they are being tried, has them on (--no-achievements) */
+int port_ach_off = 1;
+
+static void load(void) {
+    char path[1100], id[64];
+    long long t;
+    FILE *f;
+    loaded = 1;
+    if (!(f = fopen(port_save_file("achievements.txt", path, sizeof path), "r"))) return;
+    while (fscanf(f, "%63s %lld", id, &t) == 2)
+        for (int i = 0; i < N; i++) if (!strcmp(id, list[i].id)) {
+            got[i] = 1;
+            when[i] = t;
+        }
+    fclose(f);
+}
+static void save(void) {
+    char path[1100];
+    FILE *f = fopen(port_save_file("achievements.txt", path, sizeof path), "w");
+    if (!f) {
+        port_printf("[achievements] cannot write %s\n", path);
+        return;
+    }
+    for (int i = 0; i < N; i++) if (got[i]) fprintf(f, "%s %lld\n", list[i].id, when[i]);
+    fclose(f);
+}
+
+static int holds(int i) {
+    const Ach *a = &list[i];
+    switch (a->kind) {
+    case K_EVENT: return DONE(a->a);
+    case K_ITEMS: return QTY(a->a) && (!a->b || QTY(a->b)) && (!a->c || QTY(a->c));
+    case K_BEADS:
+        if (DONE(126)) return 1;
+        for (int k = 67; k <= 76; k++) if (!QTY(k)) return 0;
+        return 1;
+    case K_EXP: return G8(PV_GCD_EXPLEV + a->a) >= 9;   /* stored 0..9, shown 1..10 (docs/ACHIEVEMENTS.md) */
+    case K_VITALITY: return G8(PV_GAME_MAXHEALTH) >= 16;
+    case K_ALL_EVENTS:
+        for (int k = 0; k < 130; k++) if (!DONE(menu_events[k])) return 0;
+        return 1;
+    case K_ALL:
+        for (int k = 0; k < N - 1; k++) if (!got[k]) return 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* once per vblank (shims/gpu.c) */
+void port_ach_vblank(void) {
+    int changed = 0;
+    if (port_ach_off || PORT_VERSION_JP) return;   /* panel_addrs.h has no JP column yet */
+    if (!loaded) load();
+    if (!G32(PV_GAME_TIME)) {
+        memset(hold, 0, sizeof hold);
+        return;
+    }
+    for (int i = 0; i < N; i++) {
+        if (got[i]) continue;
+        if (!holds(i)) {
+            hold[i] = 0;
+            continue;
+        }
+        if (++hold[i] < HOLD) continue;
+        got[i] = 1;
+        when[i] = (long long)time(NULL);
+        if (nfresh < N) fresh[nfresh++] = i;
+        changed = 1;
+        port_printf("[achievements] unlocked: %s\n", list[i].id);
+    }
+    if (changed) save();
+}
+
+/* for whoever shows them */
+int port_ach_count(void) { return N; }
+const char *port_ach_id(int i) { return i >= 0 && i < N ? list[i].id : ""; }
+int port_ach_unlocked(int i) {
+    if (!loaded) load();
+    return i >= 0 && i < N && got[i];
+}
+/* the next one unlocked since the last call, -1 when there is none (for the on-screen notice) */
+int port_ach_pop_fresh(void) {
+    int i;
+    if (!nfresh) return -1;
+    i = fresh[0];
+    memmove(fresh, fresh + 1, (size_t)--nfresh * sizeof fresh[0]);
+    return i;
+}
