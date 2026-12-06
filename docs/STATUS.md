@@ -445,6 +445,16 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   TRY AGAIN, Select tabs and buttons, pause strip, the fonts of titles, options, lists and memory card): only the USA
   disc has none of it. The old man's intro movie is dubbed in Polish only (the user's file); Armenian plays the English
   audio, the user was asked: subtitles or a dub made like the Polish one.
+- **USA disc, testing languages: the Yes / No bar of the pause popups (2026-12-06, after 0.9.5).** This was the
+  user's "green selector misplaced" (a photo of the device: Polish, pause -> Load Game, the yellow bar on "Nie" ending
+  in the middle of the "e"). The USA draw function (`func_8004F5A4`) puts the 24 px bar at 0x78 / 0xAC, the English
+  words' places ("No", two letters at 0xB0, sits in its middle); a three-letter second word at 0xB0 ran 3 px out of
+  it. `port_us_yn` (port/fixes.txt, only with a new language's strip) puts the bar on the chosen word of the list's
+  lowest line (words are two or more blank cells apart), at least 24 px around its middle. Measured on headless
+  frames at 16:9, i386 and 64-bit USA (identical frames): Polish Load Game / Exit Game / back to launcher, bar
+  215..238 over ink 215..237 (before 211..234); Armenian and English unchanged. PAL draws a 40 px bar and was not
+  affected (measured in Polish and Armenian). Not released, not seen on a device. Lesson: measure the bar against
+  the ink in the raw frame; on a scaled sheet a 3 px overrun was read as "in place" three times.
 - **USA disc: menu button icons kept the game's colours (2026-12-05, after 0.9.4).** The user: the coloured icon
   styles came out mixed with the plain ones on USA. `port_prompt_tex_clut` (shims/prompts.c) gives the port CLUT only
   to a primitive whose texels lie inside the icon's rect; the USA sprites are 16 rows over the table's 12-row rects

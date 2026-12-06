@@ -1232,6 +1232,12 @@ src/func_8004F5A4_scus94236.c | l = D_8007ED10; | l = (MenuLine *)port_lx_pause_
 src/func_8004F5A4_scus94236.c | if (ch) { | if (ch >= 0x40) port_lx_glyph(ch, (short)x, y); else if (ch) {
 src/func_8004F5A4_scus94236.c | if (kind != 2) port_us_bar(tile); | if (kind != 2) port_us_bar(tile); if (port_lx_dy) port_lx_frame(f, n, D_8007ED98[kind].y);
 src/func_8004F5A4_scus94236.c | poly->y3 = poly->y2; | poly->y3 = poly->y2; if (port_lx_dy) port_lx_vmap(&poly->y0, &poly->y1, &poly->y2, &poly->y3);
+# and the Yes / No bar of a new language's strip sits on the chosen word (the game's two places are the English words':
+# 24 px from 0x78 and from 0xAC, which leaves a 3-letter "No" word, at 0xB0, 3 px out of it): the k-th word of the
+# list's lowest line (words are two or more blank cells apart), at least the game's 24 px around its middle
+src/func_8004F5A4_scus94236.c | extern int port_lx_dy; static int port_us_lx; | extern int port_lx_dy; static int port_us_lx; static MenuLine *port_us_list; static void port_us_yn(TILE *t, int k) { MenuLine *q; int i, x, a = 0, b = 0, n = 0, z, in = 0, y = -0x7fff; if (!port_pause_strip || !port_us_list) return; for (q = port_us_list; q->x != -1; q++) if (q->y > y) y = q->y; for (q = port_us_list; q->x != -1 && n <= k; q++) { if (q->y != y) continue; for (i = 0, x = q->x, z = 0; n <= k; i++, x += 8) { if (q->text[i] == 0xff || (q->text[i] == 0 && ++z >= 2)) { if (in) { in = 0; n++; } if (q->text[i] == 0xff) break; continue; } if (q->text[i] == 0) continue; z = 0; if (!in) { in = 1; a = x; } b = x + 8; } } if (n <= k) return; if (b - a < 24) { a -= (24 - (b - a)) / 2; b = a + 24; } t->x0 = a; t->w = b - a; }
+src/func_8004F5A4_scus94236.c | static void port_us_text(MenuLine *q) { int i, x; port_us_tx0 = 0x7fff; | static void port_us_text(MenuLine *q) { int i, x; port_us_list = q; port_us_tx0 = 0x7fff;
+src/func_8004F5A4_scus94236.c | if (kind != 2) port_us_bar(tile); if (port_lx_dy) | if (kind != 2) port_us_bar(tile); else port_us_yn(tile, D_8009C10B_Arr[0]); if (port_lx_dy)
 src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | if (port_title_debug) port_title_debug_list(&s, &pal); | { extern int port_launcher_exit; if (port_title_debug || port_launcher_exit) port_title_debug_list(&s, &pal); }
 # (the USA branch of loopTitleScreen calls the carousel as func_800E8E78: the Yes / No box of the title's entry after it)
 src/loopTitleScreen.c | func_800E8E78(TASK_C->b6a, TASK_C->b69); | func_800E8E78(TASK_C->b6a, TASK_C->b69); { extern void port_lx_title_draw(void); port_lx_title_draw(); }
