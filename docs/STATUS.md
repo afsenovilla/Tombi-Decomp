@@ -11,6 +11,13 @@ Update this file whenever something lands or a task is decided. Newest first.
   overlays / improved Spanish / text patches on Rev 0 (main.c turns them off for any non-PAL build), launchers and
   Android (they refuse Rev 0), CI (needs the `GAME_FILES_URL_REV0` secret), widescreen checks per room. Steam USA
   image: runs on the USA build as is (docs/USA.md "Steam"). Not run on a device.
+- **Android: on-screen touch controls (the user's request, 2026-12-09).** `port2/android/.../TouchPad.java`, Java only
+  (no native change): docs/PORT.md "Touch controls". Checked: compiles against SDL 2.30.11's Java, Robolectric renders
+  at 2400x1080 and 1920x1080 over a real game frame, with fingers sent through onTouchEvent (held bits 0xc830 as
+  expected). Not run on a device. The user chose style 0 (grey discs, PlayStation symbol colours, cross d-pad) on
+  2026-12-09; the other three stay in the code for renders only (no launcher row).
+  Then (the user): d-pad and face buttons raised to 56 % of the height, Select / Start under their shoulder pairs on the
+  bottom edge, the other buttons of a kind fade while one is held, size option and a drag editor in the launcher.
 - **Achievements (the user's request, 2026-12-05): engine in, nothing shown yet.** Based on the 32 trophies of
   Tomba! Special Edition; `docs/ACHIEVEMENTS.md` has each condition, its source and confidence, the check against the
   user's save, what is implemented and what was decided. `port2/runtime/achievements.c` detects them and writes
@@ -448,6 +455,12 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
+- **Steam Special Edition discs against retail (2026-12-09, asked by the user).** docs/STEAM.md lists every changed
+  file (`tools/steam_diff.py RETAIL_FS STEAM_FS --list`): Limited Run swapped the face-button glyphs for letters (USA /
+  JPN Nintendo layout, PAL Xbox layout), L1 / R1 for L R / LB RB, the square's pink for orange; the JPN image is the USA
+  build with the JP script (WFM2 banks) and its own executable edits. Open: no retail PAL Rev 0 dump, so 770 PAL files
+  stay unattributed (Rev 0 build vs Steam edit); what the AREA14 CLUT row-31 change draws; the PAL boot-menu NOP was
+  read, not run.
 - **The launchers' own interface in Polish and Armenian (2026-12-04, asked by the user).** Android: `values-pl` /
   `values-hy` (181 strings, 8 arrays) and `UI_LANGS`; the first region of `lib_regions` reads "PAL" in every language
   (the user: "Europa" is the Spanish word). PC: `pl` / `hy` in `tools/i18n.py` `LANGS`, all 345 keys at the end of

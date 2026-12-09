@@ -107,6 +107,15 @@
     <string name="opt_dualshock">DualShock-Controller (analog)</string>
     <string name="opt_rumble">Vibrationsstärke</string>
     <string name="rumble_off">Aus</string>
+    <string name="opt_touch">Touch-Steuerung</string>
+    <string-array name="touch_names"><item>Auto (ohne Controller)</item><item>Immer</item><item>Aus</item></string-array>
+    <string name="opt_touch_alpha">Deckkraft der Touch-Steuerung</string>
+    <string name="opt_touch_size">Größe der Touch-Steuerung</string>
+    <string name="opt_touch_edit">Touch-Steuerung verschieben</string>
+    <string name="touch_edit_hint">Ziehe die Tasten an die gewünschte Stelle</string>
+    <string name="touch_edit_game">Hier ist das Bild des Spiels</string>
+    <string name="touch_reset">Zurücksetzen</string>
+    <string name="touch_done">Fertig</string>
     <string name="opt_prompts">Tastensymbole</string>
     <string-array name="prompt_names"><item>Auto</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Generisch</item><item>AYN Thor (Regenbogen)</item><item>AYN Thor (schwarz)</item><item>AYN Thor (weiß)</item><item>Eigene</item></string-array>
     <string name="save_import">Spielstand importieren…</string>

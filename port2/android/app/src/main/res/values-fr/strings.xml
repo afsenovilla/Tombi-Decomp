@@ -107,6 +107,15 @@
     <string name="opt_dualshock">Manette DualShock (analogique)</string>
     <string name="opt_rumble">Intensité de la vibration</string>
     <string name="rumble_off">Désactivée</string>
+    <string name="opt_touch">Commandes tactiles</string>
+    <string-array name="touch_names"><item>Auto (sans manette)</item><item>Toujours</item><item>Non</item></string-array>
+    <string name="opt_touch_alpha">Opacité des commandes tactiles</string>
+    <string name="opt_touch_size">Taille des commandes tactiles</string>
+    <string name="opt_touch_edit">Déplacer les commandes tactiles</string>
+    <string name="touch_edit_hint">Fais glisser les commandes où tu veux</string>
+    <string name="touch_edit_game">Ici s\'affiche l\'image du jeu</string>
+    <string name="touch_reset">Réinitialiser</string>
+    <string name="touch_done">Terminé</string>
     <string name="opt_prompts">Icônes des boutons</string>
     <string-array name="prompt_names"><item>Auto</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Générique</item><item>AYN Thor (arc-en-ciel)</item><item>AYN Thor (noir)</item><item>AYN Thor (blanc)</item><item>Personnalisé</item></string-array>
     <string name="save_import">Importer une sauvegarde…</string>

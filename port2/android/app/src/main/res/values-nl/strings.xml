@@ -107,6 +107,15 @@
     <string name="opt_dualshock">DualShock-controller (analoog)</string>
     <string name="opt_rumble">Trillingssterkte</string>
     <string name="rumble_off">Uit</string>
+    <string name="opt_touch">Aanraakbediening</string>
+    <string-array name="touch_names"><item>Auto (geen controller)</item><item>Altijd</item><item>Uit</item></string-array>
+    <string name="opt_touch_alpha">Dekking van de aanraakbediening</string>
+    <string name="opt_touch_size">Grootte van de aanraakbediening</string>
+    <string name="opt_touch_edit">Aanraakbediening verplaatsen</string>
+    <string name="touch_edit_hint">Sleep de knoppen naar waar je ze wilt</string>
+    <string name="touch_edit_game">Hier komt het beeld van het spel</string>
+    <string name="touch_reset">Herstellen</string>
+    <string name="touch_done">Klaar</string>
     <string name="opt_prompts">Knoppictogrammen</string>
     <string-array name="prompt_names"><item>Auto</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Algemeen</item><item>AYN Thor (regenboog)</item><item>AYN Thor (zwart)</item><item>AYN Thor (wit)</item><item>Aangepast</item></string-array>
     <string name="save_import">Opgeslagen spel importeren…</string>

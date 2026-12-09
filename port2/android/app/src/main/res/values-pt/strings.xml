@@ -107,6 +107,15 @@
     <string name="opt_dualshock">Comando DualShock (analógico)</string>
     <string name="opt_rumble">Intensidade da vibração</string>
     <string name="rumble_off">Desligada</string>
+    <string name="opt_touch">Controlos táteis</string>
+    <string-array name="touch_names"><item>Auto (sem comando)</item><item>Sempre</item><item>Não</item></string-array>
+    <string name="opt_touch_alpha">Opacidade dos controlos táteis</string>
+    <string name="opt_touch_size">Tamanho dos controlos táteis</string>
+    <string name="opt_touch_edit">Mover os controlos táteis</string>
+    <string name="touch_edit_hint">Arrasta os controlos para onde quiseres</string>
+    <string name="touch_edit_game">Aqui fica a imagem do jogo</string>
+    <string name="touch_reset">Repor</string>
+    <string name="touch_done">Pronto</string>
     <string name="opt_prompts">Ícones dos botões</string>
     <string-array name="prompt_names"><item>Auto</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Genérico</item><item>AYN Thor (arco-íris)</item><item>AYN Thor (preto)</item><item>AYN Thor (branco)</item><item>Personalizado</item></string-array>
     <string name="save_import">Importar jogo guardado…</string>

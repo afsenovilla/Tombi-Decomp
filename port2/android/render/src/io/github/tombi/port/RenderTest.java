@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.view.MotionEvent;
 import android.view.View;
 
 import org.junit.Test;
@@ -489,5 +490,73 @@ public class RenderTest {
         if (next == null || !Intent.ACTION_VIEW.equals(next.getAction()) || a.updateBusy != null) throw new AssertionError("download failure handling");
         srv.close();
         c.pause().stop().destroy();
+    }
+
+    /** the on-screen touch controls (TouchPad) over a game frame: -Dbg=PNG (a 4:3 frame of the game, drawn fitted as
+     *  --fit does), -Dtouchstyles=0,1,2,3, -Dtouchalpha=60; each style idle and with fingers on the d-pad (up-right),
+     *  between cross and square, and on R1.  The fingers go through onTouchEvent as on the device. */
+    @Test
+    public void touch() throws Exception {
+        String bgPath = System.getProperty("bg");
+        Bitmap bg = bgPath != null ? android.graphics.BitmapFactory.decodeFile(bgPath) : null;
+        String st = System.getProperty("touchstyles", "0");
+        float alpha = Integer.parseInt(System.getProperty("touchalpha", "60")) / 100f;
+        for (String s : st.split(",")) {
+            int style = Integer.parseInt(s.trim());
+            for (int pressed = 0; pressed < 2; pressed++) {
+                TouchPad t = new TouchPad(RuntimeEnvironment.getApplication());
+                t.setStyle(style);
+                t.setOpacity(alpha);
+                t.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+                t.layout(0, 0, W, H);
+                if (pressed == 1) {
+                    float[][] f = t.demoFingers();
+                    long now = android.os.SystemClock.uptimeMillis();
+                    for (int n = 1; n <= f.length; n++) {
+                        MotionEvent.PointerProperties[] pp = new MotionEvent.PointerProperties[n];
+                        MotionEvent.PointerCoords[] pc = new MotionEvent.PointerCoords[n];
+                        for (int k = 0; k < n; k++) {
+                            pp[k] = new MotionEvent.PointerProperties(); pp[k].id = k; pp[k].toolType = MotionEvent.TOOL_TYPE_FINGER;
+                            pc[k] = new MotionEvent.PointerCoords(); pc[k].x = f[k][0]; pc[k].y = f[k][1]; pc[k].pressure = 1; pc[k].size = 1;
+                        }
+                        int act = n == 1 ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_POINTER_DOWN | ((n - 1) << MotionEvent.ACTION_POINTER_INDEX_SHIFT);
+                        t.onTouchEvent(MotionEvent.obtain(now, now, act, n, pp, pc, 0, 0, 1, 1, 0, 0, 0, 0));
+                    }
+                    System.out.println("touch style " + style + ": held 0x" + Integer.toHexString(t.bits()));
+                }
+                Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+                Canvas c = new Canvas(b);
+                c.drawColor(0xff000000);
+                if (bg != null) {
+                    int gw = Math.min(W, H * 4 / 3), gh = gw * 3 / 4;
+                    android.graphics.Paint p = new android.graphics.Paint();
+                    p.setFilterBitmap(false);
+                    c.drawBitmap(bg, null, new android.graphics.Rect((W - gw) / 2, (H - gh) / 2, (W + gw) / 2, (H + gh) / 2), p);
+                }
+                t.draw(c);
+                File out = new File(System.getProperty("out"), "touch_" + W + "x" + H + "_style" + style + (pressed == 1 ? "_pressed" : "") + ".png");
+                try (OutputStream o = new FileOutputStream(out)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+                System.out.println("wrote " + out);
+            }
+        }
+        // the launcher's editor (TouchEditActivity): the face buttons dragged up and in, the frame of the group in hand
+        if ("2".equals(System.getProperty("uilang"))) RuntimeEnvironment.setQualifiers("+es");   // (the editor's words in Spanish)
+        SharedPreferences pr = RuntimeEnvironment.getApplication().getSharedPreferences("launcher", 0);
+        pr.edit().putString("touch_layout", "").apply();
+        TouchEditActivity.EditView ev = new TouchEditActivity.EditView(RuntimeEnvironment.getApplication(), pr);
+        ev.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+        ev.layout(0, 0, W, H);
+        Bitmap b0 = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        ev.draw(new Canvas(b0));   // (lays the buttons out)
+        float[][] f = ev.pad.demoFingers();
+        long now = android.os.SystemClock.uptimeMillis();
+        float fx = f[1][0], fy = f[1][1];
+        ev.onTouchEvent(MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, fx, fy, 0));
+        for (int k = 1; k <= 10; k++) ev.onTouchEvent(MotionEvent.obtain(now, now + k, MotionEvent.ACTION_MOVE, fx - k * W * 0.012f, fy - k * H * 0.02f, 0));
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        ev.draw(new Canvas(b));
+        File out = new File(System.getProperty("out"), "touch_" + W + "x" + H + "_editor.png");
+        try (OutputStream o = new FileOutputStream(out)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        System.out.println("wrote " + out + " layout " + ev.pad.layoutString());
     }
 }

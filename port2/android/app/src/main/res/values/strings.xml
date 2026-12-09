@@ -115,6 +115,15 @@
     <string name="opt_dualshock">DualShock controller (analog)</string>
     <string name="opt_rumble">Vibration intensity</string>
     <string name="rumble_off">Off</string>
+    <string name="opt_touch">Touch controls</string>
+    <string-array name="touch_names"><item>Auto (no controller)</item><item>Always</item><item>Off</item></string-array>
+    <string name="opt_touch_alpha">Opacity of the touch controls</string>
+    <string name="opt_touch_size">Size of the touch controls</string>
+    <string name="opt_touch_edit">Move the touch controls</string>
+    <string name="touch_edit_hint">Drag the controls where you want them</string>
+    <string name="touch_edit_game">Here goes the game\'s picture</string>
+    <string name="touch_reset">Reset</string>
+    <string name="touch_done">Done</string>
     <string name="opt_prompts">Button icons</string>
     <string-array name="prompt_names"><item>Auto</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Generic</item><item>AYN Thor (rainbow)</item><item>AYN Thor (black)</item><item>AYN Thor (white)</item><item>Custom</item></string-array>
     <string name="save_import">Import save…</string>

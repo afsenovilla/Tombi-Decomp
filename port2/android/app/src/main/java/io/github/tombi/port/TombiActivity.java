@@ -31,6 +31,12 @@ import org.libsdl.app.SDLActivity;
 public class TombiActivity extends SDLActivity {
     public static final String EXTRA_ARGS = "io.github.tombi.port.ARGS";
     public static final String EXTRA_PADMAP = "io.github.tombi.port.PADMAP";
+    /* the on-screen controls (TouchPad): "auto" (shown while no controller is in use), "on", "off"; their style and opacity (%) */
+    public static final String EXTRA_TOUCH = "io.github.tombi.port.TOUCH";
+    public static final String EXTRA_TOUCH_STYLE = "io.github.tombi.port.TOUCH_STYLE";
+    public static final String EXTRA_TOUCH_ALPHA = "io.github.tombi.port.TOUCH_ALPHA";
+    public static final String EXTRA_TOUCH_SIZE = "io.github.tombi.port.TOUCH_SIZE";
+    public static final String EXTRA_TOUCH_LAYOUT = "io.github.tombi.port.TOUCH_LAYOUT";
 
     /* registered by libtombi.so at start (runtime/sdl.c): the PS1 buttons held (shims/pad.c bits) */
     static native void nativePadState(int buttons);
@@ -47,6 +53,9 @@ public class TombiActivity extends SDLActivity {
     private PanelPresentation panel;
     private PadMap pad;
     private int padSent = -1;
+    private TouchPad touch;
+    private volatile int touchBits;
+    private boolean touchAuto;
     private final java.util.HashSet<String> padSeen = new java.util.HashSet<>();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final DisplayManager.DisplayListener listener = new DisplayManager.DisplayListener() {
@@ -210,6 +219,7 @@ public class TombiActivity extends SDLActivity {
         logControllers(app);
         super.onCreate(b);
         CrashLog.append(app, "SDLActivity.onCreate done");
+        setupTouch(app);
         if (panelWanted()) {
             try {
                 dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
@@ -245,12 +255,13 @@ public class TombiActivity extends SDLActivity {
     /* the mapping's state to the game; false: the natives are not registered yet (the game registers them as it
        starts), SDL keeps the controller meanwhile */
     private boolean padSend() {
-        int t = pad.targets(), bits = PadMap.ps1Bits(t);
+        int t = pad != null ? pad.targets() : 0, bits = PadMap.ps1Bits(t) | touchBits;
         try {
             if (bits != padSent) { nativePadState(bits); padSent = bits; }
         } catch (UnsatisfiedLinkError e) {
             return false;
         }
+        if (pad == null) return true;
         int p = pad.pressed(t);
         for (int i = PadMap.PS1; i < PadMap.NAMES.length; i++)
             if ((p >> i & 1) != 0) try { nativePanelKey(PadMap.PANEL_ACTION[i - PadMap.PS1]); } catch (UnsatisfiedLinkError ignored) { }
@@ -267,7 +278,7 @@ public class TombiActivity extends SDLActivity {
         if (e.getAction() == KeyEvent.ACTION_UP && dialogKeys.remove(code)) return true;
         if (pad != null && !PadMap.systemKey(code) && PadMap.fromController(e.getDevice(), e.getSource())
                 && (e.getAction() == KeyEvent.ACTION_DOWN || e.getAction() == KeyEvent.ACTION_UP)) {
-            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) padSeen("k" + code);
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) { padSeen("k" + code); touchHide(); }
             pad.key(code, e.getAction() == KeyEvent.ACTION_DOWN);
             if (padSend()) return true;
         }
@@ -355,10 +366,73 @@ public class TombiActivity extends SDLActivity {
                     MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ}) {
                 float v = e.getAxisValue(a);
                 if (v > 0.5f) padSeen("a" + a + "+"); else if (v < -0.5f) padSeen("a" + a + "-");
+                if (Math.abs(v) > 0.5f) touchHide();
             }
             if (padSend()) return true;
         }
         return super.dispatchGenericMotionEvent(e);
+    }
+
+    // ---- the on-screen controls (TouchPad; launcher: Controls > Touch controls) ----
+    private final android.hardware.input.InputManager.InputDeviceListener devices = new android.hardware.input.InputManager.InputDeviceListener() {
+        @Override public void onInputDeviceAdded(int id) { }
+        @Override public void onInputDeviceChanged(int id) { }
+        @Override public void onInputDeviceRemoved(int id) { if (touchAuto && !gamepadConnected()) touchShow(); }   // the controller went away
+    };
+    private void setupTouch(Context app) {
+        String mode = getIntent() != null ? getIntent().getStringExtra(EXTRA_TOUCH) : null;
+        if (mode == null) mode = "auto";
+        if ("off".equals(mode)) return;
+        try {
+            touch = new TouchPad(this);
+            touch.setStyle(getIntent().getIntExtra(EXTRA_TOUCH_STYLE, 0));
+            touch.setOpacity(getIntent().getIntExtra(EXTRA_TOUCH_ALPHA, 60) / 100f);
+            touch.setSize(getIntent().getIntExtra(EXTRA_TOUCH_SIZE, 100));
+            touch.setLayout(getIntent().getStringExtra(EXTRA_TOUCH_LAYOUT));   // (launcher: TouchEditActivity)
+            touch.setListener(new TouchPad.Listener() { @Override public void changed(int bits) { touchBits = bits; padSend(); } });
+            touchAuto = "auto".equals(mode);
+            boolean pads = gamepadConnected();
+            touch.setVisibility(touchAuto && pads ? View.GONE : View.VISIBLE);
+            addContentView(touch, new android.view.ViewGroup.LayoutParams(-1, -1));
+            if (touchAuto) {
+                android.hardware.input.InputManager im = (android.hardware.input.InputManager) getSystemService(Context.INPUT_SERVICE);
+                if (im != null) im.registerInputDeviceListener(devices, ui);
+            }
+            CrashLog.append(app, "touch controls: " + mode + ", style " + getIntent().getIntExtra(EXTRA_TOUCH_STYLE, 0) + (touchAuto ? (pads ? ", hidden (a controller is connected)" : ", shown (no controller)") : ""));
+        } catch (Throwable t) {
+            CrashLog.append(app, "touch controls failed, playing without them: " + CrashLog.stack(t));
+            touch = null;
+        }
+    }
+    /* a physical controller (the handheld's own, or one paired): auto mode starts without the overlay */
+    static boolean gamepadConnected() {
+        try {
+            for (int id : InputDevice.getDeviceIds()) {
+                InputDevice d = InputDevice.getDevice(id);
+                if (d != null && !d.isVirtual() && (d.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) return true;
+            }
+        } catch (Throwable ignored) { }
+        return false;
+    }
+    /* auto mode: a controller's button or stick hides the overlay (its fingers let go), a touch on the screen brings it back */
+    private void touchHide() {
+        if (touch == null || !touchAuto || touch.getVisibility() != View.VISIBLE) return;
+        touch.releaseAll();
+        touch.setVisibility(View.GONE);
+    }
+    private void touchShow() {
+        if (touch != null && touch.getVisibility() != View.VISIBLE) touch.setVisibility(View.VISIBLE);
+    }
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent e) {
+        // shown at the finger's down, before the dispatch picks the touch targets: this finger already presses a button
+        if (touch != null && e.getActionMasked() == MotionEvent.ACTION_DOWN && (quitDialog == null || !quitDialog.showing())) touchShow();
+        return super.dispatchTouchEvent(e);
+    }
+    @Override
+    protected void onPause() {
+        if (touch != null) touch.releaseAll();   // no button stays held while away
+        super.onPause();
     }
 
     /* a 15 % dead zone, full deflection from 90 % (as runtime/sdl.c on the PC) */
@@ -419,6 +493,7 @@ public class TombiActivity extends SDLActivity {
         boolean finishing = isFinishing();
         CrashLog.append(getApplicationContext(), "TombiActivity.onDestroy (finishing " + finishing + ")");
         try { if (dm != null) dm.unregisterDisplayListener(listener); } catch (Throwable ignored) { }
+        try { if (touchAuto) ((android.hardware.input.InputManager) getSystemService(Context.INPUT_SERVICE)).unregisterInputDeviceListener(devices); } catch (Throwable ignored) { }
         try { if (panel != null) panel.dismiss(); } catch (Throwable ignored) { }
         panel = null;
         if (finishing) { CrashLog.file(getApplicationContext(), CrashLog.RUNNING).delete(); markClean(); }   // a clean end ("crashed" stays if loader.c wrote it)
