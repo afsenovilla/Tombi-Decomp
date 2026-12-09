@@ -455,10 +455,16 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   encrypted archive, which disc/region it is and whether it matches our builds); whether Carbon verifies hashes or
   signatures of it; whether Carbon's own output can show 16:9 (aspect / stretch setting, internal-resolution and
   draw-area limits) or forces 4:3 pillarbox; ship only a delta + an applier tool, never Steam files. Depends on the
-  disc-patch task above.
+  disc-patch task above. **First of the three (user, 2026-12-09)**: waiting for the user to install it
+  and give the local path; then attach their computer and inspect the install.
 - **To do (2026-12-09, asked by the user, not started): CRT filters for the port.** Selectable shaders (scanlines,
   aperture/shadow mask, light curvature, a simple NTSC/composite blur) in the GL renderer, with a software fallback
   for the software renderer; option in both launchers and in the Android app; check cost on the Thor (arm64).
+  Plan agreed with the user: use RetroArch's CRT shaders as the reference. Port a few by hand (light: crt-lottes,
+  zfast-crt for the Thor; medium: crt-easymode / crt-geom; heavy multi-pass crt-guest / crt-royale on PC only);
+  optionally a .glslp preset loader later. Check each shader's license against the repo's (crt-royale and crt-geom
+  are GPL; reimplement instead of copying if it does not fit). Integer vertical scale; in widescreen compute the
+  phosphor mask on output pixels. No renders until the user asks. Lower priority than the Steam task.
 - **The launchers' own interface in Polish and Armenian (2026-12-04, asked by the user).** Android: `values-pl` /
   `values-hy` (181 strings, 8 arrays) and `UI_LANGS`; the first region of `lib_regions` reads "PAL" in every language
   (the user: "Europa" is the Spanish word). PC: `pl` / `hy` in `tools/i18n.py` `LANGS`, all 345 keys at the end of
