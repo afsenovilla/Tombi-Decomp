@@ -174,8 +174,11 @@ API and the port tells it what it unlocked:
    menu (that menu is their compiled exe: not patched). The launcher picks the disc and language from it
    (`apply_steam_lang`): english the USA disc; french / german / italian / spanish / portuguese the PAL disc with
    `--lang` 1 / 2 / 3 / 5 / 6 (the improved Spanish and the redraws follow the launcher's settings for that
-   language); a language with no playable disc in the library falls back to USA, then PAL in English. Until the port
-   plays Steam's Rev 0 image, the European languages open the USA disc in English.
+   language); a language with no playable disc in the library falls back to USA, then PAL in English. "PAL" is a
+   Rev 1 disc when the library has one, else Steam's Rev 0 image (`t_data_e.car`, docs/REV0.md). On Rev 0 the
+   improved Spanish (and the English cut-content lines) are not written into its data folder (the JSON is made
+   against Rev 1's files): the launcher passes `--text-patch NAME.tombipatch.json` and tombi-pc loads the Rev 0
+   compile `NAME_rev0.tpatch` beside it (`rev0_text_patch`; the Windows exe bundles those twins).
 4. `port2/runtime/achievements.c` turns its achievements on when `TOMBI_STEAM_ACH` is set and writes its unlocked
    list there too (at start and on each unlock, so ones earned earlier in the port are sent as well). Every 250 ms
    the bridge reads it and, for each new id, `GetAchievement` (false until Steam's stats arrive: tried again later),
@@ -183,10 +186,13 @@ API and the port tells it what it unlocked:
 
 Port ids to Steam names (the 31 `ACH_*` strings in Limited Run's `Tomba.exe`; the port's `all`, the platinum, has no
 Steam entry): the `MAP` table of `tomba_bridge.c`. The conditions are those of docs/ACHIEVEMENTS.md (branch `dev`):
-not yet checked by playing. The achievement engine reads PAL Rev 1 / USA addresses (`panel_addrs.h`); Rev 0 and JP
-have no column yet, so it stays off there.
+not yet checked by playing. The achievement engine reads `panel_addrs.h` (PAL Rev 1, Rev 0, USA); JP has no
+column yet, so it stays off there.
 
 Tests (2026-12-09): `port2/steam/test_bridge.sh` runs the bridge under wine against a stand-in `steam_api64.dll` and
 launcher (port2/steam/test/; CI job `steam-bridge`). The env path was checked on the i386 PAL build headless (event
 flags poked: `fog` and `frog` written to the file); the wasm2c build gets no host environment (no Steam on Android)
-and behaves as before. Not run yet: the real Steam client, the patcher on Windows, the launcher started by the bridge.
+and behaves as before. Rev 0 (2026-12-09): the launcher started as the bridge does (`--steam --steam-lang spanish
+--add-game` Steam's Rev 0 image, offscreen) picked `SCES-01330 Rev 0` with `--lang 5 --text-patch`; that command ran
+headless on the i386 and wasm2c Rev 0 builds (Spanish dialogue, 16:9); the env path wrote `fog` / `frog` on i386
+Rev 0 and `--achievements` wrote `fog` on wasm2c Rev 0 (flags poked). Not run yet: the real Steam client, the patcher on Windows, the launcher started by the bridge.

@@ -534,6 +534,28 @@ def test_lang_suffix():
     return "_usa" if key == "usa" else None
 
 
+def rev0_selected():
+    """True when the selected game is the PAL Rev 0 disc (Steam's t_data_e.car)."""
+    return (GL.version_of(current_sha1()) or {}).get("key") == "pal-rev0"
+
+
+def rev0_text_patch(s):
+    """PAL Rev 0: the text patch tombi-pc applies in memory (--text-patch), None for none. A .tombipatch.json is made
+    against Rev 1's files, so data/ of a Rev 0 disc stays original and tombi-pc loads the JSON's Rev 0 compile
+    (NAME_rev0.tpatch next to it, docs/REV0.md); the same choices as sync_patch makes for data/ of a Rev 1 disc."""
+    if not rev0_selected() or test_lang(s):
+        return None
+    want = s.get("patch_on") and (s.get("patch") or "").strip()
+    if want and str(s.get("lang")) != "5" and want == bundled_patch():
+        want = ""            # the bundled translation is for the Spanish game only
+    if not want and set(cut_items(s)) & {"boatman", "letter", "board"} and str(s.get("lang") or 0) == "0":
+        want = bundled_patch("en_cut_content.tombipatch.json") or ""
+    if not want or not want.endswith(".tombipatch.json"):
+        return None
+    bundled_patch(os.path.basename(want)[:-len(".tombipatch.json")] + "_rev0.tpatch")   # next to the bundled JSON
+    return want
+
+
 def test_lang(s):
     """The key of the testing language chosen ("pl", "hy"), "" for a language of the disc."""
     k = s.get("test_lang") or ""
@@ -1483,6 +1505,9 @@ def build_command(s, civ_play=None):
             if intro:
                 cmd += ["--movie-audio", "100_B=" + intro]      # the English game's intro movie, dubbed
                 note += ", dubbed intro (%s)" % intro
+    rp = rev0_text_patch(s)
+    if rp:
+        cmd += ["--text-patch", rp]
     if not translation_native(s):
         cmd += ["--no-translation-file"]      # tombi2 would load translation.tpatch from its cwd: only when it is the choice
     sd = version_save_dir(s.get("savedir") or "")
@@ -3068,12 +3093,11 @@ class App(QMainWindow):
         want = self.STEAM_LANGS.get((steam_lang or "").lower())
         if not want:
             return
-        def pick(region):
-            for e in self.entries():
-                v = GL.version_of(e.get("sha1"))
-                if v and v["supported"] and v.get("region") == region:
-                    return e
-            return None
+        def pick(region):   # "PAL": Rev 1 first, then Rev 0 (Steam's t_data_e.car, region "PAL Rev 0")
+            found = [(e, GL.version_of(e.get("sha1"))) for e in self.entries()]
+            found = [(e, v) for e, v in found if v and v["supported"] and v.get("region", "").split(" ")[0] == region]
+            found.sort(key=lambda ev: ev[1].get("region") != region)
+            return found[0][0] if found else None
         e = pick(want[0]) or pick("USA") or pick("PAL")
         if e is None:
             return
@@ -3927,8 +3951,8 @@ class App(QMainWindow):
             want = ""        # only the compiled translation.tpatch: data/ stays original and tombi2 applies it in memory
         if want and str(s.get("lang")) != "5" and self._patch_mode() == "bundled":
             want = ""        # the bundled translation is for the Spanish game only: other languages play the original data
-        if test_lang(s):
-            want = ""        # a testing language: the original data, its own text patch goes to tombi-pc (--text-patch)
+        if test_lang(s) or rev0_selected():
+            want = ""        # a testing language / PAL Rev 0: the original data, the text patch goes to tombi-pc (--text-patch)
         elif not want and set(cut_items(s)) & {"boatman", "letter", "board"} and str(s.get("lang") or 0) == "0":
             # --cut-content in English: the English text of the cut lines (data/ holds one patch at a time; with another
             # text patch chosen that one wins and the cut lines show the disc's filler)

@@ -154,7 +154,7 @@ void port_ach_vblank(void) {
         env_seen = 1;
         if (m && *m) port_ach_off = 0;
     }
-    if (port_ach_off || PORT_VERSION_JP || PORT_VERSION_REV0) return;   /* panel_addrs.h has no JP / Rev 0 column yet */
+    if (port_ach_off || PORT_VERSION_JP) return;   /* panel_addrs.h has no JP column yet */
     if (!loaded) load();
     if (!G32(PV_GAME_TIME)) {
         memset(hold, 0, sizeof hold);

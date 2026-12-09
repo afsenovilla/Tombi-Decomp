@@ -469,10 +469,10 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   original kept as `Tomba_LRG.exe`, Shift at start opens it) that starts the port's launcher from `TombiPort/` and
   passes the port's achievements to Steam (docs/STEAM.md section 7). User's requirements: starting from Steam stays
   seamless and Steam achievements keep working. Tested: bridge under wine with a stand-in Steam API, patcher on a
-  made-up folder, the port's env path on i386. Open: a run on the user's PC with real Steam; the achievement
-  conditions are unchecked by play (docs/ACHIEVEMENTS.md, branch `dev`); Rev 0 (Steam's European image) needs a
-  `panel_addrs.h` column and launcher support before its languages / the improved Spanish work through the patcher;
-  whether the patcher goes into releases (one file per platform today) is the user's call.
+  made-up folder, the port's env path on i386. Rev 0 (Steam's European image) works through it: Steam's French /
+  German / Italian / Spanish / Portuguese pick it, the improved Spanish goes in memory (`--text-patch`, its `_rev0`
+  compile), achievements on (checked headless i386 + wasm2c, 2026-12-09). Open: a run on the user's PC with real Steam; the achievement
+  conditions are unchecked by play (docs/ACHIEVEMENTS.md, branch `dev`); whether the patcher goes into releases (one file per platform today) is the user's call.
 
 - **Steam Special Edition discs against retail (2026-12-09, asked by the user).** docs/STEAM.md lists every changed
   file (`tools/steam_diff.py RETAIL_FS STEAM_FS --list`): Limited Run swapped the face-button glyphs for letters (USA /
