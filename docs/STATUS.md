@@ -441,6 +441,12 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
+- **Steam Special Edition discs against retail (2026-12-09, asked by the user).** docs/STEAM.md lists every changed
+  file (`tools/steam_diff.py RETAIL_FS STEAM_FS --list`): Limited Run swapped the face-button glyphs for letters (USA /
+  JPN Nintendo layout, PAL Xbox layout), L1 / R1 for L R / LB RB, the square's pink for orange; the JPN image is the USA
+  build with the JP script (WFM2 banks) and its own executable edits. Open: no retail PAL Rev 0 dump, so 770 PAL files
+  stay unattributed (Rev 0 build vs Steam edit); what the AREA14 CLUT row-31 change draws; the PAL boot-menu NOP was
+  read, not run.
 - **The launchers' own interface in Polish and Armenian (2026-12-04, asked by the user).** Android: `values-pl` /
   `values-hy` (181 strings, 8 arrays) and `UI_LANGS`; the first region of `lib_regions` reads "PAL" in every language
   (the user: "Europa" is the Spanish word). PC: `pl` / `hy` in `tools/i18n.py` `LANGS`, all 345 keys at the end of

@@ -332,3 +332,6 @@ sectors, ISO9660 at sector 16, no header) under `assets/data/`, named `.car`; `g
   different boot file (sha1 `4e6c2154`, 2130 bytes differ from the USA one) and 84 other files changed. Not identified
   as any known version.
 - `assets/game/t_start_*.stt` are per-language start states of the emulator, not disc data.
+
+What each Steam image changes against its retail disc (button glyphs, L1/R1, the square's colour, the Japanese
+image's text and executable): docs/STEAM.md.
