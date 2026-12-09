@@ -7,7 +7,8 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Android: on-screen touch controls (the user's request, 2026-12-09).** `port2/android/.../TouchPad.java`, Java only
   (no native change): docs/PORT.md "Touch controls". Checked: compiles against SDL 2.30.11's Java, Robolectric renders
   at 2400x1080 and 1920x1080 over a real game frame, with fingers sent through onTouchEvent (held bits 0xc830 as
-  expected). Not run on a device. Open: the user picks the style (4 options rendered; style 0 is the default for now).
+  expected). Not run on a device. The user chose style 0 (grey discs, PlayStation symbol colours, cross d-pad) on
+  2026-12-09; the other three stay in the code for renders only (no launcher row).
 - **Achievements (the user's request, 2026-12-05): engine in, nothing shown yet.** Based on the 32 trophies of
   Tomba! Special Edition; `docs/ACHIEVEMENTS.md` has each condition, its source and confidence, the check against the
   user's save, what is implemented and what was decided. `port2/runtime/achievements.c` detects them and writes
