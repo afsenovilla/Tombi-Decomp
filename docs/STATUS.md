@@ -455,6 +455,16 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
+- **Steam patcher (2026-12-09, asked by the user).** A separate app (`tools/steam_patcher.py`, CI artifact
+  `tomba-steam-patcher`) replaces the Steam install's `Tomba.exe` with a 64-bit bridge (`port2/steam/tomba_bridge.c`;
+  original kept as `Tomba_LRG.exe`, Shift at start opens it) that starts the port's launcher from `TombiPort/` and
+  passes the port's achievements to Steam (docs/STEAM.md section 7). User's requirements: starting from Steam stays
+  seamless and Steam achievements keep working. Tested: bridge under wine with a stand-in Steam API, patcher on a
+  made-up folder, the port's env path on i386. Open: a run on the user's PC with real Steam; the achievement
+  conditions are unchecked by play (docs/ACHIEVEMENTS.md, branch `dev`); Rev 0 (Steam's European image) needs a
+  `panel_addrs.h` column and launcher support before its languages / the improved Spanish work through the patcher;
+  whether the patcher goes into releases (one file per platform today) is the user's call.
+
 - **Steam Special Edition discs against retail (2026-12-09, asked by the user).** docs/STEAM.md lists every changed
   file (`tools/steam_diff.py RETAIL_FS STEAM_FS --list`): Limited Run swapped the face-button glyphs for letters (USA /
   JPN Nintendo layout, PAL Xbox layout), L1 / R1 for L R / LB RB, the square's pink for orange; the JPN image is the USA

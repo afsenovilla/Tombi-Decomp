@@ -3013,6 +3013,41 @@ class App(QMainWindow):
         if e.code != "cancelled":
             self.error(msg)
 
+    # ---- discs named on the command line (--add-game, the Steam bridge: docs/STEAM.md "Patcher"): added once, quietly,
+    # one after the other; an image the launcher cannot play yet (or that is no Tombi disc) is skipped without a message
+    def queue_images(self, paths):
+        known = {os.path.normcase(os.path.abspath(bin_of_cue(e.get("image") or ""))) for e in self.entries()}
+        self.add_queue = [p for p in paths if os.path.isfile(p) and os.path.normcase(os.path.abspath(p)) not in known]
+        if self.add_queue and not self.s.get("savedir"):
+            self.s["savedir"] = os.path.join(app_dir(), "saves")
+            os.makedirs(self.s["savedir"], exist_ok=True)
+            save_settings(self.s)
+        self._adding = False
+        self._next_queued()
+
+    def _next_queued(self):
+        if not getattr(self, "add_queue", None):
+            return
+        if self.extracting or self._adding:
+            self.after(500, self._next_queued)
+            return
+        p = self.add_queue.pop(0)
+        self._adding = True
+
+        def work():
+            try:
+                info = GL.identify_image(p)
+            except (OSError, ValueError, struct.error):
+                info = None
+            self.later(self._queued_identified, p, info)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _queued_identified(self, p, info):
+        self._adding = False
+        if info and info["version"] and info["version"]["supported"]:
+            self._added(p, info)
+        self.after(500, self._next_queued)
+
     def _added(self, p, info):
         if not info["version"]:
             msg = tr("s.notgame", os.path.basename(p), info["serial"] or "?", info["name"] or tr("lib.unknown"))
@@ -4407,6 +4442,12 @@ def main():
     app = make_app()
     w = App()
     w.show()
+    adds, a = [], sys.argv[1:]
+    for i, x in enumerate(a):     # --add-game IMAGE (repeatable); other arguments (Steam's) are ignored
+        if x == "--add-game" and i + 1 < len(a):
+            adds.append(a[i + 1])
+    if adds:
+        w.queue_images(adds)
     return app.exec()
 
 

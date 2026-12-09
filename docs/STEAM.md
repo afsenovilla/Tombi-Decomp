@@ -133,3 +133,46 @@ with the Japanese script put in. Against the retail USA disc 207 files differ: t
 
 So the Steam "Japanese" version plays the USA game (its content and fixes) with the JP retail script and new button
 glyphs; the port's USA build reads its executable as an unknown version (docs/USA.md).
+
+## 7. Patcher: Steam's Play button opens the port, with the Steam achievements
+
+`tools/steam_patcher.py` (Windows release: `tomba-steam-patcher.exe`, built by `port2-exe.yml`) is a separate app,
+run once. It finds the install through Steam's registry keys and `steamapps/libraryfolders.vdf` (or the folder the
+player picks; `gamedef.xml` must name "Tomba! Special Edition") and:
+
+- keeps Limited Run's `Tomba.exe` as `Tomba_LRG.exe` and writes the bridge as `Tomba.exe`;
+- puts the port's launcher in `TombiPort/tombi-port.exe` (its settings, the extracted data and the port's memory
+  cards live there too; saves default to `TombiPort/saves`), writes `TombiPort/steam_appid.txt` from the library's
+  `appmanifest_*.acf` and lets the Users group write `TombiPort/` (`icacls`, when it had to run elevated);
+- "Restore the original" puts `Tomba_LRG.exe` back as `Tomba.exe` (and deletes `TombiPort/` only if asked).
+
+Steam's "Verify integrity" or a game update brings Limited Run's `Tomba.exe` back; the patcher then shows "reverted",
+and patching again keeps the new exe as `Tomba_LRG.exe`. It asks for elevation (UAC) only when it cannot write the
+game folder. CLI for tests: `--status [DIR]`, `--patch DIR`, `--restore DIR [--remove-port]`, `--payload DIR`;
+`python3 tools/test_steam_patcher.py`.
+
+The bridge (`port2/steam/tomba_bridge.c`, 64-bit, mingw-w64): Limited Run's exe is x86-64 and ships
+`steam_api64.dll` (flat API, `ISteamUserStats` v012), which the i386 port cannot load, so the bridge owns the Steam
+API and the port tells it what it unlocked:
+
+1. Shift held at start, or `TombiPort/use_original` present, or no launcher: it runs `Tomba_LRG.exe` with the same
+   arguments (the Carbon Engine menu, museum and extras) and exits with its code.
+2. Started outside Steam (no `SteamAppId`): `SteamAPI_RestartAppIfNecessary(appid)` lets Steam start the game.
+3. Otherwise `SteamAPI_Init` + `RequestCurrentStats`, then it starts the launcher with `--add-game` for each
+   `assets/data/t_data_*.car` (the launcher adds, once and quietly, the ones it can play: today the USA image) and
+   `TOMBI_STEAM_ACH=TombiPort\steam_achievements.txt`. The launcher and the game it starts run in a job object; the
+   bridge waits until the job is empty (Steam shows the game as running until then).
+4. `port2/runtime/achievements.c` turns its achievements on when `TOMBI_STEAM_ACH` is set and writes its unlocked
+   list there too (at start and on each unlock, so ones earned earlier in the port are sent as well). Every 250 ms
+   the bridge reads it and, for each new id, `GetAchievement` (false until Steam's stats arrive: tried again later),
+   `SetAchievement` when not yet unlocked, then `StoreStats`. It never clears one. Log: `TombiPort/steam_bridge.log`.
+
+Port ids to Steam names (the 31 `ACH_*` strings in Limited Run's `Tomba.exe`; the port's `all`, the platinum, has no
+Steam entry): the `MAP` table of `tomba_bridge.c`. The conditions are those of docs/ACHIEVEMENTS.md (branch `dev`):
+not yet checked by playing. The achievement engine reads PAL Rev 1 / USA addresses (`panel_addrs.h`); Rev 0 and JP
+have no column yet, so it stays off there.
+
+Tests (2026-12-09): `port2/steam/test_bridge.sh` runs the bridge under wine against a stand-in `steam_api64.dll` and
+launcher (port2/steam/test/; CI job `steam-bridge`). The env path was checked on the i386 PAL build headless (event
+flags poked: `fog` and `frog` written to the file); the wasm2c build gets no host environment (no Steam on Android)
+and behaves as before. Not run yet: the real Steam client, the patcher on Windows, the launcher started by the bridge.
