@@ -805,10 +805,20 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   failure. Tested on PC with Robolectric (`render.py --test testUpdate`), **not on a device**: the first real
   check is updating from the build that carries this to a later release (v0.8.7 does not have it, so the test
   needs this build installed first, signed with the release key).
-- `tools/gfx_es/` (Python only) draws the four redraws (loading word, LOAD / SAVE, TRY AGAIN) for FR DE IT NL PT SV DA
-  (`build(raw, lang)`); the user reviewed every word on the preview page (scripts in `tools/gfx_preview/`). The C twin
-  `port2/shims/gfx_es.c` still builds Spanish only, and the Select-menu labels of the other languages exist only as
-  proposals (`tools/gfx_preview/menu.py`).
+- **The redraws in all eight disc languages are native (2026-12-09, the user: "they should be done in C").**
+  `port2/shims/gfx_es.c` now builds NOW LOADING, LOAD / SAVE and TRY AGAIN for every `--lang 1-8` at startup
+  (`port_gfx_es_load(lang)`, `port_gfx_redraw` gates the three fixes.txt rules), byte-identical to
+  `tools/gfx_es` `build(..., lang=N)` for all eight (gcc / clang, -O0..-O3, 32 / 64 bit). No launcher work: PC,
+  Android and the other platforms get them from the port itself. Why they were Python only: they were designed on the
+  preview page in Python (2026-12-01/02) and marked work in progress; only Spanish had been ported (2026-10-31).
+  1:1: the loading word and TRY AGAIN were drawn stretched by one texel (the game's quads map u0..u0+w-1 over w
+  pixels: one column and one row doubled mid-sprite, Spanish too since 2026-10); their quads now run to u0+w / v0+h,
+  and a loading word wider than CARGANDO ends where CARGANDO ends (CHARGEMENT reached the screen edge). Checked:
+  i386 and `build/wasm/tombi2w` headless renders of the loading screen, the title's load screen and a forced game
+  over in all eight languages, every sprite at rest pixel-exact against its texture (script: palette-index ->
+  colour consistency at a 1:1 offset), wasm frames identical to i386. Not checked: the SAVE word in a real save (same
+  SPRT path as LOAD), the OpenGL renderer (xvfb GL hangs at start in this container), the device.
+  The Select-menu labels of the other languages are still proposals only (`tools/gfx_preview/menu.py`).
 - Port: `--gfx-loc` draws the redraws of a `--patch-tex` pack at any `--lang` (the rules are gated on `port_gfx_loc`;
   the loading word takes its size from the rect).
 - Polish as the proof of a new language (the port runs it as English + a text patch, no language is replaced):
