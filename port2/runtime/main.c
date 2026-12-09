@@ -346,10 +346,12 @@ static void open_game_data(const char *argv0) {
    exe. */
 static const char *port_text_patches[8];
 static int port_text_patch_n;
-int port_gfx_es = 1;          /* --no-gfx-es: no native Spanish redraws (--lang 5) */
-int port_gfx_loc;             /* the localized graphic redraws are drawn where their rects are loaded: --lang 5, or
-                                 --gfx-loc with a --patch-tex pack of another language (tools/gfx_es) */
-void port_gfx_es_load(void);
+int port_gfx_es = 1;          /* --no-gfx-es: no native graphic redraws (--lang 1-8) */
+int port_gfx_loc;             /* the localized redraws and text layouts of a --patch-tex pack: --lang 5, or --gfx-loc
+                                 with a --patch-tex pack of another language (tools/gfx_es) */
+int port_gfx_redraw;          /* NOW LOADING, LOAD / SAVE and TRY AGAIN redraws are drawn where their rects are loaded
+                                 (port/fixes.txt): the native ones of --lang 1-8 (shims/gfx_es.c), or port_gfx_loc */
+int port_gfx_es_load(int lang);
 void port_gfx_recipe_load(const char *path);
 static const char *port_gfx_recipe; /* --gfx-recipe FILE: the graphics pack of a language the disc does not have,
                                        rebuilt from the disc data at startup (shims/gfx_recipe.c, tools/tbtx_recipe.py) */
@@ -1943,12 +1945,14 @@ int main(int argc, char **argv) {
     port_gpu_start();
     open_game_data(argv[0]);
     open_text_patches(argv[0]);
-    /* --lang 5: the Spanish graphic redraws (CARGANDO, CARGAR / GUARDAR, VUELVE A INTENTARLO) built from the disc data
-       (shims/gfx_es.c, the twin of tools/gfx_es) and loaded as --patch-tex rects; --no-gfx-es keeps the English
-       sprites */
+    /* --lang 1-8: the graphic redraws in the language's words (NOW LOADING, LOAD / SAVE, TRY AGAIN; Spanish: CARGANDO,
+       CARGAR / GUARDAR, VUELVE A INTENTARLO) built from the disc data (shims/gfx_es.c, the twin of tools/gfx_es) and
+       loaded as --patch-tex rects; --no-gfx-es keeps the English sprites */
     if (port_lang == 5) port_gfx_loc = 1;
-    if (port_lang == 5 && port_gfx_es) port_gfx_es_load();
-    else if (port_gfx_recipe) port_gfx_recipe_load(port_gfx_recipe);
+    if (port_lang >= 1 && port_lang <= 8 && port_gfx_es && (port_lang == 5 || !port_gfx_recipe)) {
+        if (port_gfx_es_load(port_lang)) port_gfx_redraw = 1;
+    } else if (port_gfx_recipe) port_gfx_recipe_load(port_gfx_recipe);
+    if (port_gfx_loc) port_gfx_redraw = 1;
 #if PORT_VERSION_PAL
     /* what the boot executable (SCES_013.31) leaves in the scratchpad before LoadExec (notes/cdfiles.md) */
     SPAD16(0x3D8) = 1;
