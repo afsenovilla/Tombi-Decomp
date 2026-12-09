@@ -4,6 +4,11 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **What changed between PAL Rev 0 and Rev 1 (the user's question, 2026-12-09).** docs/REV0_DIFF.md,
+  `tools/rev0_diff.py`. Code: 22 functions gained `GetGraphType()` checks (no effect on retail consoles), 13 libpad
+  functions are another library build, the memory card list shows 00..14 like the save names, Dutch MAIN4 got its own
+  item pop-up width. Text: Portuguese Haunted Mansion messages were off by one from one item on in Rev 0 (a translator
+  note joined two messages), Italian / Dutch / Danish / Swedish / English wording and box fixes. Nothing in gameplay.
 - **PAL Rev 0 as a version target (the user's request, 2026-12-09: the Steam "Tomba! Special Edition" European image
   `t_data_e.car` is SCES-01330 Rev 0; "it has to work 1:1 with v1").** docs/REV0.md. All 26 programs link
   byte-identical (99.60 % of code in C). The port (`-DPORT_VERSION=rev0`, `build/port2-sces01331r0`, wasm2c

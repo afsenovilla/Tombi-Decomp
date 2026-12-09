@@ -11,8 +11,9 @@ reference disc is Rev 1; Rev 0 is the version target `sces01331r0` (aliases `rev
   lists, texts, and the Steam LRG palette edits).
 - Overlay base `0x800E7B28` (Rev 1 `0x800E8028`), the X000 part shared by every area overlay is `0x2DE38` bytes (area
   code from `0x80115960`). Psy-Q libraries from `0x8005B930` (FlushCache). 50 Hz, 256 lines, like Rev 1.
-- Most functions that differ are the Rev 1 C without the `GetGraphType()` checks (Rev 1 added the 24-bit display mode
-  checks to the tpage set-up); the port's `GetGraphType` returns 0, so the PAL body with `GetGraphType()` -> 0 is
+- Most functions that differ are the Rev 1 C without the `GetGraphType()` checks (Rev 1 added GPU-type checks to the
+  hand-written tpage values; only the arcade-board GPU takes them, docs/REV0_DIFF.md has every difference between the two
+  revisions and why); the port's `GetGraphType` returns 0, so the PAL body with `GetGraphType()` -> 0 is
   usually byte-exact for Rev 0 (`// VERSION SCES_01331_R0` branches in the shared files).
 - The message box (`0x8002CEF4`), the floor / wall probes (`0x8004077C`, `0x8004174C`), the script opcode at
   `0x80038218` and the layer-2 event actor (`0x8004AF10`) are hand-translated in `port2/runtime/main0_handwritten.c`
