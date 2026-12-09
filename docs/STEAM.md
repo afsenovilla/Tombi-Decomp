@@ -196,3 +196,12 @@ and behaves as before. Rev 0 (2026-12-09): the launcher started as the bridge do
 --add-game` Steam's Rev 0 image, offscreen) picked `SCES-01330 Rev 0` with `--lang 5 --text-patch`; that command ran
 headless on the i386 and wasm2c Rev 0 builds (Spanish dialogue, 16:9); the env path wrote `fog` / `frog` on i386
 Rev 0 and `--achievements` wrote `fog` on wasm2c Rev 0 (flags poked). Not run yet: the real Steam client, the patcher on Windows, the launcher started by the bridge.
+
+## 8. PC launcher: Import from Steam
+
+The PC launcher's library shows an "Import from Steam" card next to "Add game…" while the Steam install has a disc the
+library lacks: `steam_patcher.find_installs` (Steam's registry keys and `libraryfolders.vdf`) finds `Tomba!`, and the
+card queues `assets/data/t_data_u.car` (USA) and `t_data_e.car` (PAL Rev 0), read in place and extracted to
+`data-scus94236` / `data-sces01330rev0` like any disc. `t_data_j.car` is left out (its executable is a version the port
+does not have). Checked 2026-12-09 with the real images (headless): both identified, extracted, and the Rev 0 data boots;
+`tools/test_port_launcher.py` test_import_from_steam. Not run on Windows with a real Steam install.

@@ -592,6 +592,37 @@ class TestLauncher(unittest.TestCase):
         self.assertTrue(os.path.isdir(os.path.join(d, "data")))
         self.assertEqual(self.w.s["game"], "SCES-01331")
 
+    def test_import_from_steam(self):
+        """Import from Steam: the Steam install's assets/data/t_data_u.car and t_data_e.car (steam_patcher.find_installs)
+        get a tile while one is not in the library; the tile queues them (read in place) and goes once they are in."""
+        import unittest.mock
+        import steam_patcher as SP
+        exe = b"PS-X EXE" + bytes(2040)
+        sha = __import__("hashlib").sha1(exe).hexdigest()
+        game = os.path.join(self.tmp, "steamlib", "steamapps", "common", "Tomba!")
+        os.makedirs(os.path.join(game, "assets", "data"))
+        car = os.path.join(game, "assets", "data", "t_data_u.car")
+        open(car, "wb").write(make_iso({"SYSTEM.CNF": b"BOOT = cdrom:\\SCUS_942.36;1\r\nTCB = 4\r\n", "SCUS_942.36": exe,
+                                        "SYSTEM/X00.BIN": b"overlay"}))
+        with unittest.mock.patch.dict(L.GL.VERSIONS, {sha: L.GL.VERSIONS[L.GL.USA_SHA1]}), \
+                unittest.mock.patch.object(SP, "find_installs", lambda: [game]):
+            self.launcher("steam", {}, data=True)
+            self.assertEqual(self.w.steam_images(), [car])
+            steam = [t for t in self.w.findChildren(L.GameTile) if t.d.get("title") == L.tr("b.steamimport")]
+            self.assertEqual(len(steam), 1)
+            steam[0].click()
+            for _ in range(300):
+                self.app.processEvents()
+                if len(self.w.entries()) == 2 and not self.w.extracting and not self.w._adding:
+                    break
+                __import__("time").sleep(0.02)
+            e = [e for e in self.w.entries() if e["serial"] == "SCUS-94236"]
+            self.assertTrue(e and e[0]["image"] == car)
+            self.assertEqual(self.w.steam_images(), [])
+            self.w.rebuild()
+            self.app.processEvents()
+            self.assertFalse([t for t in self.w.findChildren(L.GameTile) if t.d.get("title") == L.tr("b.steamimport")])
+
     def test_library_views(self):
         """The three looks build (grid / list / banner) with a card per game and Add game."""
         for view, n in (("grid", 3), ("list", 3), ("banner", 3)):

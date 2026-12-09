@@ -230,7 +230,8 @@ i18n.add({   # the update check at start (newer_release); the other languages: p
            "l.checkupdates": "Check for updates at start"},
 })
 i18n.add({   # the game library (tools/game_library.py); the other languages: port_launcher_lang.py
-    "es": {"c.library": "Juegos", "b.addgame": "Añadir juego…",
+    "es": {"c.library": "Juegos", "b.addgame": "Añadir juego…", "b.steamimport": "Importar de Steam",
+           "l.steamimport": "Tomba! Special Edition",
            "l.library": "Añade la imagen de cada disco que tengas (.bin / .cue / .iso / .chd / .zip / .7z). Se reconoce por su ejecutable de "
                         "arranque y se extrae una vez a su propia carpeta; el logotipo sale de tu propio disco.",
            "l.addgame": "Tombi! PAL o Tomba! USA",
@@ -252,7 +253,8 @@ i18n.add({   # the game library (tools/game_library.py); the other languages: po
            "s.ok2": "Disco compatible: {0}, {1} verificado (sha1).", "s.pickgame": "Elige un juego de la biblioteca.",
            "s.noimage": "No se encuentra la imagen del disco: {0}", "l.speedntsc": "60 Hz: la velocidad de este juego (NTSC).",
            "l.nomods": "La entrada DEBUG del título solo existe en la versión PAL por ahora."},
-    "en": {"c.library": "Games", "b.addgame": "Add game…",
+    "en": {"c.library": "Games", "b.addgame": "Add game…", "b.steamimport": "Import from Steam",
+           "l.steamimport": "Tomba! Special Edition",
            "l.library": "Add the image of each disc you own (.bin / .cue / .iso / .chd / .zip / .7z). It is recognised by its boot "
                         "executable and extracted once into a folder of its own; the logo comes from your own disc.",
            "l.addgame": "Tombi! PAL or Tomba! USA",
@@ -604,6 +606,13 @@ def save_settings(s):
         json.dump(s, open(settings_file(), "w", encoding="utf-8"), indent=1)
     except OSError:
         pass
+
+
+def region_name(region):
+    """A version's region for the card title: "PAL Rev 0" (Steam's PAL disc) is the region word translated plus the
+    revision (no "rg.PAL Rev 0" key: it showed as the raw key)."""
+    head, _, rest = (region or "").partition(" ")
+    return tr("rg." + head) + (" " + rest if rest else "")
 
 
 def bin_of_cue(path):
@@ -2806,7 +2815,7 @@ class App(QMainWindow):
         v = GL.version_of(e.get("sha1"))
         if not v:
             return os.path.basename(bin_of_cue(e.get("image") or "")) or "?"
-        return "%s (%s)" % (v["title"], tr("rg." + v["region"]))
+        return "%s (%s)" % (v["title"], region_name(v["region"]))
 
     def game_sub(self, e):
         """"SCES-01331": the serial (the disc's languages are drawn as flags beside it: game_flags)."""
@@ -2888,6 +2897,8 @@ class App(QMainWindow):
             for e in es:
                 lay.addWidget(self._tile(e, "list"))
             lay.addWidget(self._add_tile("list"))
+            if self.steam_images():
+                lay.addWidget(self._steam_tile("list"))
             return box
         if mode == "banner":
             lay = QVBoxLayout(box)
@@ -2901,10 +2912,13 @@ class App(QMainWindow):
             for e in es:
                 rl.addWidget(self._tile(e, "chip"))
             rl.addWidget(self._add_tile("chip"))
+            if self.steam_images():
+                rl.addWidget(self._steam_tile("chip"))
             rl.addStretch(1)
             lay.addWidget(row)
             return box
-        return TileGrid([self._tile(e, "grid") for e in es] + [self._add_tile("grid")])
+        return TileGrid([self._tile(e, "grid") for e in es] + [self._add_tile("grid")] +
+                        ([self._steam_tile("grid")] if self.steam_images() else []))
 
     def _tile(self, e, mode):
         t = GameTile(self, self._tile_data(e), mode)
@@ -2917,6 +2931,43 @@ class App(QMainWindow):
         t = GameTile(self, dict(add=True, title=tr("b.addgame"), sub=tr("l.addgame")), mode)
         t.clicked.connect(self.add_game)
         return t
+
+    # ---- Import from Steam: the discs of the Steam "Tomba! Special Edition" (assets/data/t_data_u.car = SCUS-94236,
+    # t_data_e.car = SCES-01330 Rev 0; docs/STEAM.md), found through Steam's own install and library list
+    # (steam_patcher.find_installs). Read in place, never copied or changed. The tile shows while one of them is not in
+    # the library yet; t_data_j.car is another version the port lacks (left out)
+    STEAM_CARS = ("t_data_u.car", "t_data_e.car")
+
+    def steam_images(self):
+        """The Steam .car images not in the library yet (the Steam folders are looked up once per session)."""
+        if getattr(self, "_steam_cars", None) is None:
+            self._steam_cars = []
+            try:
+                import steam_patcher as SP
+                for d in SP.find_installs():
+                    for n in self.STEAM_CARS:
+                        p = os.path.join(d, "assets", "data", n)
+                        if os.path.isfile(p):
+                            self._steam_cars.append(p)
+            except Exception:          # (no Steam, an unreadable registry or library file: no tile)
+                self._steam_cars = []
+        known = {os.path.normcase(os.path.abspath(bin_of_cue(e.get("image") or ""))) for e in self.entries()}
+        return [p for p in self._steam_cars if os.path.normcase(os.path.abspath(p)) not in known]
+
+    def _steam_tile(self, mode):
+        t = GameTile(self, dict(add=True, title=tr("b.steamimport"), sub=tr("l.steamimport")), mode)
+        t.clicked.connect(self.import_steam)
+        t.setToolTip("\n".join(self.steam_images()))
+        return t
+
+    def import_steam(self):
+        ps = self.steam_images()
+        if not ps:
+            return
+        if self.extracting:
+            self.warning(tr("s.busyextract"))
+            return
+        self.queue_images(ps)
 
     def select_game(self, serial):
         if serial == self.s.get("game") and self.cur_entry() is not None and self.cur_entry().get("serial") == serial:
@@ -3025,7 +3076,7 @@ class App(QMainWindow):
         if e.code == "files":
             lo = getattr(e, "loose", None) or {}
             v = GL.version_of(lo.get("sha1"))
-            what = ("%s (%s)" % (v["title"], tr("rg." + v["region"]))) if v else (lo.get("serial") or "?")
+            what = ("%s (%s)" % (v["title"], region_name(v["region"]))) if v else (lo.get("serial") or "?")
             msg = tr("s.a.files", nm, what)
         elif e.code == "cue":
             msg = tr("s.a.cue", nm, getattr(e, "track", "?"))
