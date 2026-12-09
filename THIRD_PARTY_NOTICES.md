@@ -93,6 +93,13 @@ MIT licensed (Python/PyQt6 asset viewer for Tomba!/Tombi!). Used here as a refer
 - `tools/objinit.py` — the idea of resolving an object's texture page offset, CLUT and SPR bank by running its init code on an object
   filled from the placement record, and the PAL routine addresses it stubs (from `formats/level/runtime.py`, `game/builds.py`); the code is ours.
 
+## Font Awesome Free — https://fontawesome.com
+`tools/port_launcher.py` `STEAM_SYMBOL`: the path of the "steam-symbol" icon of Font Awesome Free 6.7.2 (Copyright
+2024 Fonticons, Inc.), icons licensed under CC BY 4.0 (https://fontawesome.com/license/free), drawn unmodified on the
+launcher's "Import from Steam" tile. Steam and the Steam logo are trademarks and/or registered trademarks of Valve
+Corporation in the U.S. and/or other countries; the symbol is used only to name Steam as the source of the files.
+This project is not affiliated with or endorsed by Valve.
+
 ## Toolchain (not redistributed, downloaded by the setup scripts)
 - decompals/old-gcc (`gcc-2.7.2-psx`), mkst/maspsx, GNU binutils.
 

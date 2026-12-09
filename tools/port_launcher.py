@@ -1935,6 +1935,89 @@ class TileGrid(QWidget):
             self.updateGeometry()
 
 
+# The Steam symbol for the "Import from Steam" tile: Font Awesome Free 6.7.2 "steam-symbol" (https://fontawesome.com,
+# icon licensed CC BY 4.0, https://fontawesome.com/license/free; credited in THIRD_PARTY_NOTICES.md). Steam and the Steam logo are
+# trademarks of Valve Corporation; the symbol only names Steam as the source of the files. Drawn as a path (viewBox
+# 448x512), so the launcher needs no SVG module.
+STEAM_SYMBOL = ("M395.5 177.5c0 33.8-27.5 61-61 61-33.8 0-61-27.3-61-61s27.3-61 61-61c33.5 0 61 27.2 61 61zm52.5.2c0 63-51 "
+                "113.8-113.7 113.8L225 371.3c-4 43-40.5 76.8-84.5 76.8-40.5 0-74.7-28.8-83-67L0 358V250.7L97.2 290c15.1-9.2 "
+                "32.2-13.3 52-11.5l71-101.7c.5-62.3 51.5-112.8 114-112.8C397 64 448 115 448 177.7zM203 363c0-34.7-27.8-62.5-"
+                "62.5-62.5-4.5 0-9 .5-13.5 1.5l26 10.5c25.5 10.2 38 39 27.7 64.5-10.2 25.5-39.2 38-64.7 27.5-10.2-4-20.5-8.3-"
+                "30.7-12.2 10.5 19.7 31.2 33.2 55.2 33.2 34.7 0 62.5-27.8 62.5-62.5zm207.5-185.3c0-42-34.3-76.2-76.2-76.2-42.3 "
+                "0-76.5 34.2-76.5 76.2 0 42.2 34.3 76.2 76.5 76.2 41.9.1 76.2-33.9 76.2-76.2z")
+
+
+def svg_path(d):
+    """A QPainterPath from SVG path data (M L H V C S Z, absolute and relative; enough for STEAM_SYMBOL)."""
+    import re
+    toks = re.findall(r"[MmLlHhVvCcSsZz]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", d)
+    path, i, cmd = QPainterPath(), 0, None
+    x = y = sx = sy = 0.0
+    c2 = None                                   # last cubic's second control point (for S)
+
+    def num():
+        nonlocal i
+        i += 1
+        return float(toks[i - 1])
+    while i < len(toks):
+        if toks[i].isalpha():
+            cmd = toks[i]
+            i += 1
+            if cmd in "Zz":
+                path.closeSubpath()
+                x, y, c2 = sx, sy, None
+                continue
+        rel = cmd.islower()
+        ox, oy = (x, y) if rel else (0.0, 0.0)
+        C = cmd.upper()
+        if C == "M":
+            x, y = ox + num(), oy + num()
+            sx, sy = x, y
+            path.moveTo(x, y)
+            cmd = "l" if rel else "L"           # further pairs are line-tos
+            c2 = None
+        elif C == "L":
+            x, y = ox + num(), oy + num()
+            path.lineTo(x, y)
+            c2 = None
+        elif C == "H":
+            x = ox + num()
+            path.lineTo(x, y)
+            c2 = None
+        elif C == "V":
+            y = oy + num()
+            path.lineTo(x, y)
+            c2 = None
+        elif C in "CS":
+            if C == "C":
+                a = (ox + num(), oy + num())
+            else:
+                a = (2 * x - c2[0], 2 * y - c2[1]) if c2 else (x, y)
+            b = (ox + num(), oy + num())
+            x, y = ox + num(), oy + num()
+            path.cubicTo(a[0], a[1], b[0], b[1], x, y)
+            c2 = b
+        else:
+            raise ValueError("svg_path: unsupported command " + cmd)
+    path.setFillRule(Qt.OddEvenFill)
+    return path
+
+
+def draw_steam_symbol(p, cx, cy, h, color):
+    """STEAM_SYMBOL filled in color, h pixels high, centred on (cx, cy)."""
+    path = svg_path(STEAM_SYMBOL)
+    b = path.boundingRect()
+    k = h / b.height()
+    p.save()
+    p.setRenderHint(QPainter.Antialiasing)
+    p.translate(cx - b.center().x() * k, cy - b.center().y() * k)
+    p.scale(k, k)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor(color))
+    p.drawPath(path)
+    p.restore()
+
+
 class GameTile(QAbstractButton):
     """A game of the library drawn as a card: its title art (the title screen rebuilt from the player's disc,
     game_library.make_art) or its logo, the name, serial and languages, and its state (a coloured dot). Modes: "grid"
@@ -2057,8 +2140,11 @@ class GameTile(QAbstractButton):
             p.drawRoundedRect(r, radius, radius)
             p.setPen(QColor(t["accent"]))
             if self.mode == "grid":
-                p.setFont(self._font(30, QFont.Light))
-                p.drawText(QRectF(r.x(), r.y() + 48, r.width(), 50), Qt.AlignCenter, "+")
+                if self.d.get("steam"):
+                    draw_steam_symbol(p, r.center().x(), r.y() + 73, 30, t["accent"])
+                else:
+                    p.setFont(self._font(30, QFont.Light))
+                    p.drawText(QRectF(r.x(), r.y() + 48, r.width(), 50), Qt.AlignCenter, "+")
                 p.setFont(self._font(10.5, QFont.DemiBold))
                 p.drawText(QRectF(r.x(), r.y() + 102, r.width(), 24), Qt.AlignCenter, self.d["title"])
                 p.setPen(QColor(t["muted"]))
@@ -2066,13 +2152,26 @@ class GameTile(QAbstractButton):
                 p.drawText(QRectF(r.x() + 12, r.y() + 128, r.width() - 24, 60), Qt.AlignHCenter | Qt.AlignTop | Qt.TextWordWrap,
                            self.d.get("sub", ""))
             elif self.mode == "chip":
-                p.setFont(self._font(20, QFont.Light))
-                p.drawText(QRectF(r.x(), r.y() + 4, r.width(), 40), Qt.AlignCenter, "+")
+                if self.d.get("steam"):
+                    draw_steam_symbol(p, r.center().x(), r.y() + 24, 20, t["accent"])
+                else:
+                    p.setFont(self._font(20, QFont.Light))
+                    p.drawText(QRectF(r.x(), r.y() + 4, r.width(), 40), Qt.AlignCenter, "+")
                 p.setFont(self._font(9, QFont.DemiBold))
                 p.drawText(QRectF(r.x(), r.y() + 42, r.width(), 24), Qt.AlignCenter, self.d["title"])
             else:
                 p.setFont(self._font(10.5, QFont.DemiBold))
-                p.drawText(r, Qt.AlignCenter, "+   " + self.d["title"])
+                if self.d.get("steam"):         # the symbol, then the title, centred together
+                    b = svg_path(STEAM_SYMBOL).boundingRect()
+                    ih, gap = 18, 8
+                    iw = ih * b.width() / b.height()
+                    tw = QFontMetricsF(p.font()).horizontalAdvance(self.d["title"])
+                    x0 = r.center().x() - (iw + gap + tw) / 2
+                    draw_steam_symbol(p, x0 + iw / 2, r.center().y(), ih, t["accent"])
+                    p.drawText(QRectF(x0 + iw + gap, r.y(), tw + 4, r.height()), Qt.AlignLeft | Qt.AlignVCenter,
+                               self.d["title"])
+                else:
+                    p.drawText(r, Qt.AlignCenter, "+   " + self.d["title"])
             p.end()
             return
         edge = QColor(t["accent"]) if sel else QColor(t["faint"] if hover else t["line"])
@@ -2955,7 +3054,7 @@ class App(QMainWindow):
         return [p for p in self._steam_cars if os.path.normcase(os.path.abspath(p)) not in known]
 
     def _steam_tile(self, mode):
-        t = GameTile(self, dict(add=True, title=tr("b.steamimport"), sub=tr("l.steamimport")), mode)
+        t = GameTile(self, dict(add=True, steam=True, title=tr("b.steamimport"), sub=tr("l.steamimport")), mode)
         t.clicked.connect(self.import_steam)
         t.setToolTip("\n".join(self.steam_images()))
         return t
