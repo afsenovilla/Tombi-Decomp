@@ -21,7 +21,7 @@ file is shipped: the payload is the bridge and the launcher (both built from thi
     steam_patcher.py --restore DIR [--remove-port]
     --payload DIR                        where Tomba.exe (the bridge) and tombi-port.exe are (default: bundled payload/)
 """
-import ctypes, json, locale, os, re, shutil, subprocess, sys
+import ctypes, json, os, re, shutil, subprocess, sys
 
 BRIDGE_MARK = b"TOMBI_STEAM_BRIDGE "          # port2/steam/tomba_bridge.c tombi_bridge_mark
 ORIGINAL = "Tomba_LRG.exe"
@@ -29,63 +29,33 @@ PORT_DIR = "TombiPort"
 PACKAGE = 'packageName="Tomba! Special Edition"'
 PROMPTS = ("auto", "playstation", "xbox", "nintendo")   # the launcher's prompts_style (port2/shims/prompts.c)
 
-TEXT = {
-    "es": {
-        "title": "Parcheador de Tomba! (Steam)",
-        "intro": "Hace que el botón Jugar de Steam abra el port de Tombi, con los logros de Steam. Se ejecuta una "
-                 "vez; el juego se sigue abriendo desde Steam como siempre. Mantén pulsado Mayús al iniciarlo para "
-                 "abrir la versión original de Limited Run, o Ctrl para abrir el launcher del port.",
-        "folder": "Carpeta del juego", "change": "Cambiar…", "patch": "Parchear", "repatch": "Volver a parchear",
-        "restore": "Restaurar el original", "removeport": "Borrar también la carpeta del port (TombiPort, con sus partidas)",
-        "none": "No he encontrado Tomba! Special Edition en las bibliotecas de Steam. Elige su carpeta con «Cambiar…».",
-        "notgame": "Esta carpeta no es la de Tomba! Special Edition (falta gamedef.xml o Tomba.exe).",
-        "st.original": "Sin parchear: Steam abre la versión de Limited Run.",
-        "st.patched": "Parcheado: Steam abre el port (versión del puente {0}).",
-        "st.reverted": "Steam ha restaurado el Tomba.exe original (al verificar archivos o actualizar). Vuelve a parchear.",
-        "st.broken": "Parcheado, pero falta {0}. Vuelve a parchear.",
-        "ok.patch": "Listo. Abre Tomba! desde Steam: la primera vez el launcher añade los discos de Steam y extrae sus datos.",
-        "ok.restore": "Restaurado: Steam abre de nuevo la versión de Limited Run.",
-        "err.busy": "No puedo escribir {0}: cierra el juego (y el launcher) y vuelve a intentarlo.",
-        "err.perm": "No tengo permiso para escribir en la carpeta del juego. Ejecuta el parcheador como administrador.",
-        "err.payload": "Faltan archivos del parcheador ({0}). Descárgalo de nuevo.",
-        "err.other": "Error: {0}",
-        "pick": "Elige la carpeta de Tomba! (steamapps/common/Tomba!)",
-        "options": "Opciones",
-        "o.wide": "Pantalla ancha (16:9 o la forma de tu pantalla)",
-        "o.es": "Traducción mejorada al español (en el disco europeo; el de EE. UU. solo trae inglés)",
-        "o.direct": "Entrar directo al juego al darle a Jugar, sin la ventana del launcher",
-        "o.prompts": "Iconos de botones en los textos:",
-        "p.auto": "Auto (según el mando)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
-        "o.note": "El resto de opciones (renderizador, mandos…) están en el launcher: Ctrl al iniciar el juego.",
-    },
-    "en": {
-        "title": "Tomba! patcher (Steam)",
-        "intro": "Makes Steam's Play button open the Tombi port, with the Steam achievements. Run it once; the game "
-                 "still starts from Steam as usual. Hold Shift while it starts to open Limited Run's original instead, "
-                 "or Ctrl to open the port's launcher.",
-        "folder": "Game folder", "change": "Change…", "patch": "Patch", "repatch": "Patch again",
-        "restore": "Restore the original", "removeport": "Also delete the port's folder (TombiPort, with its saves)",
-        "none": "Tomba! Special Edition was not found in the Steam libraries. Pick its folder with \"Change…\".",
-        "notgame": "This folder is not Tomba! Special Edition's (no gamedef.xml or Tomba.exe).",
-        "st.original": "Not patched: Steam opens Limited Run's version.",
-        "st.patched": "Patched: Steam opens the port (bridge version {0}).",
-        "st.reverted": "Steam put the original Tomba.exe back (file check or update). Patch again.",
-        "st.broken": "Patched, but {0} is missing. Patch again.",
-        "ok.patch": "Done. Start Tomba! from Steam: the first time, the launcher adds Steam's discs and extracts their data.",
-        "ok.restore": "Restored: Steam opens Limited Run's version again.",
-        "err.busy": "Cannot write {0}: close the game (and the launcher) and try again.",
-        "err.perm": "No permission to write in the game folder. Run the patcher as administrator.",
-        "err.payload": "Files of the patcher are missing ({0}). Download it again.",
-        "err.other": "Error: {0}",
-        "pick": "Pick the Tomba! folder (steamapps/common/Tomba!)",
-        "options": "Options",
-        "o.wide": "Widescreen (16:9 or your screen's shape)",
-        "o.es": "Improved Spanish translation (on the European disc; the US one is English only)",
-        "o.direct": "Start the game directly from Play, without the launcher window",
-        "o.prompts": "Button icons in the texts:",
-        "p.auto": "Auto (from the controller)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
-        "o.note": "The other options (renderer, controls...) are in the launcher: hold Ctrl when the game starts.",
-    },
+TEXT = {   # English only (the user, 2026-12-09)
+    "title": "Tomba! patcher (Steam)",
+    "intro": "Makes Steam's Play button open the Tombi port, with the Steam achievements. Run it once; the game "
+             "still starts from Steam as usual. Hold Shift while it starts to open Limited Run's original instead, "
+             "or Ctrl to open the port's launcher.",
+    "folder": "Game folder", "change": "Change…", "patch": "Patch", "repatch": "Patch again",
+    "restore": "Restore the original", "removeport": "Also delete the port's folder (TombiPort, with its saves)",
+    "none": "Tomba! Special Edition was not found in the Steam libraries. Pick its folder with \"Change…\".",
+    "notgame": "This folder is not Tomba! Special Edition's (no gamedef.xml or Tomba.exe).",
+    "st.original": "Not patched: Steam opens Limited Run's version.",
+    "st.patched": "Patched: Steam opens the port (bridge version {0}).",
+    "st.reverted": "Steam put the original Tomba.exe back (file check or update). Patch again.",
+    "st.broken": "Patched, but {0} is missing. Patch again.",
+    "ok.patch": "Done. Start Tomba! from Steam: the first time, the launcher adds Steam's discs and extracts their data.",
+    "ok.restore": "Restored: Steam opens Limited Run's version again.",
+    "err.busy": "Cannot write {0}: close the game (and the launcher) and try again.",
+    "err.perm": "No permission to write in the game folder. Run the patcher as administrator.",
+    "err.payload": "Files of the patcher are missing ({0}). Download it again.",
+    "err.other": "Error: {0}",
+    "pick": "Pick the Tomba! folder (steamapps/common/Tomba!)",
+    "options": "Options",
+    "o.wide": "Widescreen (16:9 or your screen's shape)",
+    "o.es": "Improved Spanish translation (on the European disc; the US one is English only)",
+    "o.direct": "Start the game directly from Play, without the launcher window",
+    "o.prompts": "Button icons in the texts:",
+    "p.auto": "Auto (from the controller)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
+    "o.note": "The other options (renderer, controls...) are in the launcher: hold Ctrl when the game starts.",
 }
 
 
@@ -94,22 +64,8 @@ def _text(path, n=-1, enc="utf-8"):
         return f.read(n)
 
 
-def lang():
-    try:
-        if os.name == "nt":
-            code = locale.windows_locale.get(ctypes.windll.kernel32.GetUserDefaultUILanguage(), "")
-        else:
-            code = (locale.getlocale()[0] or os.environ.get("LANG", ""))
-    except (AttributeError, OSError, ValueError):
-        code = ""
-    return "es" if code.lower().startswith(("es", "ca", "gl", "eu")) else "en"
-
-
-L = lang()
-
-
 def tr(key, *a):
-    return TEXT[L][key].format(*a)
+    return TEXT[key].format(*a)
 
 
 class PatchError(Exception):
@@ -294,7 +250,7 @@ def get_options(d):
     """{'wide', 'spanish', 'direct', 'prompts'}: what the launcher's settings say, or the defaults before the first patch."""
     s = _settings(d)
     if not s:
-        return {"wide": True, "spanish": L == "es", "direct": True, "prompts": "auto"}
+        return {"wide": True, "spanish": True, "direct": True, "prompts": "auto"}
     return {"wide": s.get("aspect") not in (None, "tv", "square", "4:3"),
             "spanish": str(s.get("lang")) == "5" and bool(s.get("patch_on")),
             "direct": bool(s.get("steam_direct")),
