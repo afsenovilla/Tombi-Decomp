@@ -86,7 +86,7 @@ final class TouchPad extends View {
         u = Math.min(W, H) / 100f;           // one hundredth of the short side
         float m = 5 * u;                     // the margin to the screen's edges
         dR = 17 * u;                         // the d-pad's radius
-        dcx = m + dR + 2 * u; dcy = H - m - dR - 4 * u;
+        dcx = m + dR + 2 * u; dcy = H * 0.56f;      // a bit below the middle of the screen's height (the user, 2026-12-09)
         fOff = 12 * u; fR = 6.8f * u;        // face buttons: their distance from the centre, their radius
         fcx = W - m - fOff - fR - 2 * u; fcy = dcy;
         fx[0] = fcx; fy[0] = fcy - fOff;
@@ -98,7 +98,7 @@ final class TouchPad extends View {
         rects[1].set(m + sw + gap, top, m + 2 * sw + gap, top + sh);             // L2 next to it
         rects[2].set(W - m - 2 * sw - gap, top, W - m - sw - gap, top + sh);     // R2
         rects[3].set(W - m - sw, top, W - m, top + sh);                          // R1 in the corner
-        float pw = 16 * u, ph = 6.5f * u, py = H - m - ph + 2 * u;
+        float pw = 16 * u, ph = 6.5f * u, py = H - ph - 2.5f * u;   // Select / Start along the bottom edge
         rects[4].set(W / 2f - gap - pw, py, W / 2f - gap, py + ph);             // SELECT
         rects[5].set(W / 2f + gap, py, W / 2f + gap + pw, py + ph);             // START
     }
