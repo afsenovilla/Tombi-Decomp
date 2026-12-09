@@ -9,6 +9,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   at 2400x1080 and 1920x1080 over a real game frame, with fingers sent through onTouchEvent (held bits 0xc830 as
   expected). Not run on a device. The user chose style 0 (grey discs, PlayStation symbol colours, cross d-pad) on
   2026-12-09; the other three stay in the code for renders only (no launcher row).
+  Then (the user): d-pad and face buttons raised to 56 % of the height, Select / Start under their shoulder pairs on the
+  bottom edge, the other buttons of a kind fade while one is held, size option and a drag editor in the launcher.
 - **Achievements (the user's request, 2026-12-05): engine in, nothing shown yet.** Based on the 32 trophies of
   Tomba! Special Edition; `docs/ACHIEVEMENTS.md` has each condition, its source and confidence, the check against the
   user's save, what is implemented and what was decided. `port2/runtime/achievements.c` detects them and writes

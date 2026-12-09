@@ -110,6 +110,12 @@
     <string name="opt_touch">Pekkontroller</string>
     <string-array name="touch_names"><item>Auto (ingen handkontroll)</item><item>Alltid</item><item>Av</item></string-array>
     <string name="opt_touch_alpha">Pekkontrollernas synlighet</string>
+    <string name="opt_touch_size">Pekkontrollernas storlek</string>
+    <string name="opt_touch_edit">Flytta pekkontrollerna</string>
+    <string name="touch_edit_hint">Dra kontrollerna dit du vill ha dem</string>
+    <string name="touch_edit_game">Här visas spelets bild</string>
+    <string name="touch_reset">Återställ</string>
+    <string name="touch_done">Klar</string>
     <string name="opt_prompts">Knappikoner</string>
     <string-array name="prompt_names"><item>Auto</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Allmän</item><item>AYN Thor (regnbåge)</item><item>AYN Thor (svart)</item><item>AYN Thor (vit)</item><item>Anpassad</item></string-array>
     <string name="save_import">Importera sparat spel…</string>

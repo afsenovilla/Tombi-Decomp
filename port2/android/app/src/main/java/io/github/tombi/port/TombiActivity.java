@@ -35,6 +35,8 @@ public class TombiActivity extends SDLActivity {
     public static final String EXTRA_TOUCH = "io.github.tombi.port.TOUCH";
     public static final String EXTRA_TOUCH_STYLE = "io.github.tombi.port.TOUCH_STYLE";
     public static final String EXTRA_TOUCH_ALPHA = "io.github.tombi.port.TOUCH_ALPHA";
+    public static final String EXTRA_TOUCH_SIZE = "io.github.tombi.port.TOUCH_SIZE";
+    public static final String EXTRA_TOUCH_LAYOUT = "io.github.tombi.port.TOUCH_LAYOUT";
 
     /* registered by libtombi.so at start (runtime/sdl.c): the PS1 buttons held (shims/pad.c bits) */
     static native void nativePadState(int buttons);
@@ -385,6 +387,8 @@ public class TombiActivity extends SDLActivity {
             touch = new TouchPad(this);
             touch.setStyle(getIntent().getIntExtra(EXTRA_TOUCH_STYLE, 0));
             touch.setOpacity(getIntent().getIntExtra(EXTRA_TOUCH_ALPHA, 60) / 100f);
+            touch.setSize(getIntent().getIntExtra(EXTRA_TOUCH_SIZE, 100));
+            touch.setLayout(getIntent().getStringExtra(EXTRA_TOUCH_LAYOUT));   // (launcher: TouchEditActivity)
             touch.setListener(new TouchPad.Listener() { @Override public void changed(int bits) { touchBits = bits; padSend(); } });
             touchAuto = "auto".equals(mode);
             boolean pads = gamepadConnected();

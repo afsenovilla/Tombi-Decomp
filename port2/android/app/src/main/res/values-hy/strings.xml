@@ -110,6 +110,12 @@
     <string name="opt_touch">Հպումային կառավարում</string>
     <string-array name="touch_names"><item>Ավտո (առանց խաղավահանակի)</item><item>Միշտ</item><item>Անջատված</item></string-array>
     <string name="opt_touch_alpha">Հպումային կառավարման անթափանցություն</string>
+    <string name="opt_touch_size">Հպումային կառավարման չափը</string>
+    <string name="opt_touch_edit">Տեղափոխել հպումային կառավարումը</string>
+    <string name="touch_edit_hint">Քաշեք կոճակները, որտեղ ուզում եք</string>
+    <string name="touch_edit_game">Այստեղ է խաղի պատկերը</string>
+    <string name="touch_reset">Վերակայել</string>
+    <string name="touch_done">Պատրաստ է</string>
     <string name="opt_prompts">Կոճակների պատկերակներ</string>
     <string-array name="prompt_names"><item>Ավտո</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Ընդհանուր</item><item>AYN Thor (ծիածան)</item><item>AYN Thor (սև)</item><item>AYN Thor (սպիտակ)</item><item>Անհատական</item></string-array>
     <string name="save_import">Ներմուծել պահպանում…</string>

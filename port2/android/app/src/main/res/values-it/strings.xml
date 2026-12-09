@@ -110,6 +110,12 @@
     <string name="opt_touch">Controlli touch</string>
     <string-array name="touch_names"><item>Auto (senza controller)</item><item>Sempre</item><item>No</item></string-array>
     <string name="opt_touch_alpha">Opacità dei controlli touch</string>
+    <string name="opt_touch_size">Dimensione dei controlli touch</string>
+    <string name="opt_touch_edit">Sposta i controlli touch</string>
+    <string name="touch_edit_hint">Trascina i controlli dove vuoi</string>
+    <string name="touch_edit_game">Qui va l\'immagine del gioco</string>
+    <string name="touch_reset">Ripristina</string>
+    <string name="touch_done">Fatto</string>
     <string name="opt_prompts">Icone dei tasti</string>
     <string-array name="prompt_names"><item>Auto</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Generico</item><item>AYN Thor (arcobaleno)</item><item>AYN Thor (nero)</item><item>AYN Thor (bianco)</item><item>Personalizzato</item></string-array>
     <string name="save_import">Importa salvataggio…</string>

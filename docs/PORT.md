@@ -550,7 +550,10 @@ from the owner's disc (`GAME_FILES_URL`); the APK holds no game data files.
   (a finger between two neighbours presses both), L1 / L2 / R1 / R2, Select / Start; multi-touch, each finger keeps the
   control it went down on. The held buttons are ORed with the controller mapping's into `nativePadState`. Launcher,
   Controls page: "Touch controls" Auto (shown while no physical controller is connected; a controller button or stick
-  hides them, a touch brings them back) / Always / Off, and their opacity (20-100 %, default 60 %). Four drawing styles
+  hides them, a touch brings them back) / Always / Off, their opacity (20-100 %, default 60 %), their size (70-150 %)
+  and "Move the touch controls" (`TouchEditActivity`: drag the six groups, d-pad, face buttons, L1+L2, R2+R1, Select,
+  Start; saved as offsets in hundredths of the short side, pref `touch_layout`). By default Select sits under L1/L2 and
+  Start under R2/R1 on the bottom edge; while a button is held the others of its kind fade. Four drawing styles
   (`EXTRA_TOUCH_STYLE`, pref `touch_style`). Renders: `render.py OUT --test touch --bg FRAME.png --touch-styles 0,1,2,3`.
 - Not done yet: the arm64-v8a libraries have not run on a device yet (built in CI, the host code
   checked on x86-64 and under qemu-aarch64).

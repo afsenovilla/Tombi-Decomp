@@ -110,6 +110,12 @@
     <string name="opt_touch">Sterowanie dotykowe</string>
     <string-array name="touch_names"><item>Auto (bez kontrolera)</item><item>Zawsze</item><item>Wyłączone</item></string-array>
     <string name="opt_touch_alpha">Krycie sterowania dotykowego</string>
+    <string name="opt_touch_size">Rozmiar sterowania dotykowego</string>
+    <string name="opt_touch_edit">Przesuń sterowanie dotykowe</string>
+    <string name="touch_edit_hint">Przeciągnij przyciski tam, gdzie chcesz</string>
+    <string name="touch_edit_game">Tu jest obraz gry</string>
+    <string name="touch_reset">Przywróć</string>
+    <string name="touch_done">Gotowe</string>
     <string name="opt_prompts">Ikony przycisków</string>
     <string-array name="prompt_names"><item>Auto</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Ogólne</item><item>AYN Thor (tęczowe)</item><item>AYN Thor (czarne)</item><item>AYN Thor (białe)</item><item>Własne</item></string-array>
     <string name="save_import">Importuj zapis…</string>

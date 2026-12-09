@@ -110,6 +110,12 @@
     <string name="opt_touch">Touch-styring</string>
     <string-array name="touch_names"><item>Auto (ingen controller)</item><item>Altid</item><item>Fra</item></string-array>
     <string name="opt_touch_alpha">Touch-styringens synlighed</string>
+    <string name="opt_touch_size">Touch-styringens størrelse</string>
+    <string name="opt_touch_edit">Flyt touch-styringen</string>
+    <string name="touch_edit_hint">Træk knapperne hen, hvor du vil have dem</string>
+    <string name="touch_edit_game">Her vises spillets billede</string>
+    <string name="touch_reset">Nulstil</string>
+    <string name="touch_done">Færdig</string>
     <string name="opt_prompts">Knapikoner</string>
     <string-array name="prompt_names"><item>Auto</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Generisk</item><item>AYN Thor (regnbue)</item><item>AYN Thor (sort)</item><item>AYN Thor (hvid)</item><item>Tilpasset</item></string-array>
     <string name="save_import">Importér gemt spil…</string>

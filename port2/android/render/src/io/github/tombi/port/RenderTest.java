@@ -539,5 +539,24 @@ public class RenderTest {
                 System.out.println("wrote " + out);
             }
         }
+        // the launcher's editor (TouchEditActivity): the face buttons dragged up and in, the frame of the group in hand
+        if ("2".equals(System.getProperty("uilang"))) RuntimeEnvironment.setQualifiers("+es");   // (the editor's words in Spanish)
+        SharedPreferences pr = RuntimeEnvironment.getApplication().getSharedPreferences("launcher", 0);
+        pr.edit().putString("touch_layout", "").apply();
+        TouchEditActivity.EditView ev = new TouchEditActivity.EditView(RuntimeEnvironment.getApplication(), pr);
+        ev.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+        ev.layout(0, 0, W, H);
+        Bitmap b0 = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        ev.draw(new Canvas(b0));   // (lays the buttons out)
+        float[][] f = ev.pad.demoFingers();
+        long now = android.os.SystemClock.uptimeMillis();
+        float fx = f[1][0], fy = f[1][1];
+        ev.onTouchEvent(MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, fx, fy, 0));
+        for (int k = 1; k <= 10; k++) ev.onTouchEvent(MotionEvent.obtain(now, now + k, MotionEvent.ACTION_MOVE, fx - k * W * 0.012f, fy - k * H * 0.02f, 0));
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        ev.draw(new Canvas(b));
+        File out = new File(System.getProperty("out"), "touch_" + W + "x" + H + "_editor.png");
+        try (OutputStream o = new FileOutputStream(out)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        System.out.println("wrote " + out + " layout " + ev.pad.layoutString());
     }
 }

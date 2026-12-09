@@ -355,6 +355,9 @@ public class LauncherActivity extends Activity {
     static final String[] TOUCH = { "auto", "on", "off" };   // TombiActivity.EXTRA_TOUCH
     int touchIdx() { return clamp(prefs.getInt("touch", 0), TOUCH.length); }
     static final int[] TOUCH_ALPHA = { 20, 30, 40, 50, 60, 70, 80, 100 };   // TombiActivity.EXTRA_TOUCH_ALPHA, %
+    static final int[] TOUCH_SIZE = { 70, 80, 90, 100, 110, 120, 135, 150 };   // TombiActivity.EXTRA_TOUCH_SIZE, %
+    static final int TOUCH_SIZE_DEFAULT = 3;
+    int touchSizeIdx() { int i = prefs.getInt("touch_size", TOUCH_SIZE_DEFAULT); return i >= 0 && i < TOUCH_SIZE.length ? i : TOUCH_SIZE_DEFAULT; }
     int touchAlphaIdx() { return clamp(prefs.getInt("touch_alpha", 4), TOUCH_ALPHA.length); }
     String rumbleName(int i) { return RUMBLE[i] == 0 ? getString(R.string.rumble_off) : RUMBLE[i] + " %"; }
     // --fps (shims/hfr.inc): presents per second, the in-between ones interpolated; the game keeps its 50 Hz speed.
@@ -837,6 +840,8 @@ public class LauncherActivity extends Activity {
             i.putExtra(TombiActivity.EXTRA_TOUCH, TOUCH[touchIdx()]);
             i.putExtra(TombiActivity.EXTRA_TOUCH_STYLE, prefs.getInt("touch_style", 0));
             i.putExtra(TombiActivity.EXTRA_TOUCH_ALPHA, TOUCH_ALPHA[touchAlphaIdx()]);
+            i.putExtra(TombiActivity.EXTRA_TOUCH_SIZE, TOUCH_SIZE[touchSizeIdx()]);
+            i.putExtra(TombiActivity.EXTRA_TOUCH_LAYOUT, prefs.getString("touch_layout", ""));
             startActivity(i);
         }
         catch (Throwable t) {
@@ -1698,6 +1703,11 @@ public class LauncherActivity extends Activity {
                     prefs.edit().putInt("touch", (touchIdx() + d + TOUCH.length) % TOUCH.length).apply(); } }));
                 if (touchIdx() != 2) items.add(valueRow(R.string.opt_touch_alpha, TOUCH_ALPHA[touchAlphaIdx()] + " %", new Adjust() { public void by(int d) {
                     prefs.edit().putInt("touch_alpha", (touchAlphaIdx() + d + TOUCH_ALPHA.length) % TOUCH_ALPHA.length).apply(); } }));
+                if (touchIdx() != 2) items.add(valueRow(R.string.opt_touch_size, TOUCH_SIZE[touchSizeIdx()] + " %", new Adjust() { public void by(int d) {
+                    prefs.edit().putInt("touch_size", (touchSizeIdx() + d + TOUCH_SIZE.length) % TOUCH_SIZE.length).apply(); } }));
+                if (touchIdx() != 2) items.add(new Item(getString(R.string.opt_touch_edit), new Runnable() { public void run() {   // TouchEditActivity
+                    try { startActivity(new Intent(LauncherActivity.this, TouchEditActivity.class)); }
+                    catch (Throwable t) { CrashLog.append(LauncherActivity.this, "launcher: touch editor: " + t); } } }));
             } else if (pg == PG_EXTRAS) {   // (PAL and USA: the rail hides it otherwise)
                 cutItems();
                 // (pal, above. USA: the items but the event titles, no glide, no translation file)
