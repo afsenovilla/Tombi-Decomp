@@ -3027,6 +3027,12 @@ class App(QMainWindow):
 
     def _next_queued(self):
         if not getattr(self, "add_queue", None):
+            if getattr(self, "steam_lang", None) and not getattr(self, "direct", False):
+                if self._adding or self.extracting:
+                    self.after(500, self._next_queued)
+                else:
+                    self.apply_steam_lang(self.steam_lang)    # (direct start: _direct_try applies it)
+                    self.steam_lang = None
             return
         if self.extracting or self._adding:
             self.after(500, self._next_queued)
@@ -3048,6 +3054,34 @@ class App(QMainWindow):
             self._added(p, info)
         self.after(500, self._next_queued)
 
+    # ---- --steam-lang LANG (the Steam bridge: the game's language in Steam, ISteamApps::GetCurrentGameLanguage): the
+    # game of the library and its language follow it, as Limited Run's menu picks a disc per language (docs/STEAM.md):
+    # English the USA disc, the five European languages the PAL disc with --lang N; a language whose disc the library
+    # has no playable copy of falls back to the USA one (then the PAL one, in English)
+    STEAM_LANGS = {"english": ("USA", None), "french": ("PAL", 1), "german": ("PAL", 2), "italian": ("PAL", 3),
+                   "spanish": ("PAL", 5), "latam": ("PAL", 5), "portuguese": ("PAL", 6), "brazilian": ("PAL", 6)}
+
+    def apply_steam_lang(self, steam_lang):
+        want = self.STEAM_LANGS.get((steam_lang or "").lower())
+        if not want:
+            return
+        def pick(region):
+            for e in self.entries():
+                v = GL.version_of(e.get("sha1"))
+                if v and v["supported"] and v.get("region") == region:
+                    return e
+            return None
+        e = pick(want[0]) or pick("USA") or pick("PAL")
+        if e is None:
+            return
+        self.collect()
+        self.s["game"] = e.get("serial", "")
+        self._apply_entry()
+        if has("lang"):              # the PAL disc: the wanted language, English when the USA one was wanted
+            self.s["lang"] = want[1] if want[1] is not None else 0
+        save_settings(self.s)
+        self.rebuild()
+
     # ---- --steam (the Steam bridge): with the "steam_direct" setting (the Steam patcher's "start the game directly")
     # the selected game starts without this window, and the launcher closes with the game; Ctrl held at start, a disc
     # still being extracted or anything that stops Play shows the window as usual
@@ -3061,6 +3095,10 @@ class App(QMainWindow):
 
     def _direct_try(self):
         busy = getattr(self, "add_queue", None) or getattr(self, "_adding", False) or self.extracting
+        if not busy and getattr(self, "steam_lang", None):
+            self.apply_steam_lang(self.steam_lang)
+            self.steam_lang = None
+            busy = self.extracting
         if not busy and self.cur_entry() is not None and not data_ready() and not getattr(self, "_direct_checked", False):
             self._direct_checked = True   # a disc not extracted yet (the first start): extract it before playing
             self.check_disc()
@@ -4483,10 +4521,12 @@ def main():
     if not direct:
         w.show()
     adds = []
-    for i, x in enumerate(a):     # --add-game IMAGE (repeatable); other arguments (Steam's) are ignored
+    for i, x in enumerate(a):     # --add-game IMAGE (repeatable), --steam-lang LANG; other arguments (Steam's) are ignored
         if x == "--add-game" and i + 1 < len(a):
             adds.append(a[i + 1])
-    if adds:
+        elif x == "--steam-lang" and i + 1 < len(a):
+            w.steam_lang = a[i + 1]
+    if adds or getattr(w, "steam_lang", None):
         w.queue_images(adds)
     if direct:
         w.after(0, w.steam_direct)

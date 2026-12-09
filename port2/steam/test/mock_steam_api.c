@@ -32,4 +32,6 @@ __declspec(dllexport) _Bool SteamAPI_ISteamUserStats_GetAchievement(void *s, con
     *b = !strcmp(n, "ACH_FROG_FRIEND");
     return 1;
 }
+__declspec(dllexport) void *SteamAPI_SteamApps_v008(void) { return &obj; }
+__declspec(dllexport) const char *SteamAPI_ISteamApps_GetCurrentGameLanguage(void *s) { (void)s; return "spanish"; }
 __declspec(dllexport) _Bool SteamAPI_ISteamUserStats_SetAchievement(void *s, const char *n) { (void)s; lg("Set", n); return 1; }

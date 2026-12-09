@@ -169,6 +169,13 @@ API and the port tells it what it unlocked:
    `assets/data/t_data_*.car` (the launcher adds, once and quietly, the ones it can play: today the USA image) and
    `TOMBI_STEAM_ACH=TombiPort\steam_achievements.txt`. The launcher and the game it starts run in a job object; the
    bridge waits until the job is empty (Steam shows the game as running until then).
+   The bridge also passes `--steam-lang` with the game's language in Steam (Properties > General > Language,
+   `ISteamApps::GetCurrentGameLanguage`), so the language is chosen as for any Steam game and not in Limited Run's
+   menu (that menu is their compiled exe: not patched). The launcher picks the disc and language from it
+   (`apply_steam_lang`): english the USA disc; french / german / italian / spanish / portuguese the PAL disc with
+   `--lang` 1 / 2 / 3 / 5 / 6 (the improved Spanish and the redraws follow the launcher's settings for that
+   language); a language with no playable disc in the library falls back to USA, then PAL in English. Until the port
+   plays Steam's Rev 0 image, the European languages open the USA disc in English.
 4. `port2/runtime/achievements.c` turns its achievements on when `TOMBI_STEAM_ACH` is set and writes its unlocked
    list there too (at start and on each unlock, so ones earned earlier in the port are sent as well). Every 250 ms
    the bridge reads it and, for each new id, `GetAchievement` (false until Steam's stats arrive: tried again later),

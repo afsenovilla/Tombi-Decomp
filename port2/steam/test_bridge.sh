@@ -34,6 +34,7 @@ grep -qx "Shutdown " "$S" || fail "SteamAPI_Shutdown"
 grep -q "^Store" "$S" || fail "StoreStats"
 grep -q "arg -steamarg" "$T/log/launcher.log" || fail "Steam's arguments"
 grep -qx "arg --steam" "$T/log/launcher.log" || fail "--steam"
+grep -A1 -x "arg --steam-lang" "$T/log/launcher.log" | grep -qx "arg spanish" || fail "--steam-lang spanish"
 grep -q 'arg .*assets\\data\\t_data_u.car' "$T/log/launcher.log" || fail "--add-game t_data_u.car"
 grep -q "child done" "$T/log/launcher.log" || fail "the game outlived the bridge"
 

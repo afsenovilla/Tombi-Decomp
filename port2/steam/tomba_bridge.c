@@ -5,7 +5,8 @@
  *     so the Carbon Engine's menu, museum and extras stay one key away;
  *   - otherwise opens Steam's API from the game's own steam_api64.dll (Tomba.exe is 64-bit, the port i386: the port
  *     cannot load it itself), starts the port's launcher TombiPort\tombi-port.exe (--add-game for each
- *     assets\data\*.car, so its library has the Steam discs; --steam: the patcher's "start the game directly") with
+ *     assets\data\*.car, so its library has the Steam discs; --steam: the patcher's "start the game directly";
+ *     --steam-lang: the game's language set in Steam, which picks the disc and language as Limited Run's menu does) with
  *     TOMBI_STEAM_ACH naming
  *     TombiPort\steam_achievements.txt, and while the launcher or anything it started runs (a job object), passes
  *     every id the port writes there (port2/runtime/achievements.c) to Steam with Limited Run's achievement names.
@@ -71,6 +72,8 @@ typedef void *(*FnUserStats)(void);
 typedef _Bool (*FnStats0)(void *);
 typedef _Bool (*FnGetAch)(void *, const char *, _Bool *);
 typedef _Bool (*FnSetAch)(void *, const char *);
+typedef void *(*FnApps)(void);
+typedef const char *(*FnLang)(void *);
 #define PROC(m, name) ((void *)GetProcAddress(m, name))   /* FARPROC -> the typed pointer, through void * */
 static FnInit sInit;
 static FnVoid sShutdown, sRunCallbacks;
@@ -80,6 +83,7 @@ static FnStats0 sRequest, sStore;
 static FnGetAch sGetAch;
 static FnSetAch sSetAch;
 static void *stats;
+static char game_lang[32];   /* Steam's language for the game (Properties > General > Language): "english", "spanish"... */
 
 static wchar_t base[MAX_PATH], port_dir[MAX_PATH];
 static FILE *logf;
@@ -177,7 +181,15 @@ static int steam_open(void) {
         return 0;
     }
     sRequest(stats);
-    logmsg("Steam API open");
+    {
+        FnApps apps = (FnApps)PROC(m, "SteamAPI_SteamApps_v008");
+        FnLang lang = (FnLang)PROC(m, "SteamAPI_ISteamApps_GetCurrentGameLanguage");
+        void *a = apps ? apps() : NULL;
+        const char *l = a && lang ? lang(a) : NULL;
+        for (int i = 0; l && l[i] && i < (int)sizeof game_lang - 1; i++)   /* a plain word, nothing else */
+            game_lang[i] = (l[i] >= 'a' && l[i] <= 'z') ? l[i] : '_';
+    }
+    logmsg("Steam API open, game language %s", game_lang[0] ? game_lang : "(unknown)");
     return 1;
 }
 
@@ -283,6 +295,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, LPWSTR cmdline, int show) {
     {   /* the Steam discs, for the launcher's library (added once; one it cannot play yet is skipped) */
         static const wchar_t *const cars[] = {L"t_data_u.car", L"t_data_e.car", L"t_data_j.car"};
         size_t n = (size_t)_snwprintf(extra, sizeof extra / sizeof extra[0], L"--steam ");
+        if (game_lang[0])   /* the launcher picks the disc and language from it (port_launcher.py apply_steam_lang) */
+            n += (size_t)_snwprintf(extra + n, sizeof extra / sizeof extra[0] - n, L"--steam-lang %hs ", game_lang);
         for (int i = 0; i < 3; i++) {
             _snwprintf(p, MAX_PATH, L"%ls\\assets\\data\\%ls", base, cars[i]);
             if (exists(p) && n + wcslen(p) + 20 < sizeof extra / sizeof extra[0])
