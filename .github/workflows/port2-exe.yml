@@ -1028,7 +1028,12 @@ jobs:
             --add-data "build/steam/payload;payload" --icon tools/icons/launcher.ico \
             --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --exclude-module PySide6.QtOpenGL --exclude-module PySide6.QtPdf \
             --exclude-module tkinter --exclude-module _tkinter --exclude-module numpy \
+            --hidden-import __future__ \
             tools/steam_patcher.py
+          # shiboken6's startup imports __future__, which the analysis left out: the windowed exe aborted at once
+          # (0xC0000409) with no message. A start of the built exe must get through Python and PySide6's runtime hook.
+          ./build/exe/tomba-steam-patcher.exe --status C:/ > patcher_status.txt 2>&1 || { cat patcher_status.txt; exit 1; }
+          cat patcher_status.txt
           mkdir -p dist/windows
           cp build/exe/tomba-steam-patcher.exe dist/windows/
           ls -l dist/windows
