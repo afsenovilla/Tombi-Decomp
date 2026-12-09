@@ -223,8 +223,9 @@ Checked headless (i386): every tab (Status, Events, Map, Items) in AREA00 s0 and
 (identical to PAL), item use through the panel (Blackjack, Normal Pants: handler result 1), `--hud-bottom`. Against
 the PAL renders 0.1-0.4 % of the pixels differ (the retouched glyphs), AREA00's map 17 % (its far backdrop is the
 game's own NTSC frame). Top-down rooms (AREA05 s0, AREA02 s3; AREA02 s3 also without the panel) crash in the USA build
-(`I0NFO2/3_overheadPlayerHandler` reads PAL 0x8009C963: a USA fix, not the panel). Not checked: the device, the
-wasm2c / Android build of USA.
+(`I0NFO2/3_overheadPlayerHandler` reads PAL 0x8009C963: a USA fix, not the panel). 2026-12-09: the wasm2c build
+(`build/wasm-usa/tombi2w`, the Android arm64 code) runs the panel and `--hud-bottom` headless too (AREA01 s0, Events
+tab), and the Android launcher offers both switches for the USA game. Not checked: the device.
 
 
 **U3 saves, debug menu, mods (2026-11-09).** Saves: the USA save is the PAL layout with 1/60 s play time, a 3-frame

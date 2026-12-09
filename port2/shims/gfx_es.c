@@ -1,18 +1,24 @@
-/* Spanish (--lang 5) graphic redraws, generated natively from the user's own disc data: the C twin of tools/gfx_es
- * (CARGANDO, CARGAR / GUARDAR, VUELVE A INTENTARLO; see the module docstrings there for what each redraw is).
+/* Graphic redraws in the PAL disc's languages (--lang 1-8), generated natively from the user's own disc data: the C
+ * twin of tools/gfx_es (NOW LOADING, LOAD / SAVE and TRY AGAIN in the language's words: CARGANDO, CARGAR / GUARDAR,
+ * VUELVE A INTENTARLO in Spanish, CHARGEMENT, CHARGER / ENREGISTRER, RÉESSAYER in French...; see the module
+ * docstrings there for what each redraw is, and their WORDS / LINES tables, mirrored here).
  *
- * The output is byte-identical to `python3 -m gfx_es DATA OUT.tbtx` (tools/) for the same data: every Pillow operation
- * the Python uses is reimplemented here exactly as Pillow 12 does it (ImageDraw rectangle / rounded_rectangle / polygon
- * / ellipse / pieslice, Image.transform AFFINE + rotate(expand) with BICUBIC, resize BOX, GaussianBlur), as are the
- * parts of Python the result depends on: random.Random (MT19937, seeded with an int) and, where the Python iterates a
- * set while drawing random numbers (tryagain.colour), CPython's set iteration order (tuple hash + open addressing).
+ * The output is byte-identical to gfx_es.build(DATA, OUT, lang=N) (tools/) for the same data and every N: every Pillow
+ * operation the Python uses is reimplemented here exactly as Pillow 12 / 13 does it (ImageDraw rectangle /
+ * rounded_rectangle / polygon / ellipse / pieslice, Image.transform AFFINE + rotate(expand) with BICUBIC, resize BOX,
+ * GaussianBlur, ImageChops.lighter), as are the parts of Python the result depends on: random.Random (MT19937, seeded
+ * with an int), math.dist (CPython 3.12+'s vector_norm) and, where the Python iterates a set while drawing random
+ * numbers (tryagain.colour), CPython's set iteration order (tuple hash + open addressing).  Where the Python breaks a
+ * tie by dict order (cargando._shade / _family), the first pixel in raster order wins here: the check below shows that
+ * no tie changes the result for the disc's data.
  * Any change to tools/gfx_es must be mirrored here.  Check (from the repository root, DATA = a tools/extract_data.py
- * folder):
- *   cc -O2 -DGFX_ES_MAIN port2/shims/gfx_es.c -lm -o /tmp/gfx_es && /tmp/gfx_es DATA /tmp/c.tbtx
- *   (cd tools && python3 -c "import gfx_es, sys; gfx_es.build(sys.argv[1], sys.argv[2])" DATA /tmp/py.tbtx)
+ * folder), for N = 1 .. 8:
+ *   cc -O2 -DGFX_ES_MAIN port2/shims/gfx_es.c -lm -o /tmp/gfx_es && /tmp/gfx_es DATA /tmp/c.tbtx N
+ *   (cd tools && python3 -c "import gfx_es, sys; gfx_es.build(sys.argv[1], sys.argv[2], lang=int(sys.argv[3]))" \
+ *        DATA /tmp/py.tbtx N)
  *   cmp /tmp/c.tbtx /tmp/py.tbtx
  *
- * No pixels are shipped: main.c calls port_gfx_es_load() at startup with --lang 5, which reads the three source files
+ * No pixels are shipped: main.c calls port_gfx_es_load(lang) at startup with --lang 1-8, which reads the three source files
  * through port_cd_read_named (data/ folder or disc image) and hands the TBTK image to shims/gpu.c
  * (port_tex_patch_add_mem: the same keyed rects --patch-tex FILE loads; rects a --patch-tex file already provides win).
  *
@@ -93,6 +99,51 @@ static double g_fmod(double x, double y) {     /* y > 0, |x| / y < 2^31 */
     return x < 0 ? -r : r;
 }
 static double g_sqrt(double x) { return __builtin_sqrt(x); }     /* an instruction (IEEE, correctly rounded) */
+/* math.dist(a, b) in 2D as CPython 3.12+ computes it (Modules/mathmodule.c vector_norm: scaled by a power of two,
+   squares and sums in double length, one differential correction; dl_mul's exact product by Dekker's split, which
+   gives the same low part as the fma CPython uses) */
+static void dl_mul(double x, double y, double *hi, double *lo) {
+    const double SPLIT = 134217729.0;       /* 2^27 + 1 */
+    double z = x * y,
+           c = SPLIT * x,
+           xh = c - (c - x),
+           xl = x - xh,
+           d = SPLIT * y,
+           yh = d - (d - y),
+           yl = y - yh;
+    *hi = z;
+    *lo = ((xh * yh - z) + xh * yl + xl * yh) + xl * yl;
+}
+static double py_dist(double ax, double ay, double bx, double by) {
+    double v[2], mx, scale, csum = 1.0, frac1 = 0.0, frac2 = 0.0, h, x, ph, pl, sh;
+    uint64_t u;
+    int e, i;
+    v[0] = g_fabs(ax - bx);
+    v[1] = g_fabs(ay - by);
+    mx = v[0] > v[1] ? v[0] : v[1];
+    if (mx == 0.0) return 0.0;
+    memcpy(&u, &mx, 8);
+    e = (int)((u >> 52) & 0x7ff) - 1022;          /* frexp's exponent (mx is a normal number here) */
+    u = (uint64_t)(1023 - e) << 52;               /* ldexp(1.0, -e) */
+    memcpy(&scale, &u, 8);
+    for (i = 0; i < 2; i++) {
+        x = v[i] * scale;
+        dl_mul(x, x, &ph, &pl);
+        sh = csum + ph;
+        frac2 += (csum - sh) + ph;
+        csum = sh;
+        frac1 += pl;
+    }
+    h = g_sqrt(csum - 1.0 + (frac1 + frac2));
+    dl_mul(-h, h, &ph, &pl);
+    sh = csum + ph;
+    frac2 += (csum - sh) + ph;
+    csum = sh;
+    frac1 += pl;
+    x = csum - 1.0 + (frac1 + frac2);
+    h += x / (2.0 * h);
+    return h / scale;
+}
 /* sin / cos: fdlibm 5.3 (k_sin.c, k_cos.c, e_rem_pio2.c medium path, s_sin.c, s_cos.c), for |x| < 2^19 * pi / 2:
  * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.  Developed at SunSoft, a Sun Microsystems, Inc.
  * business.  Permission to use, copy, modify, and distribute this software is freely granted, provided that this
@@ -211,6 +262,8 @@ static double g_cos_chk(double x) {
 #define g_sin g_sin_chk
 #define g_cos g_cos_chk
 #endif
+/* math.tan (cargando._turn only: the products it gives are rounded to whole pixels) */
+static double g_tan(double x) { return g_sin(x) / g_cos(x); }
 
 /* ================================================================== Python helpers */
 static int py_round(double x) {             /* round(x): half to even */
@@ -416,13 +469,14 @@ static void img_free(Img *im) {
 #define PIX(im, x, y) ((im)->p[(size_t)(y) * (im)->w + (x)])
 
 /* ---- Draw.c */
+static u8 g_ink = 255;      /* the fill= of the drawing calls (255 everywhere but the square cuts, which draw 0) */
 static void hline8(Img *im, int x0, int y0, int x1) {
     if (y0 >= 0 && y0 < im->h) {
         if (x0 < 0) x0 = 0;
         else if (x0 >= im->w) return;
         if (x1 < 0) return;
         else if (x1 >= im->w) x1 = im->w - 1;
-        if (x0 <= x1) memset(&PIX(im, x0, y0), 255, (size_t)(x1 - x0 + 1));
+        if (x0 <= x1) memset(&PIX(im, x0, y0), g_ink, (size_t)(x1 - x0 + 1));
     }
 }
 static void draw_rectangle(Img *im, double fx0, double fy0, double fx1, double fy1) {
@@ -1262,21 +1316,55 @@ static void map_free(Map **m) {
 }
 
 /* ================================================================== CARGAR / GUARDAR (cargar_guardar.py) */
-static const int CG_BAND[16] = {0, 0, 0, 0, 9, 7, 7, 6, 6, 6, 1, 1, 8, 8, 0, 0};
+static const int CG_BAND[16] = {0, 0, 9, 9, 9, 7, 7, 6, 6, 6, 1, 1, 8, 8, 0, 0};
 static int cg_aa(int b) { return b == 9 ? 6 : b == 7 ? 6 : b == 6 ? 5 : b == 1 ? 5 : b == 8 ? 5 : -1; }
-static const char *const CG_C[10] = {".+######", "+#######", "##+.....", "##......", "##......", "##......", "##......", "###.....", "########", ".#######"};
-static const char *const CG_G[10] = {".+######", "+#######", "##+.....", "##......", "##..####", "##..####", "##....##", "###..###", "########", ".######."};
-static const char *const CG_R[10] = {"######..", "#######.", "##...###", "##....##", "##...###", "#######.", "######..", "##..###.", "##...###", "##....##"};
-static const char *const CG_U[10] = {"##....##", "##....##", "##....##", "##....##", "##....##", "##....##", "##....##", "###..###", "########", ".######."};
+/* GRIDS: the letters drawn on the bands ('&' is the AE ligature) */
+typedef struct {
+    char ch;
+    const char *r[10];
+} CgGrid;
+static const CgGrid CG_GRIDS[] = {
+    {'C', {".+######", "+#######", "##+.....", "##......", "##......", "##......", "##......", "###.....", "########", ".#######"}},
+    {'G', {".+######", "+#######", "##+.....", "##......", "##..####", "##..####", "##....##", "###..###", "########", ".######."}},
+    {'R', {"######..", "#######.", "##...###", "##....##", "##...###", "#######.", "######..", "##..###.", "##...###", "##....##"}},
+    {'U', {"##....##", "##....##", "##....##", "##....##", "##....##", "##....##", "##....##", "###..###", "########", ".######."}},
+    {'H', {"##....##", "##....##", "##....##", "##....##", "########", "########", "##....##", "##....##", "##....##", "##....##"}},
+    {'I', {"##", "##", "##", "##", "##", "##", "##", "##", "##", "##"}},
+    {'T', {"######", "######", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##.."}},
+    {'N', {"##...##", "###..##", "####.##", "##+#+##", "##.####", "##..###", "##...##", "##...##", "##...##", "##...##"}},
+    {'M', {"##....##", "###..###", "########", "##+##+##", "##.##.##", "##....##", "##....##", "##....##", "##....##", "##....##"}},
+    {'P', {"######..", "#######.", "##...###", "##....##", "##...###", "#######.", "######..", "##......", "##......", "##......"}},
+    {'B', {"######..", "#######.", "##...###", "##...###", "#######.", "#######.", "##...###", "##....##", "########", "#######."}},
+    {'W', {"##....##", "##....##", "##....##", "##....##", "##.##.##", "##.##.##", "##.##.##", "########", "###++###", ".##..##."}},
+    {'&', {"....+######", "...+#######", "...##.##...", "..##..##...", "..##..#####", ".##...#####", ".#######...",
+           "##....##...", "##....#####", "##....#####"}},
+    {0, {0}}};
+/* CUT: letters cut from the originals: v of the sprite, first and last column */
+static const struct {
+    char ch;
+    int v0, a, b;
+} CG_CUT[] = {{'S', 120, 1, 8}, {'V', 120, 21, 29}, {'E', 120, 31, 38}, {'L', 136, 1, 8}, {'O', 136, 11, 19},
+              {'A', 136, 21, 29}, {'D', 136, 31, 38}, {0, 0, 0, 0}};
+/* WORDS[lang]: (load word, width, letter width), (save word, ...); '&' = AE, '@' = A with two dots (A-umlaut) */
+static const struct {
+    const char *text;
+    int W, lw;
+} CG_WORDS[9][2] = {
+    {{0, 0, 0}, {0, 0, 0}},
+    {{"CHARGER", 0, 8}, {"ENREGISTRER", 0, 7}},
+    {{"LADEN", 0, 8}, {"SPEICHERN", 0, 8}},
+    {{"CARICA", 0, 8}, {"SALVA", 0, 8}},
+    {{"LADEN", 0, 8}, {"OPSLAAN", 0, 8}},
+    {{"CARGAR", 64, 8}, {"GUARDAR", 72, 7}},
+    {{"CARREGAR", 0, 8}, {"GRAVAR", 0, 8}},
+    {{"H@MTA", 0, 8}, {"SPARA", 0, 8}},
+    {{"INDL&S", 0, 8}, {"GEM", 0, 8}},
+};
+#define CG_MAXW 160
 typedef struct {
     int w;
     char r[10][16];
 } CgLetter;
-static void cg_from(CgLetter *L, const char *const *rows) {
-    int i;
-    L->w = (int)strlen(rows[0]);
-    for (i = 0; i < 10; i++) memcpy(L->r[i], rows[i], (size_t)L->w);
-}
 static void cg_narrow(CgLetter *L, int w) {
     while (L->w > w) {
         int i, c, r, found = -1;
@@ -1293,29 +1381,65 @@ static void cg_narrow(CgLetter *L, int w) {
         L->w--;
     }
 }
-static int cg_ink(char m[16][80], int w, int a, int b) {
+static int cg_ink(char m[16][CG_MAXW], int w, int a, int b) {
     return b >= 0 && b < 16 && a >= 0 && a < w && (m[b][a] == '#' || m[b][a] == '+');
 }
-/* word -> render -> words (w/4 * 16) */
-static void cg_word(const CgLetter *ls, int nl, int W, int lw, u16 *words) {
-    char m[16][80];
-    int r, x, i, end = -1;
-    memset(m, '.', sizeof m);
-    {
-        char rows[10][160];
-        int len = 0;
-        for (i = 0; i < nl; i++) {
-            CgLetter L = ls[i];
-            cg_narrow(&L, lw);
-            for (r = 0; r < 10; r++) {
-                memcpy(rows[r] + len, L.r[r], (size_t)L.w);
-                rows[r][len + L.w] = '.';
-            }
-            len += L.w + 1;
-        }
-        for (r = 0; r < 10; r++) for (x = 0; x < W; x++)
-            m[4 + r][x] = x == 0 ? '.' : x - 1 < len ? rows[r][x - 1] : '.';
+/* letter(ch) of build(): a grid, or cut from the masks (load: v 136, save: v 120) with '?' made ink */
+static int cg_letter(CgLetter *L, char ch, char masks[2][16][40]) {
+    int i, r, x;
+    for (i = 0; CG_GRIDS[i].ch; i++) if (CG_GRIDS[i].ch == ch) {
+        L->w = (int)strlen(CG_GRIDS[i].r[0]);
+        for (r = 0; r < 10; r++) memcpy(L->r[r], CG_GRIDS[i].r[r], (size_t)L->w);
+        return 1;
     }
+    for (i = 0; CG_CUT[i].ch; i++) if (CG_CUT[i].ch == ch) {
+        char(*m)[40] = masks[CG_CUT[i].v0 == 136];
+        L->w = CG_CUT[i].b - CG_CUT[i].a + 1;
+        for (r = 0; r < 10; r++) for (x = 0; x < L->w; x++) {
+            char c = m[4 + r][CG_CUT[i].a + x];
+            L->r[r][x] = c == '?' ? '#' : c;
+        }
+        return 1;
+    }
+    g_err = 1;                                    /* (KeyError) */
+    return 0;
+}
+/* word -> render -> words (*pW / 4 * 16); W 0 = the word's own width rounded up to 4 px */
+static int cg_word(const char *text, int W, int lw, char masks[2][16][40], u16 *words, int *pW) {
+    char m[16][CG_MAXW];
+    int r, x, end = -1;
+    char rows[12][CG_MAXW];
+    int len = 0;
+    memset(m, '.', sizeof m);
+    for (; *text; text++) {
+        CgLetter L;
+        const char *dots = 0;
+        char base = *text;
+        if (base == '@') {
+            base = 'A';
+            dots = "..##.##.";
+        }
+        if (!cg_letter(&L, base, masks)) return 0;
+        if (base != '&') cg_narrow(&L, lw);
+        if (len + L.w + 1 >= CG_MAXW - 4) {
+            g_err = 1;
+            return 0;
+        }
+        for (x = 0; x < L.w; x++) {
+            rows[0][len + x] = dots && x < (int)strlen(dots) ? dots[x] : '.';
+            rows[1][len + x] = '.';
+        }
+        for (r = 0; r < 10; r++) memcpy(rows[2 + r] + len, L.r[r], (size_t)L.w);
+        for (r = 0; r < 12; r++) rows[r][len + L.w] = '.';
+        len += L.w + 1;
+    }
+    if (!W) W = (1 + len + 3) / 4 * 4;
+    if (W > CG_MAXW) {
+        g_err = 1;
+        return 0;
+    }
+    for (r = 0; r < 12; r++) for (x = 0; x < W; x++)
+        m[2 + r][x] = x == 0 ? '.' : x - 1 < len ? rows[r][x - 1] : '.';
     for (r = 0; r < 16; r++) for (x = 0; x < W; x++) if ((m[r][x] == '#' || m[r][x] == '+') && x > end) end = x;
     end += 1;
     for (r = 0; r < 16; r++)
@@ -1338,6 +1462,8 @@ static void cg_word(const CgLetter *ls, int nl, int W, int lw, u16 *words) {
             }
             *words++ = (u16)wv;
         }
+    *pW = W;
+    return !g_err;
 }
 
 /* ================================================================== the TBTK image */
@@ -1408,51 +1534,28 @@ static void out_rect(Out *o, int x, int y, int w, int h, const u16 *words, const
     o->count++;
 }
 
-static int part_cargar_guardar(Out *o, const u8 *page, size_t n) {
+static int part_cargar_guardar(Out *o, const u8 *page, size_t n, int lang) {
     Key k;
-    CgLetter A, D, C, G, R, U, set1[6], set2[7];
-    u16 w1[16 * 16], w2[18 * 16];
-    char load[16][40];
-    int r, x;
+    u16 w1[CG_MAXW / 4 * 16], w2[CG_MAXW / 4 * 16];
+    char masks[2][16][40];
+    int r, x, i, W1, W2;
+    if (lang < 1 || lang > 8) return 0;
     if (!page_key(&k, page, n, 384, 64, 0, 168, 120, 40, 32)) return 0;
     if ((size_t)(136 + 15) * 384 + (168 + 39) / 2 >= n) return 0;
-    for (r = 0; r < 16; r++)
-        for (x = 0; x < 40; x++) {
-            int u = 168 + x,
-                v = 136 + r,
-                c = (page[v * 384 + (u >> 1)] >> (4 * (u & 1))) & 15,
-                b = CG_BAND[r];
-            int inset = c == 1 || c == 6 || c == 7 || c == 8 || c == 9;
-            load[r][x] = (inset && b && c == b) ? '#' : (b && c == cg_aa(b) && c != 5) ? '+' : inset ? '?' : '.';
-        }
-    A.w = 9;
-    D.w = 8;
-    for (r = 0; r < 10; r++) {
-        for (x = 0; x < 9; x++) A.r[r][x] = load[4 + r][21 + x] == '?' ? '#' : load[4 + r][21 + x];
-        for (x = 0; x < 8; x++) D.r[r][x] = load[4 + r][31 + x] == '?' ? '#' : load[4 + r][31 + x];
-    }
-    cg_from(&C, CG_C);
-    cg_from(&G, CG_G);
-    cg_from(&R, CG_R);
-    cg_from(&U, CG_U);
-    set1[0] = C;
-    set1[1] = A;
-    set1[2] = R;
-    set1[3] = G;
-    set1[4] = A;
-    set1[5] = R;
-    set2[0] = G;
-    set2[1] = U;
-    set2[2] = A;
-    set2[3] = R;
-    set2[4] = D;
-    set2[5] = A;
-    set2[6] = R;
-    cg_word(set1, 6, 64, 8, w1);
-    cg_word(set2, 7, 72, 7, w2);
-    if (g_err) return 0;
-    out_rect(o, 64, 160, 16, 16, w1, &k);
-    out_rect(o, 64, 176, 18, 16, w2, &k);
+    for (i = 0; i < 2; i++)                       /* masks[0]: v 120 (SAVE), masks[1]: v 136 (LOAD) */
+        for (r = 0; r < 16; r++)
+            for (x = 0; x < 40; x++) {
+                int u = 168 + x,
+                    v = (i ? 136 : 120) + r,
+                    c = (page[v * 384 + (u >> 1)] >> (4 * (u & 1))) & 15,
+                    b = CG_BAND[r];
+                int inset = c == 1 || c == 6 || c == 7 || c == 8 || c == 9;
+                masks[i][r][x] = (inset && b && c == b) ? '#' : (b && c == cg_aa(b) && c != 5) ? '+' : inset ? '?' : '.';
+            }
+    if (!cg_word(CG_WORDS[lang][0].text, CG_WORDS[lang][0].W, CG_WORDS[lang][0].lw, masks, w1, &W1)) return 0;
+    if (!cg_word(CG_WORDS[lang][1].text, CG_WORDS[lang][1].W, CG_WORDS[lang][1].lw, masks, w2, &W2)) return 0;
+    out_rect(o, 64, 160, W1 / 4, 16, w1, &k);
+    out_rect(o, 64, 176, W2 / 4, 16, w2, &k);
     return 2;
 }
 
@@ -2023,6 +2126,634 @@ done:
     return ok;
 }
 
+/* ---- the other languages (cargando.py _word and image_v2 with lang != 5) */
+enum { CF_RED, CF_YELLOW, CF_ORANGE, CF_GREEN, CF_BLUE, CF_PINK };     /* FAMS order */
+static const int CA_FAM[6][2] = {{8, 12}, {5, 5}, {4, 11}, {6, 15}, {7, 14}, {1, 1}};
+static int ca_fam_of(int v) {
+    return v == 8 ? CF_RED : v == 5 ? CF_YELLOW : v == 4 ? CF_ORANGE : v == 6 ? CF_GREEN : v == 7 ? CF_BLUE
+         : v == 1 ? CF_PINK : -1;
+}
+/* _family(m): the family most of the letter's pixels belong to (-1: none) */
+static int ca_family(const Map *m) {
+    int cnt[6] = {0}, first[6], order = 0, x, y, f, best = -1;
+    for (f = 0; f < 6; f++) first[f] = 1 << 30;
+    MFOR(m, x, y) {
+        f = ca_fam_of(mget(m, x, y));
+        if (f < 0) continue;
+        if (!cnt[f]) first[f] = order++;
+        cnt[f]++;
+    }
+    for (f = 0; f < 6; f++)
+        if (cnt[f] && (best < 0 || cnt[f] > cnt[best] || (cnt[f] == cnt[best] && first[f] < first[best]))) best = f;
+    return best;
+}
+static Map *ca_norm(Map *m) {     /* takes m */
+    int x0, y0, x1, y1;
+    Map *r;
+    if (!m) return 0;
+    mbbox(m, &x0, &y0, &x1, &y1);
+    r = map_shift(m, -x0, -y0);
+    map_free(&m);
+    return r;
+}
+static Map *ca_copy(const Map *m) { return map_shift(m, 0, 0); }
+/* _fill(rows, fam): F the fill, S the shade, a digit its own index */
+static Map *ca_fill(const char *const *rows, int fam) {
+    Map *m = map_new();
+    int x, y;
+    if (m) for (y = 0; rows[y]; y++) for (x = 0; rows[y][x]; x++) {
+        char c = rows[y][x];
+        if (c == '.') continue;
+        mset(m, x, y, c == 'F' ? CA_FAM[fam][0] : c == 'S' ? CA_FAM[fam][1] : c <= '9' ? c - '0' : c - 'a' + 10);
+    }
+    return m;
+}
+/* a silhouette ('#') shaded as one colour (white rim, fill) */
+static Map *ca_sil(const char *const *rows, int f) {
+    Map *b = map_new(), *m;
+    int x, y;
+    if (!b) return 0;
+    for (y = 0; rows[y]; y++) for (x = 0; rows[y][x]; x++) if (rows[y][x] == '#') mset(b, x, y, 1);
+    m = ca_colour(b, 0, f, f);
+    map_free(&b);
+    return m;
+}
+/* the body of a mask image (>= thr), spurs dropped */
+static Map *ca_body(const Img *sm, int thr) {
+    Map *b = map_new();
+    int x, y;
+    if (!b) return 0;
+    for (y = 0; y < sm->h; y++) for (x = 0; x < sm->w; x++) if (PIX(sm, x, y) >= thr) mset(b, x, y, 1);
+    return despike(b);
+}
+/* _turn(m, deg, fam): two whole-pixel shears, then shaded again in one colour (takes m) */
+static Map *ca_turn(Map *m, double deg, int fam) {
+    double t, sn;
+    int x, y, x0, y0, x1, y1, H, W2, rx0;
+    Map *rows, *cols, *body, *holes, *r;
+    if (!deg || !m) return m;
+    if (fam < 0) fam = ca_family(m);
+    if (fam < 0) fam = CF_YELLOW;
+    t = g_tan(deg * (M_PI / 180.0));
+    sn = g_sin(deg * (M_PI / 180.0));
+    mbbox(m, &x0, &y0, &x1, &y1);
+    H = y1 + 1;
+    rows = map_new();
+    if (!rows) {
+        map_free(&m);
+        return 0;
+    }
+    MFOR(m, x, y) mset(rows, x + py_round((H / 2.0 - y) * t), y, mget(m, x, y));
+    map_free(&m);
+    mbbox(rows, &rx0, &y0, &x1, &y1);
+    W2 = x1 + 1;
+    cols = map_new();
+    if (cols) MFOR(rows, x, y) mset(cols, x, y + py_round((x - (rx0 + W2) / 2.0) * sn), mget(rows, x, y));
+    map_free(&rows);
+    if (!cols) return 0;
+    body = map_new();
+    holes = map_new();
+    if (body && holes) MFOR(cols, x, y) mset(mget(cols, x, y) == 2 ? holes : body, x, y, 1);
+    map_free(&cols);
+    body = despike(body);
+    if (!body || !holes) {
+        map_free(&body);
+        map_free(&holes);
+        return 0;
+    }
+    MFOR(body, x, y) mset(holes, x, y, -1);
+    r = ca_colour(body, holes, CA_FAM[fam][0], CA_FAM[fam][0]);
+    map_free(&body);
+    map_free(&holes);
+    return ca_norm(r);
+}
+/* _poly_letter(polys, deg, fam): polygons in pixels, drawn 8x already turned, reduced; the empties the border does
+   not reach are holes.  polys: npoly polygons of np[i] points */
+static Map *ca_poly_letter(const double *polys, const int *np, int npoly, double deg, int fam) {
+    const int k = 8;
+    double a = deg * (M_PI / 180.0),
+           ca = g_cos(a),
+           sa = g_sin(a),
+           mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9, cx, cy, q[16];
+    int W, H, i, j, x, y, sp = 0, tot = 0;
+    const double *p = polys;
+    Img im, sm;
+    Map *body, *out, *holes, *r;
+    int *st;
+    for (i = 0; i < npoly; i++) tot += np[i];
+    for (i = 0; i < tot; i++) {
+        if (p[2 * i] < mnx) mnx = p[2 * i];
+        if (p[2 * i] > mxx) mxx = p[2 * i];
+        if (p[2 * i + 1] < mny) mny = p[2 * i + 1];
+        if (p[2 * i + 1] > mxy) mxy = p[2 * i + 1];
+    }
+    cx = (mnx + mxx) / 2;
+    cy = (mny + mxy) / 2;
+    W = (int)(mxx - mnx) + 14;
+    H = (int)(mxy - mny) + 14;
+    im = img_new(W * k, H * k);
+    if (g_err) return 0;
+    for (i = 0; i < npoly; i++) {
+        for (j = 0; j < np[i] && j < 8; j++) {
+            double x0 = p[2 * j], y0 = p[2 * j + 1];
+            q[2 * j] = ((x0 - cx) * ca - (y0 - cy) * sa + W / 2.0) * k;
+            q[2 * j + 1] = ((x0 - cx) * sa + (y0 - cy) * ca + H / 2.0) * k;
+        }
+        draw_polygon(&im, np[i], q);
+        p += 2 * np[i];
+    }
+    sm = resize_box(&im, W, H);
+    img_free(&im);
+    if (g_err) return 0;
+    body = ca_body(&sm, 128);
+    img_free(&sm);
+    out = map_new();
+    holes = map_new();
+    st = (int *)malloc(sizeof(int) * 2 * (W * H * 4 + 8));
+    if (!body || !out || !holes || !st) {
+        map_free(&body);
+        map_free(&out);
+        map_free(&holes);
+        free(st);
+        g_err = 1;
+        return 0;
+    }
+    st[sp++] = 0;
+    st[sp++] = 0;
+    while (sp) {               /* what the border reaches is outside */
+        y = st[--sp];
+        x = st[--sp];
+        if (mhas(out, x, y) || mhas(body, x, y) || x < 0 || x >= W || y < 0 || y >= H) continue;
+        mset(out, x, y, 1);
+        st[sp++] = x + 1;
+        st[sp++] = y;
+        st[sp++] = x - 1;
+        st[sp++] = y;
+        st[sp++] = x;
+        st[sp++] = y + 1;
+        st[sp++] = x;
+        st[sp++] = y - 1;
+    }
+    free(st);
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (!mhas(body, x, y) && !mhas(out, x, y)) mset(holes, x, y, 1);
+    r = ca_colour(body, holes, CA_FAM[fam][0], CA_FAM[fam][0]);
+    map_free(&body);
+    map_free(&out);
+    map_free(&holes);
+    return ca_norm(r);
+}
+/* N drawn (the disc's N leaning the other way), E and AE as cut paper (pixels) */
+static const double CA_N_POLY[] = {1.4, 0, 5, 0, 6.4, 15.4, -2.4, 15.4, 1.4, 0, 5.4, 0, 19.4, 15.4, 10.2, 15.4,
+                                   11.8, 0, 21.2, 0, 19.4, 15.4, 15.2, 15.4};
+static const double CA_E_POLY[] = {0, 0, 5.2, 0, 4.6, 17, 0.4, 17, 0, 0, 11, -.6, 11.4, 4.6, 0, 3.6,
+                                   0, 6.6, 9, 6, 9.2, 10.6, 0, 10.2, 0.3, 13.2, 11.2, 12.4, 11.6, 17.4, 0.4, 17};
+static const double CA_AE_POLY[] = {-2.2, 17, 2.4, 17, 9, 0, 5, 0, 9.6, 0, 14.2, 0, 13.8, 17, 10, 17,
+                                    5, 0, 20, -.6, 20.4, 4.6, 4.6, 3.8, 1.2, 9, 10, 9, 10, 12.4, 0.2, 12.4,
+                                    13.4, 6.6, 18.2, 6.1, 18.4, 10.5, 13.4, 10.2, 13.4, 13.2, 20.2, 12.4, 20.6, 17.4, 13.4, 17};
+static const double CA_M_POLY[] = {2, 0, 6.5, 0, 4.5, 13, 0, 13, 2.5, 0, 6.5, 0, 10.5, 11, 7.5, 12,
+                                   12, 1, 16, 1, 10.5, 12, 7.5, 11, 12, 1, 16.5, 1, 18.5, 14, 14, 14};
+static const int CA_NP4[6] = {4, 4, 4, 4, 4, 4};
+/* polys scaled (x * sx, y * sy) into buf */
+static const double *ca_scaled(const double *p, int n, double sx, double sy, double *buf) {
+    int i;
+    for (i = 0; i < n; i++) {
+        buf[2 * i] = sx == 1 ? p[2 * i] : p[2 * i] * sx;
+        buf[2 * i + 1] = sy == 1 ? p[2 * i + 1] : p[2 * i + 1] * sy;
+    }
+    return buf;
+}
+/* _m_from_n(fam): four slanted strokes drawn 8x and reduced */
+static Map *ca_m_from_n(int fam) {
+    const int W = 20, H = 17, k = 8;
+    Img im = img_new(W * k, H * k), sm;
+    Map *body, *r;
+    double q[8];
+    int i, j;
+    if (g_err) return 0;
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 8; j++) q[j] = CA_M_POLY[8 * i + j] * k;
+        draw_polygon(&im, 4, q);
+    }
+    sm = resize_box(&im, W, H);
+    img_free(&im);
+    if (g_err) return 0;
+    body = ca_body(&sm, 128);
+    img_free(&sm);
+    if (!body) return 0;
+    r = ca_colour(body, 0, CA_FAM[fam][0], CA_FAM[fam][0]);
+    map_free(&body);
+    return ca_norm(r);
+}
+/* _s_letter(deg, fam): one thick curved stroke (two arcs), round joints, square ends */
+static Map *ca_s_letter(double deg, int fam) {
+    static const double ARC[2][5] = {{6, 4.6, 3.5, -20, -270}, {6, 11.6, 3.5, -90, 160}};
+    const int k = 8, W = 30, H = 34, ox = 8, oy = 8, n = 40;
+    double a = deg * (M_PI / 180.0),
+           ca = g_cos(a),
+           sa = g_sin(a),
+           cx = 6,
+           cy = 8.1,
+           q[2 * 82],
+           R = 4.4 * k / 2;
+    int i, j, e, np = 0;
+    Img im, sm;
+    Map *body, *r;
+    for (j = 0; j < 2; j++)
+        for (i = 0; i <= n; i++) {
+            double t = (ARC[j][3] + (double)((int)(ARC[j][4] - ARC[j][3]) * i) / n) * (M_PI / 180.0),
+                   px = ARC[j][0] + ARC[j][2] * g_cos(t),
+                   py = ARC[j][1] + ARC[j][2] * g_sin(t);
+            q[2 * np] = ((px - cx) * ca - (py - cy) * sa + cx + ox) * k;
+            q[2 * np + 1] = ((px - cx) * sa + (py - cy) * ca + cy + oy) * k;
+            np++;
+        }
+    im = img_new(W * k, H * k);
+    if (g_err) return 0;
+    for (i = 0; i < np; i++) draw_ellipse(&im, q[2 * i] - R, q[2 * i + 1] - R, q[2 * i] + R, q[2 * i + 1] + R);
+    for (e = 0; e < 2; e++) {           /* square ends: what lies beyond each end is cut away */
+        int ei = e ? np - 1 : 0,
+            fi = e ? np - 4 : 3;
+        double ex = q[2 * ei], ey = q[2 * ei + 1], fx = q[2 * fi], fy = q[2 * fi + 1],
+               dd = py_dist(ex, ey, fx, fy), ux, uy, B = R * 1.6, c[8];
+        if (dd == 0) dd = 1;
+        ux = (ex - fx) / dd;
+        uy = (ey - fy) / dd;
+        c[0] = ex - uy * B;
+        c[1] = ey + ux * B;
+        c[2] = ex + uy * B;
+        c[3] = ey - ux * B;
+        c[4] = ex + uy * B + ux * B;
+        c[5] = ey - ux * B + uy * B;
+        c[6] = ex - uy * B + ux * B;
+        c[7] = ey + ux * B + uy * B;
+        g_ink = 0;
+        draw_polygon(&im, 4, c);
+        g_ink = 255;
+    }
+    sm = resize_box(&im, W, H);
+    img_free(&im);
+    if (g_err) return 0;
+    body = ca_body(&sm, 128);
+    img_free(&sm);
+    if (!body) return 0;
+    r = ca_colour(body, 0, CA_FAM[fam][0], CA_FAM[fam][0]);
+    map_free(&body);
+    return ca_norm(r);
+}
+/* _small_c(fam): the big C at 70 % (silhouette supersampled), shaded again */
+static Map *ca_small_c(int fam) {
+    Map *big = ca_grid(CA_C_GRID), *body, *r;
+    int x, y, x0, y0, W, H, i, j, w1, h1;
+    const int k = 8;
+    Img im, sm;
+    if (!big) return 0;
+    mbbox(big, &x0, &y0, &W, &H);
+    W += 1;
+    H += 1;
+    im = img_new(W * k, H * k);
+    if (g_err) {
+        map_free(&big);
+        return 0;
+    }
+    MFOR(big, x, y) for (i = 0; i < k; i++) for (j = 0; j < k; j++) PIX(&im, x * k + i, y * k + j) = 255;
+    map_free(&big);
+    w1 = py_round(W * .7);
+    h1 = py_round(H * .7);
+    sm = resize_box(&im, w1, h1);
+    img_free(&im);
+    if (g_err) return 0;
+    body = ca_body(&sm, 110);
+    img_free(&sm);
+    if (!body) return 0;
+    r = ca_colour(body, 0, CA_FAM[fam][0], CA_FAM[fam][0]);
+    map_free(&body);
+    return r;
+}
+/* _a_dots(L, fam): the cut A with two rimmed dots over its left side, the right one a pixel higher */
+static Map *ca_a_dots(const Map *A, int fam) {
+    static const char *const DOTS[] = {".99..99.", "9FS99FS9", "9SS99SS9", ".99..99.", 0};
+    Map *a = 0, *d, *m;
+    int x, y;
+    if (fam >= 0 && fam != ca_family(A)) a = ca_shade(A, CA_FAM[fam][0], CA_FAM[fam][1]);
+    d = ca_fill(DOTS, CF_BLUE);
+    m = map_new();
+    if (m && d) {
+        const Map *src = a ? a : A;
+        MFOR(src, x, y) mset(m, x + 2, y + 6, mget(src, x, y));
+        MFOR(d, x, y) mset(m, x, y + (x < 4 ? 1 : 0), mget(d, x, y));
+    }
+    map_free(&a);
+    map_free(&d);
+    return m;
+}
+/* the LGRIDS: T as a silhouette, H drawn with the R's stroke (one colour) */
+static const char *const CA_LG_T[] = {"##############", "##############", "##############", "##############",
+                                      "##############", "....#####.....", "....#####.....", "....#####.....",
+                                      "....#####.....", "....#####.....", "....#####.....", "....#####.....",
+                                      "....#####.....", "....#####.....", "....#####.....", 0};
+static const char *const CA_LG_H[] = {"99999...99999", "9FFS9...9FFS9", "9FFS9...9FFS9", "9FFS9...9FFS9",
+                                      "9FFS9...9FFS9", "9FFS99999FFS9", "9FFFFFFFFFFS9", "9FFFFFFFFFFS9",
+                                      "9FFS99999FFS9", "9FFS9...9FFS9", "9FFS9...9FFS9", "9FFS9...9FFS9",
+                                      "9FFS9...9FFS9", "99999...99999", 0};
+/* WORDS[lang]: letter, colour family (-1: its own), turn in degrees (clockwise), dx, dy.  Letters: cut from the disc
+   A D G N O NC OC I L W ("I<": mirrored); C the big C, c the small one, R R_GRID, M _m_from_n, n the drawn N, E / AE
+   / S cut paper, T H the LGRIDS, A: (A-umlaut) _a_dots; "^X": the letter over the word */
+typedef struct {
+    const char *ch;
+    int col, rot, dx, dy;
+} CaLet;
+static const CaLet CA_WORDS[9][12] = {
+    {{0}},
+    {{"C", -1, 0, 0, 0}, {"H", CF_YELLOW, -11, 0, 0}, {"A", -1, 0, 0, 0}, {"R", -1, 0, 0, 0}, {"G", -1, 0, 0, 0},
+     {"E", CF_PINK, 6, 0, 0}, {"M", CF_ORANGE, 0, 0, 0}, {"E", CF_RED, 6, 0, 0}, {"N", -1, 0, 0, 0},
+     {"T", CF_BLUE, 12, -1, 0}, {0}},                                                   /* CHARGEMENT */
+    {{"L", -1, 0, 0, -1}, {"A", -1, 0, 0, 0}, {"D", -1, 0, 0, 0}, {"E", CF_RED, 9, 1, 0}, {"N", -1, 0, 0, 0}, {0}},
+    {{"C", -1, 0, 0, 0}, {"A", CF_YELLOW, 0, 0, 0}, {"R", -1, 0, 0, 0}, {"I", CF_ORANGE, -20, 1, 0},
+     {"c", CF_GREEN, 0, 1, 0}, {"A", CF_BLUE, 0, 2, 0}, {"M", CF_PINK, 0, 1, 0}, {"E", CF_RED, 7, 0, 0},
+     {"N", -1, 0, 0, 0}, {"T", CF_BLUE, 9, 0, 0}, {"OC", -1, 0, 0, 0}, {0}},            /* CARICAMENTO */
+    {{"L", -1, 0, 0, -1}, {"A", -1, 0, 0, 0}, {"D", -1, 0, 0, 0}, {"E", CF_RED, 9, 1, 0}, {"N", -1, 0, 0, 0}, {0}},
+    {{0}},
+    {{"^A", CF_PINK, -8, 0, -3}, {"C", -1, 0, 0, 0}, {"A", CF_YELLOW, 0, 0, 0}, {"R", -1, -7, 0, 0},
+     {"R", CF_GREEN, 4, 0, 0}, {"E", CF_ORANGE, -6, 0, 0}, {"G", -1, 0, 0, 0}, {"A", CF_YELLOW, 0, 0, -2},
+     {"R", CF_RED, 8, 0, -3}, {0}},                                                     /* A CARREGAR */
+    {{"H", CF_RED, -18, 0, 0}, {"A:", CF_GREEN, 0, -2, 0}, {"M", CF_YELLOW, 0, 0, 0}, {"T", CF_BLUE, 12, 1, 0},
+     {"A", CF_PINK, 0, 0, 0}, {"R", CF_ORANGE, 6, 0, 0}, {0}},                          /* HÄMTAR */
+    {{"I<", -1, 0, 0, 0}, {"n", CF_RED, -27, 0, 2}, {"D", -1, 0, 1, 0}, {"L", CF_PINK, 9, 0, 0},
+     {"AE", CF_GREEN, 10, 0, 0}, {"S", CF_ORANGE, 6, 2, 0}, {"E", CF_YELLOW, 8, 0, 0}, {"R", -1, 0, 0, 0}, {0}},
+};                                                                                      /* INDLÆSER */
+static const char *const CA_LNAMES[] = {"O", "A", "D", "N", "G", "NC", "OC", "I", "L", "W", 0};
+#define CA_MAXL 12
+typedef struct {
+    Map *m;
+    int dy, has_dy, dx, ddy;
+} CaItem;
+static int ca_arch(int n, int i) {
+    static const int A8[8] = {11, 6, 2, 0, 0, 2, 6, 11};
+    double c, top, d;
+    if (n == 8) return A8[i];
+    c = (n - 1) / 2.0;
+    if (c == 0) return 0;
+    top = 11 * (n - 1) / 7.0;
+    if (top > 11) top = 11;
+    d = i - c;
+    return (int)(top * (d * d) / (c * c) + 0.5);
+}
+static int part_cargando_loc(Out *o, const u8 *raw, size_t n, int lang) {
+    static const int seeds[10][2] = {{32, 45}, {48, 45}, {60, 45}, {80, 45}, {93, 47}, {36, 9}, {51, 14}, {70, 36},
+                                     {15, 42}, {58, 12}};
+    Key k;
+    Map *L[10] = {0};
+    CaItem it[CA_MAXL], up[2];
+    int ni = 0, nu = 0, i, x, y, ok = 0, W, H, gap = -2, top = 4, hmax = 0, sum = 0, xx, push = 0;
+    int ox[CA_MAXL + 2], oy[CA_MAXL + 2], wd[CA_MAXL + 2], ht[CA_MAXL + 2];
+    const CaLet *w;
+    signed char *can = 0, *sof = 0;
+    u16 *words = 0;
+    memset(it, 0, sizeof it);
+    memset(up, 0, sizeof up);
+    if (lang < 1 || lang > 8 || lang == 5) return 0;
+    if (n < 72 * 128) return 0;
+    if (!page_key(&k, raw, n, 128, 0, 0, 0, 0, 256, 72)) return 0;
+    ca_raw = raw;
+    for (i = 0; i < 10; i++) {
+        L[i] = ca_grab(seeds[i][0], seeds[i][1], i == 1 ? 1 : i == 2 ? 2 : 0);
+        if (!L[i]) goto done;
+    }
+    if (g_err) goto done;
+    for (w = CA_WORDS[lang]; w->ch; w++) {
+        const char *ch = w->ch;
+        int col = w->col, isup = ch[0] == '^', li = -1, mirror = 0;
+        double rot = w->rot;
+        Map *m = 0;
+        double buf[48];
+        if (isup) ch++;
+        if (!strcmp(ch, "C")) m = ca_grid(CA_C_GRID);
+        else if (!strcmp(ch, "c")) {
+            m = ca_small_c(col >= 0 ? col : CF_RED);
+            col = -1;
+        } else if (!strcmp(ch, "R")) m = ca_grid(CA_R_GRID);
+        else if (!strcmp(ch, "M")) {
+            m = ca_m_from_n(col >= 0 ? col : CF_ORANGE);
+            col = -1;
+        } else if (!strcmp(ch, "n")) {
+            m = ca_poly_letter(ca_scaled(CA_N_POLY, 12, .82, 1, buf), CA_NP4, 3, rot, col >= 0 ? col : CF_ORANGE);
+            col = -1;
+            rot = 0;
+        } else if (!strcmp(ch, "E")) {
+            m = ca_poly_letter(ca_scaled(CA_E_POLY, 16, 1, .93, buf), CA_NP4, 4, rot, col >= 0 ? col : CF_RED);
+            col = -1;
+            rot = 0;
+        } else if (!strcmp(ch, "T")) {
+            m = ca_sil(CA_LG_T, CA_FAM[col >= 0 ? col : CF_YELLOW][0]);
+            col = -1;
+        } else if (!strcmp(ch, "H")) {
+            int c = col >= 0 ? col : CF_YELLOW;
+            m = ca_fill(CA_LG_H, c);
+            if (m) MFOR(m, x, y) {
+                int v = mget(m, x, y);
+                if (v == CA_FAM[c][1] && v != 9) mset(m, x, y, CA_FAM[c][0]);
+            }
+            col = -1;
+        } else if (!strcmp(ch, "A:")) {
+            m = ca_a_dots(L[1], col);
+            col = -1;
+        } else if (!strcmp(ch, "S")) {
+            m = ca_s_letter(rot, col >= 0 ? col : CF_RED);
+            col = -1;
+            rot = 0;
+        } else if (!strcmp(ch, "AE")) {
+            m = ca_poly_letter(ca_scaled(CA_AE_POLY, 24, 1, .93, buf), CA_NP4, 6, rot, col >= 0 ? col : CF_GREEN);
+            col = -1;
+            rot = 0;
+        } else {
+            char nm[4];
+            size_t l = strlen(ch);
+            if (l > 2) goto done;
+            memcpy(nm, ch, l + 1);
+            if (l && nm[l - 1] == '<') {
+                nm[l - 1] = 0;
+                mirror = 1;
+            }
+            for (i = 0; CA_LNAMES[i]; i++) if (!strcmp(CA_LNAMES[i], nm)) li = i;
+            if (li < 0) goto done;
+            if (mirror) {
+                int x0, y0, x1, y1;
+                mbbox(L[li], &x0, &y0, &x1, &y1);
+                m = map_new();
+                if (m) MFOR(L[li], x, y) mset(m, x1 - x, y, mget(L[li], x, y));
+            } else m = ca_copy(L[li]);
+        }
+        if (!m || g_err) {
+            map_free(&m);
+            goto done;
+        }
+        if (col >= 0) {
+            Map *s = ca_shade(m, CA_FAM[col][0], CA_FAM[col][1]);
+            map_free(&m);
+            if (!(m = s)) goto done;
+        }
+        /* (a cut letter turned in its own colours would take _turn_px: no word has one) */
+        if (rot && li >= 0 && col < 0) {
+            map_free(&m);
+            goto done;
+        }
+        m = ca_turn(m, rot, col);
+        if (!m || g_err) {
+            map_free(&m);
+            goto done;
+        }
+        if (isup) {
+            if (nu >= 2) {
+                map_free(&m);
+                goto done;
+            }
+            up[nu].m = m;
+            up[nu].dx = w->dx;
+            up[nu++].ddy = w->dy;
+            continue;
+        }
+        if (ni >= CA_MAXL) {
+            map_free(&m);
+            goto done;
+        }
+        it[ni].m = m;
+        it[ni].has_dy = !strcmp(ch, "C") && ni == 0;
+        it[ni].dy = -7;
+        it[ni].dx = w->dx;
+        it[ni++].ddy = w->dy;
+    }
+    if (!ni) goto done;
+    {   /* _fix_colours: no two neighbours of the same colour family */
+        int prev = -1;
+        for (i = 0; i < ni; i++) {
+            int f = ca_family(it[i].m),
+                nxt = i + 1 < ni ? ca_family(it[i + 1].m) : -1;
+            if (f >= 0 && f == prev) {
+                int nw = 0;
+                Map *s;
+                while (nw == prev || nw == nxt) nw++;
+                s = ca_shade(it[i].m, CA_FAM[nw][0], CA_FAM[nw][1]);
+                if (!s) goto done;
+                map_free(&it[i].m);
+                it[i].m = s;
+                f = nw;
+            }
+            prev = f;
+        }
+    }
+    for (i = 0; i < ni; i++) {
+        int x0, y0, x1, y1;
+        mbbox(it[i].m, &x0, &y0, &x1, &y1);
+        wd[i] = x1 + 1;
+        ht[i] = y1 + 1;
+        if (!it[i].has_dy && ht[i] > hmax) hmax = ht[i];
+        sum += wd[i];
+    }
+    if (g_err) goto done;
+    W = 4;
+    for (i = 0; i < ni; i++) W += wd[i] + gap + abs(it[i].dx);
+    W += 40;
+    H = 70;
+    xx = py_floordiv(W - (sum + gap * (ni - 1)), 2);
+    for (i = 0; i < ni; i++) {
+        xx += it[i].dx;
+        ox[i] = xx;
+        oy[i] = top + 8 + ca_arch(ni, i) + it[i].ddy + (it[i].has_dy ? it[i].dy : hmax - ht[i]);
+        xx += wd[i] + gap;
+    }
+    if (nu) {           /* the upper line: centred over the row (+ dx), its foot dy below the row's top */
+        int x0r = 1 << 20, x1r = -(1 << 20), u, uy0 = 1 << 20;
+        for (i = 0; i < ni; i++) {
+            if (ox[i] < x0r) x0r = ox[i];
+            if (ox[i] + wd[i] > x1r) x1r = ox[i] + wd[i];
+        }
+        for (u = 0; u < nu; u++) {
+            int a0, b0, a1, b1, xa, xb, roof = 1 << 20;
+            mbbox(up[u].m, &a0, &b0, &a1, &b1);
+            wd[ni + u] = a1 + 1;
+            ht[ni + u] = b1 + 1;
+            xa = py_floordiv(x0r + x1r - wd[ni + u], 2) + up[u].dx;
+            xb = xa + wd[ni + u];
+            for (i = 0; i < ni; i++) {          /* roof(xa, xb): the row's top edge under those columns */
+                int q = 1 << 20;
+                MFOR(it[i].m, x, y) if (xa <= ox[i] + x && ox[i] + x < xb && y < q) q = y;
+                if (q != 1 << 20 && oy[i] + q < roof) roof = oy[i] + q;
+            }
+            if (roof == 1 << 20) goto done;
+            ox[ni + u] = xa;
+            oy[ni + u] = roof + up[u].ddy - ht[ni + u];
+            if (oy[ni + u] < uy0) uy0 = oy[ni + u];
+        }
+        push = 2 - uy0 > 0 ? 2 - uy0 : 0;
+        for (i = 0; i < ni + nu; i++) oy[i] += push;
+        H += push;
+    }
+    can = (signed char *)calloc((size_t)W * H, 1);
+    sof = (signed char *)calloc((size_t)W * H, 1);
+    if (!can || !sof) goto done;
+    {   /* _render(its[::-1]): back to front, the upper line behind the row */
+        int it2;
+        for (it2 = ni + nu - 1; it2 >= 0; it2--) {
+            const Map *m = it2 < ni ? it[it2].m : up[it2 - ni].m;
+            int kk, dx, dy;
+            MFOR(m, x, y) for (kk = 0; kk <= 3; kk++) for (dx = -1; dx <= 1; dx++) for (dy = -1; dy <= 1; dy++) {
+                int cx = ox[it2] + x + dx - py_floordiv(kk + 1, 3),
+                    cy = oy[it2] + y + dy + kk;
+                if (cx >= 0 && cx < W && cy >= 0 && cy < H) can[cy * W + cx] = 2;
+            }
+            MFOR(m, x, y) {
+                int cx = ox[it2] + x,
+                    cy = oy[it2] + y;
+                if (cx >= 0 && cx < W && cy >= 0 && cy < H) can[cy * W + cx] = (signed char)mget(m, x, y);
+            }
+        }
+    }
+    memcpy(sof, can, (size_t)W * H);
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+        int nb = 0;
+        if (can[y * W + x] != 2) continue;
+        nb += x + 1 < W && can[y * W + x + 1];
+        nb += x > 0 && can[y * W + x - 1];
+        nb += y + 1 < H && can[(y + 1) * W + x];
+        nb += y > 0 && can[(y - 1) * W + x];
+        if (nb <= 2) sof[y * W + x] = 3;
+        else if (nb == 3 && !(y + 1 < H && can[(y + 1) * W + x])) sof[y * W + x] = 10;
+    }
+    {
+        int x0 = W, y0 = H, x1 = -1, y1 = -1, ww, hh;
+        for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (sof[y * W + x]) {
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+        }
+        if (x1 < 0) goto done;
+        ww = (x1 - x0 + 1 + 3) / 4 * 4;
+        hh = y1 - y0 + 1;
+        words = (u16 *)malloc(sizeof(u16) * (ww / 4) * hh);
+        if (!words) goto done;
+        for (y = 0; y < hh; y++) for (x = 0; x < ww; x += 4) {
+            int q[4], j;
+            for (j = 0; j < 4; j++) {
+                int sx = x0 + x + j,
+                    sy = y0 + y;
+                q[j] = sx < W && sy < H ? sof[sy * W + sx] : 0;
+            }
+            words[y * (ww / 4) + x / 4] = (u16)(q[0] | q[1] << 4 | q[2] << 8 | q[3] << 12);
+        }
+        out_rect(o, 0, 72, ww / 4, hh, words, &k);
+    }
+    ok = 1;
+done:
+    free(words);
+    free(can);
+    free(sof);
+    for (i = 0; i < CA_MAXL; i++) map_free(&it[i].m);
+    for (i = 0; i < 2; i++) map_free(&up[i].m);
+    for (i = 0; i < 10; i++) map_free(&L[i]);
+    return ok;
+}
+
 /* ================================================================== VUELVE A INTENTARLO (tryagain.py) */
 #define TA_S 8
 static const u8 *ta_page;
@@ -2139,34 +2870,110 @@ static Map *ta_recolour(const Map *m, int fam) {
     }
     return o;
 }
+/* G: letter skeletons (stroke centres, box ~ w x 10); a stroke is a list of points ending with TA_END */
+#define TA_END 1e9
 typedef struct {
-    const double *pts;
-    int n;
-} TaStroke;
-typedef struct {
-    const TaStroke *st;
-    int nst, w;
+    char ch;              /* 'p': the P at full height (G['p']) */
+    int w, h;
+    double pts[40];       /* strokes one after another, each closed by TA_END, TA_END; the glyph by a second TA_END */
 } TaGlyph;
-static const double TA_V0[] = {0, 0, 1.2, 4.5, 3.6, 9.4},
-                    TA_V1[] = {3.6, 9.4, 5.6, 4.8, 7.4, 0.2};
-static const double TA_U0[] = {0, 0, 0.1, 6.8, 1.6, 9.4, 3.8, 9.8, 5.8, 8.8, 6.5, 6, 6.6, 0};
-static const double TA_E0[] = {5.8, 0.2, 0.4, 0, 0, 4.6, 0.2, 9.6, 6, 9.8},
-                    TA_E1[] = {0.2, 4.8, 4.6, 4.6};
-static const double TA_L0[] = {0.2, 0, 0, 5, 0.4, 9.6, 5.6, 9.8};
-static const double TA_O0[] = {3.6, 0, 6.4, 1.2, 7.2, 5, 6.2, 8.8, 3.4, 9.9, 0.8, 8.6, 0, 4.6, 1.0, 1.0, 3.6, 0};
-static const TaStroke TA_SV[] = {{TA_V0, 3}, {TA_V1, 3}}, TA_SU[] = {{TA_U0, 7}}, TA_SE[] = {{TA_E0, 5}, {TA_E1, 2}},
-                      TA_SL[] = {{TA_L0, 4}}, TA_SO[] = {{TA_O0, 9}};
-static const TaGlyph *ta_glyph(char ch) {
-    static const TaGlyph V = {TA_SV, 2, 8},
-                         U = {TA_SU, 1, 7},
-                         E = {TA_SE, 2, 6},
-                         L = {TA_SL, 1, 6},
-                         O = {TA_SO, 1, 7};
-    return ch == 'V' ? &V : ch == 'U' ? &U : ch == 'E' ? &E : ch == 'L' ? &L : &O;
+static const TaGlyph TA_G[] = {
+    {'V', 8, 10, {0, 0, 1.2, 4.5, 3.6, 9.4, TA_END, TA_END, 3.6, 9.4, 5.6, 4.8, 7.4, 0.2, TA_END, TA_END, TA_END}},
+    {'U', 7, 10, {0, 0, 0.1, 6.8, 1.6, 9.4, 3.8, 9.8, 5.8, 8.8, 6.5, 6, 6.6, 0, TA_END, TA_END, TA_END}},
+    {'E', 6, 10, {5.8, 0.2, 0.4, 0, 0, 4.6, 0.2, 9.6, 6, 9.8, TA_END, TA_END, 0.2, 4.8, 4.6, 4.6, TA_END, TA_END, TA_END}},
+    {'L', 6, 10, {0.2, 0, 0, 5, 0.4, 9.6, 5.6, 9.8, TA_END, TA_END, TA_END}},
+    {'O', 7, 10, {3.6, 0, 6.4, 1.2, 7.2, 5, 6.2, 8.8, 3.4, 9.9, 0.8, 8.6, 0, 4.6, 1.0, 1.0, 3.6, 0, TA_END, TA_END, TA_END}},
+    /* the letters the other PAL languages need */
+    {'S', 7, 10, {6, 0.8, 3.5, 0, 0.8, 0.8, 0.3, 2.6, 1.8, 4.2, 4.8, 5.4, 6.4, 7.2, 5.6, 9.2, 3, 9.9, 0.2, 9,
+                  TA_END, TA_END, TA_END}},
+    {'C', 7, 10, {6.6, 0.8, 3.8, 0, 1.0, 1.0, 0, 4.8, 0.9, 8.6, 3.6, 9.9, 6.6, 9.0, TA_END, TA_END, TA_END}},
+    {'H', 7, 10, {0.2, 0, 0, 5, 0.2, 9.8, TA_END, TA_END, 6.4, 0, 6.6, 5, 6.4, 9.8, TA_END, TA_END, 0.2, 4.8, 6.4, 4.8,
+                  TA_END, TA_END, TA_END}},
+    {'M', 10, 10, {0, 9.8, 0.6, 0.2, 5, 8.2, 9.4, 0.2, 10, 9.8, TA_END, TA_END, TA_END}},
+    {'N', 8, 11, {0.2, 11, 0, 0.2, 7.6, 10.8, 7.8, 0, TA_END, TA_END, TA_END}},
+    {'P', 7, 10, {0.2, 9.8, 0, 4.8, 0.2, 0, 4.4, 0.2, 6.2, 1.6, 6, 3.6, 4.2, 5, 0.4, 5, TA_END, TA_END, TA_END}},
+    {'p', 7, 10, {0.2, 9.8, 0, 4.8, 0.2, 0, 4.4, 0.2, 6.2, 1.6, 6, 3.6, 4.2, 5, 0.4, 5, TA_END, TA_END, TA_END}},
+    {'D', 7, 10, {0.2, 0, 0, 5, 0.2, 9.8, 3.6, 9.8, 6.2, 8, 6.8, 5, 6, 1.8, 3.6, 0, 0.2, 0, TA_END, TA_END, TA_END}},
+    {'W', 9, 10, {0, 0, 1.6, 9.6, 4.5, 2.6, 7.4, 9.6, 9, 0, TA_END, TA_END, TA_END}},
+    {'B', 8, 11, {0.2, 10.6, 0, 5, 0.2, 0, 4.4, 0.2, 6, 1.6, 5.6, 3.8, 3.8, 5, 0.4, 5, TA_END, TA_END,
+                  3.8, 5, 6.6, 6, 7, 8.6, 5, 10.6, 0.2, 10.6, TA_END, TA_END, TA_END}},
+    {'F', 6, 10, {5.8, 0.2, 0.4, 0, 0, 4.6, 0.2, 9.8, TA_END, TA_END, 0.2, 4.8, 4.6, 4.6, TA_END, TA_END, TA_END}},
+    {'K', 7, 10, {0.2, 0, 0, 5, 0.2, 9.8, TA_END, TA_END, 6.2, 0, 0.6, 5.4, TA_END, TA_END, 2.4, 4.2, 6.6, 9.8,
+                  TA_END, TA_END, TA_END}},
+    {0, 0, 0, {TA_END}}};
+/* (G's J, P2, B2 and the Ó accent belong to the Polish draft of tools/gfx_preview: no LINES entry uses them) */
+#define TA_MAXST 6
+#define TA_MAXPT 12
+typedef struct {
+    double p[TA_MAXST][2 * TA_MAXPT];
+    int n[TA_MAXST], nst, w, h;
+} TaShape;
+static const TaGlyph *ta_g(char ch) {
+    int i;
+    for (i = 0; TA_G[i].ch; i++) if (TA_G[i].ch == ch) return &TA_G[i];
+    g_err = 1;
+    return 0;
 }
-/* render(): the body as a CPython set (its iteration order drives colour()'s random draws) */
-static int ta_render(const TaGlyph *g, double k, int h, double rot, int seed, double wid, PySet *res) {
+static int ta_add_strokes(TaShape *s, const double *p, double sx, double sy, double lift, double k) {
+    while (p[0] != TA_END) {
+        int n = 0;
+        if (s->nst >= TA_MAXST) return g_err = 1, 0;
+        for (; p[0] != TA_END; p += 2) {
+            if (n >= TA_MAXPT) return g_err = 1, 0;
+            s->p[s->nst][2 * n] = p[0] * sx;
+            s->p[s->nst][2 * n + 1] = (p[1] * sy + lift) * k;
+            n++;
+        }
+        p += 2;
+        s->n[s->nst++] = n;
+    }
+    return 1;
+}
+/* glyph(ch) and letter()'s scaling: 'o' = O-umlaut, 'e' = E-acute, '0' = O with a stroke (the Scandinavian O) */
+static int ta_shape(char ch, TaShape *s) {
+    int full = ch == 'E' || ch == 'e' || ch == 'F' || ch == 'p';
+    double k = full ? 1 : .85;
+    const TaGlyph *g;
+    s->nst = 0;
+    if (ch == '0') {                              /* the O crossed by a slash */
+        double w, h, sl[7];
+        if (!(g = ta_g('O')) || !ta_add_strokes(s, g->pts, 1.2, 1.2, 0, k)) return 0;
+        w = g->w * 1.2;
+        h = g->h * 1.2;
+        sl[0] = w + 1.2;
+        sl[1] = -1.4;
+        sl[2] = -1.2;
+        sl[3] = h + 1.4;
+        sl[4] = sl[5] = sl[6] = TA_END;
+        if (!ta_add_strokes(s, sl, 1, 1, 0, k)) return 0;
+        s->w = (int)(w + .5);
+        s->h = py_round((int)(h + .5) * k);
+        return 1;
+    }
+    if (ch == 'o' || ch == 'e') {                 /* the letter lower, the accent strokes over it */
+        static const double DOTS[] = {0.9, 0.2, 1.6, 0.2, TA_END, TA_END, 5.6, 0.2, 6.3, 0.2, TA_END, TA_END, TA_END},
+                            ACUTE[] = {2.6, 1.4, 4.8, 0, TA_END, TA_END, TA_END};
+        double sy = ch == 'o' ? .8 : 1,
+               lift = ch == 'e' ? 5.2 : 4.6,
+               h;
+        if (!(g = ta_g(ch == 'o' ? 'O' : 'E'))) return 0;
+        h = ch == 'o' ? g->h * .8 : g->h;
+        if (!ta_add_strokes(s, g->pts, 1, sy, lift, k) || !ta_add_strokes(s, ch == 'o' ? DOTS : ACUTE, 1, 1, 0, k))
+            return 0;
+        s->w = g->w;
+        s->h = py_round((h + lift) * k);
+        return 1;
+    }
+    if (!(g = ta_g(ch)) || !ta_add_strokes(s, g->pts, 1, 1, 0, k)) return 0;
+    s->w = g->w;
+    s->h = py_round(g->h * k);
+    return 1;
+}
+/* render(): the body as a CPython set (its iteration order drives colour()'s random draws).  flat: each stroke on
+   its own layer, its open ends cut square (ImageChops.lighter puts the layers together) */
+static int ta_render(const TaShape *g, double rot, int seed, double wid, int flat, PySet *res) {
     int w = g->w,
+        h = g->h,
         W = (w + 6) * TA_S,
         H = (h + 6) * TA_S,
         s,
@@ -2188,23 +2995,46 @@ static int ta_render(const TaGlyph *g, double k, int h, double rot, int seed, do
     if (g_err) return 0;
     for (s = 0; s < g->nst; s++) {
         double sw = wid * pr_uniform(&rnd, .9, 1.12),
-               pts[32];
-        for (i = 0; i < g->st[s].n; i++) {
-            double px = g->st[s].pts[2 * i],
-                   py = g->st[s].pts[2 * i + 1] * k,
-                   tx,
-                   ty;
-            tx = px + pr_uniform(&rnd, -.35, .35) - cx;
-            ty = py + pr_uniform(&rnd, -.35, .35) - cy;
+               pts[2 * TA_MAXPT];
+        int np = g->n[s];
+        Img main = {0, 0, 0};
+        for (i = 0; i < np; i++) {
+            double tx, ty;
+            tx = g->p[s][2 * i] + pr_uniform(&rnd, -.35, .35) - cx;
+            ty = g->p[s][2 * i + 1] + pr_uniform(&rnd, -.35, .35) - cy;
             pts[2 * i] = (tx * ca - ty * sa + cx + 3) * TA_S;
             pts[2 * i + 1] = (tx * sa + ty * ca + cy + 3) * TA_S;
         }
-        for (i = 0; i + 1 < g->st[s].n; i++) {
+        if (flat) {
+            main = im;
+            im = img_new(W, H);
+            if (g_err) {
+                img_free(&main);
+                return 0;
+            }
+            if (py_dist(pts[0], pts[1], pts[2 * np - 2], pts[2 * np - 1]) > 1.5 * TA_S) {
+                int e;
+                for (e = 0; e < 2; e++) {
+                    int a = e ? np - 1 : 0,
+                        b = e ? np - 2 : 1;
+                    double d = py_dist(pts[2 * a], pts[2 * a + 1], pts[2 * b], pts[2 * b + 1]),
+                           ex = sw * TA_S * .42,
+                           nx,
+                           ny;
+                    if (d == 0) d = 1;
+                    nx = pts[2 * a] + (pts[2 * a] - pts[2 * b]) / d * ex;
+                    ny = pts[2 * a + 1] + (pts[2 * a + 1] - pts[2 * b + 1]) / d * ex;
+                    pts[2 * a] = nx;
+                    pts[2 * a + 1] = ny;
+                }
+            }
+        }
+        for (i = 0; i + 1 < np; i++) {
             double ax = pts[2 * i],
                    ay = pts[2 * i + 1],
                    bx = pts[2 * i + 2],
                    by = pts[2 * i + 3];
-            int n = (int)(g_sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)) / TA_S * 2);
+            int n = (int)(py_dist(ax, ay, bx, by) / TA_S * 2);
             if (n < 2) n = 2;
             for (kk = 0; kk <= n; kk++) {
                 double t = (double)kk / n,
@@ -2213,6 +3043,50 @@ static int ta_render(const TaGlyph *g, double k, int h, double rot, int seed, do
                 double r = sw * TA_S / 2 * (1 + .12 * g_sin(t * 5 + seed));
                 draw_ellipse(&im, ex - r, ey - r, ex + r, ey + r);
             }
+        }
+        if (flat) {
+            if (py_dist(pts[0], pts[1], pts[2 * np - 2], pts[2 * np - 1]) > 1.5 * TA_S) {
+                double R = sw * TA_S * .75,
+                       E[2][2],
+                       Q[2][2];
+                int e;
+                E[0][0] = pts[0];
+                E[0][1] = pts[1];
+                Q[0][0] = pts[2];
+                Q[0][1] = pts[3];
+                E[1][0] = pts[2 * np - 2];
+                E[1][1] = pts[2 * np - 1];
+                Q[1][0] = pts[2 * np - 4];
+                Q[1][1] = pts[2 * np - 3];
+                for (e = 0; e < 2; e++) {
+                    /* rest: pts[3:] for the first end, pts[:-3] for the last */
+                    int r0 = e ? 0 : 3,
+                        r1 = e ? np - 3 : np,
+                        rr,
+                        near = 0;
+                    double d, ux, uy, q[8];
+                    for (rr = r0; rr < r1; rr++)
+                        if (py_dist(E[e][0], E[e][1], pts[2 * rr], pts[2 * rr + 1]) < R * 1.5) near = 1;
+                    if (near) continue;
+                    d = py_dist(E[e][0], E[e][1], Q[e][0], Q[e][1]);
+                    if (d == 0) d = 1;
+                    ux = (E[e][0] - Q[e][0]) / d;
+                    uy = (E[e][1] - Q[e][1]) / d;
+                    q[0] = E[e][0] - uy * R;
+                    q[1] = E[e][1] + ux * R;
+                    q[2] = E[e][0] + uy * R;
+                    q[3] = E[e][1] - ux * R;
+                    q[4] = E[e][0] + uy * R + ux * R;
+                    q[5] = E[e][1] - ux * R + uy * R;
+                    q[6] = E[e][0] - uy * R + ux * R;
+                    q[7] = E[e][1] + ux * R + uy * R;
+                    g_ink = 0;
+                    draw_polygon(&im, 4, q);
+                    g_ink = 255;
+                }
+            }
+            for (i = 0; i < W * H; i++) if (main.p[i] > im.p[i]) im.p[i] = main.p[i];
+            img_free(&main);
         }
     }
     small = resize_box(&im, w + 6, h + 6);
@@ -2274,11 +3148,9 @@ static int ta_render(const TaGlyph *g, double k, int h, double rot, int seed, do
     map_free(&mm);
     return !g_err;
 }
-static Map *ta_letter(char ch, int fam, int seed, double rot, int dy, double wid) {
-    const TaGlyph *g = ta_glyph(ch);
-    double k = ch == 'E' ? 1 : .85;
-    int h = ch == 'E' ? 10 : py_round(10 * k),
-        x,
+static Map *ta_letter_f(char ch, int fam, int seed, double rot, int dy, double wid, int flat) {
+    TaShape g;
+    int x,
         y,
         hgt = 0;
     int f = TA_FAM[fam][0],
@@ -2288,7 +3160,7 @@ static Map *ta_letter(char ch, int fam, int seed, double rot, int dy, double wid
     PySet body;
     Map *bm, *m, *res;
     PyRand rnd;
-    if (!ta_render(g, k, h, rot, seed, wid, &body)) return 0;
+    if (!ta_shape(ch, &g) || !ta_render(&g, rot, seed, wid, flat, &body)) return 0;
     bm = map_new();
     m = map_new();
     if (!bm || !m) {
@@ -2327,6 +3199,9 @@ static Map *ta_letter(char ch, int fam, int seed, double rot, int dy, double wid
     res = map_shift(m, 0, dy);
     map_free(&m);
     return res;
+}
+static Map *ta_letter(char ch, int fam, int seed, double rot, int dy, double wid) {
+    return ta_letter_f(ch, fam, seed, rot, dy, wid, 0);
 }
 /* kern(): letters left to right, each as far left as `gap` empty pixels to what is placed allow (0 = the space) */
 static Map *ta_kern(Map *const *row, int n, int gap, int space, int dy0, int dy1) {
@@ -2369,13 +3244,56 @@ static Map *ta_kern(Map *const *row, int n, int gap, int space, int dy0, int dy1
     map_free(&occ);
     return out;
 }
-static int part_tryagain(Out *o, const u8 *page, size_t n) {
+/* LINES[lang] of tryagain.py: the two lines (the second may be empty).  kind 'c': a letter cut from the original
+   (recoloured to fam when fam >= 0), 'd': a drawn one (glyph(), its strokes ending flat), ' ': a space, 0: end */
+enum { LT, LR, LY, LA1, LG, LA2, LI, LN };
+typedef struct {
+    char kind, ch;          /* ch: the drawn letter (ta_shape's code), or the cut one's L index */
+    signed char fam;
+    int seed, rot, dy;
+    double wid;
+} TaItem;
+#define TC(l, f) {'c', l, f, 0, 0, 0, 0}
+#define TD(c, f, s, r, d, w) {'d', c, f, s, r, d, w}
+#define TS {' ', 0, -1, 0, 0, 0, 0}
+#define TEND {0, 0, -1, 0, 0, 0, 0}
+static const TaItem TA_LINES[9][2][12] = {
+    {{TEND}, {TEND}},
+    {{TC(LR, F_RED), TD('e', F_YELLOW, 31, -5, 0, 3.0), TD('E', F_GREEN, 33, 4, 1, 3.0), TD('S', F_PINK, 35, -6, 2, 3.0),
+      TD('S', F_ORANGE, 35, -2, 1, 3.0), TC(LA1, F_BLUE), TC(LY, -1), TD('E', F_RED, 39, 6, 1, 3.0), TC(LR, F_GREEN), TEND},
+     {TEND}},
+    {{TD('N', F_BLUE, 40, -5, 1, 3.3), TD('O', F_ORANGE, 41, 6, 2, 3.7), TD('C', F_PINK, 43, -5, 1, 3.7),
+      TD('H', F_RED, 45, 4, 2, 3.7), TEND},
+     {TD('E', F_YELLOW, 47, -4, 2, 3.0), TC(LI, -1), TD('N', F_RED, 48, 5, 2, 3.3), TD('M', F_GREEN, 49, -4, 2, 2.6),
+      TC(LA2, -1), TD('L', F_ORANGE, 51, -6, 2, 3.7), TEND}},
+    {{TD('P', F_PINK, 53, -5, 1, 3.0), TC(LR, F_GREEN), TD('O', F_ORANGE, 55, 6, 2, 3.7), TD('V', F_BLUE, 57, -4, 1, 3.7),
+      TC(LA1, -1), TEND},
+     {TD('D', F_YELLOW, 59, 5, 2, 3.0), TC(LI, -1), TS, TD('N', F_BLUE, 60, 4, 2, 3.3), TD('U', F_PINK, 61, -5, 2, 3.7),
+      TD('O', F_GREEN, 63, 7, 2, 3.7), TD('V', F_RED, 65, -4, 2, 3.7), TD('O', F_BLUE, 67, 5, 2, 3.7), TEND}},
+    {{TD('O', F_ORANGE, 69, 6, 1, 3.7), TD('P', F_PINK, 71, -5, 1, 3.0), TD('N', F_GREEN, 72, 4, 1, 3.3), TC(LI, -1),
+      TD('E', F_RED, 73, 4, 1, 3.0), TD('U', F_YELLOW, 75, -6, 2, 3.7), TD('W', F_BLUE, 77, 5, 1, 2.7), TEND},
+     {TD('P', F_GREEN, 79, -4, 2, 3.0), TC(LR, F_RED), TD('O', F_YELLOW, 81, 6, 2, 3.7), TD('B', F_PINK, 83, -5, 2, 2.5),
+      TD('E', F_ORANGE, 85, 4, 2, 3.0), TC(LR, -1), TD('E', F_BLUE, 87, -5, 2, 3.0), TD('N', F_GREEN, 88, 5, 2, 3.3), TEND}},
+    {{TEND}, {TEND}},
+    {{TC(LT, -1), TD('E', F_YELLOW, 89, 5, 1, 3.0), TD('N', F_PINK, 90, -4, 1, 3.3), TC(LT, F_BLUE), TC(LA1, -1),
+      TC(LR, F_GREEN), TEND},
+     {TD('D', F_ORANGE, 91, -5, 2, 3.0), TD('E', F_RED, 93, 4, 2, 3.0), TS, TD('N', F_BLUE, 94, 4, 2, 3.3),
+      TD('O', F_PINK, 95, -6, 2, 3.7), TD('V', F_GREEN, 97, 5, 2, 3.7), TD('O', F_BLUE, 99, -4, 2, 3.7), TEND}},
+    {{TD('F', F_PINK, 11, -4, 1, 3.0), TD('o', F_GREEN, 107, -4, 0, 2.9), TC(LR, F_RED), TD('S', F_YELLOW, 35, -6, 1, 3.0),
+      TD('o', F_BLUE, 107, 4, 0, 2.9), TD('K', F_ORANGE, 109, -6, 1, 3.7), TEND},
+     {TC(LI, -1), TC(LG, -1), TD('E', F_PINK, 11, -4, 0, 3.0), TD('N', F_BLUE, 112, 4, 1, 3.3), TEND}},
+    {{TD('p', F_YELLOW, 11, -4, 1, 2.8), TC(LR, F_PINK), TD('0', F_GREEN, 115, 6, 0, 2.4), TD('V', F_BLUE, 117, -4, 1, 3.7),
+      TEND},
+     {TC(LI, -1), TC(LG, -1), TD('E', F_ORANGE, 11, -4, 0, 3.0), TD('N', F_BLUE, 120, 4, 2, 3.3), TEND}},
+};
+static int part_tryagain(Out *o, const u8 *page, size_t n, int lang) {
     Key k;
-    Map *t1[16], *t2[16], *L[8] = {0}, *l1[8] = {0}, *l2[10] = {0}, *r1 = 0, *r2 = 0;
-    int n1 = 0, n2 = 0, i, ok = 0, big = 0, W, x, y, x0, y1;
+    Map *t1[16], *t2[16], *L[8] = {0}, *l1[12] = {0}, *l2[12] = {0}, *r1 = 0, *r2 = 0;
+    int own1[12] = {0}, own2[12] = {0};
+    int n1 = 0, n2 = 0, c1 = 0, c2 = 0, i, ok = 0, big = 0, W, x, y, x0, yo1, yo2 = 0;
     u16 *words = 0;
     u8 g[32][256];
-    enum { LT, LR, LY, LA1, LG, LA2, LI, LN };
+    if (lang < 1 || lang > 8) return 0;
     if (n < 32768) return 0;
     if (!page_key(&k, page, n, 128, 256, 256, 184, 192, 56, 32)) return 0;
     ta_page = page;
@@ -2395,44 +3313,85 @@ static int part_tryagain(Out *o, const u8 *page, size_t n) {
         for (a = 0; a < 5; a++) L[LA1 + a] = ta_cut(t2[ord[a]], 0, 208);
     }
     if (g_err) goto done;
-    l1[0] = ta_letter('V', F_PINK, 3, -6, 1, 3.7);
-    l1[1] = ta_letter('U', F_GREEN, 7, 5, 2, 3.7);
-    l1[2] = ta_letter('E', F_YELLOW, 11, -4, 1, 3.0);
-    l1[3] = ta_letter('L', F_ORANGE, 5, 7, 2, 3.7);
-    l1[4] = ta_letter('V', F_BLUE, 9, 4, 1, 3.7);
-    l1[5] = ta_letter('E', F_RED, 13, -6, 2, 3.0);
-    l1[6] = 0;
-    l1[7] = ta_recolour(L[LA1], F_PINK);
-    l2[0] = L[LI];
-    l2[1] = L[LN];
-    l2[2] = L[LT];
-    l2[3] = ta_letter('E', F_YELLOW, 21, 5, 2, 3.0);
-    l2[4] = ta_recolour(L[LN], F_GREEN);
-    l2[5] = ta_recolour(L[LT], F_PINK);
-    l2[6] = L[LA2];
-    l2[7] = ta_recolour(L[LR], F_RED);
-    l2[8] = ta_letter('L', F_BLUE, 23, -5, 2, 3.7);
-    l2[9] = ta_letter('O', F_ORANGE, 29, 8, 2, 3.7);
-    if (g_err) goto done;
-    for (i = 0; i < 8; i++) if (i != 6 && !l1[i]) goto done;
-    for (i = 0; i < 10; i++) if (!l2[i]) goto done;
-    r1 = ta_kern(l1, 8, 1, 5, -1, 1);
-    r2 = ta_kern(l2, 10, 1, 5, 0, 0);
-    if (g_err || !r1 || !r2) goto done;
+    if (lang == 5) {
+        l1[0] = ta_letter('V', F_PINK, 3, -6, 1, 3.7);
+        l1[1] = ta_letter('U', F_GREEN, 7, 5, 2, 3.7);
+        l1[2] = ta_letter('E', F_YELLOW, 11, -4, 1, 3.0);
+        l1[3] = ta_letter('L', F_ORANGE, 5, 7, 2, 3.7);
+        l1[4] = ta_letter('V', F_BLUE, 9, 4, 1, 3.7);
+        l1[5] = ta_letter('E', F_RED, 13, -6, 2, 3.0);
+        l1[6] = 0;
+        l1[7] = ta_recolour(L[LA1], F_PINK);
+        for (i = 0; i < 8; i++) own1[i] = 1;
+        l2[0] = L[LI];
+        l2[1] = L[LN];
+        l2[2] = L[LT];
+        l2[3] = ta_letter('E', F_YELLOW, 21, 5, 2, 3.0);
+        l2[4] = ta_recolour(L[LN], F_GREEN);
+        l2[5] = ta_recolour(L[LT], F_PINK);
+        l2[6] = L[LA2];
+        l2[7] = ta_recolour(L[LR], F_RED);
+        l2[8] = ta_letter('L', F_BLUE, 23, -5, 2, 3.7);
+        l2[9] = ta_letter('O', F_ORANGE, 29, 8, 2, 3.7);
+        own2[3] = own2[4] = own2[5] = own2[7] = own2[8] = own2[9] = 1;
+        c1 = 8;
+        c2 = 10;
+        if (g_err) goto done;
+        for (i = 0; i < 8; i++) if (i != 6 && !l1[i]) goto done;
+        for (i = 0; i < 10; i++) if (!l2[i]) goto done;
+    } else {
+        int ln;
+        for (ln = 0; ln < 2; ln++) {
+            const TaItem *it = TA_LINES[lang][ln];
+            Map **l = ln ? l2 : l1;
+            int *own = ln ? own2 : own1,
+                *cnt = ln ? &c2 : &c1;
+            for (; it->kind; it++) {
+                Map *m = 0;
+                if (it->kind == 'c') {
+                    if (it->fam >= 0) {
+                        m = ta_recolour(L[(int)it->ch], it->fam);
+                        own[*cnt] = 1;
+                    } else m = L[(int)it->ch];
+                } else if (it->kind == 'd') {
+                    m = ta_letter_f(it->ch, it->fam, it->seed, it->rot, it->dy, it->wid, 1);
+                    own[*cnt] = 1;
+                }
+                if (it->kind != ' ' && !m) goto done;
+                l[(*cnt)++] = m;
+            }
+        }
+        if (g_err || !c1) goto done;
+    }
+    r1 = ta_kern(l1, c1, 1, 5, -1, 1);
+    if (c2) r2 = ta_kern(l2, c2, 1, 5, 0, 0);
+    if (g_err || !r1 || (c2 && !r2)) goto done;
     {
-        int w1, w2, t1y, t2y, rr;
-        mbbox(r1, &x0, &t1y, &w1, &y1);
-        mbbox(r2, &x0, &t2y, &w2, &y1);
+        int w1, w2 = 0, t1y, t2y = 0, b1y, b2y = 0, rr;
+        mbbox(r1, &x0, &t1y, &w1, &b1y);
         w1 += 1;
-        w2 += 1;
+        if (r2) {
+            mbbox(r2, &x0, &t2y, &w2, &b2y);
+            w2 += 1;
+        }
         W = (w1 > w2 ? w1 : w2) + 2 + 3;
         W = py_floordiv(W, 4) * 4;
         if (W < 112) W = 112;
         if (W > 256) goto done;
+        if (!r2) yo1 = py_floordiv(32 - (b1y - t1y + 1), 2) - t1y;     /* one line: centred vertically */
+        else if (lang == 5) {
+            yo1 = 1 - t1y;
+            yo2 = 17 - t2y;
+        } else {                                  /* two lines, the first one's accents allowed above its letters */
+            yo1 = 0 - t1y;
+            yo2 = (17 > yo1 + b1y + 2 ? 17 : yo1 + b1y + 2) - t2y;
+            if (yo2 + b2y >= 32) yo2 = yo1 + b1y + 1 - t2y;              /* tight: the lines touch */
+            if (yo2 + b2y >= 32) goto done;                              /* (ValueError: does not fit) */
+        }
         memset(g, 0, sizeof g);
-        for (rr = 0; rr < 2; rr++) {
+        for (rr = 0; rr < (r2 ? 2 : 1); rr++) {
             const Map *r = rr ? r2 : r1;
-            int yo = rr ? 17 - t2y : 1 - t1y,
+            int yo = rr ? yo2 : yo1,
                 xo = py_floordiv(W - (rr ? w2 : w1), 2);
             MFOR(r, x, y) {
                 int gy = y + yo,
@@ -2463,13 +3422,10 @@ done:
     free(words);
     map_free(&r1);
     map_free(&r2);
-    for (i = 0; i < 8; i++) map_free(&l1[i]);
-    map_free(&l2[3]);
-    map_free(&l2[4]);
-    map_free(&l2[5]);
-    map_free(&l2[7]);
-    map_free(&l2[8]);
-    map_free(&l2[9]);
+    for (i = 0; i < 12; i++) {
+        if (own1[i]) map_free(&l1[i]);
+        if (own2[i]) map_free(&l2[i]);
+    }
     for (i = 0; i < 8; i++) map_free(&L[i]);
     for (i = 0; i < n1; i++) map_free(&t1[i]);
     for (i = 0; i < n2; i++) map_free(&t2[i]);
@@ -2525,9 +3481,9 @@ bad:
 typedef u8 *(*gfx_es_reader)(const char *name, unsigned *size);
 typedef void (*gfx_es_logger)(const char *msg);
 /* the TBTK image (tools/gfx_es build()): malloc'd, *count rects; 0 when no part built */
-u8 *gfx_es_build(gfx_es_reader read, gfx_es_logger log, size_t *len, int *count) {
+u8 *gfx_es_build(gfx_es_reader read, gfx_es_logger log, size_t *len, int *count, int lang) {
     Out o;
-    static const char *const labels[3] = {"VUELVE A INTENTARLO", "CARGAR / GUARDAR", "CARGANDO"};
+    static const char *const labels[3] = {"TRY AGAIN", "LOAD / SAVE", "NOW LOADING"};
     int part;
     char msg[160];
     memset(&o, 0, sizeof o);
@@ -2557,8 +3513,9 @@ u8 *gfx_es_build(gfx_es_reader read, gfx_es_logger log, size_t *len, int *count)
             pn = sz;
         }
         if (page)
-            got = part == 0 ? part_tryagain(&o, page, pn)
-                  : part == 1 ? part_cargar_guardar(&o, page, pn)
+            got = part == 0 ? part_tryagain(&o, page, pn, lang)
+                  : part == 1 ? part_cargar_guardar(&o, page, pn, lang)
+                  : lang != 5 ? part_cargando_loc(&o, page, pn, lang)
                               : (CARGANDO_VERSION == 1 ? part_cargando_v1 : part_cargando)(&o, page, pn);
         free(d);
         if (!got || g_err) {
@@ -2616,12 +3573,12 @@ int main(int argc, char **argv) {
     int count;
     u8 *b;
     FILE *f;
-    if (argc != 3) {
-        fprintf(stderr, "usage: %s DATA_DIR OUT.tbtx\n", argv[0]);
+    if (argc != 3 && argc != 4) {
+        fprintf(stderr, "usage: %s DATA_DIR OUT.tbtx [LANG (1-8, default 5)]\n", argv[0]);
         return 2;
     }
     g_dir = argv[1];
-    b = gfx_es_build(dir_read, stderr_log, &n, &count);
+    b = gfx_es_build(dir_read, stderr_log, &n, &count, argc == 4 ? atoi(argv[3]) : 5);
     if (!b) {
         printf("0 rects\n");
         return 1;
@@ -2647,15 +3604,20 @@ unsigned char *port_gam_unpack(const unsigned char *d, unsigned n, unsigned *out
     *out_n = (unsigned)m;
     return u;
 }
-/* --lang 5: build the redraws from the disc data now (a few ms) and hand them to the --patch-tex loader */
-void port_gfx_es_load(void) {
+/* --lang 1..8: build that language's redraws from the disc data now and hand them to the --patch-tex loader;
+   1 when they were loaded */
+int port_gfx_es_load(int lang) {
     size_t n;
     int count;
-    u8 *b = gfx_es_build(port_cd_read_named, port_log, &n, &count);
+    u8 *b = gfx_es_build(port_cd_read_named, port_log, &n, &count, lang);
     if (!b) {
         port_printf("[gfx_es] no redraws built: the original English sprites stay\n");
-        return;
+        return 0;
     }
-    if (port_tex_patch_add_mem("gfx_es (built from the disc data)", b, (unsigned)n) < 0) free(b);
+    if (port_tex_patch_add_mem("gfx_es (built from the disc data)", b, (unsigned)n) < 0) {
+        free(b);
+        return 0;
+    }
+    return 1;
 }
 #endif

@@ -10,6 +10,7 @@
  *
  * Ids and addresses only; the names are written by whoever shows the list (not here yet). */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include "port_runtime.h"
@@ -78,8 +79,10 @@ static unsigned char got[N], hold[N];
 static long long when[N];
 static int loaded, fresh[N], nfresh;
 extern const char *port_save_file(const char *base, char *out, int n);   /* shims/card.c */
+static void mirror(void);
 
-/* master: off unless --achievements; the branch dev, where they are being tried, has them on (--no-achievements) */
+/* master: off unless --achievements or the Steam bridge's TOMBI_STEAM_ACH (main.c); the branch dev, where they are
+   being tried, has them on (--no-achievements) */
 int port_ach_off = 1;
 
 static void load(void) {
@@ -87,23 +90,38 @@ static void load(void) {
     long long t;
     FILE *f;
     loaded = 1;
-    if (!(f = fopen(port_save_file("achievements.txt", path, sizeof path), "r"))) return;
+    if (!(f = fopen(port_save_file("achievements.txt", path, sizeof path), "r"))) {
+        mirror();
+        return;
+    }
     while (fscanf(f, "%63s %lld", id, &t) == 2)
         for (int i = 0; i < N; i++) if (!strcmp(id, list[i].id)) {
             got[i] = 1;
             when[i] = t;
         }
     fclose(f);
+    mirror();
 }
-static void save(void) {
-    char path[1100];
-    FILE *f = fopen(port_save_file("achievements.txt", path, sizeof path), "w");
+static void write_list(const char *path) {
+    FILE *f = fopen(path, "w");
     if (!f) {
         port_printf("[achievements] cannot write %s\n", path);
         return;
     }
     for (int i = 0; i < N; i++) if (got[i]) fprintf(f, "%s %lld\n", list[i].id, when[i]);
     fclose(f);
+}
+/* The Steam bridge (port2/steam/tomba_bridge.c, the Tomba.exe of a patched Steam install) names a file in
+   TOMBI_STEAM_ACH: the same list is written there too (on start and on each unlock), and the bridge passes every id it
+   finds to Steam.  Unlocks earned before, in the port's own file, reach Steam on the next start. */
+static void mirror(void) {
+    const char *m = getenv("TOMBI_STEAM_ACH");
+    if (m && *m) write_list(m);
+}
+static void save(void) {
+    char path[1100];
+    write_list(port_save_file("achievements.txt", path, sizeof path));
+    mirror();
 }
 
 static int holds(int i) {
@@ -129,8 +147,14 @@ static int holds(int i) {
 
 /* once per vblank (shims/gpu.c) */
 void port_ach_vblank(void) {
+    static int env_seen;
     int changed = 0;
-    if (port_ach_off || PORT_VERSION_JP) return;   /* panel_addrs.h has no JP column yet */
+    if (!env_seen) {   /* a game started by the Steam bridge has them on */
+        const char *m = getenv("TOMBI_STEAM_ACH");
+        env_seen = 1;
+        if (m && *m) port_ach_off = 0;
+    }
+    if (port_ach_off || PORT_VERSION_JP || PORT_VERSION_REV0) return;   /* panel_addrs.h has no JP / Rev 0 column yet */
     if (!loaded) load();
     if (!G32(PV_GAME_TIME)) {
         memset(hold, 0, sizeof hold);

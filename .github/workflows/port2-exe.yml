@@ -19,6 +19,8 @@ on:
       - port/fixes.txt
       - port/cmake/build_id.cmake
       - tools/port_launcher.py
+      - tools/steam_patcher.py
+      - tools/test_steam_patcher.py
       - tools/port_mods.py
       - tools/port_launcher_lang.py
       - tools/test_port_launcher.py
@@ -902,8 +904,29 @@ jobs:
           name: tombi-port-game-linux
           path: build/linux-bin
 
+  # The Tomba.exe of a patched Steam install (port2/steam/tomba_bridge.c, docs/STEAM.md "Patcher"): 64-bit, built with
+  # mingw-w64 and run under wine against a stand-in steam_api64.dll (port2/steam/test_bridge.sh). No disc needed.
+  steam-bridge:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test the bridge
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends gcc-mingw-w64-x86-64 wine64 wine >/dev/null
+          mkdir -p build/steam
+          x86_64-w64-mingw32-gcc -O2 -s -Wall -Wextra -municode -mwindows -o build/steam/Tomba.exe port2/steam/tomba_bridge.c
+          export WINEPREFIX="$RUNNER_TEMP/wine" WINEDEBUG=-all
+          WINE=$(command -v wine || echo /usr/lib/wine/wine64)
+          env -i PATH=/usr/bin:/bin HOME="$HOME" WINEPREFIX="$WINEPREFIX" WINEDEBUG=-all "$WINE" wineboot -i >/dev/null 2>&1 || true
+          env -i PATH=/usr/bin:/bin HOME="$HOME" WINEPREFIX="$WINEPREFIX" WINEDEBUG=-all WINE="$WINE" bash port2/steam/test_bridge.sh build/steam/Tomba.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steam-bridge
+          path: build/steam/Tomba.exe
+
   launcher:
-    needs: game-win
+    needs: [game-win, steam-bridge]
     if: needs.game-win.outputs.ok == 'true'
     runs-on: windows-latest
     steps:
@@ -988,10 +1011,36 @@ jobs:
           if [ -f build/win-bin/tombi-pc-jp.exe ]; then cp build/win-bin/tombi-pc-jp.exe build/out/; echo jp >> dist/windows/versions.txt; fi
           if [ -f build/win-bin/tombi-pc-rev0.exe ]; then cp build/win-bin/tombi-pc-rev0.exe build/out/; echo rev0 >> dist/windows/versions.txt; fi
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: steam-bridge
+          path: build/steam/payload
+
+      # the Steam patcher (tools/steam_patcher.py): a separate app carrying the bridge and the launcher just built
+      - name: Build tomba-steam-patcher.exe
+        shell: bash
+        run: |
+          source .venv/Scripts/activate
+          python tools/test_steam_patcher.py
+          cp build/exe/tombi-port.exe build/steam/payload/
+          pyinstaller --onefile --windowed --name tomba-steam-patcher --distpath build/exe --workpath build/pyi-patcher --specpath . \
+            --add-data "build/steam/payload;payload" --icon tools/icons/launcher.ico \
+            --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --exclude-module PySide6.QtOpenGL --exclude-module PySide6.QtPdf \
+            --exclude-module tkinter --exclude-module _tkinter --exclude-module numpy \
+            tools/steam_patcher.py
+          mkdir -p dist/windows
+          cp build/exe/tomba-steam-patcher.exe dist/windows/
+          ls -l dist/windows
+
       - uses: actions/upload-artifact@v4
         with:
           name: tombi-port-windows
           path: build/out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tomba-steam-patcher
+          path: dist/windows/tomba-steam-patcher.exe
 
       - uses: actions/upload-artifact@v4
         with:

@@ -416,18 +416,23 @@ src/d0spsub2/memCardScreenStep.c | if (memCardFormatStep(m, c) == -1) m->sub--; 
 src/d0spsub2/memCardScreenStep.c | if (JOYPAD_STATE & 0x2000) m->sub--; | if (JOYPAD_STATE & 0x2000) { m->sub--; port_mc_back = 2; }
 src/d0spsub2/memCardScreenStep.c | if (JOYPAD_STATE & 0x2000) { | if ((JOYPAD_STATE & 0x2000) && (port_mc_back = 2)) {
 #
-# --lang 5 graphic redraws (tools/gfx_es: generated from the user's disc data at patch time, loaded with --patch-tex).
-# Each rule checks that its rect is actually loaded (port_tex_patch_has), so without the file the original sprite stays.
+# --lang 1-8 graphic redraws (shims/gfx_es.c, the twin of tools/gfx_es: built from the user's disc data at startup and
+# loaded as --patch-tex rects; the PC launcher's Spanish file has the same rects).  Each rule checks that its rect is actually loaded (port_tex_patch_has), so without the file the original sprite stays.
 # drawNowLoadingSprite: ids 0x40+ read port_es_ui_defs (0x40: CARGANDO, 0x41: VUELVE A INTENTARLO).
 src/drawNowLoadingSprite.c | extern UiSpriteDef UI_SPRITE_DEFS[]; | extern UiSpriteDef UI_SPRITE_DEFS[]; static UiSpriteDef port_es_ui_defs[] = { { 0, 72, 108, 34, 16, 71 }, { 92, 223, 116, 32, 352, 509 } }; /* 0x40: CARGANDO (version 1: 144 x 71); 0x41: VUELVE A INTENTARLO */
 src/drawNowLoadingSprite.c | UI_SPRITE_DEFS[sprt_id] | (sprt_id >= 0x40 ? port_es_ui_defs[sprt_id - 0x40] : UI_SPRITE_DEFS[sprt_id])
 # NOW LOADING -> CARGANDO: one 108x34 sprite at VRAM (0,72) (under NOW LOADING, same page and CLUT), centred where the
 # logo is drawn (its pixels centre on (248,196)); swapped after the pulse size is computed so it keeps the logo's own pulse.
-# The size is the loaded rect's (port_tex_patch_size): the other languages' words (--gfx-loc) are not 108x34.
+# The size is the loaded rect's (port_tex_patch_size): the other languages' words are not 108x34; TRY AGAIN (0x41) too,
+# centred where the 116-wide Spanish one sits.  A loading word wider than CARGANDO ends where CARGANDO ends (x 303), so
+# the pulse does not push it past the screen's right edge.  port_gfx_redraw: the native redraws of --lang 1-8 (shims/gfx_es.c) or --gfx-loc.
 # Version 1 of tools/gfx_es/cargando.py (144x71) was drawn at x = 320 - 144 - 10 with the logo's y
-src/drawNowLoadingSprite.c |     poly = DEBUG_NEXT_PRIM; |     { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); extern int port_tex_patch_size(int x, int y, int *w, int *h); int lw, lh; if (sprt_id == 0 && port_gfx_loc && port_tex_patch_has(0, 72) && port_tex_patch_size(0, 72, &lw, &lh)) { sprt_id = 0x40; port_es_ui_defs[0].w = lw; port_es_ui_defs[0].h = lh; x = 249 - lw / 2; y = 196 - lh / 2; } } poly = DEBUG_NEXT_PRIM;
+src/drawNowLoadingSprite.c |     poly = DEBUG_NEXT_PRIM; |     { extern int port_gfx_redraw; extern int port_tex_patch_has(int x, int y); extern int port_tex_patch_size(int x, int y, int *w, int *h); int lw, lh; if (sprt_id == 0 && port_gfx_redraw && port_tex_patch_has(0, 72) && port_tex_patch_size(0, 72, &lw, &lh)) { sprt_id = 0x40; port_es_ui_defs[0].w = lw; port_es_ui_defs[0].h = lh; x = 249 - lw / 2; if (x + lw > 303) x = 303 - lw; y = 196 - lh / 2; } if (sprt_id == 0x41 && port_tex_patch_size(279, 479, &lw, &lh)) { port_es_ui_defs[1].w = lw; port_es_ui_defs[1].h = lh; x += (116 - lw) / 2; } } poly = DEBUG_NEXT_PRIM;
+# The redraws are drawn 1:1 (texel for pixel) when the pulse is at rest: the game's quads take u0..u0+w-1 over w
+# pixels, which shows w-1 texels stretched over w (one column and one row doubled mid-sprite); theirs run to u0+w / v0+h.
+src/drawNowLoadingSprite.c |     poly->tpage = tpage; |     if (sprt_id >= 0x40) { poly->u1 = poly->u3 = poly->u0 + w; poly->v2 = poly->v3 = poly->v0 + h; } poly->tpage = tpage;
 # TRY AGAIN -> VUELVE A / INTENTARLO: one 116x32 sprite (two lines) at u 92 v 223 of the originals' own page (VRAM (279,479)), 8 px higher
-src/drawNowLoading.c | extern void g(int a, int b, int c, int d, int e); | extern void g(int a, int b, int c, int d, int e); extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); static int port_es_tryagain(void) { return port_gfx_loc && port_tex_patch_has(279, 479); }
+src/drawNowLoading.c | extern void g(int a, int b, int c, int d, int e); | extern void g(int a, int b, int c, int d, int e); extern int port_gfx_redraw; extern int port_tex_patch_has(int x, int y); static int port_es_tryagain(void) { return port_gfx_redraw && port_tex_patch_has(279, 479); }
 src/drawNowLoading.c | g(0x68, 0x60, 1, v, p); | if (port_es_tryagain()) g(0x68, 0x58, 0x41, v, p); else g(0x68, 0x60, 1, v, p);
 src/drawNowLoading.c | g(0xa0, 0x60, 2, v, p); | if (!port_es_tryagain()) g(0xa0, 0x60, 2, v, p);
 # memory card screen title LOAD/SAVE (40x16 at u=168 v=136/120 of the SYSTEM/A00400 page) -> CARGAR (64x16 at u=0 v=160) /
@@ -436,7 +441,7 @@ src/drawNowLoading.c | g(0xa0, 0x60, 2, v, p); | if (!port_es_tryagain()) g(0xa0
 # box (x 0x40) moves the box, its text and its Yes / No highlight right (port_mc_box_dx, 4 px clear of the word).
 src/d0spsub2/memCardDrawMessage.c |     x = 0x40; |     { extern int port_mc_box_dx; x = 0x40 + port_mc_box_dx; }
 src/d0spsub2/memCardDrawMessage.c |     MEMCARD_DRAW_PARAMS.x = 0x48; |     { extern int port_mc_box_dx; MEMCARD_DRAW_PARAMS.x = 0x48 + port_mc_box_dx; }
-src/d0spsub2/memCardDrawModeTitle.c | s->w = 0x28; | { extern int port_gfx_loc; extern int port_tex_patch_has(int x, int y); extern int port_tex_patch_size(int x, int y, int *w, int *h); int es = port_gfx_loc && port_tex_patch_has(64, 160) && port_tex_patch_has(64, 176), ww = no ? 0x48 : 0x40, hh; if (es) { port_tex_patch_size(64, no ? 176 : 160, &ww, &hh); S->u0 = 0; S->v0 = no ? 0xB0 : 0xA0; S->x0 = x - 12 + ((no ? 0x48 : 0x40) - ww) / 2; if (S->x0 < 2) S->x0 = 2; } { extern int port_mc_box_dx; port_mc_box_dx = es && S->x0 + ww > 0x3C ? S->x0 + ww + 4 - 0x40 : 0; } s->w = es ? ww : 0x28; }
+src/d0spsub2/memCardDrawModeTitle.c | s->w = 0x28; | { extern int port_gfx_redraw; extern int port_tex_patch_has(int x, int y); extern int port_tex_patch_size(int x, int y, int *w, int *h); int es = port_gfx_redraw && port_tex_patch_has(64, 160) && port_tex_patch_has(64, 176), ww = no ? 0x48 : 0x40, hh; if (es) { port_tex_patch_size(64, no ? 176 : 160, &ww, &hh); S->u0 = 0; S->v0 = no ? 0xB0 : 0xA0; S->x0 = x - 12 + ((no ? 0x48 : 0x40) - ww) / 2; if (S->x0 < 2) S->x0 = 2; } { extern int port_mc_box_dx; port_mc_box_dx = es && S->x0 + ww > 0x3C ? S->x0 + ww + 4 - 0x40 : 0; } s->w = es ? ww : 0x28; }
 #
 # --widescreen: the area background's block selection (camera X window of 80-unit blocks) also takes the blocks
 # just outside the 4:3 window (port2/runtime/main0_handwritten.c port_ws_area_model_link; identity when off)

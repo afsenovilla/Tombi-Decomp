@@ -363,7 +363,8 @@ public class LauncherActivity extends Activity {
     // "off" = one frame per vblank (the default); the old "fps60" switch counts as auto
     static final String[] FPS = { "off", "auto", "60", "90", "120", "144", "unlimited" };
     int fpsIdx() { return clamp(prefs.getInt("fps", flag("fps60", false) ? 1 : 0), FPS.length); }
-    String fpsName(int i) { return i == 0 ? "50 (PAL)" : i == 1 ? "Auto" : i == FPS.length - 1 ? getString(R.string.fps_unlimited) : FPS[i]; }
+    /** "off" = the game's own rate: 60 for the USA / Japanese game and for PAL with the 60 Hz switch on, else 50 */
+    String fpsName(int i) { return i == 0 ? (palGame() && !flag("hz60", false) ? "50 (PAL)" : "60 (NTSC)") : i == 1 ? "Auto" : i == FPS.length - 1 ? getString(R.string.fps_unlimited) : FPS[i]; }
     /* a short test buzz at the chosen strength on the device's own vibrator (what the game does at full big motor) */
     void rumbleTest() {
         try {
@@ -641,8 +642,8 @@ public class LauncherActivity extends Activity {
     // ---- the selected game of the library (Library.java) ----
     Library.Game game() { return lib == null ? null : lib.selected(); }
     Library.Version ver() { Library.Game g = game(); return g == null ? null : g.ver; }
-    /** the PAL game (or none yet): every option; another version shows only the options its port has (no languages,
-     *  translations, NTSC picture, panel, cut content, debug menu, PAL cheats, save tools) */
+    /** the PAL game, Rev 1 or Rev 0 (or none yet): every option; another version shows only the options its port has
+     *  (USA: no disc languages, translations, 50/60 Hz switch, glide; JP: also no panel, cut content, button icons) */
     boolean palGame() { Library.Version v = ver(); return v == null || v.palFamily(); }
     /** the version's game library is in this APK (libtombi_usa.so is only built when the CI has that disc) */
     boolean libPresent(Library.Version v) {
@@ -716,8 +717,8 @@ public class LauncherActivity extends Activity {
             if (tp != null) { a.add("--text-patch"); a.add(tp.getAbsolutePath()); }
         }
         a.add("--lang"); a.add(String.valueOf(Math.max(0, LANG_N[langIdx()])));
-        // Spanish: the graphic redraws (CARGANDO, CARGAR / GUARDAR, VUELVE A INTENTARLO), built by tombi2 itself from
-        // the disc data at startup (shims/gfx_es.c; the PC launcher's tools/gfx_es file is not needed)
+        // the graphic redraws in the language's words (NOW LOADING, LOAD / SAVE, TRY AGAIN) are built by tombi2 itself
+        // from the disc data at startup for every --lang 1-8 (shims/gfx_es.c); --gfx-es is its default
         if (LANG_N[langIdx()] == 5) a.add("--gfx-es");
         a.add("--aspect"); a.add(ASPECTS[aspectIdx()]);
         a.add("--renderer"); a.add(flag("gl", false) ? "gl" : "soft");
@@ -759,8 +760,8 @@ public class LauncherActivity extends Activity {
         // loading a save keeps the saved vitality (port/fixes.txt memCardFileListStep; PAL and USA refill it, JP never does)
         if (flag("nosaveheal", false)) a.add("--no-save-heal");
     }
-    /** another version (USA): English (or a testing language) and its own 60 Hz; the disc languages, text patch, panel, NTSC picture and cut content
-     *  are PAL-only in the port (docs/USA.md "Native port"); the debug menu and the cheats run in both */
+    /** another version (USA): English (or a testing language) and its own 60 Hz; the disc languages, text patch, NTSC picture, glide and
+     *  event-title cut content are PAL-only in the port (docs/USA.md "Native port"); the panel, the debug menu and the cheats run in both */
     String[] buildArgsOther(List<String> a) {
         if (usaGame() && usaLangIdx() > 0) {   // a testing language over the USA game: its USA text patch and graphics recipe
             String test = TEST_PATCH[usaLangIdx() - 1] + "_usa";
@@ -773,6 +774,11 @@ public class LauncherActivity extends Activity {
         }
         a.add("--aspect"); a.add(ASPECTS[aspectIdx()]);
         a.add("--renderer"); a.add(flag("gl", false) ? "gl" : "soft");
+        if (usaGame()) {   // the second-screen panel, as on PAL (docs/USA.md "Second-screen panel")
+            boolean panel = secondScreenOn() && hasSecondDisplay();
+            if (panel) a.add("--second-screen");
+            if (panel && hudBottomOn()) a.add("--hud-bottom");
+        }
         if (flag("dualshock", false)) a.add("--dualshock");
         a.add("--rumble"); a.add(String.valueOf(RUMBLE[rumbleIdx()]));
         if (usaGame()) {   // the button icons of the pad in use, as on PAL
@@ -1685,7 +1691,7 @@ public class LauncherActivity extends Activity {
                 items.add(valueRow(R.string.opt_fps, fpsName(fpsIdx()), new Adjust() { public void by(int d) {
                     prefs.edit().putInt("fps", (fpsIdx() + d + FPS.length) % FPS.length).apply(); } }));
                 items.add(toggle(R.string.opt_showfps, "showfps"));
-                if (pal) {   // (the panel is PAL-only)
+                if (pal || usaGame()) {   // (the panel: PAL and USA, runtime/panel_addrs.h; docs/USA.md "Second-screen panel")
                     Item ss = new Item(getString(R.string.opt_secondscreen), null);
                     ss.check = secondScreenOn() ? 1 : 0;
                     ss.adj = new Adjust() { public void by(int d) { prefs.edit().putBoolean("secondscreen", !secondScreenOn()).apply(); } };
