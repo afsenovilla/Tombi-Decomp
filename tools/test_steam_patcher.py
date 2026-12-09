@@ -59,8 +59,8 @@ class Patcher(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.game, "TombiPort")))
 
     def test_options(self):
-        SP.patch(self.game, self.payload, {"wide": True, "spanish": True, "direct": True, "prompts": "xbox"})
-        self.assertEqual(SP.get_options(self.game), {"wide": True, "spanish": True, "direct": True, "prompts": "xbox"})
+        SP.patch(self.game, self.payload, {"wide": True, "spanish": True, "gfx": True, "direct": True, "prompts": "xbox"})
+        self.assertEqual(SP.get_options(self.game), {"wide": True, "spanish": True, "gfx": True, "direct": True, "prompts": "xbox"})
         s = SP._settings(self.game)
         self.assertEqual((s["aspect"], s["lang"], s["patch_on"], s["steam_direct"]), ("auto", 5, True, True))
         s["scale"] = 3                                         # a launcher setting the patcher does not own: kept
@@ -68,11 +68,11 @@ class Patcher(unittest.TestCase):
             import json
             json.dump(s, f)
         SP.main(["--patch", self.game, "--payload", self.payload, "--options", "direct,prompts=nintendo"])
-        self.assertEqual(SP.get_options(self.game), {"wide": False, "spanish": False, "direct": True, "prompts": "nintendo"})
+        self.assertEqual(SP.get_options(self.game), {"wide": False, "spanish": False, "gfx": False, "direct": True, "prompts": "nintendo"})
         s = SP._settings(self.game)
         self.assertEqual((s["aspect"], s["lang"], s["scale"]), ("tv", 0, 3))
         SP.patch(self.game, self.payload)                      # no options given: the current ones stay
-        self.assertEqual(SP.get_options(self.game), {"wide": False, "spanish": False, "direct": True, "prompts": "nintendo"})
+        self.assertEqual(SP.get_options(self.game), {"wide": False, "spanish": False, "gfx": False, "direct": True, "prompts": "nintendo"})
 
     def test_steam_put_back_a_new_exe(self):
         SP.patch(self.game, self.payload)

@@ -148,14 +148,15 @@ player picks; `gamedef.xml` must name "Tomba! Special Edition") and:
 
 Options (written into the launcher's settings `TombiPort/tombi-port.json`, the rest of the file kept; read back
 when the patcher opens again): widescreen (`aspect` `auto` / `tv`), the improved Spanish translation (`lang` 5 +
-`patch_on`; only the European disc has Spanish), "start the game directly" (`steam_direct`) and the button icons in the
+`patch_on`; only the European disc has Spanish), the redrawn graphics in the game's language (`gfx_redraws`, on by
+default; off makes the launcher pass `--no-gfx-es`: NOW LOADING, LOAD / SAVE, TRY AGAIN stay English), "start the game directly" (`steam_direct`) and the button icons in the
 texts (`prompts_style`: auto / playstation / xbox / nintendo). With `steam_direct` the bridge's `--steam` makes the
 launcher start the selected game without showing its window (shown only while a disc is extracted the first time,
 or when Play cannot start) and quit when the game closes; Ctrl held at start shows the launcher as usual.
 
 Steam's "Verify integrity" or a game update brings Limited Run's `Tomba.exe` back; the patcher then shows "reverted",
 and patching again keeps the new exe as `Tomba_LRG.exe`. It asks for elevation (UAC) only when it cannot write the
-game folder. CLI for tests: `--status [DIR]`, `--patch DIR [--options wide,spanish,direct,prompts=xbox]`, `--restore DIR [--remove-port]`, `--payload DIR`;
+game folder. CLI for tests: `--status [DIR]`, `--patch DIR [--options wide,spanish,gfx,direct,prompts=xbox]`, `--restore DIR [--remove-port]`, `--payload DIR`;
 `python3 tools/test_steam_patcher.py`.
 
 The bridge (`port2/steam/tomba_bridge.c`, 64-bit, mingw-w64): Limited Run's exe is x86-64 and ships

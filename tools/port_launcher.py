@@ -1498,6 +1498,8 @@ def build_command(s, civ_play=None):
         note = "no (language is not Spanish)"
     elif cmd[1] != "--data":
         note = "no (running from the disc image, not data/)"
+    elif s.get("gfx_redraws", True) is False:
+        note = "no (redrawn graphics off: gfx_redraws, the Steam patcher's option)"
     elif not os.path.isfile(gfx):
         note = "no (%s missing: text patch off, or its redraws were skipped)" % gfx
     else:
@@ -1514,6 +1516,8 @@ def build_command(s, civ_play=None):
             if intro:
                 cmd += ["--movie-audio", "100_B=" + intro]      # the English game's intro movie, dubbed
                 note += ", dubbed intro (%s)" % intro
+    if lang and s.get("gfx_redraws", True) is False:
+        cmd += ["--no-gfx-es"]               # the native redraws of --lang 1-8 off (the Steam patcher's option)
     rp = rev0_text_patch(s)
     if rp:
         cmd += ["--text-patch", rp]

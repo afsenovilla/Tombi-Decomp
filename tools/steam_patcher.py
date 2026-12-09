@@ -17,7 +17,7 @@ file is shipped: the payload is the bridge and the launcher (both built from thi
 
     steam_patcher.py                     the window
     steam_patcher.py --status [DIR]      the found install(s) and their state, no change
-    steam_patcher.py --patch DIR [--options wide,spanish,direct,prompts=xbox]   patch (no window)
+    steam_patcher.py --patch DIR [--options wide,spanish,gfx,direct,prompts=xbox]   patch (no window)
     steam_patcher.py --restore DIR [--remove-port]
     --payload DIR                        where Tomba.exe (the bridge) and tombi-port.exe are (default: bundled payload/)
 """
@@ -52,6 +52,7 @@ TEXT = {   # English only (the user, 2026-12-09)
     "options": "Options",
     "o.wide": "Widescreen (16:9 or your screen's shape)",
     "o.es": "Improved Spanish translation (on the European disc; the US one is English only)",
+    "o.gfx": "Redrawn graphics in the game's language (NOW LOADING, LOAD / SAVE, TRY AGAIN; European disc)",
     "o.direct": "Start the game directly from Play, without the launcher window",
     "o.prompts": "Button icons in the texts:",
     "p.auto": "Auto (from the controller)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
@@ -247,17 +248,18 @@ def _settings(d):
 
 
 def get_options(d):
-    """{'wide', 'spanish', 'direct', 'prompts'}: what the launcher's settings say, or the defaults before the first patch."""
+    """{'wide', 'spanish', 'gfx', 'direct', 'prompts'}: what the launcher's settings say, or the defaults before the first patch."""
     s = _settings(d)
     if not s:
-        return {"wide": True, "spanish": True, "direct": True, "prompts": "auto"}
+        return {"wide": True, "spanish": True, "gfx": True, "direct": True, "prompts": "auto"}
     return {"wide": s.get("aspect") not in (None, "tv", "square", "4:3"),
             "spanish": str(s.get("lang")) == "5" and bool(s.get("patch_on")),
+            "gfx": s.get("gfx_redraws", True) is not False,
             "direct": bool(s.get("steam_direct")),
             "prompts": s.get("prompts_style") or "auto"}
 
 
-def set_options(d, wide=True, spanish=False, direct=True, prompts=None):
+def set_options(d, wide=True, spanish=False, gfx=True, direct=True, prompts=None):
     """The options in the launcher's settings (the rest of the file is kept; prompts None: left as it is)."""
     s = _settings(d)
     if prompts in PROMPTS:
@@ -268,6 +270,7 @@ def set_options(d, wide=True, spanish=False, direct=True, prompts=None):
         s.pop("patch", None)            # the launcher puts back its bundled improved translation
     elif str(s.get("lang")) == "5":
         s["lang"], s["patch_on"] = 0, False
+    s["gfx_redraws"] = bool(gfx)           # the launcher passes --no-gfx-es when off
     s["steam_direct"] = bool(direct)
     path = os.path.join(d, PORT_DIR, SETTINGS)
     try:
@@ -359,8 +362,8 @@ def gui(start_dir=None):
     ot.setFont(of)
     v.addSpacing(4)
     v.addWidget(ot)
-    cw, ces, cdir = QCheckBox(tr("o.wide")), QCheckBox(tr("o.es")), QCheckBox(tr("o.direct"))
-    for c in (cw, ces, cdir):
+    cw, ces, cgfx, cdir = QCheckBox(tr("o.wide")), QCheckBox(tr("o.es")), QCheckBox(tr("o.gfx")), QCheckBox(tr("o.direct"))
+    for c in (cw, ces, cgfx, cdir):
         v.addWidget(c)
     prow = QHBoxLayout()
     prow.addWidget(QLabel(tr("o.prompts")))
@@ -404,10 +407,11 @@ def gui(start_dir=None):
             o = get_options(d)
             cw.setChecked(o["wide"])
             ces.setChecked(o["spanish"])
+            cgfx.setChecked(o["gfx"])
             cdir.setChecked(o["direct"])
             i = cprompt.findData(o["prompts"])
             cprompt.setCurrentIndex(max(i, 0))
-        for c in (cw, ces, cdir, cprompt):
+        for c in (cw, ces, cgfx, cdir, cprompt):
             c.setEnabled(ok)
 
     def pick():
@@ -420,7 +424,8 @@ def gui(start_dir=None):
         d = path.text()
         try:
             if action == "patch":
-                patch(d, options={"wide": cw.isChecked(), "spanish": ces.isChecked(), "direct": cdir.isChecked(),
+                patch(d, options={"wide": cw.isChecked(), "spanish": ces.isChecked(), "gfx": cgfx.isChecked(),
+                                  "direct": cdir.isChecked(),
                                   "prompts": cprompt.currentData()})
             else:
                 restore(d, remove.isChecked())
@@ -428,7 +433,8 @@ def gui(start_dir=None):
             if str(e) == tr("err.perm") and os.name == "nt" and not is_admin():
                 args = ["--" + action, d] + (["--remove-port"] if action == "restore" and remove.isChecked() else [])
                 if action == "patch":
-                    args += ["--options", ",".join([k for k, c in (("wide", cw), ("spanish", ces), ("direct", cdir))
+                    args += ["--options", ",".join([k for k, c in (("wide", cw), ("spanish", ces), ("gfx", cgfx),
+                                                                    ("direct", cdir))
                                                     if c.isChecked()] + ["prompts=" + cprompt.currentData()])]
                 if relaunch_elevated(args + ["--then-window"]):
                     app.quit()
@@ -464,7 +470,7 @@ def main(argv=None):
     if "--options" in a:                  # --options wide,spanish,direct (the ones on; the others off)
         i = a.index("--options")
         on = set(a[i + 1].split(",")) if i + 1 < len(a) else set()
-        options = {k: k in on for k in ("wide", "spanish", "direct")}
+        options = {k: k in on for k in ("wide", "spanish", "gfx", "direct")}
         options["prompts"] = next((x[8:] for x in on if x.startswith("prompts=")), None)
         del a[i:i + 2]
     then_window = "--then-window" in a
