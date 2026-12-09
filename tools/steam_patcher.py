@@ -52,7 +52,7 @@ TEXT = {   # English only (the user, 2026-12-09)
     "options": "Options",
     "o.wide": "Widescreen (16:9 or your screen's shape)",
     "o.es": "Improved Spanish translation (on the European disc; the US one is English only)",
-    "o.gfx": "Redrawn graphics in the game's language (NOW LOADING, LOAD / SAVE, TRY AGAIN; European disc)",
+    "o.gfx": "Redrawn graphics in the game's language (European disc)",
     "o.direct": "Start the game directly from Play, without the launcher window",
     "o.prompts": "Button icons in the texts:",
     "p.auto": "Auto (from the controller)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
