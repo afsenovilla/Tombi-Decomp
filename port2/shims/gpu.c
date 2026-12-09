@@ -1356,7 +1356,7 @@ static struct {
 static int n_tex_patches, tex_patch_loaded, tex_patch_resident;
 static u8 tex_patch_buf[512 * 1024];
 static u32 tex_patch_used;
-/* port_gfx_es_load (shims/gfx_es.c, --lang 5): the Spanish redraws built in memory, a TBTK image loaded after the
+/* port_gfx_es_load (shims/gfx_es.c, --lang 1-8): the language's redraws built in memory, a TBTK image loaded after the
    --patch-tex files; a rect a file already provides (same x, y: the launcher's tools/gfx_es output) is left to it */
 static const u8 *tex_patch_mem;
 static unsigned tex_patch_mem_n;

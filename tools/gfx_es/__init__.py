@@ -1,4 +1,6 @@
-"""Spanish (--lang 5) graphic redraws for the native port, generated from the user's own extracted disc data.
+"""Graphic redraws for the native port in the PAL disc's languages (build(lang=1..8); the PC launcher writes the Spanish
+ones), generated from the user's own extracted disc data.  The port builds them itself for every --lang 1-8 with the
+C twin, port2/shims/gfx_es.c (byte-identical output): this package is where they are designed and checked.
 
 No pixels are shipped: each part reads the original texture it redraws from data/ and returns VRAM rects, and build()
 packs them into one TBTX file for `tombi2 --patch-tex FILE` (port2/shims/gpu.c). tools/data_patch.py runs it when a text
@@ -76,8 +78,9 @@ def is_current(path):
         return False
 
 
-def build(data_dir, out, log=print):
-    """Writes the TBTX of every part that builds; returns the number of rects (0: nothing written)."""
+def build(data_dir, out, log=print, lang=5):
+    """Writes the TBTX of every part that builds (lang: the --lang whose words are drawn, 1-8); returns the number of
+    rects (0: nothing written)."""
     import importlib
     rects = []
     for label, mod, src, read in PARTS:
@@ -85,7 +88,7 @@ def build(data_dir, out, log=print):
             m = importlib.import_module("gfx_es." + mod)
             raw = read(data_dir, src)
             k = m.key(raw)
-            rects += [r + (k,) for r in m.build(raw)]
+            rects += [r + (k,) for r in m.build(raw, lang)]
         except Exception as e:     # Pillow missing, unexpected data...: that redraw is skipped, the port keeps the original
             log("gfx_es: %s skipped (%s)" % (label, e))
     if not rects:
@@ -104,9 +107,9 @@ def build(data_dir, out, log=print):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit("usage: python3 -m gfx_es DATA_DIR OUT.tbtx   (from tools/)")
-    print("%d rects" % build(sys.argv[1], sys.argv[2]))
+    if len(sys.argv) not in (3, 4):
+        sys.exit("usage: python3 -m gfx_es DATA_DIR OUT.tbtx [LANG]   (from tools/)")
+    print("%d rects" % build(sys.argv[1], sys.argv[2], lang=int(sys.argv[3]) if len(sys.argv) == 4 else 5))
 
 # port2/shims/gfx_es.c is the C twin the port runs by itself at --lang 5 (Android, standalone): it must stay
 # byte-identical to build() here, so mirror any change to these modules there (its header has the comparison command).
