@@ -420,7 +420,7 @@ static int port_ws_auto, port_ws_disp_w, port_ws_disp_h;
 /* The 224-line picture (the USA / JP builds, --picture ntsc) is shown with the pixels of a 240-line 4:3 screen and
    fills the height with its 224 lines, so unpadded it is 10:7 and a W x H screen wants 224 * W / H columns: with PAL's
    pads the picture came out wider than the display and left bars above and below (16:9 -> 39, 21:9 -> 101, 32:9 -> 238) */
-static int port_ws_224(void) { return !PORT_VERSION_PAL || port_ntsc; }
+static int port_ws_224(void) { return !PORT_VERSION_PAL50 || port_ntsc; }
 int port_ws_pad_for(int W, int H) {
     if (W <= 0 || H <= 0) return 0;
     double cols = port_ws_224() ? 224.0 * W / H : 320.0 * W * 3.0 / (4.0 * H);
@@ -837,7 +837,7 @@ int port_title_debug, port_title_extra;
 unsigned char port_title_angles[2];
 /* the title font's glyph of an ASCII letter c is c - BASE: PAL 'A' = 33, USA 'A' = 32 (its TITLE_MENU_GLYPHS: NEW = 45
  * 36 54) */
-#define PORT_TITLE_GLYPH_BASE (PORT_VERSION_PAL ? 32 : 33)
+#define PORT_TITLE_GLYPH_BASE (PORT_VERSION_PAL50 ? 32 : 33)   /* (PAL Rev 0: the Rev 1 glyphs) */
 extern int port_launcher_exit;
 static int port_title_quit_index = -1;   /* b69 of the QUIT entry, -1: none */
 /* the title font is ASCII: a letter with a diaeresis (Ä Ö Ü of a label) is its base letter, marked here, and

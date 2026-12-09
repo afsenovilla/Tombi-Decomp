@@ -1,0 +1,1 @@
+updateAreaScroll = 0x80115964; // type:func size:0x15C  PAL x019 0x80115EA8

@@ -255,6 +255,9 @@ extern void *NPC_CHARLES_ANIMS, *PTR_8013ac18, *PTR_8013ac20, *PTR_8013ac24, *PT
 #if defined(VERSION_SCUS_94236)  /* USA: other contents; the retail table at its USA address */
 extern char D_80138A0E[];
 #define DAT_801396ca D_80138A0E
+#elif defined(VERSION_SCES_01331_R0)  /* PAL Rev 0: the PAL pointers are other addresses; the retail table at its Rev 0 address */
+extern char D_8013915E[];
+#define DAT_801396ca D_8013915E
 #else
 static char DAT_801396ca[98] = {
     8, 3, 0, 0x12, 0, 0, -0x7d, 0, 0, 0, 0, 0, 0, 0, 0, 1,

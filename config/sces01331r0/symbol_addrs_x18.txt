@@ -1,0 +1,35 @@
+updateAreaScroll = 0x80115D94; // type:func size:0x2A4  PAL x018 0x801162D8
+linkAreaModelBlock = 0x80116038; // type:func size:0x2C  PAL x018 0x8011657C
+updateAnimBackdropSprite = 0x80116064; // type:func size:0x148  PAL x018 0x801165A8
+updateDriftingCloud = 0x801161AC; // type:func size:0x1B0  PAL x018 0x801166F0
+stepAreaSwitch = 0x8011635C; // type:func size:0x130  PAL x018 0x801168A0
+updateAreaMechanisms = 0x8011648C; // type:func size:0x188  PAL x018 0x801169D0
+juiceManSetAnim = 0x80116614; // type:func size:0x84  PAL x018 0x80116B58
+juiceManJoinFightTalk = 0x80116698; // type:func size:0x370  PAL x018 0x80116BDC
+scriptActorLeaveSceneIfIdle = 0x80116A08; // type:func size:0x30  PAL x000 0x8011465C
+initJuiceManJoinFight = 0x80116A38; // type:func size:0x178  PAL x018 0x80116F7C
+updateJuiceManJoinFight = 0x80116BB0; // type:func size:0xB8  PAL x018 0x801170F4
+spawnNpcSet39 = 0x80116C68; // type:func size:0x22C  PAL x018 0x801171AC
+stubNop801173D8 = 0x80116E94; // type:func size:0x8  PAL x018 0x801173D8 identical
+stubFreeObj801173E0 = 0x80116E9C; // type:func size:0xC  PAL x018 0x801173E0 identical
+updateNpcSet39 = 0x80116EA8; // type:func size:0x98  PAL x018 0x801173EC
+spawnNpcSet38 = 0x80116F40; // type:func size:0x1D8  PAL x018 0x80117484
+updateNpcSet38 = 0x80117118; // type:func size:0xF0  PAL x018 0x8011765C
+witchMizunoSetAnim = 0x80117208; // type:func size:0x84  PAL x018 0x8011774C
+witchMizunoIntroTalk = 0x8011728C; // type:func size:0x468  PAL x018 0x801177D0
+witchMizunoLostCrystalBallsTalk = 0x801176F4; // type:func size:0x374  PAL x018 0x80117C38
+witchMizunoCrystalBallsFoundTalk = 0x80117A68; // type:func size:0x350  PAL x018 0x80117FAC
+witchMizunoBusyTalk = 0x80117DB8; // type:func size:0x290  PAL x018 0x801182FC
+witchMizunoMagicMirrorTalk = 0x80118048; // type:func size:0x6F8  PAL x018 0x8011858C
+witchMizunoKeepMirrorTalk = 0x80118740; // type:func size:0x290  PAL x018 0x80118C84
+witchMizunoSneezeTalk = 0x801189D0; // type:func size:0x2C8  PAL x018 0x80118F14
+witchMizunoCuredTalk = 0x80118C98; // type:func size:0x2F8  PAL x018 0x801191DC
+witchMizunoHuntPigsTalk = 0x80118F90; // type:func size:0x268  PAL x018 0x801194D4
+witchMizunoCandyRecipeTalk = 0x801191F8; // type:func size:0x8FC  PAL x018 0x8011973C
+selectWitchMizunoTalkStep = 0x80119AF4; // type:func size:0x17C  PAL x018 0x8011A038
+initWitchMizuno = 0x80119C70; // type:func size:0x178  PAL x018 0x8011A1B4
+updateWitchMizuno = 0x80119DE8; // type:func size:0x174  PAL x018 0x8011A32C
+// BEGIN jp_globals (tools/jp_globals.py)
+GVARS_USE_ITEM_ID = 0x8009C431; // size:0x1 PAL 0x8009C941
+GCD = 0x8009C7F0; // size:0x400 PAL 0x8009CD00
+// END jp_globals

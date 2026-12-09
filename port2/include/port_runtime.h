@@ -60,6 +60,12 @@ extern unsigned int port_bios[], port_main0_image[], port_main0_bss[], port_x000
 #define PORT_A_SCRIPT_FLAGS 0x8009CDA4u
 #define PORT_A_IS_DEBUG_MODE_ENABLED 0x1F8001B4u
 #endif
+#ifndef PORT_VERSION_REV0
+#define PORT_VERSION_REV0 0
+#endif
+#ifndef PORT_VERSION_PAL50
+#define PORT_VERSION_PAL50 PORT_VERSION_PAL
+#endif
 /* the retail address of a name of the table above ("GAME", "PLAYER", ...; shims/psyq.c), 0 if unknown */
 unsigned int port_addr_of_name(const char *name, int len);
 /* native pointer for a retail RAM / scratchpad address (runtime and debugging aids only; the game never does this) */

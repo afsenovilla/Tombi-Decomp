@@ -9,6 +9,9 @@ extern short D_80134F8A[];
 #elif defined(VERSION_SCUS_94236)  /* USA: the PAL pointers are other addresses; the retail table at its USA address */
 extern short D_801350DE[];
 #define D_80135D8E D_801350DE
+#elif defined(VERSION_SCES_01331_R0)  /* PAL Rev 0: the PAL pointers are other addresses; the retail table at its Rev 0 address */
+extern short D_8013584A[];
+#define D_80135D8E D_8013584A
 #else
 static short D_80135D8E[21] = {
     2, -0x5cb0, -0x7fed, 0x180c, 0x2010, 6, 7, -0x65e0,

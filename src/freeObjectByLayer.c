@@ -134,6 +134,10 @@ const char BUILD_TIME[] asm("D_80010008") = "21:11";
 const char BUILD_DATE[] asm("D_80010000") = "97/12/2";
 
 const char BUILD_TIME[] asm("D_80010008") = "10:25";
+#elif defined(VERSION_SCES_01331_R0)  /* the PAL Rev 0 build stamp */
+const char BUILD_DATE[] asm("D_80010000") = "98/7/31";
+
+const char BUILD_TIME[] asm("D_80010008") = "9:16";
 #else
 const char BUILD_DATE[] asm("D_80010000") = "98/8/26";
 

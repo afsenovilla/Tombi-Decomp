@@ -355,7 +355,10 @@ void port_relocate_overlay(void *dst, int bytes) {
            when the duration is below 0x20 (0x80050000); relocated, the end flag went and the chest of AREA09 ran
            its anim into the pointer words that follow, drawObjectSprite drew 10000 packets from garbage and the
            primitive buffer overran the overlay region (the "(none)" lead of docs/PORT.md) */
-        if (c && (v & 0xFFFFu) == 0) continue;
+        /* PAL Rev 0 (overlays 0x500 lower than Rev 1): a pointer into the overlay's own bytes can be round (AREA04's
+           camera scroll table entry 0x80130000, Rev 1 0x80130500; skipped, cameraEventScrollHandler read the PSX
+           address natively in the Sunny Room); its animation end words are the keep list's (gen2) */
+        if (c && (v & 0xFFFFu) == 0 && !(PORT_VERSION_REV0 && v >= base && v < base + (u32p)bytes)) continue;
         if (xlate) {
             void *nat;
             u32p v0 = v;

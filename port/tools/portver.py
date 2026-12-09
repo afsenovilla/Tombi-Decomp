@@ -22,7 +22,8 @@ import versions as V
 
 VER = V.canon(os.environ.get("PORT_VERSION") or V.REFERENCE)
 PAL = VER == V.REFERENCE
-SUPPORTED = (V.REFERENCE, "scus94236", "slps01144")
+SUPPORTED = (V.REFERENCE, "scus94236", "slps01144", "sces01331r0")
+REV0 = VER == "sces01331r0"          # PAL Rev 0 (July 1998): the PAL layout and languages at other addresses
 if VER not in SUPPORTED:
     sys.exit("portver: PORT_VERSION=%s is not supported by the port yet (supported: %s)" % (VER, ", ".join(SUPPORTED)))
 SERIAL = "SCES_01331" if PAL else V.VERSIONS[VER]["serial"]
@@ -45,16 +46,19 @@ else:
                           "81cbc79f0230aeb4252e058039f47ac95a777f5a", 0x8005B38C),
             # (JP's libraries start with libapi's _bu_init at 0x8005844C: FlushCache comes after the C library there)
             "slps01144": ("SLPS_011.44", V.JP_OVL, V.JP_SHARED, V.JP_SYSOVL,
-                          "07d577698ad31ec1a69b9d7b80a7c3f90b650888", 0x8005844C)}[VER]
+                          "07d577698ad31ec1a69b9d7b80a7c3f90b650888", 0x8005844C),
+            # (Rev 0's libraries start with FlushCache at 0x8005B930, PAL Rev 1 0x8005B934)
+            "sces01331r0": ("EXE/MAIN0.EXE", V.REV0_OVL, V.REV0_SHARED, V.REV0_SYSOVL,
+                            "118459cef9b3747f57b13a498c475ffb8ab512ec", 0x8005B930)}[VER]
     GAME = os.path.join(ROOT, V.VERSIONS[VER]["game"])
     MAIN_EXE = os.path.join(GAME, _VER[0])
-    X000_BIN = os.path.join(GAME, "SYSTEM", "X00.BIN")
+    X000_BIN = os.path.join(GAME, "AREA00", "X000.BIN") if REV0 else os.path.join(GAME, "SYSTEM", "X00.BIN")
     OVL_BASE = _VER[1]
     AREA_OWN = _VER[1] + _VER[2]
     SYSOVL = _VER[3]
     BOOT = _VER[0]
     BOOT_SHA1 = _VER[4]
-    HZ = 60
+    HZ = 50 if REV0 else 60
 OVL_END = 0x80140000                  # the load buffers above the overlay region (both versions)
 MAIN_LOAD = 0x80010000
 AREAS = (1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 16, 17, 18, 19)
@@ -84,8 +88,10 @@ def bins():
     if PAL: return None
     g = os.path.relpath(GAME, ROOT)
     out = {"MAIN0": (os.path.join(g, BOOT), MAIN_LOAD - 0x800),
-           "X000": (os.path.join(g, "SYSTEM", "X00.BIN"), OVL_BASE)}
-    for n in AREAS: out["X%03d" % n] = (os.path.join(g, "SYSTEM", "X%02d.BIN" % n), OVL_BASE)
+           "X000": (os.path.relpath(X000_BIN, ROOT), OVL_BASE)}
+    for n in AREAS:
+        f = os.path.join("AREA%02d" % n, "X%03d.BIN" % n) if REV0 else os.path.join("SYSTEM", "X%02d.BIN" % n)
+        out["X%03d" % n] = (os.path.join(g, f), OVL_BASE)
     for usa, pal in SYSOVL.items(): out[pal.upper()] = (os.path.join(g, "SYSTEM", usa.upper() + ".BIN"), OVL_BASE)
     return out
 
@@ -128,6 +134,9 @@ def version_units():
         for u in us:
             # Psy-Q: the PAL file is library code, or a version-only file in the library part of the boot exe
             lib = bool(plib.get(u.file)) or (p == "MAIN0" and u.addr >= LIB_FROM and u.file not in plib)
+            # main() is the version's own main loop (port_game_main), also when it is PAL's src/main.c (Rev 0): the
+            # PAL build marks that file library because runtime/main0_handwritten.c replaces it there
+            if p == "MAIN0" and u.name == "main": lib = False
             nm = u.name
             # a library function keeps the PAL name the shims define (func_80073AF0_scus94236 = PAL's
             # SsSetAutoKeyOffMode)
@@ -210,6 +219,9 @@ def header_h():
              '#define PORT_VERSION_KEY "%s"' % VER, '#define PORT_VERSION_SERIAL "%s"' % SERIAL.replace("_", "-"),
              "#define PORT_VERSION_PAL %d" % PAL, "#define PORT_VERSION_USA %d" % (VER == "scus94236"),
              "#define PORT_VERSION_JP %d" % (VER == "slps01144"),
+             "#define PORT_VERSION_REV0 %d" % REV0,
+             # a European disc (PAL Rev 1 or Rev 0): 256-line frame, 50 Hz play-time units
+             "#define PORT_VERSION_PAL50 %d" % (PAL or REV0),
              '#define PORT_BOOT_FILE "%s"' % BOOT, '#define PORT_BOOT_SHA1 "%s"' % BOOT_SHA1,
              "#define PORT_DEFAULT_HZ %d" % HZ,
              "#define PORT_MAIN0_LOAD 0x%08Xu" % MAIN_LOAD, "#define PORT_OVL_BASE 0x%08Xu" % OVL_BASE,

@@ -141,6 +141,9 @@ extern int SPR_DATA[];
 #if defined(VERSION_SCUS_94236)  /* USA: the PAL pointers are other addresses; the retail table at its USA address */
 extern char D_8013BC82[];
 #define D_8013C94A D_8013BC82
+#elif defined(VERSION_SCES_01331_R0)  /* PAL Rev 0: the PAL pointers are other addresses; the retail table at its Rev 0 address */
+extern char D_8013C406[];
+#define D_8013C94A D_8013C406
 #else
 static char D_8013C94A[50] = {
     0, 0, -0x24, -0x1b, 0x13, -0x80, 1, 1, 0, 0x10, 0, 0, 1, 1, 0, 0x10,

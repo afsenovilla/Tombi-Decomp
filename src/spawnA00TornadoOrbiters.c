@@ -21,6 +21,9 @@ extern int D_8013A504[];
 #elif defined(VERSION_SLPS_01144)  /* JP: the same */
 extern int D_80138E2C[];
 #define DAT_8013b1bc D_80138E2C
+#elif defined(VERSION_SCES_01331_R0)  /* PAL Rev 0: the PAL pointers are other addresses; the retail table at its Rev 0 address */
+extern int D_8013AC50[];
+#define DAT_8013b1bc D_8013AC50
 #else
 static int DAT_8013b1bc[4] = {
     -2146191672, -2146191664, -2146191656, -2146191648,

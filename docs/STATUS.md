@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **PAL Rev 0 as a version target (the user's request, 2026-12-09: the Steam "Tomba! Special Edition" European image
+  `t_data_e.car` is SCES-01330 Rev 0).** docs/REV0.md. All 26 programs link byte-identical (99.60 % of code in C);
+  the port (`-DPORT_VERSION=rev0`, `build/port2-sces01331r0`, wasm2c `--version sces01331r0`) boots and the 96 debug
+  select rooms play 2400 frames each without a fault, headless, i386; wasm2c frames equal i386. Not yet: the language
+  overlays / improved Spanish / text patches on Rev 0 (main.c turns them off for any non-PAL build), launchers and
+  Android (they refuse Rev 0), CI (needs the `GAME_FILES_URL_REV0` secret), widescreen checks per room. Steam USA
+  image: runs on the USA build as is (docs/USA.md "Steam"). Not run on a device.
 - **Achievements (the user's request, 2026-12-05): engine in, nothing shown yet.** Based on the 32 trophies of
   Tomba! Special Edition; `docs/ACHIEVEMENTS.md` has each condition, its source and confidence, the check against the
   user's save, what is implemented and what was decided. `port2/runtime/achievements.c` detects them and writes

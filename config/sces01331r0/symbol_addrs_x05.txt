@@ -1,0 +1,16 @@
+updateAreaScroll = 0x801159A0; // type:func size:0xFC  PAL x005 0x80115EE4
+updateBackdropSpriteSet = 0x80115A9C; // type:func size:0x1C8  PAL x005 0x80115FE0
+updateA05AnimDecoration = 0x80115C64; // type:func size:0x10C  PAL x005 0x801161A8
+wineMerchantTalk = 0x80115D70; // type:func size:0x3DC  PAL x005 0x801162B4
+mansionKeyHintTalk = 0x8011614C; // type:func size:0x160  PAL x005 0x80116690
+townGuideTalk = 0x801162AC; // type:func size:0x19C  PAL x005 0x801167F0
+noticeBoardTownsfolkTalk = 0x80116448; // type:func size:0x1B8  PAL x005 0x8011698C
+wineKeeperTalk = 0x80116600; // type:func size:0x1B4  PAL x005 0x80116B44
+safeMushroomHintTalk = 0x801167B4; // type:func size:0x180  PAL x005 0x80116CF8
+stepBacoTownNpcTalk = 0x80116934; // type:func size:0x1D8  PAL x005 0x80116E78
+initBacoTownNpc = 0x80116B0C; // type:func size:0x154  PAL x005 0x80117050
+updateBacoTownNpc = 0x80116C60; // type:func size:0xA8  PAL x005 0x801171A4
+spawnNpcSet09 = 0x80116D08; // type:func size:0x3CC  PAL x005 0x8011724C
+stubNop80117618 = 0x801170D4; // type:func size:0x8  PAL x005 0x80117618 identical
+stubFreeObj80117620 = 0x801170DC; // type:func size:0xC  PAL x005 0x80117620 identical
+updateNpcSet09 = 0x801170E8; // type:func size:0x98  PAL x005 0x8011762C

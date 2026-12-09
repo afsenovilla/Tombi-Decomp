@@ -82,6 +82,7 @@ if "--only" in ARGS:  # --only g0over,i0nfo: build just these programs (quick it
     PROGS = {k: v for k, v in PROGS.items() if k in _keep}
 # Another version (--version, tools/versions.py; set by setup_version from main): None = PAL (the reference).
 VER = SERIAL = VEXE = None  # VEXE: the version's boot exe program (first in tools/versions.py)
+PREFIX_OUT = "X00.BIN"  # its linked file (PAL Rev 0: X000.BIN, set by setup_version)
 PREFIX_PROG = "x00"  # the program whose first bytes every area overlay of a version repeats (its `[0x0, bin, xNN_shared]`)
 ALLDEFS = {}         # version: {prog: {name: address}} of the globals the linked C defines (name audit)
 
@@ -90,7 +91,7 @@ def setup_version(ver):
     """--version <ver>: the programs of config/<ver>/<prog>.yaml (tools/versions.py order), output build/<ver>/full.
     Each program is linked from its code segment on (`type: code` start/vram); before it comes the PS-X EXE header
     (header segment, from splat) or, for an area overlay, the X00 prefix: the first bytes of the X00 linked here."""
-    global OUT, PROGS, VER, SERIAL, VEXE
+    global OUT, PROGS, VER, SERIAL, VEXE, PREFIX_OUT
     from versions import VERSIONS
     import units as U
     VER, SERIAL, VEXE = ver, VERSIONS[ver]["serial"], U.version_progs(ver)[0]
@@ -105,6 +106,7 @@ def setup_version(ver):
         PROGS[p] = dict(name=p.upper(), game=game, vram=vram, size=os.path.getsize(f) - start if os.path.exists(f) else 0,
                         header=start, head="asm" if re.search(r"type:\s*header", y) else ("prefix" if start else None),
                         sha1=re.search(r"^sha1:\s*(\w+)", y, re.M).group(1), out=os.path.basename(game))
+    if PREFIX_PROG in PROGS: PREFIX_OUT = PROGS[PREFIX_PROG]["out"]
     if "--only" in ARGS:
         keep = ARGS[ARGS.index("--only") + 1].lower().split(",")
         PROGS = {k: v for k, v in PROGS.items() if k in keep}
@@ -796,7 +798,7 @@ def build_prog(p, units):
         run([BIN + "objcopy", "-O", "binary", "-j", ".data", os.path.join(OUT, "header.o"), os.path.join(OUT, "header.bin")])
         body = open(os.path.join(OUT, "header.bin"), "rb").read() + body
     elif head == "prefix":  # area overlay of a version: the X00 code linked here comes first
-        pre = os.path.join(OUT, PREFIX_PROG.upper() + ".BIN")
+        pre = os.path.join(OUT, PREFIX_OUT)
         if not os.path.exists(pre): sys.exit("%s needs %s linked first (build %s too)" % (P["out"], pre, PREFIX_PROG))
         body = open(pre, "rb").read()[:P["header"]] + body
     out = os.path.join(OUT, P["out"])

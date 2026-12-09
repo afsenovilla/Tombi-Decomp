@@ -36,8 +36,11 @@ extern int port_ntsc;
 #ifndef PORT_VERSION_PAL
 #define PORT_VERSION_PAL 1
 #endif
+#ifndef PORT_VERSION_PAL50
+#define PORT_VERSION_PAL50 PORT_VERSION_PAL
+#endif
 /* the NTSC picture draws the landscape 8 rows up (port/fixes.txt titleLogoDraw), the USA title has no band either */
-#define TB_Y0 (port_ntsc || !PORT_VERSION_PAL ? 0 : 8)
+#define TB_Y0 (port_ntsc || !PORT_VERSION_PAL50 ? 0 : 8)
 #define TB_H 240
 static const double TB_FW = 0.5624, TB_FX = (1 - 0.5624) / 2, TB_FY = 0.0, TB_FH = 1.0;
 

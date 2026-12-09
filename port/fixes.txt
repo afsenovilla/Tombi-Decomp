@@ -1000,6 +1000,8 @@ src/d0spsub3/subScreenDrawPageNumber.c | SUBSCREEN_DRAW_PARAMS.y = 232; | SUBSCR
 # USA (SCUS-94236, PORT_VERSION=usa): the matched main() is the port's main loop (port_game_main); its frame wait spins on
 # the vblank counter, which only port_vblank advances on the PC
 src/main_scus94236.c | while (((Task*)0x1F8001D4)->unk14 < targetFrame) { | while (((Task*)0x1F8001D4)->unk14 < targetFrame) { extern void port_vblank(void); port_vblank();
+# PAL Rev 0 (PORT_VERSION=rev0): the same for PAL's matched main() (src/main.c, which the Rev 1 build replaces by hand)
+src/main.c | while (((Task*)0x1F8001D4)->unk14 < targetFrame) { | while (((Task*)0x1F8001D4)->unk14 < targetFrame) { extern void port_vblank(void); port_vblank();
 # JP (SLPS-01144, PORT_VERSION=jp): the same for its matched main() (src/func_80015D1C_slps01144.c)
 src/func_80015D1C_slps01144.c |         while (SP_1E8 < target); |         while (SP_1E8 < target) { extern void port_vblank(void); port_vblank(); }
 # the JP main() also programs root counter 3 for its vblank (SetRCnt / StartRCnt, which PAL's main does not do): the
@@ -1012,6 +1014,9 @@ src/loopTitleScreen.c | extern unsigned short D_80076E80[]; | extern unsigned sh
 # names its callees): two psx_tomba names for the functions its jal targets are
 src/func_8002FA24_scus94236.c | pushEffectDrawList(o); | { extern void ObjListPush_1F800220(void *); ObjListPush_1F800220(o); }
 src/func_8002FA24_scus94236.c | freeEffectObject(o); | { extern void ObjFree(void *); ObjFree(o); }
+# the PAL Rev 0 message box (0x8002CEF4): the same file with the Rev 0 addresses
+src/func_8002CEF4_sces01331r0.c | pushEffectDrawList(o); | { extern void ObjListPush_1F800220(void *); ObjListPush_1F800220(o); }
+src/func_8002CEF4_sces01331r0.c | freeEffectObject(o); | { extern void ObjFree(void *); ObjFree(o); }
 #
 # =====================================================================================================================
 # USA (SCUS-94236) spellings of the PAL fixes above (docs/PORT_VERSIONS_PLAN.md U3).  `@version usa` limits the fixes

@@ -1,6 +1,7 @@
 // FUNC 8001db38 164 MAIN0
 // MATCHING 8001db38 164
 // VERSION SLPS_01144 slps01144 8001DA50 160
+// VERSION SCES_01331_R0 sces01331r0 8001DB38 164
 #if defined(VERSION_SLPS_01144)
 extern void DecDCTReset(int);
 extern void DecDCToutCallback(void *);
@@ -25,6 +26,31 @@ void func_8001DA50(int pos)
     pos = 0x1c0;
     do {
     } while (!CdRead2(pos));
+}
+#elif defined(VERSION_SCES_01331_R0)
+extern void DecDCTReset(int);
+extern void DecDCToutCallback(void (*)(void));
+extern void CdMix(void *);
+extern void StSetRing(void *, int);
+extern void StSetStream(int, int, int, int, int);
+extern int CdControl(int, void *, void *);
+extern int CdRead2(int);
+extern void mdecSliceCallback(void);
+extern char D_800779F4[], SPRITE_UNPACK_BUFFER[];
+
+/* PAL Rev 0: PAL's calls (the Psy-Q names), with the read mode set after the first call */
+void startMovieStream(int a)
+{
+    int n;
+    DecDCTReset(0);
+    n = 0x1c0;
+    DecDCToutCallback(mdecSliceCallback);
+    CdMix(D_800779F4);
+    StSetRing(SPRITE_UNPACK_BUFFER, 0x20);
+    StSetStream(0, 1, -1, 0, 0);
+    do {
+        while (!CdControl(2, (void *)a, 0)) ;
+    } while (!CdRead2(n));
 }
 #else
 extern void g1(int a);

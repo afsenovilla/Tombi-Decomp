@@ -1,0 +1,38 @@
+# PAL Rev 0 (July 1998; SCES-01331 / SCES-01330, MAIN0.EXE sha1 118459ce), AREA17/X017.BIN. Generated from
+# config/scus94236/x17.yaml with the Rev 0 bounds (docs/REV0.md).
+name: X017.BIN
+sha1: b2e12dc7de6b84a4e1b60c4d72ab4aa1d80535df
+options:
+  basename: x17
+  target_path: game_rev0/fs/AREA17/X017.BIN
+  base_path: ../..
+  platform: psx
+  compiler: PSYQ
+  asm_path: asm/sces01331r0/x17
+  src_path: build/sces01331r0/splat_src/x17
+  build_path: build/sces01331r0
+  asset_path: build/sces01331r0/assets
+  ld_script_path: build/sces01331r0/x17.ld
+  symbol_addrs_path:
+    - config/sces01331r0/symbol_addrs_x17.txt
+  undefined_funcs_auto_path: build/sces01331r0/undefined_funcs_auto.x17.txt
+  undefined_syms_auto_path: build/sces01331r0/undefined_syms_auto.x17.txt
+  find_file_boundaries: False
+  disassemble_all: True
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+  subalign: 4
+  string_encoding: ASCII
+segments:
+  - [0x0, bin, x17_shared]
+  - name: x17
+    type: code
+    start: 0x2DE38
+    vram: 0x80115960
+    align: 4
+    subalign: 4
+    subsegments:
+      - [0x2DE38, c, x17]
+  - [0x34634]

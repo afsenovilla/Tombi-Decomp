@@ -1,0 +1,34 @@
+updateAreaScroll = 0x80115BD8; // type:func size:0x470  PAL x017 0x8011611C
+updatePointsBalloon = 0x80116048; // type:func size:0x394  PAL x000 0x80117CAC
+spawnApAwardNumber = 0x801163DC; // type:func size:0x3F8  PAL x000 0x80118040
+updateBackdropSpriteSet = 0x801167D4; // type:func size:0x4B8  PAL x017 0x80116D18
+a17NpcSetAnimA_ = 0x80116C8C; // type:func size:0x54  PAL x017 0x801171D0
+ironCastleMachineRoomTalk = 0x80116CE0; // type:func size:0x2E8  PAL x017 0x80117224
+waterfallElderHintTalk = 0x80116FC8; // type:func size:0x358  PAL x017 0x8011750C
+waterfallHintNpcWalkScene = 0x80117320; // type:func size:0x188  PAL x017 0x80117864
+pigGateFavorTalk = 0x801174A8; // type:func size:0x298  PAL x017 0x801179EC
+stepWaterfallHintNpcTalk = 0x80117740; // type:func size:0x218  PAL x017 0x80117C84
+initWaterfallHintNpc = 0x80117958; // type:func size:0x178  PAL x017 0x80117E9C
+updateWaterfallHintNpc = 0x80117AD0; // type:func size:0xA8  PAL x017 0x80118014
+a17NpcSetAnimA = 0x80117B78; // type:func size:0x54  PAL x017 0x801171D0
+raftReturnTalk = 0x80117BCC; // type:func size:0x220  PAL x017 0x80118110
+stubNop80118330 = 0x80117DEC; // type:func size:0x8  PAL x017 0x80118330 identical
+chickStepDispatch = 0x80117DF4; // type:func size:0x50  PAL x000 0x8012DE8C
+initRaftReturnNpc = 0x80117E44; // type:func size:0x174  PAL x017 0x80118388
+updateRaftReturnNpc = 0x80117FB8; // type:func size:0xE0  PAL x017 0x801184FC
+stubNop801185DC = 0x80118098; // type:func size:0x8  PAL x017 0x801185DC identical
+a17EntranceEventStep = 0x801180A0; // type:func size:0x290  PAL x017 0x801185E4
+stubFreeObj80118874 = 0x80118330; // type:func size:0xC  PAL x017 0x80118874 identical
+updateA17EntranceEvent = 0x8011833C; // type:func size:0x8C  PAL x017 0x80118880
+spawnNpcSet12 = 0x801183C8; // type:func size:0x224  PAL x017 0x8011890C
+a17ClearPlayerExtB1e = 0x801185EC; // type:func size:0x50  PAL x017 0x80118B30
+stubFreeObj80118B80 = 0x8011863C; // type:func size:0xC  PAL x017 0x80118B80 identical
+updateNpcSet12 = 0x80118648; // type:func size:0xE0  PAL x017 0x80118B8C
+spawnWaterfallElderHintSceneNpcs = 0x80118728; // type:func size:0x234  PAL x017 0x80118C6C
+waterfallElderHintScene = 0x8011895C; // type:func size:0x8A0  PAL x017 0x80118EA0
+stubFreeObj80119740 = 0x801191FC; // type:func size:0xC  PAL x017 0x80119740 identical
+updateWaterfallElderHintSceneObj = 0x80119208; // type:func size:0xC0  PAL x017 0x8011974C
+// BEGIN jp_globals (tools/jp_globals.py)
+GVARS_PLAYER_LANDED = 0x8009C42A; // size:0x1 PAL 0x8009C93A
+GCD = 0x8009C7F0; // size:0x400 PAL 0x8009CD00
+// END jp_globals

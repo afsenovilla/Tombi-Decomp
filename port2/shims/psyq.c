@@ -106,7 +106,7 @@ extern int port_hfr_fps;
 int port_play_time_tick(void)
 {
     static int n;
-    if (port_hz != 60 || !PORT_VERSION_PAL) return 1;      /* (an NTSC version counts 1/60 s natively) */
+    if (port_hz != 60 || !PORT_VERSION_PAL50) return 1;      /* (an NTSC version counts 1/60 s natively) */
     if (++n < 6) return 1;
     n = 0;
     return 0;
@@ -455,7 +455,7 @@ static void tt_place(int n, const short *gap, short *px, short *py, int maxcol) 
         }
     }
 }
-#if !PORT_VERSION_PAL && !PORT_VERSION_JP     /* the USA exe's banner tables (src/spawnEventTitle_scus94236.c) */
+#if PORT_VERSION_USA     /* the USA exe's banner tables (src/spawnEventTitle_scus94236.c) */
 #define D_800804E0 D_800774F8
 #define D_800804EC D_80077508
 #endif

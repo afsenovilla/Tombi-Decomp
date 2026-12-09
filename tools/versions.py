@@ -19,13 +19,18 @@ USA_SHARED = 0x2DE6C  # every USA X<nn>.BIN starts with these bytes of X00.BIN (
 # USA SYSTEM code overlays (SYSTEM/<NAME>.BIN, loaded at USA_OVL) -> the PAL module of tools/sysovl.py they pair with
 USA_SYSOVL = {"dspsub": "d0spsub", "dspsub2": "d0spsub2", "dspsub3": "d0spsub3", "gover": "g0over",
               "info": "i0nfo", "info2": "i0nfo2", "info3": "i0nfo3", "optsub00": "o0ptsub0"}
+# PAL Rev 0 (July 1998, MAIN0.EXE sha1 118459ce; SCES-01331 / SCES-01330, the Steam "Tomba! Special Edition" disc):
+# the PAL Rev 1 layout (EXE/MAIN0..8.EXE, AREAnn/X0nn.BIN, SYSTEM/D0SPSUB.BIN ...) at other addresses. See docs/REV0.md.
+REV0_OVL = 0x800E7B28  # overlay base (jal targets on X000 prologues; Rev 1 0x800E8028)
+REV0_SHARED = 0x2DE38  # every Rev 0 X0nn.BIN starts with these bytes of X000.BIN (Rev 1 0x2DE7C)
+REV0_SYSOVL = {p: p for p in ("d0spsub", "d0spsub2", "d0spsub3", "g0over", "i0nfo", "i0nfo2", "i0nfo3", "o0ptsub0")}
 # JP SYSTEM code overlays (same names as USA, no GOVER on the JP disc), loaded at JP_OVL
 JP_SYSOVL = {p: m for p, m in USA_SYSOVL.items() if p != "gover"}
 
 REFERENCE = "sces01331"
 SERIALS = {"sces01331": "SCES_01331", "slps01144": "SLPS_01144", "slpm80165": "SLPM_80165", "pcpx96084": "PCPX_96084",
-           "beta980203": "BETA_980203", "scus94236": "SCUS_94236"}
-ALIASES = {"pal": "sces01331", "jp": "slps01144", "jpdemo": "slpm80165", "prepre8": "pcpx96084", "beta": "beta980203", "usa": "scus94236"}
+           "beta980203": "BETA_980203", "scus94236": "SCUS_94236", "sces01331r0": "SCES_01331_R0"}
+ALIASES = {"pal": "sces01331", "jp": "slps01144", "jpdemo": "slpm80165", "prepre8": "pcpx96084", "beta": "beta980203", "usa": "scus94236", "rev0": "sces01331r0", "palrev0": "sces01331r0"}
 BETA_OVL = 0x800EDAA8  # overlay base of the 1998-02-03 English preview (jal targets on X00 prologues)
 
 VERSIONS = {
@@ -67,13 +72,24 @@ VERSIONS = {
                       # SYSTEM code overlays: raw blobs at the area overlay base (PAL's at 0x800E8028), see USA_SYSOVL
                       + [(p, ("%s.BIN (SYSTEM)" % p.upper(), "%s.BIN" % p.upper(), USA_OVL, 0)) for p in USA_SYSOVL]),
     },
+    # PAL Rev 0: programs named like USA / JP (main exe = the version key, x00 = X000.BIN, x01.. = X0nn.BIN with the
+    # X000 prefix, the SYSTEM overlays under their PAL names), so the shared tools treat it like the other versions.
+    "sces01331r0": {
+        "game": "game_rev0/fs", "serial": "SCES_01331_R0",
+        "progs": dict([("sces01331r0", ("MAIN0.EXE (Rev 0)", "MAIN0.EXE", 0x80010000, 0)),
+                       ("x00", ("X000.BIN (AREA00, Rev 0)", "X000.BIN", REV0_OVL, 0))]
+                      + [("x%02d" % n, ("X0%02d.BIN (AREA%02d, Rev 0)" % (n, n), "X0%02d.BIN" % n, REV0_OVL, REV0_SHARED))
+                         for n in (1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 16, 17, 18, 19)]
+                      + [(p, ("%s.BIN (SYSTEM, Rev 0)" % p.upper(), "%s.BIN" % p.upper(), REV0_OVL, 0)) for p in REV0_SYSOVL]),
+    },
 }
 
 # PAL program whose src directory holds the shared C of a version program (main exe and X00 -> src/, xNN -> src/x0NN/)
 def pal_prog(ver, prog):
-    if prog in ("slps01144", "slpm80165", "tomba", "beta980203", "scus94236"): return "main0"
+    if prog in ("slps01144", "slpm80165", "tomba", "beta980203", "scus94236", "sces01331r0"): return "main0"
     if ver == "scus94236" and prog in USA_SYSOVL: return USA_SYSOVL[prog]
     if ver == "slps01144" and prog in JP_SYSOVL: return JP_SYSOVL[prog]
+    if ver == "sces01331r0" and prog in REV0_SYSOVL: return prog
     return "x0" + prog[1:]
 
 

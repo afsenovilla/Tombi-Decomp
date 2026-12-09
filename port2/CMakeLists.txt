@@ -98,7 +98,7 @@ endif()
 # usa = SCUS-94236 (needs python3 tools/build_full.py --version usa first, and the USA disc's files in game_usa/fs at
 # build time), jp = SLPS-01144 (build_full.py --version jp, files in game_jp); one binary per version:
 # cmake -S port2 -B build/port2-scus94236 -DPORT_VERSION=usa
-set(PORT_VERSION "" CACHE STRING "game version the port is generated for: empty (PAL SCES-01331), usa (SCUS-94236) or jp (SLPS-01144)")
+set(PORT_VERSION "" CACHE STRING "game version the port is generated for: empty (PAL SCES-01331), usa (SCUS-94236), jp (SLPS-01144) or rev0 (PAL Rev 0)")
 if(PORT_VERSION)
   if(PORT2_GEN_ENV)
     list(APPEND PORT2_GEN_ENV PORT_VERSION=${PORT_VERSION})
@@ -112,8 +112,11 @@ if(PORT_VERSION)
   elseif(_pv STREQUAL "jp" OR _pv STREQUAL "slps01144")
     set(PORT2_FULL_DIR ${ROOT}/build/slps01144/full)
     set(PORT2_FULL_EXE slps01144)
+  elseif(_pv STREQUAL "rev0" OR _pv STREQUAL "sces01331r0")   # PAL Rev 0 (docs/REV0.md), files in game_rev0/fs
+    set(PORT2_FULL_DIR ${ROOT}/build/sces01331r0/full)
+    set(PORT2_FULL_EXE sces01331r0)
   else()
-    message(FATAL_ERROR "PORT_VERSION=${PORT_VERSION}: not supported (empty for PAL, usa or jp)")
+    message(FATAL_ERROR "PORT_VERSION=${PORT_VERSION}: not supported (empty for PAL, usa, jp or rev0)")
   endif()
 else()
   set(PORT2_FULL_DIR ${ROOT}/build/full)

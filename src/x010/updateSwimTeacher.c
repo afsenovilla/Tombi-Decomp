@@ -84,6 +84,9 @@ void func_80126B90(char *o)
 #if defined(VERSION_SCUS_94236)  /* USA: the PAL pointers are other addresses; the retail table at its USA address */
 extern char D_80131C18[];
 #define D_80132894 D_80131C18
+#elif defined(VERSION_SCES_01331_R0)  /* PAL Rev 0: the PAL pointers are other addresses; the retail table at its Rev 0 address */
+extern char D_80132350[];
+#define D_80132894 D_80132350
 #else
 static char D_80132894[40] = {
     -0x44, 0x28, 0x13, -0x80, -0x3c, 0x28, 0x13, -0x80, -0x34, 0x28, 0x13, -0x80, -0x24, 0x28, 0x13, -0x80,
