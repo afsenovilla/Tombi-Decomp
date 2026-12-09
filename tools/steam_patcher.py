@@ -1,62 +1,70 @@
 #!/usr/bin/env python3
-"""Patcher for the Steam "Tomba! Special Edition" (docs/STEAM.md "Patcher"): a separate app, run once, that makes
-Steam's Play button start the native port, with the Steam achievements still unlocking.
+"""Patcher for the Steam "Tomba! Special Edition" (docs/STEAM.md section 7): a separate app, run once. Steam's Play
+button still opens Limited Run's Tomba.exe and its menu; when a game is started from that menu, the native port runs
+in place of Limited Run's emulator, full screen, with the options chosen here, and the achievements it unlocks reach
+Steam.
 
-What it does to the game folder (steamapps/common/Tomba!):
+What it adds to the game folder (steamapps/common/Tomba!); no file of the game is changed:
 
-- Tomba.exe (Limited Run's Carbon Engine) is kept as Tomba_LRG.exe, and Tomba.exe becomes the bridge
-  (port2/steam/tomba_bridge.c): it starts TombiPort/tombi-port.exe (the port's launcher, which adds Steam's own disc
-  images to its library) and passes the achievements the port unlocks to Steam with Limited Run's names. Holding
-  Shift while the game starts opens the original instead.
-- TombiPort/ holds the launcher, its settings, the extracted game data and the port's memory cards.
-- Restore puts Limited Run's Tomba.exe back (TombiPort/ is kept unless asked: it holds the port's saves).
-
-Steam's "Verify integrity of game files" or a game update brings Limited Run's Tomba.exe back: the patcher sees it
-(Tomba_LRG.exe present, Tomba.exe not the bridge) and patching again keeps the new exe as Tomba_LRG.exe. No game
-file is shipped: the payload is the bridge and the launcher (both built from this repository).
+- version.dll (port2/steam/lrg_hook.c): Windows loads it from the game folder for Limited Run's SDL2.dll and it
+  passes every call to the system's version.dll. Inside Tomba.exe it sees the menu start a language's game and runs
+  the port on the same Steam disc image (t_data_u.car for English, t_data_e.car for French, German, Italian,
+  Spanish and Portuguese; Japanese stays Limited Run's). Shift held when the game starts: Limited Run's emulator.
+- TombiPort/: the port's game programs (tombi-pc-usa.exe, tombi-pc-rev0.exe and their SDL2.dll), the improved Spanish
+  translation, the options (steam_hook.ini), the port's memory cards and logs.
+- Restore removes version.dll (TombiPort/ is kept unless asked: it holds the port's saves). A Tomba.exe replaced by
+  the earlier bridge (Tomba_LRG.exe beside it) is put back by both.
 
     steam_patcher.py                     the window
     steam_patcher.py --status [DIR]      the found install(s) and their state, no change
-    steam_patcher.py --patch DIR [--options wide,spanish,gfx,direct,prompts=xbox]   patch (no window)
+    steam_patcher.py --patch DIR [--options wide,spanish,gfx,res=4,prompts=xbox]   patch (no window)
     steam_patcher.py --restore DIR [--remove-port]
-    --payload DIR                        where Tomba.exe (the bridge) and tombi-port.exe are (default: bundled payload/)
+    --payload DIR                        where version.dll and TombiPort/ are (default: bundled payload/)
 """
-import ctypes, json, os, re, shutil, subprocess, sys
+import ctypes, os, re, shutil, subprocess, sys
 
-BRIDGE_MARK = b"TOMBI_STEAM_BRIDGE "          # port2/steam/tomba_bridge.c tombi_bridge_mark
+HOOK = "version.dll"
+HOOK_MARK = b"TOMBI_STEAM_HOOK "              # port2/steam/lrg_hook.c tombi_hook_mark
+BRIDGE_MARK = b"TOMBI_STEAM_BRIDGE "          # the earlier Tomba.exe bridge (removed): undone when found
 ORIGINAL = "Tomba_LRG.exe"
 PORT_DIR = "TombiPort"
+INI = "steam_hook.ini"
+GAMES = ("tombi-pc-usa.exe", "tombi-pc-rev0.exe")
 PACKAGE = 'packageName="Tomba! Special Edition"'
-PROMPTS = ("auto", "playstation", "xbox", "nintendo")   # the launcher's prompts_style (port2/shims/prompts.c)
+PROMPTS = ("auto", "playstation", "xbox", "nintendo")   # port2/shims/prompts.c --prompts
 
 TEXT = {   # English only (the user, 2026-12-09)
     "title": "Tomba! patcher (Steam)",
-    "intro": "Makes Steam's Play button open the Tombi port, with the Steam achievements. Run it once; the game "
-             "still starts from Steam as usual. Hold Shift while it starts to open Limited Run's original instead, "
-             "or Ctrl to open the port's launcher.",
+    "intro": "Steam's Play button still opens Limited Run's menu. When you start the game from it, the native Tombi "
+             "port runs in place of Limited Run's emulator, full screen, with the options below, and its achievements "
+             "reach Steam. No game file is changed. Hold Shift while the game starts to play Limited Run's emulator; "
+             "the Japanese game always does.",
     "folder": "Game folder", "change": "Change…", "patch": "Patch", "repatch": "Patch again",
     "restore": "Restore the original", "removeport": "Also delete the port's folder (TombiPort, with its saves)",
     "none": "Tomba! Special Edition was not found in the Steam libraries. Pick its folder with \"Change…\".",
     "notgame": "This folder is not Tomba! Special Edition's (no gamedef.xml or Tomba.exe).",
-    "st.original": "Not patched: Steam opens Limited Run's version.",
-    "st.patched": "Patched: Steam opens the port (bridge version {0}).",
-    "st.reverted": "Steam put the original Tomba.exe back (file check or update). Patch again.",
+    "st.original": "Not patched: the game plays in Limited Run's emulator.",
+    "st.patched": "Patched: games started from Limited Run's menu play in the port (hook version {0}).",
+    "st.legacy": "An earlier version of this patcher replaced Tomba.exe. Patch again or restore to put it back.",
     "st.broken": "Patched, but {0} is missing. Patch again.",
-    "ok.patch": "Done. Start Tomba! from Steam: the first time, the launcher adds Steam's discs and extracts their data.",
-    "ok.restore": "Restored: Steam opens Limited Run's version again.",
-    "err.busy": "Cannot write {0}: close the game (and the launcher) and try again.",
+    "st.foreign": "There is a version.dll in the game folder that is not this patcher's (another mod?). "
+                  "Remove it first.",
+    "ok.patch": "Done. Start Tomba! from Steam and pick the language in Limited Run's menu as usual.",
+    "ok.restore": "Restored: the game plays in Limited Run's emulator again.",
+    "err.busy": "Cannot write {0}: close the game and try again.",
     "err.perm": "No permission to write in the game folder. Run the patcher as administrator.",
     "err.payload": "Files of the patcher are missing ({0}). Download it again.",
     "err.other": "Error: {0}",
     "pick": "Pick the Tomba! folder (steamapps/common/Tomba!)",
     "options": "Options",
-    "o.wide": "Widescreen (16:9 or your screen's shape)",
-    "o.es": "Improved Spanish translation (on the European disc; the US one is English only)",
-    "o.gfx": "Redrawn graphics in the game's language (European disc)",
-    "o.direct": "Start the game directly from Play, without the launcher window",
+    "o.wide": "Widescreen (your screen's shape)",
+    "o.es": "Improved Spanish translation (Spanish game)",
+    "o.gfx": "Redrawn graphics in the game's language (European languages)",
+    "o.res": "Internal resolution:",
     "o.prompts": "Button icons in the texts:",
     "p.auto": "Auto (from the controller)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
-    "o.note": "The other options (renderer, controls...) are in the launcher: hold Ctrl when the game starts.",
+    "o.note": "Your Limited Run saves and save states stay Limited Run's; the port keeps its own memory cards "
+              "(TombiPort\\saves).",
 }
 
 
@@ -145,29 +153,32 @@ def find_installs():
 
 
 # ---- state
-def bridge_version(path):
-    """The bridge's version number when path is the bridge, else None."""
+def _mark_version(path, mark):
+    """The version number after mark in the file, None when the file lacks it (or is missing)."""
     try:
         with open(path, "rb") as f:
             data = f.read()
     except OSError:
         return None
-    i = data.find(BRIDGE_MARK)
+    i = data.find(mark)
     if i < 0:
         return None
-    m = re.match(rb"(\d+)", data[i + len(BRIDGE_MARK):i + len(BRIDGE_MARK) + 8])
+    m = re.match(rb"(\d+)", data[i + len(mark):i + len(mark) + 8])
     return int(m.group(1)) if m else 0
 
 
 def state(d):
-    """('original' | 'patched' | 'reverted' | 'broken', detail)."""
-    exe, orig = os.path.join(d, "Tomba.exe"), os.path.join(d, ORIGINAL)
-    v = bridge_version(exe)
+    """('original' | 'patched' | 'legacy' | 'broken' | 'foreign', detail)."""
+    if _mark_version(os.path.join(d, "Tomba.exe"), BRIDGE_MARK) is not None:
+        return "legacy", ""
+    hook = os.path.join(d, HOOK)
+    if not os.path.isfile(hook):
+        return "original", ""
+    v = _mark_version(hook, HOOK_MARK)
     if v is None:
-        return ("reverted", "") if os.path.isfile(orig) else ("original", "")
-    for need in (orig, os.path.join(d, PORT_DIR, "tombi-port.exe")):
-        if not os.path.isfile(need):
-            return "broken", os.path.relpath(need, d)
+        return "foreign", ""
+    if not any(os.path.isfile(os.path.join(d, PORT_DIR, g)) for g in GAMES):
+        return "broken", os.path.join(PORT_DIR, GAMES[1])
     return "patched", str(v)
 
 
@@ -204,94 +215,98 @@ def _let_users_write(folder):
                        capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
-def patch(d, payload=None, options=None):
-    payload = payload or payload_dir()
-    bridge, launcher = os.path.join(payload, "Tomba.exe"), os.path.join(payload, "tombi-port.exe")
-    for f in (bridge, launcher):
-        if not os.path.isfile(f):
-            raise PatchError(tr("err.payload", os.path.basename(f)))
-    if bridge_version(bridge) is None:
-        raise PatchError(tr("err.payload", "Tomba.exe"))
-    if not is_game_dir(d):
-        raise PatchError(tr("notgame"))
+def _undo_bridge(d):
+    """The earlier patcher replaced Tomba.exe with a bridge and kept Limited Run's as Tomba_LRG.exe: put it back."""
     exe, orig = os.path.join(d, "Tomba.exe"), os.path.join(d, ORIGINAL)
-    if bridge_version(exe) is None:              # Limited Run's exe (first time, or put back by Steam): keep it
-        _copy(exe, orig)
-    elif not os.path.isfile(orig):
-        raise PatchError(tr("st.broken", ORIGINAL))
-    port = os.path.join(d, PORT_DIR)
-    try:
-        os.makedirs(port, exist_ok=True)
-    except PermissionError as e:
-        raise PatchError(tr("err.perm")) from e
-    _copy(launcher, os.path.join(port, "tombi-port.exe"))
-    aid = app_id(d)
-    if aid:
-        with open(os.path.join(port, "steam_appid.txt"), "w") as f:
-            f.write("%d\n" % aid)
-    set_options(d, **(options or get_options(d)))
-    _let_users_write(port)
-    _copy(bridge, exe)                           # last: until here Steam still opens a working game
-
-
-# ---- options: written into the launcher's settings (TombiPort/tombi-port.json, tools/port_launcher.py)
-SETTINGS = "tombi-port.json"
-
-
-def _settings(d):
-    try:
-        with open(os.path.join(d, PORT_DIR, SETTINGS), encoding="utf-8") as f:
-            s = json.load(f)
-        return s if isinstance(s, dict) else {}
-    except (OSError, ValueError):
-        return {}
-
-
-def get_options(d):
-    """{'wide', 'spanish', 'gfx', 'direct', 'prompts'}: what the launcher's settings say, or the defaults before the first patch."""
-    s = _settings(d)
-    if not s:
-        return {"wide": True, "spanish": True, "gfx": True, "direct": True, "prompts": "auto"}
-    return {"wide": s.get("aspect") not in (None, "tv", "square", "4:3"),
-            "spanish": str(s.get("lang")) == "5" and bool(s.get("patch_on")),
-            "gfx": s.get("gfx_redraws", True) is not False,
-            "direct": bool(s.get("steam_direct")),
-            "prompts": s.get("prompts_style") or "auto"}
-
-
-def set_options(d, wide=True, spanish=False, gfx=True, direct=True, prompts=None):
-    """The options in the launcher's settings (the rest of the file is kept; prompts None: left as it is)."""
-    s = _settings(d)
-    if prompts in PROMPTS:
-        s["prompts_style"] = prompts
-    s["aspect"] = "auto" if wide else "tv"
-    if spanish:
-        s["lang"], s["patch_on"] = 5, True
-        s.pop("patch", None)            # the launcher puts back its bundled improved translation
-    elif str(s.get("lang")) == "5":
-        s["lang"], s["patch_on"] = 0, False
-    s["gfx_redraws"] = bool(gfx)           # the launcher passes --no-gfx-es when off
-    s["steam_direct"] = bool(direct)
-    path = os.path.join(d, PORT_DIR, SETTINGS)
-    try:
-        with open(path + ".new", "w", encoding="utf-8") as f:
-            json.dump(s, f, indent=1)
-        os.replace(path + ".new", path)
-    except PermissionError as e:
-        raise PatchError(tr("err.busy", SETTINGS)) from e
-
-
-def restore(d, remove_port=False):
-    exe, orig = os.path.join(d, "Tomba.exe"), os.path.join(d, ORIGINAL)
-    if bridge_version(exe) is not None:
+    if _mark_version(exe, BRIDGE_MARK) is not None:
         if not os.path.isfile(orig):
             raise PatchError(tr("st.broken", ORIGINAL))
         _copy(orig, exe)
-    if os.path.isfile(orig) and bridge_version(exe) is None:
+    if os.path.isfile(orig) and _mark_version(exe, BRIDGE_MARK) is None:
         try:
             os.remove(orig)
         except OSError:
             pass
+    for f in ("tombi-port.exe", "steam_appid.txt"):   # the bridge's launcher: not used any more
+        try:
+            os.remove(os.path.join(d, PORT_DIR, f))
+        except OSError:
+            pass
+
+
+def patch(d, payload=None, options=None):
+    payload = payload or payload_dir()
+    hook, port_src = os.path.join(payload, HOOK), os.path.join(payload, PORT_DIR)
+    if _mark_version(hook, HOOK_MARK) is None:
+        raise PatchError(tr("err.payload", HOOK))
+    if not any(os.path.isfile(os.path.join(port_src, g)) for g in GAMES):
+        raise PatchError(tr("err.payload", PORT_DIR))
+    if not is_game_dir(d):
+        raise PatchError(tr("notgame"))
+    if state(d)[0] == "foreign":
+        raise PatchError(tr("st.foreign"))
+    options = options or get_options(d)
+    _undo_bridge(d)
+    port = os.path.join(d, PORT_DIR)
+    for root, _dirs, files in os.walk(port_src):
+        dst = os.path.join(port, os.path.relpath(root, port_src))
+        try:
+            os.makedirs(dst, exist_ok=True)
+        except PermissionError as e:
+            raise PatchError(tr("err.perm")) from e
+        for f in files:
+            _copy(os.path.join(root, f), os.path.join(dst, f))
+    set_options(d, **options)
+    _let_users_write(port)
+    _copy(hook, os.path.join(d, HOOK))       # last: until here the game plays as before
+
+
+# ---- options: TombiPort/steam_hook.ini, read by the hook each time a game starts
+def _ini(d):
+    out = {}
+    try:
+        with open(os.path.join(d, PORT_DIR, INI), encoding="utf-8") as f:
+            for line in f:
+                k, _, v = line.partition("=")
+                out[k.strip()] = v.strip()
+    except OSError:
+        pass
+    return out
+
+
+def get_options(d):
+    """{'wide', 'spanish', 'gfx', 'res', 'prompts'}: the ini's, or the defaults before the first patch."""
+    s = _ini(d)
+    res = s.get("internal_res", "4")
+    return {"wide": s.get("aspect", "auto") != "4:3",
+            "spanish": s.get("spanish", "1") != "0",
+            "gfx": s.get("gfx", "1") != "0",
+            "res": int(res) if res in ("1", "2", "3", "4") else 4,
+            "prompts": s.get("prompts") if s.get("prompts") in PROMPTS else "auto"}
+
+
+def set_options(d, wide=True, spanish=True, gfx=True, res=4, prompts=None):
+    path = os.path.join(d, PORT_DIR, INI)
+    text = ("# written by the Steam patcher (tools/steam_patcher.py), read by version.dll (port2/steam/lrg_hook.c)\n"
+            "mode=port\naspect=%s\ninternal_res=%d\nspanish=%d\ngfx=%d\nprompts=%s\n"
+            % ("auto" if wide else "4:3", res if res in (1, 2, 3, 4) else 4, bool(spanish), bool(gfx),
+               prompts if prompts in PROMPTS else "auto"))
+    try:
+        with open(path + ".new", "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(path + ".new", path)
+    except PermissionError as e:
+        raise PatchError(tr("err.busy", INI)) from e
+
+
+def restore(d, remove_port=False):
+    hook = os.path.join(d, HOOK)
+    if _mark_version(hook, HOOK_MARK) is not None:
+        try:
+            os.remove(hook)
+        except PermissionError as e:
+            raise PatchError(tr("err.busy", HOOK) if os.access(d, os.W_OK) else tr("err.perm")) from e
+    _undo_bridge(d)
     if remove_port:
         shutil.rmtree(os.path.join(d, PORT_DIR), ignore_errors=True)
 
@@ -362,9 +377,17 @@ def gui(start_dir=None):
     ot.setFont(of)
     v.addSpacing(4)
     v.addWidget(ot)
-    cw, ces, cgfx, cdir = QCheckBox(tr("o.wide")), QCheckBox(tr("o.es")), QCheckBox(tr("o.gfx")), QCheckBox(tr("o.direct"))
-    for c in (cw, ces, cgfx, cdir):
+    cw, ces, cgfx = QCheckBox(tr("o.wide")), QCheckBox(tr("o.es")), QCheckBox(tr("o.gfx"))
+    for c in (cw, ces, cgfx):
         v.addWidget(c)
+    rrow = QHBoxLayout()
+    rrow.addWidget(QLabel(tr("o.res")))
+    cres = QComboBox()
+    for k in (4, 3, 2, 1):
+        cres.addItem("%dx" % k, k)
+    rrow.addWidget(cres)
+    rrow.addStretch(1)
+    v.addLayout(rrow)
     prow = QHBoxLayout()
     prow.addWidget(QLabel(tr("o.prompts")))
     cprompt = QComboBox()
@@ -401,17 +424,17 @@ def gui(start_dir=None):
         bpatch.setEnabled(ok)
         bpatch.setText(tr("repatch") if st == "patched" else tr("patch"))
         bpatch.setDefault(True)
-        brestore.setEnabled(ok and st in ("patched", "broken", "reverted"))
+        brestore.setEnabled(ok and st in ("patched", "broken", "legacy"))
         remove.setVisible(ok and os.path.isdir(os.path.join(d, PORT_DIR)))
         if ok and not msg:
             o = get_options(d)
             cw.setChecked(o["wide"])
             ces.setChecked(o["spanish"])
             cgfx.setChecked(o["gfx"])
-            cdir.setChecked(o["direct"])
+            cres.setCurrentIndex(max(cres.findData(o["res"]), 0))
             i = cprompt.findData(o["prompts"])
             cprompt.setCurrentIndex(max(i, 0))
-        for c in (cw, ces, cgfx, cdir, cprompt):
+        for c in (cw, ces, cgfx, cres, cprompt):
             c.setEnabled(ok)
 
     def pick():
@@ -425,17 +448,16 @@ def gui(start_dir=None):
         try:
             if action == "patch":
                 patch(d, options={"wide": cw.isChecked(), "spanish": ces.isChecked(), "gfx": cgfx.isChecked(),
-                                  "direct": cdir.isChecked(),
-                                  "prompts": cprompt.currentData()})
+                                  "res": cres.currentData(), "prompts": cprompt.currentData()})
             else:
                 restore(d, remove.isChecked())
         except PatchError as e:
             if str(e) == tr("err.perm") and os.name == "nt" and not is_admin():
                 args = ["--" + action, d] + (["--remove-port"] if action == "restore" and remove.isChecked() else [])
                 if action == "patch":
-                    args += ["--options", ",".join([k for k, c in (("wide", cw), ("spanish", ces), ("gfx", cgfx),
-                                                                    ("direct", cdir))
-                                                    if c.isChecked()] + ["prompts=" + cprompt.currentData()])]
+                    args += ["--options", ",".join([k for k, c in (("wide", cw), ("spanish", ces), ("gfx", cgfx))
+                                                    if c.isChecked()] + ["res=%d" % cres.currentData(),
+                                                                         "prompts=" + cprompt.currentData()])]
                 if relaunch_elevated(args + ["--then-window"]):
                     app.quit()
                     return
@@ -467,10 +489,12 @@ def main(argv=None):
         payload = a[i + 1]
         del a[i:i + 2]
     options = None
-    if "--options" in a:                  # --options wide,spanish,direct (the ones on; the others off)
+    if "--options" in a:                  # --options wide,spanish,gfx,res=4,prompts=xbox (the ones named on)
         i = a.index("--options")
         on = set(a[i + 1].split(",")) if i + 1 < len(a) else set()
-        options = {k: k in on for k in ("wide", "spanish", "gfx", "direct")}
+        options = {k: k in on for k in ("wide", "spanish", "gfx")}
+        res = next((x[4:] for x in on if x.startswith("res=")), "4")
+        options["res"] = int(res) if res in ("1", "2", "3", "4") else 4
         options["prompts"] = next((x[8:] for x in on if x.startswith("prompts=")), None)
         del a[i:i + 2]
     then_window = "--then-window" in a
