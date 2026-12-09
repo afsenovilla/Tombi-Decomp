@@ -314,3 +314,21 @@ Same English script with a light Americanisation / copy-edit pass (compared bank
 For translations: PAL English is enough as the source of every line (1:1 by bank and index); only ~80 lines and the 9
 titles differ if a translation should follow USA wording. Building text for the USA disc needs its own encoder (banks
 inside GAM, USA glyph bitmaps and numbering, NTSC positions).
+
+## Steam "Tomba! Special Edition" (2026-12-09)
+
+The Steam release (Limited Run Games, Carbon Engine emulator) keeps the discs as plain raw images (2352-byte Mode 2
+sectors, ISO9660 at sector 16, no header) under `assets/data/`, named `.car`; `gamedef.xml` maps them:
+
+- `t_data_u.car` (ENG): SCUS-94236, 118981 sectors (149 fewer than the retail dump). `SCUS_942.36` is byte-identical
+  to the retail one (boot sha1 `81cbc79f`), so `tools/game_library.py` / `extract_data.py` take it as the USA disc and
+  the USA port runs it. 153 files differ from retail with the same sizes (every `CLUT*.GAM`, 27 `A*/D*.GAM`,
+  `SYSTEM/A00005/A000131/A00014/A00021/A00023.000`). Checked 2026-12-09 on the i386 USA build, headless, 16:9: the
+  title (one pixel apart) and AREA01 s0 / AREA03 s0 at frame 1800 render the same as with the retail disc. The arm64
+  build and the device were not run with it. The PC launcher's file dialog lists `*.car`.
+- `t_data_e.car` (FRE/ITA/GER/SPA/POR): SCES-01330 **Rev 0** (MAIN0.EXE sha1 `118459ce...`, docs/PORT.md "Rev.0"),
+  209164 sectors; 1028 of its 2287 files differ from the retail Rev 1. The port does not run it yet.
+- `t_data_j.car` (JPN): not the JP disc: `SYSTEM.CNF` boots `SCUS_942.36`, the USA file layout (1085 files), with a
+  different boot file (sha1 `4e6c2154`, 2130 bytes differ from the USA one) and 84 other files changed. Not identified
+  as any known version.
+- `assets/game/t_start_*.stt` are per-language start states of the emulator, not disc data.

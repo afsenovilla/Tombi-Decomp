@@ -2903,7 +2903,7 @@ class App(QMainWindow):
         self.rebuild()
 
     def add_game(self):
-        p = self._open_file(tr("b.addgame"), "Disc image (*.bin *.cue *.iso *.img *.chd *.zip *.7z);;All (*)")
+        p = self._open_file(tr("b.addgame"), "Disc image (*.bin *.cue *.iso *.img *.chd *.car *.zip *.7z);;All (*)")
         if p:
             self.add_image(p)
 
@@ -3868,7 +3868,7 @@ class App(QMainWindow):
     def pick_wings(self, key, disc):
         """A demo disc image of the wings glide: the files WINGS_DISCS[disc] are pulled out of it into .wings/<disc>/
         (an archive is unpacked first, like the game's), after checking the disc's serial."""
-        p = self._open_file(tr("l." + key.replace("_", "")), "Disc image (*.bin *.cue *.iso *.img *.chd *.zip *.7z);;All (*)")
+        p = self._open_file(tr("l." + key.replace("_", "")), "Disc image (*.bin *.cue *.iso *.img *.chd *.car *.zip *.7z);;All (*)")
         if p:
             self.set_edit(key, p)
             self.wings_check(key, disc, extract=True)
