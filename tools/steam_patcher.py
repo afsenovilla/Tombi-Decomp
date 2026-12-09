@@ -73,6 +73,11 @@ TEXT = {
 }
 
 
+def _text(path, n=-1, enc="utf-8"):
+    with open(path, encoding=enc, errors="replace") as f:
+        return f.read(n)
+
+
 def lang():
     try:
         if os.name == "nt":
@@ -122,7 +127,7 @@ def libraries(root):
     """The library folders of a Steam install (steamapps/libraryfolders.vdf "path" entries, and the install itself)."""
     libs = [root]
     try:
-        vdf = open(os.path.join(root, "steamapps", "libraryfolders.vdf"), encoding="utf-8", errors="replace").read()
+        vdf = _text(os.path.join(root, "steamapps", "libraryfolders.vdf"))
         for m in re.finditer(r'"path"\s+"([^"]+)"', vdf):
             libs.append(os.path.normpath(m.group(1).replace("\\\\", "\\")))
     except OSError:
@@ -133,7 +138,7 @@ def libraries(root):
 def is_game_dir(d):
     try:
         return os.path.isfile(os.path.join(d, "Tomba.exe")) and \
-            PACKAGE in open(os.path.join(d, "gamedef.xml"), encoding="utf-8-sig", errors="replace").read(400)
+            PACKAGE in _text(os.path.join(d, "gamedef.xml"), 400, "utf-8-sig")
     except OSError:
         return False
 
@@ -147,7 +152,7 @@ def app_id(d):
             m = re.match(r"appmanifest_(\d+)\.acf$", f)
             if not m:
                 continue
-            txt = open(os.path.join(apps, f), encoding="utf-8", errors="replace").read()
+            txt = _text(os.path.join(apps, f))
             if re.search(r'"installdir"\s+"%s"' % re.escape(name), txt, re.I):
                 return int(m.group(1))
     except OSError:
@@ -170,7 +175,8 @@ def find_installs():
 def bridge_version(path):
     """The bridge's version number when path is the bridge, else None."""
     try:
-        data = open(path, "rb").read()
+        with open(path, "rb") as f:
+            data = f.read()
     except OSError:
         return None
     i = data.find(BRIDGE_MARK)

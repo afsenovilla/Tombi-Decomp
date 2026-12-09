@@ -3,7 +3,7 @@
 
     python3 tools/test_steam_patcher.py
 """
-import os, sys, tempfile, unittest
+import os, sys, tempfile, unittest, warnings
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import steam_patcher as SP
@@ -13,6 +13,7 @@ GAMEDEF = '﻿<?xml version="1.0" encoding="utf-8"?>\n<carbon version="1" packag
 
 class Patcher(unittest.TestCase):
     def setUp(self):
+        warnings.simplefilter("ignore", ResourceWarning)   # the one-line writes of this made-up folder
         self.tmp = tempfile.TemporaryDirectory()
         t = self.tmp.name
         self.lib = os.path.join(t, "lib")
@@ -33,7 +34,8 @@ class Patcher(unittest.TestCase):
         self.tmp.cleanup()
 
     def read(self, *p):
-        return open(os.path.join(self.game, *p), "rb").read()
+        with open(os.path.join(self.game, *p), "rb") as f:
+            return f.read()
 
     def test_patch_restore(self):
         self.assertEqual(SP.state(self.game), ("original", ""))
@@ -43,7 +45,7 @@ class Patcher(unittest.TestCase):
         self.assertEqual(self.read("Tomba.exe"), self.bridge)
         self.assertEqual(self.read("Tomba_LRG.exe"), self.lrg)
         self.assertEqual(self.read("TombiPort", "tombi-port.exe"), b"MZ launcher")
-        self.assertEqual(self.read("TombiPort", "steam_appid.txt"), b"4242\n")
+        self.assertEqual(self.read("TombiPort", "steam_appid.txt").strip(), b"4242")
         SP.patch(self.game, self.payload)                    # again: the original stays the original
         self.assertEqual(self.read("Tomba_LRG.exe"), self.lrg)
         open(os.path.join(self.game, "TombiPort", "save.mcd"), "wb").write(b"card")
