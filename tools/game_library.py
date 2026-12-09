@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract_data as X
 
 PAL_SHA1 = X.MAIN0_SHA1           # EXE/MAIN0.EXE of SCES-01331 / SCES-01330 Rev 1 (the PAL port's build)
-PAL_REV0_SHA1 = X.REV0_SHA1       # the July 1998 Rev 0 of both: other overlays, not supported
+PAL_REV0_SHA1 = X.REV0_SHA1       # the July 1998 Rev 0 of both (the Steam "Tomba! Special Edition" image): its own build
 USA_SHA1 = "81cbc79f0230aeb4252e058039f47ac95a777f5a"     # SCUS_942.36
 JP_SHA1 = "07d577698ad31ec1a69b9d7b80a7c3f90b650888"      # SLPS_011.44
 
@@ -58,20 +58,28 @@ VERSIONS = {
                   save_sub="saves_jp",
                   text_patches=(),
                   art=("SYSTEM/A00012.000", "SYSTEM/A00013.000", "SYSTEM/A00010.GAM", "SYSTEM/A00011.000", "SYSTEM/OPTSUB00.BIN", 0)),
-    PAL_REV0_SHA1: dict(key="pal-rev0", version=None, title="Tombi! (Rev 0)", region="PAL", serials=("SCES-01331", "SCES-01330"),
-                        supported=False, binary="", build_dir="", hz=50, features=frozenset(), text_patches=(),
+    # PAL Rev 0 (July 1998; Steam's t_data_e.car is SCES-01330 Rev 0): the port build of that revision (docs/REV0.md), the
+    # PAL options; its own data folder and card (the library tells it from a Rev 1 disc of the same serial: " Rev 0")
+    PAL_REV0_SHA1: dict(key="pal-rev0", version="rev0", title="Tombi!", region="PAL Rev 0", serials=("SCES-01331", "SCES-01330"),
+                        supported=True, binary="tombi-pc-rev0", build_dir="port2-sces01331r0", hz=50,
+                        features=PAL_FEATURES, save_sub="saves_rev0",
+                        text_patches=("es_mejorada.tombipatch.json",),
                         art=("SYSTEM/A00202.000", "SYSTEM/A00203.000", "SYSTEM/A00200.GAM", "SYSTEM/A00201.000", "SYSTEM/O0PTSUB0.BIN", 8)),
 }
 # the boot menu languages of each PAL disc (SCES-01331: EXE/MAIN0 + MAIN5..8, SCES-01330: MAIN0 + MAIN1..4); the port
 # runs all nine from either disc (they share every game file of their revision)
 DISC_LANGS = {"SCES-01331": "EN ES PT SV DA", "SCES-01330": "EN FR DE IT NL", "SCUS-94236": "EN", "SLPS-01144": "JA"}
+REV0_SUFFIX = " Rev 0"      # the library's serial of a Rev 0 disc ("SCES-01330 Rev 0"): one entry beside a Rev 1 disc
+DISC_LANGS.update({k + REV0_SUFFIX: v for k, v in list(DISC_LANGS.items()) if k.startswith("SCES")})
 # the same as flags (port_launcher.flag_pixmap / LauncherActivity flags: 0 UK, 1 FR, 2 DE, 3 IT, 4 NL, 5 ES, 6 PT, 7 SV,
 # 8 DA, 9 US, 10 JP), drawn beside the serial on the library's cards
 DISC_FLAGS = {"SCES-01331": [0, 5, 6, 7, 8], "SCES-01330": [0, 1, 2, 3, 4], "SCUS-94236": [9], "SLPS-01144": [10]}
+DISC_FLAGS.update({k + REV0_SUFFIX: v for k, v in list(DISC_FLAGS.items()) if k.startswith("SCES")})
 # the languages the port adds to a PAL disc from the other PAL disc's set (the game files of the two discs are the same
 # bytes, only the boot menu's five differ: port runs all nine from either disc, docs/PORT.md "--lang"); drawn after a
 # "+" on the library's cards
 PORT_EXTRA_FLAGS = {"SCES-01331": [1, 2, 3, 4], "SCES-01330": [5, 6, 7, 8]}
+PORT_EXTRA_FLAGS.update({k + REV0_SUFFIX: v for k, v in list(PORT_EXTRA_FLAGS.items())})
 # other Tomba releases a player might add by mistake
 OTHER_DISCS = {"SCUS-94454": "Tomba! 2 (USA)", "SCES-02005": "Tombi! 2 (PAL)", "SLPM-80165": "オレっ！トンバ (Japan, demo)"}
 
@@ -122,6 +130,8 @@ def describe(boot, boot_sha1, main0_sha1=""):
     v = version_of(game)
     if v and serial not in v["serials"]:
         serial = v["serials"][0] if not serial else serial
+    if game == PAL_REV0_SHA1 and serial:
+        serial += REV0_SUFFIX
     name = v["title"] + " (%s)" % v["region"] if v else OTHER_DISCS.get(serial, "")
     return dict(serial=serial, boot=boot, boot_sha1=boot_sha1 or "", game_sha1=game or "", version=v, name=name)
 
@@ -170,6 +180,7 @@ def data_complete(data_dir):
 # players who update); every other game gets data-<serial>/.
 
 def data_name(serial, entries=()):
+    """data/ for the first PAL Rev 1 game, else data-<serial>/ (Rev 0: data-sces01330rev0)."""
     pal = serial in VERSIONS[PAL_SHA1]["serials"]
     if pal and not any(e.get("data") == "data" and e.get("serial") != serial for e in entries):
         return "data"

@@ -92,7 +92,11 @@ static const char *const STRIP[9] = {
     "ABEHJKMNOPRSTUVYa\xe4" "bceijkmnorstuv?y",       /* 7 Swedish */
     "ADEFHIJKL\x01NOPSTU\xc6" "abdefgijklnoprstu",    /* 8 Danish */
 };
+#if PORT_VERSION_REV0   /* PAL Rev 0: the same tables, 0x514 bytes earlier (MAIN4 and MAIN5 0x18 more) */
+static const unsigned UVTAB[9] = { 0x705ee, 0x705ee, 0x705ee, 0x705ee, 0x705d6, 0x705d6, 0x705ee, 0x705ee, 0x705ee };
+#else
 static const unsigned UVTAB[9] = { 0x70b02, 0x70b02, 0x70b02, 0x70b02, 0x70b02, 0x70aea, 0x70b02, 0x70b02, 0x70b02 };
+#endif
 /* The USA disc has one strip, with the same 23 letters in the same cells as PAL's English one, and no other language's
    strip to borrow a Q, a C or an h from; its title font page has only the capitals its own words use (A-E, G-I, L-P,
    R-U, W).  Its entry and question are written with letters both have, and its first entry stays "Pause" */

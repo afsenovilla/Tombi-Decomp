@@ -895,7 +895,7 @@ static void dump(u64 key, int sub, const u16 *words, int ws, int u0, int w, int 
         if (!dump_full_warned++) port_printf("[texpack] --dump-textures: 20000 images, not dumping more\n");
         return;
     }
-    const u8 *game = port_ram_ptr(0x8009C960u);
+    const u8 *game = port_ram_ptr(PORT_A_GAME);
     int area = *(const u16 *)(game + 0x948),
         sect = *(const u16 *)(game + 0x94A);
     char folder[64], name[64], path[1200];

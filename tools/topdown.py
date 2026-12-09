@@ -71,6 +71,18 @@ def u32(d, base, a):
     return struct.unpack_from("<I", d, a - base)[0]
 
 
+# PAL Rev 0 (docs/REV0.md): I0NFO2 loads at 0x800E7B28 and its data tables sit 0x554 bytes below Rev 1's (the
+# addresses above are Rev 1's); told apart by the file's size (Rev 1 137436 bytes, Rev 0 137352)
+I0NFO2_REV0 = (137352, 0x800E7B28, 0x554)
+
+
+def i0nfo2_layout(d):
+    """(load base, shift of the data tables from the Rev 1 addresses) of this I0NFO2.BIN."""
+    if len(d) == I0NFO2_REV0[0]:
+        return I0NFO2_REV0[1], I0NFO2_REV0[2]
+    return I0NFO2_BASE, 0
+
+
 def section_blocks(area, sec):
     """[(record, bytes)] of the load list of AREAnn section `sec` (list index sec + 1)."""
     return A.list_blocks("AR%02d" % area, sec + 1)
@@ -136,21 +148,22 @@ def npc_set(var, d=None):
     behaviour, x, y, subtype, b0c; spawned as L2 type 0x30) and SpawnB (16 B: type, room, -, anim, x, y, subtype,
     b0c; spawned as L3 type 0x1D), both ended by type 0xFF (spawnNpcSet0D.. 0x800FB054..)."""
     d = d or i0nfo2()
+    base, sh = i0nfo2_layout(d)
     pa, pbs = NPC_SETS[var]
     actors, props = [], []
-    p = u32(d, I0NFO2_BASE, pa)
+    p = u32(d, base, pa - sh)
     while True:
-        r = struct.unpack_from("<14h", d, p - I0NFO2_BASE)
+        r = struct.unpack_from("<14h", d, p - base)
         if r[0] == 0xFF:
             break
         actors.append(dict(zip(("type", "room", "frame", "anim", "bx0", "by0", "bx1", "by1", "dlg", "beh", "x", "y",
                                 "sub", "bc"), r)))
         p += 28
     for pb in pbs:
-        q = u32(d, I0NFO2_BASE, int(pb[1:], 16)) if isinstance(pb, str) else pb
+        q = u32(d, base, int(pb[1:], 16) - sh) if isinstance(pb, str) else pb - sh
         lst = []
         while True:
-            r = struct.unpack_from("<8h", d, q - I0NFO2_BASE)
+            r = struct.unpack_from("<8h", d, q - base)
             if r[0] == 0xFF:
                 break
             lst.append(dict(zip(("type", "room", "w4", "anim", "x", "y", "sub", "bc"), r)))
@@ -230,10 +243,11 @@ def trigger_rects(area, d=None):
     if area not in TRIGGER_AREAS:
         return []
     d = d or i0nfo2()
-    p = u32(d, I0NFO2_BASE, TRIGGER_RECT_LISTS + 4 * TRIGGER_AREAS.index(area))
+    base, sh = i0nfo2_layout(d)
+    p = u32(d, base, TRIGGER_RECT_LISTS - sh + 4 * TRIGGER_AREAS.index(area))
     out = []
     while True:
-        r = struct.unpack_from("<4h", d, p - I0NFO2_BASE)
+        r = struct.unpack_from("<4h", d, p - base)
         if r[0] == 0xFF:
             return out
         out.append(r)

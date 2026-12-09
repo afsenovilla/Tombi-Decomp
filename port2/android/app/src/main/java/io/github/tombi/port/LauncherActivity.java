@@ -56,7 +56,6 @@ public class LauncherActivity extends Activity {
     static final String[] PROMPTS = {"auto", "playstation", "xbox", "nintendo", "generic", "thor", "thor-black", "thor-white", "custom"};   // button icons (--prompts); new ones appended: stored indices keep their meaning; custom last (pcSet)
     static final int REQ_DISC = 2, REQ_EXPORT = 3, REQ_SAVE_IMPORT = 4, REQ_SAVE_EXPORT = 5, REQ_TRANSLATION = 6, REQ_WINGS_JP = 7, REQ_WINGS_P9 = 8;
     static final String MAIN0_SHA1 = "bec8dc5f4116f5e497f2337eef8c523ff6dee8fc";   // EXE/MAIN0.EXE of SCES-01331
-    static final String REV0_SHA1 = "118459cef9b3747f57b13a498c475ffb8ab512ec";   // the July 1998 Rev 0 of SCES-01331 / SCES-01330: other overlays, not supported
     static final String TEXT_PATCH = "es_mejorada.tombipatch.json";
 
     SharedPreferences prefs;
@@ -644,7 +643,7 @@ public class LauncherActivity extends Activity {
     Library.Version ver() { Library.Game g = game(); return g == null ? null : g.ver; }
     /** the PAL game (or none yet): every option; another version shows only the options its port has (no languages,
      *  translations, NTSC picture, panel, cut content, debug menu, PAL cheats, save tools) */
-    boolean palGame() { Library.Version v = ver(); return v == null || v.pal(); }
+    boolean palGame() { Library.Version v = ver(); return v == null || v.palFamily(); }
     /** the version's game library is in this APK (libtombi_usa.so is only built when the CI has that disc) */
     boolean libPresent(Library.Version v) {
         if (v == null || v.lib == null) return false;
@@ -658,6 +657,14 @@ public class LauncherActivity extends Activity {
     /** files/patches/<name>, (re)extracted from the APK's assets/patches (the files are small; copying each time keeps
      *  them in step with an updated APK); null without it. */
     File patchAsset(String name) {
+        // the PAL Rev 0 compile of the same file (NAME_rev0.tpatch / .tbtr) beside it: tombi2's Rev 0 build picks it by
+        // itself (shims/tpatch.c, shims/gfx_recipe.c)
+        int dot = name.lastIndexOf('.');
+        if (dot > 0 && (name.endsWith(".tpatch") || name.endsWith(".tbtr")) && !name.contains("_rev0."))
+            copyAsset(name.substring(0, dot) + "_rev0" + name.substring(dot));
+        return copyAsset(name);
+    }
+    File copyAsset(String name) {
         File f = new File(new File(filesDir(), "patches"), name);
         try {
             InputStream in = getAssets().open("patches/" + name);
@@ -1050,9 +1057,9 @@ public class LauncherActivity extends Activity {
             for (String kv : r.substring(3).split(";")) { int e = kv.indexOf('='); if (e > 0) id.put(kv.substring(0, e), kv.substring(e + 1)); }
             String sha = id.get("sha1"), main0 = id.get("main0"), serial = id.get("serial");
             Library.Version v = Library.bySha1(sha);
-            if (serial == null || serial.isEmpty()) serial = v != null && v.pal() ? "SCES-01331" : "?";
+            if (serial == null || serial.isEmpty()) serial = v != null && v.palFamily() ? "SCES-01331" : "?";
+            if (v != null && "rev0".equals(v.key)) serial += Library.REV0_SUFFIX;    // its own entry and folder (sces01330rev0)
             if (v == null) {
-                if (REV0_SHA1.equals(main0)) { fail(getString(R.string.disc_rev0)); return; }
                 fail(getString(R.string.disc_unknown, serial, sha == null ? "?" : sha)); return;
             }
             if (!v.supported()) {   // recognised, no port of it yet (Japan): listed in the library, nothing extracted

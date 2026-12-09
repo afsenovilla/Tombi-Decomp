@@ -810,21 +810,22 @@ void port_vblank(void) {
     }
     {   /* -v: report area / section changes and (every 50 frames) where the player is */
         static int last = -1;
-        int area_sec = *(u16 *)PORT_M0(0x8009C960u) << 16 | *(u16 *)PORT_M0(0x8009C962u);
-        u8 *hp = *(u8 **)(PORT_M0(0x800A6038u) + 0x40);
+        int area_sec = *(u16 *)PORT_M0(PORT_A_GAME) << 16 | *(u16 *)PORT_M0(PORT_A_GAME + 2);
+        u8 *hp = *(u8 **)(PORT_M0(PORT_A_PLAYER) + 0x40);
         int px = port_is_ram_ptr(hp) ? *(s16 *)(hp + 2) : -1;
-        int py = *(s16 *)(PORT_M0(0x800A6038u) + 0x16);
+        int py = *(s16 *)(PORT_M0(PORT_A_PLAYER) + 0x16);
         if (port_verbose && (area_sec != last || port_verbose >= 3 || port_frame % (port_verbose >= 2 ? 10 : 50) == 0))
             port_printf("[port] frame %d: area %d section %d, player at %d,%d%s", port_frame, area_sec >> 16,
                         area_sec & 0xFFFF, px, py, area_sec != last ? " (changed)" : "");
         if (port_verbose >= 3) {   /* -v -v -v: mode.step.state, air state (ac), velY, and the held/bitten object */
-            u8 *player_obj = PORT_M0(0x800A6038u);
+            extern unsigned char D_8009F0EC[];   /* (each release's own address) */
+            u8 *player_obj = PORT_M0(PORT_A_PLAYER);
             u8 *held = *(u8 **)(player_obj + 0xE4);
             port_printf(" %d.%d.%d ac=%d vy=%d g=%x 9e=%d", player_obj[4], player_obj[5], player_obj[6],
                         player_obj[0xAC], *(s16 *)(player_obj + 0x7E),
-                        port_is_ram_ptr(*(u8 **)PORT_M0(0x8009F0ECu))
-                            ? 0x80000000u + (u32)(*(u8 **)PORT_M0(0x8009F0ECu) - (u8 *)port_ram)
-                            : *(u32 *)PORT_M0(0x8009F0ECu),
+                        port_is_ram_ptr(*(u8 **)D_8009F0EC)
+                            ? 0x80000000u + (u32)(*(u8 **)D_8009F0EC - (u8 *)port_ram)
+                            : *(u32 *)D_8009F0EC,
                         player_obj[0x9E]);
             if (player_obj[0xAC] == 2 && port_is_ram_ptr(held)) {
                 u8 *held_pos = *(u8 **)(held + 0x40);
@@ -835,7 +836,7 @@ void port_vblank(void) {
         /* ... and the active category-2 type-2 objects (AREA00: koma pigs): x,y mode.step.state ac */
         if (port_verbose >= 3) {
             /* the layer list (initLayer1DrawList): entries grow downwards from the base */
-            u8 *layer_list = PORT_M0(0x800A6610u);
+            u8 *layer_list = PORT_M0(PORT_A_OBJECT_POOL);   /* (0x800A6610 on PAL) */
             for (int i = 1; i < 64; i++) {
                 u8 *b = *(u8 **)(layer_list - 4 * i);
                 if (!port_is_ram_ptr(b)) break;

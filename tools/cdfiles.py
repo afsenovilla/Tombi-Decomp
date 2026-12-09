@@ -23,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = os.path.join(ROOT, "game", "disc", "Tombi.bin")
 TABLE_OFF = 0x6E6F0          # file offset of entry 0 (header 0x800, load address 0x80010000)
 TABLE_VADDR = 0x80010000 + TABLE_OFF - 0x800
+TABLE_OFF_REV0 = 0x6E1DC     # the same table in the PAL Rev 0 executables (vaddr 0x8007D9DC, docs/REV0.md)
 
 
 def layout_from_image(path):
@@ -111,8 +112,12 @@ def read_exe(path):
 
 
 def table_start(d, known_lbas):
-    """TABLE_OFF, or earlier when valid entries precede it (MAIN5 is linked 0x18 bytes earlier: its table starts at 0x6E6D8)."""
+    """TABLE_OFF (TABLE_OFF_REV0 on PAL Rev 0), or earlier when valid entries precede it (MAIN5 is linked 0x18 bytes earlier: its table starts at 0x6E6D8)."""
     o = TABLE_OFF
+    for c in (TABLE_OFF, TABLE_OFF_REV0):
+        if c + 8 <= len(d) and dec_loc(d[c:c + 4]) in known_lbas and dec_loc(d[c + 8:c + 12]) in known_lbas:
+            o = c
+            break
     while o - 8 >= 0 and dec_loc(d[o - 8:o - 4]) in known_lbas:
         o -= 8
     return o

@@ -59,7 +59,6 @@
     <string name="disc_ok">Obraz płyty zweryfikowany (Tombi! PAL Rev 1: SCES-01331 lub SCES-01330).</string>
     <string name="disc_unverified">Obraz płyty niezweryfikowany: może nie działać.</string>
     <string name="disc_badsha">To NIE jest zgodna płyta (sha1 pliku MAIN0.EXE: %1$s). Port działa z Tombi! PAL Rev 1 (SCES-01331 lub SCES-01330); może nie działać.</string>
-    <string name="disc_rev0">Płyta Tombi! PAL Rev 0 (wersja z lipca 1998). Port wymaga Rev 1 z sierpnia 1998 (SCES-01331 lub SCES-01330): Rev 0 ma inne nakładki i się nie uruchamia.</string>
     <string name="disc_nomain0">W tym obrazie nie znaleziono pliku wykonywalnego gry (SYSTEM.CNF; wybierz plik .bin, .iso lub .chd; przy pliku .cue zaznacz też plik .bin).</string>
     <string name="disc_needbin">Zaznacz plik .bin razem z plikiem .cue.</string>
     <string name="disc_howto">Wybierz obraz własnej płyty Tombi! / Tomba! (.bin, .iso, .chd, .cue razem z jego plikiem .bin albo archiwum .zip / .7z z obrazem): pliki zostaną wypakowane do pamięci aplikacji (około 500 MB, sprawdzane plik po pliku; sam obraz nie jest zachowywany). Aplikacja nie zawiera danych gry.</string>

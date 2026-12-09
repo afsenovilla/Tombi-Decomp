@@ -38,6 +38,8 @@ final class Library {
             this.saveSub = saveSub; this.logoPage = logoPage; this.logoClut = logoClut; this.logoOvl = logoOvl;
         }
         boolean pal() { return "pal".equals(key); }
+        /** a PAL game (Rev 1 or Rev 0): the nine languages, the text patches, the PAL options */
+        boolean palFamily() { return pal() || "rev0".equals(key); }
         boolean supported() { return lib != null; }
     }
     static final Version[] VERSIONS = {
@@ -49,12 +51,21 @@ final class Library {
         // SLPS-01144 (docs/JP.md "Native port"): libtombi_jp.so when the APK was built with the JP disc (game_libs.py)
         new Version("jp", "07d577698ad31ec1a69b9d7b80a7c3f90b650888", "オレっ！トンバ", "オレっ！トンバ", 2, "libtombi_jp.so", "saves_jp",
                     "SYSTEM/A00012.000", "SYSTEM/A00013.000", "SYSTEM/OPTSUB00.BIN"),
+        // SCES-01331 / SCES-01330 Rev 0 (July 1998; Steam's t_data_e.car, docs/REV0.md): libtombi_rev0.so, the PAL options;
+        // its library serial ends in REV0_SUFFIX so it sits beside a Rev 1 disc of the same serial
+        new Version("rev0", "118459cef9b3747f57b13a498c475ffb8ab512ec", "Tombi!", "TOMBI!", 0, "libtombi_rev0.so", "saves_rev0",
+                    "SYSTEM/A00202.000", "SYSTEM/A00203.000", "SYSTEM/O0PTSUB0.BIN"),
     };
-    static final String PAL_REV0_SHA1 = "118459cef9b3747f57b13a498c475ffb8ab512ec";   // July 1998 Rev 0: other overlays
+    static final String PAL_REV0_SHA1 = "118459cef9b3747f57b13a498c475ffb8ab512ec";   // July 1998 Rev 0
+    static final String REV0_SUFFIX = " Rev 0";    // tools/game_library.py REV0_SUFFIX
+    static String baseSerial(String serial) {
+        return serial != null && serial.endsWith(REV0_SUFFIX) ? serial.substring(0, serial.length() - REV0_SUFFIX.length()) : serial;
+    }
 
     /** the disc's languages as flags (LauncherView.drawFlag: 0 UK, 1 FR, 2 DE, 3 IT, 4 NL, 5 ES, 6 PT, 7 SV, 8 DA, 9 US, 10 JP;
      *  tools/game_library.py DISC_FLAGS) */
     static int[] flagsOf(String serial) {
+        serial = baseSerial(serial);
         if ("SCES-01331".equals(serial)) return new int[]{0, 5, 6, 7, 8};
         if ("SCES-01330".equals(serial)) return new int[]{0, 1, 2, 3, 4};
         if ("SCUS-94236".equals(serial)) return new int[]{9};
@@ -64,6 +75,7 @@ final class Library {
     /** the languages the port adds to a PAL disc from the other PAL disc's set (the two discs share every game file;
      *  the port runs all nine from either: tools/game_library.py PORT_EXTRA_FLAGS), drawn after a "+" */
     static int[] extraFlagsOf(String serial) {
+        serial = baseSerial(serial);
         if ("SCES-01331".equals(serial)) return new int[]{1, 2, 3, 4};
         if ("SCES-01330".equals(serial)) return new int[]{5, 6, 7, 8};
         return new int[0];

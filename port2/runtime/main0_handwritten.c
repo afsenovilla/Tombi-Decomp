@@ -671,6 +671,9 @@ void func_8004AE7C(u8 *o) {
     }
 }
 #endif   /* PORT_VERSION_PAL: what follows (the widescreen helpers) is shared */
+#if PORT_VERSION_REV0
+int port_msg_line_extra = 2;   /* (the same look tweak for the Rev 0 message box: port/fixes.txt, func_8002CEF4_sces01331r0.c) */
+#endif
 
 /* --widescreen (port/fixes.txt, callAreaModelLinkHook): the per-area hook picks which 80-unit-wide blocks of the
  * area's background model (all already in RAM) are drawn this frame from the camera X (scratchpad 0x176,

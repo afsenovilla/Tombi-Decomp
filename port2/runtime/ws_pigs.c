@@ -901,7 +901,8 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
         if (m[i] != ((i % 4) ? 0 : 4096)) return;
     if ((int)(u16)port_gte_cfc2(26) != H || (int)((s32)port_gte_cfc2(24) >> 16) != 160 || t[2] != H) return;
     /* the camera's range: CAMERA_SCROLL minX / maxX, and wherever the camera has been in this room */
-    const u8 *cs = (const u8 *)port_ram_ptr(0x800A4550u);
+    extern unsigned char CAMERA_SCROLL[];           /* (each release's own address: PAL 0x800A4550) */
+    const u8 *cs = (const u8 *)CAMERA_SCROLL;
     s16 minx, maxx, miny, maxy;
     memcpy(&minx, cs + 0x2C, 2);
     memcpy(&maxx, cs + 0x2E, 2);

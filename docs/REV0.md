@@ -47,14 +47,47 @@ function (a 32-byte overlay thunk paired with MAIN0's `DecDCTout`, I0NFO2's `top
 ## State (2026-12-09)
 
 - Report 99.60 % of code (3666 of 3684 functions); all 26 programs link byte-identical.
-- Port (i386, headless): boots, title, debug area select; the 96 rooms of tools/psxemu/rooms.py (`DOOR_ROOMS`
-  excepted) load and play 2400 frames without a fault; the pictures match PAL Rev 1 apart from the message box line
-  spacing (Rev 0 keeps the retail 13 px, the PAL port adds 2).
+- Port: every PAL Rev 1 feature runs on Rev 0 (the user: "it has to work 1:1 with v1"). Checked headless on PC,
+  i386, against the PAL Rev 1 build with the same flags (frame dumps compared byte for byte):
+  - the 96 rooms of tools/psxemu/rooms.py (`DOOR_ROOMS` excepted) load and play 2400 frames without a fault, 4:3 and
+    `--widescreen` 16:9: every frame equal to PAL's. The one difference first seen, the stone slab of the North side
+    of the Mansion (AREA04 s0, from Thief's Room 1) missing with a hole behind it, was a port bug, not Rev 0's: the
+    real Rev 0 code in tools/psxemu (`rev0` profile) draws it. `updateStaticDecorModel` calls `f1()` / `f2()`
+    (ObjListPush / ObjCullRegister) with the object left in $a0; gen_port's forward_short_calls reads the callee's
+    address from the `#define f1 ObjListPush_1F800224 /* @80018CF0 */` header lines of the other versions, but read
+    them in the comment-blanked text, so it never matched and the object was not passed (USA had the same bug). Fixed
+    (the address is read in the raw text; an area's own function at an address has that area's arity, not the largest
+    of all areas'). A second one, 16:9 only: in the top-down rooms a balloon that follows its speaker (the Village
+    dock's "Phew, we're finally here") had its tail off the speaker, as port/fixes.txt's `port_ws_topdown_end` hook
+    of drawGameplayScene was gated to `@version pal usa jp beta prepre8` (Rev 0 added);
+  - `--lang 1..8` (the language overlays: lang.c has the Rev 0 file-table offsets), the improved Spanish (`--lang 5
+    --text-patch patches/es_mejorada.tombipatch.json`: title, load screen, Select menus, pause, memory card screen),
+    the testing languages (`patches/pl_test`: pause and Select menus, Status words), the message box line spacing;
+  - the second-screen panel (4 tabs), `--launcher-exit` (pause and title), `--title-debug`, `--debug-menu`, `--hz 60`,
+    `--picture ntsc`, `--achievements`;
+  - `--cut-content` (every item: AREA05 notice board, AREA06 save sign, boatman, letter, berries, bubble, event
+    titles, Funga stage) and the rebuilt towns (`--civ-town 11/16/17` with `--civ-maps/--civ-wfm` built from Rev 0's
+    own data/: the maps come out equal to Rev 1's).
+- Text patches for Rev 0: the Rev 0 build loads `NAME_rev0.tpatch` / `NAME_rev0.tbtr` when it exists next to the
+  requested `.tpatch` / `.tbtr` (or the JSON's compiled twin), so the launchers pass the same names for both revisions.
+  They are `tools/tpatch_build.py data_rev0/ patches/NAME.tombipatch.json -o patches/NAME_rev0.tpatch` (pl_test and
+  hy_test need `--max-literal 32768` / `65536`); the `.tbtr` from the language's pack over Rev 0's files
+  (`tools/gfx_preview/lang_tbtx.py` build, then `tools/tbtx_recipe.py data_rev0 PACK.tbtx -o patches/NAME_rev0.tbtr`).
+  Rebuild them when the JSON changes. The Steam PAL fonts draw the face-button glyphs as letters (A B X Y); `tools/wfm_charmap.json`
+  maps those bitmaps to the PlayStation symbols, so `check_text_patch.py` and the patch compiler read Rev 0's texts.
+- Launchers: the library tells a Rev 0 disc from a Rev 1 one of the same serial (`SCES-01330 Rev 0`), with its own
+  data folder (`data-sces01330rev0`), card folder (`saves_rev0`), rebuilt-town cache (`civ_cache-sces01330rev0`) and
+  binary (`tombi-pc-rev0`, Android `libtombi_rev0.so`). CI builds them from the `GAME_FILES_URL_REV0` secret.
+- `tools/jpdemo_reuse.py` now pairs a version's function with the PAL function of the same name before an identical
+  twin: Rev 0's `spawnSectionObjectsAlt`, `topdownA11SceneryHandler` and `topdownA17ActorInit` were built from their
+  twins' files and lost the port hooks of their own (the towns crashed); 161 pairs of `config/sces01331r0/reuse.txt`
+  moved to their namesakes (all programs still link byte-identical).
+- Runtime code must not read Rev 1 data addresses: `ws_pigs.c` / `ws_trick.c` read `CAMERA_SCROLL` at PAL's
+  0x800A4550 (the 16:9 camera of the Stormy Evil Pig room was off on Rev 0, and on USA); they use the symbol now,
+  as do the `-v` log, the texture dump and the rebuilt towns (`PORT_A_GAME`, `PORT_A_PLAYER`, `PORT_A_OBJECT_POOL`).
 - Debug select address: `GAME` is `0x8009C450` (Rev 1 `0x8009C960`): `--poke 1250:8009C450:AREA:2 --poke
-  1250:8009C452:SECTION:2`.
-- Off on Rev 0 for now, like on USA: the language overlays (`--lang`), the text patches (the improved Spanish), the
-  PAL->NTSC picture, cut content. The Steam image's languages other than English need `--lang`, which reads Rev 1
-  addresses.
+  1250:8009C452:SECTION:2`. MAIN0 data sits 0x514 bytes below Rev 1's, I0NFO2 data 0x554 bytes (tools/topdown.py).
+- Not run on a device (the arm64 code was run headless through the PC wasm2c build, `build/wasm-rev0/tombi2w`).
 - Port fixes it needed: `PORT_VERSION_PAL50` (a 256-line, 50 Hz disc: widescreen column count, title band, backdrop
   rows, play-time ticks), the event-title tables of `port_title_layout` (PAL names, USA ones on USA only), and the
   overlay relocation of round pointers (`0x80130000` is a real pointer into a Rev 0 overlay).

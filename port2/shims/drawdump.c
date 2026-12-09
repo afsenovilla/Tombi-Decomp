@@ -89,7 +89,7 @@ void port_drawdump(const u16 *vram, int tx, int ty, int depth, int cx, int cy, i
     rec_key = fnv(rec_key, pal, pal_count * 2);
     rec_key = fnv(rec_key, tex, w * h * 2);
     if (!seen_add(rec_key)) return;
-    const u8 *game = port_ram_ptr(0x8009C960u);
+    const u8 *game = port_ram_ptr(PORT_A_GAME);
     u16 area = *(const u16 *)(game + 0x948),
         sect = *(const u16 *)(game + 0x94A);
     u32 rec[12] = { 0x31575244u /* "DRW1" */, (u32)area | (u32)sect << 16, (u32)port_frame,

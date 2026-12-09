@@ -125,7 +125,7 @@ enum { L_NOCLIP, L_FLY, L_HP, L_AP, L_LIVES, L_MAXHP, L_ITEM, L_WEAPON, L_EVENT,
        L_WARP, L_OVERLAY, L_SPEED, L_CUT, L_COUNT };
 /* the lines of this build: --cut-content reads PAL addresses and is off in another release's build (main.c), so
    its line (the last) is PAL-only */
-#define N_LINES (PORT_VERSION_PAL ? L_COUNT : L_CUT)
+#define N_LINES (PORT_VERSION_PAL || PORT_VERSION_REV0 ? L_COUNT : L_CUT)
 static const char *onoff(int v) { return v ? "ON" : "OFF"; }
 static void line_text(int i, char *b, int n) {
     extern int port_cut_content;

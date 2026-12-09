@@ -20,7 +20,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # the reference fonts have no 8 px lowercase z, so wfm.py labels its small glyph 'Z' (the 8 px font has two Z bitmaps: the
 # full-height capital aef0ef9a0232 and this x-height one, used in "Pez", "azul", "Benzin"); relabel it by hand
 OVERRIDES = {"8:8:b610f5095df5": "z",   # 8 px lowercase z (azul, Pez)
-             "24:16:fe10decaa8c4": "x"}  # 24 px lowercase x (PhoeniX, BoX, auX): the only x of the title font
+             "24:16:fe10decaa8c4": "x",  # 24 px lowercase x (PhoeniX, BoX, auX): the only x of the title font
+             # the Steam PAL image (Rev 0, docs/STEAM.md section 1) redraws the face-button glyphs of the F/G/I/P/S
+             # dialogue fonts as letters in the same slots: they still stand for the same buttons
+             "16:12:17bf479f2306": "\u2715",   # A (cross)
+             "16:12:718992f682a0": "\u25cb",   # B (circle)
+             "16:12:4e5e03e86b2b": "\u25a1",   # X (square)
+             "16:12:340ba62442be": "\u25b3"}   # Y (triangle)
 
 
 def main():

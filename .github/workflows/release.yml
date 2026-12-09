@@ -160,7 +160,7 @@ jobs:
             echo; echo "### Assets"
             # the games each PC bundle runs (versions.txt of port2-exe: pal, plus usa / jp when GAME_FILES_URL_USA /
             # GAME_FILES_URL_JP were set)
-            games() { G="Tombi! PAL (SCES-01331 / SCES-01330)"; grep -qx usa "art/$1-port/versions.txt" 2>/dev/null && G="$G, Tomba! USA (SCUS-94236)"; grep -qx jp "art/$1-port/versions.txt" 2>/dev/null && G="$G, Ore! Tomba JP (SLPS-01144)"; echo "$G discs"; }
+            games() { G="Tombi! PAL (SCES-01331 / SCES-01330)"; grep -qx usa "art/$1-port/versions.txt" 2>/dev/null && G="$G, Tomba! USA (SCUS-94236)"; grep -qx jp "art/$1-port/versions.txt" 2>/dev/null && G="$G, Ore! Tomba JP (SLPS-01144)"; grep -qx rev0 "art/$1-port/versions.txt" 2>/dev/null && G="$G, Tombi! PAL Rev 0 (the Steam image)"; echo "$G discs"; }
             echo "- \`tombi-port-$VER-windows-x64.exe\`: native port with launcher (Windows): $(games windows)"
             echo "- \`tombi-port-$VER-linux-x64.tar.gz\`: \`tombi-port\` (Linux; the game is i386, see README): $(games linux)"
             echo "- \`tombi-port-$VER-android.apk\`: Android, one APK for 64-bit ARM (arm64-v8a, including 64-bit-only devices such as Snapdragon 8 Gen 3 and newer) and 32-bit ARM (armeabi-v7a). No game data: pick your own PAL disc image (SCES-01331) in the app."

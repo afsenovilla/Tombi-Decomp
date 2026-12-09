@@ -5,12 +5,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 ## Since v0.8.0
 
 - **PAL Rev 0 as a version target (the user's request, 2026-12-09: the Steam "Tomba! Special Edition" European image
-  `t_data_e.car` is SCES-01330 Rev 0).** docs/REV0.md. All 26 programs link byte-identical (99.60 % of code in C);
-  the port (`-DPORT_VERSION=rev0`, `build/port2-sces01331r0`, wasm2c `--version sces01331r0`) boots and the 96 debug
-  select rooms play 2400 frames each without a fault, headless, i386; wasm2c frames equal i386. Not yet: the language
-  overlays / improved Spanish / text patches on Rev 0 (main.c turns them off for any non-PAL build), launchers and
-  Android (they refuse Rev 0), CI (needs the `GAME_FILES_URL_REV0` secret), widescreen checks per room. Steam USA
-  image: runs on the USA build as is (docs/USA.md "Steam"). Not run on a device.
+  `t_data_e.car` is SCES-01330 Rev 0; "it has to work 1:1 with v1").** docs/REV0.md. All 26 programs link
+  byte-identical (99.60 % of code in C). The port (`-DPORT_VERSION=rev0`, `build/port2-sces01331r0`, wasm2c
+  `--version sces01331r0`) has every PAL feature: languages, improved Spanish and testing languages (through
+  `patches/NAME_rev0.tpatch/.tbtr`, picked automatically), widescreen, panel, launcher exit, 60 Hz, NTSC picture,
+  debug menu, achievements, cut content and the rebuilt towns; PC headless frame dumps equal PAL Rev 1's (docs/REV0.md
+  "State" lists what was compared). PC launcher and Android list Rev 0 as its own game ("SCES-01330 Rev 0",
+  `tombi-pc-rev0`, `libtombi_rev0.so`, `saves_rev0`); CI builds them when the `GAME_FILES_URL_REV0` secret exists.
+  Steam USA image: runs on the USA build as is (docs/USA.md "Steam"). The Mansion slab that was missing on Rev 0 (and
+  USA) was a gen_port argument-forwarding bug, fixed (docs/REV0.md "State"). Not run on a device. The `_rev0` patches must
+  be rebuilt when a patch JSON changes.
 - **Android: on-screen touch controls (the user's request, 2026-12-09).** `port2/android/.../TouchPad.java`, Java only
   (no native change): docs/PORT.md "Touch controls". Checked: compiles against SDL 2.30.11's Java, Robolectric renders
   at 2400x1080 and 1920x1080 over a real game frame, with fingers sent through onTouchEvent (held bits 0xc830 as

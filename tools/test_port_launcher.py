@@ -434,6 +434,45 @@ class TestLauncher(unittest.TestCase):
         self.assertEqual([t.d["selected"] for t in self.w.tiles], [False, False, True])
         self.assertIn("60 Hz", self.w.summary.text())
 
+    def test_rev0_game_gets_the_pal_options(self):
+        """PAL Rev 0 (Steam's t_data_e.car, docs/REV0.md): a library entry of its own ("SCES-01330 Rev 0"), its own data
+        folder, binary (tombi-pc-rev0), card folder (saves_rev0) and rebuilt-town cache, and every PAL option (--lang,
+        the text patch, --hz, cut content and towns, the title DEBUG entry)."""
+        import game_library as GL
+        d = os.path.join(self.tmp, "rev0")
+        os.makedirs(d)
+        self.fake_data(d, "data", L.MAIN0_SHA1)
+        self.fake_data(d, "data-sces01330rev0", GL.PAL_REV0_SHA1)
+        games = [dict(serial="SCES-01331", sha1=L.MAIN0_SHA1, image="", data="data"),
+                 dict(serial="SCES-01330 Rev 0", sha1=GL.PAL_REV0_SHA1, image="", data="data-sces01330rev0")]
+        cfg = {"games": games, "game": "SCES-01330 Rev 0", "lang": 5, "patch_on": True, "cut_content": True,
+               "titledebug": True, "debugmenu": True, "areasel": True}
+        with open(os.path.join(d, "tombi-port.json"), "w") as f:
+            json.dump(cfg, f)
+        L.app_dir = lambda: d
+        i18n.set_language("en", save=False)
+        self.w = L.App()
+        self.w.show()
+        self.app.processEvents()
+        a = self.args()
+        self.assertEqual(a[:2], ["--data", os.path.join(d, "data-sces01330rev0")])
+        for flag in ("--lang", "--hz", "--cut-content", "--title-debug", "--debug-menu"):
+            self.assertIn(flag, a)
+        self.assertEqual(a[a.index("--lang") + 1], "5")
+        self.assertEqual(a[a.index("--save-dir") + 1], os.path.join(d, "saves_rev0"))
+        self.assertEqual(L.civ_dir(), os.path.join(d, "civ_cache-sces01330rev0"))
+        exe = self.w.command()[0].replace("\\", "/")
+        self.assertTrue(exe.endswith(("port2-sces01331r0/tombi2", "port2-sces01331r0-win/tombi2.exe", "tombi-pc-rev0",
+                                      "tombi-pc-rev0.exe")), exe)
+        self.assertFalse(self.w.nav["cut"].isHidden())
+        self.assertEqual([t.d["selected"] for t in self.w.tiles], [False, True])
+        self.assertEqual(L.test_lang_suffix(), "_rev0")
+        # back to Rev 1: data/ and the shared town cache, as before
+        self.w.select_game("SCES-01331")
+        self.assertEqual(self.args()[:2], ["--data", os.path.join(d, "data")])
+        self.assertEqual(L.civ_dir(), os.path.join(d, "civ_cache"))
+        self.assertEqual(GL.describe("SCES_013.30", "2" * 40, GL.PAL_REV0_SHA1)["serial"], "SCES-01330 Rev 0")
+
     def test_unsupported_game(self):
         """A recognised version without a port (here JP with its support switched off): a card with its name, but
         Play is off and says why."""

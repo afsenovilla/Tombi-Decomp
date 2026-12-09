@@ -6,6 +6,7 @@ func_800E949C_sces01331r0 = 0x800E949C; // type:func size:0x73C  PAL d0spsub2 0x
 memCardStoreChecksum = 0x800E9BD8; // type:func size:0x40  PAL d0spsub2 0x800EA0D8 identical
 memCardVerifyChecksum = 0x800E9C18; // type:func size:0x48  PAL d0spsub2 0x800EA118 identical
 memCardDrawBackground = 0x800E9C60; // type:func size:0x21C  PAL d0spsub2 0x800EA160
+memCardScreenDraw = 0x800E9E7C; // type:func size:0x5D0  PAL d0spsub2 0x800EA37C
 memCardDrawSlotSelect = 0x800EA44C; // type:func size:0xF8  PAL d0spsub2 0x800EA948
 memCardDrawParts = 0x800EA544; // type:func size:0x164  PAL d0spsub2 0x800EAA40
 memCardDrawCursorTile = 0x800EA6A8; // type:func size:0xEC  PAL d0spsub2 0x800EABA4 identical

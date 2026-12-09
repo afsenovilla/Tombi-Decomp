@@ -27,6 +27,7 @@ spawnSectionClearEffect = 0x80117F88; // type:func size:0x78  PAL x014 0x801184C
 evilPigEffectSubtype6Step = 0x80118000; // type:func size:0x21C  PAL x014 0x80118544
 updateEvilPigEffect = 0x8011821C; // type:func size:0x28C  PAL x014 0x80118760
 drawEvilPigEffectKind20 = 0x801184A8; // type:func size:0x3C4  PAL x014 0x801189EC
+drawEvilPigEffectKind21 = 0x8011886C; // type:func size:0x2C8  PAL x014 0x80118DDC
 rotatingPlatformCrossHubStep = 0x80118B34; // type:func size:0x13C  PAL x014 0x801190D0
 rotatingPlatformCrossArmStep = 0x80118C70; // type:func size:0x138  PAL x014 0x8011920C
 updateRotatingPlatformCross = 0x80118DA8; // type:func size:0x2CC  PAL x014 0x80119344

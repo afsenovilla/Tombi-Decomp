@@ -38,7 +38,7 @@ import game_library as GL
 import disc_archive as DA
 
 MAIN0_SHA1 = "bec8dc5f4116f5e497f2337eef8c523ff6dee8fc"     # EXE/MAIN0.EXE of SCES-01331 / SCES-01330 Rev 1 (August 1998; .github/workflows/report.yml)
-REV0_SHA1 = "118459cef9b3747f57b13a498c475ffb8ab512ec"      # EXE/MAIN0.EXE of SCES-01331 / SCES-01330 Rev 0 (July 1998 build: other overlays, not supported)
+REV0_SHA1 = "118459cef9b3747f57b13a498c475ffb8ab512ec"      # EXE/MAIN0.EXE of SCES-01331 / SCES-01330 Rev 0 (July 1998; Steam's image): tombi-pc-rev0
 # the languages of the disc's boot menu: EXE/MAINn.EXE (tombi2 --lang N, docs/PORT.md "Languages")
 GAME_LANGS = [(0, "English"), (5, "Español"), (1, "Français"), (2, "Deutsch"), (3, "Italiano"), (4, "Nederlands"),
               (6, "Português"), (7, "Svenska"), (8, "Dansk")]   # the nine MAINn.EXE of the PAL disc (1..4 are not in its boot menu)
@@ -74,7 +74,6 @@ i18n.add({
         "s.extracting": "Extrayendo el disco a {0}... {1}% ({2})", "s.dataok": "Datos del juego listos en {0} ({1} archivos): la imagen del disco ya no hace falta.",
         "s.extractfail": "No se pudo extraer el disco: {0}", "s.nodata": "Elige tu imagen del disco: se extrae una vez a la carpeta data/ y el juego ya no la necesita.",
         "s.badsha": "Disco NO compatible: {0} (sha1 de MAIN0.EXE {1}). El port solo funciona con Tombi! PAL Rev 1 (SCES-01331 o SCES-01330, agosto de 1998); puede fallar.",
-        "s.rev0": "Disco Tombi! PAL Rev 0: {0} (build de julio de 1998). El port necesita la Rev 1 de agosto de 1998 (SCES-01331 o SCES-01330): la Rev 0 tiene otros overlays y no arranca.",
         "s.noexe": "No se encuentra EXE/MAIN0.EXE en la imagen: no es un disco de Tombi! PAL.", "s.notiso": "No es una imagen ISO9660: {0}",
         "s.running": "Jugando... (cerrar la ventana del juego termina)", "s.ended": "El juego terminó (código {0}). Registro: {1}",
         "s.nobin": "No se encuentra el binario del port ({0}). Compílalo (docs/PORT.md) o usa el exe distribuido.",
@@ -108,7 +107,6 @@ i18n.add({
         "s.extracting": "Extracting the disc into {0}... {1}% ({2})", "s.dataok": "Game data ready in {0} ({1} files): the disc image is no longer needed.",
         "s.extractfail": "Could not extract the disc: {0}", "s.nodata": "Pick your disc image: it is extracted once into the data/ folder and the game no longer needs it.",
         "s.badsha": "NOT a compatible disc: {0} (MAIN0.EXE sha1 {1}). The port only runs Tombi! PAL Rev 1 (SCES-01331 or SCES-01330, August 1998); it may fail.",
-        "s.rev0": "Tombi! PAL Rev 0 disc: {0} (July 1998 build). The port needs the August 1998 Rev 1 (SCES-01331 or SCES-01330): Rev 0 has other overlays and does not boot.",
         "s.noexe": "EXE/MAIN0.EXE not found in the image: not a Tombi! PAL disc.", "s.notiso": "Not an ISO9660 image: {0}",
         "s.running": "Playing... (closing the game window ends it)", "s.ended": "The game ended (code {0}). Log: {1}",
         "s.nobin": "Port binary not found ({0}). Build it (docs/PORT.md) or use the distributed exe.",
@@ -363,8 +361,10 @@ def art_cache(serial):
 
 def civ_dir():
     """Cache of the rebuilt cut towns (--civ-town / --civ-route): maps/ (tools/civ_rebuild.py) and wfm/
-    (tools/civ_test_data.py), generated from data/ by the launcher; next to data/, never in the repo."""
-    return os.path.join(app_dir(), "civ_cache")
+    (tools/civ_test_data.py), generated from data/ by the launcher; next to data/, never in the repo.  One per data
+    folder: civ_cache/ for data/, civ_cache-<serial>/ for data-<serial>/ (PAL Rev 0)."""
+    d = CURRENT.get("data") or "data"
+    return os.path.join(app_dir(), "civ_cache" + (d[4:] if d.startswith("data-") else ""))
 
 
 CIV_SOURCES = ("civ_rebuild.py", "civ_rebuild_layout.json", "civ_test_data.py", "area000.py", "topdown.py")
@@ -525,10 +525,13 @@ def remove_translation(d=None):
 def test_lang_suffix():
     """What the selected game's version adds to the names of the testing languages' files: "" for the PAL disc, "_usa"
     for the USA one (patches/pl_test_usa.tpatch, made by tools/usa_text.py and tools/gfx_preview/usa_tbtx.py); None for
-    a version that has no testing languages."""
+    a version that has no testing languages; "_rev0" for PAL Rev 0 (its own compile of the same files, other disc bytes)."""
+    key = (GL.version_of(current_sha1()) or {}).get("key")
+    if key == "pal-rev0":
+        return "_rev0"
     if has("lang"):
         return ""
-    return "_usa" if (GL.version_of(current_sha1()) or {}).get("key") == "usa" else None
+    return "_usa" if key == "usa" else None
 
 
 def test_lang(s):
@@ -546,7 +549,7 @@ def test_lang_files(key):
 def test_lang_intro(key):
     """The dubbed audio of the intro movie of a testing language (patches/<name>.intro.wav), None when it has none
     (the dubs were made for the PAL disc's English movie: none on the USA disc)."""
-    if test_lang_suffix():
+    if test_lang_suffix() == "_usa":
         return None
     return bundled_patch(dict((t[0], t[2]) for t in TEST_LANGS)[key] + ".intro.wav")
 
@@ -4123,7 +4126,7 @@ class App(QMainWindow):
                 if archive:
                     img = self.disc_image(picked)
                 info = GL.identify_image(img)
-                if info["game_sha1"] in (MAIN0_SHA1, REV0_SHA1):     # tombi2 --disc (PAL) checks MAIN0.EXE next to the launcher
+                if info["game_sha1"] == MAIN0_SHA1:     # tombi2 --disc (PAL Rev 1) checks MAIN0.EXE next to the launcher
                     extract_main0(img, os.path.join(app_dir(), "MAIN0.EXE"))
             except DA.ArchiveError as ex:
                 self.drop_unpacked(picked)
@@ -4147,8 +4150,6 @@ class App(QMainWindow):
         name = ("%s %s" % (info["serial"] or "?", info["name"])).strip()
         if sha == MAIN0_SHA1:
             msg, lvl = tr("s.ok", name), "ok"
-        elif sha == REV0_SHA1:
-            msg, lvl = tr("s.rev0", name), "bad"
         elif v and v["supported"]:
             msg, lvl = tr("s.ok2", name, info["boot"]), "ok"
         elif v:

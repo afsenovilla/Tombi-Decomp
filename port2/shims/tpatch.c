@@ -239,6 +239,21 @@ int port_tpatch_load(const char *arg) {
         }
         snprintf(path + (arg_len - strlen(json_suffix)), sizeof path - (arg_len - strlen(json_suffix)), ".tpatch");
     }
+#if PORT_VERSION_REV0
+    /* the PAL Rev 0 disc (Steam) has other file bytes: its own compile of the same text, NAME_rev0.tpatch, comes first */
+    {
+        size_t pl = strlen(path);
+        if (pl > 7 && !strcmp(path + pl - 7, ".tpatch") && (pl < 12 || strcmp(path + pl - 12, "_rev0.tpatch"))) {
+            char alt[1200];
+            FILE *t;
+            snprintf(alt, sizeof alt, "%.*s_rev0.tpatch", (int)(pl - 7), path);
+            if ((t = fopen(alt, "rb"))) {
+                fclose(t);
+                snprintf(path, sizeof path, "%s", alt);
+            }
+        }
+    }
+#endif
     if (!(pbuf = slurp(path, &n)) || n < 58 || memcmp(pbuf, "TPCH", 4) || u32(pbuf + 4) != 2) {
         port_printf("[tpatch] %s: %s\n", path,
                     pbuf ? "not a version 2 .tpatch (tools/tpatch_build.py)"
@@ -705,7 +720,7 @@ void port_tpatch_fix_links(void) {
 int port_pause_strip;
 unsigned char *port_pause_quit[2];   /* the 4th Start menu entry and its question (runtime/launcher_exit.c), or 0 */
 unsigned char *port_tpatch_named(const char *path, unsigned *size);
-#if PORT_VERSION_PAL || PORT_VERSION_USA
+#if PORT_VERSION_PAL || PORT_VERSION_USA || PORT_VERSION_REV0
 void port_tpatch_install_pause(void) {
     typedef struct {
         short x, y;
@@ -719,10 +734,15 @@ void port_tpatch_install_pause(void) {
     const unsigned need = 0x6F590;
 #else
     extern Ent D_8008037c[], D_8008039c[], D_800803bc[], D_800803dc[];
+#if PORT_VERSION_REV0     /* PAL Rev 0: the same lists 0x514 bytes lower (the names are Rev 1's, resolved to Rev 0's places) */
+    static const unsigned off[4] = { 0x70668, 0x70688, 0x706A8, 0x706C8 };
+    const unsigned need = 0x706EC;
+#else
     static const unsigned off[4] = { 0x70B7C, 0x70B9C, 0x70BBC, 0x70BDC };       /* file offsets: RAM - 0x8000F800 */
+    const unsigned need = 0x70C00;
+#endif
     Ent *const list[4] = { D_8008037c, D_8008039c, D_800803bc, D_800803dc };
     static const char name[] = "EXE/MAIN0.EXE";
-    const unsigned need = 0x70C00;
 #endif
     unsigned n = 0;
     unsigned char *exe = port_tpatch_named(name, &n);

@@ -67,6 +67,9 @@ static void it_load(void) {
 #if PORT_VERSION_USA
     static const u32 fns[18] = { 0x800ED2D4, 0x800ED2DC, 0x800ED2E4, 0x800ED3EC, 0x800ED4F0, 0x800ED5F8, 0x800ED6FC, 0x800ED800, 0x800ED818,
                                  0x800ED830, 0x800ED8F8, 0x800ED9C0, 0x800ED9E0, 0x800EDAF4, 0x800EDB04, 0x800EDB70, 0x800EDB88, 0x800EDB98 };
+#elif PORT_VERSION_REV0
+    static const u32 fns[18] = { 0x800EDC2C, 0x800EDC34, 0x800EDC3C, 0x800EDD44, 0x800EDE48, 0x800EDF50, 0x800EE054, 0x800EE158, 0x800EE170,
+                                 0x800EE188, 0x800EE250, 0x800EE318, 0x800EE338, 0x800EE44C, 0x800EE45C, 0x800EE4C8, 0x800EE4E0, 0x800EE4F0 };
 #else
     static const u32 fns[18] = { 0x800EE12C, 0x800EE134, 0x800EE13C, 0x800EE244, 0x800EE348, 0x800EE450, 0x800EE554, 0x800EE658, 0x800EE670,
                                  0x800EE688, 0x800EE750, 0x800EE818, 0x800EE838, 0x800EE94C, 0x800EE95C, 0x800EE9C8, 0x800EE9E0, 0x800EE9F0 };
@@ -141,6 +144,11 @@ static const char *it_open_reason(void) {
 #define D0SPSUB3_subScreenCondSection D0SPSUB3_subScreenCondPlayerY__800ED6FC
 #define D0SPSUB3_subScreenCondFlag544 D0SPSUB3_subScreenCondEventFlag__800ED8F8
 #define D0SPSUB3_func_800E8950 D0SPSUB3_func_800E89F8   /* the item use handler (USA DSPSUB3 0x800E7CB0) */
+#elif PORT_VERSION_REV0   /* the same templates at the Rev 0 addresses (syms.ld names them as thunks otherwise) */
+#define D0SPSUB3_subScreenCondPlayerD D0SPSUB3_subScreenCondPlayerH__800EDE48
+#define D0SPSUB3_subScreenCondArea D0SPSUB3_subScreenCondPlayerY__800EDF50
+#define D0SPSUB3_subScreenCondSection D0SPSUB3_subScreenCondPlayerY__800EE054
+#define D0SPSUB3_subScreenCondFlag544 D0SPSUB3_subScreenCondEventFlag__800EE250
 #endif
 extern int D0SPSUB3_subScreenCondFalse(void), D0SPSUB3_subScreenCondTrue(void),
     D0SPSUB3_subScreenCondPlayerH(unsigned char, short), D0SPSUB3_subScreenCondPlayerY(int, short),

@@ -8,7 +8,7 @@ name: Native port (Windows exe)
 # (the image's MAIN0/X000 bytes are compiled into tombi-pc.exe: it is built from the player's own copy, and the exe
 # published here is the one the repository owner built from theirs).  With the GAME_FILES_URL_USA / GAME_FILES_URL_JP
 # secrets the same jobs also build the USA / JP games (tombi-pc-usa[.exe] / tombi-pc-jp[.exe], PORT_VERSION=usa / jp
-# after tools/build_full.py --version usa / jp) and the
+# after tools/build_full.py --version usa / jp; GAME_FILES_URL_REV0: the PAL Rev 0 / Steam game, tombi-pc-rev0[.exe]) and the
 # launcher bundles both (its game library runs the binary of the disc's version); without it they build PAL only.
 on:
   push:
@@ -84,6 +84,7 @@ jobs:
       full: ${{ steps.key.outputs.full }}
       fullusa: ${{ steps.key.outputs.fullusa }}
       fulljp: ${{ steps.key.outputs.fulljp }}
+      fullrev0: ${{ steps.key.outputs.fullrev0 }}
     steps:
       - uses: actions/checkout@v4
       - name: Cache keys
@@ -91,6 +92,7 @@ jobs:
         env:
           HAVE_USA: ${{ secrets.GAME_FILES_URL_USA != '' }}   # (only whether it is set: the built-game cache holds the USA binary or not)
           HAVE_JP: ${{ secrets.GAME_FILES_URL_JP != '' }}     # (the same for the JP binary)
+          HAVE_REV0: ${{ secrets.GAME_FILES_URL_REV0 != '' }} # (and the PAL Rev 0 one)
         run: |
           # full: inputs of tools/build_full.py; fullusa / fulljp: the same for --version usa / jp (build/scus94236/full,
           # build/slps01144/full); game: those plus the port generator/runtime and the toolchain setup, and whether the
@@ -98,7 +100,8 @@ jobs:
           echo "full=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
           echo "fullusa=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/units.py', 'tools/versions.py', 'tools/version_data.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
           echo "fulljp=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/units.py', 'tools/versions.py', 'tools/version_data.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
-          USA=pal; [ "$HAVE_USA" = true ] && USA=pal-usa; [ "$HAVE_JP" = true ] && USA=$USA-jp
+          echo "fullrev0=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/units.py', 'tools/versions.py', 'tools/version_data.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
+          USA=pal; [ "$HAVE_USA" = true ] && USA=pal-usa; [ "$HAVE_JP" = true ] && USA=$USA-jp; [ "$HAVE_REV0" = true ] && USA=$USA-rev0
           echo "game=v2-$USA-${{ env.SDL2_VERSION }}-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/areas.py', 'tools/units.py', 'tools/versions.py', 'tools/version_data.py', 'tools/requirements.txt', 'tools/setup_native.sh', 'port2/**', 'port/**', 'tools/extract_data.py', 'THIRD_PARTY_NOTICES.md') }}" >> "$GITHUB_OUTPUT"
 
   game-win:
@@ -403,6 +406,69 @@ jobs:
           ninja -C build/port2-slps01144-win -j "$(nproc)"
           head -12 build/port2-slps01144-win/gen/report.txt || true
           cp build/port2-slps01144-win/tombi2.exe build/win-bin/tombi-pc-jp.exe
+          ls -l build/win-bin
+
+      # PAL Rev 0 (SCES-01330 / SCES-01331 Rev 0, the Steam image, docs/REV0.md): a second game binary, tombi-pc-rev0.exe, generated from the Rev 0 disc of
+      # the GAME_FILES_URL_REV0 secret (the same rule as PAL: built from the owner's own copy, no game data in the
+      # artifact beyond what the exe is compiled from). Without the secret the PAL game is built alone.
+      - uses: ./.github/actions/disc-cache     # the Rev 0 download stays in the Actions cache
+        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
+        with:
+          urls: ${{ secrets.GAME_FILES_URL_REV0 }}
+          scope: rev0
+
+      - name: Fetch the Rev 0 disc
+        id: rev0
+        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
+        env:
+          GAME_FILES_URL_REV0: ${{ secrets.GAME_FILES_URL_REV0 }}
+        run: |
+          if [ -z "$GAME_FILES_URL_REV0" ]; then
+            echo "::notice::GAME_FILES_URL_REV0 secret not set; the Rev 0 game is skipped."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          URL="$(printf '%s' "$GAME_FILES_URL_REV0" | tr -d '\r\n"'"'"' ')"
+          bash tools/ci_download.sh "$URL" "$RUNNER_TEMP/rev0.dl" 100000000
+          bash tools/disc_unpack.sh "$RUNNER_TEMP/rev0.dl" game_rev0/fs
+          rm -f "$RUNNER_TEMP/rev0.dl" game_rev0/fs.img
+          echo "118459cef9b3747f57b13a498c475ffb8ab512ec  game_rev0/fs/EXE/MAIN0.EXE" | sha1sum -c -
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Rev 0 matching build
+        id: fullrev0
+        if: steps.rev0.outputs.ok == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            build/sces01331r0/full
+            !build/sces01331r0/full/tmp
+          key: fullrev0-${{ needs.plan.outputs.fullrev0 }}
+
+      - name: Rev 0 matching build (the generator's symbols, build/sces01331r0/full)
+        if: steps.rev0.outputs.ok == 'true' && steps.fullrev0.outputs.cache-hit != 'true'
+        run: python3 tools/build_full.py --version rev0 -j "$(nproc)"
+
+      - name: Touch restored Rev 0 matching build
+        if: steps.rev0.outputs.ok == 'true' && steps.fullrev0.outputs.cache-hit == 'true'
+        run: find build/sces01331r0/full -type f -exec touch {} +
+
+      - name: Save Rev 0 matching build
+        if: steps.rev0.outputs.ok == 'true' && steps.fullrev0.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            build/sces01331r0/full
+            !build/sces01331r0/full/tmp
+          key: fullrev0-${{ needs.plan.outputs.fullrev0 }}
+
+      - name: Build tombi-pc-rev0.exe (the Rev 0 game, PORT_VERSION=rev0)
+        if: steps.rev0.outputs.ok == 'true'
+        run: |
+          cmake -S port2 -B build/port2-sces01331r0-win -G Ninja -DPORT_VERSION=rev0 -DCMAKE_TOOLCHAIN_FILE="$PWD/port2/cmake/mingw-i686.cmake" \
+                -DPORT_SDL2_MINGW="$RUNNER_TEMP/sdl/SDL2-${SDL2_VERSION}/i686-w64-mingw32"
+          ninja -C build/port2-sces01331r0-win -j "$(nproc)"
+          head -12 build/port2-sces01331r0-win/gen/report.txt || true
+          cp build/port2-sces01331r0-win/tombi2.exe build/win-bin/tombi-pc-rev0.exe
           ls -l build/win-bin
 
       - name: Save ccache
@@ -743,6 +809,70 @@ jobs:
           build/linux-bin/tombi-pc-jp --headless --test-null
           ls -l build/linux-bin
 
+      # PAL Rev 0 (SCES-01330 / SCES-01331 Rev 0, the Steam image, docs/REV0.md): a second game binary, tombi-pc-rev0, generated from the Rev 0 disc of
+      # the GAME_FILES_URL_REV0 secret (the same rule as PAL: built from the owner's own copy, no game data in the
+      # artifact beyond what the exe is compiled from). Without the secret the PAL game is built alone.
+      - uses: ./.github/actions/disc-cache     # the Rev 0 download stays in the Actions cache
+        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
+        with:
+          urls: ${{ secrets.GAME_FILES_URL_REV0 }}
+          scope: rev0
+
+      - name: Fetch the Rev 0 disc
+        id: rev0
+        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
+        env:
+          GAME_FILES_URL_REV0: ${{ secrets.GAME_FILES_URL_REV0 }}
+        run: |
+          if [ -z "$GAME_FILES_URL_REV0" ]; then
+            echo "::notice::GAME_FILES_URL_REV0 secret not set; the Rev 0 game is skipped."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          URL="$(printf '%s' "$GAME_FILES_URL_REV0" | tr -d '\r\n"'"'"' ')"
+          bash tools/ci_download.sh "$URL" "$RUNNER_TEMP/rev0.dl" 100000000
+          bash tools/disc_unpack.sh "$RUNNER_TEMP/rev0.dl" game_rev0/fs
+          rm -f "$RUNNER_TEMP/rev0.dl" game_rev0/fs.img
+          echo "118459cef9b3747f57b13a498c475ffb8ab512ec  game_rev0/fs/EXE/MAIN0.EXE" | sha1sum -c -
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Rev 0 matching build
+        id: fullrev0
+        if: steps.rev0.outputs.ok == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            build/sces01331r0/full
+            !build/sces01331r0/full/tmp
+          key: fullrev0-${{ needs.plan.outputs.fullrev0 }}
+
+      - name: Rev 0 matching build (the generator's symbols, build/sces01331r0/full)
+        if: steps.rev0.outputs.ok == 'true' && steps.fullrev0.outputs.cache-hit != 'true'
+        run: python3 tools/build_full.py --version rev0 -j "$(nproc)"
+
+      - name: Touch restored Rev 0 matching build
+        if: steps.rev0.outputs.ok == 'true' && steps.fullrev0.outputs.cache-hit == 'true'
+        run: find build/sces01331r0/full -type f -exec touch {} +
+
+      - name: Save Rev 0 matching build
+        if: steps.rev0.outputs.ok == 'true' && steps.fullrev0.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            build/sces01331r0/full
+            !build/sces01331r0/full/tmp
+          key: fullrev0-${{ needs.plan.outputs.fullrev0 }}
+
+      - name: Build tombi-pc-rev0 (the Rev 0 game, PORT_VERSION=rev0)
+        if: steps.rev0.outputs.ok == 'true'
+        run: |
+          cmake -S port2 -B build/port2-sces01331r0 -G Ninja -DPORT_VERSION=rev0
+          ninja -C build/port2-sces01331r0 -j "$(nproc)"
+          head -12 build/port2-sces01331r0/gen/report.txt || true
+          cp build/port2-sces01331r0/tombi2 build/linux-bin/tombi-pc-rev0
+          patchelf --set-rpath '$ORIGIN' build/linux-bin/tombi-pc-rev0
+          build/linux-bin/tombi-pc-rev0 --headless --test-null
+          ls -l build/linux-bin
+
       - name: Save ccache
         if: always() && steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
         uses: actions/cache/save@v4
@@ -794,6 +924,7 @@ jobs:
           build/win-bin/tombi-pc.exe --headless --test-null
           if [ -f build/win-bin/tombi-pc-usa.exe ]; then build/win-bin/tombi-pc-usa.exe --headless --test-null; fi
           if [ -f build/win-bin/tombi-pc-jp.exe ]; then build/win-bin/tombi-pc-jp.exe --headless --test-null; fi
+          if [ -f build/win-bin/tombi-pc-rev0.exe ]; then build/win-bin/tombi-pc-rev0.exe --headless --test-null; fi
           build/win-bin/tombi-pc.exe --headless --frames 200 --disc nonexistent.bin 2>&1 | head -5 || true
           # the data/ path: a manifest with MAIN0 and the PVD blob only (every other read is zeros, logged), and a
           # missing folder (must say so and exit, not crash)
@@ -831,12 +962,12 @@ jobs:
           # the USA / JP games (tombi-pc-usa[.exe], tombi-pc-jp[.exe]) next to the PAL one when the game job built them
           # (GAME_FILES_URL_USA / GAME_FILES_URL_JP set)
           SEP=":"; if [ "$RUNNER_OS" = Windows ]; then SEP=";"; fi
-          USA=(); for f in build/win-bin/tombi-pc-usa.exe build/linux-bin/tombi-pc-usa build/win-bin/tombi-pc-jp.exe build/linux-bin/tombi-pc-jp; do
+          USA=(); for f in build/win-bin/tombi-pc-usa.exe build/linux-bin/tombi-pc-usa build/win-bin/tombi-pc-jp.exe build/linux-bin/tombi-pc-jp build/win-bin/tombi-pc-rev0.exe build/linux-bin/tombi-pc-rev0; do
             if [ -f "$f" ]; then USA+=(--add-binary "$f$SEP."); fi; done
           # the testing languages (Polski, Հայերեն): their text patches and the recipes of their graphics
           # (tools/tbtx_recipe.py; tombi-pc rebuilds the graphics from the disc); the *_usa files are the USA disc's
           pyinstaller --onefile --windowed --name tombi-port --distpath build/exe --workpath build/pyi --specpath . "${USA[@]}" \
-            --add-data "patches/pl_test.tpatch;patches" --add-data "patches/pl_test.tbtr;patches" --add-data "patches/pl_test.intro.wav;patches" --add-data "patches/hy_test.tpatch;patches" --add-data "patches/hy_test.tbtr;patches" --add-data "patches/en_cut_content_usa.tpatch;patches" --add-data "patches/pl_test_usa.tpatch;patches" --add-data "patches/pl_test_usa.tbtr;patches" --add-data "patches/hy_test_usa.tpatch;patches" --add-data "patches/hy_test_usa.tbtr;patches" \
+            --add-data "patches/pl_test.tpatch;patches" --add-data "patches/pl_test.tbtr;patches" --add-data "patches/pl_test.intro.wav;patches" --add-data "patches/hy_test.tpatch;patches" --add-data "patches/hy_test.tbtr;patches" --add-data "patches/pl_test_rev0.tpatch;patches" --add-data "patches/pl_test_rev0.tbtr;patches" --add-data "patches/hy_test_rev0.tpatch;patches" --add-data "patches/hy_test_rev0.tbtr;patches" --add-data "patches/en_cut_content_usa.tpatch;patches" --add-data "patches/pl_test_usa.tpatch;patches" --add-data "patches/pl_test_usa.tbtr;patches" --add-data "patches/hy_test_usa.tpatch;patches" --add-data "patches/hy_test_usa.tbtr;patches" \
             --hidden-import game_library --hidden-import disc_archive \
             --hidden-import i18n --hidden-import port_mods --hidden-import extract_data --hidden-import chd --hidden-import data_patch --hidden-import text_patch --hidden-import text_core --hidden-import text_strings --hidden-import wfm_py --hidden-import title_layout --hidden-import verb_order --hidden-import cdfiles --hidden-import prompt_glyphs --hidden-import gfx_es --hidden-import gfx_es.tryagain --hidden-import gfx_es.cargar_guardar --hidden-import gfx_es.cargando --hidden-import area000 --hidden-import dump_all_textures --hidden-import vram --hidden-import wpp --hidden-import PIL.ImageDraw --hidden-import PIL.ImageFilter --hidden-import PIL.ImageFont --hidden-import civ_rebuild --hidden-import civ_test_data --hidden-import topdown --hidden-import str --hidden-import audio --hidden-import load_lists --hidden-import menu_text --hidden-import memcard_text --hidden-import subscreen_text --hidden-import text_preview --hidden-import numpy --collect-all numpy --paths tools \
             --hidden-import save_import --hidden-import tombi_save --hidden-import tombi_save_editor --hidden-import tombi_save_editor_lang --add-data "tools/save_editor_assets;save_editor_assets" \
@@ -855,6 +986,7 @@ jobs:
           echo pal > dist/windows/versions.txt
           if [ -f build/win-bin/tombi-pc-usa.exe ]; then cp build/win-bin/tombi-pc-usa.exe build/out/; echo usa >> dist/windows/versions.txt; fi
           if [ -f build/win-bin/tombi-pc-jp.exe ]; then cp build/win-bin/tombi-pc-jp.exe build/out/; echo jp >> dist/windows/versions.txt; fi
+          if [ -f build/win-bin/tombi-pc-rev0.exe ]; then cp build/win-bin/tombi-pc-rev0.exe build/out/; echo rev0 >> dist/windows/versions.txt; fi
 
       - uses: actions/upload-artifact@v4
         with:
@@ -910,6 +1042,7 @@ jobs:
           build/linux-bin/tombi-pc --headless --test-null
           if [ -f build/linux-bin/tombi-pc-usa ]; then chmod +x build/linux-bin/tombi-pc-usa; build/linux-bin/tombi-pc-usa --headless --test-null; fi
           if [ -f build/linux-bin/tombi-pc-jp ]; then chmod +x build/linux-bin/tombi-pc-jp; build/linux-bin/tombi-pc-jp --headless --test-null; fi
+          if [ -f build/linux-bin/tombi-pc-rev0 ]; then chmod +x build/linux-bin/tombi-pc-rev0; build/linux-bin/tombi-pc-rev0 --headless --test-null; fi
           # the launcher is Qt (PySide6-Essentials, as on Windows; its xcb platform plugin needs libxcb-cursor0 on the
           # player's system, README); the offscreen tests need EGL / xkbcommon
           sudo apt-get $APT_CACHE install -y libegl1 libxkbcommon0 libfontconfig1
@@ -925,12 +1058,12 @@ jobs:
           # the USA / JP games (tombi-pc-usa[.exe], tombi-pc-jp[.exe]) next to the PAL one when the game job built them
           # (GAME_FILES_URL_USA / GAME_FILES_URL_JP set)
           SEP=":"; if [ "$RUNNER_OS" = Windows ]; then SEP=";"; fi
-          USA=(); for f in build/win-bin/tombi-pc-usa.exe build/linux-bin/tombi-pc-usa build/win-bin/tombi-pc-jp.exe build/linux-bin/tombi-pc-jp; do
+          USA=(); for f in build/win-bin/tombi-pc-usa.exe build/linux-bin/tombi-pc-usa build/win-bin/tombi-pc-jp.exe build/linux-bin/tombi-pc-jp build/win-bin/tombi-pc-rev0.exe build/linux-bin/tombi-pc-rev0; do
             if [ -f "$f" ]; then USA+=(--add-binary "$f$SEP."); fi; done
           # the testing languages (Polski, Հայերեն): their text patches and the recipes of their graphics
           # (tools/tbtx_recipe.py; tombi-pc rebuilds the graphics from the disc); the *_usa files are the USA disc's
           pyinstaller --onefile --windowed --name tombi-port --distpath build/exe --workpath build/pyi --specpath . "${USA[@]}" \
-            --add-data "patches/pl_test.tpatch:patches" --add-data "patches/pl_test.tbtr:patches" --add-data "patches/pl_test.intro.wav:patches" --add-data "patches/hy_test.tpatch:patches" --add-data "patches/hy_test.tbtr:patches" --add-data "patches/en_cut_content_usa.tpatch:patches" --add-data "patches/pl_test_usa.tpatch:patches" --add-data "patches/pl_test_usa.tbtr:patches" --add-data "patches/hy_test_usa.tpatch:patches" --add-data "patches/hy_test_usa.tbtr:patches" \
+            --add-data "patches/pl_test.tpatch:patches" --add-data "patches/pl_test.tbtr:patches" --add-data "patches/pl_test.intro.wav:patches" --add-data "patches/hy_test.tpatch:patches" --add-data "patches/hy_test.tbtr:patches" --add-data "patches/pl_test_rev0.tpatch:patches" --add-data "patches/pl_test_rev0.tbtr:patches" --add-data "patches/hy_test_rev0.tpatch:patches" --add-data "patches/hy_test_rev0.tbtr:patches" --add-data "patches/en_cut_content_usa.tpatch:patches" --add-data "patches/pl_test_usa.tpatch:patches" --add-data "patches/pl_test_usa.tbtr:patches" --add-data "patches/hy_test_usa.tpatch:patches" --add-data "patches/hy_test_usa.tbtr:patches" \
             --hidden-import game_library --hidden-import disc_archive \
             --hidden-import i18n --hidden-import port_mods --hidden-import extract_data --hidden-import chd --hidden-import data_patch --hidden-import text_patch --hidden-import text_core --hidden-import text_strings --hidden-import wfm_py --hidden-import title_layout --hidden-import verb_order --hidden-import cdfiles --hidden-import prompt_glyphs --hidden-import gfx_es --hidden-import gfx_es.tryagain --hidden-import gfx_es.cargar_guardar --hidden-import gfx_es.cargando --hidden-import area000 --hidden-import dump_all_textures --hidden-import vram --hidden-import wpp --hidden-import PIL.ImageDraw --hidden-import PIL.ImageFilter --hidden-import PIL.ImageFont --hidden-import civ_rebuild --hidden-import civ_test_data --hidden-import topdown --hidden-import str --hidden-import audio --hidden-import load_lists --hidden-import menu_text --hidden-import memcard_text --hidden-import subscreen_text --hidden-import text_preview --hidden-import numpy --collect-all numpy --paths tools \
             --hidden-import save_import --hidden-import tombi_save --hidden-import tombi_save_editor --hidden-import tombi_save_editor_lang --add-data "tools/save_editor_assets:save_editor_assets" \
@@ -947,6 +1080,7 @@ jobs:
           echo pal > dist/linux/versions.txt          # which games the bundle runs (release.yml reads it for the notes)
           if [ -f build/linux-bin/tombi-pc-usa ]; then echo usa >> dist/linux/versions.txt; fi
           if [ -f build/linux-bin/tombi-pc-jp ]; then echo jp >> dist/linux/versions.txt; fi
+          if [ -f build/linux-bin/tombi-pc-rev0 ]; then echo rev0 >> dist/linux/versions.txt; fi
 
       - uses: actions/upload-artifact@v4
         with:

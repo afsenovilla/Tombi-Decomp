@@ -736,7 +736,7 @@ static short port_civ_tpos[6];
 short port_civ_teller_talk(void *o, void *pos) {
     extern void *port_ram_ptr(unsigned);
     extern void *showMessageBoxDirect(int, int, void *);
-    unsigned ap = *(unsigned *)port_ram_ptr(0x8009C96Cu);
+    unsigned ap = *(unsigned *)port_ram_ptr(PORT_A_GAME + 0xC);
     memcpy(port_civ_tpos, pos, sizeof port_civ_tpos);
     port_civ_tn = 0;
     port_civ_ti = 0;
@@ -755,7 +755,7 @@ int port_civ_teller_next(void *o) {
     extern void *port_ram_ptr(unsigned);
     extern void *showMessageBoxDirect(int, int, void *);
     extern void setEventComplete(int, int);
-    unsigned char *ev = (unsigned char *)port_ram_ptr(0x8009CDA4u + 89);
+    unsigned char *ev = (unsigned char *)port_ram_ptr(PORT_A_SCRIPT_FLAGS + 89);
     if (port_civ_ti >= port_civ_tn) {
         if (port_civ_tn && port_civ_tev == 2 && *ev != 0xFF) setEventComplete(89, 0);
         port_civ_tn = port_civ_ti = 0;
@@ -769,7 +769,7 @@ void port_civ_wfm_swap(void) {
     /* --civ-wfm FILE (AREA11's bank) or DIR (DIR/civ_MFNTnn0<L>.WFM of the current town and --lang) */
     extern void *port_ram_ptr(unsigned);
     static int warea = -1;
-    int area = *(unsigned short *)port_ram_ptr(0x8009C960u);
+    int area = *(unsigned short *)port_ram_ptr(PORT_A_GAME);
     char path[1024];
     struct stat st;
     if (!port_civ_test || !port_civ_wfm_path) return;
@@ -814,14 +814,14 @@ void port_civ_wfm_swap(void) {
 }
 static int port_civ_cur_area(void) {
     extern void *port_ram_ptr(unsigned);
-    return *(unsigned short *)port_ram_ptr(0x8009C960u);
+    return *(unsigned short *)port_ram_ptr(PORT_A_GAME);
 }
 /* which cut town is being tested: AREA11, AREA16 or AREA17 s0, all with the AREA08 s0 stand-in list (--civ-town N
    opens the debug area select on it) */
 int port_civ_on(int area, int sec) {
     /* area: GAME.selectedArea (the load list index may add AREA_VARIANT: re-read it) */
     extern void *port_ram_ptr(unsigned);
-    area = *(unsigned short *)port_ram_ptr(0x8009C960u);
+    area = *(unsigned short *)port_ram_ptr(PORT_A_GAME);
     return port_civ_test && sec == 0 && (area == 11 || area == 16 || area == 17);
 }
 /* --civ-maps DIR: DIR/AREAnn/map8E.bin and map8F.tim (tools/civ_rebuild.py) replace APD_DATA[14] / [15] */
@@ -1060,10 +1060,10 @@ void port_civ_maps(void) {
     extern void *port_ram_ptr(unsigned);
     char path[1024];
     void *e, *t;
-    int area = *(unsigned short *)port_ram_ptr(0x8009C960u);
+    int area = *(unsigned short *)port_ram_ptr(PORT_A_GAME);
     static void *ce, *ct;
     static int carea = -1;
-    if (!port_civ_maps_dir || !port_civ_on(area, *(unsigned short *)port_ram_ptr(0x8009C962u))) return;
+    if (!port_civ_maps_dir || !port_civ_on(area, *(unsigned short *)port_ram_ptr(PORT_A_GAME + 2))) return;
     if (carea != area) {
         snprintf(path, sizeof path, "%s/AREA%02d/map8E.bin", port_civ_maps_dir, area);
         e = port_civ_slurp(path);
@@ -1194,6 +1194,14 @@ int port_civ_list(void) {
     if (port_verbose)
         port_printf("[port] --civ-test: AREA%02d s0 loads AREA08 s0's map, sprites and I0NFO2\n", port_civ_cur_area());
     return (int)(long)port_civ_buf;
+}
+/* --civ-route / --civ-town: rewrite a field of the MAIN0 exit records (D_80079A48 area, PAL Rev 1 address) every
+   second; Rev 0 keeps the same records 0x514 bytes lower */
+static void port_civ_exit_poke(unsigned addr, int val) {
+    extern void port_poke_add_every(const char *, int);
+    char b[48];
+    snprintf(b, sizeof b, "50:%X:%X", addr - (PORT_VERSION_REV0 ? 0x514u : 0u), val);
+    port_poke_add_every(b, 1);
 }
 int port_noclip; /* --noclip: research only; I0NFO3 tunnels (AREA02 s3): no walls, gates, pushes, slide zones, triggers,
                     exits */
@@ -1532,10 +1540,10 @@ int main(int argc, char **argv) {
                and 17:1 and back to 18:1. Exit records D_80079A48 {x, y, kind, area, section, spawn}, rewritten every
                second (MAIN0 data). Needs --civ-maps. */
             port_civ_test = 1;
-            port_poke_add_every("50:800799E6:0", 1);
-            port_poke_add_every("50:800799EE:0", 1);
-            port_poke_add_every("50:800799F6:0", 1);
-            port_poke_add_every("50:80079906:4", 1);
+            port_civ_exit_poke(0x800799E6u, 0);
+            port_civ_exit_poke(0x800799EEu, 0);
+            port_civ_exit_poke(0x800799F6u, 0);
+            port_civ_exit_poke(0x80079906u, 4);
         }
         else if (!strcmp(a, "--civ-town") && v) {   /* --civ-test + the debug area select opened on AREA N s0 */
             char b[48];
@@ -1543,13 +1551,14 @@ int main(int argc, char **argv) {
             if (n != 11 && n != 16 && n != 17) return usage(argv[0]);
             port_civ_test = 1;
             port_poke_add("900:1F8001B4:1");
-            snprintf(b, sizeof b, "1250:8009C960:%X:2", n);
+            snprintf(b, sizeof b, "1250:%X:%X:2", PORT_A_GAME, n);
             port_poke_add(b);
-            port_poke_add("1250:8009C962:0:2");
+            snprintf(b, sizeof b, "1250:%X:0:2", PORT_A_GAME + 2);
+            port_poke_add(b);
             port_pad_script("1000:start,1300:circle:3");
             /* Stonetown's top exit (AREA16 s0 exit 2) leads to the cut 16:1, which has no data (the game hangs in the
                load): send it on to 16:4 as --civ-route does */
-            port_poke_add_every("50:80079906:4", 1);
+            port_civ_exit_poke(0x80079906u, 4);
             port_printf("[port] --civ-town %d: the debug area select opens by itself and enters the rebuilt town at "
                         "about frame 1300 (~26 s); don't press anything until then\n",
                         n);
@@ -1839,7 +1848,11 @@ int main(int argc, char **argv) {
     /* the USA build has the cut-content hooks of its own code (port/fixes.txt reaches its twins); the event titles
        (32) read PAL's title index table: off there */
     if (PORT_VERSION_USA && (port_cut_content & 32)) port_cut_content &= ~32;
-    if (port_lang || (port_text_patch_n && PORT_VERSION_JP) || picture > 0 || (port_cut_content && !PORT_VERSION_USA) || port_civ_test) {
+    /* PAL Rev 0 (docs/REV0.md) has every PAL feature: the language overlays (its MAIN1..8 are aligned with its MAIN0
+       as Rev 1's are), text patches compiled against its own files (NAME_rev0.tpatch), the PAL picture, the cut
+       content (the hooks of port/fixes.txt reach its code) and the rebuilt towns (built from its own data/) */
+    if (!PORT_VERSION_REV0 &&
+        (port_lang || (port_text_patch_n && PORT_VERSION_JP) || picture > 0 || (port_cut_content && !PORT_VERSION_USA) || port_civ_test)) {
         extern int port_panel_on;
         port_printf("[port2] %s build: --lang,%s --picture ntsc, --cut-content and --civ-test are PAL-only "
                     "(ignored)\n",
@@ -1871,7 +1884,7 @@ int main(int argc, char **argv) {
             port_launcher_exit = 0;
         }
     }
-    port_no_translation_file = 1;
+    if (!PORT_VERSION_REV0) port_no_translation_file = 1;
 #endif
     port_ntsc = picture > 0;     /* opt-in (--picture ntsc): the PAL picture is the default at 50 and 60 Hz */
     if (port_ntsc)
@@ -1963,6 +1976,12 @@ int main(int argc, char **argv) {
     port_watchdog_start();     /* after SDL_Init: a slow driver start must not count as a hang */
     game_main();
 #else
+#if PORT_VERSION_REV0
+    /* what the boot executable (SCES_013.30) leaves in the scratchpad before LoadExec, as on Rev 1 */
+    SPAD16(0x3D8) = 1;
+    SPAD16(0x3DA) = 7;
+    port_lang_init();          /* --lang: MAINn's file table and data over MAIN0's (runtime/lang.c) */
+#endif
     /* --second-screen: names and map graph from the disc */
     {
         extern int port_panel_on;

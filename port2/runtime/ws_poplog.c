@@ -37,7 +37,7 @@ void port_pop_end(unsigned long start, const void *key, int kind)
         extern unsigned char CAMERA_SCROLL[];           /* minX / maxX at +0x2C / +0x2E */
         fprintf(pl_file, "F %d %d %d %d %d %d\n", port_frame, port_ws_cull, *(volatile int16_t *)PORT_SPAD(0x176),
                 *(int16_t *)(CAMERA_SCROLL + 0x2c), *(int16_t *)(CAMERA_SCROLL + 0x2e),
-                *(volatile int16_t *)port_ram_ptr(0x800A604Au));
+                *(volatile int16_t *)port_ram_ptr(PORT_A_PLAYER + 0x12));
     }
     const uint8_t *p = (const uint8_t *)start,
                   *end = (const uint8_t *)(uintptr_t)NEXT_PRIM;
@@ -131,7 +131,7 @@ void port_sweep_add(const char *s)
 void port_sweep_vblank(void)
 {
     if (sw_frame < 0 || port_frame < sw_frame || sw_index >= sw_count) return;
-    uint8_t *player_obj = *(uint8_t **)(PORT_M0(0x800A6038u) + 0x40);
+    uint8_t *player_obj = *(uint8_t **)(PORT_M0(PORT_A_PLAYER) + 0x40);
     if (!port_is_ram_ptr(player_obj)) return;
     if (sw_jump[sw_index] == 2) {
         if (sw_fly_on) {

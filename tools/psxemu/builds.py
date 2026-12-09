@@ -44,6 +44,8 @@ class Profile(dict):
 PROFILES = {
     "pal": Profile(name="pal", title="Tombi! PAL (SCES-01331) MAIN0.EXE", exe="game/MAIN0.EXE", disc="game/disc/Tombi.bin", syms=None,
                    pad_buf=0x8009F7F0, movie_task=0x8001D6A4, movie_state=0x1F8001CC),
+    "rev0": Profile(name="rev0", title="Tombi! PAL Rev 0 (SCES-01330/01331, July 1998; Steam t_data_e.car) MAIN0.EXE",
+                    exe="game_rev0/fs/EXE/MAIN0.EXE", disc="game_rev0/disc.bin", syms="rev0", movie_state=0x1F8001CC),
     "usa": Profile(name="usa", title="Tomba! USA (SCUS-94236)", exe="game_usa/fs/SCUS_942.36", disc="game_usa/disc.bin",
                    syms="usa", cd_irq=True, movie_state=0x1F8001CC),
     "jp": Profile(name="jp", title="Ore! Tomba JP (SLPS-01144)", exe="game_jp/SLPS_011.44", disc="game_jp/disc/tomba_jp.bin",

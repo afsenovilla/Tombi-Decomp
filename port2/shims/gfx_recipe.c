@@ -17,6 +17,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(__has_include)
+#if __has_include("port_version.h")
+#include "port_version.h"
+#endif
+#endif
+#ifndef PORT_VERSION_REV0
+#define PORT_VERSION_REV0 0
+#endif
 
 typedef unsigned char u8;
 typedef unsigned int u32;
@@ -130,7 +138,20 @@ done:
 
 /* called once the game data and the text patches are open (runtime/main.c) */
 void port_gfx_recipe_load(const char *path) {
-    FILE *f = fopen(path, "rb");
+    FILE *f = 0;
+#if PORT_VERSION_REV0
+    /* the PAL Rev 0 disc (Steam): its own recipe, NAME_rev0.tbtr, when there is one (other page bytes) */
+    {
+        char alt[1200];
+        size_t pl = strlen(path);
+        if (pl > 5 && !strcmp(path + pl - 5, ".tbtr") && (pl < 10 || strcmp(path + pl - 10, "_rev0.tbtr"))) {
+            snprintf(alt, sizeof alt, "%.*s_rev0.tbtr", (int)(pl - 5), path);
+            f = fopen(alt, "rb");
+            if (f) port_printf("[gfx_recipe] PAL Rev 0: %s\n", alt);
+        }
+    }
+#endif
+    if (!f) f = fopen(path, "rb");
     u8 *r, *pack;
     long n;
     unsigned pack_n = 0;

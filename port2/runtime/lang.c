@@ -440,9 +440,16 @@ static long a2b(const Map *m, unsigned oa) {
 static Map main_map;                      /* MAIN0.EXE (A) vs MAINn.EXE (B), both without the 0x800 header */
 static int ovl_delta;                     /* the overlay region of MAINn starts this much higher */
 static const unsigned char *main0_links;  /* MAIN0's file table (1119 x 8 bytes) in the MAIN0.EXE buffer */
+#if PORT_VERSION_REV0                     /* PAL Rev 0 (docs/REV0.md) */
+#define LINKS_OFF 0x6D9DCu                /* FILE_LINKS 0x8007D9DC - 0x80010000 */
+#define DATA_OFF 0x673DCu                 /* MAIN0's .data: 0x800773DC */
+#define POPUP_FUNC 0x3DEB4u               /* printInfoMessage 0x8004D6B4, file offset */
+#else
 #define LINKS_OFF 0x6DEF0u                /* FILE_LINKS 0x8007DEF0 - 0x80010000 */
-#define LINKS_N 1119
 #define DATA_OFF 0x674F0u                 /* MAIN0's .data: 0x800774F0 */
+#define POPUP_FUNC 0x3DE20u               /* printInfoMessage 0x8004D620, file offset */
+#endif
+#define LINKS_N 1119
 #define RING 4
 /* the overlay maps of the last RING loads */
 static struct {
@@ -832,7 +839,7 @@ static unsigned rd32(const unsigned char *e, unsigned o) {
     return e[o] | e[o + 1] << 8 | e[o + 2] << 16 | (unsigned)e[o + 3] << 24;
 }
 static void popup_from_exe(const unsigned char *e, unsigned n) {
-    enum { FUNC = 0x3DE20, FLEN = 0x560 };
+    enum { FUNC = POPUP_FUNC, FLEN = 0x560 };
     if (!e || n < FUNC + FLEN || memcmp(e + FUNC, "\xd0\xff\xbd\x27\x1c\x00\xb3\xaf", 8)) return;
     const unsigned char *f = e + FUNC;
     /* verb_order.is_patched: `j ret; move v0,s0; li v0,3; beq s2,v0; move a0,s0; bne s2,zero` */

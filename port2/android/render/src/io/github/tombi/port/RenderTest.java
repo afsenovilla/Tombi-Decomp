@@ -131,6 +131,13 @@ public class RenderTest {
         }
         prefs.edit().putString("game", "scus94236").commit();
         System.out.println("args USA: " + java.util.Arrays.toString(a.buildArgs()));
+        // a PAL Rev 0 entry (Steam's t_data_e.car, docs/REV0.md): the PAL options, its own library and card folder
+        game(app, "sces01330rev0", System.getProperty("pal"), "rev0");
+        prefs.edit().putString("games", "sces01331,scus94236,sces01330rev0").putString("g.sces01330rev0.ver", "rev0")
+            .putString("g.sces01330rev0.serial", "SCES-01330 Rev 0").putString("game", "sces01330rev0").commit();
+        System.out.println("args Rev 0: " + java.util.Arrays.toString(a.buildArgs()) + " lib " + a.game().ver.lib
+            + " palFamily " + a.game().ver.palFamily());
+        prefs.edit().putString("games", "sces01331,scus94236").putString("game", "scus94236").commit();
         System.out.println("logo PAL " + (Library.logo(a.lib.get("sces01331")) != null) + ", USA " + (Library.logo(a.lib.get("scus94236")) != null));
         a.removeGame();
         System.out.println("after remove: games=" + prefs.getString("games", "") + " dir gone=" + !new File(app.getFilesDir(), "games/scus94236").exists() + " status=" + a.importStatus);

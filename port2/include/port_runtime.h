@@ -58,6 +58,7 @@ extern unsigned int port_bios[], port_main0_image[], port_main0_bss[], port_x000
 #define PORT_A_GVARS 0x8009C930u
 #define PORT_A_PLAYER 0x800A6038u
 #define PORT_A_SCRIPT_FLAGS 0x8009CDA4u
+#define PORT_A_OBJECT_POOL 0x800A6610u
 #define PORT_A_IS_DEBUG_MODE_ENABLED 0x1F8001B4u
 #endif
 #ifndef PORT_VERSION_REV0

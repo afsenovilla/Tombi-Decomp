@@ -102,7 +102,7 @@ def apply(data_dir, patch_path, disc=None, disc_hash=None, force=False, log=prin
     man = X.read_manifest(data_dir)
     if not man or (X.manifest_sha1(data_dir) is None and not partial):
         raise PatchError("data/ is not a complete extraction (manifest.txt)")
-    if man["main0_sha1"] != X.MAIN0_SHA1 and not force:
+    if man["main0_sha1"] not in (X.MAIN0_SHA1, X.REV0_SHA1) and not force:
         raise PatchError("data/ is not from the PAL disc SCES-01331 (MAIN0.EXE sha1 %s)" % man["main0_sha1"][:8])
     try:
         patch = TP.load(patch_path)

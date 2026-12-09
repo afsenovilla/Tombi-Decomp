@@ -466,7 +466,7 @@ src/drawGameplayScene.c | FUN_80063e0c(LIGHTING); | FUN_80063e0c(LIGHTING); { ex
 #  on the speaker; boxes at a screen position stay put)
 src/drawMessageBox.c |                 FUN_8005e580(CURRENT_OT + 8, q); |                 { extern int port_ws_balloon_dx(const void *); q->x0 += port_ws_balloon_dx(o); } FUN_8005e580(CURRENT_OT + 8, q);
 src/drawMessageBox.c |     drawBalloonFrame(&l, 0, o->v1e); |     { extern int port_ws_balloon_dx(const void *); l.a += port_ws_balloon_dx(o); } drawBalloonFrame(&l, 0, o->v1e);
-@version pal usa jp beta prepre8
+@version pal rev0 usa jp beta prepre8
 src/drawGameplayScene.c |     drawCategory7Objects(); |     drawCategory7Objects(); { extern void port_ws_topdown_end(void); port_ws_topdown_end(); }
 @version jpdemo
 src/drawGameplayScene.c |     FUN_80057edc(); |     FUN_80057edc(); { extern void port_ws_topdown_end(void); port_ws_topdown_end(); }
@@ -905,6 +905,9 @@ src/o0ptsub0/titleDrawMenuCarousel.c | m.y = 0xB8; | m.y = PORT_NTSC(0xB8, 0xA6)
 src/o0ptsub0/titleDrawCarouselGlyph.c | p->y0 = 0xB8; | p->y0 = PORT_NTSC(0xB8, 0xA8);
 src/o0ptsub0/titleDrawCarouselGlyph.c | p->y1 = 0xB8; | p->y1 = PORT_NTSC(0xB8, 0xA8);
 src/o0ptsub0/titleDrawCarouselGlyph.c | p->y2 = tbl[(short)ch].h + 0xB8; | p->y2 = tbl[(short)ch].h + PORT_NTSC(0xB8, 0xA8);
+src/o0ptsub0/titleDrawCarouselGlyph_sces01331r0.c | p->y2 = tbl[(short)ch].h + 0xB8; | p->y2 = tbl[(short)ch].h + PORT_NTSC(0xB8, 0xA8);
+src/o0ptsub0/titleDrawCarouselGlyph_sces01331r0.c | p->y0 = 0xB8; | p->y0 = PORT_NTSC(0xB8, 0xA8);
+src/o0ptsub0/titleDrawCarouselGlyph_sces01331r0.c | p->y1 = 0xB8; | p->y1 = PORT_NTSC(0xB8, 0xA8);
 # Options, screen adjust and button configuration screens: the USA layouts are the PAL ones 16 lines up (USA OPTSUB00
 # optionsMenuDrawText 0x800E9064, screenAdjustDrawText, buttonConfigDrawCursor 0x800E8F6C): the screens' drawers
 src/o0ptsub0/titleDrawSprite.c | D_1F800000.y0 = d->y; | D_1F800000.y0 = d->y - PORT_NTSC(0, 16);
@@ -1017,6 +1020,10 @@ src/func_8002FA24_scus94236.c | freeEffectObject(o); | { extern void ObjFree(voi
 # the PAL Rev 0 message box (0x8002CEF4): the same file with the Rev 0 addresses
 src/func_8002CEF4_sces01331r0.c | pushEffectDrawList(o); | { extern void ObjListPush_1F800220(void *); ObjListPush_1F800220(o); }
 src/func_8002CEF4_sces01331r0.c | freeEffectObject(o); | { extern void ObjFree(void *); ObjFree(o); }
+# the PAL port's dialogue line spacing on Rev 0 too (port_msg_line_extra, runtime/main0_handwritten.c msg_box_h: 13 px per
+# line + 2, {BOX w h} heights grow by 2 per extra line)
+src/func_8002CEF4_sces01331r0.c | o->cursorY += 0xD; | { extern int port_msg_line_extra; o->cursorY += 0xD + port_msg_line_extra; }
+src/func_8002CEF4_sces01331r0.c | o->height = *o->script++; | { extern int port_msg_line_extra; int h_ = *o->script++, n_ = h_ >= 16 ? (h_ - 16 + 6) / 13 : 0; o->height = n_ > 1 ? h_ + port_msg_line_extra * (n_ - 1) : h_; }
 #
 # =====================================================================================================================
 # USA (SCUS-94236) spellings of the PAL fixes above (docs/PORT_VERSIONS_PLAN.md U3).  `@version usa` limits the fixes
@@ -1206,6 +1213,7 @@ src/o0ptsub0/titleDrawMenuCarousel.c | (port_lang == 5 || (port_title_extra && s
 # letters wider than the font's 8 px cells (a new language's, 12 px): the selected word is laid out from the middle
 # of the 16-cell front window instead of its left edge, so it stays centred between the arrows
 src/o0ptsub0/titleDrawCarouselGlyph.c | r = w * s - r; | r = w * s - r - (w > 8 ? (w - 8) * 8 : 0);
+src/o0ptsub0/titleDrawCarouselGlyph_sces01331r0.c | r = w * s - r; | r = w * s - r - (w > 8 ? (w - 8) * 8 : 0);
 src/o0ptsub0/titleDrawMenuCarousel.c | x = w * idx - MulNegSin(0xE0, 0x5A) + 0xA0; | x = w * idx - MulNegSin(0xE0, 0x5A) + 0xA0 - (w > 8 ? (w - 8) * 8 : 0);
 # ... and the arrows go 5 px from such a word instead of 8, clear of the neighbour words' ends at the sides
 src/o0ptsub0/titleDrawMenuCarousel.c | extern int port_gfx_loc; static int port_es_x0, port_es_x1; | extern int port_gfx_loc; static int port_es_x0, port_es_x1, port_es_gap = 8;

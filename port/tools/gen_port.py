@@ -739,6 +739,7 @@ def sources(outdir, progs, ovls=(), areas=()):
         if a is not None and k > 0: arity_addr[a] = max(arity_addr.get(a, 0), k)
     def fallback_for(table, arity=arity_addr):
         def fb(n):
+            if isinstance(n, int): return arity.get(n, 0)      # an address (forward_short_calls' by_addr)
             a = table.get(n)
             if a is None:
                 m = re.match(r"(?:func|FUN)_([0-9A-Fa-f]{8})$", n)
@@ -1181,7 +1182,7 @@ def sources_version(outdir, progs, ovls=(), areas=()):
     areamap = [(p, a, (own.get(p, {}).get(a) if n else None)) for p, a, n in areamap]
     # short calls (PORT_ARG): base programs together, each SYSTEM overlay and each area as its own group
     arity_addr = {}
-    def native_arity(texts, rev):
+    def native_arity(texts, rev, zero=False):
         """{address: parameters} of the definitions of texts: a file defines the name it spells (overheadPlayerHandler)
         and its header #defines it to the native name (I0NFO2_overheadPlayerHandler), whose address rev knows"""
         out = {}
@@ -1191,11 +1192,14 @@ def sources_version(outdir, progs, ovls=(), areas=()):
             for n, k in _global_defs({f: t}).items():
                 a = rev.get(ren.get(n, n))
                 if a is None: a = rev.get(n)
-                if a is not None and k > 0: out[a] = max(out.get(a, 0), k)
+                if a is not None and (k > 0 or zero): out[a] = max(out.get(a, 0), k)
         return out
+    area_arity = {}
     for prog, t in area_texts.items():
-        for a, k in native_arity(t, {v: a for a, v in own.get(prog, {}).items()}).items():
-            arity_addr[a] = max(arity_addr.get(a, 0), k)
+        # (zero kept: an area function of no parameters overrides another area's arity at its address)
+        area_arity[prog] = native_arity(t, {v: a for a, v in own.get(prog, {}).items()}, True)
+        for a, k in area_arity[prog].items():
+            if k > 0: arity_addr[a] = max(arity_addr.get(a, 0), k)
     ovl_arity = {}
     for prog, t in ovl_texts.items():
         ovl_arity[prog] = native_arity(t, {v: a for a, v in own.get(prog, {}).items()})
@@ -1209,6 +1213,7 @@ def sources_version(outdir, progs, ovls=(), areas=()):
         arity_addr[a] = max(arity_addr.get(a, 0), k)
     def fallback_for(table, arity=arity_addr):
         def fb(n):
+            if isinstance(n, int): return arity.get(n, 0)      # an address (forward_short_calls' by_addr)
             a = table.get(n)
             if a is None:
                 m = re.match(r"(?:func|FUN)_([0-9A-Fa-f]{8})$", n) or re.match(r"\w+?__([0-9A-F]{8})$", n)
@@ -1224,7 +1229,10 @@ def sources_version(outdir, progs, ovls=(), areas=()):
         out_texts.update(t)
     for prog, t in area_texts.items():
         names = dict(allnames); names.update({v: a for a, v in own.get(prog, {}).items()})
-        nfwd += forward_short_calls(t, gdefs, fallback_for(names))[0]
+        # the areas share their addresses: an address this area defines has this area's arity, not the largest of
+        # every area's function there (Rev 0: X004's AnimAdvanceWithBox at 8011F5D8 took another area's 2)
+        arity = dict(arity_addr); arity.update(area_arity.get(prog, {}))
+        nfwd += forward_short_calls(t, gdefs, fallback_for(names, arity))[0]
         out_texts.update(t)
     for dst, txt in out_texts.items():
         if not os.path.exists(dst) or open(dst, errors="replace").read() != txt:
@@ -1452,16 +1460,20 @@ def forward_short_calls(texts, base_defs=None, fallback=None, prefix=None):
         # per-file address renames (`#define fa fa__8013839C`): the arity of what that address is
         by_addr = dict((m.group(1), int(m.group(2), 16)) for m in
                        re.finditer(r"^#define (\w+) \1__([0-9A-F]{8})$", t[:max(0, t.find("#line 1 "))], re.M))
-        # (another version: `#define n native /* @ADDR */`, a name its linked object resolved to that function)
+        # (another version: `#define n native /* @ADDR */`, a name its linked object resolved to that function;
+        # read in the file's own text: blanking erased the comment, and with it every such call's forwarded
+        # arguments in the USA / Rev 0 builds, e.g. updateStaticDecorModel's f1(o) lost o)
+        raw = texts[f]
         by_addr.update((m.group(1), int(m.group(2), 16)) for m in
-                       re.finditer(r"^#define (\w+) \w+ /\* @([0-9A-F]{8}) \*/$", t[:max(0, t.find("#line 1 "))], re.M))
+                       re.finditer(r"^#define (\w+) \w+ /\* @([0-9A-F]{8}) \*/$", raw[:max(0, raw.find("#line 1 "))], re.M))
         for m in re.finditer(r"(?<![\w.>])(\w+)\s*\(", t):
             n = m.group(1)
             if fallback and n not in ldefs[f] and n not in macros:
                 fb = fallback(n)
                 if fb > defs.get(n, 0): defs[n] = fb
             if fallback and n in by_addr and n not in ldefs[f]:
-                fb = fallback("func_%08X" % by_addr[n])
+                # by its address itself: a name "func_ADDR" can be another function's name in the version's tables
+                fb = fallback(by_addr[n])
                 if fb > 0:
                     if defs.get(n, 0) <= 0 or n in macros: defs[n] = 0
                     defs[n] = max(defs[n], fb)

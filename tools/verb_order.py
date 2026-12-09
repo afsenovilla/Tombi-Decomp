@@ -24,7 +24,17 @@ import sys
 
 HEADER = 0x800
 FUNC = 0x3DE20            # file offset of printInfoMessage in every MAINn.EXE (0x8004D620 in MAIN0)
+FUNC_REV0 = 0x3DEB4       # the same in the PAL Rev 0 executables (0x8004D6B4, the Steam image, docs/REV0.md)
 FUNC_LEN = 0x560
+PROLOGUE = bytes.fromhex("d0ffbd271c00b3af")
+
+
+def _func(exe):
+    """File offset of printInfoMessage in this executable (Rev 1 / USA-style layout or PAL Rev 0)."""
+    for o in (FUNC, FUNC_REV0):
+        if exe[o:o + 8] == PROLOGUE:
+            return o
+    return FUNC
 
 
 def _w(x):
@@ -39,7 +49,8 @@ def _find(exe):
     """File offsets of the three places of printInfoMessage, or None: (bne, tail, jal) where bne = `bne s2,v0,continue` after
     `beq s2,1 / li v0,4`, tail = the end-of-text test (beqz s2 ... j return), jal = the jal of callit."""
     exe = bytes(exe)
-    if len(exe) < FUNC + FUNC_LEN or exe[FUNC:FUNC + 8] != bytes.fromhex("d0ffbd271c00b3af"):
+    FUNC = _func(exe)
+    if len(exe) < FUNC + FUNC_LEN or exe[FUNC:FUNC + 8] != PROLOGUE:
         return None
     f = exe[FUNC:FUNC + FUNC_LEN]
     pat_a = bytes.fromhex("03004212" "04000224" "0f004216" "00000000")      # beq s2,v0,+3 / li v0,4 / bne s2,v0,+0xf / nop
@@ -64,7 +75,8 @@ def _find(exe):
 
 def is_patched(exe):
     """True when the verb-first patch is already in (the new test `li v0,3 ; beq s2,v0 ; move a0,s0 ; bne s2,zero` after a `j`)."""
-    f = bytes(exe)[FUNC:FUNC + FUNC_LEN]
+    exe = bytes(exe)
+    f = exe[_func(exe):_func(exe) + FUNC_LEN]
     i = f.find(bytes.fromhex("21100002" "03000224"))
     return (i >= 4 and f[i - 1] == 0x08 and f[i + 11] == 0x12 and f[i + 12:i + 16] == bytes.fromhex("21200002")
             and f[i + 19] == 0x16)
@@ -106,7 +118,7 @@ def _slots(exe):
     one instruction: MAIN5), file offset of the item width table (u16 per item) used by case 0) or None.
     The cases are found through the jump table of `switch (b)` (lui at / addu / lw v0,X(at) / jr v0)."""
     exe = bytes(exe)
-    f = exe[FUNC:FUNC + FUNC_LEN]
+    f = exe[_func(exe):_func(exe) + FUNC_LEN]
     pat = bytes.fromhex("80101200" "0180013c" "21082200")            # sll v0,s2,2 / lui at,0x8001 / addu at,at,v0
     i = f.find(pat)
     if i < 0 or f[i + 12 + 3] != 0x8C:                                # lw v0,X(at)

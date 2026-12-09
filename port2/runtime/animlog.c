@@ -88,7 +88,7 @@ static unsigned retail(const void *p) {
     return (b >= r && b < r + 0x200000) ? 0x80000000u + (unsigned)(b - r) : 0;
 }
 static unsigned room(void) {
-    unsigned short *g = port_ram_ptr(0x8009C960u);
+    unsigned short *g = port_ram_ptr(PORT_A_GAME);
     return (unsigned)g[0] << 8 | (g[1] & 0xFF);
 }
 

@@ -59,7 +59,6 @@
     <string name="disc_ok">Սկավառակի պատկերը ստուգված է (Tombi! PAL Rev 1՝ SCES-01331 կամ SCES-01330)։</string>
     <string name="disc_unverified">Սկավառակի պատկերը ստուգված չէ. հնարավոր է՝ չաշխատի։</string>
     <string name="disc_badsha">Համատեղելի սկավառակ ՉԷ (MAIN0.EXE ֆայլի sha1՝ %1$s)։ Պորտն աշխատում է Tombi! PAL Rev 1 սկավառակով (SCES-01331 կամ SCES-01330). հնարավոր է՝ չաշխատի։</string>
-    <string name="disc_rev0">Tombi! PAL Rev 0 սկավառակ (1998 թ. հուլիսի տարբերակ)։ Պորտին պետք է 1998 թ. օգոստոսի Rev 1 տարբերակը (SCES-01331 կամ SCES-01330). Rev 0 տարբերակի օվերլեյներն այլ են, և այն չի գործարկվում։</string>
     <string name="disc_nomain0">Այդ պատկերում խաղի գործարկվող ֆայլ չի գտնվել (SYSTEM.CNF. ընտրիր .bin, .iso կամ .chd ֆայլը. .cue ֆայլի դեպքում ընտրիր նաև .bin ֆայլը)։</string>
     <string name="disc_needbin">Ընտրիր .bin ֆայլը .cue ֆայլի հետ միասին։</string>
     <string name="disc_howto">Ընտրիր քո սեփական Tombi! / Tomba! սկավառակի պատկերը (.bin, .iso, .chd, .cue՝ իր .bin ֆայլի հետ, կամ այն պարունակող .zip / .7z). ֆայլերը բացազատվում են հավելվածի պահոցում (մոտ 500 MB, ստուգվում են ֆայլ առ ֆայլ. պատկերն ինքը չի պահվում)։ Հավելվածը խաղի տվյալներ չի պարունակում։</string>
