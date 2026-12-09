@@ -347,7 +347,14 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
-v0.9.5 (2026-12-05, built from master b0b8cf0; see notes/releases/0.9.5.md): the USA menu button icons take the
+v0.9.6 (2026-12-09, built from master cbf2c44; see notes/releases/0.9.6.md): Steam Special Edition discs (PC lists
+`.car`; PAL Rev 0 as its own game on PC and Android), Android touch controls with editor, USA second screen / HUD
+switches on Android, redrawn words in all eight PAL languages, Mansion slab and clock fixes. Windows exe and Android
+APK runs of cbf2c44 green before the release; four files, no Tombi-Tools, no Steam patcher (user's choice: not until
+tried with real Steam). The 3DS zip is 0.9.5's build (`n3ds_run` 47561941365; user: no new 3DS version). Not
+confirmed on a device.
+
+Before it: v0.9.5 (2026-12-05, built from master b0b8cf0; see notes/releases/0.9.5.md): the USA menu button icons take the
 icon style's colours (they came out mixed with the game's own). Windows exe and Android APK runs of b0b8cf0 green
 before the release; four files, no Tombi-Tools. The published APK was downloaded: its manifest reads 0.9.5 and its
 arm64 USA library differs from 0.9.4's. Not confirmed on a device.
