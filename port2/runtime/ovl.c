@@ -325,7 +325,12 @@ void port_relocate_overlay(void *dst, int bytes) {
                  f = w1 >> 16;
             if (i0 >= 0x400) break;
             if (f & 0x8000) {
-                if (!(f & 0x4000) && (f & 0x3FFF) && w1 < 0x80200000u && (w1 & 0xFFFF) && k >= 2) {
+                /* (PAL Rev 0 also relocates a round word inside the overlay, see below: a one-entry script's end
+                   {index, 0, 0x8000 | duration} there is kept too, AREA09's dining-room backdrop 0x80100000, whose
+                   relocation ran its anim on into the next script and put the clock over the table) */
+                if (!(f & 0x4000) && (f & 0x3FFF) && w1 < 0x80200000u &&
+                    (((w1 & 0xFFFF) && k >= 2) ||
+                     (PORT_VERSION_REV0 && !(w1 & 0xFFFF) && w1 >= base && w1 < base + (u32p)bytes))) {
                     keep[j + 1] = 1;
                     ends_kept++;
                 }
