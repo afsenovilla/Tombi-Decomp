@@ -441,6 +441,17 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
+- **To do (2026-12-09, asked by the user, not started): widescreen as a patch for the PS1 disc.** Study whether the
+  port's widescreen changes can ship as a disc patch (xdelta/ppf of a rebuilt image) that runs on real hardware and
+  emulators. Since the matching build is full source, the executable and overlays can be recompiled with the
+  widescreen code and the image rebuilt (larger files / image allowed). Points to check: which widescreen changes are
+  port-only (runtime/renderer) vs game code; GTE projection / H-scale and draw-area tricks on a 320/368/512-wide mode
+  for anamorphic 16:9; culling and fixed-size overlays in RAM (2 MB limit); rebuilding the image with the original
+  LBA layout or a new one (the game's file table); per-room decisions stay the user's (CLAUDE.md). Patch ships only
+  the delta, never the image.
+- **To do (2026-12-09, asked by the user, not started): CRT filters for the port.** Selectable shaders (scanlines,
+  aperture/shadow mask, light curvature, a simple NTSC/composite blur) in the GL renderer, with a software fallback
+  for the software renderer; option in both launchers and in the Android app; check cost on the Thor (arm64).
 - **The launchers' own interface in Polish and Armenian (2026-12-04, asked by the user).** Android: `values-pl` /
   `values-hy` (181 strings, 8 arrays) and `UI_LANGS`; the first region of `lib_regions` reads "PAL" in every language
   (the user: "Europa" is the Spanish word). PC: `pl` / `hy` in `tools/i18n.py` `LANGS`, all 345 keys at the end of
