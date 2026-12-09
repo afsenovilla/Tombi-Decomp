@@ -3048,6 +3048,37 @@ class App(QMainWindow):
             self._added(p, info)
         self.after(500, self._next_queued)
 
+    # ---- --steam (the Steam bridge): with the "steam_direct" setting (the Steam patcher's "start the game directly")
+    # the selected game starts without this window, and the launcher closes with the game; Ctrl held at start, a disc
+    # still being extracted or anything that stops Play shows the window as usual
+    def steam_direct_wanted(self):
+        ctrl = bool(QGuiApplication.queryKeyboardModifiers() & Qt.ControlModifier)
+        return bool(self.s.get("steam_direct")) and not ctrl
+
+    def steam_direct(self):
+        self.direct = True
+        self._direct_try()
+
+    def _direct_try(self):
+        busy = getattr(self, "add_queue", None) or getattr(self, "_adding", False) or self.extracting
+        if not busy and self.cur_entry() is not None and not data_ready() and not getattr(self, "_direct_checked", False):
+            self._direct_checked = True   # a disc not extracted yet (the first start): extract it before playing
+            self.check_disc()
+            busy = True
+        if busy:
+            if self.extracting and not self.isVisible():
+                self.show()               # the first start extracts the disc: show its progress
+            self.after(300, self._direct_try)
+            return
+        if self.cur_entry() is not None:
+            self.play()
+        if self.proc is None:             # nothing to play, or Play said why not: the window, as without --steam
+            self.direct = False
+            if not self.isVisible():
+                self.show()
+        elif self.isVisible():
+            self.showMinimized()
+
     def _added(self, p, info):
         if not info["version"]:
             msg = tr("s.notgame", os.path.basename(p), info["serial"] or "?", info["name"] or tr("lib.unknown"))
@@ -4338,6 +4369,12 @@ class App(QMainWindow):
             self.poll_timer.start(250 if self.starting else 1000)
             return
         self._starting(False)
+        if getattr(self, "direct", False):    # --steam direct start: the launcher ends with the game
+            self.proc = None
+            self.collect()
+            save_settings(self.s)
+            QApplication.instance().quit()
+            return
         self.say(tr("s.ended", rc, self.log_path), "info")
         try:                           # the game quit (its QUIT entry, or the window closed): this window comes back
             if self.isMinimized():
@@ -4441,13 +4478,18 @@ def make_app(argv=None):
 def main():
     app = make_app()
     w = App()
-    w.show()
-    adds, a = [], sys.argv[1:]
+    a = sys.argv[1:]
+    direct = "--steam" in a and w.steam_direct_wanted()
+    if not direct:
+        w.show()
+    adds = []
     for i, x in enumerate(a):     # --add-game IMAGE (repeatable); other arguments (Steam's) are ignored
         if x == "--add-game" and i + 1 < len(a):
             adds.append(a[i + 1])
     if adds:
         w.queue_images(adds)
+    if direct:
+        w.after(0, w.steam_direct)
     return app.exec()
 
 

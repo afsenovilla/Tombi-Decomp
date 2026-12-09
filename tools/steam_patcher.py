@@ -17,23 +17,24 @@ file is shipped: the payload is the bridge and the launcher (both built from thi
 
     steam_patcher.py                     the window
     steam_patcher.py --status [DIR]      the found install(s) and their state, no change
-    steam_patcher.py --patch DIR         patch (no window)
+    steam_patcher.py --patch DIR [--options wide,spanish,direct,prompts=xbox]   patch (no window)
     steam_patcher.py --restore DIR [--remove-port]
     --payload DIR                        where Tomba.exe (the bridge) and tombi-port.exe are (default: bundled payload/)
 """
-import ctypes, locale, os, re, shutil, subprocess, sys
+import ctypes, json, locale, os, re, shutil, subprocess, sys
 
 BRIDGE_MARK = b"TOMBI_STEAM_BRIDGE "          # port2/steam/tomba_bridge.c tombi_bridge_mark
 ORIGINAL = "Tomba_LRG.exe"
 PORT_DIR = "TombiPort"
 PACKAGE = 'packageName="Tomba! Special Edition"'
+PROMPTS = ("auto", "playstation", "xbox", "nintendo")   # the launcher's prompts_style (port2/shims/prompts.c)
 
 TEXT = {
     "es": {
         "title": "Parcheador de Tomba! (Steam)",
         "intro": "Hace que el botón Jugar de Steam abra el port de Tombi, con los logros de Steam. Se ejecuta una "
                  "vez; el juego se sigue abriendo desde Steam como siempre. Mantén pulsado Mayús al iniciarlo para "
-                 "abrir la versión original de Limited Run.",
+                 "abrir la versión original de Limited Run, o Ctrl para abrir el launcher del port.",
         "folder": "Carpeta del juego", "change": "Cambiar…", "patch": "Parchear", "repatch": "Volver a parchear",
         "restore": "Restaurar el original", "removeport": "Borrar también la carpeta del port (TombiPort, con sus partidas)",
         "none": "No he encontrado Tomba! Special Edition en las bibliotecas de Steam. Elige su carpeta con «Cambiar…».",
@@ -49,11 +50,19 @@ TEXT = {
         "err.payload": "Faltan archivos del parcheador ({0}). Descárgalo de nuevo.",
         "err.other": "Error: {0}",
         "pick": "Elige la carpeta de Tomba! (steamapps/common/Tomba!)",
+        "options": "Opciones",
+        "o.wide": "Pantalla ancha (16:9 o la forma de tu pantalla)",
+        "o.es": "Traducción mejorada al español (en el disco europeo; el de EE. UU. solo trae inglés)",
+        "o.direct": "Entrar directo al juego al darle a Jugar, sin la ventana del launcher",
+        "o.prompts": "Iconos de botones en los textos:",
+        "p.auto": "Auto (según el mando)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
+        "o.note": "El resto de opciones (renderizador, mandos…) están en el launcher: Ctrl al iniciar el juego.",
     },
     "en": {
         "title": "Tomba! patcher (Steam)",
         "intro": "Makes Steam's Play button open the Tombi port, with the Steam achievements. Run it once; the game "
-                 "still starts from Steam as usual. Hold Shift while it starts to open Limited Run's original instead.",
+                 "still starts from Steam as usual. Hold Shift while it starts to open Limited Run's original instead, "
+                 "or Ctrl to open the port's launcher.",
         "folder": "Game folder", "change": "Change…", "patch": "Patch", "repatch": "Patch again",
         "restore": "Restore the original", "removeport": "Also delete the port's folder (TombiPort, with its saves)",
         "none": "Tomba! Special Edition was not found in the Steam libraries. Pick its folder with \"Change…\".",
@@ -69,6 +78,13 @@ TEXT = {
         "err.payload": "Files of the patcher are missing ({0}). Download it again.",
         "err.other": "Error: {0}",
         "pick": "Pick the Tomba! folder (steamapps/common/Tomba!)",
+        "options": "Options",
+        "o.wide": "Widescreen (16:9 or your screen's shape)",
+        "o.es": "Improved Spanish translation (on the European disc; the US one is English only)",
+        "o.direct": "Start the game directly from Play, without the launcher window",
+        "o.prompts": "Button icons in the texts:",
+        "p.auto": "Auto (from the controller)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
+        "o.note": "The other options (renderer, controls...) are in the launcher: hold Ctrl when the game starts.",
     },
 }
 
@@ -231,7 +247,7 @@ def _let_users_write(folder):
                        capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
-def patch(d, payload=None):
+def patch(d, payload=None, options=None):
     payload = payload or payload_dir()
     bridge, launcher = os.path.join(payload, "Tomba.exe"), os.path.join(payload, "tombi-port.exe")
     for f in (bridge, launcher):
@@ -256,8 +272,54 @@ def patch(d, payload=None):
     if aid:
         with open(os.path.join(port, "steam_appid.txt"), "w") as f:
             f.write("%d\n" % aid)
+    set_options(d, **(options or get_options(d)))
     _let_users_write(port)
     _copy(bridge, exe)                           # last: until here Steam still opens a working game
+
+
+# ---- options: written into the launcher's settings (TombiPort/tombi-port.json, tools/port_launcher.py)
+SETTINGS = "tombi-port.json"
+
+
+def _settings(d):
+    try:
+        with open(os.path.join(d, PORT_DIR, SETTINGS), encoding="utf-8") as f:
+            s = json.load(f)
+        return s if isinstance(s, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def get_options(d):
+    """{'wide', 'spanish', 'direct', 'prompts'}: what the launcher's settings say, or the defaults before the first patch."""
+    s = _settings(d)
+    if not s:
+        return {"wide": True, "spanish": L == "es", "direct": True, "prompts": "auto"}
+    return {"wide": s.get("aspect") not in (None, "tv", "square", "4:3"),
+            "spanish": str(s.get("lang")) == "5" and bool(s.get("patch_on")),
+            "direct": bool(s.get("steam_direct")),
+            "prompts": s.get("prompts_style") or "auto"}
+
+
+def set_options(d, wide=True, spanish=False, direct=True, prompts=None):
+    """The options in the launcher's settings (the rest of the file is kept; prompts None: left as it is)."""
+    s = _settings(d)
+    if prompts in PROMPTS:
+        s["prompts_style"] = prompts
+    s["aspect"] = "auto" if wide else "tv"
+    if spanish:
+        s["lang"], s["patch_on"] = 5, True
+        s.pop("patch", None)            # the launcher puts back its bundled improved translation
+    elif str(s.get("lang")) == "5":
+        s["lang"], s["patch_on"] = 0, False
+    s["steam_direct"] = bool(direct)
+    path = os.path.join(d, PORT_DIR, SETTINGS)
+    try:
+        with open(path + ".new", "w", encoding="utf-8") as f:
+            json.dump(s, f, indent=1)
+        os.replace(path + ".new", path)
+    except PermissionError as e:
+        raise PatchError(tr("err.busy", SETTINGS)) from e
 
 
 def restore(d, remove_port=False):
@@ -293,7 +355,7 @@ def relaunch_elevated(args):
 def gui(start_dir=None):
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QFont, QFontDatabase
-    from PySide6.QtWidgets import (QApplication, QCheckBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
+    from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
                                    QMessageBox, QPushButton, QStyleFactory, QVBoxLayout, QWidget)
     app = QApplication.instance() or QApplication(sys.argv)
     app.setStyle(QStyleFactory.create("Fusion"))
@@ -335,6 +397,29 @@ def gui(start_dir=None):
     status.setWordWrap(True)
     status.setTextInteractionFlags(Qt.TextSelectableByMouse)
     v.addWidget(status)
+    ot = QLabel(tr("options"))
+    of = QFont(f)
+    of.setBold(True)
+    ot.setFont(of)
+    v.addSpacing(4)
+    v.addWidget(ot)
+    cw, ces, cdir = QCheckBox(tr("o.wide")), QCheckBox(tr("o.es")), QCheckBox(tr("o.direct"))
+    for c in (cw, ces, cdir):
+        v.addWidget(c)
+    prow = QHBoxLayout()
+    prow.addWidget(QLabel(tr("o.prompts")))
+    cprompt = QComboBox()
+    for k in PROMPTS:
+        cprompt.addItem(tr("p." + k), k)
+    prow.addWidget(cprompt)
+    prow.addStretch(1)
+    v.addLayout(prow)
+    note = QLabel(tr("o.note"))
+    note.setWordWrap(True)
+    note.setStyleSheet("color: #6b6b6b;")
+    note.setMinimumHeight(note.heightForWidth(620 - 44))
+    v.addWidget(note)
+    v.addSpacing(4)
     remove = QCheckBox(tr("removeport"))
     v.addWidget(remove)
     btns = QHBoxLayout()
@@ -359,6 +444,15 @@ def gui(start_dir=None):
         bpatch.setDefault(True)
         brestore.setEnabled(ok and st in ("patched", "broken", "reverted"))
         remove.setVisible(ok and os.path.isdir(os.path.join(d, PORT_DIR)))
+        if ok and not msg:
+            o = get_options(d)
+            cw.setChecked(o["wide"])
+            ces.setChecked(o["spanish"])
+            cdir.setChecked(o["direct"])
+            i = cprompt.findData(o["prompts"])
+            cprompt.setCurrentIndex(max(i, 0))
+        for c in (cw, ces, cdir, cprompt):
+            c.setEnabled(ok)
 
     def pick():
         d = QFileDialog.getExistingDirectory(w, tr("pick"), path.text() or "")
@@ -370,12 +464,16 @@ def gui(start_dir=None):
         d = path.text()
         try:
             if action == "patch":
-                patch(d)
+                patch(d, options={"wide": cw.isChecked(), "spanish": ces.isChecked(), "direct": cdir.isChecked(),
+                                  "prompts": cprompt.currentData()})
             else:
                 restore(d, remove.isChecked())
         except PatchError as e:
             if str(e) == tr("err.perm") and os.name == "nt" and not is_admin():
                 args = ["--" + action, d] + (["--remove-port"] if action == "restore" and remove.isChecked() else [])
+                if action == "patch":
+                    args += ["--options", ",".join([k for k, c in (("wide", cw), ("spanish", ces), ("direct", cdir))
+                                                    if c.isChecked()] + ["prompts=" + cprompt.currentData()])]
                 if relaunch_elevated(args + ["--then-window"]):
                     app.quit()
                     return
@@ -406,6 +504,13 @@ def main(argv=None):
         i = a.index("--payload")
         payload = a[i + 1]
         del a[i:i + 2]
+    options = None
+    if "--options" in a:                  # --options wide,spanish,direct (the ones on; the others off)
+        i = a.index("--options")
+        on = set(a[i + 1].split(",")) if i + 1 < len(a) else set()
+        options = {k: k in on for k in ("wide", "spanish", "direct")}
+        options["prompts"] = next((x[8:] for x in on if x.startswith("prompts=")), None)
+        del a[i:i + 2]
     then_window = "--then-window" in a
     if then_window:
         a.remove("--then-window")
@@ -417,7 +522,7 @@ def main(argv=None):
         d = a[1]
         try:
             if a[0] == "--patch":
-                patch(d, payload)
+                patch(d, payload, options)
             else:
                 restore(d, "--remove-port" in a)
         except (PatchError, OSError) as e:

@@ -5,7 +5,8 @@
  *     so the Carbon Engine's menu, museum and extras stay one key away;
  *   - otherwise opens Steam's API from the game's own steam_api64.dll (Tomba.exe is 64-bit, the port i386: the port
  *     cannot load it itself), starts the port's launcher TombiPort\tombi-port.exe (--add-game for each
- *     assets\data\*.car, so its library has the Steam discs) with TOMBI_STEAM_ACH naming
+ *     assets\data\*.car, so its library has the Steam discs; --steam: the patcher's "start the game directly") with
+ *     TOMBI_STEAM_ACH naming
  *     TombiPort\steam_achievements.txt, and while the launcher or anything it started runs (a job object), passes
  *     every id the port writes there (port2/runtime/achievements.c) to Steam with Limited Run's achievement names.
  *
@@ -281,8 +282,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, LPWSTR cmdline, int show) {
     SetEnvironmentVariableW(L"TOMBI_STEAM_ACH", ach);
     {   /* the Steam discs, for the launcher's library (added once; one it cannot play yet is skipped) */
         static const wchar_t *const cars[] = {L"t_data_u.car", L"t_data_e.car", L"t_data_j.car"};
-        size_t n = 0;
-        extra[0] = 0;
+        size_t n = (size_t)_snwprintf(extra, sizeof extra / sizeof extra[0], L"--steam ");
         for (int i = 0; i < 3; i++) {
             _snwprintf(p, MAX_PATH, L"%ls\\assets\\data\\%ls", base, cars[i]);
             if (exists(p) && n + wcslen(p) + 20 < sizeof extra / sizeof extra[0])
