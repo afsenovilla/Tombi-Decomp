@@ -449,6 +449,13 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   for anamorphic 16:9; culling and fixed-size overlays in RAM (2 MB limit); rebuilding the image with the original
   LBA layout or a new one (the game's file table); per-room decisions stay the user's (CLAUDE.md). Patch ships only
   the delta, never the image.
+- **To do (2026-12-09, asked by the user, not started): widescreen for the Steam "Special Edition".** That release
+  runs a PS1 image inside Limited Run Games' Carbon Engine, so the widescreen disc patch above could apply as an extra
+  layer. Points to check: where the image lives in the Steam install and in what form (plain .bin/.iso, packed or
+  encrypted archive, which disc/region it is and whether it matches our builds); whether Carbon verifies hashes or
+  signatures of it; whether Carbon's own output can show 16:9 (aspect / stretch setting, internal-resolution and
+  draw-area limits) or forces 4:3 pillarbox; ship only a delta + an applier tool, never Steam files. Depends on the
+  disc-patch task above.
 - **To do (2026-12-09, asked by the user, not started): CRT filters for the port.** Selectable shaders (scanlines,
   aperture/shadow mask, light curvature, a simple NTSC/composite blur) in the GL renderer, with a software fallback
   for the software renderer; option in both launchers and in the Android app; check cost on the Thor (arm64).
