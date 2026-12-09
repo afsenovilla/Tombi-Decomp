@@ -60,7 +60,12 @@ function (a 32-byte overlay thunk paired with MAIN0's `DecDCTout`, I0NFO2's `top
     (the address is read in the raw text; an area's own function at an address has that area's arity, not the largest
     of all areas'). A second one, 16:9 only: in the top-down rooms a balloon that follows its speaker (the Village
     dock's "Phew, we're finally here") had its tail off the speaker, as port/fixes.txt's `port_ws_topdown_end` hook
-    of drawGameplayScene was gated to `@version pal usa jp beta prepre8` (Rev 0 added);
+    of drawGameplayScene was gated to `@version pal usa jp beta prepre8` (Rev 0 added). A third: in the Mansion
+    dining room (AREA09 s2) the clock was drawn over the table from ~170 frames after entering: runtime/ovl.c relocates
+    Rev 0's round words that point inside the overlay (the AREA04 camera table), and that took a one-entry animation
+    script's end word 0x80100000 for a pointer; the backdrop's anim then ran on into the next script. Such end words
+    are now kept. The 96-room sweep (16:9, a frame every 200) is then equal to PAL but for one frame, "Blue Powder
+    Acquired!" in AREA09 s6, whose text is Rev 0's own (Rev 1 removed a space, docs/REV0_DIFF.md);
   - `--lang 1..8` (the language overlays: lang.c has the Rev 0 file-table offsets), the improved Spanish (`--lang 5
     --text-patch patches/es_mejorada.tombipatch.json`: title, load screen, Select menus, pause, memory card screen),
     the testing languages (`patches/pl_test`: pause and Select menus, Status words), the message box line spacing;
