@@ -107,6 +107,9 @@
     <string name="opt_dualshock">DualShock խաղավահանակ (անալոգային)</string>
     <string name="opt_rumble">Թրթռման ուժգնություն</string>
     <string name="rumble_off">Անջատված</string>
+    <string name="opt_touch">Հպումային կառավարում</string>
+    <string-array name="touch_names"><item>Ավտո (առանց խաղավահանակի)</item><item>Միշտ</item><item>Անջատված</item></string-array>
+    <string name="opt_touch_alpha">Հպումային կառավարման անթափանցություն</string>
     <string name="opt_prompts">Կոճակների պատկերակներ</string>
     <string-array name="prompt_names"><item>Ավտո</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Ընդհանուր</item><item>AYN Thor (ծիածան)</item><item>AYN Thor (սև)</item><item>AYN Thor (սպիտակ)</item><item>Անհատական</item></string-array>
     <string name="save_import">Ներմուծել պահպանում…</string>

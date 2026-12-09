@@ -10,8 +10,9 @@ drawn by Robolectric's native graphics (Android's Skia, the same Canvas the devi
   Japanese game is in the library as extracted and its card reads ready.  --uilang:
   LauncherActivity.UI_LANGS index (default 2 = Español, 1 = English).  --discs: a folder of files to add as the player would pick them (disc
   images, .zip files ...: RenderTest.addFlow, in name order), with the real disc check: port2/android/disccheck.c built
-  for the PC (gcc + the JDK's jni.h, no .chd) and loaded by the launcher as on the device.  --test: one test method
-  (render, migrateAndKeys, addFlow, testLang, testUpdate).  The PNGs and what RenderTest prints (migration, key / touch navigation,
+  for the PC (gcc + the JDK's jni.h, no .chd) and loaded by the launcher as on the device.  --bg PNG --touch-styles 0,1,2,3
+  --touch-alpha 60: the on-screen touch controls over a game frame (--test touch).  --test: one test method
+  (render, migrateAndKeys, addFlow, testLang, testUpdate, touch).  The PNGs and what RenderTest prints (migration, key / touch navigation,
   the arguments per version) are the result.
 
 Needs java + javac (17+), mvn and network access to Maven Central (its Google mirror) and Google's Maven: aapt2
@@ -27,6 +28,7 @@ ap.add_argument("out")
 ap.add_argument("--pal"); ap.add_argument("--usa"); ap.add_argument("--jp"); ap.add_argument("--jp-ready", action="store_true")
 ap.add_argument("--uilang", default="2")
 ap.add_argument("--discs"); ap.add_argument("--test"); ap.add_argument("--size")
+ap.add_argument("--bg"); ap.add_argument("--touch-styles"); ap.add_argument("--touch-alpha")
 ap.add_argument("--work", default=os.path.join(ROOT, "build", "android-render"))
 a = ap.parse_args()
 W = os.path.abspath(a.work); os.makedirs(W, exist_ok=True)
@@ -128,6 +130,9 @@ if a.jp: props.append("-Djp=" + os.path.abspath(a.jp))
 if a.jp_ready: props.append("-Djpready=1")
 if a.size: props.append("-Dsize=" + a.size)
 if a.discs: props.append("-Ddiscs=" + os.path.abspath(a.discs))
+if a.bg: props.append("-Dbg=" + os.path.abspath(a.bg))
+if a.touch_styles: props.append("-Dtouchstyles=" + a.touch_styles)
+if a.touch_alpha: props.append("-Dtouchalpha=" + a.touch_alpha)
 cpath = os.pathsep.join([classes, os.path.join(W, "cfg")] + cp + [plain])
 if a.test:   # one method (JUnitCore runs whole classes)
     open(os.path.join(W, "One.java"), "w").write(

@@ -114,6 +114,9 @@
     <string name="opt_dualshock">Mando DualShock (analógico)</string>
     <string name="opt_rumble">Intensidad de vibración</string>
     <string name="rumble_off">Apagada</string>
+    <string name="opt_touch">Controles táctiles</string>
+    <string-array name="touch_names"><item>Auto (sin mando)</item><item>Siempre</item><item>No</item></string-array>
+    <string name="opt_touch_alpha">Opacidad de los controles táctiles</string>
     <string name="opt_prompts">Iconos de botones</string>
     <string-array name="prompt_names"><item>Auto</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Genérico</item><item>AYN Thor (arcoíris)</item><item>AYN Thor (negro)</item><item>AYN Thor (blanco)</item><item>Personalizado</item></string-array>
     <string name="save_import">Importar partida…</string>

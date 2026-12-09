@@ -107,6 +107,9 @@
     <string name="opt_dualshock">DualShock-controller (analog)</string>
     <string name="opt_rumble">Vibrationsstyrke</string>
     <string name="rumble_off">Fra</string>
+    <string name="opt_touch">Touch-styring</string>
+    <string-array name="touch_names"><item>Auto (ingen controller)</item><item>Altid</item><item>Fra</item></string-array>
+    <string name="opt_touch_alpha">Touch-styringens synlighed</string>
     <string name="opt_prompts">Knapikoner</string>
     <string-array name="prompt_names"><item>Auto</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Generisk</item><item>AYN Thor (regnbue)</item><item>AYN Thor (sort)</item><item>AYN Thor (hvid)</item><item>Tilpasset</item></string-array>
     <string name="save_import">Importér gemt spil…</string>

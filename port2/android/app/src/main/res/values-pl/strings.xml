@@ -107,6 +107,9 @@
     <string name="opt_dualshock">Kontroler DualShock (analogowy)</string>
     <string name="opt_rumble">Siła wibracji</string>
     <string name="rumble_off">Wył.</string>
+    <string name="opt_touch">Sterowanie dotykowe</string>
+    <string-array name="touch_names"><item>Auto (bez kontrolera)</item><item>Zawsze</item><item>Wyłączone</item></string-array>
+    <string name="opt_touch_alpha">Krycie sterowania dotykowego</string>
     <string name="opt_prompts">Ikony przycisków</string>
     <string-array name="prompt_names"><item>Auto</item><item>PlayStation</item><item>Xbox</item><item>Nintendo</item><item>Ogólne</item><item>AYN Thor (tęczowe)</item><item>AYN Thor (czarne)</item><item>AYN Thor (białe)</item><item>Własne</item></string-array>
     <string name="save_import">Importuj zapis…</string>

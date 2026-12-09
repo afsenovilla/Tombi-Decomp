@@ -352,6 +352,10 @@ public class LauncherActivity extends Activity {
     int aspectIdx() { return clamp(prefs.getInt("aspect", 0), ASPECTS.length); }
     static final int[] RUMBLE = { 0, 25, 50, 75, 100, 125, 150, 200 };   // --rumble steps, %
     int rumbleIdx() { return clamp(prefs.getInt("rumble", 4), RUMBLE.length); }
+    static final String[] TOUCH = { "auto", "on", "off" };   // TombiActivity.EXTRA_TOUCH
+    int touchIdx() { return clamp(prefs.getInt("touch", 0), TOUCH.length); }
+    static final int[] TOUCH_ALPHA = { 20, 30, 40, 50, 60, 70, 80, 100 };   // TombiActivity.EXTRA_TOUCH_ALPHA, %
+    int touchAlphaIdx() { return clamp(prefs.getInt("touch_alpha", 4), TOUCH_ALPHA.length); }
     String rumbleName(int i) { return RUMBLE[i] == 0 ? getString(R.string.rumble_off) : RUMBLE[i] + " %"; }
     // --fps (shims/hfr.inc): presents per second, the in-between ones interpolated; the game keeps its 50 Hz speed.
     // "off" = one frame per vblank (the default); the old "fps60" switch counts as auto
@@ -830,6 +834,9 @@ public class LauncherActivity extends Activity {
             String pm = "";
             try { pm = prefs.getString("padmap", ""); } catch (Throwable t) { CrashLog.append(this, "launcher: padmap pref: " + t); }
             i.putExtra(TombiActivity.EXTRA_PADMAP, pm);
+            i.putExtra(TombiActivity.EXTRA_TOUCH, TOUCH[touchIdx()]);
+            i.putExtra(TombiActivity.EXTRA_TOUCH_STYLE, prefs.getInt("touch_style", 0));
+            i.putExtra(TombiActivity.EXTRA_TOUCH_ALPHA, TOUCH_ALPHA[touchAlphaIdx()]);
             startActivity(i);
         }
         catch (Throwable t) {
@@ -1687,6 +1694,10 @@ public class LauncherActivity extends Activity {
                     items.add(new Item(getString(R.string.pc_open), new Runnable() { public void run() { setScreen(CUSTOM); } }));
                 }
                 items.add(new Item(getString(R.string.opt_padmap), new Runnable() { public void run() { setScreen(PADMAP); } }));
+                items.add(valueRow(R.string.opt_touch, getResources().getStringArray(R.array.touch_names)[touchIdx()], new Adjust() { public void by(int d) {   // TouchPad
+                    prefs.edit().putInt("touch", (touchIdx() + d + TOUCH.length) % TOUCH.length).apply(); } }));
+                if (touchIdx() != 2) items.add(valueRow(R.string.opt_touch_alpha, TOUCH_ALPHA[touchAlphaIdx()] + " %", new Adjust() { public void by(int d) {
+                    prefs.edit().putInt("touch_alpha", (touchAlphaIdx() + d + TOUCH_ALPHA.length) % TOUCH_ALPHA.length).apply(); } }));
             } else if (pg == PG_EXTRAS) {   // (PAL and USA: the rail hides it otherwise)
                 cutItems();
                 // (pal, above. USA: the items but the event titles, no glide, no translation file)
