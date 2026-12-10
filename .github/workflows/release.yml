@@ -128,7 +128,7 @@ jobs:
           [ -n "$run" ] || { echo "::error::no artifact tombi-3ds"; exit 1; }
           gh run download "$run" -R "$R" -n tombi-3ds -D art/3ds
           echo "tombi-3ds <- run $run"
-          find art -type f | xargs ls -l
+          find art -type f -print0 | xargs -0 ls -l
 
       - name: Package and publish
         if: steps.d.outputs.go == '1'
