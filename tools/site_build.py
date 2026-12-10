@@ -669,8 +669,8 @@ def page_faq():
          T(f"<p>Open an <a href='{REPO}/issues'>issue on GitHub</a> and attach the log: <b>Copy log</b> at the bottom of the PC launcher, or <b>App → View last log</b> on Android. Say which room you were in and what you did.</p>",
            f"<p>Abre una <a href='{REPO}/issues'>incidencia en GitHub</a> y adjunta el registro: <b>Copiar el registro</b> en la parte inferior del launcher de PC, o <b>App → Ver último registro</b> en Android. Di en qué sala estabas y qué hiciste.</p>")),
         (T("Does it cost anything?", "¿Cuesta algo?"),
-         T("<p>No. It is a free fan project and its source code is open under the MIT licence. Tombi! belongs to its owners; you need your own copy of the game.</p>",
-           "<p>No. Es un proyecto gratuito de un aficionado y su código fuente es abierto, con licencia MIT. Tombi! pertenece a sus dueños; necesitas tu propia copia del juego.</p>")),
+         T("<p>No. It is a free project and its source code is open under the MIT licence. Tombi! belongs to its owners; you need your own copy of the game.</p>",
+           "<p>No. Es un proyecto gratuito y su código fuente es abierto, con licencia MIT. Tombi! pertenece a sus dueños; necesitas tu propia copia del juego.</p>")),
     ]
     return f"""<h1 class="title">FAQ</h1>
 <p class="subtitle">{T("Answers about discs, saves, languages and problems.", "Respuestas sobre discos, partidas, idiomas y problemas.")}</p>
@@ -730,8 +730,8 @@ def render(slug, title, body):
 <header><div class="wrap"><nav aria-label="{T('Pages', 'Páginas')}">{nav}</nav>
 <a class="lang" href="{other}" lang="{T('es', 'en')}">{T("Español", "English")}</a></div></header>
 <main id="main" class="wrap">{body}</main>
-<footer><div class="wrap"><p>{T("A free, non-commercial fan project. Tombi! / Tomba! is © Whoopee Camp / Sony Computer Entertainment. No game data is distributed here: you need your own copy of the game.",
-"Un proyecto gratuito y sin ánimo de lucro hecho por un aficionado. Tombi! / Tomba! es © Whoopee Camp / Sony Computer Entertainment. Aquí no se distribuye ningún dato del juego: necesitas tu propia copia.")}</p>
+<footer><div class="wrap"><p>{T("A free, non-commercial project. Tombi! / Tomba! is © Whoopee Camp / Sony Computer Entertainment. No game data is distributed here: you need your own copy of the game.",
+"Un proyecto gratuito y sin ánimo de lucro. Tombi! / Tomba! es © Whoopee Camp / Sony Computer Entertainment. Aquí no se distribuye ningún dato del juego: necesitas tu propia copia.")}</p>
 <p>{T("AI tools helped build parts of this project.", "Partes de este proyecto se han hecho con ayuda de herramientas de IA.")} · <a href="{REPO}">GitHub</a> ·
 {T("Source code under the MIT licence", "Código fuente con licencia MIT")}</p></div></footer>
 <script src="{PRE}site.js?v={STAMP}" defer></script></body></html>
