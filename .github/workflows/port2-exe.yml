@@ -15,6 +15,9 @@ on:
     branches: [master]
     paths:
       - port2/**
+      - port/tools/**
+      - config/**
+      - .gitattributes
       - port/tools/gen_port.py
       - port/fixes.txt
       - port/cmake/build_id.cmake
