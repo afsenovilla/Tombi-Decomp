@@ -1420,3 +1420,12 @@ src/o0ptsub0/screenAdjustDrawText.c |     screenAdjustDrawNumber(0x100, 0x80, SC
 # The Dutch memory card message 14 reads "Geen opgeslagen |Tombi" on the disc (a stray '|', glyph 0x5C, no other
 # memory card text of the nine languages has one): the glyph is not drawn and takes no room
 src/d0spsub2/memCardDrawString.c |         case -7: |         case 0x5C: case -7:
+# The Wobbly Wharf barrel (AREA01 section 2, updateRollingBarrel, event 0xB4 "Where The Barrel Rolls...") comes back
+# when it was broken (the user, 2026-12-10, from the Steam forum: breaking it lost event 0xB4, the 130 events and their
+# achievement for good).  Breaking it sets its area bit (b6b 6 of AREA01), which keeps the spawner from placing it
+# again; while it has not reached the water (GCD.bceb0 0) that bit now reads as clear, so the room has it again the
+# next time it is entered, old saves included.  Once rolled in (bceb0 1 / 2) nothing changes.
+src/testAreaFlagBit.c |     return D_8009C994[k][q] & (1 << r); |     { extern unsigned char GCD[]; if (k == 1 && n == 6 && !GCD[0x1B0]) return 0; } return D_8009C994[k][q] & (1 << r);
+#
+# Errors of the original English dialogue: the box shows a corrected copy of the words (port2/runtime/msg_fixes.c)
+src/openMessageBox.c |             o->d94 = (int)b; |             o->d94 = (int)b; { extern int port_text_fix_message(int, int); o->d94 = port_text_fix_message(o->d94, v); }

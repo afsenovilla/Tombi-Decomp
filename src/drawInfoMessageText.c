@@ -10,6 +10,18 @@ void drawInfoMessageText(int a, int idx)
     unsigned short v;
 
     p = (short *)((char *)base + *(short *)((char *)base + (idx << 1)));
+#ifdef PORT2
+    /* the Italian / French "obtained" word, said for every item in the feminine: a neutral verb (runtime/msg_fixes.c) */
+    if (idx == 2) {
+        extern int port_popup_verb(int, short *);
+        short w[16];
+        int n = port_popup_verb(WFM3_DATA, w), i;
+        if (n) {   /* -1: the name alone */
+            for (i = 0; i < n; i++) drawMessageGlyph(a, w[i]);
+            return;
+        }
+    }
+#endif
 
     while (1) {
         v = *p;

@@ -13,10 +13,29 @@ Update this file whenever something lands or a task is decided. Newest first.
   `--cache-dir TombiPort\saves\{usa,rev0}` for the widescreen cache (27 files per disc would pass Steam Cloud's
   50-file limit); old cards are moved once (docs/STEAM.md section 7). Checked: test_hook.sh in Wine (arguments, the
   move), `--cache-dir` headless on i386 and wasm2c (PAL). Not run on Windows with real Steam. The user's Steam guides
-  still say `TombiPort\saves` (texts in project files `steam_guide/`). Still open from the review: original-text
-  errors the port shows ("Your heading back home already?" in English, AREA00/AREA13 MFNT001B #109; Italian
-  "Presa" and French "Reçue!" for every item, the verb popup #2), and the user's answer on the breakable Wobbly
-  Wharf barrel (130 events).
+  still say `TombiPort\saves` (texts in project files `steam_guide/`).
+  Then fixed from the same review (all versions unless said; the user's rule: what is wrong is fixed, retail or not):
+  - English "What? Your heading back home already?" (AREA00 / AREA13 MFNT001B #109; PAL Rev 1, Rev 0 and the USA
+    bank inside D303.GAM have the same words) -> "You're heading", box 152 -> 168: `port2/runtime/msg_fixes.c`, hooked
+    in `openMessageBox` (`port/fixes.txt`), swaps the box's word pointer when the whole stream matches.
+  - Italian / French item pop-up: the "obtained" word was feminine for every item (" Presa", " Reçue!"); the pop-up
+    now puts a neutral verb first, "Ottieni <item>" / "Tu obtiens <item>" ("Obtiens" when the line would not fit,
+    the name alone when even that does not), letters found in the bank by the sha1 of their 8-px glyphs
+    (`msg_fixes.c`, `src/printInfoMessage.c`, `src/drawInfoMessageText.c` PORT2 blocks). Also for every language: a
+    {NL} inside an item name is drawn as a space ("dai10.000" -> "dai 10.000"), and a verb-first text patch whose
+    verb + name would pass the 320-pixel screen shows the name alone (es_mejorada "Carta del Anciano de 10.000 años").
+  - Wobbly Wharf barrel (AREA01 s2, event 0xB4, the 130-event achievement; the user's decision 2026-12-10: it comes
+    back, always): breaking it sets area bit 6 of AREA01, which `spawnSectionObjectsAlt` tests; `testAreaFlagBit`
+    now reads that bit as clear while GCD.bceb0 is 0 (the barrel has not rolled into the water), so the room has it
+    again on the next visit, old saves included (`port/fixes.txt`).
+  - Rev 0 Portuguese Haunted Mansion text (docs/REV0_DIFF.md): `port2/runtime/rev0_text.c` rebuilds AREA04/AREA12
+    MFNT040P.WFM at start (message 41 split without the translator note, the bell's name) and serves it in the file's
+    own sectors (`port_tpatch_add`), unless a text patch already provides the file.
+  Checked headless: PAL i386 (renders of the four pop-up cases, the English box with injected words, barrel spawn
+  with bit 6 set, with and without the rule), Rev 0 i386 (pop-ups IT / FR / PT, the Portuguese file rebuilt, barrel),
+  USA i386 (pop-up unchanged; the USA bank has the same English words); wasm2c PAL, Rev 0 and USA: the same pop-ups
+  as i386, the Portuguese file rebuilt, the barrel spawned with bit 6 set (RAM equal but for the flag), a 6000-frame
+  new game. Not run on a device.
 - **Title menu text centred in every language (the user, 2026-12-10, after 0.9.7).** The carousel word (NEW GAME / LOAD GAME / OPTIONS) sat off centre in 7 of the 9 PAL languages (the retail lists place words by leading spaces) and the arrows covered letters: `port_title_relayout` (`port2/runtime/main.c`) moves each word by whole cells so it rests in the middle of the flat front window (half cell: `port_title_dx`), arrows 8 px from the word's own span, a neighbour's flat tail or side glyph under an arrow is not drawn while the carousel rests; the rotation is unchanged in shape. The PRESS (START) line is centred on its width (FR / IT ran off the right edge). Also fixed: on **Rev 0** the carousel showed no word at all in French, German, Italian, Portuguese, Swedish and Danish (`port_lang_item(TITLE_MENU_GLYPHS)` was 6 bytes early; the list is now `TITLE_STRINGS[2]`), which also affected the Steam patcher's Rev 0 play. Checked headless: PAL 9 languages i386 = wasm2c, Rev 0 9 languages = PAL rows (i386; wasm2c FR/IT/PT), USA i386 = wasm2c, `--launcher-exit --title-debug`, es_mejorada, pl_test. Not run on a device. Japanese title (own code) not touched.
 - **Other menus checked for off-centre text (the user, 2026-12-10).** Rendered in the 9 PAL languages: options, screen adjust, controls, memory card (load), pause, Select menu, item sub-screen. Off centre: only the options and screen adjust titles (left at the English x: OPTIONEN, ALTERNATIV, INDSTILLING, BILDSCHIRMANPASSUNG...); they are now centred on their width in every language (the `--lang 5` rule of `optionsDrawLabel`, now for all). Then fixed too (the user: what looks wrong is fixed, retail or not): the options green box fits its word (`port_opt_box`), the memory card LOAD / SAVE plate stays 8 px from the left edge (CARREGAR), the screen adjust rows have their colons in one column clear of the numbers (`port_adj_layout`), and the stray '|' of the Dutch memory card message 14 ("Geen opgeslagen |Tombi") is not drawn. Checked headless: PAL i386 = wasm2c, Rev 0 i386 = wasm2c = PAL, USA i386 = wasm2c.
 - **Polish: the item pop-up says "Zdobyto!" (the user's Polish reviewers, 2026-12-10; for the next release).** "Acquired!" was "Zdobycz!" ("loot"); now "Zdobyto!" in all 22 copies (`patches/pl_test.tombipatch.json`, glossary), capital kept as before (the user: leave it). The PAL, Rev 0 and USA `.tpatch` rebuilt (the `.tbtr` do not depend on it). "Blackjack" was already "Kiścień" everywhere (name, list, description, the mirror dialogue): no change. Checked headless, Mushroom Forest (AREA09 s6, the "Blue Powder" pop-up): PAL i386 and wasm2c identical, Rev 0 i386, USA i386. Then fixed (the user: "it should always fit the text"): on the USA disc the pop-up box kept the width of the English names (a table of the executable), so the Polish "...Zdobyto!" spilled out of it. The USA build now fits the box to the laid-out glyphs like PAL's `port_fit_box` (`port/fixes.txt`, `@version usa`): widen always, shrink only with `--gfx-loc`. Checked headless, same room: USA i386 and wasm2c identical (Polish fits, Armenian fits, English frame unchanged). Not run on a device.

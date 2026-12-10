@@ -221,8 +221,9 @@ O *printInfoMessage(int a, int b)
             callit(o, a);
         }
 #ifdef PORT2
-        /* tools/verb_order.py patch in MAINn: "obtained" draws the verb (dialogue 2) before the name too (port2/runtime/lang.c) */
-        { extern int port_verb_first; if (port_verb_first && (b == 0 || b == 3)) drawInfoMessageText(o, 2); }
+        /* tools/verb_order.py patch in MAINn: "obtained" draws the verb (dialogue 2) before the name too (port2/runtime/lang.c);
+           also the Italian and French popups, whose verb is replaced (port2/runtime/msg_fixes.c) */
+        { extern int port_popup_verb_first(int, int); if (port_popup_verb_first((int)WFM3_DATA, (unsigned short)FC8) && (b == 0 || b == 3)) drawInfoMessageText(o, 2); }
 #endif
         base = WFM3_DATA;
         base += *(short *)(base + 8);
@@ -232,7 +233,7 @@ O *printInfoMessage(int a, int b)
             k = *p++;
             if ((unsigned short)(k + 2) < 2) {
 #ifdef PORT2
-                { extern int port_verb_first; if (!port_verb_first && (b == 0 || b == 3)) drawInfoMessageText(o, 2); }
+                { extern int port_popup_verb_first(int, int); if (!port_popup_verb_first((int)WFM3_DATA, -1) && (b == 0 || b == 3)) drawInfoMessageText(o, 2); }
                 port_fit_box(o);
                 return o;
 #endif
@@ -270,8 +271,19 @@ O *printInfoMessage(int a, int b)
                 default:
                     func_8004DC10(o, (short)k);
                     break;
+#ifdef PORT2
+                case -3:
+                    /* a name kept on two lines in the bank ("Lettera del vecchio dai{NL}10.000 anni") is drawn on one: the
+                       line break becomes a space (runtime/msg_fixes.c), not "dai10.000" */
+                    { extern int port_popup_space(int, int, int); int sp = port_popup_space((int)WFM3_DATA, p[-2], p[0]);
+                      if (sp) func_8004DC10(o, (short)sp); }
+                    break;
+                case -7: case -4: case -2: case -1:
+                    break;
+#else
                 case -7: case -4: case -3: case -2: case -1:
                     break;
+#endif
                 }
             }
         }

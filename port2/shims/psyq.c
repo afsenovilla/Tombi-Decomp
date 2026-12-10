@@ -1773,6 +1773,40 @@ unsigned char *port_cd_read_named(const char *path, unsigned *size) {
     *size = (unsigned)sz;
     return d;
 }
+/* where a file of the disc lies: its first sector and its size (the data/ folder's manifest, or the image's ISO 9660
+   directories); 0 when it is not there.  For files rebuilt at run time in place (port_tpatch_add) */
+int port_cd_file_place(const char *path, int *lba_out, int *size_out) {
+    if (cd_data) {
+        for (int i = 0; i < cd_nranges; i++)
+            if (cd_ranges[i].path && !strcmp(cd_ranges[i].path, path)) {
+                *lba_out = cd_ranges[i].lba;
+                *size_out = (int)cd_ranges[i].bytes;
+                return 1;
+            }
+        return 0;
+    }
+    if (!cd_fp && !cd_chd) return 0;
+    u8 pvd[2048];
+    if (port_cd_read_sectors(16, 1, pvd, 2048)) return 0;
+    int lba = pvd[158] | pvd[159] << 8 | pvd[160] << 16 | pvd[161] << 24,
+        sz = pvd[166] | pvd[167] << 8 | pvd[168] << 16 | pvd[169] << 24,
+        isdir = 1;
+    char comp[64];
+    while (*path) {
+        const char *e = strchr(path, '/');
+        int n = e ? (int)(e - path) : (int)strlen(path);
+        if (n <= 0 || n >= (int)sizeof comp || !isdir) return 0;
+        memcpy(comp, path, n);
+        comp[n] = 0;
+        if (!cd_dir_find(lba, sz, comp, &lba, &sz, &isdir)) return 0;
+        path += n;
+        if (*path == '/') path++;
+    }
+    if (isdir || sz <= 0) return 0;
+    *lba_out = lba;
+    *size_out = sz;
+    return 1;
+}
 static int bcd(u8 b) { return (b >> 4) * 10 + (b & 15); }
 static int loc_to_lba(const u8 *p) { return (bcd(p[0]) * 60 + bcd(p[1])) * 75 + bcd(p[2]) - 150; }
 int CdInit(void) { return 1; }

@@ -815,6 +815,27 @@ void port_tpatch_install_status(void) {
     free(exe);
     if (got) port_printf("[tpatch] %d Status page words from the patch's %s\n", got, name);
 }
+/* a file rebuilt by the port itself (runtime/rev0_text.c), served in its own place on the disc like a patch's: it
+   must not need more sectors than the original.  data is kept (malloc'd).  0: not added */
+int port_cd_file_place(const char *path, int *lba, int *size);
+void port_sha1(const void *p, unsigned n, unsigned char out[20]) { sha1(p, n, out); }
+int port_tpatch_add(const char *path, unsigned char *data, unsigned size) {
+    int lba = 0, orig = 0;
+    if (tp_nfiles >= (int)(sizeof tp_files / sizeof tp_files[0]) || strlen(path) >= sizeof tp_files[0].path) return 0;
+    if (!port_cd_file_place(path, &lba, &orig) || orig <= 0 || (size + 2047) / 2048 > ((unsigned)orig + 2047) / 2048)
+        return 0;
+    TpFile *f = &tp_files[tp_nfiles];
+    memset(f, 0, sizeof *f);
+    snprintf(f->path, sizeof f->path, "%s", path);
+    f->data = data;
+    f->size = size;
+    f->nr = 1;
+    f->lba[0] = (unsigned)lba;
+    f->sec[0] = ((unsigned)orig + 2047) / 2048;
+    f->from = -1;
+    port_tpatch_count = ++tp_nfiles;
+    return 1;
+}
 /* a malloc'd copy of a patched file read by name (EXE/MAIN5.EXE...), else 0 */
 unsigned char *port_tpatch_named(const char *path, unsigned *size) {
     if (tp_busy) return 0;

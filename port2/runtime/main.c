@@ -2214,6 +2214,7 @@ int main(int argc, char **argv) {
     port_gpu_start();
     open_game_data(argv[0]);
     open_text_patches(argv[0]);
+    { extern void port_rev0_text_fixes(void); port_rev0_text_fixes(); }   /* runtime/rev0_text.c (Rev 0 only) */
     /* --lang 1-8: the graphic redraws in the language's words (NOW LOADING, LOAD / SAVE, TRY AGAIN; Spanish: CARGANDO,
        CARGAR / GUARDAR, VUELVE A INTENTARLO) built from the disc data (shims/gfx_es.c, the twin of tools/gfx_es) and
        loaded as --patch-tex rects; --no-gfx-es keeps the English sprites */

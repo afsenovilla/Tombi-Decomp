@@ -126,6 +126,9 @@ French, German, Spanish: no text change. The other languages:
   message: the note line made the text tool join two messages. The file has 257 messages instead of 258, and every
   message from 42 on is the one meant for the next number: the item names (from the Yellow Evil Pig Bag on) and the
   lines of the mansion's characters are off by one. Rev 1 rebuilt the file. Only SCES-01331 offers Portuguese.
+  The port's Rev 0 build fixes it when the game starts (`port2/runtime/rev0_text.c`, 2026-12-10): the file is rebuilt
+  from its own words (message 41 split in two without the note, message 154 given the Million Year Old Bell's name,
+  which Rev 0 had as "Comer do Peixe") and checked against the expected sha1; its 258 texts then read as Rev 1's.
 - Portuguese, other areas: "Foram esmagados todos os / Frutos da Morte!" -> "Todos esmagados!" (AREA09), "Sino De 1
   Milhão d'Anos" -> "dAnos" (AREA02/19).
 - **Italian:** names made consistent and shorter: 1,000 Year Old Key "Chiave millenaria" -> "Chiave millenne",
