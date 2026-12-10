@@ -174,7 +174,10 @@ binary leave Limited Run's emulator running. `TombiPort/steam_hook.log` lists ev
 Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, spanish, gfx, prompts),
 then `version.dll` last. It refuses a `version.dll` that is not its own (another mod). Restore deletes its
 `version.dll` (TombiPort/ only when asked: it holds the port's memory cards). Steam's file check leaves extra files
-alone, so a patch survives it.
+alone, so a patch survives it. Window (user's choices, 2026-12-10): "Redrawn graphics" shows the five languages as flags drawn
+with shapes, no Skip on the progress bar, no "delete the port's folder" option (`--restore --remove-port` stays on the
+command line), and the Android app's pig nose as icon (`tools/icons/steam_patcher.ico`, made from the Android
+launcher foreground; exe, window and taskbar through its own AppUserModelID).
 
 **Widescreen pictures made on the player's PC** (2026-12-10, the user's request: everything ready before the first
 play). After patching, the patcher shows a progress bar while it makes every room's widescreen strips once

@@ -47,7 +47,7 @@ TEXT = {   # English only (the user, 2026-12-09)
              "reach Steam. No game file is changed. Hold Shift while the game starts to play Limited Run's emulator; "
              "the Japanese game always does.",
     "folder": "Game folder", "change": "Change…", "patch": "Patch", "repatch": "Patch again",
-    "restore": "Restore the original", "removeport": "Also delete the port's folder (TombiPort, with its saves)",
+    "restore": "Restore the original",
     "none": "Tomba! Special Edition was not found in the Steam libraries. Pick its folder with \"Change…\".",
     "notgame": "This folder is not Tomba! Special Edition's (no gamedef.xml or Tomba.exe).",
     "st.original": "Not patched: the game plays in Limited Run's emulator.",
@@ -65,15 +65,16 @@ TEXT = {   # English only (the user, 2026-12-09)
     "pick": "Pick the Tomba! folder (steamapps/common/Tomba!)",
     "options": "Options",
     "o.wide": "Widescreen (your screen's shape)",
-    "o.es": "Improved Spanish translation (Spanish game)",
-    "o.gfx": "Redrawn graphics in the game's language (European languages)",
+    "o.es": "Improved Spanish translation",
+    "o.gfx": "Redrawn graphics",
+    "o.gfx.tip": "The game's own graphics with words (NOW LOADING, LOAD / SAVE, TRY AGAIN…) redrawn in French, German, "
+                 "Italian, Spanish and Portuguese; English has them already.",
     "o.res": "Internal resolution:",
     "o.prompts": "Button icons in the texts:",
     "p.auto": "Auto (from the controller)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
-    "pregen": "Preparing the widescreen pictures of the rooms from your game disc…",
-    "pregen.n": "Preparing the widescreen pictures of the rooms from your game disc ({0} of {1})…",
+    "pregen": "Preparing the widescreen pictures of the rooms from the game…",
+    "pregen.n": "Preparing the widescreen pictures of the rooms from the game ({0} of {1})…",
     "pregen.fail": "{0} of {1} rooms could not be prepared now; the game makes them when they are first entered.",
-    "cancel": "Skip",
     "o.note": "Your Limited Run saves and save states stay Limited Run's; the port keeps its own memory cards "
               "(TombiPort\\saves).",
 }
@@ -480,13 +481,67 @@ def relaunch_elevated(args):
 
 
 # ---- the window
+FLAGS = (("fr", "French"), ("de", "German"), ("it", "Italian"), ("es", "Spanish"), ("pt", "Portuguese"))
+
+
+def icon_path():
+    """The patcher's icon (the Android app's pig nose, tools/icons/steam_patcher.ico), bundled or in the checkout."""
+    for base in (getattr(sys, "_MEIPASS", None), os.path.dirname(os.path.abspath(__file__))):
+        p = base and os.path.join(base, "icons", "steam_patcher.ico")
+        if p and os.path.isfile(p):
+            return p
+    return None
+
+
+def flag_pixmap(code, QPixmap, QPainter, QColor, QRect, Qt, w=24, h=16):
+    """A small flag drawn with plain shapes (no picture files), at twice the size for sharp high-DPI screens."""
+    k = 2
+    pm = QPixmap(w * k, h * k)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    W, H = w * k, h * k
+
+    def rect(x0, y0, x1, y1, col):
+        p.fillRect(QRect(round(x0 * W), round(y0 * H), round(x1 * W) - round(x0 * W), round(y1 * H) - round(y0 * H)),
+                   QColor(col))
+    if code == "fr":
+        rect(0, 0, 1 / 3, 1, "#0055A4"), rect(1 / 3, 0, 2 / 3, 1, "#FFFFFF"), rect(2 / 3, 0, 1, 1, "#EF4135")
+    elif code == "it":
+        rect(0, 0, 1 / 3, 1, "#009246"), rect(1 / 3, 0, 2 / 3, 1, "#FFFFFF"), rect(2 / 3, 0, 1, 1, "#CE2B37")
+    elif code == "de":
+        rect(0, 0, 1, 1 / 3, "#000000"), rect(0, 1 / 3, 1, 2 / 3, "#DD0000"), rect(0, 2 / 3, 1, 1, "#FFCE00")
+    elif code == "es":
+        rect(0, 0, 1, 1 / 4, "#AA151B"), rect(0, 1 / 4, 1, 3 / 4, "#F1BF00"), rect(0, 3 / 4, 1, 1, "#AA151B")
+    elif code == "pt":
+        rect(0, 0, 2 / 5, 1, "#006600"), rect(2 / 5, 0, 1, 1, "#FF0000")
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#FFE000"))
+        r = H * 0.27
+        p.drawEllipse(round(W * 2 / 5 - r), round(H / 2 - r), round(2 * r), round(2 * r))
+    p.setPen(QColor(0, 0, 0, 70))
+    p.setBrush(Qt.NoBrush)
+    p.drawRect(0, 0, W - 1, H - 1)
+    p.end()
+    pm.setDevicePixelRatio(k)
+    return pm
+
+
 def gui(start_dir=None, pregen_now=False):
-    from PySide6.QtCore import Qt, QTimer
-    from PySide6.QtGui import QFont, QFontDatabase
+    from PySide6.QtCore import QRect, Qt, QTimer
+    from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPainter, QPixmap
     from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
                                    QMessageBox, QProgressDialog, QPushButton, QStyleFactory, QVBoxLayout, QWidget)
+    if os.name == "nt":       # its own taskbar button and icon (not python's, nor none)
+        try:
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("TombiPort.SteamPatcher")
+        except (AttributeError, OSError):
+            pass
     app = QApplication.instance() or QApplication(sys.argv)
     app.setStyle(QStyleFactory.create("Fusion"))
+    ico = icon_path()
+    if ico:
+        app.setWindowIcon(QIcon(ico))
     f = QFont(app.font())
     if os.name == "nt":
         fams = set(QFontDatabase.families())
@@ -532,8 +587,19 @@ def gui(start_dir=None, pregen_now=False):
     v.addSpacing(4)
     v.addWidget(ot)
     cw, ces, cgfx = QCheckBox(tr("o.wide")), QCheckBox(tr("o.es")), QCheckBox(tr("o.gfx"))
-    for c in (cw, ces, cgfx):
+    for c in (cw, ces):
         v.addWidget(c)
+    grow = QHBoxLayout()           # the redrawn graphics: the languages as flags
+    grow.setSpacing(6)
+    grow.addWidget(cgfx)
+    cgfx.setToolTip(tr("o.gfx.tip"))
+    for code, name in FLAGS:
+        fl = QLabel()
+        fl.setPixmap(flag_pixmap(code, QPixmap, QPainter, QColor, QRect, Qt))
+        fl.setToolTip(name)
+        grow.addWidget(fl)
+    grow.addStretch(1)
+    v.addLayout(grow)
     rrow = QHBoxLayout()
     rrow.addWidget(QLabel(tr("o.res")))
     cres = QComboBox()
@@ -556,8 +622,6 @@ def gui(start_dir=None, pregen_now=False):
     note.setMinimumHeight(note.heightForWidth(620 - 44))
     v.addWidget(note)
     v.addSpacing(4)
-    remove = QCheckBox(tr("removeport"))
-    v.addWidget(remove)
     btns = QHBoxLayout()
     bpatch, brestore = QPushButton(tr("patch")), QPushButton(tr("restore"))
     bpatch.setMinimumHeight(36)
@@ -579,7 +643,6 @@ def gui(start_dir=None, pregen_now=False):
         bpatch.setText(tr("repatch") if st == "patched" else tr("patch"))
         bpatch.setDefault(True)
         brestore.setEnabled(ok and st in ("patched", "broken", "legacy"))
-        remove.setVisible(ok and os.path.isdir(os.path.join(d, PORT_DIR)))
         if ok and not msg:
             o = get_options(d)
             cw.setChecked(o["wide"])
@@ -604,8 +667,20 @@ def gui(start_dir=None, pregen_now=False):
             if then:
                 then(0, 0)
             return
-        dlg = QProgressDialog(tr("pregen"), tr("cancel"), 0, jobs, w)
+        class Busy(QProgressDialog):   # no cancel button, and neither Esc nor closing stops it: it runs to the end
+            over = False
+
+            def keyPressEvent(self, e):
+                if e.key() != Qt.Key_Escape:
+                    super().keyPressEvent(e)
+
+            def closeEvent(self, e):
+                e.accept() if self.over else e.ignore()
+        dlg = Busy(tr("pregen"), None, 0, jobs, w)
         dlg.setWindowTitle(tr("title"))
+        dlg.setWindowFlags(dlg.windowFlags() & ~Qt.WindowCloseButtonHint & ~Qt.WindowContextHelpButtonHint)
+        dlg.setAutoClose(False)
+        dlg.setAutoReset(False)
         dlg.setWindowModality(Qt.WindowModal)
         dlg.setMinimumDuration(0)
         dlg.setMinimumWidth(520)
@@ -617,7 +692,6 @@ def gui(start_dir=None, pregen_now=False):
                 st["result"] = pregenerate(d, progress=lambda k, n: st.update(done=k), stop=stop)
             except OSError:
                 st["result"] = (jobs, jobs)
-        dlg.canceled.connect(stop.set)
         t = threading.Thread(target=work, daemon=True)
         timer = QTimer(w)
 
@@ -626,6 +700,7 @@ def gui(start_dir=None, pregen_now=False):
             dlg.setLabelText(tr("pregen.n", st["done"], jobs))
             if st["result"] is not None:
                 timer.stop()
+                dlg.over = True
                 dlg.close()
                 if then:
                     then(*st["result"])
@@ -647,10 +722,10 @@ def gui(start_dir=None, pregen_now=False):
                 patch(d, options={"wide": cw.isChecked(), "spanish": ces.isChecked(), "gfx": cgfx.isChecked(),
                                   "res": cres.currentData(), "prompts": cprompt.currentData()})
             else:
-                restore(d, remove.isChecked())
+                restore(d)
         except PatchError as e:
             if str(e) == tr("err.perm") and os.name == "nt" and not is_admin():
-                args = ["--" + action, d] + (["--remove-port"] if action == "restore" and remove.isChecked() else [])
+                args = ["--" + action, d]
                 if action == "patch":
                     args += ["--options", ",".join([k for k, c in (("wide", cw), ("spanish", ces), ("gfx", cgfx))
                                                     if c.isChecked()] + ["res=%d" % cres.currentData(),

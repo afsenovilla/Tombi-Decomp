@@ -1036,7 +1036,7 @@ jobs:
           cp patches/es_mejorada.tombipatch.json patches/es_mejorada_rev0.tpatch build/steam/payload/TombiPort/patches/
           ls -lR build/steam/payload
           pyinstaller --onefile --windowed --name tomba-steam-patcher --distpath build/exe --workpath build/pyi-patcher --specpath . \
-            --add-data "build/steam/payload;payload" --icon tools/icons/launcher.ico \
+            --add-data "build/steam/payload;payload" --icon tools/icons/steam_patcher.ico --add-data "tools/icons/steam_patcher.ico;icons" \
             --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --exclude-module PySide6.QtOpenGL --exclude-module PySide6.QtPdf \
             --exclude-module tkinter --exclude-module _tkinter --exclude-module numpy \
             --hidden-import __future__ \
