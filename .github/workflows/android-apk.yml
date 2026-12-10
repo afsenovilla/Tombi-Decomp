@@ -13,8 +13,9 @@ on:
     branches: [master]
     paths:
       - port2/**
-      - port/tools/gen_port.py
+      - port/tools/**
       - port/fixes.txt
+      - config/**
       - .github/workflows/android-apk.yml
       - VERSION
   workflow_dispatch:
