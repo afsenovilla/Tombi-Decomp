@@ -188,7 +188,9 @@ the first dialogue). `port2/steam/test_hook.sh` covers Swedish, European English
 **Limited Run's language menu, four more entries** (user's request 2026-12-10: "cleanly, in Limited Run's menu").
 `version.dll` extends the menu in memory (`menu_extend` in `port2/steam/lrg_hook.c`): after Japanese come English
 (Europe), Dutch, Swedish and Danish, in blue, named in the menu's language (`EXT_NAME`, from loc_*.txt order); the list
-stays seven rows high and scrolls. Picking one writes `language=en/nl/sv/da` to steam_hook.ini (the same setting as the
+stays seven rows high (the box is a stretched picture: not made taller) and scrolls, with Limited Run's title-menu
+arrows (`title-arrow_up` / `title-arrow_down`, texture getter 0x140a31720, sprite 0x140a4da50) right of it when more
+entries lie above or below. Picking one writes `language=en/nl/sv/da` to steam_hook.ini (the same setting as the
 patcher's Force language; the menu opens on it next time); Limited Run's menus keep their language (English for English
 (Europe)). Picking one of Limited Run's own writes `language=auto`; Esc changes nothing. Tomba.exe addresses (base
 0x140000000, no ASLR): list draw 0x1409ff0a0 (called at 0x140a69966), input 0x140a014a0 (Down limit 0x140a01913 /
