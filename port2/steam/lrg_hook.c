@@ -409,6 +409,208 @@ static HANDLE WINAPI k_CreateFileW(LPCWSTR p, DWORD a, DWORD s, LPSECURITY_ATTRI
 }
 static void *__cdecl k_RWFromFile(const char *p, const char *m) { seen(NULL, p); return o_RWFromFile(p, m); }
 
+/* ---- Limited Run's language menu: four more entries (in memory only; docs/STEAM.md section 7) ----
+   The European disc holds nine languages, Limited Run's menu offers seven (English = the USA disc, Japanese).  The
+   menu's list (Tomba.exe 1.0.x: drawn by 0x1409ff0a0, moved by 0x140a014a0, opened at 0x140a62fc6) gets English
+   (Europe), Dutch, Swedish and Danish after Japanese, in their own colour: the list stays seven rows high and scrolls.
+   Picking one writes language=<code> to steam_hook.ini (the patcher's "Force language", read by run_port); Limited
+   Run's menus stay in their language (English for English (Europe)).  Picking one of Limited Run's own writes
+   language=auto.
+   Every byte is checked first: any other build of Tomba.exe is left alone. */
+#define VA(a) ((BYTE *)(ULONG_PTR)(a##ULL))
+static const char *const EXT_CODE[4] = {"en", "nl", "sv", "da"};
+static const char *const EXT_NAME[7][4] = {   /* in Limited Run's menu language: its order, as loc_*.txt */
+    {"English (Europe)", "Dutch", "Swedish", "Danish"},
+    {"Anglais (Europe)", "N\xc3\xa9" "erlandais", "Su\xc3\xa9" "dois", "Danois"},
+    {"Inglese (Europa)", "Olandese", "Svedese", "Danese"},
+    {"Englisch (Europa)", "Niederl\xc3\xa4" "ndisch", "Schwedisch", "D\xc3\xa4" "nisch"},
+    {"Ingl\xc3\xa9" "s (Europa)", "Neerland\xc3\xa9" "s", "Sueco", "Dan\xc3\xa9" "s"},
+    {"Ingl\xc3\xaa" "s (Europa)", "Holand\xc3\xaa" "s", "Sueco", "Dinamarqu\xc3\xaa" "s"},
+    {"\xe8\x8b\xb1\xe8\xaa\x9e\xef\xbc\x88\xe3\x83\xa8\xe3\x83\xbc\xe3\x83\xad\xe3\x83\x83\xe3\x83\x91\xef\xbc\x89",
+     "\xe3\x82\xaa\xe3\x83\xa9\xe3\x83\xb3\xe3\x83\x80\xe8\xaa\x9e",
+     "\xe3\x82\xb9\xe3\x82\xa6\xe3\x82\xa7\xe3\x83\xbc\xe3\x83\x87\xe3\x83\xb3\xe8\xaa\x9e",
+     "\xe3\x83\x87\xe3\x83\xb3\xe3\x83\x9e\xe3\x83\xbc\xe3\x82\xaf\xe8\xaa\x9e"},
+};
+static const ULONG_PTR KEY_VA[7] = {   /* "$m_english" ... "$m_japanese": the rows' loc keys, top to bottom */
+    0x140c46f4a, 0x140c47081, 0x140c46265, 0x140c4623e, 0x140c46f3f, 0x140c47ff3, 0x140c48001};
+static const char *const KEY_STR[7] = {"$m_english", "$m_french", "$m_italian", "$m_german", "$m_spanish",
+                                       "$m_portuguese", "$m_japanese"};
+static const float EXT_COLOUR[2][4] = {{0.36f, 0.50f, 0.74f, 1.0f}, {0.62f, 0.86f, 1.0f, 1.0f}};   /* off, selected */
+typedef const char *(*FnLoc)(void *, const char *);
+typedef void (*FnText)(void *, int, void *, float, float, float, const float *, int, const void *);
+typedef void (*FnDraw)(BYTE *, void *);
+typedef void (*FnOpen)(BYTE *, char);
+#define CURSOR(d) (*(int *)((d) + 0xc))
+static int menu_ui, menu_scroll, menu_in_draw, menu_ext_text;
+
+static void set_ini_language(const char *code) {   /* rewrites steam_hook.ini's language= line, the rest kept */
+    wchar_t p[MAX_PATH], t[MAX_PATH];
+    char line[256];
+    FILE *in, *out;
+    _snwprintf(p, MAX_PATH, L"%ls\\steam_hook.ini", port_dir);
+    _snwprintf(t, MAX_PATH, L"%ls\\steam_hook.ini.new", port_dir);
+    if (!(out = _wfopen(t, L"w"))) return;
+    if ((in = _wfopen(p, L"r"))) {
+        while (fgets(line, sizeof line, in)) {
+            const char *k = line;
+            while (*k == ' ' || *k == '\t') k++;
+            if (strncmp(k, "language", 8) || (k[8] != '=' && k[8] != ' ' && k[8] != '\t')) fputs(line, out);
+        }
+        fclose(in);
+    }
+    fprintf(out, "language=%s\n", code);
+    fclose(out);
+    if (!MoveFileExW(t, p, MOVEFILE_REPLACE_EXISTING)) DeleteFileW(t);
+    snprintf(opt_language, sizeof opt_language, "%s", code);
+    logmsg("language menu: language=%s", code);
+}
+static int ext_index(const char *code) {
+    for (int i = 0; i < 4; i++)
+        if (!strcmp(code, EXT_CODE[i])) return i;
+    return -1;
+}
+static void menu_scroll_to(int c) {   /* seven rows of eleven; one row of margin below the cursor */
+    if (c - menu_scroll > 5) menu_scroll = c - 5;
+    if (c - menu_scroll < 1) menu_scroll = c - 1;
+    if (menu_scroll > 4) menu_scroll = 4;
+    if (menu_scroll < 0) menu_scroll = 0;
+}
+/* Enter on the list (replaces "mov eax,[rsi+0xc]; mov [rsi+0x64],eax; mov [rsi+0x10],eax") */
+static void menu_apply(BYTE *dlg) {
+    int c = CURSOR(dlg), lrg = c;
+    if (c >= 7 && c < 11) {
+        set_ini_language(EXT_CODE[c - 7]);
+        lrg = c == 7 ? 0 : menu_ui;   /* English (Europe): Limited Run's menus in English; the others keep theirs */
+    } else if (strcmp(opt_language, "auto"))
+        set_ini_language("auto");
+    *(int *)(dlg + 0x64) = lrg;
+    *(int *)(dlg + 0x10) = lrg;
+}
+static void menu_open(BYTE *dlg, char open) {
+    ((FnOpen)VA(0x140a01a10))(dlg, open);   /* sets the list's "Esc" language to Limited Run's current one */
+    if (!open) return;
+    menu_ui = CURSOR(dlg);
+    if (menu_ui < 0 || menu_ui > 6) menu_ui = 0;
+    read_ini();
+    if (ext_index(opt_language) >= 0) CURSOR(dlg) = 7 + ext_index(opt_language);
+    menu_scroll = 0;
+    menu_scroll_to(CURSOR(dlg));
+}
+static void menu_draw(BYTE *dlg, void *arg) {
+    int c = CURSOR(dlg);
+    menu_scroll_to(c);
+    CURSOR(dlg) = c - menu_scroll;
+    menu_in_draw = 1;
+    ((FnDraw)VA(0x1409ff0a0))(dlg, arg);
+    menu_in_draw = 0;
+    CURSOR(dlg) = c;
+}
+static const char *menu_loc(void *loc, const char *key) {
+    menu_ext_text = 0;
+    if (menu_in_draw && menu_scroll)
+        for (int i = 0; i < 7; i++)
+            if ((ULONG_PTR)key == KEY_VA[i]) {
+                int e = i + menu_scroll;
+                if (e < 7) {
+                    key = (const char *)KEY_VA[e];
+                    break;
+                }
+                menu_ext_text = 1;
+                return EXT_NAME[menu_ui][e - 7];
+            }
+    return ((FnLoc)VA(0x1409d1ce0))(loc, key);
+}
+static void menu_text(void *font, int e, void *str, float size, float x, float y, const float *c1, int one,
+                      const void *c2) {
+    if (menu_ext_text) c1 = EXT_COLOUR[c1 && c1[0] > 0.7f];
+    menu_ext_text = 0;
+    ((FnText)VA(0x140a6edb0))(font, e, str, size, x, y, c1, one, c2);
+}
+
+static BYTE *near_page(void) {   /* within a rel32 of Tomba.exe's code */
+    for (ULONG_PTR a = 0x13ff00000ULL; a > 0x0c0000000ULL; a -= 0x10000) {
+        BYTE *p = VirtualAlloc((void *)a, 4096, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+        if (p) return p;
+    }
+    return NULL;
+}
+static int rel_ok(BYTE *site, BYTE *target) {   /* an E8 call at site to target */
+    return site[0] == 0xe8 && *(INT32 *)(site + 1) == (INT32)(target - (site + 5));
+}
+static void menu_extend(void) {
+    static const ULONG_PTR LOC_SITES[] = {
+        0x1409ff58c, 0x1409ff878, 0x1409ff8f3, 0x1409ffb0d, 0x1409ffb8e, 0x1409ffda8, 0x1409ffe29, 0x140a00043,
+        0x140a000c4, 0x140a002de, 0x140a0035f, 0x140a00579, 0x140a005fa, 0x140a00810, 0x140a0088d, 0x140a00c81,
+        0x140a00cf5, 0x140a00d69, 0x140a00ddd, 0x140a00e51, 0x140a00ec5};
+    static const ULONG_PTR TEXT_SITES[] = {0x1409ff9b9, 0x1409ffa39, 0x1409ffc54, 0x1409ffcd4, 0x1409ffeef,
+                                           0x1409fff6f, 0x140a0018a, 0x140a0020a, 0x140a00425, 0x140a004a5,
+                                           0x140a006c0, 0x140a00740, 0x140a00951, 0x140a009cf};
+    static const BYTE APPLY[9] = {0x8b, 0x46, 0x0c, 0x89, 0x46, 0x64, 0x89, 0x46, 0x10};
+    static const struct { ULONG_PTR va; BYTE old[7], new_[7]; int n; } LIMITS[] = {
+        {0x140a01913, {0x83, 0xf8, 0x06}, {0x83, 0xf8, 0x0a}, 3},                                 /* Down: last row */
+        {0x140a0191c, {0xc7, 0x46, 0x0c, 0x06, 0, 0, 0}, {0xc7, 0x46, 0x0c, 0x0a, 0, 0, 0}, 7},
+        {0x140a018bb, {0x83, 0x7e, 0x0c, 0x07}, {0x83, 0x7e, 0x0c, 0x0b}, 4},
+    };
+    BYTE *page, *t;
+    DWORD old;
+    unsigned i;
+    wchar_t p[MAX_PATH];
+    int ok = 1;
+    {
+        HMODULE exe = GetModuleHandleW(NULL);
+        BYTE *b = (BYTE *)exe;
+        IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(b + ((IMAGE_DOS_HEADER *)b)->e_lfanew);
+        ok = b == VA(0x140000000) && nt->OptionalHeader.SizeOfImage > 0xc49000;   /* reads below stay in the image */
+    }
+    if (ok) {
+        for (i = 0; i < 7; i++) ok &= !strcmp((const char *)KEY_VA[i], KEY_STR[i]);
+        for (i = 0; i < sizeof LOC_SITES / sizeof *LOC_SITES; i++) ok &= rel_ok(VA(0) + LOC_SITES[i], VA(0x1409d1ce0));
+        for (i = 0; i < sizeof TEXT_SITES / sizeof *TEXT_SITES; i++) ok &= rel_ok(VA(0) + TEXT_SITES[i], VA(0x140a6edb0));
+        ok &= rel_ok(VA(0x140a62fc6), VA(0x140a01a10)) && rel_ok(VA(0x140a69966), VA(0x1409ff0a0));
+        ok &= !memcmp(VA(0x140a016ba), APPLY, 9) && !memcmp(VA(0x140a016f7), APPLY, 9);
+        ok &= !memcmp(VA(0x140a01a10), "\x88\x51\x68\xc7\x41\x64\xff\xff\xff\xff", 10);
+        for (i = 0; i < 3; i++) ok &= !memcmp(VA(0) + LIMITS[i].va, LIMITS[i].old, LIMITS[i].n);
+    }
+    if (!ok) {
+        logmsg("language menu: not the Tomba.exe this DLL knows, left as it is");
+        return;
+    }
+    _snwprintf(p, MAX_PATH, L"%ls\\tombi-pc-rev0.exe", port_dir);
+    if (strcmp(opt_mode, "port") || !exists(p)) return;
+    if (!(page = near_page())) {
+        logmsg("language menu: no memory near the exe");
+        return;
+    }
+    /* thunks: mov rax, imm64; jmp rax (12 bytes each) */
+    {
+        static void *const FN[4] = {(void *)menu_draw, (void *)menu_open, (void *)menu_loc, (void *)menu_text};
+        for (i = 0; i < 4; i++) {
+            t = page + 16 * i;
+            t[0] = 0x48, t[1] = 0xb8, memcpy(t + 2, &FN[i], 8), t[10] = 0xff, t[11] = 0xe0;
+        }
+        /* Enter: mov rcx, rsi; sub rsp, 0x28; mov rax, menu_apply; call rax; add rsp, 0x28; ret */
+        t = page + 64;
+        void *fa = (void *)menu_apply;
+        memcpy(t, "\x48\x89\xf1\x48\x83\xec\x28\x48\xb8", 9), memcpy(t + 9, &fa, 8);
+        memcpy(t + 17, "\xff\xd0\x48\x83\xc4\x28\xc3", 7);
+    }
+    FlushInstructionCache(GetCurrentProcess(), page, 4096);
+#define CALL_TO(site, target) (*(INT32 *)((site) + 1) = (INT32)((target) - ((site) + 5)))
+    if (!VirtualProtect(VA(0x1409ff000), 0x6b000, PAGE_EXECUTE_READWRITE, &old)) return;
+    CALL_TO(VA(0x140a69966), page);
+    CALL_TO(VA(0x140a62fc6), page + 16);
+    for (i = 0; i < sizeof LOC_SITES / sizeof *LOC_SITES; i++) CALL_TO(VA(0) + LOC_SITES[i], page + 32);
+    for (i = 0; i < sizeof TEXT_SITES / sizeof *TEXT_SITES; i++) CALL_TO(VA(0) + TEXT_SITES[i], page + 48);
+    for (ULONG_PTR a = 0x140a016ba; a; a = a == 0x140a016ba ? 0x140a016f7 : 0) {
+        BYTE *s = VA(0) + a;
+        s[0] = 0xe8, CALL_TO(s, page + 64), memset(s + 5, 0x90, 4);
+    }
+    for (i = 0; i < 3; i++) memcpy(VA(0) + LIMITS[i].va, LIMITS[i].new_, LIMITS[i].n);
+    VirtualProtect(VA(0x1409ff000), 0x6b000, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), VA(0x1409ff000), 0x6b000);
+    logmsg("language menu: English (Europe), Dutch, Swedish and Danish added");
+}
+
 static void hook_imports(HMODULE exe) {
     static const struct { const char *name; void *hook; void **orig; } H[] = {
         {"_wfopen", (void *)k_wfopen, (void **)&o_wfopen},           {"fopen", (void *)k_fopen, (void **)&o_fopen},
@@ -460,5 +662,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD why, LPVOID reserved) {
     logmsg("%s, folder %ls", tombi_hook_mark, base);
     main_thread = GetCurrentThreadId();
     hook_imports(GetModuleHandleW(NULL));
+    read_ini();
+    menu_extend();
     return TRUE;
 }
