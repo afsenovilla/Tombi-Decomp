@@ -507,8 +507,8 @@ def page_steam():
     "El parcheador solo añade <code>version.dll</code> y una carpeta <code>TombiPort</code> junto a Tomba.exe. “Restore the original” los quita."), ""),
  (T("Limited Run's emulator when you want it", "El emulador de Limited Run cuando quieras"),
   T("Hold Shift while the game starts. The Japanese game always plays there.", "Mantén Shift mientras arranca la partida. El juego japonés siempre se juega ahí."), "")], "three")}
-<div class="cmp">{shot("steam-patcher", T("The patcher (its window is in English)", "El parcheador (su ventana está en inglés)"))}{shot("steam-menu", T("Limited Run's language menu with the added languages", "El menú de idiomas de Limited Run con los idiomas añadidos"), both=True)}</div>
-<p>{T("Limited Run's saves and save states stay Limited Run's; the port keeps its own memory cards in <code>TombiPort\\saves</code>.",
+<div class="cmp" style="margin-top:32px">{shot("steam-patcher", T("The patcher (its window is in English)", "El parcheador (su ventana está en inglés)"))}{shot("steam-menu", T("Limited Run's language menu with the added languages", "El menú de idiomas de Limited Run con los idiomas añadidos"), both=True)}</div>
+<p style="margin-top:24px">{T("Limited Run's saves and save states stay Limited Run's; the port keeps its own memory cards in <code>TombiPort\\saves</code>.",
       "Las partidas y estados guardados de Limited Run siguen siendo de Limited Run; el port guarda sus propias tarjetas de memoria en <code>TombiPort\\saves</code>.")}</p></section>"""
 
 
