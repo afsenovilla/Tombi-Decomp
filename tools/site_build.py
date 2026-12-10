@@ -60,6 +60,10 @@ def buttons():
 # ------------------------------------------------------------------------------------------------------- pages
 def page_home():
     feats = [
+        (T("Steam's Tomba! Special Edition", "El Tomba! Special Edition de Steam"),
+         T("Own it on Steam? A patcher makes it play in the port, started from Steam, with the Steam achievements.",
+           "¿Lo tienes en Steam? Un parcheador hace que se juegue en el port, arrancando desde Steam y con sus logros."),
+         T("<a href='steam.html'>How it works</a>", "<a href='steam.html'>Cómo funciona</a>")),
         (T("Widescreen", "Panorámico"),
          T("16:9, 21:9 and 32:9: the rooms were widened and checked one by one, with more scenery at the sides.",
            "16:9, 21:9 y 32:9: las salas se han ensanchado y revisado una a una, con más escenario a los lados."),
@@ -465,6 +469,49 @@ def page_3ds():
       "Una Old 3DS o 2DS también lo ejecuta, con algunas cosas rebajadas: sonido a 22 kHz sin reverberación, y menos imágenes dibujadas cuando va justa para que el juego mantenga su velocidad.")}</p></section>"""
 
 
+def page_steam():
+    a = "-steam-patcher.zip"
+    return f"""<h1 class="title">Tomba! Special Edition (Steam)</h1>
+<p class="subtitle">{T("If you own Limited Run Games' Tomba! Special Edition on Steam, the patcher makes it play in the native port: started from Steam as usual, with Limited Run's menu and the Steam achievements.",
+"Si tienes Tomba! Special Edition de Limited Run Games en Steam, el parcheador hace que se juegue en el port nativo: se arranca desde Steam como siempre, con el menú de Limited Run y los logros de Steam.")}</p>
+<div class="btns"><a class="btn" data-asset="{a}" href="{dl(a)}">Tomba! Special Edition Patcher<small>{T(".zip · Windows", ".zip · Windows")}</small></a></div>
+<section class="first"><h2>{T("Install", "Instalación")}</h2>
+{steps([
+ (T("Open the patcher", "Abre el parcheador"),
+  T("Extract the .zip and open <code>Tomba! Special Edition Patcher.exe</code>. Windows may warn that the program is not signed: <i>More info</i> → <i>Run anyway</i>.",
+    "Extrae el .zip y abre <code>Tomba! Special Edition Patcher.exe</code>. Windows puede avisar de que el programa no está firmado: <i>Más información</i> → <i>Ejecutar de todas formas</i>.")),
+ (T("Pick the options and patch", "Elige las opciones y parchea"),
+  T("It finds the game's Steam folder by itself (<i>Change…</i> to pick another). Choose the options and press <i>Patch</i>; if the folder needs it, Windows asks for administrator rights.",
+    "Encuentra solo la carpeta del juego en Steam (<i>Change…</i> para elegir otra). Elige las opciones y pulsa <i>Patch</i>; si la carpeta lo necesita, Windows pide permisos de administrador.")),
+ (T("Wait for the widescreen pictures", "Espera a las imágenes panorámicas"),
+  T("Right after patching, a progress bar prepares the widescreen pictures of the rooms from the game, once.",
+    "Justo después de parchear, una barra de progreso prepara una vez las imágenes panorámicas de las salas a partir del juego.")),
+ (T("Play from Steam", "Juega desde Steam"),
+  T("Press Play in Steam: Limited Run's menu opens as always, and the game you start from it runs in the port, full screen.",
+    "Pulsa Jugar en Steam: se abre el menú de Limited Run como siempre, y la partida que empiezas desde él se juega en el port, a pantalla completa."))], "col")}
+</section>
+<section><h2>{T("What you get", "Qué consigues")}</h2>
+{cards([
+ (T("The port's picture", "La imagen del port"),
+  T("Widescreen in your screen's shape and up to 4x internal resolution.", "Panorámico con la forma de tu pantalla y hasta 4x de resolución interna."), T("Patcher: Widescreen, Internal resolution", "Parcheador: Widescreen, Internal resolution")),
+ (T("Nine languages", "Nueve idiomas"),
+  T("Limited Run's language menu gains English (Europe), Dutch, Swedish and Danish, the European disc's languages its menu left out. They show in blue, with arrows when the list scrolls.",
+    "El menú de idiomas de Limited Run gana inglés (Europa), neerlandés, sueco y danés, los idiomas del disco europeo que su menú dejaba fuera. Salen en azul, con flechas cuando la lista se desplaza."), T("Limited Run's menu: Languages", "Menú de Limited Run: Idiomas")),
+ (T("Improved Spanish", "Español mejorado"),
+  T("The improved Spanish translation, and the game's graphics with words redrawn in each European language.",
+    "La traducción mejorada al español, y los gráficos del juego con palabras redibujados en cada idioma europeo."), T("Patcher: Improved Spanish translation, Redrawn graphics", "Parcheador: Improved Spanish translation, Redrawn graphics")),
+ (T("Steam achievements", "Logros de Steam"),
+  T("They unlock in Steam as you play in the port.", "Se desbloquean en Steam mientras juegas en el port."), ""),
+ (T("Nothing of the game changed", "No se cambia nada del juego"),
+  T("The patcher only adds <code>version.dll</code> and a <code>TombiPort</code> folder next to Tomba.exe. “Restore the original” takes them away.",
+    "El parcheador solo añade <code>version.dll</code> y una carpeta <code>TombiPort</code> junto a Tomba.exe. “Restore the original” los quita."), ""),
+ (T("Limited Run's emulator when you want it", "El emulador de Limited Run cuando quieras"),
+  T("Hold Shift while the game starts. The Japanese game always plays there.", "Mantén Shift mientras arranca la partida. El juego japonés siempre se juega ahí."), "")], "three")}
+<div class="cmp">{shot("steam-patcher", T("The patcher (its window is in English)", "El parcheador (su ventana está en inglés)"))}{shot("steam-menu", T("Limited Run's language menu with the added languages", "El menú de idiomas de Limited Run con los idiomas añadidos"), both=True)}</div>
+<p>{T("Limited Run's saves and save states stay Limited Run's; the port keeps its own memory cards in <code>TombiPort\\saves</code>.",
+      "Las partidas y estados guardados de Limited Run siguen siendo de Limited Run; el port guarda sus propias tarjetas de memoria en <code>TombiPort\\saves</code>.")}</p></section>"""
+
+
 def patch_names():
     """The name tables of the improved translation: {disc text: new text} for items, events and places."""
     import json
@@ -651,7 +698,7 @@ PAGES = [("index", ("Home", "Inicio"), page_home), ("getting-started", ("Getting
          ("features", ("Features", "Funciones"), page_features), ("second-screen", ("Two screens", "Dos pantallas"), page_screens),
          ("launchers", ("Launchers", "Launchers"), page_launchers),
          ("controls", ("Controls", "Controles"), page_controls),
-         ("3ds", ("3DS", "3DS"), page_3ds), ("translation", ("", "Traducción"), page_translation),
+         ("3ds", ("3DS", "3DS"), page_3ds), ("steam", ("Steam", "Steam"), page_steam), ("translation", ("", "Traducción"), page_translation),
          ("improvements", ("Before & after", "Mejoras"), page_graphics),      # Spanish only: no English page
          ("faq", ("FAQ", "FAQ"), page_faq),
          ("decomp", ("Decompilation", "Decompilación"), page_decomp)]
