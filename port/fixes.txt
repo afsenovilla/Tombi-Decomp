@@ -1090,6 +1090,11 @@ src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | m.x = 0xCC; | m.x = port_title_
 src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | m.x = 0xD0; | m.x = port_title_extra && sel >= 2 && port_es_x1 ? port_es_x1 + 8 : 0xD0;
 src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | m.x = 0x64; | m.x = port_title_extra && sel >= 2 && port_es_x1 ? port_es_x0 - 8 - (unsigned char)TITLE_FONT[*(short *)TITLE_ARROW_LEFT_STRING * 5 + 2] : 0x64;
 src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | m.x = 0x70; | m.x = port_title_extra && sel >= 2 && port_es_x1 ? port_es_x0 - 8 - (unsigned char)TITLE_FONT[*(short *)TITLE_ARROW_LEFT_STRING * 5 + 2] : 0x70;
+# Item / info pop-up box fitted to its text, as port_fit_box in PAL's printInfoMessage.c: the width is a table of the
+# executable (the English names) + a constant, so a translated text overflowed the right border (Polish over the USA
+# disc: "Niebieski proszek Zdobyto!"). Widen always; shrink only with --gfx-loc (a translated text); corner icons follow.
+src/printInfoMessage_scus94236.c | void *printInfoMessage(s32 id, s32 kind) | static void port_fit_box_usa(InfoMessage *o) { extern int port_gfx_loc; s32 i, n, right = 0, need; if (o == NULL) return; n = MESSAGE_SLOTS[o->slot].count; for (i = 0; i < n; i++) { MessageGlyph *g = &MESSAGE_GLYPHS[o->slot][i]; s32 r; if (g->id & 0x4000) continue; r = g->x + GLYPH_CACHE[g->id & 0xfff].w; if (r > right) right = r; } need = right + 8; if (need == o->width || need > 0x130 || (need < o->width && !port_gfx_loc)) return; for (i = 0; i < n; i++) if (MESSAGE_GLYPHS[o->slot][i].id & 0x4000) MESSAGE_GLYPHS[o->slot][i].x += need - o->width; o->left += ((u16)o->width >> 1) - ((u16)need >> 1); o->width = need; } void *printInfoMessage(s32 id, s32 kind)
+src/printInfoMessage_scus94236.c | return o; | { port_fit_box_usa(o); return o; }
 @version all
 #
 # =====================================================================================================================
