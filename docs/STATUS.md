@@ -350,7 +350,15 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
-v0.9.6 (2026-12-09, built from master cbf2c44; see notes/releases/0.9.6.md): Steam Special Edition discs (PC lists
+v0.9.7 (2026-12-10, built from master e39232e; see notes/releases/0.9.7.md): Tomba! Special Edition Patcher for the
+Steam release (fifth file, `tombi-port-0.9.7-steam-patcher.zip`; LRG's language menu with four more languages,
+widescreen cache with a progress bar), PC launcher Import from Steam, two Rev 0 crash fixes, title menu centred in
+every language. Windows exe and Android APK runs of 10d02ff green before the release (later commits only CI/notes);
+no Tombi-Tools. The 3DS zip is still 0.9.5's build (`n3ds_run` 47561941365). The website's Steam page button resolves
+to the release zip (checked headless). The patcher was tried by the user on real Steam (zip of 3aa439e); the
+release build itself not confirmed on a device.
+
+Before it: v0.9.6 (2026-12-09, built from master cbf2c44; see notes/releases/0.9.6.md): Steam Special Edition discs (PC lists
 `.car`; PAL Rev 0 as its own game on PC and Android), Android touch controls with editor, USA second screen / HUD
 switches on Android, redrawn words in all eight PAL languages, Mansion slab and clock fixes. Windows exe and Android
 APK runs of cbf2c44 green before the release; four files, no Tombi-Tools, no Steam patcher (user's choice: not until
