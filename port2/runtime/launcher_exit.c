@@ -609,7 +609,7 @@ void port_lx_title_dots(int c, int idx, int pal) {
         }
     }
     if (edge < 0 || fill < 0 || edge == fill) return;
-    X = 0xA0 + gw * idx - MulNegSin(0xE0, 0x5A);
+    { extern int port_title_dx; X = 0xA0 + gw * idx - MulNegSin(0xE0, 0x5A) + port_title_dx; }
     for (int d = 0; d < 2; d++) {                                  /* 3x3: a 1-px dot of the fill in the outline */
         int dx = X + (d ? 4 : 1), dy = 0xB8 - 3;
         tile(0, dx + 1, dy + 1, 1, 1, rgb15((unsigned short)fill), 0);

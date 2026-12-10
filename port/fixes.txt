@@ -1357,3 +1357,45 @@ src/d0spsub2/memCardScreenDraw.c |     m = &MENU_STATE; |     m = &MENU_STATE; {
 # ... and the wallpaper part in front of the list's lower edge (the list scrolls under it: the parts at priority 0
 # below the top one, from y 184 on USA / 200 on PAL) starts that much lower, the part behind the list reaching down to it
 src/d0spsub2/memCardDrawBackground.c |         S->h = s->h; |         S->h = s->h; { extern int port_mc_grow; if (port_mc_grow) { if (s->pri == 0 && s->y > 0) { S->y0 += port_mc_grow; S->v0 += port_mc_grow; S->h -= port_mc_grow; } else if (s->pri != 0 && s->y + s->h > 150) S->h += port_mc_grow; } }
+# The carousel's selected word is centred on the screen in every language and on every disc (runtime/main.c
+# port_title_relayout: the retail lists place a word by its leading spaces, and NIEUW SPEL, NOUVELLE PARTIE, LAAD SPEL...
+# sat off centre): the loop draws a copy of the list with the words moved by whole cells, the half cell of an odd word
+# is port_title_dx; the arrows go 8 px from the word's own first / last glyph in every language, as with --lang 5
+src/loopTitleScreen.c | func_800E9D08(TASK_C->b6a, TASK_C->b69); | { extern const unsigned short *port_title_angle_tab; port_title_angle_tab = D_8007DE98; } func_800E9D08(TASK_C->b6a, TASK_C->b69);
+src/loopTitleScreen.c | func_800E8E78(TASK_C->b6a, TASK_C->b69); | { extern const unsigned short *port_title_angle_tab; port_title_angle_tab = D_80076E80; } func_800E8E78(TASK_C->b6a, TASK_C->b69);
+src/o0ptsub0/titleDrawMenuCarousel.c | static int port_es_x0, port_es_x1, port_es_gap = 8; | extern int port_title_dx; extern const short *port_title_relayout(const short *, int, const unsigned char *); static int port_es_x0, port_es_x1, port_es_gap = 8;
+src/o0ptsub0/titleDrawMenuCarousel.c | + 0xA0 - (w > 8 ? (w - 8) * 8 : 0); | + 0xA0 - (w > 8 ? (w - 8) * 8 : 0) + port_title_dx;
+src/o0ptsub0/titleDrawMenuCarousel.c |     ang = angle; |     ang = angle; s = (short *)port_title_relayout(s, angle, (const unsigned char *)TITLE_FONT);
+src/o0ptsub0/titleDrawMenuCarousel.c | if (port_lang == 5 || port_title_extra || port_gfx_loc) port_es_carousel_span(*s, idx); | port_es_carousel_span(*s, idx);
+src/o0ptsub0/titleDrawMenuCarousel.c | (port_lang == 5 || port_gfx_loc || (port_title_extra && sel >= 2)) && port_es_x1 | port_es_x1
+src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | static int port_es_x0, port_es_x1, port_es_gap = 8; | extern int port_title_dx; extern const short *port_title_relayout(const short *, int, const unsigned char *); static int port_es_x0, port_es_x1, port_es_gap = 8;
+src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | + 0xA0 - (w > 8 ? (w - 8) * 8 : 0); | + 0xA0 - (w > 8 ? (w - 8) * 8 : 0) + port_title_dx;
+src/o0ptsub0/titleDrawMenuCarousel_scus94236.c |     ang = angle; |     ang = angle; s = (short *)port_title_relayout(s, angle, (const unsigned char *)TITLE_FONT);
+src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | if (port_title_extra || port_gfx_loc) port_es_carousel_span(*s, idx); | port_es_carousel_span(*s, idx);
+src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | (port_gfx_loc || (port_title_extra && sel >= 2)) && port_es_x1 | port_es_x1
+# Rev 0 --lang 1/2/3/6/7/8: port_lang_item(TITLE_MENU_GLYPHS) answered 6 bytes early (the copyright string's -3 end), so
+# the carousel drew no word at all; the list is the title string 2 (tools/menu_text.py), and TITLE_STRINGS, which the
+# PRESS (START) line reads, is right in every language and disc revision
+src/o0ptsub0/titleDrawMenuCarousel.c | s = (short *)port_lang_item(TITLE_MENU_GLYPHS); | { extern int TITLE_STRINGS[]; s = TITLE_STRINGS[2] ? (short *)(long)TITLE_STRINGS[2] : (short *)port_lang_item(TITLE_MENU_GLYPHS); }
+# ... a side glyph where the resting word's arrow goes is not drawn (runtime/main.c port_title_cyl_hidden)
+src/o0ptsub0/titleDrawCarouselGlyph.c | a = -MulNegSin((ang + off) & 0xFF, 0x5A); | a = -MulNegSin((ang + off) & 0xFF, 0x5A); { extern int port_title_cyl_hidden(int, int); if (port_title_cyl_hidden(c + 0xA0, a + 0xA0)) return; }
+src/o0ptsub0/titleDrawCarouselGlyph_sces01331r0.c | a = -MulNegSin((ang + off) & 0xFF, 0x5A); | a = -MulNegSin((ang + off) & 0xFF, 0x5A); { extern int port_title_cyl_hidden(int, int); if (port_title_cyl_hidden(c + 0xA0, a + 0xA0)) return; }
+src/o0ptsub0/titleDrawCarouselGlyph_scus94236.c | a = -MulNegSin((ang + off) & 0xFF, 0x5A); | a = -MulNegSin((ang + off) & 0xFF, 0x5A); { extern int port_title_cyl_hidden(int, int); if (port_title_cyl_hidden(c + 0xA0, a + 0xA0)) return; }
+# ... the arrows take the resting word's own span (port_title_x0 / x1), not the neighbours' glyphs that the front window shows
+src/o0ptsub0/titleDrawMenuCarousel.c |     if (TASK_C->w4c == 0) { |     { extern int port_title_x0, port_title_x1; if (port_title_x1) { port_es_x0 = port_title_x0; port_es_x1 = port_title_x1; } } if (TASK_C->w4c == 0) {
+src/o0ptsub0/titleDrawMenuCarousel_scus94236.c |     if (TASK_C->w4c == 0) { |     { extern int port_title_x0, port_title_x1; if (port_title_x1) { port_es_x0 = port_title_x0; port_es_x1 = port_title_x1; } } if (TASK_C->w4c == 0) {
+# ... and while it rests only that word is drawn flat (runtime/main.c port_title_flat)
+src/o0ptsub0/titleDrawMenuCarousel.c | port_es_carousel_span(*s, idx); titleDrawCarouselGlyph | { extern void port_title_flat(const short *); port_title_flat(s); } port_es_carousel_span(*s, idx); titleDrawCarouselGlyph
+src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | port_es_carousel_span(*s, idx); titleDrawCarouselGlyph | { extern void port_title_flat(const short *); port_title_flat(s); } port_es_carousel_span(*s, idx); titleDrawCarouselGlyph
+src/o0ptsub0/titleDrawCarouselGlyph.c | void titleDrawCarouselGlyph(short c, int ang, int off, int pal) | extern int port_title_dx; void titleDrawCarouselGlyph(short c, int ang, int off, int pal)
+src/o0ptsub0/titleDrawCarouselGlyph.c | r = w * s - r - (w > 8 ? (w - 8) * 8 : 0); | r = w * s - r - (w > 8 ? (w - 8) * 8 : 0) + port_title_dx;
+src/o0ptsub0/titleDrawCarouselGlyph.c | if (((ang + off) & 0xFF) > 0x40 && ((ang + off) & 0xFF) < 0xC0) return; | { extern int port_title_hide; if ((short)off == -1 && port_title_hide) return; } if (((ang + off) & 0xFF) > 0x40 && ((ang + off) & 0xFF) < 0xC0) return;
+src/o0ptsub0/titleDrawCarouselGlyph_sces01331r0.c | void titleDrawCarouselGlyph(short c, int ang, int off, int pal) | extern int port_title_dx; void titleDrawCarouselGlyph(short c, int ang, int off, int pal)
+src/o0ptsub0/titleDrawCarouselGlyph_sces01331r0.c | r = w * s - r - (w > 8 ? (w - 8) * 8 : 0); | r = w * s - r - (w > 8 ? (w - 8) * 8 : 0) + port_title_dx;
+src/o0ptsub0/titleDrawCarouselGlyph_sces01331r0.c | if (((ang + off) & 0xFF) > 0x40 && ((ang + off) & 0xFF) < 0xC0) return; | { extern int port_title_hide; if ((short)off == -1 && port_title_hide) return; } if (((ang + off) & 0xFF) > 0x40 && ((ang + off) & 0xFF) < 0xC0) return;
+src/o0ptsub0/titleDrawCarouselGlyph_scus94236.c | void titleDrawCarouselGlyph(short c, int ang, int off, int pal) | extern int port_title_dx; void titleDrawCarouselGlyph(short c, int ang, int off, int pal)
+src/o0ptsub0/titleDrawCarouselGlyph_scus94236.c | r = w * s - r - (w > 8 ? (w - 8) * 8 : 0); | r = w * s - r - (w > 8 ? (w - 8) * 8 : 0) + port_title_dx;
+src/o0ptsub0/titleDrawCarouselGlyph_scus94236.c | if (((ang + off) & 0xFF) > 0x40 && ((ang + off) & 0xFF) < 0xC0) return; | { extern int port_title_hide; if ((short)off == -1 && port_title_hide) return; } if (((ang + off) & 0xFF) > 0x40 && ((ang + off) & 0xFF) < 0xC0) return;
+# ... and the PRESS (START) line (title string 0, drawn at x 56: APPUIE SUR... and PREMI IL TASTO... ran off the right
+# edge) is centred on its own width; a big glyph (the (x) button) is drawn over the space before it and adds nothing
+src/o0ptsub0/titleDrawText.c |     m.c = TITLE_STRING_PALETTES[i]; |     m.c = TITLE_STRING_PALETTES[i]; if (i == 0) { short *t; int w = 0; for (t = (short *)m.a; *t != -1 && *t != -3; t++) { if (*t == -6) t += 3; else if (*t >= 0 && !TITLE_FONT[*t * 5 + 4]) w += (unsigned char)TITLE_FONT[*t * 5 + 2]; } if (w > 0) m.x = (0x140 - w) / 2; }

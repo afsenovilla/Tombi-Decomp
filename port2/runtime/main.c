@@ -859,9 +859,196 @@ static int title_base(int c, int *um) {
     *um = 0;
     return c;
 }
+/* The carousel's selected word is centred on the screen in every language (port/fixes.txt titleDrawMenuCarousel): the
+   retail lists place each word by its leading spaces, which the translators did not count the same way (NIEUW SPEL,
+   NOUVELLE PARTIE, LAAD SPEL... sat off centre, the arrows over their first or last letter).  port_title_relayout
+   returns a copy of the glyph list with each word moved by whole cells (it stays a word: two or more spaces apart
+   from its neighbours) so that at its entry's resting angle (port_title_angle_tab, set by loopTitleScreen;
+   port_title_angles for the port's extra entries) it lies inside the flat front window as near the middle as cells
+   allow; the rotation and the perspective sides draw the same list, so the carousel turns as before.  The half cell
+   left by a word of an odd length is port_title_dx (0 or 4 px), added to the flat glyphs while the carousel rests on
+   that entry (titleDrawCarouselGlyph, port_lx_title_dots).  Trailing spaces are dropped, so the last glyph is still the
+   one before the -3 (MAIN5's palette rule).  Words and entries are paired in order; any mismatch keeps the list. */
+const unsigned short *port_title_angle_tab;
+int port_title_dx, port_title_x0, port_title_x1;   /* x0 / x1: the resting word's span (the arrows), 0: none */
+int port_title_hide;                               /* the next flat glyph is not drawn (port_title_flat) */
+static int rl_rest = -1;                           /* the entry the carousel rests on, -1: turning */
+static short rl_list[256];
+static unsigned char rl_um[256];
+static short rl_src[256];
+static int rl_n = -1, rl_nent, rl_dx[8], rl_x0[8], rl_x1[8], rl_lo[8], rl_hi[8];
+static unsigned rl_ang[8];
+static const unsigned char *rl_font;
+/* x of the flat glyph at list position k when the carousel's angle is A (titleDrawMenuCarousel's loop), or 0x7FFF
+   when that position is drawn in perspective */
+static int rl_x(int A, int k, int w, int r) {
+    extern int port_title_extra;
+    int idx = -1;
+    for (int j = 0; j <= k; j++) {
+        int flat;
+        if (port_title_extra && ((short)(A + 4 * j) < 0x40 || (short)(A + 4 * j) > 0x1C0)) {   /* not drawn, idx kept */
+            if (j == k) return 0x7FFF;
+            continue;
+        }
+        flat = (((short)(A + 4 * j) + 0x20) & 0xFF) < 0x40;
+        if (flat && idx == -1) idx = 0;
+        if (j == k) return flat ? w * idx - r + 0xA0 - (w > 8 ? (w - 8) * 8 : 0) : 0x7FFF;
+        if (idx >= 0) idx++;
+    }
+    return 0x7FFF;
+}
+/* does any glyph of g[a..b], moved by d, lie in the flat front window at angle A? */
+static int rl_any_flat(int A, const short *g, int a, int b, int d, int r) {
+    for (int k = a; k <= b; k++) if (g[k] > 0 && rl_x(A, k + d, 8, r) != 0x7FFF) return 1;
+    return 0;
+}
+/* how many glyphs of g[a..b], moved by d, the carousel draws at angle A (flat or on the front half of the ring; the
+   port's extra entries skip a glyph whose unwrapped angle is past the ring's front half twice) */
+static int rl_shown(int A, const short *g, int a, int b, int d) {
+    extern int port_title_extra;
+    int n = 0;
+    for (int k = a; k <= b; k++) if (g[k] > 0) {
+        short an = (short)(A + 4 * (k + d));
+        int e = an & 0xFF;
+        if (port_title_extra && (an < 0x40 || an > 0x1C0)) continue;
+        if (((e + 0x20) & 0xFF) < 0x40 || !(((e + 4) & 0xFF) > 0x40 && ((e + 4) & 0xFF) < 0xC0)) n++;
+    }
+    return n;
+}
+static int rl_span(int A, const short *g, int a, int b, int d, int r, int *x0, int *x1) {
+    *x0 = 0x7FFF;
+    *x1 = -0x7FFF;
+    for (int k = a; k <= b; k++) if (g[k] > 0) {
+        int w = rl_font[g[k] * 5 + 2], x = rl_x(A, k + d, w, r);
+        if (x == 0x7FFF) return 0;
+        if (x < *x0) *x0 = x;
+        if (x + w > *x1) *x1 = x + w;
+    }
+    return *x1 > *x0;
+}
+/* a flat glyph s of the list port_title_relayout returned: while the carousel rests, only the resting word is drawn
+   flat; a neighbour's end that reaches into the front window (CHARGER PARTIE's E beside OPTIONS) is left to the sides */
+void port_title_flat(const short *s) {
+    port_title_hide = rl_rest >= 0 && s >= rl_list && s < rl_list + 256 && (s - rl_list < rl_lo[rl_rest] || s - rl_list > rl_hi[rl_rest]);
+}
+/* a glyph on the ring's side (x0..x1) that would cover an arrow of the resting word is not drawn: a long word
+   (NOUVELLE PARTIE, CHARGER PARTIE) fills the front window and the neighbour's first letters sit where its arrow goes */
+int port_title_cyl_hidden(int x0, int x1) {
+    if (rl_rest < 0 || !port_title_x1) return 0;
+    if (x1 < x0) { int t = x0; x0 = x1; x1 = t; }
+    if (rl_rest > 0 && x1 > port_title_x0 - 20 && x0 < port_title_x0 - 4) return 1;            /* the left arrow */
+    if (rl_rest < rl_nent - 1 && x0 < port_title_x1 + 20 && x1 > port_title_x1 + 4) return 1;  /* the right arrow */
+    return 0;
+}
+const short *port_title_relayout(const short *s, int angle, const unsigned char *font) {
+    extern int MulNegSin(int a, int b);
+    extern unsigned char port_title_angles[];
+    int n = 0, nent = 3 + port_title_extra, same, i, k;
+    unsigned ang[8] = {0};
+    port_title_dx = port_title_x0 = port_title_x1 = 0;
+    if (!port_title_angle_tab || !font) return s;
+    while (s[n] != -3 && n < 250) n++;
+    if (s[n] != -3) return s;
+    for (i = 0; i < nent && i < 8; i++) ang[i] = i < 3 ? port_title_angle_tab[i] & 0xFF : port_title_angles[i - 3];
+    same = rl_n == n && rl_nent == nent && rl_font == font && !memcmp(rl_src, s, n * sizeof *s) && !memcmp(rl_ang, ang, sizeof ang);
+    if (!same) {
+        int wa[8], wb[8], nw = 0, r = MulNegSin(0xE0, 0x5A), end;
+        memcpy(rl_src, s, n * sizeof *s);
+        memcpy(rl_ang, ang, sizeof ang);
+        rl_n = n;
+        rl_nent = nent;
+        rl_font = font;
+        memset(rl_dx, 0, sizeof rl_dx);
+        memset(rl_x0, 0, sizeof rl_x0);
+        memset(rl_x1, 0, sizeof rl_x1);
+        memset(rl_lo, 0, sizeof rl_lo);
+        memset(rl_hi, 0, sizeof rl_hi);
+        rl_rest = -1;
+        memcpy(rl_list, s, n * sizeof *s);
+        rl_list[n] = -3;
+        memset(rl_um, 0, sizeof rl_um);
+        if (s >= title_list && s < title_list + 200) memcpy(rl_um, title_umlaut, n < 200 ? n : 200);
+        for (k = 0; k < n && nw < 9; ) {                        /* words: glyphs joined by single spaces */
+            if (!s[k]) { k++; continue; }
+            if (nw == 8) { nw = 9; break; }
+            wa[nw] = k;
+            while (k + 1 < n && (s[k + 1] || (k + 2 < n && s[k + 2]))) k += s[k + 1] ? 1 : 2;
+            wb[nw++] = k++;
+        }
+        if (nw == nent) {
+            short g[256];
+            unsigned char um[256];
+            int prev_end = -100, pd[8] = {0};
+            memset(g, 0, sizeof g);
+            memcpy(g, s, n * sizeof *s);
+            memcpy(um, rl_um, sizeof um);
+            for (i = 0; i < nw; i++) {
+                int best = 0, bestc = 0x7FFF, bestdx = 0, x0, x1, d,
+                    next = i + 1 < nw ? wa[i + 1] : 250;
+                /* the best place: the whole word flat at its own angle and as near the middle as cells allow; then
+                   (pass 0) no glyph of it flat at another entry's angle and no glyph of a word placed before it flat
+                   at its angle, as the retail lists have it (a neighbour's flat tail would jump at the window's edge
+                   and meet the arrow); pass 1, only if pass 0 found nothing, without that */
+                for (int pass = 0; pass < 2 && bestc == 0x7FFF; pass++) for (d = -10; d <= 10; d++) {
+                    int c, j, bad = 0, lo = wa[i] + d, hi = wb[i] + d;
+                    if (lo < 0 || lo < prev_end + 3 || hi > next - 3 || hi >= 250) continue;
+                    if (!rl_span(ang[i], g, wa[i], wb[i], d, r, &x0, &x1)) continue;
+                    for (j = 0; j < nw && !bad; j++) {
+                        /* (both passes) the port's last entry (QUIT / DEBUG) must not come round onto the far side of another */
+                        if (port_title_extra && i == nw - 1 && j != i && rl_shown(ang[j], g, wa[i], wb[i], d) > rl_shown(ang[j], g, wa[i], wb[i], 0)) bad = 1;
+                        if (pass) continue;
+                        if (j != i && rl_any_flat(ang[j], g, wa[i], wb[i], d, r)) bad = 1;
+                        if (j < i && rl_any_flat(ang[i], g, wa[j] + pd[j], wb[j] + pd[j], 0, r)) bad = 1;
+                    }
+                    if (bad) continue;
+                    c = 0xA0 - (x0 + x1) / 2;
+                    if (abs(c) < abs(bestc) || (abs(c) == abs(bestc) && abs(d) < abs(best))) {
+                        best = d;
+                        bestc = c;
+                        bestdx = c;
+                        rl_x0[i] = x0 + c;
+                        rl_x1[i] = x1 + c;
+                    }
+                }
+                if (bestc == 0x7FFF) best = 0;
+                else rl_dx[i] = bestdx;
+                if (best) {
+                    short w[64];
+                    unsigned char u[64];
+                    int len = wb[i] - wa[i] + 1;
+                    if (len > 64) { prev_end = wb[i]; continue; }
+                    memcpy(w, g + wa[i], len * sizeof *w);
+                    memcpy(u, um + wa[i], len);
+                    for (k = wa[i]; k <= wb[i]; k++) { g[k] = 0; um[k] = 0; }
+                    for (k = 0; k < len; k++) { g[wa[i] + best + k] = w[k]; um[wa[i] + best + k] = u[k]; }
+                }
+                pd[i] = best;
+                rl_lo[i] = wa[i] + best;
+                rl_hi[i] = wb[i] + best;
+                prev_end = wb[i] + best;
+            }
+            end = prev_end + 1;                                 /* trailing spaces dropped */
+            memcpy(rl_list, g, end * sizeof *g);
+            memcpy(rl_um, um, end);
+            rl_list[end] = -3;
+            rl_list[end + 1] = -1;
+        }
+    }
+    port_title_x0 = port_title_x1 = 0;
+    rl_rest = -1;
+    for (i = 0; i < nent && i < 8; i++) if ((unsigned)(angle & 0xFF) == rl_ang[i]) {
+        if (rl_hi[i]) rl_rest = i;
+        port_title_dx = rl_dx[i];
+        port_title_x0 = rl_x0[i];
+        port_title_x1 = rl_x1[i];
+    }
+    return rl_list;
+}
 void port_title_dots(const short *s, int idx, int pal) {
     extern void port_lx_title_dots(int c, int idx, int pal);
-    if (s >= title_list && s < title_list + 200 && title_umlaut[s - title_list]) port_lx_title_dots(*s, idx, pal);
+    if (port_title_hide) return;
+    if (s >= rl_list && s < rl_list + 256 && rl_um[s - rl_list]) port_lx_title_dots(*s, idx, pal);
+    else if (s >= title_list && s < title_list + 200 && title_umlaut[s - title_list]) port_lx_title_dots(*s, idx, pal);
 }
 void port_title_debug_list(short **ps, unsigned char **ppal) {
     short *list = title_list;
