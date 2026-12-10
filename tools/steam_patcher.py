@@ -292,7 +292,7 @@ def set_options(d, wide=True, spanish=True, gfx=True, res=4, prompts=None):
             % ("auto" if wide else "4:3", res if res in (1, 2, 3, 4) else 4, bool(spanish), bool(gfx),
                prompts if prompts in PROMPTS else "auto"))
     try:
-        with open(path + ".new", "w", encoding="utf-8") as f:
+        with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
         os.replace(path + ".new", path)
     except PermissionError as e:
