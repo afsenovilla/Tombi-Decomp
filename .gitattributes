@@ -1,0 +1,3 @@
+# The compiled text patches (patches/NAME*.tpatch) carry the sha1 of their JSON as committed (LF): a Windows
+# checkout with CRLF made tombi-pc refuse them ("compiled from another version"), so the JSON keeps LF everywhere.
+patches/*.json text eol=lf
