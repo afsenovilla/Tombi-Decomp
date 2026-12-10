@@ -460,7 +460,7 @@ static int usage(const char *argv0) {
                 "[--fullscreen] [--keys up=Up,cross=X,...] [--pad-map r1=rightshoulder,l2=lefttrigger,...]]\n"
                 "       [--renderer gl|soft] [--internal-res 1..4] [--fps N|auto|unlimited] "
                 "[--dump-presents DIR[:FROM:TO]] [--realtime] [--hz 50|60] [--picture ntsc|pal] [--show-fps [1|2]] "
-                "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--movie-audio NAME=FILE.wav]... [--subscreen-labels "
+                "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--movie-audio NAME=FILE.wav]... [--music-pak ost.pak] [--subscreen-labels "
                 "item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..] "
                 "[--text-patch FILE.tpatch|.tombipatch.json]... [--no-translation-file] [--patch-dir DIR] "
                 "[--title-bg FILE] [--early-title PREPRE8_DIR] [--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR]\n"
@@ -2005,6 +2005,10 @@ int main(int argc, char **argv) {
         }
         else if (!strcmp(a, "--gfx-loc")) port_gfx_loc = 1;
         else if (!strcmp(a, "--gfx-recipe") && v) port_gfx_recipe = argv[++i];
+        else if (!strcmp(a, "--music-pak") && v) {   /* shims/sound_remaster.inc: Tomba! Special Edition's assets/ost.pak */
+            extern const char *port_music_pak;
+            port_music_pak = argv[++i];
+        }
         else if (!strcmp(a, "--movie-audio") && v) {
             if (!port_movie_audio_add(argv[++i])) return usage(argv[0]);
         }

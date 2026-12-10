@@ -70,6 +70,12 @@ grep -q 'arg .*TombiPort\\tombi-pc-usa.exe' "$T/log/port.log" || fail "USA binar
 grep -q 'arg .*t_data_u.car' "$T/log/port.log" || fail "the USA disc"
 grep -qx "arg --lang" "$T/log/port.log" && fail "--lang on USA"
 grep -q "lrg emulator" "$T/log/lrg.log" && fail "Limited Run's emulator went on (English)"
+grep -qx -- "arg --music-pak" "$T/log/port.log" && fail "--music-pak without music=remastered"
+echo "music=remastered" >> "$G/TombiPort/steam_hook.ini"; run u      # the patcher's "Remastered music"
+grep -q "arg --music-pak" "$T/log/port.log" && fail "--music-pak without assets\\ost.pak"
+: > "$G/assets/ost.pak"; run u
+grep -A1 -x -- "arg --music-pak" "$T/log/port.log" | grep -q 'assets\\ost.pak$' || fail "--music-pak assets\\ost.pak"
+sed -i '/^music=/d' "$G/TombiPort/steam_hook.ini"; rm "$G/assets/ost.pak"
 
 run jp
 grep -q "lrg emulator" "$T/log/lrg.log" || fail "Japanese: Limited Run's emulator"

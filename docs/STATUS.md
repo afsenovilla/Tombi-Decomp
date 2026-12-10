@@ -4,6 +4,17 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Remastered music from Steam (the user, 2026-12-10).** `--music-pak <Steam game>\assets\ost.pak` plays Limited
+  Run's remastered songs in place of the game's 36 music sequences (`port2/shims/sound_remaster.inc`, table by
+  `tools/remaster_music.py`; docs/PORT.md "Remastered music", docs/STEAM.md section 7). Off by default; offered by the
+  Steam patcher ("Remastered music", ini `music=remastered`, passed by the hook) and the PC launcher (quick option,
+  shown when a Steam install is found). The game picks the songs, so the purified mansion's 1000 year old man room
+  no longer keeps its song after leaving it (Limited Run's emulator does, Steam forum). Checked headless: PAL i386 and
+  wasm2c (identical audio dumps, new game 12000 frames, 12 areas from the debug select, the room exit), USA and Rev 0
+  i386 (the room exit); test_hook.sh in Wine; launcher tests. Not heard by a person yet; not on Windows with real
+  Steam. Open: Android (no option yet), Limited Run's own music switch (its options file not read), the movies'
+  remastered music (LRG's `assets/videos/new_*.ogv`, Theora/Vorbis).
+
 - **Steam forum review; the port's saves in Steam Cloud (the user, 2026-12-10).** Every thread of the Steam
   discussions of Tomba! Special Edition was read and each report checked against the port (list: the user's doc
   "Tomba! Special Edition: Steam discussion bugs vs the port"). Most are Limited Run's emulator or its remastered

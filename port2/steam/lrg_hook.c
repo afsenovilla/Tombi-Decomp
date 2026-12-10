@@ -94,7 +94,7 @@ static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FI
 
 /* ---- the patcher's options: TombiPort\steam_hook.ini, key=value lines ---- */
 static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto";
-static int opt_res = 4, opt_spanish = 1, opt_gfx = 1;
+static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_music = 0;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
     char line[128], k[32], v[32];
@@ -110,6 +110,7 @@ static void read_ini(void) {
         else if (!strcmp(k, "internal_res")) opt_res = atoi(v);
         else if (!strcmp(k, "spanish")) opt_spanish = atoi(v);
         else if (!strcmp(k, "gfx")) opt_gfx = atoi(v);
+        else if (!strcmp(k, "music")) opt_music = !strcmp(v, "remastered");
     }
     fclose(f);
 }
@@ -377,6 +378,9 @@ static int run_port(const char *code) {
     if (lang > 0 && !opt_gfx) n += _snwprintf(cmd + n, 8191 - n, L" --no-gfx-es");
     _snwprintf(p, MAX_PATH, L"%ls\\patches\\es_mejorada.tombipatch.json", port_dir);
     if (lang == 5 && opt_spanish && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --text-patch \"%ls\"", p);
+    /* the patcher's "Remastered music": Limited Run's soundtrack, read by the port (shims/sound_remaster.inc) */
+    _snwprintf(p, MAX_PATH, L"%ls\\assets\\ost.pak", base);
+    if (opt_music && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --music-pak \"%ls\"", p);
     cmd[8191] = 0;
     _snwprintf(ach, MAX_PATH, L"%ls\\steam_achievements.txt", port_dir);
     SetEnvironmentVariableW(L"TOMBI_STEAM_ACH", ach);

@@ -2040,6 +2040,38 @@ library's asm-only parts is interpreted.
   music jumped ahead.  `[port] sound: XA underrun at sample N (frame F)` lines during a movie say the ring fell
   behind the device; `2 stub calls (1 distinct) ... FUN_800635e8` (SetFogNear) is the normal stub line now.
 
+### Remastered music: `--music-pak ost.pak` (`shims/sound_remaster.inc`)
+
+Tomba! Special Edition on Steam (Limited Run Games) ships a remastered soundtrack, `assets/ost.pak`: a zip of 49
+WAVs, 16-bit stereo 48 kHz (docs/STEAM.md section 7, "Remastered music"). `--music-pak PATH` plays those songs in
+place of the game's music sequences; without it (the default) nothing changes. The file is read from the player's
+own install, never copied; the repository has only the table of which song is which (36 rows: a hash, a file name,
+two loop points), made by `tools/remaster_music.py`.
+
+- **Which song.** `SsSeqOpen` hashes the sequence's first 256 bytes (FNV-1a); the 36 `SOUND/S_*.SEQ` files are the
+  same on the PAL, USA and Rev 0 discs (checked 2026-12-10). A sequence with a song is not played on the SPU voices:
+  its song plays instead. The game still decides everything else, so the music changes exactly where the console's
+  does (the purified mansion's 1000 year old man room has the hut's song, and leaving it starts the mansion's again,
+  checked headless; Limited Run's emulator keeps the room's song there, a Steam forum report). Sound effects, the
+  movies' XA audio, the 7 s jingle of the options files and the logo's two notes stay the SPU's.
+- **Loops.** A song loops where its sequence loops (NRPN 20 / 30), in the WAV's frames: 25 WAVs are exactly the
+  sequence's length up to its loop end, so the loop start is the sequence's; the others loop whole, with the start
+  scaled by the tempo, or (The Mermaid's Singing Rock) at the frame where the WAV's own audio repeats. A sequence
+  without a loop (Leaf Slider) plays its song once and then ends (`SsIsEos`). `tools/remaster_music.py` says which
+  is which.
+- **Volume.** The sequence volume (`SsSeqSetVol`: the area volumes and every fade) enters squared, as libsnd's voice
+  gain does, then the main volume (`SsSetMVol`); mono mode mixes the two channels. `REMASTER_GAIN` 2.8 brings the
+  songs to the loudness of the SPU's rendering of the same sequences (median of 11 areas, 2026-12-10).
+- **Mixing.** Resampled 48 kHz to the device's rate (linear), added after the voices, the CD input and the reverb (the
+  songs have their own), inside the same sample clock as the sequencer, so `--dump-audio` stays deterministic: the
+  i386 and wasm2c builds wrote identical dumps (a new game, 12000 frames, the Village song looping five times).
+- **Loading.** On `SsSeqOpen` the zip's entry is inflated with miniz (the copy libchdr ships) and decoded outside
+  the audio lock; the last three songs stay in memory (a room change often goes back to the song it left).
+
+Where it is offered: the Steam patcher's "Remastered music (Limited Run's soundtrack)" (docs/STEAM.md section 7) and
+the PC launcher's quick option "Remastered music (Steam)", shown when a Steam install with `assets/ost.pak` is found
+(next to the selected `.car`, or through Steam's library list). Not on Android yet.
+
 ### Running without the disc image: `data/` (`tools/extract_data.py`, `--data`)
 
 **Why.** The port read everything (overlays, areas, sprites, music, the STR movies) by LBA straight from the

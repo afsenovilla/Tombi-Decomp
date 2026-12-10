@@ -541,6 +541,28 @@ def rev0_selected():
     return (GL.version_of(current_sha1()) or {}).get("key") == "pal-rev0"
 
 
+def steam_ost_pak(s=None):
+    """Tomba! Special Edition's remastered soundtrack (assets/ost.pak of a Steam install), None without one: next to the
+    selected disc when it is a Steam .car (assets/data/t_data_*.car), else in the Steam installs the patcher finds."""
+    disc = bin_of_cue((s or {}).get("disc") or "")
+    if disc.lower().endswith(".car"):
+        p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(disc))), "ost.pak")
+        if os.path.isfile(p):
+            return p
+    global _OST_PAKS
+    if _OST_PAKS is None:
+        _OST_PAKS = []
+        try:
+            import steam_patcher as SP
+            _OST_PAKS = [p for p in (os.path.join(d, "assets", "ost.pak") for d in SP.find_installs()) if os.path.isfile(p)]
+        except Exception:          # (no Steam, an unreadable registry or library file)
+            pass
+    return _OST_PAKS[0] if _OST_PAKS else None
+
+
+_OST_PAKS = None
+
+
 def rev0_text_patch(s):
     """PAL Rev 0: the text patch tombi-pc applies in memory (--text-patch), None for none. A .tombipatch.json is made
     against Rev 1's files, so data/ of a Rev 0 disc stays original and tombi-pc loads the JSON's Rev 0 compile
@@ -911,6 +933,9 @@ i18n.add({
     "es": {"l.experimental": "Funciones experimentales", "l.fps60": "60 fps (experimental)", "nav.play": "Jugar", "nav.gfx": "Gráficos y rendimiento", "nav.controls": "Controles", "nav.mods": "Parches y mods", "nav.cut": "Contenido recortado", "nav.log": "Registro",
            "l.uilang": "Idioma del launcher", "l.starting": "Iniciando el juego...", "c.disc": "Disco", "c.saves": "Partidas", "c.game": "Idioma del juego",
            "c.patch": "Parche de texto", "c.speed": "Velocidad", "c.quick": "Opciones rápidas", "l.skipintro": "Saltar logos e intro",
+           "l.remastered": "Música remasterizada (Steam)",
+           "l.remasteredhint": "La banda sonora remasterizada de Limited Run, de tu Tomba! Special Edition de Steam "
+                               "(assets/ost.pak), en lugar de la música original. Los vídeos conservan su sonido.",
            "l.autostart2": "Empezar partida automáticamente", "l.sublabels": "Rótulos del menú Select (juego en español)",
            "l.sublabelshint": "item=Objetos,event=Eventos,status=Estado,exit=Salir,map=Mapa,use=Usar|objeto,view=Ver,sort=Ordenar: las pestañas y los botones de hoja, con las letras del propio disco (| parte la línea del botón; acentos y ñ permitidos). Vacío: Objetos / Usar objeto con la traducción mejorada.", "p.none": "Ninguno (texto original)", "l.patchhint": "Recomendado con el juego en español: Traducción mejorada (incluida).", "p.bundled": "Traducción mejorada (incluida)",
            "p.custom": "Otro archivo...", "p.translation": "Tu traducción (translation.tombipatch.json)",
@@ -928,6 +953,9 @@ i18n.add({
     "en": {"l.experimental": "Experimental features", "l.fps60": "60 fps (experimental)", "nav.play": "Play", "nav.gfx": "Graphics & performance", "nav.controls": "Controls", "nav.mods": "Patches and mods", "nav.cut": "Cut content", "nav.log": "Log",
            "l.uilang": "Launcher language", "l.starting": "Starting the game...", "c.disc": "Disc", "c.saves": "Saves", "c.game": "Game language",
            "c.patch": "Text patch", "c.speed": "Speed", "c.quick": "Quick options", "l.skipintro": "Skip logos and intro",
+           "l.remastered": "Remastered music (Steam)",
+           "l.remasteredhint": "Limited Run's remastered soundtrack, from your Steam copy of Tomba! Special Edition "
+                               "(assets/ost.pak), instead of the original music. The movies keep their own sound.",
            "l.autostart2": "Start a new game automatically", "l.sublabels": "Select menu labels (game in Spanish)",
            "l.sublabelshint": "item=Objetos,event=Eventos,status=Estado,exit=Salir,map=Mapa,use=Usar|objeto,view=Ver,sort=Ordenar: the tabs and the leaf buttons, in the disc's own lettering (| breaks the button's line; accents and ñ allowed). Empty: Objetos / Usar objeto with the improved translation.", "p.none": "None (original text)", "l.patchhint": "Recommended with the game in Spanish: Improved translation (bundled).", "p.bundled": "Improved translation (bundled)",
            "p.custom": "Other file...", "p.translation": "Your translation (translation.tombipatch.json)",
@@ -1528,6 +1556,9 @@ def build_command(s, civ_play=None):
         if sd != s.get("savedir"):         # (a version's own subfolder: the port does not create folders)
             os.makedirs(sd, exist_ok=True)
         cmd += ["--save-dir", sd]
+    op = steam_ost_pak(s) if s.get("remastered_music") else None
+    if op:
+        cmd += ["--music-pak", op]       # Limited Run's remastered songs (port2/shims/sound_remaster.inc)
     if s.get("texpack") and os.path.isdir(s["texpack"]) and s.get("renderer") != "soft" and s.get("experimental"):
         cmd += ["--texture-pack", s["texpack"]]
     if s.get("fullscreen"):
@@ -2853,6 +2884,11 @@ class App(QMainWindow):
         lay.addWidget(t)
         lay.addWidget(self.check("skipintro", tr("l.skipintro"), True))
         lay.addWidget(self.check("autostart", tr("l.autostart2"), False))
+        if steam_ost_pak(self.s):
+            # Limited Run's remastered songs (--music-pak), offered when a Steam copy of the game is found
+            cb = self.check("remastered_music", tr("l.remastered"), False)
+            cb.setToolTip(tr("l.remasteredhint") + "\n" + steam_ost_pak(self.s))
+            lay.addWidget(cb)
         if has("lang"):
             # the Select sub-screen's labels (--subscreen-labels, Spanish only): item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..
             t = QLabel(tr("l.sublabels"))

@@ -160,7 +160,8 @@ the paths. When the menu opens `t_start_<lang>.stt`, it:
    --skip-intro --internal-res N --aspect auto|4:3 [--prompts S] [--no-gfx-es] [--text-patch
    patches/es_mejorada.tombipatch.json]` (Rev 0 loads `es_mejorada_rev0.tpatch` beside it), `--save-dir
    <Saved Games>\Limited Run Games\Tomba\TombiPort\{usa,rev0}` (see "Saves and Steam Cloud" below) `--cache-dir
-   TombiPort/saves/{usa,rev0}`, output to `TombiPort/tombi-port.log`, in a kill-on-close job;
+   TombiPort/saves/{usa,rev0}`, `--music-pak assets\ost.pak` when the patcher's "Remastered music" is on (ini
+   `music=remastered`; see "Remastered music" below), output to `TombiPort/tombi-port.log`, in a kill-on-close job;
 4. while the port runs, passes the ids it writes to `TombiPort/steam_achievements.txt` (`TOMBI_STEAM_ACH`,
    port2/runtime/achievements.c) to Steam through the `steam_api64.dll` Tomba.exe already initialised (flat API,
    ISteamUserStats v012), with Limited Run's names (the `MAP` table; never clears one);
@@ -240,6 +241,22 @@ English starts the USA port, Japanese / use_original / mode=log keep Limited Run
 `tools/test_steam_patcher.py` covers the patcher. Not run yet with the real Tomba.exe: which of the opens the menu
 does at game start (`.stt` by `_wfopen` or another path), how Limited Run's window and sound react, and the
 achievements on real Steam.
+
+**Remastered music** (2026-12-10, the user: "the port should be able to use the remastered music, some will prefer
+it"). Limited Run's remastered soundtrack is `assets/ost.pak`: a plain zip (deflate) of 49 WAVs, 16-bit stereo 48 kHz,
+named `01_TitleScreen.wav` ... `49_Event_Clear.wav` (225 MB). Tomba.exe plays them from tables of song names per
+area and section (a function at 0x1400045C0 picks the table by area, 0x14000B4B0 fills them; LRG's own switch
+`$m_originalmusic` / `$m_remasteredmusic`). Picking by area and section is why the Steam forum hears the purified
+mansion's 1000 year old man room's song go on after leaving it. The port does not do that: it replaces the game's
+own music sequences (`port2/shims/sound_remaster.inc`, docs/PORT.md "Remastered music"), so a song starts and stops
+where the game starts and stops its sequence. 36 sequences have a song (every area's, the title, the options, the
+ending). The other 13 WAVs belong to no sequence file of the disc: by their names, the movies' music (Prologue,
+Blow Away the Mist, King of the Sky, Stormy Mountain, Million Tower...; Limited Run plays its own movies,
+`assets/videos/new_*.ogv`) and the event-clear jingle. Not played by the port: the movies and jingles keep the disc's
+sound. The patcher's checkbox
+"Remastered music (Limited Run's soundtrack)" (off by default) writes `music=remastered`; the hook passes the game
+folder's `assets\ost.pak` when it exists. Limited Run's own music switch is not read (its options file is in Saved
+Games and was not looked at).
 
 ## 8. PC launcher: Import from Steam
 

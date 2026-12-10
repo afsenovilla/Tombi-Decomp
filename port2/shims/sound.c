@@ -24,6 +24,7 @@
  * thread's calls into this file take the device lock (port_audio_lock).  Without a device (headless, --dump-audio,
  * a failed device) port_sound_vblank mixes 44100/hz samples per vblank, which makes the dumps deterministic. */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "port_runtime.h"
 
@@ -806,8 +807,11 @@ typedef struct {
     int nrpn, loop_count, after_loop_start;      /* NRPN loop: CC99 (20 / 30), its CC6 count (127 = forever) */
     int vol_l, vol_r;                /* SsSeqSetVol 0..127 */
     struct { int prog, vol, pan, bend; } ch[16];
+    int rm;                          /* --music-pak: the remastered song's cache slot (sound_remaster.inc), -1: none */
+    unsigned long long rm_pos;       /* its position: 48 kHz frames, 32.32 */
 } Seq;
 static Seq seqs[NSEQ];
+#include "sound_remaster.inc"
 static int max_voice = NVOICES;      /* SsSetReservedVoice: the sequencer allocates below it */
 
 static int read_delta(Seq *s) {      /* _SsReadDeltaValue: a MIDI variable-length quantity, in tenths */
@@ -850,6 +854,7 @@ static short seq_open(u8 *d, short vab) {
     Seq *s = &seqs[id];
     memset(s, 0, sizeof *s);
     s->used = 1;
+    s->rm = -1;
     s->vab = vab;
     s->data = d;
     s->res = d[8] << 8 | d[9];
@@ -1061,8 +1066,11 @@ static void seq_stop(int id) {
 }
 
 short SsSeqOpen(u8 *d, short vab) {
+    int rm = d && d[0] == 'p' && d[1] == 'Q' && d[2] == 'E' && d[3] == 'S' ? remaster_attach(d) : -1;
     LOCK();
     short id = seq_open(d, vab);
+    if (id >= 0) seqs[id].rm = rm;
+    else if (rm >= 0) remaster_cache[rm].refs--;
     UNLOCK();
     return id;
 }
@@ -1086,7 +1094,11 @@ void SsSeqStop(short id) {
 void SsSeqClose(short id) {
     LOCK();
     seq_stop(id);
-    if (id >= 0 && id < NSEQ) seqs[id].used = 0;
+    if (id >= 0 && id < NSEQ) {
+        if (seqs[id].used && seqs[id].rm >= 0) remaster_cache[seqs[id].rm].refs--;
+        seqs[id].rm = -1;
+        seqs[id].used = 0;
+    }
     UNLOCK();
 }
 void SsSeqSetVol(short id, short l, short r) {
@@ -1320,11 +1332,12 @@ static void render(s16 *dst, int n) {
     samples_second += n << port_sound_half;
     while (n > 0) {
         if (tick_left <= 0) {
-            for (int i = 0; i < NSEQ; i++) if (seqs[i].used && seqs[i].playing) seq_tick(i, &seqs[i]);
+            for (int i = 0; i < NSEQ; i++) if (seqs[i].used && seqs[i].playing && seqs[i].rm < 0) seq_tick(i, &seqs[i]);
             tick_left += TICK_SAMPLES >> port_sound_half;
         }
         int k = n < tick_left ? n : tick_left;
         mix(dst, k);
+        remaster_mix(dst, k);
         wav_out(dst, k);
         dst += 2 * k;
         n -= k;
