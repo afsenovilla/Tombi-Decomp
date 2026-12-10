@@ -105,6 +105,56 @@ class Patcher(unittest.TestCase):
         with self.assertRaises(SP.PatchError):
             SP.patch(self.game, self.payload)
 
+    def test_tidy(self):
+        port = os.path.join(self.game, "TombiPort")
+        for sub in ("data-scus94236", "data-sces01330rev0", "library", "saves/rev0", "saves/saves_rev0"):
+            os.makedirs(os.path.join(port, sub))
+        for f in ("tombi-port.json", "steam_bridge.log", "patches/pl_test_usa.tpatch", "saves/rev0/tombi_mc0.mcd",
+                  "saves/saves_rev0/tombi_mc0.mcd", "tombi-port.log", "steam_hook.log"):
+            os.makedirs(os.path.dirname(os.path.join(port, f)), exist_ok=True)
+            open(os.path.join(port, f), "w").write("x")
+        SP.patch(self.game, self.payload)
+        left = sorted(os.path.relpath(os.path.join(r, f), port).replace(os.sep, "/")
+                      for r, _d, fs in os.walk(port) for f in fs)
+        self.assertEqual(left, ["SDL2.dll", "patches/es_mejorada.tombipatch.json", "saves/rev0/tombi_mc0.mcd",
+                                "saves/saves_rev0/tombi_mc0.mcd", "steam_hook.ini", "steam_hook.log",
+                                "tombi-pc-rev0.exe", "tombi-pc-usa.exe", "tombi-port.log"])   # saves and logs kept
+
+    def test_rooms_match_the_port(self):
+        src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "port2", "runtime", "ws_backdrop.c")
+        if not os.path.isfile(src):
+            self.skipTest("no port2/runtime/ws_backdrop.c")
+        import re
+        text = open(src, encoding="utf-8").read()
+        body = text[text.index("static const Room ROOMS[] = {"):]
+        body = body[:body.index("\n};")]
+        rooms = re.findall(r"^\s*\{ *(\d+), *(\d+), *[A-Z0-9_]+, *[01], *\{", body, re.M)
+        want = list(dict.fromkeys((int(a), int(s)) for a, s in rooms))
+        self.assertEqual(list(SP.WS_ROOMS), want)
+
+    @unittest.skipIf(os.name == "nt", "a shell script stands in for the port")
+    def test_pregenerate(self):
+        SP.patch(self.game, self.payload, {"wide": True, "spanish": True, "gfx": True, "res": 4, "prompts": "auto"})
+        os.makedirs(os.path.join(self.game, "assets", "data"))
+        open(os.path.join(self.game, "assets", "data", "t_data_e.car"), "wb").write(b"disc")
+        log = os.path.join(self.tmp.name, "runs.txt")
+        exe = os.path.join(self.game, "TombiPort", "tombi-pc-rev0.exe")
+        open(exe, "w").write("#!/bin/sh\necho \"$SDL_VIDEODRIVER $*\" >> %s\n" % log)
+        os.chmod(exe, 0o755)
+        seen = []
+        failed, total = SP.pregenerate(self.game, progress=lambda k, n: seen.append((k, n)), workers=3)
+        self.assertEqual((failed, total), (0, len(SP.WS_ROOMS)))       # the USA disc is missing: Rev 0 only
+        self.assertEqual(seen[0], (0, total))
+        self.assertEqual(seen[-1], (total, total))
+        runs = open(log).read().splitlines()
+        self.assertEqual(len(runs), total)
+        self.assertTrue(all(r.startswith("dummy ") and "--ws-as-gl" in r and "--lang 5" in r and "--headless" in r
+                            for r in runs))
+        self.assertTrue(any("1250:GAME:13:2 --poke 1250:GAME+2:1:2" in r for r in runs))   # AREA19 s1, hex
+        self.assertTrue(os.path.isdir(os.path.join(self.game, "TombiPort", "saves", "rev0")))
+        SP.set_options(self.game, wide=False)
+        self.assertEqual(SP.pregenerate(self.game), (0, 0))             # 4:3: nothing to make
+
     def test_libraries(self):
         root = os.path.join(self.tmp.name, "steam")
         os.makedirs(os.path.join(root, "steamapps"))

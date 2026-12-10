@@ -1198,7 +1198,6 @@ static u16 *mm_strip;
 static int mm_pad = -1,
            mm_room, mm_gl;
 static u32 mm_sum;
-extern int port_gpu_is_gl(void);
 static u16 *mm_buf; /* s1: this frame's strips */
 /* the section's picture and CLUT read from VRAM into mm_src / mm_clut (s2: one picture per wave phase, the quads
    drawn over it) */
@@ -1341,13 +1340,13 @@ static const u16 *mm_take(const u16 *vram, int pad, int sc, int x, int y, int w,
     if (y != 16 || w != 256 || h != PH || u || v || ty) return 0;
     if (sc == 2 ? x != 0 || tx != 128 || cy != 511 : tx != 576 || cy != 510) return 0;
     check = mm_check(vram, sc);
-    if (!mm_strip || mm_pad != pad || mm_room != sc || check != mm_sum || mm_gl != port_gpu_is_gl()) {
+    if (!mm_strip || mm_pad != pad || mm_room != sc || check != mm_sum || mm_gl != ws_gl()) {
         /* (the sky in the top left corner: this picture) */
         Rgb sky = rgb15(tex8(vram, sc == 2 ? 128 : 576, 4, 4, 128, cy));
         mm_pad = pad;
         mm_room = sc;
         mm_sum = check;
-        mm_gl = port_gpu_is_gl();
+        mm_gl = ws_gl();
         if (sky.b < sky.r + 24 || !mm_cached(vram, pad, sc)) {
             free(mm_strip);
             mm_strip = 0;

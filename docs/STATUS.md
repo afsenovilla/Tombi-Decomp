@@ -477,10 +477,12 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   bridge replacing Tomba.exe and opening the port's launcher) was rejected and removed. Now: a `version.dll` hook in
   the game folder (`port2/steam/lrg_hook.c`) starts `TombiPort/tombi-pc-{usa,rev0}.exe` when the menu loads a
   language's start state and passes achievements through Limited Run's `steam_api64.dll`; `tools/steam_patcher.py`
-  installs it (docs/STEAM.md section 7). Tested: wine with a stand-in Tomba.exe; patcher on a made-up folder. Open:
-  the first run with the real Tomba.exe on the user's PC (waits for the Rev 0 crash the user saw: frame 3267, access
-  violation in adjustAreaBgmVolume+0x52eca, Spanish Rev 0 from the bridge); nothing Steam-related is published until
-  the user confirms Rev 0 works.
+  installs it (docs/STEAM.md section 7). 2026-12-10: the user ran patcher ccd8b4a with real Steam: the port starts
+  from Limited Run's menu with the improvements and the achievements unlock. Then (user's request) the patcher makes
+  every room's widescreen strips after patching, with a progress bar, from the player's `.car` into the port's
+  ws_cache (`--ws-as-gl`, checked identical to OpenGL runs on Linux), and tidies leftovers of earlier versions. The
+  rebuilt cut towns are not part of the Steam patch (user, 2026-12-10). Open: the pre-generation on Windows; whether
+  the patcher goes into a release (the user decides).
 
 - **Steam Special Edition discs against retail (2026-12-09, asked by the user).** docs/STEAM.md lists every changed
   file (`tools/steam_diff.py RETAIL_FS STEAM_FS --list`): Limited Run swapped the face-button glyphs for letters (USA /

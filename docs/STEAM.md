@@ -176,6 +176,24 @@ then `version.dll` last. It refuses a `version.dll` that is not its own (another
 `version.dll` (TombiPort/ only when asked: it holds the port's memory cards). Steam's file check leaves extra files
 alone, so a patch survives it.
 
+**Widescreen pictures made on the player's PC** (2026-12-10, the user's request: everything ready before the first
+play). After patching, the patcher shows a progress bar while it makes every room's widescreen strips once
+(`steam_patcher.pregenerate`): one headless run of the installed port per room of `ROOMS[]` in
+`port2/runtime/ws_backdrop.c` (27 rooms, `WS_ROOMS`; a test keeps the two lists equal) and per Steam disc present
+(Rev 0 on `t_data_e.car`, USA on `t_data_u.car`), entered through the debug area select, a few at a time. The runs
+write the port's own cache (`TombiPort/saves/{rev0,usa}/ws_cache/`, docs/PORT.md "Widescreen strips cache"), the
+folder the hook's `--save-dir` names, with the key the game run will look for: `--aspect auto --display-size WxH` of
+the main screen (what `--aspect auto` reads full screen) and `--ws-as-gl` (the strips as the OpenGL renderer the hook
+asks for makes them, while the run itself draws nothing). Nothing is shipped: the pictures come from the player's
+`.car`, and a room whose key no longer matches (another screen shape, another port build, a changed disc) is simply
+made again when entered, as before. 4:3 makes none. `--pregen DIR` redoes them alone; `--patch` makes them unless
+`--no-pregen`. Checked 2026-12-10 (Rev 0, 16:9): the 27 files of the headless `--ws-as-gl` runs are byte-identical to
+those of real OpenGL runs (64-bit build under xvfb), a GL run took them from disk without making them again, and
+the i386 build's files differ from the 64-bit ones only in the build stamp of the key; through the patcher on Linux
+the 27 rooms took 16 s (i386, 4 at a time). Not run on Windows yet. Patching also removes what earlier versions left
+in TombiPort/ (extracted `data-*` folders, the launcher's settings and card art, the bridge's log, test patches);
+saves and logs stay.
+
 Tests: `port2/steam/test_hook.sh` (CI job `steam-hook`, wine + xvfb) runs the hook with a stand-in Tomba.exe, port and
 steam_api64.dll: version.dll calls still work, Spanish starts the Rev 0 port with the ini's options while the
 window is hidden, achievements reach "Steam" (one already unlocked not set again), Tomba.exe closes with the port,

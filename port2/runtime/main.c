@@ -1442,6 +1442,9 @@ int main(int argc, char **argv) {
         } else if (!strcmp(a, "--no-ws-cache")) {
             extern int port_ws_cache;
             port_ws_cache = 0;
+        } else if (!strcmp(a, "--ws-as-gl")) {   /* strips (and their ws_cache keys) as --renderer gl makes them */
+            extern int port_ws_as_gl;
+            port_ws_as_gl = 1;
         }
         /* runtime/ws_room3d.c: default = the approved rooms, on = every room of its table */
         else if (!strcmp(a, "--ws-room3d") && v) {

@@ -182,6 +182,13 @@ static u16 (*pic)[PW];                 /* the picture as 15-bit colours */
 static u8 (*pic_ov)[PW];               /* 1: an opaque texel of a piece drawn again over the player (Room.over) */
 static int shown_gl;                    /* the OpenGL renderer draws the frames (it samples a stretched quad's texture
                                            otherwise than the software one: gen_th's th_shown) */
+#ifndef WS_BACKDROP_MAIN
+/* --ws-as-gl (main.c): make the strips as the OpenGL renderer shows them while another renderer runs (the Steam
+   patcher's headless pre-generation of ws_cache/ for a game then played with --renderer gl: the same keys and files) */
+int port_ws_as_gl;
+extern int port_gpu_is_gl(void);                          /* shims/gpu.c */
+static int ws_gl(void) { return port_gpu_is_gl() || port_ws_as_gl; }
+#endif
 static u16 *strip;
 static int strip_pad;
 static u32 strip_sum;
@@ -1717,8 +1724,7 @@ static u16 tex8(const u16 *vram, int tx, int u, int v, int cx, int cy)
     return vram[(size_t)(cy & 511) * 1024 + ((cx + (u & 1 ? w >> 8 : w & 255)) & 1023)];
 }
 #ifndef WS_BACKDROP_MAIN
-extern int port_gpu_is_gl(void);
-static int en_gl(void) { return port_gpu_is_gl(); }
+static int en_gl(void) { return ws_gl(); }
 #else
 static int en_gl(void) { return shown_gl; }
 #endif
@@ -1988,9 +1994,9 @@ static const u16 *backdrop(const u16 *vram, int pad, int x, int y, int w, int h,
         }
         if (!r || !room_enabled(r)) return 0;
         room = r;
-        if (!strip || strip_pad != pad || s != strip_sum || shown_gl != port_gpu_is_gl()) {
+        if (!strip || strip_pad != pad || s != strip_sum || shown_gl != ws_gl()) {
             strip_sum = s;
-            shown_gl = port_gpu_is_gl();
+            shown_gl = ws_gl();
             build_cached(pad);
             /* research: the picture, raw 15-bit LE */
             {

@@ -12,6 +12,10 @@ What it adds to the game folder (steamapps/common/Tomba!); no file of the game i
   Spanish and Portuguese; Japanese stays Limited Run's). Shift held when the game starts: Limited Run's emulator.
 - TombiPort/: the port's game programs (tombi-pc-usa.exe, tombi-pc-rev0.exe and their SDL2.dll), the improved Spanish
   translation, the options (steam_hook.ini), the port's memory cards and logs.
+- After patching, the widescreen pictures of the rooms that have them (the strips beside the 4:3 picture, made by the
+  port from the player's own disc) are made once for every room, with a progress bar, into the port's memory card
+  folders (TombiPort/saves/<game>/ws_cache, the port's own cache: docs/PORT.md "Widescreen strips cache"), so no room
+  stops for a moment the first time it is entered. Nothing of them is shipped: they come from the .car on this PC.
 - Restore removes version.dll (TombiPort/ is kept unless asked: it holds the port's saves). A Tomba.exe replaced by
   the earlier bridge (Tomba_LRG.exe beside it) is put back by both.
 
@@ -19,9 +23,12 @@ What it adds to the game folder (steamapps/common/Tomba!); no file of the game i
     steam_patcher.py --status [DIR]      the found install(s) and their state, no change
     steam_patcher.py --patch DIR [--options wide,spanish,gfx,res=4,prompts=xbox]   patch (no window)
     steam_patcher.py --restore DIR [--remove-port]
+    steam_patcher.py --pregen DIR        make the widescreen pictures again (no other change)
+    --no-pregen                          with --patch: patch only
     --payload DIR                        where version.dll and TombiPort/ are (default: bundled payload/)
 """
-import ctypes, os, re, shutil, subprocess, sys
+import ctypes, os, re, shutil, subprocess, sys, threading
+from concurrent.futures import ThreadPoolExecutor
 
 HOOK = "version.dll"
 HOOK_MARK = b"TOMBI_STEAM_HOOK "              # port2/steam/lrg_hook.c tombi_hook_mark
@@ -63,6 +70,10 @@ TEXT = {   # English only (the user, 2026-12-09)
     "o.res": "Internal resolution:",
     "o.prompts": "Button icons in the texts:",
     "p.auto": "Auto (from the controller)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
+    "pregen": "Preparing the widescreen pictures of the rooms from your game disc…",
+    "pregen.n": "Preparing the widescreen pictures of the rooms from your game disc ({0} of {1})…",
+    "pregen.fail": "{0} of {1} rooms could not be prepared now; the game makes them when they are first entered.",
+    "cancel": "Skip",
     "o.note": "Your Limited Run saves and save states stay Limited Run's; the port keeps its own memory cards "
               "(TombiPort\\saves).",
 }
@@ -256,9 +267,152 @@ def patch(d, payload=None, options=None):
             raise PatchError(tr("err.perm")) from e
         for f in files:
             _copy(os.path.join(root, f), os.path.join(dst, f))
+    _tidy(port, port_src)
     set_options(d, **options)
     _let_users_write(port)
     _copy(hook, os.path.join(d, HOOK))       # last: until here the game plays as before
+
+
+# what earlier versions of the patcher left in TombiPort/ and the port no longer uses (it reads the .car itself):
+# the extracted discs, the port launcher's settings and card art, the bridge's log
+OLD_DIRS = ("library",)
+OLD_FILES = ("tombi-port.json", "steam_bridge.log", "tombi-port.exe", "steam_appid.txt")
+
+
+def _tidy(port, port_src):
+    """Removes the leftovers of earlier versions from TombiPort/ (never saves/ nor the logs), and patches/ files the
+    payload does not bring (earlier test patches)."""
+    try:
+        names = os.listdir(port)
+    except OSError:
+        return
+    for n in names:
+        p = os.path.join(port, n)
+        if os.path.isdir(p) and (n in OLD_DIRS or n == "data" or n.startswith("data-")):
+            shutil.rmtree(p, ignore_errors=True)
+        elif os.path.isfile(p) and n in OLD_FILES:
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+    pd, keep = os.path.join(port, "patches"), os.path.join(port_src, "patches")
+    if os.path.isdir(pd) and os.path.isdir(keep):
+        for n in os.listdir(pd):
+            if not os.path.exists(os.path.join(keep, n)) and os.path.isfile(os.path.join(pd, n)):
+                try:
+                    os.remove(os.path.join(pd, n))
+                except OSError:
+                    pass
+
+
+# ---- the widescreen pictures, made once from the player's disc (the port's own ws_cache/, docs/PORT.md
+# "Widescreen strips cache"): one headless run of the port per room, entered through the game's debug area select
+# (CLAUDE.md "Debug area select"; GAME resolves to each release's address), with the strips made as the OpenGL
+# renderer the hook asks for makes them (--ws-as-gl: the same keys and files, checked byte for byte on all rooms)
+# and for the width the hook's --aspect auto gives on this screen (--display-size).  The rooms: ROOMS[] of
+# port2/runtime/ws_backdrop.c (tools/test_steam_patcher.py checks the list against it).
+WS_ROOMS = ((2, 5), (5, 1), (5, 3), (19, 1), (2, 1), (11, 2), (9, 5), (9, 3), (9, 4), (17, 3), (17, 4), (16, 4),
+            (18, 2), (17, 5), (16, 5), (16, 3), (16, 6), (6, 2), (6, 1), (17, 2), (8, 1), (8, 3), (11, 1), (17, 1),
+            (9, 2), (9, 1), (2, 2))
+# (game program, disc image in assets/data, its memory card folder as the hook names it, extra arguments)
+WS_GAMES = (("tombi-pc-rev0.exe", "t_data_e.car", "rev0", ["--lang", "5"]),
+            ("tombi-pc-usa.exe", "t_data_u.car", "usa", []))
+WS_FRAMES = 1800      # boot (no movies) 1000, area select 1300, the room drawn well before 1800 (all 27 checked)
+
+
+def display_size():
+    """The main screen's size in pixels (what the port's --aspect auto reads full screen); 1920x1080 elsewhere."""
+    if os.name == "nt":
+        try:
+            u = ctypes.windll.user32
+            try:
+                u.SetProcessDPIAware()
+            except (AttributeError, OSError):
+                pass
+            w, h = u.GetSystemMetrics(0), u.GetSystemMetrics(1)
+            if w > 0 and h > 0:
+                return w, h
+        except (AttributeError, OSError):
+            pass
+    return 1920, 1080
+
+
+def pregen_jobs(d, options=None):
+    """The port runs that make every room's pictures: [(program, arguments, card folder)]; none in 4:3."""
+    options = options or get_options(d)
+    if not options.get("wide"):
+        return []
+    port = os.path.join(d, PORT_DIR)
+    w, h = display_size()
+    jobs = []
+    for exe, car, sub, extra in WS_GAMES:
+        exe, disc = os.path.join(port, exe), os.path.join(d, "assets", "data", car)
+        if not (os.path.isfile(exe) and os.path.isfile(disc)):
+            continue
+        saves = os.path.join(port, "saves", sub)
+        for a, sec in WS_ROOMS:
+            args = [exe, "--disc", disc, "--headless", "--ws-as-gl", "--skip-movies", "--aspect", "auto",
+                    "--display-size", "%dx%d" % (w, h), "--save-dir", saves, "--frames", str(WS_FRAMES)] + extra + \
+                   ["--poke", "900:IS_DEBUG_MODE_ENABLED:1", "--poke", "1250:GAME:%X:2" % a,
+                    "--poke", "1250:GAME+2:%X:2" % sec, "--pad-script", "1000:start,1300:circle:3"]
+            jobs.append((exe, args, saves))
+    return jobs
+
+
+def _run_job(args, cwd, procs, lock, stop):
+    env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
+    with lock:
+        if stop.is_set():
+            return False
+        try:
+            p = subprocess.Popen(args, cwd=cwd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                 stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except OSError:
+            return False
+        procs.add(p)
+    try:
+        return p.wait(timeout=300) == 0
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.wait()
+        return False
+    finally:
+        with lock:
+            procs.discard(p)
+
+
+def pregenerate(d, options=None, progress=None, stop=None, workers=None):
+    """Makes every room's widescreen pictures (pregen_jobs) a few runs at a time; progress(done, total) after each.
+    stop: a threading.Event that ends it early (the runs going on are killed).  Returns (failed, total)."""
+    jobs = pregen_jobs(d, options)
+    stop = stop or threading.Event()
+    for _exe, _args, saves in jobs:
+        os.makedirs(saves, exist_ok=True)        # (the port makes ws_cache/ inside, not the card folder itself)
+    procs, lock = set(), threading.Lock()
+    done, failed = [0], [0]
+    n = workers or max(1, min(4, (os.cpu_count() or 2) // 2))
+
+    def one(job):
+        ok = _run_job(job[1], os.path.join(d, PORT_DIR), procs, lock, stop)
+        with lock:
+            done[0] += 1
+            failed[0] += not ok
+        if progress:
+            progress(done[0], len(jobs))
+    if progress:
+        progress(0, len(jobs))
+    try:
+        with ThreadPoolExecutor(n) as pool:
+            list(pool.map(one, jobs))
+    finally:
+        with lock:
+            stop.set()
+            for p in list(procs):
+                try:
+                    p.kill()
+                except OSError:
+                    pass
+    return failed[0], len(jobs)
 
 
 # ---- options: TombiPort/steam_hook.ini, read by the hook each time a game starts
@@ -326,11 +480,11 @@ def relaunch_elevated(args):
 
 
 # ---- the window
-def gui(start_dir=None):
-    from PySide6.QtCore import Qt
+def gui(start_dir=None, pregen_now=False):
+    from PySide6.QtCore import Qt, QTimer
     from PySide6.QtGui import QFont, QFontDatabase
     from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
-                                   QMessageBox, QPushButton, QStyleFactory, QVBoxLayout, QWidget)
+                                   QMessageBox, QProgressDialog, QPushButton, QStyleFactory, QVBoxLayout, QWidget)
     app = QApplication.instance() or QApplication(sys.argv)
     app.setStyle(QStyleFactory.create("Fusion"))
     f = QFont(app.font())
@@ -443,6 +597,49 @@ def gui(start_dir=None):
             path.setText(os.path.normpath(d))
             refresh()
 
+    def pregen(d, then=None):
+        """pregenerate() in a thread behind a progress dialog; then(failed, total) when it ends."""
+        jobs = len(pregen_jobs(d))
+        if not jobs:
+            if then:
+                then(0, 0)
+            return
+        dlg = QProgressDialog(tr("pregen"), tr("cancel"), 0, jobs, w)
+        dlg.setWindowTitle(tr("title"))
+        dlg.setWindowModality(Qt.WindowModal)
+        dlg.setMinimumDuration(0)
+        dlg.setMinimumWidth(520)
+        dlg.setValue(0)
+        stop, st = threading.Event(), {"done": 0, "result": None}
+
+        def work():
+            try:
+                st["result"] = pregenerate(d, progress=lambda k, n: st.update(done=k), stop=stop)
+            except OSError:
+                st["result"] = (jobs, jobs)
+        dlg.canceled.connect(stop.set)
+        t = threading.Thread(target=work, daemon=True)
+        timer = QTimer(w)
+
+        def tick():
+            dlg.setValue(min(st["done"], jobs - 1) if st["result"] is None else jobs)
+            dlg.setLabelText(tr("pregen.n", st["done"], jobs))
+            if st["result"] is not None:
+                timer.stop()
+                dlg.close()
+                if then:
+                    then(*st["result"])
+        timer.timeout.connect(tick)
+        t.start()
+        timer.start(200)
+
+    def done_patch(failed, total):
+        refresh()
+        msg = tr("ok.patch")
+        if failed:
+            msg += "\n\n" + tr("pregen.fail", failed, total)
+        QMessageBox.information(w, tr("title"), msg)
+
     def run(action):
         d = path.text()
         try:
@@ -469,6 +666,9 @@ def gui(start_dir=None):
             refresh()
             return
         refresh()
+        if action == "patch":
+            pregen(d, done_patch)
+            return
         QMessageBox.information(w, tr("title"), tr("ok." + action))
 
     change.clicked.connect(pick)
@@ -478,6 +678,8 @@ def gui(start_dir=None):
     path.setText(found[0] if found else "")
     refresh()
     w.show()
+    if pregen_now and found and is_game_dir(found[0]):
+        QTimer.singleShot(0, lambda: pregen(found[0], done_patch))   # (patched by this elevated run just before)
     return app.exec()
 
 
@@ -500,6 +702,11 @@ def main(argv=None):
     then_window = "--then-window" in a
     if then_window:
         a.remove("--then-window")
+    no_pregen = "--no-pregen" in a
+    if no_pregen:
+        a.remove("--no-pregen")
+    if a and a[0] == "--pregen" and len(a) >= 2:
+        return _pregen_cli(a[1])
     if a and a[0] == "--status":
         for d in a[1:] or find_installs():
             print("%s: %s" % (d, describe(d) if is_game_dir(d) else tr("notgame")))
@@ -517,8 +724,26 @@ def main(argv=None):
                 return 1
         else:
             print(tr("ok." + a[0][2:]))
-        return gui(d) if then_window else 0
+            if a[0] == "--patch" and not then_window and not no_pregen and _pregen_cli(d):
+                return 1
+        return gui(d, pregen_now=a[0] == "--patch" and not no_pregen) if then_window else 0
     return gui()
+
+
+def _pregen_cli(d):
+    if not is_game_dir(d):
+        print(tr("notgame"), file=sys.stderr)
+        return 1
+    last = [-1]
+
+    def show(k, n):
+        if n and k != last[0]:
+            last[0] = k
+            print(tr("pregen.n", k, n), flush=True)
+    failed, total = pregenerate(d, progress=show)
+    if failed:
+        print(tr("pregen.fail", failed, total))
+    return 0
 
 
 if __name__ == "__main__":

@@ -6637,6 +6637,8 @@ changes, both giving the same strips byte for byte:
   - `--ws-cache off|mem|on` (default on), `--no-ws-cache` = off (every visit makes the strips, as before);
     `PORT_WS_CACHE=0/1/2` outside the wasm2c build.  `-v` prints each room's strips with "(made)", "(from the cache
     in memory)" or "(from the cache on disk)".
+  - `--ws-as-gl`: the strips (and their keys) as `--renderer gl` makes them, whatever renderer runs: a headless run
+    can fill the cache a later OpenGL game takes (the Steam patcher's pre-generation, docs/STEAM.md section 7).
   - On a hit no generator table is asked for: the green tower's room needs 0.4 MB instead of 10.8, the mermaid's
     1.1 MB instead of 7.6, the lake's nothing instead of 6.6 MB.
 
