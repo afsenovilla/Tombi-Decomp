@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
+float __cdecl sinf(float);   /* <math.h> would clash with this file's logf */
 
 /* the patcher recognises the DLL by this string (tools/steam_patcher.py HOOK_MARK) */
 const char tombi_hook_mark[] = "TOMBI_STEAM_HOOK 1";
@@ -412,7 +413,8 @@ static void *__cdecl k_RWFromFile(const char *p, const char *m) { seen(NULL, p);
 /* ---- Limited Run's language menu: four more entries (in memory only; docs/STEAM.md section 7) ----
    The European disc holds nine languages, Limited Run's menu offers seven (English = the USA disc, Japanese).  The
    menu's list (Tomba.exe 1.0.x: drawn by 0x1409ff0a0, moved by 0x140a014a0, opened at 0x140a62fc6) gets English
-   (Europe), Dutch, Swedish and Danish after Japanese, in their own colour: the list stays seven rows high and scrolls.
+   (Europe), Dutch, Swedish and Danish after Japanese, in their own colour: the list stays seven rows high and scrolls,
+   with Limited Run's title-menu arrows beside it when there is more above or below.
    Picking one writes language=<code> to steam_hook.ini (the patcher's "Force language", read by run_port); Limited
    Run's menus stay in their language (English for English (Europe)).  Picking one of Limited Run's own writes
    language=auto.
@@ -442,6 +444,7 @@ typedef void (*FnDraw)(BYTE *, void *);
 typedef void (*FnOpen)(BYTE *, char);
 #define CURSOR(d) (*(int *)((d) + 0xc))
 static int menu_ui, menu_scroll, menu_in_draw, menu_ext_text;
+static const float menu_arrow_dx = 470, menu_arrow_scale = 0.3f;   /* right of the list, the title menu's size */
 
 static void set_ini_language(const char *code) {   /* rewrites steam_hook.ini's language= line, the rest kept */
     wchar_t p[MAX_PATH], t[MAX_PATH];
@@ -496,14 +499,57 @@ static void menu_open(BYTE *dlg, char open) {
     menu_scroll = 0;
     menu_scroll_to(CURSOR(dlg));
 }
+/* Limited Run's own up / down arrows (the title menu's, assets/menu/t_arrow_*.png in tex.pak), bobbing as there,
+   right of the list when there are more entries above / below */
+typedef void *(*FnTexGet)(BYTE *, void *);
+typedef void (*FnStrAssign)(void *, size_t, void *, const char *);
+typedef void (*FnSprite)(void *, const BYTE *, ULONG64, ULONG64, float, const float *, char);
+static int menu_rows;
+static float menu_row_x[7], menu_row_y[7];
+static int menu_texture(const char *name, BYTE out[0x28]) {
+    struct { char buf[16]; size_t size, cap; } str;   /* MSVC std::string, handed over (the getter frees it) */
+    size_t n = strlen(name);
+    memset(&str, 0, sizeof str);
+    str.cap = 15;
+    if (n < 16) memcpy(str.buf, name, n + 1), str.size = n;
+    else ((FnStrAssign)VA(0x140009660))(&str, n, NULL, name);
+    memset(out, 0, 0x28);
+    ((FnTexGet)VA(0x140a31720))(out, &str);
+    return *(int *)(out + 4) > 0 && *(int *)(out + 8) > 0;
+}
+static ULONG64 two_floats(float a, float b) {
+    ULONG64 r;
+    float f[2] = {a, b};
+    memcpy(&r, f, 8);
+    return r;
+}
+static void menu_arrows(void) {
+    static const float white[4] = {1, 1, 1, 1};
+    BYTE up[0x28], down[0x28];
+    void *renderer = *(void **)VA(0x14376b918);
+    float bob = 4.0f * sinf((float)(GetTickCount() % 100000) * 0.006f), x, hw, hh;
+    if (menu_rows != 7 || !renderer || !menu_texture("title-arrow_up", up) || !menu_texture("title-arrow_down", down))
+        return;
+    /* the sprite call takes a corner and the full size, in the menu's 1280x720 units (placed by eye in Wine) */
+    x = menu_arrow_dx;
+    hw = *(int *)(up + 4) * menu_arrow_scale, hh = *(int *)(up + 8) * menu_arrow_scale;
+    if (menu_scroll > 0)
+        ((FnSprite)VA(0x140a4da50))(renderer, up, two_floats(x, menu_row_y[0] - 30 - bob), two_floats(hw, hh), 0, white, 0);
+    hw = *(int *)(down + 4) * menu_arrow_scale, hh = *(int *)(down + 8) * menu_arrow_scale;
+    if (menu_scroll < 4)
+        ((FnSprite)VA(0x140a4da50))(renderer, down, two_floats(x, menu_row_y[6] + 12 - hh + bob), two_floats(hw, hh), 0,
+                                    white, 0);
+}
 static void menu_draw(BYTE *dlg, void *arg) {
     int c = CURSOR(dlg);
     menu_scroll_to(c);
     CURSOR(dlg) = c - menu_scroll;
     menu_in_draw = 1;
+    menu_rows = 0;
     ((FnDraw)VA(0x1409ff0a0))(dlg, arg);
     menu_in_draw = 0;
     CURSOR(dlg) = c;
+    menu_arrows();
 }
 static const char *menu_loc(void *loc, const char *key) {
     menu_ext_text = 0;
@@ -524,6 +570,7 @@ static void menu_text(void *font, int e, void *str, float size, float x, float y
                       const void *c2) {
     if (menu_ext_text) c1 = EXT_COLOUR[c1 && c1[0] > 0.7f];
     menu_ext_text = 0;
+    if (menu_in_draw && menu_rows < 7) menu_row_x[menu_rows] = x, menu_row_y[menu_rows++] = y;
     ((FnText)VA(0x140a6edb0))(font, e, str, size, x, y, c1, one, c2);
 }
 
