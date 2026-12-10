@@ -394,7 +394,15 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
-v0.9.7 (2026-12-10, built from master e39232e; see notes/releases/0.9.7.md): Tomba! Special Edition Patcher for the
+v0.9.8 (2026-12-10, built from master 98e91cc; see notes/releases/0.9.8.md): remastered music from Steam's ost.pak
+(LRG's own Original/Remastered switch from Steam, launcher quick option on PC), Steam forum fixes of original-game
+errors (EN "You're heading", IT/FR pop-ups, Wobbly Wharf barrel, Rev 0 Portuguese mansion text), patcher saves in
+Steam Cloud's folder, options/screen adjust layout in every language. Windows exe and Android APK runs of 98e91cc
+green before the release (7bad727 after it changes only the notes); no Tombi-Tools. The 3DS zip is still 0.9.5's
+build (`n3ds_run` 47561941365). Website version text updated on gh-pages. Remastered music and the Steam Cloud saves
+tried only in Wine (user chose to release without a real-Steam test).
+
+Before it: v0.9.7 (2026-12-10, built from master e39232e; see notes/releases/0.9.7.md): Tomba! Special Edition Patcher for the
 Steam release (fifth file, `tombi-port-0.9.7-steam-patcher.zip`; LRG's language menu with four more languages,
 widescreen cache with a progress bar), PC launcher Import from Steam, two Rev 0 crash fixes, title menu centred in
 every language. Windows exe and Android APK runs of 10d02ff green before the release (later commits only CI/notes);
