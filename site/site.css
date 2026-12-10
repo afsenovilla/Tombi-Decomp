@@ -57,6 +57,7 @@ figcaption { color: var(--dim); font-size: 13px; text-align: center; margin-top:
 .cards span { display: block; font-size: 14.5px; }
 .cards i, .where { display: block; color: var(--dim); font-size: 12.5px; margin-top: 8px; font-style: italic; }
 .cmp { display: grid; grid-template-columns: 4fr 5.33fr; gap: 14px; align-items: end; }
+.cmp.even { grid-template-columns: 1fr 1fr; align-items: start; }
 .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; counter-reset: s; padding: 0; margin: 0; list-style: none; }
 .steps.col { grid-template-columns: 1fr; max-width: 760px; }
@@ -130,7 +131,7 @@ ul.plain { padding-left: 20px; margin: 6px 0; } ul.plain li { margin-bottom: 4px
 footer { border-top: 2px solid var(--line); background: var(--bg2); color: var(--dim); font-size: 13.5px; padding: 22px 0; margin-top: 30px; }
 footer p { margin: 0 0 4px; }
 @media (max-width: 860px) {
-  .hero, .two, .cmp { grid-template-columns: 1fr; }
+  .hero, .two, .cmp, .cmp.even { grid-template-columns: 1fr; }
   .assets { grid-template-columns: 1fr; justify-items: stretch; }
   .fontout { grid-template-columns: 1fr; }
   .assets span { justify-self: center; transform: rotate(90deg); }
