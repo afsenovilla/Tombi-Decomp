@@ -470,7 +470,7 @@ static int usage(const char *argv0) {
                 "[--menu FRAME:N] [--title FRAME:ID[:start]] [--movie FRAME:ID]\n"
                 "       [--dump-audio PATH] [--skip-movies] [--skip-intro] [--logo-only] [--audio-half] [--frameskip] "
                 "[--title-debug] [--launcher-exit] [--debug-menu] [--log-events] [--second-screen] [--hud-bottom] "
-                "[--dump-panel DIR] [--panel-size WxH] [--panel-input FRAME:ACTION,...] [--trace-cd] [--save-dir DIR] "
+                "[--dump-panel DIR] [--panel-size WxH] [--panel-input FRAME:ACTION,...] [--trace-cd] [--save-dir DIR] [--cache-dir DIR] "
                 "[-v]\n"
                 "  --subscreen-labels KEY=TEXT,... writes the Select sub-screen's tabs (item event status exit map) "
                 "and leaf buttons (use view\n"
@@ -2089,6 +2089,10 @@ int main(int argc, char **argv) {
             port_movie_add(argv[++i]);
         } else if (!strcmp(a, "--save-dir") && v)
             port_save_dir = argv[++i];
+        else if (!strcmp(a, "--cache-dir") && v) {   /* the folder of ws_cache/ (default: the save folder) */
+            extern const char *port_cache_dir;
+            port_cache_dir = argv[++i];
+        }
         else if (!strcmp(a, "--trace-cd")) port_trace_cd = 1;
         else if (!strcmp(a, "-v")) port_verbose++;
         else return usage(argv[0]);

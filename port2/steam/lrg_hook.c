@@ -266,6 +266,68 @@ static int forced_for(const char *name, const wchar_t **bin, const wchar_t **car
     return 0;
 }
 
+/* The port's memory card and achievement list go where Steam Cloud keeps this game's saves: Steam syncs
+   <Saved Games>\Limited Run Games\Tomba\ (Steam's ufs settings of app 2851150: root WinSavedGames, every file, sub
+   folders too, at most 50 files), so TombiPort\<game>\ there travels with the player's Steam account and survives an
+   uninstall.  The widescreen cache (27 files per disc) stays in the game folder (--cache-dir), out of the 50.
+   Before 2026-12-10 the cards were in the game folder (TombiPort\saves\<game>): moved over once, when the cloud
+   folder has none yet.  0 when Windows gives no Saved Games folder (the game folder is used, as before). */
+static int cloud_saves(const wchar_t *sub, wchar_t *out) {
+    static const GUID saved_games = {0x4C5C32FF, 0xBB9D, 0x43B0, {0xB5, 0xB4, 0x2D, 0x72, 0xE5, 0x4E, 0xAA, 0xA4}};
+    typedef HRESULT(WINAPI * KnownFolder)(const GUID *, DWORD, HANDLE, wchar_t **);
+    typedef void(WINAPI * TaskFree)(void *);
+    HMODULE sh = LoadLibraryW(L"shell32.dll"), ole = LoadLibraryW(L"ole32.dll");
+    KnownFolder get = sh ? (KnownFolder)(void *)GetProcAddress(sh, "SHGetKnownFolderPath") : NULL;
+    TaskFree task_free = ole ? (TaskFree)(void *)GetProcAddress(ole, "CoTaskMemFree") : NULL;
+    wchar_t *sg = NULL, old[MAX_PATH], from[MAX_PATH], to[MAX_PATH];
+    static const wchar_t *const parts[] = {L"Limited Run Games", L"Tomba", L"TombiPort"};
+    static const wchar_t *const files[] = {L"tombi_mc0.mcd", L"achievements.txt"};
+    int n;
+    if (!get || get(&saved_games, 0x00008000 /* KF_FLAG_CREATE */, NULL, &sg) != S_OK || !sg) {
+        logmsg("no Saved Games folder: the port's saves stay in the game folder");
+        return 0;
+    }
+    n = _snwprintf(out, MAX_PATH, L"%ls", sg);
+    if (task_free) task_free(sg);
+    for (int i = 0; i < 3 && n > 0 && n < MAX_PATH - 40; i++) {
+        n += _snwprintf(out + n, MAX_PATH - n, L"\\%ls", parts[i]);
+        CreateDirectoryW(out, NULL);
+    }
+    if (n <= 0 || n >= MAX_PATH - 40) return 0;
+    _snwprintf(out + n, MAX_PATH - n, L"\\%ls", sub);
+    CreateDirectoryW(out, NULL);
+    if (!exists(out)) {
+        logmsg("cannot make %ls: the port's saves stay in the game folder", out);
+        return 0;
+    }
+    _snwprintf(old, MAX_PATH, L"%ls\\saves\\%ls", port_dir, sub);
+    /* copied first, the originals deleted only when every copy is there: never a card split between two folders, never
+       an empty card while the player's one is still in the game folder */
+    int copied[2] = {0, 0};
+    for (int i = 0; i < 2; i++) {
+        _snwprintf(from, MAX_PATH, L"%ls\\%ls", old, files[i]);
+        _snwprintf(to, MAX_PATH, L"%ls\\%ls", out, files[i]);
+        if (!exists(from) || exists(to)) continue;
+        if (!CopyFileW(from, to, TRUE)) {
+            logmsg("cannot copy %ls to %ls (error %lu): the port's saves stay in the game folder", from, to,
+                   GetLastError());
+            for (int k = 0; k < i; k++)
+                if (copied[k]) {
+                    _snwprintf(to, MAX_PATH, L"%ls\\%ls", out, files[k]);
+                    DeleteFileW(to);
+                }
+            return 0;
+        }
+        copied[i] = 1;
+    }
+    for (int i = 0; i < 2; i++)
+        if (copied[i]) {
+            _snwprintf(from, MAX_PATH, L"%ls\\%ls", old, files[i]);
+            logmsg("moved %ls to %ls (%s)", files[i], out, DeleteFileW(from) ? "old copy removed" : "old copy kept");
+        }
+    return 1;
+}
+
 static int clean(const char *s) {   /* option words go on a command line: letters, digits, ':' only */
     for (; *s; s++)
         if (!((*s >= 'a' && *s <= 'z') || (*s >= '0' && *s <= '9') || *s == ':')) return 0;
@@ -276,7 +338,7 @@ static int clean(const char *s) {   /* option words go on a command line: letter
 static int run_port(const char *code) {
     static wchar_t cmd[8192];
     const wchar_t *bin, *car;
-    wchar_t exe[MAX_PATH], disc[MAX_PATH], p[MAX_PATH], ach[MAX_PATH], saves[MAX_PATH], logp[MAX_PATH];
+    wchar_t exe[MAX_PATH], disc[MAX_PATH], p[MAX_PATH], ach[MAX_PATH], saves[MAX_PATH], cache[MAX_PATH], logp[MAX_PATH];
     int lang, n;
     STARTUPINFOW si;
     PROCESS_INFORMATION pi;
@@ -301,12 +363,13 @@ static int run_port(const char *code) {
         logmsg("missing %ls or %ls: Limited Run's emulator", exe, disc);
         return 0;
     }
-    _snwprintf(saves, MAX_PATH, L"%ls\\saves", port_dir);
-    CreateDirectoryW(saves, NULL);
-    _snwprintf(saves, MAX_PATH, L"%ls\\saves\\%ls", port_dir, lang < 0 ? L"usa" : L"rev0");
-    CreateDirectoryW(saves, NULL);
-    n = _snwprintf(cmd, 8191, L"\"%ls\" --disc \"%ls\" --window --fullscreen --renderer gl --skip-intro --save-dir \"%ls\"",
-                   exe, disc, saves);
+    _snwprintf(cache, MAX_PATH, L"%ls\\saves", port_dir);
+    CreateDirectoryW(cache, NULL);
+    _snwprintf(cache, MAX_PATH, L"%ls\\saves\\%ls", port_dir, lang < 0 ? L"usa" : L"rev0");
+    CreateDirectoryW(cache, NULL);
+    if (!cloud_saves(lang < 0 ? L"usa" : L"rev0", saves)) wcscpy(saves, cache);
+    n = _snwprintf(cmd, 8191, L"\"%ls\" --disc \"%ls\" --window --fullscreen --renderer gl --skip-intro --save-dir \"%ls\""
+                   L" --cache-dir \"%ls\"", exe, disc, saves, cache);
     if (opt_res >= 1 && opt_res <= 4) n += _snwprintf(cmd + n, 8191 - n, L" --internal-res %d", opt_res);
     if (clean(opt_aspect)) n += _snwprintf(cmd + n, 8191 - n, L" --aspect %hs", opt_aspect);
     if (clean(opt_prompts) && strcmp(opt_prompts, "auto")) n += _snwprintf(cmd + n, 8191 - n, L" --prompts %hs", opt_prompts);

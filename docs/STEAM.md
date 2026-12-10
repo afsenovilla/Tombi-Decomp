@@ -159,11 +159,23 @@ the paths. When the menu opens `t_start_<lang>.stt`, it:
    `t_data_e.car` with `--lang` 1 / 2 / 3 / 5 / 6 (fr / de / it / es / po): `--window --fullscreen --renderer gl
    --skip-intro --internal-res N --aspect auto|4:3 [--prompts S] [--no-gfx-es] [--text-patch
    patches/es_mejorada.tombipatch.json]` (Rev 0 loads `es_mejorada_rev0.tpatch` beside it), `--save-dir
+   <Saved Games>\Limited Run Games\Tomba\TombiPort\{usa,rev0}` (see "Saves and Steam Cloud" below) `--cache-dir
    TombiPort/saves/{usa,rev0}`, output to `TombiPort/tombi-port.log`, in a kill-on-close job;
 4. while the port runs, passes the ids it writes to `TombiPort/steam_achievements.txt` (`TOMBI_STEAM_ACH`,
    port2/runtime/achievements.c) to Steam through the `steam_api64.dll` Tomba.exe already initialised (flat API,
    ISteamUserStats v012), with Limited Run's names (the `MAP` table; never clears one);
 5. when the port closes, closes Tomba.exe.
+
+**Saves and Steam Cloud** (2026-12-10, from the Steam forum's save threads). Steam Cloud keeps this game's files
+under `<Saved Games>\Limited Run Games\Tomba\` (Steam's ufs settings of app 2851150, read from
+api.steamcmd.net: root `WinSavedGames`, pattern `*`, recursive, at most 50 files, 97 MB). The hook asks Windows for
+the Saved Games folder (`SHGetKnownFolderPath`, FOLDERID_SavedGames) and gives the port
+`...\Tomba\TombiPort\{usa,rev0}` as `--save-dir`: the memory card `tombi_mc0.mcd` and `achievements.txt` go to the
+player's Steam account and survive an uninstall. The widescreen cache (27 files per disc, over the 50-file limit
+with Limited Run's own saves) stays in the game folder through `--cache-dir TombiPort\saves\{usa,rev0}`, which is
+also where the patcher's pre-generation writes it. A card and achievement list of the game folder (before this
+change) are moved over once, when the cloud folder has none yet (logged). No Saved Games folder: the game folder,
+as before. `test_hook.sh` checks the arguments and the move (Wine's own Saved Games folder).
 
 The Japanese start state, Shift held at that moment, `TombiPort/use_original`, `mode=log` in the ini or a missing
 binary leave Limited Run's emulator running. `TombiPort/steam_hook.log` lists every file the exe opens (with
@@ -174,7 +186,7 @@ binary leave Limited Run's emulator running. `TombiPort/steam_hook.log` lists ev
 Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, spanish, gfx, prompts),
 then `version.dll` last. It refuses a `version.dll` that is not its own (another mod). Restore deletes its
 `version.dll` (TombiPort/ only when asked: it holds the port's memory cards). Steam's file check leaves extra files
-alone, so a patch survives it. Window (user's choices, 2026-12-10): "Redrawn graphics" shows the five languages as flags drawn
+alone, so a patch survives it. The port's saves are not in `TombiPort/` but in Steam Cloud's folder (above). Window (user's choices, 2026-12-10): "Redrawn graphics" shows the five languages as flags drawn
 with shapes, no Skip on the progress bar, no "delete the port's folder" option (`--restore --remove-port` stays on the
 command line), and the Android app's pig nose as icon (`tools/icons/steam_patcher.ico`, made from the Android
 launcher foreground; exe, window and taskbar through its own AppUserModelID).

@@ -11,12 +11,14 @@ What it adds to the game folder (steamapps/common/Tomba!); no file of the game i
   the port on the same Steam disc image (t_data_u.car for English, t_data_e.car for French, German, Italian,
   Spanish and Portuguese; Japanese stays Limited Run's). Shift held when the game starts: Limited Run's emulator.
 - TombiPort/: the port's game programs (tombi-pc-usa.exe, tombi-pc-rev0.exe and their SDL2.dll), the improved Spanish
-  translation, the options (steam_hook.ini), the port's memory cards and logs.
+  translation, the options (steam_hook.ini) and logs.  The port's memory cards are kept where Steam Cloud syncs this
+  game's saves (<Saved Games>/Limited Run Games/Tomba/TombiPort/<game>, set by version.dll); older ones in
+  TombiPort/saves are moved there the first time the game starts.
 - After patching, the widescreen pictures of the rooms that have them (the strips beside the 4:3 picture, made by the
   port from the player's own disc) are made once for every room, with a progress bar, into the port's memory card
   folders (TombiPort/saves/<game>/ws_cache, the port's own cache: docs/PORT.md "Widescreen strips cache"), so no room
   stops for a moment the first time it is entered. Nothing of them is shipped: they come from the .car on this PC.
-- Restore removes version.dll (TombiPort/ is kept unless asked: it holds the port's saves). A Tomba.exe replaced by
+- Restore removes version.dll (TombiPort/ is kept unless asked: it holds the widescreen pictures and logs). A Tomba.exe replaced by
   the earlier bridge (Tomba_LRG.exe beside it) is put back by both.
 
     steam_patcher.py                     the window
@@ -80,8 +82,8 @@ TEXT = {   # English only (the user, 2026-12-09)
     "pregen": "Preparing the widescreen pictures of the rooms from the game…",
     "pregen.n": "Preparing the widescreen pictures of the rooms from the game ({0} of {1})…",
     "pregen.fail": "{0} of {1} rooms could not be prepared now; the game makes them when they are first entered.",
-    "o.note": "Your Limited Run saves and save states stay Limited Run's; the port keeps its own memory cards "
-              "(TombiPort\\saves).",
+    "o.note": "Your Limited Run saves and save states stay Limited Run's; the port keeps its own memory card "
+              "next to them (Saved Games\\Limited Run Games\\Tomba\\TombiPort), so Steam Cloud keeps it too.",
 }
 
 

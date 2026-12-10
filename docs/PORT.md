@@ -21,6 +21,7 @@ build/port/tombi --frames 500                   # from the repo root; reads game
 #            --window [--viewer PATH]   SDL2 window + keyboard/controller (needs build/port/tombi-view)
 #            --save FRAME:PATH --load PATH   save states (same binary)
 #            --save-dir DIR   memory card tombi_mc0.mcd (card 1 only; default: next to the disc image)
+#            --cache-dir DIR  the widescreen strips cache ws_cache/ (default: the --save-dir folder)
 #            --menu FRAME:N   debug: open menu screen N during gameplay (4 = save screen, 5 = load screen)
 #            -v -v prints every pad read ("[pad] frame F: game reads MASK"), -v -v -v the player x,y every vblank
 build/port/tombi --frames 3600 --dump-frames shots --dump-every 100 \
@@ -6626,7 +6627,8 @@ changes, both giving the same strips byte for byte:
     takes A's strips without a generation.  They survive the room change (they are no heap table).
   - On disk: `ws_cache/<path>_<area>_<sec>_<pad>_<flags>.bin` in the folder of the memory cards (`port_save_file`:
     `--save-dir`, which the Android app passes (its files folder); else next to the disc image or data/, which on the
-    3DS is `sdmc:/3ds/tombi/` when the image or data/ is there).  One file per path, room, width and flags (a new key overwrites it: the folder holds
+    3DS is `sdmc:/3ds/tombi/` when the image or data/ is there); `--cache-dir DIR` puts `ws_cache/` in DIR instead
+    (the Steam hook: the cards in Steam Cloud's folder, the cache in the game folder, docs/STEAM.md section 7).  One file per path, room, width and flags (a new key overwrites it: the folder holds
     at most one file per room and width, 47 KB for a 16:9 strip, 190 KB for the mermaid's four phases, 143 KB for the
     green tower).  Layout: a head (magic `TWSC`, format, version, area, section, pad, sum, flags, path name, part
     sizes), the parts, an FNV-1a checksum of both; any mismatch (another key, a short or longer file, a bad checksum,

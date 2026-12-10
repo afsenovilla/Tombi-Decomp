@@ -29,6 +29,13 @@ export MOCK_LOG_DIR=$(winpath "$T/log")
 fail() { echo "FAIL: $*"; for f in "$G/TombiPort/steam_hook.log" "$T/log/"*.log "$G/TombiPort/tombi-port.log"; do echo "--- $f"; cat "$f" || true; done; exit 1; }
 run() { rm -f "$T/log/"*.log; (cd "$G" && timeout 60 "${RUN[@]}" ./Tomba.exe "$1") || true; sed -i 's/\r$//' "$T/log/"*.log "$G/TombiPort/"*.log 2>/dev/null || true; }
 
+# the port's saves: Steam Cloud's folder (<Saved Games>\Limited Run Games\Tomba\TombiPort\<game>), an old card of the
+# game folder moved there once; the widescreen cache stays in the game folder (--cache-dir)
+mkdir -p "$G/TombiPort/saves/rev0"; echo old-card > "$G/TombiPort/saves/rev0/tombi_mc0.mcd"
+if [ "${OS:-}" != Windows_NT ]; then
+  CLOUD="${WINEPREFIX:-$HOME/.wine}/drive_c/users"
+  find "$CLOUD" -path '*Limited Run Games/Tomba/TombiPort' -prune -exec rm -rf {} + 2>/dev/null || true
+fi
 run es
 L="$T/log/lrg.log"; P="$T/log/port.log"; S="$T/log/steam.log"
 grep -q "version info size [1-9]" "$L" || fail "version.dll forwarding"
@@ -40,7 +47,14 @@ for a in --fullscreen --window --skip-intro "--internal-res" 4 "--aspect" 16:9 "
   grep -qx -- "arg $a" "$P" || fail "argument $a"; done
 grep -q 'arg .*assets\\data\\t_data_e.car' "$P" || fail "the European disc"
 grep -q 'arg .*es_mejorada.tombipatch.json' "$P" || fail "the improved Spanish"
-grep -q 'arg .*TombiPort\\saves\\rev0' "$P" || fail "save folder"
+grep -A1 -x 'arg --save-dir' "$P" | grep -q 'Saved Games\\Limited Run Games\\Tomba\\TombiPort\\rev0$' || fail "save folder in Steam Cloud's"
+grep -A1 -x 'arg --cache-dir' "$P" | grep -q 'TombiPort\\saves\\rev0$' || fail "cache folder in the game folder"
+[ ! -f "$G/TombiPort/saves/rev0/tombi_mc0.mcd" ] || fail "old card not moved"
+if [ "${OS:-}" != Windows_NT ]; then
+  M=$(find "$CLOUD" -path '*Limited Run Games/Tomba/TombiPort/rev0/tombi_mc0.mcd' | head -1)
+  [ -n "$M" ] && grep -q old-card "$M" || fail "old card in the cloud folder"
+  find "$CLOUD" -path '*Limited Run Games/Tomba/TombiPort' -prune -exec rm -rf {} + 2>/dev/null || true
+fi
 grep -q 'cwd .*TombiPort' "$P" || fail "working folder"
 grep -q 'started ach=.*steam_achievements.txt' "$P" || fail "TOMBI_STEAM_ACH"
 grep -q "port stdout line" "$G/TombiPort/tombi-port.log" || fail "port log"

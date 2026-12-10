@@ -72,7 +72,7 @@ extracted once. Reference for every option and command-line switch: [docs/PORT.m
 - **Nothing of the game is changed:** the patcher adds `version.dll` and a `TombiPort` folder next to `Tomba.exe`;
   Tomba.exe and the disc images stay as they are, and "Restore the original" takes it all away. Hold Shift while the
   game starts to play in Limited Run's emulator instead; the Japanese game always plays there.
-- Limited Run's saves and save states stay Limited Run's; the port keeps its own memory cards (`TombiPort\saves`).
+- Limited Run's saves and save states stay Limited Run's; the port keeps its own memory card next to them, in `Saved Games\Limited Run Games\Tomba\TombiPort`, so Steam Cloud keeps it too.
 
 Questions and bug reports: the Steam Community guide ([English](https://steamcommunity.com/sharedfiles/filedetails/?id=3853886523), [Spanish](https://steamcommunity.com/sharedfiles/filedetails/?id=3853896811)); paste the text of `TombiPort\tombi-port.log` and `TombiPort\steam_hook.log` (rewritten at every start) with what happened.
 

@@ -138,10 +138,18 @@ static int mem_get(const Head *h, const WsCPart *parts, int np)
 /* --- disk: ws_cache/TAG_AREA_SEC_PAD_FLAGS.bin = the head, the parts, FNV-1a of both */
 extern const char *port_save_file(const char *base, char *out, int n);   /* shims/card.c */
 extern void port_mkdir(const char *dir);                                 /* shims/gpu.c */
+const char *port_cache_dir;   /* --cache-dir: the folder that holds ws_cache/ (0 = the save folder).  The Steam hook
+                                 keeps the cache in the game folder while the saves go to Steam Cloud's folder, whose
+                                 50-file limit the 27 strips of each disc would pass (docs/STEAM.md section 7) */
 static void path_of(const Head *h, char *out, int n, int mk)
 {
     char dir[1024];
-    port_save_file("ws_cache", dir, sizeof dir);
+    if (port_cache_dir && *port_cache_dir) {
+        size_t l = strlen(port_cache_dir);
+        snprintf(dir, sizeof dir, "%s%sws_cache", port_cache_dir,
+                 port_cache_dir[l - 1] == '/' || port_cache_dir[l - 1] == '\\' ? "" : "/");
+    } else
+        port_save_file("ws_cache", dir, sizeof dir);
     if (mk) port_mkdir(dir);
     snprintf(out, (size_t)n, "%s/%s_%u_%u_%u_%u.bin", dir, h->tag, h->area, h->sec, h->pad, h->flags);
 }
