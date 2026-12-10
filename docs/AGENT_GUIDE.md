@@ -202,7 +202,8 @@ The players' site is GitHub Pages from the `gh-pages` branch: English at the roo
   `git worktree add -B gh-pages /tmp/ghp origin/gh-pages && (cd /tmp/ghp && git rm -rfq . && cp -a ../../path/to/repo/build/site/. . && git add -A)`
   (no rsync in the container; give `cp` the repo's real path)
   (`git add -A` is fine there: the worktree holds nothing but the site), then `git worktree remove /tmp/ghp`.
-- After a release nothing needs rebuilding (site.js reads the latest release); rebuild when `VERSION` changes so the
-  links also work without JavaScript, and when a launcher label changes.
+- After a release nothing needs rebuilding: site.js points every download button (the Steam patcher's included) at
+  the latest release's file, and without JavaScript the buttons open the latest release's page. Rebuild when a
+  launcher label changes.
 - Rules for the text: plain language for players, each option with where to find it, nothing claimed that the docs or
   the code do not state; Spanish uses the improved translation's names.

@@ -6,8 +6,8 @@
   python3 tools/site_build.py --check  # also checks every local link and picture of the built pages
 
 The result is a static site: English at the root, Spanish under es/. It is published on the gh-pages branch
-(docs/AGENT_GUIDE.md "Website"). The download buttons point at the release named in VERSION; site.js moves them to
-the newest release when the page is opened. Texts: `T(english, spanish)`; every option names the launcher's own
+(docs/AGENT_GUIDE.md "Website"). The download buttons point at the latest release's page; site.js gives them the
+latest release's own files when the page is opened. Texts: `T(english, spanish)`; every option names the launcher's own
 labels (tools/port_launcher.py, the Android app's strings.xml): keep them in step.
 """
 import argparse, html, os, re, shutil, sys
@@ -45,7 +45,9 @@ def faq(items):
 
 
 def dl(asset):
-    return f"{REPO}/releases/latest/download/tombi-port-{VERSION}{asset}"
+    # without JavaScript (or when the GitHub API refuses) the button opens the latest release's page; site.js puts
+    # the exact file of the latest release there, so a new release needs no rebuild of the site
+    return f"{REPO}/releases/latest"
 
 
 def buttons():
