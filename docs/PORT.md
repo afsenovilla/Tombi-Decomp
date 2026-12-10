@@ -2068,8 +2068,8 @@ two loop points), made by `tools/remaster_music.py`.
 - **Loading.** On `SsSeqOpen` the zip's entry is inflated with miniz (the copy libchdr ships) and decoded outside
   the audio lock; the last three songs stay in memory (a room change often goes back to the song it left).
 
-Where it is offered: the Steam patcher's "Remastered music (Limited Run's soundtrack)" (docs/STEAM.md section 7) and
-the PC launcher's quick option "Remastered music (Steam)", shown when a Steam install with `assets/ost.pak` is found
+Where it is offered: on Steam, Limited Run's own music switch in its Options menu, which the patcher's hook follows
+(docs/STEAM.md section 7), and the PC launcher's quick option "Remastered music (Steam)", shown when a Steam install with `assets/ost.pak` is found
 (next to the selected `.car`, or through Steam's library list). Not on Android yet.
 
 ### Running without the disc image: `data/` (`tools/extract_data.py`, `--data`)

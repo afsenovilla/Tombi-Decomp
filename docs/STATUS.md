@@ -6,9 +6,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 - **Remastered music from Steam (the user, 2026-12-10).** `--music-pak <Steam game>\assets\ost.pak` plays Limited
   Run's remastered songs in place of the game's 36 music sequences (`port2/shims/sound_remaster.inc`, table by
-  `tools/remaster_music.py`; docs/PORT.md "Remastered music", docs/STEAM.md section 7). Off by default; offered by the
-  Steam patcher ("Remastered music", ini `music=remastered`, passed by the hook) and the PC launcher (quick option,
-  shown when a Steam install is found). The game picks the songs, so the purified mansion's 1000 year old man room
+  `tools/remaster_music.py`; docs/PORT.md "Remastered music", docs/STEAM.md section 7). On Steam it follows Limited Run's own
+  music switch (Options menu; the hook reads it live from Tomba.exe, else carbon.cfg's currentOSTOverride: the
+  user's choice, not a patcher checkbox); the PC launcher has a quick option (off by default, shown when a Steam
+  install is found). The game picks the songs, so the purified mansion's 1000 year old man room
   no longer keeps its song after leaving it (Limited Run's emulator does, Steam forum). Checked headless: PAL i386 and
   wasm2c (identical audio dumps, new game 12000 frames, 12 areas from the debug select, the room exit), USA and Rev 0
   i386 (the room exit); test_hook.sh in Wine; launcher tests. Not heard by a person yet; not on Windows with real

@@ -94,7 +94,7 @@ static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FI
 
 /* ---- the patcher's options: TombiPort\steam_hook.ini, key=value lines ---- */
 static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto";
-static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_music = 0;
+static int opt_res = 4, opt_spanish = 1, opt_gfx = 1;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
     char line[128], k[32], v[32];
@@ -110,7 +110,6 @@ static void read_ini(void) {
         else if (!strcmp(k, "internal_res")) opt_res = atoi(v);
         else if (!strcmp(k, "spanish")) opt_spanish = atoi(v);
         else if (!strcmp(k, "gfx")) opt_gfx = atoi(v);
-        else if (!strcmp(k, "music")) opt_music = !strcmp(v, "remastered");
     }
     fclose(f);
 }
@@ -273,6 +272,47 @@ static int forced_for(const char *name, const wchar_t **bin, const wchar_t **car
    uninstall.  The widescreen cache (27 files per disc) stays in the game folder (--cache-dir), out of the 50.
    Before 2026-12-10 the cards were in the game folder (TombiPort\saves\<game>): moved over once, when the cloud
    folder has none yet.  0 when Windows gives no Saved Games folder (the game folder is used, as before). */
+/* Limited Run's own music switch (its Options menu: "Original music" / "Remastered music"): 1 remastered, 0 original.
+   Read live from Tomba.exe 1.0.x, so a choice made in this session counts: the menu shows "$m_remasteredmusic" when
+   the byte at +0x2F8 of the settings object (pointer at 0x143A63A48) is not 0 (0x140a7326d: mov rax, [settings];
+   cmp byte [rax+0x2f8], 0), and saves that byte as carbon.cfg's currentOSTOverride.  Another exe: carbon.cfg in
+   <Saved Games>\Limited Run Games\Tomba (written when the menu closes), then original. */
+static int lrg_music_remastered(const wchar_t *cloud) {
+    static const BYTE code[14] = {0x48, 0x8b, 0x05, 0xd4, 0x07, 0xff, 0x02, 0x80, 0xb8, 0xf8, 0x02, 0x00, 0x00, 0x00};
+    BYTE *b = (BYTE *)GetModuleHandleW(NULL);
+    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(b + ((IMAGE_DOS_HEADER *)b)->e_lfanew);
+    MEMORY_BASIC_INFORMATION mi;
+    wchar_t p[MAX_PATH];
+    char line[512];
+    FILE *f;
+    int r = -1;
+    if (b == (BYTE *)(ULONG_PTR)0x140000000ULL && nt->OptionalHeader.SizeOfImage > 0x3a64000 &&
+        !memcmp((BYTE *)(ULONG_PTR)0x140a7326dULL, code, sizeof code)) {
+        BYTE *o = *(BYTE **)(ULONG_PTR)0x143a63a48ULL;
+        if (o && VirtualQuery(o + 0x2f8, &mi, sizeof mi) && mi.State == MEM_COMMIT &&
+            (mi.Protect & (PAGE_READWRITE | PAGE_READONLY | PAGE_EXECUTE_READWRITE)) && !(mi.Protect & PAGE_GUARD)) {
+            logmsg("Limited Run's music switch: %s (live)", o[0x2f8] ? "remastered" : "original");
+            return o[0x2f8] != 0;
+        }
+    }
+    /* cloud: <Saved Games>\Limited Run Games\Tomba\TombiPort\<game> */
+    if (cloud && cloud[0]) {
+        wchar_t *e;
+        _snwprintf(p, MAX_PATH, L"%ls", cloud);
+        for (int i = 0; i < 2 && (e = wcsrchr(p, L'\\')); i++) *e = 0;
+        wcsncat(p, L"\\carbon.cfg", MAX_PATH - wcslen(p) - 1);
+        if ((f = _wfopen(p, L"r"))) {
+            while (r < 0 && fgets(line, sizeof line, f)) {
+                char *q = strstr(line, "currentOSTOverride=\"");
+                if (q) r = !strncmp(q + 20, "true", 4);
+            }
+            fclose(f);
+        }
+    }
+    logmsg("Limited Run's music switch: %s (carbon.cfg)", r < 0 ? "not found, original" : r ? "remastered" : "original");
+    return r > 0;
+}
+
 static int cloud_saves(const wchar_t *sub, wchar_t *out) {
     static const GUID saved_games = {0x4C5C32FF, 0xBB9D, 0x43B0, {0xB5, 0xB4, 0x2D, 0x72, 0xE5, 0x4E, 0xAA, 0xA4}};
     typedef HRESULT(WINAPI * KnownFolder)(const GUID *, DWORD, HANDLE, wchar_t **);
@@ -368,7 +408,8 @@ static int run_port(const char *code) {
     CreateDirectoryW(cache, NULL);
     _snwprintf(cache, MAX_PATH, L"%ls\\saves\\%ls", port_dir, lang < 0 ? L"usa" : L"rev0");
     CreateDirectoryW(cache, NULL);
-    if (!cloud_saves(lang < 0 ? L"usa" : L"rev0", saves)) wcscpy(saves, cache);
+    int cloud = cloud_saves(lang < 0 ? L"usa" : L"rev0", saves);
+    if (!cloud) wcscpy(saves, cache);
     n = _snwprintf(cmd, 8191, L"\"%ls\" --disc \"%ls\" --window --fullscreen --renderer gl --skip-intro --save-dir \"%ls\""
                    L" --cache-dir \"%ls\"", exe, disc, saves, cache);
     if (opt_res >= 1 && opt_res <= 4) n += _snwprintf(cmd + n, 8191 - n, L" --internal-res %d", opt_res);
@@ -378,9 +419,9 @@ static int run_port(const char *code) {
     if (lang > 0 && !opt_gfx) n += _snwprintf(cmd + n, 8191 - n, L" --no-gfx-es");
     _snwprintf(p, MAX_PATH, L"%ls\\patches\\es_mejorada.tombipatch.json", port_dir);
     if (lang == 5 && opt_spanish && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --text-patch \"%ls\"", p);
-    /* the patcher's "Remastered music": Limited Run's soundtrack, read by the port (shims/sound_remaster.inc) */
+    /* Limited Run's music switch on "Remastered": its soundtrack, read by the port (shims/sound_remaster.inc) */
     _snwprintf(p, MAX_PATH, L"%ls\\assets\\ost.pak", base);
-    if (opt_music && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --music-pak \"%ls\"", p);
+    if (exists(p) && lrg_music_remastered(cloud ? saves : NULL)) n += _snwprintf(cmd + n, 8191 - n, L" --music-pak \"%ls\"", p);
     cmd[8191] = 0;
     _snwprintf(ach, MAX_PATH, L"%ls\\steam_achievements.txt", port_dir);
     SetEnvironmentVariableW(L"TOMBI_STEAM_ACH", ach);

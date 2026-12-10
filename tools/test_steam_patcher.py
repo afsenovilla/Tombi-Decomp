@@ -60,18 +60,16 @@ class Patcher(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.game, "TombiPort")))
 
     def test_options(self):
-        o = {"wide": True, "spanish": True, "gfx": True, "music": True, "res": 4, "prompts": "xbox", "lang": "sv"}
+        o = {"wide": True, "spanish": True, "gfx": True, "res": 4, "prompts": "xbox", "lang": "sv"}
         SP.patch(self.game, self.payload, o)
         self.assertEqual(SP.get_options(self.game), o)
         ini = self.read("TombiPort", "steam_hook.ini").decode()
-        for line in ("aspect=auto", "internal_res=4", "spanish=1", "gfx=1", "prompts=xbox", "language=sv", "music=remastered"):
+        for line in ("aspect=auto", "internal_res=4", "spanish=1", "gfx=1", "prompts=xbox", "language=sv"):
             self.assertIn(line + "\n", ini)
         SP.main(["--patch", self.game, "--payload", self.payload, "--options", "res=2,prompts=nintendo"])
-        o2 = {"wide": False, "spanish": False, "gfx": False, "music": False, "res": 2, "prompts": "nintendo",
-              "lang": "sv"}   # language: the menu's, kept
+        o2 = {"wide": False, "spanish": False, "gfx": False, "res": 2, "prompts": "nintendo", "lang": "sv"}   # language: the menu's, kept
         self.assertEqual(SP.get_options(self.game), o2)
         self.assertIn("aspect=4:3\n", self.read("TombiPort", "steam_hook.ini").decode())
-        self.assertIn("music=original\n", self.read("TombiPort", "steam_hook.ini").decode())
         SP.patch(self.game, self.payload)                      # no options given: the current ones stay
         self.assertEqual(SP.get_options(self.game), o2)
 
