@@ -32,7 +32,7 @@
 | Try again? Yes / No | Jeszcze raz? Tak / Nie | |
 | Used the + item | W użyciu + item | prefix; the item name follows in the nominative |
 | Equipped the + item | W gotowości + item | prefix; nominative |
-| item + Acquired! | item + Zdobycz! | suffix; nominative |
+| item + Acquired! | item + Zdobyto! | suffix ("was obtained"); nominative; was "Zdobycz!" ("loot") until 2026-12-10 |
 | Used an item | Użyto przedmiotu | |
 | Put away the X. | X schowana / schowany / schowane. | "Parasolka schowana.", "Wiadro schowane." |
 | It's locked... | Zamknięte... | |

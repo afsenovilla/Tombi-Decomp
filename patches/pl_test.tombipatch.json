@@ -193,7 +193,7 @@
   "AREA00/MFNT000B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -369,7 +369,7 @@
   "AREA00/MFNT001B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -627,7 +627,7 @@
   "AREA01/MFNT010B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -1112,7 +1112,7 @@
   "AREA02/MFNT020B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -1713,7 +1713,7 @@
   "AREA03/MFNT030B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -2112,7 +2112,7 @@
   "AREA04/MFNT040B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -2510,7 +2510,7 @@
   "AREA05/MFNT050B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -2968,7 +2968,7 @@
   "AREA06/MFNT060B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -3328,7 +3328,7 @@
   "AREA07/MFNT010B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -3813,7 +3813,7 @@
   "AREA08/MFNT080B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -4166,7 +4166,7 @@
   "AREA09/MFNT090B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -4529,7 +4529,7 @@
   "AREA10/MFNT100B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -4944,7 +4944,7 @@
   "AREA11/MFNT110B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -5351,7 +5351,7 @@
   "AREA12/MFNT040B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -5749,7 +5749,7 @@
   "AREA13/MFNT001B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -5869,7 +5869,7 @@
   "AREA13/MFNT130B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -6217,7 +6217,7 @@
   "AREA14/MFNT140B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -6584,7 +6584,7 @@
   "AREA16/MFNT160B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -6973,7 +6973,7 @@
   "AREA17/MFNT170B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -7403,7 +7403,7 @@
   "AREA18/MFNT180B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -7790,7 +7790,7 @@
   "AREA19/MFNT020B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",
@@ -8253,7 +8253,7 @@
   "AREA19/MFNT190B.WFM": {
    "0": "{BOX 88 29}\nW użyciu {NL}\n",
    "1": "{BOX 112 29}\nW gotowości {NL}\n",
-   "2": "{BOX 88 29}\n Zdobycz!{NL}\n",
+   "2": "{BOX 88 29}\n Zdobyto!{NL}\n",
    "3": "{BOX 64 29}\nPisklę{NL}\n",
    "4": "{BOX 48 29}\nŻaba{NL}\n",
    "5": "{BOX 152 29}\nZagubiony krasnal{NL}\n",

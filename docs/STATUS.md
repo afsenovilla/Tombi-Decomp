@@ -4,6 +4,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Polish: the item pop-up says "Zdobyto!" (the user's Polish reviewers, 2026-12-10; for the next release).** "Acquired!" was "Zdobycz!" ("loot"); now "Zdobyto!" in all 22 copies (`patches/pl_test.tombipatch.json`, glossary), capital kept as before (the user: leave it). The PAL, Rev 0 and USA `.tpatch` rebuilt (the `.tbtr` do not depend on it). "Blackjack" was already "Kiścień" everywhere (name, list, description, the mirror dialogue): no change. Checked headless, Mushroom Forest (AREA09 s6, the "Blue Powder" pop-up): PAL i386 and wasm2c identical, Rev 0 i386, USA i386. Open, older than this change: on the USA disc the Polish pop-up box is narrower than its text ("...Zdoby" fits, "to!" spills out; the same with "Zdobycz!"), the USA item width table is not rebuilt from the Polish names.
 - **What changed between PAL Rev 0 and Rev 1 (the user's question, 2026-12-09).** docs/REV0_DIFF.md,
   `tools/rev0_diff.py`. Code: 22 functions gained `GetGraphType()` checks (no effect on retail consoles), 13 libpad
   functions are another library build, the memory card list shows 00..14 like the save names, Dutch MAIN4 got its own
