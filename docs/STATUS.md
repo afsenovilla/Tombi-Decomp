@@ -494,7 +494,7 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   ws_cache (`--ws-as-gl`, checked identical to OpenGL runs on Linux), and tidies leftovers of earlier versions. The
   rebuilt cut towns are not part of the Steam patch (user, 2026-12-10). Also 2026-12-10: in memory from the hook, four more entries in
   Limited Run's own language menu (English (Europe), Dutch, Swedish, Danish), with its arrows; the user tried it on
-  Steam: works (the patcher's Force language option removed, not needed). Open: the pre-generation on Windows; whether the patcher goes into a release (the user decides).
+  Steam: works (the patcher's Force language option removed, not needed). Open: the pre-generation on Windows. Released in 0.9.7. 2026-12-10: the user published Steam Community guides (EN id 3853886523, ES id 3853896811) where players report bugs with `TombiPort\tombi-port.log` + `steam_hook.log` (both rewritten at every start); linked from README and the website's Steam page.
 
 - **Steam Special Edition discs against retail (2026-12-09, asked by the user).** docs/STEAM.md lists every changed
   file (`tools/steam_diff.py RETAIL_FS STEAM_FS --list`): Limited Run swapped the face-button glyphs for letters (USA /
