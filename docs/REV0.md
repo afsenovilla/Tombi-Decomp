@@ -55,6 +55,16 @@ function (a 32-byte overlay thunk paired with MAIN0's `DecDCTout`, I0NFO2's `top
   data. It also fixed A00_AP_BOX_SPARKLE_TABLE and A00_POOL_TYPE16_ANIMS on Rev 0, and D_8013A1E4 / D_8013B244 on USA.
   The room sweep had missed it because it never ran a new game long enough: a new game with 12000 frames of play
   (Village to Dwarf Village) now runs without a fault on i386 and wasm2c, Rev 0 and USA.
+- 2026-12-10, second crash (the user's PC, Steam): the first blackjack attack (circle) faulted in updateObjectsLayer1.
+  Four Rev 0 functions differ from Rev 1 and are no unit of the Rev 0 symbol files (the matching link keeps them as asm
+  inside the previous unit): `weapon0ObjTick` 0x80032F78 (Rev 0 inlines weapon0Init), `weapon8to9Init` 0x800351A8,
+  `weapon8to9ObjTick` 0x80037060 and X00's `drawObjectModelKind19` 0x800EC888 (docs/REV0_DIFF.md section 1). The port
+  had no native code for them: the layer-1 handler table kept 0x80032F78 and the port jumped into the data image
+  (`drawObjectModelKind19` was even linked as data). `config/sces01331r0/port_twins.txt` now builds them for the port
+  from the PAL C (same behaviour: Rev 1 calls the init the Rev 0 code inlines; the port's GetGraphType is 0). Checked:
+  the old build faults at the first attack, the new one plays 15000 frames of a new game with attacks (i386 and wasm2c,
+  Spanish and English); a scan of the data image finds no other handler word left at a Rev 0 function start (Rev 0
+  and USA).
 - Report 99.60 % of code (3666 of 3684 functions); all 26 programs link byte-identical.
 - Port: every PAL Rev 1 feature runs on Rev 0 (the user: "it has to work 1:1 with v1"). Checked headless on PC,
   i386, against the PAL Rev 1 build with the same flags (frame dumps compared byte for byte):

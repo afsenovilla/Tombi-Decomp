@@ -1,0 +1,9 @@
+# Port only (port/tools/portver.py version_units): Rev 0 functions the decomp has no C for, built for the PC port from
+# the PAL C that does the same. Their Rev 0 bytes differ from PAL's (docs/REV0_DIFF.md section 1: Rev 0 inlines the
+# init call; GetGraphType checks) and they are no unit of the symbol files (the matching link keeps them as asm
+# inside the previous unit). Without these the handler tables kept retail code addresses and the port crashed.
+# <prog> <Rev 0 addr> <Rev 0 size> <PAL module> <PAL addr>
+sces01331r0 80032F78 220 main0 80033040  # weapon0ObjTick (blackjack object; OBJ handler table word 0x80079BF8)
+sces01331r0 800351A8 108 main0 80035198  # weapon8to9Init (grapple)
+sces01331r0 80037060 1E4 main0 800370A4  # weapon8to9ObjTick (handler table words 0x80079C18, 0x80079C1C)
+x00 800EC888 270 x000 800ECD88  # drawObjectModelKind19

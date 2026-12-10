@@ -124,12 +124,27 @@ def version_units():
     # a `// VERSION <SERIAL> <prog> <addr> <size>` file for an address its symbol file does not list as a function
     # (USA 0x8002FA24, the message box of src/func_8002FA24_scus94236.c): the full link builds it all the same
     vl = UM.version_lines(SERIAL)
+    # config/<ver>/port_twins.txt (`<prog> <addr> <size> <PAL module> <PAL addr>` per line): a version function the
+    # decomp has no C for (its bytes differ from PAL's and it is no unit of the symbol file: the full link keeps it as
+    # asm inside the previous unit), built for the port from the PAL C that does the same (Rev 0's weapon0ObjTick
+    # inlines weapon0Init, Rev 1's calls it): without it a handler table word kept the retail address and the PC port
+    # jumped into the data image
+    twins = {}
+    tp = os.path.join(ROOT, "config", VER, "port_twins.txt")
+    pfile = {(p.lower(), u.addr): u for p, us in pal.items() for u in us if u.file}
+    for l in (open(tp) if os.path.exists(tp) else ()):
+        f = l.split("#")[0].split()
+        if len(f) != 5: continue
+        pu = pfile.get((f[3].lower(), int(f[4], 16)))
+        if pu is None: sys.exit("port_twins.txt: no PAL src at %s %s" % (f[3], f[4]))
+        twins.setdefault(f[0], []).append(UM.Unit(f[0], int(f[1], 16), int(f[2], 16), pu.name, pu.file, False, False, None))
     for vp, us in UM.version_units(VER).items():
         p = VPROG.get(vp)
         if p is None: continue
         have = set(u.addr for u in us)
         us = sorted(us + [UM.Unit(vp, a, size, "func_%08X" % a, path, False, False, None)
-                          for (q, a), (path, size) in vl.items() if q == vp and a not in have], key=lambda u: u.addr)
+                          for (q, a), (path, size) in vl.items() if q == vp and a not in have] +
+                    [u for u in twins.get(vp, []) if u.addr not in have], key=lambda u: u.addr)
         lst = []
         for u in us:
             # Psy-Q: the PAL file is library code, or a version-only file in the library part of the boot exe
