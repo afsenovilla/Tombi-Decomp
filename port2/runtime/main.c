@@ -1044,6 +1044,68 @@ const short *port_title_relayout(const short *s, int angle, const unsigned char 
     }
     return rl_list;
 }
+/* The options screen's green box fits the word it sits on (port/fixes.txt optionsMenuDrawCursor): the retail rects
+   (OPTIONS_CURSOR_RECTS) were sized for the longest value of a row, so SNEL, SNABB, HURTIG... sat at the left of a
+   box twice their width.  optionsDrawLabel reports each label it draws (port_opt_label: where, and its width in
+   OPTIONS_FONT); a rect 4 px up-left of a label is that label's box: the label's width plus 4 px each side. */
+static struct { short x, y, w; } opt_lab[24];
+static int opt_nlab;
+void port_opt_label(int x, int y, const short *s, const unsigned char *font) {
+    int w = 0, i;
+    if (!s || !font) return;
+    for (; *s != -1 && *s != -3; s++) {
+        if (*s == -6) { s += 3; continue; }
+        if (*s >= 0 && !font[*s * 5 + 4]) w += font[*s * 5 + 2];
+    }
+    for (i = 0; i < opt_nlab; i++) if (opt_lab[i].x == x && opt_lab[i].y == y) break;
+    if (i == opt_nlab) {
+        if (opt_nlab == 24) return;
+        opt_nlab++;
+    }
+    opt_lab[i].x = (short)x;
+    opt_lab[i].y = (short)y;
+    opt_lab[i].w = (short)w;
+}
+int port_opt_box(int x, int y, int w) {
+    for (int i = 0; i < opt_nlab; i++)
+        if (opt_lab[i].x == x + 4 && opt_lab[i].y == y + 4 && opt_lab[i].w > 0) return opt_lab[i].w + 8;
+    return w;
+}
+/* The screen adjust rows HORIZONTAL: / VERTICAL : (options strings 0xD / 0xE, drawn at x 0xA0, the numbers at 0x100):
+   the retail strings pad the shorter word with spaces to line the colons up, which several languages did not
+   (VERTIKAL: under HORIZONTAL:, LODRET  : under VANDRET:), and the longer words reach the number (ORIZZONTALE:,
+   HORIZONTAAL:).  port_adj_layout splits each string at its last colon (glyph 26), drops the spaces before it and
+   lays both out again: words from one left edge, colons in one column 2 px after the longer word, the numbers 4 px
+   after the colons and never left of 0x100; the words start at 0xA0 or further left (not past 0x70, the right
+   arrow's end) so that the numbers stay at 0x100 when they can.  Returns 0 (draw as retail) when a string has no
+   colon.  x0 / xc / xn: word, colon and number x; n0 / n1: the glyphs of each word. */
+int port_adj_x0, port_adj_xc, port_adj_xn, port_adj_n[2];
+int port_adj_layout(const short *a, const short *b, const unsigned char *font) {
+    const short *s[2] = {a, b};
+    int w[2], maxw = 0, cw = 8;
+    if (!a || !b || !font) return 0;
+    for (int k = 0; k < 2; k++) {
+        int n = 0, colon = -1, e;
+        while (s[k][n] != -1 && s[k][n] != -3 && n < 64) {
+            if (s[k][n] == 26) colon = n;
+            n++;
+        }
+        if (colon < 0) return 0;
+        for (e = colon; e > 0 && s[k][e - 1] == 0; e--) ;
+        port_adj_n[k] = e;
+        w[k] = 0;
+        for (int i = 0; i < e; i++) if (s[k][i] >= 0 && !font[s[k][i] * 5 + 4]) w[k] += font[s[k][i] * 5 + 2];
+        if (w[k] > maxw) maxw = w[k];
+        cw = font[26 * 5 + 2];
+    }
+    port_adj_x0 = 0x100 - 4 - cw - 2 - maxw;
+    if (port_adj_x0 > 0xA0) port_adj_x0 = 0xA0;
+    if (port_adj_x0 < 0x70) port_adj_x0 = 0x70;
+    port_adj_xc = port_adj_x0 + maxw + 2;
+    port_adj_xn = port_adj_xc + cw + 4;
+    if (port_adj_xn < 0x100) port_adj_xn = 0x100;
+    return 1;
+}
 void port_title_dots(const short *s, int idx, int pal) {
     extern void port_lx_title_dots(int c, int idx, int pal);
     if (port_title_hide) return;

@@ -1402,3 +1402,21 @@ src/o0ptsub0/titleDrawText.c |     m.c = TITLE_STRING_PALETTES[i]; |     m.c = T
 # The titles of the options / screen adjust / controls screens are centred on their own width in every language (they
 # sat at the English x: OPTIONEN, ALTERNATIV, INDSTILLING, BILDSCHIRMANPASSUNG... ran right of the middle)
 src/o0ptsub0/optionsDrawLabel.c | if ((port_lang == 5 || port_gfx_loc) && y < 0x30 && (i == 0 || i == 4 || i == 5)) | if (y < 0x30 && (i == 0 || i == 4 || i == 5))
+# The options screen's green box fits the word it sits on in every language (runtime/main.c port_opt_box: the retail
+# rects were sized for a row's longest value, so SNEL / SNABB / HURTIG sat at the left of a box twice their width)
+src/o0ptsub0/optionsDrawLabel.c |     titleDrawString(&m, 0, 1, 0); |     { extern void port_opt_label(int, int, const short *, const unsigned char *); port_opt_label(m.x, m.y, (const short *)(long)m.a, (const unsigned char *)OPTIONS_FONT); } titleDrawString(&m, 0, 1, 0);
+src/o0ptsub0/optionsMenuDrawCursor.c |     p = (TILE *)NEXT_PRIM; |     { extern int port_opt_box(int, int, int); sp->w = port_opt_box(sp->x0, sp->y0, sp->w); } p = (TILE *)NEXT_PRIM;
+# The memory card screen's LOAD / SAVE plate (a language's redraw, centred on the retail plate) stays 8 px from the
+# left edge: CARREGAR reached x 2 (the message box moves right of it as before)
+src/d0spsub2/memCardDrawModeTitle.c | if (S->x0 < 2) S->x0 = 2; | if (S->x0 < 8) S->x0 = 8;
+# The screen adjust rows: the words from one left edge, the colons in one column, the numbers clear of them, in every
+# language (runtime/main.c port_adj_layout: VERTIKAL: / LODRET  : sat out of line, ORIZZONTALE: / HORIZONTAAL: touched
+# the number)
+src/o0ptsub0/screenAdjustDrawText.c | void screenAdjustDrawText(int dir) | extern int OPTIONS_STRINGS[]; extern char OPTIONS_FONT[]; extern void titleDrawString(void *m, int a, int b, int c); extern int port_adj_x0, port_adj_xc, port_adj_xn, port_adj_n[2]; extern int port_adj_layout(const short *, const short *, const unsigned char *); static void port_adj_row(int k, short y) { struct { short x, y, n, pad; int a; void *b; void *c; } m; short buf[64], colon[2] = {26, -1}; const short *s = (const short *)(long)OPTIONS_STRINGS[0xD + k]; int i; for (i = 0; i < port_adj_n[k] && i < 63; i++) buf[i] = s[i]; buf[i] = -1; m.n = 9; m.y = y - PORT_NTSC(0, 16); m.b = OPTIONS_FONT; m.x = port_adj_x0; m.a = (int)(long)buf; titleDrawString(&m, 0, 1, 0); m.x = port_adj_xc; m.a = (int)(long)colon; titleDrawString(&m, 0, 1, 0); } void screenAdjustDrawText(int dir)
+src/o0ptsub0/screenAdjustDrawText.c |     optionsDrawLabel(0xA0, 0x60, 0xD); |     if (port_adj_layout((const short *)(long)OPTIONS_STRINGS[0xD], (const short *)(long)OPTIONS_STRINGS[0xE], (const unsigned char *)OPTIONS_FONT)) { port_adj_row(0, 0x60); port_adj_row(1, 0x80); } else { port_adj_xn = 0x100; optionsDrawLabel(0xA0, 0x60, 0xD);
+src/o0ptsub0/screenAdjustDrawText.c |     optionsDrawLabel(0xA0, 0x80, 0xE); |     optionsDrawLabel(0xA0, 0x80, 0xE); }
+src/o0ptsub0/screenAdjustDrawText.c |     screenAdjustDrawNumber(0x100, 0x60, SCREEN_OFFSET_X - 4); |     screenAdjustDrawNumber(port_adj_xn, 0x60, SCREEN_OFFSET_X - 4);
+src/o0ptsub0/screenAdjustDrawText.c |     screenAdjustDrawNumber(0x100, 0x80, SCREEN_OFFSET_Y - 0xC); |     screenAdjustDrawNumber(port_adj_xn, 0x80, SCREEN_OFFSET_Y - 0xC);
+# The Dutch memory card message 14 reads "Geen opgeslagen |Tombi" on the disc (a stray '|', glyph 0x5C, no other
+# memory card text of the nine languages has one): the glyph is not drawn and takes no room
+src/d0spsub2/memCardDrawString.c |         case -7: |         case 0x5C: case -7:
