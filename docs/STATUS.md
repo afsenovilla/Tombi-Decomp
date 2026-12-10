@@ -471,15 +471,16 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
 
 ## In progress / open
 
-- **Steam patcher (2026-12-09, asked by the user).** A separate app (`tools/steam_patcher.py`, CI artifact
-  `tomba-steam-patcher`) replaces the Steam install's `Tomba.exe` with a 64-bit bridge (`port2/steam/tomba_bridge.c`;
-  original kept as `Tomba_LRG.exe`, Shift at start opens it) that starts the port's launcher from `TombiPort/` and
-  passes the port's achievements to Steam (docs/STEAM.md section 7). User's requirements: starting from Steam stays
-  seamless and Steam achievements keep working. Tested: bridge under wine with a stand-in Steam API, patcher on a
-  made-up folder, the port's env path on i386. Rev 0 (Steam's European image) works through it: Steam's French /
-  German / Italian / Spanish / Portuguese pick it, the improved Spanish goes in memory (`--text-patch`, its `_rev0`
-  compile), achievements on (checked headless i386 + wasm2c, 2026-12-09). Open: a run on the user's PC with real Steam; the achievement
-  conditions are unchecked by play (docs/ACHIEVEMENTS.md, branch `dev`); whether the patcher goes into releases (one file per platform today) is the user's call.
+- **Steam patcher (2026-12-09, asked by the user).** The user's requirement: Steam's Play opens Limited Run's own
+  Tomba.exe and menu; a game started from it plays in the native port (full screen, 4x, widescreen, only the
+  patcher's options), with the Steam achievements; Tomba.exe and the `.car` images untouched. The first version (a
+  bridge replacing Tomba.exe and opening the port's launcher) was rejected and removed. Now: a `version.dll` hook in
+  the game folder (`port2/steam/lrg_hook.c`) starts `TombiPort/tombi-pc-{usa,rev0}.exe` when the menu loads a
+  language's start state and passes achievements through Limited Run's `steam_api64.dll`; `tools/steam_patcher.py`
+  installs it (docs/STEAM.md section 7). Tested: wine with a stand-in Tomba.exe; patcher on a made-up folder. Open:
+  the first run with the real Tomba.exe on the user's PC (waits for the Rev 0 crash the user saw: frame 3267, access
+  violation in adjustAreaBgmVolume+0x52eca, Spanish Rev 0 from the bridge); nothing Steam-related is published until
+  the user confirms Rev 0 works.
 
 - **Steam Special Edition discs against retail (2026-12-09, asked by the user).** docs/STEAM.md lists every changed
   file (`tools/steam_diff.py RETAIL_FS STEAM_FS --list`): Limited Run swapped the face-button glyphs for letters (USA /

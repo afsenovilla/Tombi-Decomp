@@ -1,0 +1,72 @@
+#!/bin/bash
+# Runs the hook (port2/steam/lrg_hook.c, version.dll) in a made-up game folder with a stand-in Tomba.exe, port and
+# steam_api64.dll (port2/steam/test/), and checks: version.dll calls still reach the system's version.dll; the Spanish
+# start state starts the Rev 0 port on t_data_e.car with the ini's options (full screen, 4x, 16:9, improved Spanish,
+# no redraws when off) while Limited Run's window is hidden; the ids the port writes reach "Steam" with Limited Run's
+# names (one already unlocked not set again, the port's platinum not sent); Tomba.exe closes with the port; the
+# English one starts the USA port; the Japanese one, Shift-less "mode=log" and use_original leave Limited Run's
+# emulator running.
+#   port2/steam/test_hook.sh VERSION_DLL    (Windows: Git bash; Linux: needs wine and x86_64-w64-mingw32-gcc)
+set -euo pipefail
+DLL=$(realpath "$1")
+HERE=$(cd "$(dirname "$0")" && pwd)
+T=$(mktemp -d)
+CC=${CC:-x86_64-w64-mingw32-gcc}
+if [ "${OS:-}" = Windows_NT ]; then RUN=(); CC=${CC_WIN:-gcc}; else RUN=(${WINE:-wine}); export WINEDLLOVERRIDES="version=n,b"; fi
+G="$T/Tomba!"
+mkdir -p "$G/TombiPort/patches" "$G/assets/data" "$G/assets/game" "$T/log"
+"$CC" -O2 -shared -o "$G/steam_api64.dll" "$HERE/test/mock_steam_api.c" -Wl,--out-implib,"$T/libsteam.a"
+"$CC" -O2 -o "$G/Tomba.exe" "$HERE/test/mock_lrg.c" "$T/libsteam.a" -lversion
+"$CC" -O2 -o "$G/TombiPort/tombi-pc-rev0.exe" "$HERE/test/mock_port.c"
+cp "$G/TombiPort/tombi-pc-rev0.exe" "$G/TombiPort/tombi-pc-usa.exe"
+cp "$DLL" "$G/version.dll"
+: > "$G/assets/data/t_data_u.car"; : > "$G/assets/data/t_data_e.car"
+for l in u es jp; do : > "$G/assets/game/t_start_$l.stt"; done
+: > "$G/TombiPort/patches/es_mejorada.tombipatch.json"
+printf 'mode=port\naspect=16:9\ninternal_res=4\nspanish=1\ngfx=0\nprompts=xbox\n' > "$G/TombiPort/steam_hook.ini"
+winpath() { if [ "${OS:-}" = Windows_NT ]; then cygpath -w "$1"; else echo "Z:${1//\//\\}"; fi; }
+export MOCK_LOG_DIR=$(winpath "$T/log")
+fail() { echo "FAIL: $*"; for f in "$G/TombiPort/steam_hook.log" "$T/log/"*.log "$G/TombiPort/tombi-port.log"; do echo "--- $f"; cat "$f" || true; done; exit 1; }
+run() { rm -f "$T/log/"*.log; (cd "$G" && timeout 60 "${RUN[@]}" ./Tomba.exe "$1") || true; sed -i 's/\r$//' "$T/log/"*.log "$G/TombiPort/"*.log 2>/dev/null || true; }
+
+run es
+L="$T/log/lrg.log"; P="$T/log/port.log"; S="$T/log/steam.log"
+grep -q "version info size [1-9]" "$L" || fail "version.dll forwarding"
+grep -qx "window 1" "$L" || fail "the stand-in window"
+grep -q "lrg emulator" "$L" && fail "Limited Run's emulator went on (Spanish)"
+grep -qx "lrg window visible 0" "$P" || fail "Limited Run's window hidden"
+grep -q 'arg .*TombiPort\\tombi-pc-rev0.exe' "$P" || fail "Rev 0 binary"
+for a in --fullscreen --window --skip-intro "--internal-res" 4 "--aspect" 16:9 "--lang" 5 --no-gfx-es --prompts xbox --text-patch; do
+  grep -qx -- "arg $a" "$P" || fail "argument $a"; done
+grep -q 'arg .*assets\\data\\t_data_e.car' "$P" || fail "the European disc"
+grep -q 'arg .*es_mejorada.tombipatch.json' "$P" || fail "the improved Spanish"
+grep -q 'arg .*TombiPort\\saves\\rev0' "$P" || fail "save folder"
+grep -q 'cwd .*TombiPort' "$P" || fail "working folder"
+grep -q 'started ach=.*steam_achievements.txt' "$P" || fail "TOMBI_STEAM_ACH"
+grep -q "port stdout line" "$G/TombiPort/tombi-port.log" || fail "port log"
+grep -q "port closed (exit code 7)" "$G/TombiPort/steam_hook.log" || fail "port followed to its end"
+for a in ACH_BLOW_AWAY_THE_THICK_FOG ACH_SHRED_THREADS ACH_CAPTURE_REAL_EVIL_PIG; do
+  [ "$(grep -cx "Set $a" "$S")" = 1 ] || fail "$a set once"; done
+grep -q "Set ACH_FROG_FRIEND" "$S" && fail "an unlocked one set again"
+[ "$(grep -c '^Set ' "$S")" = 3 ] || fail "only the three new ones"
+grep -q "^Store" "$S" || fail "StoreStats"
+
+run u
+grep -q 'arg .*TombiPort\\tombi-pc-usa.exe' "$T/log/port.log" || fail "USA binary"
+grep -q 'arg .*t_data_u.car' "$T/log/port.log" || fail "the USA disc"
+grep -qx "arg --lang" "$T/log/port.log" && fail "--lang on USA"
+grep -q "lrg emulator" "$T/log/lrg.log" && fail "Limited Run's emulator went on (English)"
+
+run jp
+grep -q "lrg emulator" "$T/log/lrg.log" || fail "Japanese: Limited Run's emulator"
+[ ! -f "$T/log/port.log" ] || fail "Japanese started the port"
+
+touch "$G/TombiPort/use_original"; run es; rm "$G/TombiPort/use_original"
+grep -q "lrg emulator" "$T/log/lrg.log" || fail "use_original: Limited Run's emulator"
+[ ! -f "$T/log/port.log" ] || fail "use_original started the port"
+
+sed -i 's/mode=port/mode=log/' "$G/TombiPort/steam_hook.ini"; run es
+grep -q "lrg emulator" "$T/log/lrg.log" || fail "mode=log: Limited Run's emulator"
+grep -q "open assets.game.t_start_es.stt" "$G/TombiPort/steam_hook.log" || fail "mode=log: the opens logged"
+rm -rf "$T"
+echo "hook test OK"

@@ -134,69 +134,55 @@ with the Japanese script put in. Against the retail USA disc 207 files differ: t
 So the Steam "Japanese" version plays the USA game (its content and fixes) with the JP retail script and new button
 glyphs; the port's USA build reads its executable as an unknown version (docs/USA.md).
 
-## 7. Patcher: Steam's Play button opens the port, with the Steam achievements
+## 7. Patcher: the port plays in place of Limited Run's emulator, from Limited Run's menu
 
-`tools/steam_patcher.py` (Windows release: `tomba-steam-patcher.exe`, built by `port2-exe.yml`) is a separate app,
-run once. It finds the install through Steam's registry keys and `steamapps/libraryfolders.vdf` (or the folder the
-player picks; `gamedef.xml` must name "Tomba! Special Edition") and:
+What the user asked for (2026-12-09): Steam's Play button opens Limited Run's Tomba.exe and its menu as always; when a
+game is started from that menu, the native port runs instead of Limited Run's emulator, full screen, 4x, widescreen,
+with only the options chosen in the patcher, and the Steam achievements still unlock. Limited Run's exe and the disc
+images (`.car`) are not changed. (A first version replaced Tomba.exe with a bridge that opened the port's launcher;
+the user rejected it and it was removed. The patcher undoes it where it finds it.)
 
-- keeps Limited Run's `Tomba.exe` as `Tomba_LRG.exe` and writes the bridge as `Tomba.exe`;
-- puts the port's launcher in `TombiPort/tombi-port.exe` (its settings, the extracted data and the port's memory
-  cards live there too; saves default to `TombiPort/saves`), writes `TombiPort/steam_appid.txt` from the library's
-  `appmanifest_*.acf` and lets the Users group write `TombiPort/` (`icacls`, when it had to run elevated);
-- "Restore the original" puts `Tomba_LRG.exe` back as `Tomba.exe` (and deletes `TombiPort/` only if asked).
+How Limited Run's exe works (static reading of Tomba.exe, 2026-12-09): one x64 process, PCSX-ReARMed linked in
+(builtin GPU / SPU plugins, HLE BIOS), SDL2 + OpenGL, `steam_api64.dll` (SteamAPI_Init, its own achievement code over
+the emulated RAM). The menu's start of a game loads a per-language PCSX save state, `assets/game/t_start_{u,es,fr,de,
+it,po,jp}.stt` (`STv4 PCSX v1.9`), on the image that gamedef.xml names for that language. No ASLR (image base
+0x140000000), imports `_wfopen` / `fopen` / `CreateFileW` / `SDL_RWFromFile`.
 
-Options (written into the launcher's settings `TombiPort/tombi-port.json`, the rest of the file kept; read back
-when the patcher opens again): widescreen (`aspect` `auto` / `tv`), the improved Spanish translation (`lang` 5 +
-`patch_on`; only the European disc has Spanish), the redrawn graphics in the game's language (`gfx_redraws`, on by
-default; off makes the launcher pass `--no-gfx-es`: NOW LOADING, LOAD / SAVE, TRY AGAIN stay English), "start the game directly" (`steam_direct`) and the button icons in the
-texts (`prompts_style`: auto / playstation / xbox / nintendo). With `steam_direct` the bridge's `--steam` makes the
-launcher start the selected game without showing its window (shown only while a disc is extracted the first time,
-or when Play cannot start) and quit when the game closes; Ctrl held at start shows the launcher as usual.
+**The hook** (`port2/steam/lrg_hook.c` + `version.def`, built as `version.dll`): Limited Run's SDL2.dll imports
+version.dll, which is not a KnownDLL, so Windows loads the one in the game folder. It forwards every export to the
+system's version.dll, and inside Tomba.exe (only there) it redirects those file-opening imports in memory to watch
+the paths. When the menu opens `t_start_<lang>.stt`, it:
 
-Steam's "Verify integrity" or a game update brings Limited Run's `Tomba.exe` back; the patcher then shows "reverted",
-and patching again keeps the new exe as `Tomba_LRG.exe`. It asks for elevation (UAC) only when it cannot write the
-game folder. CLI for tests: `--status [DIR]`, `--patch DIR [--options wide,spanish,gfx,direct,prompts=xbox]`, `--restore DIR [--remove-port]`, `--payload DIR`;
-`python3 tools/test_steam_patcher.py`.
+1. reads `TombiPort/steam_hook.ini` (the patcher's options);
+2. hides Limited Run's window and pauses its SDL audio;
+3. starts `TombiPort/tombi-pc-usa.exe` on `assets/data/t_data_u.car` (u) or `TombiPort/tombi-pc-rev0.exe` on
+   `t_data_e.car` with `--lang` 1 / 2 / 3 / 5 / 6 (fr / de / it / es / po): `--window --fullscreen --renderer gl
+   --skip-intro --internal-res N --aspect auto|4:3 [--prompts S] [--no-gfx-es] [--text-patch
+   patches/es_mejorada.tombipatch.json]` (Rev 0 loads `es_mejorada_rev0.tpatch` beside it), `--save-dir
+   TombiPort/saves/{usa,rev0}`, output to `TombiPort/tombi-port.log`, in a kill-on-close job;
+4. while the port runs, passes the ids it writes to `TombiPort/steam_achievements.txt` (`TOMBI_STEAM_ACH`,
+   port2/runtime/achievements.c) to Steam through the `steam_api64.dll` Tomba.exe already initialised (flat API,
+   ISteamUserStats v012), with Limited Run's names (the `MAP` table; never clears one);
+5. when the port closes, closes Tomba.exe.
 
-The bridge (`port2/steam/tomba_bridge.c`, 64-bit, mingw-w64): Limited Run's exe is x86-64 and ships
-`steam_api64.dll` (flat API, `ISteamUserStats` v012), which the i386 port cannot load, so the bridge owns the Steam
-API and the port tells it what it unlocked:
+The Japanese start state, Shift held at that moment, `TombiPort/use_original`, `mode=log` in the ini or a missing
+binary leave Limited Run's emulator running. `TombiPort/steam_hook.log` lists every file the exe opens (with
+`mode=log` it only logs: the way to read a new Limited Run build).
 
-1. Shift held at start, or `TombiPort/use_original` present, or no launcher: it runs `Tomba_LRG.exe` with the same
-   arguments (the Carbon Engine menu, museum and extras) and exits with its code.
-2. Started outside Steam (no `SteamAppId`): `SteamAPI_RestartAppIfNecessary(appid)` lets Steam start the game.
-3. Otherwise `SteamAPI_Init` + `RequestCurrentStats`, then it starts the launcher with `--add-game` for each
-   `assets/data/t_data_*.car` (the launcher adds, once and quietly, the ones it can play: today the USA image) and
-   `TOMBI_STEAM_ACH=TombiPort\steam_achievements.txt`. The launcher and the game it starts run in a job object; the
-   bridge waits until the job is empty (Steam shows the game as running until then).
-   The bridge also passes `--steam-lang` with the game's language in Steam (Properties > General > Language,
-   `ISteamApps::GetCurrentGameLanguage`), so the language is chosen as for any Steam game and not in Limited Run's
-   menu (that menu is their compiled exe: not patched). The launcher picks the disc and language from it
-   (`apply_steam_lang`): english the USA disc; french / german / italian / spanish / portuguese the PAL disc with
-   `--lang` 1 / 2 / 3 / 5 / 6 (the improved Spanish and the redraws follow the launcher's settings for that
-   language); a language with no playable disc in the library falls back to USA, then PAL in English. "PAL" is a
-   Rev 1 disc when the library has one, else Steam's Rev 0 image (`t_data_e.car`, docs/REV0.md). On Rev 0 the
-   improved Spanish (and the English cut-content lines) are not written into its data folder (the JSON is made
-   against Rev 1's files): the launcher passes `--text-patch NAME.tombipatch.json` and tombi-pc loads the Rev 0
-   compile `NAME_rev0.tpatch` beside it (`rev0_text_patch`; the Windows exe bundles those twins).
-4. `port2/runtime/achievements.c` turns its achievements on when `TOMBI_STEAM_ACH` is set and writes its unlocked
-   list there too (at start and on each unlock, so ones earned earlier in the port are sent as well). Every 250 ms
-   the bridge reads it and, for each new id, `GetAchievement` (false until Steam's stats arrive: tried again later),
-   `SetAchievement` when not yet unlocked, then `StoreStats`. It never clears one. Log: `TombiPort/steam_bridge.log`.
+**The patcher** (`tools/steam_patcher.py`, CI artifact `tomba-steam-patcher`, English only): finds the install
+(Steam registry + libraryfolders.vdf), copies the payload's `TombiPort/` (game binaries + SDL2.dll, the improved
+Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, spanish, gfx, prompts),
+then `version.dll` last. It refuses a `version.dll` that is not its own (another mod). Restore deletes its
+`version.dll` (TombiPort/ only when asked: it holds the port's memory cards). Steam's file check leaves extra files
+alone, so a patch survives it.
 
-Port ids to Steam names (the 31 `ACH_*` strings in Limited Run's `Tomba.exe`; the port's `all`, the platinum, has no
-Steam entry): the `MAP` table of `tomba_bridge.c`. The conditions are those of docs/ACHIEVEMENTS.md (branch `dev`):
-not yet checked by playing. The achievement engine reads `panel_addrs.h` (PAL Rev 1, Rev 0, USA); JP has no
-column yet, so it stays off there.
-
-Tests (2026-12-09): `port2/steam/test_bridge.sh` runs the bridge under wine against a stand-in `steam_api64.dll` and
-launcher (port2/steam/test/; CI job `steam-bridge`). The env path was checked on the i386 PAL build headless (event
-flags poked: `fog` and `frog` written to the file); the wasm2c build gets no host environment (no Steam on Android)
-and behaves as before. Rev 0 (2026-12-09): the launcher started as the bridge does (`--steam --steam-lang spanish
---add-game` Steam's Rev 0 image, offscreen) picked `SCES-01330 Rev 0` with `--lang 5 --text-patch`; that command ran
-headless on the i386 and wasm2c Rev 0 builds (Spanish dialogue, 16:9); the env path wrote `fog` / `frog` on i386
-Rev 0 and `--achievements` wrote `fog` on wasm2c Rev 0 (flags poked). Not run yet: the real Steam client, the patcher on Windows, the launcher started by the bridge.
+Tests: `port2/steam/test_hook.sh` (CI job `steam-hook`, wine + xvfb) runs the hook with a stand-in Tomba.exe, port and
+steam_api64.dll: version.dll calls still work, Spanish starts the Rev 0 port with the ini's options while the
+window is hidden, achievements reach "Steam" (one already unlocked not set again), Tomba.exe closes with the port,
+English starts the USA port, Japanese / use_original / mode=log keep Limited Run's emulator.
+`tools/test_steam_patcher.py` covers the patcher. Not run yet with the real Tomba.exe: which of the opens the menu
+does at game start (`.stt` by `_wfopen` or another path), how Limited Run's window and sound react, and the
+achievements on real Steam.
 
 ## 8. PC launcher: Import from Steam
 

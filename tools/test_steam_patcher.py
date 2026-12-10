@@ -25,10 +25,12 @@ class Patcher(unittest.TestCase):
         open(os.path.join(self.lib, "steamapps", "appmanifest_4242.acf"), "w").write(
             '"AppState"\n{\n\t"appid"\t\t"4242"\n\t"installdir"\t\t"Tomba!"\n}\n')
         self.payload = os.path.join(t, "payload")
-        os.makedirs(self.payload)
-        self.bridge = b"MZ bridge \0TOMBI_STEAM_BRIDGE 1\0"
-        open(os.path.join(self.payload, "Tomba.exe"), "wb").write(self.bridge)
-        open(os.path.join(self.payload, "tombi-port.exe"), "wb").write(b"MZ launcher")
+        os.makedirs(os.path.join(self.payload, "TombiPort", "patches"))
+        self.hook = b"MZ hook \0TOMBI_STEAM_HOOK 1\0"
+        open(os.path.join(self.payload, "version.dll"), "wb").write(self.hook)
+        for f in ("tombi-pc-rev0.exe", "tombi-pc-usa.exe", "SDL2.dll"):
+            open(os.path.join(self.payload, "TombiPort", f), "wb").write(b"MZ " + f.encode())
+        open(os.path.join(self.payload, "TombiPort", "patches", "es_mejorada.tombipatch.json"), "w").write("{}")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -42,58 +44,64 @@ class Patcher(unittest.TestCase):
         self.assertEqual(SP.app_id(self.game), 4242)
         SP.patch(self.game, self.payload)
         self.assertEqual(SP.state(self.game), ("patched", "1"))
-        self.assertEqual(self.read("Tomba.exe"), self.bridge)
-        self.assertEqual(self.read("Tomba_LRG.exe"), self.lrg)
-        self.assertEqual(self.read("TombiPort", "tombi-port.exe"), b"MZ launcher")
-        self.assertEqual(self.read("TombiPort", "steam_appid.txt").strip(), b"4242")
-        SP.patch(self.game, self.payload)                    # again: the original stays the original
-        self.assertEqual(self.read("Tomba_LRG.exe"), self.lrg)
-        open(os.path.join(self.game, "TombiPort", "save.mcd"), "wb").write(b"card")
+        self.assertEqual(self.read("Tomba.exe"), self.lrg)                 # Limited Run's exe untouched
+        self.assertEqual(self.read("version.dll"), self.hook)
+        self.assertEqual(self.read("TombiPort", "tombi-pc-rev0.exe"), b"MZ tombi-pc-rev0.exe")
+        self.assertEqual(self.read("TombiPort", "patches", "es_mejorada.tombipatch.json"), b"{}")
+        self.assertIn(b"mode=port", self.read("TombiPort", "steam_hook.ini"))
+        open(os.path.join(self.game, "TombiPort", "saves.mcd"), "wb").write(b"card")
         SP.restore(self.game)
         self.assertEqual(SP.state(self.game), ("original", ""))
+        self.assertFalse(os.path.exists(os.path.join(self.game, "version.dll")))
         self.assertEqual(self.read("Tomba.exe"), self.lrg)
-        self.assertFalse(os.path.exists(os.path.join(self.game, "Tomba_LRG.exe")))
-        self.assertTrue(os.path.exists(os.path.join(self.game, "TombiPort", "save.mcd")))   # saves kept
+        self.assertTrue(os.path.exists(os.path.join(self.game, "TombiPort", "saves.mcd")))   # saves kept
         SP.patch(self.game, self.payload)
         SP.restore(self.game, remove_port=True)
         self.assertFalse(os.path.exists(os.path.join(self.game, "TombiPort")))
 
     def test_options(self):
-        SP.patch(self.game, self.payload, {"wide": True, "spanish": True, "gfx": True, "direct": True, "prompts": "xbox"})
-        self.assertEqual(SP.get_options(self.game), {"wide": True, "spanish": True, "gfx": True, "direct": True, "prompts": "xbox"})
-        s = SP._settings(self.game)
-        self.assertEqual((s["aspect"], s["lang"], s["patch_on"], s["steam_direct"]), ("auto", 5, True, True))
-        s["scale"] = 3                                         # a launcher setting the patcher does not own: kept
-        with open(os.path.join(self.game, "TombiPort", SP.SETTINGS), "w") as f:
-            import json
-            json.dump(s, f)
-        SP.main(["--patch", self.game, "--payload", self.payload, "--options", "direct,prompts=nintendo"])
-        self.assertEqual(SP.get_options(self.game), {"wide": False, "spanish": False, "gfx": False, "direct": True, "prompts": "nintendo"})
-        s = SP._settings(self.game)
-        self.assertEqual((s["aspect"], s["lang"], s["scale"]), ("tv", 0, 3))
+        o = {"wide": True, "spanish": True, "gfx": True, "res": 4, "prompts": "xbox"}
+        SP.patch(self.game, self.payload, o)
+        self.assertEqual(SP.get_options(self.game), o)
+        ini = self.read("TombiPort", "steam_hook.ini").decode()
+        for line in ("aspect=auto", "internal_res=4", "spanish=1", "gfx=1", "prompts=xbox"):
+            self.assertIn(line + "\n", ini)
+        SP.main(["--patch", self.game, "--payload", self.payload, "--options", "res=2,prompts=nintendo"])
+        o2 = {"wide": False, "spanish": False, "gfx": False, "res": 2, "prompts": "nintendo"}
+        self.assertEqual(SP.get_options(self.game), o2)
+        self.assertIn("aspect=4:3\n", self.read("TombiPort", "steam_hook.ini").decode())
         SP.patch(self.game, self.payload)                      # no options given: the current ones stay
-        self.assertEqual(SP.get_options(self.game), {"wide": False, "spanish": False, "gfx": False, "direct": True, "prompts": "nintendo"})
+        self.assertEqual(SP.get_options(self.game), o2)
 
-    def test_steam_put_back_a_new_exe(self):
+    def test_earlier_bridge_undone(self):
+        open(os.path.join(self.game, "Tomba_LRG.exe"), "wb").write(self.lrg)
+        open(os.path.join(self.game, "Tomba.exe"), "wb").write(b"MZ bridge \0TOMBI_STEAM_BRIDGE 1\0")
+        os.makedirs(os.path.join(self.game, "TombiPort"))
+        open(os.path.join(self.game, "TombiPort", "tombi-port.exe"), "wb").write(b"MZ launcher")
+        self.assertEqual(SP.state(self.game)[0], "legacy")
         SP.patch(self.game, self.payload)
-        new = b"MZ carbon engine, updated"
-        open(os.path.join(self.game, "Tomba.exe"), "wb").write(new)      # verify files / an update
-        self.assertEqual(SP.state(self.game)[0], "reverted")
-        SP.patch(self.game, self.payload)
-        self.assertEqual(self.read("Tomba_LRG.exe"), new)
         self.assertEqual(SP.state(self.game)[0], "patched")
+        self.assertEqual(self.read("Tomba.exe"), self.lrg)
+        self.assertFalse(os.path.exists(os.path.join(self.game, "Tomba_LRG.exe")))
+        self.assertFalse(os.path.exists(os.path.join(self.game, "TombiPort", "tombi-port.exe")))
 
     def test_broken_and_refusals(self):
         SP.patch(self.game, self.payload)
-        os.remove(os.path.join(self.game, "Tomba_LRG.exe"))
+        for f in ("tombi-pc-rev0.exe", "tombi-pc-usa.exe"):
+            os.remove(os.path.join(self.game, "TombiPort", f))
         self.assertEqual(SP.state(self.game)[0], "broken")
-        with self.assertRaises(SP.PatchError):                 # no original to keep: never overwrite with the bridge
-            SP.patch(self.game, self.payload)
-        with self.assertRaises(SP.PatchError):
-            SP.restore(self.game)
+        SP.patch(self.game, self.payload)
+        self.assertEqual(SP.state(self.game)[0], "patched")
         with self.assertRaises(SP.PatchError):
             SP.patch(self.payload, self.payload)                # not the game folder
-        os.remove(os.path.join(self.payload, "tombi-port.exe"))
+        open(os.path.join(self.game, "version.dll"), "wb").write(b"MZ someone else's mod")
+        self.assertEqual(SP.state(self.game)[0], "foreign")
+        with self.assertRaises(SP.PatchError):                 # never overwrite another mod's version.dll
+            SP.patch(self.game, self.payload)
+        SP.restore(self.game)                                  # nor delete it
+        self.assertEqual(self.read("version.dll"), b"MZ someone else's mod")
+        os.remove(os.path.join(self.game, "version.dll"))
+        os.remove(os.path.join(self.payload, "version.dll"))
         with self.assertRaises(SP.PatchError):
             SP.patch(self.game, self.payload)
 
