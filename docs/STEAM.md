@@ -185,6 +185,20 @@ menu started (the Japanese start too). The European `t_data_e.car` holds all nin
 Limited Run's menu offers five; English, Dutch, Swedish and Danish checked headless on it (Rev 0, i386: boot, new game,
 the first dialogue). `port2/steam/test_hook.sh` covers Swedish, European English and USA from the Japanese start.
 
+**Limited Run's language menu, four more entries** (user's request 2026-12-10: "cleanly, in Limited Run's menu").
+`version.dll` extends the menu in memory (`menu_extend` in `port2/steam/lrg_hook.c`): after Japanese come English
+(Europe), Dutch, Swedish and Danish, in blue, named in the menu's language (`EXT_NAME`, from loc_*.txt order); the list
+stays seven rows high and scrolls. Picking one writes `language=en/nl/sv/da` to steam_hook.ini (the same setting as the
+patcher's Force language; the menu opens on it next time); Limited Run's menus keep their language (English for English
+(Europe)). Picking one of Limited Run's own writes `language=auto`; Esc changes nothing. Tomba.exe addresses (base
+0x140000000, no ASLR): list draw 0x1409ff0a0 (called at 0x140a69966), input 0x140a014a0 (Down limit 0x140a01913 /
+0x140a0191c, Right 0x140a018bb, Enter 0x140a016ba / 0x140a016f7 store the cursor to +0x64 / +0x10), open 0x140a01a10
+(called at 0x140a62fc6), loc lookup 0x1409d1ce0, text 0x140a6edb0 (9 args), dialog object 0x143a63c18 (+0xc cursor,
++0x64 result read by the owner at 0x140a63001). Every patched byte is compared first; another Tomba.exe build is left
+alone (logged). Checked in Wine with the real Tomba.exe and a stand-in steam_api64 (menu, scrolling, saving, reopening,
+Spanish and Japanese menus); Play cannot be checked in Wine (Limited Run's own game start closes there, also without
+the DLL), the ini-to-port path is test_hook.sh's.
+
 **Widescreen pictures made on the player's PC** (2026-12-10, the user's request: everything ready before the first
 play). After patching, the patcher shows a progress bar while it makes every room's widescreen strips once
 (`steam_patcher.pregenerate`): one headless run of the installed port per room of `ROOMS[]` in

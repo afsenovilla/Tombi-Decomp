@@ -482,8 +482,10 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
   from Limited Run's menu with the improvements and the achievements unlock. Then (user's request) the patcher makes
   every room's widescreen strips after patching, with a progress bar, from the player's `.car` into the port's
   ws_cache (`--ws-as-gl`, checked identical to OpenGL runs on Linux), and tidies leftovers of earlier versions. The
-  rebuilt cut towns are not part of the Steam patch (user, 2026-12-10). Open: the pre-generation on Windows; whether
-  the patcher goes into a release (the user decides).
+  rebuilt cut towns are not part of the Steam patch (user, 2026-12-10). Also 2026-12-10: Force language (all nine
+  PAL languages or USA) and, in memory from the hook, four more entries in Limited Run's own language menu (English
+  (Europe), Dutch, Swedish, Danish; checked in Wine with the real Tomba.exe, Play not checkable there). Open: the
+  pre-generation and the extended menu on Windows; whether the patcher goes into a release (the user decides).
 
 - **Steam Special Edition discs against retail (2026-12-09, asked by the user).** docs/STEAM.md lists every changed
   file (`tools/steam_diff.py RETAIL_FS STEAM_FS --list`): Limited Run swapped the face-button glyphs for letters (USA /
