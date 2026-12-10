@@ -47,6 +47,14 @@ function (a 32-byte overlay thunk paired with MAIN0's `DecDCTout`, I0NFO2's `top
 
 ## State (2026-12-09)
 
+- 2026-12-10: the PC port closed a few seconds into a new game in the Village (the user's Steam log: access
+  violation at frame 3267 in X000 code, from updateObjectsLayer1). Cause: gen_port's symkind.txt made every X000 name
+  at an address where an area starts a function a function, and Rev 0's koma pig animation `D_8013A21C` (0x80139CB0)
+  sits where X001 starts checkPuppyRumorNpcTalk: linked to the dispatch thunk, komaPigSubtype00Step read the thunk's
+  code as its animation. Now only function names get that rule; data names (D_/DAT_/PTR_/jtbl_/data_, ALL_CAPS) stay
+  data. It also fixed A00_AP_BOX_SPARKLE_TABLE and A00_POOL_TYPE16_ANIMS on Rev 0, and D_8013A1E4 / D_8013B244 on USA.
+  The room sweep had missed it because it never ran a new game long enough: a new game with 12000 frames of play
+  (Village to Dwarf Village) now runs without a fault on i386 and wasm2c, Rev 0 and USA.
 - Report 99.60 % of code (3666 of 3684 functions); all 26 programs link byte-identical.
 - Port: every PAL Rev 1 feature runs on Rev 0 (the user: "it has to work 1:1 with v1"). Checked headless on PC,
   i386, against the PAL Rev 1 build with the same flags (frame dumps compared byte for byte):

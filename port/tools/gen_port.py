@@ -1248,11 +1248,16 @@ def sources_version(outdir, progs, ovls=(), areas=()):
     # X00's link names the area functions its code calls by address (playerInitMode's FUN_801212a0 = X01's
     # playerInitAreaHook 0x801205D8): a function, reached through its dispatch thunk, not X000 image data
     area_starts = set(u.addr for p in areas for u in U.get(p, []) if u.addr >= PV.AREA_OWN)
+    # ... but only for a function name: an X000 datum whose address another version's area uses for a function stays
+    # data (Rev 0: KOMA_PIG anim D_8013A21C sits at 0x80139CB0, X001's checkPuppyRumorNpcTalk; made a function, it was
+    # linked to the dispatch thunk and the Village's koma pig read the thunk's code as its animation: a crash on PC)
+    area_fn = lambda n: bool(re.match(r"(?:FUN|func|thunk_FUN)_[0-9A-Fa-f]{8}$", n.split("__")[0])) or not re.match(
+        r"(?:D|DAT|PTR|PTR_DAT|jtbl|data)_[0-9A-Fa-f]{8}$|[A-Z][A-Z0-9_]*$", n.split("__")[0])
     with open(os.path.join(outdir, "symkind.txt"), "w") as f:
         for n, a in sorted(list(canon.items()) + list(renamed.items())):
             p = canon_prog.get(n)
             if p is None or (p == "MAIN0" and OVL_BASE <= a < OVL_END): continue
-            fn = a in starts.get(p, ()) or (p != "MAIN0" and a in starts["MAIN0"]) or (p == "X000" and a in area_starts)
+            fn = a in starts.get(p, ()) or (p != "MAIN0" and a in starts["MAIN0"]) or (p == "X000" and a in area_starts and area_fn(n))
             f.write("%s %s\n" % (n, "F" if fn else "D"))
     write_tables(outdir, progs, ovls, areas, U, files, files24, files26, fmap, ovlmap, areamap, x000_native, vary,
                  canon, renamed, area_units)
