@@ -36,6 +36,7 @@ guide, every feature with where to find it, controls and the FAQ.
 | Linux | `tombi-port-<ver>-linux-x64.tar.gz` | the game is a 32-bit program: `libc6:i386 libsdl2-2.0-0:i386` ([details](https://afsenovilla.github.io/Tombi-Decomp/getting-started.html)) |
 | Android | `tombi-port-<ver>-android.apk` | Android 6.0 or newer, arm64 and 32-bit ARM in one APK |
 | Nintendo 3DS | `tombi-port-<ver>-3ds.zip` (the `.cia` and the `.3dsx`) | New 3DS recommended; see below |
+| Steam (*Tomba! Special Edition*) | `tombi-port-<ver>-steam-patcher.zip` | Windows; plays the Steam game in the port, see below |
 
 Open the launcher and add your own disc image: Tombi! PAL Rev 1 (`SCES-01331` or `SCES-01330`; both hold all nine
 languages: EN FR DE IT NL ES PT SV DA), Tomba! USA (`SCUS-94236`) or Ore! Tomba Japan
@@ -52,6 +53,28 @@ extracted once. Reference for every option and command-line switch: [docs/PORT.m
 - **Saves**: import memory cards from emulators; one `tombi_mc0.mcd` moves between PC, Android and 3DS; a save editor.
 - **Mods and cut content**: cheats, the debug area select, restored lines, signs and event titles, three rebuilt towns.
 - **Tools** (run from this repository, `tools/`): translation editor, graphics editor, assets extractor.
+
+### Steam: Tomba! Special Edition
+
+> 🎮 **Milestone (2026-12-10): the Steam release plays in the native port.** If you own Limited Run Games' *Tomba!
+> Special Edition* on Steam, the **Tomba! Special Edition Patcher** makes it run in this port, started from Steam as
+> usual, with the Steam achievements.
+
+- **Steam's Play button still opens Limited Run's menu.** When you start the game from it, the native port runs in
+  place of Limited Run's emulator, full screen, on the game's own disc images from the Steam folder (the American one
+  for English, the European one for the other languages).
+- **Options in the patcher:** widescreen (your screen's shape), internal resolution (up to 4x), the improved Spanish
+  translation, the game's graphics with words redrawn in each European language, and the button icons in the texts.
+  The widescreen pictures of the rooms are prepared once on your PC, with a progress bar, right after patching.
+- **More languages:** Limited Run's language menu gains English (Europe), Dutch, Swedish and Danish, the four of the
+  European disc's nine languages that Limited Run's menu leaves out (in blue, with arrows when the list scrolls).
+- **Achievements** unlock in Steam as you play in the port.
+- **Nothing of the game is changed:** the patcher adds `version.dll` and a `TombiPort` folder next to `Tomba.exe`;
+  Tomba.exe and the disc images stay as they are, and "Restore the original" takes it all away. Hold Shift while the
+  game starts to play in Limited Run's emulator instead; the Japanese game always plays there.
+- Limited Run's saves and save states stay Limited Run's; the port keeps its own memory cards (`TombiPort\saves`).
+
+How it works: [docs/STEAM.md](docs/STEAM.md) section 7.
 
 ### Nintendo 3DS
 

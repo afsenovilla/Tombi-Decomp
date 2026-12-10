@@ -21,7 +21,7 @@ What it adds to the game folder (steamapps/common/Tomba!); no file of the game i
 
     steam_patcher.py                     the window
     steam_patcher.py --status [DIR]      the found install(s) and their state, no change
-    steam_patcher.py --patch DIR [--options wide,spanish,gfx,res=4,prompts=xbox,lang=sv]   patch (no window)
+    steam_patcher.py --patch DIR [--options wide,spanish,gfx,res=4,prompts=xbox]   patch (no window)
     steam_patcher.py --restore DIR [--remove-port]
     steam_patcher.py --pregen DIR        make the widescreen pictures again (no other change)
     --no-pregen                          with --patch: patch only
@@ -39,20 +39,18 @@ INI = "steam_hook.ini"
 GAMES = ("tombi-pc-usa.exe", "tombi-pc-rev0.exe")
 PACKAGE = 'packageName="Tomba! Special Edition"'
 PROMPTS = ("auto", "playstation", "xbox", "nintendo")   # port2/shims/prompts.c --prompts
-# "Force language" (ini language=, lrg_hook.c forced_for): auto = what Limited Run's menu starts; us = the USA disc;
-# the others the European disc t_data_e.car, which holds nine languages (MAIN0-8.EXE, --lang 0-8) where Limited
-# Run's menu offers five.  (code, name in that language, flag)
-LANGUAGES = (("auto", None, None), ("us", "English (USA)", "us"), ("en", "English (Europe)", "gb"),
-             ("fr", "Français", "fr"), ("de", "Deutsch", "de"), ("it", "Italiano", "it"), ("nl", "Nederlands", "nl"),
-             ("es", "Español", "es"), ("pt", "Português", "pt"), ("sv", "Svenska", "se"), ("da", "Dansk", "dk"))
-LANG_CODES = tuple(c for c, _n, _f in LANGUAGES)
+# ini language= (lrg_hook.c forced_for): written by Limited Run's language menu, which the hook extends with English
+# (Europe), Dutch, Swedish and Danish; auto = what the menu starts.  The patcher keeps it as it is (no option of its
+# own since the menu has them: the user, 2026-12-10).
+LANG_CODES = ("auto", "us", "en", "fr", "de", "it", "nl", "es", "pt", "sv", "da")
 
 TEXT = {   # English only (the user, 2026-12-09)
     "title": "Tomba! Special Edition Patcher",
     "intro": "Steam's Play button still opens Limited Run's menu. When you start the game from it, the native Tombi "
              "port runs in place of Limited Run's emulator, full screen, with the options below, and its achievements "
-             "reach Steam. No game file is changed. Hold Shift while the game starts to play Limited Run's emulator; "
-             "the Japanese game does too, unless a language is forced.",
+             "reach Steam. Limited Run's language menu also lists the European disc's English, Dutch, Swedish and Danish. "
+             "No game file is changed. Hold Shift while the game starts to play Limited Run's emulator; the Japanese "
+             "game does too.",
     "folder": "Game folder", "change": "Change…", "patch": "Patch", "repatch": "Patch again",
     "restore": "Restore the original",
     "none": "Tomba! Special Edition was not found in the Steam libraries. Pick its folder with \"Change…\".",
@@ -77,8 +75,6 @@ TEXT = {   # English only (the user, 2026-12-09)
     "o.gfx.tip": "The game's own graphics with words (NOW LOADING, LOAD / SAVE, TRY AGAIN…) redrawn in French, German, "
                  "Italian, Dutch, Spanish, Portuguese, Swedish and Danish; English has them already.",
     "o.res": "Internal resolution:",
-    "o.lang": "Force language:",
-    "l.auto": "No (the one picked in Limited Run's menu)",
     "o.prompts": "Button icons in the texts:",
     "p.auto": "Auto (from the controller)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
     "pregen": "Preparing the widescreen pictures of the rooms from the game…",
@@ -451,6 +447,9 @@ def get_options(d):
 
 
 def set_options(d, wide=True, spanish=True, gfx=True, res=4, prompts=None, lang=None):
+    """lang None: the language Limited Run's menu last wrote stays."""
+    if lang is None:
+        lang = get_options(d)["lang"]
     path = os.path.join(d, PORT_DIR, INI)
     text = ("# written by the Steam patcher (tools/steam_patcher.py), read by version.dll (port2/steam/lrg_hook.c)\n"
             "mode=port\naspect=%s\ninternal_res=%d\nspanish=%d\ngfx=%d\nprompts=%s\nlanguage=%s\n"
@@ -529,20 +528,6 @@ def flag_pixmap(code, QPixmap, QPainter, QColor, QRect, Qt, w=24, h=16):
     elif code in ("se", "dk"):      # Nordic crosses
         bg, cross = ("#006AA7", "#FECC00") if code == "se" else ("#C8102E", "#FFFFFF")
         rect(0, 0, 1, 1, bg), rect(5 / 16, 0, 7 / 16, 1, cross), rect(0, 3 / 8, 1, 5 / 8, cross)
-    elif code == "us":
-        for i in range(13):
-            rect(0, i / 13, 1, (i + 1) / 13, "#B22234" if i % 2 == 0 else "#FFFFFF")
-        rect(0, 0, 0.42, 7 / 13, "#3C3B6E")
-    elif code == "gb":
-        from PySide6.QtGui import QPen
-        rect(0, 0, 1, 1, "#012169")
-        for col, wd in (("#FFFFFF", H * 0.2), ("#C8102E", H * 0.08)):
-            p.setPen(QPen(QColor(col), wd))
-            p.drawLine(0, 0, W, H)
-            p.drawLine(0, H, W, 0)
-        p.setPen(Qt.NoPen)
-        rect(0.4, 0, 0.6, 1, "#FFFFFF"), rect(0, 1 / 3, 1, 2 / 3, "#FFFFFF")
-        rect(0.44, 0, 0.56, 1, "#C8102E"), rect(0, 0.4, 1, 0.6, "#C8102E")
     elif code == "pt":
         rect(0, 0, 2 / 5, 1, "#006600"), rect(2 / 5, 0, 1, 1, "#FF0000")
         p.setPen(Qt.NoPen)
@@ -646,17 +631,6 @@ def gui(start_dir=None, pregen_now=False):
     prow.addWidget(cprompt)
     prow.addStretch(1)
     v.addLayout(prow)
-    lrow = QHBoxLayout()
-    lrow.addWidget(QLabel(tr("o.lang")))
-    clang = QComboBox()
-    for code, name, fl in LANGUAGES:
-        if fl:
-            clang.addItem(QIcon(flag_pixmap(fl, QPixmap, QPainter, QColor, QRect, Qt)), name, code)
-        else:
-            clang.addItem(tr("l.auto"), code)
-    lrow.addWidget(clang)
-    lrow.addStretch(1)
-    v.addLayout(lrow)
     note = QLabel(tr("o.note"))
     note.setWordWrap(True)
     note.setStyleSheet("color: #6b6b6b;")
@@ -692,8 +666,7 @@ def gui(start_dir=None, pregen_now=False):
             cres.setCurrentIndex(max(cres.findData(o["res"]), 0))
             i = cprompt.findData(o["prompts"])
             cprompt.setCurrentIndex(max(i, 0))
-            clang.setCurrentIndex(max(clang.findData(o["lang"]), 0))
-        for c in (cw, ces, cgfx, cres, cprompt, clang):
+        for c in (cw, ces, cgfx, cres, cprompt):
             c.setEnabled(ok)
 
     def pick():
@@ -762,8 +735,7 @@ def gui(start_dir=None, pregen_now=False):
         try:
             if action == "patch":
                 patch(d, options={"wide": cw.isChecked(), "spanish": ces.isChecked(), "gfx": cgfx.isChecked(),
-                                  "res": cres.currentData(), "prompts": cprompt.currentData(),
-                                  "lang": clang.currentData()})
+                                  "res": cres.currentData(), "prompts": cprompt.currentData()})
             else:
                 restore(d)
         except PatchError as e:
@@ -772,8 +744,7 @@ def gui(start_dir=None, pregen_now=False):
                 if action == "patch":
                     args += ["--options", ",".join([k for k, c in (("wide", cw), ("spanish", ces), ("gfx", cgfx))
                                                     if c.isChecked()] + ["res=%d" % cres.currentData(),
-                                                                         "prompts=" + cprompt.currentData(),
-                                                                         "lang=" + clang.currentData()])]
+                                                                         "prompts=" + cprompt.currentData()])]
                 if relaunch_elevated(args + ["--then-window"]):
                     app.quit()
                     return
@@ -817,7 +788,6 @@ def main(argv=None):
         res = next((x[4:] for x in on if x.startswith("res=")), "4")
         options["res"] = int(res) if res in ("1", "2", "3", "4") else 4
         options["prompts"] = next((x[8:] for x in on if x.startswith("prompts=")), None)
-        options["lang"] = next((x[5:] for x in on if x.startswith("lang=")), None)
         del a[i:i + 2]
     then_window = "--then-window" in a
     if then_window:
