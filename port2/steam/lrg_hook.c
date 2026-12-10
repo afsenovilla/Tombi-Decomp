@@ -92,7 +92,7 @@ static void logmsg(const char *fmt, ...) {
 static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES; }
 
 /* ---- the patcher's options: TombiPort\steam_hook.ini, key=value lines ---- */
-static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto";
+static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto";
 static int opt_res = 4, opt_spanish = 1, opt_gfx = 1;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
@@ -105,6 +105,7 @@ static void read_ini(void) {
         if (!strcmp(k, "mode")) snprintf(opt_mode, sizeof opt_mode, "%s", v);
         else if (!strcmp(k, "aspect")) snprintf(opt_aspect, sizeof opt_aspect, "%s", v);
         else if (!strcmp(k, "prompts")) snprintf(opt_prompts, sizeof opt_prompts, "%s", v);
+        else if (!strcmp(k, "language")) snprintf(opt_language, sizeof opt_language, "%s", v);
         else if (!strcmp(k, "internal_res")) opt_res = atoi(v);
         else if (!strcmp(k, "spanish")) opt_spanish = atoi(v);
         else if (!strcmp(k, "gfx")) opt_gfx = atoi(v);
@@ -247,6 +248,23 @@ static int port_for(const char *code, const wchar_t **bin, const wchar_t **car, 
     return 0;   /* "jp" (the port has no Japanese Steam build): Limited Run's emulator */
 }
 
+/* the patcher's "Force language" (ini language=, not auto): it decides the game whatever Limited Run's menu started,
+   the Japanese start too.  us: the USA disc (Limited Run's English); the others the European disc, which holds nine
+   languages (MAIN0-8.EXE) where Limited Run's menu offers five. */
+static int forced_for(const char *name, const wchar_t **bin, const wchar_t **car, int *lang) {
+    static const char *const EU[] = {"en", "fr", "de", "it", "nl", "es", "pt", "sv", "da"};   /* --lang 0-8 */
+    if (!strcmp(name, "us")) {
+        *bin = L"tombi-pc-usa.exe", *car = L"t_data_u.car", *lang = -1;
+        return 1;
+    }
+    for (int i = 0; i < 9; i++)
+        if (!strcmp(name, EU[i])) {
+            *bin = L"tombi-pc-rev0.exe", *car = L"t_data_e.car", *lang = i;
+            return 1;
+        }
+    return 0;
+}
+
 static int clean(const char *s) {   /* option words go on a command line: letters, digits, ':' only */
     for (; *s; s++)
         if (!((*s >= 'a' && *s <= 'z') || (*s >= '0' && *s <= '9') || *s == ':')) return 0;
@@ -270,7 +288,9 @@ static int run_port(const char *code) {
                !!(GetAsyncKeyState(VK_SHIFT) & 0x8000));
         return 0;
     }
-    if (!port_for(code, &bin, &car, &lang)) {
+    if (strcmp(opt_language, "auto") && forced_for(opt_language, &bin, &car, &lang))
+        logmsg("start state %s: language forced to %s", code, opt_language);
+    else if (!port_for(code, &bin, &car, &lang)) {
         logmsg("start state %s: no port build for it, Limited Run's emulator", code);
         return 0;
     }
@@ -289,7 +309,7 @@ static int run_port(const char *code) {
     if (opt_res >= 1 && opt_res <= 4) n += _snwprintf(cmd + n, 8191 - n, L" --internal-res %d", opt_res);
     if (clean(opt_aspect)) n += _snwprintf(cmd + n, 8191 - n, L" --aspect %hs", opt_aspect);
     if (clean(opt_prompts) && strcmp(opt_prompts, "auto")) n += _snwprintf(cmd + n, 8191 - n, L" --prompts %hs", opt_prompts);
-    if (lang > 0) n += _snwprintf(cmd + n, 8191 - n, L" --lang %d", lang);
+    if (lang >= 0) n += _snwprintf(cmd + n, 8191 - n, L" --lang %d", lang);
     if (lang > 0 && !opt_gfx) n += _snwprintf(cmd + n, 8191 - n, L" --no-gfx-es");
     _snwprintf(p, MAX_PATH, L"%ls\\patches\\es_mejorada.tombipatch.json", port_dir);
     if (lang == 5 && opt_spanish && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --text-patch \"%ls\"", p);

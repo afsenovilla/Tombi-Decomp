@@ -5,7 +5,7 @@
 # no redraws when off) while Limited Run's window is hidden; the ids the port writes reach "Steam" with Limited Run's
 # names (one already unlocked not set again, the port's platinum not sent); Tomba.exe closes with the port; the
 # English one starts the USA port; the Japanese one, Shift-less "mode=log" and use_original leave Limited Run's
-# emulator running.
+# emulator running; a forced language (ini language=) picks the disc and --lang whatever the menu started.
 #   port2/steam/test_hook.sh VERSION_DLL    (Windows: Git bash; Linux: needs wine and x86_64-w64-mingw32-gcc)
 set -euo pipefail
 DLL=$(realpath "$1")
@@ -60,6 +60,18 @@ grep -q "lrg emulator" "$T/log/lrg.log" && fail "Limited Run's emulator went on 
 run jp
 grep -q "lrg emulator" "$T/log/lrg.log" || fail "Japanese: Limited Run's emulator"
 [ ! -f "$T/log/port.log" ] || fail "Japanese started the port"
+
+echo "language=sv" >> "$G/TombiPort/steam_hook.ini"; run es       # Force language: Swedish, from the European disc
+grep -q 'arg .*TombiPort\\tombi-pc-rev0.exe' "$T/log/port.log" || fail "forced Swedish: Rev 0 binary"
+grep -qx -- "arg 7" "$T/log/port.log" || fail "forced Swedish: --lang 7"
+grep -q 'es_mejorada' "$T/log/port.log" && fail "forced Swedish: the Spanish patch"
+sed -i 's/^language=.*/language=en/' "$G/TombiPort/steam_hook.ini"; run u    # European English: --lang 0
+grep -q 'arg .*t_data_e.car' "$T/log/port.log" || fail "forced European English: the European disc"
+grep -qx -- "arg 0" "$T/log/port.log" || fail "forced European English: --lang 0"
+sed -i 's/^language=.*/language=us/' "$G/TombiPort/steam_hook.ini"; run jp   # forced: the Japanese start too
+grep -q 'arg .*TombiPort\\tombi-pc-usa.exe' "$T/log/port.log" || fail "forced USA from the Japanese start"
+grep -qx "arg --lang" "$T/log/port.log" && fail "--lang on forced USA"
+sed -i '/^language=/d' "$G/TombiPort/steam_hook.ini"
 
 touch "$G/TombiPort/use_original"; run es; rm "$G/TombiPort/use_original"
 grep -q "lrg emulator" "$T/log/lrg.log" || fail "use_original: Limited Run's emulator"

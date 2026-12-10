@@ -179,6 +179,12 @@ with shapes, no Skip on the progress bar, no "delete the port's folder" option (
 command line), and the Android app's pig nose as icon (`tools/icons/steam_patcher.ico`, made from the Android
 launcher foreground; exe, window and taskbar through its own AppUserModelID).
 
+**Force language** (ini `language=`, user's request 2026-12-10): `auto` (default) keeps what Limited Run's menu
+started; `us` runs the USA disc; `en fr de it nl es pt sv da` run the European disc with `--lang 0`-`8`, whatever the
+menu started (the Japanese start too). The European `t_data_e.car` holds all nine PAL languages (MAIN0-8.EXE) where
+Limited Run's menu offers five; English, Dutch, Swedish and Danish checked headless on it (Rev 0, i386: boot, new game,
+the first dialogue). `port2/steam/test_hook.sh` covers Swedish, European English and USA from the Japanese start.
+
 **Widescreen pictures made on the player's PC** (2026-12-10, the user's request: everything ready before the first
 play). After patching, the patcher shows a progress bar while it makes every room's widescreen strips once
 (`steam_patcher.pregenerate`): one headless run of the installed port per room of `ROOMS[]` in
