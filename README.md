@@ -74,6 +74,8 @@ extracted once. Reference for every option and command-line switch: [docs/PORT.m
   game starts to play in Limited Run's emulator instead; the Japanese game always plays there.
 - Limited Run's saves and save states stay Limited Run's; the port keeps its own memory cards (`TombiPort\saves`).
 
+Questions and bug reports: the Steam Community guide ([English](https://steamcommunity.com/sharedfiles/filedetails/?id=3853886523), [Spanish](https://steamcommunity.com/sharedfiles/filedetails/?id=3853896811)); paste the text of `TombiPort\tombi-port.log` and `TombiPort\steam_hook.log` (rewritten at every start) with what happened.
+
 How it works: [docs/STEAM.md](docs/STEAM.md) section 7.
 
 ### Nintendo 3DS
