@@ -41,7 +41,7 @@ PACKAGE = 'packageName="Tomba! Special Edition"'
 PROMPTS = ("auto", "playstation", "xbox", "nintendo")   # port2/shims/prompts.c --prompts
 
 TEXT = {   # English only (the user, 2026-12-09)
-    "title": "Tomba! patcher (Steam)",
+    "title": "Tomba! Special Edition Patcher",
     "intro": "Steam's Play button still opens Limited Run's menu. When you start the game from it, the native Tombi "
              "port runs in place of Limited Run's emulator, full screen, with the options below, and its achievements "
              "reach Steam. No game file is changed. Hold Shift while the game starts to play Limited Run's emulator; "

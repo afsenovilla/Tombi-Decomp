@@ -1022,7 +1022,7 @@ jobs:
           path: build/steam/payload
 
       # the Steam patcher (tools/steam_patcher.py): a separate app carrying the bridge and the launcher just built
-      - name: Build tomba-steam-patcher.exe
+      - name: Build the Steam patcher (Tomba! Special Edition Patcher.exe)
         shell: bash
         run: |
           source .venv/Scripts/activate
@@ -1035,7 +1035,7 @@ jobs:
           cp THIRD_PARTY_NOTICES.md build/steam/payload/TombiPort/
           cp patches/es_mejorada.tombipatch.json patches/es_mejorada_rev0.tpatch build/steam/payload/TombiPort/patches/
           ls -lR build/steam/payload
-          pyinstaller --onefile --windowed --name tomba-steam-patcher --distpath build/exe --workpath build/pyi-patcher --specpath . \
+          pyinstaller --onefile --windowed --name "Tomba! Special Edition Patcher" --distpath build/exe --workpath build/pyi-patcher --specpath . \
             --add-data "build/steam/payload;payload" --icon tools/icons/steam_patcher.ico --add-data "tools/icons/steam_patcher.ico;icons" \
             --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --exclude-module PySide6.QtOpenGL --exclude-module PySide6.QtPdf \
             --exclude-module tkinter --exclude-module _tkinter --exclude-module numpy \
@@ -1043,10 +1043,10 @@ jobs:
             tools/steam_patcher.py
           # shiboken6's startup imports __future__, which the analysis left out: the windowed exe aborted at once
           # (0xC0000409) with no message. A start of the built exe must get through Python and PySide6's runtime hook.
-          ./build/exe/tomba-steam-patcher.exe --status C:/ > patcher_status.txt 2>&1 || { cat patcher_status.txt; exit 1; }
+          "./build/exe/Tomba! Special Edition Patcher.exe" --status C:/ > patcher_status.txt 2>&1 || { cat patcher_status.txt; exit 1; }
           cat patcher_status.txt
           mkdir -p dist/windows
-          cp build/exe/tomba-steam-patcher.exe dist/windows/
+          cp "build/exe/Tomba! Special Edition Patcher.exe" dist/windows/
           ls -l dist/windows
 
       - uses: actions/upload-artifact@v4
@@ -1057,7 +1057,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: tomba-steam-patcher
-          path: dist/windows/tomba-steam-patcher.exe
+          path: "dist/windows/Tomba! Special Edition Patcher.exe"
 
       - uses: actions/upload-artifact@v4
         with:
