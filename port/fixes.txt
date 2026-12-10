@@ -1399,3 +1399,6 @@ src/o0ptsub0/titleDrawCarouselGlyph_scus94236.c | if (((ang + off) & 0xFF) > 0x4
 # ... and the PRESS (START) line (title string 0, drawn at x 56: APPUIE SUR... and PREMI IL TASTO... ran off the right
 # edge) is centred on its own width; a big glyph (the (x) button) is drawn over the space before it and adds nothing
 src/o0ptsub0/titleDrawText.c |     m.c = TITLE_STRING_PALETTES[i]; |     m.c = TITLE_STRING_PALETTES[i]; if (i == 0) { short *t; int w = 0; for (t = (short *)m.a; *t != -1 && *t != -3; t++) { if (*t == -6) t += 3; else if (*t >= 0 && !TITLE_FONT[*t * 5 + 4]) w += (unsigned char)TITLE_FONT[*t * 5 + 2]; } if (w > 0) m.x = (0x140 - w) / 2; }
+# The titles of the options / screen adjust / controls screens are centred on their own width in every language (they
+# sat at the English x: OPTIONEN, ALTERNATIV, INDSTILLING, BILDSCHIRMANPASSUNG... ran right of the middle)
+src/o0ptsub0/optionsDrawLabel.c | if ((port_lang == 5 || port_gfx_loc) && y < 0x30 && (i == 0 || i == 4 || i == 5)) | if (y < 0x30 && (i == 0 || i == 4 || i == 5))
