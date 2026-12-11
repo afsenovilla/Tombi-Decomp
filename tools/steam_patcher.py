@@ -78,11 +78,11 @@ TEXT = {   # English only (the user, 2026-12-09)
     "o.gfx.tip": "The game's own graphics with words (NOW LOADING, LOAD / SAVE, TRY AGAIN…) redrawn in French, German, "
                  "Italian, Dutch, Spanish, Portuguese, Swedish and Danish; English has them already.",
     "o.videos": "Movies:",
-    "v.hd": "Limited Run's HD movies (\"Koma\" mended)",
+    "v.hd": "Limited Run's HD movies (subtitle typo fixed)",
     "v.subs": "Original movies with subtitles",
     "v.disc": "Original movies",
-    "o.videos.tip": "HD: Limited Run's remastered movies, their subtitles burnt in; the port mends their \"Kuma Pigs\" "
-                    "to \"Koma Pigs\" as it plays them (their files are not changed). The movies they did not remaster "
+    "o.videos.tip": "HD: Limited Run's remastered movies, their subtitles burnt in; the port fixes the typo \"Kuma Pigs\" "
+                    "(\"Koma Pigs\" in the game) as it plays them (their files are not changed). The movies they did not remaster "
                     "play from the disc with the port's subtitles.\nOriginal with subtitles: the disc's movies, the 100 "
                     "year old man with subtitles in the game's language in Limited Run's font.\nOriginal: the disc's "
                     "movies as they are.",
