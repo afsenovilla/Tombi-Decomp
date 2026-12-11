@@ -2013,8 +2013,8 @@ the end of each movie are unchanged.
   `--subtitles` still applies to those). Limited Run's durations match the disc's within 0.2 s (checked: intro,
   100 year old man, MCC, BUNMEI2, SORA1).
 - The English 100 year old man movie burns in "...stolen by the KUMA PIGS". In its frames 493..578 (`LRG_FIXES`)
-  both lines are taken out (the white letters plus their outline and shadow, filled from the disc's own frame,
-  colour matched around the hole) and drawn again with "Koma" by `movie_subs.c` `port_subs_draw_lrg_line`: the same
+  both lines are taken out (the white letters plus their outline and shadow, filled from LRG's own picture
+  round the hole by a normalised blur) and drawn again with "Koma" by `movie_subs.c` `port_subs_draw_lrg_line`: the same
   font at 48 px em, a 3 px outline and a hard shadow drawn out 7 px below right, as measured on Limited Run's frame.
   Limited Run's files are never written.
 - Decoder: libtheora + libogg, the decoder only (`third_party/theora`, `third_party/ogg`, BSD-3), in every build

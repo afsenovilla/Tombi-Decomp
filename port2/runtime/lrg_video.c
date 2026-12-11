@@ -13,8 +13,7 @@
  * LOGO, BUNMEI, and the 100 year old man in Dutch, Swedish and Danish (no LRG version).
  *
  * The English 100 year old man movie burns in "...stolen by the KUMA PIGS", a name no text of the game uses: in its
- * frames with that line (LRG_FIXES) both lines are taken out (filled from the disc's own frame, scaled up, colour
- * matched around the hole) and drawn again with "Koma", in the same font, size and place (movie_subs.c
+ * frames with that line (LRG_FIXES) both lines are taken out (the hole filled from the picture round it) and drawn again with "Koma", in the same font, size and place (movie_subs.c
  * port_subs_draw_lrg_line).  Nothing is written to Limited Run's files.
  *
  * Decoding: libtheora + libogg (third_party/theora, third_party/ogg; BSD), video only. */
@@ -272,9 +271,9 @@ static void box(unsigned char *p, int w, int h, int r, int maxf) {
     free(t);
 }
 
-/* LRG_FIXES: the old lines out of rows [y0 + 900, y0 + 1060) of hd, filled from the disc frame, then the new lines */
-static void fix_lines(int y0, const unsigned char *disc, int dw, int dh) {
-    int R0 = 900, R1 = 1060, h = R1 - R0, w = pic_w, dx0 = (dw - 320) / 2;
+/* LRG_FIXES: the old lines out of rows [y0 + 900, y0 + 1060) of hd, filled from the picture round them, then the new lines */
+static void fix_lines(int y0) {
+    int R0 = 900, R1 = 1060, h = R1 - R0, w = pic_w;
     unsigned char *m = calloc((size_t)w * h, 1), *ring = calloc((size_t)w * h, 1);
     if (!m || !ring) {
         free(m);
@@ -287,58 +286,73 @@ static void fix_lines(int y0, const unsigned char *disc, int dw, int dh) {
         m[i] = p[0] > 225 && p[1] > 225 && p[2] > 225 ? 255 : 0;
     }
     /* the letters with their outline (a few pixels round) and their shadow (drawn out 8 pixels below right) */
-    box(m, w, h, 6, 1);
+    box(m, w, h, 8, 1);
     for (int y = h - 1; y >= 0; y--)
         for (int x = w - 1; x >= 0; x--)
             for (int k = 1; k <= 8 && !m[y * w + x]; k++)
                 if (y >= k && x >= k && m[(y - k) * w + x - k]) m[y * w + x] = 255;
     memcpy(ring, m, (size_t)w * h);
-    box(ring, w, h, 10, 1);
-    box(m, w, h, 2, 0);                       /* a soft edge */
-    /* the disc's frame, bilinear, on the same rows; its colour moved to the ring's around the hole */
-    int dy0 = (dh - 224) / 2;
-    long sum[2][3] = {{0}};
-    long n = 0;
-    unsigned char *fill = malloc((size_t)w * h * 3);
-    if (!fill) {
-        free(m);
-        free(ring);
-        return;
+    box(ring, w, h, 12, 1);
+    unsigned char *near = malloc((size_t)w * h); /* pixels next to the hole: LRG's soft shadow still darkens them */
+    if (near) {
+        memcpy(near, m, (size_t)w * h);
+        box(near, w, h, 3, 1);
+        for (int i = 0; i < w * h; i++)
+            if (near[i]) ring[i] = 0;
+        free(near);
     }
-    for (int y = 0; y < h; y++) {
-        float sy = (R0 + y + 0.5f) * 224.0f / LRG_H - 0.5f;
-        int iy = (int)sy;
-        float fy = sy - iy;
-        if (iy < 0) iy = 0, fy = 0;
-        if (iy > 222) iy = 222, fy = 1;
-        for (int x = 0; x < w; x++) {
-            float sx = (x + 0.5f) * 320 / w - 0.5f;
-            int ix = (int)sx;
-            float fx = sx - ix;
-            if (ix < 0) ix = 0, fx = 0;
-            if (ix > 318) ix = 318, fx = 1;
-            const unsigned char *a = disc + ((size_t)(dy0 + iy) * dw + dx0 + ix) * 3, *b = a + (size_t)dw * 3;
-            unsigned char *o = fill + ((size_t)y * w + x) * 3;
-            for (int c = 0; c < 3; c++)
-                o[c] = (unsigned char)((a[c] * (1 - fx) + a[c + 3] * fx) * (1 - fy) + (b[c] * (1 - fx) + b[c + 3] * fx) * fy + 0.5f);
-            int i = y * w + x;
-            if (ring[i] && !m[i]) {
-                const unsigned char *p = PX(i);
-                for (int c = 0; c < 3; c++) sum[0][c] += p[c], sum[1][c] += o[c];
-                n++;
+    box(m, w, h, 2, 0);                       /* a soft edge */
+    /* the hole filled from LRG's own pixels round it (a normalised blur: the background there is smooth; the
+       disc's picture does not line up with LRG's closely enough and left light patches) */
+    double *d = malloc(sizeof(double) * w * h * 4), *t = malloc(sizeof(double) * w * h * 4);
+    if (d && t) {
+        for (int i = 0; i < w * h; i++) {
+            int known = ring[i] != 0;
+            const unsigned char *p = PX(i);
+            for (int c = 0; c < 3; c++) d[i * 4 + c] = known ? p[c] : 0;
+            d[i * 4 + 3] = known;
+        }
+        for (int pass = 0; pass < 3; pass++) {
+            int r = 32;
+            for (int y = 0; y < h; y++) { /* rows */
+                double acc[4] = {0, 0, 0, 0};
+                for (int x = -r; x < w + r; x++) {
+                    int xa = x + r, xr = x - r - 1;
+                    if (xa < w)
+                        for (int c = 0; c < 4; c++) acc[c] += d[(y * w + xa) * 4 + c];
+                    if (xr >= 0)
+                        for (int c = 0; c < 4; c++) acc[c] -= d[(y * w + xr) * 4 + c];
+                    if (x >= 0 && x < w)
+                        for (int c = 0; c < 4; c++) t[(y * w + x) * 4 + c] = acc[c];
+                }
+            }
+            for (int x = 0; x < w; x++) { /* columns */
+                double acc[4] = {0, 0, 0, 0};
+                for (int y = -r; y < h + r; y++) {
+                    int ya = y + r, yr = y - r - 1;
+                    if (ya < h)
+                        for (int c = 0; c < 4; c++) acc[c] += t[(ya * w + x) * 4 + c];
+                    if (yr >= 0)
+                        for (int c = 0; c < 4; c++) acc[c] -= t[(yr * w + x) * 4 + c];
+                    if (y >= 0 && y < h)
+                        for (int c = 0; c < 4; c++) d[(y * w + x) * 4 + c] = acc[c];
+                }
+            }
+        }
+        for (int i = 0; i < w * h; i++) {
+            if (!m[i]) continue;
+            unsigned char *p = PX(i);
+            double wsum = d[i * 4 + 3];
+            for (int c = 0; c < 3; c++) {
+                double v = wsum > 1e-3 ? d[i * 4 + c] / wsum : 0;
+                int sh = (int)(v < 0 ? v - 0.5 : v + 0.5);
+                p[c] = clamp8((p[c] * (255 - m[i]) + clamp8(sh) * m[i]) / 255);
             }
         }
     }
-    int shift[3] = {0, 0, 0};
-    if (n)
-        for (int c = 0; c < 3; c++) shift[c] = (int)((sum[0][c] - sum[1][c]) / n);
-    for (int i = 0; i < w * h; i++) {
-        if (!m[i]) continue;
-        unsigned char *p = PX(i), *f = fill + (size_t)i * 3;
-        for (int c = 0; c < 3; c++) p[c] = clamp8((p[c] * (255 - m[i]) + clamp8(f[c] + shift[c]) * m[i]) / 255);
-    }
+    free(d);
+    free(t);
 #undef PX
-    free(fill);
     free(m);
     free(ring);
     /* the lines again (the frame's x: LRG's minus LRG_X0, scaled to hd_w) */
@@ -389,7 +403,7 @@ const unsigned char *port_lrgv_present(const unsigned char *rgb, int w, int h, i
     int y0 = (nh - LRG_H) / 2;
     if (hd_frame != decoded) {
         yuv_to_hd(y0);
-        if (fix_i >= 0 && decoded >= LRG_FIXES[fix_i].first && decoded <= LRG_FIXES[fix_i].last) fix_lines(y0, rgb, w, h);
+        if (fix_i >= 0 && decoded >= LRG_FIXES[fix_i].first && decoded <= LRG_FIXES[fix_i].last) fix_lines(y0);
         hd_frame = decoded;
     }
     *ow = hd_w;
