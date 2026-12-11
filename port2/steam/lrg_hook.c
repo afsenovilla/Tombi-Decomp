@@ -95,7 +95,7 @@ static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FI
 /* ---- the patcher's options: TombiPort\steam_hook.ini, key=value lines ---- */
 static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto",
             opt_videos[16] = "hd";
-static int opt_res = 4, opt_spanish = 1, opt_gfx = 1;
+static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
     char line[128], k[32], v[32];
@@ -112,6 +112,7 @@ static void read_ini(void) {
         else if (!strcmp(k, "spanish")) opt_spanish = atoi(v);
         else if (!strcmp(k, "gfx")) opt_gfx = atoi(v);
         else if (!strcmp(k, "videos")) snprintf(opt_videos, sizeof opt_videos, "%s", v);
+        else if (!strcmp(k, "fix_videos")) opt_fixvid = atoi(v);
         else if (!strcmp(k, "subtitles") && !atoi(v)) snprintf(opt_videos, sizeof opt_videos, "disc");   /* older patchers */
     }
     fclose(f);
@@ -424,7 +425,10 @@ static int run_port(const char *code) {
        "Kuma" mended at run time) and our own subtitles for the movies they leave to the disc (the 100 year old man in
        Dutch, Swedish, Danish); subs = the disc's movies with our subtitles; disc = the disc's movies as they are */
     _snwprintf(p, MAX_PATH, L"%ls\\assets\\videos\\tomba_intro.ogv", base);
-    if (!strcmp(opt_videos, "hd") && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --lrg-videos \"%ls\\assets\\videos\"", base);
+    if (!strcmp(opt_videos, "hd") && exists(p)) {
+        n += _snwprintf(cmd + n, 8191 - n, L" --lrg-videos \"%ls\\assets\\videos\"", base);
+        if (opt_fixvid) n += _snwprintf(cmd + n, 8191 - n, L" --lrg-fixed \"%ls\\videos\"", port_dir);
+    }
     if (strcmp(opt_videos, "disc")) n += _snwprintf(cmd + n, 8191 - n, L" --subtitles");
     _snwprintf(p, MAX_PATH, L"%ls\\patches\\es_mejorada.tombipatch.json", port_dir);
     if (lang == 5 && opt_spanish && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --text-patch \"%ls\"", p);
@@ -517,15 +521,60 @@ static FnWfopenS o_wfopen_s;
 static FnFopenS o_fopen_s;
 static FnCreateFileW o_CreateFileW;
 static FnRWFromFile o_RWFromFile;
-static FILE *__cdecl k_wfopen(const wchar_t *p, const wchar_t *m) { seen(p, NULL); return o_wfopen(p, m); }
-static FILE *__cdecl k_fopen(const char *p, const char *m) { seen(NULL, p); return o_fopen(p, m); }
-static errno_t __cdecl k_wfopen_s(FILE **f, const wchar_t *p, const wchar_t *m) { seen(p, NULL); return o_wfopen_s(f, p, m); }
-static errno_t __cdecl k_fopen_s(FILE **f, const char *p, const char *m) { seen(NULL, p); return o_fopen_s(f, p, m); }
-static HANDLE WINAPI k_CreateFileW(LPCWSTR p, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD fl, HANDLE t) {
-    seen(p, NULL);
-    return o_CreateFileW(p, a, s, sa, c, fl, t);
+/* the patcher's fixed copies of Limited Run's movies (fix_videos=1: TombiPort\videos\<name>.ogv, made by the port's
+   --fix-lrg-video): Limited Run's player opens them in place of assets\videos\<name>.ogv, which stays as it is */
+static int fixed_video(const wchar_t *wp, const char *ap, wchar_t *out) {
+    wchar_t name[MAX_PATH];
+    const wchar_t *b, *d;
+    if (!opt_fixvid) return 0;
+    if (wp) _snwprintf(name, MAX_PATH, L"%ls", wp);
+    else if (!ap || !MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, ap, -1, name, MAX_PATH)) return 0;
+    name[MAX_PATH - 1] = 0;
+    b = name + wcslen(name);
+    while (b > name && b[-1] != L'\\' && b[-1] != L'/') b--;
+    if (b == name || wcslen(b) < 5 || _wcsicmp(b + wcslen(b) - 4, L".ogv")) return 0;
+    for (d = b - 1; d > name && d[-1] != L'\\' && d[-1] != L'/'; d--) {}
+    if (b - d != 7 || _wcsnicmp(d, L"videos", 6)) return 0;
+    _snwprintf(out, MAX_PATH, L"%ls\\videos\\%ls", port_dir, b);
+    out[MAX_PATH - 1] = 0;
+    if (!exists(out)) return 0;
+    logmsg("video %ls: the fixed copy %ls", b, out);
+    return 1;
 }
-static void *__cdecl k_RWFromFile(const char *p, const char *m) { seen(NULL, p); return o_RWFromFile(p, m); }
+static int fixed_video_a(const char *ap, char *out, UINT cp) {
+    wchar_t w[MAX_PATH];
+    return fixed_video(NULL, ap, w) && WideCharToMultiByte(cp, 0, w, -1, out, MAX_PATH, NULL, NULL) > 0;
+}
+static FILE *__cdecl k_wfopen(const wchar_t *p, const wchar_t *m) {
+    wchar_t f[MAX_PATH];
+    seen(p, NULL);
+    return o_wfopen(fixed_video(p, NULL, f) ? f : p, m);
+}
+static FILE *__cdecl k_fopen(const char *p, const char *m) {
+    char f[MAX_PATH];
+    seen(NULL, p);
+    return o_fopen(fixed_video_a(p, f, CP_ACP) ? f : p, m);
+}
+static errno_t __cdecl k_wfopen_s(FILE **o, const wchar_t *p, const wchar_t *m) {
+    wchar_t f[MAX_PATH];
+    seen(p, NULL);
+    return o_wfopen_s(o, fixed_video(p, NULL, f) ? f : p, m);
+}
+static errno_t __cdecl k_fopen_s(FILE **o, const char *p, const char *m) {
+    char f[MAX_PATH];
+    seen(NULL, p);
+    return o_fopen_s(o, fixed_video_a(p, f, CP_ACP) ? f : p, m);
+}
+static HANDLE WINAPI k_CreateFileW(LPCWSTR p, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD fl, HANDLE t) {
+    wchar_t f[MAX_PATH];
+    seen(p, NULL);
+    return o_CreateFileW(c == OPEN_EXISTING && fixed_video(p, NULL, f) ? f : p, a, s, sa, c, fl, t);
+}
+static void *__cdecl k_RWFromFile(const char *p, const char *m) {   /* (SDL: UTF-8 names) */
+    char f[MAX_PATH];
+    seen(NULL, p);
+    return o_RWFromFile(fixed_video_a(p, f, CP_UTF8) ? f : p, m);
+}
 
 /* ---- Limited Run's language menu: four more entries (in memory only; docs/STEAM.md section 7) ----
    The European disc holds nine languages, Limited Run's menu offers seven (English = the USA disc, Japanese).  The

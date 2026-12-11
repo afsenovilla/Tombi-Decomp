@@ -2003,9 +2003,10 @@ shows those in place of the disc's picture; the game still plays the disc's stre
 the end of each movie are unchanged.
 
 - `gpu.c` `present_window`: while one plays (`port_lrgv_active`), the display area is read out (`port_gpu_frame`)
-  and `port_lrgv_present` gives a substitute RGB frame 1080/224 times as high and 4:3 (1646x1234 PAL): the HD picture
-  (1558x1080) centred in its own shape, as Limited Run shows it (the disc's 224 lines in 240 of a 4:3 NTSC screen;
-  scaling the PAL frame's width instead made it 5.5 % too wide), black round it, shown by the backend's
+  and `port_lrgv_present` gives a substitute RGB frame 1080/224 times as high and 4:3 (1646x1234 PAL; 1558x1168
+  for an NTSC frame, where the picture's width sets the size): the HD picture (1558x1080) centred in its own shape, as
+  Limited Run shows it (the disc's 224 lines in 240 of a 4:3 NTSC screen; scaling the disc frame's width instead made
+  it 5.5 % too wide on PAL and 7.6 % too narrow on the USA disc), black round it, shown by the backend's
   `present_rgb` (GL: linear filtering for such a frame).
 - The HD frame shown is the one at the movie's time: the disc frame the game took last (`StGetNext`, 15 per second,
   tracked by `movie_subs.c`) plus the vblanks since; the decoder only goes forward.
@@ -2017,9 +2018,17 @@ the end of each movie are unchanged.
   both lines are taken out (the white letters plus their outline and shadow, filled from LRG's own picture
   round the hole by a normalised blur) and drawn again with "Koma" by `movie_subs.c` `port_subs_draw_lrg_line`: the same
   font at 48 px em, a 3 px outline and a hard shadow drawn out 7 px below right, as measured on Limited Run's frame.
-  Limited Run's files are never written.
-- Decoder: libtheora + libogg, the decoder only (`third_party/theora`, `third_party/ogg`, BSD-3), in every build
-  (CMake `port2chd`, `wasm/build.py`); no libm needed.
+  Limited Run's files are never written. The hole, the pixels it is filled from and the new lines (as an alpha layer)
+  are made once; each frame only fills the hole on a 4x4 grid (3 ms a frame on the PC build; doing it all each frame
+  took 80 ms and the movie ran at about 10 fps on the user's PC).
+- `--fix-lrg-video IN.ogv OUT.ogv` (not in the wasm2c build): a fixed copy for the Steam patcher. The Theora stream is
+  decoded, the rows of the hole in `LRG_FIXES`' frames go through the same fix in RGB and back to YUV (only the 2x2
+  blocks that changed), every frame is encoded again (libtheora's encoder, quality 56, fastest speed level; the
+  English 100 movie: 937 frames in 36 s on the cloud container, 27.7 MB, PSNR 41 dB against Limited Run's) and the
+  other streams (the Vorbis sound) are copied page by page (the decoded sound is identical). Prints `progress N/100`.
+  `--lrg-fixed DIR`: a copy there is played as it is, in place of `--lrg-videos`' file.
+- libtheora + libogg (`third_party/theora`, `third_party/ogg`, BSD-3): the decoder in every build (CMake `port2chd`,
+  `wasm/build.py`), the encoder in the CMake builds only (`--fix-lrg-video`); no libm needed.
 - Options: the PC launcher's quick option "HD movies (Steam)" (shown when a Steam install is found, off by default);
   the Steam hook always passes `<game>\assets\videos`.
 
