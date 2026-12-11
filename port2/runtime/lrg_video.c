@@ -32,6 +32,7 @@ extern int port_subs_draw_lrg_line(unsigned char *rgb, int W, int H, const char 
 
 const char *port_lrg_videos;                /* --lrg-videos: Limited Run's assets/videos folder */
 const char *port_lrg_fixed;                 /* --lrg-fixed: copies made by --fix-lrg-video (played instead, as they are) */
+int port_lrg_no_fix;                        /* --lrg-no-fix: no fix at run time (Steam: the patcher's copy or nothing) */
 
 #define LRG_W 1920
 #define LRG_H 1080
@@ -202,7 +203,7 @@ void port_lrgv_stream(int lba, int skipped) {
             }
             cur = i;
             dead = 0;
-            for (int f = 0; f < (int)(sizeof LRG_FIXES / sizeof LRG_FIXES[0]) && !fixed; f++)
+            for (int f = 0; f < (int)(sizeof LRG_FIXES / sizeof LRG_FIXES[0]) && !fixed && !port_lrg_no_fix; f++)
                 if (!strcmp(LRG_FIXES[f].ogv, LRG_MOVIES[i].ogv)) fix_i = f;
             if (port_verbose) port_printf("[port] lrg-videos: %s plays %s%s\n", LRG_MOVIES[i].iso, LRG_MOVIES[i].ogv,
                                           fixed ? " (the fixed copy)" : "");

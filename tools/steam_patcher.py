@@ -63,13 +63,6 @@ TEXT = {   # English only (the user, 2026-12-09)
     "notgame": "This folder is not Tomba! Special Edition's (no gamedef.xml or Tomba.exe).",
     "st.original": "Not patched: the game plays in Limited Run's emulator.",
     "st.patched": "Patched: games started from Limited Run's menu play in the port (hook version {0}).",
-    "st.fixonly": "Only the subtitle typo is fixed: the game plays in Limited Run's emulator, with the fixed movie "
-                  "(hook version {0}).",
-    "fixonly": "Fix the subtitle typo only",
-    "fixonly.tip": "Keeps Limited Run's emulator and only fixes \"Kuma Pigs\" (\"Koma Pigs\" in the game) in the 100 "
-                   "year old man's HD movie: a fixed copy is made in TombiPort\\videos and played instead; Limited "
-                   "Run's file is not changed.",
-    "ok.fixonly": "Done. The 100 year old man's movie now says \"Koma Pigs\" in Limited Run's emulator.",
     "st.legacy": "An earlier version of this patcher replaced Tomba.exe. Patch again or restore to put it back.",
     "st.broken": "Patched, but {0} is missing. Patch again.",
     "st.foreign": "There is a version.dll in the game folder that is not this patcher's (another mod?). "
@@ -88,11 +81,14 @@ TEXT = {   # English only (the user, 2026-12-09)
     "o.gfx.tip": "The game's own graphics with words (NOW LOADING, LOAD / SAVE, TRY AGAIN…) redrawn in French, German, "
                  "Italian, Dutch, Spanish, Portuguese, Swedish and Danish; English has them already.",
     "o.videos": "Movies:",
-    "v.hd": "Limited Run's HD movies (subtitle typo fixed)",
+    "v.hd": "Limited Run's HD movies",
+    "o.fixvid": "Fix the English typo in the cutscene",
+    "o.fixvid.tip": "The 100 year old man's English HD movie says \"Kuma Pigs\" (\"Koma Pigs\" in the game). A fixed "
+                    "copy is made in TombiPort\\videos when patching and played instead; Limited Run's file is not "
+                    "changed.",
     "v.subs": "Original movies with subtitles",
     "v.disc": "Original movies",
-    "o.videos.tip": "HD: Limited Run's remastered movies, their subtitles burnt in; the port fixes the typo \"Kuma Pigs\" "
-                    "(\"Koma Pigs\" in the game) as it plays them (their files are not changed). The movies they did not remaster "
+    "o.videos.tip": "HD: Limited Run's remastered movies, their subtitles burnt in. The movies they did not remaster "
                     "play from the disc with the port's subtitles.\nOriginal with subtitles: the disc's movies, the 100 "
                     "year old man with subtitles in the game's language in Limited Run's font.\nOriginal: the disc's "
                     "movies as they are.",
@@ -224,8 +220,6 @@ def state(d):
 
 def describe(d):
     st, detail = state(d)
-    if st == "patched" and get_options(d)["mode"] == "lrg":
-        st = "fixonly"
     return tr("st." + st, detail)
 
 
@@ -379,7 +373,7 @@ def pregen_jobs(d, options=None):
         if os.path.isfile(src) and not os.path.isfile(out):
             jobs.append((exe, [exe, "--fix-lrg-video", src, out + ".part"], os.path.join(port, "videos"),
                          (out + ".part", out)))
-    if not options.get("wide") or options.get("mode", "port") != "port":
+    if not options.get("wide"):
         return jobs
     w, h = display_size()
     for exe, car, sub, extra in WS_GAMES:
@@ -478,14 +472,13 @@ def get_options(d):
             "spanish": s.get("spanish", "1") != "0",
             "gfx": s.get("gfx", "1") != "0",
             "videos": s.get("videos") if s.get("videos") in VIDEOS else "hd",
-            "mode": "lrg" if s.get("mode") == "lrg" else "port",
             "fixvid": s.get("fix_videos", "0") != "0",
             "res": int(res) if res in ("1", "2", "3", "4") else 4,
             "prompts": s.get("prompts") if s.get("prompts") in PROMPTS else "auto",
             "lang": s.get("language") if s.get("language") in LANG_CODES else "auto"}
 
 
-def set_options(d, wide=True, spanish=True, gfx=True, videos="hd", res=4, prompts=None, lang=None, mode="port",
+def set_options(d, wide=True, spanish=True, gfx=True, videos="hd", res=4, prompts=None, lang=None,
                 fixvid=False):
     """lang None: the language Limited Run's menu last wrote stays."""
     if lang is None:
@@ -494,7 +487,7 @@ def set_options(d, wide=True, spanish=True, gfx=True, videos="hd", res=4, prompt
     text = ("# written by the Steam patcher (tools/steam_patcher.py), read by version.dll (port2/steam/lrg_hook.c)\n"
             "mode=%s\naspect=%s\ninternal_res=%d\nspanish=%d\ngfx=%d\nvideos=%s\nfix_videos=%d\nprompts=%s\n"
             "language=%s\n"
-            % ("lrg" if mode == "lrg" else "port", "auto" if wide else "4:3", res if res in (1, 2, 3, 4) else 4, bool(spanish), bool(gfx),
+            % ("port", "auto" if wide else "4:3", res if res in (1, 2, 3, 4) else 4, bool(spanish), bool(gfx),
                videos if videos in VIDEOS else "hd", bool(fixvid),
                prompts if prompts in PROMPTS else "auto", lang if lang in LANG_CODES else "auto"))
     try:
@@ -668,6 +661,15 @@ def gui(start_dir=None, pregen_now=False):
     vrow.addWidget(cvid)
     vrow.addStretch(1)
     v.addLayout(vrow)
+    cfix = QCheckBox(tr("o.fixvid"))             # shown with Limited Run's HD movies only
+    cfix.setToolTip(tr("o.fixvid.tip"))
+    cfix.setChecked(True)
+    frow = QHBoxLayout()
+    frow.addSpacing(24)
+    frow.addWidget(cfix)
+    frow.addStretch(1)
+    v.addLayout(frow)
+    cvid.currentIndexChanged.connect(lambda _i: cfix.setVisible(cvid.currentData() == "hd"))
     rrow = QHBoxLayout()
     rrow.addWidget(QLabel(tr("o.res")))
     cres = QComboBox()
@@ -691,11 +693,9 @@ def gui(start_dir=None, pregen_now=False):
     v.addWidget(note)
     v.addSpacing(4)
     btns = QHBoxLayout()
-    bpatch, brestore, bfix = QPushButton(tr("patch")), QPushButton(tr("restore")), QPushButton(tr("fixonly"))
-    bfix.setToolTip(tr("fixonly.tip"))
-    for b in (bpatch, brestore, bfix):
+    bpatch, brestore = QPushButton(tr("patch")), QPushButton(tr("restore"))
+    for b in (bpatch, brestore):
         b.setMinimumHeight(36)
-    btns.addWidget(bfix)
     btns.addStretch(1)
     btns.addWidget(brestore)
     btns.addWidget(bpatch)
@@ -710,8 +710,7 @@ def gui(start_dir=None, pregen_now=False):
         status.setStyleSheet("font-weight: 600; color: %s;" % colour if colour else "font-weight: 600;")
         status.setMinimumHeight(status.heightForWidth(620 - 44))
         bpatch.setEnabled(ok)
-        bpatch.setText(tr("repatch") if st == "patched" and get_options(d)["mode"] == "port" else tr("patch"))
-        bfix.setEnabled(ok and os.path.isfile(os.path.join(d, "assets", "videos", FIX_VIDEOS[0])))
+        bpatch.setText(tr("repatch") if st == "patched" else tr("patch"))
         bpatch.setDefault(True)
         brestore.setEnabled(ok and st in ("patched", "broken", "legacy"))
         if ok and not msg:
@@ -720,10 +719,12 @@ def gui(start_dir=None, pregen_now=False):
             ces.setChecked(o["spanish"])
             cgfx.setChecked(o["gfx"])
             cvid.setCurrentIndex(max(cvid.findData(o["videos"]), 0))
+            cfix.setChecked(o["fixvid"] or not os.path.isfile(os.path.join(d, PORT_DIR, INI)))
+            cfix.setVisible(cvid.currentData() == "hd")
             cres.setCurrentIndex(max(cres.findData(o["res"]), 0))
             i = cprompt.findData(o["prompts"])
             cprompt.setCurrentIndex(max(i, 0))
-        for c in (cw, ces, cgfx, cvid, cres, cprompt):
+        for c in (cw, ces, cgfx, cvid, cfix, cres, cprompt):
             c.setEnabled(ok)
 
     def pick():
@@ -782,7 +783,7 @@ def gui(start_dir=None, pregen_now=False):
 
     def done_patch(failed, total):
         refresh()
-        msg = tr("ok.fixonly" if get_options(path.text())["mode"] == "lrg" else "ok.patch")
+        msg = tr("ok.patch")
         if failed:
             msg += "\n\n" + tr("pregen.fail", failed, total)
         QMessageBox.information(w, tr("title"), msg)
@@ -792,18 +793,16 @@ def gui(start_dir=None, pregen_now=False):
         try:
             o = {"wide": cw.isChecked(), "spanish": ces.isChecked(), "gfx": cgfx.isChecked(),
                  "videos": cvid.currentData(), "res": cres.currentData(), "prompts": cprompt.currentData(),
-                 "mode": "lrg" if action == "fixonly" else "port",
-                 "fixvid": action == "fixonly" or cvid.currentData() == "hd"}
-            if action in ("patch", "fixonly"):
+                 "fixvid": cvid.currentData() == "hd" and cfix.isChecked()}
+            if action == "patch":
                 patch(d, options=o)
             else:
                 restore(d)
         except PatchError as e:
             if str(e) == tr("err.perm") and os.name == "nt" and not is_admin():
-                args = ["--" + ("patch" if action == "fixonly" else action), d]
-                if action in ("patch", "fixonly"):
+                args = ["--" + action, d]
+                if action == "patch":
                     args += ["--options", ",".join([k for k in ("wide", "spanish", "gfx", "fixvid") if o[k]] +
-                                                   (["lrg"] if o["mode"] == "lrg" else []) +
                                                    ["res=%d" % cres.currentData(),
                                                                          "videos=" + cvid.currentData(),
                                                                          "prompts=" + cprompt.currentData()])]
@@ -818,14 +817,13 @@ def gui(start_dir=None, pregen_now=False):
             refresh()
             return
         refresh()
-        if action in ("patch", "fixonly"):
+        if action == "patch":
             pregen(d, done_patch)
             return
         QMessageBox.information(w, tr("title"), tr("ok." + action))
 
     change.clicked.connect(pick)
     bpatch.clicked.connect(lambda: run("patch"))
-    bfix.clicked.connect(lambda: run("fixonly"))
     brestore.clicked.connect(lambda: run("restore"))
     found = [start_dir] if start_dir else find_installs()
     path.setText(found[0] if found else "")
@@ -848,7 +846,6 @@ def main(argv=None):
         i = a.index("--options")
         on = set(a[i + 1].split(",")) if i + 1 < len(a) else set()
         options = {k: k in on for k in ("wide", "spanish", "gfx", "fixvid")}
-        options["mode"] = "lrg" if "lrg" in on else "port"
         vid = next((x[7:] for x in on if x.startswith("videos=")), "hd")
         options["videos"] = vid if vid in VIDEOS else "hd"
         res = next((x[4:] for x in on if x.startswith("res=")), "4")

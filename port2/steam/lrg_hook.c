@@ -426,7 +426,7 @@ static int run_port(const char *code) {
        Dutch, Swedish, Danish); subs = the disc's movies with our subtitles; disc = the disc's movies as they are */
     _snwprintf(p, MAX_PATH, L"%ls\\assets\\videos\\tomba_intro.ogv", base);
     if (!strcmp(opt_videos, "hd") && exists(p)) {
-        n += _snwprintf(cmd + n, 8191 - n, L" --lrg-videos \"%ls\\assets\\videos\"", base);
+        n += _snwprintf(cmd + n, 8191 - n, L" --lrg-videos \"%ls\\assets\\videos\" --lrg-no-fix", base);
         if (opt_fixvid) n += _snwprintf(cmd + n, 8191 - n, L" --lrg-fixed \"%ls\\videos\"", port_dir);
     }
     if (strcmp(opt_videos, "disc")) n += _snwprintf(cmd + n, 8191 - n, L" --subtitles");

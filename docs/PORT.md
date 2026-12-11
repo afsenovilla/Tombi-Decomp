@@ -2026,7 +2026,8 @@ the end of each movie are unchanged.
   blocks that changed), every frame is encoded again (libtheora's encoder, quality 56, fastest speed level; the
   English 100 movie: 937 frames in 36 s on the cloud container, 27.7 MB, PSNR 41 dB against Limited Run's) and the
   other streams (the Vorbis sound) are copied page by page (the decoded sound is identical). Prints `progress N/100`.
-  `--lrg-fixed DIR`: a copy there is played as it is, in place of `--lrg-videos`' file.
+  `--lrg-fixed DIR`: a copy there is played as it is, in place of `--lrg-videos`' file. `--lrg-no-fix`: no fix at run
+  time (the Steam hook: the patcher's copy, or Limited Run's movie as it is).
 - libtheora + libogg (`third_party/theora`, `third_party/ogg`, BSD-3): the decoder in every build (CMake `port2chd`,
   `wasm/build.py`), the encoder in the CMake builds only (`--fix-lrg-video`); no libm needed.
 - Options: the PC launcher's quick option "HD movies (Steam)" (shown when a Steam install is found, off by default);

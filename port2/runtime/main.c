@@ -460,7 +460,7 @@ static int usage(const char *argv0) {
                 "[--fullscreen] [--keys up=Up,cross=X,...] [--pad-map r1=rightshoulder,l2=lefttrigger,...]]\n"
                 "       [--renderer gl|soft] [--internal-res 1..4] [--fps N|auto|unlimited] "
                 "[--dump-presents DIR[:FROM:TO]] [--realtime] [--hz 50|60] [--picture ntsc|pal] [--show-fps [1|2]] "
-                "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--movie-audio NAME=FILE.wav]... [--music-pak ost.pak] [--subtitles] [--lrg-videos DIR] [--lrg-fixed DIR] [--fix-lrg-video IN.ogv OUT.ogv] [--subscreen-labels "
+                "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--movie-audio NAME=FILE.wav]... [--music-pak ost.pak] [--subtitles] [--lrg-videos DIR] [--lrg-fixed DIR] [--lrg-no-fix] [--fix-lrg-video IN.ogv OUT.ogv] [--subscreen-labels "
                 "item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..] "
                 "[--text-patch FILE.tpatch|.tombipatch.json]... [--no-translation-file] [--patch-dir DIR] "
                 "[--title-bg FILE] [--early-title PREPRE8_DIR] [--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR]\n"
@@ -2095,6 +2095,10 @@ int main(int argc, char **argv) {
             port_test_item_add(argv[++i]);
         } else if (!strcmp(a, "--title") && v)
             port_title_add(argv[++i]);
+        else if (!strcmp(a, "--lrg-no-fix")) {   /* Limited Run's movies as they are unless --lrg-fixed has a copy */
+            extern int port_lrg_no_fix;
+            port_lrg_no_fix = 1;
+        }
         else if (!strcmp(a, "--lrg-fixed") && v) {   /* copies made by --fix-lrg-video, played instead (lrg_video.c) */
             extern const char *port_lrg_fixed;
             port_lrg_fixed = argv[++i];

@@ -60,23 +60,21 @@ class Patcher(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.game, "TombiPort")))
 
     def test_options(self):
-        o = {"wide": True, "spanish": True, "gfx": True, "videos": "subs", "res": 4, "prompts": "xbox", "lang": "sv",
-             "mode": "port", "fixvid": True}
+        o = {"wide": True, "spanish": True, "gfx": True, "videos": "subs", "res": 4, "prompts": "xbox", "lang": "sv", "fixvid": True}
         SP.patch(self.game, self.payload, o)
         self.assertEqual(SP.get_options(self.game), o)
         ini = self.read("TombiPort", "steam_hook.ini").decode()
         for line in ("aspect=auto", "internal_res=4", "spanish=1", "gfx=1", "videos=subs", "fix_videos=1", "mode=port", "prompts=xbox", "language=sv"):
             self.assertIn(line + "\n", ini)
         SP.main(["--patch", self.game, "--payload", self.payload, "--options", "res=2,videos=disc,prompts=nintendo"])
-        o2 = {"wide": False, "spanish": False, "gfx": False, "videos": "disc", "res": 2, "prompts": "nintendo", "lang": "sv",
-              "mode": "port", "fixvid": False}   # language: the menu's, kept
+        o2 = {"wide": False, "spanish": False, "gfx": False, "videos": "disc", "res": 2, "prompts": "nintendo", "lang": "sv", "fixvid": False}   # language: the menu's, kept
         self.assertEqual(SP.get_options(self.game), o2)
         self.assertIn("aspect=4:3\n", self.read("TombiPort", "steam_hook.ini").decode())
         SP.patch(self.game, self.payload)                      # no options given: the current ones stay
         self.assertEqual(SP.get_options(self.game), o2)
 
     def test_fixed_video_job(self):
-        SP.patch(self.game, self.payload, {"wide": False, "mode": "lrg", "fixvid": True})
+        SP.patch(self.game, self.payload, {"wide": False, "videos": "hd", "fixvid": True})
         self.assertEqual(SP.pregen_jobs(self.game), [])               # no Limited Run movie in this folder
         os.makedirs(os.path.join(self.game, "assets", "videos"))
         open(os.path.join(self.game, "assets", "videos", "new_100_us.ogv"), "wb").write(b"OggS")
@@ -84,8 +82,7 @@ class Patcher(unittest.TestCase):
         self.assertEqual(len(jobs), 1)
         self.assertIn("--fix-lrg-video", jobs[0][1])
         self.assertTrue(jobs[0][3][1].endswith(os.path.join("TombiPort", "videos", "new_100_us.ogv")))
-        self.assertIn("Only the subtitle typo", SP.describe(self.game))
-        self.assertIn("mode=lrg\n", self.read("TombiPort", "steam_hook.ini").decode())
+        self.assertIn("fix_videos=1\n", self.read("TombiPort", "steam_hook.ini").decode())
         SP.patch(self.game, self.payload, {"wide": True, "fixvid": False})
         self.assertEqual(SP.pregen_jobs(self.game), [])               # (no port exe here for the rooms either)
 
