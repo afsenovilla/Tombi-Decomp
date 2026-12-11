@@ -418,7 +418,10 @@ static int run_port(const char *code) {
     if (clean(opt_prompts) && strcmp(opt_prompts, "auto")) n += _snwprintf(cmd + n, 8191 - n, L" --prompts %hs", opt_prompts);
     if (lang >= 0) n += _snwprintf(cmd + n, 8191 - n, L" --lang %d", lang);
     if (lang > 0 && !opt_gfx) n += _snwprintf(cmd + n, 8191 - n, L" --no-gfx-es");
-    /* subtitles over the spoken movie (runtime/movie_subs.c): Limited Run's videos always have them burnt in */
+    /* Limited Run's HD movies (runtime/lrg_video.c; their subtitles are burnt in, "Kuma" mended at run time); our own
+       subtitles for the movies they leave to the disc (the 100 year old man in Dutch, Swedish, Danish) */
+    _snwprintf(p, MAX_PATH, L"%ls\\assets\\videos\\tomba_intro.ogv", base);
+    if (exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --lrg-videos \"%ls\\assets\\videos\"", base);
     if (opt_subs) n += _snwprintf(cmd + n, 8191 - n, L" --subtitles");
     _snwprintf(p, MAX_PATH, L"%ls\\patches\\es_mejorada.tombipatch.json", port_dir);
     if (lang == 5 && opt_spanish && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --text-patch \"%ls\"", p);

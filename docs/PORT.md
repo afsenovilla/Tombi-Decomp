@@ -1995,6 +1995,33 @@ uses. `--subtitles` draws them separately, over the picture, in the same font (L
 - Options: PC launcher quick option "Subtitles in movies" (off by default), Android Options toggle (off), Steam
   patcher "Subtitles in the movies" (ini `subtitles=`, on by default, as Limited Run always shows them).
 
+### Limited Run's HD movies: `--lrg-videos DIR` (`runtime/lrg_video.c`, port only, opt-in)
+
+Tomba! Special Edition (Steam) ships the movies re-encoded at 1920x1080, 30 fps, Theora in Ogg (`assets/videos`):
+the whole 320x224 disc picture stretched over the full height and pillarboxed (columns 180..1737). `--lrg-videos DIR`
+shows those in place of the disc's picture; the game still plays the disc's stream, so its timing, the XA sound and
+the end of each movie are unchanged.
+
+- `gpu.c` `present_window`: while one plays (`port_lrgv_active`), the display area is read out (`port_gpu_frame`)
+  and `port_lrgv_present` gives a substitute RGB frame 1080/224 times the size (1558x1234 PAL): the HD picture on the
+  movie's 224 rows, black above and below (no leftover of the last game frame there), shown by the backend's
+  `present_rgb` (GL: linear filtering for such a frame).
+- The HD frame shown is the one at the movie's time: the disc frame the game took last (`StGetNext`, 15 per second,
+  tracked by `movie_subs.c`) plus the vblanks since; the decoder only goes forward.
+- Which disc movie is which file: `LRG_MOVIES`. Left on the disc's picture: the ending (Limited Run's has the
+  Japanese credits), LOGO, BUNMEI, and the 100 year old man in Dutch, Swedish and Danish (no Limited Run version;
+  `--subtitles` still applies to those). Limited Run's durations match the disc's within 0.2 s (checked: intro,
+  100 year old man, MCC, BUNMEI2, SORA1).
+- The English 100 year old man movie burns in "...stolen by the KUMA PIGS". In its frames 493..578 (`LRG_FIXES`)
+  both lines are taken out (the white letters plus their outline and shadow, filled from the disc's own frame,
+  colour matched around the hole) and drawn again with "Koma" by `movie_subs.c` `port_subs_draw_lrg_line`: the same
+  font at 48 px em, a 3 px outline and a hard shadow drawn out 7 px below right, as measured on Limited Run's frame.
+  Limited Run's files are never written.
+- Decoder: libtheora + libogg, the decoder only (`third_party/theora`, `third_party/ogg`, BSD-3), in every build
+  (CMake `port2chd`, `wasm/build.py`); no libm needed.
+- Options: the PC launcher's quick option "HD movies (Steam)" (shown when a Steam install is found, off by default);
+  the Steam hook always passes `<game>\assets\videos`.
+
 ### Audio (`shims/sound.c`): the SPU, libsnd on the console's tick, XA
 
 Round 3 of the port rewrite.  `sound.c` is a software SPU plus a re-implementation of the libsnd layer the game

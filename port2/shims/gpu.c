@@ -2196,6 +2196,23 @@ static void present_window(void) {
         /* the GL backend blits the display area itself; the software one goes through RGB24 and an SDL_Renderer;
            the 24-bit mode (MDEC movies) is read out as RGB24 on both and shown by the backend's present_rgb when it
            has one (GL: its own texture; an SDL_Renderer on the GL window would be a second device on it) */
+        /* --lrg-videos: Limited Run's HD picture of the movie in place of the disc's (runtime/lrg_video.c; the disc's
+           frame, read out, fills the hole of the lines it draws again) */
+        extern int port_lrgv_active(void);
+        extern const unsigned char *port_lrgv_present(const unsigned char *, int, int, int *, int *);
+        if (port_lrgv_active()) {
+            int hw, hh;
+            port_gpu_frame(frame_rgb, &w, &h);
+            const unsigned char *hd = port_lrgv_present(frame_rgb, w, h, &hw, &hh);
+            if (hd) {
+                if (!be->present_rgb || !be->present_rgb(hd, hw, hh)) port_window_frame(hd, hw, hh);
+                return;
+            }
+            w = d->w > 0 ? d->w : 320;
+            h = d->h > 0 ? d->h : 240;
+            if (w > 1024) w = 1024;
+            if (h > 512) h = 512;
+        }
         if (cur_dispenv[0x11]) {
             port_gpu_frame(frame_rgb, &w, &h);
             if (!be->present_rgb || !be->present_rgb(frame_rgb, w, h)) port_window_frame(frame_rgb, w, h);

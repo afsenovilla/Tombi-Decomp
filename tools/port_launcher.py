@@ -541,6 +541,13 @@ def rev0_selected():
     return (GL.version_of(current_sha1()) or {}).get("key") == "pal-rev0"
 
 
+def steam_videos(s=None):
+    """Tomba! Special Edition's HD movies (assets/videos of a Steam install, the one of steam_ost_pak), None without."""
+    op = steam_ost_pak(s)
+    d = os.path.join(os.path.dirname(op), "videos") if op else None
+    return d if d and os.path.isfile(os.path.join(d, "tomba_intro.ogv")) else None
+
+
 def steam_ost_pak(s=None):
     """Tomba! Special Edition's remastered soundtrack (assets/ost.pak of a Steam install), None without one: next to the
     selected disc when it is a Steam .car (assets/data/t_data_*.car), else in the Steam installs the patcher finds."""
@@ -934,6 +941,9 @@ i18n.add({
            "l.uilang": "Idioma del launcher", "l.starting": "Iniciando el juego...", "c.disc": "Disco", "c.saves": "Partidas", "c.game": "Idioma del juego",
            "c.patch": "Parche de texto", "c.speed": "Velocidad", "c.quick": "Opciones rápidas", "l.skipintro": "Saltar logos e intro",
            "l.remastered": "Música remasterizada (Steam)", "l.subtitles": "Subtítulos en los vídeos",
+           "l.lrgvideos": "Vídeos en HD (Steam)",
+           "l.lrgvideoshint": "Los vídeos en alta definición de Limited Run, de tu Tomba! Special Edition de Steam "
+                              "(con sus subtítulos).",
            "l.remasteredhint": "La banda sonora remasterizada de Limited Run, de tu Tomba! Special Edition de Steam "
                                "(assets/ost.pak), en lugar de la música original. Los vídeos conservan su sonido.",
            "l.autostart2": "Empezar partida automáticamente", "l.sublabels": "Rótulos del menú Select (juego en español)",
@@ -954,6 +964,9 @@ i18n.add({
            "l.uilang": "Launcher language", "l.starting": "Starting the game...", "c.disc": "Disc", "c.saves": "Saves", "c.game": "Game language",
            "c.patch": "Text patch", "c.speed": "Speed", "c.quick": "Quick options", "l.skipintro": "Skip logos and intro",
            "l.remastered": "Remastered music (Steam)", "l.subtitles": "Subtitles in movies",
+           "l.lrgvideos": "HD movies (Steam)",
+           "l.lrgvideoshint": "Limited Run's high definition movies, from your Steam copy of Tomba! Special Edition "
+                              "(with their subtitles).",
            "l.remasteredhint": "Limited Run's remastered soundtrack, from your Steam copy of Tomba! Special Edition "
                                "(assets/ost.pak), instead of the original music. The movies keep their own sound.",
            "l.autostart2": "Start a new game automatically", "l.sublabels": "Select menu labels (game in Spanish)",
@@ -1561,6 +1574,9 @@ def build_command(s, civ_play=None):
         cmd += ["--music-pak", op]       # Limited Run's remastered songs (port2/shims/sound_remaster.inc)
     if s.get("texpack") and os.path.isdir(s["texpack"]) and s.get("renderer") != "soft" and s.get("experimental"):
         cmd += ["--texture-pack", s["texpack"]]
+    vd = steam_videos(s) if s.get("lrg_videos") else None
+    if vd:
+        cmd += ["--lrg-videos", vd]      # Limited Run's HD movies in place of the disc's (runtime/lrg_video.c)
     if s.get("subtitles"):
         cmd += ["--subtitles"]           # spoken movies (100 year old man) get subtitles (runtime/movie_subs.c)
     if s.get("fullscreen"):
@@ -2891,6 +2907,10 @@ class App(QMainWindow):
             # Limited Run's remastered songs (--music-pak), offered when a Steam copy of the game is found
             cb = self.check("remastered_music", tr("l.remastered"), False)
             cb.setToolTip(tr("l.remasteredhint") + "\n" + steam_ost_pak(self.s))
+            lay.addWidget(cb)
+        if steam_videos(self.s):
+            cb = self.check("lrg_videos", tr("l.lrgvideos"), False)
+            cb.setToolTip(tr("l.lrgvideoshint") + "\n" + steam_videos(self.s))
             lay.addWidget(cb)
         if has("lang"):
             # the Select sub-screen's labels (--subscreen-labels, Spanish only): item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..

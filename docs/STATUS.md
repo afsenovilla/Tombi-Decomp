@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Limited Run's HD movies (the user, 2026-12-11).** `--lrg-videos <Steam game>\assets\videos` shows Tomba!
+  Special Edition's 1080p movies in place of the disc's picture (libtheora; the game keeps the disc's stream, timing
+  and sound), black bands above and below, and "Kuma Pigs" drawn again as "Koma Pigs" at run time in the English
+  100 year old man movie. Steam hook: always; PC launcher: quick option when a Steam install is found. docs/PORT.md
+  "Limited Run's HD movies". Tested: i386 GL window (xvfb), English 100 year old man movie. Not tested: the other
+  movies in the game, Windows, real Steam, Android (no Steam files there; the flag works, no launcher option).
 - **Movie subtitles (the user, 2026-12-11).** `--subtitles` draws subtitles over the 100 year old man's movie (the
   only spoken one) in Limited Run's font, Luckiest Guy (embedded, Apache 2.0), cues written from each PAL language's
   voice track and USA (English cues), with the game's names (Koma Pigs: Limited Run's burnt-in English says "Kuma").

@@ -157,7 +157,7 @@ the paths. When the menu opens `t_start_<lang>.stt`, it:
 2. hides Limited Run's window and pauses its SDL audio;
 3. starts `TombiPort/tombi-pc-usa.exe` on `assets/data/t_data_u.car` (u) or `TombiPort/tombi-pc-rev0.exe` on
    `t_data_e.car` with `--lang` 1 / 2 / 3 / 5 / 6 (fr / de / it / es / po): `--window --fullscreen --renderer gl
-   --skip-intro --internal-res N --aspect auto|4:3 [--prompts S] [--no-gfx-es] [--subtitles] [--text-patch
+   --skip-intro --internal-res N --aspect auto|4:3 [--prompts S] [--no-gfx-es] [--lrg-videos DIR] [--subtitles] [--text-patch
    patches/es_mejorada.tombipatch.json]` (Rev 0 loads `es_mejorada_rev0.tpatch` beside it), `--save-dir
    <Saved Games>\Limited Run Games\Tomba\TombiPort\{usa,rev0}` (see "Saves and Steam Cloud" below) `--cache-dir
    TombiPort/saves/{usa,rev0}`, `--music-pak assets\ost.pak` when Limited Run's own music switch is on "Remastered"

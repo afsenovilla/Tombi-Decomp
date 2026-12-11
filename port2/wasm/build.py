@@ -44,7 +44,12 @@ GAME = WCC + ["-ftrivial-auto-var-init=zero", "-fno-builtin", "-DSKIP_ASM", "-D_
 CHDR = os.path.join(P2, "third_party", "libchdr")        # .chd disc images, as in the CMake builds
 RT = WCC + ["-include", os.path.join(HERE, "wasm_compat.h"), "-I" + os.path.join(P2, "include"), "-I" + GEN,
             "-I" + os.path.join(GEN, "version"),       # port_version.h (gen2.py: the version's layout, as the CMake build)
-            "-I" + os.path.join(CHDR, "include"), "-DPORT_HAVE_CHD"]
+            "-I" + os.path.join(CHDR, "include"), "-DPORT_HAVE_CHD",
+            "-I" + os.path.join(P2, "third_party", "ogg", "include"), "-I" + os.path.join(P2, "third_party", "theora", "include")]
+# libtheora + libogg, the decoder only (--lrg-videos, runtime/lrg_video.c), as in the CMake builds
+THEORA = [os.path.join(P2, "third_party", "ogg", "src", f + ".c") for f in ("framing", "bitwise")] + \
+         [os.path.join(P2, "third_party", "theora", "lib", f + ".c") for f in
+          ("bitpack", "decinfo", "decode", "dequant", "fragment", "huffdec", "idct", "info", "internal", "quant", "state")]
 
 def compile_all(jobs):
     def run(j):
@@ -79,6 +84,9 @@ if want("compile"):
     for s in rt: jobs.append((s, os.path.join(OBJ, "rt", os.path.basename(s)) + ".bc", RT))
     for s in (os.path.join(CHDR, "unity.c"), os.path.join(CHDR, "src", "libchdr_codec_avhuff.c")):
         jobs.append((s, os.path.join(OBJ, "chd", os.path.basename(s)) + ".bc", WCC + ["-DZSTD_DISABLE_ASM", "-I" + os.path.join(CHDR, "include")]))
+    for s in THEORA:
+        jobs.append((s, os.path.join(OBJ, "theora", os.path.basename(s)) + ".bc",
+                     WCC + ["-I" + os.path.join(P2, "third_party", "ogg", "include"), "-I" + os.path.join(P2, "third_party", "theora", "include")]))
     compile_all(jobs)
     with open(os.path.join(OBJ, "objects.txt"), "w") as f:
         for j in jobs: f.write(j[1] + "\n")

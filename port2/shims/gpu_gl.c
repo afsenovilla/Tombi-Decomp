@@ -1004,6 +1004,10 @@ static int gl_present_rgb(const gpu_u8 *rgb, int w, int h) {
             p_glBindTexture(GL_TEXTURE_2D, frame_tex);
         p_glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
         if (w != frame_w || h != frame_h) {
+            /* (an HD frame, --lrg-videos: smoothed when scaled; the disc's 320 wide: sharp pixels) */
+            GLint f = w > 640 ? GL_LINEAR : GL_NEAREST;
+            p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, f);
+            p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, f);
             p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, rgb);
             frame_w = w;
             frame_h = h;

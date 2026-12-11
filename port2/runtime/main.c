@@ -460,7 +460,7 @@ static int usage(const char *argv0) {
                 "[--fullscreen] [--keys up=Up,cross=X,...] [--pad-map r1=rightshoulder,l2=lefttrigger,...]]\n"
                 "       [--renderer gl|soft] [--internal-res 1..4] [--fps N|auto|unlimited] "
                 "[--dump-presents DIR[:FROM:TO]] [--realtime] [--hz 50|60] [--picture ntsc|pal] [--show-fps [1|2]] "
-                "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--movie-audio NAME=FILE.wav]... [--music-pak ost.pak] [--subtitles] [--subscreen-labels "
+                "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--movie-audio NAME=FILE.wav]... [--music-pak ost.pak] [--subtitles] [--lrg-videos DIR] [--subscreen-labels "
                 "item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..] "
                 "[--text-patch FILE.tpatch|.tombipatch.json]... [--no-translation-file] [--patch-dir DIR] "
                 "[--title-bg FILE] [--early-title PREPRE8_DIR] [--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR]\n"
@@ -2095,7 +2095,10 @@ int main(int argc, char **argv) {
             port_test_item_add(argv[++i]);
         } else if (!strcmp(a, "--title") && v)
             port_title_add(argv[++i]);
-        else if (!strcmp(a, "--movie") && v) {
+        else if (!strcmp(a, "--lrg-videos") && v) {   /* Limited Run's HD movies (Steam assets/videos), lrg_video.c */
+            extern const char *port_lrg_videos;
+            port_lrg_videos = argv[++i];
+        } else if (!strcmp(a, "--movie") && v) {
             extern void port_movie_add(const char *);
             port_movie_add(argv[++i]);
         } else if (!strcmp(a, "--save-dir") && v)

@@ -94,6 +94,8 @@ static int sub_frame;                       /* the stream's frame the game took 
 
 /* CdRead2: the stream starting at lba; skipped: the movie is not shown */
 void port_subs_stream(int lba, int skipped) {
+    extern void port_lrgv_stream(int, int);
+    port_lrgv_stream(lba, skipped);           /* (--lrg-videos, lrg_video.c) */
     sub_movie = -1;
     sub_frame = 0;
     if (!port_subtitles || skipped) return;
@@ -110,8 +112,16 @@ void port_subs_stream(int lba, int skipped) {
         }
     }
 }
-void port_subs_frame(int frame) { sub_frame = frame; }
-void port_subs_stream_end(void) { sub_movie = -1; }
+void port_subs_frame(int frame) {
+    extern void port_lrgv_frame(int);
+    port_lrgv_frame(frame);
+    sub_frame = frame;
+}
+void port_subs_stream_end(void) {
+    extern void port_lrgv_end(void);
+    port_lrgv_end();
+    sub_movie = -1;
+}
 
 /* ---- the text, rasterized */
 static stbtt_fontinfo font;
@@ -280,7 +290,8 @@ static int render(const char *text, int px) {
 const unsigned char *port_subs_overlay(int pic_w, int pic_h, int *w, int *h, int *changed) {
     (void)pic_w;
     *changed = 0;
-    if (sub_movie < 0 || sub_frame <= 0 || pic_h <= 0) {
+    extern int port_lrgv_active(void);
+    if (sub_movie < 0 || sub_frame <= 0 || pic_h <= 0 || port_lrgv_active()) {   /* (Limited Run's has its own) */
         shown = 0;
         return 0;
     }
@@ -308,3 +319,116 @@ const unsigned char *port_subs_overlay(int pic_w, int pic_h, int *w, int *h, int
 }
 /* the gap between the subtitles' box and the bottom of the picture */
 int port_subs_margin(int pic_h) { return pic_h / 40; }
+
+/* lrg_video.c: a line drawn into an RGB24 picture (W x H) as Limited Run's burnt-in subtitles are: white letters, a
+   black outline (em / 16), a hard black shadow drawn out to (em / 7, em / 7) below right; centred on cx, the letters'
+   top at row top.  em: the font size in pixels (the em square).  0 = not drawn. */
+int port_subs_draw_lrg_line(unsigned char *rgb, int W, int H, const char *text, float em, int cx, int top) {
+    if (font_ok < 0) font_ok = stbtt_InitFont(&font, font_luckiest_guy, stbtt_GetFontOffsetForIndex(font_luckiest_guy, 0));
+    if (!font_ok) return 0;
+    float sc = stbtt_ScaleForMappingEmToPixels(&font, em);
+    int ol = (int)(em / 16 + 0.5f), ex = (int)(em / 7 + 0.5f);
+    /* the ink box: x from the pen at 0, y from the baseline */
+    int ix0 = 1 << 30, ix1 = -(1 << 30), iy0 = 1 << 30, iy1 = -(1 << 30);
+    float x = 0;
+    int prev = 0;
+    for (const char *s = text; *s;) {
+        int c = utf8_next(&s), adv, lsb, x0, y0, x1, y1;
+        if (prev) x += sc * stbtt_GetCodepointKernAdvance(&font, prev, c);
+        stbtt_GetCodepointHMetrics(&font, c, &adv, &lsb);
+        stbtt_GetCodepointBitmapBoxSubpixel(&font, c, sc, sc, x - (float)sub_floor(x), 0, &x0, &y0, &x1, &y1);
+        if (x1 > x0 && y1 > y0) {
+            int ox = (int)sub_floor(x);
+            if (ox + x0 < ix0) ix0 = ox + x0;
+            if (ox + x1 > ix1) ix1 = ox + x1;
+            if (y0 < iy0) iy0 = y0;
+            if (y1 > iy1) iy1 = y1;
+        }
+        x += sc * adv;
+        prev = c;
+    }
+    if (ix1 <= ix0) return 0;
+    int pad = ol + ex + 2, w = ix1 - ix0 + 2 * pad, h = iy1 - iy0 + 2 * pad;
+    int X0 = cx - (ix1 - ix0) / 2 - pad, Y0 = top - pad;     /* the box's place in the picture */
+    unsigned char *cov = calloc((size_t)w * h, 1), *out = calloc((size_t)w * h, 1), *shd = calloc((size_t)w * h, 1);
+    if (!cov || !out || !shd) {
+        free(cov);
+        free(out);
+        free(shd);
+        return 0;
+    }
+    x = 0;
+    prev = 0;
+    for (const char *s = text; *s;) {
+        int c = utf8_next(&s), adv, lsb, x0, y0, x1, y1;
+        if (prev) x += sc * stbtt_GetCodepointKernAdvance(&font, prev, c);
+        stbtt_GetCodepointHMetrics(&font, c, &adv, &lsb);
+        float fx = x - (float)sub_floor(x);
+        stbtt_GetCodepointBitmapBoxSubpixel(&font, c, sc, sc, fx, 0, &x0, &y0, &x1, &y1);
+        int gw = x1 - x0, gh = y1 - y0;
+        if (gw > 0 && gh > 0) {
+            unsigned char *g = malloc((size_t)gw * gh);
+            if (g) {
+                stbtt_MakeCodepointBitmapSubpixel(&font, g, gw, gh, gw, sc, sc, fx, 0, c);
+                int ox = (int)sub_floor(x) + x0 - ix0 + pad, oy = y0 - iy0 + pad;
+                for (int yy = 0; yy < gh; yy++)
+                    for (int xx = 0; xx < gw; xx++) {
+                        int X = ox + xx, Y = oy + yy;
+                        if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+                        int v = cov[Y * w + X] + g[yy * gw + xx];
+                        cov[Y * w + X] = v > 255 ? 255 : (unsigned char)v;
+                    }
+                free(g);
+            }
+        }
+        x += sc * adv;
+        prev = c;
+    }
+    /* the outline: the coverage spread over a disc of radius ol (soft by a pixel) */
+    float r = ol + 0.5f;
+    for (int y = 0; y < h; y++)
+        for (int xx = 0; xx < w; xx++) {
+            int best = 0;
+            for (int dy = -ol - 1; dy <= ol + 1 && best < 255; dy++) {
+                int Y = y + dy;
+                if (Y < 0 || Y >= h) continue;
+                for (int dx = -ol - 1; dx <= ol + 1; dx++) {
+                    int X = xx + dx;
+                    if (X < 0 || X >= w) continue;
+                    int v = cov[Y * w + X];
+                    if (!v) continue;
+                    float d = (float)sub_sqrt((double)(dx * dx + dy * dy)) - r;
+                    if (d >= 1) continue;
+                    if (d > 0) v = (int)(v * (1 - d));
+                    if (v > best) best = v;
+                }
+            }
+            out[y * w + xx] = (unsigned char)best;
+        }
+    /* the shadow: the outline drawn out diagonally, 1..ex pixels */
+    for (int y = 0; y < h; y++)
+        for (int xx = 0; xx < w; xx++) {
+            int best = 0;
+            for (int k = 1; k <= ex && best < 255; k++)
+                if (y >= k && xx >= k && out[(y - k) * w + xx - k] > best) best = out[(y - k) * w + xx - k];
+            shd[y * w + xx] = (unsigned char)best;
+        }
+    for (int y = 0; y < h; y++) {
+        int Y = Y0 + y;
+        if (Y < 0 || Y >= H) continue;
+        for (int xx = 0; xx < w; xx++) {
+            int X = X0 + xx;
+            if (X < 0 || X >= W) continue;
+            int a = out[y * w + xx] > shd[y * w + xx] ? out[y * w + xx] : shd[y * w + xx], t = cov[y * w + xx];
+            unsigned char *p = rgb + ((size_t)Y * W + X) * 3;
+            for (int c = 0; c < 3; c++) {
+                int v = p[c] * (255 - a) / 255;              /* black outline and shadow */
+                p[c] = (unsigned char)(v + (255 - v) * t / 255);   /* white letters */
+            }
+        }
+    }
+    free(cov);
+    free(out);
+    free(shd);
+    return 1;
+}
