@@ -93,8 +93,9 @@ static void logmsg(const char *fmt, ...) {
 static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES; }
 
 /* ---- the patcher's options: TombiPort\steam_hook.ini, key=value lines ---- */
-static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto";
-static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_subs = 1;
+static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto",
+            opt_videos[16] = "hd";
+static int opt_res = 4, opt_spanish = 1, opt_gfx = 1;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
     char line[128], k[32], v[32];
@@ -110,7 +111,8 @@ static void read_ini(void) {
         else if (!strcmp(k, "internal_res")) opt_res = atoi(v);
         else if (!strcmp(k, "spanish")) opt_spanish = atoi(v);
         else if (!strcmp(k, "gfx")) opt_gfx = atoi(v);
-        else if (!strcmp(k, "subtitles")) opt_subs = atoi(v);
+        else if (!strcmp(k, "videos")) snprintf(opt_videos, sizeof opt_videos, "%s", v);
+        else if (!strcmp(k, "subtitles") && !atoi(v)) snprintf(opt_videos, sizeof opt_videos, "disc");   /* older patchers */
     }
     fclose(f);
 }
@@ -418,11 +420,12 @@ static int run_port(const char *code) {
     if (clean(opt_prompts) && strcmp(opt_prompts, "auto")) n += _snwprintf(cmd + n, 8191 - n, L" --prompts %hs", opt_prompts);
     if (lang >= 0) n += _snwprintf(cmd + n, 8191 - n, L" --lang %d", lang);
     if (lang > 0 && !opt_gfx) n += _snwprintf(cmd + n, 8191 - n, L" --no-gfx-es");
-    /* Limited Run's HD movies (runtime/lrg_video.c; their subtitles are burnt in, "Kuma" mended at run time); our own
-       subtitles for the movies they leave to the disc (the 100 year old man in Dutch, Swedish, Danish) */
+    /* the patcher's movies option: hd = Limited Run's HD movies (runtime/lrg_video.c; their subtitles are burnt in,
+       "Kuma" mended at run time) and our own subtitles for the movies they leave to the disc (the 100 year old man in
+       Dutch, Swedish, Danish); subs = the disc's movies with our subtitles; disc = the disc's movies as they are */
     _snwprintf(p, MAX_PATH, L"%ls\\assets\\videos\\tomba_intro.ogv", base);
-    if (exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --lrg-videos \"%ls\\assets\\videos\"", base);
-    if (opt_subs) n += _snwprintf(cmd + n, 8191 - n, L" --subtitles");
+    if (!strcmp(opt_videos, "hd") && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --lrg-videos \"%ls\\assets\\videos\"", base);
+    if (strcmp(opt_videos, "disc")) n += _snwprintf(cmd + n, 8191 - n, L" --subtitles");
     _snwprintf(p, MAX_PATH, L"%ls\\patches\\es_mejorada.tombipatch.json", port_dir);
     if (lang == 5 && opt_spanish && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --text-patch \"%ls\"", p);
     /* Limited Run's music switch on "Remastered": its soundtrack, read by the port (shims/sound_remaster.inc) */

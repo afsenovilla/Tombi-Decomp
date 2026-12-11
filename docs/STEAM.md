@@ -184,7 +184,7 @@ binary leave Limited Run's emulator running. `TombiPort/steam_hook.log` lists ev
 
 **The patcher** (`tools/steam_patcher.py`, CI artifact `tomba-steam-patcher`, English only): finds the install
 (Steam registry + libraryfolders.vdf), copies the payload's `TombiPort/` (game binaries + SDL2.dll, the improved
-Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, spanish, gfx, subtitles, prompts),
+Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, spanish, gfx, videos hd|subs|disc, prompts),
 then `version.dll` last. It refuses a `version.dll` that is not its own (another mod). Restore deletes its
 `version.dll` (TombiPort/ only when asked: it holds the port's memory cards). Steam's file check leaves extra files
 alone, so a patch survives it. The port's saves are not in `TombiPort/` but in Steam Cloud's folder (above). Window (user's choices, 2026-12-10): "Redrawn graphics" shows the five languages as flags drawn
