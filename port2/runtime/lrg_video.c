@@ -383,7 +383,11 @@ const unsigned char *port_lrgv_present(const unsigned char *rgb, int w, int h, i
             k = decoded;                        /* (the file is shorter: its last frame stays) */
         }
     }
-    int pw = LRG_X1 - LRG_X0, nw = (int)((long)pw * w / 320), nh = (int)((long)h * LRG_H / 224);
+    /* the frame is shown 4:3 (sdl.c port_window_fit): nh * 4 / 3 wide keeps LRG's picture (1558 x 1080, the 224
+       lines in 240 of a 4:3 NTSC screen) in its own shape, with bands at its sides; the disc frame's width scaled
+       (PAL: 224 of 256 lines) stretched it 5.5 % wider than LRG shows it */
+    int pw = LRG_X1 - LRG_X0, nh = (int)((long)h * LRG_H / 224), nw = (nh * 4 / 3 + 1) & ~1;
+    if (nw < pw) nw = pw;
     if (!hd || hd_w != nw || hd_h != nh || hd_src_w != w || hd_src_h != h) {
         free(hd);
         hd = malloc((size_t)nw * nh * 3);

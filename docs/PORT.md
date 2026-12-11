@@ -2003,8 +2003,9 @@ shows those in place of the disc's picture; the game still plays the disc's stre
 the end of each movie are unchanged.
 
 - `gpu.c` `present_window`: while one plays (`port_lrgv_active`), the display area is read out (`port_gpu_frame`)
-  and `port_lrgv_present` gives a substitute RGB frame 1080/224 times the size (1558x1234 PAL): the HD picture on the
-  movie's 224 rows, black above and below (no leftover of the last game frame there), shown by the backend's
+  and `port_lrgv_present` gives a substitute RGB frame 1080/224 times as high and 4:3 (1646x1234 PAL): the HD picture
+  (1558x1080) centred in its own shape, as Limited Run shows it (the disc's 224 lines in 240 of a 4:3 NTSC screen;
+  scaling the PAL frame's width instead made it 5.5 % too wide), black round it, shown by the backend's
   `present_rgb` (GL: linear filtering for such a frame).
 - The HD frame shown is the one at the movie's time: the disc frame the game took last (`StGetNext`, 15 per second,
   tracked by `movie_subs.c`) plus the vblanks since; the decoder only goes forward.
