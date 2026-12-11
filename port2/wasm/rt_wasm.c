@@ -68,6 +68,13 @@ EXPORT(port_wasm_panel_canvas_out) void port_wasm_panel_canvas_out(int on) { por
 extern const unsigned char *port_fps_overlay(int img_h, int *w, int *h, int *changed);
 /* out[0..2] = w, h, changed; returns the RGBA8 pixels (linear address) or 0 */
 EXPORT(port_wasm_fps_overlay) const unsigned char *port_wasm_fps_overlay(int img_h, int *out) { return port_fps_overlay(img_h, &out[0], &out[1], &out[2]); }
+extern const unsigned char *port_subs_overlay(int img_w, int img_h, int *w, int *h, int *changed);
+extern int port_subs_margin(int img_h);
+/* the movie subtitles (runtime/movie_subs.c): the same, out[3] = the margin under them */
+EXPORT(port_wasm_subs_overlay) const unsigned char *port_wasm_subs_overlay(int img_w, int img_h, int *out) {
+    out[3] = port_subs_margin(img_h);
+    return port_subs_overlay(img_w, img_h, &out[0], &out[1], &out[2]);
+}
 
 /* the host passes its working directory as PWD (port2/wasm/host.c): relative paths as on the PC build */
 #include <stdlib.h>

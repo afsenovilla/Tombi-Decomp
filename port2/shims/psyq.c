@@ -2096,6 +2096,8 @@ static int cd_named_range(const char *path, int *lba, int *sectors) {
     *sectors = (sz + 2047) / 2048;
     return 1;
 }
+/* the same for the rest of the port (runtime/movie_subs.c) */
+int port_cd_file_range(const char *path, int *lba, int *sectors) { return cd_named_range(path, lba, sectors); }
 static unsigned wav_u32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
 /* IMA ADPCM (WAV format 0x11, 4 bits a sample: a quarter of the PCM's size, the quality of the disc's own XA audio):
    every block starts with a 4-byte header per channel (the first sample, the step index), then 4 bytes per channel
@@ -2413,6 +2415,10 @@ int CdRead2(int mode) {
         st_repl_num = (long long)((cd_pos - mov_audio[st_repl].lba) / 8) * 2016 * mov_audio[st_repl].rate;
         st_repl_pos = (int)(st_repl_num / 37800);
     }
+    {
+        extern void port_subs_stream(int, int);
+        port_subs_stream(cd_pos, st_skipped());
+    }
     if (port_verbose)
         port_printf("[port] st: stream started at lba %d, mode %03x, ring %d sectors (frame %d)%s\n", st_lba, mode,
                     st_ring_n, port_frame, st_skipped() ? ", skipped (--skip-movies/--skip-intro)" : "");
@@ -2422,6 +2428,10 @@ int CdRead2(int mode) {
    was fed slowly (few vblanks per frame handed out) or not taken (ring full): 150 sectors per second is ~3.3 vblanks
    per frame of these 15 fps files, 1.7 of the 30 fps ones */
 void port_st_stop(void) {
+    {
+        extern void port_subs_stream_end(void);
+        port_subs_stream_end();
+    }
     if (st_active)
         port_printf("[port] st: stream stopped at frame %d: %d frames handed out in %d vblanks (%d sectors read, ring "
                     "full on %d vblanks, mode %02x, %d/s)\n", port_frame, st_handed, port_frame - st_start_vblank,
@@ -2497,6 +2507,10 @@ int StGetNext(void **a, void **b) {
             st_last.h = st_ring[st_rd].height;
             st_last.bytes = st_ring[st_rd].nSectors * ST_SLOT;
             st_handed++;
+            {
+                extern void port_subs_frame(int);
+                port_subs_frame((int)st_ring[st_rd].frameCount);
+            }
             if ((int)st_ring[st_rd].frameSize > 0 && (int)st_ring[st_rd].frameSize < st_last.bytes)
                 st_last.bytes = st_ring[st_rd].frameSize;
             return 0;

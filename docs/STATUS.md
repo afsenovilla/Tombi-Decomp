@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Movie subtitles (the user, 2026-12-11).** `--subtitles` draws subtitles over the 100 year old man's movie (the
+  only spoken one) in Limited Run's font, Luckiest Guy (embedded, Apache 2.0), cues written from each PAL language's
+  voice track and USA (English cues), with the game's names (Koma Pigs: Limited Run's burnt-in English says "Kuma").
+  docs/PORT.md "Movie subtitles". Options: PC launcher quick option and Android toggle (off by default), Steam patcher
+  checkbox (on by default, ini `subtitles=`). Tested: i386 soft + GL windows (xvfb) PAL English, wasm2c headless.
+  Not tested: Windows, Android device, real Steam, other languages on a real run (rendered in a harness only).
 - **Remastered music from Steam (the user, 2026-12-10).** `--music-pak <Steam game>\assets\ost.pak` plays Limited
   Run's remastered songs in place of the game's 36 music sequences (`port2/shims/sound_remaster.inc`, table by
   `tools/remaster_music.py`; docs/PORT.md "Remastered music", docs/STEAM.md section 7). On Steam it follows Limited Run's own

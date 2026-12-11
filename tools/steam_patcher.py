@@ -23,7 +23,7 @@ What it adds to the game folder (steamapps/common/Tomba!); no file of the game i
 
     steam_patcher.py                     the window
     steam_patcher.py --status [DIR]      the found install(s) and their state, no change
-    steam_patcher.py --patch DIR [--options wide,spanish,gfx,res=4,prompts=xbox]   patch (no window)
+    steam_patcher.py --patch DIR [--options wide,spanish,gfx,subs,res=4,prompts=xbox]   patch (no window)
     steam_patcher.py --restore DIR [--remove-port]
     steam_patcher.py --pregen DIR        make the widescreen pictures again (no other change)
     --no-pregen                          with --patch: patch only
@@ -76,6 +76,9 @@ TEXT = {   # English only (the user, 2026-12-09)
     "o.gfx": "Redrawn graphics",
     "o.gfx.tip": "The game's own graphics with words (NOW LOADING, LOAD / SAVE, TRY AGAIN…) redrawn in French, German, "
                  "Italian, Dutch, Spanish, Portuguese, Swedish and Danish; English has them already.",
+    "o.subs": "Subtitles in the movies",
+    "o.subs.tip": "The 100 year old man's movie with subtitles in the game's language, drawn by the port over the "
+                  "picture in Limited Run's font (Koma Pigs, as in the game).",
     "o.res": "Internal resolution:",
     "o.prompts": "Button icons in the texts:",
     "p.auto": "Auto (from the controller)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
@@ -437,25 +440,26 @@ def _ini(d):
 
 
 def get_options(d):
-    """{'wide', 'spanish', 'gfx', 'res', 'prompts', 'lang'}: the ini's, or the defaults before the first patch."""
+    """{'wide', 'spanish', 'gfx', 'subs', 'res', 'prompts', 'lang'}: the ini's, or the defaults before the first patch."""
     s = _ini(d)
     res = s.get("internal_res", "4")
     return {"wide": s.get("aspect", "auto") != "4:3",
             "spanish": s.get("spanish", "1") != "0",
             "gfx": s.get("gfx", "1") != "0",
+            "subs": s.get("subtitles", "1") != "0",
             "res": int(res) if res in ("1", "2", "3", "4") else 4,
             "prompts": s.get("prompts") if s.get("prompts") in PROMPTS else "auto",
             "lang": s.get("language") if s.get("language") in LANG_CODES else "auto"}
 
 
-def set_options(d, wide=True, spanish=True, gfx=True, res=4, prompts=None, lang=None):
+def set_options(d, wide=True, spanish=True, gfx=True, subs=True, res=4, prompts=None, lang=None):
     """lang None: the language Limited Run's menu last wrote stays."""
     if lang is None:
         lang = get_options(d)["lang"]
     path = os.path.join(d, PORT_DIR, INI)
     text = ("# written by the Steam patcher (tools/steam_patcher.py), read by version.dll (port2/steam/lrg_hook.c)\n"
-            "mode=port\naspect=%s\ninternal_res=%d\nspanish=%d\ngfx=%d\nprompts=%s\nlanguage=%s\n"
-            % ("auto" if wide else "4:3", res if res in (1, 2, 3, 4) else 4, bool(spanish), bool(gfx),
+            "mode=port\naspect=%s\ninternal_res=%d\nspanish=%d\ngfx=%d\nsubtitles=%d\nprompts=%s\nlanguage=%s\n"
+            % ("auto" if wide else "4:3", res if res in (1, 2, 3, 4) else 4, bool(spanish), bool(gfx), bool(subs),
                prompts if prompts in PROMPTS else "auto", lang if lang in LANG_CODES else "auto"))
     try:
         with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:
@@ -604,6 +608,8 @@ def gui(start_dir=None, pregen_now=False):
     v.addSpacing(4)
     v.addWidget(ot)
     cw, ces, cgfx = QCheckBox(tr("o.wide")), QCheckBox(tr("o.es")), QCheckBox(tr("o.gfx"))
+    csubs = QCheckBox(tr("o.subs"))
+    csubs.setToolTip(tr("o.subs.tip"))
     for c in (cw, ces):
         v.addWidget(c)
     grow = QHBoxLayout()           # the redrawn graphics: the languages as flags
@@ -617,6 +623,7 @@ def gui(start_dir=None, pregen_now=False):
         grow.addWidget(fl)
     grow.addStretch(1)
     v.addLayout(grow)
+    v.addWidget(csubs)
     rrow = QHBoxLayout()
     rrow.addWidget(QLabel(tr("o.res")))
     cres = QComboBox()
@@ -665,10 +672,11 @@ def gui(start_dir=None, pregen_now=False):
             cw.setChecked(o["wide"])
             ces.setChecked(o["spanish"])
             cgfx.setChecked(o["gfx"])
+            csubs.setChecked(o["subs"])
             cres.setCurrentIndex(max(cres.findData(o["res"]), 0))
             i = cprompt.findData(o["prompts"])
             cprompt.setCurrentIndex(max(i, 0))
-        for c in (cw, ces, cgfx, cres, cprompt):
+        for c in (cw, ces, cgfx, csubs, cres, cprompt):
             c.setEnabled(ok)
 
     def pick():
@@ -737,14 +745,14 @@ def gui(start_dir=None, pregen_now=False):
         try:
             if action == "patch":
                 patch(d, options={"wide": cw.isChecked(), "spanish": ces.isChecked(), "gfx": cgfx.isChecked(),
-                                  "res": cres.currentData(), "prompts": cprompt.currentData()})
+                                  "subs": csubs.isChecked(), "res": cres.currentData(), "prompts": cprompt.currentData()})
             else:
                 restore(d)
         except PatchError as e:
             if str(e) == tr("err.perm") and os.name == "nt" and not is_admin():
                 args = ["--" + action, d]
                 if action == "patch":
-                    args += ["--options", ",".join([k for k, c in (("wide", cw), ("spanish", ces), ("gfx", cgfx))
+                    args += ["--options", ",".join([k for k, c in (("wide", cw), ("spanish", ces), ("gfx", cgfx), ("subs", csubs))
                                                     if c.isChecked()] + ["res=%d" % cres.currentData(),
                                                                          "prompts=" + cprompt.currentData()])]
                 if relaunch_elevated(args + ["--then-window"]):
@@ -783,10 +791,10 @@ def main(argv=None):
         payload = a[i + 1]
         del a[i:i + 2]
     options = None
-    if "--options" in a:                  # --options wide,spanish,gfx,res=4,prompts=xbox (the ones named on)
+    if "--options" in a:                  # --options wide,spanish,gfx,subs,res=4,prompts=xbox (the ones named on)
         i = a.index("--options")
         on = set(a[i + 1].split(",")) if i + 1 < len(a) else set()
-        options = {k: k in on for k in ("wide", "spanish", "gfx")}
+        options = {k: k in on for k in ("wide", "spanish", "gfx", "subs")}
         res = next((x[4:] for x in on if x.startswith("res=")), "4")
         options["res"] = int(res) if res in ("1", "2", "3", "4") else 4
         options["prompts"] = next((x[8:] for x in on if x.startswith("prompts=")), None)

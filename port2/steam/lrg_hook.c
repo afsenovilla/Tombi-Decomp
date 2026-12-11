@@ -94,7 +94,7 @@ static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FI
 
 /* ---- the patcher's options: TombiPort\steam_hook.ini, key=value lines ---- */
 static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto";
-static int opt_res = 4, opt_spanish = 1, opt_gfx = 1;
+static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_subs = 1;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
     char line[128], k[32], v[32];
@@ -110,6 +110,7 @@ static void read_ini(void) {
         else if (!strcmp(k, "internal_res")) opt_res = atoi(v);
         else if (!strcmp(k, "spanish")) opt_spanish = atoi(v);
         else if (!strcmp(k, "gfx")) opt_gfx = atoi(v);
+        else if (!strcmp(k, "subtitles")) opt_subs = atoi(v);
     }
     fclose(f);
 }
@@ -417,6 +418,8 @@ static int run_port(const char *code) {
     if (clean(opt_prompts) && strcmp(opt_prompts, "auto")) n += _snwprintf(cmd + n, 8191 - n, L" --prompts %hs", opt_prompts);
     if (lang >= 0) n += _snwprintf(cmd + n, 8191 - n, L" --lang %d", lang);
     if (lang > 0 && !opt_gfx) n += _snwprintf(cmd + n, 8191 - n, L" --no-gfx-es");
+    /* subtitles over the spoken movie (runtime/movie_subs.c): Limited Run's videos always have them burnt in */
+    if (opt_subs) n += _snwprintf(cmd + n, 8191 - n, L" --subtitles");
     _snwprintf(p, MAX_PATH, L"%ls\\patches\\es_mejorada.tombipatch.json", port_dir);
     if (lang == 5 && opt_spanish && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --text-patch \"%ls\"", p);
     /* Limited Run's music switch on "Remastered": its soundtrack, read by the port (shims/sound_remaster.inc) */

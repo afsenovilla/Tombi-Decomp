@@ -745,6 +745,7 @@ public class LauncherActivity extends Activity {
         a.add("--prompts"); a.add(PROMPTS[promptIdx()]);
         if ("custom".equals(PROMPTS[promptIdx()])) { a.add("--prompt-colors"); a.add(pcArg()); }
         if (flag("skipintro", false)) a.add("--skip-intro");
+        if (flag("subtitles", false)) a.add("--subtitles");
         if (flag("hz60", false)) { a.add("--hz"); a.add("60"); }
         if (fpsIdx() > 0) { a.add("--fps"); a.add(FPS[fpsIdx()]); }
         if (flag("showfps", false)) a.add("--show-fps");
@@ -796,6 +797,7 @@ public class LauncherActivity extends Activity {
             }
         }
         if (flag("skipintro", false)) a.add("--skip-intro");
+        if (flag("subtitles", false)) a.add("--subtitles");
         if (fpsIdx() > 0) { a.add("--fps"); a.add(FPS[fpsIdx()]); }
         if (flag("showfps", false)) a.add("--show-fps");
         a.add("--fit");
@@ -1683,6 +1685,7 @@ public class LauncherActivity extends Activity {
                 }
                 items.add(aspectSeg());
                 items.add(toggle(R.string.opt_skipintro, "skipintro"));
+                items.add(toggle(R.string.opt_subtitles, "subtitles"));
             } else if (pg == PG_IMAGE) {
                 items.add(aspectSeg());
                 items.add(seg(R.string.opt_renderer, new String[]{getString(R.string.renderer_soft), getString(R.string.renderer_gl_short)}, flag("gl", false) ? 1 : 0,

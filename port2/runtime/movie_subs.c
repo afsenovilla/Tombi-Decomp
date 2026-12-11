@@ -1,0 +1,310 @@
+/* --subtitles (port only): subtitles under the 100 year old man's movie, the one movie of the game with a voice.
+ *
+ * Tomba! Special Edition (Limited Run Games) plays its own copy of that movie with the subtitles burnt into the
+ * picture, in Luckiest Guy, white letters with a black outline (and "Kuma Pigs" in English).  The port plays the
+ * disc's movie, so the subtitles here are separate: their own text (movie_subs_text.inc, one list per voice of the
+ * disc, the game's own names), the same font (port2/third_party/fonts/luckiest_guy.inc, Apache License 2.0), drawn at
+ * the window's resolution over the picture by the presenters (runtime/sdl.c for the software renderer, shims/gpu_gl.c
+ * for OpenGL / GL ES), as the --show-fps counter is.  Off unless --subtitles (the launchers' option).
+ *
+ * shims/psyq.c tells which movie a stream is (port_subs_stream at CdRead2, by the file the stream starts in) and
+ * which frame the game took last (port_subs_frame at StGetNext; 15 frames per second); port_st_stop ends it.
+ *
+ * port_subs_overlay(img_w, img_h, &w, &h, &changed) returns the line(s) to show as RGBA8 (w x h, top row first), sized
+ * for a picture img_h pixels high on screen, or NULL when nothing is shown; *changed when the pixels differ from the
+ * last call.  The presenter puts it centred at the bottom of the picture (port_subs_margin pixels above its edge). */
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* the few math functions the rasterizer needs, here: the 32-bit builds do not link libm (the game's sources declare
+   their own; an undefined one becomes a stub that returns 0, gen2.py) */
+static double sub_floor(double x) {
+    double i = (double)(long long)x;
+    return i > x ? i - 1 : i;
+}
+static double sub_ceil(double x) {
+    double i = (double)(long long)x;
+    return i < x ? i + 1 : i;
+}
+static double sub_fabs(double x) { return x < 0 ? -x : x; }
+static double sub_sqrt(double x) {
+    if (x <= 0) return 0;
+    double r = x > 1 ? x : 1;
+    for (int i = 0; i < 60; i++) {
+        double n = 0.5 * (r + x / r);
+        if (n == r) break;
+        r = n;
+    }
+    return r;
+}
+/* (only the signed distance field functions use these, and nothing here calls them) */
+static double sub_fmod(double x, double y) { return y ? x - y * (double)(long long)(x / y) : 0; }
+static double sub_cos(double x) {
+    x = sub_fmod(x, 6.283185307179586);
+    double t = 1, s = 1;
+    for (int i = 1; i < 12; i++) {
+        t *= -x * x / ((2 * i - 1) * (2 * i));
+        s += t;
+    }
+    return s;
+}
+static double sub_acos(double x) {   /* Newton on cos(y) = x */
+    double y = 1.5707963267948966 - x;
+    for (int i = 0; i < 30; i++) {
+        double sn = sub_sqrt(1 - sub_cos(y) * sub_cos(y));
+        if (sn < 1e-9) break;
+        y += (sub_cos(y) - x) / sn;
+    }
+    return y;
+}
+static double sub_pow(double b, double e) {   /* integer exponents (the cubic solver's 1/3 is not used here) */
+    double r = 1;
+    for (int i = 0; i < (int)e; i++) r *= b;
+    return r;
+}
+#define STBTT_ifloor(x) ((int)sub_floor(x))
+#define STBTT_iceil(x) ((int)sub_ceil(x))
+#define STBTT_sqrt(x) sub_sqrt(x)
+#define STBTT_pow(x, y) sub_pow(x, y)
+#define STBTT_fmod(x, y) sub_fmod(x, y)
+#define STBTT_cos(x) sub_cos(x)
+#define STBTT_acos(x) sub_acos(x)
+#define STBTT_fabs(x) sub_fabs(x)
+#define STB_TRUETYPE_IMPLEMENTATION
+#define STBTT_STATIC
+#include "../third_party/stb/stb_truetype.h"
+
+#include "../third_party/fonts/luckiest_guy.inc"
+
+extern void port_printf(const char *fmt, ...);
+extern int port_verbose;
+extern int port_cd_file_range(const char *path, int *lba, int *sectors);
+
+typedef struct {
+    float start, end;                       /* seconds from the movie's first frame */
+    const char *text;
+} SubCue;
+#include "movie_subs_text.inc"
+
+int port_subtitles;                         /* --subtitles: on */
+
+static int sub_movie = -1;                  /* index in SUB_MOVIES of the stream playing, -1: none */
+static int sub_frame;                       /* the stream's frame the game took last (1 = the first) */
+
+/* CdRead2: the stream starting at lba; skipped: the movie is not shown */
+void port_subs_stream(int lba, int skipped) {
+    sub_movie = -1;
+    sub_frame = 0;
+    if (!port_subtitles || skipped) return;
+    static int range[sizeof SUB_MOVIES / sizeof SUB_MOVIES[0]][3];   /* looked up, first sector, sectors */
+    for (int i = 0; i < (int)(sizeof SUB_MOVIES / sizeof SUB_MOVIES[0]); i++) {
+        if (!range[i][0]) {
+            range[i][0] = 1;
+            if (!port_cd_file_range(SUB_MOVIES[i].iso, &range[i][1], &range[i][2])) range[i][2] = 0;
+        }
+        if (range[i][2] && lba >= range[i][1] && lba < range[i][1] + range[i][2]) {
+            sub_movie = i;
+            if (port_verbose) port_printf("[port] subtitles: %s\n", SUB_MOVIES[i].iso);
+            return;
+        }
+    }
+}
+void port_subs_frame(int frame) { sub_frame = frame; }
+void port_subs_stream_end(void) { sub_movie = -1; }
+
+/* ---- the text, rasterized */
+static stbtt_fontinfo font;
+static int font_ok = -1;
+static unsigned char *img;                  /* RGBA */
+static int img_w, img_h, img_cap;
+static const char *shown;                   /* the cue in img (0: none) */
+static int shown_px;                        /* the picture height it was made for */
+
+static int utf8_next(const char **s) {
+    const unsigned char *p = (const unsigned char *)*s;
+    int c = *p++;
+    if (c >= 0xF0 && p[0] && p[1] && p[2]) {
+        c = (c & 7) << 18 | (p[0] & 63) << 12 | (p[1] & 63) << 6 | (p[2] & 63);
+        p += 3;
+    } else if (c >= 0xE0 && p[0] && p[1]) {
+        c = (c & 15) << 12 | (p[0] & 63) << 6 | (p[1] & 63);
+        p += 2;
+    } else if (c >= 0xC0 && p[0]) {
+        c = (c & 31) << 6 | (p[0] & 63);
+        p += 1;
+    }
+    *s = (const char *)p;
+    return c;
+}
+
+/* the width in pixels of a line (up to '\n' or the end) at scale sc */
+static float line_width(const char *s, float sc) {
+    float w = 0;
+    int prev = 0;
+    while (*s && *s != '\n') {
+        int c = utf8_next(&s), adv, lsb;
+        if (prev) w += sc * stbtt_GetCodepointKernAdvance(&font, prev, c);
+        stbtt_GetCodepointHMetrics(&font, c, &adv, &lsb);
+        w += sc * adv;
+        prev = c;
+    }
+    return w;
+}
+
+/* the cue at the picture height px: white letters, a black outline, a soft shadow below right */
+static int render(const char *text, int px) {
+    if (font_ok < 0) font_ok = stbtt_InitFont(&font, font_luckiest_guy, stbtt_GetFontOffsetForIndex(font_luckiest_guy, 0));
+    if (!font_ok) return 0;
+    /* as Limited Run's: a line 55 % of the picture's width at most, lines 1/19 of its height apart */
+    float size = px / 23.0f;
+    if (size < 9) size = 9;
+    float sc = stbtt_ScaleForPixelHeight(&font, size);
+    int asc, desc, gap;
+    stbtt_GetFontVMetrics(&font, &asc, &desc, &gap);
+    int line_h = (int)sub_ceil(size * 1.13f),
+        ol = (int)(size / 8.0f + 0.5f),               /* the outline's width */
+        sh = (int)(size / 14.0f + 0.5f);              /* the shadow's offset */
+    if (ol < 1) ol = 1;
+    if (sh < 1) sh = 1;
+    int nl = 1;
+    float maxw = 0;
+    for (const char *p = text; *p; p++) if (*p == '\n') nl++;
+    for (const char *p = text; p;) {
+        float w = line_width(p, sc);
+        if (w > maxw) maxw = w;
+        p = strchr(p, '\n');
+        if (p) p++;
+    }
+    int pad = ol + sh + 2,
+        w = (int)sub_ceil(maxw) + 2 * pad,
+        h = nl * line_h + (int)(size * 0.25f) + 2 * pad;
+    size_t need = (size_t)w * h;
+    unsigned char *cov = calloc(need, 1),            /* the letters' coverage */
+                  *out = calloc(need, 1);            /* the outline's (the coverage spread by ol) */
+    if (!cov || !out) {
+        free(cov);
+        free(out);
+        return 0;
+    }
+    int baseline0 = pad + (int)(asc * sc);
+    int li = 0;
+    for (const char *p = text; p; li++) {
+        float x = pad + (maxw - line_width(p, sc)) / 2;
+        int base = baseline0 + li * line_h, prev = 0;
+        const char *s = p;
+        while (*s && *s != '\n') {
+            int c = utf8_next(&s), adv, lsb, x0, y0, x1, y1;
+            if (prev) x += sc * stbtt_GetCodepointKernAdvance(&font, prev, c);
+            stbtt_GetCodepointHMetrics(&font, c, &adv, &lsb);
+            float fx = x - (float)sub_floor(x);
+            stbtt_GetCodepointBitmapBoxSubpixel(&font, c, sc, sc, fx, 0, &x0, &y0, &x1, &y1);
+            int gw = x1 - x0, gh = y1 - y0;
+            if (gw > 0 && gh > 0) {
+                unsigned char *g = malloc((size_t)gw * gh);
+                if (g) {
+                    stbtt_MakeCodepointBitmapSubpixel(&font, g, gw, gh, gw, sc, sc, fx, 0, c);
+                    int ox = (int)sub_floor(x) + x0, oy = base + y0;
+                    for (int yy = 0; yy < gh; yy++)
+                        for (int xx = 0; xx < gw; xx++) {
+                            int X = ox + xx, Y = oy + yy;
+                            if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+                            int v = cov[Y * w + X] + g[yy * gw + xx];
+                            cov[Y * w + X] = v > 255 ? 255 : (unsigned char)v;
+                        }
+                    free(g);
+                }
+            }
+            x += sc * adv;
+            prev = c;
+        }
+        p = strchr(p, '\n');
+        if (p) p++;
+    }
+    /* the outline: the largest coverage within a disc of radius ol (+ a pixel of soft edge) */
+    {
+        float r = ol + 0.5f;
+        int R = ol + 1;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                int best = 0;
+                for (int dy = -R; dy <= R && best < 255; dy++) {
+                    int Y = y + dy;
+                    if (Y < 0 || Y >= h) continue;
+                    for (int dx = -R; dx <= R; dx++) {
+                        int X = x + dx;
+                        if (X < 0 || X >= w) continue;
+                        int v = cov[Y * w + X];
+                        if (!v) continue;
+                        float d = (float)sub_sqrt((double)(dx * dx + dy * dy)) - r;   /* < 0 inside the disc */
+                        if (d >= 1) continue;
+                        if (d > 0) v = (int)(v * (1 - d));
+                        if (v > best) best = v;
+                    }
+                }
+                out[y * w + x] = (unsigned char)best;
+            }
+    }
+    if (need * 4 > (size_t)img_cap) {
+        unsigned char *n = realloc(img, need * 4);
+        if (!n) {
+            free(cov);
+            free(out);
+            return 0;
+        }
+        img = n;
+        img_cap = (int)(need * 4);
+    }
+    /* layers, back to front: the shadow (the outline moved by sh, black at half), the outline (black), the letters */
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            int a_sh = 0;
+            if (x >= sh && y >= sh) a_sh = out[(y - sh) * w + (x - sh)] / 2;
+            int a_ol = out[y * w + x], a_tx = cov[y * w + x];
+            /* outline over shadow (both black): alpha only */
+            int a = a_ol + a_sh * (255 - a_ol) / 255;
+            /* letters (white) over that */
+            int A = a_tx + a * (255 - a_tx) / 255;
+            int c = A ? a_tx * 255 / A : 0;                         /* white premultiplied by its share */
+            unsigned char *o = img + ((size_t)y * w + x) * 4;
+            o[0] = o[1] = o[2] = (unsigned char)c;
+            o[3] = (unsigned char)A;
+        }
+    free(cov);
+    free(out);
+    img_w = w;
+    img_h = h;
+    return 1;
+}
+
+const unsigned char *port_subs_overlay(int pic_w, int pic_h, int *w, int *h, int *changed) {
+    (void)pic_w;
+    *changed = 0;
+    if (sub_movie < 0 || sub_frame <= 0 || pic_h <= 0) {
+        shown = 0;
+        return 0;
+    }
+    float t = (sub_frame - 1) / 15.0f;
+    const char *cue = 0;
+    for (int i = 0; i < SUB_MOVIES[sub_movie].n; i++)
+        if (t >= SUB_MOVIES[sub_movie].cues[i].start && t < SUB_MOVIES[sub_movie].cues[i].end)
+            cue = SUB_MOVIES[sub_movie].cues[i].text;
+    if (!cue) {
+        shown = 0;
+        return 0;
+    }
+    if (cue != shown || pic_h != shown_px) {
+        if (!render(cue, pic_h)) {
+            shown = 0;
+            return 0;
+        }
+        shown = cue;
+        shown_px = pic_h;
+        *changed = 1;
+    }
+    *w = img_w;
+    *h = img_h;
+    return img;
+}
+/* the gap between the subtitles' box and the bottom of the picture */
+int port_subs_margin(int pic_h) { return pic_h / 40; }

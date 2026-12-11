@@ -756,27 +756,36 @@ void port_window_fit(int W, int H, int h, int *x, int *y, int *w, int *hh) {
     *y = (H - *hh) / 2;
 }
 
-/* --show-fps: the counter (runtime/fps_overlay.c) over the top-left corner of the picture, at window resolution */
-static void fps_overlay_soft(int ix, int iy, int ih) {
-    extern const unsigned char *port_fps_overlay(int, int *, int *, int *);
-    static SDL_Texture *otex;
-    static int ow, oh;
-    int w, h, changed;
-    const unsigned char *px = port_fps_overlay(ih, &w, &h, &changed);
-    if (!px) return;
-    if (!otex || ow != w || oh != h) {
-        if (otex) SDL_DestroyTexture(otex);
-        otex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, w, h);
-        if (!otex) return;
-        SDL_SetTextureBlendMode(otex, SDL_BLENDMODE_BLEND);
-        ow = w;
-        oh = h;
+/* the overlays at window resolution: the --show-fps counter (runtime/fps_overlay.c) over the top-left corner of the
+   picture, the movie subtitles (runtime/movie_subs.c) centred at its bottom */
+typedef struct {
+    SDL_Texture *tex;
+    int w, h;
+} SoftOverlay;
+static void overlay_soft(SoftOverlay *o, const unsigned char *px, int w, int h, int changed, int x, int y) {
+    if (!o->tex || o->w != w || o->h != h) {
+        if (o->tex) SDL_DestroyTexture(o->tex);
+        o->tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, w, h);
+        if (!o->tex) return;
+        SDL_SetTextureBlendMode(o->tex, SDL_BLENDMODE_BLEND);
+        o->w = w;
+        o->h = h;
         changed = 1;
     }
-    if (changed) SDL_UpdateTexture(otex, NULL, px, w * 4);
-    int m = h / 4;
-    SDL_Rect r = { ix + m, iy + m, w, h };
-    SDL_RenderCopy(ren, otex, NULL, &r);
+    if (changed) SDL_UpdateTexture(o->tex, NULL, px, w * 4);
+    SDL_Rect r = { x, y, w, h };
+    SDL_RenderCopy(ren, o->tex, NULL, &r);
+}
+static void overlays_soft(int ix, int iy, int iw, int ih) {
+    extern const unsigned char *port_fps_overlay(int, int *, int *, int *);
+    extern const unsigned char *port_subs_overlay(int, int, int *, int *, int *);
+    extern int port_subs_margin(int);
+    static SoftOverlay fps, subs;
+    int w, h, changed;
+    const unsigned char *px = port_fps_overlay(ih, &w, &h, &changed);
+    if (px) overlay_soft(&fps, px, w, h, changed, ix + h / 4, iy + h / 4);
+    px = port_subs_overlay(iw, ih, &w, &h, &changed);
+    if (px) overlay_soft(&subs, px, w, h, changed, ix + (iw - w) / 2, iy + ih - h - port_subs_margin(ih));
 }
 typedef struct {
     const unsigned char *px;
@@ -814,7 +823,7 @@ static void window_frame_h(void *a) {
         SDL_Rect dst;
         port_window_fit(W, H, h, &dst.x, &dst.y, &dst.w, &dst.h);
         SDL_RenderCopy(ren, tex, NULL, &dst); /* 512-wide modes show at the same size */
-        fps_overlay_soft(dst.x, dst.y, dst.h);
+        overlays_soft(dst.x, dst.y, dst.w, dst.h);
     }
     SDL_RenderPresent(ren);
 }

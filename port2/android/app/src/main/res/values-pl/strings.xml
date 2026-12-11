@@ -38,6 +38,7 @@
     <string name="renderer_soft">Programowy</string>
     <string name="renderer_gl">OpenGL ES (eksperymentalny)</string>
     <string name="opt_skipintro">Pomiń loga i film wstępny</string>
+    <string name="opt_subtitles">Napisy w filmach</string>
     <string name="opt_hz60">60 Hz (prędkość NTSC)</string>
     <string name="opt_fps">Liczba klatek</string>
     <string name="fps_unlimited">Bez limitu</string>

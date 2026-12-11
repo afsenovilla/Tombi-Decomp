@@ -82,6 +82,14 @@ const unsigned char *port_fps_overlay(int img_h, int *w, int *h, int *changed) {
     *w = (int)wget32(scratch); *h = (int)wget32(scratch + 4); *changed = (int)wget32(scratch + 8);
     return (const unsigned char *)wptr(px);
 }
+static int subs_margin;
+const unsigned char *port_subs_overlay(int img_w, int img_h, int *w, int *h, int *changed) {
+    u32 px = w2c_tombi_port_wasm_subs_overlay(&inst, (u32)img_w, (u32)img_h, scratch);
+    *w = (int)wget32(scratch); *h = (int)wget32(scratch + 4); *changed = (int)wget32(scratch + 8);
+    subs_margin = (int)wget32(scratch + 12);
+    return px ? (const unsigned char *)wptr(px) : 0;
+}
+int port_subs_margin(int img_h) { (void)img_h; return subs_margin; }
 
 /* ------------------------------------------------------------------------------- sdl.c's entry points (imports) */
 void port_audio_lock(void); void port_audio_unlock(void); int port_display_size(int *w, int *h);

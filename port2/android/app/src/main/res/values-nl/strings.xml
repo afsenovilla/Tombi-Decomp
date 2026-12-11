@@ -38,6 +38,7 @@
     <string name="renderer_soft">Software</string>
     <string name="renderer_gl">OpenGL ES (experimenteel)</string>
     <string name="opt_skipintro">Logo\'s en introfilm overslaan</string>
+    <string name="opt_subtitles">Ondertiteling bij filmpjes</string>
     <string name="opt_hz60">60 Hz (NTSC-snelheid)</string>
     <string name="opt_fps">Beeldsnelheid</string>
     <string name="fps_unlimited">Onbeperkt</string>

@@ -38,6 +38,7 @@
     <string name="renderer_soft">Software</string>
     <string name="renderer_gl">OpenGL ES (sperimentale)</string>
     <string name="opt_skipintro">Salta loghi e filmato iniziale</string>
+    <string name="opt_subtitles">Sottotitoli nei filmati</string>
     <string name="opt_hz60">60 Hz (velocità NTSC)</string>
     <string name="opt_fps">Fotogrammi al secondo</string>
     <string name="fps_unlimited">Illimitato</string>

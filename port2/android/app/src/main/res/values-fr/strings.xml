@@ -38,6 +38,7 @@
     <string name="renderer_soft">Logiciel</string>
     <string name="renderer_gl">OpenGL ES (expérimental)</string>
     <string name="opt_skipintro">Passer les logos et la vidéo d\'intro</string>
+    <string name="opt_subtitles">Sous-titres dans les vidéos</string>
     <string name="opt_hz60">60 Hz (vitesse NTSC)</string>
     <string name="opt_fps">Images par seconde</string>
     <string name="fps_unlimited">Illimité</string>

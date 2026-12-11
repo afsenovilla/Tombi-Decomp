@@ -933,7 +933,7 @@ i18n.add({
     "es": {"l.experimental": "Funciones experimentales", "l.fps60": "60 fps (experimental)", "nav.play": "Jugar", "nav.gfx": "Gráficos y rendimiento", "nav.controls": "Controles", "nav.mods": "Parches y mods", "nav.cut": "Contenido recortado", "nav.log": "Registro",
            "l.uilang": "Idioma del launcher", "l.starting": "Iniciando el juego...", "c.disc": "Disco", "c.saves": "Partidas", "c.game": "Idioma del juego",
            "c.patch": "Parche de texto", "c.speed": "Velocidad", "c.quick": "Opciones rápidas", "l.skipintro": "Saltar logos e intro",
-           "l.remastered": "Música remasterizada (Steam)",
+           "l.remastered": "Música remasterizada (Steam)", "l.subtitles": "Subtítulos en los vídeos",
            "l.remasteredhint": "La banda sonora remasterizada de Limited Run, de tu Tomba! Special Edition de Steam "
                                "(assets/ost.pak), en lugar de la música original. Los vídeos conservan su sonido.",
            "l.autostart2": "Empezar partida automáticamente", "l.sublabels": "Rótulos del menú Select (juego en español)",
@@ -953,7 +953,7 @@ i18n.add({
     "en": {"l.experimental": "Experimental features", "l.fps60": "60 fps (experimental)", "nav.play": "Play", "nav.gfx": "Graphics & performance", "nav.controls": "Controls", "nav.mods": "Patches and mods", "nav.cut": "Cut content", "nav.log": "Log",
            "l.uilang": "Launcher language", "l.starting": "Starting the game...", "c.disc": "Disc", "c.saves": "Saves", "c.game": "Game language",
            "c.patch": "Text patch", "c.speed": "Speed", "c.quick": "Quick options", "l.skipintro": "Skip logos and intro",
-           "l.remastered": "Remastered music (Steam)",
+           "l.remastered": "Remastered music (Steam)", "l.subtitles": "Subtitles in movies",
            "l.remasteredhint": "Limited Run's remastered soundtrack, from your Steam copy of Tomba! Special Edition "
                                "(assets/ost.pak), instead of the original music. The movies keep their own sound.",
            "l.autostart2": "Start a new game automatically", "l.sublabels": "Select menu labels (game in Spanish)",
@@ -1561,6 +1561,8 @@ def build_command(s, civ_play=None):
         cmd += ["--music-pak", op]       # Limited Run's remastered songs (port2/shims/sound_remaster.inc)
     if s.get("texpack") and os.path.isdir(s["texpack"]) and s.get("renderer") != "soft" and s.get("experimental"):
         cmd += ["--texture-pack", s["texpack"]]
+    if s.get("subtitles"):
+        cmd += ["--subtitles"]           # spoken movies (100 year old man) get subtitles (runtime/movie_subs.c)
     if s.get("fullscreen"):
         cmd += ["--fullscreen"]
     if s.get("show_fps"):
@@ -2884,6 +2886,7 @@ class App(QMainWindow):
         lay.addWidget(t)
         lay.addWidget(self.check("skipintro", tr("l.skipintro"), True))
         lay.addWidget(self.check("autostart", tr("l.autostart2"), False))
+        lay.addWidget(self.check("subtitles", tr("l.subtitles"), False))
         if steam_ost_pak(self.s):
             # Limited Run's remastered songs (--music-pak), offered when a Steam copy of the game is found
             cb = self.check("remastered_music", tr("l.remastered"), False)

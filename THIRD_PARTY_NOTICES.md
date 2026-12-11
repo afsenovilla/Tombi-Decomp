@@ -100,6 +100,17 @@ launcher's "Import from Steam" tile. Steam and the Steam logo are trademarks and
 Corporation in the U.S. and/or other countries; the symbol is used only to name Steam as the source of the files.
 This project is not affiliated with or endorsed by Valve.
 
+## Luckiest Guy — https://fonts.google.com/specimen/Luckiest+Guy
+`port2/third_party/fonts/luckiest_guy.inc`: the font file LuckiestGuy-Regular.ttf 1.001 (Copyright 2010 Brian J.
+Bonislawsky DBA Astigmatic (AOETI)) from Google Fonts (https://github.com/google/fonts, `apache/luckiestguy`), as a C
+array made by `tools/embed_font.py`, unmodified, under the Apache License 2.0 (`port2/third_party/fonts/LICENSE.txt`).
+The port draws the movie subtitles with it (`port2/runtime/movie_subs.c`); it is the font of Limited Run's Tomba!
+Special Edition subtitles.
+
+## stb_truetype — https://github.com/nothings/stb
+`port2/third_party/stb/stb_truetype.h` v1.28 (Sean Barrett), public domain / MIT (the licence is at the end of the file),
+unmodified: rasterises the subtitle font.
+
 ## Toolchain (not redistributed, downloaded by the setup scripts)
 - decompals/old-gcc (`gcc-2.7.2-psx`), mkst/maspsx, GNU binutils.
 

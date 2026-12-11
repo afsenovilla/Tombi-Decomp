@@ -852,12 +852,13 @@ static int gl_ws_present(int wx, int wy, int w, int h);
 /* the display area (a rectangle of the VRAM texture, or the whole 24-bit frame texture) onto the window: the
    logical frame is 320 pixels wide whatever the display mode (a 512-wide mode shows at the same size), integer-scaled
    to the largest multiple that fits, centred; smaller windows get the fit */
-static int img_x, img_y, img_h;   /* the picture's rectangle on the window (last blit), for the --show-fps counter */
+static int img_x, img_y, img_w, img_h;   /* the picture's rectangle on the window (last blit), for the overlays */
 static void blit(GLuint tex, float u0, float v0, float u1, float v1, int dh, int W, int H) {
     int fx, fy, fw, fh;
     port_window_fit(W, H, dh, &fx, &fy, &fw, &fh);   /* 4:3 as a PAL TV (or square pixels), centred */
     img_x = fx;
     img_y = fy;
+    img_w = fw;
     img_h = fh;
     float ow = (float)fw,
           oh = (float)fh;
@@ -886,56 +887,67 @@ static void blit(GLuint tex, float u0, float v0, float u1, float v1, int dh, int
     p_glEnableVertexAttribArray(3);
     p_glBindTexture(GL_TEXTURE_2D, vram_tex);
 }
-/* --show-fps: the counter (runtime/fps_overlay.c) over the top-left corner of the picture at the window's
-   resolution, blended over the frame just blitted, then the swap */
-static GLuint oprog, otex;
-static int otex_w, otex_h;
+/* the overlays, blended over the frame just blitted at the window's resolution, then the swap: the --show-fps counter
+   (runtime/fps_overlay.c) over the top-left corner of the picture, the movie subtitles (runtime/movie_subs.c) centred
+   at its bottom */
+static GLuint oprog;
+typedef struct {
+    GLuint tex;
+    int w, h;
+} OverlayTex;
+static OverlayTex fps_tex, subs_tex;
+static void overlay_draw(OverlayTex *o, const unsigned char *px, int w, int h, int changed, int x, int y, int W, int H) {
+    if (!o->tex) {
+        p_glGenTextures(1, &o->tex);
+        p_glBindTexture(GL_TEXTURE_2D, o->tex);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        changed = 1;
+    } else
+        p_glBindTexture(GL_TEXTURE_2D, o->tex);
+    if (changed || w != o->w || h != o->h) {
+        p_glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+        p_glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
+        o->w = w;
+        o->h = h;
+    }
+    float x0 = 2.0f * x / W - 1,
+          x1 = 2.0f * (x + w) / W - 1;
+    float y0 = 1 - 2.0f * y / H,
+          y1 = 1 - 2.0f * (y + h) / H;
+    float verts[24] = { x0, y0, 0, 0,  x1, y0, 1, 0,  x0, y1, 0, 1,   x1, y0, 1, 0,  x1, y1, 1, 1,  x0, y1, 0, 1 };
+    p_glEnable(GL_BLEND);
+    p_glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
+    p_glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
+    p_glUseProgram(oprog);
+    p_glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    p_glBufferData(GL_ARRAY_BUFFER, sizeof verts, verts, GL_STREAM_DRAW);
+    p_glDisableVertexAttribArray(1);
+    p_glDisableVertexAttribArray(3);
+    p_glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 16, (const void *)0);
+    p_glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 16, (const void *)8);
+    p_glDrawArrays(GL_TRIANGLES, 0, 6);
+    p_glEnableVertexAttribArray(1);
+    p_glEnableVertexAttribArray(3);
+    p_glDisable(GL_BLEND);
+    p_glBindTexture(GL_TEXTURE_2D, vram_tex);
+}
 static void overlay_swap(int W, int H) {
     extern const unsigned char *port_fps_overlay(int, int *, int *, int *);
+    extern const unsigned char *port_subs_overlay(int, int, int *, int *, int *);
+    extern int port_subs_margin(int);
     int w = 0,
         h = 0,
         changed = 0;
-    const unsigned char *overlay_px = W > 0 && H > 0 ? port_fps_overlay(img_h, &w, &h, &changed) : 0;
-    if (overlay_px && oprog) {
-        if (!otex) {
-            p_glGenTextures(1, &otex);
-            p_glBindTexture(GL_TEXTURE_2D, otex);
-            p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-            p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-            p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            changed = 1;
-        } else
-            p_glBindTexture(GL_TEXTURE_2D, otex);
-        if (changed || w != otex_w || h != otex_h) {
-            p_glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-            p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, overlay_px);
-            p_glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
-            otex_w = w;
-            otex_h = h;
-        }
-        int margin = h / 4;
-        float x0 = 2.0f * (img_x + margin) / W - 1,
-              x1 = 2.0f * (img_x + margin + w) / W - 1;
-        float y0 = 1 - 2.0f * (img_y + margin) / H,
-              y1 = 1 - 2.0f * (img_y + margin + h) / H;
-        float verts[24] = { x0, y0, 0, 0,  x1, y0, 1, 0,  x0, y1, 0, 1,   x1, y0, 1, 0,  x1, y1, 1, 1,  x0, y1, 0, 1 };
-        p_glEnable(GL_BLEND);
-        p_glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
-        p_glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
-        p_glUseProgram(oprog);
-        p_glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        p_glBufferData(GL_ARRAY_BUFFER, sizeof verts, verts, GL_STREAM_DRAW);
-        p_glDisableVertexAttribArray(1);
-        p_glDisableVertexAttribArray(3);
-        p_glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 16, (const void *)0);
-        p_glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 16, (const void *)8);
-        p_glDrawArrays(GL_TRIANGLES, 0, 6);
-        p_glEnableVertexAttribArray(1);
-        p_glEnableVertexAttribArray(3);
-        p_glDisable(GL_BLEND);
-        p_glBindTexture(GL_TEXTURE_2D, vram_tex);
-    }
+    const unsigned char *px = W > 0 && H > 0 ? port_fps_overlay(img_h, &w, &h, &changed) : 0;
+    if (px && oprog) overlay_draw(&fps_tex, px, w, h, changed, img_x + h / 4, img_y + h / 4, W, H);
+    px = W > 0 && H > 0 ? port_subs_overlay(img_w, img_h, &w, &h, &changed) : 0;
+    if (px && oprog)
+        overlay_draw(&subs_tex, px, w, h, changed, img_x + (img_w - w) / 2, img_y + img_h - h - port_subs_margin(img_h),
+                     W, H);
     port_window_gl_swap();
 }
 static int present_begin(int *W, int *H) {

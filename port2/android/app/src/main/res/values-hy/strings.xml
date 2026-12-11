@@ -38,6 +38,7 @@
     <string name="renderer_soft">Ծրագրային</string>
     <string name="renderer_gl">OpenGL ES (փորձնական)</string>
     <string name="opt_skipintro">Բաց թողնել լոգոներն ու բացման տեսանյութը</string>
+    <string name="opt_subtitles">Ենթագրեր տեսանյութերում</string>
     <string name="opt_hz60">60 Hz (NTSC արագություն)</string>
     <string name="opt_fps">Կադրերի հաճախություն</string>
     <string name="fps_unlimited">Անսահմանափակ</string>

@@ -38,6 +38,7 @@
     <string name="renderer_soft">Programvara</string>
     <string name="renderer_gl">OpenGL ES (experimentell)</string>
     <string name="opt_skipintro">Hoppa över logotyper och intro</string>
+    <string name="opt_subtitles">Undertexter i filmer</string>
     <string name="opt_hz60">60 Hz (NTSC-hastighet)</string>
     <string name="opt_fps">Bildfrekvens</string>
     <string name="fps_unlimited">Obegränsad</string>

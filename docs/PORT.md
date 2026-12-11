@@ -1971,6 +1971,30 @@ Building `port2` needs a fresh `build/full` (`python3 tools/build_full.py`; `gen
 Open points 7). `moviePlayerTask` is one of the 13 functions of that fix: without its `notes/names_main0.csv` row it
 counted as library code and the movies were never even started.
 
+### Movie subtitles: `--subtitles` (`runtime/movie_subs.c`, port only, opt-in)
+
+The 100 year old man's movie (`MOVIE/100_<B,F,G,I,H,S,P,W,D>.STR` on the PAL disc, `MOVIE/100US.STR` on the USA disc)
+is the only spoken movie, and the console shows it without subtitles. Limited Run's Steam release burns subtitles into
+its own re-encoded videos (`assets/videos/new_100_*.ogv`); the English one says "Kuma Pigs", which no text of the game
+uses. `--subtitles` draws them separately, over the picture, in the same font (Luckiest Guy, embedded:
+`third_party/fonts/luckiest_guy.inc`, Apache 2.0, rasterised with `third_party/stb/stb_truetype.h`).
+
+- The cues (`runtime/movie_subs_text.inc`) were written from each disc's own voice track, with the game's names
+  (Koma Pigs, cochons Koma, Koma-Schweine, maiali Koma, Koma Varkens, Cerdos Koma, Porcos Koma, Koma-grisarna,
+  komagrisene). `100US.STR` uses the English cues. The Japanese disc has no entry (no subtitles there).
+- `shims/psyq.c` tells the module which stream starts (`CdRead2` → `port_subs_stream(lba, skipped)`, matched by LBA
+  to the `SUB_MOVIES` file through `port_cd_file_range`), which frame is handed out (`StGetNext` →
+  `port_subs_frame`) and when it ends (`port_st_stop`). The cue is picked by `(frame - 1) / 15` seconds.
+- `port_subs_overlay(pic_w, pic_h, ...)` renders the current cue as RGBA at the size of the movie picture on the
+  window (font size = picture height / 23, black outline and shadow, white letters, lines centred), drawn by the soft
+  window path (`runtime/sdl.c` `overlays_soft`) and the GL path (`shims/gpu_gl.c` `overlay_swap`), centred at the
+  bottom of the picture, `port_subs_margin` above its edge. The wasm2c build gets it through
+  `port_wasm_subs_overlay` (`wasm/rt_wasm.c`, `wasm/host_sdl.c`).
+- The 32-bit builds link no libm (a missing `ceilf` becomes a stub that returns 0), so `movie_subs.c` gives
+  stb_truetype its own `STBTT_ifloor`/`iceil`/`sqrt`/`pow`/`fmod`/`cos`/`acos`/`fabs`.
+- Options: PC launcher quick option "Subtitles in movies" (off by default), Android Options toggle (off), Steam
+  patcher "Subtitles in the movies" (ini `subtitles=`, on by default, as Limited Run always shows them).
+
 ### Audio (`shims/sound.c`): the SPU, libsnd on the console's tick, XA
 
 Round 3 of the port rewrite.  `sound.c` is a software SPU plus a re-implementation of the libsnd layer the game

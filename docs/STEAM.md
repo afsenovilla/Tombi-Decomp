@@ -157,7 +157,7 @@ the paths. When the menu opens `t_start_<lang>.stt`, it:
 2. hides Limited Run's window and pauses its SDL audio;
 3. starts `TombiPort/tombi-pc-usa.exe` on `assets/data/t_data_u.car` (u) or `TombiPort/tombi-pc-rev0.exe` on
    `t_data_e.car` with `--lang` 1 / 2 / 3 / 5 / 6 (fr / de / it / es / po): `--window --fullscreen --renderer gl
-   --skip-intro --internal-res N --aspect auto|4:3 [--prompts S] [--no-gfx-es] [--text-patch
+   --skip-intro --internal-res N --aspect auto|4:3 [--prompts S] [--no-gfx-es] [--subtitles] [--text-patch
    patches/es_mejorada.tombipatch.json]` (Rev 0 loads `es_mejorada_rev0.tpatch` beside it), `--save-dir
    <Saved Games>\Limited Run Games\Tomba\TombiPort\{usa,rev0}` (see "Saves and Steam Cloud" below) `--cache-dir
    TombiPort/saves/{usa,rev0}`, `--music-pak assets\ost.pak` when Limited Run's own music switch is on "Remastered"
@@ -184,7 +184,7 @@ binary leave Limited Run's emulator running. `TombiPort/steam_hook.log` lists ev
 
 **The patcher** (`tools/steam_patcher.py`, CI artifact `tomba-steam-patcher`, English only): finds the install
 (Steam registry + libraryfolders.vdf), copies the payload's `TombiPort/` (game binaries + SDL2.dll, the improved
-Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, spanish, gfx, prompts),
+Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, spanish, gfx, subtitles, prompts),
 then `version.dll` last. It refuses a `version.dll` that is not its own (another mod). Restore deletes its
 `version.dll` (TombiPort/ only when asked: it holds the port's memory cards). Steam's file check leaves extra files
 alone, so a patch survives it. The port's saves are not in `TombiPort/` but in Steam Cloud's folder (above). Window (user's choices, 2026-12-10): "Redrawn graphics" shows the five languages as flags drawn
