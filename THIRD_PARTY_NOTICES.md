@@ -112,10 +112,11 @@ Special Edition subtitles.
 unmodified: rasterises the subtitle font.
 
 ## libtheora and libogg — https://github.com/xiph/theora, https://github.com/xiph/ogg
-`port2/third_party/theora` (the decoder's sources and headers of libtheora, git 28fd5ec, Copyright (C) 2002-2009
+`port2/third_party/theora` (the decoder's and encoder's sources and headers of libtheora, git 28fd5ec, Copyright (C) 2002-2009
 Xiph.org Foundation) and `port2/third_party/ogg` (framing and bitwise of libogg, git 06a5e02, Copyright (c) 2002
 Xiph.org Foundation), unmodified apart from `ogg/config_types.h` (written for stdint.h), under their BSD-3 licences
-(`COPYING` in each folder). They decode Limited Run's HD movies (`--lrg-videos`, `port2/runtime/lrg_video.c`).
+(`COPYING` in each folder). They decode Limited Run's HD movies (`--lrg-videos`, `port2/runtime/lrg_video.c`) and encode the Steam patcher's
+fixed copy of one (`--fix-lrg-video`).
 
 ## Toolchain (not redistributed, downloaded by the setup scripts)
 - decompals/old-gcc (`gcc-2.7.2-psx`), mkst/maspsx, GNU binutils.
