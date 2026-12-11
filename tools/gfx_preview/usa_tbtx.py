@@ -44,6 +44,11 @@ def build(out, LANG, data=None, patch=None):
     lcell = lambda u, v: [[li(u + c, v + r) for c in range(8)] for r in range(16)]
 
     def letter(ch):
+        if ch == "?":                    # not in the list font: the English strip's own (its 10th cell, UV table of
+            hud = A.read_resource(HUD, data)   # SCUS_942.36 at 0x6F496, as runtime/launcher_exit.c reads it)
+            exe = rd("SCUS_942.36"); u, v = exe[0x6F496 + 2 * 9], exe[0x6F496 + 2 * 9 + 1]
+            return [[(hud[(v + r) * 128 + ((u + c) >> 1)] >> (4 * ((u + c) & 1))) & 15 for c in range(8)]
+                    for r in range(16)]
         if "A" <= ch <= "Z": return lcell((ord(ch) - 0x40) * 8, 64)
         if "a" <= ch <= "z": return lcell((ord(ch) - 0x60) * 8 + 8, 80)
         if " " < ch < "@": return lcell((ord(ch) - 0x20) * 8, 48)

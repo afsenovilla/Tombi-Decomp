@@ -30,10 +30,12 @@
 | CLEAR! (event banner) | ZALICZONE! | |
 | Save DATA? Yes⮊✕ No⮊○ | Zapisać grę?{NL} Tak⮊✕ Nie⮊○ | needs a box at least 128 wide (widen 112 boxes to 128) |
 | Try again? Yes / No | Jeszcze raz? Tak / Nie | |
-| Used the + item | W użyciu + item | prefix; the item name follows in the nominative |
+| Used the + item | Użyto + item | prefix; the item name follows in the nominative; was "W użyciu" until 2026-12-11 (reviewers) |
 | Equipped the + item | W gotowości + item | prefix; nominative |
-| item + Acquired! | item + Zdobyto! | suffix ("was obtained"); nominative; was "Zdobycz!" ("loot") until 2026-12-10 |
+| item + Acquired! | item + zdobyto! | suffix ("was obtained"), small z; nominative; was "Zdobycz!" ("loot") until 2026-12-10, "Zdobyto!" until 2026-12-11 |
 | Used an item | Użyto przedmiotu | |
+| End Game (pause: quit to the launcher) | Koniec gry / Koniec gry? | was "Zamknij grę" until 2026-12-11 (reviewers) |
+| Options: text speed Slow / Fast | WOLNO / SZYBKI | "SZYBKI" from the reviewers (2026-12-11; was "SZYBKO") |
 | Put away the X. | X schowana / schowany / schowane. | "Parasolka schowana.", "Wiadro schowane." |
 | It's locked... | Zamknięte... | |
 | Experience | doświadczenie | "Za mało doświadczenia!" |
