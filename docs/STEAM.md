@@ -167,6 +167,16 @@ the paths. When the menu opens `t_start_<lang>.stt`, it:
    ISteamUserStats v012), with Limited Run's names (the `MAP` table; never clears one);
 5. when the port closes, closes Tomba.exe.
 
+**Steam overlay** (2026-12-11, the user: only Discord's overlay showed over the port, so no Steam pop-up for an
+unlocked achievement). Steam puts its overlay (`GameOverlayRenderer64.dll`) into the 64-bit Tomba.exe it starts, not
+into the 32-bit port, so the overlay drew in Limited Run's hidden window only. The hook now takes the folder of the
+`GameOverlayRenderer64.dll` loaded in Tomba.exe (only there when the player has the overlay on) and passes the 32-bit
+`GameOverlayRenderer.dll` of that folder as `TOMBI_STEAM_OVERLAY`; the Windows port loads it at start, before SDL makes
+its window and GL context (`port_steam_overlay`, runtime/host_win32.c), with Steam's `SteamGameId` / `SteamAppId`
+inherited from Tomba.exe. Logged in both logs (`Steam overlay: ...`). `steam_overlay=0` in `steam_hook.ini` turns it
+off. Checked with stand-ins under Wine (`test_hook.sh`); not yet on real Steam: whether Steam's 32-bit overlay works
+when loaded this way and whether the achievement pop-ups Tomba.exe asks for show in the port's overlay.
+
 **Saves and Steam Cloud** (2026-12-10, from the Steam forum's save threads). Steam Cloud keeps this game's files
 under `<Saved Games>\Limited Run Games\Tomba\` (Steam's ufs settings of app 2851150, read from
 api.steamcmd.net: root `WinSavedGames`, pattern `*`, recursive, at most 50 files, 97 MB). The hook asks Windows for
@@ -243,7 +253,8 @@ saves and logs stay.
 Tests: `port2/steam/test_hook.sh` (CI job `steam-hook`, wine + xvfb) runs the hook with a stand-in Tomba.exe, port and
 steam_api64.dll: version.dll calls still work, Spanish starts the Rev 0 port with the ini's options while the
 window is hidden, achievements reach "Steam" (one already unlocked not set again), Tomba.exe closes with the port,
-English starts the USA port, Japanese / use_original / mode=log keep Limited Run's emulator.
+English starts the USA port, Japanese / use_original / mode=log keep Limited Run's emulator, Steam's (stand-in)
+overlay in Tomba.exe makes the port load the one beside it (with the real host_win32.c start-up code).
 `tools/test_steam_patcher.py` covers the patcher. Not run yet with the real Tomba.exe: which of the opens the menu
 does at game start (`.stt` by `_wfopen` or another path), how Limited Run's window and sound react, and the
 achievements on real Steam.

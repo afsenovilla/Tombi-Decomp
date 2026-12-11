@@ -15,6 +15,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   rebuilt (Armenian: only that cell changed). Checked headless (Mushroom Forest, AREA09 s6: Blue Powder pop-up, used from the item screen;
   pause with `--launcher-exit`; title -> options): PAL i386 = wasm2c frame for frame; Rev 0 and USA i386. Not run on a
   device.
+- **Steam overlay over the port (the user, 2026-12-11).** Only Discord's overlay showed on Steam, so unlocked
+  achievements had no pop-up: Steam's overlay was in the hidden 64-bit Tomba.exe, not in the 32-bit port. The hook
+  passes Steam's 32-bit `GameOverlayRenderer.dll` (`TOMBI_STEAM_OVERLAY`) and the Windows port loads it at start
+  (docs/STEAM.md section 7 "Steam overlay"). Checked with stand-ins under Wine only; real Steam not tried yet.
 - **Limited Run's HD movies (the user, 2026-12-11).** `--lrg-videos <Steam game>\assets\videos` shows Tomba!
   Special Edition's 1080p movies in place of the disc's picture (libtheora; the game keeps the disc's stream, timing
   and sound), black bands above and below, and "Kuma Pigs" drawn again as "Koma Pigs" at run time in the English

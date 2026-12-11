@@ -95,7 +95,7 @@ static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FI
 /* ---- the patcher's options: TombiPort\steam_hook.ini, key=value lines ---- */
 static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto",
             opt_videos[16] = "hd";
-static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0;
+static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0, opt_overlay = 1;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
     char line[128], k[32], v[32];
@@ -113,6 +113,7 @@ static void read_ini(void) {
         else if (!strcmp(k, "gfx")) opt_gfx = atoi(v);
         else if (!strcmp(k, "videos")) snprintf(opt_videos, sizeof opt_videos, "%s", v);
         else if (!strcmp(k, "fix_videos")) opt_fixvid = atoi(v);
+        else if (!strcmp(k, "steam_overlay")) opt_overlay = atoi(v);
         else if (!strcmp(k, "subtitles") && !atoi(v)) snprintf(opt_videos, sizeof opt_videos, "disc");   /* older patchers */
     }
     fclose(f);
@@ -379,6 +380,34 @@ static int clean(const char *s) {   /* option words go on a command line: letter
     return 1;
 }
 
+/* Steam's in-game overlay for the port: Steam put GameOverlayRenderer64.dll into this Tomba.exe (only when the player
+   has the overlay on), not into the 32-bit port, which never draws Steam's pop-ups (achievements unlocked, Shift+Tab)
+   otherwise.  The port loads the 32-bit GameOverlayRenderer.dll of the same Steam folder at start
+   (TOMBI_STEAM_OVERLAY, runtime/host_win32.c), with Steam's SteamGameId / SteamAppId of this process.
+   steam_overlay=0 in the ini: not passed. */
+static void steam_overlay_env(void) {
+    wchar_t p[MAX_PATH], *e;
+    char id[32];
+    HMODULE m = GetModuleHandleW(L"GameOverlayRenderer64.dll");
+    SetEnvironmentVariableW(L"TOMBI_STEAM_OVERLAY", NULL);
+    if (!opt_overlay) {
+        logmsg("Steam overlay: off in steam_hook.ini");
+        return;
+    }
+    if (!m || !GetModuleFileNameW(m, p, MAX_PATH) || !(e = wcsrchr(p, L'\\'))) {
+        logmsg("Steam overlay: GameOverlayRenderer64.dll not in Tomba.exe (overlay off in Steam?): none for the port");
+        return;
+    }
+    wcscpy(e + 1, L"GameOverlayRenderer.dll");
+    if (!exists(p)) {
+        logmsg("Steam overlay: no %ls: none for the port", p);
+        return;
+    }
+    SetEnvironmentVariableW(L"TOMBI_STEAM_OVERLAY", p);
+    if (!GetEnvironmentVariableA("SteamGameId", id, sizeof id)) strcpy(id, "(none)");
+    logmsg("Steam overlay: the port loads %ls (SteamGameId %s)", p, id);
+}
+
 /* returns 1 when the port ran (Tomba.exe then closes), 0 to let Limited Run's emulator go on */
 static int run_port(const char *code) {
     static wchar_t cmd[8192];
@@ -438,6 +467,7 @@ static int run_port(const char *code) {
     cmd[8191] = 0;
     _snwprintf(ach, MAX_PATH, L"%ls\\steam_achievements.txt", port_dir);
     SetEnvironmentVariableW(L"TOMBI_STEAM_ACH", ach);
+    steam_overlay_env();
     _snwprintf(logp, MAX_PATH, L"%ls\\tombi-port.log", port_dir);
     out = CreateFileW(logp, GENERIC_WRITE, FILE_SHARE_READ, &sa, CREATE_ALWAYS, 0, NULL);
     memset(&si, 0, sizeof si);

@@ -1,10 +1,13 @@
 /* A stand-in port binary (TombiPort\tombi-pc-*.exe) for port2/steam/test_hook.sh: logs its arguments, its folder and
    TOMBI_STEAM_ACH to MOCK_LOG_DIR\port.log and whether Limited Run's window is hidden, then writes two unlock lists
-   1.5 s apart, as the port does while it plays. */
+   1.5 s apart, as the port does while it plays.  Linked with the port's runtime/host_win32.c, whose start-up code
+   loads Steam's overlay when the hook passes TOMBI_STEAM_OVERLAY. */
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+volatile int port_log_direct;   /* runtime/host_win32.c's needs */
+unsigned long port_log_direct_tid;
 int main(int argc, char **argv) {
     char p[600], cwd[MAX_PATH];
     const char *ach = getenv("TOMBI_STEAM_ACH");
@@ -13,6 +16,7 @@ int main(int argc, char **argv) {
     snprintf(p, sizeof p, "%s\\port.log", getenv("MOCK_LOG_DIR") ? getenv("MOCK_LOG_DIR") : ".");
     if (!(l = fopen(p, "a"))) return 1;
     GetCurrentDirectoryA(MAX_PATH, cwd);
+    fprintf(l, "overlay %s\n", getenv("TOMBI_STEAM_OVERLAY") ? getenv("TOMBI_STEAM_OVERLAY") : "(none)");
     fprintf(l, "started ach=%s\ncwd %s\nlrg window visible %d\n", ach ? ach : "(none)", cwd, w && IsWindowVisible(w));
     for (int i = 0; i < argc; i++) fprintf(l, "arg %s\n", argv[i]);
     fclose(l);

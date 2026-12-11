@@ -5,7 +5,8 @@
 # no redraws when off) while Limited Run's window is hidden; the ids the port writes reach "Steam" with Limited Run's
 # names (one already unlocked not set again, the port's platinum not sent); Tomba.exe closes with the port; the
 # English one starts the USA port; the Japanese one, Shift-less "mode=log" and use_original leave Limited Run's
-# emulator running; a forced language (ini language=) picks the disc and --lang whatever the menu started.
+# emulator running; a forced language (ini language=) picks the disc and --lang whatever the menu started; Steam's
+# overlay in Tomba.exe makes the port load the 32-bit one of the same folder (not with steam_overlay=0 or without it).
 #   port2/steam/test_hook.sh VERSION_DLL    (Windows: Git bash; Linux: needs wine and x86_64-w64-mingw32-gcc)
 set -euo pipefail
 DLL=$(realpath "$1")
@@ -17,7 +18,10 @@ G="$T/Tomba!"
 mkdir -p "$G/TombiPort/patches" "$G/assets/data" "$G/assets/game" "$T/log"
 "$CC" -O2 -shared -o "$G/steam_api64.dll" "$HERE/test/mock_steam_api.c" -Wl,--out-implib,"$T/libsteam.a"
 "$CC" -O2 -o "$G/Tomba.exe" "$HERE/test/mock_lrg.c" "$T/libsteam.a" -lversion
-"$CC" -O2 -o "$G/TombiPort/tombi-pc-rev0.exe" "$HERE/test/mock_port.c"
+"$CC" -O2 -I"$HERE/../include" -o "$G/TombiPort/tombi-pc-rev0.exe" "$HERE/test/mock_port.c" "$HERE/../runtime/host_win32.c" -lwinmm
+mkdir -p "$T/Steam"
+"$CC" -O2 -shared -o "$T/Steam/GameOverlayRenderer64.dll" "$HERE/test/mock_overlay.c"
+cp "$T/Steam/GameOverlayRenderer64.dll" "$T/Steam/GameOverlayRenderer.dll"   # (the real one is 32-bit, as the port)
 cp "$G/TombiPort/tombi-pc-rev0.exe" "$G/TombiPort/tombi-pc-usa.exe"
 cp "$DLL" "$G/version.dll"
 : > "$G/assets/data/t_data_u.car"; : > "$G/assets/data/t_data_e.car"
@@ -64,6 +68,19 @@ for a in ACH_BLOW_AWAY_THE_THICK_FOG ACH_SHRED_THREADS ACH_CAPTURE_REAL_EVIL_PIG
 grep -q "Set ACH_FROG_FRIEND" "$S" && fail "an unlocked one set again"
 [ "$(grep -c '^Set ' "$S")" = 3 ] || fail "only the three new ones"
 grep -q "^Store" "$S" || fail "StoreStats"
+grep -qx "overlay (none)" "$P" || fail "an overlay passed while Tomba.exe has none"
+
+# Steam's overlay: in Tomba.exe (as Steam starts it), so the port loads the one beside it, with Steam's game id
+export MOCK_OVERLAY=$(winpath "$T/Steam/GameOverlayRenderer64.dll") SteamGameId=2851150
+run es
+grep -qx "overlay in Tomba.exe game 2851150" "$T/log/overlay.log" || fail "overlay: the stand-in in Tomba.exe"
+grep -qx "overlay in tombi-pc-rev0.exe game 2851150" "$T/log/overlay.log" || fail "overlay: loaded by the port"
+grep -q "Steam overlay: loaded .*Steam.GameOverlayRenderer.dll" "$G/TombiPort/tombi-port.log" || fail "overlay: the port's log"
+echo "steam_overlay=0" >> "$G/TombiPort/steam_hook.ini"; run es
+grep -q "overlay in tombi-pc" "$T/log/overlay.log" && fail "overlay: loaded with steam_overlay=0"
+grep -qx "overlay (none)" "$T/log/port.log" || fail "overlay: passed with steam_overlay=0"
+sed -i '/^steam_overlay=/d' "$G/TombiPort/steam_hook.ini"
+unset MOCK_OVERLAY SteamGameId
 
 run u
 grep -q 'arg .*TombiPort\\tombi-pc-usa.exe' "$T/log/port.log" || fail "USA binary"

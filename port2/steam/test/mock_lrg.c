@@ -1,7 +1,7 @@
 /* A stand-in for Limited Run's Tomba.exe (port2/steam/test_hook.sh): uses version.dll (the hook in the game folder),
    initialises the Steam API as Tomba.exe does, shows a window, then opens the start state named by argv[1] the way its
    menu does when the game starts. Logs to MOCK_LOG_DIR\lrg.log; "lrg emulator" is written only when the hook let
-   Limited Run's emulator go on. */
+   Limited Run's emulator go on.  MOCK_OVERLAY (a path): loaded first, as Steam puts its overlay into the game. */
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,6 +17,7 @@ int main(int argc, char **argv) {
     char b[64];
     HWND w;
     FILE *f;
+    if (getenv("MOCK_OVERLAY")) LoadLibraryA(getenv("MOCK_OVERLAY"));
     GetSystemDirectoryW(self, MAX_PATH);
     wcscat(self, L"\\kernel32.dll");
     snprintf(b, sizeof b, "version info size %lu", GetFileVersionInfoSizeW(self, NULL));
