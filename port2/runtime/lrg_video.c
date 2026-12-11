@@ -31,6 +31,7 @@ extern int port_cd_file_range(const char *path, int *lba, int *sectors);
 extern int port_subs_draw_lrg_line(unsigned char *rgb, int W, int H, const char *text, float em, int cx, int top);
 
 const char *port_lrg_videos;                /* --lrg-videos: Limited Run's assets/videos folder */
+const char *port_lrg_fixed;                 /* --lrg-fixed: copies made by --fix-lrg-video (played instead, as they are) */
 
 #define LRG_W 1920
 #define LRG_H 1080
@@ -87,6 +88,7 @@ static int hd_w, hd_h, hd_frame = -2, hd_src_w, hd_src_h;
 static int pic_w, pic_x;                   /* the HD picture's width and first column in hd (a wide frame: centred) */
 static int fix_i = -1;                      /* LRG_FIXES of this file, -1 none */
 
+static void fix_free(void);
 static void close_file(void) {
     if (td) th_decode_free(td);
     td = 0;
@@ -103,6 +105,7 @@ static void close_file(void) {
     fp = 0;
     decoded = -1;
     hd_frame = -2;
+    fix_free();
 }
 
 static int read_page(ogg_page *og) {
@@ -115,10 +118,17 @@ static int read_page(ogg_page *og) {
     return 1;
 }
 
-static int open_file(const char *name) {
+static int open_file(const char *name, int *fixed) {
     char path[1024];
-    snprintf(path, sizeof path, "%s/%s", port_lrg_videos, name);
-    fp = fopen(path, "rb");
+    *fixed = 0;
+    if (port_lrg_fixed) {
+        snprintf(path, sizeof path, "%s/%s", port_lrg_fixed, name);
+        if ((fp = fopen(path, "rb"))) *fixed = 1;
+    }
+    if (!fp) {
+        snprintf(path, sizeof path, "%s/%s", port_lrg_videos, name);
+        fp = fopen(path, "rb");
+    }
     if (!fp) return 0;
     ogg_sync_init(&oy);
     th_info_init(&ti);
@@ -184,16 +194,18 @@ void port_lrgv_stream(int lba, int skipped) {
             if (!port_cd_file_range(LRG_MOVIES[i].iso, &range[i][1], &range[i][2])) range[i][2] = 0;
         }
         if (range[i][2] && lba >= range[i][1] && lba < range[i][1] + range[i][2]) {
-            if (!open_file(LRG_MOVIES[i].ogv)) {
+            int fixed;
+            if (!open_file(LRG_MOVIES[i].ogv, &fixed)) {
                 port_printf("[port] lrg-videos: %s not usable, the disc's %s plays\n", LRG_MOVIES[i].ogv, LRG_MOVIES[i].iso);
                 close_file();
                 return;
             }
             cur = i;
             dead = 0;
-            for (int f = 0; f < (int)(sizeof LRG_FIXES / sizeof LRG_FIXES[0]); f++)
+            for (int f = 0; f < (int)(sizeof LRG_FIXES / sizeof LRG_FIXES[0]) && !fixed; f++)
                 if (!strcmp(LRG_FIXES[f].ogv, LRG_MOVIES[i].ogv)) fix_i = f;
-            if (port_verbose) port_printf("[port] lrg-videos: %s plays %s\n", LRG_MOVIES[i].iso, LRG_MOVIES[i].ogv);
+            if (port_verbose) port_printf("[port] lrg-videos: %s plays %s%s\n", LRG_MOVIES[i].iso, LRG_MOVIES[i].ogv,
+                                          fixed ? " (the fixed copy)" : "");
             return;
         }
     }
@@ -271,16 +283,39 @@ static void box(unsigned char *p, int w, int h, int r, int maxf) {
     free(t);
 }
 
-/* LRG_FIXES: the old lines out of rows [y0 + 900, y0 + 1060) of hd, filled from the picture round them, then the new lines */
-static void fix_lines(int y0) {
-    int R0 = 900, R1 = 1060, h = R1 - R0, w = pic_w;
-    unsigned char *m = calloc((size_t)w * h, 1), *ring = calloc((size_t)w * h, 1);
-    if (!m || !ring) {
-        free(m);
-        free(ring);
-        return;
+/* LRG_FIXES: the old lines out of rows [y0 + 900, y0 + 1060) of hd, filled from the picture round them, then the new
+   lines.  The lines stand still, so what depends on them only (the hole, the pixels round it the fill is taken from,
+   the new lines as an alpha layer) is made once, on the first frame with them; each frame then only fills the hole: a
+   normalised blur of the pixels round it on a grid of 4x4 blocks (the background there is smooth), sampled bilinearly
+   (about 80 ms a frame at full size on the PC build, too slow for 30 frames a second) */
+enum { FX_R0 = 900, FX_R1 = 1060, FX_G = 4, FX_GR = 8 };
+static unsigned char *fx_m, *fx_ring, *fx_a, *fx_c;  /* hole (soft), pixels to fill from, new lines: alpha, colour */
+static int fx_key[4] = {-1, -1, -1, -1};             /* fix_i, pic_w, pic_x, hd_w they were made for */
+static float *fx_g, *fx_t;
+
+static void fix_free(void) {
+    free(fx_m), free(fx_ring), free(fx_a), free(fx_c), free(fx_g), free(fx_t);
+    fx_m = fx_ring = fx_a = fx_c = 0;
+    fx_g = fx_t = 0;
+    fx_key[0] = -1;
+}
+
+#define PX(i) (hd + ((size_t)(y0 + FX_R0 + (i) / w) * hd_w + pic_x + (i) % w) * 3)
+static int fix_prepare(int y0) {
+    int h = FX_R1 - FX_R0, w = pic_w, gw = (w + FX_G - 1) / FX_G, gh = (h + FX_G - 1) / FX_G;
+    if (fx_m && fx_key[0] == fix_i && fx_key[1] == pic_w && fx_key[2] == pic_x && fx_key[3] == hd_w) return 1;
+    fix_free();
+    fx_m = calloc((size_t)w * h, 1), fx_ring = calloc((size_t)w * h, 1);
+    fx_a = calloc((size_t)w * h, 1), fx_c = calloc((size_t)w * h, 3);
+    fx_g = malloc(sizeof(float) * gw * gh * 4), fx_t = malloc(sizeof(float) * gw * gh * 4);
+    unsigned char *b0 = malloc((size_t)hd_w * LRG_H * 3), *b1 = malloc((size_t)hd_w * LRG_H * 3);
+    unsigned char *near = malloc((size_t)w * h);
+    if (!fx_m || !fx_ring || !fx_a || !fx_c || !fx_g || !fx_t || !b0 || !b1 || !near) {
+        free(b0), free(b1), free(near);
+        fix_free();
+        return 0;
     }
-#define PX(i) (hd + ((size_t)(y0 + R0 + (i) / w) * hd_w + pic_x + (i) % w) * 3)
+    unsigned char *m = fx_m, *ring = fx_ring;
     for (int i = 0; i < w * h; i++) {
         const unsigned char *p = PX(i);
         m[i] = p[0] > 225 && p[1] > 225 && p[2] > 225 ? 255 : 0;
@@ -293,75 +328,99 @@ static void fix_lines(int y0) {
                 if (y >= k && x >= k && m[(y - k) * w + x - k]) m[y * w + x] = 255;
     memcpy(ring, m, (size_t)w * h);
     box(ring, w, h, 12, 1);
-    unsigned char *near = malloc((size_t)w * h); /* pixels next to the hole: LRG's soft shadow still darkens them */
-    if (near) {
-        memcpy(near, m, (size_t)w * h);
-        box(near, w, h, 3, 1);
-        for (int i = 0; i < w * h; i++)
-            if (near[i]) ring[i] = 0;
-        free(near);
-    }
+    memcpy(near, m, (size_t)w * h);            /* pixels next to the hole: LRG's soft shadow still darkens them */
+    box(near, w, h, 3, 1);
+    for (int i = 0; i < w * h; i++)
+        if (near[i]) ring[i] = 0;
+    free(near);
     box(m, w, h, 2, 0);                       /* a soft edge */
-    /* the hole filled from LRG's own pixels round it (a normalised blur: the background there is smooth; the
-       disc's picture does not line up with LRG's closely enough and left light patches) */
-    double *d = malloc(sizeof(double) * w * h * 4), *t = malloc(sizeof(double) * w * h * 4);
-    if (d && t) {
-        for (int i = 0; i < w * h; i++) {
-            int known = ring[i] != 0;
-            const unsigned char *p = PX(i);
-            for (int c = 0; c < 3; c++) d[i * 4 + c] = known ? p[c] : 0;
-            d[i * 4 + 3] = known;
-        }
-        for (int pass = 0; pass < 3; pass++) {
-            int r = 32;
-            for (int y = 0; y < h; y++) { /* rows */
-                double acc[4] = {0, 0, 0, 0};
-                for (int x = -r; x < w + r; x++) {
-                    int xa = x + r, xr = x - r - 1;
-                    if (xa < w)
-                        for (int c = 0; c < 4; c++) acc[c] += d[(y * w + xa) * 4 + c];
-                    if (xr >= 0)
-                        for (int c = 0; c < 4; c++) acc[c] -= d[(y * w + xr) * 4 + c];
-                    if (x >= 0 && x < w)
-                        for (int c = 0; c < 4; c++) t[(y * w + x) * 4 + c] = acc[c];
-                }
-            }
-            for (int x = 0; x < w; x++) { /* columns */
-                double acc[4] = {0, 0, 0, 0};
-                for (int y = -r; y < h + r; y++) {
-                    int ya = y + r, yr = y - r - 1;
-                    if (ya < h)
-                        for (int c = 0; c < 4; c++) acc[c] += t[(ya * w + x) * 4 + c];
-                    if (yr >= 0)
-                        for (int c = 0; c < 4; c++) acc[c] -= t[(yr * w + x) * 4 + c];
-                    if (y >= 0 && y < h)
-                        for (int c = 0; c < 4; c++) d[(y * w + x) * 4 + c] = acc[c];
-                }
-            }
-        }
-        for (int i = 0; i < w * h; i++) {
-            if (!m[i]) continue;
-            unsigned char *p = PX(i);
-            double wsum = d[i * 4 + 3];
-            for (int c = 0; c < 3; c++) {
-                double v = wsum > 1e-3 ? d[i * 4 + c] / wsum : 0;
-                int sh = (int)(v < 0 ? v - 0.5 : v + 0.5);
-                p[c] = clamp8((p[c] * (255 - m[i]) + clamp8(sh) * m[i]) / 255);
-            }
-        }
-    }
-    free(d);
-    free(t);
-#undef PX
-    free(m);
-    free(ring);
-    /* the lines again (the frame's x: LRG's minus LRG_X0, scaled to hd_w) */
+    /* the new lines drawn once on black and once on white: alpha and colour (the frame's x: LRG's minus LRG_X0) */
+    memset(b0, 0, (size_t)hd_w * LRG_H * 3);
+    memset(b1, 255, (size_t)hd_w * LRG_H * 3);
     for (int l = 0; l < 2; l++)
         if (LRG_FIXES[fix_i].line[l])
-            port_subs_draw_lrg_line(hd + (size_t)y0 * hd_w * 3, hd_w, LRG_H, LRG_FIXES[fix_i].line[l],
-                                    LRG_FIXES[fix_i].em * w / (LRG_X1 - LRG_X0),
-                                    pic_x + (int)((LRG_W / 2 - LRG_X0) * (float)w / (LRG_X1 - LRG_X0)), LRG_FIXES[fix_i].top[l]);
+            for (int k = 0; k < 2; k++)
+                port_subs_draw_lrg_line(k ? b1 : b0, hd_w, LRG_H, LRG_FIXES[fix_i].line[l],
+                                        LRG_FIXES[fix_i].em * w / (LRG_X1 - LRG_X0),
+                                        pic_x + (int)((LRG_W / 2 - LRG_X0) * (float)w / (LRG_X1 - LRG_X0)),
+                                        LRG_FIXES[fix_i].top[l]);
+    for (int i = 0; i < w * h; i++) {
+        size_t o = ((size_t)(FX_R0 + i / w) * hd_w + pic_x + i % w) * 3;
+        int a = 0;
+        for (int c = 0; c < 3; c++)
+            if (255 - (b1[o + c] - b0[o + c]) > a) a = 255 - (b1[o + c] - b0[o + c]);
+        fx_a[i] = (unsigned char)a;
+        for (int c = 0; c < 3; c++) fx_c[(size_t)i * 3 + c] = a ? clamp8(b0[o + c] * 255 / a) : 0;
+    }
+    free(b0), free(b1);
+    fx_key[0] = fix_i, fx_key[1] = pic_w, fx_key[2] = pic_x, fx_key[3] = hd_w;
+    return 1;
 }
+
+static void fix_lines(int y0) {
+    int h = FX_R1 - FX_R0, w = pic_w, gw = (w + FX_G - 1) / FX_G, gh = (h + FX_G - 1) / FX_G, r = FX_GR;
+    if (!fix_prepare(y0)) return;
+    float *g = fx_g, *t = fx_t;
+    memset(g, 0, sizeof(float) * gw * gh * 4);
+    for (int i = 0; i < w * h; i++)
+        if (fx_ring[i]) {
+            const unsigned char *p = PX(i);
+            float *q = g + ((size_t)(i / w / FX_G) * gw + i % w / FX_G) * 4;
+            q[0] += p[0], q[1] += p[1], q[2] += p[2], q[3] += 1;
+        }
+    for (int pass = 0; pass < 3; pass++) {
+        for (int y = 0; y < gh; y++) { /* rows */
+            float acc[4] = {0, 0, 0, 0};
+            for (int x = -r; x < gw + r; x++) {
+                int xa = x + r, xr = x - r - 1;
+                if (xa < gw)
+                    for (int c = 0; c < 4; c++) acc[c] += g[(y * gw + xa) * 4 + c];
+                if (xr >= 0)
+                    for (int c = 0; c < 4; c++) acc[c] -= g[(y * gw + xr) * 4 + c];
+                if (x >= 0 && x < gw)
+                    for (int c = 0; c < 4; c++) t[(y * gw + x) * 4 + c] = acc[c];
+            }
+        }
+        for (int x = 0; x < gw; x++) { /* columns */
+            float acc[4] = {0, 0, 0, 0};
+            for (int y = -r; y < gh + r; y++) {
+                int ya = y + r, yr = y - r - 1;
+                if (ya < gh)
+                    for (int c = 0; c < 4; c++) acc[c] += t[(ya * gw + x) * 4 + c];
+                if (yr >= 0)
+                    for (int c = 0; c < 4; c++) acc[c] -= t[(yr * gw + x) * 4 + c];
+                if (y >= 0 && y < gh)
+                    for (int c = 0; c < 4; c++) g[(y * gw + x) * 4 + c] = acc[c];
+            }
+        }
+    }
+    for (int i = 0; i < gw * gh; i++) {       /* the blurred colours themselves (sums over weights) */
+        float s = g[i * 4 + 3];
+        for (int c = 0; c < 3; c++) g[i * 4 + c] = s > 1e-3f ? g[i * 4 + c] / s : 0;
+    }
+    for (int i = 0; i < w * h; i++) {
+        int mi = fx_m[i], ai = fx_a[i];
+        if (!mi && !ai) continue;
+        unsigned char *p = PX(i);
+        if (mi) {
+            float sx = (i % w + 0.5f) / FX_G - 0.5f, sy = (i / w + 0.5f) / FX_G - 0.5f;
+            int ix = (int)sx, iy = (int)sy;
+            if (sx < 0) sx = 0, ix = 0;
+            if (sy < 0) sy = 0, iy = 0;
+            if (ix > gw - 2) ix = gw - 2, sx = (float)ix + 1;
+            if (iy > gh - 2) iy = gh - 2, sy = (float)iy + 1;
+            float fx = sx - ix, fy = sy - iy;
+            const float *a = g + ((size_t)iy * gw + ix) * 4, *b = a + (size_t)gw * 4;
+            for (int c = 0; c < 3; c++) {
+                float v = (a[c] * (1 - fx) + a[c + 4] * fx) * (1 - fy) + (b[c] * (1 - fx) + b[c + 4] * fx) * fy;
+                p[c] = clamp8((p[c] * (255 - mi) + (int)(v + 0.5f) * mi) / 255);
+            }
+        }
+        if (ai)
+            for (int c = 0; c < 3; c++) p[c] = (unsigned char)((p[c] * (255 - ai) + fx_c[(size_t)i * 3 + c] * ai) / 255);
+    }
+}
+#undef PX
 
 /* gpu.c, the 24-bit present: the substitute of the disc frame rgb (w x h), or 0 for the disc's own */
 const unsigned char *port_lrgv_present(const unsigned char *rgb, int w, int h, int *ow, int *oh) {
@@ -387,7 +446,10 @@ const unsigned char *port_lrgv_present(const unsigned char *rgb, int w, int h, i
        lines in 240 of a 4:3 NTSC screen) in its own shape, with bands at its sides; the disc frame's width scaled
        (PAL: 224 of 256 lines) stretched it 5.5 % wider than LRG shows it */
     int pw = LRG_X1 - LRG_X0, nh = (int)((long)h * LRG_H / 224), nw = (nh * 4 / 3 + 1) & ~1;
-    if (nw < pw) nw = pw;
+    if (nw < pw) {                             /* (an NTSC frame, 224 or 240 lines: the picture's width sets the size) */
+        nw = pw;
+        nh = (pw * 3 / 4 + 1) & ~1;
+    }
     if (!hd || hd_w != nw || hd_h != nh || hd_src_w != w || hd_src_h != h) {
         free(hd);
         hd = malloc((size_t)nw * nh * 3);
@@ -414,3 +476,224 @@ const unsigned char *port_lrgv_present(const unsigned char *rgb, int w, int h, i
     *oh = hd_h;
     return hd;
 }
+
+#ifndef __wasm__
+/* ---- --fix-lrg-video IN OUT: a copy of one of LRG_FIXES' files with the lines drawn again in its frames, for the
+   Steam patcher (tools/steam_patcher.py): the Theora stream decoded, the fixed frames' rows changed, everything encoded
+   again; the other streams (the Vorbis sound) copied page by page as they were.  Limited Run's own player gets the copy
+   through the hook (port2/steam/lrg_hook.c), the port through --lrg-fixed.  Prints "progress N/M". */
+#include <theora/theoraenc.h>
+
+static void rgb_to_yuv(const unsigned char *p, int *y, int *u, int *v) {
+    int r = p[0], g = p[1], b = p[2];
+    *y = ((66 * r + 129 * g + 25 * b + 128) >> 8) + 16;
+    *u = ((-38 * r - 74 * g + 112 * b + 128) >> 8) + 128;
+    *v = ((112 * r - 94 * g - 18 * b + 128) >> 8) + 128;
+}
+
+static int write_page(FILE *o, const ogg_page *og) {
+    return fwrite(og->header, 1, og->header_len, o) == (size_t)og->header_len &&
+           fwrite(og->body, 1, og->body_len, o) == (size_t)og->body_len;
+}
+
+int port_lrg_fix_video(const char *in, const char *out) {
+    const char *base = strrchr(in, '/'), *b2 = strrchr(in, '\\');
+    if (b2 > base) base = b2;
+    base = base ? base + 1 : in;
+    fix_i = -1;
+    for (int f = 0; f < (int)(sizeof LRG_FIXES / sizeof LRG_FIXES[0]); f++)
+        if (!strcmp(LRG_FIXES[f].ogv, base)) fix_i = f;
+    if (fix_i < 0) {
+        fprintf(stderr, "fix-lrg-video: %s has nothing to fix\n", base);
+        return 0;
+    }
+    FILE *o = 0;   /* (written in place, deleted when it fails: rename() is the game's BIOS stub in the port's link) */
+    fp = fopen(in, "rb");
+    if (fp) o = fopen(out, "wb");
+    if (!fp || !o) {
+        fprintf(stderr, "fix-lrg-video: cannot open %s\n", fp ? out : in);
+        if (fp) fclose(fp);
+        fp = 0;
+        return 0;
+    }
+    fseek(fp, 0, SEEK_END);
+    long total = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+    ogg_sync_init(&oy);
+    th_info_init(&ti);
+    th_comment_init(&tc);
+    ogg_stream_state eo;
+    th_enc_ctx *te = 0;
+    th_ycbcr_buffer mine;
+    unsigned char *pend = 0;
+    ogg_packet pend_op;
+    int theora = -1, headers_out = 0, n = 0, ok = 1, have_pend = 0, last_pc = -1;
+    memset(mine, 0, sizeof mine);
+    memset(&pend_op, 0, sizeof pend_op);
+    ogg_page og;
+    ogg_packet op;
+    hd = 0;
+    while (ok && read_page(&og)) {
+        int serial = ogg_page_serialno(&og);
+        if (theora < 0 && ogg_page_bos(&og)) {
+            ogg_stream_init(&to, serial);
+            ogg_stream_pagein(&to, &og);
+            if (ogg_stream_packetout(&to, &op) == 1 && th_decode_headerin(&ti, &tc, &ts, &op) > 0) {
+                theora = serial;
+                have_stream = 1;
+                th_info ei = ti;                 /* the same picture, rate and aspect, at a high quality */
+                ei.target_bitrate = 0;
+                ei.quality = 56;
+                te = th_encode_alloc(&ei);
+                int sp = 0;                       /* the fastest speed level: a few minutes less, the same quality */
+                if (te && th_encode_ctl(te, TH_ENCCTL_GET_SPLEVEL_MAX, &sp, sizeof sp) == 0)
+                    th_encode_ctl(te, TH_ENCCTL_SET_SPLEVEL, &sp, sizeof sp);
+                ogg_stream_init(&eo, serial);
+                th_comment ec;
+                th_comment_init(&ec);
+                ogg_packet hp;
+                if (!te || th_encode_flushheader(te, &ec, &hp) <= 0) ok = 0;   /* the info header: its own page */
+                else {
+                    ogg_stream_packetin(&eo, &hp);
+                    ogg_page hpg;
+                    while (ogg_stream_flush(&eo, &hpg)) ok &= write_page(o, &hpg);
+                }
+                while (ok && th_encode_flushheader(te, &ec, &hp) > 0) ogg_stream_packetin(&eo, &hp);  /* the next two: later */
+                th_comment_clear(&ec);
+                continue;
+            }
+            ogg_stream_clear(&to);
+            ok &= write_page(o, &og);           /* another stream's first page */
+            continue;
+        }
+        if (serial != theora) {
+            ok &= write_page(o, &og);
+            continue;
+        }
+        if (!headers_out) {                     /* the first page after the first pages: our comment and setup */
+            ogg_page hpg;
+            while (ogg_stream_flush(&eo, &hpg)) ok &= write_page(o, &hpg);
+            headers_out = 1;
+        }
+        ogg_stream_pagein(&to, &og);
+        while (ok && ogg_stream_packetout(&to, &op) == 1) {
+            if (!td) {
+                int r = th_decode_headerin(&ti, &tc, &ts, &op);
+                if (r > 0) continue;
+                if (r < 0) {
+                    ok = 0;
+                    break;
+                }
+                td = th_decode_alloc(&ti, ts);
+                if (!td || ti.pic_width != LRG_W || ti.pic_height != LRG_H || ti.pixel_fmt != TH_PF_420) {
+                    ok = 0;
+                    break;
+                }
+            }
+            if (th_decode_packetin(td, &op, 0) < 0) continue;
+            th_decode_ycbcr_out(td, yuv);
+            th_ycbcr_buffer *src = &yuv;
+            if (n >= LRG_FIXES[fix_i].first && n <= LRG_FIXES[fix_i].last) {
+                /* the picture in RGB (hd: the 1558 columns, 1:1), fixed; the rows of the hole back to YUV in a copy */
+                int pw = LRG_X1 - LRG_X0;
+                if (!hd) {
+                    hd_w = pic_w = pw, hd_h = LRG_H, pic_x = 0;
+                    hd = malloc((size_t)hd_w * hd_h * 3);
+                    for (int c = 0; c < 3 && hd; c++) {
+                        mine[c] = yuv[c];
+                        mine[c].data = malloc((size_t)yuv[c].stride * yuv[c].height);
+                        if (!mine[c].data) ok = 0;
+                    }
+                    if (!hd) ok = 0;
+                    if (!ok) break;
+                }
+                for (int c = 0; c < 3; c++) memcpy(mine[c].data, yuv[c].data, (size_t)yuv[c].stride * yuv[c].height);
+                yuv_to_hd(0);
+                unsigned char *before = malloc((size_t)pw * (FX_R1 - FX_R0) * 3);
+                if (!before) {
+                    ok = 0;
+                    break;
+                }
+                memcpy(before, hd + (size_t)FX_R0 * hd_w * 3, (size_t)pw * (FX_R1 - FX_R0) * 3);
+                fix_lines(0);
+                int ox = ti.pic_x, oy = ti.pic_y;
+                for (int y = FX_R0; y < FX_R1; y += 2)
+                    for (int x = 0; x < pw; x += 2) {
+                        int changed = 0, su = 0, sv = 0, k = 0;
+                        for (int dy = 0; dy < 2; dy++)
+                            for (int dx = 0; dx < 2 && x + dx < pw; dx++) {
+                                size_t i = ((size_t)(y + dy) * hd_w + x + dx) * 3;
+                                if (memcmp(hd + i, before + i - (size_t)FX_R0 * hd_w * 3, 3)) changed = 1;
+                            }
+                        if (!changed) continue;
+                        for (int dy = 0; dy < 2; dy++)
+                            for (int dx = 0; dx < 2 && x + dx < pw; dx++) {
+                                int Y, U, V;
+                                rgb_to_yuv(hd + ((size_t)(y + dy) * hd_w + x + dx) * 3, &Y, &U, &V);
+                                mine[0].data[(size_t)(oy + y + dy) * mine[0].stride + ox + LRG_X0 + x + dx] = clamp8(Y);
+                                su += U, sv += V, k++;
+                            }
+                        size_t ci = (size_t)((oy + y) >> 1) * mine[1].stride + ((ox + LRG_X0 + x) >> 1);
+                        mine[1].data[ci] = clamp8((su + k / 2) / k);
+                        mine[2].data[ci] = clamp8((sv + k / 2) / k);
+                    }
+                free(before);
+                src = &mine;
+            }
+            n++;
+            if (th_encode_ycbcr_in(te, *src) < 0) {
+                ok = 0;
+                break;
+            }
+            ogg_packet ep;
+            while (th_encode_packetout(te, 0, &ep) > 0) {
+                if (have_pend) {                   /* one packet held back: the last one gets the end of stream mark */
+                    ogg_stream_packetin(&eo, &pend_op);
+                    ogg_page epg;
+                    while (ogg_stream_pageout(&eo, &epg)) ok &= write_page(o, &epg);
+                }
+                free(pend);
+                pend = malloc(ep.bytes ? ep.bytes : 1);
+                if (!pend) {
+                    ok = 0;
+                    break;
+                }
+                memcpy(pend, ep.packet, ep.bytes);
+                pend_op = ep;
+                pend_op.packet = pend;
+                have_pend = 1;
+            }
+        }
+        int pc = total > 0 ? (int)(ftell(fp) * 100.0 / total) : 0;
+        if (pc != last_pc) {
+            printf("progress %d/100\n", pc);
+            fflush(stdout);
+            last_pc = pc;
+        }
+    }
+    if (ok && have_pend) {
+        pend_op.e_o_s = 1;
+        ogg_stream_packetin(&eo, &pend_op);
+    }
+    if (te) {
+        ogg_page epg;
+        while (ogg_stream_flush(&eo, &epg)) ok &= write_page(o, &epg);
+        ogg_stream_clear(&eo);
+        th_encode_free(te);
+    }
+    ok &= theora >= 0 && td && n > LRG_FIXES[fix_i].last;
+    free(pend);
+    for (int c = 0; c < 3; c++) free(mine[c].data);
+    free(hd);
+    hd = 0;
+    close_file();
+    if (fclose(o) != 0) ok = 0;
+    if (!ok) {
+        remove(out);
+        fprintf(stderr, "fix-lrg-video: %s could not be made\n", out);
+        return 0;
+    }
+    printf("progress 100/100\nfix-lrg-video: %s (%d frames)\n", out, n);
+    return 1;
+}
+#endif
