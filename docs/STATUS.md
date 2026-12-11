@@ -4,6 +4,17 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Polish wording from the user's reviewers (2026-12-11; for the next release).** Item pop-up "... zdobyto!" (small
+  z, was "Zdobyto!"), "Used the" prefix "Użyto ..." (was "W użyciu ..."), options text speed "SZYBKI" (was "SZYBKO";
+  "WOLNO" unchanged), the pause menu's quit entry "Koniec gry" / "Koniec gry?" (was "Zamknij grę"; the reviewers'
+  "End game", the USA build's English word for that entry). The Polish pause strip gained "K" and "o" (31 of 32
+  cells: appended, the old codes unchanged), so the `.tbtr` of PAL, Rev 0 and USA were rebuilt with the `.tpatch`.
+  Glossary updated. Also fixed, seen on the way: on the USA disc the testing languages' pause questions had no "?"
+  ("Wyjdź z gry", "Zamknij grę"): `tools/gfx_preview/usa_tbtx.py` took it from the sub-screens' list font, which has
+  none; it now copies the English strip's own "?" (UV table of SCUS_942.36); `pl_test_usa.tbtr` and `hy_test_usa.tbtr`
+  rebuilt (Armenian: only that cell changed). Checked headless (Mushroom Forest, AREA09 s6: Blue Powder pop-up, used from the item screen;
+  pause with `--launcher-exit`; title -> options): PAL i386 = wasm2c frame for frame; Rev 0 and USA i386. Not run on a
+  device.
 - **Limited Run's HD movies (the user, 2026-12-11).** `--lrg-videos <Steam game>\assets\videos` shows Tomba!
   Special Edition's 1080p movies in place of the disc's picture (libtheora; the game keeps the disc's stream, timing
   and sound), black bands above and below, and "Kuma Pigs" drawn again as "Koma Pigs" at run time in the English

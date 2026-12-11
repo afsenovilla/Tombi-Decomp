@@ -1401,7 +1401,7 @@ A testing language (Polski, Հայերեն: English plus a text patch whose `pau
 use those words, since the codes below 0x40 are then the patch's letters. Its patch gives the entry and the question
 itself: `menus."EXE/MAIN0.EXE"."pauseQuit": {"entry": "...", "question": "..."}`, written with the letters of
 `pauseStrip` (`tools/pause_text.py` stores them in the EXE header's padding at 0x300, magic `PQLX`;
-`port_tpatch_install_pause` reads them). Polish: "Zamknij grę" / "Zamknij grę?"; Armenian: "Փակել խաղը" /
+`port_tpatch_install_pause` reads them). Polish: "Koniec gry" / "Koniec gry?"; Armenian: "Փակել խաղը" /
 "Փակել խաղը?". A patch with a strip and no `pauseQuit` has no 4th entry (and the cursor does not reach it). The first
 entry stays as the patch wrote it. On the title the carousel entry and its box are English for these languages (the
 title font and the glyph library have Latin letters only). Until 2026-12-04 these languages lost the 4th entry
