@@ -212,3 +212,24 @@ int port_popup_space(int bank_addr, int before, int after) {
         if (glyph_char(bank, g) == ' ') return (int)(0x8000 | g);
     return 0;
 }
+
+/* An item popup whose "obtained" text (dialogue 2 of the MFNT bank) has a line break followed by more glyphs
+   ("Zdobyto {NL}!", the Polish testing language): the part before the break goes before the item name and the rest
+   after it ("Zdobyto Niebieski proszek!").  A text with nothing after its break is drawn whole, after the name, as
+   the game does.  port_popup_part says which part drawInfoMessageText(o, 2) draws: 0 before the name, 1 after it. */
+int port_popup_part = 1;
+int port_popup_split(int bank_addr) {
+    const unsigned char *bank = (const unsigned char *)(uintptr_t)(unsigned)bank_addr;
+    if (!bank || memcmp(bank, "WFM3", 4)) return 0;
+    const unsigned char *base = bank + (short)rd16(bank + 8);
+    const unsigned char *p = base + (short)rd16(base + 4);
+    int brk = 0;
+    for (unsigned i = 0; i < 64; i++, p += 2) {
+        unsigned v = rd16(p);
+        if (v == 0xFFFE || v == 0xFFFF) return 0;
+        if (v == 0xFFFD) brk = 1;
+        else if (v == 0xFFFA) p += 4;
+        else if (v < 0xFFF0 && brk) return 1;
+    }
+    return 0;
+}

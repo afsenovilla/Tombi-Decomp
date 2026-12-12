@@ -148,6 +148,11 @@ void *printInfoMessage(s32 id, s32 kind)
             drawInfoMessageTitle(o, id);
         }
 #endif
+#ifdef PORT2
+        /* "obtained" split by a line break: its first part before the name (runtime/msg_fixes.c, as PAL's printInfoMessage) */
+        { extern int port_popup_split(int), port_popup_part;
+          if ((kind == 0 || kind == 3) && port_popup_split((int)SPAD->wfm3Data)) { port_popup_part = 0; drawInfoMessageText(o, 2); port_popup_part = 1; } }
+#endif
         base = (char *)SPAD->wfm3Data;
         base += *(s16 *)(base + 8);
         q = (u16 *)(base + (u16)o->text * 2);

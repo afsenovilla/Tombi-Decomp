@@ -32,7 +32,7 @@
 | Try again? Yes / No | Jeszcze raz? Tak / Nie | |
 | Used the + item | Użyto + item | prefix; the item name follows in the nominative; was "W użyciu" until 2026-12-11 (reviewers) |
 | Equipped the + item | W gotowości + item | prefix; nominative |
-| item + Acquired! | item + zdobyto! | suffix ("was obtained"), small z; nominative; was "Zdobycz!" ("loot") until 2026-12-10, "Zdobyto!" until 2026-12-11 |
+| Acquired! + item | Zdobyto + item + ! | "Zdobyto Niebieski proszek!": dialogue 2 is "Zdobyto {NL}!" (the part before the break goes before the name, port_popup_split); nominative; was "Zdobycz!" until 2026-12-10, "Zdobyto!" / "zdobyto!" after the name until 2026-12-12 |
 | Used an item | Użyto przedmiotu | |
 | End Game (pause: quit to the launcher) | Koniec gry / Koniec gry? | was "Zamknij grę" until 2026-12-11 (reviewers) |
 | Options: text speed Slow / Fast | WOLNO / SZYBKI | "SZYBKI" from the reviewers (2026-12-11; was "SZYBKO") |
