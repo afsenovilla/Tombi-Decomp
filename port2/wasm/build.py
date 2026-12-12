@@ -54,8 +54,10 @@ THEORA = [os.path.join(P2, "third_party", "ogg", "src", f + ".c") for f in ("fra
 def compile_all(jobs):
     def run(j):
         src, obj, flags = j
-        # (stale too when a .inc next to it changed: runtime/ws_backdrop.c includes ws_backdrop_rooms.inc, ...)
-        if os.path.exists(obj) and os.path.getmtime(obj) > max(os.path.getmtime(x) for x in [src] + glob.glob(os.path.join(os.path.dirname(src), "*.inc"))): return None
+        # (stale too when a .inc or .h next to it changed: runtime/ws_backdrop.c includes ws_backdrop_rooms.inc, shims/gpu.c
+        # gpu_backend.h (PORT_CLUT_ROWS), ...)
+        near = glob.glob(os.path.join(os.path.dirname(src), "*.inc")) + glob.glob(os.path.join(os.path.dirname(src), "*.h"))
+        if os.path.exists(obj) and os.path.getmtime(obj) > max(os.path.getmtime(x) for x in [src] + near): return None
         os.makedirs(os.path.dirname(obj), exist_ok=True)
         r = subprocess.run(flags + ["-c", src, "-o", obj], capture_output=True, text=True)
         return (src + ":\n" + r.stderr[-3000:]) if r.returncode else None

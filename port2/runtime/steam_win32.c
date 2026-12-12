@@ -124,8 +124,9 @@ static DWORD WINAPI steam_thread(LPVOID unused) {
     }
 }
 
-/* at start, before main (Steam's pipe is opened on its own thread) */
-__attribute__((constructor)) static void port_steam_client(void) {
+/* first thing in main() (runtime/main.c; not a constructor: the port's own __main, shims/psyq.c, runs none); Steam's
+   pipe is opened on a thread of its own */
+void port_steam_client(void) {
     DWORD n = GetEnvironmentVariableW(L"TOMBI_STEAM_CLIENT", client_path, MAX_PATH),
           k = GetEnvironmentVariableW(L"TOMBI_STEAM_ACH", ach_path, MAX_PATH);
     HANDLE t;

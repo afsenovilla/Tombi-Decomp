@@ -41,8 +41,9 @@ void port_sleep_us(unsigned long long us) {
    into this 32-bit child, so the hook passes the path of Steam's 32-bit GameOverlayRenderer.dll (the folder of the
    GameOverlayRenderer64.dll in Tomba.exe: only set when the player has the overlay on) and it is loaded here, before
    SDL makes the window and the GL context it hooks.  Steam's SteamGameId / SteamAppId come with Tomba.exe's
-   environment.  Nothing happens without TOMBI_STEAM_OVERLAY. */
-__attribute__((constructor)) static void port_steam_overlay(void) {
+   environment.  Nothing happens without TOMBI_STEAM_OVERLAY.  Called first thing in main() (runtime/main.c): not a
+   constructor, the port's own __main (shims/psyq.c, the game calls it) replaces the one that runs them. */
+void port_steam_overlay(void) {
     char msg[MAX_PATH + 96];
     wchar_t p[MAX_PATH];
     HMODULE m;

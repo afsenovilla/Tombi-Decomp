@@ -15,6 +15,15 @@ Update this file whenever something lands or a task is decided. Newest first.
   1200/2400): i386 1x / 6x / 8x and wasm2c 1x / 4x / 6x / 8x, wasm2c = i386 pixel for pixel (1x readback and hd
   dumps); 8x with `--fps 100` presents; the 8x -> 6x drop under `ulimit -v`.  1x identical to before.  The Steam hook
   (mingw) was not built here.  Not run on a real GPU or device.
+- **Keyboard button icons (the user, 2026-12-12; for the next release).** Playing with the keyboard, the icons showed
+  the PlayStation shapes or the controller's letters, not the keys. New style `--prompts keyboard`: every button icon
+  (hints, options, config, save / load, title) is a key cap with the key bound to that button (X D Z S by default,
+  the layout's own letters, arrows / Return / Space / Shift as symbols). Auto on the PC now picks it with no
+  controller and switches between keyboard and controller by whichever was pressed last. PC launcher and Steam
+  patcher offer it. docs/PORT.md "Keyboard". Also fixed on the way: `port2/wasm/build.py` did not rebuild a file when
+  a header next to it changed (gpu.c kept the old `PORT_CLUT_ROWS`, the keys came out in the wrong colours). Checked
+  headless: PAL i386 = wasm2c, USA i386 = wasm2c. Not checked: a real controller switching, the GL renderer, a device.
+
 - **Polish item pop-up "Zdobyto <item>!" (the user's reviewers, 2026-12-12; for the next release).** The reviewers
   wanted the verb first, capitalised, and the "!" after the name. Port: an item popup whose "obtained" text (dialogue
   2 of the MFNT bank) has a line break with glyphs after it is split there, the first part drawn before the item name

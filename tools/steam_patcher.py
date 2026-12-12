@@ -43,7 +43,7 @@ GAMES = ("tombi-pc-usa.exe", "tombi-pc-rev0.exe")
 # (--fix-lrg-video, runtime/lrg_video.c); the hook gives it to Limited Run's player and to the port (fix_videos=1)
 FIX_VIDEOS = ("new_100_us.ogv",)
 PACKAGE = 'packageName="Tomba! Special Edition"'
-PROMPTS = ("auto", "playstation", "xbox", "nintendo")   # port2/shims/prompts.c --prompts
+PROMPTS = ("auto", "playstation", "xbox", "nintendo", "keyboard")   # port2/shims/prompts.c --prompts
 VIDEOS = ("hd", "subs", "disc")   # the movies: Limited Run's HD (--lrg-videos), the disc's with --subtitles, the disc's
 # ini language= (lrg_hook.c forced_for): written by Limited Run's language menu, which the hook extends with English
 # (Europe), Dutch, Swedish and Danish; auto = what the menu starts.  The patcher keeps it as it is (no option of its
@@ -94,7 +94,8 @@ TEXT = {   # English only (the user, 2026-12-09)
                     "movies as they are.",
     "o.res": "Internal resolution:",
     "o.prompts": "Button icons in the texts:",
-    "p.auto": "Auto (from the controller)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
+    "p.auto": "Auto (the controller or the keyboard, whichever you used last)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
+    "p.keyboard": "Keyboard (the keys in use)",
     "pregen": "Preparing files from the game (the fixed movie, the rooms' widescreen pictures)…",
     "pregen.n": "Preparing files from the game: the fixed movie, the rooms' widescreen pictures ({0} of {1})…",
     "pregen.fail": "{0} of {1} files could not be prepared now. Patch again to try once more (the rooms' pictures "

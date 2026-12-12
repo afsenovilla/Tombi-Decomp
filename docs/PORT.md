@@ -1144,8 +1144,8 @@ card). The USA save layout is docs/SAVE_FORMAT.md "USA saves".
 (default off: `--show-fps`, the on-screen counter; `--log-fps 2` is always passed so the rate goes to the log).
 
 *Controls* tab (scrolled page, three cards, sized by the DPI scale so nothing is clipped at 100/125/150 %):
-- *Button icons*: a combobox "Iconos de botones en los textos" — Auto (from the controller, no flag) / PlayStation /
-  Xbox / Nintendo / Generic / Custom (`--prompts STYLE`; Custom also `--prompt-colors`, edited with *Personalizar
+- *Button icons*: a combobox "Iconos de botones en los textos" — Auto (the controller or the keyboard, whichever was
+  used last; no flag) / PlayStation / Xbox / Nintendo / Generic / Custom / Keyboard (`--prompts STYLE`; Custom also `--prompt-colors`, edited with *Personalizar
   botones…*, enabled only for Custom). The AYN Thor styles (`thor`, `thor-black`, `thor-white`) are Android only and
   not offered on PC; a saved PC setting holding one reads as Auto. The custom editor's presets still include the Thor
   palettes (just colours).
@@ -1305,6 +1305,25 @@ read the 16 colours from the table; texture packs and `--dump-draws` skip those 
 names (with SDL's default label mapping a Switch pad's SDL "A" is its labelled A). Only the face buttons are glyphs;
 L1/R1/START/SELECT and the d-pad arrows in the texts are words / arrows and stay. Debug: `--test-message FRAME:K:L`
 opens `showMessageBox(K, L)` (AREA00: 4:4 / 4:5 / 4:6 / 4:9 are the "□/✕/○/△ to run" hints).
+
+*Keyboard (`--prompts keyboard`, launchers: "Teclado (las teclas asignadas)" / "Keyboard (the keys in use)"; also
+the Steam patcher).* Each icon is a key cap: an off-white key with a dark outline and a grey lower edge (port CLUT row
+13: 1 outline, 2 top, 3 lower edge, 4 label) and on it the key that gives that PS1 button, so the hints and menus read
+"Press the [Z] button..." with the default keys (X Cross, D Circle, Z Square, S Triangle) or whatever `--keys` binds.
+`port_prompt_key[4]` (cross, circle, square, triangle; a wasm bridge variable like `port_prompt_src`) holds each key as
+`runtime/sdl.c` (`keys_to_prompts`) reads it from its key map: the character the layout prints on it
+(`SDL_GetKeyFromScancode`, so an AZERTY or Spanish layout gets its own letters; 5 x 7 letters, digits, punctuation, Ñ
+Ç º), else `0x100 + scancode`: arrows, Return / keypad Enter, Backspace, Tab, Shift and Space as 7 x 7 symbols, F1..F9
+as "F1".."F9", F10..F12 as "10".."12", other keys a two-letter name in the 3 x 5 font (CT Ctrl, AL Alt, ES Esc...).
+Before SDL is up (headless runs) the keys are named from their scancodes (US names). The key ignores `--prompt-map`:
+it shows the key, not a controller button. The message glyph is a 12 x 12 key on rows 3..14 (as the discs); a menu
+icon is a square key in the original icon's bounding box. *Auto on the PC* (not Android, whose launcher picks the
+style): no controller, or a game key pressed after the controller (`kb_last`), gives the keyboard style; a controller
+button pressed after the keyboard gives the controller's style back (`prompts_update`, menu icons redrawn at their
+next draw, a message box already open keeps its glyphs). Checked headless (soft renderer): title, options, config,
+title load, the AREA00 run hints (English, improved Spanish), PAL i386 and wasm2c, USA i386 and wasm2c, `--window`
+with the dummy video driver (auto with no controller -> keyboard). Not checked: switching with a real controller, the
+GL renderer (the CLUT table is the same code path).
 
 *Thor colour variants.* The AYN Thor comes with three button variants: black buttons with white letters, white
 buttons with grey letters, and SNES-coloured ("rainbow") ones. `--prompts thor-black` (also `thor_black`), `thor-white`

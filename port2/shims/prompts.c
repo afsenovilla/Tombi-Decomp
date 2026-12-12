@@ -35,7 +35,7 @@ typedef unsigned int u32;
 
 enum {
     PROMPT_AUTO = -1, PROMPT_PS = 0, PROMPT_XBOX = 1, PROMPT_NINTENDO = 2, PROMPT_GENERIC = 3, PROMPT_THOR = 4,
-    PROMPT_THOR_BLACK = 5, PROMPT_THOR_WHITE = 6, PROMPT_CUSTOM = 7
+    PROMPT_THOR_BLACK = 5, PROMPT_THOR_WHITE = 6, PROMPT_CUSTOM = 7, PROMPT_KEYBOARD = 8
 };
 /* Thor positions and labels: the AYN Thor's three button variants: SNES-coloured ("rainbow"), black, white */
 #define THORISH(st) ((st) == PROMPT_THOR || (st) == PROMPT_THOR_BLACK || (st) == PROMPT_THOR_WHITE)
@@ -44,7 +44,7 @@ enum {
 enum { PS_CROSS, PS_CIRCLE, PS_SQUARE, PS_TRIANGLE };
 enum { SRC_SOUTH, SRC_EAST, SRC_WEST, SRC_NORTH, SRC_L1, SRC_R1, SRC_L2, SRC_R2, SRC_NONE };
 
-/* --prompts auto|playstation|xbox|nintendo|generic|thor|thor-black|thor-white|custom */
+/* --prompts auto|playstation|xbox|nintendo|generic|thor|thor-black|thor-white|custom|keyboard */
 int port_prompt_option = PROMPT_AUTO;
 int port_prompt_style = PROMPT_PS;      /* the style in use (auto: runtime/sdl.c sets it from the controller type) */
 /* the physical source of each PS1 face button; the default mapping (SDL / Android A = Cross, B = Circle, ...) */
@@ -65,6 +65,7 @@ int port_prompt_parse_style(const char *s) {
     if (!strcmp(s, "thor-white") || !strcmp(s, "thor_white")) return PROMPT_THOR_WHITE;
     if (!strcmp(s, "custom")) return PROMPT_CUSTOM;
     if (!strcmp(s, "thor-black") || !strcmp(s, "thor_black")) return PROMPT_THOR_BLACK;
+    if (!strcmp(s, "keyboard") || !strcmp(s, "keys")) return PROMPT_KEYBOARD;
     return -2;
 }
 static int src_parse(const char *s, int n) {
@@ -183,8 +184,9 @@ enum {
      row 7: Thor with black buttons (thor-black): the same layout, a near-black disc;
      row 8: Thor with white buttons (thor-white): an off-white disc, 15 = the mid-grey letter, soft edge toward it;
      rows 9..12: custom (--prompts custom), one per position (south, east, west, north), the Thor layout built at run
-     time from --prompt-colors. */
-#define PORT_CLUT_ROWS 13   /* = gpu_backend.h */
+     time from --prompt-colors;
+     row 13: keyboard (--prompts keyboard): 1 the key's outline, 2 its top, 3 its lower edge, 4 the label. */
+#define PORT_CLUT_ROWS 14   /* = gpu_backend.h */
 #define MX(a, b, t) ((a) + ((b) - (a)) * (t) / 100)
 #define MIX(r, g, b, r2, g2, b2, t) BGR(MX(r, r2, t), MX(g, g2, t), MX(b, b2, t))
 #define RGB_(...) BGR(__VA_ARGS__)   /* the colour macros below hold commas: expand them first */
@@ -217,8 +219,12 @@ u16 port_prompt_clut[PORT_CLUT_ROWS * 16] = {   /* rows 9..12 (custom) are fille
     THOR_ROW(24, 24, 24),
     /* 8 Thor with white buttons: an off-white disc, mid-grey letters (index 15 holds the letter colour) */
     THOR_ROWL(236, 236, 232, 130, 130, 130),
+    /* 9..12 custom: filled at start-up */
+    [13 * 16] = 0, RGB_(40, 40, 44), RGB_(238, 238, 232), RGB_(150, 150, 156), RGB_(28, 28, 32),
 };
-enum { ROW_XBOX = 1, ROW_NINTENDO = 2, ROW_THOR = 3, ROW_THOR_BLACK = 7, ROW_THOR_WHITE = 8, ROW_CUSTOM = 9 };
+enum {
+    ROW_XBOX = 1, ROW_NINTENDO = 2, ROW_THOR = 3, ROW_THOR_BLACK = 7, ROW_THOR_WHITE = 8, ROW_CUSTOM = 9, ROW_KEY = 13
+};
 #define PORT_CLUT_ID 0xFFFF
 /* the letter effects: letter pixels carry 0x80 | colour; the shadow, then the soft edge (pixels still == fill), then
    the letters (soft_of[colour] = the soft edge index next to a letter of that colour) */
@@ -525,11 +531,164 @@ static void diamond(int pos) {
     }
 }
 
+/* ---- the keyboard style (--prompts keyboard; auto on the PC when the keyboard was the last thing pressed) ----
+ * Each icon is a key cap: an off-white key with a dark outline and a grey lower edge, and on it the label of the key
+ * that gives that PS1 button.  port_prompt_key[ps] (cross, circle, square, triangle) names the key: 1..255 a Latin-1
+ * character (the layout's own letter, upper case: runtime/sdl.c asks SDL_GetKeyFromScancode, so an AZERTY Z is drawn as
+ * the W it is printed as), 0x100 + an SDL scancode for a key without one (arrows, Return, Shift, F1...), 0 none (an
+ * empty key).  The defaults are the port's default keys: X, D, Z, S. */
+int port_prompt_key[4] = { 'X', 'D', 'Z', 'S' };
+/* 5 x 7 key letters (Latin-1 code, rows: bit 4 = left) */
+static const struct { unsigned char ch, rows[7]; } key5[] = {
+    { 'A', { 0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11 } }, { 'B', { 0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E } },
+    { 'C', { 0x0F, 0x10, 0x10, 0x10, 0x10, 0x10, 0x0F } }, { 'D', { 0x1E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1E } },
+    { 'E', { 0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F } }, { 'F', { 0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x10 } },
+    { 'G', { 0x0F, 0x10, 0x10, 0x13, 0x11, 0x11, 0x0F } }, { 'H', { 0x11, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11 } },
+    { 'I', { 0x1F, 0x04, 0x04, 0x04, 0x04, 0x04, 0x1F } }, { 'J', { 0x07, 0x02, 0x02, 0x02, 0x02, 0x12, 0x0C } },
+    { 'K', { 0x11, 0x12, 0x14, 0x18, 0x14, 0x12, 0x11 } }, { 'L', { 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1F } },
+    { 'M', { 0x11, 0x1B, 0x15, 0x15, 0x11, 0x11, 0x11 } }, { 'N', { 0x11, 0x19, 0x15, 0x13, 0x11, 0x11, 0x11 } },
+    { 'O', { 0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E } }, { 'P', { 0x1E, 0x11, 0x11, 0x1E, 0x10, 0x10, 0x10 } },
+    { 'Q', { 0x0E, 0x11, 0x11, 0x11, 0x15, 0x12, 0x0D } }, { 'R', { 0x1E, 0x11, 0x11, 0x1E, 0x14, 0x12, 0x11 } },
+    { 'S', { 0x0F, 0x10, 0x10, 0x0E, 0x01, 0x01, 0x1E } }, { 'T', { 0x1F, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04 } },
+    { 'U', { 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E } }, { 'V', { 0x11, 0x11, 0x11, 0x11, 0x11, 0x0A, 0x04 } },
+    { 'W', { 0x11, 0x11, 0x11, 0x15, 0x15, 0x1B, 0x11 } }, { 'X', { 0x11, 0x11, 0x0A, 0x04, 0x0A, 0x11, 0x11 } },
+    { 'Y', { 0x11, 0x11, 0x0A, 0x04, 0x04, 0x04, 0x04 } }, { 'Z', { 0x1F, 0x01, 0x02, 0x04, 0x08, 0x10, 0x1F } },
+    { '0', { 0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E } }, { '1', { 0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E } },
+    { '2', { 0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F } }, { '3', { 0x1E, 0x01, 0x01, 0x0E, 0x01, 0x01, 0x1E } },
+    { '4', { 0x02, 0x06, 0x0A, 0x12, 0x1F, 0x02, 0x02 } }, { '5', { 0x1F, 0x10, 0x1E, 0x01, 0x01, 0x11, 0x0E } },
+    { '6', { 0x0E, 0x10, 0x10, 0x1E, 0x11, 0x11, 0x0E } }, { '7', { 0x1F, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08 } },
+    { '8', { 0x0E, 0x11, 0x11, 0x0E, 0x11, 0x11, 0x0E } }, { '9', { 0x0E, 0x11, 0x11, 0x0F, 0x01, 0x01, 0x0E } },
+    { '-', { 0x00, 0x00, 0x00, 0x1F, 0x00, 0x00, 0x00 } }, { '=', { 0x00, 0x00, 0x1F, 0x00, 0x1F, 0x00, 0x00 } },
+    { '+', { 0x00, 0x04, 0x04, 0x1F, 0x04, 0x04, 0x00 } }, { '*', { 0x00, 0x15, 0x0E, 0x1F, 0x0E, 0x15, 0x00 } },
+    { '/', { 0x01, 0x01, 0x02, 0x04, 0x08, 0x10, 0x10 } }, { '\\', { 0x10, 0x10, 0x08, 0x04, 0x02, 0x01, 0x01 } },
+    { '[', { 0x0E, 0x08, 0x08, 0x08, 0x08, 0x08, 0x0E } }, { ']', { 0x0E, 0x02, 0x02, 0x02, 0x02, 0x02, 0x0E } },
+    { ';', { 0x00, 0x04, 0x04, 0x00, 0x04, 0x04, 0x08 } }, { '\'', { 0x04, 0x04, 0x08, 0x00, 0x00, 0x00, 0x00 } },
+    { ',', { 0x00, 0x00, 0x00, 0x00, 0x04, 0x04, 0x08 } }, { '.', { 0x00, 0x00, 0x00, 0x00, 0x00, 0x0C, 0x0C } },
+    { '`', { 0x08, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00 } }, { '<', { 0x02, 0x04, 0x08, 0x10, 0x08, 0x04, 0x02 } },
+    { '>', { 0x08, 0x04, 0x02, 0x01, 0x02, 0x04, 0x08 } }, { 0xD1, { 0x0D, 0x12, 0x00, 0x19, 0x15, 0x13, 0x11 } },
+    { 0xC7, { 0x0F, 0x10, 0x10, 0x10, 0x0F, 0x02, 0x04 } }, { 0xBA, { 0x0E, 0x0A, 0x0E, 0x00, 0x1F, 0x00, 0x00 } },
+    { 0xB4, { 0x02, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00 } }, { 0xA1, { 0x04, 0x00, 0x04, 0x04, 0x04, 0x04, 0x04 } },
+};
+/* 3 x 5 letters and digits for two-character key names (bit 2 = left) */
+static const struct { char ch; unsigned char rows[5]; } key3[] = {
+    { 'A', { 7, 5, 7, 5, 5 } }, { 'B', { 6, 5, 6, 5, 6 } }, { 'C', { 7, 4, 4, 4, 7 } }, { 'D', { 6, 5, 5, 5, 6 } },
+    { 'E', { 7, 4, 6, 4, 7 } }, { 'F', { 7, 4, 6, 4, 4 } }, { 'G', { 7, 4, 5, 5, 7 } }, { 'H', { 5, 5, 7, 5, 5 } },
+    { 'I', { 7, 2, 2, 2, 7 } }, { 'J', { 1, 1, 1, 5, 7 } }, { 'K', { 5, 5, 6, 5, 5 } }, { 'L', { 4, 4, 4, 4, 7 } },
+    { 'M', { 5, 7, 7, 5, 5 } }, { 'N', { 6, 5, 5, 5, 5 } }, { 'O', { 7, 5, 5, 5, 7 } }, { 'P', { 7, 5, 7, 4, 4 } },
+    { 'Q', { 7, 5, 5, 7, 1 } }, { 'R', { 6, 5, 6, 5, 5 } }, { 'S', { 7, 4, 7, 1, 7 } }, { 'T', { 7, 2, 2, 2, 2 } },
+    { 'U', { 5, 5, 5, 5, 7 } }, { 'V', { 5, 5, 5, 5, 2 } }, { 'W', { 5, 5, 7, 7, 5 } }, { 'X', { 5, 5, 2, 5, 5 } },
+    { 'Y', { 5, 5, 2, 2, 2 } }, { 'Z', { 7, 1, 2, 4, 7 } }, { '0', { 7, 5, 5, 5, 7 } }, { '1', { 2, 6, 2, 2, 7 } },
+    { '2', { 6, 1, 2, 4, 7 } }, { '3', { 6, 1, 2, 1, 6 } }, { '4', { 5, 5, 7, 1, 1 } }, { '5', { 7, 4, 6, 1, 6 } },
+    { '6', { 7, 4, 7, 5, 7 } }, { '7', { 7, 1, 2, 2, 2 } }, { '8', { 7, 5, 7, 5, 7 } }, { '9', { 7, 5, 7, 1, 7 } },
+};
+/* 7 x 7 symbols (bit 6 = left) */
+enum { KS_UP, KS_DOWN, KS_LEFT, KS_RIGHT, KS_ENTER, KS_BKSP, KS_TAB, KS_SHIFT, KS_SPACE };
+static const unsigned char key_sym[][7] = {
+    { 0x08, 0x1C, 0x3E, 0x7F, 0x1C, 0x1C, 0x1C },   /* up */
+    { 0x1C, 0x1C, 0x1C, 0x7F, 0x3E, 0x1C, 0x08 },   /* down */
+    { 0x08, 0x18, 0x3F, 0x7F, 0x3F, 0x18, 0x08 },   /* left */
+    { 0x08, 0x0C, 0x7E, 0x7F, 0x7E, 0x0C, 0x08 },   /* right */
+    { 0x01, 0x01, 0x11, 0x31, 0x7F, 0x30, 0x10 },   /* enter */
+    { 0x00, 0x10, 0x20, 0x7F, 0x20, 0x10, 0x00 },   /* bksp */
+    { 0x40, 0x44, 0x42, 0x7F, 0x42, 0x44, 0x40 },   /* tab */
+    { 0x08, 0x14, 0x22, 0x63, 0x22, 0x22, 0x3E },   /* shift */
+    { 0x00, 0x00, 0x00, 0x41, 0x41, 0x7F, 0x00 },   /* space */
+};
+/* the label of key code `code`: a character of key5, a symbol of key_sym (*sym), or a two-character name (key3) */
+static int key_label(int code, int *sym, char name[3]) {
+    *sym = -1;
+    name[0] = name[1] = name[2] = 0;
+    if (code > 0 && code < 0x100) {
+        int ch = (code >= 'a' && code <= 'z') || (code >= 0xE0 && code <= 0xFE && code != 0xF7) ? code - 32 : code;
+        name[0] = (char)ch;
+        return 1;
+    }
+    if (code < 0x100) return 0;
+    int sc = code - 0x100;
+    if (sc >= 4 && sc <= 29) name[0] = (char)('A' + sc - 4);            /* (a layout SDL gives no letter for) */
+    else if (sc >= 30 && sc <= 38) name[0] = (char)('1' + sc - 30);
+    else if (sc == 39 || sc == 98) name[0] = '0';
+    else if (sc >= 89 && sc <= 97) name[0] = (char)('1' + sc - 89);    /* keypad 1..9 */
+    else if (sc == 82) *sym = KS_UP;
+    else if (sc == 81) *sym = KS_DOWN;
+    else if (sc == 80) *sym = KS_LEFT;
+    else if (sc == 79) *sym = KS_RIGHT;
+    else if (sc == 40 || sc == 88) *sym = KS_ENTER;
+    else if (sc == 42) *sym = KS_BKSP;
+    else if (sc == 43) *sym = KS_TAB;
+    else if (sc == 225 || sc == 229) *sym = KS_SHIFT;
+    else if (sc == 44) *sym = KS_SPACE;
+    else if (sc == 84) name[0] = '/';
+    else if (sc == 85) name[0] = '*';
+    else if (sc == 86) name[0] = '-';
+    else if (sc == 87) name[0] = '+';
+    else if (sc == 99) name[0] = '.';
+    else if ((sc >= 45 && sc <= 56) || sc == 100) name[0] = "-=[]\\#;'`,./"[sc == 100 ? 4 : sc - 45];   /* (US names) */
+    else if (sc >= 58 && sc <= 66) {                                    /* F1..F9 */
+        name[0] = 'F';
+        name[1] = (char)('1' + sc - 58);
+    } else if (sc >= 67 && sc <= 69) {                                  /* F10..F12: the number */
+        name[0] = '1';
+        name[1] = (char)('0' + sc - 67);
+    } else {
+        static const struct { unsigned char sc; char n[3]; } names[] = {
+            { 41, "ES" }, { 57, "CA" }, { 73, "IN" }, { 74, "HO" }, { 75, "PU" }, { 76, "DE" }, { 77, "EN" },
+            { 78, "PD" }, { 224, "CT" }, { 228, "CT" }, { 226, "AL" }, { 230, "AG" }, { 227, "WI" }, { 231, "WI" },
+            { 101, "ME" },
+        };
+        for (unsigned i = 0; i < sizeof names / sizeof names[0]; i++)
+            if (names[i].sc == sc) memcpy(name, names[i].n, 2);
+    }
+    return *sym >= 0 || name[0];
+}
+/* the key cap of key code `code` in the box (bx, by, bw x bh) of an index image (w x h, stride given): port CLUT row
+   ROW_KEY (1 the outline, 2 the key's top, 3 its lower edge, 4 the label); returns 1 + that row */
+static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int bh, int code) {
+    #define KP(x, y, c) do { \
+        int X_ = (x), Y_ = (y); \
+        if (X_ >= 0 && X_ < w && Y_ >= 0 && Y_ < h) p[Y_ * stride + X_] = (u8)(c); \
+    } while (0)
+    for (int y = 0; y < bh; y++) for (int x = 0; x < bw; x++) {
+        int ex = x == 0 || x == bw - 1, ey = y == 0 || y == bh - 1;
+        if (ex && ey) continue;                       /* the rounded corners */
+        KP(bx + x, by + y, ex || ey ? 1 : y == bh - 2 ? 3 : 2);
+    }
+    /* the top of the key: x 1..bw-2, rows 1..bh-3 */
+    const int fx = bx + 1, fy = by + 1, fw = bw - 2, fh = bh - 3;
+    int sym;
+    char name[3];
+    if (!key_label(code, &sym, name)) return 1 + ROW_KEY;
+    if (sym >= 0) {
+        int x0 = fx + (fw - 7) / 2, y0 = fy + (fh - 7) / 2;
+        for (int y = 0; y < 7; y++) for (int x = 0; x < 7; x++)
+            if (key_sym[sym][y] >> (6 - x) & 1) KP(x0 + x, y0 + y, 4);
+    } else if (!name[1]) {
+        unsigned k = 0;
+        while (k < sizeof key5 / sizeof key5[0] && key5[k].ch != (unsigned char)name[0]) k++;
+        if (k == sizeof key5 / sizeof key5[0]) return 1 + ROW_KEY;
+        int x0 = fx + (fw - 5) / 2, y0 = fy + (fh - 7) / 2;
+        for (int y = 0; y < 7; y++) for (int x = 0; x < 5; x++)
+            if (key5[k].rows[y] >> (4 - x) & 1) KP(x0 + x, y0 + y, 4);
+    } else {
+        int x0 = fx + (fw - 7) / 2, y0 = fy + (fh - 5) / 2;
+        for (int c = 0; c < 2; c++)
+            for (unsigned k = 0; k < sizeof key3 / sizeof key3[0]; k++) if (key3[k].ch == name[c])
+                for (int y = 0; y < 5; y++) for (int x = 0; x < 3; x++)
+                    if (key3[k].rows[y] >> (2 - x) & 1) KP(x0 + 4 * c + x, y0 + y, 4);
+    }
+    return 1 + ROW_KEY;
+    #undef KP
+}
+
 static int draw(int ps, int src, int style) {   /* returns 1 + the port CLUT row, 0 = the font CLUT */
     static const char *ps_sh[] = { "L1", "R1", "L2", "R2" }, *xb_sh[] = { "LB", "RB", "LT", "RT" },
                       *nt_sh[] = { "L", "R", "ZL", "ZR" };
     static const char *letters = "ABXY";
     static const int xb_col[4] = { P_XGREEN, P_XRED, P_XBLUE, P_XYELLOW };   /* port CLUT */
+    if (style == PROMPT_KEYBOARD) {   /* the key of PS button ps, whatever the controller mapping (rows 2..13) */
+        memset(img, 0, sizeof img);
+        return keycap(&img[0][0], GW, GW, GH, 0, 2, 12, 12, port_prompt_key[ps & 3]);
+    }
     draw_disc();
     if (src == SRC_NONE) return 0;
     if (port_prompt_big >= 4 && style != PROMPT_PS && (src == SRC_L1 || src == SRC_R1))
@@ -687,8 +846,10 @@ int port_prompt_icons_on;      /* any mi_on: gpu.c's fast path */
 static void (*mi_write)(int, int, int, int, const unsigned short *);
 /* the settings the drawn icons depend on, as one number (a change re-draws them) */
 static int prompt_gen(void) {
-    return port_prompt_big * 65536 + port_prompt_style * 4096 + port_prompt_src[0] * 512 + port_prompt_src[1] * 64
-           + port_prompt_src[2] * 8 + port_prompt_src[3];
+    int g = port_prompt_big * 65536 + port_prompt_style * 4096 + port_prompt_src[0] * 512 + port_prompt_src[1] * 64
+            + port_prompt_src[2] * 8 + port_prompt_src[3];
+    for (int k = 0; k < 4; k++) g = g * 31 + port_prompt_key[k];   /* (the keyboard style's keys) */
+    return g;
 }
 
 #define MW 16
@@ -712,6 +873,18 @@ static int mi_draw(int i, int w, int h) {
         y0 = 0;
         x1 = w - 1;
         y1 = h - 1;
+    }
+    if (st == PROMPT_KEYBOARD) {   /* the key cap, square, in the original's bounding box (1 px lower with room) */
+        int bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+        int d = bw < bh ? bw : bh;
+        if (d < 11) d = w < h ? (w < 12 ? w : 12) : (h < 12 ? h : 12);
+        int bx = (x0 + x1 + 1) / 2 - d / 2, by = (y0 + y1 + 1) / 2 - d / 2 + (y1 < h - 1 && h > 12);
+        if (bx < 0) bx = 0;
+        if (by < 0) by = 0;
+        if (bx + d > w) bx = w - d;
+        if (by + d > h) by = h - d;
+        memset(mimg, 0, sizeof mimg);
+        return keycap(&mimg[0][0], MW, w, h, bx, by, d, d, port_prompt_key[ps]);
     }
     if (st == PROMPT_PS && src < 4) {      /* the game's own icon of that button, from the same row (same size, CLUT) */
         for (int j = 0; j < NMI; j++)
@@ -946,7 +1119,7 @@ void port_prompt_rgb(int src, int style, unsigned *rgb, unsigned char *a) {
                                             0xFFEFDE };
     const int big = port_prompt_big;
     port_prompt_big = 0;
-    const int glyph_row = draw(0, src, style);
+    const int glyph_row = draw(src & 3, src, style);
     port_prompt_big = big;
     for (int y = 0; y < GH; y++) for (int x = 0; x < GW; x++) {
         const int k = img[y][x] & 15;
