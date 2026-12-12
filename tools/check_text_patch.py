@@ -113,6 +113,9 @@ def check_entry(proj, path, idx, text):
         # swimming lesson, AREA10/MFNT100S #238-243, slipped through while a 'wide' page of the original excused any other);
         # too many lines or glyphs on a page only when the original did not have that problem already
         new = (problems_of(wc, words, detail) - (problems_of(owc, ow) - {"wide"}))
+        if idx == 2 and re.match(r"MFNT\d\d\d.\.WFM$", os.path.basename(path)):
+            new.discard("lines")       # the item popup's "obtained" split by a line break: before / after the name
+                                       # ("Zdobyto {NL}!", port2/runtime/msg_fixes.c port_popup_split), one line on screen
         if new:
             errs.append("preview: " + ", ".join(sorted(new)) + ("" if not detail else " (" + "; ".join(detail) + ")"))
         b, ob = box(text), box(orig)

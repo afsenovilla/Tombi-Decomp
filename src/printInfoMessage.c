@@ -223,7 +223,11 @@ O *printInfoMessage(int a, int b)
 #ifdef PORT2
         /* tools/verb_order.py patch in MAINn: "obtained" draws the verb (dialogue 2) before the name too (port2/runtime/lang.c);
            also the Italian and French popups, whose verb is replaced (port2/runtime/msg_fixes.c) */
-        { extern int port_popup_verb_first(int, int); if (port_popup_verb_first((int)WFM3_DATA, (unsigned short)FC8) && (b == 0 || b == 3)) drawInfoMessageText(o, 2); }
+        { extern int port_popup_verb_first(int, int), port_popup_split(int), port_popup_part;
+          if (b == 0 || b == 3) {
+              if (port_popup_verb_first((int)WFM3_DATA, (unsigned short)FC8)) drawInfoMessageText(o, 2);
+              else if (port_popup_split((int)WFM3_DATA)) { port_popup_part = 0; drawInfoMessageText(o, 2); port_popup_part = 1; }   /* "Zdobyto " */
+          } }
 #endif
         base = WFM3_DATA;
         base += *(short *)(base + 8);

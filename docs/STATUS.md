@@ -4,6 +4,15 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Polish item pop-up "Zdobyto <item>!" (the user's reviewers, 2026-12-12; for the next release).** The reviewers
+  wanted the verb first, capitalised, and the "!" after the name. Port: an item popup whose "obtained" text (dialogue
+  2 of the MFNT bank) has a line break with glyphs after it is split there, the first part drawn before the item name
+  and the rest after it (`port_popup_split` / `port_popup_part`, port2/runtime/msg_fixes.c; hooks under PORT2 in
+  src/printInfoMessage.c, src/printInfoMessage_scus94236.c and src/drawInfoMessageText.c). No disc bank has such a
+  dialogue 2 (checked over every MFNT of PAL Rev 1 and Rev 0), the improved Spanish ends its verb at the break, so
+  only a text patch that asks for it changes. Polish dialogue 2 is now "Zdobyto {NL}!"; check_text_patch accepts the
+  break there. Checked headless (Mushroom Forest, Blue Powder): PAL i386 = wasm2c frame for frame, Rev 0 i386, USA
+  i386 = wasm2c; English USA, Italian and the improved Spanish popups unchanged. Not run on a device.
 - **Polish wording from the user's reviewers (2026-12-11; for the next release).** Item pop-up "... zdobyto!" (small
   z, was "Zdobyto!"), "Used the" prefix "Użyto ..." (was "W użyciu ..."), options text speed "SZYBKI" (was "SZYBKO";
   "WOLNO" unchanged), the pause menu's quit entry "Koniec gry" / "Koniec gry?" (was "Zamknij grę"; the reviewers'

@@ -11,6 +11,20 @@ void drawInfoMessageText(int a, int idx)
 
     p = (short *)((char *)base + *(short *)((char *)base + (idx << 1)));
 #ifdef PORT2
+    /* "obtained" split by a line break: one part before the item name, the other after it (runtime/msg_fixes.c) */
+    if (idx == 2) {
+        extern int port_popup_split(int), port_popup_part;
+        if (port_popup_split(WFM3_DATA)) {
+            int part = 0;
+            while (1) {
+                v = *p++;
+                if ((unsigned short)(v + 2) < 2) return;
+                if ((short)v == -3) part++;
+                else if ((short)v == -6) p += 2;
+                else if ((short)v != -7 && part == port_popup_part) drawMessageGlyph(a, (short)v);
+            }
+        }
+    }
     /* the Italian / French "obtained" word, said for every item in the feminine: a neutral verb (runtime/msg_fixes.c) */
     if (idx == 2) {
         extern int port_popup_verb(int, short *);
