@@ -2066,7 +2066,7 @@ int main(int argc, char **argv) {
             int st = port_prompt_parse_style(argv[++i]);
             if (st < -1)
                 port_printf("[port] --prompts: unknown style '%s' (auto playstation xbox nintendo thor thor-black "
-                            "thor-white custom generic)\n",
+                            "thor-white custom keyboard generic)\n",
                             argv[i]);
             else {
                 port_prompt_option = st;
