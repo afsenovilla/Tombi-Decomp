@@ -9,7 +9,7 @@
 #include "bridge_vars.h"
 #define PORT_HV_DECL(name) extern int *port_hv_##name;
 PORT_WASM_BRIDGE_VARS(PORT_HV_DECL)
-extern int (*port_hv_port_prompt_src)[4];
+extern int (*port_hv_port_prompt_src)[4], (*port_hv_port_prompt_key)[4];
 #define port_window (*port_hv_port_window)
 #define port_window_scale (*port_hv_port_window_scale)
 #define port_window_square (*port_hv_port_window_square)
@@ -31,4 +31,5 @@ extern int (*port_hv_port_prompt_src)[4];
 #define port_exit_status (*port_hv_port_exit_status)
 #define port_clean_exit (*port_hv_port_clean_exit)
 #define port_prompt_src (*port_hv_port_prompt_src)
+#define port_prompt_key (*port_hv_port_prompt_key)
 #endif

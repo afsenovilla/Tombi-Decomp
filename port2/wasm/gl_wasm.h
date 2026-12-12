@@ -140,4 +140,5 @@ static inline const GLubyte *glGetString(GLenum name) {
 #define SDL_atoi atoi
 #define SDL_sqrt sqrt
 #define SDL_malloc malloc
+#define SDL_free free
 #endif

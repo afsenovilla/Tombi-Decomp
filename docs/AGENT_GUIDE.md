@@ -77,6 +77,11 @@ is the reference for each feature (it is long: search it).
   `--poke-every` pins a value every frame (Tomba cannot walk then). At most 32 pokes per run (`port2/shims/psyq.c`).
 - Some rooms cannot be tested from the debug select: a dialogue that never closes (the mermaid, AREA06 s2), an event
   that resets Tomba (AREA03 s0/s4), a pit under the poked position. Say so instead of guessing.
+- OpenGL headless (`xvfb-run -a ... --headless --renderer gl`): in the cloud container SDL can block for ever on a
+  D-Bus read at start (seen 2026-12-12: no output after "stub: close (frame 0)"); run it with
+  `DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent`.  Measured then
+  (llvmpipe, 2401 frames, two dumps): 1x 6 s, 6x 107 s, 8x 196 s.  GL runs at 1x and at > 1x reach a different camera
+  position after the debug select's room load (AREA00 from frame ~1450), so compare > 1x runs with each other.
 - `--show-collision` draws the WHM lines, object boxes and room exits; `PORT_CVLOG=1` (with it) prints one line per
   frame, `CVLOG area section H=.. Y=.. D=..`, used by `tools/ws_exit_sweep.py`.
   It prints nothing in the wasm2c build (`build/wasm/tombi2w`): there compare positions with `--dump-ram FRAME:FILE`

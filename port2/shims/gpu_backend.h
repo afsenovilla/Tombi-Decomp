@@ -26,7 +26,7 @@ typedef struct { int tx, ty, depth, cx, cy; const PortTexRep *rep; } GpuTex;
    (r < PORT_CLUT_ROWS; bit 15 set: never a GetClut value) reads its 16 colours from row r of port_prompt_clut, not
    VRAM; GpuTex.cy = PORT_CLUT_Y marks it and GpuTex.cx = 16 * r picks the row */
 #define PORT_CLUT_ID 0xFFFF
-#define PORT_CLUT_ROWS 13
+#define PORT_CLUT_ROWS 14
 #define PORT_CLUT_IS(id) ((unsigned)(id) > 0xFFFFu - PORT_CLUT_ROWS && (unsigned)(id) <= 0xFFFFu)
 #define PORT_CLUT_Y 512
 extern gpu_u16 port_prompt_clut[PORT_CLUT_ROWS * 16];   /* rows 9..12 set at start-up (--prompt-colors) */
@@ -46,6 +46,8 @@ extern GpuState port_gs;
    being drawn (tri: a, b, c; rect: the corner; line: both ends), in pixels; only while port_gpu_subpx_on.  The OpenGL
    backend adds them at internal resolutions above 1x; the software rasteriser works in whole pixels and ignores
    them. */
+/* --internal-res: the highest factor (OpenGL; 8x = 1920 lines, for 4K screens) */
+#define PORT_MAX_INTERNAL_RES 8
 extern float port_gpu_subpx[3][2];
 extern int port_gpu_subpx_on;            /* the current GP0 E1..E6 state (gpu.c); the backends read it per primitive */
 

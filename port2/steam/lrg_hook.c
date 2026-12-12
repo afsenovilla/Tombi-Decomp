@@ -452,7 +452,7 @@ static int run_port(const char *code) {
     if (!cloud) wcscpy(saves, cache);
     n = _snwprintf(cmd, 8191, L"\"%ls\" --disc \"%ls\" --window --fullscreen --renderer gl --skip-intro --save-dir \"%ls\""
                    L" --cache-dir \"%ls\"", exe, disc, saves, cache);
-    if (opt_res >= 1 && opt_res <= 4) n += _snwprintf(cmd + n, 8191 - n, L" --internal-res %d", opt_res);
+    if (opt_res >= 1 && opt_res <= 8) n += _snwprintf(cmd + n, 8191 - n, L" --internal-res %d", opt_res);
     if (clean(opt_aspect)) n += _snwprintf(cmd + n, 8191 - n, L" --aspect %hs", opt_aspect);
     if (clean(opt_prompts) && strcmp(opt_prompts, "auto")) n += _snwprintf(cmd + n, 8191 - n, L" --prompts %hs", opt_prompts);
     if (lang >= 0) n += _snwprintf(cmd + n, 8191 - n, L" --lang %d", lang);

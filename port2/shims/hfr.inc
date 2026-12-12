@@ -934,7 +934,7 @@ static int hfr_present(double alpha, int blend, unsigned long long deadline) {
         port_mkdir(port_hfr_dump_dir);
         snprintf(path, sizeof path, "%s/present_%06d.png", port_hfr_dump_dir, dump_n++);
         if (h_gl && port_internal_res > 1 && disp_mask && !cur_dispenv[0x11]
-            && (hd || (hd = (u8 *)malloc((size_t)2048 * 512 * 3 * 16)))
+            && (hd || (hd = (u8 *)malloc((size_t)2048 * 512 * 3 * port_internal_res * port_internal_res)))
             && !port_gl_frame_hd(hd, hd_x, hd_y, hd_w, hd_h, hd_wide, &w, &h))
             /* (at the internal resolution: the sub-pixel positions show) */
             write_png(path, hd, w, h);

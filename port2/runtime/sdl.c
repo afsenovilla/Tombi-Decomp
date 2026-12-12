@@ -42,6 +42,7 @@ static int java_pad;                                    /* its natives are regis
 static void android_pad_register(void);
 #endif
 static void ctrl_opened(void);
+static void prompts_update(void);
 
 /* the audio device pulls the mixer (shims/sound.c): audio time is what the device consumes, so the sequencer's
    tempo cannot depend on the game thread's pace; the game thread's calls into the mixer take the device lock */
@@ -190,6 +191,7 @@ void port_window_start(void) {
             ctrl_opened();
             break;
         }
+    if (!ctrl) prompts_update();   /* (the keyboard's, with the layout SDL knows now) */
 #ifdef __ANDROID__
     android_pad_register();
 #endif
@@ -316,6 +318,22 @@ static unsigned short key_mask(SDL_Scancode k) {
     for (int i = 0; i < 14; i++) if (keymap[i][0] == k || keymap[i][1] == k) m |= button_bits[i];
     return m;
 }
+/* the keyboard button icons (shims/prompts.c, --prompts keyboard): the key of cross, circle, square, triangle, as the
+   layout prints it (SDL_GetKeyFromScancode: a character, upper-cased there) or 0x100 + the scancode for a key without
+   one (arrows, Return...; also every key before SDL_Init, when SDL has no keymap yet); 0 = no key */
+extern int port_prompt_key[4];
+static void keys_to_prompts(void) {
+    static const int row[4] = { 12, 11, 13, 10 };   /* keymap rows of cross, circle, square, triangle */
+    for (int f = 0; f < 4; f++) {
+        SDL_Scancode sc = keymap[row[f]][0];
+        int code = 0;
+        if (sc != SDL_SCANCODE_UNKNOWN) {
+            SDL_Keycode kc = SDL_GetKeyFromScancode(sc);
+            code = kc > ' ' && kc < 0x100 && kc != 0x7F ? (int)kc : 0x100 + (int)sc;
+        }
+        port_prompt_key[f] = code;
+    }
+}
 /* --keys up=Up,cross=X,...: SDL key names (SDL_GetScancodeFromName; may run before SDL_Init) */
 void port_window_keys(const char *spec) {
     char buf[512];
@@ -336,6 +354,7 @@ void port_window_keys(const char *spec) {
                 keymap[i][1] = SDL_SCANCODE_UNKNOWN;
             }
     }
+    keys_to_prompts();
 }
 /* the controller -> PS1 bindings: SDL GameController buttons / axes, or the raw joystick's buttons / axes / hats */
 enum { CB_BUTTON, CB_AXIS, CB_JBUTTON, CB_JAXIS, CB_JHAT };
@@ -481,8 +500,10 @@ static unsigned short ctrl_state(void) {
     return m;
 }
 /* button prompts (shims/prompts.c): which physical button gives each PS1 face button with the bindings, and with
-   --prompts auto the look of the controller (SDL's type); no controller: the game's own PlayStation glyphs */
+   --prompts auto the look of the controller (SDL's type); no controller, or the keyboard pressed last (kb_last): the
+   keyboard's key caps (not on Android, whose launcher picks the style) */
 extern int port_prompt_option, port_prompt_style, port_prompt_src[4], port_prompt_map_fixed;
+static int kb_last;
 static void prompts_update(void) {
     static const unsigned short face[4] = { P_CROSS, P_CIRCLE, P_SQUARE, P_TRI };
 #ifdef __3DS__
@@ -493,6 +514,7 @@ static void prompts_update(void) {
     port_printf("[port2] button prompts: nintendo, by place\n");
     return;
 #endif
+    keys_to_prompts();
     if (!port_prompt_map_fixed)
         for (int f = 0; f < 4; f++) {
             int src = 8;                                       /* none */
@@ -542,13 +564,16 @@ static void prompts_update(void) {
                 st = 3;
                 break;
         }
+#ifndef __ANDROID__
+        if (!ctrl || kb_last) st = 8;   /* the keyboard */
+#endif
         port_prompt_style = st;
     }
-    if (ctrl || port_prompt_option != -1)
-        port_printf("[port2] button prompts: %s (cross %d circle %d square %d triangle %d)\n",
-                    (const char *[]){ "playstation", "xbox", "nintendo", "generic", "thor", "thor-black", "thor-white",
-                                      "custom" }[port_prompt_style > 7 ? 3 : port_prompt_style],
-                    port_prompt_src[0], port_prompt_src[1], port_prompt_src[2], port_prompt_src[3]);
+    port_printf("[port2] button prompts: %s (cross %d circle %d square %d triangle %d; keys 0x%x 0x%x 0x%x 0x%x)\n",
+                (const char *[]){ "playstation", "xbox", "nintendo", "generic", "thor", "thor-black", "thor-white",
+                                  "custom", "keyboard" }[port_prompt_style > 8 ? 3 : port_prompt_style],
+                port_prompt_src[0], port_prompt_src[1], port_prompt_src[2], port_prompt_src[3], port_prompt_key[0],
+                port_prompt_key[1], port_prompt_key[2], port_prompt_key[3]);
 }
 static void ctrl_opened(void) {
     SDL_Joystick *j = SDL_GameControllerGetJoystick(ctrl);
@@ -573,6 +598,10 @@ static int stick_byte(int v) {
 }
 static void ctrl_update(void) {
     unsigned short m = ctrl_state();
+    if ((m & ~ctrl_down) && kb_last) {   /* a button after the keyboard: the controller's icons again */
+        kb_last = 0;
+        if (port_prompt_option == -1) prompts_update();
+    }
     seen_since |= m & ~ctrl_down;
     ctrl_down = m;
     if (port_dualshock && ctrl) {
@@ -696,6 +725,10 @@ static void pump(void) {
             }
             keys_down |= key_mask(e.key.keysym.scancode);
             seen_since |= key_mask(e.key.keysym.scancode);
+            if (key_mask(e.key.keysym.scancode) && !kb_last && ctrl) {   /* a game key with a controller in: key caps */
+                kb_last = 1;
+                if (port_prompt_option == -1) prompts_update();
+            }
             break;
         case SDL_KEYUP:
             if (pwin && e.key.windowID == SDL_GetWindowID(pwin)) break;
