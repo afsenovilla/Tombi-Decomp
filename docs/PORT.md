@@ -5774,8 +5774,12 @@ the sequencer 60 times a second on both consoles (PAL: root counter 2; NTSC: VSy
 
 Three phases, all on the OpenGL backend only (the software renderer stays the reference and keeps 1x):
 
-1. **Internal resolution** (done, prototype): `--internal-res 1..4` (launcher: Play tab, "Resolución interna";
-   ignored with `--renderer soft`).  `shims/gpu_gl.c` allocates the VRAM target at (1024N)x(512N) and the wide plane
+1. **Internal resolution** (done, prototype): `--internal-res 1..8` (launchers offer 1, 2, 3, 4, 6, 8: 6x = 1440
+   lines for 1440p, 8x = 1920 lines for 4K; the PC launcher's Graphics tab and the Steam patcher; the Android launcher
+   has no choice; ignored with `--renderer soft`).  Memory at 6x / 8x: the VRAM target 72 / 128 MiB and the wide plane
+   144 / 256 MiB of GPU memory, host staging 218 / 386 MiB; `--fps` adds up to five more copies of both.  A GPU that
+   reports GL_OUT_OF_MEMORY for the wide plane drops to the next factor (8 -> 6 -> 4), a failed host allocation too,
+   and a failed `--fps` copy turns the in-between frames off (log lines `[gpu] OpenGL: ...`).  `shims/gpu_gl.c` allocates the VRAM target at (1024N)x(512N) and the wide plane
    at (2048N)x(512N).  The vertex shader already works in normalised coordinates, so only the viewport, the scissors
    (drawing area, fills) and the copies (MoveImage, GP0 80, wide plane -> VRAM) scale by N; polygons get N x N
    coverage and sub-pixel precision for free, lines are drawn N pixels thick.  Texture/CLUT reads stay on the PS1

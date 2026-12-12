@@ -458,7 +458,7 @@ static int usage(const char *argv0) {
                 "[--log-anim-force CAT:TYPE,...] [--noclip] [--frames N] [--headless] [--window [--scale N] [--fit] "
                 "[--aspect 4:3|square|16:9|21:9|32:9|auto] [--widescreen [16:9|21:9|32:9|auto]] [--display-size WxH] "
                 "[--fullscreen] [--keys up=Up,cross=X,...] [--pad-map r1=rightshoulder,l2=lefttrigger,...]]\n"
-                "       [--renderer gl|soft] [--internal-res 1..4] [--fps N|auto|unlimited] "
+                "       [--renderer gl|soft] [--internal-res 1..8] [--fps N|auto|unlimited] "
                 "[--dump-presents DIR[:FROM:TO]] [--realtime] [--hz 50|60] [--picture ntsc|pal] [--show-fps [1|2]] "
                 "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--movie-audio NAME=FILE.wav]... [--music-pak ost.pak] [--subtitles] [--lrg-videos DIR] [--lrg-fixed DIR] [--lrg-no-fix] [--fix-lrg-video IN.ogv OUT.ogv] [--subscreen-labels "
                 "item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..] "
@@ -1867,7 +1867,7 @@ int main(int argc, char **argv) {
             extern int port_internal_res;
             port_internal_res = atoi(argv[++i]);
             if (port_internal_res < 1) port_internal_res = 1;
-            if (port_internal_res > 4) port_internal_res = 4;
+            if (port_internal_res > 8) port_internal_res = 8;   /* gpu_backend.h PORT_MAX_INTERNAL_RES */
         } else if (!strcmp(a, "--renderer") && v) {
             extern int port_renderer;
             i++;

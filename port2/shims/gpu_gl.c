@@ -350,7 +350,7 @@ static GLint u_tex, u_pass, u_tw, u_setmask, bu_vram, u_hw, u_reps, u_repr;
    copies scale), texels and CLUT entries are read at the centre sub-pixel of each PS1 word (sub-pixel N / 2: the one
    whose centre is the native sample point when N is odd), host uploads are replicated N x N, readbacks take that same
    sub-pixel.  1 = the original path, bit for bit. */
-int port_internal_res = 1;
+int port_internal_res = 1;   /* 1..PORT_MAX_INTERNAL_RES (gpu_backend.h) */
 static int R = 1;
 /* --widescreen: the wide plane (gpu.c "widescreen"), 2048x512 RGBA8 with its own framebuffer; drawn into, never
    sampled */
@@ -1047,7 +1047,11 @@ static int sv_dirty[5], hfr_swapped;
 /* work_gen: the snapshot the work targets hold, apart from what its replays drew */
 static unsigned snap_gen[HFR_SLOTS], snap_seq, work_gen;
 static void *hfr_fence;                                       /* the GPU work of the last replay */
+/* a snapshot or work target the GPU had no memory for (6x/8x: 216 / 384 MiB each with the wide plane): --fps stops
+   interpolating instead of drawing from an empty target */
+static int hfr_oom;
 static void new_target(int w, int h, GLuint *tex, GLuint *fb) {
+    while (p_glGetError() != GL_NO_ERROR) {}
     p_glGenTextures(1, tex);
     p_glBindTexture(GL_TEXTURE_2D, *tex);
     p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -1055,6 +1059,10 @@ static void new_target(int w, int h, GLuint *tex, GLuint *fb) {
     p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w * R, h * R, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+    if (p_glGetError() != GL_NO_ERROR && !hfr_oom) {
+        hfr_oom = 1;
+        port_printf("[gpu] OpenGL: no memory for the --fps copies at %dx: in-between frames off\n", R);
+    }
     p_glGenFramebuffers(1, fb);
     p_glBindFramebuffer(GL_FRAMEBUFFER, *fb);
     p_glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, *tex, 0);
@@ -1069,7 +1077,7 @@ static void copy_target(GLuint src_fb, GLuint dst_tex, int w, int h) {
 }
 /* a record starts in slot: keep the targets as they are now */
 void port_gl_hfr_snap(int slot) {
-    if (!gl_ready || slot < 0 || slot >= HFR_SLOTS || hfr_swapped) return;
+    if (!gl_ready || slot < 0 || slot >= HFR_SLOTS || hfr_swapped || hfr_oom) return;
     submit();
     if (!snapV[slot]) new_target(1024, 512, &snapV[slot], &snapVfbo[slot]);
     copy_target(fbo, snapV[slot], 1024, 512);
@@ -1086,7 +1094,8 @@ void port_gl_hfr_snap(int slot) {
    work targets already hold this snapshot (the presents before replayed the same record), only those rectangles are
    copied back: at 4x internal resolution the whole VRAM is 32 MB, the display area about a seventh of it. */
 int port_gl_hfr_begin(int slot, const short (*wr)[5], int n) {
-    if (!gl_ready || slot < 0 || slot >= HFR_SLOTS || !snapV[slot] || hfr_swapped || (wide_fbo && !snapW[slot]))
+    if (!gl_ready || slot < 0 || slot >= HFR_SLOTS || !snapV[slot] || hfr_swapped || (wide_fbo && !snapW[slot])
+        || hfr_oom)
         return 0;
     submit();
     if (!workV) {
@@ -1096,6 +1105,11 @@ int port_gl_hfr_begin(int slot, const short (*wr)[5], int n) {
     if (wide_fbo && !workW) {
         new_target(2048, 512, &workW, &workWfbo);
         work_gen = 0;
+    }
+    if (hfr_oom) {
+        p_glBindTexture(GL_TEXTURE_2D, vram_tex);
+        bind_vram_fbo();
+        return 0;
     }
     if (n >= 0 && work_gen && work_gen == snap_gen[slot]) {
         for (int i = 0; i < n; i++) {
@@ -1193,18 +1207,51 @@ static int gl_start(void) {
                 p_glGetString(GL_SHADING_LANGUAGE_VERSION) ? (const char *)p_glGetString(GL_SHADING_LANGUAGE_VERSION)
                                                            : "?",
                 p_glTextureBarrier ? ", texture barrier" : "", p_glFenceSync ? ", fences" : "");
-    R = port_internal_res < 1 ? 1 : port_internal_res > 4 ? 4 : port_internal_res;
+    R = port_internal_res < 1 ? 1 : port_internal_res > PORT_MAX_INTERNAL_RES ? PORT_MAX_INTERNAL_RES : port_internal_res;
     {
         GLint max_tex = 0;
         p_glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_tex);
         while (R > 1 && 2048 * R > max_tex) R--;
         if (R != port_internal_res)
             port_printf("[gpu] OpenGL: internal resolution %dx (asked %dx)\n", R, port_internal_res);
-        else if (R > 1) port_printf("[gpu] OpenGL: internal resolution %dx (%dx%d VRAM)\n", R, 1024 * R, 512 * R);
         port_internal_res = R;
     }
-    stage = (u16 *)SDL_malloc((size_t)2048 * 512 * (R * R + 1) * 2);
-    stage8 = (u8 *)SDL_malloc((size_t)2048 * 512 * R * R * 4);
+    /* the host staging buffers (130 + 256 MiB at 8x) and, above 4x, the GPU targets (VRAM 72 / 128 MiB and wide plane
+       144 / 256 MiB at 6x / 8x, allocated together as a probe): where one does not fit (a failed malloc,
+       GL_OUT_OF_MEMORY when the driver allocates at once) the next lower factor is tried, 8 -> 6 -> 4 */
+    for (;;) {
+        extern int port_widescreen;
+        int ok;
+        stage = (u16 *)SDL_malloc((size_t)2048 * 512 * (R * R + 1) * 2);
+        stage8 = (u8 *)SDL_malloc((size_t)2048 * 512 * R * R * 4);
+        ok = stage && stage8;
+        if (ok && R > 4) {
+            GLuint t[2] = { 0, 0 };
+            while (p_glGetError() != GL_NO_ERROR) {}
+            p_glGenTextures(2, t);
+            for (int i = 0; i < (port_widescreen ? 2 : 1) && ok; i++) {
+                p_glBindTexture(GL_TEXTURE_2D, t[i]);
+                p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (i ? 2048 : 1024) * R, 512 * R, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+                               0);
+                ok = p_glGetError() == GL_NO_ERROR;
+            }
+            for (int i = 0; i < 2; i++) {   /* freed by a 1x1 image: glDeleteTextures is no import of the wasm2c build */
+                p_glBindTexture(GL_TEXTURE_2D, t[i]);
+                p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+            }
+            p_glBindTexture(GL_TEXTURE_2D, 0);
+            while (p_glGetError() != GL_NO_ERROR) {}
+        }
+        if (ok || R == 1) break;
+        SDL_free(stage);
+        SDL_free(stage8);
+        stage = 0;
+        stage8 = 0;
+        R = R > 6 ? 6 : R - 1;
+        port_printf("[gpu] OpenGL: out of memory, internal resolution %dx\n", R);
+        port_internal_res = R;
+    }
+    if (R > 1) port_printf("[gpu] OpenGL: internal resolution %dx (%dx%d VRAM)\n", R, 1024 * R, 512 * R);
     if (!stage || !stage8) return -1;
     if (!vtx) vtx = (GVtx *)SDL_malloc(sizeof(GVtx) * MAX_VTX);
     if (!ops) ops = (Op *)SDL_malloc(sizeof(Op) * MAX_OPS);
@@ -1263,7 +1310,7 @@ static int gl_start(void) {
     {
         extern int port_widescreen;
         if (port_widescreen) {
-            static const u16 zero[2048 * 4];
+            static const u16 zero[2048 * PORT_MAX_INTERNAL_RES];
             p_glGenTextures(1, &wide_tex);
             p_glBindTexture(GL_TEXTURE_2D, wide_tex);
             p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);

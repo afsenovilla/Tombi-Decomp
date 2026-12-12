@@ -2309,7 +2309,7 @@ void port_gpu_vblank(void) {
         wide = ws_frame(d, W, cur_dispenv[0x11]);
         if (port_internal_res > 1 && be == &port_gpu_gl && disp_mask && !cur_dispenv[0x11]) {
             static u8 *hd;
-            if (!hd) hd = (u8 *)malloc((size_t)2048 * 512 * 3 * 16);
+            if (!hd) hd = (u8 *)malloc((size_t)2048 * 512 * 3 * port_internal_res * port_internal_res);
             if (hd
                 && !port_gl_frame_hd(hd, wide ? ws_base(d->x & 1023) : d->x & 1023, d->y & 511,
                                      wide ? 320 + 2 * port_widescreen : W, H, wide, &ow, &oh)) {

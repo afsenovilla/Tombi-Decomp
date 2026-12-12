@@ -1512,7 +1512,7 @@ def build_command(s, civ_play=None):
            "--log-fps", "2",      # the measured vblank rate and its histogram in the log (no counter on screen)
            "--renderer", "soft" if s.get("renderer") == "soft" else "gl",
            "--aspect", s.get("aspect") if s.get("aspect") in ("square", "16:9", "21:9", "32:9", "auto") else "4:3"]
-    if s.get("renderer") != "soft" and s.get("internal_res", 1) in (2, 3, 4):
+    if s.get("renderer") != "soft" and s.get("internal_res", 1) in (2, 3, 4, 6, 8):
         cmd += ["--internal-res", str(s["internal_res"])]
     fps = s.get("fps") or ("auto" if s.get("fps60") and s.get("experimental") else "off")
     if fps != "off":                       # --fps: interpolated presents (both renderers; the old OpenGL-only 60 fps switch = auto)
@@ -2769,7 +2769,7 @@ class App(QMainWindow):
         gl = s.get("renderer") != "soft"
         parts = ["OpenGL" if gl else "Software",
                  tr("sum.full") if s.get("fullscreen") else tr("sum.window", s.get("scale", 2))]
-        if gl and s.get("internal_res") in (2, 3, 4):
+        if gl and s.get("internal_res") in (2, 3, 4, 6, 8):
             parts.append(tr("sum.ires", s.get("internal_res")))
         a = s.get("aspect")
         parts.append({"square": "1:1 px", "16:9": "16:9", "21:9": "21:9", "32:9": "32:9", "auto": "auto"}.get(a, "4:3"))
@@ -3676,7 +3676,7 @@ class App(QMainWindow):
         c.addStretch(1)
         c = self.card(None, tr("c.ires"))     # --internal-res: 3D drawn at N x (docs/PORT.md "HD"), OpenGL only
         g.addWidget(c.frame, 1, 1)
-        self.ires_btns = self.radios(c, "internal_res", int, 1, [(tr("r.ires1") if n == 1 else "%dx" % n, n) for n in (1, 2, 3, 4)])
+        self.ires_btns = self.radios(c, "internal_res", int, 1, [(tr("r.ires1") if n == 1 else "%dx" % n, n) for n in (1, 2, 3, 4, 6, 8)])
         self.ires_note = wrap_label(tr("l.iresoff"), "muted")
         c.addWidget(self.ires_note)
         c.addStretch(1)

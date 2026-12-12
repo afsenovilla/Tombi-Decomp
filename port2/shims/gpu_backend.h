@@ -46,6 +46,8 @@ extern GpuState port_gs;
    being drawn (tri: a, b, c; rect: the corner; line: both ends), in pixels; only while port_gpu_subpx_on.  The OpenGL
    backend adds them at internal resolutions above 1x; the software rasteriser works in whole pixels and ignores
    them. */
+/* --internal-res: the highest factor (OpenGL; 8x = 1920 lines, for 4K screens) */
+#define PORT_MAX_INTERNAL_RES 8
 extern float port_gpu_subpx[3][2];
 extern int port_gpu_subpx_on;            /* the current GP0 E1..E6 state (gpu.c); the backends read it per primitive */
 

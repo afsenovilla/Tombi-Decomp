@@ -4,6 +4,17 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Internal resolution 6x and 8x (the user, 2026-12-12; for the next release).** `--internal-res` now takes 1..8
+  (gpu_backend.h `PORT_MAX_INTERNAL_RES`); the PC launcher's Graphics tab and the Steam patcher offer 1, 2, 3, 4, 6, 8
+  (6x = 1440 lines for 1440p, 8x = 1920 for 4K; the patcher's default stays 4x), the Steam hook passes them on.  The
+  Android launcher has no internal resolution choice (unchanged).  At start the GL backend allocates the staging
+  buffers and, above 4x, probes the VRAM + wide targets together; out of memory drops 8 -> 6 -> 4 (log
+  `[gpu] OpenGL: out of memory, internal resolution 6x`), and a `--fps` copy that does not fit turns the in-between
+  frames off instead of drawing from an empty target.  Fixed on the way: the `hd_*.png` dump buffers and the wide
+  plane's clearing row were sized for 4x at most.  Checked headless with OpenGL (llvmpipe, AREA00 16:9, frames
+  1200/2400): i386 1x / 6x / 8x and wasm2c 1x / 4x / 6x / 8x, wasm2c = i386 pixel for pixel (1x readback and hd
+  dumps); 8x with `--fps 100` presents; the 8x -> 6x drop under `ulimit -v`.  1x identical to before.  The Steam hook
+  (mingw) was not built here.  Not run on a real GPU or device.
 - **Polish item pop-up "Zdobyto <item>!" (the user's reviewers, 2026-12-12; for the next release).** The reviewers
   wanted the verb first, capitalised, and the "!" after the name. Port: an item popup whose "obtained" text (dialogue
   2 of the MFNT bank) has a line break with glyphs after it is split there, the first part drawn before the item name

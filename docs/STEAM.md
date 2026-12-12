@@ -206,7 +206,7 @@ binary leave Limited Run's emulator running. `TombiPort/steam_hook.log` lists ev
 
 **The patcher** (`tools/steam_patcher.py`, CI artifact `tomba-steam-patcher`, English only): finds the install
 (Steam registry + libraryfolders.vdf), copies the payload's `TombiPort/` (game binaries + SDL2.dll, the improved
-Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, spanish, gfx, videos
+Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, 6 or 8, spanish, gfx, videos
 hd|subs|disc, fix_videos, prompts), then `version.dll` last. With HD movies and "Fix the English typo in the cutscene"
 (a check box shown under the movies option when HD is picked, on by default; the user, 2026-12-11), it then makes
 `TombiPort/videos/new_100_us.ogv` with the port's `--fix-lrg-video` (as `.part`, renamed when whole) and sets

@@ -464,6 +464,10 @@ def _ini(d):
     return out
 
 
+# --internal-res factors offered (6x: 1440p, 8x: 1920 lines, for 4K screens); 4 stays the default
+RES_CHOICES = ("1", "2", "3", "4", "6", "8")
+
+
 def get_options(d):
     """{'wide', 'spanish', 'gfx', 'videos', 'res', 'prompts', 'lang'}: the ini's, or the defaults before the first patch."""
     s = _ini(d)
@@ -473,7 +477,7 @@ def get_options(d):
             "gfx": s.get("gfx", "1") != "0",
             "videos": s.get("videos") if s.get("videos") in VIDEOS else "hd",
             "fixvid": s.get("fix_videos", "0") != "0",
-            "res": int(res) if res in ("1", "2", "3", "4") else 4,
+            "res": int(res) if res in RES_CHOICES else 4,
             "prompts": s.get("prompts") if s.get("prompts") in PROMPTS else "auto",
             "lang": s.get("language") if s.get("language") in LANG_CODES else "auto"}
 
@@ -487,7 +491,7 @@ def set_options(d, wide=True, spanish=True, gfx=True, videos="hd", res=4, prompt
     text = ("# written by the Steam patcher (tools/steam_patcher.py), read by version.dll (port2/steam/lrg_hook.c)\n"
             "mode=%s\naspect=%s\ninternal_res=%d\nspanish=%d\ngfx=%d\nvideos=%s\nfix_videos=%d\nprompts=%s\n"
             "language=%s\n"
-            % ("port", "auto" if wide else "4:3", res if res in (1, 2, 3, 4) else 4, bool(spanish), bool(gfx),
+            % ("port", "auto" if wide else "4:3", res if str(res) in RES_CHOICES else 4, bool(spanish), bool(gfx),
                videos if videos in VIDEOS else "hd", bool(fixvid),
                prompts if prompts in PROMPTS else "auto", lang if lang in LANG_CODES else "auto"))
     try:
@@ -673,7 +677,7 @@ def gui(start_dir=None, pregen_now=False):
     rrow = QHBoxLayout()
     rrow.addWidget(QLabel(tr("o.res")))
     cres = QComboBox()
-    for k in (4, 3, 2, 1):
+    for k in (8, 6, 4, 3, 2, 1):
         cres.addItem("%dx" % k, k)
     rrow.addWidget(cres)
     rrow.addStretch(1)
@@ -849,7 +853,7 @@ def main(argv=None):
         vid = next((x[7:] for x in on if x.startswith("videos=")), "hd")
         options["videos"] = vid if vid in VIDEOS else "hd"
         res = next((x[4:] for x in on if x.startswith("res=")), "4")
-        options["res"] = int(res) if res in ("1", "2", "3", "4") else 4
+        options["res"] = int(res) if res in RES_CHOICES else 4
         options["prompts"] = next((x[8:] for x in on if x.startswith("prompts=")), None)
         del a[i:i + 2]
     then_window = "--then-window" in a

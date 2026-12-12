@@ -46,7 +46,7 @@ extracted once. Reference for every option and command-line switch: [docs/PORT.m
 **What the port adds**
 
 - **Widescreen** (16:9, 21:9, 32:9, auto), with the rooms widened and reviewed one by one.
-- **High frame rates** (up to 144 fps or unlimited), 50 Hz PAL or 60 Hz speed, 2x-4x internal resolution with OpenGL.
+- **High frame rates** (up to 144 fps or unlimited), 50 Hz PAL or 60 Hz speed, 2x-8x internal resolution with OpenGL (6x for 1440p, 8x for 4K).
 - **Nine languages** from either PAL disc, an **improved Spanish translation**, and your own translation loaded from
   a file made with the translation editor.
 - **Second-screen touch panel** (status, events, map, items) on dual-screen Android handhelds and the Nintendo 3DS.
@@ -63,7 +63,7 @@ extracted once. Reference for every option and command-line switch: [docs/PORT.m
 - **Steam's Play button still opens Limited Run's menu.** When you start the game from it, the native port runs in
   place of Limited Run's emulator, full screen, on the game's own disc images from the Steam folder (the American one
   for English, the European one for the other languages).
-- **Options in the patcher:** widescreen (your screen's shape), internal resolution (up to 4x), the improved Spanish
+- **Options in the patcher:** widescreen (your screen's shape), internal resolution (up to 8x), the improved Spanish
   translation, the game's graphics with words redrawn in each European language, and the button icons in the texts.
   The widescreen pictures of the rooms are prepared once on your PC, with a progress bar, right after patching.
 - **More languages:** Limited Run's language menu gains English (Europe), Dutch, Swedish and Danish, the four of the
