@@ -32,11 +32,12 @@ static const unsigned char menu_events[130] = {
     82,  170, 178, 104, 121, 133, 134, 36,  103, 150, 24,  62,  87,  88,  23,  113, 40,  114, 19,  182, 120, 33,
     116, 132, 161, 47,  90,  127, 119, 146, 63,  129, 177, 169, 151, 190, 191, 81,  135, 180, 167, 164};
 
-enum { K_EVENT, K_ITEMS, K_BEADS, K_EXP, K_VITALITY, K_ALL_EVENTS, K_ALL };
+enum { K_EVENT, K_ITEMS, K_BEADS, K_EXP, K_VITALITY, K_ALL_EVENTS, K_ALL, K_GAME_BIT };
 typedef struct {
     const char *id;       /* the name in achievements.txt: never change one */
     unsigned char kind;
-    unsigned char a, b, c; /* K_EVENT: the event; K_ITEMS: up to three items, 0 ends; K_EXP: the colour 0..2 */
+    unsigned char a, b, c; /* K_EVENT: the event; K_ITEMS: up to three items, 0 ends; K_EXP: the colour 0..2;
+                              K_GAME_BIT: the u32 at GAME + a, bit mask b */
 } Ach;
 static const Ach list[] = {
     {"fog", K_EVENT, 2},            /* Blow Away The Thick Fog */
@@ -49,7 +50,8 @@ static const Ach list[] = {
     {"power", K_EVENT, 73},         /* Civilized World */
     {"race", K_EVENT, 181},         /* Ready, Set, Go! */
     {"phoenix", K_EVENT, 35},
-    {"animal_dash", K_EVENT, 78},
+    {"animal_dash", K_GAME_BIT, 0x24, 0x40},   /* rewardAnimalDash: GAME.area00_eventControl |= 0x40 (the ability;
+                                                  event 78 "Find Charles!" was a guess and did not come) */
     {"swim", K_EVENT, 8},
     {"dive", K_EVENT, 112},
     {"gold_medal", K_ITEMS, 89},
@@ -128,6 +130,7 @@ static int holds(int i) {
     const Ach *a = &list[i];
     switch (a->kind) {
     case K_EVENT: return DONE(a->a);
+    case K_GAME_BIT: return (G32(PV_GAME_AREA + a->a) & a->b) != 0;   /* PV_GAME_AREA = GAME + 0 */
     case K_ITEMS: return QTY(a->a) && (!a->b || QTY(a->b)) && (!a->c || QTY(a->c));
     case K_BEADS:
         if (DONE(126)) return 1;

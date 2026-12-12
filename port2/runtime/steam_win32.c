@@ -15,6 +15,7 @@
 #include <windows.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "port_runtime.h"
 #include "../steam/ach_names.h"
@@ -90,6 +91,18 @@ static DWORD WINAPI steam_thread(LPVOID unused) {
     }
     ((FnStats0)SLOT(stats, STATS_REQUEST))(stats);
     say("[steam] connected (pipe %d, user %d)\n", pipe, user);
+    /* nothing before the game is on screen: an unlock in the first second (the ones earned before, handed over at
+       start) came before the window and Steam's overlay in it, and its pop-up showed nowhere (the user, 2026-12-12) */
+    {
+        char w[16];
+        int ms = GetEnvironmentVariableA("TOMBI_STEAM_WAIT_MS", w, sizeof w) ? atoi(w) : 15000;   /* (tests: 0) */
+        say("[steam] first unlock in %d s\n", ms / 1000);
+        for (int i = 0; i < ms / 50; i++) {   /* Steam's callbacks taken meanwhile */
+            int call;
+            while (get_cb(pipe, msg, &call)) free_cb(pipe);
+            Sleep(50);
+        }
+    }
     for (;;) {
         int call;
         while (get_cb(pipe, msg, &call)) free_cb(pipe);   /* nothing to read: they only have to be taken */

@@ -33,7 +33,8 @@ for l in u es jp; do : > "$G/assets/game/t_start_$l.stt"; done
 : > "$G/TombiPort/patches/es_mejorada.tombipatch.json"
 printf 'mode=port\naspect=16:9\ninternal_res=4\nspanish=1\ngfx=0\nprompts=xbox\nhook_achievements=1\n' > "$G/TombiPort/steam_hook.ini"
 winpath() { if [ "${OS:-}" = Windows_NT ]; then cygpath -w "$1"; else echo "Z:${1//\//\\}"; fi; }
-export MOCK_LOG_DIR=$(winpath "$T/log") SteamAppId=2851150 SteamGameId=2851150   # (Steam sets them for its games)
+export MOCK_LOG_DIR=$(winpath "$T/log") SteamAppId=2851150 SteamGameId=2851150 TOMBI_STEAM_WAIT_MS=0   # (Steam sets the ids for its games; the port's
+# first unlock waits 15 s for its window otherwise)
 fail() { echo "FAIL: $*"; for f in "$G/TombiPort/steam_hook.log" "$T/log/"*.log "$G/TombiPort/tombi-port.log"; do echo "--- $f"; cat "$f" || true; done; exit 1; }
 run() { rm -f "$T/log/"*.log; (cd "$G" && timeout 60 "${RUN[@]}" ./Tomba.exe "$1") || true; sed -i 's/\r$//' "$T/log/"*.log "$G/TombiPort/"*.log 2>/dev/null || true; }
 

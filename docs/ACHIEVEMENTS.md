@@ -28,7 +28,7 @@ table not read yet; **C** = a guess to confirm.
 | 9 | Civilized World | event 73 "We Need Power..." completed | `x017/waterfallElderHintScene.c` | B |
 | 10 | Ready, Set, Go! | event 181 completed | `x001/raceResult.c` | A |
 | 11 | Rise (and Shine) of the Phoenix | event 35 "The Master of the Skies" completed | `x003/masterOfTheSkiesScene.c` | B |
-| 12 | Animal Dash | event 78 "Find Charles!" completed | `x010/lostHatManTalk.c` | C |
+| 12 | Animal Dash | the ability: `GAME.area00_eventControl & 0x40` (GAME + 0x24), set by `rewardAnimalDash` (Charles); was event 78 "Find Charles!", which did not unlock it in play (the user, 2026-12-12) | `rewardAnimalDash.c` | A |
 | 13 | Be Like Water, My Friend | event 8 "I Can't Swim..." completed | `x010/swimTeacherFloatTalk.c` | A |
 | 14 | Deep Blue | event 112 "The Mermaid's Necklace" completed (the same talk starts 153 "What's Underwater?") | `x004/mermaidDivingOfferTalk.c` | B |
 | 15 | Gold Medal Champ | item 89 "Gold Medal" owned (event 135 "I Want a Gold Medal" is the event side) | item table | B |

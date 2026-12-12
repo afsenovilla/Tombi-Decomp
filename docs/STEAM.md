@@ -186,7 +186,10 @@ slots as in the Steamworks headers; Steam Achievement Manager talks to Steam the
 only the port unlocks them, so a missing pop-up is seen rather than covered by an unlock from Tomba.exe; nothing is
 lost if the port cannot (it hands its whole list over again at every start). `hook_achievements=1` in
 `steam_hook.ini` makes the hook set them too, as before. Logs: `[steam] ...` in tombi-port.log,
-"Steam achievements: ..." in steam_hook.log. Stand-in test in `test_hook.sh` (mock steamclient with the same slots);
+"Steam achievements: ..." in steam_hook.log. The port's line waits 15 s before its first unlock (`TOMBI_STEAM_WAIT_MS`,
+0 in the test): on 2026-12-12 an unlock handed over in the first second, before the window, reached Steam with no
+pop-up. (Its first version used `__attribute__((constructor))`, which never runs in the port: shims/psyq.c has its own
+`__main`; both start-up calls are now made from main(). Steam itself puts its overlay into the port.) Stand-in test in `test_hook.sh` (mock steamclient with the same slots);
 not yet on real Steam.
 
 **Saves and Steam Cloud** (2026-12-10, from the Steam forum's save threads). Steam Cloud keeps this game's files
