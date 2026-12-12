@@ -1,7 +1,8 @@
 /* A stand-in port binary (TombiPort\tombi-pc-*.exe) for port2/steam/test_hook.sh: logs its arguments, its folder and
    TOMBI_STEAM_ACH to MOCK_LOG_DIR\port.log and whether Limited Run's window is hidden, then writes two unlock lists
    1.5 s apart, as the port does while it plays.  Linked with the port's runtime/host_win32.c, whose start-up code
-   loads Steam's overlay when the hook passes TOMBI_STEAM_OVERLAY. */
+   loads Steam's overlay when the hook passes TOMBI_STEAM_OVERLAY, and with runtime/steam_win32.c, which unlocks the
+   achievements through Steam's steamclient.dll when it passes TOMBI_STEAM_CLIENT. */
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,5 +28,6 @@ int main(int argc, char **argv) {
         Sleep(1500);
         if ((f = fopen(ach, "w"))) { fputs("fog 1\nfrog 2\npants 3\nall 4\npig_real 5\n", f); fclose(f); }
     }
+    if (getenv("TOMBI_STEAM_CLIENT")) Sleep(1000);   /* (the real port goes on playing: its Steam line catches up) */
     return 7;
 }

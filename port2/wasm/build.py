@@ -16,7 +16,7 @@ PROGS = ("MAIN0 X000 X001 X002 X003 X004 X005 X006 X008 X009 X010 X011 X013 X014
          "O0PTSUB0 D0SPSUB D0SPSUB2 D0SPSUB3 G0OVER I0NFO I0NFO2 I0NFO3").split()
 # host-only files: signals, the watchdog thread (stubbed in rt_wasm.c), SDL (runtime/sdl.c is compiled for the host:
 # host_sdl.c bridges it).  shims/gpu_gl.c is in the module, its GL calls are imports (gl_wasm.h, host_gl.c).
-RT_EXCLUDE = {"lowmem.c", "watchdog.c", "host_win32.c", "sdl.c"}
+RT_EXCLUDE = {"lowmem.c", "watchdog.c", "host_win32.c", "steam_win32.c", "sdl.c"}
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", default=os.path.join(ROOT, "build", "wasm"))
 ap.add_argument("-j", type=int, default=os.cpu_count())

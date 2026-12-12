@@ -32,7 +32,7 @@ EXTS = (".c", ".h", ".inc")
 UNTESTED_GUARDS = ("__3DS__", "__ANDROID__", "ANDROID", "__arm__", "__wasm__", "_WIN32", "__aarch64__", "_MSC_VER",
                    "PORT_VERSION_USA", "PORT_VERSION_JP")
 # files only the 3DS / Windows / Android / wasm builds compile (the i386 build never sees them)
-UNTESTED_FILES = ("port2/shims/gpu_pica.c", "port2/shims/gpu_pica.h", "port2/runtime/host_win32.c",
+UNTESTED_FILES = ("port2/shims/gpu_pica.c", "port2/shims/gpu_pica.h", "port2/runtime/host_win32.c", "port2/runtime/steam_win32.c",
                   "port2/runtime/lowmem_arm.inc")
 # macros of other platforms' headers a rename must not hit (the i386 build's own macros are read from gcc -dM)
 FOREIGN_MACROS = {"near", "far", "small", "min", "max", "IN", "OUT", "OPTIONAL", "interface", "ERROR", "DELETE",

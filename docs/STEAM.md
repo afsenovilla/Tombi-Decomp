@@ -174,8 +174,18 @@ into the 32-bit port, so the overlay drew in Limited Run's hidden window only. T
 `GameOverlayRenderer.dll` of that folder as `TOMBI_STEAM_OVERLAY`; the Windows port loads it at start, before SDL makes
 its window and GL context (`port_steam_overlay`, runtime/host_win32.c), with Steam's `SteamGameId` / `SteamAppId`
 inherited from Tomba.exe. Logged in both logs (`Steam overlay: ...`). `steam_overlay=0` in `steam_hook.ini` turns it
-off. Checked with stand-ins under Wine (`test_hook.sh`); not yet on real Steam: whether Steam's 32-bit overlay works
-when loaded this way and whether the achievement pop-ups Tomba.exe asks for show in the port's overlay.
+off. The user confirmed on real Steam (2026-12-12): Shift+Tab opens Steam's overlay over the port.
+
+**Achievement pop-ups** (2026-12-12): with the overlay in the port, achievements set from Tomba.exe reached Steam but
+showed no pop-up (Steam draws it in the overlay of the process that set it: Tomba.exe's, hidden). So the port sets
+them itself (runtime/steam_win32.c): the hook passes the 32-bit `steamclient.dll` beside the `steamclient64.dll`
+Limited Run's `steam_api64.dll` loaded (`TOMBI_STEAM_CLIENT`); the port loads it on a thread of its own, opens a pipe
+to Steam with the inherited `SteamAppId` (ISteamClient `SteamClient018`, ISteamUserStats v012, `__thiscall` vtable
+slots as in the Steamworks headers; Steam Achievement Manager talks to Steam the same way) and sets every id of the
+`TOMBI_STEAM_ACH` list with Limited Run's name (`port2/steam/ach_names.h`, shared with the hook). The hook only sets
+an id still locked 5 s after it first showed up, or after the port closed. Logs: `[steam] ...` in tombi-port.log,
+"Steam achievements: ..." in steam_hook.log. Stand-in test in `test_hook.sh` (mock steamclient with the same slots);
+not yet on real Steam.
 
 **Saves and Steam Cloud** (2026-12-10, from the Steam forum's save threads). Steam Cloud keeps this game's files
 under `<Saved Games>\Limited Run Games\Tomba\` (Steam's ufs settings of app 2851150, read from
@@ -254,7 +264,8 @@ Tests: `port2/steam/test_hook.sh` (CI job `steam-hook`, wine + xvfb) runs the ho
 steam_api64.dll: version.dll calls still work, Spanish starts the Rev 0 port with the ini's options while the
 window is hidden, achievements reach "Steam" (one already unlocked not set again), Tomba.exe closes with the port,
 English starts the USA port, Japanese / use_original / mode=log keep Limited Run's emulator, Steam's (stand-in)
-overlay in Tomba.exe makes the port load the one beside it (with the real host_win32.c start-up code).
+overlay in Tomba.exe makes the port load the one beside it (with the real host_win32.c start-up code), and with a
+stand-in steamclient the port (real steam_win32.c) unlocks the achievements and the hook sets none.
 `tools/test_steam_patcher.py` covers the patcher. Not run yet with the real Tomba.exe: which of the opens the menu
 does at game start (`.stt` by `_wfopen` or another path), how Limited Run's window and sound react, and the
 achievements on real Steam.
