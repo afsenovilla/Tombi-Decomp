@@ -1616,6 +1616,14 @@ int main(int argc, char **argv) {
     extern const char *port_audio_path, *port_save_dir;
     extern int port_skip_movies, port_show_fps, port_stall_frame, port_stall_ms;
     int headless = 0, test_null = 0;
+#ifdef _WIN32
+    {   /* started by the Steam hook: Steam's overlay before SDL's window, the port's own line to Steam
+           (runtime/host_win32.c, runtime/steam_win32.c; nothing without their environment variables) */
+        extern void port_steam_overlay(void), port_steam_client(void);
+        port_steam_overlay();
+        port_steam_client();
+    }
+#endif
     port_window = 1;
     int picture = -1;                      /* --picture ntsc|pal (default: pal; ntsc is experimental) */
     for (int i = 1; i < argc; i++) {
