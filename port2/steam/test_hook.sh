@@ -8,7 +8,7 @@
 # emulator running; a forced language (ini language=) picks the disc and --lang whatever the menu started; Steam's
 # overlay in Tomba.exe makes the port load the 32-bit one of the same folder (not with steam_overlay=0 or without it);
 # with Steam's steamclient64.dll in Tomba.exe the port unlocks the achievements itself through steamclient.dll (so
-# Steam's pop-up shows in its overlay) and the hook sets none of them.
+# Steam's pop-up shows in its overlay) and the hook sets none of them (it does only with hook_achievements=1).
 #   port2/steam/test_hook.sh VERSION_DLL    (Windows: Git bash; Linux: needs wine and x86_64-w64-mingw32-gcc)
 set -euo pipefail
 DLL=$(realpath "$1")
@@ -31,7 +31,7 @@ cp "$DLL" "$G/version.dll"
 : > "$G/assets/data/t_data_u.car"; : > "$G/assets/data/t_data_e.car"
 for l in u es jp; do : > "$G/assets/game/t_start_$l.stt"; done
 : > "$G/TombiPort/patches/es_mejorada.tombipatch.json"
-printf 'mode=port\naspect=16:9\ninternal_res=4\nspanish=1\ngfx=0\nprompts=xbox\n' > "$G/TombiPort/steam_hook.ini"
+printf 'mode=port\naspect=16:9\ninternal_res=4\nspanish=1\ngfx=0\nprompts=xbox\nhook_achievements=1\n' > "$G/TombiPort/steam_hook.ini"
 winpath() { if [ "${OS:-}" = Windows_NT ]; then cygpath -w "$1"; else echo "Z:${1//\//\\}"; fi; }
 export MOCK_LOG_DIR=$(winpath "$T/log") SteamAppId=2851150 SteamGameId=2851150   # (Steam sets them for its games)
 fail() { echo "FAIL: $*"; for f in "$G/TombiPort/steam_hook.log" "$T/log/"*.log "$G/TombiPort/tombi-port.log"; do echo "--- $f"; cat "$f" || true; done; exit 1; }
@@ -75,7 +75,9 @@ grep -q "^Store" "$S" || fail "StoreStats"
 grep -qx "overlay (none)" "$P" || fail "an overlay passed while Tomba.exe has none"
 [ ! -f "$T/log/steamclient.log" ] || fail "the port reached a steamclient.dll while Tomba.exe has none"
 
-# Steam's steamclient64.dll in Tomba.exe: the port unlocks them itself (Steam's pop-up in its window), the hook none
+# Steam's steamclient64.dll in Tomba.exe: the port unlocks them itself (Steam's pop-up in its window); without
+# hook_achievements=1 (the default) the hook sets none
+sed -i '/^hook_achievements=/d' "$G/TombiPort/steam_hook.ini"
 export MOCK_STEAMCLIENT64=$(winpath "$T/Steam/steamclient64.dll")
 run es
 C="$T/log/steamclient.log"
@@ -86,7 +88,7 @@ for a in ACH_BLOW_AWAY_THE_THICK_FOG ACH_SHRED_THREADS ACH_CAPTURE_REAL_EVIL_PIG
 [ "$(grep -c '^Set ' "$C")" = 3 ] || fail "port's Steam line: only the three new ones"
 grep -q "^Store" "$C" || fail "port's Steam line: StoreStats"
 grep -q "CLEAR\|WRONG SLOT" "$C" && fail "port's Steam line: a wrong vtable slot"
-grep -q '^Set ' "$S" && fail "the hook set one the port had set"
+grep -q '^Set ' "$S" && fail "the hook set one without hook_achievements=1"
 grep -q "\[steam\] unlocked ACH_SHRED_THREADS" "$G/TombiPort/tombi-port.log" || fail "port's Steam line: its log"
 unset MOCK_STEAMCLIENT64
 

@@ -182,8 +182,10 @@ them itself (runtime/steam_win32.c): the hook passes the 32-bit `steamclient.dll
 Limited Run's `steam_api64.dll` loaded (`TOMBI_STEAM_CLIENT`); the port loads it on a thread of its own, opens a pipe
 to Steam with the inherited `SteamAppId` (ISteamClient `SteamClient018`, ISteamUserStats v012, `__thiscall` vtable
 slots as in the Steamworks headers; Steam Achievement Manager talks to Steam the same way) and sets every id of the
-`TOMBI_STEAM_ACH` list with Limited Run's name (`port2/steam/ach_names.h`, shared with the hook). The hook only sets
-an id still locked 5 s after it first showed up, or after the port closed. Logs: `[steam] ...` in tombi-port.log,
+`TOMBI_STEAM_ACH` list with Limited Run's name (`port2/steam/ach_names.h`, shared with the hook). The user's choice:
+only the port unlocks them, so a missing pop-up is seen rather than covered by an unlock from Tomba.exe; nothing is
+lost if the port cannot (it hands its whole list over again at every start). `hook_achievements=1` in
+`steam_hook.ini` makes the hook set them too, as before. Logs: `[steam] ...` in tombi-port.log,
 "Steam achievements: ..." in steam_hook.log. Stand-in test in `test_hook.sh` (mock steamclient with the same slots);
 not yet on real Steam.
 
@@ -265,7 +267,8 @@ steam_api64.dll: version.dll calls still work, Spanish starts the Rev 0 port wit
 window is hidden, achievements reach "Steam" (one already unlocked not set again), Tomba.exe closes with the port,
 English starts the USA port, Japanese / use_original / mode=log keep Limited Run's emulator, Steam's (stand-in)
 overlay in Tomba.exe makes the port load the one beside it (with the real host_win32.c start-up code), and with a
-stand-in steamclient the port (real steam_win32.c) unlocks the achievements and the hook sets none.
+stand-in steamclient the port (real steam_win32.c) unlocks the achievements and the hook sets none (it does with
+`hook_achievements=1`).
 `tools/test_steam_patcher.py` covers the patcher. Not run yet with the real Tomba.exe: which of the opens the menu
 does at game start (`.stt` by `_wfopen` or another path), how Limited Run's window and sound react, and the
 achievements on real Steam.

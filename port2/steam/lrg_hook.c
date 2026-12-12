@@ -9,8 +9,10 @@
  * put away meanwhile; when the port closes, Tomba.exe closes with it.
  *
  * Achievements: the port writes the ids it unlocks to TombiPort\steam_achievements.txt (TOMBI_STEAM_ACH,
- * port2/runtime/achievements.c); this DLL passes them to Steam through the steam_api64.dll Limited Run already
- * opened, with Limited Run's achievement names.  It only ever sets one, never clears one.
+ * port2/runtime/achievements.c) and sets them in Steam itself (runtime/steam_win32.c) through the steamclient.dll this
+ * DLL names (TOMBI_STEAM_CLIENT), so Steam's pop-up shows over the port.  hook_achievements=1 in the ini: this DLL
+ * passes them too, through the steam_api64.dll Limited Run already opened (the only way before 2026-12-12; their
+ * pop-up then shows nowhere).  Only ever sets one, never clears one.
  *
  * Shift held when the game starts, TombiPort\use_original, "mode=log" in the ini, the Japanese start state or a
  * missing port binary: Limited Run's emulator runs as usual.  Log: TombiPort\steam_hook.log (every file the exe
@@ -95,7 +97,7 @@ static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FI
 /* ---- the patcher's options: TombiPort\steam_hook.ini, key=value lines ---- */
 static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto",
             opt_videos[16] = "hd";
-static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0, opt_overlay = 1;
+static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0, opt_overlay = 1, opt_hook_ach = 0;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
     char line[128], k[32], v[32];
@@ -114,6 +116,7 @@ static void read_ini(void) {
         else if (!strcmp(k, "videos")) snprintf(opt_videos, sizeof opt_videos, "%s", v);
         else if (!strcmp(k, "fix_videos")) opt_fixvid = atoi(v);
         else if (!strcmp(k, "steam_overlay")) opt_overlay = atoi(v);
+        else if (!strcmp(k, "hook_achievements")) opt_hook_ach = atoi(v);
         else if (!strcmp(k, "subtitles") && !atoi(v)) snprintf(opt_videos, sizeof opt_videos, "disc");   /* older patchers */
     }
     fclose(f);
@@ -121,14 +124,12 @@ static void read_ini(void) {
 
 /* ---- Steam achievements, through Limited Run's steam_api64.dll (flat API, ISteamUserStats v012) ---- */
 #include "ach_names.h"   /* MAP: the port's ids -> Limited Run's names */
-static int done[NMAP];   /* 1: Steam has it; 2: Steam's stats not there yet, or left to the port for now: try again */
+static int done[NMAP];   /* 1: Steam has it; 2: Steam's stats not there yet, try again */
 /* The port unlocks them itself through Steam's 32-bit steamclient.dll (TOMBI_STEAM_CLIENT, runtime/steam_win32.c), so
-   that Steam's pop-up shows in the port's overlay (one unlocked from this hidden Tomba.exe shows in none): an id is
-   only set from here when it is still locked PORT_GRACE_MS after it first showed up (the port could not reach Steam),
-   or when the port has closed. */
-#define PORT_GRACE_MS 5000
-static DWORD seen_at[NMAP];
-static int port_client, port_closed;
+   that Steam's pop-up shows in the port's overlay: one unlocked from this hidden Tomba.exe reaches Steam but its
+   pop-up shows nowhere.  The user (2026-12-12): only the port unlocks them, so a pop-up that does not show is seen
+   and not hidden by an unlock from here.  Nothing is lost when the port cannot: it hands its whole list over again
+   at every start.  hook_achievements=1 in steam_hook.ini: this DLL sets them too, as before. */
 typedef void (*FnVoid)(void);
 typedef void *(*FnUserStats)(void);
 typedef _Bool (*FnStats0)(void *);
@@ -192,22 +193,15 @@ static int sync_file(const wchar_t *path) {
         for (int i = 0; i < NMAP; i++) {
             _Bool have = 0;
             if (strcmp(id, MAP[i][0]) || done[i] == 1) continue;
-            if (!seen_at[i]) seen_at[i] = GetTickCount() | 1;
-            if (port_client && !port_closed && GetTickCount() - seen_at[i] < PORT_GRACE_MS) {
-                done[i] = 2;
-                left++;
-                continue;
-            }
             if (!sGetAch(stats, MAP[i][1], &have) || (!have && !sSetAch(stats, MAP[i][1]))) {
                 done[i] = 2;
                 left++;
                 continue;
             }
             if (!have) {
-                logmsg("unlocked %s (%s)%s", MAP[i][1], id, port_client ? " (the port had not)" : "");
+                logmsg("unlocked %s (%s)", MAP[i][1], id);
                 set++;
-            } else if (port_client && done[i] != 1)
-                logmsg("%s (%s): already in Steam", MAP[i][1], id);
+            }
             done[i] = 1;
         }
     }
@@ -392,18 +386,16 @@ static void steam_overlay_env(void) {
     /* the port's own line to Steam for its unlocks: the 32-bit steamclient.dll beside the steamclient64.dll that
        Limited Run's steam_api64.dll loaded (Steam's folder) */
     SetEnvironmentVariableW(L"TOMBI_STEAM_CLIENT", NULL);
-    port_client = 0;
     if ((m = GetModuleHandleW(L"steamclient64.dll")) && GetModuleFileNameW(m, p, MAX_PATH) && (e = wcsrchr(p, L'\\'))) {
         wcscpy(e + 1, L"steamclient.dll");
         if (exists(p)) {
             SetEnvironmentVariableW(L"TOMBI_STEAM_CLIENT", p);
-            port_client = 1;
-            logmsg("Steam achievements: the port unlocks them through %ls (this DLL after %d s if still locked)", p,
-                   PORT_GRACE_MS / 1000);
+            logmsg("Steam achievements: the port unlocks them through %ls%s", p, opt_hook_ach ? " (this DLL too)" : "");
         } else
-            logmsg("Steam achievements: no %ls, unlocked from here only", p);
+            logmsg("Steam achievements: no %ls, the port cannot unlock them%s", p, opt_hook_ach ? " (this DLL does)" : "");
     } else
-        logmsg("Steam achievements: steamclient64.dll not in Tomba.exe, unlocked from here only");
+        logmsg("Steam achievements: steamclient64.dll not in Tomba.exe, the port cannot unlock them%s",
+               opt_hook_ach ? " (this DLL does)" : "");
     m = GetModuleHandleW(L"GameOverlayRenderer64.dll");
     if (!opt_overlay) {
         logmsg("Steam overlay: off in steam_hook.ini");
@@ -513,16 +505,15 @@ static int run_port(const char *code) {
     CloseHandle(pi.hThread);
     while (WaitForSingleObject(pi.hProcess, 250) == WAIT_TIMEOUT) {
         if (sRunCallbacks && GetCurrentThreadId() == main_thread) sRunCallbacks();   /* Tomba.exe's loop is ours now */
-        sync_file(ach);
+        if (opt_hook_ach) sync_file(ach);
     }
     {
         DWORD code_ = 0;
         GetExitCodeProcess(pi.hProcess, &code_);
         logmsg("port closed (exit code %lu)", code_);
     }
-    port_closed = 1;
     CloseHandle(pi.hProcess);
-    for (int i = 0; i < 20 && stats; i++) {   /* a last unlock written as the game closed */
+    for (int i = 0; i < 20 && stats && opt_hook_ach; i++) {   /* a last unlock written as the game closed */
         if (sRunCallbacks && GetCurrentThreadId() == main_thread) sRunCallbacks();
         if (!sync_file(ach) && i >= 4) break;
         Sleep(100);
