@@ -651,9 +651,9 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
         int ex = x == 0 || x == bw - 1, ey = y == 0 || y == bh - 1;
         int nx = x == 1 || x == bw - 2, ny = y == 1 || y == bh - 2;
         if (ex && ey) continue;                                 /* the rounded corners */
-        int c = ex || ey ? 13 : C_DISC;                         /* the rim: the dark khaki */
-        (void)nx;
-        (void)ny;
+        int c = C_DISC;
+        if ((ex && ny) || (ey && nx)) c = 12;                   /* next to a corner: the mid khaki, rounding it */
+        else if (ex || ey || (nx && ny)) c = 13;                /* the sides and the inner corners: the dark khaki */
         KP(bx + x, by + y, c);
     }
     const int fx = bx + 1, fy = by + 1, fw = bw - 2, fh = bh - 2, ink = C_CREAM | 0x80;
@@ -689,13 +689,11 @@ static int draw(int ps, int src, int style) {   /* returns 1 + the port CLUT row
                       *nt_sh[] = { "L", "R", "ZL", "ZR" };
     static const char *letters = "ABXY";
     static const int xb_col[4] = { P_XGREEN, P_XRED, P_XBLUE, P_XYELLOW };   /* port CLUT */
-    if (style == PROMPT_KEYBOARD) {   /* the key of PS button ps, whatever the controller mapping: the cell's whole
-                                         width, 14 rows (1..14; 2..15 once lowered), two taller than the discs */
+    if (style == PROMPT_KEYBOARD) {   /* the key of PS button ps, whatever the controller mapping: square and of an odd
+                                         size (11 x 11, rows 2..12; 3..13 once lowered), so the label sits exactly in
+                                         its middle */
         memset(img, 0, sizeof img);
-        { extern char *getenv(const char *); const char *e = getenv("KV");
-          if (e && *e == '2') return keycap(&img[0][0], GW, GW, GH, 0, 0, 12, 15, port_prompt_key[ps & 3]);
-          if (e && *e == '3') return keycap(&img[0][0], GW, GW, GH, 0, 1, 12, 13, port_prompt_key[ps & 3]); }
-        return keycap(&img[0][0], GW, GW, GH, 0, 1, 12, 14, port_prompt_key[ps & 3]);
+        return keycap(&img[0][0], GW, GW, GH, 0, 2, 11, 11, port_prompt_key[ps & 3]);
     }
     draw_disc();
     if (src == SRC_NONE) return 0;
@@ -882,9 +880,11 @@ static int mi_draw(int i, int w, int h) {
         x1 = w - 1;
         y1 = h - 1;
     }
-    if (st == PROMPT_KEYBOARD) {   /* the key cap as big as the slot allows (16 x 16; a narrower slot: 14 rows at most),
-                                      round the original's middle */
-        int bw = w < 16 ? w : 16, bh = bw < 16 ? (h < 14 ? h : 14) : (h < 16 ? h : 16);
+    if (st == PROMPT_KEYBOARD) {   /* the key cap, square, the biggest odd size the slot allows (the label exactly in its
+                                      middle): 15 x 15 in a 16 x 16 slot, 11 x 11 in the 12-wide ones */
+        int d = (w < h ? w : h) > 15 ? 15 : (w < h ? w : h);
+        if (!(d & 1)) d--;
+        int bw = d, bh = d;
         int bx = (x0 + x1 + 1) / 2 - bw / 2, by = (y0 + y1 + 1) / 2 - bh / 2 + (y1 < h - 1 && h > 12);
         if (bx < 0) bx = 0;
         if (by < 0) by = 0;
