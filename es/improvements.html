@@ -14,7 +14,8 @@
 <p class="subtitle">Cosas que el port mejora respecto al juego original, cada una con su comparativa.</p>
 <ul class="jump"><li><a href="#backdrops">Salas prerrenderizadas más anchas</a></li>
 <li><a href="#order">Orden de las palabras</a></li>
-<li><a href="#graphics">Gráficos en español</a></li></ul>
+<li><a href="#graphics">Gráficos en español</a></li>
+<li><a href="#keys">Teclas del teclado en pantalla</a></li></ul>
 <section id="backdrops"><h2>Salas prerrenderizadas, ensanchadas píxel a píxel</h2>
 <p>Muchas salas del juego no son 3D: su fondo es una imagen fija hecha para una tele 4:3. En una pantalla ancha, sencillamente no hay nada más allá de sus bordes. Para cada una de esas salas el port dibuja él mismo los lados que faltan, al vuelo, a partir de los píxeles de la propia imagen: las texturas se reconstruyen con los téxeles del fondo, paredes y suelos continúan siguiendo su perspectiva, y la luz se iguala fila a fila con la del borde. No se refleja ni se estira nada, y cada sala se revisó a mano antes de activarla.</p>
 <p class="lead">Igual que los gráficos en español, los lados nuevos no van en la descarga: se calculan a partir de tu propio disco la primera vez que entras en una sala y luego se guardan en una caché.</p>
@@ -48,6 +49,16 @@
 <div class="fontout"><figure><div class="plank" data-font-out></div><figcaption>Rotulación de los tablones (las pestañas)</figcaption></figure>
 <figure><div class="leaf" data-font-out></div><figcaption>Rotulación de las hojas (los botones)</figcaption></figure></div></div>
 <p class="where">En el juego: launcher de PC, Jugar → Opciones rápidas → Rótulos del menú Select (juego en español) reescribe las cinco pestañas y los tres botones con tus propias palabras.</p>
+</section>
+<section id="keys"><h2>Las teclas que pulsas, en pantalla</h2>
+<p>Jugando con teclado, el juego original sigue mostrando botones de PlayStation: un cartel que dice «el botón □» no te dice qué tecla es. El port dibuja la propia tecla, con el estilo de los botones del juego y la tecla que tengas asignada: las letras como las imprime tu distribución de teclado, las flechas como teclas de flecha, y las teclas con nombre como Intro, Ctrl o Espacio escritas enteras. Los textos cambian con ellas: «botón» pasa a «tecla», y las pistas que explicaban los controles de la PlayStation señalan las teclas.</p>
+<p class="lead">El disco europeo, Tombi!, con la traducción mejorada, tal como muestra estas pantallas y con las teclas del teclado.</p>
+<div class="pair"><figure class="shot "><img src="../media/keys-title-disc-es.webp" alt="El disco" loading="lazy"><figcaption>El disco</figcaption></figure><figure class="shot "><img src="../media/keys-title-new-es.webp" alt="Port, teclas del teclado" loading="lazy"><figcaption>Port, teclas del teclado</figcaption></figure></div><p class="where">La pantalla de título: Start es siempre la tecla Intro.</p>
+<div class="pair"><figure class="shot "><img src="../media/keys-sign-disc-es.webp" alt="El disco" loading="lazy"><figcaption>El disco</figcaption></figure><figure class="shot "><img src="../media/keys-sign-new-es.webp" alt="Port, teclas del teclado" loading="lazy"><figcaption>Port, teclas del teclado</figcaption></figure></div><p class="where">El primer cartel de la aldea.</p>
+<div class="pair"><figure class="shot "><img src="../media/keys-save-disc-es.webp" alt="El disco" loading="lazy"><figcaption>El disco</figcaption></figure><figure class="shot "><img src="../media/keys-save-new-es.webp" alt="Port, teclas del teclado" loading="lazy"><figcaption>Port, teclas del teclado</figcaption></figure></div><p class="where">Al guardar en un punto de guardado.</p>
+<div class="pair"><figure class="shot "><img src="../media/keys-config-disc-es.webp" alt="El disco" loading="lazy"><figcaption>El disco</figcaption></figure><figure class="shot "><img src="../media/keys-config-new-es.webp" alt="Port, teclas del teclado" loading="lazy"><figcaption>Port, teclas del teclado</figcaption></figure></div><p class="where">Opciones → Ver y ajustar controles.</p>
+<div class="pair"><figure class="shot "><img src="../media/keys-card-disc-es.webp" alt="El disco" loading="lazy"><figcaption>El disco</figcaption></figure><figure class="shot "><img src="../media/keys-card-new-es.webp" alt="Port, teclas del teclado" loading="lazy"><figcaption>Port, teclas del teclado</figcaption></figure></div><p class="where">La pantalla de la tarjeta de memoria.</p>
+<p>Para activarlo: <b>Controles → Iconos de botones → Teclado (las teclas asignadas)</b>. Con <b>Auto</b> el port cambia a las teclas en cuanto el teclado es lo último que has usado.</p>
 </section></main>
 <footer><div class="wrap"><p>Un proyecto gratuito y sin ánimo de lucro. Tombi! / Tomba! es © Whoopee Camp / Sony Computer Entertainment. Aquí no se distribuye ningún dato del juego: necesitas tu propia copia.</p>
 <p>Partes de este proyecto se han hecho con ayuda de herramientas de IA. · <a href="https://github.com/afsenovilla/Tombi-Decomp">GitHub</a> ·
