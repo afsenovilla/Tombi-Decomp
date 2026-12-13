@@ -676,7 +676,14 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
             unsigned k = 0;
             while (k < sizeof key5 / sizeof key5[0] && key5[k].ch != (unsigned char)name[0]) k++;
             const int dw = big ? 7 : 5, dh = big ? 9 : 7;
-            if (k < sizeof key5 / sizeof key5[0])
+            if (name[0] == 'X') {   /* X: two straight lines that cross, 5 x 5 (7 x 7 in a big key); the 5 x 7 font's X
+                                       is a stack of pixel pairs */
+                const int xs = big ? 7 : 5, x0 = fx + (fw - xs) / 2, y0 = fy + (fh - xs) / 2;
+                for (int i = 0; i < xs; i++) {
+                    KP(x0 + i, y0 + i, ink);
+                    KP(x0 + xs - 1 - i, y0 + i, ink);
+                }
+            } else if (k < sizeof key5 / sizeof key5[0])
                 KBLIT(key5[k].rows[sy] >> (4 - sx) & 1, 5, 7, dw, dh, fx + (fw - dw) / 2, fy + (fh - dh) / 2)
         } else {
             const int dw = big ? 4 : 3, dh = big ? 7 : 5, tw = 2 * dw + 1;
@@ -742,13 +749,13 @@ int port_title_key(const short *cur, const void *font, unsigned short *x, int y,
                                         "ENTER" };
         const char *word = names[port_lang >= 0 && port_lang < 9 ? port_lang : 0];
         keycap(&tkimg[0][0], TKW, TKW, TKH, 0, 0, bw, 15, 0);   /* (the key alone) */
-        int len = (int)strlen(word), lw = 7 + 3 + 6 * len - 1;
+        int len = (int)strlen(word), lw = 7 + 5 + 6 * len - 1;   /* 5 px between the arrow and the name */
         int x0 = (bw - lw) / 2, y0 = (15 - 7) / 2;
         for (int yy = 0; yy < 7; yy++) for (int xx = 0; xx < 7; xx++)
             if (key_sym[KS_ENTER][yy] >> (6 - xx) & 1) tkimg[y0 + yy][x0 + xx] = C_CREAM | 0x80;
         for (int c = 0; c < len; c++) {
             unsigned char ch = (unsigned char)word[c] == 0xC9 ? 'E' : (unsigned char)word[c];
-            int lx = x0 + 10 + 6 * c;
+            int lx = x0 + 12 + 6 * c;
             for (unsigned k = 0; k < sizeof key5 / sizeof key5[0]; k++) if (key5[k].ch == ch)
                 for (int yy = 0; yy < 7; yy++) for (int xx = 0; xx < 5; xx++)
                     if (key5[k].rows[yy] >> (4 - xx) & 1) tkimg[y0 + yy][lx + xx] = C_CREAM | 0x80;
