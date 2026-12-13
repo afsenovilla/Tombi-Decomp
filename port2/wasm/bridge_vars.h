@@ -1,7 +1,8 @@
 /* port2/wasm: the runtime variables that the native host code (runtime/sdl.c compiled for the host, the Android loader)
  * reads or writes although they live in the wasm module's linear memory.  rt_wasm.c returns their linear addresses
  * (port_wasm_var(i), in this order); sdl_bridge.h turns every use in the host's sdl.c into a load / store through a
- * pointer into linear memory.  All are int; port_prompt_src and port_prompt_key (int[4]) are the last entries. */
+ * pointer into linear memory.  All are int; port_prompt_src (int[4]) and port_prompt_key (int[5])
+ * are the last entries. */
 #ifndef PORT2_WASM_BRIDGE_VARS_H
 #define PORT2_WASM_BRIDGE_VARS_H
 #define PORT_WASM_BRIDGE_VARS(X) \

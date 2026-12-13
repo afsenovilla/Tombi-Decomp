@@ -534,7 +534,7 @@ static void diamond(int pos) {
  * character (the layout's own letter, upper case: runtime/sdl.c asks SDL_GetKeyFromScancode, so an AZERTY Z is drawn as
  * the W it is printed as), 0x100 + an SDL scancode for a key without one (arrows, Return, Shift, F1...), 0 none (an
  * empty key).  The defaults are the port's default keys: X, D, Z, S. */
-int port_prompt_key[4] = { 'X', 'D', 'Z', 'S' };
+int port_prompt_key[5] = { 'X', 'D', 'Z', 'S', 0x100 + 40 };   /* (+ start: Return) */
 /* 5 x 7 key letters (Latin-1 code, rows: bit 4 = left) */
 static const struct { unsigned char ch, rows[7]; } key5[] = {
     { 'A', { 0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11 } }, { 'B', { 0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E } },
@@ -690,6 +690,91 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
     letter_fx(p, stride, w, h, C_DISC, 7, soft_cream);
     return 1 + ROW_NINTENDO;
     #undef KP
+}
+
+/* ---- the title's "PRESS [START] or ..." with the keyboard style: a wide key in place of the [START] glyphs ----
+ * titleDrawString's PORT2 hook (port/fixes.txt) hands every glyph of a TITLE_FONT string here first.  A run from '['
+ * (title font code 59) to ']' (61) is drawn as one key as wide as the run, with the start key's label: for Return /
+ * keypad Enter the return arrow and the language's name of the key (ENTER, INTRO, INVIO, ENTREE), else the key's own
+ * label (keycap).  Drawn as flat TILE runs in the string's OT slot, in the colours of port CLUT row 2. */
+extern char *NEXT_PRIM;
+extern unsigned long *CURRENT_OT;
+extern void AddPrim(void *, void *);
+extern int port_lang;
+extern char TITLE_FONT[];   /* 5-byte records { u v w h big } */
+static void title_tile(int pri, int x, int y, int w, unsigned rgb) {
+    unsigned char *t = (unsigned char *)NEXT_PRIM;
+    t[3] = 3;
+    t[4] = rgb & 255;
+    t[5] = rgb >> 8 & 255;
+    t[6] = rgb >> 16 & 255;
+    t[7] = 0x60;
+    ((short *)t)[4] = (short)x;
+    ((short *)t)[5] = (short)y;
+    ((short *)t)[6] = (short)w;
+    ((short *)t)[7] = 1;
+    AddPrim(CURRENT_OT + pri, t);
+    NEXT_PRIM += 0x10;
+}
+#define TKW 128
+#define TKH 16
+static u8 tkimg[TKH][TKW];
+/* cur: the glyph being drawn (cur[0]), *x its x (advanced past the run), pal: the string's palette pointer when it
+   has one per glyph (advanced past the run's drawn glyphs); returns the run's length, 0 = not one (drawn as usual) */
+int port_title_key(const short *cur, const void *font, unsigned short *x, int y, int pri, unsigned char **pal) {
+    if (port_prompt_style != PROMPT_KEYBOARD || font != (const void *)TITLE_FONT || cur[0] != 59) return 0;
+    int n = 1;
+    while (n < 16 && cur[n] >= 0 && cur[n] != 61) n++;
+    if (n >= 16 || cur[n] != 61) return 0;
+    n++;
+    int wsum = 0, drawn = 0;
+    for (int k = 0; k < n; k++) {
+        wsum += (unsigned char)TITLE_FONT[cur[k] * 5 + 2];
+        drawn += cur[k] != 0;
+    }
+    int bw = wsum - 2;
+    if (bw > TKW) bw = TKW;
+    if (bw < 15) bw = 15;
+    memset(tkimg, 0, sizeof tkimg);
+    const int code = port_prompt_key[4];
+    if (code == 0x100 + 40 || code == 0x100 + 88) {   /* Return / keypad Enter: the arrow and the key's name */
+        static const char *names[9] = { "ENTER", "ENTR\xC9" "E", "ENTER", "INVIO", "ENTER", "INTRO", "ENTER", "ENTER",
+                                        "ENTER" };
+        const char *word = names[port_lang >= 0 && port_lang < 9 ? port_lang : 0];
+        keycap(&tkimg[0][0], TKW, TKW, TKH, 0, 0, bw, 15, 0);   /* (the key alone) */
+        int len = (int)strlen(word), lw = 7 + 3 + 6 * len - 1;
+        int x0 = (bw - lw) / 2, y0 = (15 - 7) / 2;
+        for (int yy = 0; yy < 7; yy++) for (int xx = 0; xx < 7; xx++)
+            if (key_sym[KS_ENTER][yy] >> (6 - xx) & 1) tkimg[y0 + yy][x0 + xx] = C_CREAM | 0x80;
+        for (int c = 0; c < len; c++) {
+            unsigned char ch = (unsigned char)word[c] == 0xC9 ? 'E' : (unsigned char)word[c];
+            int lx = x0 + 10 + 6 * c;
+            for (unsigned k = 0; k < sizeof key5 / sizeof key5[0]; k++) if (key5[k].ch == ch)
+                for (int yy = 0; yy < 7; yy++) for (int xx = 0; xx < 5; xx++)
+                    if (key5[k].rows[yy] >> (4 - xx) & 1) tkimg[y0 + yy][lx + xx] = C_CREAM | 0x80;
+            if ((unsigned char)word[c] == 0xC9) {   /* É: the accent over the E */
+                tkimg[y0 - 2][lx + 3] = C_CREAM | 0x80;
+                tkimg[y0 - 1][lx + 2] = C_CREAM | 0x80;
+            }
+        }
+        letter_fx(&tkimg[0][0], TKW, TKW, TKH, C_DISC, 7, soft_cream);
+    } else
+        keycap(&tkimg[0][0], TKW, TKW, TKH, 0, 0, bw, 15, code);
+    const u16 *row = port_prompt_clut + ROW_NINTENDO * 16;
+    for (int yy = 0; yy < 15; yy++)
+        for (int xx = 0; xx < bw;) {
+            int c = tkimg[yy][xx] & 15, e = xx + 1;
+            while (e < bw && (tkimg[yy][e] & 15) == c) e++;
+            if (c && row[c]) {
+                u16 v = row[c];
+                title_tile(pri, *x + 1 + xx, y + yy, e - xx,
+                           (unsigned)(v & 31) << 3 | (unsigned)(v >> 5 & 31) << 11 | (unsigned)(v >> 10 & 31) << 19);
+            }
+            xx = e;
+        }
+    *x = (unsigned short)(*x + wsum);
+    if (pal && *pal) *pal += drawn;
+    return n;
 }
 
 static int draw(int ps, int src, int style) {   /* returns 1 + the port CLUT row, 0 = the font CLUT */
@@ -862,7 +947,7 @@ static void (*mi_write)(int, int, int, int, const unsigned short *);
 static int prompt_gen(void) {
     int g = port_prompt_big * 65536 + port_prompt_style * 4096 + port_prompt_src[0] * 512 + port_prompt_src[1] * 64
             + port_prompt_src[2] * 8 + port_prompt_src[3];
-    for (int k = 0; k < 4; k++) g = g * 31 + port_prompt_key[k];   /* (the keyboard style's keys) */
+    for (int k = 0; k < 5; k++) g = g * 31 + port_prompt_key[k];   /* (the keyboard style's keys) */
     return g;
 }
 

@@ -318,13 +318,14 @@ static unsigned short key_mask(SDL_Scancode k) {
     for (int i = 0; i < 14; i++) if (keymap[i][0] == k || keymap[i][1] == k) m |= button_bits[i];
     return m;
 }
-/* the keyboard button icons (shims/prompts.c, --prompts keyboard): the key of cross, circle, square, triangle, as the
-   layout prints it (SDL_GetKeyFromScancode: a character, upper-cased there) or 0x100 + the scancode for a key without
-   one (arrows, Return...; also every key before SDL_Init, when SDL has no keymap yet); 0 = no key */
-extern int port_prompt_key[4];
+/* the keyboard button icons (shims/prompts.c, --prompts keyboard): the key of cross, circle, square, triangle and
+   start (the title's wide key), as the layout prints it (SDL_GetKeyFromScancode: a character, upper-cased there) or
+   0x100 + the scancode for a key without one (arrows, Return...; also every key before SDL_Init, when SDL has no
+   keymap yet); 0 = no key */
+extern int port_prompt_key[5];
 static void keys_to_prompts(void) {
-    static const int row[4] = { 12, 11, 13, 10 };   /* keymap rows of cross, circle, square, triangle */
-    for (int f = 0; f < 4; f++) {
+    static const int row[5] = { 12, 11, 13, 10, 1 };   /* keymap rows of cross, circle, square, triangle, start */
+    for (int f = 0; f < 5; f++) {
         SDL_Scancode sc = keymap[row[f]][0];
         int code = 0;
         if (sc != SDL_SCANCODE_UNKNOWN) {

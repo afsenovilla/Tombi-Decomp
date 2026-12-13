@@ -15,7 +15,7 @@
 
 #define PORT_HV_DEF(name) int *port_hv_##name;
 PORT_WASM_BRIDGE_VARS(PORT_HV_DEF)
-int (*port_hv_port_prompt_src)[4], (*port_hv_port_prompt_key)[4];
+int (*port_hv_port_prompt_src)[4], (*port_hv_port_prompt_key)[5];
 static int *vars[PORT_WASM_VAR_COUNT];
 static u32 scratch;                      /* rt_wasm.c's scratch area (game thread only) */
 #define inst port_w2c_inst
@@ -25,7 +25,7 @@ void port_host_bridge_init(void) {
 #define PORT_HV_SET(name) port_hv_##name = vars[PORT_WASM_VAR_##name];
     PORT_WASM_BRIDGE_VARS(PORT_HV_SET)
     port_hv_port_prompt_src = (int (*)[4])vars[PORT_WASM_VAR_port_prompt_src];
-    port_hv_port_prompt_key = (int (*)[4])vars[PORT_WASM_VAR_port_prompt_key];
+    port_hv_port_prompt_key = (int (*)[5])vars[PORT_WASM_VAR_port_prompt_key];
     scratch = w2c_tombi_port_wasm_scratch(&inst);
 #ifdef __ANDROID__
     /* the panel's picture goes to TombiActivity as the canvas (its ByteBuffer holds 960 x 960; the upscaled picture of a
