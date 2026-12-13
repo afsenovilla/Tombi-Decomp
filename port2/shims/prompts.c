@@ -184,9 +184,8 @@ enum {
      row 7: Thor with black buttons (thor-black): the same layout, a near-black disc;
      row 8: Thor with white buttons (thor-white): an off-white disc, 15 = the mid-grey letter, soft edge toward it;
      rows 9..12: custom (--prompts custom), one per position (south, east, west, north), the Thor layout built at run
-     time from --prompt-colors;
-     row 13: keyboard (--prompts keyboard): 1 the key's outline, 2 its top, 3 its lower edge, 4 the label. */
-#define PORT_CLUT_ROWS 14   /* = gpu_backend.h */
+     time from --prompt-colors. */
+#define PORT_CLUT_ROWS 13   /* = gpu_backend.h */
 #define MX(a, b, t) ((a) + ((b) - (a)) * (t) / 100)
 #define MIX(r, g, b, r2, g2, b2, t) BGR(MX(r, r2, t), MX(g, g2, t), MX(b, b2, t))
 #define RGB_(...) BGR(__VA_ARGS__)   /* the colour macros below hold commas: expand them first */
@@ -219,11 +218,9 @@ u16 port_prompt_clut[PORT_CLUT_ROWS * 16] = {   /* rows 9..12 (custom) are fille
     THOR_ROW(24, 24, 24),
     /* 8 Thor with white buttons: an off-white disc, mid-grey letters (index 15 holds the letter colour) */
     THOR_ROWL(236, 236, 232, 130, 130, 130),
-    /* 9..12 custom: filled at start-up */
-    [13 * 16] = 0, RGB_(40, 40, 44), RGB_(238, 238, 232), RGB_(150, 150, 156), RGB_(28, 28, 32),
 };
 enum {
-    ROW_XBOX = 1, ROW_NINTENDO = 2, ROW_THOR = 3, ROW_THOR_BLACK = 7, ROW_THOR_WHITE = 8, ROW_CUSTOM = 9, ROW_KEY = 13
+    ROW_XBOX = 1, ROW_NINTENDO = 2, ROW_THOR = 3, ROW_THOR_BLACK = 7, ROW_THOR_WHITE = 8, ROW_CUSTOM = 9
 };
 #define PORT_CLUT_ID 0xFFFF
 /* the letter effects: letter pixels carry 0x80 | colour; the shadow, then the soft edge (pixels still == fill), then
@@ -532,8 +529,8 @@ static void diamond(int pos) {
 }
 
 /* ---- the keyboard style (--prompts keyboard; auto on the PC when the keyboard was the last thing pressed) ----
- * Each icon is a key cap: an off-white key with a dark outline and a grey lower edge, and on it the label of the key
- * that gives that PS1 button.  port_prompt_key[ps] (cross, circle, square, triangle) names the key: 1..255 a Latin-1
+ * Each icon is a key cap drawn like the discs of the lettered styles (dark inside, khaki rim, cream label with its
+ * shadow and soft edge), square with rounded corners, with the label of the key that gives that PS1 button.  port_prompt_key[ps] (cross, circle, square, triangle) names the key: 1..255 a Latin-1
  * character (the layout's own letter, upper case: runtime/sdl.c asks SDL_GetKeyFromScancode, so an AZERTY Z is drawn as
  * the W it is printed as), 0x100 + an SDL scancode for a key without one (arrows, Return, Shift, F1...), 0 none (an
  * empty key).  The defaults are the port's default keys: X, D, Z, S. */
@@ -641,8 +638,10 @@ static int key_label(int code, int *sym, char name[3]) {
     }
     return *sym >= 0 || name[0];
 }
-/* the key cap of key code `code` in the box (bx, by, bw x bh) of an index image (w x h, stride given): port CLUT row
-   ROW_KEY (1 the outline, 2 the key's top, 3 its lower edge, 4 the label); returns 1 + that row */
+/* the key cap of key code `code` in the box (bx, by, bw x bh) of an index image (w x h, stride given), drawn like the
+   discs of the lettered styles: the dark disc colour inside, the khaki anti-aliased rim (lighter next to the rounded
+   corners, darkest along the sides), the label in cream with the 1 px drop shadow and soft edge (letter_fx).  Port
+   CLUT row 2 (Nintendo, every lettered label); returns 1 + that row */
 static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int bh, int code) {
     #define KP(x, y, c) do { \
         int X_ = (x), Y_ = (y); \
@@ -650,33 +649,39 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
     } while (0)
     for (int y = 0; y < bh; y++) for (int x = 0; x < bw; x++) {
         int ex = x == 0 || x == bw - 1, ey = y == 0 || y == bh - 1;
-        if (ex && ey) continue;                       /* the rounded corners */
-        KP(bx + x, by + y, ex || ey ? 1 : y == bh - 2 ? 3 : 2);
+        int nx = x == 1 || x == bw - 2, ny = y == 1 || y == bh - 2;
+        if (ex && ey) continue;                                 /* the rounded corners */
+        int c = C_DISC;
+        if ((ex && ny) || (ey && nx)) c = 11;                   /* next to a corner: the light khaki */
+        else if (nx && ny) c = 12;                              /* the inner corner */
+        else if (ex || ey) c = 13;                              /* the sides: the dark khaki */
+        KP(bx + x, by + y, c);
     }
-    /* the top of the key: x 1..bw-2, rows 1..bh-3 */
-    const int fx = bx + 1, fy = by + 1, fw = bw - 2, fh = bh - 3;
+    const int fx = bx + 1, fy = by + 1, fw = bw - 2, fh = bh - 2, ink = C_CREAM | 0x80;
     int sym;
     char name[3];
-    if (!key_label(code, &sym, name)) return 1 + ROW_KEY;
-    if (sym >= 0) {
-        int x0 = fx + (fw - 7) / 2, y0 = fy + (fh - 7) / 2;
-        for (int y = 0; y < 7; y++) for (int x = 0; x < 7; x++)
-            if (key_sym[sym][y] >> (6 - x) & 1) KP(x0 + x, y0 + y, 4);
-    } else if (!name[1]) {
-        unsigned k = 0;
-        while (k < sizeof key5 / sizeof key5[0] && key5[k].ch != (unsigned char)name[0]) k++;
-        if (k == sizeof key5 / sizeof key5[0]) return 1 + ROW_KEY;
-        int x0 = fx + (fw - 5) / 2, y0 = fy + (fh - 7) / 2;
-        for (int y = 0; y < 7; y++) for (int x = 0; x < 5; x++)
-            if (key5[k].rows[y] >> (4 - x) & 1) KP(x0 + x, y0 + y, 4);
-    } else {
-        int x0 = fx + (fw - 7) / 2, y0 = fy + (fh - 5) / 2;
-        for (int c = 0; c < 2; c++)
-            for (unsigned k = 0; k < sizeof key3 / sizeof key3[0]; k++) if (key3[k].ch == name[c])
-                for (int y = 0; y < 5; y++) for (int x = 0; x < 3; x++)
-                    if (key3[k].rows[y] >> (2 - x) & 1) KP(x0 + 4 * c + x, y0 + y, 4);
+    if (key_label(code, &sym, name)) {
+        if (sym >= 0) {
+            int x0 = fx + (fw - 7) / 2, y0 = fy + (fh - 7) / 2;
+            for (int y = 0; y < 7; y++) for (int x = 0; x < 7; x++)
+                if (key_sym[sym][y] >> (6 - x) & 1) KP(x0 + x, y0 + y, ink);
+        } else if (!name[1]) {
+            unsigned k = 0;
+            while (k < sizeof key5 / sizeof key5[0] && key5[k].ch != (unsigned char)name[0]) k++;
+            int x0 = fx + (fw - 5) / 2, y0 = fy + (fh - 7) / 2;
+            if (k < sizeof key5 / sizeof key5[0])
+                for (int y = 0; y < 7; y++) for (int x = 0; x < 5; x++)
+                    if (key5[k].rows[y] >> (4 - x) & 1) KP(x0 + x, y0 + y, ink);
+        } else {
+            int x0 = fx + (fw - 7) / 2, y0 = fy + (fh - 5) / 2;
+            for (int c = 0; c < 2; c++)
+                for (unsigned k = 0; k < sizeof key3 / sizeof key3[0]; k++) if (key3[k].ch == name[c])
+                    for (int y = 0; y < 5; y++) for (int x = 0; x < 3; x++)
+                        if (key3[k].rows[y] >> (2 - x) & 1) KP(x0 + 4 * c + x, y0 + y, ink);
+        }
     }
-    return 1 + ROW_KEY;
+    letter_fx(p, stride, w, h, C_DISC, 7, soft_cream);
+    return 1 + ROW_NINTENDO;
     #undef KP
 }
 
