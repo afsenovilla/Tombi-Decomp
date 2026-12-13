@@ -3728,6 +3728,7 @@ class App(QMainWindow):
         c.addWidget(wrap_label(tr("kb.hint"), "muted"))
         keys = self.s.get("keys") if self.s.get("keys_on") else None
         keys = dict(M.DEFAULT_KEYS, **(keys or {}))
+        keys["start"] = M.DEFAULT_KEYS["start"]   # Start is always Enter on the keyboard (the user, 2026-12-13)
         self.key_vals, self.key_btns, self.key_names = {}, {}, {}
         self.key_capture = None
         g = QGridLayout()
@@ -3745,6 +3746,8 @@ class App(QMainWindow):
             g.addWidget(nm, r, col)
             g.addWidget(kb, r, col + 1)
             self.key_btns[b], self.key_names[b] = kb, nm
+            if b == "start":
+                kb.setEnabled(False)
         c.addLayout(g)
         self.key_warn = wrap_label("", "warn")
         c.addWidget(self.key_warn)
@@ -3849,6 +3852,8 @@ class App(QMainWindow):
         self.key_warn.setVisible(bool(clash))
 
     def _key_begin(self, b):
+        if b == "start":
+            return
         if self.key_capture and self.key_capture != b:
             self._key_end(self.key_capture)
         self.key_capture = b
