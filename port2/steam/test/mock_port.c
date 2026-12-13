@@ -10,6 +10,29 @@
 volatile int port_log_direct;   /* runtime/host_win32.c's needs */
 unsigned long port_log_direct_tid;
 void port_steam_overlay(void), port_steam_client(void);
+/* runtime/ach_toast.c's entry points that runtime/steam_win32.c calls: logged */
+static void plog(const char *fmt, const char *a, const char *b, int w, int h) {
+    char p[600];
+    FILE *l;
+    snprintf(p, sizeof p, "%s\\port.log", getenv("MOCK_LOG_DIR") ? getenv("MOCK_LOG_DIR") : ".");
+    if ((l = fopen(p, "a"))) {
+        fprintf(l, fmt, a, b, w, h);
+        fclose(l);
+    }
+}
+void port_toast_push(const char *title, const char *name, const unsigned char *icon, int iw, int ih) {
+    plog("toast %s|%s|%dx%d\n", title, name, icon ? iw : 0, icon ? ih : 0);
+}
+const char *port_toast_title(const char *lang) {
+    static char b[64];
+    snprintf(b, sizeof b, "title(%s)", lang);
+    return b;
+}
+int port_toast_sound_wav(const unsigned char *d, long n) {
+    (void)d;
+    plog("sound %s%s%d bytes (%d)\n", "", "", (int)n, 0);
+    return 1;
+}
 int main(int argc, char **argv) {
     char p[600], cwd[MAX_PATH];
     const char *ach = getenv("TOMBI_STEAM_ACH");

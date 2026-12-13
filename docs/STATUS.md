@@ -49,7 +49,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   passes Steam's 32-bit `GameOverlayRenderer.dll` (`TOMBI_STEAM_OVERLAY`) and the Windows port loads it at start
   (docs/STEAM.md section 7 "Steam overlay"). Confirmed by the user on real Steam (Shift+Tab). Pop-ups still missing
   (set from the hidden Tomba.exe), so since 2026-12-12 the port sets the achievements itself through Steam's 32-bit
-  steamclient.dll (runtime/steam_win32.c, "Achievement pop-ups"); stand-in test only so far.
+  steamclient.dll (runtime/steam_win32.c, "Achievement pop-ups"). Steam still showed no pop-up (it draws it only in
+  Tomba.exe's hidden window), so since 2026-12-13 the port draws its own (runtime/ach_toast.c, docs/STEAM.md "The
+  port's own pop-up"): Steam's name, icon and language, Steam's sound, patcher option on by default. Tested: i386
+  soft + GL windows (xvfb), wasm2c GL, Wine stand-ins; not yet on real Steam.
 - **Limited Run's HD movies (the user, 2026-12-11).** `--lrg-videos <Steam game>\assets\videos` shows Tomba!
   Special Edition's 1080p movies in place of the disc's picture (libtheora; the game keeps the disc's stream, timing
   and sound), black bands above and below, and "Kuma Pigs" drawn again as "Koma Pigs" at run time in the English

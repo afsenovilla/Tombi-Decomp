@@ -8,7 +8,9 @@
 # emulator running; a forced language (ini language=) picks the disc and --lang whatever the menu started; Steam's
 # overlay in Tomba.exe makes the port load the 32-bit one of the same folder (not with steam_overlay=0 or without it);
 # with Steam's steamclient64.dll in Tomba.exe the port unlocks the achievements itself through steamclient.dll (so
-# Steam's pop-up shows in its overlay) and the hook sets none of them (it does only with hook_achievements=1).
+# Steam's pop-up shows in its overlay) and the hook sets none of them (it does only with hook_achievements=1); the
+# port's own pop-up gets each new one's name, icon and Steam's language, and Steam's sound; achievement_popup=0 turns it
+# off.
 #   port2/steam/test_hook.sh VERSION_DLL    (Windows: Git bash; Linux: needs wine and x86_64-w64-mingw32-gcc)
 set -euo pipefail
 DLL=$(realpath "$1")
@@ -26,6 +28,7 @@ mkdir -p "$T/Steam"
 cp "$T/Steam/GameOverlayRenderer64.dll" "$T/Steam/GameOverlayRenderer.dll"   # (the real one is 32-bit, as the port)
 "$CC" -O2 -shared -o "$T/Steam/steamclient64.dll" "$HERE/test/mock_steamclient.c"
 cp "$T/Steam/steamclient64.dll" "$T/Steam/steamclient.dll"
+mkdir -p "$T/Steam/steamui/sounds"; printf 'RIFF0000WAVEfake' > "$T/Steam/steamui/sounds/deck_ui_achievement_toast.wav"
 cp "$G/TombiPort/tombi-pc-rev0.exe" "$G/TombiPort/tombi-pc-usa.exe"
 cp "$DLL" "$G/version.dll"
 : > "$G/assets/data/t_data_u.car"; : > "$G/assets/data/t_data_e.car"
@@ -91,6 +94,15 @@ grep -q "^Store" "$C" || fail "port's Steam line: StoreStats"
 grep -q "CLEAR\|WRONG SLOT" "$C" && fail "port's Steam line: a wrong vtable slot"
 grep -q '^Set ' "$S" && fail "the hook set one without hook_achievements=1"
 grep -q "\[steam\] unlocked ACH_SHRED_THREADS" "$G/TombiPort/tombi-port.log" || fail "port's Steam line: its log"
+# the port's own pop-up: name and icon from Steam, the title in Steam's language for the game, Steam's sound
+grep -qx "toast title(spanish)|Despejar la Niebla|64x64" "$P" || fail "pop-up: name / icon / language"
+grep -qx "toast title(spanish)|Name of ACH_CAPTURE_REAL_EVIL_PIG|64x64" "$P" || fail "pop-up: the later one"
+[ "$(grep -c '^toast ' "$P")" = 3 ] || fail "pop-up: one per new achievement"
+grep -q "^sound 16 bytes" "$P" || fail "pop-up: Steam's sound read"
+grep -qx -- "arg --no-achievement-popup" "$P" && fail "pop-up: turned off without achievement_popup=0"
+echo "achievement_popup=0" >> "$G/TombiPort/steam_hook.ini"; run es
+grep -qx -- "arg --no-achievement-popup" "$T/log/port.log" || fail "pop-up: achievement_popup=0"
+sed -i '/^achievement_popup=/d' "$G/TombiPort/steam_hook.ini"
 unset MOCK_STEAMCLIENT64
 
 # Steam's overlay: in Tomba.exe (as Steam starts it), so the port loads the one beside it, with Steam's game id

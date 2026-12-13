@@ -432,3 +432,63 @@ int port_subs_draw_lrg_line(unsigned char *rgb, int W, int H, const char *text, 
     free(shd);
     return 1;
 }
+
+/* ---- the font for runtime/ach_toast.c (the achievement pop-up): sizes are the em square in pixels, as Pillow's */
+static int lg_font(void) {
+    if (font_ok < 0) font_ok = stbtt_InitFont(&font, font_luckiest_guy, stbtt_GetFontOffsetForIndex(font_luckiest_guy, 0));
+    return font_ok;
+}
+/* the ascent above the baseline */
+float port_lg_ascent(float em) {
+    int asc, desc, gap;
+    if (!lg_font()) return 0;
+    stbtt_GetFontVMetrics(&font, &asc, &desc, &gap);
+    return asc * stbtt_ScaleForMappingEmToPixels(&font, em);
+}
+/* the advance width of a line of UTF-8 text */
+float port_lg_width(const char *text, float em) {
+    if (!lg_font()) return 0;
+    return line_width(text, stbtt_ScaleForMappingEmToPixels(&font, em));
+}
+/* 1 when the font has every character of the text */
+int port_lg_has_all(const char *text) {
+    if (!lg_font()) return 0;
+    for (const char *s = text; *s;) {
+        int c = utf8_next(&s);
+        if (c > ' ' && !stbtt_FindGlyphIndex(&font, c)) return 0;
+    }
+    return 1;
+}
+/* adds the letters' coverage of a line to cov (W x H, one byte a pixel): the pen starts at x, the baseline at row base */
+void port_lg_draw(unsigned char *cov, int W, int H, const char *text, float em, float x, int base) {
+    if (!lg_font()) return;
+    float sc = stbtt_ScaleForMappingEmToPixels(&font, em);
+    int prev = 0;
+    for (const char *s = text; *s && *s != '\n';) {
+        int c = utf8_next(&s), adv, lsb, x0, y0, x1, y1;
+        if (prev) x += sc * stbtt_GetCodepointKernAdvance(&font, prev, c);
+        stbtt_GetCodepointHMetrics(&font, c, &adv, &lsb);
+        float fx = x - (float)sub_floor(x);
+        stbtt_GetCodepointBitmapBoxSubpixel(&font, c, sc, sc, fx, 0, &x0, &y0, &x1, &y1);
+        int gw = x1 - x0, gh = y1 - y0;
+        if (gw > 0 && gh > 0) {
+            unsigned char *g = malloc((size_t)gw * gh);
+            if (g) {
+                stbtt_MakeCodepointBitmapSubpixel(&font, g, gw, gh, gw, sc, sc, fx, 0, c);
+                int ox = (int)sub_floor(x) + x0, oy = base + y0;
+                for (int yy = 0; yy < gh; yy++)
+                    for (int xx = 0; xx < gw; xx++) {
+                        int X = ox + xx, Y = oy + yy;
+                        if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+                        int v = cov[Y * W + X] + g[yy * gw + xx];
+                        cov[Y * W + X] = v > 255 ? 255 : (unsigned char)v;
+                    }
+                free(g);
+            }
+        }
+        x += sc * adv;
+        prev = c;
+    }
+}
+/* (ach_toast.c has no libm either) */
+double port_lg_sqrt(double x) { return sub_sqrt(x); }

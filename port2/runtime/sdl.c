@@ -805,7 +805,8 @@ typedef struct {
     SDL_Texture *tex;
     int w, h;
 } SoftOverlay;
-static void overlay_soft(SoftOverlay *o, const unsigned char *px, int w, int h, int changed, int x, int y) {
+static void overlay_soft_sized(SoftOverlay *o, const unsigned char *px, int w, int h, int changed, int x, int y, int dw,
+                               int dh) {
     if (!o->tex || o->w != w || o->h != h) {
         if (o->tex) SDL_DestroyTexture(o->tex);
         o->tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, w, h);
@@ -816,8 +817,11 @@ static void overlay_soft(SoftOverlay *o, const unsigned char *px, int w, int h, 
         changed = 1;
     }
     if (changed) SDL_UpdateTexture(o->tex, NULL, px, w * 4);
-    SDL_Rect r = { x, y, w, h };
+    SDL_Rect r = { x, y, dw, dh };
     SDL_RenderCopy(ren, o->tex, NULL, &r);
+}
+static void overlay_soft(SoftOverlay *o, const unsigned char *px, int w, int h, int changed, int x, int y) {
+    overlay_soft_sized(o, px, w, h, changed, x, y, w, h);
 }
 static void overlays_soft(int ix, int iy, int iw, int ih) {
     extern const unsigned char *port_fps_overlay(int, int *, int *, int *);
@@ -829,6 +833,15 @@ static void overlays_soft(int ix, int iy, int iw, int ih) {
     if (px) overlay_soft(&fps, px, w, h, changed, ix + h / 4, iy + h / 4);
     px = port_subs_overlay(iw, ih, &w, &h, &changed);
     if (px) overlay_soft(&subs, px, w, h, changed, ix + (iw - w) / 2, iy + ih - h - port_subs_margin(ih));
+#ifndef PORT2_WASM_HOST   /* (the Steam achievement pop-up, runtime/ach_toast.c: not in the wasm2c builds' host) */
+    {
+        extern const unsigned char *port_toast_overlay(int, int, int *, int *, int *, int *, int *, int *, int *);
+        static SoftOverlay toast;
+        int x, y, dw, dh;
+        px = port_toast_overlay(iw, ih, &w, &h, &changed, &x, &y, &dw, &dh);
+        if (px) overlay_soft_sized(&toast, px, w, h, changed, ix + x, iy + y, dw, dh);
+    }
+#endif
 }
 typedef struct {
     const unsigned char *px;
