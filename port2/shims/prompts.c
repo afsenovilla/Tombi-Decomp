@@ -774,7 +774,7 @@ int port_title_key(const short *cur, const void *font, unsigned short *x, int y,
             while (e < bw && (tkimg[yy][e] & 15) == c) e++;
             if (c && row[c]) {
                 u16 v = row[c];
-                title_tile(pri, *x + 1 + xx, y + 2 + yy,   /* (2 lower: centred on the words) */ e - xx,
+                title_tile(pri, *x + 1 + xx, y + 1 + yy,   /* (1 lower: level with the face-button key after it) */ e - xx,
                            (unsigned)(v & 31) << 3 | (unsigned)(v >> 5 & 31) << 11 | (unsigned)(v >> 10 & 31) << 19);
             }
             xx = e;
