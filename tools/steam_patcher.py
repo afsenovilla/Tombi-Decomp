@@ -625,27 +625,30 @@ def gui(start_dir=None, pregen_now=False):
 
     w = QWidget()
 
-    def info(key, title_key):
-        """a round "i" button: its text as a tooltip, and in a box when clicked"""
-        b = QPushButton("i")
+    def rich_tip(key):
+        """the text as a tooltip that wraps (a plain one is one long line per paragraph)"""
+        import html
+        return "<p style='width: 380px'>%s</p>" % html.escape(tr(key)).replace("\n", "<br>")
+
+    def info(key):
+        """a round "i" mark whose text shows when the mouse rests on it"""
+        b = QLabel("i")
         b.setFixedSize(20, 20)
-        b.setCursor(Qt.PointingHandCursor)
-        b.setToolTip(tr(key))
-        b.setStyleSheet("QPushButton { border: 1px solid #1565c0; border-radius: 10px; color: #1565c0; "
-                        "font-weight: bold; font-style: italic; font-family: Georgia, serif; padding: 0; }"
-                        "QPushButton:hover { background: #e3f2fd; }"
-                        "QPushButton:disabled { border-color: #b0b0b0; color: #b0b0b0; }")
-        b.clicked.connect(lambda: QMessageBox.information(w, tr(title_key).rstrip(":"), tr(key)))
+        b.setAlignment(Qt.AlignCenter)
+        b.setToolTip(rich_tip(key))
+        b.setStyleSheet("QLabel { border: 1px solid #1565c0; border-radius: 10px; color: #1565c0; "
+                        "font-weight: bold; font-style: italic; font-family: Georgia, serif; }"
+                        "QLabel:disabled { border-color: #b0b0b0; color: #b0b0b0; }")
         return b
 
-    def with_info(widget, key, title_key, indent=0):
+    def with_info(widget, key, indent=0):
         row = QHBoxLayout()
         row.setSpacing(6)
         if indent:
             row.addSpacing(indent)
-        widget.setToolTip(tr(key))
+        widget.setToolTip(rich_tip(key))
         row.addWidget(widget)
-        row.addWidget(info(key, title_key))
+        row.addWidget(info(key))
         row.addStretch(1)
         return row
     w.setWindowTitle(tr("title"))
@@ -682,13 +685,15 @@ def gui(start_dir=None, pregen_now=False):
     v.addSpacing(4)
     v.addWidget(ot)
     cw, ces, cgfx = QCheckBox(tr("o.wide")), QCheckBox(tr("o.es")), QCheckBox(tr("o.gfx"))
-    v.addLayout(with_info(cw, "o.wide.tip", "o.wide"))
-    v.addLayout(with_info(ces, "o.es.tip", "o.es"))
+    cw.setToolTip(tr("o.wide.tip"))
+    ces.setToolTip(tr("o.es.tip"))
+    for c in (cw, ces):
+        v.addWidget(c)
     grow = QHBoxLayout()           # the redrawn graphics: the languages as flags
     grow.setSpacing(6)
     grow.addWidget(cgfx)
     cgfx.setToolTip(tr("o.gfx.tip"))
-    grow.addWidget(info("o.gfx.tip", "o.gfx"))
+    grow.addWidget(info("o.gfx.tip"))
     grow.addSpacing(4)
     for code, name in FLAGS:
         fl = QLabel()
@@ -706,18 +711,20 @@ def gui(start_dir=None, pregen_now=False):
     cvid.setToolTip(tr("o.videos.tip"))
     vlab.setToolTip(tr("o.videos.tip"))
     vrow.addWidget(cvid)
-    vrow.addWidget(info("o.videos.tip", "o.videos"))
+    vrow.addWidget(info("o.videos.tip"))
     vrow.addStretch(1)
     v.addLayout(vrow)
     cfix = QCheckBox(tr("o.fixvid"))             # shown with Limited Run's HD movies only
     cfix.setChecked(True)
-    frow = with_info(cfix, "o.fixvid.tip", "o.fixvid", indent=24)
-    fix_info = frow.itemAt(2).widget()
+    cfix.setToolTip(tr("o.fixvid.tip"))
+    frow = QHBoxLayout()
+    frow.addSpacing(24)
+    frow.addWidget(cfix)
+    frow.addStretch(1)
     v.addLayout(frow)
 
     def fix_shown():
         cfix.setVisible(cvid.currentData() == "hd")
-        fix_info.setVisible(cvid.currentData() == "hd")
     cvid.currentIndexChanged.connect(lambda _i: fix_shown())
     rrow = QHBoxLayout()
     rrow.addWidget(QLabel(tr("o.res")))
@@ -725,7 +732,7 @@ def gui(start_dir=None, pregen_now=False):
     for k in (8, 6, 4, 3, 2, 1):
         cres.addItem("%dx" % k, k)
     rrow.addWidget(cres)
-    rrow.addWidget(info("o.res.tip", "o.res"))
+    cres.setToolTip(tr("o.res.tip"))
     rrow.addStretch(1)
     v.addLayout(rrow)
     prow = QHBoxLayout()
@@ -734,11 +741,11 @@ def gui(start_dir=None, pregen_now=False):
     for k in PROMPTS:
         cprompt.addItem(tr("p." + k), k)
     prow.addWidget(cprompt)
-    prow.addWidget(info("o.prompts.tip", "o.prompts"))
+    cprompt.setToolTip(tr("o.prompts.tip"))
     prow.addStretch(1)
     v.addLayout(prow)
     cach = QCheckBox(tr("o.ach"))  # the port's own achievement pop-up, with why it is an option
-    v.addLayout(with_info(cach, "o.ach.tip", "o.ach"))
+    v.addLayout(with_info(cach, "o.ach.tip"))
     note = QLabel(tr("o.note"))
     note.setWordWrap(True)
     note.setStyleSheet("color: #6b6b6b;")
