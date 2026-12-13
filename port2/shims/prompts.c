@@ -734,7 +734,12 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
     /* a big key (the 15 x 15 of the title and the config pad): the label in the hand-drawn 7 x 9 / 9 x 9 sets (key7,
        key_sym9), so it fills the key as the 5 x 7 fills an 11 x 11 one; the two-character names (3 x 5 -> 4 x 7) and a
        character key7 lacks are still the small set scaled up (nearest, the doubled rows / columns spread evenly) */
-    const int big = fw >= 13;
+    static int big_force = -2;   /* (trial: TOMBI_KB_BIG=0/1 forces the small / big label set) */
+    if (big_force == -2) {
+        const char *e = getenv("TOMBI_KB_BIG");
+        big_force = e ? atoi(e) != 0 : -1;
+    }
+    const int big = big_force >= 0 && fw >= 9 ? big_force : fw >= 13;
     #define KBLIT(get, sw, sh, dw, dh, x0, y0) \
         for (int y_ = 0; y_ < (dh); y_++) for (int x_ = 0; x_ < (dw); x_++) { \
             int sx = (x_ * (sw) + (sw) / 2) / (dw), sy = (y_ * (sh) + (sh) / 2) / (dh); \
@@ -886,7 +891,7 @@ static int kb_keyh(void) {
     static int h;
     if (!h) {
         const char *e = getenv("TOMBI_KB_KEYH");
-        h = e && atoi(e) == 15 ? 15 : 11;
+        h = e && atoi(e) >= 13 && atoi(e) <= 15 ? atoi(e) : 11;
     }
     return h;
 }
@@ -929,8 +934,8 @@ const u16 *port_kb_piece(int id, int slot, int *adv) {
         row = keycap(&wkimg[0][0], WK_W, WK_W, GH, 0, 3, 11, 11, port_prompt_key[k]);
     else if (!bw || j >= (bw + 1 + GW - 1) / GW) return 0;
     else if (kb_keyh() > 11 && !wide_name(port_prompt_key[k], &sym, name))   /* (the 15 px trial: a square key) */
-        row = keycap(&wkimg[0][0], WK_W, WK_W, GH, 0, 1, bw, kb_keyh(), port_prompt_key[k]);
-    else row = wide_key(&wkimg[0][0], WK_W, WK_W, GH, 0, kb_keyh() > 11 ? 1 : 3, bw, kb_keyh(), sym, name, WK_GAP);   /* (rows 3..13, as the square
+        row = keycap(&wkimg[0][0], WK_W, WK_W, GH, 0, GH - kb_keyh(), bw, kb_keyh(), port_prompt_key[k]);
+    else row = wide_key(&wkimg[0][0], WK_W, WK_W, GH, 0, kb_keyh() > 11 ? GH - kb_keyh() : 3, bw, kb_keyh(), sym, name, WK_GAP);   /* (rows 3..13, as the square
                                                                                            keys after lower1) */
     for (int y = 0; y < GH; y++) for (int w = 0; w < GW / 4; w++) {
         u16 v = 0;
