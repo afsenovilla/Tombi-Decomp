@@ -903,7 +903,7 @@ static int kb_raise(void) {
     static int r = -1;
     if (r < 0) {
         const char *e = getenv("TOMBI_KB_RAISE");
-        r = e ? atoi(e) : 0;
+        r = e ? atoi(e) : PORT_VERSION_USA ? 0 : 1;   /* (PAL: 1, the user's pick of 0 / 1 / 2) */
         if (r < 0 || r > 3) r = 0;
     }
     return r;
