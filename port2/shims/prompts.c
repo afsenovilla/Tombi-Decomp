@@ -592,6 +592,77 @@ static const unsigned char key_sym[][7] = {
     { 0x08, 0x14, 0x22, 0x63, 0x22, 0x22, 0x3E },   /* shift */
     { 0x00, 0x00, 0x00, 0x41, 0x41, 0x7F, 0x00 },   /* space */
 };
+/* 7 x 9 letters for the big (15 x 15) keys, drawn by hand (bit 6 = left): the 5 x 7 scaled up broke every curve and
+ diagonal (the user, 2026-12-13) */
+static const struct { unsigned char ch, rows[9]; } key7[] = {
+    { 'A', { 0x1C, 0x22, 0x41, 0x41, 0x7F, 0x41, 0x41, 0x41, 0x41 } },
+    { 'B', { 0x7E, 0x41, 0x41, 0x41, 0x7E, 0x41, 0x41, 0x41, 0x7E } },
+    { 'C', { 0x3F, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x3F } },
+    { 'D', { 0x7C, 0x42, 0x41, 0x41, 0x41, 0x41, 0x41, 0x42, 0x7C } },
+    { 'E', { 0x7F, 0x40, 0x40, 0x40, 0x7E, 0x40, 0x40, 0x40, 0x7F } },
+    { 'F', { 0x7F, 0x40, 0x40, 0x40, 0x7E, 0x40, 0x40, 0x40, 0x40 } },
+    { 'G', { 0x3F, 0x40, 0x40, 0x40, 0x47, 0x41, 0x41, 0x41, 0x3F } },
+    { 'H', { 0x41, 0x41, 0x41, 0x41, 0x7F, 0x41, 0x41, 0x41, 0x41 } },
+    { 'I', { 0x7F, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x7F } },
+    { 'J', { 0x0F, 0x02, 0x02, 0x02, 0x02, 0x02, 0x42, 0x42, 0x3C } },
+    { 'K', { 0x41, 0x42, 0x44, 0x48, 0x70, 0x48, 0x44, 0x42, 0x41 } },
+    { 'L', { 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x7F } },
+    { 'M', { 0x41, 0x63, 0x55, 0x49, 0x41, 0x41, 0x41, 0x41, 0x41 } },
+    { 'N', { 0x41, 0x41, 0x61, 0x51, 0x49, 0x45, 0x43, 0x41, 0x41 } },
+    { 'O', { 0x3E, 0x41, 0x41, 0x41, 0x41, 0x41, 0x41, 0x41, 0x3E } },
+    { 'P', { 0x7E, 0x41, 0x41, 0x41, 0x7E, 0x40, 0x40, 0x40, 0x40 } },
+    { 'Q', { 0x3E, 0x41, 0x41, 0x41, 0x41, 0x41, 0x45, 0x42, 0x3D } },
+    { 'R', { 0x7E, 0x41, 0x41, 0x41, 0x7E, 0x48, 0x44, 0x42, 0x41 } },
+    { 'S', { 0x3F, 0x40, 0x40, 0x40, 0x3E, 0x01, 0x01, 0x01, 0x7E } },
+    { 'T', { 0x7F, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08 } },
+    { 'U', { 0x41, 0x41, 0x41, 0x41, 0x41, 0x41, 0x41, 0x41, 0x3E } },
+    { 'V', { 0x41, 0x41, 0x41, 0x41, 0x41, 0x22, 0x22, 0x14, 0x08 } },
+    { 'W', { 0x41, 0x41, 0x41, 0x41, 0x49, 0x49, 0x55, 0x63, 0x41 } },
+    { 'Y', { 0x41, 0x41, 0x22, 0x14, 0x08, 0x08, 0x08, 0x08, 0x08 } },
+    { 'Z', { 0x7F, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x7F } },
+    { '0', { 0x3E, 0x41, 0x43, 0x45, 0x49, 0x51, 0x61, 0x41, 0x3E } },
+    { '1', { 0x08, 0x18, 0x28, 0x08, 0x08, 0x08, 0x08, 0x08, 0x3E } },
+    { '2', { 0x3E, 0x41, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x7F } },
+    { '3', { 0x7E, 0x01, 0x01, 0x01, 0x3E, 0x01, 0x01, 0x01, 0x7E } },
+    { '4', { 0x04, 0x0C, 0x14, 0x24, 0x44, 0x7F, 0x04, 0x04, 0x04 } },
+    { '5', { 0x7F, 0x40, 0x40, 0x7E, 0x01, 0x01, 0x01, 0x41, 0x3E } },
+    { '6', { 0x3E, 0x40, 0x40, 0x40, 0x7E, 0x41, 0x41, 0x41, 0x3E } },
+    { '7', { 0x7F, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08, 0x08, 0x08 } },
+    { '8', { 0x3E, 0x41, 0x41, 0x41, 0x3E, 0x41, 0x41, 0x41, 0x3E } },
+    { '9', { 0x3E, 0x41, 0x41, 0x41, 0x3F, 0x01, 0x01, 0x01, 0x3E } },
+    { '-', { 0x00, 0x00, 0x00, 0x00, 0x3E, 0x00, 0x00, 0x00, 0x00 } },
+    { '=', { 0x00, 0x00, 0x00, 0x3E, 0x00, 0x3E, 0x00, 0x00, 0x00 } },
+    { '+', { 0x00, 0x08, 0x08, 0x08, 0x7F, 0x08, 0x08, 0x08, 0x00 } },
+    { '*', { 0x00, 0x08, 0x49, 0x2A, 0x1C, 0x2A, 0x49, 0x08, 0x00 } },
+    { '/', { 0x01, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x40 } },
+    { '\\', { 0x40, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01, 0x01 } },
+    { '[', { 0x1C, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1C } },
+    { ']', { 0x1C, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x1C } },
+    { ';', { 0x00, 0x00, 0x08, 0x08, 0x00, 0x00, 0x08, 0x08, 0x10 } },
+    { '\'', { 0x08, 0x08, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 } },
+    { ',', { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x08, 0x10 } },
+    { '.', { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x18, 0x18 } },
+    { '`', { 0x10, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 } },
+    { '<', { 0x02, 0x04, 0x08, 0x10, 0x20, 0x10, 0x08, 0x04, 0x02 } },
+    { '>', { 0x20, 0x10, 0x08, 0x04, 0x02, 0x04, 0x08, 0x10, 0x20 } },
+    { 0xD1, { 0x32, 0x4C, 0x00, 0x41, 0x61, 0x51, 0x49, 0x45, 0x43 } },
+    { 0xC7, { 0x3F, 0x40, 0x40, 0x40, 0x40, 0x40, 0x3F, 0x08, 0x10 } },
+    { 0xBA, { 0x1C, 0x14, 0x1C, 0x00, 0x3E, 0x00, 0x00, 0x00, 0x00 } },
+    { 0xB4, { 0x04, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 } },
+    { 0xA1, { 0x08, 0x00, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08 } },
+};
+/* 9 x 9 symbols for the big keys, in key_sym order (bit 8 = left) */
+static const unsigned short key_sym9[][9] = {
+    { 0x010, 0x038, 0x07C, 0x0FE, 0x1FF, 0x038, 0x038, 0x038, 0x038 },   /* up */
+    { 0x038, 0x038, 0x038, 0x038, 0x1FF, 0x0FE, 0x07C, 0x038, 0x010 },   /* down */
+    { 0x010, 0x030, 0x070, 0x0FF, 0x1FF, 0x0FF, 0x070, 0x030, 0x010 },   /* left */
+    { 0x010, 0x018, 0x01C, 0x1FE, 0x1FF, 0x1FE, 0x01C, 0x018, 0x010 },   /* right */
+    { 0x001, 0x001, 0x001, 0x041, 0x0C1, 0x1FF, 0x0C0, 0x040, 0x000 },   /* enter */
+    { 0x000, 0x000, 0x040, 0x080, 0x1FF, 0x080, 0x040, 0x000, 0x000 },   /* bksp */
+    { 0x000, 0x100, 0x104, 0x102, 0x1FF, 0x102, 0x104, 0x100, 0x000 },   /* tab */
+    { 0x010, 0x028, 0x044, 0x082, 0x1C7, 0x044, 0x044, 0x044, 0x07C },   /* shift */
+    { 0x000, 0x000, 0x000, 0x000, 0x101, 0x101, 0x101, 0x1FF, 0x000 },   /* space */
+};
 /* the label of key code `code`: a character of key5, a symbol of key_sym (*sym), or a two-character name (key3) */
 static int key_label(int code, int *sym, char name[3]) {
     *sym = -1;
@@ -660,9 +731,9 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
     const int fx = bx + 1, fy = by + 1, fw = bw - 2, fh = bh - 2, ink = C_CREAM | 0x80;
     int sym;
     char name[3];
-    /* a big key (the 15 x 15 of the title and the config pad): the label scaled up by about 4 / 3 (5 x 7 -> 7 x 9,
-       7 x 7 -> 9 x 9, 3 x 5 -> 4 x 7; nearest, the doubled rows / columns spread evenly), so it fills the key as the
-       5 x 7 fills an 11 x 11 one */
+    /* a big key (the 15 x 15 of the title and the config pad): the label in the hand-drawn 7 x 9 / 9 x 9 sets (key7,
+       key_sym9), so it fills the key as the 5 x 7 fills an 11 x 11 one; the two-character names (3 x 5 -> 4 x 7) and a
+       character key7 lacks are still the small set scaled up (nearest, the doubled rows / columns spread evenly) */
     const int big = fw >= 13;
     #define KBLIT(get, sw, sh, dw, dh, x0, y0) \
         for (int y_ = 0; y_ < (dh); y_++) for (int x_ = 0; x_ < (dw); x_++) { \
@@ -670,12 +741,14 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
             if (get) KP((x0) + x_, (y0) + y_, ink); \
         }
     if (key_label(code, &sym, name)) {
-        if (sym >= 0) {
-            const int d = big ? 9 : 7;
-            KBLIT(key_sym[sym][sy] >> (6 - sx) & 1, 7, 7, d, d, fx + (fw - d) / 2, fy + (fh - d) / 2)
+        if (sym >= 0 && big) {
+            KBLIT(key_sym9[sym][sy] >> (8 - sx) & 1, 9, 9, 9, 9, fx + (fw - 9) / 2, fy + (fh - 9) / 2)
+        } else if (sym >= 0) {
+            KBLIT(key_sym[sym][sy] >> (6 - sx) & 1, 7, 7, 7, 7, fx + (fw - 7) / 2, fy + (fh - 7) / 2)
         } else if (!name[1]) {
-            unsigned k = 0;
+            unsigned k = 0, k7 = 0;
             while (k < sizeof key5 / sizeof key5[0] && key5[k].ch != (unsigned char)name[0]) k++;
+            while (k7 < sizeof key7 / sizeof key7[0] && key7[k7].ch != (unsigned char)name[0]) k7++;
             const int dw = big ? 7 : 5, dh = big ? 9 : 7;
             if (name[0] == 'X') {   /* X: two straight lines that cross, 5 x 5 (7 x 7 in a big key); the 5 x 7 font's X
                                        is a stack of pixel pairs */
@@ -684,7 +757,9 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
                     KP(x0 + i, y0 + i, ink);
                     KP(x0 + xs - 1 - i, y0 + i, ink);
                 }
-            } else if (k < sizeof key5 / sizeof key5[0])
+            } else if (big && k7 < sizeof key7 / sizeof key7[0])
+                KBLIT(key7[k7].rows[sy] >> (6 - sx) & 1, 7, 9, 7, 9, fx + (fw - 7) / 2, fy + (fh - 9) / 2)
+            else if (k < sizeof key5 / sizeof key5[0])
                 KBLIT(key5[k].rows[sy] >> (4 - sx) & 1, 5, 7, dw, dh, fx + (fw - dw) / 2, fy + (fh - dh) / 2)
         } else {
             const int dw = big ? 4 : 3, dh = big ? 7 : 5, tw = 2 * dw + 1;
@@ -805,10 +880,21 @@ static int wide_key(u8 *p, int stride, int w, int h, int bx, int by, int bw, int
 /* the message boxes' pieces: key k of port_prompt_key (0..8) */
 enum { WK_GAP = 4, WK_PAD = 3, WK_MAXP = 8, WK_W = WK_MAXP * GW };
 static u8 wkimg[GH][WK_W];
+/* the message keys' height: 11, or (TOMBI_KB_KEYH=15, a trial the user asked to see, 2026-12-13) 15, every key
+   then written as pieces (a square one 15 wide, its label scaled up as in the title's keys) */
+static int kb_keyh(void) {
+    static int h;
+    if (!h) {
+        const char *e = getenv("TOMBI_KB_KEYH");
+        h = e && atoi(e) == 15 ? 15 : 11;
+    }
+    return h;
+}
 static int wk_bw(int k, int *sym, char name[16]) {   /* the key's width, 0 = not a wide one */
-    if (port_prompt_style != PROMPT_KEYBOARD || k < 0 || k > 8 || !wide_name(port_prompt_key[k], sym, name)) return 0;
+    if (port_prompt_style != PROMPT_KEYBOARD || k < 0 || k > 8) return 0;
+    if (!wide_name(port_prompt_key[k], sym, name)) return kb_keyh() > 11 ? kb_keyh() : 0;
     int bw = wide_label_w(*sym, name, WK_GAP) + 2 * WK_PAD + 2;
-    if (bw < 11) bw = 11;
+    if (bw < kb_keyh()) bw = kb_keyh();
     return bw + 1 > WK_W ? WK_W - 1 : bw;
 }
 /* key k as message glyphs: the number of pieces (0 = drawn as the usual square key) */
@@ -842,7 +928,9 @@ const u16 *port_kb_piece(int id, int slot, int *adv) {
     if (!bw && k >= 5 && k <= 8 && j == 0 && port_prompt_style == PROMPT_KEYBOARD)   /* an arrow key: square */
         row = keycap(&wkimg[0][0], WK_W, WK_W, GH, 0, 3, 11, 11, port_prompt_key[k]);
     else if (!bw || j >= (bw + 1 + GW - 1) / GW) return 0;
-    else row = wide_key(&wkimg[0][0], WK_W, WK_W, GH, 0, 3, bw, 11, sym, name, WK_GAP);   /* (rows 3..13, as the square
+    else if (kb_keyh() > 11 && !wide_name(port_prompt_key[k], &sym, name))   /* (the 15 px trial: a square key) */
+        row = keycap(&wkimg[0][0], WK_W, WK_W, GH, 0, 1, bw, kb_keyh(), port_prompt_key[k]);
+    else row = wide_key(&wkimg[0][0], WK_W, WK_W, GH, 0, kb_keyh() > 11 ? 1 : 3, bw, kb_keyh(), sym, name, WK_GAP);   /* (rows 3..13, as the square
                                                                                            keys after lower1) */
     for (int y = 0; y < GH; y++) for (int w = 0; w < GW / 4; w++) {
         u16 v = 0;
@@ -1053,15 +1141,16 @@ int port_title_key(const short *cur, const void *font, unsigned short *x, int y,
        user, 2026-12-13: "a couple of pixels bigger", not three) */
     if (cur[0] == 108) {
         memset(tkimg, 0, sizeof tkimg);
-        keycap(&tkimg[0][0], TKW, TKW, TKH, 0, 0, 13, 13, port_prompt_key[0]);
+        const int ks = kb_keyh() > 11 ? 15 : 13, ko = (ks - 13) / 2;   /* (15: the 15 px trial) */
+        keycap(&tkimg[0][0], TKW, TKW, TKH, 0, 0, ks, ks, port_prompt_key[0]);
         const u16 *row = port_prompt_clut + ROW_NINTENDO * 16;
-        for (int yy = 0; yy < 13; yy++)
-            for (int xx = 0; xx < 13;) {
+        for (int yy = 0; yy < ks; yy++)
+            for (int xx = 0; xx < ks;) {
                 int c = tkimg[yy][xx] & 15, e = xx + 1;
-                while (e < 13 && (tkimg[yy][e] & 15) == c) e++;
+                while (e < ks && (tkimg[yy][e] & 15) == c) e++;
                 if (c && row[c]) {
                     u16 v = row[c];
-                    title_tile(pri, *x + 1 + xx, y + 2 + yy, e - xx,
+                    title_tile(pri, *x + 1 - ko + xx, y + 2 - ko + yy, e - xx,
                                (unsigned)(v & 31) << 3 | (unsigned)(v >> 5 & 31) << 11 | (unsigned)(v >> 10 & 31) << 19);
                 }
                 xx = e;
@@ -1524,6 +1613,30 @@ void port_prompt_vram_upload(const unsigned short *vram, int x, int y, int w, in
     for (int j = 0; j < NMI; j++) port_prompt_icons_on |= mi_on[j] | mi_have[j];
 }
 /* gpu.c, for a 4 bpp primitive of page (tx, ty) with texels u0..u1, v0..v1: 1 + the port CLUT row to give it, or 0 */
+/* the TOMBI_KB_KEYH=15 trial (the user asked to see every key at 15 px, 2026-12-13): a menu icon whose slot is
+   smaller than 15 x 15 (the 12 x 12 / 12 x 16 ones) is drawn by gpu.c as a 15 x 15 key centred on the slot, in flat
+   runs, instead of the sprite.  Returns 1 + the port CLUT row (0 = draw the sprite as usual); *cx, *cy the slot's
+   centre from the sprite's top left, *img the 15 x 15 key */
+int port_prompt_big_icon(int tx, int ty, int u0, int v0, int u1, int v1, int *cx, int *cy, const unsigned char **img) {
+    static unsigned char big[15][15];
+    if (kb_keyh() <= 11 || port_prompt_style != PROMPT_KEYBOARD) return 0;
+    for (int i = 0; i < NMI; i++) {
+        if (!mi_have[i] || !mi_on[i]) continue;
+        const MenuIcon *m = &menu_icons[i];
+        int ix = (m->x - tx) * 4, iy = m->y - ty;
+        const int slack = PORT_VERSION_USA ? 4 : 0;
+        if (u0 < ix || u1 >= ix + m->w * 4 || v0 < iy - slack || v1 >= iy + m->h + slack) continue;
+        if ((m->w * 4 < m->h ? m->w * 4 : m->h) >= 15 && !(m->grp == 0 && !PORT_VERSION_USA)) return 0;   /* (+ PAL title X) */
+        memset(big, 0, sizeof big);
+        int row = keycap(&big[0][0], 15, 15, 15, 0, 0, 15, 15, port_prompt_key[m->ps]);
+        /* grows to the left: the label after the icon keeps its gap */
+        *cx = ix + m->w * 2 - u0 - (m->grp ? 2 : 0);
+        *cy = iy + m->h / 2 - v0;
+        *img = &big[0][0];
+        return row;
+    }
+    return 0;
+}
 int port_prompt_tex_clut(int tx, int ty, int u0, int v0, int u1, int v1) {
     int g = prompt_gen();
     for (int i = 0; i < NMI; i++) {

@@ -1190,6 +1190,28 @@ static int gp0(const u32 *p, int n) {
             if (hfr_rec) hfr_rect(a.x, a.y, w, h, uc, 0, 0, 0, 0, 1);
         }
         if (ws_on && tex && w == 256) ws_backdrop(&a, w, h, u, v, &t);
+        {   /* (the TOMBI_KB_KEYH=15 trial: a small menu key drawn 15 x 15, prompts.c port_prompt_big_icon) */
+            extern int port_prompt_big_icon(int, int, int, int, int, int, int *, int *, const unsigned char **);
+            extern unsigned short port_prompt_clut[];
+            int cx, cy, row;
+            const unsigned char *bi;
+            if (tex && port_prompt_icons_on && t.depth == 0 && w && h && w <= 32 && h <= 32
+                && (row = port_prompt_big_icon(t.tx, t.ty, u, v, u + w - 1, v + h - 1, &cx, &cy, &bi)) != 0) {
+                for (int yy = 0; yy < 15; yy++)
+                    for (int xx = 0; xx < 15;) {
+                        int c = bi[yy * 15 + xx] & 15, e = xx + 1;
+                        while (e < 15 && (bi[yy * 15 + e] & 15) == c) e++;
+                        unsigned short cv = port_prompt_clut[(row - 1) * 16 + c];
+                        if (c && cv) {
+                            u32 rgb = (u32)(cv & 31) << 3 | (u32)(cv >> 5 & 31) << 11 | (u32)(cv >> 10 & 31) << 19;
+                            be->rect(a.x + cx - 7 + xx, a.y + cy - 7 + yy, e - xx, 1, rgb, 0, 0, 0, 0, 1);
+                            if (hfr_rec) hfr_rect(a.x + cx - 7 + xx, a.y + cy - 7 + yy, e - xx, 1, rgb, 0, 0, 0, 0, 1);
+                        }
+                        xx = e;
+                    }
+                return need;
+            }
+        }
         if (w && h) {
             be->rect(a.x, a.y, w, h, p[0] & 0xFFFFFF, tex ? &t : 0, u, v, semi, raw);
             if (hfr_rec) hfr_rect(a.x, a.y, w, h, p[0] & 0xFFFFFF, tex ? &t : 0, u, v, semi, raw);
