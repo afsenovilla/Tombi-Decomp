@@ -317,10 +317,57 @@ for page in sys.argv[5:]:
     return done
 
 
+# The keyboard keys (improvements page): each screen as the disc draws it (PlayStation icons) and with the keyboard
+# style; English from the American disc (Tomba!), Spanish from the European one with the improved translation.
+# (scene, {version: (frame, pad / extra arguments)})
+PORT_USA = os.path.join(ROOT, "build", "port2-scus94236", "tombi2")
+SAVE_PROMPT = ["--skip-movies", "--pad-script", "1300:start,1400:circle,1500:circle,1620:cross:6", "--test-message", "1505:2:0"]
+KEY_SCENES = [
+    ("title", {"pal": (1300, ["--skip-movies"]), "usa": (1290, ["--skip-movies"])}),
+    ("sign", {v: (f, ["--pad-script", "1300:start,1400:circle,1500:circle,1900:cross:6x40/45"])
+              for v, f in (("pal", 2920), ("usa", 2880))}),
+    ("save", {"pal": (1720, SAVE_PROMPT), "usa": (1720, SAVE_PROMPT)}),
+    ("config", {"pal": (1950, ["--skip-movies", "--pad-script", "1250:right:8,1330:right:8,1420:start:8,1700:down:6,1740:down:6,1780:down:6,1840:cross:8"]),
+                "usa": (1950, ["--skip-movies", "--pad-script", "1150:right:8,1230:right:8,1320:start:8,1600:down:6,1640:down:6,1680:down:6,1740:cross:8"])}),
+    ("card", {"pal": (1750, ["--skip-movies", "--pad-script", "1250:right:8,1420:start:8"]),
+              "usa": (1650, ["--skip-movies", "--pad-script", "1150:right:8,1320:start:8"])}),
+]
+
+
+def key_shots(out, tmp, jobs=4):
+    from PIL import Image
+    if not os.path.exists(PORT_USA) or not os.path.isdir(os.path.join(ROOT, "data_usa")):
+        print("keys: needs build/port2-scus94236/tombi2 and data_usa/ (the English pictures)", file=sys.stderr)
+        return []
+
+    def one(job):
+        scene, ver, style = job
+        frame, extra = dict(KEY_SCENES)[scene][ver]
+        d = os.path.join(tmp, f"keys-{scene}-{ver}-{style}")
+        os.makedirs(d)
+        cmd = [PORT_USA if ver == "usa" else PORT, "--data", os.path.join(ROOT, "data_usa" if ver == "usa" else "data"),
+               "--headless", "--save-dir", d, "--prompts", "playstation" if style == "disc" else "keyboard",
+               "--dump-frames", d, "--dump-every", "10", "--frames", str(frame + 10)] + extra + (ES if ver == "pal" else [])
+        env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", PORT_DEBUG_QUIET="1")
+        subprocess.run(cmd, env=env, cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+        src = os.path.join(d, f"frame_{frame:06d}.png")
+        if not os.path.exists(src):
+            print(f"MISSING keys-{scene}: {src}", file=sys.stderr)
+            return None
+        dst = os.path.join(out, f"keys-{scene}-{style}" + ("-es" if ver == "pal" else "") + ".webp")
+        Image.open(src).convert("RGB").resize(F43, Image.NEAREST).save(dst, "WEBP", quality=92, method=6)
+        shutil.rmtree(d, ignore_errors=True)
+        return dst
+
+    todo = [(sc, v, st) for sc, _ in KEY_SCENES for v in ("pal", "usa") for st in ("disc", "new")]
+    with ThreadPoolExecutor(jobs) as ex:
+        return [f for f in ex.map(one, todo) if f]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "site", "media"))
-    ap.add_argument("--only", help="comma-separated run keys (%s)" % ", ".join(r[0] for r in RUNS))
+    ap.add_argument("--only", help="comma-separated run keys (%s, keys, assets, fonts, 3ds)" % ", ".join(r[0] for r in RUNS))
     ap.add_argument("--no-launcher", action="store_true")
     ap.add_argument("--android", action="store_true", help="also the Android launcher's pages (slow, needs Java + Maven)")
     ap.add_argument("-j", type=int, default=4)
@@ -340,6 +387,9 @@ def main():
             for run in ASSET_RUNS:
                 for f in run_assets(run, a.out, tmp):
                     print(os.path.relpath(f, ROOT))
+        if not only or "keys" in only:
+            for f in key_shots(a.out, tmp, a.j):
+                print(os.path.relpath(f, ROOT))
         if not only or "fonts" in only:
             for f in build_fonts(a.out):
                 print(os.path.relpath(f, ROOT))

@@ -581,13 +581,17 @@ def page_graphics():
         img = lambda v, alt: f'<div><img src="{PRE}media/asset-{n}-{v}.webp" alt="{alt}" loading="lazy"></div>'
         return (f'<div class="assets">{img("disc", old)}<span aria-hidden="true">→</span>{img("new", new)}</div>'
                 f'<p class="where">{cap}</p>')
+    keys = lambda n, cap: (f'<div class="pair">{shot("keys-%s-disc" % n, T("The disc", "El disco"), both=True)}'
+                           f'{shot("keys-%s-new" % n, T("Port, keyboard keys", "Port, teclas del teclado"), both=True)}</div>'
+                           f'<p class="where">{cap}</p>')
     ws = lambda n, cap: (f'<div class="pair">{shot("ws-%s-off" % n, T("16:9 with the disc\'s picture alone", "16:9 solo con la imagen del disco"))}'
                          f'{shot("ws-%s-on" % n, T("16:9 with the generated sides", "16:9 con los lados generados"))}</div><p class="where">{cap}</p>')
     return f"""<h1 class="title">{T("Before and after", "Antes y después")}</h1>
 <p class="subtitle">{T("Things the port improves over the original game, each with its comparison.", "Cosas que el port mejora respecto al juego original, cada una con su comparativa.")}</p>
 <ul class="jump"><li><a href="#backdrops">{T("Wider pre-rendered rooms", "Salas prerrenderizadas más anchas")}</a></li>
 <li><a href="#order">{T("Word order", "Orden de las palabras")}</a></li>
-<li><a href="#graphics">{T("Spanish graphics", "Gráficos en español")}</a></li></ul>
+<li><a href="#graphics">{T("Spanish graphics", "Gráficos en español")}</a></li>
+<li><a href="#keys">{T("Keyboard keys on screen", "Teclas del teclado en pantalla")}</a></li></ul>
 <section id="backdrops"><h2>{T("Pre-rendered rooms, widened pixel by pixel", "Salas prerrenderizadas, ensanchadas píxel a píxel")}</h2>
 <p>{T("Many rooms of the game are not 3D: their background is one fixed picture made for a 4:3 TV. On a wide screen there is simply nothing past its edges. For each of these rooms the port draws the missing sides itself, at run time, from the picture's own pixels: textures are rebuilt from the picture's texels, walls and floors go on along their perspective, and the light is matched row by row to the edge. Nothing is mirrored or stretched, and each room was reviewed by hand before it was turned on.",
       "Muchas salas del juego no son 3D: su fondo es una imagen fija hecha para una tele 4:3. En una pantalla ancha, sencillamente no hay nada más allá de sus bordes. Para cada una de esas salas el port dibuja él mismo los lados que faltan, al vuelo, a partir de los píxeles de la propia imagen: las texturas se reconstruyen con los téxeles del fondo, paredes y suelos continúan siguiendo su perspectiva, y la luz se iguala fila a fila con la del borde. No se refleja ni se estira nada, y cada sala se revisó a mano antes de activarla.")}</p>
@@ -630,6 +634,18 @@ def page_graphics():
 <figure><div class="leaf" data-font-out></div><figcaption>{T("Leaf lettering (the buttons)", "Rotulación de las hojas (los botones)")}</figcaption></figure></div></div>
 <p class="where">{T("In the game: PC launcher, Play → Quick options → Select menu labels (game in Spanish) rewrites the five tabs and the three buttons with your own words.",
                    "En el juego: launcher de PC, Jugar → Opciones rápidas → Rótulos del menú Select (juego en español) reescribe las cinco pestañas y los tres botones con tus propias palabras.")}</p>
+</section>
+<section id="keys"><h2>{T("The keys you press, on screen", "Las teclas que pulsas, en pantalla")}</h2>
+<p>{T("Playing with the keyboard, the original game still shows PlayStation buttons: a sign that says \"the □ button\" does not tell you which key that is. The port draws the key itself, in the style of the game's own buttons, with the key you have assigned: letters as your keyboard layout prints them, arrows as arrow keys, and named keys such as Enter, Ctrl or Space written out in full. The texts change with them: \"button\" becomes \"key\", and the hints that explained the PlayStation's controls point at the keys.",
+      "Jugando con teclado, el juego original sigue mostrando botones de PlayStation: un cartel que dice «el botón □» no te dice qué tecla es. El port dibuja la propia tecla, con el estilo de los botones del juego y la tecla que tengas asignada: las letras como las imprime tu distribución de teclado, las flechas como teclas de flecha, y las teclas con nombre como Intro, Ctrl o Espacio escritas enteras. Los textos cambian con ellas: «botón» pasa a «tecla», y las pistas que explicaban los controles de la PlayStation señalan las teclas.")}</p>
+<p class="lead">{T("The American disc, Tomba!, as it shows these screens and with the keyboard keys.",
+                   "El disco europeo, Tombi!, con la traducción mejorada, tal como muestra estas pantallas y con las teclas del teclado.")}</p>
+{keys("title", T("The title screen: Start is always the Enter key.", "La pantalla de título: Start es siempre la tecla Intro."))}
+{keys("sign", T("The first sign of the village.", "El primer cartel de la aldea."))}
+{keys("save", T("Saving at a save point.", "Al guardar en un punto de guardado."))}
+{keys("config", T("Options → Config menu.", "Opciones → Ver y ajustar controles."))}
+{keys("card", T("The memory card screen.", "La pantalla de la tarjeta de memoria."))}
+<p>{T("Turn it on:", "Para activarlo:")} <b>{T("Controls → Button icons → Keyboard (the keys in use)", "Controles → Iconos de botones → Teclado (las teclas asignadas)")}</b>. {T("With <b>Auto</b> the port switches to the keys whenever the keyboard is the last thing you used.", "Con <b>Auto</b> el port cambia a las teclas en cuanto el teclado es lo último que has usado.")}</p>
 </section>"""
 
 

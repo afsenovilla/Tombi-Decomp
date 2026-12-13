@@ -23,6 +23,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   patcher offer it. docs/PORT.md "Keyboard". Also fixed on the way: `port2/wasm/build.py` did not rebuild a file when
   a header next to it changed (gpu.c kept the old `PORT_CLUT_ROWS`, the keys came out in the wrong colours). Checked
   headless: PAL i386 = wasm2c, USA i386 = wasm2c. Not checked: a real controller switching, the GL renderer, a device.
+  2026-12-13 second round with the user (docs/PORT.md "Keyboard keys, second round"): keys in the game's disc style
+  at 13 px, wide keys with the whole name (ENTER, CTRL, SPACE...), "button" -> "key" in English / Spanish,
+  "block" -> "save" on the memory card screens, Caps Lock not bindable, Start fixed on Return. Open: the other
+  languages (FR, DE, IT, NL, PT, SV, DA) still say "button" and have no translated key names.
 
 - **Polish item pop-up "Zdobyto <item>!" (the user's reviewers, 2026-12-12; for the next release).** The reviewers
   wanted the verb first, capitalised, and the "!" after the name. Port: an item popup whose "obtained" text (dialogue

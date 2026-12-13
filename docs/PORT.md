@@ -1325,6 +1325,23 @@ title load, the AREA00 run hints (English, improved Spanish), PAL i386 and wasm2
 with the dummy video driver (auto with no controller -> keyboard). Not checked: switching with a real controller, the
 GL renderer (the CLUT table is the same code path).
 
+*Keyboard keys, second round (the user, 2026-12-13).* The key caps are drawn like the lettered styles' discs (dark
+cap, khaki rim, cream label; port CLUT row 2): `keycap()` in `shims/prompts.c`. Sizes: message keys 13 x 13
+(`kb_keyh`, `TOMBI_KB_KEYH=11..15` for comparisons), drawn as message pieces (glyph ids `0xF80 + key * 8 + piece`,
+taken by `loadMessageGlyph`'s PORT2 hook from `port_kb_piece`) with their bottom on row 15, PAL 1 px higher
+(`kb_raise`, `TOMBI_KB_RAISE`); menu icons in 12 px slots drawn 13 x 13 by `gpu.c` (`port_prompt_big_icon`, the
+footers' keys grow to the left); the title's PRESS key a wide key 15 tall, the USA title's X 13 x 13. Labels: the
+5 x 7 set for keys up to 13 px (D, M, N, V, W, 7, the slashes and * redrawn by hand), a hand-drawn 7 x 9 / 9 x 9 set
+(`key7`, `key_sym9`) for the 15 px keys of the config pad; the X is always two straight crossing lines. Named keys
+(Enter, Space, Shift, Tab, Esc, Ins, Home, PgUp, Del, End, PgDn, Ctrl, Alt, AltGr, Win, Menu, F1..F12) are wide keys
+with the whole name (Spanish: INTRO, ESPACIO, MAYUS, INICIO, RE PAG, SUPR, FIN, AV PAG, MENU; no accents), written
+by `runtime/kb_text.c` into the dialogue as pieces (box width counted with their advances). Arrows that mean a
+direction become arrow keys; an arrow right before a face glyph ("Yes→✕") stays the game's arrow. Texts: "button"
+becomes "key" (English, Spanish "tecla"; USA memory card / options / config footers too), the memory card's "block"
+becomes "save" (all versions, English). Caps Lock cannot be bound, Start is always Return (port and PC launcher).
+Other languages still say "button". Checked headless: PAL EN / ES and USA, i386 = wasm2c pixel for pixel (title,
+sign, save prompt, config, memory card). Not checked: the GL renderer, a device.
+
 *Thor colour variants.* The AYN Thor comes with three button variants: black buttons with white letters, white
 buttons with grey letters, and SNES-coloured ("rainbow") ones. `--prompts thor-black` (also `thor_black`), `thor-white`
 (`thor_white`) and `thor` (`thor-rainbow`) draw the same Thor letters and positions on a near-black disc (port CLUT row
