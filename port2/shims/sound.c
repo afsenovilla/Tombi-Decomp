@@ -1327,6 +1327,41 @@ static void wav_out(const s16 *buf, int n) {
         audio_bytes += n * 4;
     }
 }
+/* a sound of the port's own over the game's (runtime/ach_toast.c: Steam's achievement sound), played once: 16-bit
+   stereo at its own rate, not the game's volume */
+static const s16 *volatile fx_pcm;
+static u32 fx_frames, fx_rate;
+static unsigned long long fx_pos;            /* 32.32 frames */
+void port_sound_effect(const short *pcm, unsigned frames, unsigned rate) {
+    LOCK();
+    fx_frames = frames;
+    fx_rate = rate;
+    fx_pos = 0;
+    fx_pcm = pcm;
+    UNLOCK();
+}
+static void fx_mix(s16 *dst, int n) {
+    const s16 *pcm = fx_pcm;
+    if (!pcm || !fx_rate) return;
+    const unsigned long long step = (((unsigned long long)fx_rate << 32) / RATE) << port_sound_half;
+    for (int i = 0; i < n; i++) {
+        u32 a = (u32)(fx_pos >> 32);
+        if (a >= fx_frames) {
+            fx_pcm = 0;
+            return;
+        }
+        u32 b = a + 1 < fx_frames ? a + 1 : a,
+            fr = (u32)(fx_pos >> 16) & 0xFFFF;
+        int l = pcm[2 * a] + (int)(((pcm[2 * b] - pcm[2 * a]) * (long long)fr) >> 16),
+            r = pcm[2 * a + 1] + (int)(((pcm[2 * b + 1] - pcm[2 * a + 1]) * (long long)fr) >> 16);
+        if (stereo_mono) l = r = (l + r) / 2;
+        l += dst[2 * i];
+        r += dst[2 * i + 1];
+        dst[2 * i] = l > 32767 ? 32767 : l < -32768 ? -32768 : l;
+        dst[2 * i + 1] = r > 32767 ? 32767 : r < -32768 ? -32768 : r;
+        fx_pos += step;
+    }
+}
 /* n stereo frames of audio time: the sequencer ticks every TICK_SAMPLES of them */
 static void render(s16 *dst, int n) {
     samples_second += n << port_sound_half;
@@ -1338,6 +1373,7 @@ static void render(s16 *dst, int n) {
         int k = n < tick_left ? n : tick_left;
         mix(dst, k);
         remaster_mix(dst, k);
+        fx_mix(dst, k);
         wav_out(dst, k);
         dst += 2 * k;
         n -= k;

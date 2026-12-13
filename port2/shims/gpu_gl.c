@@ -895,8 +895,9 @@ typedef struct {
     GLuint tex;
     int w, h;
 } OverlayTex;
-static OverlayTex fps_tex, subs_tex;
-static void overlay_draw(OverlayTex *o, const unsigned char *px, int w, int h, int changed, int x, int y, int W, int H) {
+static OverlayTex fps_tex, subs_tex, toast_tex;
+static void overlay_draw_sized(OverlayTex *o, const unsigned char *px, int w, int h, int changed, int x, int y, int dw,
+                               int dh, int W, int H) {
     if (!o->tex) {
         p_glGenTextures(1, &o->tex);
         p_glBindTexture(GL_TEXTURE_2D, o->tex);
@@ -914,10 +915,13 @@ static void overlay_draw(OverlayTex *o, const unsigned char *px, int w, int h, i
         o->w = w;
         o->h = h;
     }
+    /* (drawn at another size than its own: smoothed) */
+    p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, dw != w || dh != h ? GL_LINEAR : GL_NEAREST);
+    p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, dw != w || dh != h ? GL_LINEAR : GL_NEAREST);
     float x0 = 2.0f * x / W - 1,
-          x1 = 2.0f * (x + w) / W - 1;
+          x1 = 2.0f * (x + dw) / W - 1;
     float y0 = 1 - 2.0f * y / H,
-          y1 = 1 - 2.0f * (y + h) / H;
+          y1 = 1 - 2.0f * (y + dh) / H;
     float verts[24] = { x0, y0, 0, 0,  x1, y0, 1, 0,  x0, y1, 0, 1,   x1, y0, 1, 0,  x1, y1, 1, 1,  x0, y1, 0, 1 };
     p_glEnable(GL_BLEND);
     p_glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
@@ -935,6 +939,9 @@ static void overlay_draw(OverlayTex *o, const unsigned char *px, int w, int h, i
     p_glDisable(GL_BLEND);
     p_glBindTexture(GL_TEXTURE_2D, vram_tex);
 }
+static void overlay_draw(OverlayTex *o, const unsigned char *px, int w, int h, int changed, int x, int y, int W, int H) {
+    overlay_draw_sized(o, px, w, h, changed, x, y, w, h, W, H);
+}
 static void overlay_swap(int W, int H) {
     extern const unsigned char *port_fps_overlay(int, int *, int *, int *);
     extern const unsigned char *port_subs_overlay(int, int, int *, int *, int *);
@@ -948,6 +955,12 @@ static void overlay_swap(int W, int H) {
     if (px && oprog)
         overlay_draw(&subs_tex, px, w, h, changed, img_x + (img_w - w) / 2, img_y + img_h - h - port_subs_margin(img_h),
                      W, H);
+    {   /* the Steam achievement pop-up (runtime/ach_toast.c) */
+        extern const unsigned char *port_toast_overlay(int, int, int *, int *, int *, int *, int *, int *, int *);
+        int x, y, dw, dh;
+        px = W > 0 && H > 0 ? port_toast_overlay(img_w, img_h, &w, &h, &changed, &x, &y, &dw, &dh) : 0;
+        if (px && oprog) overlay_draw_sized(&toast_tex, px, w, h, changed, img_x + x, img_y + y, dw, dh, W, H);
+    }
     port_window_gl_swap();
 }
 static int present_begin(int *W, int *H) {

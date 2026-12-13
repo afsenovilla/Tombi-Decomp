@@ -189,8 +189,22 @@ lost if the port cannot (it hands its whole list over again at every start). `ho
 "Steam achievements: ..." in steam_hook.log. The port's line waits 15 s before its first unlock (`TOMBI_STEAM_WAIT_MS`,
 0 in the test): on 2026-12-12 an unlock handed over in the first second, before the window, reached Steam with no
 pop-up. (Its first version used `__attribute__((constructor))`, which never runs in the port: shims/psyq.c has its own
-`__main`; both start-up calls are now made from main(). Steam itself puts its overlay into the port.) Stand-in test in `test_hook.sh` (mock steamclient with the same slots);
-not yet on real Steam.
+`__main`; both start-up calls are now made from main(). Steam itself puts its overlay into the port.) Stand-in test in `test_hook.sh` (mock steamclient with the same slots).
+On real Steam (2026-12-12/13) the port's unlocks reached Steam, still with no pop-up: Steam shows it only in the
+overlay of the process it started (Tomba.exe, hidden), whichever process sets the achievement.
+
+**The port's own pop-up** (2026-12-13, runtime/ach_toast.c; the user picked the style from mock-ups): for every
+achievement the port's line has just set, runtime/steam_win32.c asks Steam for its name in Steam's language for the
+game (ISteamUserStats `GetAchievementDisplayAttribute(name, "name")`, slot 12; Steam has all 31 translated) and its
+icon (`GetAchievementIcon`, slot 11, then ISteamUtils `SteamUtils009` `GetImageSize` / `GetImageRGBA`, slots 5 / 6),
+and the title "Achievement unlocked!" in that language (ISteamApps v008 `GetCurrentGameLanguage`, slot 4). The port
+draws Limited Run's style (yellow box, dark brown edge, Luckiest Guy) at 70 % of the 1080p design, at the top centre
+of the picture, dropping in with a small bounce, 4 s, one after another; names too long for a line go on two. It
+plays Steam's own sound, `<Steam>\steamui\sounds\deck_ui_achievement_toast.wav` (read on the player's PC; mixed by
+shims/sound.c `port_sound_effect`). Nothing of the names, icons or sound is in the repo or the patcher. Patcher
+option "Show achievements when you unlock them" (ini `achievement_popup=`, on by default; off: `--no-achievement-popup`),
+with an info button saying why. Drawn by both presenters (runtime/sdl.c, shims/gpu_gl.c; not the wasm2c builds'
+software presenter: no Steam there). Test: `--toast-test FRAME:TITLE|NAME[|ICON.rgba]` and `--toast-sound WAV`.
 
 **Saves and Steam Cloud** (2026-12-10, from the Steam forum's save threads). Steam Cloud keeps this game's files
 under `<Saved Games>\Limited Run Games\Tomba\` (Steam's ufs settings of app 2851150, read from

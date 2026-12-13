@@ -2017,6 +2017,18 @@ int main(int argc, char **argv) {
             extern const char *port_music_pak;
             port_music_pak = argv[++i];
         }
+        else if (!strcmp(a, "--no-achievement-popup")) {   /* runtime/ach_toast.c: no pop-up of our own */
+            extern int port_toast_off;
+            port_toast_off = 1;
+        }
+        else if (!strcmp(a, "--toast-test") && v) {   /* runtime/ach_toast.c: an achievement pop-up (tests) */
+            extern int port_toast_test(const char *);
+            if (!port_toast_test(argv[++i])) return usage(argv[0]);
+        }
+        else if (!strcmp(a, "--toast-sound") && v) {   /* runtime/ach_toast.c: the pop-up's sound (a 16-bit WAV) */
+            extern int port_toast_sound_file(const char *);
+            if (!port_toast_sound_file(argv[++i])) port_printf("[port] --toast-sound: cannot read %s\n", argv[i]);
+        }
         else if (!strcmp(a, "--subtitles")) {   /* runtime/movie_subs.c: subtitles under the 100 year old man's movie */
             extern int port_subtitles;
             port_subtitles = 1;

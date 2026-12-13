@@ -35,9 +35,23 @@ typedef void *(THISCALL *FnGetUserStats)(void *, int, int, const char *);
 typedef BOOLEAN(THISCALL *FnStats0)(void *);
 typedef BOOLEAN(THISCALL *FnGetAch)(void *, const char *, BOOLEAN *);
 typedef BOOLEAN(THISCALL *FnSetAch)(void *, const char *);
+typedef int(THISCALL *FnAchIcon)(void *, const char *);
+typedef const char *(THISCALL *FnAchAttr)(void *, const char *, const char *);
+typedef void *(THISCALL *FnGetUtils)(void *, int, const char *);
+typedef void *(THISCALL *FnGetApps)(void *, int, int, const char *);
+typedef const char *(THISCALL *FnLanguage)(void *);
+typedef BOOLEAN(THISCALL *FnImageSize)(void *, int, unsigned *, unsigned *);
+typedef BOOLEAN(THISCALL *FnImageRGBA)(void *, int, unsigned char *, int);
 #define SLOT(obj, n) ((*(void ***)(obj))[n])
-enum { CLIENT_CREATE_PIPE = 0, CLIENT_CONNECT_USER = 2, CLIENT_USER_STATS = 13 };
-enum { STATS_REQUEST = 0, STATS_GET_ACH = 6, STATS_SET_ACH = 7, STATS_STORE = 10 };
+enum { CLIENT_CREATE_PIPE = 0, CLIENT_CONNECT_USER = 2, CLIENT_UTILS = 9, CLIENT_USER_STATS = 13, CLIENT_APPS = 15 };
+enum { STATS_REQUEST = 0, STATS_GET_ACH = 6, STATS_SET_ACH = 7, STATS_STORE = 10, STATS_ACH_ICON = 11, STATS_ACH_ATTR = 12 };
+enum { APPS_LANGUAGE = 4 };                          /* ISteamApps "STEAMAPPS_INTERFACE_VERSION008" */
+enum { UTILS_IMAGE_SIZE = 5, UTILS_IMAGE_RGBA = 6 }; /* ISteamUtils "SteamUtils009" */
+
+/* runtime/ach_toast.c: the port's own pop-up (Steam shows its own in Tomba.exe's hidden window) */
+void port_toast_push(const char *title, const char *name, const unsigned char *icon, int iw, int ih);
+const char *port_toast_title(const char *steam_lang);
+int port_toast_sound_wav(const unsigned char *d, long n);
 
 static void say(const char *fmt, ...) {
     char b[700];
@@ -50,13 +64,66 @@ static void say(const char *fmt, ...) {
 
 static wchar_t ach_path[MAX_PATH], client_path[MAX_PATH];
 
+/* Steam's achievement sound, <Steam>\steamui\sounds\deck_ui_achievement_toast.wav (steamclient.dll is in <Steam>) */
+static void load_sound(const wchar_t *steam_dir) {
+    wchar_t p[MAX_PATH];
+    FILE *f;
+    long n;
+    unsigned char *d;
+    _snwprintf(p, MAX_PATH, L"%ls\\steamui\\sounds\\deck_ui_achievement_toast.wav", steam_dir);
+    p[MAX_PATH - 1] = 0;
+    if (!(f = _wfopen(p, L"rb"))) {
+        say("[steam] no achievement sound (%ls)\n", p);
+        return;
+    }
+    fseek(f, 0, SEEK_END);
+    n = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (n > 0 && n < (16 << 20) && (d = malloc((size_t)n))) {
+        if (fread(d, 1, (size_t)n, f) == (size_t)n && port_toast_sound_wav(d, n)) say("[steam] achievement sound: %ls\n", p);
+        else say("[steam] achievement sound not a 16-bit WAV: %ls\n", p);
+        free(d);
+    }
+    fclose(f);
+}
+
+/* the pop-up for an achievement just set: its name in Steam's language for the game and its icon, from Steam (the icon
+   may come a moment later: UserAchievementIconFetched) */
+static void toast(void *stats, void *utils, FnGetCallback get_cb, FnFreeLastCallback free_cb, int pipe, const char *api,
+                  const char *title) {
+    unsigned char msg[64], *rgba = NULL;
+    unsigned w = 0, h = 0;
+    const char *name = ((FnAchAttr)SLOT(stats, STATS_ACH_ATTR))(stats, api, "name");
+    char nm[192];
+    int icon = 0;
+    snprintf(nm, sizeof nm, "%s", name && *name ? name : api);
+    for (int i = 0; i < 40 && !(icon = ((FnAchIcon)SLOT(stats, STATS_ACH_ICON))(stats, api)); i++) {   /* up to 2 s */
+        int call;
+        while (get_cb(pipe, msg, &call)) free_cb(pipe);
+        Sleep(50);
+    }
+    if (icon && utils && ((FnImageSize)SLOT(utils, UTILS_IMAGE_SIZE))(utils, icon, &w, &h) && w && h && w <= 1024 &&
+        h <= 1024 && (rgba = malloc((size_t)w * h * 4)) &&
+        !((FnImageRGBA)SLOT(utils, UTILS_IMAGE_RGBA))(utils, icon, rgba, (int)(w * h * 4))) {
+        free(rgba);
+        rgba = NULL;
+    }
+    say("[steam] pop-up: %s (icon %d, %ux%u)\n", nm, icon, rgba ? w : 0, rgba ? h : 0);
+    port_toast_push(title, nm, rgba, rgba ? (int)w : 0, rgba ? (int)h : 0);
+    free(rgba);
+}
+
+static char steam_lang[32] = "english";
+static void *steam_utils;
+
 static DWORD WINAPI steam_thread(LPVOID unused) {
     FnCreateInterface create;
     FnGetCallback get_cb;
     FnFreeLastCallback free_cb;
     HMODULE m;
     void *client, *stats;
-    int pipe, user, done[NMAP], store = 0;
+    int pipe, user, done[NMAP], store = 0, npending = 0;
+    const char *pending[NMAP];
     unsigned char msg[64];   /* CallbackMsg_t (16 bytes on 32-bit) */
     DWORD last_try = 0;
     wchar_t dir[MAX_PATH], *e;
@@ -91,6 +158,15 @@ static DWORD WINAPI steam_thread(LPVOID unused) {
     }
     ((FnStats0)SLOT(stats, STATS_REQUEST))(stats);
     say("[steam] connected (pipe %d, user %d)\n", pipe, user);
+    {
+        void *utils = ((FnGetUtils)SLOT(client, CLIENT_UTILS))(client, pipe, "SteamUtils009"),
+             *apps = ((FnGetApps)SLOT(client, CLIENT_APPS))(client, user, pipe, "STEAMAPPS_INTERFACE_VERSION008");
+        const char *lang = apps ? ((FnLanguage)SLOT(apps, APPS_LANGUAGE))(apps) : NULL;
+        snprintf(steam_lang, sizeof steam_lang, "%s", lang ? lang : "english");
+        steam_utils = utils;
+        say("[steam] language %s%s\n", steam_lang, utils ? "" : ", no ISteamUtils (pop-ups without icons)");
+        load_sound(dir);
+    }
     /* nothing before the game is on screen: an unlock in the first second (the ones earned before, handed over at
        start) came before the window and Steam's overlay in it, and its pop-up showed nowhere (the user, 2026-12-12) */
     {
@@ -122,6 +198,7 @@ static DWORD WINAPI steam_thread(LPVOID unused) {
                             if (!((FnSetAch)SLOT(stats, STATS_SET_ACH))(stats, MAP[i][1])) continue;
                             say("[steam] unlocked %s (%s)\n", MAP[i][1], id);
                             store = 1;
+                            if (npending < NMAP) pending[npending++] = MAP[i][1];
                         }
                         done[i] = 1;
                     }
@@ -132,6 +209,9 @@ static DWORD WINAPI steam_thread(LPVOID unused) {
                 ((FnStats0)SLOT(stats, STATS_STORE))(stats);
                 store = 0;
             }
+            for (int i = 0; i < npending; i++)
+                toast(stats, steam_utils, get_cb, free_cb, pipe, pending[i], port_toast_title(steam_lang));
+            npending = 0;
         }
         Sleep(50);
     }

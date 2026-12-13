@@ -97,7 +97,8 @@ static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FI
 /* ---- the patcher's options: TombiPort\steam_hook.ini, key=value lines ---- */
 static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto",
             opt_videos[16] = "hd";
-static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0, opt_overlay = 1, opt_hook_ach = 0;
+static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0, opt_overlay = 1, opt_hook_ach = 0,
+           opt_popup = 1;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
     char line[128], k[32], v[32];
@@ -116,6 +117,7 @@ static void read_ini(void) {
         else if (!strcmp(k, "videos")) snprintf(opt_videos, sizeof opt_videos, "%s", v);
         else if (!strcmp(k, "fix_videos")) opt_fixvid = atoi(v);
         else if (!strcmp(k, "steam_overlay")) opt_overlay = atoi(v);
+        else if (!strcmp(k, "achievement_popup")) opt_popup = atoi(v);   /* the port's own pop-up (runtime/ach_toast.c) */
         else if (!strcmp(k, "hook_achievements")) opt_hook_ach = atoi(v);
         else if (!strcmp(k, "subtitles") && !atoi(v)) snprintf(opt_videos, sizeof opt_videos, "disc");   /* older patchers */
     }
@@ -466,6 +468,7 @@ static int run_port(const char *code) {
         if (opt_fixvid) n += _snwprintf(cmd + n, 8191 - n, L" --lrg-fixed \"%ls\\videos\"", port_dir);
     }
     if (strcmp(opt_videos, "disc")) n += _snwprintf(cmd + n, 8191 - n, L" --subtitles");
+    if (!opt_popup) n += _snwprintf(cmd + n, 8191 - n, L" --no-achievement-popup");
     _snwprintf(p, MAX_PATH, L"%ls\\patches\\es_mejorada.tombipatch.json", port_dir);
     if (lang == 5 && opt_spanish && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --text-patch \"%ls\"", p);
     /* Limited Run's music switch on "Remastered": its soundtrack, read by the port (shims/sound_remaster.inc) */

@@ -23,7 +23,7 @@ What it adds to the game folder (steamapps/common/Tomba!); no file of the game i
 
     steam_patcher.py                     the window
     steam_patcher.py --status [DIR]      the found install(s) and their state, no change
-    steam_patcher.py --patch DIR [--options wide,spanish,gfx,res=4,videos=hd,prompts=xbox]   patch (no window)
+    steam_patcher.py --patch DIR [--options wide,spanish,gfx,ach,res=4,videos=hd,prompts=xbox]   patch (no window)
     steam_patcher.py --restore DIR [--remove-port]
     steam_patcher.py --pregen DIR        make the widescreen pictures again (no other change)
     --no-pregen                          with --patch: patch only
@@ -76,7 +76,13 @@ TEXT = {   # English only (the user, 2026-12-09)
     "pick": "Pick the Tomba! folder (steamapps/common/Tomba!)",
     "options": "Options",
     "o.wide": "Widescreen (your screen's shape)",
+    "o.wide.tip": "The picture fills your screen's shape (16:9, 16:10, ultrawide…) instead of the PlayStation's 4:3 "
+                  "with black bars at the sides: the rooms are shown wider. The extra pieces of the rooms are made "
+                  "from your copy of the game when patching (the progress bar), so nothing of the game is downloaded."
+                  "\nOff: the original 4:3 picture.",
     "o.es": "Improved Spanish translation",
+    "o.es.tip": "Used when Spanish is picked in Limited Run's menu: a revised translation of the game's texts (accents "
+                "and ñ, consistent names, corrected dialogue).\nOff: the game's original Spanish text.",
     "o.gfx": "Redrawn graphics",
     "o.gfx.tip": "The game's own graphics with words (NOW LOADING, LOAD / SAVE, TRY AGAIN…) redrawn in French, German, "
                  "Italian, Dutch, Spanish, Portuguese, Swedish and Danish; English has them already.",
@@ -92,9 +98,18 @@ TEXT = {   # English only (the user, 2026-12-09)
                     "play from the disc with the port's subtitles.\nOriginal with subtitles: the disc's movies, the 100 "
                     "year old man with subtitles in the game's language in Limited Run's font.\nOriginal: the disc's "
                     "movies as they are.",
+    "o.ach": "Show achievements when you unlock them",
+    "o.ach.tip": "Steam draws its achievement pop-up only in Limited Run's window, which stays hidden while the port "
+                 "plays, so you would not see it. With this on, the port shows its own instead: the achievement's "
+                 "name and icon from Steam, in Steam's language, with Steam's sound.\nAchievements unlock in Steam "
+                 "either way; turn this off if you would rather play without pop-ups.",
     "o.res": "Internal resolution:",
+    "o.res.tip": "How sharply the 3D is drawn. 1x is the PlayStation's own resolution; each step up draws it sharper "
+                 "and asks more of the graphics card. 4x suits a 1080p screen, 8x a 4K one.",
     "o.prompts": "Button icons in the texts:",
-    "p.auto": "Auto (the controller or the keyboard, whichever you used last)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
+    "o.prompts.tip": "The buttons the game's texts and tutorials show (\"press ✕\"…). Auto changes them to the "
+                     "controller or the keyboard you used last.",
+    "p.auto": "Auto (whichever you used last)", "p.playstation": "PlayStation", "p.xbox": "Xbox", "p.nintendo": "Nintendo",
     "p.keyboard": "Keyboard (the keys in use)",
     "pregen": "Preparing files from the game (the fixed movie, the rooms' widescreen pictures)…",
     "pregen.n": "Preparing files from the game: the fixed movie, the rooms' widescreen pictures ({0} of {1})…",
@@ -470,7 +485,7 @@ RES_CHOICES = ("1", "2", "3", "4", "6", "8")
 
 
 def get_options(d):
-    """{'wide', 'spanish', 'gfx', 'videos', 'res', 'prompts', 'lang'}: the ini's, or the defaults before the first patch."""
+    """{'wide', 'spanish', 'gfx', 'videos', 'fixvid', 'ach', 'res', 'prompts', 'lang'}: the ini's, or the defaults before the first patch."""
     s = _ini(d)
     res = s.get("internal_res", "4")
     return {"wide": s.get("aspect", "auto") != "4:3",
@@ -478,23 +493,24 @@ def get_options(d):
             "gfx": s.get("gfx", "1") != "0",
             "videos": s.get("videos") if s.get("videos") in VIDEOS else "hd",
             "fixvid": s.get("fix_videos", "0") != "0",
+            "ach": s.get("achievement_popup", "1") != "0",
             "res": int(res) if res in RES_CHOICES else 4,
             "prompts": s.get("prompts") if s.get("prompts") in PROMPTS else "auto",
             "lang": s.get("language") if s.get("language") in LANG_CODES else "auto"}
 
 
 def set_options(d, wide=True, spanish=True, gfx=True, videos="hd", res=4, prompts=None, lang=None,
-                fixvid=False):
+                fixvid=False, ach=True):
     """lang None: the language Limited Run's menu last wrote stays."""
     if lang is None:
         lang = get_options(d)["lang"]
     path = os.path.join(d, PORT_DIR, INI)
     text = ("# written by the Steam patcher (tools/steam_patcher.py), read by version.dll (port2/steam/lrg_hook.c)\n"
             "mode=%s\naspect=%s\ninternal_res=%d\nspanish=%d\ngfx=%d\nvideos=%s\nfix_videos=%d\nprompts=%s\n"
-            "language=%s\n"
+            "language=%s\nachievement_popup=%d\n"
             % ("port", "auto" if wide else "4:3", res if str(res) in RES_CHOICES else 4, bool(spanish), bool(gfx),
                videos if videos in VIDEOS else "hd", bool(fixvid),
-               prompts if prompts in PROMPTS else "auto", lang if lang in LANG_CODES else "auto"))
+               prompts if prompts in PROMPTS else "auto", lang if lang in LANG_CODES else "auto", bool(ach)))
     try:
         with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
@@ -608,6 +624,30 @@ def gui(start_dir=None, pregen_now=False):
     app.setFont(f)
 
     w = QWidget()
+
+    def info(key, title_key):
+        """a round "i" button: its text as a tooltip, and in a box when clicked"""
+        b = QPushButton("i")
+        b.setFixedSize(20, 20)
+        b.setCursor(Qt.PointingHandCursor)
+        b.setToolTip(tr(key))
+        b.setStyleSheet("QPushButton { border: 1px solid #1565c0; border-radius: 10px; color: #1565c0; "
+                        "font-weight: bold; font-style: italic; font-family: Georgia, serif; padding: 0; }"
+                        "QPushButton:hover { background: #e3f2fd; }"
+                        "QPushButton:disabled { border-color: #b0b0b0; color: #b0b0b0; }")
+        b.clicked.connect(lambda: QMessageBox.information(w, tr(title_key).rstrip(":"), tr(key)))
+        return b
+
+    def with_info(widget, key, title_key, indent=0):
+        row = QHBoxLayout()
+        row.setSpacing(6)
+        if indent:
+            row.addSpacing(indent)
+        widget.setToolTip(tr(key))
+        row.addWidget(widget)
+        row.addWidget(info(key, title_key))
+        row.addStretch(1)
+        return row
     w.setWindowTitle(tr("title"))
     w.setFixedWidth(620)
     v = QVBoxLayout(w)
@@ -642,12 +682,14 @@ def gui(start_dir=None, pregen_now=False):
     v.addSpacing(4)
     v.addWidget(ot)
     cw, ces, cgfx = QCheckBox(tr("o.wide")), QCheckBox(tr("o.es")), QCheckBox(tr("o.gfx"))
-    for c in (cw, ces):
-        v.addWidget(c)
+    v.addLayout(with_info(cw, "o.wide.tip", "o.wide"))
+    v.addLayout(with_info(ces, "o.es.tip", "o.es"))
     grow = QHBoxLayout()           # the redrawn graphics: the languages as flags
     grow.setSpacing(6)
     grow.addWidget(cgfx)
     cgfx.setToolTip(tr("o.gfx.tip"))
+    grow.addWidget(info("o.gfx.tip", "o.gfx"))
+    grow.addSpacing(4)
     for code, name in FLAGS:
         fl = QLabel()
         fl.setPixmap(flag_pixmap(code, QPixmap, QPainter, QColor, QRect, Qt))
@@ -664,23 +706,26 @@ def gui(start_dir=None, pregen_now=False):
     cvid.setToolTip(tr("o.videos.tip"))
     vlab.setToolTip(tr("o.videos.tip"))
     vrow.addWidget(cvid)
+    vrow.addWidget(info("o.videos.tip", "o.videos"))
     vrow.addStretch(1)
     v.addLayout(vrow)
     cfix = QCheckBox(tr("o.fixvid"))             # shown with Limited Run's HD movies only
-    cfix.setToolTip(tr("o.fixvid.tip"))
     cfix.setChecked(True)
-    frow = QHBoxLayout()
-    frow.addSpacing(24)
-    frow.addWidget(cfix)
-    frow.addStretch(1)
+    frow = with_info(cfix, "o.fixvid.tip", "o.fixvid", indent=24)
+    fix_info = frow.itemAt(2).widget()
     v.addLayout(frow)
-    cvid.currentIndexChanged.connect(lambda _i: cfix.setVisible(cvid.currentData() == "hd"))
+
+    def fix_shown():
+        cfix.setVisible(cvid.currentData() == "hd")
+        fix_info.setVisible(cvid.currentData() == "hd")
+    cvid.currentIndexChanged.connect(lambda _i: fix_shown())
     rrow = QHBoxLayout()
     rrow.addWidget(QLabel(tr("o.res")))
     cres = QComboBox()
     for k in (8, 6, 4, 3, 2, 1):
         cres.addItem("%dx" % k, k)
     rrow.addWidget(cres)
+    rrow.addWidget(info("o.res.tip", "o.res"))
     rrow.addStretch(1)
     v.addLayout(rrow)
     prow = QHBoxLayout()
@@ -689,8 +734,11 @@ def gui(start_dir=None, pregen_now=False):
     for k in PROMPTS:
         cprompt.addItem(tr("p." + k), k)
     prow.addWidget(cprompt)
+    prow.addWidget(info("o.prompts.tip", "o.prompts"))
     prow.addStretch(1)
     v.addLayout(prow)
+    cach = QCheckBox(tr("o.ach"))  # the port's own achievement pop-up, with why it is an option
+    v.addLayout(with_info(cach, "o.ach.tip", "o.ach"))
     note = QLabel(tr("o.note"))
     note.setWordWrap(True)
     note.setStyleSheet("color: #6b6b6b;")
@@ -725,11 +773,12 @@ def gui(start_dir=None, pregen_now=False):
             cgfx.setChecked(o["gfx"])
             cvid.setCurrentIndex(max(cvid.findData(o["videos"]), 0))
             cfix.setChecked(o["fixvid"] or not os.path.isfile(os.path.join(d, PORT_DIR, INI)))
-            cfix.setVisible(cvid.currentData() == "hd")
+            fix_shown()
             cres.setCurrentIndex(max(cres.findData(o["res"]), 0))
+            cach.setChecked(o["ach"])
             i = cprompt.findData(o["prompts"])
             cprompt.setCurrentIndex(max(i, 0))
-        for c in (cw, ces, cgfx, cvid, cfix, cres, cprompt):
+        for c in (cw, ces, cgfx, cvid, cfix, cres, cprompt, cach):
             c.setEnabled(ok)
 
     def pick():
@@ -798,7 +847,7 @@ def gui(start_dir=None, pregen_now=False):
         try:
             o = {"wide": cw.isChecked(), "spanish": ces.isChecked(), "gfx": cgfx.isChecked(),
                  "videos": cvid.currentData(), "res": cres.currentData(), "prompts": cprompt.currentData(),
-                 "fixvid": cvid.currentData() == "hd" and cfix.isChecked()}
+                 "fixvid": cvid.currentData() == "hd" and cfix.isChecked(), "ach": cach.isChecked()}
             if action == "patch":
                 patch(d, options=o)
             else:
@@ -807,7 +856,7 @@ def gui(start_dir=None, pregen_now=False):
             if str(e) == tr("err.perm") and os.name == "nt" and not is_admin():
                 args = ["--" + action, d]
                 if action == "patch":
-                    args += ["--options", ",".join([k for k in ("wide", "spanish", "gfx", "fixvid") if o[k]] +
+                    args += ["--options", ",".join([k for k in ("wide", "spanish", "gfx", "fixvid", "ach") if o[k]] +
                                                    ["res=%d" % cres.currentData(),
                                                                          "videos=" + cvid.currentData(),
                                                                          "prompts=" + cprompt.currentData()])]
@@ -850,7 +899,7 @@ def main(argv=None):
     if "--options" in a:                  # --options wide,spanish,gfx,res=4,videos=hd,prompts=xbox (the ones named on)
         i = a.index("--options")
         on = set(a[i + 1].split(",")) if i + 1 < len(a) else set()
-        options = {k: k in on for k in ("wide", "spanish", "gfx", "fixvid")}
+        options = {k: k in on for k in ("wide", "spanish", "gfx", "fixvid", "ach")}
         vid = next((x[7:] for x in on if x.startswith("videos=")), "hd")
         options["videos"] = vid if vid in VIDEOS else "hd"
         res = next((x[4:] for x in on if x.startswith("res=")), "4")
