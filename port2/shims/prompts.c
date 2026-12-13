@@ -651,14 +651,12 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
         int ex = x == 0 || x == bw - 1, ey = y == 0 || y == bh - 1;
         int nx = x == 1 || x == bw - 2, ny = y == 1 || y == bh - 2;
         if (ex && ey) continue;                                 /* the rounded corners */
-        int c = C_DISC;
-        if ((ex && ny) || (ey && nx)) c = 12;                   /* next to a corner: the mid khaki, rounding it */
-        else if (ex || ey || (nx && ny)) c = 13;                /* the sides and the inner corners: the dark khaki */
+        int c = ex || ey ? 13 : C_DISC;                         /* the rim: the dark khaki */
+        (void)nx;
+        (void)ny;
         KP(bx + x, by + y, c);
     }
     const int fx = bx + 1, fy = by + 1, fw = bw - 2, fh = bh - 2, ink = C_CREAM | 0x80;
-    static int variant = -1;
-    if (variant < 0) { extern char *getenv(const char *); const char *e = getenv("KV"); variant = e ? *e - '0' : 0; }
     int sym;
     char name[3];
     if (key_label(code, &sym, name)) {
@@ -666,10 +664,6 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
             int x0 = fx + (fw - 7) / 2, y0 = fy + (fh - 7) / 2;
             for (int y = 0; y < 7; y++) for (int x = 0; x < 7; x++)
                 if (key_sym[sym][y] >> (6 - x) & 1) KP(x0 + x, y0 + y, ink);
-        } else if (!name[1] && variant == 1 && bw <= 12) {
-            for (unsigned k = 0; k < sizeof key3 / sizeof key3[0]; k++) if (key3[k].ch == name[0])
-                for (int y = 0; y < 5; y++) for (int x = 0; x < 3; x++)
-                    if (key3[k].rows[y] >> (2 - x) & 1) KP(fx + (fw - 3) / 2 + x, fy + (fh - 5) / 2 + y, ink);
         } else if (!name[1]) {
             unsigned k = 0;
             while (k < sizeof key5 / sizeof key5[0] && key5[k].ch != (unsigned char)name[0]) k++;
@@ -699,7 +693,8 @@ static int draw(int ps, int src, int style) {   /* returns 1 + the port CLUT row
                                          width, 14 rows (1..14; 2..15 once lowered), two taller than the discs */
         memset(img, 0, sizeof img);
         { extern char *getenv(const char *); const char *e = getenv("KV");
-          if (e && *e == '2') return keycap(&img[0][0], GW, GW, GH, 0, 0, 12, 15, port_prompt_key[ps & 3]); }
+          if (e && *e == '2') return keycap(&img[0][0], GW, GW, GH, 0, 0, 12, 15, port_prompt_key[ps & 3]);
+          if (e && *e == '3') return keycap(&img[0][0], GW, GW, GH, 0, 1, 12, 13, port_prompt_key[ps & 3]); }
         return keycap(&img[0][0], GW, GW, GH, 0, 1, 12, 14, port_prompt_key[ps & 3]);
     }
     draw_disc();
