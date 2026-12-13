@@ -726,13 +726,150 @@ static void title_tile(int pri, int x, int y, int w, unsigned rgb) {
 #define TKW 128
 #define TKH 16
 static u8 tkimg[TKH][TKW];
+#define TITLE_OFF (PORT_VERSION_USA ? 33 : 32)   /* the title font's code of a character: latin-1 - TITLE_OFF */
+/* The title's and the options' words for a button said for the keyboard ("PRESS [START] or X BUTTON" -> "... X KEY",
+   "EL BOTON" -> "LA TECLA", "Button:" -> "Key:"): titleDrawString draws port_title_text's copy of its string (port/
+   fixes.txt).  Codes are the font's: latin-1 - 32, 0 a space.  A word whose letters the font lacks (a glyph of width
+   0) is left as it is.  The title strings are centred by their x: the shorter line moves right by half the difference */
+typedef struct {
+    const char *from, *to;   /* latin-1 */
+} TitleWord;
+static const TitleWord TW_B[] = { { "BUTTON", "KEY" }, { "Button", "Key" }, { 0, 0 } };
+static const TitleWord TW_S[] = {
+    /* the improved translation draws its accented letters with codes of its own: \x93 (code 115) the title's O acute,
+       \xB3 (+ 136) the options' o acute */
+    { "EL BOT\x93N", "LA TECLA" }, { "Bot\xB3n", "Tecla" },
+    { "EL BOT\xD3N", "LA TECLA" }, { "EL BOT\xF3N", "LA TECLA" }, { "EL BOTON", "LA TECLA" },
+    { "BOT\xD3N", "TECLA" }, { "BOT\xF3N", "TECLA" }, { "BOTON", "TECLA" },
+    { "Bot\xF3n", "Tecla" }, { "bot\xF3n", "tecla" }, { 0, 0 } };
+/* the memory card screen's footer ("{x}Button:Select  {o}Button:Cancel", memCardDrawString, port/fixes.txt): the same
+   words in its codes (latin-1 - 32 below 0x80, 0xC0..0xFF -> 0x60..0x9F; 0xFFFF ends) */
+static int mc_code(unsigned char ch) { return ch >= 0xC0 ? ch - 0x60 : ch - 32; }
+unsigned short *port_mc_text(unsigned short *s) {
+    static unsigned short out[2][128];
+    static int k;
+    static const TitleWord MC_B[] = { { "Button", "Key" }, { "button", "key" }, { 0, 0 } };
+    static const TitleWord MC_S[] = { { "Bot\xF3n", "Tecla" }, { "bot\xF3n", "tecla" }, { 0, 0 } };
+    const TitleWord *tw = port_lang == 0 ? MC_B : port_lang == 5 ? MC_S : 0;
+    if (port_prompt_style != PROMPT_KEYBOARD || !tw || !s) return s;
+    unsigned short *o = out[k];
+    int n = 0, i = 0, changed = 0;
+    while (s[i] != 0xFFFF) {
+        int hit = -1;
+        if (i == 0 || s[i - 1] == 0 || s[i - 1] >= 0xA0)
+            for (int r = 0; tw[r].from && hit < 0; r++) {
+                const unsigned char *w = (const unsigned char *)tw[r].from;
+                int j = 0;
+                while (w[j] && s[i + j] == mc_code(w[j])) j++;
+                if (!w[j] && !((s[i + j] >= 33 && s[i + j] <= 58) || (s[i + j] >= 65 && s[i + j] <= 90) || (s[i + j] >= 0x60 && s[i + j] <= 0x9F)))
+                    hit = r;
+            }
+        if (hit < 0) {
+            if (n >= 126) return s;
+            o[n++] = s[i++];
+            continue;
+        }
+        for (const unsigned char *t = (const unsigned char *)tw[hit].to; *t; t++) {
+            if (n >= 126) return s;
+            o[n++] = (unsigned short)mc_code(*t);
+        }
+        i += (int)strlen(tw[hit].from);
+        changed = 1;
+    }
+    if (!changed) return s;
+    o[n] = 0xFFFF;
+    k ^= 1;
+    return o;
+}
+/* the USA title font has K and Y without the black outline of its other letters (no title text used them): drawn
+   again in black around them (port/fixes.txt, titleDrawString) when port_title_text wrote them ("KEY") */
+int port_title_outline(int c, const void *font) {
+    return PORT_VERSION_USA && port_prompt_style == PROMPT_KEYBOARD && font == (const void *)TITLE_FONT
+           && (c == 'K' - TITLE_OFF || c == 'Y' - TITLE_OFF);
+}
+static int title_letter(int c) {   /* a letter's code (latin-1 - 32); 176 is the X button icon */
+    return (c >= 33 && c <= 58) || (c >= 65 && c <= 90) || (c >= 160 && c <= 222 && c != 176 && c != 183 && c != 215);
+}
+const short *port_title_text(const short *s, unsigned char **pal, unsigned short *x, const void *font) {
+    static short out[4][96];
+    static unsigned char out_pal[4][96];
+    static int k;
+    const TitleWord *tw = port_lang == 0 ? TW_B : port_lang == 5 ? TW_S : 0;
+    if (port_prompt_style != PROMPT_KEYBOARD || !tw || !s) return s;
+    const unsigned char *f = font;
+    short *o = out[k];
+    unsigned char *op = out_pal[k];
+    const unsigned char *ip = pal ? *pal : 0;
+    int n = 0, i = 0, changed = 0, dw = 0;
+    while (s[i] != -1) {
+        int hit = -1, off = 0;
+        if (s[i] >= 0 && (i == 0 || s[i - 1] == 0 || s[i - 1] < 0)) {   /* a word's start */
+            /* the title font's codes are latin-1 - 32; the options' footer words use a second alphabet, + 136 */
+            static const int offs[2] = { -TITLE_OFF, 136 };
+            for (int r = 0; tw[r].from && hit < 0; r++)
+                for (int oi = 0; oi < 2 && hit < 0; oi++) {
+                    const unsigned char *w = (const unsigned char *)tw[r].from;
+                    int j = 0, d = offs[oi];
+                    while (w[j] && s[i + j] == (w[j] == ' ' ? 0 : w[j] + d)) j++;
+                    if (w[j] || (s[i + j] > 0 && title_letter(s[i + j] - d - 32))) continue;   /* (title_letter: latin-1 - 32) */
+                    const unsigned char *t = (const unsigned char *)tw[r].to;
+                    int ok = 1;
+                    for (int q = 0; t[q]; q++) if (t[q] != ' ' && !f[(t[q] + d) * 5 + 2]) ok = 0;
+                    if (ok) hit = r, off = d;
+                }
+        }
+        if (hit < 0) {
+            if (n >= 94) return s;
+            if (ip && s[i] > 0) *op++ = *ip++;   /* (a per-glyph palette: one entry per drawn glyph) */
+            o[n++] = s[i++];
+            if (s[i - 1] == -6) {   /* (3 argument words) */
+                for (int a = 0; a < 3; a++) o[n++] = s[i++];
+            }
+            continue;
+        }
+        const unsigned char *w = (const unsigned char *)tw[hit].from, *t = (const unsigned char *)tw[hit].to;
+        unsigned char colour[4] = { 0, 0, 0, 0 };   /* each word's colour (its first letter's): word k of the new text
+                                                        takes old word k's */
+        int nwords = 0;
+        for (int j = 0; w[j]; j++) {
+            if (w[j] != ' ') {
+                dw += f[(w[j] + off) * 5 + 2];
+                if (ip) {
+                    if ((j == 0 || w[j - 1] == ' ') && nwords < 4) colour[nwords++] = *ip;
+                    ip++;
+                }
+            } else
+                dw += f[2];
+        }
+        for (int q = 0, word = 0; t[q]; q++) {
+            if (n >= 94) return s;
+            o[n++] = (short)(t[q] == ' ' ? 0 : t[q] + off);
+            if (t[q] != ' ') {
+                dw -= f[(t[q] + off) * 5 + 2];
+                if (ip) *op++ = colour[word < nwords ? word : nwords - 1];
+            } else {
+                dw -= f[2];
+                word++;
+            }
+        }
+        i += (int)strlen(tw[hit].from);
+        changed = 1;
+    }
+    if (!changed) return s;
+    o[n] = -1;
+    if (pal) *pal = out_pal[k];
+    if (font == (const void *)TITLE_FONT && x) *x = (unsigned short)(*x + dw / 2);
+    k = (k + 1) & 3;
+    return o;
+}
+
 /* cur: the glyph being drawn (cur[0]), *x its x (advanced past the run), pal: the string's palette pointer when it
    has one per glyph (advanced past the run's drawn glyphs); returns the run's length, 0 = not one (drawn as usual) */
 int port_title_key(const short *cur, const void *font, unsigned short *x, int y, int pri, unsigned char **pal) {
-    /* "[START]" (PAL) or "(START)" (USA): the brackets and the word, in the font's codes (latin-1 - 32) */
-    static const short start[5] = { 'S' - 32, 'T' - 32, 'A' - 32, 'R' - 32, 'T' - 32 };
+    /* "[START]" or "(START)": the brackets and the word, in the font's codes (latin-1 - 32; - 33 on the USA disc) */
+    static const short start[5] = { 'S' - TITLE_OFF, 'T' - TITLE_OFF, 'A' - TITLE_OFF, 'R' - TITLE_OFF, 'T' - TITLE_OFF };
     if (port_prompt_style != PROMPT_KEYBOARD || font != (const void *)TITLE_FONT) return 0;
-    const int close = cur[0] == '[' - 32 ? ']' - 32 : cur[0] == '(' - 32 ? ')' - 32 : -1;
+    const int close = cur[0] == '[' - TITLE_OFF ? ']' - TITLE_OFF : cur[0] == '(' - TITLE_OFF ? ')' - TITLE_OFF : -1;
     if (close < 0 || memcmp(cur + 1, start, sizeof start) || cur[6] != close) return 0;
     const int n = 7;
     int wsum = 0, drawn = 0;
