@@ -1357,7 +1357,11 @@ dialogue letters are in `kb_charmap.inc` (hashes learned by `tools/kb_charmap_le
 pipelines into `tools/kb_charmap_testlangs.json`), their rules follow the English ones in `RULES_B` (Polish przycisk
 -> klawisz, "na krzyżaku" dropped after an arrow, krzyżak -> strzałka; Armenian կոճակ -> ստեղն, խաչաձև կոճակ ->
 սլաք), the options / memory card words are in `TW_B` / `MC_B` (Armenian in the patch's own codes; PAL options draw
-Ս as the Latin U, the same shape). The USA Armenian options keep "ԿՈՃԱԿ": that font has no Ղ. Checked headless: PAL EN / ES and USA, i386 = wasm2c pixel for pixel (title,
+Ս as the Latin U, the same shape; the USA options font gets a drawn Ս for it, `USA_EXTRA_SMALL` in
+`tools/menu_text.py`, rebuilt `hy_test_usa.tpatch` / `.tbtr`). The Armenian dialogue keys sit 1 px higher
+(`port_text_armenian`, set by `tpatch.c` from the patch title; `kb_raise`), and on the USA disc the testing languages
+get the PAL port's line spacing (13 + 2 px, `port_usa_line_extra` in port/fixes.txt; USA English keeps the disc's 13).
+Checked headless: PAL EN / ES and USA, i386 = wasm2c pixel for pixel (title,
 sign, save prompt, config, memory card). Not checked: the GL renderer, a device.
 
 *Thor colour variants.* The AYN Thor comes with three button variants: black buttons with white letters, white

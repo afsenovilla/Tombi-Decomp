@@ -1022,6 +1022,11 @@ src/loopTitleScreen.c | extern unsigned short D_80076E80[]; | extern unsigned sh
 # names its callees): two psx_tomba names for the functions its jal targets are
 src/func_8002FA24_scus94236.c | pushEffectDrawList(o); | { extern void ObjListPush_1F800220(void *); ObjListPush_1F800220(o); }
 src/func_8002FA24_scus94236.c | freeEffectObject(o); | { extern void ObjFree(void *); ObjFree(o); }
+# the PAL port's dialogue line spacing (port_msg_line_extra, runtime/main0_handwritten.c msg_box_h) on the USA disc only
+# for the testing languages (--gfx-loc: Polish, Armenian, whose accents touch the line above at 13 px; the user,
+# 2026-12-13): port_usa_line_extra(), 0 for the English game
+src/func_8002FA24_scus94236.c | o->cursorY += 0xD; | { extern int port_usa_line_extra(void); o->cursorY += 0xD + port_usa_line_extra(); }
+src/func_8002FA24_scus94236.c | o->height = *o->script++; | { extern int port_usa_line_extra(void); int x_ = port_usa_line_extra(), h_ = *o->script++, n_ = h_ >= 16 ? (h_ - 16 + 6) / 13 : 0; o->height = n_ > 1 ? h_ + x_ * (n_ - 1) : h_; }
 # the PAL Rev 0 message box (0x8002CEF4): the same file with the Rev 0 addresses
 src/func_8002CEF4_sces01331r0.c | pushEffectDrawList(o); | { extern void ObjListPush_1F800220(void *); ObjListPush_1F800220(o); }
 src/func_8002CEF4_sces01331r0.c | freeEffectObject(o); | { extern void ObjFree(void *); ObjFree(o); }

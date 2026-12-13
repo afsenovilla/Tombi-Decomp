@@ -27,8 +27,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   at 13 px, wide keys with the whole name (ENTER, CTRL, SPACE...), "button" -> "key" in English / Spanish,
   "block" -> "save" on the memory card screens, Caps Lock not bindable, Start fixed on Return. 2026-12-13 later: the other PAL
   languages (FR, DE, IT, NL, PT, SV, DA) done too (key names, title / options / memory card words, dialogue rules in
-  `kb_text.c`; docs/PORT.md), and the testing languages Polish / Armenian (PAL and USA; USA Armenian options
-  excepted). Checked headless PAL / USA i386 + wasm2c; not checked on a device.
+  `kb_text.c`; docs/PORT.md), and the testing languages Polish / Armenian (PAL and USA; on USA with the PAL line spacing,
+  Armenian keys 1 px higher). Checked headless PAL / USA i386 + wasm2c; not checked on a device.
 
 - **Polish item pop-up "Zdobyto <item>!" (the user's reviewers, 2026-12-12; for the next release).** The reviewers
   wanted the verb first, capitalised, and the "!" after the name. Port: an item popup whose "obtained" text (dialogue

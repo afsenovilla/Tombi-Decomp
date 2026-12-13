@@ -671,6 +671,14 @@ void func_8004AE7C(u8 *o) {
     }
 }
 #endif   /* PORT_VERSION_PAL: what follows (the widescreen helpers) is shared */
+#if PORT_VERSION_USA
+/* the USA message box keeps the disc's 13 px lines in English; the testing languages (--gfx-loc) get the PAL port's
+   + 2 (port/fixes.txt, func_8002FA24_scus94236.c) */
+int port_usa_line_extra(void) {
+    extern int port_gfx_loc;
+    return port_gfx_loc ? 2 : 0;
+}
+#endif
 #if PORT_VERSION_REV0
 int port_msg_line_extra = 2;   /* (the same look tweak for the Rev 0 message box: port/fixes.txt, func_8002CEF4_sces01331r0.c) */
 #endif

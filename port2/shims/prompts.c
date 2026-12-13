@@ -916,6 +916,7 @@ static int kb_keyh(void) {
 }
 /* rows the message keys sit above the cell's bottom (PAL: the keys looked low against the letters' baseline, the user,
    2026-12-13); TOMBI_KB_RAISE overrides it */
+int port_text_armenian;   /* set by shims/tpatch.c when the Armenian testing language's text patch is loaded */
 static int kb_raise(void) {
     static int r = -1;
     if (r < 0) {
@@ -923,7 +924,7 @@ static int kb_raise(void) {
         r = e ? atoi(e) : PORT_VERSION_USA ? 0 : 1;   /* (PAL: 1, the user's pick of 0 / 1 / 2) */
         if (r < 0 || r > 3) r = 0;
     }
-    return r;
+    return r + port_text_armenian;   /* (Armenian testing language: 1 px more, the user 2026-12-13) */
 }
 static int wk_bw(int k, int *sym, char name[16]) {   /* the key's width, 0 = not a wide one */
     if (port_prompt_style != PROMPT_KEYBOARD || k < 0 || k > 8) return 0;
@@ -1018,6 +1019,10 @@ static const TitleWord TW_B[] = { { "BUTTON", "KEY" }, { "Button", "Key" }, { "P
     /* Armenian options (patches/hy_test optionsFont, code - 136): Կ 264 Ո 265 Ճ 266 Ա 267 -> Ստեղն with Տ 276 Ե 270
        Ղ 273 Ն 281; the font has no Ս: the Latin U, the same shape */
     { "\x80\x81\x82\x83\x80", "U\x8C\x86\x89\x91" },
+#else
+    /* Armenian options on the USA disc (tools/menu_text.py usa_plan's small-font records, code - 42): Կ 133 Ո 166 Ճ 136
+       Ա 101 -> Ս 114 (USA_EXTRA_SMALL: drawn for this word) Տ 108 Ե 102 Ղ 135 Ն 165 */
+    { "[|^;[", "HB<]{" },
 #endif
     { 0, 0 } };
 static const TitleWord TW_S[] = {

@@ -242,6 +242,10 @@ def apply(data, spec):
 # record byte may be 0x80: the port takes an aligned word 0x80xxxxxx of the overlay's data for a pointer (v 128, u 128).
 # A patch's PAL texts name its own letters by PAL glyph: {96 + k} the k-th of USA_TOKENS' big list, {264 + k} of the small.
 USA_TOKENS = {"pl": ("ĄĆĘŁŃŚŹŻ", ""), "hy": ("ԸՆՏՐԱՔԵՍՁՅԹՌՈՒՄԷԿԻԴՎՂԳՋՑԼ", "ԿՈՃԱՓԽԵԼՉՂՐՔՏԻՊՀՄՆՅՒՎԾՑ")}
+# letters a language's small font gets although no options text of the USA disc uses them: the port writes them itself
+# (shims/prompts.c TW_B, the keyboard's "key" in the footers: Armenian Ստեղն needs Ս and Ղ; the user, 2026-12-13).
+# Appended after the used ones, so those keep their records
+USA_EXTRA_SMALL = {"hy": "ՍՂ"}
 USA_RECTS_Y = -16          # the cursor boxes sit 16 px higher on the NTSC screen
 
 
@@ -301,6 +305,7 @@ def usa_plan(data, spec, lang):
     ascii_small = lambda c: c == " " or 0x30 <= ord(c) <= 0x7E
     big = sorted({c for i, t in texts.items() if i not in small_i for c in t if not ascii_big(c)})
     small = sorted({c for i, t in texts.items() if i in small_i for c in t if not ascii_small(c)})
+    small += [c for c in USA_EXTRA_SMALL.get(lang, "") if c not in small]
     enc_b = lambda c: 0 if c == " " else ord(c) - 32 if ord(c) < 64 else ord(c) - 33
     enc_s = lambda c: 169 if c == " " else 90 + ord(c) - 0x30
     used = set()

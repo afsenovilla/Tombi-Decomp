@@ -278,6 +278,12 @@ int port_tpatch_load(const char *arg) {
     pos += 2;
     port_printf("[tpatch] %s: \"%.*s\", %u files from %u disc files\n", path, (int)title_len, (char *)pbuf + pos,
                 n_files, n_sources);
+    {   /* the Armenian testing language (its title "Հայերեն ..."): its dialogue letters sit higher in the 16 px cell, so
+           the keyboard keys drawn in its dialogues go 1 px up too (shims/prompts.c kb_raise; the user, 2026-12-13) */
+        extern int port_text_armenian;
+        static const char hy[] = "\xD5\x80\xD5\xA1\xD5\xB5";   /* "Հայ" */
+        if (title_len >= sizeof hy - 1 && !memcmp(pbuf + pos, hy, sizeof hy - 1)) port_text_armenian = 1;
+    }
     pos += title_len;
     unsigned char **src = calloc(n_sources ? n_sources : 1, sizeof *src);
     unsigned *src_size = calloc(n_sources ? n_sources : 1, sizeof *src_size);
