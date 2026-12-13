@@ -795,7 +795,7 @@ static int wide_name(int code, int *sym, char name[16]) {
         *sym = KS_ENTER;
         n = enter[port_lang >= 0 && port_lang < 9 ? port_lang : 0];
     } else if (sc == 44) n = es ? "ESPACIO" : "SPACE";
-    else if (sc == 225 || sc == 229) *sym = KS_SHIFT, n = es ? "MAY\xDAS" : "SHIFT";
+    else if (sc == 225 || sc == 229) *sym = KS_SHIFT, n = es ? "MAYUS" : "SHIFT";
     else if (sc == 43) *sym = KS_TAB, n = "TAB";
     else if (sc >= 58 && sc <= 69) {
         name[0] = 'F';
@@ -805,9 +805,9 @@ static int wide_name(int code, int *sym, char name[16]) {
     } else {
         static const struct { unsigned char sc; const char *en, *es; } names[] = {
             { 41, "ESC", "ESC" }, { 73, "INS", "INS" }, { 74, "HOME", "INICIO" },
-            { 75, "PG UP", "RE P\xC1G" }, { 76, "DEL", "SUPR" }, { 77, "END", "FIN" }, { 78, "PG DN", "AV P\xC1G" },
+            { 75, "PG UP", "RE PAG" }, { 76, "DEL", "SUPR" }, { 77, "END", "FIN" }, { 78, "PG DN", "AV PAG" },
             { 224, "CTRL", "CTRL" }, { 228, "CTRL", "CTRL" }, { 226, "ALT", "ALT" }, { 230, "ALT GR", "ALT GR" },
-            { 227, "WIN", "WIN" }, { 231, "WIN", "WIN" }, { 101, "MENU", "MEN\xDA" },
+            { 227, "WIN", "WIN" }, { 231, "WIN", "WIN" }, { 101, "MENU", "MENU" },
         };
         for (unsigned i = 0; i < sizeof names / sizeof names[0]; i++)
             if (names[i].sc == sc) n = es ? names[i].es : names[i].en;
