@@ -1441,3 +1441,13 @@ src/o0ptsub0/titleDrawString.c |             f = (Glyph *)((short)c * 5 + (int)f
 src/o0ptsub0/titleDrawString.c |     y = m->y; |     y = m->y; { extern const short *port_title_text(const short *, unsigned char **, unsigned short *, const void *); s = (short *)port_title_text(s, pal == 1 ? (unsigned char **)&m->pal : 0, &x, m->font); }
 src/d0spsub2/memCardDrawString.c |     while ((short)(c = *str++) != -1) { |     { extern unsigned short *port_mc_text(unsigned short *); str = port_mc_text(str); } while ((short)(c = *str++) != -1) {
 src/o0ptsub0/titleDrawString.c |             NEXT_PRIM += sizeof(SPRT); |             NEXT_PRIM += sizeof(SPRT); { extern int port_title_outline(int, const void *); if (port_title_outline(c, font)) { int d_; for (d_ = 0; d_ < 8; d_++) { static const signed char ox_[8] = { -1, 1, 0, 0, -1, 1, -1, 1 }, oy_[8] = { 0, 0, -1, 1, -1, -1, 1, 1 }; SPRT *q_ = (SPRT *)NEXT_PRIM; *q_ = *p; q_->r0 = q_->g0 = q_->b0 = 0; q_->x0 += ox_[d_]; q_->y0 += oy_[d_]; addPrim(CURRENT_OT + pri, q_); NEXT_PRIM += sizeof(SPRT); } } }
+@version pal rev0
+# PAL controls screen: an action's plate (56 px + its 16 px end) has the disc's width, so a longer word ran over its
+# right end (Polish "Specjalny" in the left plate; the user, 2026-12-13).  The left plate grows to the left by 8 px
+# steps (8 px slices of its picture, as the USA screen's port fix does) and its word moves with it; the right plates'
+# words are short enough in every language.
+src/o0ptsub0/buttonConfigDrawText.c | void buttonConfigDrawText(unsigned int sel) | extern int OPTIONS_STRINGS[]; extern char OPTIONS_FONT[]; static int port_ctl_sel; static int port_ctl_grow(void) { static const unsigned char id[6] = { 0x1C, 0x1A, 0x1A, 0x1B, 0x19, 0x19 }; const short *s = (const short *)OPTIONS_STRINGS[port_ctl_sel < 6 ? id[port_ctl_sel] : 0x1C]; int w = 8; while (*s >= 0) w += (unsigned char)OPTIONS_FONT[*s++ * 5 + 2]; return w > 72 ? (w - 72 + 7) & ~7 : 0; } static int port_ctl_plate(SprDef *d, short tp) { int g = port_ctl_grow(), n, j; SprDef b; if (!g || d->x != 80 || d->y != 128 || d->w != 56) return 0; n = (56 + g) / 8; for (j = 0; j < n; j++) { b = *d; b.x = 80 - g + 8 * j; b.w = 8; b.u += j == 0 ? 0 : j == n - 1 ? 48 : 8 * (1 + (j - 1) * 5 / (n - 2)); titleDrawSprite(&b, tp, 0); } return 1; } void buttonConfigDrawText(unsigned int sel)
+src/o0ptsub0/buttonConfigDrawText.c |     switch (sel) { |     port_ctl_sel = sel; switch (sel) {
+src/o0ptsub0/buttonConfigDrawText.c | optionsDrawLabelPal2(0x54, 0x84, | optionsDrawLabelPal2(0x54 - port_ctl_grow(), 0x84,
+src/o0ptsub0/buttonConfigDrawText.c | titleDrawSprite(d++, tp, 0); | { if (!port_ctl_plate(d, tp)) titleDrawSprite(d, tp, 0); d++; }
+@version all
