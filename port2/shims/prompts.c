@@ -534,7 +534,8 @@ static void diamond(int pos) {
  * character (the layout's own letter, upper case: runtime/sdl.c asks SDL_GetKeyFromScancode, so an AZERTY Z is drawn as
  * the W it is printed as), 0x100 + an SDL scancode for a key without one (arrows, Return, Shift, F1...), 0 none (an
  * empty key).  The defaults are the port's default keys: X, D, Z, S. */
-int port_prompt_key[5] = { 'X', 'D', 'Z', 'S', 0x100 + 40 };   /* (+ start: Return) */
+int port_prompt_key[9] = { 'X', 'D', 'Z', 'S', 0x100 + 40,       /* (+ start: Return) */
+                           0x100 + 82, 0x100 + 81, 0x100 + 80, 0x100 + 79 };   /* (+ up, down, left, right) */
 /* 5 x 7 key letters (Latin-1 code, rows: bit 4 = left) */
 static const struct { unsigned char ch, rows[7]; } key5[] = {
     { 'A', { 0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11 } }, { 'B', { 0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E } },
@@ -928,10 +929,10 @@ static int draw(int ps, int src, int style) {   /* returns 1 + the port CLUT row
     static const char *letters = "ABXY";
     static const int xb_col[4] = { P_XGREEN, P_XRED, P_XBLUE, P_XYELLOW };   /* port CLUT */
     if (style == PROMPT_KEYBOARD) {   /* the key of PS button ps, whatever the controller mapping: square and of an odd
-                                         size (11 x 11, rows 2..12; 3..13 once lowered), so the label sits exactly in
-                                         its middle */
+                                         size (11 x 11, rows 4..14; 5..15 once lowered: from the top of the tall letters to 2 px
+                                         below the line, the user, 2026-12-13), the label exactly in its middle */
         memset(img, 0, sizeof img);
-        return keycap(&img[0][0], GW, GW, GH, 0, 2, 11, 11, port_prompt_key[ps & 3]);
+        return keycap(&img[0][0], GW, GW, GH, 0, 4, 11, 11, port_prompt_key[ps & 3]);
     }
     draw_disc();
     if (src == SRC_NONE) return 0;
@@ -1038,6 +1039,24 @@ const u16 *port_prompt_glyph(const u16 *src, int w, int h, int slot) {
             slot_port_clut[slot] = (unsigned char)clut_row;
         return out;
     }
+    /* the message arrows (up, down x 2, left, right; PAL 12 px, USA 10 px wide): with the keyboard style, the keys
+       that give them */
+    if (port_prompt_style == PROMPT_KEYBOARD) {
+        static const u32 arrow_hash[2][5] = { { 0x3b3bfc59u, 0x557e6ed8u, 0x80146759u, 0x4e8f7b41u, 0x5e5509c1u },
+                                              { 0x4c4082d9u, 0u, 0x8187e4a7u, 0x3c2ee75eu, 0xb4a0faecu } };
+        static const int arrow_key[5] = { 5, 6, 6, 7, 8 };   /* port_prompt_key: up, down, down, left, right */
+        const int adv = ((const u16 *)src)[-2], n = (adv * GH + 1) / 2;
+        u32 h2 = 2166136261u;
+        for (int i = 0; i < n && i < GW * GH / 2; i++) h2 = (h2 ^ pix_bytes[i]) * 16777619u;
+        for (int v = 0; v < 2; v++) for (int a = 0; a < 5; a++) if (arrow_hash[v][a] && h2 == arrow_hash[v][a]) {
+            memset(img, 0, sizeof img);
+            int clut_row = keycap(&img[0][0], GW, GW, GH, 0, 4, 11, 11, port_prompt_key[arrow_key[a]]);
+            lower1();
+            pack();
+            if (slot >= 0 && slot < NSLOTS) slot_port_clut[slot] = (unsigned char)clut_row;
+            return out;
+        }
+    }
     return src;
 }
 
@@ -1092,7 +1111,7 @@ static void (*mi_write)(int, int, int, int, const unsigned short *);
 static int prompt_gen(void) {
     int g = port_prompt_big * 65536 + port_prompt_style * 4096 + port_prompt_src[0] * 512 + port_prompt_src[1] * 64
             + port_prompt_src[2] * 8 + port_prompt_src[3];
-    for (int k = 0; k < 5; k++) g = g * 31 + port_prompt_key[k];   /* (the keyboard style's keys) */
+    for (int k = 0; k < 9; k++) g = g * 31 + port_prompt_key[k];   /* (the keyboard style's keys) */
     return g;
 }
 

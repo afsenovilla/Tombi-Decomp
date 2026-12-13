@@ -322,10 +322,11 @@ static unsigned short key_mask(SDL_Scancode k) {
    start (the title's wide key), as the layout prints it (SDL_GetKeyFromScancode: a character, upper-cased there) or
    0x100 + the scancode for a key without one (arrows, Return...; also every key before SDL_Init, when SDL has no
    keymap yet); 0 = no key */
-extern int port_prompt_key[5];
+extern int port_prompt_key[9];
 static void keys_to_prompts(void) {
-    static const int row[5] = { 12, 11, 13, 10, 1 };   /* keymap rows of cross, circle, square, triangle, start */
-    for (int f = 0; f < 5; f++) {
+    /* keymap rows of cross, circle, square, triangle, start, up, down, left, right */
+    static const int row[9] = { 12, 11, 13, 10, 1, 2, 4, 5, 3 };
+    for (int f = 0; f < 9; f++) {
         SDL_Scancode sc = keymap[row[f]][0];
         int code = 0;
         if (sc != SDL_SCANCODE_UNKNOWN) {
