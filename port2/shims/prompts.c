@@ -763,9 +763,12 @@ unsigned short *port_mc_text(unsigned short *s) {
     static int k;
     static const TitleWord MC_B[] = { { "Button", "Key" }, { "button", "key" }, { 0, 0 } };
     static const TitleWord MC_S[] = { { "Bot\xF3n", "Tecla" }, { "bot\xF3n", "tecla" }, { 0, 0 } };
-    /* always (any icon style): the USA disc's "No block found for Tomba!" says save, as PAL's "No Tombi saves found"
-       (the user, 2026-12-13) */
-    static const TitleWord MC_FIX_B[] = { { "No block found", "No save found" }, { 0, 0 } };
+    /* always (any icon style), the user, 2026-12-13: a game on the card is a save, not a block: the USA disc's "No block
+       found for Tomba!" (PAL's says "No Tombi saves found"), and on both discs "Choose a block.", "New block.", "Is this
+       block okay?".  "not enough free blocks" stays (the card's blocks) */
+    static const TitleWord MC_FIX_B[] = { { "No block found", "No save found" }, { "Choose a block", "Choose a save" },
+                                          { "New block", "New save" }, { "Is this block okay", "Is this save okay" },
+                                          { 0, 0 } };
     const TitleWord *fix = port_lang == 0 ? MC_FIX_B : 0;
     const TitleWord *tw = port_prompt_style != PROMPT_KEYBOARD ? 0 : port_lang == 0 ? MC_B : port_lang == 5 ? MC_S : 0;
     if ((!tw && !fix) || !s) return s;
