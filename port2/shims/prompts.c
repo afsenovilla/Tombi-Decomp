@@ -1012,7 +1012,14 @@ static u8 tkimg[TKH][TKW];
 typedef struct {
     const char *from, *to;   /* latin-1 */
 } TitleWord;
-static const TitleWord TW_B[] = { { "BUTTON", "KEY" }, { "Button", "Key" }, { 0, 0 } };
+/* (English: also the testing languages' words, which run as the English game: Polish "Przycisk:" of the options) */
+static const TitleWord TW_B[] = { { "BUTTON", "KEY" }, { "Button", "Key" }, { "Przycisk", "Klawisz" },
+#if !PORT_VERSION_USA
+    /* Armenian options (patches/hy_test optionsFont, code - 136): Կ 264 Ո 265 Ճ 266 Ա 267 -> Ստեղն with Տ 276 Ե 270
+       Ղ 273 Ն 281; the font has no Ս: the Latin U, the same shape */
+    { "\x80\x81\x82\x83\x80", "U\x8C\x86\x89\x91" },
+#endif
+    { 0, 0 } };
 static const TitleWord TW_S[] = {
     /* the improved translation draws its accented letters with codes of its own: \x93 (code 115) the title's O acute,
        \xB3 (+ 136) the options' o acute */
@@ -1058,7 +1065,13 @@ static int mc_letter(unsigned c) { return (c >= 33 && c <= 58) || (c >= 65 && c 
 unsigned short *port_mc_text(unsigned short *s) {
     static unsigned short out[2][128];
     static int k;
-    static const TitleWord MC_B[] = { { "Button", "Key" }, { "button", "key" }, { 0, 0 } };
+    /* (English, and the testing languages: Polish Przycisk -> Klawisz; Armenian, PAL, in the codes of its card font
+       (patches/hy_test cardChars; written as code + 32): Կոճակ 46 55 50 32 46 -> Ստեղն 60 62 36 49 53) */
+    static const TitleWord MC_B[] = { { "Button", "Key" }, { "button", "key" }, { "Przycisk", "Klawisz" },
+#if !PORT_VERSION_USA
+                                      { "NWR@N", "\\^DQU" },
+#endif
+                                      { 0, 0 } };
     static const TitleWord MC_S[] = { { "Bot\xF3n", "Tecla" }, { "bot\xF3n", "tecla" }, { 0, 0 } };
     /* always (any icon style), the user, 2026-12-13: a game on the card is a save, not a block: the USA disc's "No block
        found for Tomba!" (PAL's says "No Tombi saves found"), and on both discs "Choose a block.", "New block.", "Is this
@@ -1089,6 +1102,21 @@ unsigned short *port_mc_text(unsigned short *s) {
                     if (!w[j] && !mc_letter(s[i + j])) hit = r, tw_hit = t;
                 }
             }
+#if PORT_VERSION_USA
+        /* the Armenian testing language's card font (patches/hy_test cardChars, + 3072 on the USA disc): Կոճակ -> Ստեղն */
+        if (hit < 0 && tw && (i == 0 || mc_sep(s[i - 1]))) {
+            static const unsigned short hy_from[5] = { 3086, 3095, 3090, 3072, 3086 }, hy_to[5] = { 3100, 3102, 3076, 3089, 3093 };
+            int j = 0;
+            while (j < 5 && s[i + j] == hy_from[j]) j++;
+            if (j == 5 && !(s[i + 5] >= 3072 && s[i + 5] < 3072 + 40)) {
+                if (n + 5 >= 126) return s;
+                for (j = 0; j < 5; j++) o[n++] = hy_to[j];
+                i += 5;
+                changed = 1;
+                continue;
+            }
+        }
+#endif
         if (hit < 0) {
             if (n >= 126) return s;
             o[n++] = s[i++];

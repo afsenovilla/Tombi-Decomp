@@ -1352,7 +1352,12 @@ memory card "Knop / Knapp / Knap". Portuguese "botão" -> "tecla" with the femin
 title word can start right after the X icon (Swedish "×KNAPPEN"). The disc's own Spanish title ("PULSA [START]
 o  BOTÓN", Ó = code 115) now reads "o LA TECLA" too (it stayed "BOTÓN" in 0.9.9; the improved translation was fine). The dialogue rules were checked on every dialogue
 with a glyph of each language (a harness over the disc's text, not committed) and in real runs (sign, title,
-options, memory card). Checked headless: PAL EN / ES and USA, i386 = wasm2c pixel for pixel (title,
+options, memory card). The testing languages (Polish, Armenian: English game + text patch) too: their
+dialogue letters are in `kb_charmap.inc` (hashes learned by `tools/kb_charmap_learn.py` from the text patch
+pipelines into `tools/kb_charmap_testlangs.json`), their rules follow the English ones in `RULES_B` (Polish przycisk
+-> klawisz, "na krzyżaku" dropped after an arrow, krzyżak -> strzałka; Armenian կոճակ -> ստեղն, խաչաձև կոճակ ->
+սլաք), the options / memory card words are in `TW_B` / `MC_B` (Armenian in the patch's own codes; PAL options draw
+Ս as the Latin U, the same shape). The USA Armenian options keep "ԿՈՃԱԿ": that font has no Ղ. Checked headless: PAL EN / ES and USA, i386 = wasm2c pixel for pixel (title,
 sign, save prompt, config, memory card). Not checked: the GL renderer, a device.
 
 *Thor colour variants.* The AYN Thor comes with three button variants: black buttons with white letters, white

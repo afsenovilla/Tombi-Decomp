@@ -46,6 +46,34 @@ static const Rule RULES_B[] = {
     {"directional button", "arrow keys"},
     {"buttons", "keys"},
     {"button", "key"},
+    /* the testing languages run as the English game (port_lang 0) with their text patch (docs/PORT.md "Testing
+       languages"): their words never occur in English, so their rules follow.  Polish: przycisk (m) -> klawisz (m),
+       the cross pad (krzyżak) -> the arrows (strzałka, f) */
+    {"~@ na krzyżaku ", "@|"},
+    {"~@ na krzyżaku,", "@,|"},
+    {"@ na krzyżaku", "@"},
+    {"przeciwny kierunek na krzyżaku", "przeciwną strzałkę"},
+    {"na krzyżaku kierunek, w który", "strzałkę w stronę,|w którą"},
+    {"razem z krzyżakiem", "razem ze strzałką"},
+    {"przycisk # i krzyżak", "klawisz #|i strzałki"},
+    {"jednocześnie krzyżak", "jednocześnie strzałkę"},
+    {"przyciskiem", "klawiszem"},
+    {"przycisków", "klawiszy"},
+    {"przyciski", "klawisze"},
+    {"przycisku", "klawisza"},
+    {"przycisk", "klawisz"},
+    /* Armenian: կոճակ (button) -> ստեղն (key), the cross button (խաչաձև կոճակ) -> the arrow (սլաք) */
+    {"~@ խաչաձև կոճակի վրա ", "@|"},
+    {"~@ խաչաձև կոճակի վրա,", "@,|"},
+    {"@ խաչաձև կոճակի վրա", "@"},
+    {"խաչաձև կոճակի հակառակ ուղղությունը", "հակառակ սլաքը"},
+    {"խաչաձև կոճակի վրա սեղմած պահելով ուզածդ ուղղությունը", "սեղմած պահելով|ուզածդ ուղղության սլաքը"},
+    {"~խաչաձև կոճակը", "|սլաքը"},
+    {"խաչաձև կոճակը", "սլաքը"},
+    {"կոճակն ու", "ստեղնը և"},
+    {"կոճակը", "ստեղնը"},
+    {"կոճակի", "ստեղնի"},
+    {"կոճակ", "ստեղն"},
     {0, 0}};
 static const Rule RULES_S[] = {
     {"~@ en el botón de dirección ", "@|"},
@@ -230,16 +258,29 @@ static int key_of(unsigned c) {
     return -1;
 }
 static int is_sep(unsigned c) { return c == ' ' || c == NL; }
+/* Latin-1, the Polish letters of Latin Extended-A (capital first in a pair, but Ł Ń Ź Ż: 0x141 0x143 0x179 0x17B are
+   capitals at odd codes) and Armenian (capitals 0x531..0x556, small + 0x30) */
+static int ext_upper(unsigned c) {
+    if (c >= 0x100 && c <= 0x137) return !(c & 1);
+    if ((c >= 0x139 && c <= 0x148) || (c >= 0x179 && c <= 0x17E)) return c & 1;
+    if (c >= 0x14A && c <= 0x177) return !(c & 1);
+    return 0;
+}
 static unsigned fold(unsigned c) {
     if ((c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xDE && c != 0xD7)) return c + 32;
+    if (ext_upper(c)) return c + 1;
+    if (c >= 0x531 && c <= 0x556) return c + 0x30;
     return c;
 }
 static int is_upper(unsigned c) { return fold(c) != c; }
 static int is_letter(unsigned c) {
-    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xFF && c != 0xD7 && c != 0xF7);
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xFF && c != 0xD7 && c != 0xF7)
+           || (c >= 0x100 && c <= 0x17F) || (c >= 0x531 && c <= 0x556) || (c >= 0x561 && c <= 0x587);
 }
 static unsigned upper(unsigned c) {
     if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xFE && c != 0xF7)) return c - 32;
+    if (c >= 0x101 && c <= 0x17E && ext_upper(c - 1)) return c - 1;
+    if (c >= 0x561 && c <= 0x586) return c - 0x30;
     return c;
 }
 

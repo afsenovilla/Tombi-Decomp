@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Writes port2/runtime/kb_charmap.inc: the dialogue font's glyph hashes -> character, for runtime/kb_text.c (the message
 texts said for the keyboard: "the X button" -> "the X key").  Hashes only, from tools/wfm_charmap.json (PAL),
-tools/wfm_charmap_usa.json (USA) and the glyphs the improved Spanish translation adds (EXTRA, found in its rebuilt files).
+tools/wfm_charmap_usa.json (USA), the glyphs the improved Spanish translation adds (EXTRA, found in its rebuilt files) and
+the testing languages' letters (tools/kb_charmap_testlangs.json, made by tools/kb_charmap_learn.py).
 
   python3 tools/kb_charmap_gen.py
 """
@@ -17,6 +18,8 @@ def main():
         for k, v in json.load(open(os.path.join(ROOT, "tools", name), encoding="utf-8")).items():
             table.setdefault(k, v)
     table.update(EXTRA)
+    for k, v in json.load(open(os.path.join(ROOT, "tools", "kb_charmap_testlangs.json"), encoding="utf-8")).items():
+        table.setdefault(k, v)
     rows = []
     for k, v in sorted(table.items()):
         h, w, sha = k.split(":")
