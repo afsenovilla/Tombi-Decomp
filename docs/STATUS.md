@@ -459,6 +459,12 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
+v0.9.9 (2026-12-13, built from master 6451110; see notes/releases/0.9.9.md): keyboard keys on screen (13 px keys,
+wide named keys, "key" texts in English / Spanish, Start = Enter), memory card "save" wording, internal resolution
+6x / 8x, Steam HD movies / subtitles / overlay / the port's own achievement pop-up, translated Steam patcher.
+Windows exe and Android APK runs of 6451110 green before the release; no Tombi-Tools; 3DS zip still 0.9.5's build
+(`n3ds_run` 47561941365). Website rebuilt and published (version 0.9.9, "Before and after" keyboard keys section).
+
 v0.9.8 (2026-12-10, built from master 98e91cc; see notes/releases/0.9.8.md): remastered music from Steam's ost.pak
 (LRG's own Original/Remastered switch from Steam, launcher quick option on PC), Steam forum fixes of original-game
 errors (EN "You're heading", IT/FR pop-ups, Wobbly Wharf barrel, Rev 0 Portuguese mansion text), patcher saves in
