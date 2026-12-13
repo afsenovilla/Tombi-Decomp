@@ -690,9 +690,10 @@ static int draw(int ps, int src, int style) {   /* returns 1 + the port CLUT row
                       *nt_sh[] = { "L", "R", "ZL", "ZR" };
     static const char *letters = "ABXY";
     static const int xb_col[4] = { P_XGREEN, P_XRED, P_XBLUE, P_XYELLOW };   /* port CLUT */
-    if (style == PROMPT_KEYBOARD) {   /* the key of PS button ps, whatever the controller mapping (rows 2..13) */
+    if (style == PROMPT_KEYBOARD) {   /* the key of PS button ps, whatever the controller mapping: the cell's whole
+                                         width, 14 rows (1..14; 2..15 once lowered), two taller than the discs */
         memset(img, 0, sizeof img);
-        return keycap(&img[0][0], GW, GW, GH, 0, 2, 12, 12, port_prompt_key[ps & 3]);
+        return keycap(&img[0][0], GW, GW, GH, 0, 1, 12, 14, port_prompt_key[ps & 3]);
     }
     draw_disc();
     if (src == SRC_NONE) return 0;
@@ -879,17 +880,16 @@ static int mi_draw(int i, int w, int h) {
         x1 = w - 1;
         y1 = h - 1;
     }
-    if (st == PROMPT_KEYBOARD) {   /* the key cap, square, in the original's bounding box (1 px lower with room) */
-        int bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-        int d = bw < bh ? bw : bh;
-        if (d < 11) d = w < h ? (w < 12 ? w : 12) : (h < 12 ? h : 12);
-        int bx = (x0 + x1 + 1) / 2 - d / 2, by = (y0 + y1 + 1) / 2 - d / 2 + (y1 < h - 1 && h > 12);
+    if (st == PROMPT_KEYBOARD) {   /* the key cap as big as the slot allows (16 x 16; a narrower slot: 14 rows at most),
+                                      round the original's middle */
+        int bw = w < 16 ? w : 16, bh = bw < 16 ? (h < 14 ? h : 14) : (h < 16 ? h : 16);
+        int bx = (x0 + x1 + 1) / 2 - bw / 2, by = (y0 + y1 + 1) / 2 - bh / 2 + (y1 < h - 1 && h > 12);
         if (bx < 0) bx = 0;
         if (by < 0) by = 0;
-        if (bx + d > w) bx = w - d;
-        if (by + d > h) by = h - d;
+        if (bx + bw > w) bx = w - bw;
+        if (by + bh > h) by = h - bh;
         memset(mimg, 0, sizeof mimg);
-        return keycap(&mimg[0][0], MW, w, h, bx, by, d, d, port_prompt_key[ps]);
+        return keycap(&mimg[0][0], MW, w, h, bx, by, bw, bh, port_prompt_key[ps]);
     }
     if (st == PROMPT_PS && src < 4) {      /* the game's own icon of that button, from the same row (same size, CLUT) */
         for (int j = 0; j < NMI; j++)
