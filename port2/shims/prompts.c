@@ -1047,6 +1047,30 @@ int port_title_key(const short *cur, const void *font, unsigned short *x, int y,
     /* "[START]" or "(START)": the brackets and the word, in the font's codes (latin-1 - 32; - 33 on the USA disc) */
     static const short start[5] = { 'S' - TITLE_OFF, 'T' - TITLE_OFF, 'A' - TITLE_OFF, 'R' - TITLE_OFF, 'T' - TITLE_OFF };
     if (port_prompt_style != PROMPT_KEYBOARD || font != (const void *)TITLE_FONT) return 0;
+#if PORT_VERSION_USA
+    /* the USA title's X icon (code 108, a 16 x 16 glyph) holds the button in only 12 x 12: the key drawn here 2 px
+       bigger than the 11 x 11 that fits there, 13 x 13, in the middle of the glyph's box, level with the wide key (the
+       user, 2026-12-13: "a couple of pixels bigger", not three) */
+    if (cur[0] == 108) {
+        memset(tkimg, 0, sizeof tkimg);
+        keycap(&tkimg[0][0], TKW, TKW, TKH, 0, 0, 13, 13, port_prompt_key[0]);
+        const u16 *row = port_prompt_clut + ROW_NINTENDO * 16;
+        for (int yy = 0; yy < 13; yy++)
+            for (int xx = 0; xx < 13;) {
+                int c = tkimg[yy][xx] & 15, e = xx + 1;
+                while (e < 13 && (tkimg[yy][e] & 15) == c) e++;
+                if (c && row[c]) {
+                    u16 v = row[c];
+                    title_tile(pri, *x + 1 + xx, y + 2 + yy, e - xx,
+                               (unsigned)(v & 31) << 3 | (unsigned)(v >> 5 & 31) << 11 | (unsigned)(v >> 10 & 31) << 19);
+                }
+                xx = e;
+            }
+        *x = (unsigned short)(*x + (unsigned char)TITLE_FONT[108 * 5 + 2]);
+        if (pal && *pal) *pal += 1;
+        return 1;
+    }
+#endif
     const int close = cur[0] == '[' - TITLE_OFF ? ']' - TITLE_OFF : cur[0] == '(' - TITLE_OFF ? ')' - TITLE_OFF : -1;
     if (close < 0 || memcmp(cur + 1, start, sizeof start) || cur[6] != close) return 0;
     const int n = 7;
