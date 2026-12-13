@@ -818,11 +818,13 @@ int port_kb_wide_n(int k) {
     int bw = wk_bw(k, &sym, name);
     return bw ? (bw + 1 + GW - 1) / GW : 0;
 }
-/* piece j's advance: 12, the last one up to the key's end + 1 px (as the square key's glyph) */
+/* piece j's advance: 12, the last one up to the key's end + 1 px (as the square key's glyph); an arrow's square key
+   (k 5..8, not a wide one) is one piece of 12 */
 int port_kb_wide_adv(int k, int j) {
     int sym;
     char name[16];
     int bw = wk_bw(k, &sym, name), n = bw ? (bw + 1 + GW - 1) / GW : 0;
+    if (!bw && k >= 5 && k <= 8 && j == 0 && port_prompt_style == PROMPT_KEYBOARD) return GW;
     if (j < 0 || j >= n) return 0;
     return j < n - 1 ? GW : bw + 1 - (n - 1) * GW;
 }
@@ -835,9 +837,12 @@ const u16 *port_kb_piece(int id, int slot, int *adv) {
     int sym;
     char name[16];
     const int bw = wk_bw(k, &sym, name);
-    if (!bw || j >= (bw + 1 + GW - 1) / GW) return 0;
+    int row;
     memset(wkimg, 0, sizeof wkimg);
-    int row = wide_key(&wkimg[0][0], WK_W, WK_W, GH, 0, 3, bw, 11, sym, name, WK_GAP);   /* (rows 3..13, as the square
+    if (!bw && k >= 5 && k <= 8 && j == 0 && port_prompt_style == PROMPT_KEYBOARD)   /* an arrow key: square */
+        row = keycap(&wkimg[0][0], WK_W, WK_W, GH, 0, 3, 11, 11, port_prompt_key[k]);
+    else if (!bw || j >= (bw + 1 + GW - 1) / GW) return 0;
+    else row = wide_key(&wkimg[0][0], WK_W, WK_W, GH, 0, 3, bw, 11, sym, name, WK_GAP);   /* (rows 3..13, as the square
                                                                                            keys after lower1) */
     for (int y = 0; y < GH; y++) for (int w = 0; w < GW / 4; w++) {
         u16 v = 0;
@@ -1194,24 +1199,8 @@ const u16 *port_prompt_glyph(const u16 *src, int w, int h, int slot) {
             slot_port_clut[slot] = (unsigned char)clut_row;
         return out;
     }
-    /* the message arrows (up, down x 2, left, right; PAL 12 px, USA 10 px wide): with the keyboard style, the keys
-       that give them */
-    if (port_prompt_style == PROMPT_KEYBOARD) {
-        static const u32 arrow_hash[2][5] = { { 0x3b3bfc59u, 0x557e6ed8u, 0x80146759u, 0x4e8f7b41u, 0x5e5509c1u },
-                                              { 0x4c4082d9u, 0u, 0x8187e4a7u, 0x3c2ee75eu, 0xb4a0faecu } };
-        static const int arrow_key[5] = { 5, 6, 6, 7, 8 };   /* port_prompt_key: up, down, down, left, right */
-        const int adv = ((const u16 *)src)[-2], n = (adv * GH + 1) / 2;
-        u32 h2 = 2166136261u;
-        for (int i = 0; i < n && i < GW * GH / 2; i++) h2 = (h2 ^ pix_bytes[i]) * 16777619u;
-        for (int v = 0; v < 2; v++) for (int a = 0; a < 5; a++) if (arrow_hash[v][a] && h2 == arrow_hash[v][a]) {
-            memset(img, 0, sizeof img);
-            int clut_row = keycap(&img[0][0], GW, GW, GH, 0, 2, 11, 11, port_prompt_key[arrow_key[a]]);
-            lower1();
-            pack();
-            if (slot >= 0 && slot < NSLOTS) slot_port_clut[slot] = (unsigned char)clut_row;
-            return out;
-        }
-    }
+    /* (the message arrows that mean a direction are written as the arrow keys by runtime/kb_text.c, port_kb_piece:
+       the same glyph also points at a button, "Yes→✕", and stays an arrow there) */
     return src;
 }
 

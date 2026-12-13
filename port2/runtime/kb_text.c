@@ -272,10 +272,16 @@ static int rewrite(const unsigned char *p, const unsigned char *bank, unsigned n
             for (int k = 0; k < op->n; k++) w[o++] = (unsigned short)rd16(p + 2 * (op->at + k));
         } else if (c == NL) {
             w[o++] = 0xFFFD;
-        } else if (key_of(c) >= 0 && port_kb_wide_n(key_of(c)) > 0) {   /* a key with a name: its pieces */
+        } else if (key_of(c) >= 0 && port_kb_wide_n(key_of(c)) > 0
+                   && !(is_arrow(c) && i + 1 < m && is_face(out_text[i + 1]))) {   /* a key with a name: its pieces */
             int k = key_of(c), np = port_kb_wide_n(k);
             if (o + np + 4 >= MAX_WORDS) return -1;
             for (int j = 0; j < np; j++) w[o++] = (unsigned short)(0x8000 | (0xF80 + k * 8 + j));
+            changed = 1;
+        } else if (is_arrow(c) && !(i + 1 < m && is_face(out_text[i + 1]))) {
+            /* an arrow that means a direction: its arrow key (one piece); one right before a button glyph points at it
+               ("Yes→✕") and stays the arrow */
+            w[o++] = (unsigned short)(0x8000 | (0xF80 + key_of(c) * 8));
             changed = 1;
         } else {
             unsigned g = 0, best = ng;
@@ -331,7 +337,7 @@ int port_kb_text(int words) {
     const unsigned char *p = (const unsigned char *)(uintptr_t)(unsigned)words;
     int wide = 0;
     for (int k = 0; k < 9; k++) wide |= port_kb_wide_n(k) > 0;
-    if (!rules || (rules == RULES_NONE && !wide) || !bank || memcmp(bank, "WFM3", 4) || !bank_chars(bank)) return words;
+    if (!rules || !bank || memcmp(bank, "WFM3", 4) || !bank_chars(bank)) return words;
     unsigned ng = rd16(bank + 14);
     /* the words -> text */
     int n = 0, nops = 0, nw = 0;
@@ -355,6 +361,8 @@ int port_kb_text(int words) {
         nw += len;
     }
     if (nw >= MAX_WORDS) return words;
+    for (int i = 0; i < n && !wide; i++) wide |= is_arrow(text[i]);   /* (an arrow: written as its key) */
+    if (rules == RULES_NONE && !wide) return words;
     unsigned term = rd16(p + 2 * nw);
     for (int pass = 0; pass < 2; pass++) {
         int r = rewrite(p, bank, ng, n, nops, fh, fc, term, rules, pass, wide);
