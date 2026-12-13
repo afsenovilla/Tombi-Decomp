@@ -793,30 +793,47 @@ static int wide_name(int code, int *sym, char name[16]) {
     *sym = -1;
     name[0] = 0;
     if (code < 0x100) return 0;
-    const int sc = code - 0x100, es = port_lang == 5;
+    const int sc = code - 0x100;
     const char *n = 0;
     if (sc == 40 || sc == 88) {
         static const char *enter[9] = { "ENTER", "ENTR\xC9" "E", "ENTER", "INVIO", "ENTER", "INTRO", "ENTER", "ENTER",
                                         "ENTER" };
         *sym = KS_ENTER;
         n = enter[port_lang >= 0 && port_lang < 9 ? port_lang : 0];
-    } else if (sc == 44) n = es ? "ESPACIO" : "SPACE";
-    else if (sc == 225 || sc == 229) *sym = KS_SHIFT, n = es ? "MAYUS" : "SHIFT";
-    else if (sc == 43) *sym = KS_TAB, n = "TAB";
+    } else if (sc == 43) *sym = KS_TAB, n = "TAB";
     else if (sc >= 58 && sc <= 69) {
         name[0] = 'F';
         if (sc >= 67) name[1] = '1', name[2] = (char)('0' + sc - 67), name[3] = 0;
         else name[1] = (char)('1' + sc - 58), name[2] = 0;
         return 1;
     } else {
-        static const struct { unsigned char sc; const char *en, *es; } names[] = {
-            { 41, "ESC", "ESC" }, { 73, "INS", "INS" }, { 74, "HOME", "INICIO" },
-            { 75, "PG UP", "RE PAG" }, { 76, "DEL", "SUPR" }, { 77, "END", "FIN" }, { 78, "PG DN", "AV PAG" },
-            { 224, "CTRL", "CTRL" }, { 228, "CTRL", "CTRL" }, { 226, "ALT", "ALT" }, { 230, "ALT GR", "ALT GR" },
-            { 227, "WIN", "WIN" }, { 231, "WIN", "WIN" }, { 101, "MENU", "MENU" },
+        /* the names the keyboards of each language print (the user, 2026-12-13: every language; no accents,
+           "international keyboard", but French ENTR\xC9E); a column per language, "BFGIHSPWD" */
+        static const struct { unsigned char sc; const char *n[9]; } names[] = {
+            { 44, { "SPACE", "ESPACE", "LEERTASTE", "SPAZIO", "SPATIE", "ESPACIO", "ESPA\xC7O", "MELLANSLAG", "MELLEMRUM" } },
+            { 225, { "SHIFT", "MAJ", "UMSCHALT", "MAIUSC", "SHIFT", "MAYUS", "SHIFT", "SHIFT", "SHIFT" } },
+            { 229, { "SHIFT", "MAJ", "UMSCHALT", "MAIUSC", "SHIFT", "MAYUS", "SHIFT", "SHIFT", "SHIFT" } },
+            { 41, { "ESC", "ESC", "ESC", "ESC", "ESC", "ESC", "ESC", "ESC", "ESC" } },
+            { 73, { "INS", "INSER", "EINFG", "INS", "INS", "INS", "INS", "INS", "INS" } },
+            { 74, { "HOME", "ORIGINE", "POS1", "HOME", "HOME", "INICIO", "HOME", "HOME", "HOME" } },
+            { 75, { "PG UP", "PG UP", "BILD AUF", "PG UP", "PG UP", "RE PAG", "PG UP", "PG UP", "PG UP" } },
+            { 76, { "DEL", "SUPPR", "ENTF", "CANC", "DEL", "SUPR", "DEL", "DEL", "DEL" } },
+            { 77, { "END", "FIN", "ENDE", "FINE", "END", "FIN", "END", "END", "END" } },
+            { 78, { "PG DN", "PG DN", "BILD AB", "PG DN", "PG DN", "AV PAG", "PG DN", "PG DN", "PG DN" } },
+            { 224, { "CTRL", "CTRL", "STRG", "CTRL", "CTRL", "CTRL", "CTRL", "CTRL", "CTRL" } },
+            { 228, { "CTRL", "CTRL", "STRG", "CTRL", "CTRL", "CTRL", "CTRL", "CTRL", "CTRL" } },
+            { 226, { "ALT", "ALT", "ALT", "ALT", "ALT", "ALT", "ALT", "ALT", "ALT" } },
+            { 230, { "ALT GR", "ALT GR", "ALT GR", "ALT GR", "ALT GR", "ALT GR", "ALT GR", "ALT GR", "ALT GR" } },
+            { 227, { "WIN", "WIN", "WIN", "WIN", "WIN", "WIN", "WIN", "WIN", "WIN" } },
+            { 231, { "WIN", "WIN", "WIN", "WIN", "WIN", "WIN", "WIN", "WIN", "WIN" } },
+            { 101, { "MENU", "MENU", "MENU", "MENU", "MENU", "MENU", "MENU", "MENU", "MENU" } },
         };
+        const int l = port_lang >= 0 && port_lang < 9 ? port_lang : 0;
         for (unsigned i = 0; i < sizeof names / sizeof names[0]; i++)
-            if (names[i].sc == sc) n = es ? names[i].es : names[i].en;
+            if (names[i].sc == sc) {
+                n = names[i].n[l];
+                if (sc == 225 || sc == 229) *sym = KS_SHIFT;
+            }
     }
     if (!n) return 0;
     strncpy(name, n, 15);
@@ -1000,9 +1017,29 @@ static const TitleWord TW_S[] = {
     /* the improved translation draws its accented letters with codes of its own: \x93 (code 115) the title's O acute,
        \xB3 (+ 136) the options' o acute */
     { "EL BOT\x93N", "LA TECLA" }, { "Bot\xB3n", "Tecla" },
+    { "o  BOT\x93N", "o LA TECLA" }, { "BOT\x93N", "TECLA" },   /* (the disc's own title: "PULSA [START] o  BOT\x93N") */
     { "EL BOT\xD3N", "LA TECLA" }, { "EL BOT\xF3N", "LA TECLA" }, { "EL BOTON", "LA TECLA" },
     { "BOT\xD3N", "TECLA" }, { "BOT\xF3N", "TECLA" }, { "BOTON", "TECLA" },
     { "Bot\xF3n", "Tecla" }, { "bot\xF3n", "tecla" }, { 0, 0 } };
+/* (Portuguese: the title font's A tilde is code 99, \x83; the options' a tilde \xA3 (+ 136)) */
+/* the other languages (the user, 2026-12-13): French, German, Italian, Dutch and Danish already say key (touche,
+   Taste, tasto, toets, tast) except where the disc left English or another word: the Italian title's "BUTTON", the
+   Danish options' "Button:"; Portuguese botao -> tecla (feminine: o -> a), Swedish knapp -> tangent */
+static const TitleWord TW_I[] = { { "BUTTON", "TASTO" }, { 0, 0 } };
+static const TitleWord TW_P[] = { { "o BOT\x83O", "a TECLA" }, { "BOT\x83O", "TECLA" }, { "Bot\xA3o", "Tecla" }, { "Bot\xE3o", "Tecla" }, { 0, 0 } };
+static const TitleWord TW_W[] = { { "KNAPPEN", "TANGENTEN" }, { "Knappen", "Tangenten" }, { 0, 0 } };
+static const TitleWord TW_D[] = { { "Button", "Tast" }, { 0, 0 } };
+static const TitleWord *title_words(void) {
+    switch (port_lang) {
+    case 0: return TW_B;
+    case 3: return TW_I;
+    case 5: return TW_S;
+    case 6: return TW_P;
+    case 7: return TW_W;
+    case 8: return TW_D;
+    }
+    return 0;
+}
 /* the memory card screen's footer ("{x}Button:Select  {o}Button:Cancel", memCardDrawString, port/fixes.txt): the same
    words in its codes (latin-1 - 32 below 0x80, 0xC0..0xFF -> 0x60..0x9F; 0xFFFF ends).  The USA disc draws it with
    subScreenDrawString in a font of its own: latin-1 + 74 (A..F also at + 35, which its strings use: "B" is 101), space
@@ -1030,7 +1067,12 @@ unsigned short *port_mc_text(unsigned short *s) {
                                           { "New block", "New save" }, { "Is this block okay", "Is this save okay" },
                                           { 0, 0 } };
     const TitleWord *fix = port_lang == 0 ? MC_FIX_B : 0;
-    const TitleWord *tw = port_prompt_style != PROMPT_KEYBOARD ? 0 : port_lang == 0 ? MC_B : port_lang == 5 ? MC_S : 0;
+    static const TitleWord MC_H[] = { { "Knop", "Toets" }, { 0, 0 } };
+    static const TitleWord MC_P[] = { { "Bot\xA3o", "Tecla" }, { "Bot\xE3o", "Tecla" }, { 0, 0 } };
+    static const TitleWord MC_W[] = { { "Knapp", "Tangent" }, { 0, 0 } };
+    static const TitleWord MC_D[] = { { "Knap", "Tast" }, { 0, 0 } };
+    static const TitleWord *const MC_LANG[9] = { MC_B, 0, 0, 0, MC_H, MC_S, MC_P, MC_W, MC_D };
+    const TitleWord *tw = port_prompt_style != PROMPT_KEYBOARD || port_lang < 0 || port_lang > 8 ? 0 : MC_LANG[port_lang];
     if ((!tw && !fix) || !s) return s;
     unsigned short *o = out[k];
     const TitleWord *tw_hit = 0;
@@ -1077,7 +1119,7 @@ const short *port_title_text(const short *s, unsigned char **pal, unsigned short
     static short out[4][96];
     static unsigned char out_pal[4][96];
     static int k;
-    const TitleWord *tw = port_lang == 0 ? TW_B : port_lang == 5 ? TW_S : 0;
+    const TitleWord *tw = title_words();
     if (port_prompt_style != PROMPT_KEYBOARD || !tw || !s) return s;
     const unsigned char *f = font;
     short *o = out[k];
@@ -1086,7 +1128,7 @@ const short *port_title_text(const short *s, unsigned char **pal, unsigned short
     int n = 0, i = 0, changed = 0, dw = 0;
     while (s[i] != -1) {
         int hit = -1, off = 0;
-        if (s[i] >= 0 && (i == 0 || s[i - 1] == 0 || s[i - 1] < 0)) {   /* a word's start */
+        if (s[i] >= 0 && (i == 0 || s[i - 1] <= 0 || s[i - 1] == 176)) {   /* a word's start (also right after the X icon: Swedish "\xD7KNAPPEN") */
             /* the title font's codes are latin-1 - 32; the options' footer words use a second alphabet, + 136 (USA:
                its own font, + 42) */
             static const int offs[2] = { -TITLE_OFF, PORT_VERSION_USA ? 42 : 136 };
@@ -1179,8 +1221,16 @@ int port_title_key(const short *cur, const void *font, unsigned short *x, int y,
     }
 #endif
     const int close = cur[0] == '[' - TITLE_OFF ? ']' - TITLE_OFF : cur[0] == '(' - TITLE_OFF ? ')' - TITLE_OFF : -1;
-    if (close < 0 || memcmp(cur + 1, start, sizeof start) || cur[6] != close) return 0;
-    const int n = 7;
+    if (close < 0) return 0;
+    int n = 0;
+    if (!memcmp(cur + 1, start, sizeof start) && cur[6] == close) n = 7;
+    else {   /* the Portuguese title's "[INICIO]" (I acute) */
+        static const char inicio[] = "IN\x8D" "CIO";   /* (the title font's I acute: code 109) */
+        int j = 0;
+        while (inicio[j] && cur[1 + j] == (unsigned char)inicio[j] - TITLE_OFF) j++;
+        if (!inicio[j] && cur[1 + j] == close) n = j + 2;
+    }
+    if (!n) return 0;
     int wsum = 0, drawn = 0;
     for (int k = 0; k < n; k++) {
         wsum += (unsigned char)TITLE_FONT[cur[k] * 5 + 2];

@@ -73,6 +73,83 @@ static const Rule RULES_S[] = {
     {"boton", "tecla"},
     {0, 0}};
 
+/* French, German, Italian, Dutch and Danish already call the buttons keys (touche, Taste, tasto, toets, tast): only
+   the directional button becomes the arrow keys.  Portuguese and Swedish say button (botao, knapp): key (tecla,
+   tangent).  Written from every dialogue of the European discs that shows a button or an arrow (the user,
+   2026-12-13) */
+static const Rule RULES_F[] = {
+    {"@ sur le pavé directionnel et", "@ et"},
+    {"~@ sur le pavé directionnel ", "@|"},
+    {"@ sur le pavé directionnel", "@"},
+    {"la touche directionnelle @", "la flèche @"},
+    {"la touche directionnelle", "une flèche"},
+    {"le pavé directionnel", "les flèches"},
+    {0, 0}};
+static const Rule RULES_G[] = {
+    {"Richtungstasten", "Pfeiltasten"},
+    {"Richtungs- taste", "Pfeil-|taste"},
+    {"Richtungstaste", "Pfeiltaste"},
+    {0, 0}};
+static const Rule RULES_I[] = {
+    {"~@ sul tasto direzionale ", "@|"},
+    {"@ sul tasto direzionale", "@"},
+    {"@ sui tasti direzionali", "@"},
+    {"del salto sul tasto direzionale", "del salto"},
+    {"e il tasto direzionale", "e una freccia"},
+    {"il tasto direzionale", "le frecce"},
+    {"tasto direzionale", "freccia"},
+    {"tasti direzionali", "frecce"},
+    {0, 0}};
+static const Rule RULES_H[] = {
+    {"@ op de richtingtoets en", "@ en"},
+    {"~@ op de richtingtoets ", "@|"},
+    {"@ op de richtingtoets", "@"},
+    {"ingedrukt op de richtingtoets", "ingedrukt"},
+    {"houdt op de richtingtoets", "houdt"},
+    {"@ richtingtoets", "@ pijltjestoets"},
+    {"en de richtingtoets", "en een pijltjestoets"},
+    {"richtingtoets", "pijltjestoets"},
+    {0, 0}};
+static const Rule RULES_P[] = {
+    {"~@ no Botão de direcção ", "@|"},
+    {"@ no Botão de direcção", "@"},
+    {"~@ nos Botões de direcção ", "@|"},
+    {"@ nos Botões de direcção", "@"},
+    {"primes no Botão de direcção na direcção", "primes a seta da direcção"},
+    {"primes no Botão de direcção a direcção", "primes a seta da direcção"},
+    {"o Botão de de Direcção @", "a seta @"},
+    {"o Botão de direcção @", "a seta @"},
+    {"e o Botão de direcção", "e uma seta"},
+    {"o Botão de direcção", "as setas"},
+    {"Botão de direcção", "seta"},
+    {"o botão # button", "a tecla #"},
+    {"o botão", "a tecla"},
+    {"do botão", "da tecla"},
+    {"no botão", "na tecla"},
+    {"os botões", "as teclas"},
+    {"botões", "teclas"},
+    {"botão", "tecla"},
+    {0, 0}};
+static const Rule RULES_W[] = {
+    {"och riktningsknappen", "och en piltangent"},
+    {"riktningsknappen", "piltangenterna"},
+    {"riktningsknapp", "piltangent"},
+    {"knappen", "tangenten"},
+    {"knapp", "tangent"},
+    {0, 0}};
+static const Rule RULES_D[] = {
+    {"@ på retningstasten og", "@ og"},
+    {"~@ på retningstasten ", "@|"},
+    {"@ på retningstasten", "@"},
+    {"nede på retningstasten", "nede"},
+    {"retning på retningstasten", "retning"},
+    {"og retningstasten", "og en piltast"},
+    {"retnings- tast nr. @", "pil-|tast @"},
+    {"retningstast nr. @", "piltast @"},
+    {"tast @", "piltast @"},
+    {"retningstasten", "piltasterne"},
+    {"retningstast", "piltast"},
+    {0, 0}};
 static const Rule RULES_NONE[] = {{0, 0}};
 
 static const Rule *rules_for_lang(void) {
@@ -81,8 +158,15 @@ static const Rule *rules_for_lang(void) {
 #else
     switch (port_lang) {
     case 0: return RULES_B;
+    case 1: return RULES_F;
+    case 2: return RULES_G;
+    case 3: return RULES_I;
+    case 4: return RULES_H;
     case 5: return RULES_S;
-    default: return RULES_NONE;   /* (no phrase rules yet: only the wide keys) */
+    case 6: return RULES_P;
+    case 7: return RULES_W;
+    case 8: return RULES_D;
+    default: return RULES_NONE;
     }
 #endif
 }

@@ -1339,7 +1339,20 @@ by `runtime/kb_text.c` into the dialogue as pieces (box width counted with their
 direction become arrow keys; an arrow right before a face glyph ("Yes→✕") stays the game's arrow. Texts: "button"
 becomes "key" (English, Spanish "tecla"; USA memory card / options / config footers too), the memory card's "block"
 becomes "save" (all versions, English). Caps Lock cannot be bound, Start is always Return (port and PC launcher).
-Other languages still say "button". Checked headless: PAL EN / ES and USA, i386 = wasm2c pixel for pixel (title,
+The other PAL languages (the user, 2026-12-13): key names per language in `wide_name` (French ESPACE, MAJ,
+INSER, ORIGINE, SUPPR, FIN, ENTRÉE; German LEERTASTE, UMSCHALT, EINFG, POS1, BILD AUF/AB, ENTF, ENDE, STRG; Italian
+SPAZIO, MAIUSC, CANC, FINE, INVIO; Dutch SPATIE; Portuguese ESPAÇO; Swedish MELLANSLAG; Danish MELLEMRUM; the rest
+as in English). French, German, Italian, Dutch and Danish already say "key" (touche, Taste, tasto, toets, tast): only
+the direction-pad phrases change ("@ sur le pavé directionnel" -> "@", "Richtungstaste" -> "Pfeiltaste", "tasto
+direzionale" -> "freccia", "richtingtoets" -> "pijltjestoets", "retningstast" -> "piltast"), plus the English
+leftovers (Italian title "BUTTON" -> "TASTO", Danish options "Button:" -> "Tast:") and the Dutch / Swedish / Danish
+memory card "Knop / Knapp / Knap". Portuguese "botão" -> "tecla" with the feminine article ("o botão" -> "a tecla",
+"o Botão de direcção" -> "as setas"; title "[INÍCIO] ou o BOTÃO" -> Enter key "ou a TECLA"; the title font's Ã is code
+99, Í 109, the options' ã + 136 = 0xA3), Swedish "knapp(en)" -> "tangent(en)", "riktningsknapp" -> "piltangent". A
+title word can start right after the X icon (Swedish "×KNAPPEN"). The disc's own Spanish title ("PULSA [START]
+o  BOTÓN", Ó = code 115) now reads "o LA TECLA" too (it stayed "BOTÓN" in 0.9.9; the improved translation was fine). The dialogue rules were checked on every dialogue
+with a glyph of each language (a harness over the disc's text, not committed) and in real runs (sign, title,
+options, memory card). Checked headless: PAL EN / ES and USA, i386 = wasm2c pixel for pixel (title,
 sign, save prompt, config, memory card). Not checked: the GL renderer, a device.
 
 *Thor colour variants.* The AYN Thor comes with three button variants: black buttons with white letters, white
