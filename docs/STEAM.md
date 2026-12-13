@@ -221,7 +221,7 @@ The Japanese start state, Shift held at that moment, `TombiPort/use_original`, `
 binary leave Limited Run's emulator running. `TombiPort/steam_hook.log` lists every file the exe opens (with
 `mode=log` it only logs: the way to read a new Limited Run build).
 
-**The patcher** (`tools/steam_patcher.py`, CI artifact `tomba-steam-patcher`, English only): finds the install
+**The patcher** (`tools/steam_patcher.py`, CI artifact `tomba-steam-patcher`; its window in the language Windows is in: English, Spanish, French, German, Italian, Portuguese, Dutch, Swedish, Danish or Japanese, texts in `tools/steam_patcher_text.py`, `TOMBA_PATCHER_LANG` to try one): finds the install
 (Steam registry + libraryfolders.vdf), copies the payload's `TombiPort/` (game binaries + SDL2.dll, the improved
 Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, 6 or 8, spanish, gfx, videos
 hd|subs|disc, fix_videos, prompts), then `version.dll` last. With HD movies and "Fix the English typo in the cutscene"

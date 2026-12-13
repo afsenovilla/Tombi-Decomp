@@ -1,0 +1,680 @@
+# -*- coding: utf-8 -*-
+"""The Steam patcher's texts in the other languages (tools/steam_patcher.py has the English ones, TEXT).
+
+The patcher shows the language Windows is in (the user, 2026-12-13): steam_patcher.ui_language() picks one of these
+by the user's interface language; a key missing here falls back to English.  Keys and {0} / {1} placeholders as in
+TEXT.  Names of Limited Run's things (its menu, its emulator, its HD movies), "Steam", "Steam Cloud" and folder names
+stay as they are.
+"""
+
+TEXTS = {
+    "es": {
+        "intro": "El botón Jugar de Steam sigue abriendo el menú de Limited Run. Al empezar la partida desde él, en "
+                 "lugar del emulador de Limited Run se abre el port nativo de Tombi, a pantalla completa, con las "
+                 "opciones de abajo, y sus logros llegan a Steam. El menú de idiomas de Limited Run muestra además el "
+                 "inglés, el neerlandés, el sueco y el danés del disco europeo. No se cambia ningún archivo del juego. "
+                 "Mantén pulsado Mayús al empezar la partida para jugar en el emulador de Limited Run; el juego "
+                 "japonés también se juega en él.",
+        "folder": "Carpeta del juego", "change": "Cambiar…", "patch": "Parchear", "repatch": "Volver a parchear",
+        "restore": "Restaurar el original",
+        "none": "No se ha encontrado Tomba! Special Edition en las bibliotecas de Steam. Elige su carpeta con "
+                "\"Cambiar…\".",
+        "notgame": "Esta carpeta no es la de Tomba! Special Edition (no tiene gamedef.xml ni Tomba.exe).",
+        "st.original": "Sin parchear: el juego se juega en el emulador de Limited Run.",
+        "st.patched": "Parcheado: las partidas que empiezas desde el menú de Limited Run se juegan en el port "
+                      "(versión del hook {0}).",
+        "st.legacy": "Una versión anterior de este parcheador sustituyó Tomba.exe. Vuelve a parchear o restaura el "
+                     "original para recuperarlo.",
+        "st.broken": "Parcheado, pero falta {0}. Vuelve a parchear.",
+        "st.foreign": "Hay un version.dll en la carpeta del juego que no es de este parcheador (¿otro mod?). "
+                      "Quítalo primero.",
+        "ok.patch": "Listo. Abre Tomba! desde Steam y elige el idioma en el menú de Limited Run como siempre.",
+        "ok.restore": "Restaurado: el juego vuelve a jugarse en el emulador de Limited Run.",
+        "err.busy": "No se puede escribir {0}: cierra el juego y vuelve a intentarlo.",
+        "err.perm": "No hay permiso para escribir en la carpeta del juego. Abre el parcheador como administrador.",
+        "err.payload": "Faltan archivos del parcheador ({0}). Vuelve a descargarlo.",
+        "err.other": "Error: {0}",
+        "pick": "Elige la carpeta de Tomba! (steamapps/common/Tomba!)",
+        "options": "Opciones",
+        "o.wide": "Panorámico (la forma de tu pantalla)",
+        "o.wide.tip": "La imagen ocupa la forma de tu pantalla (16:9, 16:10, ultrapanorámica…) en lugar del 4:3 de "
+                      "PlayStation con franjas negras a los lados: las salas se ven más anchas. Los trozos que faltan "
+                      "de las salas se sacan de tu copia del juego al parchear (la barra de progreso), así que no se "
+                      "descarga nada del juego.\nDesactivado: la imagen 4:3 original.",
+        "o.es": "Traducción al español mejorada",
+        "o.es.tip": "Se usa cuando eliges español en el menú de Limited Run: una traducción revisada de los textos "
+                    "del juego (tildes y eñes, nombres coherentes, diálogos corregidos).\nDesactivada: el texto en "
+                    "español original del juego.",
+        "o.gfx": "Gráficos redibujados",
+        "o.gfx.tip": "Los gráficos del propio juego que llevan palabras (NOW LOADING, LOAD / SAVE, TRY AGAIN…) "
+                     "redibujados en francés, alemán, italiano, neerlandés, español, portugués, sueco y danés; en "
+                     "inglés ya están.",
+        "o.videos": "Vídeos:",
+        "v.hd": "Vídeos HD de Limited Run",
+        "o.fixvid": "Corregir la errata inglesa del vídeo",
+        "o.fixvid.tip": "El vídeo HD en inglés del anciano de 100 años dice \"Kuma Pigs\" (en el juego son \"Koma "
+                        "Pigs\"). Al parchear se hace una copia corregida en TombiPort\\videos y se reproduce esa; el "
+                        "archivo de Limited Run no se toca.",
+        "v.subs": "Vídeos originales con subtítulos",
+        "v.disc": "Vídeos originales",
+        "o.videos.tip": "HD: los vídeos remasterizados de Limited Run, con sus subtítulos incrustados. Los que no "
+                        "remasterizaron se reproducen del disco con los subtítulos del port.\nOriginales con "
+                        "subtítulos: los vídeos del disco, el del anciano de 100 años con subtítulos en el idioma del "
+                        "juego y en la letra de Limited Run.\nOriginales: los vídeos del disco tal cual.",
+        "o.ach": "Mostrar los logros al desbloquearlos",
+        "o.ach.tip": "Steam solo dibuja su aviso de logro en la ventana de Limited Run, que está oculta mientras "
+                     "juegas en el port, así que no lo verías. Con esto activado, el port muestra uno propio: el "
+                     "nombre y el icono del logro que da Steam, en el idioma de Steam, con el sonido de Steam.\nLos "
+                     "logros se desbloquean en Steam igualmente; desactívalo si prefieres jugar sin avisos.",
+        "o.res": "Resolución interna:",
+        "o.res.tip": "La nitidez con que se dibuja el 3D. 1x es la resolución de la propia PlayStation; cada paso más "
+                     "lo dibuja más nítido y pide más a la tarjeta gráfica. 4x va bien con una pantalla 1080p; 8x, "
+                     "con una 4K.",
+        "o.prompts": "Iconos de botones en los textos:",
+        "o.prompts.tip": "Los botones que muestran los textos y tutoriales del juego (\"pulsa ✕\"…). Automático los "
+                         "cambia al mando o al teclado que hayas usado por última vez.",
+        "p.auto": "Automático (el último que hayas usado)", "p.keyboard": "Teclado (las teclas configuradas)",
+        "pregen": "Preparando archivos a partir del juego (el vídeo corregido, las imágenes panorámicas de las "
+                  "salas)…",
+        "pregen.n": "Preparando archivos a partir del juego: el vídeo corregido, las imágenes panorámicas de las "
+                    "salas ({0} de {1})…",
+        "pregen.fail": "{0} de {1} archivos no se han podido preparar ahora. Vuelve a parchear para intentarlo otra "
+                       "vez (las imágenes de las salas también se hacen la primera vez que entras en ellas).",
+        "o.note": "Tus partidas y estados guardados de Limited Run siguen siendo de Limited Run; el port guarda su "
+                  "propia tarjeta de memoria junto a ellos (Saved Games\\Limited Run Games\\Tomba\\TombiPort), así "
+                  "que Steam Cloud también la guarda.",
+        "lang.fr": "Francés", "lang.de": "Alemán", "lang.it": "Italiano", "lang.nl": "Neerlandés",
+        "lang.es": "Español", "lang.pt": "Portugués", "lang.se": "Sueco", "lang.dk": "Danés",
+    },
+    "fr": {
+        "intro": "Le bouton Jouer de Steam ouvre toujours le menu de Limited Run. Quand vous y lancez une partie, c'est "
+                 "le portage natif de Tombi qui démarre à la place de l'émulateur de Limited Run, en plein écran, avec "
+                 "les options ci-dessous, et ses succès arrivent dans Steam. Le menu des langues de Limited Run propose "
+                 "aussi l'anglais, le néerlandais, le suédois et le danois du disque européen. Aucun fichier du jeu "
+                 "n'est modifié. Maintenez Maj au lancement de la partie pour jouer dans l'émulateur de Limited Run ; "
+                 "le jeu japonais s'y joue aussi.",
+        "folder": "Dossier du jeu", "change": "Changer…", "patch": "Patcher", "repatch": "Patcher à nouveau",
+        "restore": "Rétablir l'original",
+        "none": "Tomba! Special Edition est introuvable dans les bibliothèques Steam. Choisissez son dossier avec "
+                "« Changer… ».",
+        "notgame": "Ce dossier n'est pas celui de Tomba! Special Edition (pas de gamedef.xml ni de Tomba.exe).",
+        "st.original": "Non patché : le jeu tourne dans l'émulateur de Limited Run.",
+        "st.patched": "Patché : les parties lancées depuis le menu de Limited Run tournent dans le portage (version "
+                      "du hook {0}).",
+        "st.legacy": "Une version précédente de ce patcheur avait remplacé Tomba.exe. Patchez à nouveau ou rétablissez "
+                     "l'original pour le remettre.",
+        "st.broken": "Patché, mais {0} est absent. Patchez à nouveau.",
+        "st.foreign": "Le dossier du jeu contient un version.dll qui n'est pas celui de ce patcheur (un autre mod ?). "
+                      "Retirez-le d'abord.",
+        "ok.patch": "Terminé. Lancez Tomba! depuis Steam et choisissez la langue dans le menu de Limited Run comme "
+                    "d'habitude.",
+        "ok.restore": "Rétabli : le jeu tourne de nouveau dans l'émulateur de Limited Run.",
+        "err.busy": "Impossible d'écrire {0} : fermez le jeu et réessayez.",
+        "err.perm": "Pas d'autorisation d'écrire dans le dossier du jeu. Lancez le patcheur en tant "
+                    "qu'administrateur.",
+        "err.payload": "Des fichiers du patcheur manquent ({0}). Téléchargez-le à nouveau.",
+        "err.other": "Erreur : {0}",
+        "pick": "Choisissez le dossier de Tomba! (steamapps/common/Tomba!)",
+        "options": "Options",
+        "o.wide": "Écran large (la forme de votre écran)",
+        "o.wide.tip": "L'image prend la forme de votre écran (16:9, 16:10, ultra-large…) au lieu du 4:3 de la "
+                      "PlayStation avec des bandes noires sur les côtés : les salles sont montrées plus larges. Les "
+                      "morceaux de salles en plus sont fabriqués à partir de votre copie du jeu pendant le patch (la "
+                      "barre de progression) : rien du jeu n'est téléchargé.\nDésactivé : l'image 4:3 d'origine.",
+        "o.es": "Traduction espagnole améliorée",
+        "o.es.tip": "Utilisée quand l'espagnol est choisi dans le menu de Limited Run : une traduction revue des "
+                    "textes du jeu (accents et ñ, noms cohérents, dialogues corrigés).\nDésactivée : le texte espagnol "
+                    "d'origine du jeu.",
+        "o.gfx": "Graphismes redessinés",
+        "o.gfx.tip": "Les graphismes du jeu qui contiennent des mots (NOW LOADING, LOAD / SAVE, TRY AGAIN…) redessinés "
+                     "en français, allemand, italien, néerlandais, espagnol, portugais, suédois et danois ; l'anglais "
+                     "les a déjà.",
+        "o.videos": "Vidéos :",
+        "v.hd": "Vidéos HD de Limited Run",
+        "o.fixvid": "Corriger la coquille anglaise de la cinématique",
+        "o.fixvid.tip": "La vidéo HD anglaise du vieil homme de 100 ans dit « Kuma Pigs » (« Koma Pigs » dans le jeu). "
+                        "Une copie corrigée est faite dans TombiPort\\videos pendant le patch et lue à sa place ; le "
+                        "fichier de Limited Run n'est pas modifié.",
+        "v.subs": "Vidéos d'origine sous-titrées",
+        "v.disc": "Vidéos d'origine",
+        "o.videos.tip": "HD : les vidéos remastérisées de Limited Run, sous-titres incrustés. Celles qu'ils n'ont pas "
+                        "remastérisées sont lues depuis le disque avec les sous-titres du portage.\nOrigine "
+                        "sous-titrées : les vidéos du disque, celle du vieil homme de 100 ans sous-titrée dans la "
+                        "langue du jeu avec la police de Limited Run.\nOrigine : les vidéos du disque telles quelles.",
+        "o.ach": "Afficher les succès quand vous les débloquez",
+        "o.ach.tip": "Steam n'affiche sa notification de succès que dans la fenêtre de Limited Run, cachée pendant "
+                     "que le portage tourne : vous ne la verriez pas. Avec cette option, le portage affiche la sienne : "
+                     "le nom et l'icône du succès donnés par Steam, dans la langue de Steam, avec le son de Steam.\n"
+                     "Les succès se débloquent dans Steam dans tous les cas ; désactivez-la si vous préférez jouer "
+                     "sans notifications.",
+        "o.res": "Résolution interne :",
+        "o.res.tip": "La netteté avec laquelle la 3D est dessinée. 1x est la résolution de la PlayStation ; chaque "
+                     "cran au-dessus la rend plus nette et demande plus à la carte graphique. 4x convient à un écran "
+                     "1080p, 8x à un écran 4K.",
+        "o.prompts": "Icônes des boutons dans les textes :",
+        "o.prompts.tip": "Les boutons montrés par les textes et tutoriels du jeu (« appuyez sur ✕ »…). Auto suit la "
+                         "manette ou le clavier utilisé en dernier.",
+        "p.auto": "Auto (le dernier utilisé)", "p.keyboard": "Clavier (les touches configurées)",
+        "pregen": "Préparation de fichiers à partir du jeu (la vidéo corrigée, les images écran large des salles)…",
+        "pregen.n": "Préparation de fichiers à partir du jeu : la vidéo corrigée, les images écran large des salles "
+                    "({0} sur {1})…",
+        "pregen.fail": "{0} fichiers sur {1} n'ont pas pu être préparés. Patchez à nouveau pour réessayer (les images "
+                       "des salles sont aussi faites à la première visite).",
+        "o.note": "Vos sauvegardes et états sauvegardés de Limited Run restent ceux de Limited Run ; le portage garde "
+                  "sa propre carte mémoire à côté (Saved Games\\Limited Run Games\\Tomba\\TombiPort), donc Steam "
+                  "Cloud la conserve aussi.",
+        "lang.fr": "Français", "lang.de": "Allemand", "lang.it": "Italien", "lang.nl": "Néerlandais",
+        "lang.es": "Espagnol", "lang.pt": "Portugais", "lang.se": "Suédois", "lang.dk": "Danois",
+    },
+    "de": {
+        "intro": "Steams Spielen-Knopf öffnet weiterhin das Menü von Limited Run. Startest du dort ein Spiel, läuft "
+                 "statt des Emulators von Limited Run der native Tombi-Port, im Vollbild, mit den Optionen unten, und "
+                 "seine Errungenschaften landen in Steam. Das Sprachmenü von Limited Run bietet außerdem Englisch, "
+                 "Niederländisch, Schwedisch und Dänisch der europäischen Disc an. Keine Spieldatei wird verändert. "
+                 "Halte beim Spielstart Umschalt gedrückt, um im Emulator von Limited Run zu spielen; das japanische "
+                 "Spiel läuft ebenfalls dort.",
+        "folder": "Spielordner", "change": "Ändern…", "patch": "Patchen", "repatch": "Erneut patchen",
+        "restore": "Original wiederherstellen",
+        "none": "Tomba! Special Edition wurde in den Steam-Bibliotheken nicht gefunden. Wähle den Ordner mit "
+                "„Ändern…“.",
+        "notgame": "Dieser Ordner ist nicht der von Tomba! Special Edition (kein gamedef.xml oder Tomba.exe).",
+        "st.original": "Nicht gepatcht: Das Spiel läuft im Emulator von Limited Run.",
+        "st.patched": "Gepatcht: Im Menü von Limited Run gestartete Spiele laufen im Port (Hook-Version {0}).",
+        "st.legacy": "Eine frühere Version dieses Patchers hat Tomba.exe ersetzt. Patche erneut oder stelle das "
+                     "Original wieder her.",
+        "st.broken": "Gepatcht, aber {0} fehlt. Patche erneut.",
+        "st.foreign": "Im Spielordner liegt eine version.dll, die nicht von diesem Patcher stammt (ein anderer Mod?). "
+                      "Entferne sie zuerst.",
+        "ok.patch": "Fertig. Starte Tomba! über Steam und wähle die Sprache wie gewohnt im Menü von Limited Run.",
+        "ok.restore": "Wiederhergestellt: Das Spiel läuft wieder im Emulator von Limited Run.",
+        "err.busy": "{0} kann nicht geschrieben werden: Schließe das Spiel und versuche es erneut.",
+        "err.perm": "Keine Schreibrechte im Spielordner. Starte den Patcher als Administrator.",
+        "err.payload": "Dateien des Patchers fehlen ({0}). Lade ihn erneut herunter.",
+        "err.other": "Fehler: {0}",
+        "pick": "Wähle den Ordner von Tomba! (steamapps/common/Tomba!)",
+        "options": "Optionen",
+        "o.wide": "Breitbild (die Form deines Bildschirms)",
+        "o.wide.tip": "Das Bild füllt die Form deines Bildschirms (16:9, 16:10, Ultrawide…) statt des 4:3 der "
+                      "PlayStation mit schwarzen Balken an den Seiten: Die Räume werden breiter gezeigt. Die "
+                      "zusätzlichen Raumteile werden beim Patchen aus deiner Kopie des Spiels erzeugt (der "
+                      "Fortschrittsbalken), es wird nichts vom Spiel heruntergeladen.\nAus: das originale 4:3-Bild.",
+        "o.es": "Verbesserte spanische Übersetzung",
+        "o.es.tip": "Wird genutzt, wenn im Menü von Limited Run Spanisch gewählt ist: eine überarbeitete Übersetzung "
+                    "der Spieltexte (Akzente und ñ, einheitliche Namen, korrigierte Dialoge).\nAus: der originale "
+                    "spanische Text des Spiels.",
+        "o.gfx": "Neu gezeichnete Grafiken",
+        "o.gfx.tip": "Die Grafiken des Spiels mit Wörtern (NOW LOADING, LOAD / SAVE, TRY AGAIN…) neu gezeichnet auf "
+                     "Französisch, Deutsch, Italienisch, Niederländisch, Spanisch, Portugiesisch, Schwedisch und "
+                     "Dänisch; Englisch hat sie bereits.",
+        "o.videos": "Filme:",
+        "v.hd": "HD-Filme von Limited Run",
+        "o.fixvid": "Englischen Tippfehler in der Zwischensequenz korrigieren",
+        "o.fixvid.tip": "Der englische HD-Film des 100 Jahre alten Mannes sagt „Kuma Pigs“ (im Spiel „Koma Pigs“). "
+                        "Beim Patchen wird in TombiPort\\videos eine korrigierte Kopie erstellt und stattdessen "
+                        "abgespielt; die Datei von Limited Run bleibt unverändert.",
+        "v.subs": "Originalfilme mit Untertiteln",
+        "v.disc": "Originalfilme",
+        "o.videos.tip": "HD: die remasterten Filme von Limited Run, Untertitel eingebrannt. Die nicht remasterten "
+                        "laufen von der Disc mit den Untertiteln des Ports.\nOriginal mit Untertiteln: die Filme der "
+                        "Disc, der des 100 Jahre alten Mannes mit Untertiteln in der Spielsprache in der Schrift von "
+                        "Limited Run.\nOriginal: die Filme der Disc, wie sie sind.",
+        "o.ach": "Errungenschaften beim Freischalten anzeigen",
+        "o.ach.tip": "Steam zeigt seine Errungenschafts-Meldung nur im Fenster von Limited Run, das versteckt ist, "
+                     "während der Port läuft: Du würdest sie nicht sehen. Mit dieser Option zeigt der Port eine "
+                     "eigene: Name und Symbol der Errungenschaft von Steam, in Steams Sprache, mit Steams Ton.\n"
+                     "Freigeschaltet werden sie in Steam so oder so; schalte das aus, wenn du lieber ohne Meldungen "
+                     "spielst.",
+        "o.res": "Interne Auflösung:",
+        "o.res.tip": "Wie scharf das 3D gezeichnet wird. 1x ist die Auflösung der PlayStation; jede Stufe höher "
+                     "zeichnet schärfer und fordert die Grafikkarte mehr. 4x passt zu einem 1080p-Bildschirm, 8x zu "
+                     "einem 4K-Bildschirm.",
+        "o.prompts": "Tastensymbole in den Texten:",
+        "o.prompts.tip": "Die Tasten, die die Texte und Tutorials des Spiels zeigen („drücke ✕“…). Auto folgt dem "
+                         "Controller oder der Tastatur, die du zuletzt benutzt hast.",
+        "p.auto": "Auto (zuletzt benutzt)", "p.keyboard": "Tastatur (die belegten Tasten)",
+        "pregen": "Dateien aus dem Spiel werden vorbereitet (der korrigierte Film, die Breitbildbilder der Räume)…",
+        "pregen.n": "Dateien aus dem Spiel werden vorbereitet: der korrigierte Film, die Breitbildbilder der Räume "
+                    "({0} von {1})…",
+        "pregen.fail": "{0} von {1} Dateien konnten jetzt nicht vorbereitet werden. Patche erneut, um es noch einmal "
+                       "zu versuchen (die Raumbilder entstehen auch beim ersten Betreten).",
+        "o.note": "Deine Spielstände und Savestates von Limited Run bleiben die von Limited Run; der Port hat seine "
+                  "eigene Memory Card daneben (Saved Games\\Limited Run Games\\Tomba\\TombiPort), also sichert Steam "
+                  "Cloud sie auch.",
+        "lang.fr": "Französisch", "lang.de": "Deutsch", "lang.it": "Italienisch", "lang.nl": "Niederländisch",
+        "lang.es": "Spanisch", "lang.pt": "Portugiesisch", "lang.se": "Schwedisch", "lang.dk": "Dänisch",
+    },
+    "it": {
+        "intro": "Il pulsante Gioca di Steam apre sempre il menu di Limited Run. Quando avvii la partita da lì, al "
+                 "posto dell'emulatore di Limited Run parte il port nativo di Tombi, a schermo intero, con le opzioni "
+                 "qui sotto, e i suoi obiettivi arrivano su Steam. Il menu delle lingue di Limited Run propone anche "
+                 "l'inglese, l'olandese, lo svedese e il danese del disco europeo. Nessun file del gioco viene "
+                 "modificato. Tieni premuto Maiusc all'avvio della partita per giocare nell'emulatore di Limited Run; "
+                 "anche il gioco giapponese si gioca lì.",
+        "folder": "Cartella del gioco", "change": "Cambia…", "patch": "Applica la patch",
+        "repatch": "Applica di nuovo", "restore": "Ripristina l'originale",
+        "none": "Tomba! Special Edition non è stato trovato nelle librerie di Steam. Scegli la sua cartella con "
+                "\"Cambia…\".",
+        "notgame": "Questa cartella non è quella di Tomba! Special Edition (manca gamedef.xml o Tomba.exe).",
+        "st.original": "Senza patch: il gioco gira nell'emulatore di Limited Run.",
+        "st.patched": "Patch applicata: le partite avviate dal menu di Limited Run girano nel port (versione dell'hook "
+                      "{0}).",
+        "st.legacy": "Una versione precedente di questo patcher ha sostituito Tomba.exe. Applica di nuovo la patch o "
+                     "ripristina l'originale.",
+        "st.broken": "Patch applicata, ma manca {0}. Applica di nuovo.",
+        "st.foreign": "Nella cartella del gioco c'è un version.dll che non è di questo patcher (un'altra mod?). "
+                      "Rimuovilo prima.",
+        "ok.patch": "Fatto. Avvia Tomba! da Steam e scegli la lingua nel menu di Limited Run come al solito.",
+        "ok.restore": "Ripristinato: il gioco torna a girare nell'emulatore di Limited Run.",
+        "err.busy": "Impossibile scrivere {0}: chiudi il gioco e riprova.",
+        "err.perm": "Nessun permesso di scrittura nella cartella del gioco. Avvia il patcher come amministratore.",
+        "err.payload": "Mancano file del patcher ({0}). Scaricalo di nuovo.",
+        "err.other": "Errore: {0}",
+        "pick": "Scegli la cartella di Tomba! (steamapps/common/Tomba!)",
+        "options": "Opzioni",
+        "o.wide": "Panoramico (la forma del tuo schermo)",
+        "o.wide.tip": "L'immagine riempie la forma del tuo schermo (16:9, 16:10, ultrawide…) invece del 4:3 della "
+                      "PlayStation con bande nere ai lati: le stanze si vedono più larghe. I pezzi in più delle "
+                      "stanze vengono creati dalla tua copia del gioco durante la patch (la barra di avanzamento), "
+                      "quindi non si scarica nulla del gioco.\nDisattivato: l'immagine 4:3 originale.",
+        "o.es": "Traduzione spagnola migliorata",
+        "o.es.tip": "Usata quando scegli lo spagnolo nel menu di Limited Run: una traduzione rivista dei testi del "
+                    "gioco (accenti e ñ, nomi coerenti, dialoghi corretti).\nDisattivata: il testo spagnolo "
+                    "originale del gioco.",
+        "o.gfx": "Grafica ridisegnata",
+        "o.gfx.tip": "La grafica del gioco che contiene parole (NOW LOADING, LOAD / SAVE, TRY AGAIN…) ridisegnata in "
+                     "francese, tedesco, italiano, olandese, spagnolo, portoghese, svedese e danese; l'inglese la ha "
+                     "già.",
+        "o.videos": "Filmati:",
+        "v.hd": "Filmati HD di Limited Run",
+        "o.fixvid": "Correggi il refuso inglese del filmato",
+        "o.fixvid.tip": "Il filmato HD inglese del vecchio di 100 anni dice \"Kuma Pigs\" (\"Koma Pigs\" nel gioco). "
+                        "Durante la patch si crea una copia corretta in TombiPort\\videos, riprodotta al suo posto; il "
+                        "file di Limited Run non viene modificato.",
+        "v.subs": "Filmati originali con sottotitoli",
+        "v.disc": "Filmati originali",
+        "o.videos.tip": "HD: i filmati rimasterizzati di Limited Run, con i sottotitoli impressi. Quelli non "
+                        "rimasterizzati partono dal disco con i sottotitoli del port.\nOriginali con sottotitoli: i "
+                        "filmati del disco, quello del vecchio di 100 anni sottotitolato nella lingua del gioco con il "
+                        "carattere di Limited Run.\nOriginali: i filmati del disco così come sono.",
+        "o.ach": "Mostra gli obiettivi quando li sblocchi",
+        "o.ach.tip": "Steam mostra la notifica degli obiettivi solo nella finestra di Limited Run, nascosta mentre "
+                     "gira il port: non la vedresti. Con questa opzione il port ne mostra una sua: nome e icona "
+                     "dell'obiettivo forniti da Steam, nella lingua di Steam, con il suono di Steam.\nGli obiettivi "
+                     "si sbloccano su Steam in ogni caso; disattivala se preferisci giocare senza notifiche.",
+        "o.res": "Risoluzione interna:",
+        "o.res.tip": "Quanto è nitido il 3D. 1x è la risoluzione della PlayStation; ogni passo in più lo rende più "
+                     "nitido e chiede di più alla scheda video. 4x va bene per uno schermo 1080p, 8x per uno 4K.",
+        "o.prompts": "Icone dei pulsanti nei testi:",
+        "o.prompts.tip": "I pulsanti mostrati dai testi e dai tutorial del gioco (\"premi ✕\"…). Auto segue il "
+                         "controller o la tastiera usati per ultimi.",
+        "p.auto": "Auto (l'ultimo usato)", "p.keyboard": "Tastiera (i tasti assegnati)",
+        "pregen": "Preparazione dei file dal gioco (il filmato corretto, le immagini panoramiche delle stanze)…",
+        "pregen.n": "Preparazione dei file dal gioco: il filmato corretto, le immagini panoramiche delle stanze ({0} "
+                    "di {1})…",
+        "pregen.fail": "{0} file su {1} non sono stati preparati. Applica di nuovo la patch per riprovare (le immagini "
+                       "delle stanze si creano anche la prima volta che ci entri).",
+        "o.note": "I tuoi salvataggi e stati salvati di Limited Run restano di Limited Run; il port tiene la sua "
+                  "memory card accanto a loro (Saved Games\\Limited Run Games\\Tomba\\TombiPort), così anche Steam "
+                  "Cloud la conserva.",
+        "lang.fr": "Francese", "lang.de": "Tedesco", "lang.it": "Italiano", "lang.nl": "Olandese",
+        "lang.es": "Spagnolo", "lang.pt": "Portoghese", "lang.se": "Svedese", "lang.dk": "Danese",
+    },
+    "pt": {
+        "intro": "O botão Jogar do Steam continua a abrir o menu da Limited Run. Quando começas o jogo a partir dele, "
+                 "em vez do emulador da Limited Run arranca o port nativo de Tombi, em ecrã inteiro, com as opções "
+                 "abaixo, e as suas conquistas chegam ao Steam. O menu de idiomas da Limited Run mostra também o "
+                 "inglês, o neerlandês, o sueco e o dinamarquês do disco europeu. Nenhum ficheiro do jogo é alterado. "
+                 "Mantém Shift premido ao começar o jogo para jogar no emulador da Limited Run; o jogo japonês "
+                 "também corre nele.",
+        "folder": "Pasta do jogo", "change": "Alterar…", "patch": "Aplicar patch", "repatch": "Aplicar de novo",
+        "restore": "Repor o original",
+        "none": "O Tomba! Special Edition não foi encontrado nas bibliotecas do Steam. Escolhe a pasta com "
+                "\"Alterar…\".",
+        "notgame": "Esta pasta não é a do Tomba! Special Edition (não tem gamedef.xml nem Tomba.exe).",
+        "st.original": "Sem patch: o jogo corre no emulador da Limited Run.",
+        "st.patched": "Com patch: os jogos começados no menu da Limited Run correm no port (versão do hook {0}).",
+        "st.legacy": "Uma versão anterior deste patcher substituiu o Tomba.exe. Aplica de novo ou repõe o original.",
+        "st.broken": "Com patch, mas falta {0}. Aplica de novo.",
+        "st.foreign": "Há um version.dll na pasta do jogo que não é deste patcher (outro mod?). Remove-o primeiro.",
+        "ok.patch": "Concluído. Abre o Tomba! no Steam e escolhe o idioma no menu da Limited Run como sempre.",
+        "ok.restore": "Reposto: o jogo volta a correr no emulador da Limited Run.",
+        "err.busy": "Não é possível escrever {0}: fecha o jogo e tenta de novo.",
+        "err.perm": "Sem permissão para escrever na pasta do jogo. Abre o patcher como administrador.",
+        "err.payload": "Faltam ficheiros do patcher ({0}). Transfere-o de novo.",
+        "err.other": "Erro: {0}",
+        "pick": "Escolhe a pasta do Tomba! (steamapps/common/Tomba!)",
+        "options": "Opções",
+        "o.wide": "Panorâmico (o formato do teu ecrã)",
+        "o.wide.tip": "A imagem ocupa o formato do teu ecrã (16:9, 16:10, ultrapanorâmico…) em vez do 4:3 da "
+                      "PlayStation com barras pretas nos lados: as salas aparecem mais largas. As partes extra das "
+                      "salas são feitas a partir da tua cópia do jogo ao aplicar o patch (a barra de progresso), por "
+                      "isso nada do jogo é transferido.\nDesligado: a imagem 4:3 original.",
+        "o.es": "Tradução espanhola melhorada",
+        "o.es.tip": "Usada quando escolhes espanhol no menu da Limited Run: uma tradução revista dos textos do jogo "
+                    "(acentos e ñ, nomes coerentes, diálogos corrigidos).\nDesligada: o texto espanhol original do "
+                    "jogo.",
+        "o.gfx": "Gráficos redesenhados",
+        "o.gfx.tip": "Os gráficos do jogo com palavras (NOW LOADING, LOAD / SAVE, TRY AGAIN…) redesenhados em "
+                     "francês, alemão, italiano, neerlandês, espanhol, português, sueco e dinamarquês; o inglês já os "
+                     "tem.",
+        "o.videos": "Vídeos:",
+        "v.hd": "Vídeos HD da Limited Run",
+        "o.fixvid": "Corrigir a gralha inglesa da cena",
+        "o.fixvid.tip": "O vídeo HD inglês do velho de 100 anos diz \"Kuma Pigs\" (\"Koma Pigs\" no jogo). Ao aplicar "
+                        "o patch é feita uma cópia corrigida em TombiPort\\videos, reproduzida em vez dele; o ficheiro "
+                        "da Limited Run não é alterado.",
+        "v.subs": "Vídeos originais com legendas",
+        "v.disc": "Vídeos originais",
+        "o.videos.tip": "HD: os vídeos remasterizados da Limited Run, com as legendas gravadas. Os que não "
+                        "remasterizaram passam do disco com as legendas do port.\nOriginais com legendas: os vídeos do "
+                        "disco, o do velho de 100 anos legendado no idioma do jogo na letra da Limited Run.\n"
+                        "Originais: os vídeos do disco tal como são.",
+        "o.ach": "Mostrar as conquistas ao desbloqueá-las",
+        "o.ach.tip": "O Steam só mostra o aviso de conquista na janela da Limited Run, que fica escondida enquanto o "
+                     "port corre: não o verias. Com esta opção, o port mostra o seu: nome e ícone da conquista dados "
+                     "pelo Steam, no idioma do Steam, com o som do Steam.\nAs conquistas desbloqueiam-se no Steam na "
+                     "mesma; desliga isto se preferires jogar sem avisos.",
+        "o.res": "Resolução interna:",
+        "o.res.tip": "A nitidez com que o 3D é desenhado. 1x é a resolução da própria PlayStation; cada passo acima "
+                     "desenha-o mais nítido e pede mais à placa gráfica. 4x serve um ecrã 1080p, 8x um 4K.",
+        "o.prompts": "Ícones de botões nos textos:",
+        "o.prompts.tip": "Os botões que os textos e tutoriais do jogo mostram (\"carrega em ✕\"…). Auto segue o "
+                         "comando ou o teclado que usaste por último.",
+        "p.auto": "Auto (o último que usaste)", "p.keyboard": "Teclado (as teclas configuradas)",
+        "pregen": "A preparar ficheiros a partir do jogo (o vídeo corrigido, as imagens panorâmicas das salas)…",
+        "pregen.n": "A preparar ficheiros a partir do jogo: o vídeo corrigido, as imagens panorâmicas das salas ({0} "
+                    "de {1})…",
+        "pregen.fail": "{0} de {1} ficheiros não puderam ser preparados agora. Aplica o patch de novo para tentar outra "
+                       "vez (as imagens das salas também são feitas na primeira vez que lá entras).",
+        "o.note": "Os teus jogos guardados e estados guardados da Limited Run continuam a ser da Limited Run; o port "
+                  "guarda o seu próprio cartão de memória ao lado (Saved Games\\Limited Run Games\\Tomba\\TombiPort), "
+                  "por isso o Steam Cloud também o guarda.",
+        "lang.fr": "Francês", "lang.de": "Alemão", "lang.it": "Italiano", "lang.nl": "Neerlandês",
+        "lang.es": "Espanhol", "lang.pt": "Português", "lang.se": "Sueco", "lang.dk": "Dinamarquês",
+    },
+    "nl": {
+        "intro": "De Spelen-knop van Steam opent nog steeds het menu van Limited Run. Start je daar een spel, dan "
+                 "draait in plaats van de emulator van Limited Run de native Tombi-port, schermvullend, met de opties "
+                 "hieronder, en de prestaties komen in Steam terecht. Het talenmenu van Limited Run toont ook het "
+                 "Engels, Nederlands, Zweeds en Deens van de Europese disc. Er wordt geen spelbestand gewijzigd. Houd "
+                 "Shift ingedrukt bij het starten om in de emulator van Limited Run te spelen; het Japanse spel draait "
+                 "daar ook.",
+        "folder": "Spelmap", "change": "Wijzigen…", "patch": "Patchen", "repatch": "Opnieuw patchen",
+        "restore": "Origineel terugzetten",
+        "none": "Tomba! Special Edition is niet gevonden in de Steam-bibliotheken. Kies de map met \"Wijzigen…\".",
+        "notgame": "Deze map is niet die van Tomba! Special Edition (geen gamedef.xml of Tomba.exe).",
+        "st.original": "Niet gepatcht: het spel draait in de emulator van Limited Run.",
+        "st.patched": "Gepatcht: spellen gestart vanuit het menu van Limited Run draaien in de port (hook-versie {0}).",
+        "st.legacy": "Een eerdere versie van deze patcher heeft Tomba.exe vervangen. Patch opnieuw of zet het "
+                     "origineel terug.",
+        "st.broken": "Gepatcht, maar {0} ontbreekt. Patch opnieuw.",
+        "st.foreign": "Er staat een version.dll in de spelmap die niet van deze patcher is (een andere mod?). Verwijder "
+                      "die eerst.",
+        "ok.patch": "Klaar. Start Tomba! via Steam en kies zoals altijd de taal in het menu van Limited Run.",
+        "ok.restore": "Teruggezet: het spel draait weer in de emulator van Limited Run.",
+        "err.busy": "Kan {0} niet schrijven: sluit het spel en probeer het opnieuw.",
+        "err.perm": "Geen toestemming om in de spelmap te schrijven. Start de patcher als administrator.",
+        "err.payload": "Er ontbreken bestanden van de patcher ({0}). Download hem opnieuw.",
+        "err.other": "Fout: {0}",
+        "pick": "Kies de map van Tomba! (steamapps/common/Tomba!)",
+        "options": "Opties",
+        "o.wide": "Breedbeeld (de vorm van je scherm)",
+        "o.wide.tip": "Het beeld vult de vorm van je scherm (16:9, 16:10, ultrawide…) in plaats van de 4:3 van de "
+                      "PlayStation met zwarte balken aan de zijkant: de kamers worden breder getoond. De extra stukken "
+                      "van de kamers worden bij het patchen gemaakt uit jouw kopie van het spel (de voortgangsbalk), "
+                      "er wordt niets van het spel gedownload.\nUit: het originele 4:3-beeld.",
+        "o.es": "Verbeterde Spaanse vertaling",
+        "o.es.tip": "Gebruikt als in het menu van Limited Run Spaans gekozen is: een herziene vertaling van de "
+                    "spelteksten (accenten en ñ, consequente namen, verbeterde dialogen).\nUit: de originele Spaanse "
+                    "tekst van het spel.",
+        "o.gfx": "Opnieuw getekende graphics",
+        "o.gfx.tip": "De graphics van het spel met woorden (NOW LOADING, LOAD / SAVE, TRY AGAIN…) opnieuw getekend in "
+                     "het Frans, Duits, Italiaans, Nederlands, Spaans, Portugees, Zweeds en Deens; het Engels heeft ze "
+                     "al.",
+        "o.videos": "Filmpjes:",
+        "v.hd": "HD-filmpjes van Limited Run",
+        "o.fixvid": "De Engelse typefout in het filmpje verbeteren",
+        "o.fixvid.tip": "Het Engelse HD-filmpje van de 100 jaar oude man zegt \"Kuma Pigs\" (\"Koma Pigs\" in het "
+                        "spel). Bij het patchen wordt een verbeterde kopie gemaakt in TombiPort\\videos en die wordt "
+                        "afgespeeld; het bestand van Limited Run blijft ongewijzigd.",
+        "v.subs": "Originele filmpjes met ondertitels",
+        "v.disc": "Originele filmpjes",
+        "o.videos.tip": "HD: de geremasterde filmpjes van Limited Run, met ingebrande ondertitels. Die ze niet "
+                        "remasterden spelen van de disc met de ondertitels van de port.\nOrigineel met ondertitels: de "
+                        "filmpjes van de disc, dat van de 100 jaar oude man ondertiteld in de taal van het spel in het "
+                        "lettertype van Limited Run.\nOrigineel: de filmpjes van de disc zoals ze zijn.",
+        "o.ach": "Prestaties tonen als je ze vrijspeelt",
+        "o.ach.tip": "Steam toont zijn melding alleen in het venster van Limited Run, dat verborgen is terwijl de port "
+                     "draait: je zou hem niet zien. Met deze optie toont de port een eigen melding: naam en pictogram "
+                     "van de prestatie uit Steam, in de taal van Steam, met het geluid van Steam.\nDe prestaties "
+                     "worden hoe dan ook vrijgespeeld in Steam; zet dit uit als je liever zonder meldingen speelt.",
+        "o.res": "Interne resolutie:",
+        "o.res.tip": "Hoe scherp de 3D getekend wordt. 1x is de resolutie van de PlayStation zelf; elke stap hoger "
+                     "tekent scherper en vraagt meer van de videokaart. 4x past bij een 1080p-scherm, 8x bij een "
+                     "4K-scherm.",
+        "o.prompts": "Knoppictogrammen in de teksten:",
+        "o.prompts.tip": "De knoppen die de teksten en tutorials van het spel tonen (\"druk op ✕\"…). Auto volgt de "
+                         "controller of het toetsenbord dat je het laatst gebruikte.",
+        "p.auto": "Auto (laatst gebruikt)", "p.keyboard": "Toetsenbord (de ingestelde toetsen)",
+        "pregen": "Bestanden uit het spel voorbereiden (het verbeterde filmpje, de breedbeeldplaatjes van de kamers)…",
+        "pregen.n": "Bestanden uit het spel voorbereiden: het verbeterde filmpje, de breedbeeldplaatjes van de kamers "
+                    "({0} van {1})…",
+        "pregen.fail": "{0} van {1} bestanden konden nu niet worden voorbereid. Patch opnieuw om het nog eens te "
+                       "proberen (de plaatjes van de kamers worden ook gemaakt als je ze voor het eerst betreedt).",
+        "o.note": "Je opgeslagen spellen en savestates van Limited Run blijven van Limited Run; de port bewaart een "
+                  "eigen geheugenkaart ernaast (Saved Games\\Limited Run Games\\Tomba\\TombiPort), dus Steam Cloud "
+                  "bewaart die ook.",
+        "lang.fr": "Frans", "lang.de": "Duits", "lang.it": "Italiaans", "lang.nl": "Nederlands",
+        "lang.es": "Spaans", "lang.pt": "Portugees", "lang.se": "Zweeds", "lang.dk": "Deens",
+    },
+    "sv": {
+        "intro": "Steams Spela-knapp öppnar fortfarande Limited Runs meny. När du startar spelet därifrån körs den "
+                 "inbyggda Tombi-porten i stället för Limited Runs emulator, i helskärm, med inställningarna nedan, "
+                 "och dess prestationer når Steam. Limited Runs språkmeny visar också den europeiska skivans engelska, "
+                 "nederländska, svenska och danska. Ingen spelfil ändras. Håll ned Skift när spelet startar för att "
+                 "spela i Limited Runs emulator; det japanska spelet körs också där.",
+        "folder": "Spelmapp", "change": "Ändra…", "patch": "Patcha", "repatch": "Patcha igen",
+        "restore": "Återställ originalet",
+        "none": "Tomba! Special Edition hittades inte i Steam-biblioteken. Välj mappen med \"Ändra…\".",
+        "notgame": "Den här mappen är inte Tomba! Special Editions (ingen gamedef.xml eller Tomba.exe).",
+        "st.original": "Inte patchat: spelet körs i Limited Runs emulator.",
+        "st.patched": "Patchat: spel som startas från Limited Runs meny körs i porten (hook-version {0}).",
+        "st.legacy": "En tidigare version av den här patchern ersatte Tomba.exe. Patcha igen eller återställ "
+                     "originalet.",
+        "st.broken": "Patchat, men {0} saknas. Patcha igen.",
+        "st.foreign": "Det finns en version.dll i spelmappen som inte kommer från den här patchern (en annan mod?). "
+                      "Ta bort den först.",
+        "ok.patch": "Klart. Starta Tomba! från Steam och välj språk i Limited Runs meny som vanligt.",
+        "ok.restore": "Återställt: spelet körs i Limited Runs emulator igen.",
+        "err.busy": "Kan inte skriva {0}: stäng spelet och försök igen.",
+        "err.perm": "Ingen behörighet att skriva i spelmappen. Kör patchern som administratör.",
+        "err.payload": "Filer från patchern saknas ({0}). Ladda ned den igen.",
+        "err.other": "Fel: {0}",
+        "pick": "Välj Tomba!-mappen (steamapps/common/Tomba!)",
+        "options": "Inställningar",
+        "o.wide": "Bredbild (din skärms form)",
+        "o.wide.tip": "Bilden fyller din skärms form (16:9, 16:10, ultrawide…) i stället för PlayStationens 4:3 med "
+                      "svarta kanter på sidorna: rummen visas bredare. Rummens extra delar skapas från din kopia av "
+                      "spelet när du patchar (förloppsindikatorn), så inget av spelet laddas ned.\nAv: den "
+                      "ursprungliga 4:3-bilden.",
+        "o.es": "Förbättrad spansk översättning",
+        "o.es.tip": "Används när spanska väljs i Limited Runs meny: en reviderad översättning av spelets texter "
+                    "(accenter och ñ, enhetliga namn, rättade dialoger).\nAv: spelets ursprungliga spanska text.",
+        "o.gfx": "Omritad grafik",
+        "o.gfx.tip": "Spelets egen grafik med ord (NOW LOADING, LOAD / SAVE, TRY AGAIN…) omritad på franska, tyska, "
+                     "italienska, nederländska, spanska, portugisiska, svenska och danska; engelskan har den redan.",
+        "o.videos": "Filmer:",
+        "v.hd": "Limited Runs HD-filmer",
+        "o.fixvid": "Rätta det engelska stavfelet i filmen",
+        "o.fixvid.tip": "Den 100-årige mannens engelska HD-film säger \"Kuma Pigs\" (\"Koma Pigs\" i spelet). En "
+                        "rättad kopia görs i TombiPort\\videos när du patchar och spelas i stället; Limited Runs fil "
+                        "ändras inte.",
+        "v.subs": "Originalfilmer med undertexter",
+        "v.disc": "Originalfilmer",
+        "o.videos.tip": "HD: Limited Runs remastrade filmer, med inbrända undertexter. De som inte remastrades spelas "
+                        "från skivan med portens undertexter.\nOriginal med undertexter: skivans filmer, den 100-årige "
+                        "mannens med undertexter på spelets språk i Limited Runs typsnitt.\nOriginal: skivans filmer "
+                        "som de är.",
+        "o.ach": "Visa prestationer när du låser upp dem",
+        "o.ach.tip": "Steam visar sin prestationsavisering bara i Limited Runs fönster, som är dolt medan porten kör: "
+                     "du skulle inte se den. Med det här på visar porten en egen: prestationens namn och ikon från "
+                     "Steam, på Steams språk, med Steams ljud.\nPrestationerna låses upp i Steam ändå; stäng av det "
+                     "om du hellre spelar utan aviseringar.",
+        "o.res": "Intern upplösning:",
+        "o.res.tip": "Hur skarpt 3D:n ritas. 1x är PlayStationens egen upplösning; varje steg upp ritar skarpare och "
+                     "kräver mer av grafikkortet. 4x passar en 1080p-skärm, 8x en 4K-skärm.",
+        "o.prompts": "Knappikoner i texterna:",
+        "o.prompts.tip": "Knapparna som spelets texter och guider visar (\"tryck på ✕\"…). Auto följer den handkontroll "
+                         "eller det tangentbord du använde senast.",
+        "p.auto": "Auto (senast använd)", "p.keyboard": "Tangentbord (tangenterna som används)",
+        "pregen": "Förbereder filer från spelet (den rättade filmen, rummens bredbildsbilder)…",
+        "pregen.n": "Förbereder filer från spelet: den rättade filmen, rummens bredbildsbilder ({0} av {1})…",
+        "pregen.fail": "{0} av {1} filer kunde inte förberedas nu. Patcha igen för att försöka på nytt (rummens bilder "
+                       "skapas också första gången du går in i dem).",
+        "o.note": "Dina sparfiler och sparlägen från Limited Run förblir Limited Runs; porten har ett eget minneskort "
+                  "bredvid dem (Saved Games\\Limited Run Games\\Tomba\\TombiPort), så Steam Cloud sparar det också.",
+        "lang.fr": "Franska", "lang.de": "Tyska", "lang.it": "Italienska", "lang.nl": "Nederländska",
+        "lang.es": "Spanska", "lang.pt": "Portugisiska", "lang.se": "Svenska", "lang.dk": "Danska",
+    },
+    "da": {
+        "intro": "Steams Spil-knap åbner stadig Limited Runs menu. Når du starter spillet derfra, kører den native "
+                 "Tombi-port i stedet for Limited Runs emulator, i fuld skærm, med indstillingerne nedenfor, og dens "
+                 "præstationer når Steam. Limited Runs sprogmenu viser også den europæiske disks engelsk, hollandsk, "
+                 "svensk og dansk. Ingen spilfil ændres. Hold Shift nede, når spillet starter, for at spille i Limited "
+                 "Runs emulator; det japanske spil kører også der.",
+        "folder": "Spilmappe", "change": "Skift…", "patch": "Patch", "repatch": "Patch igen",
+        "restore": "Gendan originalen",
+        "none": "Tomba! Special Edition blev ikke fundet i Steam-bibliotekerne. Vælg mappen med \"Skift…\".",
+        "notgame": "Denne mappe er ikke Tomba! Special Editions (ingen gamedef.xml eller Tomba.exe).",
+        "st.original": "Ikke patchet: spillet kører i Limited Runs emulator.",
+        "st.patched": "Patchet: spil startet fra Limited Runs menu kører i porten (hook-version {0}).",
+        "st.legacy": "En tidligere version af denne patcher erstattede Tomba.exe. Patch igen eller gendan originalen.",
+        "st.broken": "Patchet, men {0} mangler. Patch igen.",
+        "st.foreign": "Der ligger en version.dll i spilmappen, som ikke er fra denne patcher (et andet mod?). Fjern den "
+                      "først.",
+        "ok.patch": "Færdig. Start Tomba! fra Steam, og vælg sproget i Limited Runs menu som sædvanligt.",
+        "ok.restore": "Gendannet: spillet kører i Limited Runs emulator igen.",
+        "err.busy": "Kan ikke skrive {0}: luk spillet, og prøv igen.",
+        "err.perm": "Ingen tilladelse til at skrive i spilmappen. Kør patcheren som administrator.",
+        "err.payload": "Der mangler filer fra patcheren ({0}). Hent den igen.",
+        "err.other": "Fejl: {0}",
+        "pick": "Vælg Tomba!-mappen (steamapps/common/Tomba!)",
+        "options": "Indstillinger",
+        "o.wide": "Widescreen (din skærms form)",
+        "o.wide.tip": "Billedet fylder din skærms form (16:9, 16:10, ultrawide…) i stedet for PlayStationens 4:3 med "
+                      "sorte bjælker i siderne: rummene vises bredere. Rummenes ekstra stykker laves ud fra din kopi "
+                      "af spillet, når du patcher (statuslinjen), så intet af spillet hentes.\nFra: det oprindelige "
+                      "4:3-billede.",
+        "o.es": "Forbedret spansk oversættelse",
+        "o.es.tip": "Bruges, når spansk er valgt i Limited Runs menu: en revideret oversættelse af spillets tekster "
+                    "(accenter og ñ, ensartede navne, rettede dialoger).\nFra: spillets oprindelige spanske tekst.",
+        "o.gfx": "Gentegnet grafik",
+        "o.gfx.tip": "Spillets egen grafik med ord (NOW LOADING, LOAD / SAVE, TRY AGAIN…) gentegnet på fransk, tysk, "
+                     "italiensk, hollandsk, spansk, portugisisk, svensk og dansk; engelsk har den allerede.",
+        "o.videos": "Film:",
+        "v.hd": "Limited Runs HD-film",
+        "o.fixvid": "Ret den engelske stavefejl i filmen",
+        "o.fixvid.tip": "Den 100 år gamle mands engelske HD-film siger \"Kuma Pigs\" (\"Koma Pigs\" i spillet). En "
+                        "rettet kopi laves i TombiPort\\videos, når du patcher, og afspilles i stedet; Limited Runs "
+                        "fil ændres ikke.",
+        "v.subs": "Originale film med undertekster",
+        "v.disc": "Originale film",
+        "o.videos.tip": "HD: Limited Runs remastrede film, med indbrændte undertekster. Dem, de ikke remastrede, "
+                        "afspilles fra disken med portens undertekster.\nOriginale med undertekster: diskens film, den "
+                        "100 år gamle mands med undertekster på spillets sprog i Limited Runs skrifttype.\nOriginale: "
+                        "diskens film, som de er.",
+        "o.ach": "Vis præstationer, når du låser dem op",
+        "o.ach.tip": "Steam viser kun sin præstationsmeddelelse i Limited Runs vindue, som er skjult, mens porten "
+                     "kører: du ville ikke se den. Med dette slået til viser porten sin egen: præstationens navn og "
+                     "ikon fra Steam, på Steams sprog, med Steams lyd.\nPræstationerne låses op i Steam under alle "
+                     "omstændigheder; slå det fra, hvis du hellere vil spille uden meddelelser.",
+        "o.res": "Intern opløsning:",
+        "o.res.tip": "Hvor skarpt 3D'en tegnes. 1x er PlayStationens egen opløsning; hvert trin op tegner skarpere og "
+                     "kræver mere af grafikkortet. 4x passer til en 1080p-skærm, 8x til en 4K-skærm.",
+        "o.prompts": "Knapikoner i teksterne:",
+        "o.prompts.tip": "Knapperne, som spillets tekster og vejledninger viser (\"tryk på ✕\"…). Auto følger den "
+                         "controller eller det tastatur, du brugte sidst.",
+        "p.auto": "Auto (senest brugt)", "p.keyboard": "Tastatur (de tildelte taster)",
+        "pregen": "Forbereder filer fra spillet (den rettede film, rummenes widescreen-billeder)…",
+        "pregen.n": "Forbereder filer fra spillet: den rettede film, rummenes widescreen-billeder ({0} af {1})…",
+        "pregen.fail": "{0} af {1} filer kunne ikke forberedes nu. Patch igen for at prøve en gang til (rummenes "
+                       "billeder laves også, første gang du går ind i dem).",
+        "o.note": "Dine gemte spil og gemte tilstande fra Limited Run forbliver Limited Runs; porten har sit eget "
+                  "hukommelseskort ved siden af (Saved Games\\Limited Run Games\\Tomba\\TombiPort), så Steam Cloud "
+                  "gemmer det også.",
+        "lang.fr": "Fransk", "lang.de": "Tysk", "lang.it": "Italiensk", "lang.nl": "Hollandsk",
+        "lang.es": "Spansk", "lang.pt": "Portugisisk", "lang.se": "Svensk", "lang.dk": "Dansk",
+    },
+    "ja": {
+        "intro": "Steam の「プレイ」ボタンでは今まで通り Limited Run のメニューが開きます。そこからゲームを始めると、"
+                 "Limited Run のエミュレーターの代わりにトンバのネイティブ移植版が、下の設定でフルスクリーンで起動し、"
+                 "実績も Steam に届きます。Limited Run の言語メニューには、ヨーロッパ版ディスクの英語・オランダ語・"
+                 "スウェーデン語・デンマーク語も並びます。ゲームのファイルは一切変更しません。ゲーム開始時に Shift を"
+                 "押し続けると Limited Run のエミュレーターで遊べます。日本語版のゲームもそちらで動きます。",
+        "folder": "ゲームフォルダー", "change": "変更…", "patch": "パッチを当てる", "repatch": "パッチを当て直す",
+        "restore": "元に戻す",
+        "none": "Steam ライブラリに Tomba! Special Edition が見つかりませんでした。「変更…」でフォルダーを選んでください。",
+        "notgame": "このフォルダーは Tomba! Special Edition のものではありません（gamedef.xml または Tomba.exe がありません）。",
+        "st.original": "未適用：ゲームは Limited Run のエミュレーターで動きます。",
+        "st.patched": "適用済み：Limited Run のメニューから始めたゲームは移植版で動きます（フックのバージョン {0}）。",
+        "st.legacy": "このパッチャーの以前のバージョンが Tomba.exe を置き換えています。パッチを当て直すか、元に戻してください。",
+        "st.broken": "適用済みですが {0} がありません。パッチを当て直してください。",
+        "st.foreign": "ゲームフォルダーに、このパッチャーのものではない version.dll があります（別の MOD？）。先に取り除いてください。",
+        "ok.patch": "完了しました。Steam から Tomba! を起動し、いつも通り Limited Run のメニューで言語を選んでください。",
+        "ok.restore": "元に戻しました。ゲームは再び Limited Run のエミュレーターで動きます。",
+        "err.busy": "{0} に書き込めません。ゲームを閉じてもう一度お試しください。",
+        "err.perm": "ゲームフォルダーへの書き込み権限がありません。パッチャーを管理者として実行してください。",
+        "err.payload": "パッチャーのファイルが不足しています（{0}）。もう一度ダウンロードしてください。",
+        "err.other": "エラー：{0}",
+        "pick": "Tomba! のフォルダーを選んでください（steamapps/common/Tomba!）",
+        "options": "設定",
+        "o.wide": "ワイド画面（お使いの画面の形）",
+        "o.wide.tip": "PlayStation の 4:3 と左右の黒帯の代わりに、画面の形（16:9、16:10、ウルトラワイド…）いっぱいに"
+                      "表示し、部屋を横に広く見せます。部屋の追加部分はパッチ適用時にお手持ちのゲームから作られます"
+                      "（進行状況バー）。ゲームのデータは何もダウンロードしません。\nオフ：元の 4:3 の画面。",
+        "o.es": "改良版スペイン語翻訳",
+        "o.es.tip": "Limited Run のメニューでスペイン語を選んだときに使われる、ゲームのテキストの改訂翻訳です"
+                    "（アクセントと ñ、統一された名前、修正された会話）。\nオフ：ゲーム本来のスペイン語テキスト。",
+        "o.gfx": "描き直したグラフィック",
+        "o.gfx.tip": "文字が入ったゲーム内のグラフィック（NOW LOADING、LOAD / SAVE、TRY AGAIN…）をフランス語・ドイツ語・"
+                     "イタリア語・オランダ語・スペイン語・ポルトガル語・スウェーデン語・デンマーク語で描き直したもの"
+                     "です。英語にはもともとあります。",
+        "o.videos": "ムービー：",
+        "v.hd": "Limited Run の HD ムービー",
+        "o.fixvid": "英語ムービーの誤字を直す",
+        "o.fixvid.tip": "100 歳の老人の英語 HD ムービーでは「Kuma Pigs」になっています（ゲーム内では「Koma Pigs」）。"
+                        "パッチ適用時に TombiPort\\videos に修正版のコピーを作り、そちらを再生します。Limited Run の"
+                        "ファイルは変更しません。",
+        "v.subs": "オリジナルのムービー（字幕付き）",
+        "v.disc": "オリジナルのムービー",
+        "o.videos.tip": "HD：Limited Run がリマスターしたムービー（字幕は映像に焼き込み）。リマスターされていないものは"
+                        "ディスクから移植版の字幕付きで再生します。\nオリジナル（字幕付き）：ディスクのムービー。100 歳の"
+                        "老人のムービーにはゲームの言語の字幕が Limited Run のフォントで付きます。\nオリジナル："
+                        "ディスクのムービーそのまま。",
+        "o.ach": "実績を解除したときに表示する",
+        "o.ach.tip": "Steam は実績の通知を Limited Run のウィンドウにしか表示しませんが、そのウィンドウは移植版の"
+                     "プレイ中は隠れているため見えません。オンにすると、移植版が独自の通知を表示します。実績の名前と"
+                     "アイコンは Steam から、Steam の言語で、Steam の効果音付きで表示されます。\n実績はどちらでも"
+                     " Steam で解除されます。通知なしで遊びたい場合はオフにしてください。",
+        "o.res": "内部解像度：",
+        "o.res.tip": "3D をどれだけ鮮明に描くか。1x は PlayStation 本来の解像度で、上げるほど鮮明になり、グラフィック"
+                     "ボードへの負荷が増えます。1080p の画面なら 4x、4K なら 8x が目安です。",
+        "o.prompts": "テキスト内のボタンアイコン：",
+        "o.prompts.tip": "ゲームのテキストやチュートリアルに表示されるボタン（「✕を押す」など）。自動にすると、最後に"
+                         "使ったコントローラーかキーボードに合わせて切り替わります。",
+        "p.auto": "自動（最後に使ったもの）", "p.keyboard": "キーボード（割り当て中のキー）",
+        "pregen": "ゲームからファイルを準備しています（修正版ムービー、部屋のワイド画像）…",
+        "pregen.n": "ゲームからファイルを準備しています：修正版ムービー、部屋のワイド画像（{1} 件中 {0} 件）…",
+        "pregen.fail": "{1} 件中 {0} 件のファイルを今は準備できませんでした。もう一度パッチを当てると再試行します"
+                       "（部屋の画像は初めてその部屋に入ったときにも作られます）。",
+        "o.note": "Limited Run のセーブデータとステートセーブはそのまま Limited Run のものです。移植版は独自のメモリー"
+                  "カードをその隣（Saved Games\\Limited Run Games\\Tomba\\TombiPort）に保存するため、Steam Cloud にも"
+                  "保存されます。",
+        "lang.fr": "フランス語", "lang.de": "ドイツ語", "lang.it": "イタリア語", "lang.nl": "オランダ語",
+        "lang.es": "スペイン語", "lang.pt": "ポルトガル語", "lang.se": "スウェーデン語", "lang.dk": "デンマーク語",
+    },
+}
+
+# Windows' primary language ids (LANGID & 0x3FF) -> the texts above
+WIN_PRIMARY = {0x0A: "es", 0x0C: "fr", 0x07: "de", 0x10: "it", 0x16: "pt", 0x13: "nl", 0x1D: "sv", 0x06: "da",
+               0x11: "ja"}

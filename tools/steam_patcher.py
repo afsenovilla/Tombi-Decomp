@@ -50,7 +50,7 @@ VIDEOS = ("hd", "subs", "disc")   # the movies: Limited Run's HD (--lrg-videos),
 # own since the menu has them: the user, 2026-12-10).
 LANG_CODES = ("auto", "us", "en", "fr", "de", "it", "nl", "es", "pt", "sv", "da")
 
-TEXT = {   # English only (the user, 2026-12-09)
+TEXT = {   # English; the other languages in tools/steam_patcher_text.py, shown as Windows is (the user, 2026-12-13)
     "title": "Tomba! Special Edition Patcher",
     "intro": "Steam's Play button still opens Limited Run's menu. When you start the game from it, the native Tombi "
              "port runs in place of Limited Run's emulator, full screen, with the options below, and its achievements "
@@ -117,6 +117,8 @@ TEXT = {   # English only (the user, 2026-12-09)
                    "are also made when they are first entered).",
     "o.note": "Your Limited Run saves and save states stay Limited Run's; the port keeps its own memory card "
               "next to them (Saved Games\\Limited Run Games\\Tomba\\TombiPort), so Steam Cloud keeps it too.",
+    "lang.fr": "French", "lang.de": "German", "lang.it": "Italian", "lang.nl": "Dutch", "lang.es": "Spanish",
+    "lang.pt": "Portuguese", "lang.se": "Swedish", "lang.dk": "Danish",
 }
 
 
@@ -125,8 +127,34 @@ def _text(path, n=-1, enc="utf-8"):
         return f.read(n)
 
 
+def ui_language():
+    """the language of the texts: TOMBA_PATCHER_LANG (tests), else Windows' display language (elsewhere the locale's);
+    English when the patcher has no texts in it"""
+    from steam_patcher_text import TEXTS, WIN_PRIMARY
+    code = os.environ.get("TOMBA_PATCHER_LANG", "")
+    if not code and os.name == "nt":
+        try:
+            code = WIN_PRIMARY.get(ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF, "")
+        except (AttributeError, OSError):
+            code = ""
+    if not code:
+        import locale
+        try:
+            code = (locale.getlocale()[0] or "")[:2].lower()
+        except ValueError:
+            code = ""
+    return code if code in TEXTS else "en"
+
+
+_UI = None
+
+
 def tr(key, *a):
-    return TEXT[key].format(*a)
+    global _UI
+    if _UI is None:
+        from steam_patcher_text import TEXTS
+        _UI = TEXTS.get(ui_language(), {})
+    return _UI.get(key, TEXT[key]).format(*a)
 
 
 class PatchError(Exception):
@@ -546,8 +574,7 @@ def relaunch_elevated(args):
 
 
 # ---- the window
-FLAGS = (("fr", "French"), ("de", "German"), ("it", "Italian"), ("nl", "Dutch"), ("es", "Spanish"),
-         ("pt", "Portuguese"), ("se", "Swedish"), ("dk", "Danish"))      # the redrawn graphics' languages (--lang 1-8)
+FLAGS = ("fr", "de", "it", "nl", "es", "pt", "se", "dk")   # the redrawn graphics' languages (--lang 1-8); names: tr("lang.*")
 
 
 def icon_path():
@@ -609,6 +636,11 @@ def gui(start_dir=None, pregen_now=False):
         except (AttributeError, OSError):
             pass
     app = QApplication.instance() or QApplication(sys.argv)
+    if ui_language() != "en":   # Qt's own words (OK, Cancel…) in the same language, when Qt has them
+        from PySide6.QtCore import QLibraryInfo, QTranslator
+        qt_tr = QTranslator(app)
+        if qt_tr.load("qtbase_" + ui_language(), QLibraryInfo.path(QLibraryInfo.TranslationsPath)):
+            app.installTranslator(qt_tr)
     app.setStyle(QStyleFactory.create("Fusion"))
     ico = icon_path()
     if ico:
@@ -616,7 +648,7 @@ def gui(start_dir=None, pregen_now=False):
     f = QFont(app.font())
     if os.name == "nt":
         fams = set(QFontDatabase.families())
-        for fam in ("Segoe UI Variable Text", "Segoe UI"):
+        for fam in (("Yu Gothic UI", "Meiryo UI") if ui_language() == "ja" else ()) + ("Segoe UI Variable Text", "Segoe UI"):
             if fam in fams:
                 f.setFamily(fam)
                 break
@@ -695,10 +727,10 @@ def gui(start_dir=None, pregen_now=False):
     cgfx.setToolTip(tr("o.gfx.tip"))
     grow.addWidget(info("o.gfx.tip"))
     grow.addSpacing(4)
-    for code, name in FLAGS:
+    for code in FLAGS:
         fl = QLabel()
         fl.setPixmap(flag_pixmap(code, QPixmap, QPainter, QColor, QRect, Qt))
-        fl.setToolTip(name)
+        fl.setToolTip(tr("lang." + code))
         grow.addWidget(fl)
     grow.addStretch(1)
     v.addLayout(grow)

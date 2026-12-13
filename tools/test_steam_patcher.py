@@ -177,5 +177,29 @@ class Patcher(unittest.TestCase):
         self.assertTrue(SP.is_game_dir(self.game))
 
 
+class Texts(unittest.TestCase):
+    def test_translations(self):
+        """every language has the English keys (brand names apart) and the same placeholders; the pick follows
+        TOMBA_PATCHER_LANG and falls back to English"""
+        import re
+        import steam_patcher_text as T
+        same = {"title", "p.playstation", "p.xbox", "p.nintendo"}
+        for lang, d in T.TEXTS.items():
+            self.assertEqual(set(SP.TEXT) - same - set(d), set(), lang)
+            self.assertEqual(set(d) - set(SP.TEXT), set(), lang)
+            for k, v in d.items():
+                self.assertEqual(sorted(re.findall(r"\{\d\}", v)), sorted(re.findall(r"\{\d\}", SP.TEXT[k])), (lang, k))
+        old = os.environ.get("TOMBA_PATCHER_LANG")
+        try:
+            for code, want in (("es", "es"), ("ja", "ja"), ("xx", "en")):
+                os.environ["TOMBA_PATCHER_LANG"] = code
+                self.assertEqual(SP.ui_language(), want)
+        finally:
+            if old is None:
+                os.environ.pop("TOMBA_PATCHER_LANG", None)
+            else:
+                os.environ["TOMBA_PATCHER_LANG"] = old
+
+
 if __name__ == "__main__":
     unittest.main()
