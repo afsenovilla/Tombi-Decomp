@@ -744,8 +744,20 @@ static const TitleWord TW_S[] = {
     { "BOT\xD3N", "TECLA" }, { "BOT\xF3N", "TECLA" }, { "BOTON", "TECLA" },
     { "Bot\xF3n", "Tecla" }, { "bot\xF3n", "tecla" }, { 0, 0 } };
 /* the memory card screen's footer ("{x}Button:Select  {o}Button:Cancel", memCardDrawString, port/fixes.txt): the same
-   words in its codes (latin-1 - 32 below 0x80, 0xC0..0xFF -> 0x60..0x9F; 0xFFFF ends) */
+   words in its codes (latin-1 - 32 below 0x80, 0xC0..0xFF -> 0x60..0x9F; 0xFFFF ends).  The USA disc draws it with
+   subScreenDrawString in a font of its own: latin-1 + 74 (A..F also at + 35, which its strings use: "B" is 101), space
+   106, the button icons 197..200 */
+#if PORT_VERSION_USA
+static int mc_code(unsigned char ch) { return ch + 74; }
+static int mc_is(unsigned c, unsigned char ch) { return c == (unsigned)ch + 74 || (ch >= 'A' && ch <= 'F' && c == (unsigned)ch + 35); }
+static int mc_sep(unsigned c) { return c == 106 || (c >= 197 && c <= 200); }
+static int mc_letter(unsigned c) { return (c >= 139 && c <= 164) || (c >= 171 && c <= 196) || (c >= 99 && c <= 105); }
+#else
 static int mc_code(unsigned char ch) { return ch >= 0xC0 ? ch - 0x60 : ch - 32; }
+static int mc_is(unsigned c, unsigned char ch) { return c == (unsigned)mc_code(ch); }
+static int mc_sep(unsigned c) { return c == 0 || c >= 0xA0; }
+static int mc_letter(unsigned c) { return (c >= 33 && c <= 58) || (c >= 65 && c <= 90) || (c >= 0x60 && c <= 0x9F); }
+#endif
 unsigned short *port_mc_text(unsigned short *s) {
     static unsigned short out[2][128];
     static int k;
@@ -757,13 +769,12 @@ unsigned short *port_mc_text(unsigned short *s) {
     int n = 0, i = 0, changed = 0;
     while (s[i] != 0xFFFF) {
         int hit = -1;
-        if (i == 0 || s[i - 1] == 0 || s[i - 1] >= 0xA0)
+        if (i == 0 || mc_sep(s[i - 1]))
             for (int r = 0; tw[r].from && hit < 0; r++) {
                 const unsigned char *w = (const unsigned char *)tw[r].from;
                 int j = 0;
-                while (w[j] && s[i + j] == mc_code(w[j])) j++;
-                if (!w[j] && !((s[i + j] >= 33 && s[i + j] <= 58) || (s[i + j] >= 65 && s[i + j] <= 90) || (s[i + j] >= 0x60 && s[i + j] <= 0x9F)))
-                    hit = r;
+                while (w[j] && mc_is(s[i + j], w[j])) j++;
+                if (!w[j] && !mc_letter(s[i + j])) hit = r;
             }
         if (hit < 0) {
             if (n >= 126) return s;
@@ -805,8 +816,9 @@ const short *port_title_text(const short *s, unsigned char **pal, unsigned short
     while (s[i] != -1) {
         int hit = -1, off = 0;
         if (s[i] >= 0 && (i == 0 || s[i - 1] == 0 || s[i - 1] < 0)) {   /* a word's start */
-            /* the title font's codes are latin-1 - 32; the options' footer words use a second alphabet, + 136 */
-            static const int offs[2] = { -TITLE_OFF, 136 };
+            /* the title font's codes are latin-1 - 32; the options' footer words use a second alphabet, + 136 (USA:
+               its own font, + 42) */
+            static const int offs[2] = { -TITLE_OFF, PORT_VERSION_USA ? 42 : 136 };
             for (int r = 0; tw[r].from && hit < 0; r++)
                 for (int oi = 0; oi < 2 && hit < 0; oi++) {
                     const unsigned char *w = (const unsigned char *)tw[r].from;
