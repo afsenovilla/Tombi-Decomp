@@ -659,26 +659,34 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
     const int fx = bx + 1, fy = by + 1, fw = bw - 2, fh = bh - 2, ink = C_CREAM | 0x80;
     int sym;
     char name[3];
+    /* a big key (the 15 x 15 of the title and the config pad): the label scaled up by about 4 / 3 (5 x 7 -> 7 x 9,
+       7 x 7 -> 9 x 9, 3 x 5 -> 4 x 7; nearest, the doubled rows / columns spread evenly), so it fills the key as the
+       5 x 7 fills an 11 x 11 one */
+    const int big = fw >= 13;
+    #define KBLIT(get, sw, sh, dw, dh, x0, y0) \
+        for (int y_ = 0; y_ < (dh); y_++) for (int x_ = 0; x_ < (dw); x_++) { \
+            int sx = (x_ * (sw) + (sw) / 2) / (dw), sy = (y_ * (sh) + (sh) / 2) / (dh); \
+            if (get) KP((x0) + x_, (y0) + y_, ink); \
+        }
     if (key_label(code, &sym, name)) {
         if (sym >= 0) {
-            int x0 = fx + (fw - 7) / 2, y0 = fy + (fh - 7) / 2;
-            for (int y = 0; y < 7; y++) for (int x = 0; x < 7; x++)
-                if (key_sym[sym][y] >> (6 - x) & 1) KP(x0 + x, y0 + y, ink);
+            const int d = big ? 9 : 7;
+            KBLIT(key_sym[sym][sy] >> (6 - sx) & 1, 7, 7, d, d, fx + (fw - d) / 2, fy + (fh - d) / 2)
         } else if (!name[1]) {
             unsigned k = 0;
             while (k < sizeof key5 / sizeof key5[0] && key5[k].ch != (unsigned char)name[0]) k++;
-            int x0 = fx + (fw - 5) / 2, y0 = fy + (fh - 7) / 2;
+            const int dw = big ? 7 : 5, dh = big ? 9 : 7;
             if (k < sizeof key5 / sizeof key5[0])
-                for (int y = 0; y < 7; y++) for (int x = 0; x < 5; x++)
-                    if (key5[k].rows[y] >> (4 - x) & 1) KP(x0 + x, y0 + y, ink);
+                KBLIT(key5[k].rows[sy] >> (4 - sx) & 1, 5, 7, dw, dh, fx + (fw - dw) / 2, fy + (fh - dh) / 2)
         } else {
-            int x0 = fx + (fw - 7) / 2, y0 = fy + (fh - 5) / 2;
+            const int dw = big ? 4 : 3, dh = big ? 7 : 5, tw = 2 * dw + 1;
             for (int c = 0; c < 2; c++)
                 for (unsigned k = 0; k < sizeof key3 / sizeof key3[0]; k++) if (key3[k].ch == name[c])
-                    for (int y = 0; y < 5; y++) for (int x = 0; x < 3; x++)
-                        if (key3[k].rows[y] >> (2 - x) & 1) KP(x0 + 4 * c + x, y0 + y, ink);
+                    KBLIT(key3[k].rows[sy] >> (2 - sx) & 1, 3, 5, dw, dh, fx + (fw - tw) / 2 + c * (dw + 1),
+                          fy + (fh - dh) / 2)
         }
     }
+    #undef KBLIT
     letter_fx(p, stride, w, h, C_DISC, 7, soft_cream);
     return 1 + ROW_NINTENDO;
     #undef KP
