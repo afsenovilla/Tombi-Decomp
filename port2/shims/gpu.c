@@ -1190,7 +1190,7 @@ static int gp0(const u32 *p, int n) {
             if (hfr_rec) hfr_rect(a.x, a.y, w, h, uc, 0, 0, 0, 0, 1);
         }
         if (ws_on && tex && w == 256) ws_backdrop(&a, w, h, u, v, &t);
-        {   /* (the TOMBI_KB_KEYH=15 trial: a small menu key drawn 15 x 15, prompts.c port_prompt_big_icon) */
+        {   /* (a small menu key drawn bigger, in a 15 x 15 image: prompts.c port_prompt_big_icon) */
             extern int port_prompt_big_icon(int, int, int, int, int, int, int *, int *, const unsigned char **);
             extern unsigned short port_prompt_clut[];
             int cx, cy, row;

@@ -536,25 +536,26 @@ static void diamond(int pos) {
  * empty key).  The defaults are the port's default keys: X, D, Z, S. */
 int port_prompt_key[9] = { 'X', 'D', 'Z', 'S', 0x100 + 40,       /* (+ start: Return) */
                            0x100 + 82, 0x100 + 81, 0x100 + 80, 0x100 + 79 };   /* (+ up, down, left, right) */
-/* 5 x 7 key letters (Latin-1 code, rows: bit 4 = left) */
+/* 5 x 7 key letters (Latin-1 code, rows: bit 4 = left); D, M, N, V, W and 7 redrawn 2026-12-13 (the D's cut corners
+   tell it from the O, cleaner diagonals) */
 static const struct { unsigned char ch, rows[7]; } key5[] = {
     { 'A', { 0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11 } }, { 'B', { 0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E } },
-    { 'C', { 0x0F, 0x10, 0x10, 0x10, 0x10, 0x10, 0x0F } }, { 'D', { 0x1E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1E } },
+    { 'C', { 0x0F, 0x10, 0x10, 0x10, 0x10, 0x10, 0x0F } }, { 'D', { 0x1C, 0x12, 0x11, 0x11, 0x11, 0x12, 0x1C } },
     { 'E', { 0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F } }, { 'F', { 0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x10 } },
     { 'G', { 0x0F, 0x10, 0x10, 0x13, 0x11, 0x11, 0x0F } }, { 'H', { 0x11, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11 } },
     { 'I', { 0x1F, 0x04, 0x04, 0x04, 0x04, 0x04, 0x1F } }, { 'J', { 0x07, 0x02, 0x02, 0x02, 0x02, 0x12, 0x0C } },
     { 'K', { 0x11, 0x12, 0x14, 0x18, 0x14, 0x12, 0x11 } }, { 'L', { 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1F } },
-    { 'M', { 0x11, 0x1B, 0x15, 0x15, 0x11, 0x11, 0x11 } }, { 'N', { 0x11, 0x19, 0x15, 0x13, 0x11, 0x11, 0x11 } },
+    { 'M', { 0x11, 0x1B, 0x15, 0x11, 0x11, 0x11, 0x11 } }, { 'N', { 0x11, 0x11, 0x19, 0x15, 0x13, 0x11, 0x11 } },
     { 'O', { 0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E } }, { 'P', { 0x1E, 0x11, 0x11, 0x1E, 0x10, 0x10, 0x10 } },
     { 'Q', { 0x0E, 0x11, 0x11, 0x11, 0x15, 0x12, 0x0D } }, { 'R', { 0x1E, 0x11, 0x11, 0x1E, 0x14, 0x12, 0x11 } },
     { 'S', { 0x0F, 0x10, 0x10, 0x0E, 0x01, 0x01, 0x1E } }, { 'T', { 0x1F, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04 } },
-    { 'U', { 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E } }, { 'V', { 0x11, 0x11, 0x11, 0x11, 0x11, 0x0A, 0x04 } },
-    { 'W', { 0x11, 0x11, 0x11, 0x15, 0x15, 0x1B, 0x11 } }, { 'X', { 0x11, 0x11, 0x0A, 0x04, 0x0A, 0x11, 0x11 } },
+    { 'U', { 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E } }, { 'V', { 0x11, 0x11, 0x11, 0x11, 0x0A, 0x0A, 0x04 } },
+    { 'W', { 0x11, 0x11, 0x11, 0x15, 0x15, 0x15, 0x0A } }, { 'X', { 0x11, 0x11, 0x0A, 0x04, 0x0A, 0x11, 0x11 } },
     { 'Y', { 0x11, 0x11, 0x0A, 0x04, 0x04, 0x04, 0x04 } }, { 'Z', { 0x1F, 0x01, 0x02, 0x04, 0x08, 0x10, 0x1F } },
     { '0', { 0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E } }, { '1', { 0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E } },
     { '2', { 0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F } }, { '3', { 0x1E, 0x01, 0x01, 0x0E, 0x01, 0x01, 0x1E } },
     { '4', { 0x02, 0x06, 0x0A, 0x12, 0x1F, 0x02, 0x02 } }, { '5', { 0x1F, 0x10, 0x1E, 0x01, 0x01, 0x11, 0x0E } },
-    { '6', { 0x0E, 0x10, 0x10, 0x1E, 0x11, 0x11, 0x0E } }, { '7', { 0x1F, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08 } },
+    { '6', { 0x0E, 0x10, 0x10, 0x1E, 0x11, 0x11, 0x0E } }, { '7', { 0x1F, 0x01, 0x02, 0x04, 0x04, 0x04, 0x04 } },
     { '8', { 0x0E, 0x11, 0x11, 0x0E, 0x11, 0x11, 0x0E } }, { '9', { 0x0E, 0x11, 0x11, 0x0F, 0x01, 0x01, 0x0E } },
     { '-', { 0x00, 0x00, 0x00, 0x1F, 0x00, 0x00, 0x00 } }, { '=', { 0x00, 0x00, 0x1F, 0x00, 0x1F, 0x00, 0x00 } },
     { '+', { 0x00, 0x04, 0x04, 0x1F, 0x04, 0x04, 0x00 } }, { '*', { 0x00, 0x15, 0x0E, 0x1F, 0x0E, 0x15, 0x00 } },
@@ -885,13 +886,14 @@ static int wide_key(u8 *p, int stride, int w, int h, int bx, int by, int bw, int
 /* the message boxes' pieces: key k of port_prompt_key (0..8) */
 enum { WK_GAP = 4, WK_PAD = 3, WK_MAXP = 8, WK_W = WK_MAXP * GW };
 static u8 wkimg[GH][WK_W];
-/* the message keys' height: 11, or (TOMBI_KB_KEYH=15, a trial the user asked to see, 2026-12-13) 15, every key
-   then written as pieces (a square one 15 wide, its label scaled up as in the title's keys) */
+/* the keys' height in the message boxes and the menus: 13 (the user, 2026-12-13, after real captures at 11, 13, 14 and
+   15: "D", 13 px with the 5 x 7 letters); every message key is then written as pieces (a square one 13 wide), and the
+   menus' 12 px icons are drawn 13 x 13 (port_prompt_big_icon).  TOMBI_KB_KEYH=11..15 overrides it, for comparisons */
 static int kb_keyh(void) {
     static int h;
     if (!h) {
         const char *e = getenv("TOMBI_KB_KEYH");
-        h = e && atoi(e) >= 13 && atoi(e) <= 15 ? atoi(e) : 11;
+        h = e && atoi(e) >= 11 && atoi(e) <= 15 ? atoi(e) : 13;
     }
     return h;
 }
@@ -933,7 +935,7 @@ const u16 *port_kb_piece(int id, int slot, int *adv) {
     if (!bw && k >= 5 && k <= 8 && j == 0 && port_prompt_style == PROMPT_KEYBOARD)   /* an arrow key: square */
         row = keycap(&wkimg[0][0], WK_W, WK_W, GH, 0, 3, 11, 11, port_prompt_key[k]);
     else if (!bw || j >= (bw + 1 + GW - 1) / GW) return 0;
-    else if (kb_keyh() > 11 && !wide_name(port_prompt_key[k], &sym, name))   /* (the 15 px trial: a square key) */
+    else if (kb_keyh() > 11 && !wide_name(port_prompt_key[k], &sym, name))   /* (a square key, kb_keyh tall) */
         row = keycap(&wkimg[0][0], WK_W, WK_W, GH, 0, GH - kb_keyh(), bw, kb_keyh(), port_prompt_key[k]);
     else row = wide_key(&wkimg[0][0], WK_W, WK_W, GH, 0, kb_keyh() > 11 ? GH - kb_keyh() : 3, bw, kb_keyh(), sym, name, WK_GAP);   /* (rows 3..13, as the square
                                                                                            keys after lower1) */
@@ -1146,7 +1148,7 @@ int port_title_key(const short *cur, const void *font, unsigned short *x, int y,
        user, 2026-12-13: "a couple of pixels bigger", not three) */
     if (cur[0] == 108) {
         memset(tkimg, 0, sizeof tkimg);
-        const int ks = kb_keyh() > 11 ? 15 : 13, ko = (ks - 13) / 2;   /* (15: the 15 px trial) */
+        const int ks = kb_keyh() > 13 ? 15 : 13, ko = (ks - 13) / 2;   /* (15: a TOMBI_KB_KEYH trial) */
         keycap(&tkimg[0][0], TKW, TKW, TKH, 0, 0, ks, ks, port_prompt_key[0]);
         const u16 *row = port_prompt_clut + ROW_NINTENDO * 16;
         for (int yy = 0; yy < ks; yy++)
@@ -1618,10 +1620,10 @@ void port_prompt_vram_upload(const unsigned short *vram, int x, int y, int w, in
     for (int j = 0; j < NMI; j++) port_prompt_icons_on |= mi_on[j] | mi_have[j];
 }
 /* gpu.c, for a 4 bpp primitive of page (tx, ty) with texels u0..u1, v0..v1: 1 + the port CLUT row to give it, or 0 */
-/* the TOMBI_KB_KEYH=15 trial (the user asked to see every key at 15 px, 2026-12-13): a menu icon whose slot is
-   smaller than 15 x 15 (the 12 x 12 / 12 x 16 ones) is drawn by gpu.c as a 15 x 15 key centred on the slot, in flat
-   runs, instead of the sprite.  Returns 1 + the port CLUT row (0 = draw the sprite as usual); *cx, *cy the slot's
-   centre from the sprite's top left, *img the 15 x 15 key */
+/* a menu icon whose slot is smaller than 15 x 15 (the 12 x 12 / 12 x 16 ones) is drawn by gpu.c as a kb_keyh() key
+   (13 x 13) centred on the slot (the footers' moved left, so the word after it keeps its gap), in flat runs, instead of
+   the sprite.  Returns 1 + the port CLUT row (0 = draw the sprite as usual); *cx, *cy the slot's centre from the
+   sprite's top left, *img the 15 x 15 image holding the key in its middle */
 int port_prompt_big_icon(int tx, int ty, int u0, int v0, int u1, int v1, int *cx, int *cy, const unsigned char **img) {
     static unsigned char big[15][15];
     if (kb_keyh() <= 11 || port_prompt_style != PROMPT_KEYBOARD) return 0;
@@ -1631,11 +1633,12 @@ int port_prompt_big_icon(int tx, int ty, int u0, int v0, int u1, int v1, int *cx
         int ix = (m->x - tx) * 4, iy = m->y - ty;
         const int slack = PORT_VERSION_USA ? 4 : 0;
         if (u0 < ix || u1 >= ix + m->w * 4 || v0 < iy - slack || v1 >= iy + m->h + slack) continue;
-        if ((m->w * 4 < m->h ? m->w * 4 : m->h) >= 15 && !(m->grp == 0 && !PORT_VERSION_USA)) return 0;   /* (+ PAL title X) */
+        const int n = kb_keyh(), o = (15 - n) / 2;
+        if ((m->w * 4 < m->h ? m->w * 4 : m->h) >= 15 && !(n == 15 && m->grp == 0 && !PORT_VERSION_USA)) return 0;
         memset(big, 0, sizeof big);
-        int row = keycap(&big[0][0], 15, 15, 15, 0, 0, 15, 15, port_prompt_key[m->ps]);
+        int row = keycap(&big[0][0], 15, 15, 15, o, o, n, n, port_prompt_key[m->ps]);   /* (n x n in the middle) */
         /* grows to the left: the label after the icon keeps its gap */
-        *cx = ix + m->w * 2 - u0 - (m->grp ? 2 : 0);
+        *cx = ix + m->w * 2 - u0 - (m->grp ? (n - 11) / 2 : 0);
         *cy = iy + m->h / 2 - v0;
         *img = &big[0][0];
         return row;
