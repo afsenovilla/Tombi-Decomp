@@ -1175,6 +1175,9 @@ src/cameraClampAroundTarget.c | t = x - 0x90; | t = x - 0x90 - PORT_WSL;
 src/cameraClampAroundTarget.c | t = x + 0x90; | t = x + 0x90 + PORT_WSR;
 src/getCollisionPlaneAt.c | if (x < CAMERA_SCROLL.minX - 0xaa || | x = port_ws_whm_x(x, y, CAMERA_SCROLL.minX, CAMERA_SCROLL.maxX); if (x < CAMERA_SCROLL.minX - 0xaa ||
 src/getCollisionPlaneAt.c | return b + *(unsigned short *)(b + (c << 1)); | return port_ws_whm_col(b + *(unsigned short *)(b + (c << 1)), x);
+# View limits (runtime/ws_exits.c VIEW): in a room whose drawing ends short of the wide frame's edge, the view camera
+# stops where the drawing ends (the clamps above give Tomba the same units more on that side)
+src/updateCameraScroll.c | if (VIEW_CAMERA.pos[1].p.hi > o->w32) VIEW_CAMERA.pos[1].raw = o->w32 << 16; | if (VIEW_CAMERA.pos[1].p.hi > o->w32) VIEW_CAMERA.pos[1].raw = o->w32 << 16; { extern void port_ws_view_clamp(void); port_ws_view_clamp(); }
 #
 # The tail part of a subtype-2 updateA00L4Type06 chain (AREA00 section 2, Forest: hut entrance) has d94 = 0 by
 # construction and the retail code stores its place through it into the BIOS words 0x10 / 0x14 and reads them back
