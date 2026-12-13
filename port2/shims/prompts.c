@@ -763,29 +763,37 @@ unsigned short *port_mc_text(unsigned short *s) {
     static int k;
     static const TitleWord MC_B[] = { { "Button", "Key" }, { "button", "key" }, { 0, 0 } };
     static const TitleWord MC_S[] = { { "Bot\xF3n", "Tecla" }, { "bot\xF3n", "tecla" }, { 0, 0 } };
-    const TitleWord *tw = port_lang == 0 ? MC_B : port_lang == 5 ? MC_S : 0;
-    if (port_prompt_style != PROMPT_KEYBOARD || !tw || !s) return s;
+    /* always (any icon style): the USA disc's "No block found for Tomba!" says save, as PAL's "No Tombi saves found"
+       (the user, 2026-12-13) */
+    static const TitleWord MC_FIX_B[] = { { "No block found", "No save found" }, { 0, 0 } };
+    const TitleWord *fix = port_lang == 0 ? MC_FIX_B : 0;
+    const TitleWord *tw = port_prompt_style != PROMPT_KEYBOARD ? 0 : port_lang == 0 ? MC_B : port_lang == 5 ? MC_S : 0;
+    if ((!tw && !fix) || !s) return s;
     unsigned short *o = out[k];
+    const TitleWord *tw_hit = 0;
     int n = 0, i = 0, changed = 0;
     while (s[i] != 0xFFFF) {
         int hit = -1;
         if (i == 0 || mc_sep(s[i - 1]))
-            for (int r = 0; tw[r].from && hit < 0; r++) {
-                const unsigned char *w = (const unsigned char *)tw[r].from;
-                int j = 0;
-                while (w[j] && mc_is(s[i + j], w[j])) j++;
-                if (!w[j] && !mc_letter(s[i + j])) hit = r;
+            for (int pass = 0; pass < 2 && hit < 0; pass++) {
+                const TitleWord *t = pass ? tw : fix;
+                for (int r = 0; t && t[r].from && hit < 0; r++) {
+                    const unsigned char *w = (const unsigned char *)t[r].from;
+                    int j = 0;
+                    while (w[j] && mc_is(s[i + j], w[j])) j++;
+                    if (!w[j] && !mc_letter(s[i + j])) hit = r, tw_hit = t;
+                }
             }
         if (hit < 0) {
             if (n >= 126) return s;
             o[n++] = s[i++];
             continue;
         }
-        for (const unsigned char *t = (const unsigned char *)tw[hit].to; *t; t++) {
+        for (const unsigned char *t = (const unsigned char *)tw_hit[hit].to; *t; t++) {
             if (n >= 126) return s;
             o[n++] = (unsigned short)mc_code(*t);
         }
-        i += (int)strlen(tw[hit].from);
+        i += (int)strlen(tw_hit[hit].from);
         changed = 1;
     }
     if (!changed) return s;
