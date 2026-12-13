@@ -897,6 +897,17 @@ static int kb_keyh(void) {
     }
     return h;
 }
+/* rows the message keys sit above the cell's bottom (PAL: the keys looked low against the letters' baseline, the user,
+   2026-12-13); TOMBI_KB_RAISE overrides it */
+static int kb_raise(void) {
+    static int r = -1;
+    if (r < 0) {
+        const char *e = getenv("TOMBI_KB_RAISE");
+        r = e ? atoi(e) : 0;
+        if (r < 0 || r > 3) r = 0;
+    }
+    return r;
+}
 static int wk_bw(int k, int *sym, char name[16]) {   /* the key's width, 0 = not a wide one */
     if (port_prompt_style != PROMPT_KEYBOARD || k < 0 || k > 8) return 0;
     if (!wide_name(port_prompt_key[k], sym, name)) return kb_keyh() > 11 ? kb_keyh() : 0;
@@ -936,8 +947,8 @@ const u16 *port_kb_piece(int id, int slot, int *adv) {
         row = keycap(&wkimg[0][0], WK_W, WK_W, GH, 0, 3, 11, 11, port_prompt_key[k]);
     else if (!bw || j >= (bw + 1 + GW - 1) / GW) return 0;
     else if (kb_keyh() > 11 && !wide_name(port_prompt_key[k], &sym, name))   /* (a square key, kb_keyh tall) */
-        row = keycap(&wkimg[0][0], WK_W, WK_W, GH, 0, GH - kb_keyh(), bw, kb_keyh(), port_prompt_key[k]);
-    else row = wide_key(&wkimg[0][0], WK_W, WK_W, GH, 0, kb_keyh() > 11 ? GH - kb_keyh() : 3, bw, kb_keyh(), sym, name, WK_GAP);   /* (rows 3..13, as the square
+        row = keycap(&wkimg[0][0], WK_W, WK_W, GH, 0, GH - kb_keyh() - kb_raise(), bw, kb_keyh(), port_prompt_key[k]);
+    else row = wide_key(&wkimg[0][0], WK_W, WK_W, GH, 0, kb_keyh() > 11 ? GH - kb_keyh() - kb_raise() : 3, bw, kb_keyh(), sym, name, WK_GAP);   /* (rows 3..13, as the square
                                                                                            keys after lower1) */
     for (int y = 0; y < GH; y++) for (int w = 0; w < GW / 4; w++) {
         u16 v = 0;
