@@ -47,9 +47,13 @@ int port_text_fix_message(int words, int index) {
         unsigned i = 0;
         for (; i < FIXES[f].n; i++)
             if ((unsigned)(p[2 * i] | p[2 * i + 1] << 8) != FIXES[f].old[i]) break;
-        if (i == FIXES[f].n) return (int)(uintptr_t)FIXES[f].fixed;
+        if (i == FIXES[f].n) {
+            words = (int)(uintptr_t)FIXES[f].fixed;
+            break;
+        }
     }
-    return words;
+    extern int port_kb_text(int);
+    return port_kb_text(words);   /* runtime/kb_text.c: "button" -> "key" when the keyboard icons are on */
 }
 
 /* ---- item popup verb (Italian / French) ---- */

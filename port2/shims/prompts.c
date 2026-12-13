@@ -729,11 +729,12 @@ static u8 tkimg[TKH][TKW];
 /* cur: the glyph being drawn (cur[0]), *x its x (advanced past the run), pal: the string's palette pointer when it
    has one per glyph (advanced past the run's drawn glyphs); returns the run's length, 0 = not one (drawn as usual) */
 int port_title_key(const short *cur, const void *font, unsigned short *x, int y, int pri, unsigned char **pal) {
-    if (port_prompt_style != PROMPT_KEYBOARD || font != (const void *)TITLE_FONT || cur[0] != 59) return 0;
-    int n = 1;
-    while (n < 16 && cur[n] >= 0 && cur[n] != 61) n++;
-    if (n >= 16 || cur[n] != 61) return 0;
-    n++;
+    /* "[START]" (PAL) or "(START)" (USA): the brackets and the word, in the font's codes (latin-1 - 32) */
+    static const short start[5] = { 'S' - 32, 'T' - 32, 'A' - 32, 'R' - 32, 'T' - 32 };
+    if (port_prompt_style != PROMPT_KEYBOARD || font != (const void *)TITLE_FONT) return 0;
+    const int close = cur[0] == '[' - 32 ? ']' - 32 : cur[0] == '(' - 32 ? ')' - 32 : -1;
+    if (close < 0 || memcmp(cur + 1, start, sizeof start) || cur[6] != close) return 0;
+    const int n = 7;
     int wsum = 0, drawn = 0;
     for (int k = 0; k < n; k++) {
         wsum += (unsigned char)TITLE_FONT[cur[k] * 5 + 2];
