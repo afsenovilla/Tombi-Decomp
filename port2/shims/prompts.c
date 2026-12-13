@@ -700,6 +700,155 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
     #undef KP
 }
 
+/* ---- wide keys: the keys with a name (Ctrl, Alt, Esc, Enter...), the name in full in a key as wide as it ----
+ * The user (2026-12-13): "Alt, Ctrl, Esc carry their whole name inside the key, not two letters".  Used by the title's
+ * PRESS [START] key and, in the message boxes, by runtime/kb_text.c: a dialogue's button glyph whose key has a name is
+ * written as 12 px wide pieces (glyph ids 0xF80 + key * 8 + piece, past any bank's glyphs) that loadMessageGlyph's
+ * PORT2 hook takes from port_kb_piece. */
+/* the name of key `code` when it is a wide one: *sym a key_sym symbol drawn before the name (or -1), name in Latin-1
+   upper case (may be empty with a symbol); 0 = a square key */
+extern int port_lang;
+static int wide_name(int code, int *sym, char name[16]) {
+    *sym = -1;
+    name[0] = 0;
+    if (code < 0x100) return 0;
+    const int sc = code - 0x100, es = port_lang == 5;
+    const char *n = 0;
+    if (sc == 40 || sc == 88) {
+        static const char *enter[9] = { "ENTER", "ENTR\xC9" "E", "ENTER", "INVIO", "ENTER", "INTRO", "ENTER", "ENTER",
+                                        "ENTER" };
+        *sym = KS_ENTER;
+        n = enter[port_lang >= 0 && port_lang < 9 ? port_lang : 0];
+    } else if (sc == 44) n = es ? "ESPACIO" : "SPACE";
+    else if (sc == 225 || sc == 229) *sym = KS_SHIFT, n = es ? "MAY\xDAS" : "SHIFT";
+    else if (sc == 43) *sym = KS_TAB, n = "TAB";
+    else if (sc >= 58 && sc <= 69) {
+        name[0] = 'F';
+        if (sc >= 67) name[1] = '1', name[2] = (char)('0' + sc - 67), name[3] = 0;
+        else name[1] = (char)('1' + sc - 58), name[2] = 0;
+        return 1;
+    } else {
+        static const struct { unsigned char sc; const char *en, *es; } names[] = {
+            { 41, "ESC", "ESC" }, { 73, "INS", "INS" }, { 74, "HOME", "INICIO" },
+            { 75, "PG UP", "RE P\xC1G" }, { 76, "DEL", "SUPR" }, { 77, "END", "FIN" }, { 78, "PG DN", "AV P\xC1G" },
+            { 224, "CTRL", "CTRL" }, { 228, "CTRL", "CTRL" }, { 226, "ALT", "ALT" }, { 230, "ALT GR", "ALT GR" },
+            { 227, "WIN", "WIN" }, { 231, "WIN", "WIN" }, { 101, "MENU", "MEN\xDA" },
+        };
+        for (unsigned i = 0; i < sizeof names / sizeof names[0]; i++)
+            if (names[i].sc == sc) n = es ? names[i].es : names[i].en;
+    }
+    if (!n) return 0;
+    strncpy(name, n, 15);
+    name[15] = 0;
+    return 1;
+}
+static unsigned char accent_base(unsigned char ch) {   /* an acute capital's letter, 0 none */
+    switch (ch) {
+    case 0xC1: return 'A';
+    case 0xC9: return 'E';
+    case 0xCD: return 'I';
+    case 0xD3: return 'O';
+    case 0xDA: return 'U';
+    }
+    return 0;
+}
+/* the label's width: the symbol, `gap` px, the name (5 x 7 letters 1 px apart, a space 3 px) */
+static int wide_label_w(int sym, const char *name, int gap) {
+    int w = sym >= 0 ? 7 : 0, len = (int)strlen(name);
+    if (sym >= 0 && len) w += gap;
+    for (int c = 0; c < len; c++) w += (name[c] == ' ' ? 3 : 5) + (c + 1 < len);
+    return w;
+}
+/* the label at (x0, y0) (its 7 rows from y0): an acute capital is its letter under a 2 px accent, in the 2 rows above
+   it when `room`, else over the letter one row shorter (its 2nd row, a copy of the 3rd in these letters, dropped) */
+static void wide_label(u8 *p, int stride, int w, int h, int x0, int y0, int sym, const char *name, int gap, int room) {
+    #define WP(x, y) do { int X_ = (x), Y_ = (y); if (X_ >= 0 && X_ < w && Y_ >= 0 && Y_ < h) p[Y_ * stride + X_] = C_CREAM | 0x80; } while (0)
+    int x = x0;
+    if (sym >= 0) {
+        for (int yy = 0; yy < 7; yy++) for (int xx = 0; xx < 7; xx++)
+            if (key_sym[sym][yy] >> (6 - xx) & 1) WP(x + xx, y0 + yy);
+        x += 7 + (name[0] ? gap : 0);
+    }
+    for (const unsigned char *c = (const unsigned char *)name; *c; c++) {
+        if (*c == ' ') {
+            x += 4;
+            continue;
+        }
+        unsigned char base = accent_base(*c), ch = base ? base : *c;
+        for (unsigned k = 0; k < sizeof key5 / sizeof key5[0]; k++) if (key5[k].ch == ch) {
+            for (int yy = 0, row = 0; yy < 7; yy++) {
+                if (base && !room && yy == 1) continue;
+                for (int xx = 0; xx < 5; xx++)
+                    if (key5[k].rows[yy] >> (4 - xx) & 1) WP(x + xx, y0 + (base && !room ? row + 1 : row));
+                row++;
+            }
+            break;
+        }
+        if (base) {
+            WP(x + 3, y0 - (room ? 2 : 1));
+            WP(x + 2, y0 - (room ? 1 : 0));
+        }
+        x += 6;
+    }
+    #undef WP
+}
+/* a wide key: the empty key cap (bw x bh at bx, by) and the label in its middle */
+static int wide_key(u8 *p, int stride, int w, int h, int bx, int by, int bw, int bh, int sym, const char *name,
+                    int gap) {
+    int row = keycap(p, stride, w, h, bx, by, bw, bh, 0);
+    int lw = wide_label_w(sym, name, gap);
+    wide_label(p, stride, w, h, bx + (bw - lw) / 2, by + (bh - 7) / 2, sym, name, gap, bh >= 15);
+    letter_fx(p, stride, w, h, C_DISC, 7, soft_cream);
+    return row;
+}
+
+/* the message boxes' pieces: key k of port_prompt_key (0..8) */
+enum { WK_GAP = 4, WK_PAD = 3, WK_MAXP = 8, WK_W = WK_MAXP * GW };
+static u8 wkimg[GH][WK_W];
+static int wk_bw(int k, int *sym, char name[16]) {   /* the key's width, 0 = not a wide one */
+    if (port_prompt_style != PROMPT_KEYBOARD || k < 0 || k > 8 || !wide_name(port_prompt_key[k], sym, name)) return 0;
+    int bw = wide_label_w(*sym, name, WK_GAP) + 2 * WK_PAD + 2;
+    if (bw < 11) bw = 11;
+    return bw + 1 > WK_W ? WK_W - 1 : bw;
+}
+/* key k as message glyphs: the number of pieces (0 = drawn as the usual square key) */
+int port_kb_wide_n(int k) {
+    int sym;
+    char name[16];
+    int bw = wk_bw(k, &sym, name);
+    return bw ? (bw + 1 + GW - 1) / GW : 0;
+}
+/* piece j's advance: 12, the last one up to the key's end + 1 px (as the square key's glyph) */
+int port_kb_wide_adv(int k, int j) {
+    int sym;
+    char name[16];
+    int bw = wk_bw(k, &sym, name), n = bw ? (bw + 1 + GW - 1) / GW : 0;
+    if (j < 0 || j >= n) return 0;
+    return j < n - 1 ? GW : bw + 1 - (n - 1) * GW;
+}
+/* loadMessageGlyph's PORT2 hook for glyph ids 0xF80..: the piece's 4 bpp pixels (3 words x 16 rows) and its advance;
+   0 = not one of ours */
+const u16 *port_kb_piece(int id, int slot, int *adv) {
+    static u16 pout[GW / 4 * GH];
+    if (id < 0xF80) return 0;
+    const int k = (id - 0xF80) / WK_MAXP, j = (id - 0xF80) % WK_MAXP;
+    int sym;
+    char name[16];
+    const int bw = wk_bw(k, &sym, name);
+    if (!bw || j >= (bw + 1 + GW - 1) / GW) return 0;
+    memset(wkimg, 0, sizeof wkimg);
+    int row = wide_key(&wkimg[0][0], WK_W, WK_W, GH, 0, 3, bw, 11, sym, name, WK_GAP);   /* (rows 3..13, as the square
+                                                                                           keys after lower1) */
+    for (int y = 0; y < GH; y++) for (int w = 0; w < GW / 4; w++) {
+        u16 v = 0;
+        for (int q = 0; q < 4; q++) v |= (u16)(wkimg[y][j * GW + w * 4 + q] & 15) << (4 * q);
+        pout[y * (GW / 4) + w] = v;
+    }
+    if (slot >= 0 && slot < NSLOTS) slot_port_clut[slot] = (unsigned char)row;
+    *adv = port_kb_wide_adv(k, j);
+    return pout;
+}
+
 /* ---- the title's "PRESS [START] or ..." with the keyboard style: a wide key in place of the [START] glyphs ----
  * titleDrawString's PORT2 hook (port/fixes.txt) hands every glyph of a TITLE_FONT string here first.  A run from '['
  * (title font code 59) to ']' (61) is drawn as one key as wide as the run, with the start key's label: for Return /
@@ -906,28 +1055,11 @@ int port_title_key(const short *cur, const void *font, unsigned short *x, int y,
     if (bw < 15) bw = 15;
     memset(tkimg, 0, sizeof tkimg);
     const int code = port_prompt_key[4];
-    if (code == 0x100 + 40 || code == 0x100 + 88) {   /* Return / keypad Enter: the arrow and the key's name */
-        static const char *names[9] = { "ENTER", "ENTR\xC9" "E", "ENTER", "INVIO", "ENTER", "INTRO", "ENTER", "ENTER",
-                                        "ENTER" };
-        const char *word = names[port_lang >= 0 && port_lang < 9 ? port_lang : 0];
-        keycap(&tkimg[0][0], TKW, TKW, TKH, 0, 0, bw, 15, 0);   /* (the key alone) */
-        int len = (int)strlen(word), lw = 7 + 5 + 6 * len - 1;   /* 5 px between the arrow and the name */
-        int x0 = (bw - lw) / 2, y0 = (15 - 7) / 2;
-        for (int yy = 0; yy < 7; yy++) for (int xx = 0; xx < 7; xx++)
-            if (key_sym[KS_ENTER][yy] >> (6 - xx) & 1) tkimg[y0 + yy][x0 + xx] = C_CREAM | 0x80;
-        for (int c = 0; c < len; c++) {
-            unsigned char ch = (unsigned char)word[c] == 0xC9 ? 'E' : (unsigned char)word[c];
-            int lx = x0 + 12 + 6 * c;
-            for (unsigned k = 0; k < sizeof key5 / sizeof key5[0]; k++) if (key5[k].ch == ch)
-                for (int yy = 0; yy < 7; yy++) for (int xx = 0; xx < 5; xx++)
-                    if (key5[k].rows[yy] >> (4 - xx) & 1) tkimg[y0 + yy][lx + xx] = C_CREAM | 0x80;
-            if ((unsigned char)word[c] == 0xC9) {   /* É: the accent over the E */
-                tkimg[y0 - 2][lx + 3] = C_CREAM | 0x80;
-                tkimg[y0 - 1][lx + 2] = C_CREAM | 0x80;
-            }
-        }
-        letter_fx(&tkimg[0][0], TKW, TKW, TKH, C_DISC, 7, soft_cream);
-    } else
+    int sym;
+    char name[16];
+    if (wide_name(code, &sym, name))   /* a key with a name: its symbol and name in full (5 px apart) */
+        wide_key(&tkimg[0][0], TKW, TKW, TKH, 0, 0, bw, 15, sym, name, 5);
+    else
         keycap(&tkimg[0][0], TKW, TKW, TKH, 0, 0, bw, 15, code);
     const u16 *row = port_prompt_clut + ROW_NINTENDO * 16;
     for (int yy = 0; yy < 15; yy++)
@@ -952,10 +1084,10 @@ static int draw(int ps, int src, int style) {   /* returns 1 + the port CLUT row
     static const char *letters = "ABXY";
     static const int xb_col[4] = { P_XGREEN, P_XRED, P_XBLUE, P_XYELLOW };   /* port CLUT */
     if (style == PROMPT_KEYBOARD) {   /* the key of PS button ps, whatever the controller mapping: square and of an odd
-                                         size (11 x 11, rows 4..14; 5..15 once lowered: from the top of the tall letters to 2 px
-                                         below the line, the user, 2026-12-13), the label exactly in its middle */
+                                         size (11 x 11, rows 2..12; 3..13 once lowered: the user, 2026-12-13, had them 2 px lower,
+                                         then 2 px higher again), the label exactly in its middle */
         memset(img, 0, sizeof img);
-        return keycap(&img[0][0], GW, GW, GH, 0, 4, 11, 11, port_prompt_key[ps & 3]);
+        return keycap(&img[0][0], GW, GW, GH, 0, 2, 11, 11, port_prompt_key[ps & 3]);
     }
     draw_disc();
     if (src == SRC_NONE) return 0;
@@ -1073,7 +1205,7 @@ const u16 *port_prompt_glyph(const u16 *src, int w, int h, int slot) {
         for (int i = 0; i < n && i < GW * GH / 2; i++) h2 = (h2 ^ pix_bytes[i]) * 16777619u;
         for (int v = 0; v < 2; v++) for (int a = 0; a < 5; a++) if (arrow_hash[v][a] && h2 == arrow_hash[v][a]) {
             memset(img, 0, sizeof img);
-            int clut_row = keycap(&img[0][0], GW, GW, GH, 0, 4, 11, 11, port_prompt_key[arrow_key[a]]);
+            int clut_row = keycap(&img[0][0], GW, GW, GH, 0, 2, 11, 11, port_prompt_key[arrow_key[a]]);
             lower1();
             pack();
             if (slot >= 0 && slot < NSLOTS) slot_port_clut[slot] = (unsigned char)clut_row;

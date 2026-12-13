@@ -23,6 +23,8 @@
 extern int port_prompt_style;   /* shims/prompts.c: 8 = PROMPT_KEYBOARD */
 extern int port_lang;           /* 0..8 = "BFGIHSPWD" */
 extern void port_sha1(const void *p, unsigned n, unsigned char out[20]);
+extern int port_kb_wide_n(int k);          /* shims/prompts.c: key k's wide-key pieces, 0 = a square key */
+extern int port_kb_wide_adv(int k, int j);
 
 static const struct {
     unsigned char w, key[6];
@@ -71,6 +73,8 @@ static const Rule RULES_S[] = {
     {"boton", "tecla"},
     {0, 0}};
 
+static const Rule RULES_NONE[] = {{0, 0}};
+
 static const Rule *rules_for_lang(void) {
 #if PORT_VERSION_JP
     return 0;
@@ -78,7 +82,7 @@ static const Rule *rules_for_lang(void) {
     switch (port_lang) {
     case 0: return RULES_B;
     case 5: return RULES_S;
-    default: return 0;
+    default: return RULES_NONE;   /* (no phrase rules yet: only the wide keys) */
     }
 #endif
 }
@@ -127,6 +131,20 @@ static Op ops[MAX_OPS];
 
 static int is_arrow(unsigned c) { return c == 0x2B88 || c == 0x2B89 || c == 0x2B8A || c == 0x2B8B || c == 0x2B07; }
 static int is_face(unsigned c) { return c == 0x2715 || c == 0x25CB || c == 0x25A1 || c == 0x25B3; }
+/* the port_prompt_key index of a button / arrow glyph's character, -1 none */
+static int key_of(unsigned c) {
+    switch (c) {
+    case 0x2715: return 0;
+    case 0x25CB: return 1;
+    case 0x25A1: return 2;
+    case 0x25B3: return 3;
+    case 0x2B89: return 5;
+    case 0x2B8B: case 0x2B07: return 6;
+    case 0x2B88: return 7;
+    case 0x2B8A: return 8;
+    }
+    return -1;
+}
 static int is_sep(unsigned c) { return c == ' ' || c == NL; }
 static unsigned fold(unsigned c) {
     if ((c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xDE && c != 0xD7)) return c + 32;
@@ -180,7 +198,7 @@ static int match(int n, int i, const char *pat, int *nl, unsigned short *caps, i
     return j;
 }
 
-static int apply_rules(int n, const Rule *rules, int second) {
+static int apply_rules(int n, const Rule *rules, int second, int force) {
     int o = 0, i = 0, changed = 0;
     while (i < n) {
         int hit = -1, end = 0, nl = 0, ncaps = 0;
@@ -222,7 +240,7 @@ static int apply_rules(int n, const Rule *rules, int second) {
         i = end;
         changed = 1;
     }
-    return changed ? o : 0;
+    return changed || force ? o : 0;
 }
 
 /* ---- message box hook ---- */
@@ -238,9 +256,10 @@ static int args_of(unsigned v) {
 
 /* the rewritten words into copies[next_copy]: 1 done, 0 a box too wide, -1 nothing to do / not possible */
 static int rewrite(const unsigned char *p, const unsigned char *bank, unsigned ng, int n, int nops, unsigned fh,
-                   unsigned fc, unsigned term, const Rule *rules, int second) {
-    int m = apply_rules(n, rules, second);
+                   unsigned fc, unsigned term, const Rule *rules, int second, int wide) {
+    int m = apply_rules(n, rules, second, wide);
     if (m <= 0) return -1;
+    int changed = !wide || m != n || memcmp(out_text, text, (size_t)m * sizeof text[0]);
     /* the text -> words, with the bank's glyphs of the dialogue's font */
     unsigned short *w = copies[next_copy];
     int o = 0, box_at = -1;
@@ -253,6 +272,11 @@ static int rewrite(const unsigned char *p, const unsigned char *bank, unsigned n
             for (int k = 0; k < op->n; k++) w[o++] = (unsigned short)rd16(p + 2 * (op->at + k));
         } else if (c == NL) {
             w[o++] = 0xFFFD;
+        } else if (key_of(c) >= 0 && port_kb_wide_n(key_of(c)) > 0) {   /* a key with a name: its pieces */
+            int k = key_of(c), np = port_kb_wide_n(k);
+            if (o + np + 4 >= MAX_WORDS) return -1;
+            for (int j = 0; j < np; j++) w[o++] = (unsigned short)(0x8000 | (0xF80 + k * 8 + j));
+            changed = 1;
         } else {
             unsigned g = 0, best = ng;
             for (; g < ng; g++) {
@@ -267,6 +291,7 @@ static int rewrite(const unsigned char *p, const unsigned char *bank, unsigned n
         }
     }
     w[o++] = (unsigned short)term;
+    if (!changed) return -1;
     /* the box: the widest line + 16 */
     if (box_at >= 0) {
         int line = 0, widest = 0;
@@ -274,7 +299,10 @@ static int rewrite(const unsigned char *p, const unsigned char *bank, unsigned n
             unsigned v = w[i];
             if (v == 0xFFFD || v == 0xFFFB) line = 0;
             else if (v >= 0xFFF0) i += args_of(v);
-            else if ((v & 0xF000) == 0x8000 && (v & 0xFFF) < ng) {
+            else if ((v & 0xF000) == 0x8000 && (v & 0xFFF) >= 0xF80) {
+                line += port_kb_wide_adv((int)((v & 0xFFF) - 0xF80) / 8, (int)((v & 0xFFF) - 0xF80) % 8);
+                if (line > widest) widest = line;
+            } else if ((v & 0xF000) == 0x8000 && (v & 0xFFF) < ng) {
                 line += (int)rd16(bank + rd16(bank + 144 + 2 * (v & 0xFFF)) + 4);
                 if (line > widest) widest = line;
             }
@@ -301,7 +329,9 @@ int port_kb_text(int words) {
     extern char *WFM3_DATA;
     const unsigned char *bank = (const unsigned char *)WFM3_DATA;
     const unsigned char *p = (const unsigned char *)(uintptr_t)(unsigned)words;
-    if (!rules || !bank || memcmp(bank, "WFM3", 4) || !bank_chars(bank)) return words;
+    int wide = 0;
+    for (int k = 0; k < 9; k++) wide |= port_kb_wide_n(k) > 0;
+    if (!rules || (rules == RULES_NONE && !wide) || !bank || memcmp(bank, "WFM3", 4) || !bank_chars(bank)) return words;
     unsigned ng = rd16(bank + 14);
     /* the words -> text */
     int n = 0, nops = 0, nw = 0;
@@ -327,7 +357,7 @@ int port_kb_text(int words) {
     if (nw >= MAX_WORDS) return words;
     unsigned term = rd16(p + 2 * nw);
     for (int pass = 0; pass < 2; pass++) {
-        int r = rewrite(p, bank, ng, n, nops, fh, fc, term, rules, pass);
+        int r = rewrite(p, bank, ng, n, nops, fh, fc, term, rules, pass, wide);
         if (r == 1) break;
         if (r < 0 || pass) return words;
     }

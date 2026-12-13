@@ -1093,7 +1093,7 @@ TK_TO_SDL = {"Return": "Return", "BackSpace": "Backspace", "space": "Space", "Ta
              "Left": "Left", "Right": "Right", "Shift_L": "Left Shift", "Shift_R": "Right Shift", "Control_L": "Left Ctrl",
              "Control_R": "Right Ctrl", "Alt_L": "Left Alt", "Alt_R": "Right Alt", "Super_L": "Left GUI", "Super_R": "Right GUI",
              "Prior": "PageUp", "Next": "PageDown", "Home": "Home", "End": "End", "Insert": "Insert", "Delete": "Delete",
-             "Caps_Lock": "CapsLock", "minus": "-", "equal": "=", "bracketleft": "[", "bracketright": "]", "backslash": "\\",
+             "minus": "-", "equal": "=", "bracketleft": "[", "bracketright": "]", "backslash": "\\",
              "semicolon": ";", "apostrophe": "'", "grave": "`", "period": ".", "slash": "/", "KP_Enter": "Keypad Enter",
              "KP_Add": "Keypad +", "KP_Subtract": "Keypad -", "KP_Multiply": "Keypad *", "KP_Divide": "Keypad /",
              "KP_Decimal": "Keypad .", "KP_Delete": "Keypad .", "KP_Insert": "Keypad 0", "KP_End": "Keypad 1", "KP_Down": "Keypad 2",
@@ -1112,7 +1112,8 @@ def sdl_key_name(keysym):
         return "Keypad " + keysym[3]
     return None
 
-# Qt key -> SDL key name (what --keys takes); the same names as TK_TO_SDL above.  The keypad keys come with
+# Qt key -> SDL key name (what --keys takes); the same names as TK_TO_SDL above.  Caps Lock is no game key (the
+# user, 2026-12-13: it toggles): left out, so it cannot be bound.  The keypad keys come with
 # Qt.KeypadModifier; left / right modifiers are told apart by the native key code (X11 keysym, Windows scan code).
 def _qk(name):
     return Qt.Key[name].value
@@ -1122,7 +1123,7 @@ QT_TO_SDL = {_qk(k): v for k, v in (
     ("Key_Return", "Return"), ("Key_Enter", "Keypad Enter"), ("Key_Backspace", "Backspace"), ("Key_Space", "Space"),
     ("Key_Tab", "Tab"), ("Key_Up", "Up"), ("Key_Down", "Down"), ("Key_Left", "Left"), ("Key_Right", "Right"),
     ("Key_PageUp", "PageUp"), ("Key_PageDown", "PageDown"), ("Key_Home", "Home"), ("Key_End", "End"),
-    ("Key_Insert", "Insert"), ("Key_Delete", "Delete"), ("Key_CapsLock", "CapsLock"), ("Key_Minus", "-"),
+    ("Key_Insert", "Insert"), ("Key_Delete", "Delete"), ("Key_Minus", "-"),
     ("Key_Equal", "="), ("Key_BracketLeft", "["), ("Key_BracketRight", "]"), ("Key_Backslash", "\\"),
     ("Key_Semicolon", ";"), ("Key_Apostrophe", "'"), ("Key_QuoteLeft", "`"), ("Key_Period", "."), ("Key_Slash", "/"))}
 QT_KEYPAD = {_qk(k): v for k, v in (

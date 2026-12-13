@@ -139,6 +139,12 @@ short loadMessageGlyph(int p, int id, int bank)
     DR_LOAD *load;
 
 #ifdef PORT2
+    /* the keyboard icons' wide keys (port2/shims/prompts.c port_kb_piece): glyph ids 0xF80.. are pieces of a key drawn
+       by the port, written into the dialogue by runtime/kb_text.c */
+    extern const u16 *port_kb_piece(int id, int slot, int *adv);
+    int port_piece = (id & 0xfff) >= 0xF80;
+    if (port_piece && WFM3_DATA[bank] && (id & 0xfff) < WFM3_DATA[bank][7]) port_piece = 0;
+    if (!port_piece)
     /* a glyph id past the bank's glyph count (u16 at +0xE; a broken or overwritten WFM, e.g. a patched file whose load
        list entry kept the old size) read a wild glyph image and could crash: drawn as nothing (like a full cache) */
     if (WFM3_DATA[bank] == 0 || (id & 0xfff) >= WFM3_DATA[bank][7]) {
@@ -166,6 +172,18 @@ short loadMessageGlyph(int p, int id, int bank)
     if ((short)freeSlot == -1) {
         return -1;
     }
+#ifdef PORT2
+    if (port_piece) {
+        int adv = 0;
+        src = (u16 *)port_kb_piece(id & 0xfff, (short)freeSlot, &adv);
+        if (!src) return -1;   /* (the key changed since the text was written: nothing) */
+        w = 3;
+        h = 16;
+        n = w * h;
+        a = adv;
+        b = 0;
+    } else {
+#endif
     GLYPH_CACHE[(short)freeSlot].mask |= 1 << p;
     src = WFM3_DATA[bank];
     dst = (u16 *)(id * 2 + (int)src);
@@ -180,6 +198,8 @@ short loadMessageGlyph(int p, int id, int bank)
         extern const u16 *port_prompt_glyph(const u16 *, int, int, int);
         src = (u16 *)port_prompt_glyph(src, w, h, (short)freeSlot);
     }
+    }
+    if (port_piece) GLYPH_CACHE[(short)freeSlot].mask |= 1 << p;
 #endif
     GLYPH_CACHE[(short)freeSlot].id = key;
     GLYPH_CACHE[(short)freeSlot].b8 = 0;

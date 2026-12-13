@@ -350,6 +350,10 @@ void port_window_keys(const char *spec) {
             port_printf("[port2] --keys: unknown key '%s' for %s\n", eq + 1, tok);
             continue;
         }
+        if (sc == SDL_SCANCODE_CAPSLOCK) {   /* (it toggles: no game key, the user 2026-12-13) */
+            port_printf("[port2] --keys: Caps Lock cannot be bound (%s)\n", tok);
+            continue;
+        }
         for (int i = 0; i < 14; i++)
             if (!strcmp(tok, button_names[i])) {
                 keymap[i][0] = sc;
