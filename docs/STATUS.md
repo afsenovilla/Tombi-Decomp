@@ -4,6 +4,18 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Widescreen view limits (the user, 2026-12-14; 32:9 monitor tester).**  In rooms whose drawing ends short of a
+  very wide frame, the view camera stops so the wide frame's edge is where the 16:9 frame's edge was at the room's
+  limit (4:3 where the 16:9 strip is not all drawn: the user's rule); Tomba walks as far as before.  `VIEW` in
+  `port2/runtime/ws_exits.c` + `port_ws_view_clamp` at the end of `updateCameraScroll` (port/fixes.txt); docs/PORT.md
+  "Widescreen view limits".  Rooms (only on frames wider than what the room draws, so 16:9 is untouched): Village
+  left (> 21:9), Forest hut entrance right, Forest of 100 Flowers right, Charity Square right (4:3 edge), Stormy
+  Mountain left, Lava Caves left (also 21:9), Phoenix Nest right, Trick Village both states right (4:3 edge, also
+  21:9).  Checked headless i386 + arm64 (same pixels), USA Lava Caves / Village.  Open: many more rooms (the 32:9
+  survey list in project memory); the Forest hut entrance needs extra leaves drawn on the right (blue sky shows at
+  16:9 too, the user 2026-12-14); 3D-camera rooms (Village paths, Pig Island, the Mermaid race), Evil Pig rooms,
+  the 16-column strips and Masakari River are not fixed by this.
+
 - **Internal resolution 6x and 8x (the user, 2026-12-12; for the next release).** `--internal-res` now takes 1..8
   (gpu_backend.h `PORT_MAX_INTERNAL_RES`); the PC launcher's Graphics tab and the Steam patcher offer 1, 2, 3, 4, 6, 8
   (6x = 1440 lines for 1440p, 8x = 1920 for 4K; the patcher's default stays 4x), the Steam hook passes them on.  The

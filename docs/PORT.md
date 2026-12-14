@@ -2996,6 +2996,14 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   the spear pigs' made one in AREA10 s0 start early and walk off before Tomba arrived (found by comparing runs), so
   activation windows are only widened where 4:3 + pad is not covered.  Gameplay positions, not screen tests: the
   jellyfish targets (AREA09), komaPigDropIn's "walked in" test, the rolling barrel's camera range.
+- **Widescreen view limits** (`runtime/ws_exits.c` `VIEW`, 2026-12-14): on a frame wider than a room draws (32:9 most
+  of all), the view camera (VIEW_CAMERA.pos[0], scratchpad 0xEC) is clamped at the end of `updateCameraScroll`
+  (port/fixes.txt) so the wide frame's edge is where the 16:9 (or 4:3) frame's edge was at the room's limit, counted
+  on Tomba's lane (1 unit = 1 column): the limit moves in by pad - edge pad.  Raising CAMERA_SCROLL.minX / maxX instead
+  does not work: getCollisionPlaneAt drops the floor past minX - 0xAA and the 0x90 player clamp keeps Tomba from the
+  exits.  `port_ws_side_margin` adds the same units to the player clamps, so he walks as far as on 4:3.  A row applies
+  only when the frame's pad is wider than `drawn` (what the room draws past the 4:3 edge).  Measured with
+  `tools/ws_survey.py` (WS=32:9 rooms + sweep) and the 16:9 frame at the limit above the 32:9 one, edges aligned.
 - **Widescreen exits** (`runtime/ws_exits.c`, `--ws-exits off` to compare; 2026-11-16): many side-view exits sit at
   the 4:3 screen edge when the camera is at its limit, so on a wide frame Tomba left the room well inside the picture.
   The exit tests are hard-coded in the area overlays; `tools/colview_exits.json` lists them (see "Collision view"),
