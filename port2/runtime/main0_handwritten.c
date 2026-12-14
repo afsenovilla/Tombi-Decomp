@@ -288,13 +288,28 @@ void func_8002CF40(void *o) {
         sxy = SPAD(u32, 0x50);
         F16(o, 0x12) = (u16)sxy;
         F16(o, 0xBE) = (u16)sxy + F16(o, 0xBA);
+        {   /* (widescreen view limits: the tail on the speaker, runtime/ws_exits.c) */
+            extern int port_ws_balloon_left(int, int, int, int);
+            F16(o, 0xBE) = (u16)port_ws_balloon_left(S16(o, 0xBE), F16(o, 0xC2), (s16)sxy, F16(o, 0xB6));
+        }
         F16(o, 0x1A) = 0;
         F16(o, 0xC0) = (u16)((s32)sxy >> 16) + F16(o, 0xBC);
         F16(o, 0x16) = SPAD(s16, 0x52);
     }
-    if (S16(o, 0xBE) < 8) F16(o, 0xBE) = 8;
+    {   /* (port_ws_view_box: a side with a widescreen view limit lets the balloon follow its speaker into the strip) */
+        extern int port_ws_view_box(int);
+        int lo = 8 - port_ws_view_box(0);
+        if (S16(o, 0xBE) < lo) F16(o, 0xBE) = (u16)lo;
+    }
     if (S16(o, 0xC0) < 0x18) F16(o, 0xC0) = 0x18;
     {
+        extern int port_ws_view_box(int);
+        s32 d = 0x138 + port_ws_view_box(1) - (S16(o, 0xBE) + F16(o, 0xC2));
+        if (d < 0) F16(o, 0xBE) += d;
+        d = 0xE8 - (F16(o, 0xC0) + F16(o, 0xC4));
+        if (d & 0x8000) F16(o, 0xC0) += d;
+    }
+    if (0) {
         s32 d = 0x138 - (F16(o, 0xBE) + F16(o, 0xC2));
         if (d & 0x8000) F16(o, 0xBE) += d;
         d = 0xE8 - (F16(o, 0xC0) + F16(o, 0xC4));

@@ -1178,6 +1178,16 @@ src/getCollisionPlaneAt.c | return b + *(unsigned short *)(b + (c << 1)); | retu
 # View limits (runtime/ws_exits.c VIEW): in a room whose drawing ends short of the wide frame's edge, the view camera
 # stops where the drawing ends (the clamps above give Tomba the same units more on that side)
 src/updateCameraScroll.c | if (VIEW_CAMERA.pos[1].p.hi > o->w32) VIEW_CAMERA.pos[1].raw = o->w32 << 16; | if (VIEW_CAMERA.pos[1].p.hi > o->w32) VIEW_CAMERA.pos[1].raw = o->w32 << 16; { extern void port_ws_view_clamp(void); port_ws_view_clamp(); }
+# ... and a speech balloon that follows its speaker may go out into the strip on that side (the PAL Rev 1 copy is in
+# runtime/main0_handwritten.c)
+src/func_8002CEF4_sces01331r0.c | void updateMessageBox(MessageBox *o) | extern int port_ws_view_box(int), port_ws_balloon_left(int, int, int, int); void updateMessageBox(MessageBox *o)
+src/func_8002CEF4_sces01331r0.c | o->left = o->x.p.whole + o->lineX; | o->left = port_ws_balloon_left((s16)(o->x.p.whole + o->lineX), o->width, (s16)o->x.p.whole, o->voiceTone);
+src/func_8002CEF4_sces01331r0.c | if (o->left < 8) { | if (o->left < 8 - port_ws_view_box(0)) { o->left = 8 - port_ws_view_box(0); } else if (0) {
+src/func_8002CEF4_sces01331r0.c | d = 0x138 - (o->left + o->width); | d = 0x138 + port_ws_view_box(1) - (o->left + o->width);
+src/func_8002FA24_scus94236.c | void updateMessageBox(MessageBox *o) | extern int port_ws_view_box(int), port_ws_balloon_left(int, int, int, int); void updateMessageBox(MessageBox *o)
+src/func_8002FA24_scus94236.c | o->left = o->x.p.whole + o->lineX; | o->left = port_ws_balloon_left((s16)(o->x.p.whole + o->lineX), o->width, (s16)o->x.p.whole, o->voiceTone);
+src/func_8002FA24_scus94236.c | if (o->left < 8) { | if (o->left < 8 - port_ws_view_box(0)) { o->left = 8 - port_ws_view_box(0); } else if (0) {
+src/func_8002FA24_scus94236.c | d = 0x138 - (o->left + o->width); | d = 0x138 + port_ws_view_box(1) - (o->left + o->width);
 #
 # The tail part of a subtype-2 updateA00L4Type06 chain (AREA00 section 2, Forest: hut entrance) has d94 = 0 by
 # construction and the retail code stores its place through it into the BIOS words 0x10 / 0x14 and reads them back

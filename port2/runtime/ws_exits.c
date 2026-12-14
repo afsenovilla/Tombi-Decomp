@@ -74,6 +74,35 @@ static int view_delta(int right)
     return 0;
 }
 
+/* updateMessageBox (main0_handwritten.c, port/fixes.txt for Rev 0 / USA): on a side whose view limit is on, a speech
+   balloon may follow its speaker out into the wide strip (the speaker is there now) instead of stopping at the 4:3
+   picture's edge, which left it floating away from him; the extra columns allowed on that side (0 elsewhere) */
+int port_ws_view_box(int right)
+{
+    return view_delta(right) ? port_ws_cull : 0;
+}
+
+/* ... and there such a balloon is placed so its tail points at the speaker (the user, 2026-12-14: in the Village the
+   Mayor's "Hey, you with the pink hair!" stayed where the 4:3 edge had pushed it), when the 4:3 picture's edges would
+   have moved it.  left: the box's own place (speaker x + its offset), w: its width, sx: the speaker's screen x, m: the
+   box's tail code (+0xB6, drawBalloonFrame: tail kind in the top 4 bits) */
+int port_ws_balloon_left(int left, int w, int sx, int m)
+{
+    int k = (unsigned short)m >> 12, c;
+    if ((unsigned short)m == 0xFFFF || k > 7 || (left >= 8 && left + w <= 0x138)) return left;
+    if (!port_ws_view_box(0) && !port_ws_view_box(1)) return left;
+    switch (k) {                      /* the tail's centre from the box's left (drawBalloonFrame) */
+    case 0: case 4: c = w / 2; break;
+    /* a corner tail slants outwards: its tip sits beside the speaker, not under the anchor; the anchor of these boxes
+       sits about 44 columns inside the speaker (measured on the Village Mayor on his roof) */
+    case 1: case 3: c = 44; break;
+    case 5: case 7: c = w - 44; break;
+    case 2: c = -1; break;
+    default: c = w + 4; break;
+    }
+    return sx - c;
+}
+
 /* updateCameraScroll (port/fixes.txt), after the room's own clamps: the view camera's X (VIEW_CAMERA.pos[0], the
    scratchpad's 0xEC, 16.16) kept inside the view limits */
 void port_ws_view_clamp(void)
