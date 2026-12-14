@@ -1037,14 +1037,21 @@ static const TitleWord TW_S[] = {
 /* the other languages (the user, 2026-12-13): French, German, Italian, Dutch and Danish already say key (touche,
    Taste, tasto, toets, tast) except where the disc left English or another word: the Italian title's "BUTTON", the
    Danish options' "Button:"; Portuguese botao -> tecla (feminine: o -> a), Swedish knapp -> tangent */
-static const TitleWord TW_I[] = { { "BUTTON", "TASTO" }, { 0, 0 } };
+static const TitleWord TW_I[] = { { "BUTTON", "TASTO" }, { "Tasto", "Tasto" }, { 0, 0 } };
+/* (the words the disc already says as a key: found only to put them before the key, key_after_word) */
+static const TitleWord TW_F[] = { { "Touche", "Touche" }, { 0, 0 } };
+static const TitleWord TW_H[] = { { "Toets", "Toets" }, { 0, 0 } };
+static const TitleWord TW_G[] = { { 0, 0 } };   /* (German: no word to change; the title's space after the key) */
 static const TitleWord TW_P[] = { { "o BOT\x83O", "a TECLA" }, { "BOT\x83O", "TECLA" }, { "Bot\xA3o", "Tecla" }, { "Bot\xE3o", "Tecla" }, { 0, 0 } };
-static const TitleWord TW_W[] = { { "KNAPPEN", "TANGENTEN" }, { "Knappen", "Tangenten" }, { 0, 0 } };
-static const TitleWord TW_D[] = { { "Button", "Tast" }, { 0, 0 } };
+static const TitleWord TW_W[] = { { "KNAPPEN", "TANGENTEN" }, { "Knappen", "Tangent" }, { 0, 0 } };
+static const TitleWord TW_D[] = { { "Button", "Tast" }, { "Tast", "Tast" }, { 0, 0 } };
 static const TitleWord *title_words(void) {
     switch (port_lang) {
     case 0: return TW_B;
+    case 1: return TW_F;
+    case 2: return TW_G;
     case 3: return TW_I;
+    case 4: return TW_H;
     case 5: return TW_S;
     case 6: return TW_P;
     case 7: return TW_W;
@@ -1067,11 +1074,21 @@ static int mc_code(unsigned char ch) { return ch >= 0xC0 ? ch - 0x60 : ch - 32; 
 static int mc_is(unsigned c, unsigned char ch) { return c == (unsigned)mc_code(ch); }
 static int mc_sep(unsigned c) { return c == 0 || c >= 0xA0; }
 static int mc_letter(unsigned c) { return (c >= 33 && c <= 58) || (c >= 65 && c <= 90) || (c >= 0x60 && c <= 0x9F); }
-static int mc_icon(unsigned c) { return c >= 0xA0; }
+static int mc_icon(unsigned c) { return c >= 0xA0 && c < 0x8000; }   /* (not the control codes: -3 a new line) */
 #endif
 /* keyboard keys: the key cap is as wide as its cell and touches the word after it ("[X]Key:Select"), unlike the
    round button icons, so a space goes between them (the user, 2026-12-14) */
 static int mc_gap(const unsigned short *s, int i, int keys) { return keys && i > 0 && mc_icon(s[i - 1]) && (mc_letter(s[i]) || s[i] >= 3072); }
+/* the USA footer too wide for one line (subScreenDrawString, port/fixes.txt) breaks before each key cap but the
+   first; where the word goes before the key ("Klawisz [X]:Wybierz", port_mc_text) it breaks before that word */
+int port_mc_wrap(const unsigned short *p, const unsigned short *start) {
+    if (p <= start) return 0;
+    if (mc_icon(*p)) return mc_letter(p[1]);   /* "[X]Key:..." (a key after its word has ':' next) */
+    if (!mc_letter(*p) || mc_letter(p[-1])) return 0;
+    const unsigned short *q = p;
+    while (mc_letter(*q)) q++;
+    return *q == (unsigned short)mc_code(' ') && mc_icon(q[1]) && !mc_letter(q[2]);
+}
 int port_mc_nobrk;   /* the string port_mc_text gave carries its own line break (-2): 0xA8 does not break */
 unsigned short *port_mc_text(unsigned short *s) {
     static unsigned short out[2][128];
@@ -1187,6 +1204,12 @@ int port_title_outline(int c, const void *font) {
 static int title_letter(int c) {   /* a letter's code (latin-1 - 32); 176 is the X button icon */
     return (c >= 33 && c <= 58) || (c >= 65 && c <= 90) || (c >= 160 && c <= 222 && c != 176 && c != 183 && c != 215);
 }
+/* languages that say the key after the word ("tecla X", "touche X", "tasto X", "toets X", "tangent X", "tast X",
+   Polish "klawisz X"); English and Armenian say it before, German has no word */
+static int key_after_word(const unsigned char *word) {
+    if (port_lang == 0) return !strcmp((const char *)word, "Klawisz");
+    return port_lang >= 1 && port_lang <= 8 && port_lang != 2;
+}
 const short *port_title_text(const short *s, unsigned char **pal, unsigned short *x, const void *font) {
     static short out[4][96];
     static unsigned char out_pal[4][96];
@@ -1197,9 +1220,9 @@ const short *port_title_text(const short *s, unsigned char **pal, unsigned short
     short *o = out[k];
     unsigned char *op = out_pal[k];
     const unsigned char *ip = pal ? *pal : 0;
-    int n = 0, i = 0, changed = 0, dw = 0;
+    int n = 0, i = 0, changed = 0, dw = 0, shift = 0;
     while (s[i] != -1) {
-        int hit = -1, off = 0;
+        int hit = -1, off = 0, hit_at = i;
         if (s[i] >= 0 && (i == 0 || s[i - 1] <= 0 || s[i - 1] == 176)) {   /* a word's start (also right after the X icon: Swedish "\xD7KNAPPEN") */
             /* the title font's codes are latin-1 - 32; the options' footer words use a second alphabet, + 136 (USA:
                its own font, + 42) */
@@ -1252,8 +1275,72 @@ const short *port_title_text(const short *s, unsigned char **pal, unsigned short
         }
         i += (int)strlen(tw[hit].from);
         changed = 1;
+        /* the options' footer ("[X] Tecla:CAMBIAR OPCION", the icon a sprite of its own just left of the string):
+           where the language names the key after the word ("tecla X", the user, 2026-12-14) the word moves left of
+           the icon and spaces cover it, so the colon stays where it was */
+        int lead = 0;
+        while (lead < hit_at && s[lead] == 0) lead++;
+        if (lead == hit_at && off == (PORT_VERSION_USA ? 42 : 136) && (s[i] == ':' + off || ((s[i] == 0 || s[i] == ' ' + off) && s[i + 1] == ':' + off)) && key_after_word(t)) {
+            int tw_px = 0, sp = f[2] > 0 ? f[2] : 4, k2 = (16 + 3 + sp - 1) / sp;
+            for (int q = 0; t[q]; q++) tw_px += t[q] == ' ' ? sp : f[(t[q] + off) * 5 + 2];
+            for (int q = 0; q < k2 && n < 94; q++) o[n++] = 0;
+            shift = -(tw_px + k2 * sp);
+        } else if (lead == hit_at && off == (PORT_VERSION_USA ? 42 : 136) && s[i] == ' ' + off && s[i + 1] == ' ' + off
+                   && s[i + 2] == ':' + off && key_after_word(t) && n < 94) {
+            /* the improved Spanish translation's "Bot\xF3n  : ..." already holds the key between the word and the colon,
+               in two spaces only: one space more and the line half a space left, the same gaps as the others' */
+            o[n++] = 0;
+            shift = -((f[2] > 0 ? f[2] : 4) / 2);
+        }
+    }
+    /* the title's "o [X] TASTO" (Italian), "of [X] TOETS" (Dutch), "eller [X]TANGENTEN" (Swedish): the key goes after
+       its word, "o TASTO [X]" ("tecla X" in every context, the user, 2026-12-14); a space between the two */
+    /* (German keeps the key first, "oder [X] TASTE": only the space the disc's "\xD7TASTE" lacks) */
+    if (font == (const void *)TITLE_FONT && port_lang == 2)
+        for (int j = 0; j + 1 < n && n < 94; j++)
+            if (o[j] == 176 && o[j + 1] > 0 && title_letter(o[j + 1] + TITLE_OFF - 32)) {
+                memmove(&o[j + 2], &o[j + 1], (n - j - 1) * sizeof(short));
+                o[j + 1] = 0;
+                n++;
+                dw -= f[2];
+                changed = 1;
+                break;
+            }
+    if (font == (const void *)TITLE_FONT && (port_lang == 3 || port_lang == 4 || port_lang == 7)) {
+        static const char *const keyw[] = { "TASTO", "TOETS", "TANGENTEN", 0 };
+        /* (o and out_pal already hold the whole string: the loop above copies it) */
+        for (int j = 0; j < n; j++) {
+            if (o[j] != 176) continue;
+            int ws = j + 1 + (o[j + 1] == 0), r, len = 0;
+            for (r = 0; keyw[r]; r++) {
+                len = (int)strlen(keyw[r]);
+                int q = 0;
+                while (q < len && ws + q < n && o[ws + q] == keyw[r][q] - TITLE_OFF) q++;
+                if (q == len && (ws + len >= n || o[ws + len] <= 0)) break;
+            }
+            if (!keyw[r] || n + 1 > 94) break;
+            int glyph = 0;   /* (the icon's palette entry: one per drawn glyph before it) */
+            for (int q = 0; q < j; q++) if (o[q] > 0) glyph++;
+            short word[16];
+            for (int q = 0; q < len; q++) word[q] = o[ws + q];
+            int sp_was = ws - j - 1, tail = n - (ws + len);
+            memmove(&o[j + len + 2], &o[ws + len], tail * sizeof(short));
+            for (int q = 0; q < len; q++) o[j + q] = word[q];
+            o[j + len] = 0;
+            o[j + len + 1] = 176;
+            n = j + len + 2 + tail;
+            if (pal) {
+                unsigned char *pb = out_pal[k], ic = pb[glyph];
+                memmove(&pb[glyph], &pb[glyph + 1], len);
+                pb[glyph + len] = ic;
+            }
+            if (!sp_was) dw -= f[2];   /* (one space more: the line stays centred) */
+            changed = 1;
+            break;
+        }
     }
     if (!changed) return s;
+    if (shift && x) *x = (unsigned short)(*x + shift);
     o[n] = -1;
     if (pal) *pal = out_pal[k];
     if (font == (const void *)TITLE_FONT && x) *x = (unsigned short)(*x + dw / 2);
