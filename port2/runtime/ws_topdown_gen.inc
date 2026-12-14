@@ -42,13 +42,15 @@
 #define TG_CW (TG_MAXM + TG_SB)
 #define TG_NX (TG_SB - TG_B + 1)
 
-enum { TG_TRIM = 1, TG_MARGIN = 2 };
+enum { TG_TRIM = 1, TG_MARGIN = 2, TG_TABLE = 3 };
 /* --ws-topdown-gen: 1 the approved rooms (default), 0 off, 3 every room of the table */
 int port_ws_topdown_gen = 1;
 static const struct { u8 area, sec, approved, kind; } TG_ROOMS[] = {
     {19, 2, 1, TG_MARGIN},                /* Hidden Village */
     { 2, 0, 1, TG_TRIM},                  /* Dwarf Village */
     {19, 0, 1, TG_TRIM},                  /* Dwarf Village, the AREA19 copy (runs as AREA02 s0) */
+    { 8, 0, 1, TG_TABLE},                 /* Baccus Lake */
+    { 8, 2, 1, TG_TABLE},                 /* Baccus Lake, the other section with the same picture */
 };
 /* this room's TG_ROOMS kind (TG_TRIM / TG_MARGIN), or 0 */
 static int tg_room(void)
@@ -505,4 +507,79 @@ static const u8 *tg_extend(const u8 *tim, const u8 *pic, int stride, int pw, int
         k_need = need;
     }
     return tgE;
+}
+
+/* TG_TABLE (Baccus Lake, AREA08 s0 / s2; docs/PORT.md "Top-down map margins", Baccus Lake): the picture is 544 px
+   wide, the 21:9 frame 560 and the 32:9 frame 854.  Its edges cut three trees, their reflections and the water's
+   white-to-blue tone, which no generic rule continues, so the margins were drawn by hand (approved by the user
+   2026-12-14) out of the picture's own texels: every margin pixel is one picture pixel, and ws_topdown_lake.inc
+   holds only where each comes from (runs of picture coordinates).  The picture is checked first (FNV-1a of its
+   palette and pixels): another picture gets no margins. */
+#include "ws_topdown_lake.inc"
+static u8 (*tglE);
+static const WsTab TGL_ROOM[] = { WS_T(tglE, TGL_H * (TGL_W + 2 * TGL_M)) };
+static const u8 *l_tim;
+static u32 l_key;
+static int l_need, l_ok;
+static void tgl_reset(void)
+{
+    l_tim = 0;
+    l_need = 0;
+    l_ok = 0;
+}
+static const u8 *tgl_extend(const u8 *tim, const u8 *pic, int stride, int pw, int ph, int need)
+{
+    if (pw != TGL_W || ph != TGL_H || need < 2 || (need & 1)) return 0;
+    if (need > TGL_M) need = TGL_M;
+    u32 key = 2166136261u;                        /* cheap, every frame: the palette and both edge bands */
+    for (int i = 0x14; i < 0x214; i++) key = (key ^ tim[i]) * 16777619u;
+    for (int y = 0; y < ph; y++) {
+        const u8 *r = pic + (size_t)y * stride;
+        for (int x = 0; x < 8; x++) key = (key ^ r[x]) * 16777619u;
+        for (int x = pw - 8; x < pw; x++) key = (key ^ r[x]) * 16777619u;
+    }
+    if (ws_heap_failed) return 0;
+    ws_on_room(tgl_reset);
+    if (l_tim != tim || l_key != key) {           /* a new picture: is it the one the table was made for? */
+        u32 h = 2166136261u;
+        for (int i = 0x14; i < 0x214; i++) h = (h ^ tim[i]) * 16777619u;
+        for (int y = 0; y < ph; y++) {
+            const u8 *r = pic + (size_t)y * stride;
+            for (int x = 0; x < pw; x++) h = (h ^ r[x]) * 16777619u;
+        }
+        l_tim = tim;
+        l_key = key;
+        l_ok = h == TGL_HASH;
+        l_need = 0;
+        if (!l_ok) port_printf("[ws] top-down map: not the Baccus Lake picture the margins were drawn for (%08x)\n", h);
+    }
+    if (!l_ok) return 0;
+    if (!ws_need(WS_ROOM, TGL_ROOM, WS_NT(TGL_ROOM))) return 0;
+    if (l_need != need) {
+        int ew = pw + 2 * need;
+        const u32 *run = TGL_RUNS;
+        u32 w = 0;
+        int left = 0, sx = 0, sy = 0;
+        for (int side = 0; side < 2; side++)
+            for (int y = 0; y < ph; y++) {
+                u8 *e = tglE + (size_t)y * ew;
+                if (!side) memcpy(e + need, pic + (size_t)y * stride, (size_t)pw);
+                for (int i = 0; i < TGL_M; i++) {
+                    if (!left) {
+                        w = *run++;
+                        left = (int)(w >> 19);
+                        sx = (int)(w >> 9 & 0x3FF);
+                        sy = (int)(w & 0x1FF);
+                    }
+                    u8 v = pic[(size_t)sy * stride + sx++];
+                    left--;
+                    if (!side) {
+                        if (i >= TGL_M - need) e[i - (TGL_M - need)] = v;
+                    } else if (i < need) e[need + pw + i] = v;
+                }
+            }
+        l_need = need;
+        port_printf("[ws] top-down map: Baccus Lake margins, %d columns per side\n", need);
+    }
+    return tglE;
 }

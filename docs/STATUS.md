@@ -4,6 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Baccus Lake top-down map at 21:9 / 32:9 (the user approved the drawing, 2026-12-14; for the next release).**
+  The lake map (AREA08 s0 / s2) had black bands beside it on frames wider than 16:9; it now gets up to 160 drawn
+  columns per side (water, the three cut trees completed, their reflections).  `port2/runtime/ws_topdown_lake.inc`
+  (run table of map coordinates, no pixels) + `tgl_extend` in `ws_topdown_gen.inc` (`TG_TABLE`); docs/PORT.md
+  "Top-down map margins".  Checked headless, software renderer, PAL: i386 and arm64 code (same pixels) at 4:3, 16:9
+  (no margin code runs), 21:9 and 32:9; the 32:9 margins equal the approved drawing pixel for pixel.  The USA picture
+  is byte-identical (checked on the disc), the USA build was not run; OpenGL and a device not run.  The drawing
+  scripts are in the project files (`widescreen_32x9/v5/proto/`), not in the repository.  Next: the Hidden Village
+  (AREA19 s2) needs ~145 columns per side at 32:9 (its quilted margins stop at 90).
+
 - **Widescreen view limits (the user, 2026-12-14; 32:9 monitor tester).**  In rooms whose drawing ends short of a
   very wide frame, the view camera stops so the wide frame's edge is where the 16:9 frame's edge was at the room's
   limit (4:3 where the 16:9 strip is not all drawn: the user's rule); Tomba walks as far as before.  `VIEW` in

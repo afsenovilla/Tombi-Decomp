@@ -3471,7 +3471,7 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   (checked pixel for pixel), identity without --widescreen and outside these rooms.
 - **Top-down map margins** (`runtime/ws_topdown_gen.inc`, included by `ws_topdown.c`; previews, OFF by default:
   `--ws-topdown-gen on` = every room of its table `TG_ROOMS`, `off`; to approve a room, `approved` = 1 there): the
-  two top-down rooms whose picture does not reach the wide frame's edge.
+  top-down rooms whose picture does not reach the wide frame's edge.
   *Hidden Village* (AREA19 s2, `TG_MARGIN`): the map picture is 384 px wide, the 16:9 frame 426, so the centred map
   had 21 black columns on each side in every frame.  The picture is a rock pinnacle under a sky; both side edges cut
   only the sky (clouds) and the rock face under the pinnacle's outline.  A margin is built once per picture, at the
@@ -3490,6 +3490,16 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   the join (sum of |RGB| differences between the two columns at the join / between the picture's first two columns):
   sky 2.8 / 2.6 left and 5.8 / 3.8 right (one palette step is 8), rock 108 / 125 and 74 / 83 left (rows 140-300,
   300-496), 35 / 34 and 30 / 40 right.
+  *Baccus Lake* (AREA08 s0 and s2, the same 544 x 448 picture; `TG_TABLE`, `ws_topdown_lake.inc`, 2026-12-14): wider
+  than 16:9 the map had black bands (8 columns per side at 21:9, 156 at 32:9), and its side edges cut three trees and
+  their reflections, which no quilting continues.  The margins (160 columns per side) were drawn offline and approved
+  by the user as a picture (water continuing the row tones, the cut crowns completed from the map's whole trees, the
+  top-left trunk, the reflections); every margin pixel is a copy of a pixel of the map, so the port stores no
+  graphics, only where each run of pixels comes from: `TGL_RUNS`, words `len << 19 | sx << 9 | sy`, per row the left
+  margin outermost column first, then the right margin from the join outwards.  `tgl_extend` checks the picture
+  (FNV-1a of the palette and the pixels, `TGL_HASH`; any other picture keeps its black bands and logs it) and copies
+  the runs into a widened picture, which the uploads use like the Hidden Village's.  The USA disc's picture is the
+  same bytes.  The drawing scripts (Python, `build.py` and the run encoder `enc.py`) are not in the repository.
   `port_ws_overhead_map` hands the uploads a widened copy of the picture (`need` columns per side, `need` = half the
   missing width, even: 22 at 16:9, 88 at 21:9, at most 90, so 32:9 keeps black beyond them) and adds a batch for
   the game's own window (k = 0), which holds the right margin when the window starts at picture column 32; the
