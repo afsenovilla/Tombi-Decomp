@@ -516,8 +516,17 @@ static const u8 *tg_extend(const u8 *tim, const u8 *pic, int stride, int pw, int
    holds only where each comes from (runs of picture coordinates).  The picture is checked first (FNV-1a of its
    palette and pixels): another picture gets no margins. */
 #include "ws_topdown_lake.inc"
+/* The Hidden Village (AREA19 s2) beyond 21:9, where tg_extend's 90 columns end: 236 columns per side drawn the same
+   way (the pinnacle's slopes going down on both sides under the sky; the user chose the drawing 2026-12-14). */
+#include "ws_topdown_village.inc"
+static const struct { const u32 *runs; int m, w, h; u32 hash; const char *name; } TGL_TABS[] = {
+    {TGL_RUNS, TGL_M, TGL_W, TGL_H, TGL_HASH, "Baccus Lake"},
+    {TGV_RUNS, TGV_M, TGV_W, TGV_H, TGV_HASH, "Hidden Village"},
+};
+#define TGL_EMAX (TGV_H * (TGV_W + 2 * TGV_M) > TGL_H * (TGL_W + 2 * TGL_M) ? TGV_H * (TGV_W + 2 * TGV_M) \
+                                                                           : TGL_H * (TGL_W + 2 * TGL_M))
 static u8 (*tglE);
-static const WsTab TGL_ROOM[] = { WS_T(tglE, TGL_H * (TGL_W + 2 * TGL_M)) };
+static const WsTab TGL_ROOM[] = { WS_T(tglE, TGL_EMAX) };
 static const u8 *l_tim;
 static u32 l_key;
 static int l_need, l_ok;
@@ -527,10 +536,20 @@ static void tgl_reset(void)
     l_need = 0;
     l_ok = 0;
 }
+/* columns per side the table of a pw x ph picture holds, or 0 */
+static int tgl_max(int pw, int ph)
+{
+    for (unsigned t = 0; t < sizeof TGL_TABS / sizeof TGL_TABS[0]; t++)
+        if (TGL_TABS[t].w == pw && TGL_TABS[t].h == ph) return TGL_TABS[t].m;
+    return 0;
+}
 static const u8 *tgl_extend(const u8 *tim, const u8 *pic, int stride, int pw, int ph, int need)
 {
-    if (pw != TGL_W || ph != TGL_H || need < 2 || (need & 1)) return 0;
-    if (need > TGL_M) need = TGL_M;
+    unsigned t = 0;
+    while (t < sizeof TGL_TABS / sizeof TGL_TABS[0] && (TGL_TABS[t].w != pw || TGL_TABS[t].h != ph)) t++;
+    if (t == sizeof TGL_TABS / sizeof TGL_TABS[0] || need < 2 || (need & 1)) return 0;
+    const int M = TGL_TABS[t].m;
+    if (need > M) need = M;
     u32 key = 2166136261u;                        /* cheap, every frame: the palette and both edge bands */
     for (int i = 0x14; i < 0x214; i++) key = (key ^ tim[i]) * 16777619u;
     for (int y = 0; y < ph; y++) {
@@ -549,22 +568,22 @@ static const u8 *tgl_extend(const u8 *tim, const u8 *pic, int stride, int pw, in
         }
         l_tim = tim;
         l_key = key;
-        l_ok = h == TGL_HASH;
+        l_ok = h == TGL_TABS[t].hash;
         l_need = 0;
-        if (!l_ok) port_printf("[ws] top-down map: not the Baccus Lake picture the margins were drawn for (%08x)\n", h);
+        if (!l_ok) port_printf("[ws] top-down map: not the %s picture the margins were drawn for (%08x)\n", TGL_TABS[t].name, h);
     }
     if (!l_ok) return 0;
     if (!ws_need(WS_ROOM, TGL_ROOM, WS_NT(TGL_ROOM))) return 0;
     if (l_need != need) {
         int ew = pw + 2 * need;
-        const u32 *run = TGL_RUNS;
+        const u32 *run = TGL_TABS[t].runs;
         u32 w = 0;
         int left = 0, sx = 0, sy = 0;
         for (int side = 0; side < 2; side++)
             for (int y = 0; y < ph; y++) {
                 u8 *e = tglE + (size_t)y * ew;
                 if (!side) memcpy(e + need, pic + (size_t)y * stride, (size_t)pw);
-                for (int i = 0; i < TGL_M; i++) {
+                for (int i = 0; i < M; i++) {
                     if (!left) {
                         w = *run++;
                         left = (int)(w >> 19);
@@ -574,12 +593,12 @@ static const u8 *tgl_extend(const u8 *tim, const u8 *pic, int stride, int pw, in
                     u8 v = pic[(size_t)sy * stride + sx++];
                     left--;
                     if (!side) {
-                        if (i >= TGL_M - need) e[i - (TGL_M - need)] = v;
+                        if (i >= M - need) e[i - (M - need)] = v;
                     } else if (i < need) e[need + pw + i] = v;
                 }
             }
         l_need = need;
-        port_printf("[ws] top-down map: Baccus Lake margins, %d columns per side\n", need);
+        port_printf("[ws] top-down map: %s margins, %d columns per side\n", TGL_TABS[t].name, need);
     }
     return tglE;
 }

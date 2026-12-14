@@ -3500,6 +3500,13 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   (FNV-1a of the palette and the pixels, `TGL_HASH`; any other picture keeps its black bands and logs it) and copies
   the runs into a widened picture, which the uploads use like the Hidden Village's.  The USA disc's picture is the
   same bytes.  The drawing scripts (Python, `build.py` and the run encoder `enc.py`) are not in the repository.
+  *Hidden Village beyond 21:9* (`ws_topdown_village.inc`, 2026-12-14): `TG_MARGIN` stops at 90 columns, 32:9 needs
+  236.  When the frame needs more than `TG_MAXM`, `port_ws_overhead_map` takes the picture's table from `TGL_TABS`
+  (`tgl_max` / `tgl_extend`, the same run format and hash check as the lake): the pinnacle's two slopes going down
+  under the sky, the left one lit and the right one in shadow, with an irregular outline (the user picked the
+  drawing).  Sky: quilted copies; rock: texture quilted in brightness-rank space from the map's rock and toned row
+  by row with the colours of the rock at that edge, so each pixel is still a palette index the map holds and the
+  table stores where one such pixel is.  16:9 and 21:9 keep the `TG_MARGIN` margins.
   `port_ws_overhead_map` hands the uploads a widened copy of the picture (`need` columns per side, `need` = half the
   missing width, even: 22 at 16:9, 88 at 21:9, at most 90, so 32:9 keeps black beyond them) and adds a batch for
   the game's own window (k = 0), which holds the right margin when the window starts at picture column 32; the

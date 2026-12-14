@@ -326,10 +326,12 @@ void port_ws_overhead_map(void *o, int n, int row_off)
        same width) */
     int margin_cols = 0, own_pw = pw;               /* margin columns per side, the picture's own width */
     if ((gen == TG_MARGIN || gen == TG_TABLE) && pw >= 320 && pw < 320 + 2 * pad) {
-        int need = ((320 + 2 * pad - pw + 1) / 2 + 1) & ~1, maxm = gen == TG_TABLE ? TGL_M : TG_MAXM;
+        /* TG_MARGIN generates up to TG_MAXM columns (21:9); a wider frame takes the room's drawn table, if any */
+        int need = ((320 + 2 * pad - pw + 1) / 2 + 1) & ~1, tab = gen == TG_TABLE || need > TG_MAXM;
+        int maxm = tab ? tgl_max(pw, ph) : TG_MAXM;
+        if (!maxm) tab = 0, maxm = TG_MAXM;
         if (need > maxm) need = maxm;
-        const u8 *e = gen == TG_TABLE ? tgl_extend(tim, pic, stride, pw, ph, need)
-                                      : tg_extend(tim, pic, stride, pw, ph, need);
+        const u8 *e = tab ? tgl_extend(tim, pic, stride, pw, ph, need) : tg_extend(tim, pic, stride, pw, ph, need);
         if (e) {
             s->pic = e;
             s->px0 += need;

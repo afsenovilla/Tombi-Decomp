@@ -4,6 +4,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Hidden Village top-down map at 32:9 (the user chose the drawing, 2026-12-14; for the next release).**  Frames
+  wider than 21:9 (more than the 90 generated columns) now take 236 drawn columns per side from
+  `port2/runtime/ws_topdown_village.inc` (coordinate runs, no pixels; `TGL_TABS` in `ws_topdown_gen.inc`); 16:9 and
+  21:9 keep the generated margins (asked the user whether the drawing should replace them: open).  Checked headless,
+  software renderer, PAL: i386 = arm64 code pixel for pixel at 4:3, 16:9, 21:9, 32:9; 32:9 margins equal the chosen
+  drawing; the Baccus Lake frames unchanged.  USA, OpenGL and a device not run.  Drawing scripts: project files
+  `widescreen_32x9/hidden_village_v5/proto/` (`quilt.py`, `enc.py`).
+
 - **Baccus Lake top-down map at 21:9 / 32:9 (the user approved the drawing, 2026-12-14; for the next release).**
   The lake map (AREA08 s0 / s2) had black bands beside it on frames wider than 16:9; it now gets up to 160 drawn
   columns per side (water, the three cut trees completed, their reflections).  `port2/runtime/ws_topdown_lake.inc`
