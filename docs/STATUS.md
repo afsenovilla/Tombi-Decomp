@@ -11,6 +11,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   software renderer, PAL: i386 = arm64 code pixel for pixel at 4:3, 16:9, 21:9, 32:9; 32:9 margins equal the chosen
   drawing; the Baccus Lake frames unchanged.  USA, OpenGL and a device not run.  Drawing scripts: project files
   `widescreen_32x9/hidden_village_v5/proto/` (`quilt.py`, `enc.py`).
+  Website: both maps added to the ultrawide slider (`uw-lake`, `uw-hidden` in tools/site_shots.py; published by
+  copying only the two pages and pictures into gh-pages, because the Android launcher pictures were not rebuilt).
 
 - **Baccus Lake top-down map at 21:9 / 32:9 (the user approved the drawing, 2026-12-14; for the next release).**
   The lake map (AREA08 s0 / s2) had black bands beside it on frames wider than 16:9; it now gets up to 160 drawn

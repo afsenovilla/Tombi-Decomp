@@ -82,6 +82,10 @@ RUNS = [
     # only); the Village's left camera limit at 32:9 comes from the widescreen view limits (port2/runtime/ws_exits.c)
     ("uw-pier", "8", "1", ["--widescreen", "32:9"], STAND, False, {2000: ("uw-pier", "pixel", (1708, 448), (0, 16, 854, 240))}),
     ("uw-village", "0", "0", ["--widescreen", "32:9"], STAND, False, {2000: ("uw-village", "pixel", (1708, 512), (0, 0, 854, 256))}),
+    # the two top-down maps whose 32:9 margins are drawn tables (ws_topdown_lake.inc / ws_topdown_village.inc)
+    ("uw-lake", "8", "0", ["--widescreen", "32:9"], STAND + ",1600:cross:4,1700:cross:4,1800:cross:4,1900:cross:4", False,
+     {2000: ("uw-lake", "pixel", (1708, 512), (0, 0, 854, 256))}),
+    ("uw-hidden", "13", "2", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-hidden", "pixel", (1708, 512), (0, 0, 854, 256))}),
     # the button prompts of the load screen in six icon styles (--prompts), cut out and enlarged
     ("prompt-playstation", None, None, ["--prompts", "playstation"], LOAD, True, {1200: ("prompt-playstation", "pixel", (960, 240), PROMPTS)}),
     ("prompt-xbox", None, None, ["--prompts", "xbox"], LOAD, True, {1200: ("prompt-xbox", "pixel", (960, 240), PROMPTS)}),
