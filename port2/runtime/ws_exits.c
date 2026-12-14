@@ -52,6 +52,7 @@ static const struct { unsigned char area; unsigned int secs; unsigned char sides
    stay.  side: 1 left / 2 right; drawn: columns the room draws past the 4:3 picture's edge with the camera at its
    limit (a frame whose pad is no wider is left alone); edge: the pad the wide frame then stops at (53 = 16:9, 0 = 4:3). */
 static const struct { unsigned char area; unsigned int secs; unsigned char side; short drawn, edge; } VIEW[] = {
+    { 0, 1u << 0, 1, 120, 53 },           /* Village, left: past 21:9 only the strips' repeat (the user's call) */
     { 3, 1u << 2, 1, 118, 53 },           /* Lava Caves, left: the rock wall */
     { 0, 1u << 2, 2, 156, 53 },           /* Forest: hut entrance, right */
     { 1, 1u << 0, 2, 121, 53 },           /* Forest of 100 Flowers, right: the pier */
