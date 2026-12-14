@@ -1,0 +1,34 @@
+/* Version information of the Steam hook (version.dll, port2/steam/lrg_hook.c). An unsigned DLL with no version
+   resource that patches its host in memory scores high on antivirus heuristics (Kaspersky reported
+   HEUR:Trojan.Win32.Generic on the patcher, 2026-12-14); this says plainly what it is. HOOK_VER / HOOK_VER_STR:
+   hook_ver.h (the steam-hook job writes one from VERSION into build/steam/, first on the include path). */
+#include <winver.h>
+#include <hook_ver.h>
+1 VERSIONINFO
+FILEVERSION HOOK_VER
+PRODUCTVERSION HOOK_VER
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Tombi-Decomp (open source, github.com/afsenovilla/Tombi-Decomp)"
+            VALUE "FileDescription", "Tombi port hook for Tomba! Special Edition (starts the native port from Steam)"
+            VALUE "FileVersion", HOOK_VER_STR
+            VALUE "InternalName", "lrg_hook"
+            VALUE "LegalCopyright", "Open source; see THIRD_PARTY_NOTICES.md"
+            VALUE "OriginalFilename", "version.dll"
+            VALUE "ProductName", "Tombi port"
+            VALUE "ProductVersion", HOOK_VER_STR
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

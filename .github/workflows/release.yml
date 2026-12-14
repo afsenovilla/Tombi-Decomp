@@ -148,10 +148,12 @@ jobs:
           mkdir n3ds; cp "$X" "n3ds/tombi-port-$VER-3ds.3dsx"
           C=$(find art/3ds -name '*.cia' | head -n1); [ -z "$C" ] || cp "$C" "n3ds/tombi-port-$VER-3ds.cia"
           (cd n3ds && zip -9 -q "../out/tombi-port-$VER-3ds.zip" *)
-          # Steam "Tomba! Special Edition": the patcher (one Windows exe) in a zip (the owner cannot download a bare
-          # .exe from some places)
-          P=$(find art/steam-patcher -name '*.exe' | head -n1); [ -n "$P" ] || { echo "::error::no patcher exe in tomba-steam-patcher"; exit 1; }
-          (cd "$(dirname "$P")" && zip -9 -q "$GITHUB_WORKSPACE/out/tombi-port-$VER-steam-patcher.zip" "$(basename "$P")")
+          # Steam "Tomba! Special Edition": the patcher in a zip (the owner cannot download a bare .exe from some
+          # places). Since 0.9.11 a PyInstaller folder (the exe + _internal/, not a one-file exe: antivirus false
+          # positives): the zip holds the exe and _internal/ at its top
+          P=$(find art/steam-patcher -maxdepth 2 -name '*.exe' | head -n1); [ -n "$P" ] || { echo "::error::no patcher exe in tomba-steam-patcher"; exit 1; }
+          [ -d "$(dirname "$P")/_internal" ] || { echo "::error::no _internal/ next to the patcher exe"; exit 1; }
+          (cd "$(dirname "$P")" && zip -9 -q -r "$GITHUB_WORKSPACE/out/tombi-port-$VER-steam-patcher.zip" "$(basename "$P")" _internal)
           if [ -d art/windows-text ]; then
             mkdir tw tl
             cp art/windows-assets/*.exe art/windows-gfx/*.exe art/windows-text/*.exe tw/

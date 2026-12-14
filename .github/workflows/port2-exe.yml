@@ -921,7 +921,12 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends gcc-mingw-w64-x86-64 wine64 wine xvfb xauth >/dev/null
           mkdir -p build/steam
-          x86_64-w64-mingw32-gcc -O2 -s -Wall -Wextra -shared -o build/steam/version.dll port2/steam/lrg_hook.c port2/steam/version.def
+          # with a version resource (port2/steam/version.rc): what the DLL is, for antivirus heuristics and the file's
+          # Properties
+          V=$(tr -d ' \r\n' < VERSION); IFS=. read -r a b c <<< "$V"
+          printf '#define HOOK_VER %s,%s,%s,0\n#define HOOK_VER_STR "%s"\n' "${a:-0}" "${b:-0}" "${c:-0}" "$V" > build/steam/hook_ver.h
+          x86_64-w64-mingw32-windres -I build/steam -I port2/steam -O coff -o build/steam/version_res.o port2/steam/version.rc
+          x86_64-w64-mingw32-gcc -O2 -s -Wall -Wextra -shared -o build/steam/version.dll port2/steam/lrg_hook.c build/steam/version_res.o port2/steam/version.def
           export WINEPREFIX="$RUNNER_TEMP/wine" WINEDEBUG=-all
           WINE=$(command -v wine || echo /usr/lib/wine/wine64)
           env -i PATH=/usr/bin:/bin HOME="$HOME" WINEPREFIX="$WINEPREFIX" WINEDEBUG=-all "$WINE" wineboot -i >/dev/null 2>&1 || true
@@ -1036,7 +1041,27 @@ jobs:
           cp THIRD_PARTY_NOTICES.md build/steam/payload/TombiPort/
           cp patches/es_mejorada.tombipatch.json patches/es_mejorada_rev0.tpatch build/steam/payload/TombiPort/patches/
           ls -lR build/steam/payload
-          pyinstaller --onefile --windowed --name "Tomba! Special Edition Patcher" --distpath build/exe --workpath build/pyi-patcher --specpath . \
+          # one folder (the exe + _internal/), not --onefile: a one-file exe that unpacks DLLs and programs into %TEMP% and
+          # runs them is what antivirus heuristics call a dropper (Kaspersky: HEUR:Trojan.Win32.Generic, 2026-12-14);
+          # the release zips the folder, so the download is the same. A version resource says what the exe is.
+          V=$(tr -d ' \r\n' < VERSION); IFS=. read -r a b c <<< "$V"
+          cat > build/patcher_version.txt <<VEOF
+          VSVersionInfo(
+            ffi=FixedFileInfo(filevers=(${a:-0}, ${b:-0}, ${c:-0}, 0), prodvers=(${a:-0}, ${b:-0}, ${c:-0}, 0), mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
+            kids=[StringFileInfo([StringTable('040904B0', [
+              StringStruct('CompanyName', 'Tombi-Decomp (open source, github.com/afsenovilla/Tombi-Decomp)'),
+              StringStruct('FileDescription', 'Tomba! Special Edition Patcher (installs the Tombi native port for the Steam game)'),
+              StringStruct('FileVersion', '$V'),
+              StringStruct('InternalName', 'steam_patcher'),
+              StringStruct('LegalCopyright', 'Open source; see THIRD_PARTY_NOTICES.md'),
+              StringStruct('OriginalFilename', 'Tomba! Special Edition Patcher.exe'),
+              StringStruct('ProductName', 'Tombi port'),
+              StringStruct('ProductVersion', '$V')])]),
+              VarFileInfo([VarStruct('Translation', [1033, 1200])])])
+          VEOF
+          rm -rf "build/exe/Tomba! Special Edition Patcher"
+          pyinstaller --onedir --noupx --windowed --name "Tomba! Special Edition Patcher" --distpath build/exe --workpath build/pyi-patcher --specpath . \
+            --version-file build/patcher_version.txt \
             --add-data "build/steam/payload;payload" --icon tools/icons/steam_patcher.ico --add-data "tools/icons/steam_patcher.ico;icons" \
             --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --exclude-module PySide6.QtOpenGL --exclude-module PySide6.QtPdf \
             --exclude-module tkinter --exclude-module _tkinter --exclude-module numpy \
@@ -1044,11 +1069,12 @@ jobs:
             tools/steam_patcher.py
           # shiboken6's startup imports __future__, which the analysis left out: the windowed exe aborted at once
           # (0xC0000409) with no message. A start of the built exe must get through Python and PySide6's runtime hook.
-          "./build/exe/Tomba! Special Edition Patcher.exe" --status C:/ > patcher_status.txt 2>&1 || { cat patcher_status.txt; exit 1; }
+          "./build/exe/Tomba! Special Edition Patcher/Tomba! Special Edition Patcher.exe" --status C:/ > patcher_status.txt 2>&1 || { cat patcher_status.txt; exit 1; }
           cat patcher_status.txt
+          test -f "build/exe/Tomba! Special Edition Patcher/_internal/payload/version.dll"
           mkdir -p dist/windows
-          cp "build/exe/Tomba! Special Edition Patcher.exe" dist/windows/
-          ls -l dist/windows
+          rm -rf dist/windows/patcher; cp -r "build/exe/Tomba! Special Edition Patcher" dist/windows/patcher
+          ls -l dist/windows dist/windows/patcher
 
       - uses: actions/upload-artifact@v4
         with:
@@ -1058,7 +1084,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: tomba-steam-patcher
-          path: "dist/windows/Tomba! Special Edition Patcher.exe"
+          path: dist/windows/patcher
 
       - uses: actions/upload-artifact@v4
         with:
