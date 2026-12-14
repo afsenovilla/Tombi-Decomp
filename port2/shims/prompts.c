@@ -1061,12 +1061,17 @@ static int mc_code(unsigned char ch) { return ch + 74; }
 static int mc_is(unsigned c, unsigned char ch) { return c == (unsigned)ch + 74 || (ch >= 'A' && ch <= 'F' && c == (unsigned)ch + 35); }
 static int mc_sep(unsigned c) { return c == 106 || (c >= 197 && c <= 200); }
 static int mc_letter(unsigned c) { return (c >= 139 && c <= 164) || (c >= 171 && c <= 196) || (c >= 99 && c <= 105); }
+static int mc_icon(unsigned c) { return c >= 197 && c <= 200; }
 #else
 static int mc_code(unsigned char ch) { return ch >= 0xC0 ? ch - 0x60 : ch - 32; }
 static int mc_is(unsigned c, unsigned char ch) { return c == (unsigned)mc_code(ch); }
 static int mc_sep(unsigned c) { return c == 0 || c >= 0xA0; }
 static int mc_letter(unsigned c) { return (c >= 33 && c <= 58) || (c >= 65 && c <= 90) || (c >= 0x60 && c <= 0x9F); }
+static int mc_icon(unsigned c) { return c >= 0xA0; }
 #endif
+/* keyboard keys: the key cap is as wide as its cell and touches the word after it ("[X]Key:Select"), unlike the
+   round button icons, so a space goes between them (the user, 2026-12-14) */
+static int mc_gap(const unsigned short *s, int i, int keys) { return keys && i > 0 && mc_icon(s[i - 1]) && (mc_letter(s[i]) || s[i] >= 3072); }
 unsigned short *port_mc_text(unsigned short *s) {
     static unsigned short out[2][128];
     static int k;
@@ -1091,12 +1096,18 @@ unsigned short *port_mc_text(unsigned short *s) {
     static const TitleWord MC_D[] = { { "Knap", "Tast" }, { 0, 0 } };
     static const TitleWord *const MC_LANG[9] = { MC_B, 0, 0, 0, MC_H, MC_S, MC_P, MC_W, MC_D };
     const TitleWord *tw = port_prompt_style != PROMPT_KEYBOARD || port_lang < 0 || port_lang > 8 ? 0 : MC_LANG[port_lang];
-    if ((!tw && !fix) || !s) return s;
+    int keys = port_prompt_style == PROMPT_KEYBOARD && port_lang >= 0 && port_lang <= 8;
+    if ((!tw && !fix && !keys) || !s) return s;
     unsigned short *o = out[k];
     const TitleWord *tw_hit = 0;
     int n = 0, i = 0, changed = 0;
     while (s[i] != 0xFFFF) {
         int hit = -1;
+        if (mc_gap(s, i, keys)) {           /* any word right after a key cap, replaced or not (Touche, Tasto) */
+            if (n >= 126) return s;
+            o[n++] = (unsigned short)mc_code(' ');
+            changed = 1;
+        }
         if (i == 0 || mc_sep(s[i - 1]))
             for (int pass = 0; pass < 2 && hit < 0; pass++) {
                 const TitleWord *t = pass ? tw : fix;
