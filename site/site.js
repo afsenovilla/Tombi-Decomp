@@ -49,3 +49,42 @@
     }).join("");
   }).catch(function () { });
 })();
+
+// Before & after: the ultrawide slider. The range is the screen's width / height x 1000; the port shows 240 columns
+// per unit of it, of the 854 of a 32:9 frame. data-cx: where the 4:3 picture's centre sits in the 32:9 frame (the
+// frame stops at the picture's edges, as the camera does).
+(function () {
+  document.querySelectorAll(".uw").forEach(function (u) {
+    var st = u.querySelector(".uw-stage"), img = u.querySelector(".uw-img"), ml = u.querySelector(".uw-mask.l"),
+      mr = u.querySelector(".uw-mask.r"), fr = u.querySelector(".uw-frame"), lb = u.querySelector(".uw-label"),
+      rg = u.querySelector(".uw-range"), cx = 0.5;
+    var snaps = [[1333, "4:3"], [1778, "16:9"], [2333, "21:9"], [3556, "32:9"]];
+    function set(v) {
+      var r = v / 1000, vis = Math.min(1, 240 * r / 854), l = Math.max(0, Math.min(1 - vis, cx - vis / 2)), rr = 1 - vis - l;
+      ml.style.width = l * 100 + "%"; mr.style.width = rr * 100 + "%"; fr.style.left = l * 100 + "%"; fr.style.right = rr * 100 + "%";
+      var n = snaps.reduce(function (a, b) { return Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a; });
+      lb.textContent = Math.abs(n[0] - v) < 40 ? n[1] : r.toFixed(2) + ":1";
+      u.querySelectorAll(".uw-snaps button").forEach(function (b) { b.classList.toggle("on", Math.abs(+b.dataset.r - v) < 40); });
+    }
+    function fit() { if (img.naturalWidth) st.style.aspectRatio = img.naturalWidth + " / " + img.naturalHeight; }
+    rg.addEventListener("input", function () { set(+rg.value); });
+    u.querySelectorAll(".uw-snaps button").forEach(function (b) {
+      b.style.left = (+b.dataset.r - 1333) / (3556 - 1333) * 100 + "%";
+      b.onclick = function () {
+        var a = +rg.value, z = +b.dataset.r, t0 = performance.now();
+        (function step(t) {
+          var k = Math.min(1, (t - t0) / 450); k = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          rg.value = a + (z - a) * k; set(+rg.value); if (k < 1) requestAnimationFrame(step);
+        })(t0);
+      };
+    });
+    u.querySelectorAll(".uw-tabs button").forEach(function (b) {
+      b.onclick = function () {
+        img.src = b.dataset.img; cx = +b.dataset.cx; u.querySelector(".uw-where").textContent = b.dataset.where;
+        u.querySelectorAll(".uw-tabs button").forEach(function (c) { c.classList.toggle("on", c === b); });
+        set(+rg.value);
+      };
+    });
+    img.addEventListener("load", fit); fit(); set(+rg.value);
+  });
+})();

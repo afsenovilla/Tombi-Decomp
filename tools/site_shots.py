@@ -78,6 +78,10 @@ RUNS = [
     ("ws-hall-on", "9", "3", WIDE, STAND, False, {1700: ("ws-hall-on", "frame", (1280, 720))}),
     ("ws-strange-off", "2", "5", WIDE + ["--ws-backdrop", "off"], STAND, False, {1700: ("ws-strange-off", "frame", (1280, 720))}),
     ("ws-strange-on", "2", "5", WIDE, STAND, False, {1700: ("ws-strange-on", "frame", (1280, 720))}),
+    # the ultrawide slider of the Before & after page: one 32:9 frame each, hard pixels (the pier's 224 picture rows
+    # only); the Village's left camera limit at 32:9 comes from the widescreen view limits (port2/runtime/ws_exits.c)
+    ("uw-pier", "8", "1", ["--widescreen", "32:9"], STAND, False, {2000: ("uw-pier", "pixel", (1708, 448), (0, 16, 854, 240))}),
+    ("uw-village", "0", "0", ["--widescreen", "32:9"], STAND, False, {2000: ("uw-village", "pixel", (1708, 512), (0, 0, 854, 256))}),
     # the button prompts of the load screen in six icon styles (--prompts), cut out and enlarged
     ("prompt-playstation", None, None, ["--prompts", "playstation"], LOAD, True, {1200: ("prompt-playstation", "pixel", (960, 240), PROMPTS)}),
     ("prompt-xbox", None, None, ["--prompts", "xbox"], LOAD, True, {1200: ("prompt-xbox", "pixel", (960, 240), PROMPTS)}),

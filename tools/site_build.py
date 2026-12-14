@@ -589,6 +589,7 @@ def page_graphics():
     return f"""<h1 class="title">{T("Before and after", "Antes y después")}</h1>
 <p class="subtitle">{T("Things the port improves over the original game, each with its comparison.", "Cosas que el port mejora respecto al juego original, cada una con su comparativa.")}</p>
 <ul class="jump"><li><a href="#backdrops">{T("Wider pre-rendered rooms", "Salas prerrenderizadas más anchas")}</a></li>
+<li><a href="#ultrawide">{T("Ultrawide (work in progress)", "Ultrapanorámico (en desarrollo)")}</a></li>
 <li><a href="#order">{T("Word order", "Orden de las palabras")}</a></li>
 <li><a href="#graphics">{T("Spanish graphics", "Gráficos en español")}</a></li>
 <li><a href="#keys">{T("Keyboard keys on screen", "Teclas del teclado en pantalla")}</a></li></ul>
@@ -602,6 +603,19 @@ def page_graphics():
 {ws("hall", T("The treasure hall: the side walls continue along the room's perspective.", "La sala del tesoro: las paredes laterales continúan siguiendo la perspectiva de la sala."))}
 {ws("strange", T("Small Strange Room: brick walls and ivy drawn from the picture's colours.", "Cuarto extraño: muros de ladrillo y hiedra dibujados con los colores de la imagen."))}
 <p>{T("Turn it on:", "Para activarlo:")} <b>{T("Graphics & performance → Picture → 16:9, 21:9, 32:9 or Auto", "Gráficos y rendimiento → Imagen → 16:9, 21:9, 32:9 o Auto")}</b>.</p></section>
+<section id="ultrawide"><h2>{T("Ultrawide: drag the screen wider", "Ultrapanorámico: estira la pantalla")} <span class="wip">{T("work in progress", "en desarrollo")}</span></h2>
+<p>{T("The same moment of the game, from the original 4:3 picture to a 32:9 monitor. Drag the handle (or pick a shape) and see how much more of the room the port shows. Everything outside the 4:3 frame is drawn by the port from your own disc.",
+      "El mismo momento del juego, desde la imagen 4:3 original hasta un monitor 32:9. Arrastra el control (o elige un formato) y mira cuánto más de la sala enseña el port. Todo lo que queda fuera del marco 4:3 lo dibuja el port a partir de tu propio disco.")}</p>
+<div class="uw">
+<div class="uw-tabs"><button type="button" class="on" data-cx="0.5" data-img="{PRE}media/uw-pier.webp" data-where="{T("Baccus Pier: the flooded forest fills the whole screen.", "Embarcadero Baco: el bosque inundado llena toda la pantalla.")}">{T("Baccus Pier", "Embarcadero Baco")}</button></div>
+<div class="uw-stage"><img src="{PRE}media/uw-pier.webp" alt="{T("The game at 32:9", "El juego a 32:9")}" class="uw-img"><div class="uw-mask l"></div><div class="uw-mask r"></div><div class="uw-frame"><span class="uw-label">4:3</span></div></div>
+<input class="uw-range" type="range" min="1333" max="3556" value="1333" step="1" aria-label="{T("Screen shape", "Formato de pantalla")}">
+<div class="uw-snaps"><button type="button" data-r="1333">4:3</button><button type="button" data-r="1778">16:9</button><button type="button" data-r="2333">21:9</button><button type="button" data-r="3556">32:9</button></div>
+<p class="where uw-where">{T("Baccus Pier: the flooded forest fills the whole screen.", "Embarcadero Baco: el bosque inundado llena toda la pantalla.")}</p>
+</div>
+<p>{T("Not every room reaches 32:9 yet: in some, the sides still show black or flat colour, and those are being drawn and checked one by one.",
+      "Todavía no todas las salas llegan a 32:9: en algunas los lados siguen saliendo negros o de un color plano, y se están dibujando y revisando una a una.")}</p>
+<p>{T("Turn it on:", "Para activarlo:")} <b>{T("Graphics & performance → Picture → 21:9, 32:9 or Auto", "Gráficos y rendimiento → Imagen → 21:9, 32:9 o Auto")}</b>.</p></section>
 <section id="order"><h2>{T("Word order that fits the language", "Un orden de palabras que encaja con el idioma")}</h2>
 <p>{T("When Tombi gets an item, the game builds the message from two pieces in the English order: the item's name, then the verb. In Spanish that gives \"Campana centenaria Ganada\". The port lets a translation put the verb first, so the improved Spanish translation says \"Obtienes Campana centenaria\". Spanish is the first language to use it; the others will follow.",
       "Cuando Tombi consigue un objeto, el juego monta el mensaje con dos piezas en el orden del inglés: el nombre del objeto y luego el verbo. En español eso da «Campana centenaria Ganada». El port permite que una traducción ponga el verbo delante, así que la traducción mejorada dice «Obtienes Campana centenaria». El español es el primer idioma que lo usa; los demás llegarán.")}</p>
