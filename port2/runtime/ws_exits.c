@@ -43,10 +43,62 @@ static const struct { unsigned char area; unsigned int secs; unsigned char sides
     { 6, 1u << 2, 2, -32768, 32767, 1000 },
 };
 
+/* View limits (2026-12-14): on a frame wider than the room's drawing, the camera stops so that the wide frame's edge
+   is where the 16:9 frame's edge was at the room's limit (or the 4:3 one, when the 16:9 strip is not all drawn
+   there: the user's rule), instead of showing the undrawn part.  Counted on Tomba's lane, where 1 unit is 1 column
+   (docs/PORT.md "Widescreen exits"): the limit moves in by the wide pad minus that edge's pad.  Tomba still walks as
+   far as on 4:3 (the clamps that keep him near the camera centre get the same number of units more on that side).
+   Only the view moves: the room's limits (CAMERA_SCROLL minX / maxX, which getCollisionPlaneAt and the exits read)
+   stay.  side: 1 left / 2 right; drawn: columns the room draws past the 4:3 picture's edge with the camera at its
+   limit (a frame whose pad is no wider is left alone); edge: the pad the wide frame then stops at (53 = 16:9, 0 = 4:3). */
+static const struct { unsigned char area; unsigned int secs; unsigned char side; short drawn, edge; } VIEW[] = {
+    { 0, 1u << 0, 1, 120, 53 },           /* Village, left: past 21:9 only the strips' repeat (the user's call) */
+    { 3, 1u << 2, 1, 118, 53 },           /* Lava Caves, left: the rock wall */
+    { 0, 1u << 2, 2, 156, 53 },           /* Forest: hut entrance, right */
+    { 1, 1u << 0, 2, 121, 53 },           /* Forest of 100 Flowers, right: the pier */
+    { 1, 1u << 4, 2, 208, 0 },            /* Charity Square, right: the wall */
+    { 3, 1u << 0, 1, 154, 53 },           /* Stormy Mountain, left */
+    { 3, 1u << 3, 2, 152, 53 },           /* Phoenix Nest, right */
+    { 10, 1u << 3 | 1u << 7, 2, 65, 0 },  /* Trick Village (and purified), right: the cliff */
+};
+
+/* units the view's limit on that side moves in for this frame width (0: none) */
+static int view_delta(int right)
+{
+    int area, sec;
+    if (!port_ws_cull || !room(&area, &sec)) return 0;
+    for (unsigned i = 0; i < sizeof VIEW / sizeof VIEW[0]; i++)
+        if (VIEW[i].area == area && (VIEW[i].secs >> sec & 1) && VIEW[i].side == (right ? 2 : 1)
+            && port_ws_cull > VIEW[i].drawn)
+            return port_ws_cull - VIEW[i].edge;
+    return 0;
+}
+
+/* updateCameraScroll (port/fixes.txt), after the room's own clamps: the view camera's X (VIEW_CAMERA.pos[0], the
+   scratchpad's 0xEC, 16.16) kept inside the view limits */
+void port_ws_view_clamp(void)
+{
+    extern unsigned char CAMERA_SCROLL[];
+    int l = view_delta(0), r = view_delta(1);
+    if (!l && !r) return;
+    int *x = (int *)PORT_SPAD(0xEC);
+    int lo = *(short *)(CAMERA_SCROLL + 0x2C) + l, hi = *(short *)(CAMERA_SCROLL + 0x2E) - r;
+    if (lo > hi) lo = hi = (lo + hi) / 2;
+    if ((*x >> 16) < lo) *x = lo << 16;
+    else if ((*x >> 16) > hi) *x = hi << 16;
+}
+
 /* the pad when Tomba may walk past the 4:3 limit on that side (right: 1 / left: 0; -1: either): a moved exit there, or
-   WALK; else 0 */
-static int sides;          /* this room's opened sides: 1 / 2 = left / right exit moved, 4 / 8 = left / right WALK */
+   WALK; else 0.  Plus, on one side, the units a view limit holds the camera in (Tomba walks as far as on 4:3) */
+static int side_margin(int right);
 int port_ws_side_margin(int right)
+{
+    int m = side_margin(right);
+    return right >= 0 ? m + view_delta(right) : m;
+}
+
+static int sides;          /* this room's opened sides: 1 / 2 = left / right exit moved, 4 / 8 = left / right WALK */
+static int side_margin(int right)
 {
     static int last_area = -1, last_sec = -1;
     int area, sec;
