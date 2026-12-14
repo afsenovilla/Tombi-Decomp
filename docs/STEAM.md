@@ -221,6 +221,14 @@ The Japanese start state, Shift held at that moment, `TombiPort/use_original`, `
 binary leave Limited Run's emulator running. `TombiPort/steam_hook.log` lists every file the exe opens (with
 `mode=log` it only logs: the way to read a new Limited Run build).
 
+**Antivirus false positives** (Kaspersky `HEUR:Trojan.Win32.Generic` reported on 0.9.10, 2026-12-14): since 0.9.11
+the patcher is a PyInstaller folder (the exe + `_internal/`, with the payload as plain files in `_internal/payload/`)
+zipped at the top of the release zip, not a one-file exe that unpacks programs and DLLs into `%TEMP%` and runs them
+(the "dropper" pattern heuristics flag); the exe (`--version-file`) and `version.dll` (`port2/steam/version.rc`,
+`hook_ver.h` from `VERSION`) carry version resources that say what they are. The bootloader is built from source
+(already so for the launcher). The code stays unsigned (the owner's choice). A remaining detection is reported to the
+vendor as a false positive (Kaspersky: opentip.kaspersky.com).
+
 **The patcher** (`tools/steam_patcher.py`, CI artifact `tomba-steam-patcher`; its window in the language Windows is in: English, Spanish, French, German, Italian, Portuguese, Dutch, Swedish, Danish or Japanese, texts in `tools/steam_patcher_text.py`, `TOMBA_PATCHER_LANG` to try one): finds the install
 (Steam registry + libraryfolders.vdf), copies the payload's `TombiPort/` (game binaries + SDL2.dll, the improved
 Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, 6 or 8, spanish, gfx, videos
