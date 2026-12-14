@@ -3,16 +3,17 @@
 <title>Mejoras | Tombi! port</title><meta name="description" content="Tombi! (Tomba!) como programa nativo para Windows, Linux, Android y Nintendo 3DS: panorámico, más imágenes por segundo, nueve idiomas. Gratis; el disco lo pones tú.">
 <meta property="og:title" content="Mejoras | Tombi! port"><meta property="og:description" content="Tombi! (Tomba!) como programa nativo para Windows, Linux, Android y Nintendo 3DS: panorámico, más imágenes por segundo, nueve idiomas. Gratis; el disco lo pones tú.">
 <meta property="og:image" content="https://afsenovilla.github.io/Tombi-Decomp/media/hero.webp"><meta name="theme-color" content="#0c1c13">
-<link rel="alternate" hreflang="en" href="../improvements.html"><link rel="icon" type="image/png" href="../favicon.png?v=92badbf5"><link rel="apple-touch-icon" href="../favicon.png?v=92badbf5">
+<link rel="alternate" hreflang="en" href="../improvements.html"><link rel="icon" type="image/png" href="../favicon.png?v=2f603dd1"><link rel="apple-touch-icon" href="../favicon.png?v=2f603dd1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../site.css?v=92badbf5"></head><body>
+<link rel="stylesheet" href="../site.css?v=2f603dd1"></head><body>
 <a class="skip" href="#main">Saltar al contenido</a>
 <header><div class="wrap"><nav aria-label="Páginas"><a href="index.html">Inicio</a><a href="getting-started.html">Instalación</a><a href="features.html">Funciones</a><a href="second-screen.html">Dos pantallas</a><a href="launchers.html">Launchers</a><a href="controls.html">Controles</a><a href="3ds.html">3DS</a><a href="steam.html">Steam</a><a href="translation.html">Traducción</a><a href="improvements.html" class=on aria-current=page>Mejoras</a><a href="faq.html">FAQ</a><a href="decomp.html">Decompilación</a></nav>
 <a class="lang" href="../improvements.html" lang="en">English</a></div></header>
 <main id="main" class="wrap"><h1 class="title">Antes y después</h1>
 <p class="subtitle">Cosas que el port mejora respecto al juego original, cada una con su comparativa.</p>
 <ul class="jump"><li><a href="#backdrops">Salas prerrenderizadas más anchas</a></li>
+<li><a href="#ultrawide">Ultrapanorámico (en desarrollo)</a></li>
 <li><a href="#order">Orden de las palabras</a></li>
 <li><a href="#graphics">Gráficos en español</a></li>
 <li><a href="#keys">Teclas del teclado en pantalla</a></li></ul>
@@ -24,6 +25,17 @@
 <div class="pair"><figure class="shot "><img src="../media/ws-hall-off.webp" alt="16:9 solo con la imagen del disco" loading="lazy"><figcaption>16:9 solo con la imagen del disco</figcaption></figure><figure class="shot "><img src="../media/ws-hall-on.webp" alt="16:9 con los lados generados" loading="lazy"><figcaption>16:9 con los lados generados</figcaption></figure></div><p class="where">La sala del tesoro: las paredes laterales continúan siguiendo la perspectiva de la sala.</p>
 <div class="pair"><figure class="shot "><img src="../media/ws-strange-off.webp" alt="16:9 solo con la imagen del disco" loading="lazy"><figcaption>16:9 solo con la imagen del disco</figcaption></figure><figure class="shot "><img src="../media/ws-strange-on.webp" alt="16:9 con los lados generados" loading="lazy"><figcaption>16:9 con los lados generados</figcaption></figure></div><p class="where">Cuarto extraño: muros de ladrillo y hiedra dibujados con los colores de la imagen.</p>
 <p>Para activarlo: <b>Gráficos y rendimiento → Imagen → 16:9, 21:9, 32:9 o Auto</b>.</p></section>
+<section id="ultrawide"><h2>Ultrapanorámico: estira la pantalla <span class="wip">en desarrollo</span></h2>
+<p>El mismo momento del juego, desde la imagen 4:3 original hasta un monitor 32:9. Arrastra el control (o elige un formato) y mira cuánto más de la sala enseña el port. Todo lo que queda fuera del marco 4:3 lo dibuja el port a partir de tu propio disco.</p>
+<div class="uw">
+<div class="uw-tabs"><button type="button" class="on" data-cx="0.5" data-img="../media/uw-pier.webp" data-where="Embarcadero Baco: el bosque inundado llena toda la pantalla.">Embarcadero Baco</button></div>
+<div class="uw-stage"><img src="../media/uw-pier.webp" alt="El juego a 32:9" class="uw-img"><div class="uw-mask l"></div><div class="uw-mask r"></div><div class="uw-frame"><span class="uw-label">4:3</span></div></div>
+<input class="uw-range" type="range" min="1333" max="3556" value="1333" step="1" aria-label="Formato de pantalla">
+<div class="uw-snaps"><button type="button" data-r="1333">4:3</button><button type="button" data-r="1778">16:9</button><button type="button" data-r="2333">21:9</button><button type="button" data-r="3556">32:9</button></div>
+<p class="where uw-where">Embarcadero Baco: el bosque inundado llena toda la pantalla.</p>
+</div>
+<p>Todavía no todas las salas llegan a 32:9: en algunas los lados siguen saliendo negros o de un color plano, y se están dibujando y revisando una a una.</p>
+<p>Para activarlo: <b>Gráficos y rendimiento → Imagen → 21:9, 32:9 o Auto</b>.</p></section>
 <section id="order"><h2>Un orden de palabras que encaja con el idioma</h2>
 <p>Cuando Tombi consigue un objeto, el juego monta el mensaje con dos piezas en el orden del inglés: el nombre del objeto y luego el verbo. En español eso da «Campana centenaria Ganada». El port permite que una traducción ponga el verbo delante, así que la traducción mejorada dice «Obtienes Campana centenaria». El español es el primer idioma que lo usa; los demás llegarán.</p>
 <div class="pair"><figure class="shot "><img src="../media/order-disc.webp" alt="Disco (español)" loading="lazy"><figcaption>Disco (español)</figcaption></figure><figure class="shot "><img src="../media/order-new.webp" alt="Port, traducción mejorada" loading="lazy"><figcaption>Port, traducción mejorada</figcaption></figure></div></section>
@@ -63,4 +75,4 @@
 <footer><div class="wrap"><p>Un proyecto gratuito y sin ánimo de lucro. Tombi! / Tomba! es © Whoopee Camp / Sony Computer Entertainment. Aquí no se distribuye ningún dato del juego: necesitas tu propia copia.</p>
 <p>Partes de este proyecto se han hecho con ayuda de herramientas de IA. · <a href="https://github.com/afsenovilla/Tombi-Decomp">GitHub</a> ·
 Código fuente con licencia MIT</p></div></footer>
-<script src="../site.js?v=92badbf5" defer></script></body></html>
+<script src="../site.js?v=2f603dd1" defer></script></body></html>

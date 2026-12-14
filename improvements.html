@@ -3,16 +3,17 @@
 <title>Before & after | Tombi! port</title><meta name="description" content="Tombi! (Tomba!) as a native program for Windows, Linux, Android and Nintendo 3DS: widescreen, high frame rates, nine languages. Free; bring your own disc.">
 <meta property="og:title" content="Before & after | Tombi! port"><meta property="og:description" content="Tombi! (Tomba!) as a native program for Windows, Linux, Android and Nintendo 3DS: widescreen, high frame rates, nine languages. Free; bring your own disc.">
 <meta property="og:image" content="https://afsenovilla.github.io/Tombi-Decomp/media/hero.webp"><meta name="theme-color" content="#0c1c13">
-<link rel="alternate" hreflang="es" href="es/improvements.html"><link rel="icon" type="image/png" href="favicon.png?v=92badbf5"><link rel="apple-touch-icon" href="favicon.png?v=92badbf5">
+<link rel="alternate" hreflang="es" href="es/improvements.html"><link rel="icon" type="image/png" href="favicon.png?v=2f603dd1"><link rel="apple-touch-icon" href="favicon.png?v=2f603dd1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=92badbf5"></head><body>
+<link rel="stylesheet" href="site.css?v=2f603dd1"></head><body>
 <a class="skip" href="#main">Skip to the content</a>
 <header><div class="wrap"><nav aria-label="Pages"><a href="index.html">Home</a><a href="getting-started.html">Getting started</a><a href="features.html">Features</a><a href="second-screen.html">Two screens</a><a href="launchers.html">Launchers</a><a href="controls.html">Controls</a><a href="3ds.html">3DS</a><a href="steam.html">Steam</a><a href="improvements.html" class=on aria-current=page>Before & after</a><a href="faq.html">FAQ</a><a href="decomp.html">Decompilation</a></nav>
 <a class="lang" href="es/improvements.html" lang="es">Español</a></div></header>
 <main id="main" class="wrap"><h1 class="title">Before and after</h1>
 <p class="subtitle">Things the port improves over the original game, each with its comparison.</p>
 <ul class="jump"><li><a href="#backdrops">Wider pre-rendered rooms</a></li>
+<li><a href="#ultrawide">Ultrawide (work in progress)</a></li>
 <li><a href="#order">Word order</a></li>
 <li><a href="#graphics">Spanish graphics</a></li>
 <li><a href="#keys">Keyboard keys on screen</a></li></ul>
@@ -24,6 +25,17 @@
 <div class="pair"><figure class="shot "><img src="media/ws-hall-off.webp" alt="16:9 with the disc&#x27;s picture alone" loading="lazy"><figcaption>16:9 with the disc's picture alone</figcaption></figure><figure class="shot "><img src="media/ws-hall-on.webp" alt="16:9 with the generated sides" loading="lazy"><figcaption>16:9 with the generated sides</figcaption></figure></div><p class="where">The treasure hall: the side walls continue along the room's perspective.</p>
 <div class="pair"><figure class="shot "><img src="media/ws-strange-off.webp" alt="16:9 with the disc&#x27;s picture alone" loading="lazy"><figcaption>16:9 with the disc's picture alone</figcaption></figure><figure class="shot "><img src="media/ws-strange-on.webp" alt="16:9 with the generated sides" loading="lazy"><figcaption>16:9 with the generated sides</figcaption></figure></div><p class="where">Small Strange Room: brick walls and ivy drawn from the picture's colours.</p>
 <p>Turn it on: <b>Graphics & performance → Picture → 16:9, 21:9, 32:9 or Auto</b>.</p></section>
+<section id="ultrawide"><h2>Ultrawide: drag the screen wider <span class="wip">work in progress</span></h2>
+<p>The same moment of the game, from the original 4:3 picture to a 32:9 monitor. Drag the handle (or pick a shape) and see how much more of the room the port shows. Everything outside the 4:3 frame is drawn by the port from your own disc.</p>
+<div class="uw">
+<div class="uw-tabs"><button type="button" class="on" data-cx="0.5" data-img="media/uw-pier.webp" data-where="Baccus Pier: the flooded forest fills the whole screen.">Baccus Pier</button></div>
+<div class="uw-stage"><img src="media/uw-pier.webp" alt="The game at 32:9" class="uw-img"><div class="uw-mask l"></div><div class="uw-mask r"></div><div class="uw-frame"><span class="uw-label">4:3</span></div></div>
+<input class="uw-range" type="range" min="1333" max="3556" value="1333" step="1" aria-label="Screen shape">
+<div class="uw-snaps"><button type="button" data-r="1333">4:3</button><button type="button" data-r="1778">16:9</button><button type="button" data-r="2333">21:9</button><button type="button" data-r="3556">32:9</button></div>
+<p class="where uw-where">Baccus Pier: the flooded forest fills the whole screen.</p>
+</div>
+<p>Not every room reaches 32:9 yet: in some, the sides still show black or flat colour, and those are being drawn and checked one by one.</p>
+<p>Turn it on: <b>Graphics & performance → Picture → 21:9, 32:9 or Auto</b>.</p></section>
 <section id="order"><h2>Word order that fits the language</h2>
 <p>When Tombi gets an item, the game builds the message from two pieces in the English order: the item's name, then the verb. In Spanish that gives "Campana centenaria Ganada". The port lets a translation put the verb first, so the improved Spanish translation says "Obtienes Campana centenaria". Spanish is the first language to use it; the others will follow.</p>
 <div class="pair"><figure class="shot "><img src="media/order-disc.webp" alt="Disc (Spanish)" loading="lazy"><figcaption>Disc (Spanish)</figcaption></figure><figure class="shot "><img src="media/order-new.webp" alt="Port, improved translation" loading="lazy"><figcaption>Port, improved translation</figcaption></figure></div></section>
@@ -63,4 +75,4 @@
 <footer><div class="wrap"><p>A free, non-commercial project. Tombi! / Tomba! is © Whoopee Camp / Sony Computer Entertainment. No game data is distributed here: you need your own copy of the game.</p>
 <p>AI tools helped build parts of this project. · <a href="https://github.com/afsenovilla/Tombi-Decomp">GitHub</a> ·
 Source code under the MIT licence</p></div></footer>
-<script src="site.js?v=92badbf5" defer></script></body></html>
+<script src="site.js?v=2f603dd1" defer></script></body></html>
