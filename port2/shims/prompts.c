@@ -1072,6 +1072,7 @@ static int mc_icon(unsigned c) { return c >= 0xA0; }
 /* keyboard keys: the key cap is as wide as its cell and touches the word after it ("[X]Key:Select"), unlike the
    round button icons, so a space goes between them (the user, 2026-12-14) */
 static int mc_gap(const unsigned short *s, int i, int keys) { return keys && i > 0 && mc_icon(s[i - 1]) && (mc_letter(s[i]) || s[i] >= 3072); }
+int port_mc_nobrk;   /* the string port_mc_text gave carries its own line break (-2): 0xA8 does not break */
 unsigned short *port_mc_text(unsigned short *s) {
     static unsigned short out[2][128];
     static int k;
@@ -1097,6 +1098,7 @@ unsigned short *port_mc_text(unsigned short *s) {
     static const TitleWord *const MC_LANG[9] = { MC_B, 0, 0, 0, MC_H, MC_S, MC_P, MC_W, MC_D };
     const TitleWord *tw = port_prompt_style != PROMPT_KEYBOARD || port_lang < 0 || port_lang > 8 ? 0 : MC_LANG[port_lang];
     int keys = port_prompt_style == PROMPT_KEYBOARD && port_lang >= 0 && port_lang <= 8;
+    port_mc_nobrk = 0;
     if ((!tw && !fix && !keys) || !s) return s;
     unsigned short *o = out[k];
     const TitleWord *tw_hit = 0;
@@ -1146,6 +1148,32 @@ unsigned short *port_mc_text(unsigned short *s) {
         changed = 1;
     }
     if (!changed) return s;
+    /* where the language names the key after the word (the user, 2026-12-14: "Tecla X", like the dialogues' "tecla Z",
+       "tangent Z"): "[X] Tecla:Select" -> "Tecla [X]:Select"; English ("X key"), German (no word: "[X]: Auswählen")
+       and Armenian stay as they are; Polish (over the English files) is found by its word */
+    static const unsigned char kl[] = "Klawisz";
+    for (int a = 0; keys && a + 2 < n; a++) {
+        if (!mc_icon(o[a]) || o[a + 1] != (unsigned short)mc_code(' ') || !mc_letter(o[a + 2])) continue;
+        int b = a + 2;
+        while (b < n && mc_letter(o[b])) b++;
+        int pl = b - (a + 2) == 7;
+        for (int j = 0; pl && j < 7; j++) pl = mc_is(o[a + 2 + j], kl[j]);
+        if ((port_lang == 0 && !pl) || port_lang == 2) continue;
+        unsigned short icon = o[a];
+        int brk = !PORT_VERSION_USA && icon == 0xA8;   /* PAL: the circle starts the second line (memCardDrawString
+                                                           mode 2); the line now starts at the word: -2, a bare break */
+        if (brk) {
+            if (n + 1 >= 127) break;
+            for (int j = n; j > a; j--) o[j] = o[j - 1];
+            o[a++] = 0xFFFE;
+            b++, n++;
+            port_mc_nobrk = 1;
+        }
+        for (int j = a; j + 2 < b; j++) o[j] = o[j + 2];
+        o[b - 2] = (unsigned short)mc_code(' ');
+        o[b - 1] = icon;
+        a = b - 1;
+    }
     o[n] = 0xFFFF;
     k ^= 1;
     return o;
