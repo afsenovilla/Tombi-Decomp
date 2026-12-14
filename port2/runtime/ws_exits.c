@@ -45,21 +45,20 @@ static const struct { unsigned char area; unsigned int secs; unsigned char sides
 
 /* View limits (2026-12-14): on a frame wider than the room's drawing, the camera stops so that the wide frame's edge
    is where the 16:9 frame's edge was at the room's limit (or the 4:3 one, when the 16:9 strip is not all drawn
-   there: the user's rule), instead of showing the undrawn part; Tomba still walks as far as on 4:3 (the clamps that
-   keep him near the camera centre get the same number of units more on that side).  Only the view moves: the
-   room's limits (CAMERA_SCROLL minX / maxX, which getCollisionPlaneAt and the exits read) stay.
-   side: 1 left / 2 right; drawn: columns the room draws past the 4:3 picture's edge with the camera at its limit
-   (a frame whose pad is no wider is left alone); edge: the pad the wide frame then stops at (53 = 16:9, 0 = 4:3);
-   cpu: screen columns per unit at that edge's depth (1000 = 1.0), measured from 32:9 renders (tools: the sheet
-   view_limits_8_rooms_32x9_v2). */
-static const struct { unsigned char area; unsigned int secs; unsigned char side; short drawn, edge, cpu; } VIEW[] = {
-    { 3, 1u << 2, 1, 118, 53, 1137 },     /* Lava Caves, left: the rock wall */
-    { 0, 1u << 2, 2, 156, 53, 1230 },     /* Forest: hut entrance, right */
-    { 1, 1u << 0, 2, 121, 53, 1200 },     /* Forest of 100 Flowers, right: the pier */
-    { 1, 1u << 4, 2, 208, 0, 1125 },      /* Charity Square, right: the wall */
-    { 3, 1u << 0, 1, 154, 53, 735 },      /* Stormy Mountain, left */
-    { 3, 1u << 3, 2, 152, 53, 725 },      /* Phoenix Nest, right */
-    { 10, 1u << 3 | 1u << 7, 2, 65, 0, 1083 },   /* Trick Village (and purified), right: the cliff */
+   there: the user's rule), instead of showing the undrawn part.  Counted on Tomba's lane, where 1 unit is 1 column
+   (docs/PORT.md "Widescreen exits"): the limit moves in by the wide pad minus that edge's pad.  Tomba still walks as
+   far as on 4:3 (the clamps that keep him near the camera centre get the same number of units more on that side).
+   Only the view moves: the room's limits (CAMERA_SCROLL minX / maxX, which getCollisionPlaneAt and the exits read)
+   stay.  side: 1 left / 2 right; drawn: columns the room draws past the 4:3 picture's edge with the camera at its
+   limit (a frame whose pad is no wider is left alone); edge: the pad the wide frame then stops at (53 = 16:9, 0 = 4:3). */
+static const struct { unsigned char area; unsigned int secs; unsigned char side; short drawn, edge; } VIEW[] = {
+    { 3, 1u << 2, 1, 118, 53 },           /* Lava Caves, left: the rock wall */
+    { 0, 1u << 2, 2, 156, 53 },           /* Forest: hut entrance, right */
+    { 1, 1u << 0, 2, 121, 53 },           /* Forest of 100 Flowers, right: the pier */
+    { 1, 1u << 4, 2, 208, 0 },            /* Charity Square, right: the wall */
+    { 3, 1u << 0, 1, 154, 53 },           /* Stormy Mountain, left */
+    { 3, 1u << 3, 2, 152, 53 },           /* Phoenix Nest, right */
+    { 10, 1u << 3 | 1u << 7, 2, 65, 0 },  /* Trick Village (and purified), right: the cliff */
 };
 
 /* units the view's limit on that side moves in for this frame width (0: none) */
@@ -70,7 +69,7 @@ static int view_delta(int right)
     for (unsigned i = 0; i < sizeof VIEW / sizeof VIEW[0]; i++)
         if (VIEW[i].area == area && (VIEW[i].secs >> sec & 1) && VIEW[i].side == (right ? 2 : 1)
             && port_ws_cull > VIEW[i].drawn)
-            return ((port_ws_cull - VIEW[i].edge) * 1000 + VIEW[i].cpu - 1) / VIEW[i].cpu;
+            return port_ws_cull - VIEW[i].edge;
     return 0;
 }
 
