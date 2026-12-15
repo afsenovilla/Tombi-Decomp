@@ -519,12 +519,19 @@ static const u8 *tg_extend(const u8 *tim, const u8 *pic, int stride, int pw, int
 /* The Hidden Village (AREA19 s2) beyond 21:9, where tg_extend's 90 columns end: 236 columns per side drawn the same
    way (the pinnacle's slopes going down on both sides under the sky; the user chose the drawing 2026-12-14). */
 #include "ws_topdown_village.inc"
-static const struct { const u32 *runs; int m, w, h; u32 hash; const char *name; } TGL_TABS[] = {
-    {TGL_RUNS, TGL_M, TGL_W, TGL_H, TGL_HASH, "Baccus Lake"},
-    {TGV_RUNS, TGV_M, TGV_W, TGV_H, TGV_HASH, "Hidden Village"},
+/* The Dwarf Village (AREA02 s0 / AREA19 s0, a TG_TRIM room: 432 x 576 once its black columns are dropped) beyond
+   the picture: 212 columns per side, a wall of balloon trees like the map's own corners, the cut balloons finished
+   as spheres and the right fence ended at a post.  On master as a first version (the user, 2026-12-15: "not right
+   yet, we will come back to it").  The picture has more than 512 rows, so its words are len << 19 | sy << 9 | sx
+   (`yx`). */
+#include "ws_topdown_dwarf.inc"
+static const struct { const u32 *runs; int m, w, h; u32 hash; const char *name; int yx; } TGL_TABS[] = {
+    {TGL_RUNS, TGL_M, TGL_W, TGL_H, TGL_HASH, "Baccus Lake", 0},
+    {TGV_RUNS, TGV_M, TGV_W, TGV_H, TGV_HASH, "Hidden Village", 0},
+    {TGD_RUNS, TGD_M, TGD_W, TGD_H, TGD_HASH, "Dwarf Village", 1},
 };
-#define TGL_EMAX (TGV_H * (TGV_W + 2 * TGV_M) > TGL_H * (TGL_W + 2 * TGL_M) ? TGV_H * (TGV_W + 2 * TGV_M) \
-                                                                           : TGL_H * (TGL_W + 2 * TGL_M))
+#define TGL_MAX2(a, b) ((a) > (b) ? (a) : (b))
+#define TGL_EMAX TGL_MAX2(TGD_H * (TGD_W + 2 * TGD_M), TGL_MAX2(TGV_H * (TGV_W + 2 * TGV_M), TGL_H * (TGL_W + 2 * TGL_M)))
 static u8 (*tglE);
 static const WsTab TGL_ROOM[] = { WS_T(tglE, TGL_EMAX) };
 static const u8 *l_tim;
@@ -587,8 +594,8 @@ static const u8 *tgl_extend(const u8 *tim, const u8 *pic, int stride, int pw, in
                     if (!left) {
                         w = *run++;
                         left = (int)(w >> 19);
-                        sx = (int)(w >> 9 & 0x3FF);
-                        sy = (int)(w & 0x1FF);
+                        if (TGL_TABS[t].yx) sy = (int)(w >> 9 & 0x3FF), sx = (int)(w & 0x1FF);
+                        else sx = (int)(w >> 9 & 0x3FF), sy = (int)(w & 0x1FF);
                     }
                     u8 v = pic[(size_t)sy * stride + sx++];
                     left--;

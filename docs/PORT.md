@@ -3520,6 +3520,16 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   padding counted as picture, the wide frame showed the 16 columns.  The trailing black columns (CLUT colour 0 in
   every row) are dropped from the width, so `dx` stops the frame at the real edge (432 >= 426), and `dx` may pass
   `pad` by 2 columns in such a room (the 4:3 view's own column).  At 21:9 the 432 columns are centred.
+  *Dwarf Village beyond the picture* (`ws_topdown_dwarf.inc`, 2026-12-15; a first version the user put on master
+  to come back to: "not right yet"): 21:9 needs 64 columns per side and 32:9 212.  A `TG_TRIM` room whose trimmed
+  picture has a table in `TGL_TABS` takes it (432 x 576; the picture has more than 512 rows, so this table's words
+  are `len << 19 | sy << 9 | sx`, flag `yx`).  The drawing closes both sides with a wall of balloon trees like the
+  map's own corners (three whole spheres of the map, recoloured by brightness rank and resized, piled up), finishes
+  every balloon the edge cuts as one sphere (a hand-placed circle each; the hidden part is the sphere's own pixels
+  mirrored), ends the right fence at a post (one more step of its own pattern), carries the hut's shadow on and
+  fills the rest with quilted leaf ground.  The purified village (another picture: grass and cherry trees) fails
+  the hash check and keeps its black bands.  Scripts: project files `widescreen_32x9/dwarf_village/proto/`
+  (`build5.py`, `CIRC.py`, `enc.py`; `E_v7.npy` is the drawing), not in the repository.
   Checked (PAL, i386, software renderer; Hidden Village walked from the entry to the top and to both camera limits,
   27 frames, Dwarf Village flown to both limits): no black pixel in the margins; flag on = off outside the 21 margin
   columns in every frame; no flag = `off` = the build before this (AREA05 s0, AREA08 s0, AREA02 s0 / s3, AREA19 s2);

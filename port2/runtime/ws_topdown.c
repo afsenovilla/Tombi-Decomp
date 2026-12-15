@@ -325,9 +325,11 @@ void port_ws_overhead_map(void *o, int n, int row_off)
        picture (the game's own window is the picture itself; dx still centres the picture, so both margins show the
        same width) */
     int margin_cols = 0, own_pw = pw;               /* margin columns per side, the picture's own width */
-    if ((gen == TG_MARGIN || gen == TG_TABLE) && pw >= 320 && pw < 320 + 2 * pad) {
-        /* TG_MARGIN generates up to TG_MAXM columns (21:9); a wider frame takes the room's drawn table, if any */
-        int need = ((320 + 2 * pad - pw + 1) / 2 + 1) & ~1, tab = gen == TG_TABLE || need > TG_MAXM;
+    if ((gen == TG_MARGIN || gen == TG_TABLE || (gen == TG_TRIM && tgl_max(pw, ph))) && pw >= 320
+        && pw < 320 + 2 * pad) {
+        /* TG_MARGIN generates up to TG_MAXM columns (21:9); a wider frame takes the room's drawn table, if any
+           (a TG_TRIM picture has only its table) */
+        int need = ((320 + 2 * pad - pw + 1) / 2 + 1) & ~1, tab = gen != TG_MARGIN || need > TG_MAXM;
         int maxm = tab ? tgl_max(pw, ph) : TG_MAXM;
         if (!maxm) tab = 0, maxm = TG_MAXM;
         if (need > maxm) need = maxm;
