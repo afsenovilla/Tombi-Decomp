@@ -559,11 +559,10 @@ static void ic_gen(u16 *ext, int pad)
                     amount,
                     *p = canvas[(size_t)y * pad + j];
                 if (band < 0) band = 0;
-                /* (The user, 2026-12-15, after trying them: no mottle on these clouds, no billowed rims, no lobed
-                 * cumuli, no clear sky: these smooth opaque shapes stay.) */
-                /* (the picture's clouds are opaque, with a short rim: a steep curve, not wisps; by the edge they
-                 * recede instead of fading) */
-                amount = clampi(((n - 168 + band) * 3 - 62 - (j < 40 ? (40 - j) * 6 : 0)) * 5, 0, 226);
+                /* The release's soft clouds (the user, 2026-12-15, chose them over opaque shapes, mottled ones,
+                 * billowed rims, lobed cumuli and a clear sky: do not restyle them).  By the edge they recede, and
+                 * the cloud the edge cuts is closed by the puff below. */
+                amount = clampi((n - 168 + band) * 3 - (j < 40 ? (40 - j) * 6 : 0), 0, 230);
                 for (int q = 0; q < np && j < 80; q++) { /* the cloud the edge cuts: as defined as the picture's */
                     int dy = y * 16 + 8 - pf[q][0],
                         dj = j * 16 + 8,
