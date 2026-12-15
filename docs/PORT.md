@@ -4126,6 +4126,15 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
     16:9, 21:9 and 32:9; 4:3 and the default 16:9 frames are unchanged. Weak points: the skirt in the strips is a plain
     dome (no plates or rivets); the left big chain ends flat on the grass. Not built with wasm2c, not tested on the
     device or GL.
+    Second pass, 2026-12-15 (the user: "de 10"; `ic_ribs`, `WS_GEN_VERSION` 10): the plain dome is gone. Beside the
+    castle three copper ribs a side fan from an apex at the picture's edge down to the grass (tables `IC_RB` apex row /
+    feet row / ground width, boundaries = width thirds x t^0.75 with a bulge), each shaded as a cylinder (`IC_SH`) with
+    the texture of the picture's own lobe (columns 32-59, rows 290-347, over its mean), rounded feet, the picture's
+    rivet copied four times a side (`IC_RV`), a shadow on the grass, and the first 3 columns toned to the picture's edge
+    texel. 12 samples a texel: one sample gave moire where the ribs are under a texel wide, and merging them there left
+    a plain piece at the apex the user saw as "not drawn". This changes 16:9 too. i386 = arm64 code on the PC at 4:3
+    (unchanged), 16:9, 21:9, 32:9 (PAL). Not run: USA, GL, a device. Rejected by the user: far mountains / a wooded
+    ridge behind the endless field (leave the field as it is).
   - AREA11 s1, the Lumberjack Factory, done 2026-11-17, approved by the user and on by default (`gen_lf`, `runtime/ws_backdrop_factory.inc`; its
     header has the measures): sky from the picture's plain gradient; trees as ragged crowns lit from the upper left, their
     texels 8 x 8 windows of the picture's clean foliage chosen by overlap and tone, lit through the foliage's own colour

@@ -36,8 +36,11 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Iron Castle main room (17:2) at wide ratios: sharper end walls (the user accepted them for now, 2026-12-15:
   "can still be polished").**  Sharper read along the wall, no CLUT rounding, level edges drawn as lines
   (`ws_backdrop_ironmain.inc`, `WS_GEN_VERSION` 4; docs/PORT.md).  Checked headless on PAL, i386 = arm64 code on the
-  PC at the four ratios.  Not run: USA, GL, a device.  Iron Castle entrance (17:1): shown to the user again, no
-  comment yet.
+  PC at the four ratios.  Not run: USA, GL, a device.  Iron Castle entrance (17:1): see the next item.
+- **Iron Castle entrance (17:1) at wide ratios: copper ribs beside the castle instead of the plain dome (the user
+  approved them, 2026-12-15).**  `ic_ribs` in `ws_backdrop_castle.inc`, `WS_GEN_VERSION` 10; docs/PORT.md.  Checked
+  headless on PAL, i386 = arm64 code on the PC at the four ratios (4:3 unchanged, 16:9 changes).  Not run: USA, GL, a
+  device.  The user wants the flat field left as it is (a sketch with far mountains was rejected).
 - **Witch's Hut (18:2) at 16:9 / 21:9 / 32:9: the hut goes on behind the rafters (the user approved the drawing,
   2026-12-15).**  Shelves with the picture's own things, baskets, a clay chimney with a ledge on the right
   (`ws_backdrop_kitchen_tab.inc`: picture coordinates and tones, no pixels; `kt_fix` redraws 399 texels of the

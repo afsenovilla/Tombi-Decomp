@@ -19,8 +19,8 @@
  *   - sky: the row's own blue, clouds as two octaves of noise low over the horizon; the edge's own cloud fades into
  *     them over 40 columns;
  *   - grass: the row's own green with grain, its tone at the edge fading out over 30 columns;
- *   - the skirt down to the grass on a curve, shaded top to bottom as the edge's own copper is (the picture's copper
- *     colour ramp), darker outwards, with grain;
+ *   - beside the castle, three copper ribs a side fanning from an apex at the picture's edge down to the grass
+ *     (ic_ribs): cylinders with the texture of the picture's own lobe, rounded feet, rivets, a shadow on the grass;
  *   - the chains: each texel is the chain's own texel one or more link periods back (never mirrored); the left big
  *     one stops on the grass over a shadow, the thin one and the right one go on to the frame's edge.
  * Integers only; a texel depends on its place, not on the strip's width. */
