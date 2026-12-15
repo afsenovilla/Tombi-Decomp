@@ -503,15 +503,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   start screen (3D still is); the start screen keeps 4:3 as the default. Details in "In progress / open" below (the
   3DS entry) and docs/PORT.md "Nintendo 3DS".
 
-**For the next release (the user, 2026-11-18): widescreen becomes officially supported.** Change the widescreen
-option in the settings and drop "experimental" everywhere it is shown or documented: the PC launcher
-(`tools/port_launcher.py`, `tools/port_launcher_lang.py`: the aspect labels `a.w16` / `a.w21` ... in every language),
-the Android app (`port2/android/app/src/main/res/values*/strings.xml`), the `--widescreen` usage / comment in
-`port2/runtime/main.c`, README.md and docs/PORT.md "Widescreen". The default becomes **auto** (the user, 2026-11-18:
-"I would make it auto by default"): the pad that fills the real display, in the PC launcher and the Android app
-(check what a fresh install and an existing saved setting do: an explicit 4:3 choice must stay 4:3). The option's name
-and place in the settings were not said: show him 3-4 real renders of the settings page before applying. Not done
-yet.
+**Widescreen is officially supported (the user, 2026-12-16 Madrid; done for 0.9.11).**  "experimental" dropped from the PC launcher's picture options in every language (`a.w16` / `a.w21` / `a.w32` / `a.auto`), the `--widescreen` comment in `port2/runtime/main.c` and docs/PORT.md "Widescreen".  The PC launcher's default picture is now **auto** (a settings file without `aspect`); a saved choice, 4:3 (`tv`) included, is kept.  The Android app already defaulted to auto and never said experimental; the Steam patcher's default was already auto.  The settings page was not redesigned (the user asked for it in this release without choosing a layout).  The 3DS start screen keeps 4:3 as its default.
 
 ## In v0.6.1
 

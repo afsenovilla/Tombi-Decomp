@@ -2946,7 +2946,7 @@ area signature words still match, and (`-v -v`, from a copy of the overlay regio
 many words of the region changed since the vblank and the first/last of them: the difference between a swapped
 overlay (a CD read, logged) and a buffer overrun (the two causes above).
 
-### Widescreen (experimental): `--widescreen [16:9|21:9|32:9|auto]`, `--aspect 16:9|21:9|32:9|auto`
+### Widescreen: `--widescreen [16:9|21:9|32:9|auto]`, `--aspect 16:9|21:9|32:9|auto`
 
 **auto** (`runtime/main.c` `port_ws_pad_for`): reads the desktop size of display 0 at startup (`port_display_size`
 in `runtime/sdl.c`, SDL_GetDesktopDisplayMode; portrait reports are swapped) and sets

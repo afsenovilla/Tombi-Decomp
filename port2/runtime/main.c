@@ -1900,7 +1900,7 @@ int main(int argc, char **argv) {
                 port_widescreen = 267;
             else if (!strcmp(as, "auto")) port_ws_auto = 1;
         } else if (!strcmp(a, "--widescreen")) {
-            /* experimental (docs/PORT.md "Widescreen"): 16:9, 21:9, 32:9 or auto */
+            /* docs/PORT.md "Widescreen": 16:9, 21:9, 32:9 or auto */
             extern int port_widescreen;
             port_widescreen = 53;
             port_ws_auto = 0;
