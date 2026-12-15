@@ -86,6 +86,21 @@ RUNS = [
     ("uw-lake", "8", "0", ["--widescreen", "32:9"], STAND + ",1600:cross:4,1700:cross:4,1800:cross:4,1900:cross:4", False,
      {2000: ("uw-lake", "pixel", (1708, 512), (0, 0, 854, 256))}),
     ("uw-hidden", "13", "2", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-hidden", "pixel", (1708, 512), (0, 0, 854, 256))}),
+    # the purified Dwarf Village's drawn margins (ws_topdown_dwarf_purified.inc) and the rooms of Stonetown, Iron
+    # Town and the Civilization Village reviewed with the user at 32:9 on 2026-12-15 (224 picture rows where the
+    # frame shows no more)
+    ("uw-dwarf-pure", "13", "0", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-dwarf-pure", "pixel", (1708, 512), (0, 0, 854, 256))}),
+    ("uw-clock-engines", "10", "3", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-clock-engines", "pixel", (1708, 448), (0, 16, 854, 240))}),
+    ("uw-clock-entrance", "10", "4", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-clock-entrance", "pixel", (1708, 448), (0, 16, 854, 240))}),
+    ("uw-clock-bell", "10", "5", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-clock-bell", "pixel", (1708, 448), (0, 16, 854, 240))}),
+    ("uw-clock-gears", "10", "6", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-clock-gears", "pixel", (1708, 448), (0, 16, 854, 240))}),
+    ("uw-castle-entrance", "11", "1", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-entrance", "pixel", (1708, 448), (0, 16, 854, 240))}),
+    ("uw-castle-main", "11", "2", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-main", "pixel", (1708, 448), (0, 16, 854, 240))}),
+    ("uw-castle-left", "11", "3", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-left", "pixel", (1708, 448), (0, 16, 854, 240))}),
+    ("uw-castle-right", "11", "4", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-right", "pixel", (1708, 448), (0, 16, 854, 240))}),
+    ("uw-castle-engine", "11", "5", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-engine", "pixel", (1708, 448), (0, 16, 854, 240))}),
+    ("uw-crossing", "12", "1", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-crossing", "pixel", (1708, 512), (0, 0, 854, 256))}),
+    ("uw-hut", "12", "2", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-hut", "pixel", (1708, 448), (0, 16, 854, 240))}),
     # the button prompts of the load screen in six icon styles (--prompts), cut out and enlarged
     ("prompt-playstation", None, None, ["--prompts", "playstation"], LOAD, True, {1200: ("prompt-playstation", "pixel", (960, 240), PROMPTS)}),
     ("prompt-xbox", None, None, ["--prompts", "xbox"], LOAD, True, {1200: ("prompt-xbox", "pixel", (960, 240), PROMPTS)}),
