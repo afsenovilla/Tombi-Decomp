@@ -139,30 +139,140 @@ static Rgb en_wall_at(int s, int X, int yc) /* the wall a block further in, at r
         return c;
     }
 }
+/* The walls past the join, drawn at the strip's own resolution (the user, 2026-12-15, at 32:9: "it blurs and it also
+   makes you dizzy: the walls").  en_wall_at shows the 20-24 columns by the edge again and again, a block further out
+   and larger every time (2.7 x at the 32:9 strip's end): soft texels, the bolt and the rail's rivets as smeared
+   blobs, and the same blotches growing towards the viewer, a zoom tunnel.  Now only what the picture really fixes is
+   kept, and nothing is magnified or repeated:
+     - the wall's colour by height, read along the rays through the vanishing point (en_pw: per row at the edge, the
+       middle third by luminance of the 24 columns by the edge, so no bolt or rivet), its lines (the beam's edges, the
+       pipe under it, the moulding, the rail) kept one strip texel sharp however far the row is stretched;
+     - the plates' vertical streaks as value noise along the wall (a place on the wall, not a strip column: wider
+       towards the viewer as the wall comes nearer), in six sizes of which only those a strip texel can show are
+       drawn, each changing slowly with the height, so no two stretches are alike;
+     - the grain, a texel's worth at the strip's size.
+   The first 16 columns go over from the old read (there the magnification is under 1.1, so it is sharp and goes on
+   exactly from the picture's edge) to this. */
+static Rgb en_pw[2][PH];
+static void en_wprof(void)
+{
+    for (int s = 0; s < 2; s++)
+        for (int ye = 0; ye < PH; ye++) {
+            Rgb v[24];
+            int sum[3] = { 0, 0, 0 };
+            for (int k = 0; k < 24; k++) {
+                int x = s ? PW - 1 - k : k,
+                    dx = s ? x * 256 + 128 - EN_VX : EN_VX - (x * 256 + 128),
+                    yy = (EN_VY + (int)((long long)(ye * 256 + 128 - EN_VY) * dx / en_dxe(s))) >> 8,
+                    j = k;
+                Rgb c = rgb15(en_bk[clampi(yy, 0, PH - 1)][x]);
+                for (; j > 0 && lum(v[j - 1]) > lum(c); j--) v[j] = v[j - 1];
+                v[j] = c;
+            }
+            for (int k = 8; k < 16; k++) {
+                sum[0] += v[k].r;
+                sum[1] += v[k].g;
+                sum[2] += v[k].b;
+            }
+            en_pw[s][ye].r = (u8)(sum[0] / 8);
+            en_pw[s][ye].g = (u8)(sum[1] / 8);
+            en_pw[s][ye].b = (u8)(sum[2] / 8);
+        }
+}
+static int en_vn2(int x256, int y256, int seed) /* value noise, 0..255 */
+{
+    int xi = x256 >> 8,
+        yi = y256 >> 8,
+        fx = x256 & 255,
+        fy = y256 & 255,
+        a, b, c, d;
+    fx = fx * fx * (768 - 2 * fx) >> 16;
+    fy = fy * fy * (768 - 2 * fy) >> 16;
+    a = (int)(hash3(xi, yi, seed) & 255);
+    b = (int)(hash3(xi + 1, yi, seed) & 255);
+    c = (int)(hash3(xi, yi + 1, seed) & 255);
+    d = (int)(hash3(xi + 1, yi + 1, seed) & 255);
+    a += (b - a) * fx >> 8;
+    c += (d - c) * fx >> 8;
+    return a + ((c - a) * fy >> 8);
+}
+/* the streaks' gain (x 256) at strip column X, the row ye (1/256) at the edge */
+static int en_streak(int s, int X, int ye)
+{
+    /* wavelength along the wall (1/16 of a texel at the edge), the height a streak keeps (rows at the edge), its
+       depth (1/256 of the colour) */
+    static const short O[6][3] = { { 380, 70, 16 }, { 150, 52, 16 }, { 56, 40, 18 }, { 21, 30, 20 }, { 8, 24, 20 },
+                                   { 3, 18, 20 } };
+    int dxe = en_dxe(s),
+        dx = dxe + X * 256,
+        pos = dxe - (int)((long long)dxe * dxe / dx),              /* along the wall, 1/256 texel at the edge */
+        m2 = (int)((long long)dx * dx / dxe * 256 / dxe),         /* strip texels per texel at the edge, x 256 */
+        g = 0;
+    for (int k = 0; k < 6; k++) {
+        int w = O[k][0] * m2 / 16,                               /* the wavelength in strip texels, x 256 */
+            a = clampi((w - 300) * 256 / 300, 0, 256);           /* (none under 1.2 texels, whole from 2.3) */
+        if (!a) continue;
+        g += (en_vn2((int)((long long)pos * 16 / O[k][0]), ye / O[k][1], 0x5700 + 16 * s + k) - 128) * O[k][2] * a
+             / (128 * 256);
+    }
+    return 256 + g;
+}
+/* the plates' joints: an upright dark line and a lit edge beside it, every EN_PL texels (at the edge) along the wall */
+#define EN_PL 46
+static int en_wpos(int s, int X)
+{
+    int dxe = en_dxe(s);
+    return dxe - (int)((long long)dxe * dxe / (dxe + X * 256));
+}
+static int en_joint_gain(int s, int X)
+{
+    int ph = (s ? 17 : 29) * 256,
+        a = (en_wpos(s, X) + ph) / (EN_PL * 256),
+        b = (en_wpos(s, X - 1) + ph) / (EN_PL * 256),
+        c = X > 1 ? (en_wpos(s, X - 2) + ph) / (EN_PL * 256) : b;
+    return a != b ? 176 : b != c ? 282 : 256;
+}
+static Rgb en_wall_new(int s, int X, int yc)
+{
+    int dxe = en_dxe(s),
+        dx = dxe + X * 256,
+        ye = EN_VY + (int)((long long)(yc - EN_VY) * dxe / dx) - 128,
+        i, f, g;
+    Rgb c;
+    ye = clampi(ye, 0, (PH - 1) * 256);
+    i = ye >> 8;
+    f = clampi((int)(((long long)((ye & 255) - 128) * dx / dxe)) + 128, 0, 256);   /* (a line stays a texel sharp) */
+    c = mix(en_pw[s][i], en_pw[s][i < PH - 1 ? i + 1 : i], f);
+    c = scale(c, en_streak(s, X, ye) * en_joint_gain(s, X) / 256);
+    g = (int)(hash3(X, yc >> 8, 0x3E + s) % 9) - 4;
+    c.r = clampi(c.r + g, 0, 255);
+    c.g = clampi(c.g + g, 0, 255);
+    c.b = clampi(c.b + g, 0, 255);
+    return c;
+}
+#define EN_NEW0 2 /* from this strip column the new wall comes in, whole EN_NEWN columns on */
+#define EN_NEWN 14
 static Rgb en_wall(int s, int X, int y)
 {
     int dx_here = en_dxe(s) + X * 256,
         yc = y * 256 + 128,
-        dx_src, grain_y, stretch,
-        mean[3] = { 0, 0, 0 };
+        dx_src, g;
     int rail = EN_VY + (int)((long long)(EN_RAIL[s] * 256 - EN_VY) * dx_here / en_dxe(s));
-    Rgb c, grain;
-    if (yc < rail) return en_wall_at(s, X, yc);
-    /* the foot band: the one clean column along the rays, with the grain of the wall 83 rows (at the edge) higher */
+    Rgb c;
+    if (yc < rail) {
+        if (X <= EN_NEW0) return en_wall_at(s, X, yc);
+        if (X >= EN_NEW0 + EN_NEWN) return en_wall_new(s, X, yc);
+        return mix(en_wall_at(s, X, yc), en_wall_new(s, X, yc), (X - EN_NEW0) * 256 / EN_NEWN);
+    }
+    /* the foot band: the one clean column along the rays, with the wall's streaks and grain */
     dx_src = s ? en_dxe(s) : (158 - 33) * 256;
     c = en_bil(en_bk, s ? EN_VX + dx_src : EN_VX - dx_src, EN_VY + (int)((long long)(yc - EN_VY) * dx_src / dx_here));
-    stretch = (int)((long long)256 * dx_here / en_dxe(s));
-    grain_y = yc - 83 * stretch;
-    grain = en_wall_at(s, X, grain_y);
-    for (int k = -3; k <= 3; k++) {
-        Rgb q = en_wall_at(s, X, grain_y + k * 3 * stretch);
-        mean[0] += q.r;
-        mean[1] += q.g;
-        mean[2] += q.b;
-    }
-    c.r = clampi(c.r + (grain.r - mean[0] / 7) * 3 / 4, 0, 255);
-    c.g = clampi(c.g + (grain.g - mean[1] / 7) * 3 / 4, 0, 255);
-    c.b = clampi(c.b + (grain.b - mean[2] / 7) * 3 / 4, 0, 255);
+    c = scale(c, en_streak(s, X, EN_VY + (int)((long long)(yc - EN_VY) * en_dxe(s) / dx_here))
+                 * (X > EN_NEW0 + EN_NEWN ? en_joint_gain(s, X) : 256) / 256);
+    g = (int)(hash3(X, y, 0x3E + s) % 9) - 4;
+    c.r = clampi(c.r + g, 0, 255);
+    c.g = clampi(c.g + g, 0, 255);
+    c.b = clampi(c.b + g, 0, 255);
     return c;
 }
 static int en_fl[2][64]; /* the floor's light by |f| (1/8), per side */
@@ -715,7 +825,7 @@ static void en_seams(int s, int pad)
 {
     static int seam_gain[PH], lum_before[PH], lum_after[PH];
     for (int X = 1; X <= pad; X++) {
-        if (X > 1 && en_block(s, X) == en_block(s, X - 1)) continue;
+        if (X > 1) continue;                             /* (the join only: the walls are no blocks any more) */
         for (int y = 0; y < PH; y++) {
             lum_before[y] = X == 1 ? lum(rgb15(en_bk[y][s ? PW - 1 : 0])) + lum(rgb15(en_bk[y][s ? PW - 2 : 1]))
                                    : lum(*px_at(X - 1, y)) + lum(*px_at(X > 2 ? X - 2 : 1, y));
@@ -764,6 +874,7 @@ static void gen_en(int pad)
     en_ov = calloc((size_t)2 * pad * PH, 2);
     en_ov_pad = pad;
     en_bprof();
+    en_wprof();
     en_flight();
     en_grain();
     en_joint_k();

@@ -1583,6 +1583,13 @@ static void tw_build(int pad)
         tw_contrast(side);
         tw_join(side);
         tw_soft(side);
+        /* left, the shadow on the grass under the back tree (the picture's columns 0-17, rows 644-646) went on 28
+           columns into the strip and stopped at a straight cut (the user, 2026-12-15): it ends as a point, the lower
+           row the longer, with the grass of the same row 14 columns further out */
+        if (!side)
+            for (int y = 643; y <= 646; y++)
+                for (int X = y == 646 ? 23 : y == 645 ? 17 : 27; X <= 28 && X + 14 <= tw_cw; X++)
+                    tw_cv[(size_t)y * tw_cw + X - 1] = tw_cv[(size_t)y * tw_cw + X + 13];
 #ifdef WS_BACKDROP_MAIN
         if (getenv("WSB_TL"))                            /* research: the target labels, blended */
             for (int y = 0; y < TW_H; y++)
