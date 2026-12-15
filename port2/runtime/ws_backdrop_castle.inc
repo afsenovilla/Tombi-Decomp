@@ -401,7 +401,7 @@ static void ic_gen(u16 *ext, int pad)
             grass_top = IC_GT[side],
             skirt_top = IC_T0[side],
             skirt_rows = grass_top - skirt_top,
-            profile[128], edge_cloud[IC_H], np = 0, pf[4][4], pb[4][5][3], esky[IC_H][3];
+            profile[128], edge_cloud[IC_H], edge0[IC_H], np = 0, pf[4][4], pb[4][5][3], esky[IC_H][3];
         for (int y = 0; y < IC_H; y++) {
             int sky_lum = (ic_sky[y][0] * 3 + ic_sky[y][1] * 6 + ic_sky[y][2]) / 10,
                 k = ic_k[y][edge_x];
@@ -409,6 +409,17 @@ static void ic_gen(u16 *ext, int pad)
                 (k == 4 || k == 8)
                     ? clampi((ic_l[y][edge_x] - sky_lum) * 256 / (236 - sky_lum > 1 ? 236 - sky_lum : 1), 0, 256)
                     : 0;
+            edge0[y] = edge_cloud[y];
+            /* a cloud's rim can lie on the edge column itself (paler than the cloud): its amount is the most of the
+             * first 4 columns, or the puff that closes it comes out paler than the picture's cloud */
+            for (int x = 1; x < 4 && edge_cloud[y] > 0; x++) {
+                int px = side ? PW - 1 - x : x,
+                    v;
+                Rgb c = rgb15(ic_p[y][px]);
+                if ((ic_k[y][px] != 4 && ic_k[y][px] != 8) || c.b - c.r < 8) continue;
+                v = clampi((ic_l[y][px] - sky_lum) * 256 / (236 - sky_lum > 1 ? 236 - sky_lum : 1), 0, 256);
+                if (v > edge_cloud[y]) edge_cloud[y] = v;
+            }
         }
         for (int y = 0; y < IC_H; y++) { /* the sky's colour: the edge column's own plain sky around that row */
             int v[13], n = 0, best = -1, bestn = 0;
@@ -512,7 +523,7 @@ static void ic_gen(u16 *ext, int pad)
                         int soft = 40 + (256 - pf[q][3]) * 5 / 8; /* (a pale cloud's rim is wider, as the picture's) */
                         a = clampi(d * 256 / soft + 128, 0, 256) * pf[q][3] / 256;
                     }
-                    if (j < 6) a = (edge_cloud[y] * (6 - j) + a * j) / 6;
+                    if (j < 3) a = (edge0[y] * (3 - j) + a * j) / 3;
                     a = a * 230 / 256;
                     if (a > amount) amount = a;
                 }
@@ -534,8 +545,8 @@ static void ic_gen(u16 *ext, int pad)
                         grain = (noise(j + side * 900, y, 3, 2, 9) - 128) * 14 / 128,
                         gain = 256;
                     if (y < grass_top + (noise(j + side * 50, 0, 5, 1, 12) - 128) / 64) continue;
-                    if (grass_n && grass_lum > 0 && j < 30 &&
-                        !(!side && y >= 352 && y < 364)) /* (there the edge is in the big chain's shadow: drawn below) */
+                    if (!side && y >= 352 && y < 364) { /* (there the edge is in the big chain's shadow: drawn below) */
+                    } else if (grass_n && grass_lum > 0 && j < 30)
                         gain = 256 + (grass_sum / grass_n - grass_lum) * 256 / grass_lum * (30 - j) / 30;
                     for (int k = 0; k < 3; k++) p[k] = clampi((ic_grow[yy][k] + grain) * gain / 256, 0, 255);
                 }
@@ -549,6 +560,7 @@ static void ic_gen(u16 *ext, int pad)
                 int t = y + d;
                 Rgb c;
                 if (t < 0 || t >= grass_top - 3 || (ic_k[t][edge_x] != 4 && ic_k[t][edge_x] != 8)) continue;
+                if (edge_cloud[t] > 40) continue;                /* (a cloud's rows: the puff) */
                 c = rgb15(ic_p[t][edge_x]);
                 if (c.b - c.r < 8) continue;                     /* (a chain's grey) */
                 dl[0] += c.r - canvas[(size_t)t * pad][0];
@@ -566,18 +578,30 @@ static void ic_gen(u16 *ext, int pad)
         (void)profile;
         (void)skirt_rows;
         ic_ribs(canvas, pad, side);
-        if (!side) /* the big chain's shadow: the picture's band (down to row 362 at the edge, 0.55 rows a column)
-                    * carried on until the chain, which comes down 2 rows a column, lies on it */
-            for (int j = 0; j < pad && j < 46; j++) {
-                int lo = 362 * 256 + 141 * j + 70,
-                    hi = lo - 10 * 256;
+        if (!side && ic_g0 >= 0) /* the big chain's shadow on the grass: the picture shows its start at the edge
+                    * (rows 353-361) and, for the right chain, a whole one with the links' shape (columns 262-319, rows
+                    * 364-383, going down half a row a column).  The left one is that shadow mirrored, from its
+                    * start (column 264) at the edge's own, until the chain lies on it: each texel is darkened as the picture's
+                    * texel there is against its row's grass. */
+            for (int j = 0; j < pad && j < 38; j++)
                 for (int y = 346; y < IC_H; y++) {
-                    int c = clampi((y * 256 + 128 - hi) / 2, 0, 256) * clampi((lo - y * 256 - 128) / 2, 0, 256) / 256,
-                        *p = canvas[(size_t)y * pad + j];
-                    if (j > 37) c = c * (46 - j) / 9;
-                    for (int k = 0; k < 3; k++) p[k] = p[k] * (256 - c * 104 / 256) / 256;
+                    int xs = 264 + j,
+                        ys = y + 8,
+                        gl, r, *p = canvas[(size_t)y * pad + j];
+                    r = 256;
+                    if (xs < PW && ys < IC_H && ic_k[ys][xs] == 1) {
+                        gl = (ic_grow[clampi(ys, ic_g0 + 4, ic_g1)][0] * 3 +
+                              ic_grow[clampi(ys, ic_g0 + 4, ic_g1)][1] * 6 + ic_grow[clampi(ys, ic_g0 + 4, ic_g1)][2]) / 10;
+                        r = gl > 0 ? ic_l[ys][xs] * 256 / gl : 256;
+                    }
+                    /* (between the edge's own shadow, rows 353-361, and the copy's start: no lit sliver) */
+                    if (y >= 353 && y <= 361 && j * 2 < 28 - (y > 357 ? (y - 357) * 6 : 0)) {
+                        int f = 150 + clampi(j * 2 - (22 - (y > 357 ? (y - 357) * 6 : 0)), 0, 6) * 16;
+                        if (f < r) r = f;
+                    }
+                    if (r >= 215) continue;                      /* (lit grass) */
+                    for (int k = 0; k < 3; k++) p[k] = p[k] * r / 256;
                 }
-            }
         for (int which = 0; which < (side ? 1 : 2); which++) { /* the chains: their own texels, link periods back */
             int dx = VEC[side][which][0],
                 dy = VEC[side][which][1],
