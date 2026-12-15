@@ -88,9 +88,9 @@ RUNS = [
     ("uw-hidden", "13", "2", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-hidden", "pixel", (1708, 512), (0, 0, 854, 256))}),
     # the purified Dwarf Village's drawn margins (ws_topdown_dwarf_purified.inc) and the rooms of Stonetown, Iron
     # Town and the Civilization Village reviewed with the user at 32:9 on 2026-12-15 (224 picture rows where the
-    # frame shows no more)
+    # frame shows no more).  Not here, the user's call: the Iron Castle engine room (17:5: blurry and dizzying, until it is
+    # fixed) and the Clock Tower engines (16:3: the same picture as 16:6)
     ("uw-dwarf-pure", "13", "0", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-dwarf-pure", "pixel", (1708, 512), (0, 0, 854, 256))}),
-    ("uw-clock-engines", "10", "3", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-clock-engines", "pixel", (1708, 448), (0, 16, 854, 240))}),
     ("uw-clock-entrance", "10", "4", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-clock-entrance", "pixel", (1708, 448), (0, 16, 854, 240))}),
     ("uw-clock-bell", "10", "5", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-clock-bell", "pixel", (1708, 448), (0, 16, 854, 240))}),
     ("uw-clock-gears", "10", "6", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-clock-gears", "pixel", (1708, 448), (0, 16, 854, 240))}),
@@ -98,7 +98,6 @@ RUNS = [
     ("uw-castle-main", "11", "2", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-main", "pixel", (1708, 448), (0, 16, 854, 240))}),
     ("uw-castle-left", "11", "3", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-left", "pixel", (1708, 448), (0, 16, 854, 240))}),
     ("uw-castle-right", "11", "4", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-right", "pixel", (1708, 448), (0, 16, 854, 240))}),
-    ("uw-castle-engine", "11", "5", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-engine", "pixel", (1708, 448), (0, 16, 854, 240))}),
     ("uw-crossing", "12", "1", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-crossing", "pixel", (1708, 512), (0, 0, 854, 256))}),
     ("uw-hut", "12", "2", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-hut", "pixel", (1708, 448), (0, 16, 854, 240))}),
     # the button prompts of the load screen in six icon styles (--prompts), cut out and enlarged
