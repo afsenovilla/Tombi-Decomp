@@ -135,6 +135,8 @@ static int gr_rnd(int v, int sh) { return fdiv(v + (1 << (sh - 1)), 1 << sh); }
 #define GR_LEY 4714
 #define GR_REX 6478 /* ... from (336.8, 209.6) */
 #define GR_REY 5437
+#define GR_TDX 40 /* a tooth's side face: the lit face's outline moved by this (eighths of a pixel) */
+#define GR_TDY 16
 #define GR_SPW (18 * 16)
 #define GR_SPD 109
 #define GR_AXR (-(18 * 16 + 8)) /* the right tooth's axis */
@@ -445,6 +447,41 @@ static void gr_tones(void)
                 rt.n, lt.n);
 #endif
 }
+/* the lit face of a left wheel's tooth at wheel coordinates (x, y) in eighths of a pixel: a bar along the tooth's
+   axis (15.5 degrees of each period), GR_TW columns to each side of it and flat at radius 212 along it, as the
+   picture's tooth is; its texels are the picture's tooth's, a period on each (turned about the centre; where that
+   falls on the picture's outline or off its face, the face's texel nearer the axis and the rim) */
+#define GR_TAX (15 * 16 + 8)
+#define GR_TW (12 * 16 + 8)
+static int gr_ltooth(int x, int y, Rgb *o)
+{
+    int dx = x - GR_LCX * 8,
+        dy = y - GR_LCY * 8,
+        r = gr_isqrt((dx * dx + dy * dy) << 2),
+        a = gr_ang(dx, dy);
+    if (r <= GR_ROUT || r > GR_TOP + 32) return 0;
+    for (int k = 1; k <= 3; k++) {
+        int src_a = a + GR_PER * k,
+            rel = fmodi(src_a, GR_PER) - GR_TAX,
+            off, along;
+        /* (the source is off the picture) */
+        if (GR_LCX * 16384 + (GR_ROUT >> 4) * gr_sinq(src_a) < 16384) continue;
+        if (rel < -12 * 16 || rel > 12 * 16 || src_a > 28 * 16) return 0;
+        off = gr_rnd((r >> 4) * (gr_sinq(rel) >> 2), 8);   /* columns off the axis (x 16) */
+        along = gr_rnd((r >> 4) * (gr_cosq(rel) >> 2), 8); /* ... along it */
+        if (off < -GR_TW || off > GR_TW || along > GR_TOP) return 0;
+        for (int q = 0; q < 6; q++) {
+            int step = off > 0 ? -q * 12 : q * 12; /* (towards the axis: 3/4 degree a step) */
+            /* (not the outline's half-dark or greyish texels either: specks on the face) */
+            if (gr_polar(GR_LCX, GR_LCY, r - q * 12, src_a + step, 0, o) && gr_blue(*o) && o->b > o->r + 44 &&
+                lum(*o) >= 100)
+                return 1;
+        }
+        gr_rimtex(src_a * 16 / 89, 128, o);
+        return 1;
+    }
+    return 0;
+}
 /* the wheels' layer at wheel coordinates (x, y) in eighths of a pixel, outside the picture: 1 and the texel when a
    wheel is there */
 static int gr_wheel(int side, int x, int y, Rgb *o)
@@ -456,15 +493,21 @@ static int gr_wheel(int side, int x, int y, Rgb *o)
             r = gr_isqrt((dx * dx + dy * dy) << 2),
             a = gr_ang(dx, dy);
         if (r > GR_TOP + 32) return 0;
-        if (r > GR_ROUT) { /* a tooth: the picture's, a period on each */
-            for (int k = 1; k <= 3; k++) {
-                /* (teeth: 10.5 .. 22 degrees of each period) */
-                int src_a = a + GR_PER * k,
-                    phase = fmodi(src_a, GR_PER);
-                /* (the source is off the picture) */
-                if (GR_LCX * 16384 + (GR_ROUT >> 4) * gr_sinq(src_a) < 16384) continue;
-                if (phase < 10 * 16 + 8 || phase > 22 * 16 || src_a > 23 * 16) return 0;
-                return gr_polar(GR_LCX, GR_LCY, gr_pout(src_a) + (r - GR_ROUT), src_a, 0, o);
+        if (r > GR_ROUT) {
+            /* a tooth: its lit face is the picture's, turned a period on; its dark side face is that face's outline
+               moved by the wheel's depth as the picture shows it on its own tooth (GR_TDX, GR_TDY: to the right and
+               a little down, whatever the tooth's angle.  Turned with the tooth, as a first version had it, the
+               side face thinned to a sliver on the next tooth and lay on top of the one after: the user's "odd
+               shadow") */
+            Rgb k;
+            if (gr_ltooth(x, y, o)) return 1;
+            if (gr_ltooth(x - GR_TDX, y - GR_TDY, &k)) {
+                /* (the picture's tooth's side face: one dark blue) */
+                if (!(gr_wtex(35, 116, o) && lum(*o) < 60)) {
+                    gr_rimtex(r >> 4, 128, o);
+                    *o = scale(*o, 40);
+                }
+                return 1;
             }
             return 0;
         }
