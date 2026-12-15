@@ -482,6 +482,37 @@ static int gr_ltooth(int x, int y, Rgb *o)
     }
     return 0;
 }
+/* the left wheel's spokes at (dx, dy) off its centre, radius r (x 16) */
+static int gr_lspokes(int dx, int dy, int r, Rgb *o)
+{
+    int t, p;
+    /* the spokes: this one's, then one a period out each (the point turned back onto this one's bar) */
+    for (int j = 0; j < 3; j++) {
+        int sn = gr_sinq(GR_PER * j),
+            cs = gr_cosq(GR_PER * j);
+        gr_bar(GR_LEX, GR_LEY, GR_SPK, GR_LCX * 16 + gr_rnd(dx * cs - dy * sn, 13),
+               GR_LCY * 16 + gr_rnd(dx * sn + dy * cs, 13), &t, &p);
+        if (t < 40 * 16) continue;
+        if (p >= -GR_SPW && p <= 0) {
+            /* (the rim's shadow on the spoke's top: in the picture a dark band 14 texels deep whose lower edge
+               runs along the rim, radius 138.5, the lit face's colour x (0.33, 0.46, 0.45).  A first version faded
+               it along the bar over 6 texels: the picture's band then ended in a vertical cut at the join) */
+            int sh = clampi((r - (138 * 16)) * 9, 0, 144),
+                g[3] = { 256 - sh * 172 / 144, 256 - sh * 138 / 144, 256 - sh * 142 / 144 };
+            gr_spklit(t, p, j, 0, o);
+            *o = gr_gain(*o, g);
+            return 1;
+        }
+        if (p > 0 && p <= GR_SPD) { /* the side face: this spoke's own, slid along the bar */
+            if (gr_barpt(GR_LEX, GR_LEY, GR_SPK, 108 * 16 + fmodi(t, 36 * 16), p, 0, o) && lum(*o) < 60) return 1;
+            gr_rimtex(t >> 4, 128, o);
+            *o = scale(*o, 60);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* the wheels' layer at wheel coordinates (x, y) in eighths of a pixel, outside the picture: 1 and the texel when a
    wheel is there */
 static int gr_wheel(int side, int x, int y, Rgb *o)
@@ -511,6 +542,8 @@ static int gr_wheel(int side, int x, int y, Rgb *o)
             }
             return 0;
         }
+        /* the top of a spoke lies over the rim's inner edge (the picture's: up to radius 152.5) */
+        if (r >= GR_LIN - 24 && r <= 152 * 16 + 8 && gr_lspokes(dx, dy, r, o)) return 1;
         /* the rim: the picture's next to the edge, turned gr_dl each time */
         if (r >= GR_LIN - 24)
             for (int k = 1; k <= 12; k++) {
@@ -546,28 +579,7 @@ static int gr_wheel(int side, int x, int y, Rgb *o)
                 return 1;
             }
         if (r > GR_LIN + 16) return 0;
-        /* the spokes: this one's, then one a period out each (the point turned back onto this one's bar) */
-        for (int j = 0; j < 3; j++) {
-            int sn = gr_sinq(GR_PER * j),
-                cs = gr_cosq(GR_PER * j);
-            gr_bar(GR_LEX, GR_LEY, GR_SPK, GR_LCX * 16 + gr_rnd(dx * cs - dy * sn, 13),
-                   GR_LCY * 16 + gr_rnd(dx * sn + dy * cs, 13), &t, &p);
-            if (t < 40 * 16) continue;
-            if (p >= -GR_SPW && p <= 0) {
-                /* (the rim's shadow on the spoke's top) */
-                int shade = 256 - clampi((t - 147 * 16) * 110 / (6 * 16), 0, 110);
-                gr_spklit(t, p, j, 0, o);
-                *o = scale(*o, shade);
-                return 1;
-            }
-            if (p > 0 && p <= GR_SPD) { /* the side face: this spoke's own, slid along the bar */
-                if (gr_barpt(GR_LEX, GR_LEY, GR_SPK, 108 * 16 + fmodi(t, 36 * 16), p, 0, o) && lum(*o) < 60) return 1;
-                gr_rimtex(t >> 4, 128, o);
-                *o = scale(*o, 60);
-                return 1;
-            }
-        }
-        return 0;
+        return gr_lspokes(dx, dy, r, o);
     } else {
         int dx = x - GR_RCX * 8,
             dy = y - GR_RCY * 8,
