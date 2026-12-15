@@ -415,7 +415,8 @@ static void ic_ribs(int (*canvas)[3], int pad, int side)
             q = q * q / 256;
             q = q * q / 256 * q / 256;                           /* (j / reach)^6 */
             a = 97 * (ybot + 9 - y) / 8 * (256 - q) / 256;
-            if (!side && j < 6) a = a * (j + 1) / 7;            /* (the picture's grass is lit at its left edge) */
+            if (!side && j < 22) a = j < 6 ? 0 : a * (j - 6) / 16; /* (the picture's grass is lit at its left edge,
+                                                                    * above the chain's shadow) */
             for (int c = 0; c < 3; c++) p[c] = p[c] * (256 - a) / 256;
         }
 }
@@ -546,8 +547,9 @@ static void ic_gen(u16 *ext, int pad)
                     amount,
                     *p = canvas[(size_t)y * pad + j];
                 if (band < 0) band = 0;
-                amount = clampi((n - 168 + band) * 3, 0, 230);
-                if (j < 40) amount = amount * j / 40;
+                /* (the picture's clouds are opaque, with a short rim: a steep curve, not wisps; by the edge they
+                 * recede instead of fading) */
+                amount = clampi(((n - 168 + band) * 3 - 62 - (j < 40 ? (40 - j) * 6 : 0)) * 5, 0, 226);
                 for (int q = 0; q < np && j < 80; q++) { /* the cloud the edge cuts: as defined as the picture's */
                     int dy = y * 16 + 8 - pf[q][0],
                         dj = j * 16 + 8,
@@ -563,18 +565,22 @@ static void ic_gen(u16 *ext, int pad)
                                 bd = pb[q][i][2] - isqrt_i(bx * bx + by * by);
                             if (bd > d) d = bd;
                         }
-                    {
-                        int soft = 40 + (256 - pf[q][3]) * 5 / 8; /* (a pale cloud's rim is wider, as the picture's) */
-                        a = clampi(d * 256 / soft + 128, 0, 256) * pf[q][3] / 256;
-                    }
-                    if (j < 20) { /* near the edge the puff has that row's own amount (and its neighbours'), then its own */
-                        int e = (edge0[y > 0 ? y - 1 : y] + 2 * edge0[y] + edge0[y + 1 < IC_H ? y + 1 : y]) / 4,
-                            sh = pf[q][3] > 0 ? a * 256 / pf[q][3] : 0;
-                        a = sh * (e * (20 - j) + pf[q][3] * j) / 20 / 256;
-                    }
-                    if (a > 24 && j < 48) /* (the picture's clouds are dithered: grain, fading out) */
-                        a = clampi(a + ((int)(hash3(j + side * 97, y, 41) & 31) - 15) * (48 - j) / 48, 0, 256);
-                    a = a * 230 / 256;
+                    a = clampi(d * 256 / 40 + 128, 0, 256); /* (opaque, a rim of 2-3 texels, as the picture's) */
+                    /* (the picture's cloud is mottled and greyer than white where the edge cuts it: the puff takes
+                     * the edge rows' own amount and its blotches, clearing to white over 28 columns) */
+                    if (j < 28 && a > 96) {
+                        int y0 = y > 2 ? y - 2 : 0, y1 = y < IC_H - 3 ? y + 2 : IC_H - 1,
+                            es = (edge0[y0] + edge0[y0 + 1] + 2 * edge0[y] + edge0[y1 - 1] + edge0[y1]) / 6,
+                            m = es + (noise(j + side * 97, y, 5, 4, 41) - 128) * 56 / 128,
+                            w = j < 3 ? 0 : (j - 3) * 256 / 25;
+                        if (m > a) m = a;
+                        if (m < 150) m = 150;
+                        if (j < 3) m = (edge0[y] * (3 - j) + m * j) / 3; /* (row by row only on the join itself) */
+                        m = m * 256 / 236 > 256 ? 256 : m * 256 / 236;  /* (edge amounts are of the cloud white) */
+                        a = (m * (256 - w) + a * w) / 256;
+                    } else if (j < 4)
+                        a = (edge0[y] * (4 - j) + a * j) / 4;
+                    a = a * 236 / 256;                           /* (the picture's cloud white) */
                     if (a > amount) amount = a;
                 }
                 for (int k = 0; k < 3; k++) p[k] = (esky[y][k] * (256 - amount) + WHITE[k] * amount) / 256;
@@ -629,8 +635,8 @@ static void ic_gen(u16 *ext, int pad)
         (void)skirt_rows;
         ic_ribs(canvas, pad, side);
         if (!side) /* the big chain's shadow on the grass.  The picture shows its start: a wedge from the lobe's foot
-                    * that is rows 352-361 at the edge, its middle coming down 0.42 rows a column outwards and getting
-                    * wider.  It goes on along that line as the chain's own silhouette laid on the ground (the links and
+                    * that is rows 353-362 at the edge, both its sides coming down 0.65 rows a column outwards (measured
+                    * on the ratio to the row's lit grass, columns 0-20).  It goes on along that line as the chain's own silhouette laid on the ground (the links and
                     * their holes, as the right chain's shadow in the picture has them): across the shadow = across the
                     * chain, 0.7 chain columns a column; 4 samples a texel; until the chain lies on it. */
             for (int j = 0; j < pad && j < 46; j++)
@@ -639,8 +645,8 @@ static void ic_gen(u16 *ext, int pad)
                     for (int sb = 0; sb < 4; sb++) {
                         int jj = j * 256 + 64 + 128 * (sb & 1),
                             yy = y * 256 + 64 + 128 * (sb >> 1),
-                            c = 357 * 256 - 128 + jj * 107 / 256,
-                            half = 5 * 256 + jj * 26 / 256,
+                            c = 357 * 256 + 128 + jj * 166 / 256,
+                            half = 5 * 256,
                             t = (yy - c) * 256 / half,           /* -256..256 across the shadow */
                             u, v, k, xs, ys, in;
                         if (t < -256 || t > 256) continue;
@@ -650,12 +656,12 @@ static void ic_gen(u16 *ext, int pad)
                         xs = -1 - u + 17 * k;
                         ys = 298 + 2 * u + 2 + v - 34 * k;
                         in = ic_chain(0, 1, xs, ys);
-                        if (jj < 6 * 256 && !in) in = (6 * 256 - jj) > (int)(hash3(j, y, 5) & 0x5ff); /* (solid at the edge) */
+                        if (j < 3) in = 1;                           /* (solid at the edge, as the picture's) */
                         cov += in;
                     }
                     if (!cov) continue;
-                    cov = cov * 64;
-                    if (j > 34) cov = cov * (46 - j) / 12;
+                    cov = cov >= 3 ? 256 : cov * 80;             /* (two tones and a hard rim, as the picture's) */
+                    if (j > 36) cov = cov * (46 - j) / 10;
                     for (int k = 0; k < 3; k++) p[k] = p[k] * (256 - cov * 110 / 256) / 256;
                 }
         for (int which = 0; which < (side ? 1 : 2); which++) { /* the chains: their own texels, link periods back */
