@@ -421,52 +421,24 @@ static void ic_ribs(int (*canvas)[3], int pad, int side)
         }
 }
 /* both strips into ext: sky and clouds, grass, the copper skirt, the big chain's shadow, the chains */
-/* The strips' clouds.  The picture's only cloud is a cumulus behind the castle: billowing round tops, an opaque
- * mottled white body, a level foot.  The strips' sky holds cumuli of the same make (the user, 2026-12-15: "redo the
- * clouds", all of one style): in every 128 x 64 cell at most one, a row of 5-7 round lobes standing on a level base
- * with 2-3 more piled on its middle, the middle ones bigger, smaller the nearer the horizon.  Returns how far inside the outline (j, y) is, x 16
- * (negative outside); *sh = 0..256 from the base up, for the shading. */
-static int ic_cumulus(int side, int j, int y, int *sh)
+/* Billows for the strips' clouds: one round lobe in every 11 x 9 cell (jittered, radius 6-10 texels).  Returns how
+ * far inside the nearest lobe (j, y) is, x 16 (negative outside all); *sh = 0..256 towards that lobe's middle. */
+static int ic_billow(int side, int j, int y, int *sh)
 {
-    int best = -4096;
-    *sh = 256;
-    for (int gy = y / 64 - 1; gy <= y / 64 + 1; gy++)
-        for (int gx = j / 128 - 1; gx <= j / 128 + 1; gx++) {
-            u32 h = hash3(gx + side * 31, gy, 501);
-            int base, R, cxm, nl, span, d = -4096, foot;
-            if (gx < 0 || gy < 0 || (h & 255) > 150) continue;
-            base = gy * 64 + 24 + (int)((h >> 8) % 36);
-            if (base > 322) continue;
-            R = clampi(8 + (316 - base) / 8, 8, 24);
-            if (abs(y - base) > 5 * R / 2 + 6) continue;
-            cxm = gx * 128 + 40 + (int)((h >> 16) % 60);
-            nl = 5 + (int)((h >> 24) % 3);
-            span = R * (nl - 1) * 3 / 4;
-            if (cxm - span / 2 - R < 26) continue; /* (clear of the picture's edge) */
-            for (int i = 0; i < nl + 3; i++) {
-                u32 g = hash3(gx * 16 + i + side * 131, gy, 502);
-                int up = i >= nl,                                 /* (the piled ones) */
-                    t = up ? ((i - nl) * 2 - 2) * (nl - 1) / 4 + (int)(g >> 24) % 3 - 1 : i * 2 - (nl - 1),
-                    r = R * 16 * (up ? 150 + (int)(g % 70) : 256 - 130 * abs(t) / (nl - 1) + (int)(g % 70) - 35) / 256,
-                    x16 = cxm * 16 + t * span * 8 / (nl - 1) + (int)((g >> 8) % (u32)(R * 6)) - R * 3,
-                    y16 = base * 16 - (up ? R * 16 * (230 + (int)((g >> 16) % 110)) / 256
-                                          : r * (130 + (int)((g >> 16) % 100)) / 256),
-                    bx = j * 16 + 8 - x16,
-                    by = y * 16 + 8 - y16,
-                    e = r - isqrt_i(bx * bx + by * by);
-                if (e > d) d = e;
-            }
-            /* (each lobe is brightest in its middle and bluer where it meets the next: the billows' creases) */
-            foot = clampi(d * 256 / (R * 7), 0, 256) * 3 / 4 + clampi((base - y) * 256 / R, 0, 256) / 4;
-            {
-                int ft = base * 16 - (y * 16 + 8) + 16 + (noise(j + side * 300, gy, 11, 1, 77) - 128) * 40 / 128;
-                if (ft < d) d = ft;
-            }
-            if (d > best) {
-                best = d;
-                *sh = foot;
+    int best = -4096, br = 16;
+    for (int gy = y / 9 - 1; gy <= y / 9 + 1; gy++)
+        for (int gx = j / 11 - 1; gx <= j / 11 + 1; gx++) {
+            u32 h = hash3(gx + side * 53, gy, 601);
+            int r = 96 + (int)(h % 64),
+                bx = j * 16 + 8 - (gx * 176 + (int)((h >> 8) % 176)),
+                by = y * 16 + 8 - (gy * 144 + (int)((h >> 16) % 144)),
+                e = r - isqrt_i(bx * bx + by * by);
+            if (e > best) {
+                best = e;
+                br = r;
             }
         }
+    *sh = clampi(best * 256 / (br * 2 / 3), 0, 256);
     return best;
 }
 
@@ -603,7 +575,8 @@ static void ic_gen(u16 *ext, int pad)
             cloud /= cloud_n;
             (void)cloud;
             for (int j = 0; j < pad; j++) { /* sky and clouds */
-                int sh, cd = ic_cumulus(side, j, y, &sh),
+                int n = noise(j + side * 700, y, 56, 22, 3) + noise(j + side * 700, y, 19, 9, 4) / 5 - 25,
+                    band = 70 - abs(y - 300) < 0 ? 0 : 70 - abs(y - 300),
                     amount,
                     *p = canvas[(size_t)y * pad + j],
                     /* the picture's clouds are not flat white: bluish blotches a few texels wide and a grainy rim.
@@ -611,10 +584,18 @@ static void ic_gen(u16 *ext, int pad)
                     mot = clampi(250 + (noise(j + side * 97, y, 5, 4, 41) - 128) * 64 / 128 +
                                      (noise(j + side * 97, y, 2, 2, 43) - 128) * 20 / 128,
                                  204, 256);
-                /* (opaque, a rim of 2-3 texels, the body a little bluer towards its foot) */
-                amount = clampi(cd * 256 / 40 + 128, 0, 256) * (196 + sh * 60 / 256) / 256;
-                if (amount > 20 && amount < 200) amount = clampi(amount + (int)(hash3(j + side * 97, y, 45) % 49) - 24, 0, 236);
-                amount = amount * mot / 256;
+                /* The strips' clouds keep the places and shapes they had (the user, 2026-12-15: "redraw the clouds
+                 * that were there"; a clear sky and lobed cumuli were both wrong).  Their finish is the picture's
+                 * cumulus: a rim of round billows (ic_billow pushes the outline out at each billow and in between
+                 * two, which also closes the small holes), each billow lit in its middle and bluer in the creases,
+                 * opaque, with the picture's blotches. */
+                {
+                    int bsh, be = ic_billow(side, j, y, &bsh),
+                        g = (n - 168 + band) * 3 - 62 - (j < 40 ? (40 - j) * 6 : 0) + (be > 0 ? (be > 128 ? 128 : be) * 4 : (be < -96 ? -96 : be) * 6) / 16 - 8;
+                    amount = clampi(g * 12 + 96, 0, 256) * (204 + bsh * 52 / 256) / 256;
+                    if (amount > 20 && amount < 190) amount = clampi(amount + (int)(hash3(j + side * 97, y, 45) % 41) - 20, 0, 256);
+                    amount = amount * mot / 256;
+                }
                 for (int q = 0; q < np && j < 80; q++) { /* the cloud the edge cuts: as defined as the picture's */
                     int dy = y * 16 + 8 - pf[q][0],
                         dj = j * 16 + 8,
