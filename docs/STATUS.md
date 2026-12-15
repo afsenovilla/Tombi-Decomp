@@ -212,14 +212,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Polish: the dubbed intro movie (the user's request, 2026-12-04).** New `--movie-audio NAME=FILE.wav`
   (`port2/shims/psyq.c`, `port_sound_xa_pcm` in `sound.c`; docs/PORT.md "Testing languages"): a movie plays a WAV
   (16-bit PCM or IMA ADPCM) in place of its XA audio, sector for sector, so the picture and the game's CD volume are
-  as before. `patches/pl_test.intro.wav` is the user's Polish dub of the old man's intro (`100_B.STR`, made with
+  as before. `patches/pl_intro.wav` (named `pl_test.intro.wav` until 2026-12-15: the user wants no "test" in it) is the user's Polish dub of the old man's intro (`100_B.STR`, made with
   ElevenLabs from the English track; voice over the movie's music, IMA ADPCM 37800 Hz stereo, 1.2 MB). It is the one
   audio file in the repository: the user decided to ship it with the background music (2026-12-04) instead of a
   voice-only file. Both launchers pass it with the Polish testing language (PC `test_lang_intro`, Android
-  `patchAsset(test + ".intro.wav")`); the exe and APK workflows bundle it. Checked on PC only, headless (i386 and the
+  `introArgs`); the exe and APK workflows bundle it. Since 2026-12-15 also on USA (`100US=`) and PAL Rev 0 (`100_B=`):
+  the English audio of `100_B.STR` (Rev 1), Rev 0's `100_B.STR` and USA's `100US.STR` is the same samples (correlation
+  1.0, no offset, 31.2 s; Rev 0's `100_B.STR` and USA's `100US.STR` even have the same file data), so the one WAV fits. Checked on PC only, headless (i386 and the
   wasm2c build): the dumped audio matches the file over the whole movie, no underrun, nothing else changes. Not
   listened to by Claude (no ears) and not run on a device. Armenian has no dub yet: the same file name
-  (`patches/hy_test.intro.wav`) is picked up by the launchers, but the two workflows list / glob the files, so check
+  (`patches/hy_intro.wav`) is picked up by the launchers, but the exe workflow lists the files, so add it to
   `port2-exe.yml` (`--add-data`, two lines) when it is added.
   Measured while looking for a voice-free music bed (not used): the eight non-English tracks of `100_?.STR` carry the
   same music at fixed offsets from one another (D 0, F -15, G +3, H -6, I -9, P -15, S +809, W +6 samples at 37800 Hz)
