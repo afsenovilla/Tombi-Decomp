@@ -4,14 +4,22 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Purified Dwarf Village top-down map at 21:9 / 32:9 (the user approved the drawing, 2026-12-15).**
+  `ws_topdown_dwarf_purified.inc` (212 columns per side, fourth table of `TGL_TABS`, picked by the picture's hash:
+  same size as the autumn picture): cherry crowns closing the clearing; the picture's two stretched leftmost
+  columns are redrawn (`ins`, also written into the picture in RAM).  Checked headless on PAL through the debug
+  select (13:0), i386 and the arm64 code on the PC, same frames at 4:3 / 16:9 / 21:9 / 32:9; margins equal the
+  drawing; the other three tables unchanged at 32:9.  Not run: the USA build, the GL renderer, a device, and a
+  real save with the village purified (the debug select shows two blue balloons of the autumn village at the
+  bottom, cut at the picture's edge: believed to come from the select's story state, not verified).  Scripts:
+  project files `widescreen_32x9/dwarf_village_purified/proto/`.
 - **Dwarf Village top-down map at 21:9 / 32:9 (first version, 2026-12-15; the user: "not right yet, we will come
   back to it, leave it on main for now").**  `ws_topdown_dwarf.inc` (212 columns per side, third table of `TGL_TABS`,
   words `len << 19 | sy << 9 | sx`): a wall of balloon trees, the cut balloons finished as spheres, the right fence
   ended at a post.  Checked headless on PAL, i386 and the arm64 code on the PC, at 4:3 / 16:9 / 21:9 / 32:9; the
   margins equal the drawing (5-bit colour).  Not run: the USA build, the GL renderer, a device.  **Open:** the user
-  is not satisfied with the joins yet (top-left balloons, bottom-right white balloon); the *purified* Dwarf Village
-  is another picture (grass, cherry trees) and still has black bands beyond its 432 columns: it needs its own
-  drawing.  Scripts and the drawing: project files `widescreen_32x9/dwarf_village/proto/`.
+  is not satisfied with the joins yet (top-left balloons, bottom-right white balloon).  Scripts and the drawing:
+  project files `widescreen_32x9/dwarf_village/proto/`.
 - **Hidden Village top-down map at 32:9 (the user chose the drawing, 2026-12-14; for the next release).**  Frames
   wider than 21:9 (more than the 90 generated columns) now take 236 drawn columns per side from
   `port2/runtime/ws_topdown_village.inc` (coordinate runs, no pixels; `TGL_TABS` in `ws_topdown_gen.inc`); 16:9 and

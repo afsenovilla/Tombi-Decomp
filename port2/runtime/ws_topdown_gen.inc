@@ -525,10 +525,20 @@ static const u8 *tg_extend(const u8 *tim, const u8 *pic, int stride, int pw, int
    yet, we will come back to it").  The picture has more than 512 rows, so its words are len << 19 | sy << 9 | sx
    (`yx`). */
 #include "ws_topdown_dwarf.inc"
-static const struct { const u32 *runs; int m, w, h; u32 hash; const char *name; int yx; } TGL_TABS[] = {
-    {TGL_RUNS, TGL_M, TGL_W, TGL_H, TGL_HASH, "Baccus Lake", 0},
-    {TGV_RUNS, TGV_M, TGV_W, TGV_H, TGV_HASH, "Hidden Village", 0},
-    {TGD_RUNS, TGD_M, TGD_W, TGD_H, TGD_HASH, "Dwarf Village", 1},
+/* The purified Dwarf Village (AREA19 s0 once the Evil Pig is caught: the same room and size, another picture: grass
+   and cherry trees) beyond the picture: 212 columns per side, cherry crowns closing the clearing, the shade and the
+   root of the top right tree carried on, the right fence ended at a post, the two posts the left edge cuts
+   completed (the user approved the drawing 2026-12-15).  The picture's two leftmost columns are one column
+   stretched (a light line down the blossom), so the left rows of this table hold `ins` = 2 more columns that
+   replace them: written into the picture in the game's RAM as well, since the game's own window uploads from
+   there (no run reads those columns, and `hash2` is the picture once rewritten).  Two tables of one size: the
+   picture's hash picks the table. */
+#include "ws_topdown_dwarf_purified.inc"
+static const struct { const u32 *runs; int m, w, h; u32 hash; const char *name; int yx, ins; u32 hash2; } TGL_TABS[] = {
+    {TGL_RUNS, TGL_M, TGL_W, TGL_H, TGL_HASH, "Baccus Lake", 0, 0, 0},
+    {TGV_RUNS, TGV_M, TGV_W, TGV_H, TGV_HASH, "Hidden Village", 0, 0, 0},
+    {TGD_RUNS, TGD_M, TGD_W, TGD_H, TGD_HASH, "Dwarf Village", 1, 0, 0},
+    {TGP_RUNS, TGP_M, TGP_W, TGP_H, TGP_HASH, "purified Dwarf Village", 1, TGP_INS, TGP_HASH2},
 };
 #define TGL_MAX2(a, b) ((a) > (b) ? (a) : (b))
 #define TGL_EMAX TGL_MAX2(TGD_H * (TGD_W + 2 * TGD_M), TGL_MAX2(TGV_H * (TGV_W + 2 * TGV_M), TGL_H * (TGL_W + 2 * TGL_M)))
@@ -537,6 +547,7 @@ static const WsTab TGL_ROOM[] = { WS_T(tglE, TGL_EMAX) };
 static const u8 *l_tim;
 static u32 l_key;
 static int l_need, l_ok;
+static unsigned l_t;
 static void tgl_reset(void)
 {
     l_tim = 0;
@@ -552,11 +563,10 @@ static int tgl_max(int pw, int ph)
 }
 static const u8 *tgl_extend(const u8 *tim, const u8 *pic, int stride, int pw, int ph, int need)
 {
+    const unsigned NT = sizeof TGL_TABS / sizeof TGL_TABS[0];
     unsigned t = 0;
-    while (t < sizeof TGL_TABS / sizeof TGL_TABS[0] && (TGL_TABS[t].w != pw || TGL_TABS[t].h != ph)) t++;
-    if (t == sizeof TGL_TABS / sizeof TGL_TABS[0] || need < 2 || (need & 1)) return 0;
-    const int M = TGL_TABS[t].m;
-    if (need > M) need = M;
+    while (t < NT && (TGL_TABS[t].w != pw || TGL_TABS[t].h != ph)) t++;
+    if (t == NT || need < 2 || (need & 1)) return 0;
     u32 key = 2166136261u;                        /* cheap, every frame: the palette and both edge bands */
     for (int i = 0x14; i < 0x214; i++) key = (key ^ tim[i]) * 16777619u;
     for (int y = 0; y < ph; y++) {
@@ -575,11 +585,18 @@ static const u8 *tgl_extend(const u8 *tim, const u8 *pic, int stride, int pw, in
         }
         l_tim = tim;
         l_key = key;
-        l_ok = h == TGL_TABS[t].hash;
+        l_ok = 0;
+        for (unsigned u = t; u < NT && !l_ok; u++)
+            if (TGL_TABS[u].w == pw && TGL_TABS[u].h == ph
+                && (TGL_TABS[u].hash == h || (TGL_TABS[u].ins && TGL_TABS[u].hash2 == h)))
+                l_ok = 1, l_t = u;
         l_need = 0;
         if (!l_ok) port_printf("[ws] top-down map: not the %s picture the margins were drawn for (%08x)\n", TGL_TABS[t].name, h);
     }
     if (!l_ok) return 0;
+    t = l_t;
+    const int M = TGL_TABS[t].m, INS = TGL_TABS[t].ins;
+    if (need > M) need = M;
     if (!ws_need(WS_ROOM, TGL_ROOM, WS_NT(TGL_ROOM))) return 0;
     if (l_need != need) {
         int ew = pw + 2 * need;
@@ -590,7 +607,7 @@ static const u8 *tgl_extend(const u8 *tim, const u8 *pic, int stride, int pw, in
             for (int y = 0; y < ph; y++) {
                 u8 *e = tglE + (size_t)y * ew;
                 if (!side) memcpy(e + need, pic + (size_t)y * stride, (size_t)pw);
-                for (int i = 0; i < M; i++) {
+                for (int i = 0; i < M + (side ? 0 : INS); i++) {
                     if (!left) {
                         w = *run++;
                         left = (int)(w >> 19);
@@ -600,7 +617,8 @@ static const u8 *tgl_extend(const u8 *tim, const u8 *pic, int stride, int pw, in
                     u8 v = pic[(size_t)sy * stride + sx++];
                     left--;
                     if (!side) {
-                        if (i >= M - need) e[i - (M - need)] = v;
+                        if (i >= M - need) e[i - (M - need)] = v;   /* past M: the picture's own first columns */
+                        if (i >= M && port_is_ram_ptr(pic)) ((u8 *)(uintptr_t)pic)[(size_t)y * stride + i - M] = v;
                     } else if (i < need) e[need + pw + i] = v;
                 }
             }

@@ -3527,9 +3527,20 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   map's own corners (three whole spheres of the map, recoloured by brightness rank and resized, piled up), finishes
   every balloon the edge cuts as one sphere (a hand-placed circle each; the hidden part is the sphere's own pixels
   mirrored), ends the right fence at a post (one more step of its own pattern), carries the hut's shadow on and
-  fills the rest with quilted leaf ground.  The purified village (another picture: grass and cherry trees) fails
-  the hash check and keeps its black bands.  Scripts: project files `widescreen_32x9/dwarf_village/proto/`
+  fills the rest with quilted leaf ground.  Scripts: project files `widescreen_32x9/dwarf_village/proto/`
   (`build5.py`, `CIRC.py`, `enc.py`; `E_v7.npy` is the drawing), not in the repository.
+  *The purified Dwarf Village* (`ws_topdown_dwarf_purified.inc`, the user approved the drawing 2026-12-15) is the
+  same room and size with another picture (grass and cherry trees), so `tgl_extend` picks the table by the
+  picture's hash among the tables of that size.  The drawing: cherry crowns with a scalloped edge closing the
+  clearing, a strip of grass where the picture's edge is grass, the root and the shade of the top right tree
+  carried on, the right fence ended at a post, the two posts the left edge cuts completed.  Every pixel is a copy
+  of a picture pixel (guided quilting; the first six columns grown pixel by pixel from the edge so no straight
+  seam shows).  The picture's two leftmost columns are one column stretched, a light line down the blossom once
+  there is something beside it: the table's left rows hold `ins` = 2 more columns that replace them, written into
+  the picture in the game's RAM too because the game's own window uploads from there (no run reads those columns;
+  `hash2` is the picture once rewritten, so a rewritten picture is still recognised).  At 4:3 and 16:9 nothing
+  is extended and the picture is left alone.  Scripts: project files
+  `widescreen_32x9/dwarf_village_purified/proto/` (`buildp.py`, `enc.py`; `E_v1.npy` is the drawing).
   Checked (PAL, i386, software renderer; Hidden Village walked from the entry to the top and to both camera limits,
   27 frames, Dwarf Village flown to both limits): no black pixel in the margins; flag on = off outside the 21 margin
   columns in every frame; no flag = `off` = the build before this (AREA05 s0, AREA08 s0, AREA02 s0 / s3, AREA19 s2);
