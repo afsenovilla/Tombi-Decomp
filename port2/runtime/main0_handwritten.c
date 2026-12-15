@@ -859,6 +859,16 @@ static void port_ws_cat7_draw(void *o, void (*draw)(void *))
                 S16(o, 0x12) = nx;
                 draw(o);
             }
+        } else if (ws_rep[k].period >= 0x20000) {         /* both ways (period + 0x20000), as far as the strip shows */
+            int p = ws_rep[k].period - 0x20000;
+            for (int nx = x - p; nx + 256 >= -port_ws_cull; nx -= p) {
+                S16(o, 0x12) = nx;
+                draw(o);
+            }
+            for (int nx = x + p; nx - 256 < 320 + port_ws_cull; nx += p) {
+                S16(o, 0x12) = nx;
+                draw(o);
+            }
         } else if (ws_rep[k].period >= 0x10000) {         /* to the right only (period + 0x10000), as far as it shows */
             for (int nx = x + (ws_rep[k].period - 0x10000); nx - 256 < 320 + port_ws_cull;
                  nx += ws_rep[k].period - 0x10000) {

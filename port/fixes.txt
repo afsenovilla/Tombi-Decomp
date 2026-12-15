@@ -490,6 +490,11 @@ src/x010/updateParallaxBackdropSprite.c | if (o->a.p.whole - 0x40 < 0x141 && o->
 # end: its two sprites repeat one period (464) to the left and to the right, so the strip goes on behind the wide
 # frame's side strips wherever the camera is (the user, 2026-12-15: at the game's start too, even where trees hide it)
 src/updateA00FarBackdropWest.c | *(unsigned char *)&o->visible = 1; | *(unsigned char *)&o->visible = 1; if (port_ws_cull) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, x < 2000 ? -232 : 0x10000 + 232); }
+# and the twinkling sky under it (updateA00ColorCyclingBackdrop, camera x < 0x35d: three 72-column sprites of the same
+# picture 70 apart, at 1/2, which start in the middle of the 4:3 frame at the room's left end): the three repeat as a
+# row (period 210) both ways, so the left strip shows the same sky as the right (the user, 2026-12-15)
+src/updateA00ColorCyclingBackdrop.c | fin(o, n); | fin(o, n); if (port_ws_cull) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, 0x20000 + 210); }
+src/updateA00ColorCyclingBackdrop_scus94236.c | fin(o, n); | fin(o, n); if (port_ws_cull) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, 0x20000 + 210); }
 # and its east half (updateA00FarBackdropEast, camera x >= 0x719: the sky / sea strip of the room's right part, sprites
 # on a 512-column cycle, (t & 0xfff) >> 3, the ones at 384 and past it skipped): ended short of the wide frame's right
 # edge (the user, 2026-12-15, the bird's nest at the right end of the Forest of All Beginnings); every sprite of the
