@@ -27,6 +27,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   as in the picture (it ended in a vertical cut at the join).  Checked headless on PAL, i386 and the arm64 code on
   the PC, same frames at 4:3 / 16:9 / 21:9 / 32:9 in both rooms.  Not run: USA, GL, a device.  Not fixed: the
   original's doubled dark sliver on the right wheel's cut tooth (docs/PORT.md).
+- **Iron Castle main room (17:2) at wide ratios: sharper end walls (the user accepted them for now, 2026-12-15:
+  "can still be polished").**  Sharper read along the wall, no CLUT rounding, level edges drawn as lines
+  (`ws_backdrop_ironmain.inc`, `WS_GEN_VERSION` 4; docs/PORT.md).  Checked headless on PAL, i386 = arm64 code on the
+  PC at the four ratios.  Not run: USA, GL, a device.  Iron Castle entrance (17:1): shown to the user again, no
+  comment yet.
 - **Witch's Hut (18:2) at 16:9 / 21:9 / 32:9: the hut goes on behind the rafters (the user approved the drawing,
   2026-12-15).**  Shelves with the picture's own things, baskets, a clay chimney with a ledge on the right
   (`ws_backdrop_kitchen_tab.inc`: picture coordinates and tones, no pixels; `kt_fix` redraws 399 texels of the

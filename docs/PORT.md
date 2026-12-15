@@ -4468,6 +4468,16 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
     the left wheel's spokes is a band by radius (138.5 to 152.5, over the rim's inner edge, `gr_lspokes`) in the
     picture's tone.  Not fixed: the game's right wheel quad lies 3 columns left of the picture's wheel and ends 4
     columns before the edge, so the picture's last 4 columns show a doubled dark sliver on the cut tooth.
+  - AREA17 s2 (the Iron Castle main room, 2026-12-15, `WS_GEN_VERSION` 4; the user: "it pixelates the closer it is
+    to the screen's edge").  The end walls' extensions are read from the picture's 52 end-wall columns, about 2x
+    larger along the wall and 1.4x down it at the edge of a 32:9 frame (which shows 107 extension columns per side
+    and does not scroll).  `im_bil` is now `up_sharp` along the wall and linear down it (sharpened down too, the
+    balusters' edges came out as a comb); the strips keep the read's 15-bit colour (`im_direct`: the CLUT's nearest
+    colour gave blocks); the wall's level edges (cornice, rail, foot: lines through the vanishing point) are drawn
+    as lines, each row by its share of the two sides.  The user: "quite a lot better, can still be polished", accepted
+    for now.  The detail is bounded by those 52 columns: more would mean drawing the walls anew at the strip's
+    resolution.  Checked headless on PAL: i386 = arm64 code on the PC at 4:3 / 16:9 / 21:9 / 32:9, 4:3 unchanged.
+    Not run: USA, GL, a device.
   - *The Witch's Hut beyond its picture* (AREA18 s2, 2026-12-15, `WS_GEN_VERSION` 3; the user rejected the plain
     strips at 32:9, "do not draw two empty strips, fill them with things that look as if they had always been there
     but hidden", and approved the drawing after twenty sketches).  The logic: the rafters are a truss in front of
