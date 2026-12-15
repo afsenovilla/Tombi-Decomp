@@ -2697,8 +2697,8 @@ setting `test_lang`: `"pl"` / `"hy"`, with `lang` 0) and the Android launcher (`
   English graphics and logs `[gfx_recipe] ...`. No Python, Pillow or fonts on the player's side, so it works on every
   platform; like a `.tpatch`, the recipe is useless without the disc;
 - `--gfx-loc`, which switches on the port's source rules for those graphics;
-- optionally the dubbed audio of the old man's intro movie, `patches/<key>_intro.wav` (`pl_intro.wav`: Polish has one
-  since 2026-12-04, Armenian none yet), bundled the same way: `--movie-audio 100_B=FILE` on PAL Rev 1 and Rev 0,
+- optionally the dubbed audio of the old man's intro movie, `patches/<key>_intro.wav` (`pl_intro.wav` since 2026-12-04,
+  `hy_intro.wav` since 2026-12-15), bundled the same way: `--movie-audio 100_B=FILE` on PAL Rev 1 and Rev 0,
   `--movie-audio 100US=FILE` on USA (below).
 
 The saves are the English game's.
