@@ -227,9 +227,14 @@ Update this file whenever something lands or a task is decided. Newest first.
   the English audio of `100_B.STR` (Rev 1), Rev 0's `100_B.STR` and USA's `100US.STR` is the same samples (correlation
   1.0, no offset, 31.2 s; Rev 0's `100_B.STR` and USA's `100US.STR` even have the same file data), so the one WAV fits. Checked on PC only, headless (i386 and the
   wasm2c build): the dumped audio matches the file over the whole movie, no underrun, nothing else changes. Not
-  listened to by Claude (no ears) and not run on a device. Armenian has no dub yet: the same file name
-  (`patches/hy_intro.wav`) is picked up by the launchers, but the exe workflow lists the files, so add it to
-  `port2-exe.yml` (`--add-data`, two lines) when it is added.
+  listened to by Claude (no ears) and not run on a device.
+  2026-12-15: the user found the voice hard to hear over the music (ElevenLabs' mix had the music about 2 dB under
+  the voice; the English original has it about 5 dB under). Both dubs, Polish and the new Armenian one
+  (`patches/hy_intro.wav`, the user's ElevenLabs export), were remixed outside the repo: voice and music split with
+  Demucs (htdemucs_ft, two stems), music 9 dB under the voice and ducked 5 dB more while the voice speaks, loudness
+  matched to the English track, limiter at -0.4 dBFS; the user listened and approved both. The scripts and the MP4
+  previews are in the project files (dubbing/), not in the repo. The exe workflow lists each WAV (`--add-data`, two
+  lines): add a new language's file there.
   Measured while looking for a voice-free music bed (not used): the eight non-English tracks of `100_?.STR` carry the
   same music at fixed offsets from one another (D 0, F -15, G +3, H -6, I -9, P -15, S +809, W +6 samples at 37800 Hz)
   and the English one drifts against them by about 1.15 samples per second.

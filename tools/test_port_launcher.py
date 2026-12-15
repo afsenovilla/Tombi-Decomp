@@ -471,7 +471,7 @@ class TestLauncher(unittest.TestCase):
         self.assertEqual(L.test_lang_suffix(), "_rev0")
         # a testing language's dubbed intro: Rev 0's intro movie has the PAL name (100_B.STR)
         self.assertEqual(L.test_lang_intro("pl"), "100_B=" + os.path.join(L.ROOT, "patches", "pl_intro.wav"))
-        self.assertIsNone(L.test_lang_intro("hy"))                        # no Armenian dub yet
+        self.assertEqual(L.test_lang_intro("hy"), "100_B=" + os.path.join(L.ROOT, "patches", "hy_intro.wav"))
         # back to Rev 1: data/ and the shared town cache, as before
         self.w.select_game("SCES-01331")
         self.assertEqual(self.args()[:2], ["--data", os.path.join(d, "data")])
