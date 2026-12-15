@@ -859,6 +859,12 @@ static void port_ws_cat7_draw(void *o, void (*draw)(void *))
                 S16(o, 0x12) = nx;
                 draw(o);
             }
+        } else if (ws_rep[k].period >= 0x10000) {         /* to the right only (period + 0x10000), as far as it shows */
+            for (int nx = x + (ws_rep[k].period - 0x10000); nx - 256 < 320 + port_ws_cull;
+                 nx += ws_rep[k].period - 0x10000) {
+                S16(o, 0x12) = nx;
+                draw(o);
+            }
         } else
         for (int c = -1; c <= 1; c += 2) {
             int nx = x + c * ws_rep[k].period;

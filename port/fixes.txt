@@ -487,8 +487,9 @@ src/x009/updateParallaxBackdropSprite.c | if ((short)t < 0x160) { | if (((short)
 src/x006/updateParallaxBackdropSprite.c | if (x - 0x40 < 0x141 && x + 0x40 >= 0) { | if (x - 0x40 < 0x141 + port_ws_cull && x + 0x40 + port_ws_cull >= 0) {
 src/x010/updateParallaxBackdropSprite.c | if (o->a.p.whole - 0x40 < 0x141 && o->a.p.whole + 0x40 >= 0) { | if (o->a.p.whole - 0x40 < 0x141 + port_ws_cull && o->a.p.whole + 0x40 + port_ws_cull >= 0) {
 # and AREA00's far sky / sea strip (two 232-column sprites from world x 1400, scrolled at 1/8) starts at the room's left
-# end: its two first sprites repeat to the left (period 464) over the wide frame's left strip
-src/updateA00FarBackdropWest.c | *(unsigned char *)&o->visible = 1; | *(unsigned char *)&o->visible = 1; if (port_ws_cull && x < 3300) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, -464); }
+# end: its two sprites repeat one period (464) to the left and to the right, so the strip goes on behind the wide
+# frame's side strips wherever the camera is (the user, 2026-12-15: at the game's start too, even where trees hide it)
+src/updateA00FarBackdropWest.c | *(unsigned char *)&o->visible = 1; | *(unsigned char *)&o->visible = 1; if (port_ws_cull) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, x < 2000 ? -232 : 0x10000 + 232); }
 # and its east half (updateA00FarBackdropEast, camera x >= 0x719: the sky / sea strip of the room's right part, sprites
 # on a 512-column cycle, (t & 0xfff) >> 3, the ones at 384 and past it skipped): ended short of the wide frame's right
 # edge (the user, 2026-12-15, the bird's nest at the right end of the Forest of All Beginnings); every sprite of the
