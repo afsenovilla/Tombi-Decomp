@@ -1449,7 +1449,8 @@ static void tw_trunk(int side, int i)
             }
             b -= g;
             if (b < 0) b = 0;
-        } else a = b = 2 + (clampi(y, 580, 634) - 580) / 18;
+        } else if (y >= 636) a = b = TW_FOOT;             /* (the foot's upper rows: every bark texel round the axis) */
+        else a = b = 2 + (clampi(y, 580, 634) - 580) / 18;
         for (int dx = -a; dx <= b; dx++) {
             int X = tw_X(side, wc + dx),
                 sx = t->src + dx;
@@ -1457,9 +1458,9 @@ static void tw_trunk(int side, int i)
             size_t q;
             if (X < 3 || X > tw_cw || sx < 0 || sx >= PW) continue;
             k = tw_rgb[y][sx];
-            if (foot ? !tw_bark(k) : !((tw_bark(k) && lum(k) < 110) || lum(k) < 40)) continue;
+            if (foot || y >= 636 ? !tw_bark(k) : !((tw_bark(k) && lum(k) < 110) || lum(k) < 40)) continue;
             if (!foot && y < 590 && (int)(hash3(side * 8 + i, dx, y) % 10u) >= y - 580) continue;
-            if (!foot && tw_front(tw_owner(side, X, y), i)) continue;
+            if (!foot && y < 636 && tw_front(tw_owner(side, X, y), i)) continue;
             q = (size_t)y * tw_cw + X - 1;
             tw_cv[q] = k;
             tw_have[q] = 1;
