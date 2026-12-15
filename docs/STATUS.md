@@ -20,6 +20,14 @@ Update this file whenever something lands or a task is decided. Newest first.
   code on the PC, same frames at 4:3 / 16:9 / 21:9 / 32:9.  Not run: the USA build, the GL renderer, a device; the
   Clock Tower entrance at other camera heights was not looked at.  docs/PORT.md has the method per room.  Still
   open from the same sheet: Iron Castle entrance (17:1), main room (17:2), Witch's Hut (18:2) were not commented.
+- **Gears rooms (16:3, 16:6) at 32:9: the wheels' new parts (the user accepted them, 2026-12-15).**  The right
+  wheel has its next tooth and spoke; the left wheel's new teeth are shaped as the picture's (their side face by a
+  fixed depth offset: turned with the tooth it showed as an odd shadow on the third tooth); the rim's dark underline
+  is eased (dashes on the inner edge); the rim's shadow on the top of the left wheel's spokes is a band along the rim
+  as in the picture (it ended in a vertical cut at the join).  Checked headless on PAL, i386 and the arm64 code on
+  the PC, same frames at 4:3 / 16:9 / 21:9 / 32:9 in both rooms.  Not run: USA, GL, a device.  Not fixed: the
+  original's doubled dark sliver on the right wheel's cut tooth (docs/PORT.md).  Witch's Hut (18:2): the user wants
+  its sides filled with more of the hut's things; a sketch is under review, nothing in the port yet.
 - **Purified Dwarf Village top-down map at 21:9 / 32:9 (the user approved the drawing, 2026-12-15).**
   `ws_topdown_dwarf_purified.inc` (212 columns per side, fourth table of `TGL_TABS`, picked by the picture's hash:
   same size as the autumn picture): cherry crowns closing the clearing; the picture's two stretched leftmost

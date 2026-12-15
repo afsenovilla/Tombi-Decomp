@@ -135,6 +135,8 @@ static int gr_rnd(int v, int sh) { return fdiv(v + (1 << (sh - 1)), 1 << sh); }
 #define GR_LEY 4714
 #define GR_REX 6478 /* ... from (336.8, 209.6) */
 #define GR_REY 5437
+#define GR_TDX 40 /* a tooth's side face: the lit face's outline moved by this (eighths of a pixel) */
+#define GR_TDY 16
 #define GR_SPW (18 * 16)
 #define GR_SPD 109
 #define GR_AXR (-(18 * 16 + 8)) /* the right tooth's axis */
@@ -445,6 +447,72 @@ static void gr_tones(void)
                 rt.n, lt.n);
 #endif
 }
+/* the lit face of a left wheel's tooth at wheel coordinates (x, y) in eighths of a pixel: a bar along the tooth's
+   axis (15.5 degrees of each period), GR_TW columns to each side of it and flat at radius 212 along it, as the
+   picture's tooth is; its texels are the picture's tooth's, a period on each (turned about the centre; where that
+   falls on the picture's outline or off its face, the face's texel nearer the axis and the rim) */
+#define GR_TAX (15 * 16 + 8)
+#define GR_TW (12 * 16 + 8)
+static int gr_ltooth(int x, int y, Rgb *o)
+{
+    int dx = x - GR_LCX * 8,
+        dy = y - GR_LCY * 8,
+        r = gr_isqrt((dx * dx + dy * dy) << 2),
+        a = gr_ang(dx, dy);
+    if (r <= GR_ROUT || r > GR_TOP + 32) return 0;
+    for (int k = 1; k <= 3; k++) {
+        int src_a = a + GR_PER * k,
+            rel = fmodi(src_a, GR_PER) - GR_TAX,
+            off, along;
+        /* (the source is off the picture) */
+        if (GR_LCX * 16384 + (GR_ROUT >> 4) * gr_sinq(src_a) < 16384) continue;
+        if (rel < -12 * 16 || rel > 12 * 16 || src_a > 28 * 16) return 0;
+        off = gr_rnd((r >> 4) * (gr_sinq(rel) >> 2), 8);   /* columns off the axis (x 16) */
+        along = gr_rnd((r >> 4) * (gr_cosq(rel) >> 2), 8); /* ... along it */
+        if (off < -GR_TW || off > GR_TW || along > GR_TOP) return 0;
+        for (int q = 0; q < 6; q++) {
+            int step = off > 0 ? -q * 12 : q * 12; /* (towards the axis: 3/4 degree a step) */
+            /* (not the outline's half-dark or greyish texels either: specks on the face) */
+            if (gr_polar(GR_LCX, GR_LCY, r - q * 12, src_a + step, 0, o) && gr_blue(*o) && o->b > o->r + 44 &&
+                lum(*o) >= 100)
+                return 1;
+        }
+        gr_rimtex(src_a * 16 / 89, 128, o);
+        return 1;
+    }
+    return 0;
+}
+/* the left wheel's spokes at (dx, dy) off its centre, radius r (x 16) */
+static int gr_lspokes(int dx, int dy, int r, Rgb *o)
+{
+    int t, p;
+    /* the spokes: this one's, then one a period out each (the point turned back onto this one's bar) */
+    for (int j = 0; j < 3; j++) {
+        int sn = gr_sinq(GR_PER * j),
+            cs = gr_cosq(GR_PER * j);
+        gr_bar(GR_LEX, GR_LEY, GR_SPK, GR_LCX * 16 + gr_rnd(dx * cs - dy * sn, 13),
+               GR_LCY * 16 + gr_rnd(dx * sn + dy * cs, 13), &t, &p);
+        if (t < 40 * 16) continue;
+        if (p >= -GR_SPW && p <= 0) {
+            /* (the rim's shadow on the spoke's top: in the picture a dark band 14 texels deep whose lower edge
+               runs along the rim, radius 138.5, the lit face's colour x (0.33, 0.46, 0.45).  A first version faded
+               it along the bar over 6 texels: the picture's band then ended in a vertical cut at the join) */
+            int sh = clampi((r - (138 * 16)) * 9, 0, 144),
+                g[3] = { 256 - sh * 172 / 144, 256 - sh * 138 / 144, 256 - sh * 142 / 144 };
+            gr_spklit(t, p, j, 0, o);
+            *o = gr_gain(*o, g);
+            return 1;
+        }
+        if (p > 0 && p <= GR_SPD) { /* the side face: this spoke's own, slid along the bar */
+            if (gr_barpt(GR_LEX, GR_LEY, GR_SPK, 108 * 16 + fmodi(t, 36 * 16), p, 0, o) && lum(*o) < 60) return 1;
+            gr_rimtex(t >> 4, 128, o);
+            *o = scale(*o, 60);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* the wheels' layer at wheel coordinates (x, y) in eighths of a pixel, outside the picture: 1 and the texel when a
    wheel is there */
 static int gr_wheel(int side, int x, int y, Rgb *o)
@@ -456,18 +524,26 @@ static int gr_wheel(int side, int x, int y, Rgb *o)
             r = gr_isqrt((dx * dx + dy * dy) << 2),
             a = gr_ang(dx, dy);
         if (r > GR_TOP + 32) return 0;
-        if (r > GR_ROUT) { /* a tooth: the picture's, a period on each */
-            for (int k = 1; k <= 3; k++) {
-                /* (teeth: 10.5 .. 22 degrees of each period) */
-                int src_a = a + GR_PER * k,
-                    phase = fmodi(src_a, GR_PER);
-                /* (the source is off the picture) */
-                if (GR_LCX * 16384 + (GR_ROUT >> 4) * gr_sinq(src_a) < 16384) continue;
-                if (phase < 10 * 16 + 8 || phase > 22 * 16 || src_a > 23 * 16) return 0;
-                return gr_polar(GR_LCX, GR_LCY, gr_pout(src_a) + (r - GR_ROUT), src_a, 0, o);
+        if (r > GR_ROUT) {
+            /* a tooth: its lit face is the picture's, turned a period on; its dark side face is that face's outline
+               moved by the wheel's depth as the picture shows it on its own tooth (GR_TDX, GR_TDY: to the right and
+               a little down, whatever the tooth's angle.  Turned with the tooth, as a first version had it, the
+               side face thinned to a sliver on the next tooth and lay on top of the one after: the user's "odd
+               shadow") */
+            Rgb k;
+            if (gr_ltooth(x, y, o)) return 1;
+            if (gr_ltooth(x - GR_TDX, y - GR_TDY, &k)) {
+                /* (the picture's tooth's side face: one dark blue) */
+                if (!(gr_wtex(35, 116, o) && lum(*o) < 60)) {
+                    gr_rimtex(r >> 4, 128, o);
+                    *o = scale(*o, 40);
+                }
+                return 1;
             }
             return 0;
         }
+        /* the top of a spoke lies over the rim's inner edge (the picture's: up to radius 152.5) */
+        if (r >= GR_LIN - 24 && r <= 152 * 16 + 8 && gr_lspokes(dx, dy, r, o)) return 1;
         /* the rim: the picture's next to the edge, turned gr_dl each time */
         if (r >= GR_LIN - 24)
             for (int k = 1; k <= 12; k++) {
@@ -484,11 +560,11 @@ static int gr_wheel(int side, int x, int y, Rgb *o)
                 /* (the band's edges are not quite gr_pin / gr_pout everywhere: a texel of the picture's dark outline
                    within 3 texels of an edge is taken further into the face, so the strip's outline is one clean
                    line) */
-                if (r >= GR_LIN && (r < GR_LIN + 48 || r > GR_ROUT - 48))
-                    for (int q = 1; q <= 4 && lum(*o) < 62; q++) {
+                if (r >= GR_LIN && (r < GR_LIN + 112 || r > GR_ROUT - 48))
+                    for (int q = 1; q <= 7 && lum(*o) < 62; q++) {
                         Rgb f;
                         if (gr_polar(GR_LCX, GR_LCY,
-                                     clampi(src_r + (r < GR_LIN + 48 ? q * 16 : -q * 16), inner + 24, outer - 24),
+                                     clampi(src_r + (r < GR_LIN + 112 ? q * 16 : -q * 16), inner + 24, outer - 24),
                                      src_a, 0, &f) &&
                             gr_blue(f))
                             *o = f;
@@ -497,32 +573,13 @@ static int gr_wheel(int side, int x, int y, Rgb *o)
                 ease = k == 1 ? clampi(256 - (11 * 16 - a) * 256 / (12 * 16), 0, 256) : 0;
                 g[0] = g[1] = g[2] = 256 + (clampi(gr_rmj * 256 / gr_rmean(src_a), 190, 345) - 256) * ease / 256;
                 *o = gr_gain(*o, g);
-                if (r < GR_LIN) *o = scale(*o, 112); /* the dark line under the rim */
+                /* the dark line under the rim, eased into the face over a pixel (a hard step half a pixel in showed as
+                   dashes along the sloping edge) */
+                if (r < GR_LIN + 8) *o = scale(*o, 112 + clampi((r - (GR_LIN - 8)) * 9, 0, 144));
                 return 1;
             }
         if (r > GR_LIN + 16) return 0;
-        /* the spokes: this one's, then one a period out each (the point turned back onto this one's bar) */
-        for (int j = 0; j < 3; j++) {
-            int sn = gr_sinq(GR_PER * j),
-                cs = gr_cosq(GR_PER * j);
-            gr_bar(GR_LEX, GR_LEY, GR_SPK, GR_LCX * 16 + gr_rnd(dx * cs - dy * sn, 13),
-                   GR_LCY * 16 + gr_rnd(dx * sn + dy * cs, 13), &t, &p);
-            if (t < 40 * 16) continue;
-            if (p >= -GR_SPW && p <= 0) {
-                /* (the rim's shadow on the spoke's top) */
-                int shade = 256 - clampi((t - 147 * 16) * 110 / (6 * 16), 0, 110);
-                gr_spklit(t, p, j, 0, o);
-                *o = scale(*o, shade);
-                return 1;
-            }
-            if (p > 0 && p <= GR_SPD) { /* the side face: this spoke's own, slid along the bar */
-                if (gr_barpt(GR_LEX, GR_LEY, GR_SPK, 108 * 16 + fmodi(t, 36 * 16), p, 0, o) && lum(*o) < 60) return 1;
-                gr_rimtex(t >> 4, 128, o);
-                *o = scale(*o, 60);
-                return 1;
-            }
-        }
-        return 0;
+        return gr_lspokes(dx, dy, r, o);
     } else {
         int dx = x - GR_RCX * 8,
             dy = y - GR_RCY * 8,
@@ -551,40 +608,59 @@ static int gr_wheel(int side, int x, int y, Rgb *o)
             *o = gr_gain(*o, gr_gR);
             return 1;
         }
-        if (r > GR_ROUT) { /* the tooth cut by the edge: its lit face */
-            int off_axis = gr_rnd((r >> 4) * (gr_sinq(a - GR_AXR) >> 2), 8); /* columns off its axis (x 16) */
-            if (r > GR_TOP - 8 || off_axis < -12 * 16 || off_axis > 14 * 16 + 5 - 3 * (r - GR_ROUT) / 16) return 0;
-            int ok = 0;
-            /* (the left tooth is cut by the picture's edge and its first columns there are darker: the source is taken
-               from its sixth column on, a little further round where it would fall before that) */
-            for (int q = 0; q < 8 && !ok; q++) {
-                int src_a = a + 32 * 16 + 8 + q * 24;
-                if (GR_LCX * 16384 + (r >> 4) * gr_sinq(src_a) < 6 * 16384) continue;
-                /* (inside the face: none of its outline's texels) */
-                ok = gr_polar(GR_LCX, GR_LCY, r, src_a, 0, o) && gr_pq == 2;
-            }
-            if (!ok) {
-                gr_rimtex(off_axis / 16 + 20, (r - GR_ROUT) * 255 / (GR_TOP - GR_ROUT), o);
-                *o = gr_gain(*o, gr_gR);
+        if (r > GR_ROUT) { /* the teeth: the one cut by the edge (its lit face) and the next, a period on (whole) */
+            for (int k = 0; k < 2; k++) {
+                int ak = a - GR_PER * k,
+                    off_axis = gr_rnd((r >> 4) * (gr_sinq(ak - GR_AXR) >> 2), 8), /* columns off its axis (x 16) */
+                    ok = 0;
+                if (r > GR_TOP - 8 || off_axis > 14 * 16 + 5 - 3 * (r - GR_ROUT) / 16) continue;
+                /* (the next tooth's side face, towards the picture: the cut tooth's own, which the picture has) */
+                if (k && off_axis < -12 * 16 && off_axis >= -19 * 16) {
+                    if (!(gr_polar(GR_RCX, GR_RCY, r, ak, -3, o) && lum(*o) < 60)) {
+                        gr_rimtex(r >> 4, 128, o);
+                        *o = scale(*o, 60);
+                    }
+                    return 1;
+                }
+                if (off_axis < -12 * 16) continue;
+                /* (the left tooth is cut by the picture's edge and its first columns there are darker: the source is
+                   taken from its sixth column on, a little further round where it would fall before that) */
+                for (int q = 0; q < 8 && !ok; q++) {
+                    int src_a = ak + 32 * 16 + 8 + q * 24;
+                    if (GR_LCX * 16384 + (r >> 4) * gr_sinq(src_a) < 6 * 16384) continue;
+                    /* (inside the face: none of its outline's texels) */
+                    ok = gr_polar(GR_LCX, GR_LCY, r, src_a, 0, o) && gr_pq == 2;
+                }
+                if (!ok) {
+                    gr_rimtex(off_axis / 16 + 20, (r - GR_ROUT) * 255 / (GR_TOP - GR_ROUT), o);
+                    *o = gr_gain(*o, gr_gR);
+                    return 1;
+                }
+                *o = gr_gain(*o, gr_gT);
                 return 1;
             }
-            *o = gr_gain(*o, gr_gT);
-            return 1;
+            return 0;
         }
-        gr_bar(GR_REX, GR_REY, GR_SPKR, x * 2, y * 2, &t, &p);
-        if (t < 40 * 16) return 0;
-        if (p >= 0 && p <= GR_SPW) {
-            gr_spklit(t, p - GR_SPW, 0, gr_gR, o);
-            *o = scale(*o, 256 - clampi((t - 140 * 16) * 110 / (6 * 16), 0, 110));
-            return 1;
-        }
-        if (p < 0 && p >= -GR_SPD) { /* its side face: the tooth's side face, slid inwards */
-            int src_r = 186 * 16 + fmodi(-t, 24 * 16),
-                off_axis = -16 * 16 + (p + GR_SPD) * 64 / GR_SPD;
-            if (gr_polar(GR_RCX, GR_RCY, src_r, GR_AXR + off_axis * 917 / src_r, -3, o) && lum(*o) < 60) return 1;
-            gr_rimtex(t >> 4, 128, o);
-            *o = scale(*o, 60);
-            return 1;
+        /* the spokes: the cut tooth's, then the next tooth's (the point turned back onto the first one's bar) */
+        for (int j = 0; j < 2; j++) {
+            int sn = -gr_sinq(GR_PER * j),
+                cs = gr_cosq(GR_PER * j);
+            gr_bar(GR_REX, GR_REY, GR_SPKR, GR_RCX * 16 + gr_rnd(dx * cs - dy * sn, 13),
+                   GR_RCY * 16 + gr_rnd(dx * sn + dy * cs, 13), &t, &p);
+            if (t < 40 * 16) continue;
+            if (p >= 0 && p <= GR_SPW) {
+                gr_spklit(t, p - GR_SPW, j, gr_gR, o);
+                *o = scale(*o, 256 - clampi((t - 140 * 16) * 110 / (6 * 16), 0, 110));
+                return 1;
+            }
+            if (p < 0 && p >= -GR_SPD) { /* its side face: the tooth's side face, slid inwards */
+                int src_r = 186 * 16 + fmodi(-t, 24 * 16),
+                    off_axis = -16 * 16 + (p + GR_SPD) * 64 / GR_SPD;
+                if (gr_polar(GR_RCX, GR_RCY, src_r, GR_AXR + off_axis * 917 / src_r, -3, o) && lum(*o) < 60) return 1;
+                gr_rimtex(t >> 4, 128, o);
+                *o = scale(*o, 60);
+                return 1;
+            }
         }
         return 0;
     }
