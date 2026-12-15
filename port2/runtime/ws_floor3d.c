@@ -371,51 +371,16 @@ static int isqrt32(s64 v)
     while ((r + 1) * (r + 1) <= v) r++;
     return (int)r;
 }
-/* the mean colour (5 bits a channel, x 16) of a polygon's texture: the texels of its UV box in the VRAM, through its
-   palette; 0 when the page is neither 4 nor 8 bits a texel */
-extern u16 *port_vram(void);
-static int tex_mean(const Poly *p, int *rgb)
-{
-    const u16 *vram = port_vram();
-    int mode = (p->tpage >> 7) & 3, tx = (p->tpage & 15) * 64, ty = ((p->tpage >> 4) & 1) * 256;
-    int cx = (p->clut & 63) * 16, cy = (p->clut >> 6) & 511;
-    int u0 = 255, u1 = 0, v0 = 255, v1 = 0, n = 0;
-    rgb[0] = rgb[1] = rgb[2] = 0;
-    if (mode > 1 || !vram) return 0;
-    for (int j = 0; j < p->nv; j++) {
-        u0 = p->v[j].u < u0 ? p->v[j].u : u0;
-        u1 = p->v[j].u > u1 ? p->v[j].u : u1;
-        v0 = p->v[j].v < v0 ? p->v[j].v : v0;
-        v1 = p->v[j].v > v1 ? p->v[j].v : v1;
-    }
-    for (int v = v0; v <= v1; v++)
-        for (int u = u0; u <= u1; u++) {
-            int x = tx + (mode ? u >> 1 : u >> 2), y = ty + v;
-            if (x > 1023 || y > 511) continue;
-            u16 w = vram[y * 1024 + x];
-            int i = mode ? (w >> ((u & 1) * 8)) & 255 : (w >> ((u & 3) * 4)) & 15;
-            if (cx + i > 1023) continue;
-            u16 c = vram[cy * 1024 + cx + i];
-            rgb[0] += c & 31;
-            rgb[1] += (c >> 5) & 31;
-            rgb[2] += (c >> 10) & 31;
-            n++;
-        }
-    if (!n) return 0;
-    for (int k = 0; k < 3; k++) rgb[k] = rgb[k] * 16 / n;
-    return 1;
-}
 /* the wall turned at its near end (depth zend) to run outwards along the path, out to the wide frame's edge (half: its
    columns from the camera's axis; the user's call: no sky beside the walls).  Each wall polygon goes on from the
-   corner with the heights it ends with, in pieces as long as the polygon itself, in the wall's own colour (the
-   user's call: each turned wall is the stone of its own wall, the shaded one dark).  The shaded wall's texture is
-   drawn for a face seen from the side (seen from the front it is streaks), so both turned walls take the texels of
-   the lit wall's polygon of the same heights (t), from its far end to its near one in each piece (the texture starts
-   again, as at the model's own joints), and the shaded one its own tone: its end colour times its texture's mean
-   colour over the lit one's (tex_mean) */
-static void turn_wall(const WEdge *w, const WEdge *t, const WEdge *o, int zend, int side, int half)
+   corner with the heights it ends with, in pieces as long as the polygon itself, with its own texture, palette and
+   end colours (the user's call: each turned wall is its own wall's stone, texels included: the shaded wall's
+   weathered grey blocks are not the lit wall's bricks).  The texture runs from the polygon's far end to its near one
+   and starts again in each piece, as at the model's own joints (run there and back, the stone's marks show as
+   mirrored figures) */
+static void turn_wall(const WEdge *w, int zend, int side, int half)
 {
-    const Poly *p = &polys[w->poly], *pt = &polys[t->poly], *po = &polys[o->poly];
+    const Poly *p = &polys[w->poly];
     const Vx *e[2] = {&p->v[w->a], &p->v[w->b]}, *f[2] = {&p->v[w->a2], &p->v[w->b2]};
     int den = f[0]->z - e[0]->z, total = e[0]->z - zend;
     if (den <= 0 || total < 0 || zend + cam_z < 64) return;
@@ -428,81 +393,28 @@ static void turn_wall(const WEdge *w, const WEdge *t, const WEdge *o, int zend, 
     int dxp = e[0]->x - f[0]->x, len = isqrt32((s64)dxp * dxp + (s64)den * den);
     int limit = (half + 2) * (zend + cam_z) / cam_h + 2;      /* the frame's edge at that depth, from the axis */
     if (len < 8) return;
-    /* the other polygons' vertex at the height of e[k] */
-    int flip_t = pt->v[t->a].y != e[0]->y && pt->v[t->b].y == e[0]->y;
-    int mo[3], mt[3], tone = pt != p && tex_mean(p, mo) && tex_mean(pt, mt);
-    (void)po;
-    if (pt != p && !(tone && mo[0] > 0 && mo[1] > 0 && mo[2] > 0)) {   /* (no stone: a shade lying on the wall; as it is) */
-        pt = p;
-        t = w;
-        flip_t = 0;
-        tone = 0;
-    }
     for (int j = 0; j < MAXCELL; j++) {
         Out q[4];
         if ((x0[0] + cam_x) * side + j * len > limit && (x0[1] + cam_x) * side + j * len > limit) break;
         for (int k = 0; k < 2; k++) {
             Out *o0 = &q[k], *o1 = &q[2 + k];
-            int kt = k ^ flip_t;
-            const Vx *te = &pt->v[kt ? t->b : t->a], *tf = &pt->v[kt ? t->b2 : t->a2];
+            const Vx *t0 = f[k], *t1 = e[k];
             u32 c = p->col[k ? w->b : w->a];
-            if (tone) {
-                u32 d = c & 0xFF000000u;
-                for (int ch = 0; ch < 3; ch++) {
-                    int v = (int)((c >> (ch * 8)) & 255) * mo[ch] / (mt[ch] > 0 ? mt[ch] : 1);
-                    d |= (u32)(v > 255 ? 255 : v) << (ch * 8);
-                }
-                c = d;
-            }
             o0->x = x0[k] + side * j * len;
             o1->x = x0[k] + side * (j + 1) * len;
             o0->y = o1->y = y0[k];
             o0->z = o1->z = zend;
-            o0->u = tf->u;
-            o0->v = tf->v;
-            o1->u = te->u;
-            o1->v = te->v;
+            o0->u = t0->u;
+            o0->v = t0->v;
+            o1->u = t1->u;
+            o1->v = t1->v;
             /* (half the floor's swing: the same piece of stone again and again, not in the same tone) */
             o0->col = lit_col(c, 256 + (floor_light(o0->x, y0[k], j * len, len) - 256) / 2);
             o1->col = lit_col(c, 256 + (floor_light(o1->x, y0[k], (j + 1) * len, len) - 256) / 2);
         }
-        emit(q, 4, pt, ref);
+        emit(q, 4, p, ref);
     }
 }
-/* the edge of the other wall (list b) that is edge w of this one: the same two heights, the same layer (the wall's
-   stone or what lies on it, told by the palette: the stone's is the palette of the list's highest edge) */
-static int wall_layer(const WEdge *list, int n, const WEdge *w)
-{
-    int top = 0;
-    for (int i = 1; i < n; i++)
-        if (polys[list[i].poly].v[list[i].a].y + polys[list[i].poly].v[list[i].b].y <
-            polys[list[top].poly].v[list[top].a].y + polys[list[top].poly].v[list[top].b].y)
-            top = i;
-    return polys[w->poly].clut == polys[list[top].poly].clut;
-}
-static const WEdge *wall_twin(const WEdge *a, int na, const WEdge *w, const WEdge *b, int nb)
-{
-    const Poly *p = &polys[w->poly];
-    int y0 = p->v[w->a].y, y1 = p->v[w->b].y, layer = wall_layer(a, na, w);
-    for (int i = 0; i < nb; i++) {
-        const Poly *q = &polys[b[i].poly];
-        int v0 = q->v[b[i].a].y, v1 = q->v[b[i].b].y;
-        if (((v0 == y0 && v1 == y1) || (v0 == y1 && v1 == y0)) && wall_layer(b, nb, &b[i]) == layer) return &b[i];
-    }
-    return 0;
-}
-/* the luminance of a wall's end (its highest edge's colour) */
-static int wall_light(const WEdge *list, int n)
-{
-    int top = 0;
-    for (int i = 1; i < n; i++)
-        if (polys[list[i].poly].v[list[i].a].y + polys[list[i].poly].v[list[i].b].y <
-            polys[list[top].poly].v[list[top].a].y + polys[list[top].poly].v[list[top].b].y)
-            top = i;
-    u32 c = polys[list[top].poly].col[list[top].a];
-    return n ? (int)((c & 255) + ((c >> 8) & 255) + ((c >> 16) & 255)) : 0;
-}
-
 /* ---- the floor --------------------------------------------------------------------------------------------------- */
 
 typedef struct {
@@ -693,13 +605,9 @@ static void build_side(int side, int half)
     }
     if (have_wall)
     {
-        static WEdge other[24];
-        int xo, zo, other_count = find_wall_end(-side, other, 24, &xo, &zo);
-        int lit = wall_light(wall_edges, wall_edge_count) >= wall_light(other, other_count);   /* this wall is */
         for (int i = 0; i < wall_edge_count; i++) {
-            const WEdge *twin = wall_twin(wall_edges, wall_edge_count, &wall_edges[i], other, other_count);
             extend_wall(&wall_edges[i], zend);
-            if (twin) turn_wall(&wall_edges[i], lit ? &wall_edges[i] : twin, twin, zend, side, half);
+            turn_wall(&wall_edges[i], zend, side, half);
         }
     }
     if (port_verbose) {
@@ -755,10 +663,6 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
     key = (key ^ (u32)t[1]) * 16777619u;
     key = (key ^ (u32)t[2]) * 16777619u;
     key = (key ^ (u32)(h * 512 + ofx)) * 16777619u;
-    for (int i = 0; i < poly_count; i += poly_count > 64 ? poly_count / 64 : 1) {     /* (the textures, once loaded) */
-        int m[3];
-        if (tex_mean(&polys[i], m)) key = (key ^ (u32)(m[0] + m[1] * 512 + m[2] * 262144)) * 16777619u;
-    }
     if (!have_key || key != cur_key) {
         if (!ws_need(WS_GEN, GEN_TABS, WS_NT(GEN_TABS))) return;
         have_key = 1;
