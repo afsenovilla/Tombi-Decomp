@@ -209,6 +209,150 @@ static int ic_chain(int side, int which, int x, int y) /* the picture's texel (x
     return x >= PW - 31 && abs((y - 335) - fdiv((x - 319) * 34, 31)) <= 24 && (ic_k[y][x] & 8);
 }
 
+/* The castle's sides past the picture: copper ribs like the picture's own (the user, 2026-12-15, on a sketch: "far
+   better").  Before, the skirt was one smooth brown wedge with a stepped outline and no detail beside the picture's
+   riveted plates.  Three ribs a side fan out from where the skirt's top meets the picture's edge (IC_RB: that row,
+   the feet's row = the grass, the width on the ground); a rib's two boundaries are that width's thirds times
+   t^0.75 (t: the way down), bulging a tenth mid-height.  Across a rib (IC_SH, from its outer boundary to its inner
+   crease) the light is a cylinder's, lit from the upper left; its texture is the picture's own lobe (columns 32-59,
+   rows 290-347) over that lobe's mean; the outer ribs are darker; a rib ends in a rounded foot with the grass under
+   it and a shadow on the grass; the first 7 columns go over from the picture's edge texel; the outer outline is
+   drawn by coverage; where the ribs are too narrow to tell apart (under 16 columns in all) they are one.  Rivets:
+   the picture's own (columns 61-67, rows 308-314) at IC_RV.  The chains are drawn after this, over it. */
+static const short IC_RB[2][3] = { { 261, 345, 55 }, { 250, 352, 76 } };
+static const short IC_SH[7][2] = { { 0, 159 }, { 20, 236 }, { 77, 328 }, { 141, 271 }, { 205, 195 }, { 238, 133 },
+                                   { 256, 92 } };
+static const short IC_TN[2][3] = { { 159, 195, 230 }, { 133, 128, 118 } };   /* the ribs' tone, outer to inner */
+static const short IC_TI[2][3] = { { 256, 256, 256 }, { 256, 179, 133 } };   /* the side's tint */
+static const short IC_RV[2][4][3] = { { { 27, 316, 179 }, { 16, 294, 205 }, { 9, 330, 230 }, { 40, 334, 154 } },
+                                      { { 19, 294, 159 }, { 35, 320, 154 }, { 53, 334, 141 }, { 13, 334, 166 } } };
+#define IC_W0 0    /* the ribs' width at the apex, columns */
+#define IC_EB 3    /* columns toned to the picture's edge texel */
+static void ic_ribs(int (*canvas)[3], int pad, int side)
+{
+    static const int BASE[3] = { 226, 150, 104 };
+    int ytop = IC_RB[side][0],
+        ybot = IC_RB[side][1],
+        wid = IC_RB[side][2],
+        H = ybot - ytop,
+        edge_x = side ? PW - 1 : 0,
+        mean[3] = { 0, 0, 0 };
+    for (int y = 290; y < 348; y++)
+        for (int x = 32; x < 60; x++) {
+            Rgb c = rgb15(ic_p[y][x]);
+            mean[0] += c.r;
+            mean[1] += c.g;
+            mean[2] += c.b;
+        }
+    for (int k = 0; k < 3; k++) mean[k] = mean[k] / (58 * 28) > 0 ? mean[k] / (58 * 28) : 1;
+    for (int y = ytop; y < ybot + 2 && y < IC_H; y++) {
+        int gy = clampi(y, ic_g0 + 4, ic_g1);
+        Rgb ec = rgb15(ic_p[y][edge_x]);
+        int ecop = ic_k[y][edge_x] == 2;
+        for (int j = 0; j < pad && j <= wid + 2; j++) {
+            int *p = canvas[(size_t)y * pad + j],
+                acc[3] = { 0, 0, 0 },
+                hit = 0;
+            /* 4 x 3 samples a texel: the ribs are under a texel wide at the apex, and one sample a
+             * texel gave either moire or (merged into one rib) a plain piece with nothing drawn */
+            for (int sb = 0; sb < 12; sb++) {
+                int d = j * 256 + 32 + 64 * (sb & 3),            /* out from the picture's edge, x 256 */
+                    y8 = y * 256 + 43 + 85 * (sb >> 2),
+                    yq = y8 < ybot * 256 ? y8 : ybot * 256,
+                    v = (yq - ytop * 256) / H,                   /* the way down, x 256 */
+                    t12 = (yq - ytop * 256) * 16 / H,
+                    t = isqrt_i(t12 * isqrt_i(t12 * 4096)),      /* t^0.75, x 4096 */
+                    bul = 256 + 26 * 4 * v * (256 - v) / 65536,
+                    full = IC_W0 * 256 + (wid - IC_W0) * t / 16, /* the ribs' whole width, x 256 */
+                    col[3] = { p[0], p[1], p[2] };
+                if (v < 0) v = 0;
+                for (int k = 0; k < 3; k++) {
+                    int wo = full * (3 - k) / 3,
+                        wi = full * (2 - k) / 3,
+                        w, g, f, foot, sh, s0, nw, tk, sx, sy;
+                    Rgb tx;
+                    if (k > 0) wo = wo * bul / 256;
+                    if (k < 2) wi = wi * bul / 256;
+                    if (d < wi || d > wo) continue;
+                    w = wo - wi > 1 ? wo - wi : 1;
+                    g = clampi((d - wi) * 256 / w, 0, 256);      /* 0 at the inner crease, 256 at the outer boundary */
+                    f = 256 - g;
+                    {
+                        int q = 2 * g - 256;                     /* the foot: rounded, 5 rows up at the boundaries */
+                        q = q * q / 256;
+                        foot = ybot * 256 - 5 * q * q / 256;
+                    }
+                    if (y8 > foot + 256) {                       /* under the foot: grass, in the rib's shade */
+                        if (ic_g0 >= 0)
+                            for (int c = 0; c < 3; c++) col[c] = ic_grow[gy][c] * 205 / 256;
+                        break;
+                    }
+                    s0 = IC_SH[6][1];
+                    for (int i = 0; i < 6; i++)
+                        if (f <= IC_SH[i + 1][0]) {
+                            s0 = IC_SH[i][1] + (IC_SH[i + 1][1] - IC_SH[i][1]) * (f - IC_SH[i][0]) /
+                                               (IC_SH[i + 1][0] - IC_SH[i][0]);
+                            break;
+                        }
+                    sh = s0;
+                    nw = clampi((w - 256) / 4, 0, 256);          /* the lobe's texture: only where a rib is texels wide */
+                    tk = IC_TN[side][k];
+                    if (k == 0) tk = tk * (256 - 64 * v / 256) / 256;
+                    sy = 290 + v * 57 / 256;
+                    sx = 32 + (38 + 154 * (side ? 256 - f : f) / 256) * 27 / 256;
+                    tx = rgb15(ic_p[clampi(sy, 290, 347)][clampi(sx, 32, 59)]);
+                    {
+                        int texv[3] = { tx.r, tx.g, tx.b },
+                            shc[3] = { 256, 256, 256 },
+                            dk = clampi(y8 - (foot - 640), 0, 640);            /* darker towards the foot */
+                        if (sh < 256) {
+                            shc[2] = isqrt_i(sh * 256);                          /* (the shade is redder) */
+                            shc[1] = isqrt_i(shc[2] * 256);
+                        }
+                        for (int c = 0; c < 3; c++) {
+                            int te = 256 + (texv[c] * 256 / mean[c] - 256) * nw / 256;
+                            col[c] = BASE[c] * IC_TI[side][c] / 256 * te / 256 * sh / 256 * tk / 256 * shc[c] / 256;
+                            col[c] = clampi(col[c] * (256 - 90 * dk / 640) / 256, 0, 255);
+                        }
+                    }
+                    hit++;
+                    break;
+                }
+                for (int c = 0; c < 3; c++) acc[c] += col[c];
+            }
+            for (int c = 0; c < 3; c++) acc[c] /= 12;
+            if (j < IC_EB && ecop && hit) {                      /* the first columns take the edge texel's tone */
+                int e3[3] = { ec.r, ec.g, ec.b },
+                    d = j * 256 + 128;
+                for (int c = 0; c < 3; c++)
+                    acc[c] = (e3[c] * (12 - hit) + (e3[c] + (acc[c] - e3[c]) * d / (IC_EB * 256)) * hit) / 12;
+            }
+            for (int c = 0; c < 3; c++) p[c] = acc[c];
+        }
+    }
+    for (int i = 0; i < 4; i++) {                                /* the rivets */
+        int cj = IC_RV[side][i][0],
+            cy = IC_RV[side][i][1];
+        for (int a = -3; a <= 3; a++)
+            for (int b = -3; b <= 3; b++) {
+                int j = side ? cj + b : cj - b;                  /* (not mirrored: the picture's left and right) */
+                Rgb c = rgb15(ic_p[311 + a][64 + b]);
+                if (2 * (a * a + b * b) > 19 || j < 0 || j >= pad) continue;
+                canvas[(size_t)(cy + a) * pad + j][0] = c.r * IC_RV[side][i][2] / 256;
+                canvas[(size_t)(cy + a) * pad + j][1] = c.g * IC_RV[side][i][2] / 256 * (side ? 238 : 256) / 256;
+                canvas[(size_t)(cy + a) * pad + j][2] = c.b * IC_RV[side][i][2] / 256 * (side ? 218 : 256) / 256;
+            }
+    }
+    for (int y = ybot + 2; y < ybot + 9 && y < IC_H; y++)        /* their shadow on the grass */
+        for (int j = 0; j < pad && j < wid + (side ? 10 : 2); j++) {
+            int q = j * 256 / (wid + (side ? 10 : 2)),
+                a, *p = canvas[(size_t)y * pad + j];
+            q = q * q / 256;
+            q = q * q / 256 * q / 256;                           /* (j / reach)^6 */
+            a = 97 * (ybot + 9 - y) / 8 * (256 - q) / 256;
+            for (int c = 0; c < 3; c++) p[c] = p[c] * (256 - a) / 256;
+        }
+}
 /* both strips into ext: sky and clouds, grass, the copper skirt, the big chain's shadow, the chains */
 static void ic_gen(u16 *ext, int pad)
 {
@@ -275,20 +419,9 @@ static void ic_gen(u16 *ext, int pad)
                 }
             }
         }
-        ic_prof(side, profile, skirt_rows);
-        for (int j = 0; j < pad; j++) { /* the copper skirt */
-            int top = side ? skirt_top + j * 75 / 100 + j * j * 8 / 1000 : skirt_top + j * 90 / 100 + j * j * 12 / 1000,
-                skirt_h = grass_top + 2 - top;
-            if (top >= grass_top + 1) break;
-            for (int y = top; y < grass_top + 2; y++) {
-                int v = (y - top) * (skirt_rows - 1) / (skirt_h > 1 ? skirt_h : 1),
-                    *p = canvas[(size_t)y * pad + j];
-                int tone = profile[v] - j * 40 / 80 + (noise(j + side * 333, y, 2, 2, 21) - 128) * 6 / 128 +
-                           (noise(j + side * 333, y, 10, 34, 22) - 128) * 18 / 128 - (y - top < 2 ? 25 : 0);
-                tone = clampi(tone, 0, 255);
-                for (int k = 0; k < 3; k++) p[k] = ic_cr[tone][k];
-            }
-        }
+        (void)profile;
+        (void)skirt_rows;
+        ic_ribs(canvas, pad, side);
         if (!side) /* the big chain's shadow where it meets the grass */
             for (int y = 347; y < 358; y++)
                 for (int j = 12; j < pad && j < 46; j++) {
