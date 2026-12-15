@@ -424,8 +424,53 @@ static Rgb kt_texel(int side, int X, int y)
     return mix(tex, kt_fib(side, X, y - 1, 6, 7, 9), cov * 256 / 6);
 }
 
+/* The drawing beyond the picture (ws_backdrop_kitchen_tab.inc; docs/PORT.md "The Witch's Hut beyond its picture"):
+   the rafters are a truss in front, and behind them the hut goes on at the picture's own scale: floor, wall, shelves
+   with the picture's own things (moved, mirrored so the fire still lights them, toned), a clay chimney with a ledge
+   on the right.  Every texel is a picture texel named by its coordinates, times a tone; only for the picture the
+   table was made from (KT_HASH), any other keeps the generator's strips above. */
+#include "ws_backdrop_kitchen_tab.inc"
+#define KT_HASH 0x31197d64u
+static u16 kt_fix[KTT_PH][KTT_PW];     /* the picture's texels done again (bit 15 set; 0: leave) */
+static u16 kt_tone(u16 c, int k)
+{
+    const u8 *t = KTT_TONE[k];
+    int r = (r5(c) * t[0] + 32) >> 6,
+        g = (g5(c) * t[1] + 32) >> 6,
+        b = (b5(c) * t[2] + 32) >> 6;
+    return (u16)((r > 31 ? 31 : r) | (g > 31 ? 31 : g) << 5 | (b > 31 ? 31 : b) << 10);
+}
+/* the table's runs laid on `rows` x `cols` texels: fn(row, col, colour) for each one that is not left alone */
+static const u32 *kt_runs(const u32 *w, int rows, int cols, void (*fn)(int, int, u16, void *), void *ctx)
+{
+    int left = 0, k = 255, sx = 0, sy = 0;
+    for (int r = 0; r < rows; r++)
+        for (int c = 0; c < cols; c++) {
+            if (!left) {
+                left = (int)(*w >> 25);
+                k = (int)(*w >> 17 & 255);
+                sy = (int)(*w >> 9 & 255);
+                sx = (int)(*w & 511);
+                w++;
+            }
+            if (k != 255) fn(r, c, kt_tone(pic[sy][sx++], k), ctx);
+            left--;
+        }
+    return w;
+}
+static void kt_put_strip(int r, int c, u16 col, void *ctx)
+{
+    int pad = *(int *)ctx, side = r >= PH, y = side ? r - PH : r, X = c + 1;
+    if (X <= pad) strip[(size_t)y * 2 * pad + (side ? pad + (X - 1) : pad - X)] = col;
+}
+static void kt_put_fix(int r, int c, u16 col, void *ctx)
+{
+    (void)ctx;
+    kt_fix[r][c] = (u16)(col | 0x8000);
+}
 static void gen_kt(int pad)
 {
+    u32 h = 2166136261u;
     if (!ws_need_gen_kt()) return;
     pal_make();
     kt_analyse();
@@ -433,4 +478,11 @@ static void gen_kt(int pad)
         for (int y = 0; y < PH; y++)
             for (int X = 1; X <= pad; X++)
                 strip[(size_t)y * 2 * pad + (side ? pad + (X - 1) : pad - X)] = quant(kt_texel(side, X, y));
+    memset(kt_fix, 0, sizeof kt_fix);
+    for (int y = 0; y < PH; y++)
+        for (int x = 0; x < PW; x++) h = (h ^ (pic[y][x] & 0x7FFF)) * 16777619u;
+    if (getenv("PORT_WS_KT_HASH")) port_printf("[ws] the Witch's Hut picture: %08x\n", h);
+    if (h != KT_HASH) return;
+    kt_runs(KTT_RUNS, 2 * PH, KTT_M, kt_put_strip, &pad);
+    kt_runs(KTT_PIC, KTT_PH, KTT_PW, kt_put_fix, 0);
 }

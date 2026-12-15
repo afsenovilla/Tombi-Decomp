@@ -225,6 +225,7 @@ typedef GpuVtx Vtx;
 /* --widescreen room picture strips */
 static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *t);
 static void ws_backdrop_over(int tx, int u, int v);
+static void ws_backdrop_patch(int tx, int u, int v, int w);
 static int ws_ov_frame = -1,
            ws_ov_bx, ws_ov_y, ws_ov_h, ws_ov_sd;   /* the strips laid this frame (ws_backdrop) */
 
@@ -1216,6 +1217,7 @@ static int gp0(const u32 *p, int n) {
             be->rect(a.x, a.y, w, h, p[0] & 0xFFFFFF, tex ? &t : 0, u, v, semi, raw);
             if (hfr_rec) hfr_rect(a.x, a.y, w, h, p[0] & 0xFFFFFF, tex ? &t : 0, u, v, semi, raw);
         }
+        if (ws_on && tex && w == 64 && ws_ov_frame == port_frame) ws_backdrop_patch(t.tx, u, v, w);
         return need;
     }
     switch (cmd) {
@@ -1658,6 +1660,9 @@ static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *
         if (sd & 1) hfr_upload(bx, y, P, h, 1);
         if (sd & 2) hfr_upload(bx + P + 320, y, P, h, 1);
     }
+    /* (the picture's texels done again: its right sprite comes first in the game's list in AREA18 s2, so they go
+       on now; were it to come later, drawPrim's call after that sprite lays them) */
+    ws_backdrop_patch(256, 0, 0, 64);
 }
 /* The strips' texels that stand in front of the actors (runtime/ws_backdrop.c port_ws_backdrop_over), drawn when
    the game draws the first of the room's front pieces: runs of one colour as flat rectangles, so both renderers and
@@ -1699,6 +1704,22 @@ static void ws_backdrop_over(int tx, int u, int v) {
             }
         }
     }
+}
+/* Texels of the room's picture done again over it while its strips are shown (runtime/ws_backdrop.c
+   port_ws_backdrop_patch), right after the game's own sprite of that part: flat 1 x 1 rectangles, as above. */
+static void ws_backdrop_patch(int tx, int u, int v, int w) {
+    extern const unsigned short *port_ws_backdrop_patch(int, int, int, int, int *, int *, int *, int *);
+    int P = port_widescreen, px, py, pw, ph;
+    const unsigned short *s = port_ws_backdrop_patch(tx, u, v, w, &px, &py, &pw, &ph);
+    if (!s) return;
+    for (int j = 0; j < ph && py + j < ws_ov_h; j++)
+        for (int i = 0; i < pw; i++) {
+            u16 q = s[j * pw + i];
+            u32 c = (u32)(q & 31) << 3 | (u32)((q >> 5) & 31) << 11 | (u32)((q >> 10) & 31) << 19;
+            if (!q) continue;
+            be->rect(ws_ov_bx + P + px + i, ws_ov_y + py + j, 1, 1, c, 0, 0, 0, 0, 1);
+            if (hfr_rec) hfr_rect(ws_ov_bx + P + px + i, ws_ov_y + py + j, 1, 1, c, 0, 0, 0, 0, 1);
+        }
 }
 /* --title-bg (runtime/titlebg.c): while the title screen's background is in this list, fill the wide copy of the
    buffer with the user's wide picture first (the game then draws its own 4:3 background, logo and text over it) */

@@ -4468,6 +4468,27 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
     the left wheel's spokes is a band by radius (138.5 to 152.5, over the rim's inner edge, `gr_lspokes`) in the
     picture's tone.  Not fixed: the game's right wheel quad lies 3 columns left of the picture's wheel and ends 4
     columns before the edge, so the picture's last 4 columns show a doubled dark sliver on the cut tooth.
+  - *The Witch's Hut beyond its picture* (AREA18 s2, 2026-12-15, `WS_GEN_VERSION` 3; the user rejected the plain
+    strips at 32:9, "do not draw two empty strips, fill them with things that look as if they had always been there
+    but hidden", and approved the drawing after twenty sketches).  The logic: the rafters are a truss in front of
+    the camera and the hut goes on behind them at the picture's own scale.  Left: floor, wall, three shelves and
+    the floor in front full of the picture's own things (books, plates, cups, jars, bottles, baskets hanging from
+    the roof, the chest with the broom); the cupboard ends at the picture's edge.  Right: a clay chimney that rises
+    from the rafter to the roof with a bulging side (the user drew its outline), a ledge with a recess that stands
+    out as the picture's own, a bunch of white grapes on a peg, then two shelves (at other heights than the left
+    ones, mostly books) and things on the floor.  The first 53 columns (16:9) change too.
+    `ws_backdrop_kitchen_tab.inc` holds no pixels: each word names a run of picture texels (row, first column) and
+    a tone (one of 244 gains per channel, /64), or leaves the run to the generator (`gen_kt`'s rafters and logs);
+    `kt_runs` lays it over the generated strips when the picture's hash is `KT_HASH` (another picture keeps the
+    generated strips), 267 columns per side (a wider frame keeps the generated texels beyond).  The chimney's top
+    covers 399 texels of the picture's own top-right corner (columns 300-319, rows 15-50): `kt_fix`, kept in the
+    strip cache next to the strips, drawn as 1 x 1 rectangles while the strips are shown (`ws_backdrop_patch` in
+    shims/gpu.c: the game draws the picture's right sprite before the left one, so they go on with the strips;
+    4:3 is untouched).  The drawing was composed offline from a dump of the picture (cut-outs moved, mirrored so
+    the fire still lights them, scaled, toned by luminance) and encoded by matching every texel to a picture texel
+    times a tone (at most one 5-bit level off in a run, 29,414 words).  Checked headless on PAL: the frame equals
+    the encoded drawing texel for texel at 32:9 / 21:9 / 16:9, 4:3 equals the frame before the change, the same
+    from the strip cache on disk, i386 = arm64 code on the PC at the four ratios.  Not run: USA, GL, a device.
   - 2026-12-15, the user's calls on the 32:9 strips of these rooms (`WS_GEN_VERSION` 2; all approved the same day):
     AREA16 s4 (Clock Tower entrance): seven more trees per side of different shapes (pointed and domed crowns) and
     heights instead of sky (`TwTree` table, `tw_halfw`, `tw_owner` front to back).  AREA16 s5 (the bell room): the

@@ -26,8 +26,15 @@ Update this file whenever something lands or a task is decided. Newest first.
   is eased (dashes on the inner edge); the rim's shadow on the top of the left wheel's spokes is a band along the rim
   as in the picture (it ended in a vertical cut at the join).  Checked headless on PAL, i386 and the arm64 code on
   the PC, same frames at 4:3 / 16:9 / 21:9 / 32:9 in both rooms.  Not run: USA, GL, a device.  Not fixed: the
-  original's doubled dark sliver on the right wheel's cut tooth (docs/PORT.md).  Witch's Hut (18:2): the user wants
-  its sides filled with more of the hut's things; a sketch is under review, nothing in the port yet.
+  original's doubled dark sliver on the right wheel's cut tooth (docs/PORT.md).
+- **Witch's Hut (18:2) at 16:9 / 21:9 / 32:9: the hut goes on behind the rafters (the user approved the drawing,
+  2026-12-15).**  Shelves with the picture's own things, baskets, a clay chimney with a ledge on the right
+  (`ws_backdrop_kitchen_tab.inc`: picture coordinates and tones, no pixels; `kt_fix` redraws 399 texels of the
+  picture's top-right corner while the strips are shown; `WS_GEN_VERSION` 3).  Checked headless on PAL, i386 and
+  the arm64 code on the PC, same frames at 4:3 / 16:9 / 21:9 / 32:9, also from the strip cache; 4:3 unchanged.  Not
+  run: USA (another picture hash would keep the old strips), GL, a device.  The sketches and the scripts that
+  composed and encoded the drawing are in the project files (widescreen_32x9/civilization/room11_proto/), not in
+  the repository.
 - **Purified Dwarf Village top-down map at 21:9 / 32:9 (the user approved the drawing, 2026-12-15).**
   `ws_topdown_dwarf_purified.inc` (212 columns per side, fourth table of `TGL_TABS`, picked by the picture's hash:
   same size as the autumn picture): cherry crowns closing the clearing; the picture's two stretched leftmost

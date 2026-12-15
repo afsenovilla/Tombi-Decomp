@@ -114,7 +114,7 @@ static int ws_need_gen_vb(void);
    generator's output changes (the build stamp of this file goes into the key too, so a rebuilt generator never takes
    the strips of an older one).  The key's sum is a hash of every input the generator reads (the picture and the
    layers next to it); a result is kept only when its generation ran to the end (no heap failure, not all zero). */
-#define WS_GEN_VERSION 2u
+#define WS_GEN_VERSION 3u
 #ifndef WS_BACKDROP_MAIN
 #include "ws_cache.h"
 static unsigned wsc_version(void)
@@ -1982,6 +1982,10 @@ static void build_cached(int pad)
         p[np].p = lf_fix;
         p[np++].n = sizeof lf_fix;
     }
+    if (room->gen == gen_kt) {
+        p[np].p = kt_fix;
+        p[np++].n = sizeof kt_fix;
+    }
     if (strip && (room->gen != gen_en || en_ov) && wsc_get(tag, room->area, room->sec, pad, h, fl, p, np)) return;
     build(pad);
     if (!strip || (room->gen == gen_en && (!en_ov || en_ov_pad != pad))) return;
@@ -2157,6 +2161,18 @@ const u16 *port_ws_backdrop_fix(int tx, int u, int v, int *x, int *w)
     *x = 318;
     *w = 2;
     return &lf_fix[0][0];
+}
+/* Texels of the picture itself to draw again over it (bit 15 set; 0 = leave), *w x *h from the picture's (*x, *y),
+   when the game has just drawn that sprite of the picture and the room's strips are the ones laid this frame
+   (shims/gpu.c checks that); else 0.  AREA18 s2 (kt_fix: the chimney's top). */
+const u16 *port_ws_backdrop_patch(int tx, int u, int v, int sw, int *x, int *y, int *w, int *h)
+{
+    if (!room || room->gen != gen_kt || !strip || tx != 256 || u || v || sw != 64) return 0;
+    *x = KTT_PX;
+    *y = KTT_PY;
+    *w = KTT_PW;
+    *h = KTT_PH;
+    return &kt_fix[0][0];
 }
 /* AREA09 s1 with the island's strips on (ws_backdrop_island.inc): the columns an object sprite's quad moves left,
    for the foreground ledge's two quads (drawObjectSprite; else 0) */
