@@ -1393,6 +1393,38 @@ static void tw_pal(void)
    band (rows 641-648: the source row's dark run through the axis, gaps of up to 2 grass texels bridged, at most hf
    columns either side) */
 static int tw_bark(Rgb k) { return !(k.g > k.r); }
+#define TW_FOOT 28 /* the foot's reach either side at most: the picture's feet are whole (the user, 2026-12-15: the
+                      trees floated and their feet were cut; each tree's own reach `hf` cut the foot's run short) */
+/* under a crown the picture shows no open grass: the leaves hang to rows 636-638 and the trunk stands on its foot.
+   The strip's rows from TW_S0 on are made as the open band between two trees, so the trees stood ~7 rows over the
+   ground: there the crown's columns take the picture's texels under its own tree at the same rows and the same
+   place from the trunk's axis (the source's 81 columns round its axis going round further out), where they are
+   leaves or bark. */
+static void tw_skirt(int side, int i)
+{
+    const TwTree *t = &TW_T[side][i];
+    int src = t->src >= 0 ? t->src : side ? 284 : 33,
+        lo = clampi(src - 40, 0, PW - 1),
+        hi = clampi(src + 40, 0, PW - 1),
+        wc = side ? PW - 1 + t->c : -t->c;
+    for (int y = TW_S0 - 4; y < TW_G0; y++)
+        for (int dx = -80; dx <= 80; dx++) {
+            int X = tw_X(side, wc + dx),
+                sx = lo + fmodi(src + dx - lo, hi - lo + 1);
+            Rgb k;
+            size_t q;
+            if (X < 1 || X > tw_cw || tw_owner(side, X, y) != i) continue;
+            k = tw_rgb[y][sx];
+            if (!(tw_leafy(k, y) || tw_bark(k) || lum(k) < 60)) continue;
+            /* (the source's trunk only under this tree's own axis: going round, it stood as a stump between trees) */
+            for (int n = 1; (dx < -8 || dx > 8) && tw_bark(k) && n < 12; n++)
+                k = tw_rgb[y][lo + fmodi(src + dx + n * 9 - lo, hi - lo + 1)];
+            if ((dx < -8 || dx > 8) && tw_bark(k)) continue;
+            q = (size_t)y * tw_cw + X - 1;
+            tw_cv[q] = k;
+            tw_have[q] = 1;
+        }
+}
 static void tw_trunk(int side, int i)
 {
     const TwTree *t = &TW_T[side][i];
@@ -1402,23 +1434,22 @@ static void tw_trunk(int side, int i)
         int foot = y >= 641,
             a = 0,
             b = 0;
-        if (y >= 635 && !foot) continue;
         if (foot) {                                      /* the run through the axis */
             int g = 0;
-            for (a = 0; a < t->hf && t->src - a - 1 >= 0; a++) {
+            for (a = 0; a < TW_FOOT && t->src - a - 1 >= 0; a++) {
                 if (tw_bark(tw_rgb[y][t->src - a - 1])) g = 0;
                 else if (++g > 2) break;
             }
             a -= g;
             if (a < 0) a = 0;
             g = 0;
-            for (b = 0; b < t->hf && t->src + b + 1 < PW; b++) {
+            for (b = 0; b < TW_FOOT && t->src + b + 1 < PW; b++) {
                 if (tw_bark(tw_rgb[y][t->src + b + 1])) g = 0;
                 else if (++g > 2) break;
             }
             b -= g;
             if (b < 0) b = 0;
-        } else a = b = 2 + (y - 580) / 18;
+        } else a = b = 2 + (clampi(y, 580, 634) - 580) / 18;
         for (int dx = -a; dx <= b; dx++) {
             int X = tw_X(side, wc + dx),
                 sx = t->src + dx;
@@ -1506,6 +1537,7 @@ static void tw_build(int pad)
             tw_slices(side, TW_S0, TW_S1, TW_SP[0], 1, 9311);
             tw_slices(side, TW_S1 - 4, TW_H, TW_SP[1], 6, 9411);
         }
+        for (int i = 0; i < TW_NT; i++) tw_skirt(side, i);
         for (int i = 0; i < TW_NT; i++) {
             tw_flank(side, i);
             tw_trunk(side, i);
