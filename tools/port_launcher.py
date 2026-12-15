@@ -47,8 +47,9 @@ GAME_LANGS = [(0, "English"), (5, "Español"), (1, "Français"), (2, "Deutsch"),
 # Languages the disc does not have, in testing (docs/PORT.md "Testing languages"): the English game (--lang 0) with a
 # bundled text patch tombi-pc applies in memory (--text-patch patches/<name>.tpatch), the recipe of its graphics, which
 # tombi-pc rebuilds from the disc at startup (--gfx-recipe patches/<name>.tbtr, tools/tbtx_recipe.py) and --gfx-loc.
-# A language with a dubbed intro also brings patches/<name>.intro.wav, played in place of the audio of the old man's
-# intro movie (--movie-audio 100_B=FILE, docs/PORT.md "Testing languages").
+# A language with a dubbed intro also brings patches/<key>_intro.wav, played in place of the audio of the old man's
+# intro movie (--movie-audio 100_B=FILE on PAL Rev 1 / Rev 0, 100US=FILE on USA: the same English audio on the three
+# discs, docs/PORT.md "Testing languages").
 # (key of the "test_lang" setting, name shown, patch name)
 TEST_LANGS = [("pl", "Polski", "pl_test"), ("hy", "Հայերեն", "hy_test")]
 
@@ -600,11 +601,16 @@ def test_lang_files(key):
 
 
 def test_lang_intro(key):
-    """The dubbed audio of the intro movie of a testing language (patches/<name>.intro.wav), None when it has none
-    (the dubs were made for the PAL disc's English movie: none on the USA disc)."""
-    if test_lang_suffix() == "_usa":
+    """--movie-audio's value for the dubbed intro of a testing language (patches/<key>_intro.wav played in place of the
+    audio of the old man's intro movie: 100_B.STR on PAL Rev 1 and Rev 0, 100US.STR on USA, whose English audio is the
+    same on the three discs), None when the language has none or the version has no testing languages."""
+    suffix = test_lang_suffix()
+    if suffix is None:
         return None
-    return bundled_patch(dict((t[0], t[2]) for t in TEST_LANGS)[key] + ".intro.wav")
+    wav = bundled_patch(key + "_intro.wav")
+    if not wav:
+        return None
+    return ("100US=" if suffix == "_usa" else "100_B=") + wav
 
 
 def translation_native(s):
@@ -1558,7 +1564,7 @@ def build_command(s, civ_play=None):
             note = "testing language %s: yes (%s, %s)" % (tl, tp, recipe)
             intro = test_lang_intro(tl)
             if intro:
-                cmd += ["--movie-audio", "100_B=" + intro]      # the English game's intro movie, dubbed
+                cmd += ["--movie-audio", intro]      # the English game's intro movie, dubbed
                 note += ", dubbed intro (%s)" % intro
     if lang and s.get("gfx_redraws", True) is False:
         cmd += ["--no-gfx-es"]               # the native redraws of --lang 1-8 off (the Steam patcher's option)

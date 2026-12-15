@@ -2697,8 +2697,9 @@ setting `test_lang`: `"pl"` / `"hy"`, with `lang` 0) and the Android launcher (`
   English graphics and logs `[gfx_recipe] ...`. No Python, Pillow or fonts on the player's side, so it works on every
   platform; like a `.tpatch`, the recipe is useless without the disc;
 - `--gfx-loc`, which switches on the port's source rules for those graphics;
-- optionally the dubbed audio of the old man's intro movie, `patches/<name>_test.intro.wav` (Polish has one since
-  2026-12-04, Armenian none yet), bundled the same way: `--movie-audio 100_B=FILE` (below).
+- optionally the dubbed audio of the old man's intro movie, `patches/<key>_intro.wav` (`pl_intro.wav`: Polish has one
+  since 2026-12-04, Armenian none yet), bundled the same way: `--movie-audio 100_B=FILE` on PAL Rev 1 and Rev 0,
+  `--movie-audio 100US=FILE` on USA (below).
 
 The saves are the English game's.
 
@@ -2709,7 +2710,7 @@ adpcm_ima_wav out.wav`). The movie is found by name (the data folder's manifest 
 loaded when the first stream starts. Every XA sector the stream reads is replaced by the PCM of the same time span
 (2016 stereo frames at 37800 Hz) through the same queue to the SPU's CD input (`port_sound_xa_pcm` in `sound.c`), so the
 picture keeps the disc's interleave, the game's CD volume applies as before and a file shorter than the movie ends
-in silence. The video sectors are untouched. `patches/pl_test.intro.wav` is the owner's Polish dub of `100_B.STR`
+in silence. The video sectors are untouched. `patches/pl_intro.wav` (until 2026-12-15 `pl_test.intro.wav`) is the owner's Polish dub of `100_B.STR`
 (31.2 s, voice over the movie's music: the one audio file in the repository, by the owner's decision). Checked on PC
 only (2026-12-04), headless with `--movie 3300:3` (MOVIE_ID 3 is the intro) and `--dump-audio`: 464 frames handed out
 as without the option, no underrun, the dumped audio matches the file (correlation 0.9997 over the whole movie, a
@@ -3223,6 +3224,18 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   reach the frame's edge); the path texture's own grassy left end shows once where the model ended (x -65 / 385:
   outside 16:9 except for a 5-column sliver, visible at 21:9) and again every 180 units at 32:9; the slope's last
   row (z -145..-195) is below the picture and is not extended.
+  *Turned walls and floor light (2026-12-15, the user's calls at 32:9).*  At its near end (z 55) each wall now turns
+  and runs outwards, parallel to the path, to the frame's edge (`turn_wall`): every wall polygon goes on from the
+  corner with the heights it ends with, in pieces as long as the polygon, drawn with that polygon's own texture,
+  palette and end colours, the texture starting again in each piece.  Each wall keeps its own stone: the lit left
+  wall its beige bricks (u 0..90, palette 0x7813), the shaded right wall its weathered grey blocks (u 96..181,
+  palette 0x7853).  Rejected on the way: the left bricks copied to the right, and the same in the right wall's tone
+  (the user: replicate that wall's texture, do not assume it); alternate pieces run backwards show mirrored figures.
+  The new floor cells' vertex colours vary with the position (`floor_light`, +- `FLOOR_SWING` / 256, 0 at the
+  model's edge; half of it on the turned walls), so the one grass cell does not repeat the same tones along a wide
+  strip.  To look at a texture, dump the VRAM words with `PORT_VRAM_RAW=FILE` and `--dump-vram` (the PNG drops bit
+  15, which breaks 4-bit texels).  Checked (PAL, software, debug select): i386 = arm64 code at 4:3 / 16:9 / 21:9 /
+  32:9, and the narrower frames equal the centre of the 32:9 one.
 - **Evil Pig rooms** (`runtime/ws_pigs.c`, called from `port_ws_area_model_link`; previews, OFF by default;
   `--ws-pigs on` = every room of its table, `--ws-pigs-rooms 14:0,14:2,...` = exactly those, `--ws-pigs off`;
   2026-11-16): the Evil Pig battles are the eight rooms of AREA14 (overlay X014; debug select area E, sections 0-7:
@@ -3507,6 +3520,9 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   drawing).  Sky: quilted copies; rock: texture quilted in brightness-rank space from the map's rock and toned row
   by row with the colours of the rock at that edge, so each pixel is still a palette index the map holds and the
   table stores where one such pixel is.  16:9 and 21:9 keep the `TG_MARGIN` margins.
+  2026-12-15: the first columns of both margins are tone-matched to the picture's last column along the strata and
+  fade out (the right margin started at the rows' average tone where the picture's rock brightens towards its edge:
+  a straight vertical step the user pointed out); scripts `fix.py` / `fixl.py` next to the drawing's.
   `port_ws_overhead_map` hands the uploads a widened copy of the picture (`need` columns per side, `need` = half the
   missing width, even: 22 at 16:9, 88 at 21:9, at most 90, so 32:9 keeps black beyond them) and adds a batch for
   the game's own window (k = 0), which holds the right margin when the window starts at picture column 32; the
@@ -4446,6 +4462,18 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
     seen; the right wheel's strip is still built from the left wheel's texels and the spokes' width is assumed;
     the left rim's strip is the picture's rim 30 degrees on, a darker and more mottled stretch than the one at
     the join (its tone is eased over 12 degrees, its mottle is not).
+  - 2026-12-15, the user's calls on the 32:9 strips of these rooms (`WS_GEN_VERSION` 2; all approved the same day):
+    AREA16 s4 (Clock Tower entrance): seven more trees per side of different shapes (pointed and domed crowns) and
+    heights instead of sky (`TwTree` table, `tw_halfw`, `tw_owner` front to back).  AREA16 s5 (the bell room): the
+    sky quilting gave a repeated landscape; the strips are now a drawn view made from what the picture shows
+    between its columns: the sky colour of each row, cloud puffs in two layers and a bank, a hill crest, a tree
+    line, a meadow in ground coordinates (horizon row 147) and bushes as lobed clumps, in colours taken from the
+    picture's own texels per class (`bt_class`, `bt_lists`, `bt_back`, `bt_bushes`).  AREA17 s3 / s4 / s5 and
+    AREA16 s3 / s6: the walls showed blocky texels where the strip magnifies the picture; magnified reads now go
+    through `up_sharp` / `up_adapt` (sharpened bicubic, smooth where flat) and a directional-median cleaned source
+    (`dir_median`), blended in by the magnification (none under 1.25x, all from 2.25x) plus a position-hash grain.
+    Checked (PAL, software): strips of 53 / 120 columns equal the inner columns of the 267-column ones; i386 =
+    arm64 code for the eight rooms at 4:3 / 16:9 / 21:9 / 32:9.
   - AREA16 s4 (the green tower, 2026-11-17, `gen_tw` / `tw_take` in `runtime/ws_backdrop_rooms2.inc`; off by default,
     preview with `--ws-backdrop-rooms 16:4`).  How the game draws it (`PORT_PRIMLOG`): one 672-row 8 bpp picture
     (CLUT (128, 511)) in three sets, each a 256-column sprite and the right 64 columns: rows 0-255 = page (128, 0) +

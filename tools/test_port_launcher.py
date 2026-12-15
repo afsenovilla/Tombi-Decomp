@@ -134,7 +134,7 @@ class TestLauncher(unittest.TestCase):
             self.assertNotIn(flag, got)
         self.assertIn("--no-translation-file", got)
         # its dubbed intro replaces the audio of the English intro movie
-        wav = os.path.join(L.ROOT, "patches", "pl_test.intro.wav")
+        wav = os.path.join(L.ROOT, "patches", "pl_intro.wav")
         self.assertTrue(os.path.isfile(wav))
         self.assertEqual(got[got.index("--movie-audio") + 1], "100_B=" + wav)
         # back to a language of the disc: the testing language is off again
@@ -343,7 +343,7 @@ class TestLauncher(unittest.TestCase):
 
     def test_usa_testing_language(self):
         """USA: a language in testing runs the game with its USA text patch and graphics recipe (patches/<name>_usa.*)
-        and --gfx-loc; no --lang, and no dubbed intro (the dub was made for the PAL disc's movie)."""
+        and --gfx-loc; no --lang; the dubbed intro plays over the USA disc's intro movie (100US.STR)."""
         d = self.library("usa", "SCUS-94236")
         self.w.lang_cb.setCurrentIndex(1)
         self.w.lang_cb.activated.emit(1)
@@ -353,8 +353,9 @@ class TestLauncher(unittest.TestCase):
         tp, tr = (os.path.join(L.ROOT, "patches", L.TEST_LANGS[0][2] + "_usa" + e) for e in (".tpatch", ".tbtr"))
         self.assertTrue(os.path.isfile(tp) and os.path.isfile(tr))
         self.assertEqual(got[got.index("--text-patch"):got.index("--text-patch") + 5], ["--text-patch", tp, "--gfx-recipe", tr, "--gfx-loc"])
-        for flag in ("--lang", "--patch-tex", "--movie-audio"):
+        for flag in ("--lang", "--patch-tex"):
             self.assertNotIn(flag, got)
+        self.assertEqual(got[got.index("--movie-audio") + 1], "100US=" + os.path.join(L.ROOT, "patches", "pl_intro.wav"))
         self.w.lang_cb.setCurrentIndex(0)
         self.w.lang_cb.activated.emit(0)
         self.assertEqual(self.w.s.get("test_lang"), "")
@@ -468,6 +469,9 @@ class TestLauncher(unittest.TestCase):
         self.assertFalse(self.w.nav["cut"].isHidden())
         self.assertEqual([t.d["selected"] for t in self.w.tiles], [False, True])
         self.assertEqual(L.test_lang_suffix(), "_rev0")
+        # a testing language's dubbed intro: Rev 0's intro movie has the PAL name (100_B.STR)
+        self.assertEqual(L.test_lang_intro("pl"), "100_B=" + os.path.join(L.ROOT, "patches", "pl_intro.wav"))
+        self.assertIsNone(L.test_lang_intro("hy"))                        # no Armenian dub yet
         # back to Rev 1: data/ and the shared town cache, as before
         self.w.select_game("SCES-01331")
         self.assertEqual(self.args()[:2], ["--data", os.path.join(d, "data")])

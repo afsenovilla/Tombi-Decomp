@@ -100,26 +100,19 @@ static const int EN_RAIL[2] = { 150, 150 };              /* below this row at th
 static const int EN_FOOT[2] = { 184 * 256, 186 * 256 };  /* the wall's foot at the edge (1/256 row) */
 #define EN_FW 269 /* the floor plates' width in f = (x - VX) / (y - VY), x 256 */
 static int en_dxe(int s) { return s ? 161 * 256 + 128 : 157 * 256 + 128; } /* the edge column's centre from the VP */
+static int en_smooth; /* how much of the last read was smoothed (up_adapt) */
 static Rgb en_bil(const u16 (*src)[PW], int x, int y)                      /* (1/256 texel, centres at + 128) */
 {
-    int x0, y0, x1, y1, fx, fy;
-    Rgb a, b, c, d, o;
+    int x0, y0;
+    Rgb t[4][4];
     x = clampi(x - 128, 0, (PW - 1) * 256);
     y = clampi(y - 128, 0, (PH - 1) * 256);
     x0 = x >> 8;
     y0 = y >> 8;
-    fx = x & 255;
-    fy = y & 255;
-    x1 = x0 + 1 < PW ? x0 + 1 : x0;
-    y1 = y0 + 1 < PH ? y0 + 1 : y0;
-    a = rgb15(src[y0][x0]);
-    b = rgb15(src[y0][x1]);
-    c = rgb15(src[y1][x0]);
-    d = rgb15(src[y1][x1]);
-    o.r = ((a.r * (256 - fx) + b.r * fx) * (256 - fy) + (c.r * (256 - fx) + d.r * fx) * fy + 32768) >> 16;
-    o.g = ((a.g * (256 - fx) + b.g * fx) * (256 - fy) + (c.g * (256 - fx) + d.g * fx) * fy + 32768) >> 16;
-    o.b = ((a.b * (256 - fx) + b.b * fx) * (256 - fy) + (c.b * (256 - fx) + d.b * fx) * fy + 32768) >> 16;
-    return o;
+    /* (up_adapt: the walls run towards the viewer and show a texel over several strip columns) */
+    for (int j = 0; j < 4; j++)
+        for (int i = 0; i < 4; i++) t[j][i] = rgb15(src[clampi(y0 - 1 + j, 0, PH - 1)][clampi(x0 - 1 + i, 0, PW - 1)]);
+    return up_adapt(t, x & 255, y & 255, &en_smooth);
 }
 static int en_foot(int s, int X)
 {
@@ -134,7 +127,17 @@ static Rgb en_wall_at(int s, int X, int yc) /* the wall a block further in, at r
         dx_src = (int)((long long)dx_here * 65536 / den);
         if (dx_src <= en_dxe(s)) break;
     }
-    return en_bil(en_bk, s ? EN_VX + dx_src : EN_VX - dx_src, EN_VY + (int)((long long)(yc - EN_VY) * 65536 / den));
+    {
+        Rgb c = en_bil(en_bk, s ? EN_VX + dx_src : EN_VX - dx_src, EN_VY + (int)((long long)(yc - EN_VY) * 65536 / den));
+        /* the grain the read smoothed away, at the strip's texel size: with the magnification (den: none under 1.25,
+           all from 2.25) */
+        int amp = en_smooth * clampi((den - 81920) / 256, 0, 256) / 256,
+            g = ((int)(hash3(X, yc >> 8, 0x3E + s) % 13) - 6) * amp / 256;
+        c.r = clampi(c.r + g, 0, 255);
+        c.g = clampi(c.g + g, 0, 255);
+        c.b = clampi(c.b + g, 0, 255);
+        return c;
+    }
 }
 static Rgb en_wall(int s, int X, int y)
 {

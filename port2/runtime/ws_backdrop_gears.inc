@@ -946,6 +946,26 @@ static void gr_grain(int X, int y, int v, int *d)
     d[1] = (k.g * 5 - mean.g) * GR_GRAIN / (5 * 256);
     d[2] = (k.b * 5 - mean.b) * GR_GRAIN / (5 * 256);
 }
+/* the brick map (256 columns round x 178 rows) as it is and cleaned (dir_median) for the magnified read */
+#define GR_MW 256
+#define GR_MH 178
+static Rgb *gr_map[2];
+static int gr_map_make(void)
+{
+    gr_map[0] = malloc((size_t)2 * GR_MW * GR_MH * sizeof **gr_map);
+    if (!gr_map[0]) return 0;
+    gr_map[1] = gr_map[0] + (size_t)GR_MW * GR_MH;
+    for (int y = 0; y < GR_MH; y++)
+        for (int u = 0; u < GR_MW; u++) gr_map[0][(size_t)y * GR_MW + u] = gr_brick1(u, y);
+    dir_median(gr_map[0], gr_map[1], GR_MW, GR_MH, 1, 9);
+    return 1;
+}
+static int gr_along(int side, int X)
+{
+    int dx = side ? 157 * 256 + 128 + X * 256 : 162 * 256 - 128 + X * 256,
+        depth_k = GR_XC[side] * 256 * 256 / (dx >> 4) * 16;
+    return (GR_F * (65536 - depth_k)) >> 8;
+}
 /* the side wall at strip column X, row y: over its light (x 128) */
 static Rgb gr_side(int side, int X, int y)
 {
@@ -959,13 +979,23 @@ static Rgb gr_side(int side, int X, int y)
         u0 = along >> 8,
         fu = along & 255,
         d[3];
-    Rgb a, b;
-    /* (half as soft as bilinear: the picture's own side walls keep their mortar lines a texel wide) */
-    fy = clampi(fy * 2 - 128, 0, 256);
-    fu = clampi(fu * 2 - 128, 0, 256);
-    a = mix(gr_brick1(u0, y0), gr_brick1(u0 + 1, y0), fu);
-    b = mix(gr_brick1(u0, y0 + 1), gr_brick1(u0 + 1, y0 + 1), fu);
-    a = mix(a, b, fy);
+    Rgb a, b, t[4][4];
+    /* up_sharp: near the viewer a wall texel covers several strip columns and rows; with that magnification (none
+       under 1.25, all from 2.25) the read goes over to the cleaned map, so the bricks' sides are straight */
+    int du = abs(gr_along(side, X + 1) - along),
+        wcl = gr_map[0] ? clampi(65536 / (du > 16 ? du : 16) - 320, 0, 256) : 0;
+    for (int m = 0; m < 2; m++) {
+        if (m ? !wcl : wcl == 256) continue;
+        for (int j = 0; j < 4; j++)
+            for (int i = 0; i < 4; i++) {
+                int uu = (u0 - 1 + i) & 255,
+                    yy = clampi(y0 - 1 + j, 0, GR_MH - 1);
+                t[j][i] = gr_map[0] ? gr_map[m][(size_t)yy * GR_MW + uu] : gr_brick1(uu, yy);
+            }
+        if (m) b = up_sharp(t, fu, fy);
+        else a = up_sharp(t, fu, fy);
+    }
+    a = wcl == 256 ? b : wcl ? mix(a, b, wcl) : a;
     gr_grain(X, y, (back_v + 128) >> 8, d);
     a.r += d[0];
     a.g += d[1];
@@ -1292,6 +1322,7 @@ static void gen_gr(int pad)
     gr_courses();
     gr_faces();
     gr_lshade();
+    gr_map_make();
     for (int side = 0; side < 2; side++) {
         Rgb under[16];
         for (int d = 0; d < 16; d++) { /* the right corbel's underside by depth */
@@ -1367,4 +1398,6 @@ static void gen_gr(int pad)
                 strip[(size_t)y * 2 * pad + (side ? pad + (X - 1) : pad - X)] = quant(c);
             }
     }
+    free(gr_map[0]);
+    gr_map[0] = gr_map[1] = 0;
 }

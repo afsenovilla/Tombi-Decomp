@@ -114,7 +114,7 @@ static int ws_need_gen_vb(void);
    generator's output changes (the build stamp of this file goes into the key too, so a rebuilt generator never takes
    the strips of an older one).  The key's sum is a hash of every input the generator reads (the picture and the
    layers next to it); a result is kept only when its generation ran to the end (no heap failure, not all zero). */
-#define WS_GEN_VERSION 1u
+#define WS_GEN_VERSION 2u
 #ifndef WS_BACKDROP_MAIN
 #include "ws_cache.h"
 static unsigned wsc_version(void)
@@ -322,6 +322,127 @@ static Rgb mix(Rgb a, Rgb b, int t)
 {
     Rgb o = { a.r + (b.r - a.r) * t / 256, a.g + (b.g - a.g) * t / 256, a.b + (b.b - a.b) * t / 256 };
     return o;
+}
+/* a magnified read of 4 x 4 texels t[row][column] at the fractions (fx, fy) (0..255) between the middle four: the
+   Catmull-Rom cubic sharpened against the cubic B-spline of the same texels (3 CR - 2 BS, an unsharp mask in one
+   pass), each channel kept inside the middle four texels' range.  Where a side wall running towards the viewer shows
+   a texel over several strip columns and rows, this gives smooth tones and outlines that stay crisp and straight
+   along any direction, instead of the texels as squares (the user's call: the walls must not show pixels). */
+static void up_w(int t, int *w)
+{
+    long long one = 1 << 24,
+              a = (long long)t << 16,
+              b = (long long)t * t << 8,
+              c = (long long)t * t * t;
+    long long cr[4] = { (-c + 2 * b - a) / 2, (3 * c - 5 * b + 2 * one) / 2, (-3 * c + 4 * b + a) / 2, (c - b) / 2 },
+              bs[4] = { (one - 3 * a + 3 * b - c) / 6, (3 * c - 6 * b + 4 * one) / 6, (-3 * c + 3 * b + 3 * a + one) / 6,
+                        c / 6 };
+    for (int i = 0; i < 4; i++) w[i] = (int)((3 * cr[i] - 2 * bs[i]) / 65536);
+    w[t < 128 ? 1 : 2] += 256 - (w[0] + w[1] + w[2] + w[3]);
+}
+static Rgb up_sharp(Rgb (*t)[4], int fx, int fy)
+{
+    int wx[4], wy[4], v[3] = { 0, 0, 0 },
+        lo[3] = { 255, 255, 255 },
+        hi[3] = { 0, 0, 0 };
+    Rgb o;
+    up_w(fx, wx);
+    up_w(fy, wy);
+    for (int j = 0; j < 4; j++)
+        for (int i = 0; i < 4; i++) {
+            int w = wx[i] * wy[j],
+                c[3] = { t[j][i].r, t[j][i].g, t[j][i].b };
+            for (int k = 0; k < 3; k++) {
+                v[k] += c[k] * w;
+                if (i >= 1 && i <= 2 && j >= 1 && j <= 2) {
+                    if (c[k] < lo[k]) lo[k] = c[k];
+                    if (c[k] > hi[k]) hi[k] = c[k];
+                }
+            }
+        }
+    o.r = clampi((v[0] + 32768) >> 16, lo[0], hi[0]);
+    o.g = clampi((v[1] + 32768) >> 16, lo[1], hi[1]);
+    o.b = clampi((v[2] + 32768) >> 16, lo[2], hi[2]);
+    return o;
+}
+/* a rectified texture (its lines are rows and columns; w x h, the columns going round when wrap) cleaned for a
+   magnified read: each texel the median (by luminance; one of the five texels) along the direction the texture varies
+   less in around it (5 x 5), so a line stays and is made straight and a texel-wide irregularity, which the read would
+   draw several strip texels large, goes.  A strong detail without a direction (from `keep` a difference) stays. */
+static void dir_median(const Rgb *src, Rgb *dst, int w, int h, int wrap, int keep)
+{
+#define DM_AT(jj, cc) src[(size_t)clampi(jj, 0, h - 1) * w + (wrap ? fmodi(cc, w) : clampi(cc, 0, w - 1))]
+    for (int j = 0; j < h; j++)
+        for (int c = 0; c < w; c++) {
+            int gv = 0,
+                gh = 0,
+                l[5], id[5], vert;
+            dst[(size_t)j * w + c] = src[(size_t)j * w + c];
+            for (int dj = -2; dj <= 2; dj++)
+                for (int dc = -2; dc <= 2; dc++) {
+                    int a = lum(DM_AT(j + dj, c + dc));
+                    if (dj < 2) gv += abs(lum(DM_AT(j + dj + 1, c + dc)) - a);
+                    if (dc < 2) gh += abs(lum(DM_AT(j + dj, c + dc + 1)) - a);
+                }
+            if ((gv < gh ? gv : gh) * 3 >= (gv > gh ? gv : gh) * 2 && gv + gh > 40 * keep) continue;
+            vert = gv < gh;
+            for (int d = 0; d < 5; d++) {
+                l[d] = lum(vert ? DM_AT(j + d - 2, c) : DM_AT(j, c + d - 2));
+                id[d] = d;
+            }
+            for (int a = 1; a < 5; a++) /* (sorted by luminance, then by place: a total order) */
+                for (int b = a; b > 0 && l[id[b]] < l[id[b - 1]]; b--) {
+                    int t = id[b];
+                    id[b] = id[b - 1];
+                    id[b - 1] = t;
+                }
+            dst[(size_t)j * w + c] = vert ? DM_AT(j + id[2] - 2, c) : DM_AT(j, c + id[2] - 2);
+        }
+#undef DM_AT
+}
+/* the same read for a surface that is mostly grain (dark iron): where the 4 x 4 texels hold no feature (their
+   luminances within UP_FLAT) the grain is not drawn large but smoothed away (the cubic B-spline alone); a feature (a
+   rivet, a seam; from UP_FEAT) is read sharp; between the two, a blend.  *flat (0..256) says how much was smoothed:
+   the caller puts a grain of the strip's own texel size there. */
+#define UP_FLAT 26
+#define UP_FEAT 64
+static Rgb up_adapt(Rgb (*t)[4], int fx, int fy, int *flat)
+{
+    long long one = 1 << 24;
+    int w[2][4], v[3] = { 0, 0, 0 },
+        lo = 255,
+        hi = 0,
+        k;
+    Rgb o, sharp;
+    for (int a = 0; a < 2; a++) {
+        long long f = a ? fy : fx,
+                  x = f << 16,
+                  b = f * f << 8,
+                  c = f * f * f;
+        w[a][0] = (int)((one - 3 * x + 3 * b - c) / 6 / 65536);
+        w[a][1] = (int)((3 * c - 6 * b + 4 * one) / 6 / 65536);
+        w[a][2] = (int)((-3 * c + 3 * b + 3 * x + one) / 6 / 65536);
+        w[a][3] = (int)(c / 6 / 65536);
+        w[a][1] += 256 - (w[a][0] + w[a][1] + w[a][2] + w[a][3]);
+    }
+    for (int j = 0; j < 4; j++)
+        for (int i = 0; i < 4; i++) {
+            int ww = w[0][i] * w[1][j],
+                l = lum(t[j][i]);
+            v[0] += t[j][i].r * ww;
+            v[1] += t[j][i].g * ww;
+            v[2] += t[j][i].b * ww;
+            if (l < lo) lo = l;
+            if (l > hi) hi = l;
+        }
+    o.r = (v[0] + 32768) >> 16;
+    o.g = (v[1] + 32768) >> 16;
+    o.b = (v[2] + 32768) >> 16;
+    k = clampi((hi - lo - UP_FLAT) * 256 / (UP_FEAT - UP_FLAT), 0, 256);
+    *flat = 256 - k;
+    if (!k) return o;
+    sharp = up_sharp(t, fx, fy);
+    return mix(o, sharp, k);
 }
 static Rgb scale(Rgb a, int k)
 {
@@ -1534,7 +1655,7 @@ static int ws_need_gen_gr(void)
 }
 static int ws_need_gen_hl(void)
 {
-    static const WsTab t[] = { WS_T(hl_gsrc, PH), WS_T(hl_rho, 3), WS_T(hl_la, HL_NJ), WS_T(hl_tb, HL_NJ),
+    static const WsTab t[] = { WS_T(hl_gsrc, PH), WS_T(hl_dn, PH), WS_T(hl_rho, 3), WS_T(hl_la, HL_NJ), WS_T(hl_tb, HL_NJ),
         WS_T(hl_ta, HL_NJ), WS_T(vb_quilt__err, 320 * 128), WS_T(hl_raw, PH), WS_T(hl_p0, PH), WS_T(pic, PH),
         WS_T(hl_m, PH), WS_T(qcache, 32768), WS_T(vb_quilt__win, VB_MAXH), WS_T(vb_period__L, PH),
         WS_T(pal_make__seen, 32768), WS_T(qhave, 32768), WS_T(vb_quilt__ev, VB_MAXH), WS_T(vb_E, VB_MAXH),
