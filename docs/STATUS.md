@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Points star centred on the number (2026-12-15, the user: "the number is not centred").**  The yellow star behind
+  the points (500 for an apple, ...) is a 40-texel texture whose art covers texels 0..34 only, so in the original game
+  the number sits ~2 px right of the star (6 px of star on the left, 2 on the right for 500).  `port/fixes.txt`
+  (`drawObjectMultiPartSprite3D`, the only drawer of that star) moves the star right by 1/16 of its quad width, the
+  grow animation included.  Checked headless on PAL (AREA00, a temporary trigger of `awardAPByArea`, not committed)
+  with 500 / 5000 / 50000: 4 / 3 / 6 px of star on each side; i386 and the arm64 code on the PC give the same frames;
+  USA (i386 and arm64 code) the same.  Not run: the GL renderer, a device.
 - **Purified Dwarf Village top-down map at 21:9 / 32:9 (the user approved the drawing, 2026-12-15).**
   `ws_topdown_dwarf_purified.inc` (212 columns per side, fourth table of `TGL_TABS`, picked by the picture's hash:
   same size as the autumn picture): cherry crowns closing the clearing; the picture's two stretched leftmost
