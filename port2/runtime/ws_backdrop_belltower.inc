@@ -23,10 +23,6 @@
 #define BT_A10 1680 /* the floor's ellipse (x 10) */
 #define BT_B10 324
 #define BT_YC10 2161
-#define BT_BW 14 /* the sky's quilting block, its step, its overlap */
-#define BT_BH 18
-#define BT_SX 10
-#define BT_SY 16
 
 static int bt_lum(u16 c) { return lum(rgb15(c)); }
 static u16 bt_e(int side, int i, int y) { return pic[y][side ? PW - 1 - i : i]; } /* i columns in from the edge */
@@ -514,15 +510,29 @@ static u16 bt_floor_col(int side, int X, int y)
     return bt_e(side, i, src_y);
 }
 
-/* --- what stands beyond the pillar: the sky (and, in wider strips, the clouds and the land under it), quilted from
-   the picture's own views between the pillars.  bt_m: the texels of those views (blue, green or the clouds' white,
-   outside the floor, not next to anything else: the pillars' and the chains' mixed outlines stay out).  Blocks of
-   BT_BW x BT_BH texels on a fixed grid, outwards and downwards; a block comes from the same rows of the picture (the
-   sky's gradient, the horizon), from rows above only where the picture shows nothing of those rows (under row 176),
-   the one that fits the blocks already there (among the best by a hash), joined to them along the cut of least error
-   in the overlap's columns. */
+/* --- what stands beyond the pillar: the view the picture shows between its pillars (sky, a bank of cumulus on the
+   horizon, far hills, a line of trees, the meadow with its bushes), drawn again rather than copied: the picture shows
+   only three narrow pieces of it (60, 40 and 35 columns between pillars and chains), and a wide strip quilted from
+   them repeats them.  Every colour is a texel of those views (bt_m: blue, green or the clouds' white, outside the
+   floor, not next to anything else), by class (bt_class) and, inside a class, by luminance (bt_pick: the class's
+   texels sorted, so a shade 0..255 is a percentile of the picture's own colours).  The shapes are position noise:
+     - the sky: a texel of the same row of the picture's sky;
+     - the clouds: a top line (rows 100-127, as the three views' tops) broken up by a density noise, solid below it
+       down to the hills; lit from above (the density's vertical slope) with level streaks of shade, as the views';
+     - the hills: a crest of rows 135-147 (146 in the middle view, 140 in the right one), ending on row 151-153;
+     - the line of trees under them, 2 to 16 rows deep, darker downwards;
+     - the meadow: the horizon is row 147 (see above), so a texel z rows under it lies on the ground at
+       (A, B) = ((column - 160) / z, 1 / z); its shade is noise over (A, B): level streaks far away, wide patches
+       near, as the ground would show them.  The bushes stand on that ground too, one to a cell of it at most
+       (bt_bushes), so they are small and many far away and few and large near, drawn far to near. */
+enum { BT_CLOUD, BT_HILL, BT_TREE, BT_GRASS, BT_NCL };
+#define BT_HZ 147 /* the horizon's row */
 static u8 (*bt_m)[PW];
-static u16 *bt_o; /* the quilted canvas: columns X 0..bt_ow-1, 0 = not set */
+static u32 *bt_cl[BT_NCL]; /* the classes' texels: luminance << 16 | colour, sorted */
+static int bt_cn[BT_NCL];
+static u16 *bt_sky; /* the sky's texels row by row */
+static int bt_sky0[PH + 1];
+static u16 *bt_o; /* the canvas: columns X 0..bt_ow-1 */
 static int bt_need(int X, int y) { return X >= 1 && y >= 0 && y < PH && X * 256 + 384 > bt_far256(y); }
 static u8 (*bt_mask__o)[PW];
 static void bt_mask(void)
@@ -542,148 +552,267 @@ static void bt_mask(void)
             bt_m[y][x] = o[y][x] && (y == 0 || o[y - 1][x]) && (y == PH - 1 || o[y + 1][x]) && x > 0 && o[y][x - 1] &&
                          x < PW - 1 && o[y][x + 1];
 }
-static int bt_d2(u16 a, u16 b)
+/* a view texel's class (-2: the sky, -1: none) */
+static int bt_class(u16 c, int y)
 {
-    int r = r5(a) - r5(b),
-        g = g5(a) - g5(b),
-        bb = b5(a) - b5(b);
-    return 3 * r * r + 4 * g * g + 2 * bb * bb;
+    int r = r5(c),
+        g = g5(c),
+        b = b5(c),
+        l = bt_lum(c);
+    if (y >= 134 && y < 154 && g > r && abs(g - b) <= 4 && r <= 18 && l >= 80 && l <= 170) return BT_HILL;
+    if (b >= g && b >= r) {
+        if (b - r >= 9) return y < BT_HZ ? -2 : -1;
+        return r >= 20 && (b - r >= 4 || r >= 26) && y < BT_HZ ? BT_CLOUD : -1;
+    }
+    if (g <= r || y < 134) return -1;
+    if (g - b <= 4) return -1;
+    return l < 128 ? BT_TREE : BT_GRASS;
 }
-/* a block from the picture's window at (sx, sy): the error against the texels already there (x 64 a texel), -1
-   when the window does not hold every texel the block needs */
-static long long bt_cost(int side, int Xa, int ya, int sx, int sy)
+static u16 bt_skym[PH]; /* the sky's colour per row: the row's most frequent sky texel */
+static void bt_sky_rows(void)
 {
-    long long cost = 0;
-    int n = 0;
-    for (int by = 0; by < BT_BH; by++) {
-        int y = ya + by,
-            yy = sy + by;
-        if (y < 0 || y >= PH) continue;
-        for (int bx = 0; bx < BT_BW; bx++) {
-            int X = Xa + bx,
-                x = sx + (side ? bx : BT_BW - 1 - bx);
-            u16 o;
-            if (!bt_need(X, y)) continue;
-            if (yy < 0 || !bt_m[yy][x]) return -1;
-            o = X < bt_ow ? bt_o[(size_t)y * bt_ow + X] : 0;
-            if (o) {
-                cost += bt_d2(o, pic[yy][x]);
-                n++;
+    u16 last = 0;
+    for (int y = 0; y < PH; y++) {
+        int best = 0;
+        for (int i = bt_sky0[y]; i < bt_sky0[y + 1]; i++) {
+            int n = 0;
+            for (int j = bt_sky0[y]; j < bt_sky0[y + 1]; j++) n += bt_sky[j] == bt_sky[i];
+            if (n > best) {
+                best = n;
+                last = bt_sky[i];
             }
         }
+        bt_skym[y] = last;
     }
-    return n ? cost * 64 / n : 0;
+    for (int y = PH - 2; y >= 0; y--)
+        if (!bt_skym[y]) bt_skym[y] = bt_skym[y + 1];
 }
-/* the window column of the block further in, per block row */
-static int bt_prev[PH / BT_SY + 2];
-static void bt_block(int side, int Xa, int ya)
+static void bt_lists(void)
 {
-    int need = 0,
-        nnear = 0,
-        bx0 = 0,
-        by0 = 0,
-        pick, cut[BT_BH],
-        *prev_x = &bt_prev[(ya + 2) / BT_SY];
-    long long best = -1;
-    for (int by = 0; by < BT_BH; by++)
-        for (int bx = 0; bx < BT_BW; bx++) need += bt_need(Xa + bx, ya + by);
-    if (!need) return;
-    for (int dy = 0; dy <= 160 && best < 0; dy++) /* the same rows; rows above when the picture has none */
-        for (int sx = 20; sx + BT_BW <= 300; sx++) {
-            long long c = bt_cost(side, Xa, ya, sx, ya - dy);
-            if (c >= 0 && abs(sx - *prev_x) < BT_BW) c += 4000; /* not the same texels again next to themselves */
-            if (c >= 0 && (best < 0 || c < best)) {
-                best = c;
-                by0 = ya - dy;
-            }
-        }
-    if (best < 0) return;
-    for (int sx = 20; sx + BT_BW <= 300; sx++) {
-        long long c = bt_cost(side, Xa, ya, sx, by0);
-        if (c >= 0 && abs(sx - *prev_x) < BT_BW) c += 4000;
-        nnear += c >= 0 && c <= best + best / 8 + 16;
-    }
-    pick = (int)(hash3(Xa, ya, 0x51 + side) % (u32)nnear);
-    for (int sx = 20, k = 0; sx + BT_BW <= 300; sx++) {
-        long long c = bt_cost(side, Xa, ya, sx, by0);
-        if (c >= 0 && abs(sx - *prev_x) < BT_BW) c += 4000;
-        if (c >= 0 && c <= best + best / 8 + 16 && k++ == pick) {
-            bx0 = sx;
-            break;
+    int ns = 0;
+    for (int k = 0; k < BT_NCL; k++) bt_cn[k] = 0;
+    for (int y = 0; y < PH; y++) {
+        bt_sky0[y] = ns;
+        for (int x = 0; x < PW; x++) {
+            u16 c = pic[y][x] & 0x7FFF;
+            int k;
+            if (!bt_m[y][x]) continue;
+            k = bt_class(c, y);
+            if (k == -2)
+                bt_sky[ns++] = c;
+            else if (k >= 0)
+                bt_cl[k][bt_cn[k]++] = (u32)bt_lum(c) << 16 | c;
         }
     }
-    *prev_x = bx0;
-    /* the cut through the overlap with the blocks further in: per row the first column the new block takes, the
-       path of least error (one column a row at most) */
-    {
-        static int e[BT_BH][BT_BW - BT_SX + 1], acc[BT_BH][BT_BW - BT_SX + 1];
-        int ncut = BT_BW - BT_SX + 1; /* cut positions 0..overlap */
-        for (int by = 0; by < BT_BH; by++)
-            for (int c = 0; c < ncut; c++) {
-                /* the cost of cutting before column c: the old texels kept on columns < c, the new from c: the
-               difference at c */
-                int y = ya + by,
-                    v = 0;
-                int X = Xa + (c < ncut - 1 ? c : ncut - 2);
-                u16 o = 0;
-                if (y >= 0 && y < PH && X >= 1 && X < bt_ow) o = bt_o[(size_t)y * bt_ow + X];
-                if (o && by0 + by >= 0) v = bt_d2(o, pic[by0 + by][bx0 + (side ? X - Xa : BT_BW - 1 - (X - Xa))]);
-                e[by][c] = v;
+    bt_sky0[PH] = ns;
+    bt_sky_rows();
+    for (int k = 0; k < BT_NCL; k++) qsort(bt_cl[k], (size_t)bt_cn[k], sizeof **bt_cl, samp_cmp);
+#ifdef WS_BACKDROP_MAIN
+    if (getenv("WSB_INFO"))
+        for (int k = 0; k < BT_NCL; k++) {
+            fprintf(stderr, "class %d: %d texels:", k, bt_cn[k]);
+            for (int i = 0; i <= 16; i++) {
+                u16 c = (u16)bt_cl[k][(size_t)i * (bt_cn[k] - 1) / 16];
+                fprintf(stderr, " %d,%d,%d", r5(c), g5(c), b5(c));
             }
-        for (int c = 0; c < ncut; c++) acc[0][c] = e[0][c];
-        for (int by = 1; by < BT_BH; by++)
-            for (int c = 0; c < ncut; c++) {
-                int m = acc[by - 1][c];
-                if (c > 0 && acc[by - 1][c - 1] < m) m = acc[by - 1][c - 1];
-                if (c < ncut - 1 && acc[by - 1][c + 1] < m) m = acc[by - 1][c + 1];
-                acc[by][c] = m + e[by][c];
-            }
-        {
-            int c = 0;
-            for (int k = 1; k < ncut; k++)
-                if (acc[BT_BH - 1][k] < acc[BT_BH - 1][c]) c = k;
-            for (int by = BT_BH - 1; by >= 0; by--) {
-                int m = c;
-                cut[by] = c;
-                if (!by) break;
-                if (c > 0 && acc[by - 1][c - 1] < acc[by - 1][m]) m = c - 1;
-                if (c < ncut - 1 && acc[by - 1][c + 1] < acc[by - 1][m]) m = c + 1;
-                c = m;
+            fprintf(stderr, "\n");
+        }
+#endif
+}
+/* the class's colour of shade t (0 dark .. 255 light), dithered over its neighbours by the hash */
+static u16 bt_pick(int k, int t, u32 h, int spread)
+{
+    int n = bt_cn[k],
+        j = n / spread + 1,
+        i;
+    if (!n) return bt_e(0, 0, 0);
+    i = clampi(t, 0, 255) * (n - 1) / 255 + (int)(h % (u32)(2 * j + 1)) - j;
+    return (u16)bt_cl[k][clampi(i, 0, n - 1)];
+}
+static u16 bt_sky_col(int u, int y)
+{
+    int j = (int)(hash3(u, y, 0x5C) & 3);
+    return bt_skym[clampi(y + (j == 0 ? -1 : j == 3 ? 1 : 0), 0, PH - 1)];
+}
+static int bt_fbm(int x, int y, int sx, int sy, int seed)
+{
+    return (noise(x, y, sx, sy, seed) * 8 + noise(x, y, sx / 2, sy / 2, seed + 1) * 4 +
+            noise(x, y, sx / 4, sy / 4, seed + 2) * 2 + noise(x, y, sx / 8 + 1, sy / 8 + 1, seed + 3)) / 15;
+}
+static int bt_crest(int u) { return BT_HZ - noise(u, 0, 96, 1, 0xA1) * 10 / 255 - noise(u, 0, 27, 1, 0xA2) * 3 / 255; }
+static int bt_ground(int u) { return 151 + noise(u, 0, 15, 1, 0xA3) * 2 / 255; }
+/* the clouds: two rows of puffs (round, 7 to 19 columns in radius, one to a cell of BT_PC columns) riding on a slow
+   line, the nearer row lower and in front, and the bank solid under the nearer row's line.  A puff is white on top
+   and falls to the clouds' lilac shade towards its lower half, where the next puff's white top stands before it. */
+#define BT_PC 13
+/* how far inside the clouds (x 16; 28: wholly) and, there, the shade */
+static int bt_cov(int u, int y, int *shade_o)
+{
+    int best = -100000,
+        shade = 0,
+        base = 137 - noise(u, 0, 80, 1, 0xD6) * 9 / 255,
+        wob = noise(u, y, 6, 5, 0xDA) - 128;
+    for (int layer = 0; layer < 2 && best < 24; layer++)
+        for (int i = fdiv(u, BT_PC) - 2; i <= fdiv(u, BT_PC) + 2; i++) {
+            u32 k = hash3(i, layer, 0xD1);
+            int cx = i * BT_PC + (int)(k % BT_PC),
+                line = layer ? 135 - noise(cx, 0, 70, 1, 0xD2) * 12 / 255
+                             : 129 - noise(cx, 0, 120, 1, 0xD3) * 15 / 255 - noise(cx, 0, 33, 1, 0xD4) * 10 / 255,
+                r = layer ? 6 + (int)((k >> 8) % 8) : 5 + (int)((k >> 8) % 8) + (int)((k >> 12) % 3) * 5,
+                cy = line + (int)((k >> 16) % 7) + r / 3,
+                dx = u - cx,
+                dy = (y - cy) * 5 / 4, /* (a little flat) */
+                d;
+            if (abs(dx) > r + 2 || abs(dy) > r + 2) continue;
+            d = r * 16 - isqrt_i((dx * dx + dy * dy) * 256) + wob * 3 / 16; /* (a ragged outline) */
+            if (d > best) {
+                best = d;
+                /* white on top, a soft shade from the middle down; lit from the left a little */
+                shade = 240 - clampi((y - (cy - r / 2)) * 90 / r, 0, 110) - dx * 14 / r;
             }
         }
+    if (y >= base && best < 24) { /* the bank */
+        int d = (y - base) * 16 + 8 + wob / 8;
+        if (d > best) {
+            best = d;
+            shade = 215 + (y - base) * 2;
+        }
     }
-    for (int by = 0; by < BT_BH; by++) {
-        int y = ya + by;
-        if (y < 0 || y >= PH || by0 + by < 0) continue;
-        for (int bx = 0; bx < BT_BW; bx++) {
-            int X = Xa + bx;
-            u16 *o;
-            if (X < 1 || X >= bt_ow || !bt_need(X, y)) continue;
-            o = &bt_o[(size_t)y * bt_ow + X];
-            /* the blocks already there: up to the cut, and the rows shared with the block above */
-            if (*o && (bx < cut[by] || by < BT_BH - BT_SY)) continue;
-            if (!bt_m[by0 + by][bx0 + (side ? bx : BT_BW - 1 - bx)]) continue;
-            *o = pic[by0 + by][bx0 + (side ? bx : BT_BW - 1 - bx)] | 0x8000;
+    *shade_o = shade;
+    return best;
+}
+static u16 bt_cloud(int u, int y)
+{
+    u32 h = hash3(u, y, 0xC7);
+    int shade, unused = 0,
+        best = bt_cov(u, y, &shade),
+        a;
+    u16 sky = bt_sky_col(u, y),
+        cloud;
+    if (best < 28 && best > -48) /* cloud above it: not the outline but a fold between two puffs */
+        for (int k = 2; k <= 7 && best < 28; k += k < 4 ? 2 : 3)
+            if (bt_cov(u, y - k, &unused) >= 28) {
+                shade = best > 0 ? shade - (28 - best) / 2 : unused - 30;
+                best = 28;
+            }
+    if (best <= 0) return sky;
+    /* level streaks of shade through the bank, as the views show them */
+    shade -= clampi(noise(u, y, 44, 7, 0xD7) - 112, 0, 110) * clampi(y - 108, 0, 16) / 11;
+    shade += (noise(u, y, 9, 5, 0xD9) - 128) / 7;
+    cloud = bt_pick(BT_CLOUD, clampi(shade, 0, 236), h, 60);
+    a = best * 256 / 28;
+    if (a >= 256) return cloud;
+    return quant(mix(rgb15(sky), rgb15(cloud), a));
+}
+/* the view without its bushes at column u (a picture column, or beyond), row y */
+static u16 bt_back(int u, int y)
+{
+    u32 h = hash3(u, y, 0xC7);
+    int crest = bt_crest(u),
+        ground = bt_ground(u);
+    if (y >= ground) {
+        int z = y - BT_HZ,
+            A = (u - 160) * 256 / z,
+            B = 65536 / z,
+            thick = 3 + noise(u, 0, 47, 1, 0xA4) * 10 / 255 + noise(u, 0, 7, 1, 0xA5) * 5 / 255,
+            t;
+        if (y < ground + thick) {
+            int d = (y - ground) * 255 / thick;
+            t = 215 - d * 150 / 255 + (noise(u, y, 5, 3, 0xA6) - 128) * 90 / 128;
+            return bt_pick(BT_TREE, t, h, 14);
+        }
+        t = (noise(A, B, 330, 330, 0xB1) * 4 + noise(A, B, 120, 120, 0xB2) * 3 + noise(A, B, 44, 44, 0xB3)) / 8;
+        t = 150 + (t - 128) * 7 / 4;
+        return bt_pick(BT_GRASS, t, h, 10);
+    }
+    if (y >= crest) {
+        int t = 105 + (bt_fbm(u, y, 14, 5, 0xA8) - 128) * 5 / 2 + (y - crest) * 5;
+        return bt_pick(BT_HILL, clampi(t, 16, 225), h, 30);
+    }
+    return bt_cloud(u, y);
+}
+/* the bushes on the meadow, far to near: one to a cell of the ground at most */
+#define BT_CA 640
+#define BT_CB 640
+static void bt_bushes(int side, int pad)
+{
+    int u0 = pcol(side, side ? 1 : pad) - 40,
+        u1 = pcol(side, side ? pad : 1) + 40;
+    for (int ib = 65536 / 6 / BT_CB; ib >= 1; ib--) {
+        int zmax = 65536 / (ib * BT_CB) + 2,
+            ia0 = fdiv((u0 - 160) * 256 / (zmax > 0 ? (u0 < 160 ? 5 : zmax) : 1), BT_CA) - 1,
+            ia1 = fdiv((u1 - 160) * 256 / (u1 > 160 ? 5 : zmax), BT_CA) + 1;
+        for (int ia = ia0; ia <= ia1; ia++) {
+            u32 h = hash3(ia, ib, 0xE3);
+            int A0, B0, z16, cx, cy, rho, rx16, ry16, nl;
+            if ((h & 255) < 70) continue;
+            A0 = ia * BT_CA + (int)((h >> 8) % BT_CA);
+            B0 = ib * BT_CB + (int)((h >> 18) % BT_CB);
+            z16 = 65536 * 16 / B0;
+            cy = BT_HZ + z16 / 16;
+            cx = 160 + (int)((long long)A0 * z16 / 4096);
+            if (cx < u0 || cx > u1 || cy < bt_ground(cx) + 3) continue;
+            rho = 30 + (int)(hash3(ia, ib, 0xE4) % 60);
+            rx16 = rho * z16 / 256;
+            if (rx16 < 12) rx16 = 12;
+            ry16 = rx16 * 2; /* (the rows it may reach) */
+            nl = rx16 >= 56 ? 3 + (int)(hash3(ia, ib, 0xE9) % 3) : 1;
+            for (int y = cy - ry16 / 8 - 1; y <= cy + 1; y++)
+                for (int u = cx - rx16 / 16 - 2; u <= cx + rx16 / 16 + 3; u++) {
+                    int X = side ? u - (PW - 1) : -u,
+                        best = -1 << 20,
+                        t = 0;
+                    if (X < 1 || X >= bt_ow || y < 0 || y >= PH) continue;
+                    if (y > cy) { /* its shade on the grass */
+                        if (abs(u - cx - 1) * 16 < rx16 * 3 / 4 && bt_o[(size_t)y * bt_ow + X])
+                            bt_o[(size_t)y * bt_ow + X] = bt_pick(BT_TREE, 215, hash3(u, y, 0xE8), 12) | 0x8000;
+                        continue;
+                    }
+                    for (int j = 0; j < nl; j++) { /* its lobes: a clump, wider than tall */
+                        u32 q = hash3(h, j, 0xEA);
+                        int lr = nl == 1 ? rx16 : rx16 * (9 + (int)(q % 5)) / 20,
+                            lx = nl == 1 ? 0 : (j * 2 - (nl - 1)) * (rx16 - lr) / (nl - 1) + (int)((q >> 4) % 17) - 8,
+                            lh = lr * (12 + (int)((q >> 10) % 5)) / 16,
+                            nx = ((u - cx) * 16 - lx) * 256 / lr,
+                            ny = ((y - cy) * 16 + lh) * 256 / lh,
+                            e = nx * nx + ny * ny;
+                        if (abs(nx) > 300 || abs(ny) > 300) continue;
+                        if (lr >= 40) e = e * (190 + noise(u, y, 3, 3, 0xE6 + j) * 120 / 255) / 256;
+                        if (e > 65536 || 65536 - e + (int)(q & 4095) < best) continue;
+                        best = 65536 - e + (int)(q & 4095);
+                        t = 150 - ny * 70 / 256 - nx * 35 / 256 + (noise(u, y, 2, 2, 0xE7) - 128) * 60 / 128;
+                        if (y == cy) t -= 50;
+                    }
+                    if (best == -1 << 20) continue;
+                    bt_o[(size_t)y * bt_ow + X] = bt_pick(BT_TREE, t, hash3(u, y, 0xE8), 16) | 0x8000;
+                }
         }
     }
 }
 
-/* both strips: the stone's texture and the sky quilted, then per texel the floor, the lit face, the shaded face under
+/* both strips: the stone's texture quilted and the view drawn, then per texel the floor, the lit face, the shaded face under
    it or the sky beyond the far edge */
 static void gen_bt(int pad)
 {
     if (!ws_need_gen_bt()) return;
     pal_make();
     bt_mask();
-    bt_ow = pad + BT_BW + 2;
+    bt_ow = pad + 16;
     bt_o = malloc((size_t)bt_ow * PH * sizeof *bt_o);
     bt_t = malloc((size_t)bt_ow * PH * sizeof *bt_t);
-    if (!bt_o || !bt_t) {
+    bt_sky = malloc((size_t)PW * PH * sizeof *bt_sky);
+    bt_cl[0] = malloc((size_t)BT_NCL * PW * PH * sizeof **bt_cl);
+    if (!bt_o || !bt_t || !bt_sky || !bt_cl[0]) {
         free(bt_o);
         free(bt_t);
-        bt_o = bt_t = 0;
+        free(bt_sky);
+        free(bt_cl[0]);
+        bt_o = bt_t = bt_sky = 0;
+        bt_cl[0] = 0;
         return;
     }
+    for (int k = 1; k < BT_NCL; k++) bt_cl[k] = bt_cl[0] + (size_t)k * PW * PH;
+    bt_lists();
     bt_face(0);
     bt_face(1);
     bt_stone();
@@ -694,11 +823,12 @@ static void gen_bt(int pad)
         memset(bt_o, 0, (size_t)bt_ow * PH * sizeof *bt_o);
         memset(bt_t, 0, (size_t)bt_ow * PH * sizeof *bt_t);
         if (bt_ncand) memset(bt_use, 0, (size_t)bt_ncand);
-        for (int i = 0; i < PH / BT_SY + 2; i++) bt_prev[i] = -1000;
         for (int Xa = 1 - (BT_TW - BT_TS); Xa <= pad; Xa += BT_TS)
             for (int ya = -(BT_TW - BT_TS); ya < PH; ya += BT_TS) bt_tex_block(side, Xa, ya);
-        for (int Xa = -3; Xa <= pad; Xa += BT_SX)
-            for (int ya = -2; ya < PH; ya += BT_SY) bt_block(side, Xa, ya);
+        for (int y = 0; y < PH; y++)
+            for (int X = 1; X <= pad; X++)
+                if (bt_need(X, y)) bt_o[(size_t)y * bt_ow + X] = bt_back(pcol(side, X), y) | 0x8000;
+        bt_bushes(side, pad);
         for (int y = 0; y < PH; y++)
             for (int X = 1; X <= pad; X++) {
                 u16 c;
@@ -722,6 +852,10 @@ static void gen_bt(int pad)
     }
     free(bt_o);
     free(bt_t);
+    free(bt_sky);
+    free(bt_cl[0]);
+    bt_sky = 0;
+    bt_cl[0] = 0;
     free(bt_cand);
     free(bt_cc);
     free(bt_use);
