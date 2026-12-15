@@ -400,7 +400,7 @@ static Rgb kt_under_l(int X, int y)
 
 /* a strip texel X columns out of the edge: above the rafter the log or the roof, then the rafter, under it the
    wall side (kt_under_r / kt_under_l) */
-static Rgb kt_base(int side, int X, int y)
+static Rgb kt_texel(int side, int X, int y)
 {
     const KtSide *s = &KT_S[side];
     int raft6 = 6 * y - 7 * X,
@@ -422,90 +422,6 @@ static Rgb kt_base(int side, int X, int y)
     tex = side ? kt_under_r(X, y) : kt_under_l(X, y);
     if (!cov) return tex;
     return mix(tex, kt_fib(side, X, y - 1, 6, 7, 9), cov * 256 / 6);
-}
-
-/* --- beyond 16:9 (the user's call at 32:9: one rafter and a plain roof all the way out did not read as a room).
-   The roof plane comes towards the camera, so the strips show more of the attic's frame on it, each piece the
-   picture's own:
-   - the next truss: the rafter again, KT_S2 / 4 times as far from the vanishing point of the room's depth (the logs
-     of both top corners meet at column 152, row 84) and as many times as large, its texels the first rafter's read
-     between texels (kt_at);
-   - a purlin: the corner log again on a further ray from that point (KT_PM rows per column: two log spacings down
-     the rafter; the one between would come out from behind the rafter inside the 16:9 strip, as a stub at its
-     edge), as thick as its distance from the point makes it (the log is KT_LH rows of the edge column, lit top to
-     dark underside), its texels the picture's log, the column of its 16 clean ones drifting along it (run there
-     and back they showed mirrored figures), a shadow under it;
-   - the light falls off outwards from column 53 on (the 16:9 strip keeps its tones). */
-#define KT_VY 84
-#define KT_S2 8 /* the next truss: 8 / 4 */
-static const short KT_VX[2] = { 152, 167 };   /* the vanishing point: columns in from each edge */
-static const short KT_LH[2] = { 30, 23 };     /* the log's rows at the edge column */
-static const short KT_LS[2] = { 105, 111 };   /* its slope: rows per column inwards, x 256 */
-#define KT_PN 1
-static const short KT_PM[KT_PN] = { 407 };    /* the purlins' rays: rows per column outwards, x 1024 */
-/* the strip's (X >= 1) or the picture's texel at (X, y), 1/16 units, between texels */
-static Rgb kt_pt(int side, int X, int y) { return X >= 1 ? kt_base(side, X, y) : kt_px(side, -X, y); }
-static Rgb kt_at(int side, int X16, int y16)
-{
-    int X = fdiv(X16, 16),
-        y = fdiv(y16, 16),
-        fx = (X16 - X * 16) * 16,
-        fy = (y16 - y * 16) * 16;
-    return mix(mix(kt_pt(side, X, y), kt_pt(side, X + 1, y), fx), mix(kt_pt(side, X, y + 1), kt_pt(side, X + 1, y + 1), fx),
-               fy);
-}
-static Rgb kt_texel(int side, int X, int y)
-{
-    const KtSide *s = &KT_S[side];
-    Rgb c = kt_base(side, X, y);
-    int D = X + KT_VX[side],
-        fall = 256 - clampi((X - 53) * 120 / 214, 0, 120);
-    /* (the first rafter and what is under it, and the 16:9 strip's 53 columns: as before, as the user approved them;
-       the purlin comes out from behind the rafter past them) */
-    if (X <= 53 || 6 * y - 7 * X >= s->top6) return c;
-    c = scale(c, fall);
-    for (int n = 0; n < KT_PN; n++) { /* the purlins */
-        int low16 = KT_VY * 16 + KT_PM[n] * D / 64,           /* the ray: the log's lower edge */
-            thick16 = KT_LH[side] * 16 * D / KT_VX[side],
-            up16 = low16 - y * 16;
-        if (up16 >= 0 && up16 < thick16) {
-            /* along the log at the scale it has across: columns of the picture per column here = VX / D, summed
-               (VX ln(D / VX), as the rational X (6 VX + X) / (6 VX + 4 X)) */
-            int q = X * (6 * KT_VX[side] + X) / (6 * KT_VX[side] + 4 * X),
-                i16 = noise(q, n, 36, 1, 77 + side) * 15 / 16, /* which of the log's 16 clean columns: drifting */
-                span16 = KT_LH[side] * 16 - 16,
-                row16 = (i16 >> 4) * KT_LS[side] / 16 + span16 - up16 * span16 / thick16,
-                i = i16 >> 4,
-                r = row16 >> 4,
-                fx = (i16 & 15) * 16,
-                fy = (row16 & 15) * 16,
-                grain = (int)(hash3(X, y, 0x4b + n) % 9) - 4;
-            Rgb t = mix(mix(kt_px(side, i, r), kt_px(side, i + 1, r), fx),
-                        mix(kt_px(side, i, r + 1), kt_px(side, i + 1, r + 1), fx), fy);
-            Rgb roof = c;
-            t.r = clampi(t.r + grain, 0, 255);
-            t.g = clampi(t.g + grain, 0, 255);
-            t.b = clampi(t.b + grain, 0, 255);
-            c = scale(t, fall);
-            /* (its edges: a pixel of cover each, the lower one on its own shadow) */
-            if (up16 < 16) c = mix(scale(roof, 160), c, up16 * 16);
-            if (thick16 - up16 < 16) c = mix(roof, c, (thick16 - up16) * 16);
-        } else if (up16 < 0 && up16 > -thick16 / 2) /* its shadow on the roof */
-            c = scale(c, 160 + (-up16) * 96 / (thick16 / 2));
-    }
-    { /* the next truss's rafter */
-        int Xs16 = D * 64 / KT_S2 - KT_VX[side] * 16,
-            ys16 = KT_VY * 16 + (y - KT_VY) * 64 / KT_S2,
-            r16 = 6 * ys16 - 7 * Xs16, /* the rafter's line index, x 16 */
-            in = clampi((r16 - s->top6 * 16 + 24) * 256 / 48, 0, 256),
-            out = clampi((s->lo6 * 16 + 24 - r16) * 256 / 48, 0, 256);
-        if (in && out) {
-            int a = in < out ? in : out;
-            c = mix(c, scale(kt_at(side, Xs16, ys16), 256 - (256 - fall) * 2 / 3), a);
-        } else if (in && r16 < s->lo6 * 16 + 30 * 16) /* its dark underside and shade */
-            c = scale(c, 112 + (r16 - s->lo6 * 16) * 144 / (30 * 16));
-    }
-    return c;
 }
 
 static void gen_kt(int pad)

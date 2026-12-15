@@ -4461,6 +4461,12 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
     seen; the right wheel's strip is still built from the left wheel's texels and the spokes' width is assumed;
     the left rim's strip is the picture's rim 30 degrees on, a darker and more mottled stretch than the one at
     the join (its tone is eased over 12 degrees, its mottle is not).
+    2026-12-15 (32:9 review): the right wheel gets its next tooth and spoke a period (44 degrees) on; the left
+    wheel's new teeth are a geometric tooth (`gr_ltooth`) whose lit face is the picture's tooth turned k periods and
+    whose side face is that outline moved by a fixed depth offset (`GR_TDX`, `GR_TDY`); the rim's shadow on the top of
+    the left wheel's spokes is a band by radius (138.5 to 152.5, over the rim's inner edge, `gr_lspokes`) in the
+    picture's tone.  Not fixed: the game's right wheel quad lies 3 columns left of the picture's wheel and ends 4
+    columns before the edge, so the picture's last 4 columns show a doubled dark sliver on the cut tooth.
   - 2026-12-15, the user's calls on the 32:9 strips of these rooms (`WS_GEN_VERSION` 2; all approved the same day):
     AREA16 s4 (Clock Tower entrance): seven more trees per side of different shapes (pointed and domed crowns) and
     heights instead of sky (`TwTree` table, `tw_halfw`, `tw_owner` front to back).  AREA16 s5 (the bell room): the
