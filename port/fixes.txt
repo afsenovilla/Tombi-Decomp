@@ -1476,3 +1476,10 @@ src/o0ptsub0/buttonConfigDrawText.c |     switch (sel) { |     port_ctl_sel = se
 src/o0ptsub0/buttonConfigDrawText.c | optionsDrawLabelPal2(0x54, 0x84, | optionsDrawLabelPal2(0x54 - port_ctl_grow(), 0x84,
 src/o0ptsub0/buttonConfigDrawText.c | titleDrawSprite(d++, tp, 0); | { if (!port_ctl_plate(d, tp)) titleDrawSprite(d, tp, 0); d++; }
 @version all
+#
+# The points balloon (the yellow star behind "500" etc., drawn by this function only): its texture is 40 texels wide
+# but the star's art is drawn left of the middle (texels 0..34, centre 17.5, not 20), so in the original game the
+# number sits ~2 px right of the star's centre. Move the star right by 1/16 (2.5/40) of its quad's width (the grow animation
+# included) so the star is centred on the digits.
+src/drawObjectMultiPartSprite3D.c |     p->x0 = x + LOAD_BUFFER[WC6(o)].e[6].x0 / 100; |     p->x0 = x + LOAD_BUFFER[WC6(o)].e[6].x0 / 100 + ((LOAD_BUFFER[WC6(o)].e[6].x1 - LOAD_BUFFER[WC6(o)].e[6].x0) / 16 + 50) / 100;
+src/drawObjectMultiPartSprite3D.c |     p->x1 = x + LOAD_BUFFER[WC6(o)].e[6].x1 / 100; |     p->x1 = x + LOAD_BUFFER[WC6(o)].e[6].x1 / 100 + ((LOAD_BUFFER[WC6(o)].e[6].x1 - LOAD_BUFFER[WC6(o)].e[6].x0) / 16 + 50) / 100;

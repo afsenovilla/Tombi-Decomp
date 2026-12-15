@@ -4585,7 +4585,7 @@ static int hl_band(int j)
    mirrored) */
 static int hl_k(int s, int c) { return (s ? PW - 1 - c : c) + HL_KMIN; }
 static int hl_c(int s, int k) { return s ? PW - 1 - (k - HL_KMIN) : k - HL_KMIN; }
-static int hl_mode;                     /* the read: 2 = bilinear with the fractions sharpened (x2 about the middle) */
+static int hl_mode;                     /* the read: 0 bilinear, 2 the strips' (up_sharp) */
 /* bilinear: the picture (screen) at (x, y) (1/256), 0 when a tap is out or on a vase */
 static int hl_bil(long long x, long long y, Rgb *o)
 {
@@ -4600,9 +4600,21 @@ static int hl_bil(long long x, long long y, Rgb *o)
     for (int i = 0; HL_VASE[i].x1; i++)
         if (x1 >= HL_VASE[i].x0 && x0 < HL_VASE[i].x1 && y1 >= HL_VASE[i].y0 && y0 < HL_VASE[i].y1) return 0;
     if (hl_mode == 1) fx = fx >= 128 ? 256 : 0;
-    if (hl_mode == 2) {
-        fx = clampi((fx - 64) * 2, 0, 256);
-        fy = clampi((fy - 64) * 2, 0, 256);
+    if (hl_mode == 2) {                                   /* the strips' read: up_sharp over the 4 x 4 around */
+        Rgb t[4][4];
+        for (int j = 0; j < 4; j++)
+            for (int i = 0; i < 4; i++) {
+                int xx = clampi(x0 - 1 + i, 0, PW - 1),
+                    yy = clampi(y0 - 1 + j, 0, PH - 1);
+                for (int k = 0; HL_VASE[k].x1; k++)         /* (not a vase's texel: the middle one next to it) */
+                    if (xx >= HL_VASE[k].x0 && xx < HL_VASE[k].x1 && yy >= HL_VASE[k].y0 && yy < HL_VASE[k].y1) {
+                        xx = clampi(xx, x0, x1);
+                        yy = clampi(yy, y0, y1);
+                    }
+                t[j][i] = rgb15(hl_p0[yy][xx]);
+            }
+        *o = up_sharp(t, fx, fy);
+        return 1;
     }
     if (hl_mode == 3) fx = clampi((fx - 64) * 2, 0, 256);
     a = mix(rgb15(hl_p0[y0][x0]), rgb15(hl_p0[y0][x1]), fx);
@@ -4610,12 +4622,82 @@ static int hl_bil(long long x, long long y, Rgb *o)
     *o = mix(a, b, fy);
     return 1;
 }
+/* Far out the strips show a wall texel over 3 to 5 columns and rows, and the picture's texel-wide irregularities
+   (a slat's edge a texel off from row to row, single light texels) would be drawn that large.  So the strips' read
+   blends, with the magnification (hl_wdn: none under 1.25, all from 2.25), to the rectified picture cleaned (hl_dn):
+   each texel the median (by luminance; one of the five texels) along the direction the picture varies less in around
+   it (5 x 5), so a line of the wall (a rim, a rail's edge, a slat's side: rows or columns here) stays and is made
+   straight and what is not a line goes.  gen_hl adds a grain of the strip's own texel size there. */
+#define HL_DNT 9
+static u16 (*hl_dn)[PW];
+static int hl_wdn;
+static int hl_rl(int j, int c) { return lum(rgb15(pic[clampi(j, 0, PH - 1)][clampi(c, 0, PW - 1)])); }
+static void hl_denoise(void)
+{
+    for (int j = 0; j < PH; j++)
+        for (int c = 0; c < PW; c++) {
+            int gv = 0,
+                gh = 0,
+                ok = hl_gsrc[j][c] >= 0,
+                l[5], id[5], vert;
+            hl_dn[j][c] = pic[j][c];
+            for (int d = -2; d <= 2 && ok; d++)
+                if (j + d < 0 || j + d >= PH || c + d < 0 || c + d >= PW || hl_gsrc[j + d][c] < 0 || hl_gsrc[j][c + d] < 0)
+                    ok = 0;
+            if (!ok) continue;
+            for (int dj = -2; dj <= 2; dj++)
+                for (int dc = -2; dc <= 2; dc++) {
+                    if (dj < 2) gv += abs(hl_rl(j + dj + 1, c + dc) - hl_rl(j + dj, c + dc));
+                    if (dc < 2) gh += abs(hl_rl(j + dj, c + dc + 1) - hl_rl(j + dj, c + dc));
+                }
+            /* (strong and in no direction: a screw's head, a corner: as it is) */
+            if ((gv < gh ? gv : gh) * 3 >= (gv > gh ? gv : gh) * 2 && gv + gh > 40 * HL_DNT) continue;
+            vert = gv < gh;
+            for (int d = 0; d < 5; d++) {
+                l[d] = vert ? hl_rl(j + d - 2, c) : hl_rl(j, c + d - 2);
+                id[d] = d;
+            }
+            for (int a = 1; a < 5; a++)                   /* (sorted by luminance, then by place: a total order) */
+                for (int b = a; b > 0 && l[id[b]] < l[id[b - 1]]; b--) {
+                    int t = id[b];
+                    id[b] = id[b - 1];
+                    id[b - 1] = t;
+                }
+            hl_dn[j][c] = vert ? pic[j + id[2] - 2][c] : pic[j][c + id[2] - 2];
+        }
+}
+static int hl_dn_at(int s, long long k, long long j, Rgb *o)
+{
+    long long c256 = s ? (long long)(PW - 1) * 256 - (k - HL_KMIN * 256) : k - HL_KMIN * 256;
+    int c0 = (int)(c256 >> 8),
+        j0 = (int)(j >> 8);
+    Rgb t[4][4];
+    if (c256 < 0 || j < 0 || c0 + 1 >= PW || j0 + 1 >= PH) return 0;
+    for (int b = 0; b < 2; b++)
+        for (int a = 0; a < 2; a++)
+            if (hl_gsrc[j0 + b][c0 + a] < 0) return 0;
+    for (int b = 0; b < 4; b++)
+        for (int a = 0; a < 4; a++) {
+            int cc = clampi(c0 - 1 + a, 0, PW - 1),
+                jj = clampi(j0 - 1 + b, 0, PH - 1);
+            if (hl_gsrc[jj][cc] < 0) {
+                cc = clampi(cc, c0, c0 + 1);
+                jj = clampi(jj, j0, j0 + 1);
+            }
+            t[b][a] = rgb15(hl_dn[jj][cc]);
+        }
+    *o = up_sharp(t, (int)(c256 & 255), (int)(j & 255));
+    return 1;
+}
 /* the picture at side s's rectified (k, j) (rectified column and row, 1/256) */
 static int hl_at(int s, long long k, long long j, Rgb *o)
 {
     long long x, y;
+    Rgb d;
     hl_pt(s, k * 256 / HL_KS, j, &x, &y);
-    return hl_bil(s ? 319 * 256 - x : x, y, o);
+    if (!hl_bil(s ? 319 * 256 - x : x, y, o)) return 0;
+    if (hl_mode == 2 && hl_wdn > 0 && hl_dn_at(s, k, j, &d)) *o = mix(*o, d, hl_wdn);
+    return 1;
 }
 static void hl_rectify(int s)
 {
@@ -5254,11 +5336,19 @@ static void gen_hl(int pad)
 #ifdef WS_BACKDROP_MAIN
         if (getenv("WSB_HLMODE")) hl_mode = atoi(getenv("WSB_HLMODE"));
 #endif
+        hl_wdn = 0;
+        hl_denoise();
         hl_light(side);
         for (int X = 1; X <= pad; X++)
             for (int y = 0; y < PH; y++) {
                 Rgb o = { 0, 0, 0 };
+                long long k1, j1;
+                int mag;
+                hl_kj(side, (long long)-(X + 1) * 256, (long long)y * 256, &k1, &j1);
                 hl_kj(side, (long long)-X * 256, (long long)y * 256, &kg, &jq);
+                /* strip columns a rectified column (x 256) */
+                mag = (int)(65536 * 256 / ((kg - k1 > 16 ? kg - k1 : 16) * HL_KS));
+                hl_wdn = clampi(mag - 320, 0, 256);
                 if (jq >= HL_PA0 * 256 && jq < HL_PA1 * 256) {   /* the panels: the unit, repeated */
                     if (!hl_unit(side, kg, jq, &o)) o = rgb15(hl_p0[y][side ? PW - 1 : 0]);
                 } else if (!hl_src(side, kg, jq, &o)) {
@@ -5269,9 +5359,16 @@ static void gen_hl(int pad)
                                 kg * HL_KS / 65536, jq >> 8);
 #endif
                 }
+                if (hl_wdn) {                              /* the grain */
+                    int g = ((int)(hash3(X, y, 0x61 + side) % 9) - 4) * hl_wdn / 256;
+                    o.r = clampi(o.r + g, 0, 255);
+                    o.g = clampi(o.g + g, 0, 255);
+                    o.b = clampi(o.b + g, 0, 255);
+                }
                 strip[(size_t)y * 2 * pad + (side ? pad + (X - 1) : pad - X)] = quant(o);
             }
         hl_mode = 0;
+        hl_wdn = 0;
     }
     memcpy(pic, hl_raw, (sizeof *pic * (PH)));
     free(vb_srcmap);

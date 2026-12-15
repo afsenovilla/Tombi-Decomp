@@ -753,22 +753,36 @@ static int tw_outline(int X) { return tw_ol[clampi(X, 0, TW_OLW - 1)] / 2; }
    232).  Both front trees' crowns hang to the grey band (row 641); their trunks show as a dark core 7-10 columns wide
    between the leaves (rows ~576-640: left x 29-38, right x 276-291) and a dark brown foot on the grey band (rows
    641-648: left x 16-52, right x 258-302). */
-typedef struct { short c, tip, W, dm, bot, src, hf; } TwTree;
-#define TW_NT 3
+typedef struct { short c, tip, W, dm, bot, src, hf, dome; } TwTree;   /* dome: a round top, not a point */
+#define TW_NT 10
+#define TW_NT0 3                                         /* the first three stand in front of the rest */
+/* Trees 3..: the line of trees that goes on to the frame's end at 21:9 and 32:9 (the user, 2026-12-15: trees of
+   different shapes and heights there instead of open sky and cloud), behind the first three and each in front of the
+   one before it: tall narrow ones, broad low ones and middling ones in turn, so the tips make an uneven line with
+   sky between them. */
 static const TwTree TW_T[2][TW_NT] = {
     {   { 8, 428, 34, 140, 641, 284, 9 },                /* the back tree, completed */
         { 60, 482, 34, 112, 641, 33, 12 },               /* one more tree, shorter (a V of sky between the tips) */
-        { -37, 484, 38, 100, 641, -1, 0 } },             /* the picture's front tree (its outer half) */
+        { -37, 484, 38, 100, 641, -1, 0 },               /* the picture's front tree (its outer half) */
+        { 104, 474, 50, 104, 641, 284, 14, 1 }, { 300, 436, 40, 150, 641, 33, 12, 0 }, { 146, 524, 40, 76, 641, 33, 16, 1 },
+        { 262, 500, 52, 90, 641, 284, 18, 1 }, { 182, 408, 28, 176, 641, 284, 9, 0 }, { 224, 458, 44, 112, 641, 33, 20, 0 },
+        { 338, 478, 50, 104, 641, 284, 12, 1 } },
     {   { 0, 412, 26, 170, 641, -1, 0 },                 /* the tall tree, completed (its trunk behind the front one) */
         { 42, 466, 33, 122, 641, 33, 22 },               /* one more tree, broader, a longer point */
-        { -35, 484, 58, 100, 641, -1, 0 } } };           /* the picture's front tree */
+        { -35, 484, 58, 100, 641, -1, 0 },               /* the picture's front tree */
+        { 88, 506, 46, 90, 641, 33, 16, 1 }, { 286, 420, 30, 168, 641, 284, 10, 0 }, { 128, 430, 32, 156, 641, 284, 10, 0 },
+        { 248, 514, 50, 82, 641, 33, 18, 1 }, { 168, 480, 56, 100, 641, 33, 20, 1 }, { 210, 446, 36, 136, 641, 284, 12, 0 },
+        { 330, 488, 50, 96, 641, 33, 14, 1 } } };
 static int tw_halfw(int side, int i, int y, int fl)      /* the crown's half-width on row y (fl 1: the outer flank) */
 {
     const TwTree *t = &TW_T[side][i];
     int d = y - t->tip,
         w;
     if (d < 0 || y >= t->bot) return -1;
-    if (d <= t->dm) w = t->W * (2 * d * t->dm - d * d) / (t->dm * t->dm);
+    if (d <= t->dm) {
+        w = t->W * (2 * d * t->dm - d * d) / (t->dm * t->dm);
+        if (t->dome) w = (w + t->W * isqrt_i(4096 * (2 * d * t->dm - d * d) / (t->dm * t->dm)) / 64) / 2;
+    }
     else {
         int L = t->bot - t->tip - t->dm,
             e = d - t->dm;
@@ -785,10 +799,13 @@ static int tw_halfw(int side, int i, int y, int fl)      /* the crown's half-wid
         }
     return w < 0 ? 0 : w;
 }
+/* crown a stands in front of crown b */
+static int tw_front(int a, int b) { return a < 0 || a == b ? 0 : a < TW_NT0 ? b >= TW_NT0 || a > b : b >= TW_NT0 && a > b; }
 static int tw_owner(int side, int X, int y)               /* the front-most crown at (X, y), -1: none */
 {
-    for (int i = TW_NT - 1; i >= 0; i--) {
-        int dx = X - TW_T[side][i].c,
+    for (int r = 0; r < TW_NT; r++) {
+        int i = r < TW_NT0 ? TW_NT0 - 1 - r : TW_NT + TW_NT0 - 1 - r,   /* front to back: 2, 1, 0, then the last one .. 3 */
+            dx = X - TW_T[side][i].c,
             w = tw_halfw(side, i, y, dx > 0);
         if (w >= 0 && (dx < 0 ? -dx : dx) <= w) return i;
     }
@@ -1411,7 +1428,7 @@ static void tw_trunk(int side, int i)
             k = tw_rgb[y][sx];
             if (foot ? !tw_bark(k) : !((tw_bark(k) && lum(k) < 110) || lum(k) < 40)) continue;
             if (!foot && y < 590 && (int)(hash3(side * 8 + i, dx, y) % 10u) >= y - 580) continue;
-            if (!foot && tw_owner(side, X, y) > i) continue;
+            if (!foot && tw_front(tw_owner(side, X, y), i)) continue;
             q = (size_t)y * tw_cw + X - 1;
             tw_cv[q] = k;
             tw_have[q] = 1;
