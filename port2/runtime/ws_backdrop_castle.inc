@@ -545,11 +545,18 @@ static void ic_gen(u16 *ext, int pad)
                 int n = noise(j + side * 700, y, 56, 22, 3) + noise(j + side * 700, y, 19, 9, 4) / 3 - 42;
                 int band = 70 - abs(y - 300),
                     amount,
-                    *p = canvas[(size_t)y * pad + j];
+                    *p = canvas[(size_t)y * pad + j],
+                    /* the picture's clouds are not flat white: bluish blotches a few texels wide and a grainy rim.
+                     * Every cloud of the strips has them (the user, 2026-12-15: all the sky's clouds in one style) */
+                    mot = clampi(250 + (noise(j + side * 97, y, 5, 4, 41) - 128) * 64 / 128 +
+                                     (noise(j + side * 97, y, 2, 2, 43) - 128) * 20 / 128,
+                                 176, 256);
                 if (band < 0) band = 0;
                 /* (the picture's clouds are opaque, with a short rim: a steep curve, not wisps; by the edge they
                  * recede instead of fading) */
-                amount = clampi(((n - 168 + band) * 3 - 62 - (j < 40 ? (40 - j) * 6 : 0)) * 5, 0, 226);
+                amount = clampi(((n - 168 + band) * 3 - 62 - (j < 40 ? (40 - j) * 6 : 0)) * 5, 0, 236);
+                if (amount > 20 && amount < 200) amount = clampi(amount + (int)(hash3(j + side * 97, y, 45) % 49) - 24, 0, 236);
+                amount = amount * mot / 256;
                 for (int q = 0; q < np && j < 80; q++) { /* the cloud the edge cuts: as defined as the picture's */
                     int dy = y * 16 + 8 - pf[q][0],
                         dj = j * 16 + 8,
@@ -568,6 +575,8 @@ static void ic_gen(u16 *ext, int pad)
                     a = clampi(d * 256 / 40 + 128, 0, 256); /* (opaque, a rim of 2-3 texels, as the picture's) */
                     /* (the picture's cloud is mottled and greyer than white where the edge cuts it: the puff takes
                      * the edge rows' own amount and its blotches, clearing to white over 28 columns) */
+                    if (a > 20 && a < 200) a = clampi(a + (int)(hash3(j + side * 97, y, 45) % 49) - 24, 0, 256);
+                    a = a * mot / 256;
                     if (j < 28 && a > 96) {
                         int y0 = y > 2 ? y - 2 : 0, y1 = y < IC_H - 3 ? y + 2 : IC_H - 1,
                             es = (edge0[y0] + edge0[y0 + 1] + 2 * edge0[y] + edge0[y1 - 1] + edge0[y1]) / 6,
@@ -646,12 +655,12 @@ static void ic_gen(u16 *ext, int pad)
                         int jj = j * 256 + 64 + 128 * (sb & 1),
                             yy = y * 256 + 64 + 128 * (sb >> 1),
                             c = 357 * 256 + 128 + jj * 166 / 256,
-                            half = 5 * 256,
+                            half = 5 * 256 + jj * 36 / 256,      /* (wider towards the viewer: the user's ask) */
                             t = (yy - c) * 256 / half,           /* -256..256 across the shadow */
                             u, v, k, xs, ys, in;
                         if (t < -256 || t > 256) continue;
                         u = (jj * 179 / 256 + 5 * 256) >> 8;     /* the chain's column out from the edge */
-                        v = t * 23 / 256;
+                        v = t * 23 / 256;                            /* (the links grow with it) */
                         k = (u + 17) / 17;
                         xs = -1 - u + 17 * k;
                         ys = 298 + 2 * u + 2 + v - 34 * k;
