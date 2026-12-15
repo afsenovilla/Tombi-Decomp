@@ -4143,6 +4143,17 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
     specks); the sky is the edge column's most frequent sky colour (the row mean was a level darker: a line at the join),
     the cloud an edge cuts is closed as a lobed puff as defined as the picture's (the 9-row blur gave smears and a cut),
     and the first 24 sky columns take the difference left at the edge, fading out.
+    Later passes the same day, closed by the user ("lo damos por terminado"; `WS_GEN_VERSION` 20): the chains hang
+    (a sag growing with the square of the way out, then straight: the big left one 2 rows a column -> 1, the thin one
+    1 -> 0.45) and are cut out cleanly (`ic_grey`, `ic_chain_clean`: neutral steel only, 6 of 9 neighbours, no bright
+    rim; the mask is 2 columns wider than a link period so period ends keep their neighbours); the big left chain's
+    shadow is the chain's own silhouette laid on the line measured on the picture's shadow (rows 353-362 at the edge,
+    0.65 rows a column, 0.5-0.7 of the lit grass), growing wider towards the viewer as the user asked, and the ribs'
+    grass shadow stays off the lit grass of the first columns; the puff that closes the cumulus cut by each edge starts
+    from the edge rows' own amount and blotches and clears to white over 28 columns.  The clouds: the picture's sky is
+    clear but for that one cumulus (`PORT_WS_BACKDROP_DUMP` writes this room's 320 x 384 picture); opaque shapes,
+    mottled ones, lobed cumuli ("Super Mario"), billowed rims and a clear sky were all tried and the user chose the
+    release's soft clouds: do not restyle them.
   - AREA11 s1, the Lumberjack Factory, done 2026-11-17, approved by the user and on by default (`gen_lf`, `runtime/ws_backdrop_factory.inc`; its
     header has the measures): sky from the picture's plain gradient; trees as ragged crowns lit from the upper left, their
     texels 8 x 8 windows of the picture's clean foliage chosen by overlap and tone, lit through the foliage's own colour

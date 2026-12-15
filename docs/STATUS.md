@@ -40,7 +40,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Iron Castle entrance (17:1) at wide ratios: copper ribs beside the castle instead of the plain dome (the user
   approved them, 2026-12-15).**  `ic_ribs` in `ws_backdrop_castle.inc`, `WS_GEN_VERSION` 10; docs/PORT.md.  Checked
   headless on PAL, i386 = arm64 code on the PC at the four ratios (4:3 unchanged, 16:9 changes).  Not run: USA, GL, a
-  device.  The user wants the flat field left as it is (a sketch with far mountains was rejected).
+  device.  The user wants the flat field left as it is (a sketch with far mountains was rejected).  Same day, closed
+  by the user: chains with sag and a clean cut-out, the left chain's shadow on the picture's line, the castle's cloud
+  closed at both joins, and the release's soft clouds kept after five other styles were rejected (`WS_GEN_VERSION` 20;
+  docs/PORT.md).  Same checks, same builds not run.
 - **Witch's Hut (18:2) at 16:9 / 21:9 / 32:9: the hut goes on behind the rafters (the user approved the drawing,
   2026-12-15).**  Shelves with the picture's own things, baskets, a clay chimney with a ledge on the right
   (`ws_backdrop_kitchen_tab.inc`: picture coordinates and tones, no pixels; `kt_fix` redraws 399 texels of the
