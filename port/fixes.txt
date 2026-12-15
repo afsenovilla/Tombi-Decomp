@@ -489,6 +489,17 @@ src/x010/updateParallaxBackdropSprite.c | if (o->a.p.whole - 0x40 < 0x141 && o->
 # and AREA00's far sky / sea strip (two 232-column sprites from world x 1400, scrolled at 1/8) starts at the room's left
 # end: its two first sprites repeat to the left (period 464) over the wide frame's left strip
 src/updateA00FarBackdropWest.c | *(unsigned char *)&o->visible = 1; | *(unsigned char *)&o->visible = 1; if (port_ws_cull && x < 3300) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, -464); }
+# and its east half (updateA00FarBackdropEast, camera x >= 0x719: the sky / sea strip of the room's right part, sprites
+# on a 512-column cycle, (t & 0xfff) >> 3, the ones at 384 and past it skipped): ended short of the wide frame's right
+# edge (the user, 2026-12-15, the bird's nest at the right end of the Forest of All Beginnings); every sprite of the
+# cycle is kept and repeats one period left and right
+src/updateA00FarBackdropEast.c | if ((short)v >= 0x180) | if (port_ws_cull && !o->b0c) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, 512); } else if ((short)v >= 0x180)
+# and its clouds (b0c 1: three 190-column sprites 1520 world units apart, at 1/8, no wrap: 570 columns of cloud bank that
+# end inside the wide frame): repeat one bank left and right (the sprites are the same picture, so the bank tiles)
+src/updateA00FarBackdropEast.c | o->a.p.whole = v; | o->a.p.whole = v; if (port_ws_cull && o->b0c) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, 570); }
+# (the USA build's copy of it)
+src/func_80121A74_scus94236.c | if ((short)v >= 0x180) | if (port_ws_cull && !o->b0c) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, 512); } else if ((short)v >= 0x180)
+src/func_80121A74_scus94236.c | o->a.p.whole = v; | o->a.p.whole = v; if (port_ws_cull && o->b0c) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, 570); }
 # and the Haunted Mansion's exterior backdrop (AREA04 s0-s3, updateStormBackdrop: eight 64-wide columns of trees and
 # lake on a 512-column cycle, the one at 384..448 skipped, so they cover s - 64 .. s + 384 for s = 0..63: up to 53
 # columns of clear colour in the left strip at 16:9): every column is listed and repeats one period left and right
