@@ -1437,7 +1437,16 @@ static void tw_trunk(int side, int i)
     const TwTree *t = &TW_T[side][i];
     int wc = side ? PW - 1 + t->c : -t->c,
         ax, hi,
-        y0 = 580 + (int)(hash3(side * 8 + i, 77, 5) % 18u);  /* (not every trunk from the same row) */
+        y0 = 580 + (int)(hash3(side * 8 + i, 77, 5) % 18u),  /* (not every trunk from the same row) */
+        /* (the user, 2026-12-15: "odd that they are all the same at the bottom": every other base or so is the
+           source's turned left to right, each foot's two ends are shorter by 0-9 columns, the leaves round the
+           base reach 6-11 columns and one tree in three has no leaf over its mounds) */
+        vh = (int)hash3(side * 8 + i, 31, 9),
+        mir = vh & 1,
+        ta = (vh >> 1) % 10,
+        tb = (vh >> 5) % 10,
+        rl = 6 + (vh >> 9) % 6,
+        nolf = (vh >> 13) % 3 == 0;
     if (t->src < 0) return;
     ax = t->src < 160 ? 34 : 287;
     hi = t->src < 160 ? 47 : PW - 1;                     /* (the left tree: the tower's foot from column 49) */
@@ -1461,11 +1470,16 @@ static void tw_trunk(int side, int i)
             }
             b -= g;
             if (b < 0) b = 0;
+            a -= ta * (649 - y) / 4;                     /* (the lowest row the longest: a point, not a cut) */
+            b -= tb * (649 - y) / 4;
+            if (a < 0) a = 0;
+            if (b < 0) b = 0;
         } else if (base) a = b = TW_FOOT;
-        for (int dx = -a; dx <= b; dx++) {
-            int X = tw_X(side, wc + dx),
-                sx = ax + dx,
-                d = dx < 0 ? -dx : dx;
+        for (int e = -a; e <= b; e++) {
+            int dx = mir ? -e : e,
+                X = tw_X(side, wc + dx),
+                sx = ax + e,
+                d = e < 0 ? -e : e;
             Rgb k;
             size_t q;
             if (X < 3 || X > tw_cw || sx < 0 || sx >= PW) continue;
@@ -1473,8 +1487,10 @@ static void tw_trunk(int side, int i)
             if (foot) {
                 if (!tw_bark(k)) continue;
             } else if (base) {
-                int in = d <= 9 || (d <= 16 && (int)(hash3(side * 8 + i, dx, y) % 8u) >= d - 9);
+                int in = d <= rl || (d <= rl + 7 && (int)(hash3(side * 8 + i, dx, y) % 8u) >= d - rl);
                 if (sx > hi || !(in || (y >= 640 && tw_bark(k)))) continue;
+                if (y >= 640 && tw_bark(k) && d > TW_FOOT - (e < 0 ? ta : tb)) continue;
+                if (y >= 641 && nolf && !tw_bark(k)) continue;
                 /* (not the grass beside the mounds: it cut a wedge into the next tree's foot) */
                 if (y >= 640 && !tw_bark(k) && k.r * 5 >= k.g * 4) continue;
             } else {
