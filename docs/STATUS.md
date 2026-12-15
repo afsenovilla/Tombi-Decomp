@@ -4,6 +4,15 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Stonetown / Iron Castle / Y Crossing sides at 32:9 (the user approved them, 2026-12-15).**  Clock Tower
+  entrance (16:4): trees of several shapes instead of sky; bell room (16:5): a drawn landscape instead of the
+  repeated quilting; Iron Castle left / right / engine rooms (17:3, 17:4, 17:5) and the gears rooms (16:3, 16:6):
+  walls no longer blocky where the strip magnifies the picture; Y Crossing (18:1): each wall turns at its near end
+  and runs along the path to the frame's edge in its own wall's texture, and the new floor's light varies.  Also the
+  Hidden Village's right join at 32:9 (a vertical tone step) is fixed.  Checked headless on PAL, i386 and the arm64
+  code on the PC, same frames at 4:3 / 16:9 / 21:9 / 32:9.  Not run: the USA build, the GL renderer, a device; the
+  Clock Tower entrance at other camera heights was not looked at.  docs/PORT.md has the method per room.  Still
+  open from the same sheet: Iron Castle entrance (17:1), main room (17:2), Witch's Hut (18:2) were not commented.
 - **Purified Dwarf Village top-down map at 21:9 / 32:9 (the user approved the drawing, 2026-12-15).**
   `ws_topdown_dwarf_purified.inc` (212 columns per side, fourth table of `TGL_TABS`, picked by the picture's hash:
   same size as the autumn picture): cherry crowns closing the clearing; the picture's two stretched leftmost
