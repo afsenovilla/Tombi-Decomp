@@ -51,7 +51,8 @@ public class LauncherActivity extends Activity {
     // (TEST_PATCH[-n - 1]; docs/PORT.md "Testing languages"), played over the English game
     static final int[] LANG_N = {0, 5, 6, 7, 8, 1, 2, 3, 4, -1, -2};
     static final String[] LANG_NAME = {"English", "Español", "Português", "Svenska", "Dansk", "Français", "Deutsch", "Italiano", "Nederlands", "Polski", "Հայերեն"};
-    static final String[] TEST_PATCH = {"pl_test", "hy_test"};   // assets/patches/<name>.tpatch (text), .tbtr (graphics recipe), .intro.wav (dubbed intro, optional)
+    static final String[] TEST_PATCH = {"pl_test", "hy_test"};   // assets/patches/<name>.tpatch (text), .tbtr (graphics recipe)
+    static final String[] INTRO_KEY = {"pl", "hy"};   // assets/patches/<key>_intro.wav: the language's dubbed intro (optional)
     static final String[] ASPECTS = {"auto", "4:3", "16:9", "21:9"};
     static final String[] PROMPTS = {"auto", "playstation", "xbox", "nintendo", "generic", "thor", "thor-black", "thor-white", "custom"};   // button icons (--prompts); new ones appended: stored indices keep their meaning; custom last (pcSet)
     static final int REQ_DISC = 2, REQ_EXPORT = 3, REQ_SAVE_IMPORT = 4, REQ_SAVE_EXPORT = 5, REQ_TRANSLATION = 6, REQ_WINGS_JP = 7, REQ_WINGS_P9 = 8;
@@ -709,8 +710,8 @@ public class LauncherActivity extends Activity {
             a.add("--gfx-recipe"); a.add(testGfx.getAbsolutePath());
             a.add("--gfx-loc");
             // its dubbed intro, when it has one: played in place of the audio of the English game's intro movie
-            File intro = patchAsset(test + ".intro.wav");
-            if (intro != null) { a.add("--movie-audio"); a.add("100_B=" + intro.getAbsolutePath()); }
+            // (100_B.STR on PAL Rev 1 and Rev 0)
+            introArgs(a, -LANG_N[langIdx()] - 1, "100_B");
         } else if (translationFile().isFile()) { a.add("--text-patch"); a.add(translationFile().getAbsolutePath()); }
         if (textPatchOn() && LANG_N[langIdx()] == 5) {
             File tp = textPatch();
@@ -761,6 +762,13 @@ public class LauncherActivity extends Activity {
         // loading a save keeps the saved vitality (port/fixes.txt memCardFileListStep; PAL and USA refill it, JP never does)
         if (flag("nosaveheal", false)) a.add("--no-save-heal");
     }
+    /** the dubbed intro of testing language k (assets/patches/<INTRO_KEY[k]>_intro.wav), when it has one: --movie-audio
+     *  MOVIE=FILE, MOVIE being the English intro movie of the game's disc */
+    void introArgs(List<String> a, int k, String movie) {
+        File intro = k >= 0 && k < INTRO_KEY.length ? patchAsset(INTRO_KEY[k] + "_intro.wav") : null;
+        if (intro != null) { a.add("--movie-audio"); a.add(movie + "=" + intro.getAbsolutePath()); }
+    }
+
     /** another version (USA): English (or a testing language) and its own 60 Hz; the disc languages, text patch, NTSC picture, glide and
      *  event-title cut content are PAL-only in the port (docs/USA.md "Native port"); the panel, the debug menu and the cheats run in both */
     String[] buildArgsOther(List<String> a) {
@@ -771,6 +779,7 @@ public class LauncherActivity extends Activity {
                 a.add("--text-patch"); a.add(testText.getAbsolutePath());
                 a.add("--gfx-recipe"); a.add(testGfx.getAbsolutePath());
                 a.add("--gfx-loc");
+                introArgs(a, usaLangIdx() - 1, "100US");   // the same English audio as PAL's 100_B.STR
             }
         }
         a.add("--aspect"); a.add(ASPECTS[aspectIdx()]);

@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Points star centred on the number (2026-12-15, the user: "the number is not centred").**  The yellow star behind
+  the points (500 for an apple, ...) is a 40-texel texture whose art covers texels 0..34 only, so in the original game
+  the number sits ~2 px right of the star (6 px of star on the left, 2 on the right for 500).  `port/fixes.txt`
+  (`drawObjectMultiPartSprite3D`, the only drawer of that star) moves the star right by 1/16 of its quad width, the
+  grow animation included.  Checked headless on PAL (AREA00, a temporary trigger of `awardAPByArea`, not committed)
+  with 500 / 5000 / 50000: 4 / 3 / 6 px of star on each side; i386 and the arm64 code on the PC give the same frames;
+  USA (i386 and arm64 code) the same.  Not run: the GL renderer, a device.
 - **Stonetown / Iron Castle / Y Crossing sides at 32:9 (the user approved them, 2026-12-15).**  Clock Tower
   entrance (16:4): trees of several shapes instead of sky; bell room (16:5): a drawn landscape instead of the
   repeated quilting; Iron Castle left / right / engine rooms (17:3, 17:4, 17:5) and the gears rooms (16:3, 16:6):
@@ -220,15 +227,22 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Polish: the dubbed intro movie (the user's request, 2026-12-04).** New `--movie-audio NAME=FILE.wav`
   (`port2/shims/psyq.c`, `port_sound_xa_pcm` in `sound.c`; docs/PORT.md "Testing languages"): a movie plays a WAV
   (16-bit PCM or IMA ADPCM) in place of its XA audio, sector for sector, so the picture and the game's CD volume are
-  as before. `patches/pl_test.intro.wav` is the user's Polish dub of the old man's intro (`100_B.STR`, made with
+  as before. `patches/pl_intro.wav` (named `pl_test.intro.wav` until 2026-12-15: the user wants no "test" in it) is the user's Polish dub of the old man's intro (`100_B.STR`, made with
   ElevenLabs from the English track; voice over the movie's music, IMA ADPCM 37800 Hz stereo, 1.2 MB). It is the one
   audio file in the repository: the user decided to ship it with the background music (2026-12-04) instead of a
   voice-only file. Both launchers pass it with the Polish testing language (PC `test_lang_intro`, Android
-  `patchAsset(test + ".intro.wav")`); the exe and APK workflows bundle it. Checked on PC only, headless (i386 and the
+  `introArgs`); the exe and APK workflows bundle it. Since 2026-12-15 also on USA (`100US=`) and PAL Rev 0 (`100_B=`):
+  the English audio of `100_B.STR` (Rev 1), Rev 0's `100_B.STR` and USA's `100US.STR` is the same samples (correlation
+  1.0, no offset, 31.2 s; Rev 0's `100_B.STR` and USA's `100US.STR` even have the same file data), so the one WAV fits. Checked on PC only, headless (i386 and the
   wasm2c build): the dumped audio matches the file over the whole movie, no underrun, nothing else changes. Not
-  listened to by Claude (no ears) and not run on a device. Armenian has no dub yet: the same file name
-  (`patches/hy_test.intro.wav`) is picked up by the launchers, but the two workflows list / glob the files, so check
-  `port2-exe.yml` (`--add-data`, two lines) when it is added.
+  listened to by Claude (no ears) and not run on a device.
+  2026-12-15: the user found the voice hard to hear over the music (ElevenLabs' mix had the music about 2 dB under
+  the voice; the English original has it about 5 dB under). Both dubs, Polish and the new Armenian one
+  (`patches/hy_intro.wav`, the user's ElevenLabs export), were remixed outside the repo: voice and music split with
+  Demucs (htdemucs_ft, two stems), music 9 dB under the voice and ducked 5 dB more while the voice speaks, loudness
+  matched to the English track, limiter at -0.4 dBFS; the user listened and approved both. The scripts and the MP4
+  previews are in the project files (dubbing/), not in the repo. The exe workflow lists each WAV (`--add-data`, two
+  lines): add a new language's file there.
   Measured while looking for a voice-free music bed (not used): the eight non-English tracks of `100_?.STR` carry the
   same music at fixed offsets from one another (D 0, F -15, G +3, H -6, I -9, P -15, S +809, W +6 samples at 37800 Hz)
   and the English one drifts against them by about 1.15 samples per second.

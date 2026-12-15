@@ -361,12 +361,12 @@ jobs:
 
       # Text patches for --text-patch (our own translation text; the .tpatch twins carry no game data, tools/tpatch_build.py)
       # and the graphics recipes of the testing languages for --gfx-recipe (tools/tbtx_recipe.py), with the dubbed
-      # audio of their intro movie for --movie-audio (patches/<name>.intro.wav)
+      # audio of their intro movie for --movie-audio (patches/<key>_intro.wav)
       - name: Bundle the text patches (assets/patches)
         if: steps.fetch.outputs.ok == 'true'
         run: |
           D=port2/android/app/src/main/assets/patches; mkdir -p "$D"
-          cp patches/*.tombipatch.json patches/*.tpatch patches/*.tbtr patches/*.intro.wav "$D/"
+          cp patches/*.tombipatch.json patches/*.tpatch patches/*.tbtr patches/*_intro.wav "$D/"
           ls -l "$D"
 
       # A first Gradle pass while the USA / JP libraries build: it compiles the PAL libraries of both ABIs (externalNativeBuild).
