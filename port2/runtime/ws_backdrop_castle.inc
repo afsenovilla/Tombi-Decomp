@@ -21,8 +21,9 @@
  *   - grass: the row's own green with grain, its tone at the edge fading out over 30 columns;
  *   - beside the castle, three copper ribs a side fanning from an apex at the picture's edge down to the grass
  *     (ic_ribs): cylinders with the texture of the picture's own lobe, rounded feet, rivets, a shadow on the grass;
- *   - the chains: each texel is the chain's own texel one or more link periods back (never mirrored); the left big
- *     one stops on the grass over a shadow, the thin one and the right one go on to the frame's edge.
+ *   - the chains: each texel is the chain's own texel one or more link periods back (never mirrored); all three go on
+ *     to the frame's edge.  The left big one meets the ground at the picture's bottom, where the shadow band the
+ *     picture shows at its edge (falling 0.55 rows a column outwards) reaches it: the band is carried on to there.
  * Integers only; a texel depends on its place, not on the strip's width. */
 #define IC_HM 1229 /* the ROOMS row's mark (no picture has this height) */
 #define IC_H 384
@@ -128,6 +129,36 @@ static void ic_measure(void)
         }
         for (int k = 0; k < 3; k++) ic_sky[y][k] = s[k] / kept;
     }
+    {   /* ... then the most frequent sky colour of the 9 rows around: the mean above came out a level darker than
+         * the picture's plain sky (a line at the join) and changed from row to row (streaks) */
+        int *vals = malloc(sizeof(int) * 9 * PW);
+        for (int y = 0; vals && y < IC_H; y++) {
+            int n = 0, best = -1, bestn = 0, run = 0;
+            for (int d = -4; d <= 4; d++)
+                if (y + d >= 0 && y + d < IC_H)
+                    for (int x = 0; x < PW; x++) {
+                        Rgb c = rgb15(ic_p[y + d][x]);
+                        if (c.b - c.r >= 90) vals[n++] = ic_p[y + d][x] & 0x7FFF;
+                    }
+            if (n < 40) continue;
+            qsort(vals, (size_t)n, sizeof(int), ic_icmp);
+            for (int i = 0; i < n; i++) {
+                run = i && vals[i] == vals[i - 1] ? run + 1 : 1;
+                if (run > bestn) {
+                    bestn = run;
+                    best = vals[i];
+                }
+            }
+            if (bestn * 5 >= n) {
+                Rgb c = rgb15((u16)best);
+                ic_sky[y][0] = c.r;
+                ic_sky[y][1] = c.g;
+                ic_sky[y][2] = c.b;
+                ok[y] = 1;
+            }
+        }
+        free(vals);
+    }
     for (int y = 0; y < IC_H; y++)
         if (!ok[y])
             for (int d = 1; d < IC_H; d++) {
@@ -200,7 +231,10 @@ static void ic_prof(int side, int *profile, int n)
 static int ic_chain(int side, int which, int x, int y) /* the picture's texel (x, y) is that chain's */
 {
     if (x < 0 || x >= PW || y < 0 || y >= IC_H) return 0;
-    if (!side && which == 0) return x < 12 && abs(y - (240 - x)) <= 9 && (ic_k[y][x] & 16);
+    if (!side && which == 0) { /* (its dark outline and its grey inside: copying the outline alone left it hollow) */
+        Rgb c = rgb15(ic_p[y][x]);
+        return x < 12 && abs(y - (240 - x)) <= 9 && ((ic_k[y][x] & 16) || (abs(c.b - c.r) < 24 && !(c.b - c.r >= 8 && ic_l[y][x] > 185)));
+    }
     if (!side) {
         Rgb c = rgb15(ic_p[y][x]);
         return x < 17 && abs(y - (298 - 2 * x)) <= 27 && (ic_k[y][x] & 8) &&
@@ -350,6 +384,7 @@ static void ic_ribs(int (*canvas)[3], int pad, int side)
             q = q * q / 256;
             q = q * q / 256 * q / 256;                           /* (j / reach)^6 */
             a = 97 * (ybot + 9 - y) / 8 * (256 - q) / 256;
+            if (!side && j < 6) a = a * (j + 1) / 7;            /* (the picture's grass is lit at its left edge) */
             for (int c = 0; c < 3; c++) p[c] = p[c] * (256 - a) / 256;
         }
 }
@@ -366,7 +401,7 @@ static void ic_gen(u16 *ext, int pad)
             grass_top = IC_GT[side],
             skirt_top = IC_T0[side],
             skirt_rows = grass_top - skirt_top,
-            profile[128], edge_cloud[IC_H];
+            profile[128], edge_cloud[IC_H], np = 0, pf[4][4], pb[4][5][3], esky[IC_H][3];
         for (int y = 0; y < IC_H; y++) {
             int sky_lum = (ic_sky[y][0] * 3 + ic_sky[y][1] * 6 + ic_sky[y][2]) / 10,
                 k = ic_k[y][edge_x];
@@ -375,6 +410,68 @@ static void ic_gen(u16 *ext, int pad)
                     ? clampi((ic_l[y][edge_x] - sky_lum) * 256 / (236 - sky_lum > 1 ? 236 - sky_lum : 1), 0, 256)
                     : 0;
         }
+        for (int y = 0; y < IC_H; y++) { /* the sky's colour: the edge column's own plain sky around that row */
+            int v[13], n = 0, best = -1, bestn = 0;
+            for (int d = -6; d <= 6; d++)
+                if (y + d >= 0 && y + d < IC_H) {
+                    Rgb c = rgb15(ic_p[y + d][edge_x]);
+                    if (c.b - c.r >= 90) v[n++] = ic_p[y + d][edge_x] & 0x7FFF;
+                }
+            for (int i = 0; i < n; i++) {
+                int m = 0;
+                for (int t = 0; t < n; t++) m += v[t] == v[i];
+                if (m > bestn) {
+                    bestn = m;
+                    best = v[i];
+                }
+            }
+            for (int k = 0; k < 3; k++) esky[y][k] = ic_sky[y][k];
+            if (bestn >= 5) {
+                Rgb c = rgb15((u16)best);
+                esky[y][0] = c.r;
+                esky[y][1] = c.g;
+                esky[y][2] = c.b;
+            }
+        }
+        for (int y = 1; y < IC_H; y++) /* behind a chain the cloud goes on: the amounts above and below it */
+            if ((ic_k[y][edge_x] & 24) && !(ic_k[y - 1][edge_x] & 24)) {
+                int b = y;
+                while (b < IC_H && (ic_k[b][edge_x] & 24)) b++;
+                if (b < IC_H && b - y < 24)
+                    for (int t = y; t < b; t++)
+                        edge_cloud[t] = (edge_cloud[y - 1] * (b - t) + edge_cloud[b] * (t - y + 1)) / (b - y + 1);
+            }
+        np = 0;
+        for (int y = 0; y < IC_H; y++) /* each run of cloud rows at the edge: closed as a lobed puff */
+            if (edge_cloud[y] > 40 && (!y || edge_cloud[y - 1] <= 40)) {
+                static const int CS[5][2] = { { 128, -222 }, { 222, -128 }, { 256, 0 }, { 222, 128 }, { 128, 222 } };
+                int b = y, ay, ax, top = 0;
+                while (b < IC_H && edge_cloud[b] > 40) b++;
+                for (int t = y; t < b; t++)
+                    if (edge_cloud[t] > top) top = edge_cloud[t];
+                ay = (b - y) * 8;                                 /* half the run, x 16 */
+                ax = ay * 4 / 5 + 96;
+                if (ax > 40 * 16) ax = 40 * 16;
+                if (np < 4 && b - y >= 4) {
+                    int mn = ax < ay ? ax : ay;
+                    pf[np][0] = (y + b) * 8;                      /* centre row x 16 */
+                    pf[np][1] = ax;
+                    pf[np][2] = ay;
+                    pf[np][3] = top;
+                    for (int i = 0; i < 5; i++) {
+                        int h = (int)(hash3(side * 7 + i, y, 77) & 0xffff),
+                            r = mn * (77 + h % 40) / 256,
+                            cj = ax * CS[i][0] / 256 * (200 + (h >> 8) % 40) / 256,
+                            cy = pf[np][0] + ay * CS[i][1] / 256 * 216 / 256;
+                        if (cj - r < 24) r = cj - 24;
+                        pb[np][i][0] = cj;
+                        pb[np][i][1] = cy;
+                        pb[np][i][2] = r > 24 ? r : 0;
+                    }
+                    np++;
+                }
+                y = b;
+            }
         for (int y = 0; y < IC_H; y++) {
             int cloud = 0,
                 cloud_n = 0,
@@ -387,6 +484,7 @@ static void ic_gen(u16 *ext, int pad)
                     cloud_n++;
                 }
             cloud /= cloud_n;
+            (void)cloud;
             for (int j = 0; j < pad; j++) { /* sky and clouds */
                 int n = noise(j + side * 700, y, 56, 22, 3) + noise(j + side * 700, y, 19, 9, 4) / 3 - 42;
                 int band = 70 - abs(y - 300),
@@ -394,8 +492,31 @@ static void ic_gen(u16 *ext, int pad)
                     *p = canvas[(size_t)y * pad + j];
                 if (band < 0) band = 0;
                 amount = clampi((n - 168 + band) * 3, 0, 230);
-                if (j < 40) amount = (cloud * (40 - j) + amount * j) / 40;
-                for (int k = 0; k < 3; k++) p[k] = (ic_sky[y][k] * (256 - amount) + WHITE[k] * amount) / 256;
+                if (j < 40) amount = amount * j / 40;
+                for (int q = 0; q < np && j < 80; q++) { /* the cloud the edge cuts: as defined as the picture's */
+                    int dy = y * 16 + 8 - pf[q][0],
+                        dj = j * 16 + 8,
+                        e = isqrt_i((dj * 256 / pf[q][1]) * (dj * 256 / pf[q][1]) +
+                                    (dy * 256 / pf[q][2]) * (dy * 256 / pf[q][2])),
+                        d = (256 - e) * (pf[q][1] < pf[q][2] ? pf[q][1] : pf[q][2]) / 256, /* inside the rim, x 16 */
+                        a;
+                    if (abs(dy) > pf[q][2] + 40 * 16) continue;
+                    for (int i = 0; i < 5; i++)
+                        if (pb[q][i][2]) {
+                            int bx = dj - pb[q][i][0],
+                                by = y * 16 + 8 - pb[q][i][1],
+                                bd = pb[q][i][2] - isqrt_i(bx * bx + by * by);
+                            if (bd > d) d = bd;
+                        }
+                    {
+                        int soft = 40 + (256 - pf[q][3]) * 5 / 8; /* (a pale cloud's rim is wider, as the picture's) */
+                        a = clampi(d * 256 / soft + 128, 0, 256) * pf[q][3] / 256;
+                    }
+                    if (j < 6) a = (edge_cloud[y] * (6 - j) + a * j) / 6;
+                    a = a * 230 / 256;
+                    if (a > amount) amount = a;
+                }
+                for (int k = 0; k < 3; k++) p[k] = (esky[y][k] * (256 - amount) + WHITE[k] * amount) / 256;
             }
             if (y < grass_top - 2 || ic_g0 < 0) continue;
             {
@@ -413,37 +534,65 @@ static void ic_gen(u16 *ext, int pad)
                         grain = (noise(j + side * 900, y, 3, 2, 9) - 128) * 14 / 128,
                         gain = 256;
                     if (y < grass_top + (noise(j + side * 50, 0, 5, 1, 12) - 128) / 64) continue;
-                    if (grass_n && grass_lum > 0 && j < 30)
+                    if (grass_n && grass_lum > 0 && j < 30 &&
+                        !(!side && y >= 352 && y < 364)) /* (there the edge is in the big chain's shadow: drawn below) */
                         gain = 256 + (grass_sum / grass_n - grass_lum) * 256 / grass_lum * (30 - j) / 30;
                     for (int k = 0; k < 3; k++) p[k] = clampi((ic_grow[yy][k] + grain) * gain / 256, 0, 255);
                 }
             }
         }
+        /* the sky's first columns take what is left between the edge texel and the sky made there (a haze, a
+         * cloud's own tone), fading out over 24 columns: no line at the join */
+        for (int y = 0; y < grass_top - 3; y++) {
+            int dl[3] = { 0, 0, 0 }, n = 0;
+            for (int d = -2; d <= 2; d++) {
+                int t = y + d;
+                Rgb c;
+                if (t < 0 || t >= grass_top - 3 || (ic_k[t][edge_x] != 4 && ic_k[t][edge_x] != 8)) continue;
+                c = rgb15(ic_p[t][edge_x]);
+                if (c.b - c.r < 8) continue;                     /* (a chain's grey) */
+                dl[0] += c.r - canvas[(size_t)t * pad][0];
+                dl[1] += c.g - canvas[(size_t)t * pad][1];
+                dl[2] += c.b - canvas[(size_t)t * pad][2];
+                n++;
+            }
+            if (n < 3) continue;
+            for (int j = 0; j < pad && j < 24; j++)
+                for (int k = 0; k < 3; k++) {
+                    int *p = canvas[(size_t)y * pad + j];
+                    p[k] = clampi(p[k] + dl[k] / n * (24 - j) / 24, 0, 255);
+                }
+        }
         (void)profile;
         (void)skirt_rows;
         ic_ribs(canvas, pad, side);
-        if (!side) /* the big chain's shadow where it meets the grass */
-            for (int y = 347; y < 358; y++)
-                for (int j = 12; j < pad && j < 46; j++) {
-                    int dx = (j - 29) * 16 / 16,
-                        dy = (y - 352) * 16 / 5,
-                        d = dx * dx + dy * dy,
+        if (!side) /* the big chain's shadow: the picture's band (down to row 362 at the edge, 0.55 rows a column)
+                    * carried on until the chain, which comes down 2 rows a column, lies on it */
+            for (int j = 0; j < pad && j < 46; j++) {
+                int lo = 362 * 256 + 141 * j + 70,
+                    hi = lo - 10 * 256;
+                for (int y = 346; y < IC_H; y++) {
+                    int c = clampi((y * 256 + 128 - hi) / 2, 0, 256) * clampi((lo - y * 256 - 128) / 2, 0, 256) / 256,
                         *p = canvas[(size_t)y * pad + j];
-                    if (d >= 256) continue;
-                    for (int k = 0; k < 3; k++) p[k] = p[k] * (256 - (256 - d) * 110 / 256) / 256;
+                    if (j > 37) c = c * (46 - j) / 9;
+                    for (int k = 0; k < 3; k++) p[k] = p[k] * (256 - c * 104 / 256) / 256;
                 }
+            }
         for (int which = 0; which < (side ? 1 : 2); which++) { /* the chains: their own texels, link periods back */
             int dx = VEC[side][which][0],
                 dy = VEC[side][which][1],
-                ylim = (!side && which) ? 352 : IC_H;
+                ylim = IC_H;
             for (int j = 0; j < pad; j++) {
                 int x = side ? PW + j : -1 - j;
                 for (int y = 0; y < ylim; y++)
-                    for (int k = 1; k < 14; k++) {
+                    for (int k = 1; k < 48; k++) {
                         int xs = side ? x - dx * k : x + dx * k,
                             ys = y - dy * k;
                         if (xs < 0 || xs >= PW) continue;
-                        if (ic_chain(side, which, xs, ys)) {
+                        if (ic_chain(side, which, xs, ys) &&
+                            (xs > 0 && ic_chain(side, which, xs - 1, ys)) + (xs < PW - 1 && ic_chain(side, which, xs + 1, ys)) +
+                                    (ys > 0 && ic_chain(side, which, xs, ys - 1)) +
+                                    (ys < IC_H - 1 && ic_chain(side, which, xs, ys + 1)) >= 2) { /* (no loose specks) */
                             Rgb c = rgb15(ic_p[ys][xs]);
                             int *p = canvas[(size_t)y * pad + j];
                             p[0] = c.r;

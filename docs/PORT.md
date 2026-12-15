@@ -4135,6 +4135,14 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
     a plain piece at the apex the user saw as "not drawn". This changes 16:9 too. i386 = arm64 code on the PC at 4:3
     (unchanged), 16:9, 21:9, 32:9 (PAL). Not run: USA, GL, a device. Rejected by the user: far mountains / a wooded
     ridge behind the endless field (leave the field as it is).
+    Third pass the same day (`WS_GEN_VERSION` 11), after the user's circles on the left strip: the thin chain was
+    hollow (only its dark outline was copied: `ic_chain` now takes its grey inside too) and cut 156 columns out (the
+    link-period search stopped at 13 periods: now 47); the big left chain stopped on the horizon although the picture's
+    shadow band falls 0.55 rows a column towards the viewer: the chain now goes on at its own 2 rows a column to the
+    frame's bottom and the band is carried on until the chain lies on it; a chain texel needs two chain neighbours (loose
+    specks); the sky is the edge column's most frequent sky colour (the row mean was a level darker: a line at the join),
+    the cloud an edge cuts is closed as a lobed puff as defined as the picture's (the 9-row blur gave smears and a cut),
+    and the first 24 sky columns take the difference left at the edge, fading out.
   - AREA11 s1, the Lumberjack Factory, done 2026-11-17, approved by the user and on by default (`gen_lf`, `runtime/ws_backdrop_factory.inc`; its
     header has the measures): sky from the picture's plain gradient; trees as ragged crowns lit from the upper left, their
     texels 8 x 8 windows of the picture's clean foliage chosen by overlap and tone, lit through the foliage's own colour
