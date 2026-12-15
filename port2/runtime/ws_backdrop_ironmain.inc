@@ -114,21 +114,27 @@ static Rgb im_tx(int side, int xn, int y)
     xn = clampi(xn, 0, IM_W - 1);
     return rgb15(im_src[y][side ? IM_W - 1 - xn : xn]);
 }
+/* (the end walls come towards the viewer, so a picture texel covers about two strip columns and 1.4 rows at the
+   edge of a 32:9 frame; the bilinear read showed them as blocks: the user, 2026-12-15.  Along the wall the read is
+   up_sharp over four columns, down it linear: sharpened down too, the balusters' edges came out as a comb.) */
 static Rgb im_bil(int side, int xs, int ys)
 {
     int x0 = im_fl8(xs),
         y0 = im_fl8(ys),
         fx = xs - x0 * 256,
         fy = ys - y0 * 256;
-    Rgb a = im_tx(side, x0, y0),
-        b = im_tx(side, x0 + 1, y0),
-        c = im_tx(side, x0, y0 + 1),
-        d = im_tx(side, x0 + 1, y0 + 1),
-        o;
-    o.r = ((a.r * (256 - fx) + b.r * fx) * (256 - fy) + (c.r * (256 - fx) + d.r * fx) * fy + 32768) >> 16;
-    o.g = ((a.g * (256 - fx) + b.g * fx) * (256 - fy) + (c.g * (256 - fx) + d.g * fx) * fy + 32768) >> 16;
-    o.b = ((a.b * (256 - fx) + b.b * fx) * (256 - fy) + (c.b * (256 - fx) + d.b * fx) * fy + 32768) >> 16;
-    return o;
+    Rgb t[4][4], r[4][4];
+    for (int j = 0; j < 4; j++)
+        for (int i = 0; i < 4; i++) {
+            int xi = x0 - 1 + i;
+            if (x0 >= 0 && xi < 0) xi = 0;                    /* (a picture read stays in the picture) */
+            t[j][i] = im_tx(side, xi, y0 - 1 + j);
+        }
+    for (int i = 0; i < 4; i++) {
+        Rgb m = mix(t[1][i], t[2][i], fy);
+        for (int j = 0; j < 4; j++) r[j][i] = m;
+    }
+    return up_sharp(r, fx, 0);
 }
 /* the nearest colour of the picture's CLUT (remembered per 15-bit colour in im_qc / im_qh) */
 static u16 im_quant(Rgb c)
@@ -342,6 +348,15 @@ static Rgb im_cornice(int side, int u2, int y, long long t)
 }
 /* one extension, column by column: each texel by its height on the side wall (the window, the cornice, or the
    wall's period) */
+/* the strips take the read's own colour (15 bits): the CLUT's nearest one gave bands on the magnified walls */
+static u16 im_direct(Rgb c)
+{
+    int r = clampi(c.r + 4, 0, 255) >> 3,
+        g = clampi(c.g + 4, 0, 255) >> 3,
+        b = clampi(c.b + 4, 0, 255) >> 3,
+        k = r | g << 5 | b << 10;
+    return (u16)(k ? k : 1 << 10);
+}
 static void im_gen_side(int side, int pad)
 {
     im_measure(side);
@@ -374,6 +389,28 @@ static void im_gen_side(int side, int pad)
             im_cv[((size_t)side * PH + y) * im_cw + X - 1] = c;
         }
     }
+    /* the wall's level edges (the cornice's, the rail's, the wall's foot) are lines through the vanishing point: the
+       magnified read drew them as the picture's stair steps, larger.  Each is drawn as a line: its row takes the two
+       sides by its place in the row, the rows next to it the side's own texel two rows off (clear of the edge). */
+    {
+        static const int HB[] = { IM_HCT, IM_HCB, IM_HRT, IM_HRB, IM_HFL };
+        for (int X = 1; X <= pad; X++) {
+            int u2 = 639 + 2 * X;
+            for (unsigned b = 0; b < sizeof HB / sizeof HB[0]; b++) {
+                /* the edge's row (x 256; a row's centre is y): height = (323 - 2 y) 68608 / u2 */
+                int yb = (int)((323LL * 256 - (long long)HB[b] * u2 * 256 / 68608) / 2) + 128,
+                    r = yb >> 8,
+                    cov = yb & 255;
+                Rgb up, dn;
+                if (r < 3 || r > PH - 4) continue;
+                up = im_cv[((size_t)side * PH + r - 2) * im_cw + X - 1];
+                dn = im_cv[((size_t)side * PH + r + 2) * im_cw + X - 1];
+                im_cv[((size_t)side * PH + r - 1) * im_cw + X - 1] = up;
+                im_cv[((size_t)side * PH + r + 1) * im_cw + X - 1] = dn;
+                im_cv[((size_t)side * PH + r) * im_cw + X - 1] = mix(dn, up, cov);
+            }
+        }
+    }
 }
 static int im_gen(int pad)
 {
@@ -387,7 +424,7 @@ static int im_gen(int pad)
         for (int y = 0; y < PH; y++)
             for (int X = 1; X <= pad; X++)
                 im_ext[(size_t)y * 2 * pad + side * pad + X - 1] =
-                    im_quant(im_cv[((size_t)side * PH + y) * im_cw + X - 1]);
+                    im_direct(im_cv[((size_t)side * PH + y) * im_cw + X - 1]);
     }
     free(im_cv);
     im_cv = 0;
