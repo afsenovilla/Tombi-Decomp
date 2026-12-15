@@ -1388,14 +1388,11 @@ static void tw_pal(void)
         }
 }
 /* the trunks: the picture's trunk texels under the crown, at the same rows (the same perspective and scale), not
-   mirrored, only where no crown in front of the tree's own is: the dark core between the leaves (rows 580-634: the
-   source's dark or brown texels within 2-5 columns of its axis, the first 10 rows thinning in) and the foot on the grey
-   band (rows 641-648: the source row's dark run through the axis, gaps of up to 2 grass texels bridged, at most hf
-   columns either side) */
+   mirrored (see tw_trunk) */
 static int tw_bark(Rgb k) { return !(k.g > k.r); }
 #define TW_FOOT 28 /* the foot's reach either side at most: the picture's feet are whole (the user, 2026-12-15: the
                       trees floated and their feet were cut; each tree's own reach `hf` cut the foot's run short) */
-/* under a crown the picture shows no open grass: the leaves hang to rows 636-638 and the trunk stands on its foot.
+/* under a crown the picture shows no open grass: the leaves hang to row 640 and the trunk stands on its foot.
    The strip's rows from TW_S0 on are made as the open band between two trees, so the trees stood ~7 rows over the
    ground: there the crown's columns take the picture's texels under its own tree at the same rows and the same
    place from the trunk's axis (the source's 81 columns round its axis going round further out), where they are
@@ -1416,51 +1413,74 @@ static void tw_skirt(int side, int i)
             if (X < 1 || X > tw_cw || tw_owner(side, X, y) != i) continue;
             k = tw_rgb[y][sx];
             if (!(tw_leafy(k, y) || tw_bark(k) || lum(k) < 60)) continue;
-            /* (the source's trunk only under this tree's own axis: going round, it stood as a stump between trees) */
-            for (int n = 1; (dx < -8 || dx > 8) && tw_bark(k) && n < 12; n++)
+            /* (no trunk here: tw_trunk draws each tree's base as one piece) */
+            for (int n = 1; tw_bark(k) && n < 12; n++)
                 k = tw_rgb[y][lo + fmodi(src + dx + n * 9 - lo, hi - lo + 1)];
-            if ((dx < -8 || dx > 8) && tw_bark(k)) continue;
+            if (tw_bark(k)) continue;
             q = (size_t)y * tw_cw + X - 1;
             tw_cv[q] = k;
             tw_have[q] = 1;
         }
 }
+/* (the user, 2026-12-15: in the strips the trunk and its foot were not joined as on the picture's trees: the trunk was
+   the left part of the source's only, of the foot only the run through the axis was there (the left tree's foot is
+   two mounds, one either side of the trunk: one was lost and the other stood beside the trunk), the leaves round the
+   trunk's base were another tree's and lighter, and a tree behind another showed a foot and no trunk.)  So a tree's
+   base is one piece, drawn for every tree, back to front, over what is there: the trunk's dark texels round the
+   source's trunk axis (left tree 34, right tree 287) from row 580-597 (each tree its own) down to row 617, then the
+   source's rows 618-644 whole round that axis (the dark leaves that wrap the trunk's base, the trunk, the leaves
+   that hang over the mounds: all texels within 9 columns, thinning out to 16) with every bark texel of the mounds
+   (rows 640-644, up to TW_FOOT columns away), and the foot's run on the grey band (rows 645-648).
+   Rows: the picture's (at the spawn camera the frame's row + 432). */
 static void tw_trunk(int side, int i)
 {
     const TwTree *t = &TW_T[side][i];
-    int wc = side ? PW - 1 + t->c : -t->c;
+    int wc = side ? PW - 1 + t->c : -t->c,
+        ax, hi,
+        y0 = 580 + (int)(hash3(side * 8 + i, 77, 5) % 18u);  /* (not every trunk from the same row) */
     if (t->src < 0) return;
+    ax = t->src < 160 ? 34 : 287;
+    hi = t->src < 160 ? 47 : PW - 1;                     /* (the left tree: the tower's foot from column 49) */
     for (int y = 580; y < 649; y++) {
-        int foot = y >= 641,
-            a = 0,
-            b = 0;
+        int foot = y >= 645,
+            base = y >= 618 && !foot,
+            a = 6,
+            b = 6;
         if (foot) {                                      /* the run through the axis */
             int g = 0;
-            for (a = 0; a < TW_FOOT && t->src - a - 1 >= 0; a++) {
-                if (tw_bark(tw_rgb[y][t->src - a - 1])) g = 0;
+            for (a = 0; a < TW_FOOT && ax - a - 1 >= 0; a++) {
+                if (tw_bark(tw_rgb[y][ax - a - 1])) g = 0;
                 else if (++g > 2) break;
             }
             a -= g;
             if (a < 0) a = 0;
             g = 0;
-            for (b = 0; b < TW_FOOT && t->src + b + 1 < PW; b++) {
-                if (tw_bark(tw_rgb[y][t->src + b + 1])) g = 0;
+            for (b = 0; b < TW_FOOT && ax + b + 1 < PW; b++) {
+                if (tw_bark(tw_rgb[y][ax + b + 1])) g = 0;
                 else if (++g > 2) break;
             }
             b -= g;
             if (b < 0) b = 0;
-        } else if (y >= 636) a = b = TW_FOOT;             /* (the foot's upper rows: every bark texel round the axis) */
-        else a = b = 2 + (clampi(y, 580, 634) - 580) / 18;
+        } else if (base) a = b = TW_FOOT;
         for (int dx = -a; dx <= b; dx++) {
             int X = tw_X(side, wc + dx),
-                sx = t->src + dx;
+                sx = ax + dx,
+                d = dx < 0 ? -dx : dx;
             Rgb k;
             size_t q;
             if (X < 3 || X > tw_cw || sx < 0 || sx >= PW) continue;
             k = tw_rgb[y][sx];
-            if (foot || y >= 636 ? !tw_bark(k) : !((tw_bark(k) && lum(k) < 110) || lum(k) < 40)) continue;
-            if (!foot && y < 590 && (int)(hash3(side * 8 + i, dx, y) % 10u) >= y - 580) continue;
-            if (!foot && y < 636 && tw_front(tw_owner(side, X, y), i)) continue;
+            if (foot) {
+                if (!tw_bark(k)) continue;
+            } else if (base) {
+                int in = d <= 9 || (d <= 16 && (int)(hash3(side * 8 + i, dx, y) % 8u) >= d - 9);
+                if (sx > hi || !(in || (y >= 640 && tw_bark(k)))) continue;
+                /* (not the grass beside the mounds: it cut a wedge into the next tree's foot) */
+                if (y >= 640 && !tw_bark(k) && k.r * 5 >= k.g * 4) continue;
+            } else {
+                if (!((tw_bark(k) && lum(k) < 110) || lum(k) < 45)) continue;
+                if (y < y0 || d > 1 + (y - y0) / 2) continue;   /* (it comes out of the leaves as a point) */
+            }
             q = (size_t)y * tw_cw + X - 1;
             tw_cv[q] = k;
             tw_have[q] = 1;
@@ -1539,7 +1559,8 @@ static void tw_build(int pad)
             tw_slices(side, TW_S1 - 4, TW_H, TW_SP[1], 6, 9411);
         }
         for (int i = 0; i < TW_NT; i++) tw_skirt(side, i);
-        for (int i = 0; i < TW_NT; i++) {
+        for (int r = 0; r < TW_NT; r++) {                    /* back to front: 3 .. the last one, then 0, 1, 2 */
+            int i = r < TW_NT - TW_NT0 ? r + TW_NT0 : r - (TW_NT - TW_NT0);
             tw_flank(side, i);
             tw_trunk(side, i);
         }
