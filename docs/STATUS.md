@@ -20,6 +20,12 @@ Update this file whenever something lands or a task is decided. Newest first.
   code on the PC, same frames at 4:3 / 16:9 / 21:9 / 32:9.  Not run: the USA build, the GL renderer, a device; the
   Clock Tower entrance at other camera heights was not looked at.  docs/PORT.md has the method per room.  Still
   open from the same sheet: Iron Castle entrance (17:1), main room (17:2), Witch's Hut (18:2) were not commented.
+- **Clock Tower entrance (16:4) and Iron Castle engine room (17:5) at wide ratios, second pass (the user: "no
+  worse than what was there, ok to both", 2026-12-15).**  Entrance: the strips' trees stand on the ground, trunk
+  and foot are one piece as on the picture's trees and every base differs a little; the shadow by the left join
+  ends as a point.  Engine room: the side walls are drawn at the strip's resolution (no magnified, repeated
+  blocks, no smeared bolts).  `WS_GEN_VERSION` 9; docs/PORT.md.  Checked headless on PAL, i386 = arm64 code on the
+  PC at the four ratios, 4:3 unchanged.  Not run: USA, GL, a device; other camera heights of the entrance.
 - **Gears rooms (16:3, 16:6) at 32:9: the wheels' new parts (the user accepted them, 2026-12-15).**  The right
   wheel has its next tooth and spoke; the left wheel's new teeth are shaped as the picture's (their side face by a
   fixed depth offset: turned with the tooth it showed as an odd shadow on the third tooth); the rim's dark underline

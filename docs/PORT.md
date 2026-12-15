@@ -4509,6 +4509,18 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
     AREA16 s3 / s6: the walls showed blocky texels where the strip magnifies the picture; magnified reads now go
     through `up_sharp` / `up_adapt` (sharpened bicubic, smooth where flat) and a directional-median cleaned source
     (`dir_median`), blended in by the magnification (none under 1.25x, all from 2.25x) plus a position-hash grain.
+    Later the same day, two of them again.  AREA16 s4: the strips' trees floated and their feet were cut and
+    not joined to their trunks; now leaves hang to the ground under every crown (`tw_skirt`: the picture's texels
+    under its own tree) and a tree's base is one piece from the picture's tree, for every tree, back to front
+    (`tw_trunk`: the trunk's dark texels round the real trunk axis, rows 618-644 whole within 9 columns, every bark
+    texel of both mounds, the foot's run on rows 645-648), each base a little different (turned left to right,
+    shorter ends, more or fewer leaves); the shadow under the back tree by the left join ends as a point.  At the
+    spawn camera the picture's row is the frame's row + 432.  AREA17 s5: past the join the side walls were the
+    edge's 20 columns again and again, larger every block (soft texels, smeared bolt and rivets, a zoom tunnel:
+    "it blurs and makes you dizzy"); they are now drawn at the strip's texel size (`en_wprof` / `en_wall_new`: the
+    wall's colour by height read along the rays through the vanishing point, `en_streak`: vertical streaks as value
+    noise along the wall, only the sizes a strip texel can show, `en_joint_gain`: plate joints every 46 texels, a
+    grain), going over from the old read in strip columns 2-16.  `WS_GEN_VERSION` 9.
     Checked (PAL, software): strips of 53 / 120 columns equal the inner columns of the 267-column ones; i386 =
     arm64 code for the eight rooms at 4:3 / 16:9 / 21:9 / 32:9.
   - AREA16 s4 (the green tower, 2026-11-17, `gen_tw` / `tw_take` in `runtime/ws_backdrop_rooms2.inc`; off by default,
