@@ -35,6 +35,9 @@ typedef void *PSync;
     X(void, glGetProgramiv, (GLuint, GLenum, GLint *)) X(void, glGetProgramInfoLog, (GLuint, GLsizei, GLsizei *, GLchar *)) \
     X(void, glUseProgram, (GLuint)) X(GLint, glGetUniformLocation, (GLuint, const GLchar *)) X(void, glUniform1i, (GLint, GLint)) \
     X(void, glUniform1f, (GLint, GLfloat)) X(void, glUniform4f, (GLint, GLfloat, GLfloat, GLfloat, GLfloat)) \
+    X(void, glUniform2f, (GLint, GLfloat, GLfloat)) X(void, glUniformMatrix4fv, (GLint, GLsizei, GLboolean, const GLfloat *)) \
+    X(GLint, glGetAttribLocation, (GLuint, const GLchar *)) X(void, glVertexAttrib4f, (GLuint, GLfloat, GLfloat, GLfloat, GLfloat)) \
+    X(void, glGenerateMipmap, (GLenum)) \
     X(void, glEnableVertexAttribArray, (GLuint)) X(void, glDisableVertexAttribArray, (GLuint)) \
     X(void, glVertexAttribPointer, (GLuint, GLint, GLenum, GLboolean, GLsizei, const void *)) X(void, glActiveTexture, (GLenum))
 #define GL_OPT(X) X(void, glTextureBarrier, (void)) X(PSync, glFenceSync, (GLenum, GLbitfield)) \
@@ -133,6 +136,11 @@ u32 w2c_port_glGetUniformLocation(PW, u32 p, u32 name) { (void)u_; return (u32)q
 void w2c_port_glUniform1i(PW, u32 l, u32 v) { (void)u_; q_glUniform1i(I(l), I(v)); }
 void w2c_port_glUniform1f(PW, u32 l, f32 v) { (void)u_; q_glUniform1f(I(l), v); }
 void w2c_port_glUniform4f(PW, u32 l, f32 a, f32 b, f32 c, f32 d) { (void)u_; q_glUniform4f(I(l), a, b, c, d); }
+void w2c_port_glUniform2f(PW, u32 l, f32 a, f32 b) { (void)u_; q_glUniform2f(I(l), a, b); }
+void w2c_port_glUniformMatrix4fv(PW, u32 l, u32 n, u32 tr, u32 m) { (void)u_; q_glUniformMatrix4fv(I(l), I(n), (GLboolean)tr, (const GLfloat *)wptr(m)); }
+u32 w2c_port_glGetAttribLocation(PW, u32 p, u32 name) { (void)u_; return (u32)q_glGetAttribLocation(p, (const GLchar *)wptr(name)); }
+void w2c_port_glVertexAttrib4f(PW, u32 i, f32 a, f32 b, f32 c, f32 d) { (void)u_; q_glVertexAttrib4f(i, a, b, c, d); }
+void w2c_port_glGenerateMipmap(PW, u32 t) { (void)u_; q_glGenerateMipmap(t); }
 void w2c_port_glEnableVertexAttribArray(PW, u32 i) { (void)u_; q_glEnableVertexAttribArray(i); }
 void w2c_port_glDisableVertexAttribArray(PW, u32 i) { (void)u_; q_glDisableVertexAttribArray(i); }
 void w2c_port_glVertexAttribPointer(PW, u32 i, u32 n, u32 t, u32 norm, u32 stride, u32 off) {

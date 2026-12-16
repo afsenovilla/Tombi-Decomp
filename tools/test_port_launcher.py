@@ -234,6 +234,30 @@ class TestLauncher(unittest.TestCase):
         self.assertEqual(a[a.index("--pad-map") + 1], "cross=b")
         self.assertIn(L.tr("gp.clash", L.tr("src.b"), L.tr("btn.cross") + ", " + L.tr("btn.circle")), w.pad_warn.text())
 
+    def test_retroarch_shader_tiles(self):
+        """the Filters page: no pack = only the download button; with one, a tile sets --shader (and its parameters)"""
+        import test_shader_presets as TSP
+        d = self.launcher("shaders", {})
+        self.assertFalse(self.w.sh_body.isVisibleTo(self.w.sh_frame))
+        self.assertNotIn("--shader", self.args())
+        TSP.make_pack(d)
+        self.w._sh_sync()
+        self.assertTrue(self.w.sh_body.isVisibleTo(self.w.sh_frame))
+        self.assertEqual(self.w.sh_all.count(), 1 + 4)
+        self.w.sh_tiles["cur:glow_crt"].click()
+        a = self.args()
+        self.assertEqual(a[a.index("--shader") + 1], os.path.join(d, "shaders", "joined", "glow_crt.glslp"))
+        self.assertIn("SCANLINE_WEIGHT=12", a)
+        sl = self.w.sh_params_widgets["SCANLINE_WEIGHT"]
+        sl.setValue(sl.maximum())
+        self.assertIn("SCANLINE_WEIGHT=15", self.args())
+        self.w.sh_tiles["off"].click()
+        self.assertNotIn("--shader", self.args())
+        self.w.sh_all.setCurrentIndex(self.w.sh_all.findData("crt/crt-1tap.glslp"))
+        self.w.sh_all.activated.emit(self.w.sh_all.currentIndex())
+        a = self.args()
+        self.assertEqual(a[a.index("--shader") + 1], os.path.join(d, "shaders", "glsl", "crt", "crt-1tap.glslp"))
+
     def test_language_rebuild_keeps_settings(self):
         self.launcher("rebuild", {"scale": 3})
         i18n.set_language("es", save=False)

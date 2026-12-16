@@ -1,0 +1,113 @@
+"""Tests of tools/shader_presets.py on a small made-up pack (no download): python3 tools/test_shader_presets.py"""
+import os, pathlib, sys, tempfile, unittest, zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import shader_presets as S
+
+SHADER_A = """#pragma parameter GLOW "Glow strength" 0.5 0.0 1.0 0.05
+#pragma parameter dummy " === HEADING === " 0.0 0.0 0.0 0.0
+void main() {}
+"""
+SHADER_B = """#pragma parameter SCANLINE_WEIGHT "Scanline Amount" 9.0 0.0 15.0 0.5
+#pragma parameter GLOW "Glow strength (again)" 0.9 0.0 1.0 0.05
+void main() {}
+"""
+
+
+def put(path, data):
+    with open(path, "wb" if isinstance(data, bytes) else "w") as f:
+        f.write(data)
+
+
+def make_pack(app):
+    root = S.pack_dir(app)
+    for d in ("crt/shaders", "blurs/shaders", "pixel-art-scaling", "interpolation"):
+        os.makedirs(os.path.join(root, d), exist_ok=True)
+    put(os.path.join(root, "blurs/shaders/a.glsl"), SHADER_A)
+    put(os.path.join(root, "crt/shaders/b.glsl"), SHADER_B)
+    put(os.path.join(root, "crt/shaders/mask.png"), b"png")
+    put(os.path.join(root, "blurs/kawase_glow.glslp"), 
+        'shaders = 2\nshader0 = shaders/a.glsl\nsrgb_framebuffer0 = true\nshader1 = "shaders/a.glsl"\n'
+        'filter_linear1 = "true" # a comment\nparameters = "GLOW"\nGLOW = 0.25\n')
+    put(os.path.join(root, "crt/zfast_crt_geo_svideo.glslp"), 
+        'shaders = "1"\nshader0 = "shaders/b.glsl"\nfilter_linear0 = "true"\ntextures = "MASK"\nMASK = shaders/mask.png\n'
+        'MASK_linear = true\n')
+    put(os.path.join(root, "crt/crt-1tap.glslp"), 'shaders = 1\nshader0 = shaders/b.glsl\n')
+    put(os.path.join(root, "crt/ref.glslp"), '#reference "crt-1tap.glslp"\nSCANLINE_WEIGHT = 3.0\n')
+    return root
+
+
+class Test(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.app = self.tmp.name
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_ready_and_list(self):
+        self.assertFalse(S.pack_ready(self.app))
+        make_pack(self.app)
+        self.assertTrue(S.pack_ready(self.app))
+        self.assertEqual(S.list_presets(self.app), ["blurs/kawase_glow.glslp", "crt/crt-1tap.glslp", "crt/ref.glslp",
+                                                    "crt/zfast_crt_geo_svideo.glslp"])
+
+    def test_parameters(self):
+        make_pack(self.app)
+        p = S.parameters([os.path.join(S.pack_dir(self.app), "blurs/kawase_glow.glslp")])
+        self.assertEqual([x[0] for x in p], ["GLOW", "dummy"])
+        self.assertEqual(p[0][2], 0.25)                      # the preset's own value over the #pragma default
+        p = S.parameters(S.resolve(self.app, "cur:glow_crt")[0])
+        self.assertEqual([x[0] for x in p], ["GLOW", "dummy", "SCANLINE_WEIGHT"])   # the first GLOW wins
+        p = S.parameters([os.path.join(S.pack_dir(self.app), "crt/ref.glslp")])   # through #reference
+        self.assertEqual(p, [("SCANLINE_WEIGHT", "Scanline Amount", 3.0, 0.0, 15.0, 0.5),
+                             ("GLOW", "Glow strength (again)", 0.9, 0.0, 1.0, 0.05)])
+
+    def test_join_and_port_preset(self):
+        root = make_pack(self.app)
+        self.assertEqual(S.port_preset(self.app, "off"), (None, []))
+        self.assertEqual(S.port_preset(self.app, "crt/crt-1tap.glslp", {"SCANLINE_WEIGHT": 4}),
+                         (os.path.join(root, "crt/crt-1tap.glslp"), ["--shader-param", "SCANLINE_WEIGHT=4"]))
+        preset, args = S.port_preset(self.app, "cur:glow_crt", {"MASK_DARK": 0.1})
+        self.assertEqual(preset, os.path.join(self.app, "shaders", "joined", "glow_crt.glslp"))
+        self.assertIn("--shader-param", args)
+        self.assertIn("SCANLINE_WEIGHT=12", args)          # the curated values
+        self.assertIn("MASK_DARK=0.1", args)               # the user's over them
+        text = open(preset).read()
+        self.assertIn("shaders = 3", text)
+        self.assertIn('shader2 = "%s"' % os.path.join(root, "crt/shaders/b.glsl").replace("\\", "/"), text)
+        self.assertIn('filter_linear1 = "true"', text)
+        self.assertIn('filter_linear2 = "true"', text)
+        self.assertIn('srgb_framebuffer0 = "true"', text)
+        self.assertIn('textures = "MASK"', text)
+        self.assertIn('MASK_linear = "true"', text)
+        self.assertIn('GLOW = "0.25"', text)
+        self.assertEqual(S.port_preset(self.app, "cur:royale"), (None, []))   # not in this pack
+
+    def test_download_unpacks(self):
+        src = tempfile.mkdtemp(dir=self.app)
+        make_pack(src)
+        z = os.path.join(self.app, "pack.zip")
+        with zipfile.ZipFile(z, "w") as f:
+            for d, _, files in os.walk(S.pack_dir(src)):
+                for n in files:
+                    full = os.path.join(d, n)
+                    f.write(full, os.path.relpath(full, S.pack_dir(src)))
+            f.writestr("../evil.txt", "x")
+        seen = []
+        S.download_pack(self.app, lambda done, total: seen.append(done), url=pathlib.Path(z).as_uri())
+        self.assertTrue(S.pack_ready(self.app))
+        self.assertTrue(seen)
+        self.assertFalse(os.path.exists(os.path.join(self.app, "shaders", "evil.txt")))
+
+    def test_commands(self):
+        self.assertEqual(S.preview_cmd("t", ["--data", "d"], None, [], "s.png", "o.png", (64, 48))[-2:],
+                         ["--shader-preview", "s.png:o.png:64x48"])
+        c = S.preview_cmd("t", ["--data", "d"], "p.glslp", ["--shader-param", "A=1"], "s.png", "o.png")
+        self.assertEqual(c[:8], ["t", "--data", "d", "--headless", "--renderer", "gl", "--shader", "p.glslp"])
+        self.assertIn("--dump-frames", S.source_frame_cmd("t", [], "out"))
+        self.assertNotEqual(S.preview_key("cur:zfast", {}), S.preview_key("cur:zfast", {"A": 1}))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -12,6 +12,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   byte-identical to before (5 rooms, 4:3 and 16:9).  Checked headless: i386 software and OpenGL (Xvfb window), the
   arm64 code on the PC (same frames).  Not run: a device, Windows, the USA build, camera heights other than the
   rooms' start points.  Study that led to it (portrait / square screens): project files `vertical_extend/`.
+- **RetroArch shaders (the user, 2026-12-16): `--shader PRESET.glslp`, `--shader-param`, `--shader-preview`.**  Loads
+  libretro's GLSL presets (multi-pass, LUTs, parameters, history), docs/PORT.md "RetroArch shaders".  Tested under Xvfb
+  with 9 presets on i386, arm64 code and GL ES.  PC launcher: download, curated tiles with previews of the user's own
+  game, every preset, parameter sliders (Filters page).  Next: the same in the Android launcher.
 - **Graphics options (the user asked for CRT filters, anti-aliasing and texture filtering, 2026-12-16).**  `--crt
   scanlines|aperture|tv`, `--aa fxaa|ssaa`, `--texture-filter bilinear|3d` (OpenGL only; off = frames identical to
   before), in the PC launcher, the Steam patcher and the Android launcher (which also gets the internal resolution);

@@ -126,6 +126,11 @@ typedef gpu_u32 u32;
     X(void, glUniform1i, (GLint, GLint)) \
     X(void, glUniform1f, (GLint, GLfloat)) \
     X(void, glUniform4f, (GLint, GLfloat, GLfloat, GLfloat, GLfloat)) \
+    X(void, glUniform2f, (GLint, GLfloat, GLfloat)) \
+    X(void, glUniformMatrix4fv, (GLint, GLsizei, GLboolean, const GLfloat *)) \
+    X(GLint, glGetAttribLocation, (GLuint, const GLchar *)) \
+    X(void, glVertexAttrib4f, (GLuint, GLfloat, GLfloat, GLfloat, GLfloat)) \
+    X(void, glGenerateMipmap, (GLenum)) \
     X(void, glEnableVertexAttribArray, (GLuint)) \
     X(void, glDisableVertexAttribArray, (GLuint)) \
     X(void, glVertexAttribPointer, (GLuint, GLint, GLenum, GLboolean, GLsizei, const void *)) \
@@ -1103,6 +1108,7 @@ static int fxaa_pass(GLuint tex, float u0, float v0, float u1, float v1, int tw,
     p_glViewport(0, 0, W, H);
     return 1;
 }
+#include "gpu_gl_shader.inc"   /* --shader: RetroArch GLSL presets */
 /* tw x th: the source texture's size in texels; lines: the PS1 picture's scan lines (--crt) */
 static void blit(GLuint tex, float u0, float v0, float u1, float v1, int dh, int W, int H, int tw, int th, int lines) {
     int fx, fy, fw, fh;
@@ -1117,6 +1123,7 @@ static void blit(GLuint tex, float u0, float v0, float u1, float v1, int dh, int
           x1 = ow / W,
           y0 = -oh / H,
           y1 = oh / H;
+    if (port_shader_path && sh_present(tex, u0, v0, u1, v1, dh, W, H, tw, th, lines, fw, fh)) return;
     int sw = (int)((u1 - u0) * tw + 0.5f),
         sh = (int)((v1 - v0) * th + 0.5f);
     int mode = port_crt >= 1 && port_crt <= 3 ? 1 + port_crt : port_aa == 2 && (sw > fw || sh > fh) ? 1 : 0;
@@ -1722,6 +1729,7 @@ static int gl_start(void) {
     GLenum err = p_glGetError();
     if (err) port_printf("[gpu] OpenGL: error 0x%x during setup\n", (unsigned)err);
     gl_ready = 1;
+    if (port_shader_preview) sh_preview_run();   /* (writes the picture and exits) */
     return 0;
 }
 static void gl_stop(void) {
