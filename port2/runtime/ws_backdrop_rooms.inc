@@ -5341,8 +5341,9 @@ static Rgb hl_tex(int side, int X, int y)
      the same wall row, back and forth along the wall, and the grey wall above it its texels by the distance to the
      rib (darker by it), one pick a wall texel;
    - over the rib the back wall: the window frames end one row over the picture (their top corners are in rows 0-3),
-     grey wall from there (texels of the wall between the rib and the first frame); HL_ZPIL: the fluted strips
-     between the frames go on up as pilasters, along the verticals;
+     grey wall from there (texels of the wall between the rib and the first frame).  HL_ZPIL 1 draws the fluted
+     strips between the frames on up as pilasters, along the verticals: shown to the user as option A, who chose the
+     plain wall;
    - under the picture the floor: the joints all meet at (159.5, 155.5), so the rows are the floor's own by a
      homothety about it (0.8: rows 209-222), from the picture or the finished strips; the strips' rows whose
      rectified row the generator has are its own.
@@ -5363,7 +5364,7 @@ static u16 *hl_zb;                                        /* (hl_zoom's rows for
 static int hl_zb_pad, hl_zb_n;
 static u32 hl_zb_sum;
 static u16 hl_xc[HL_ZR][PW];
-static int hl_zpil = 1;
+#define HL_ZPIL 0                                         /* (the user chose the plain wall, 2026-12-16) */
 static long long hl_isqrt(long long v)
 {
     long long r = 0, b = 1LL << 40;
@@ -5425,11 +5426,11 @@ static u16 hl_zwall(int sx, int y)
             if (sx == FR[f][0] - 1 || sx == FR[f][1] + 1)
                 return quant(mix(rgb15(wall), rgb15(hl_p0[6][FR[f][0] - 1]), 128));
         }
-        if (!hl_zpil)
+        if (!HL_ZPIL)
             for (int m = 0; m < 2; m++)
                 if (sx >= MU[m][0] && sx <= MU[m][1]) return hl_p0[0][sx];
     }
-    if (hl_zpil) {
+    if (HL_ZPIL) {
         int r = (int)hl_pp(-1 - y, 20);
         long long xs = HL_VX + ((long long)sx * 256 - HL_VX) * -HL_VY / ((long long)y * 256 - HL_VY);   /* (at row 0) */
         int c = (int)((xs + 128) >> 8);
@@ -5506,9 +5507,6 @@ static u16 hl_zbot(int s, int i, int y, int pad)
 /* side s's part of the rows over and under (its strip, its half of the picture's columns); gen_hl's tables are set */
 static void hl_zrows(int s, int pad)
 {
-#ifndef WS_BACKDROP_MAIN
-    hl_zpil = !getenv("PORT_HL_NOPIL");
-#endif
     for (int q = 0; q < HL_ZR; q++) {
         int y = q < HL_ZT ? q - HL_ZT : PH + q - HL_ZT;
         for (int i = -pad; i < PW / 2; i++) {
