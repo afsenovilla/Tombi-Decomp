@@ -564,11 +564,7 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
-v0.9.10 (2026-12-13, built from master a460c0e, code = 68ab18e; see notes/releases/0.9.10.md): "key" instead of
-"button" with the keyboard in every PAL language and in the testing languages (Polish, Armenian), testing languages'
-PAL line spacing on USA, Armenian keys 1 px up, USA Armenian options Ս, PAL controls plate fits Polish "Specjalny".
-Windows exe and Android APK runs of 68ab18e green (a460c0e only changed the notes); no Tombi-Tools; 3DS zip still
-0.9.5's build (`n3ds_run` 47561941365). Website version updated to 0.9.10.
+v0.9.11 (2026-12-16, built from master 994abd2; see notes/releases/0.9.11.md): widescreen no longer experimental (PC launcher default Auto), the 32:9 rooms and top-down maps, widescreen view limits, Polish/Armenian dubbed intro on every disc, keyboard key order, points star centred, own end credits card, Steam patcher as a folder. Windows exe and Android APK runs of 994abd2 green; checked headless i386 + arm64 (PAL) and arm64 USA; no Tombi-Tools; 3DS zip still 0.9.5's build. Website version updated to 0.9.11.
 
 v0.9.9 (2026-12-13, built from master 6451110; see notes/releases/0.9.9.md): keyboard keys on screen (13 px keys,
 wide named keys, "key" texts in English / Spanish, Start = Enter), memory card "save" wording, internal resolution
