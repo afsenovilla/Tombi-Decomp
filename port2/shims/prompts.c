@@ -1074,7 +1074,9 @@ static int mc_code(unsigned char ch) { return ch >= 0xC0 ? ch - 0x60 : ch - 32; 
 static int mc_is(unsigned c, unsigned char ch) { return c == (unsigned)mc_code(ch); }
 static int mc_sep(unsigned c) { return c == 0 || c >= 0xA0; }
 static int mc_letter(unsigned c) { return (c >= 33 && c <= 58) || (c >= 65 && c <= 90) || (c >= 0x60 && c <= 0x9F); }
-static int mc_icon(unsigned c) { return c >= 0xA0 && c < 0x8000; }   /* (not the control codes: -3 a new line) */
+/* the button icons 0xA8..0xAB (12x12); 0xA0..0xA7 are 8x8 letters (0xA7 the Spanish '¿', which is not a key: "¿Quieres"
+   kept its place, the user, 2026-12-16) and 0xAC.. the big font's */
+static int mc_icon(unsigned c) { return c >= 0xA8 && c <= 0xAB; }
 #endif
 /* keyboard keys: the key cap is as wide as its cell and touches the word after it ("[X]Key:Select"), unlike the
    round button icons, so a space goes between them (the user, 2026-12-14) */
