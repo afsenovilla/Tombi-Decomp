@@ -943,7 +943,7 @@ i18n.add({
 
 # the strings of the sidebar layout (the older keys above stay: status messages, options, mods)
 i18n.add({
-    "es": {"l.experimental": "Funciones experimentales", "l.fps60": "60 fps (experimental)", "nav.play": "Jugar", "nav.gfx": "Gráficos y rendimiento", "nav.controls": "Controles", "nav.mods": "Parches y mods", "nav.cut": "Contenido recortado", "nav.log": "Registro",
+    "es": {"l.experimental": "Funciones experimentales", "l.fps60": "60 fps (experimental)", "nav.play": "Jugar", "nav.gfx": "Gráficos y rendimiento", "nav.fx": "Filtros", "nav.controls": "Controles", "nav.mods": "Parches y mods", "nav.cut": "Contenido recortado", "nav.log": "Registro",
            "l.uilang": "Idioma del launcher", "l.starting": "Iniciando el juego...", "c.disc": "Disco", "c.saves": "Partidas", "c.game": "Idioma del juego",
            "c.patch": "Parche de texto", "c.speed": "Velocidad", "c.quick": "Opciones rápidas", "l.skipintro": "Saltar logos e intro",
            "l.remastered": "Música remasterizada (Steam)", "l.subtitles": "Subtítulos en los vídeos",
@@ -971,7 +971,7 @@ i18n.add({
            "l.fxoff": "Solo con OpenGL.",
            "c.keys": "Teclado", "c.pad": "Mando", "c.mods": "Mods", 
            "c.cmd": "Línea de comandos", "c.log": "Últimas líneas del registro", "c.status": "Estado"},
-    "en": {"l.experimental": "Experimental features", "l.fps60": "60 fps (experimental)", "nav.play": "Play", "nav.gfx": "Graphics & performance", "nav.controls": "Controls", "nav.mods": "Patches and mods", "nav.cut": "Cut content", "nav.log": "Log",
+    "en": {"l.experimental": "Experimental features", "l.fps60": "60 fps (experimental)", "nav.play": "Play", "nav.gfx": "Graphics & performance", "nav.fx": "Filters", "nav.controls": "Controls", "nav.mods": "Patches and mods", "nav.cut": "Cut content", "nav.log": "Log",
            "l.uilang": "Launcher language", "l.starting": "Starting the game...", "c.disc": "Disc", "c.saves": "Saves", "c.game": "Game language",
            "c.patch": "Text patch", "c.speed": "Speed", "c.quick": "Quick options", "l.skipintro": "Skip logos and intro",
            "l.remastered": "Remastered music (Steam)", "l.subtitles": "Subtitles in movies",
@@ -1193,8 +1193,8 @@ THEMES = {
                  chip="#2a2e35", chip_line="#4a505a"),
 }
 DOT = {"ok": "#1e9e4a", "bad": "#d13438", "busy": "#e08a00", "info": "#8a8f98"}
-PAGES = ["play", "gfx", "controls", "mods", "cut", "log"]
-NAV_GLYPHS = {"play": "▶", "gfx": "▣", "controls": "✛", "mods": "✦", "cut": "✂", "log": "☰"}
+PAGES = ["play", "gfx", "fx", "controls", "mods", "cut", "log"]
+NAV_GLYPHS = {"play": "▶", "gfx": "▣", "fx": "◐", "controls": "✛", "mods": "✦", "cut": "✂", "log": "☰"}
 
 
 def theme_name():
@@ -2724,6 +2724,7 @@ class App(QMainWindow):
         self.patch_ui = []
         self._build_play(self.page_frame("play", tr("nav.play")))
         self._build_gfx(self.page_frame("gfx", tr("nav.gfx")))
+        self._build_fx(self.page_frame("fx", tr("nav.fx")))
         self._build_controls(self.page_frame("controls", tr("nav.controls")))
         self._build_mods(self.page_frame("mods", tr("nav.mods")))
         self._build_cut(self.page_frame("cut", tr("nav.cut")))
@@ -3710,24 +3711,10 @@ class App(QMainWindow):
         self.ires_note = wrap_label(tr("l.iresoff"), "muted")
         c.addWidget(self.ires_note)
         c.addStretch(1)
-        # --crt / --aa / --texture-filter (docs/PORT.md "Graphics options"), OpenGL only
-        c = self.card(None, tr("c.fx"))
-        g.addWidget(c.frame, 2, 0, 1, 2)
-        self.fx_frame = c.frame
-        for key, label, items in (("crt", "l.crt", [(tr("fx.off"), "off"), (tr("crt.scan"), "scanlines"),
-                                                     (tr("crt.aperture"), "aperture"), (tr("crt.tv"), "tv")]),
-                                  ("aa", "l.aa", [(tr("fx.off"), "off"), ("FXAA", "fxaa"), ("SSAA", "ssaa")]),
-                                  ("texture_filter", "l.tf", [(tr("tf.off"), "off"), (tr("tf.all"), "bilinear"),
-                                                               (tr("tf.3d"), "3d")])):
-            t = QLabel(tr(label)); t.setObjectName("cellTitle"); c.addWidget(t)
-            c.addWidget(self.segmented(key, str, "off", items, min_w=96))
-        c.addWidget(wrap_label(tr("l.fxhint"), "muted"))
-        self.fx_note = wrap_label(tr("l.fxoff"), "muted")
-        c.addWidget(self.fx_note)
         # performance: the game's speed (--hz 60, the hz60 mod) and the frame rate (--fps: presents per second,
         # interpolated, both renderers) in one card, so it is clear which is which
         c = self.card(None, tr("c.perf"))
-        g.addWidget(c.frame, 3, 0, 1, 2)
+        g.addWidget(c.frame, 2, 0, 1, 2)
         t = QLabel(tr("c.speed")); t.setObjectName("cellTitle"); c.addWidget(t)
         if has("hz"):
             c.addWidget(self.segmented("hz60", bool, True, [("50 Hz (PAL)", False), ("60 Hz", True)], min_w=110))
@@ -3740,6 +3727,23 @@ class App(QMainWindow):
         c.addWidget(self.segmented("fps", str, default, [(tr("fps.off"), "off"), ("Auto", "auto"), ("60", "60"), ("90", "90"),
                                                          ("120", "120"), ("144", "144"), (tr("fps.unl").split(" (")[0], "unlimited")]))
         c.addWidget(wrap_label(tr("fps.auto") + " · " + tr("fps.unl") + ". " + tr("l.fpshint"), "muted"))
+        f.addStretch(1)
+
+    def _build_fx(self, f):
+        """The picture filters' own page (the user, 2026-12-16): CRT, anti-aliasing, texture filtering."""
+        # --crt / --aa / --texture-filter (docs/PORT.md "Graphics options"), OpenGL only
+        c = self.card(f, tr("c.fx"))
+        self.fx_frame = c.frame
+        for key, label, items in (("crt", "l.crt", [(tr("fx.off"), "off"), (tr("crt.scan"), "scanlines"),
+                                                     (tr("crt.aperture"), "aperture"), (tr("crt.tv"), "tv")]),
+                                  ("aa", "l.aa", [(tr("fx.off"), "off"), ("FXAA", "fxaa"), ("SSAA", "ssaa")]),
+                                  ("texture_filter", "l.tf", [(tr("tf.off"), "off"), (tr("tf.all"), "bilinear"),
+                                                               (tr("tf.3d"), "3d")])):
+            t = QLabel(tr(label)); t.setObjectName("cellTitle"); c.addWidget(t)
+            c.addWidget(self.segmented(key, str, "off", items, min_w=96))
+        c.addWidget(wrap_label(tr("l.fxhint"), "muted"))
+        self.fx_note = wrap_label(tr("l.fxoff"), "muted")
+        c.addWidget(self.fx_note)
         f.addStretch(1)
 
     def _build_controls(self, f):

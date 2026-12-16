@@ -142,6 +142,7 @@
     <string name="cat_debug">Trucos y depuración</string>
     <string name="cat_launcher">Launcher</string>
     <string name="cat_image">Imagen y pantalla</string>
+    <string name="cat_fx">Filtros de imagen</string>
     <string name="cat_launchdbg">Launcher y depuración</string>
     <string name="cat_disc">Disco y partidas</string>
     <string name="pc_open">Personalizar botones…</string>
@@ -200,6 +201,7 @@
     <!-- the launcher's rail (LauncherView.drawRail): one page each -->
     <string name="rail_play">Jugar</string>
     <string name="rail_image">Imagen</string>
+    <string name="rail_fx">Filtros</string>
     <string name="rail_pad">Mando</string>
     <string name="rail_extras">Extras</string>
     <string name="rail_disc">Disco</string>

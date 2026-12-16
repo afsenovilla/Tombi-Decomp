@@ -135,6 +135,7 @@
     <string name="cat_debug">Fusk och felsökning</string>
     <string name="cat_launcher">Launcher</string>
     <string name="cat_image">Picture and screen</string>
+    <string name="cat_fx">Bildfilter</string>
     <string name="cat_launchdbg">Launcher and debug</string>
     <string name="cat_disc">Disc and saves</string>
     <string name="pc_open">Anpassa knappar…</string>
@@ -193,6 +194,7 @@
     <!-- the launcher's rail (LauncherView.drawRail): one page each -->
     <string name="rail_play">Spela</string>
     <string name="rail_image">Bild</string>
+    <string name="rail_fx">Filter</string>
     <string name="rail_pad">Kontroller</string>
     <string name="rail_extras">Extra</string>
     <string name="rail_disc">Skiva</string>

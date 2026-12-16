@@ -6069,9 +6069,10 @@ All three are off by default and then nothing changes (GL frame dumps at 1x and 
   (`tex_put_words`), and `runtime/sdl.c` asks for an ES 3.0 context on Android (RGBA8 render targets).  On a PC,
   `PORT_GL_ES=1` makes the same ES 3.0 context (Mesa), which is how this was tested: the i386 build and the arm64 code
   give identical window dumps on ES, and ES matches desktop GL within 8 levels per channel.  Not run on a device.
-- Where they are chosen: the PC launcher's *Picture effects* card (Graphics page, OpenGL only); the Steam patcher's
+- Where they are chosen: the PC launcher's own *Filters* page (`_build_fx`, OpenGL only); the Steam patcher's
   three rows (`steam_hook.ini` keys `crt`, `aa`, `texture_filter`, passed on by `port2/steam/lrg_hook.c`); the Android
-  launcher's Picture page with OpenGL ES on (internal resolution 1-4x and the three options).
+  launcher's own *Filters* page (`PG_FX`, the rail's third icon; with the software renderer it shows only the renderer
+  switch). The internal resolution (1-4x on Android) stays on the Picture / Graphics page.
 - `--dump-window DIR` writes what the window shows (window_NNNNNN.png, with `--dump-every` / `--dump-from`);
   `PORT_DUMP_POST_VARIANTS=1` also writes the same frame through every `--crt` / FXAA combination (i386 build only:
   the wasm2c host does not pass the environment).  Recipe used: `xvfb-run -a -s "-screen 0 1920x1080x24"`, `--window

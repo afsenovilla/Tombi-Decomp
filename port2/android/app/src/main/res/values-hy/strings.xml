@@ -135,6 +135,7 @@
     <string name="cat_debug">Չիթեր և վրիպազերծում</string>
     <string name="cat_launcher">Գործարկիչ</string>
     <string name="cat_image">Պատկեր և էկրան</string>
+    <string name="cat_fx">Պատկերի ֆիլտրեր</string>
     <string name="cat_launchdbg">Գործարկիչ և վրիպազերծում</string>
     <string name="cat_disc">Սկավառակ և պահպանումներ</string>
     <string name="pc_open">Հարմարեցնել կոճակները…</string>
@@ -193,6 +194,7 @@
     <!-- the launcher's rail (LauncherView.drawRail): one page each -->
     <string name="rail_play">Խաղալ</string>
     <string name="rail_image">Պատկեր</string>
+    <string name="rail_fx">Ֆիլտրեր</string>
     <string name="rail_pad">Կառավարում</string>
     <string name="rail_extras">Հավելյալ</string>
     <string name="rail_disc">Սկավառակ</string>

@@ -135,6 +135,7 @@
     <string name="cat_debug">Cheats en debug</string>
     <string name="cat_launcher">Launcher</string>
     <string name="cat_image">Picture and screen</string>
+    <string name="cat_fx">Beeldfilters</string>
     <string name="cat_launchdbg">Launcher and debug</string>
     <string name="cat_disc">Disc and saves</string>
     <string name="pc_open">Knoppen aanpassen…</string>
@@ -193,6 +194,7 @@
     <!-- the launcher's rail (LauncherView.drawRail): one page each -->
     <string name="rail_play">Spelen</string>
     <string name="rail_image">Beeld</string>
+    <string name="rail_fx">Filters</string>
     <string name="rail_pad">Besturing</string>
     <string name="rail_extras">Extra\'s</string>
     <string name="rail_disc">Schijf</string>

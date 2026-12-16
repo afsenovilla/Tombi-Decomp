@@ -1393,7 +1393,7 @@ public class LauncherActivity extends Activity {
          *  mapping, the custom buttons, the log) open from a page and B returns to MAIN.
          *  CUSTOM: "Customise buttons" (custom style): preset, symbols, 8 colour rows, live preview; COLOR: one colour
          *  (pcEdit = 2 * position + 0 disc / 1 letter): R G B, H S V, a palette of swatches */
-        static final int PG_PLAY = 0, PG_IMAGE = 1, PG_PAD = 2, PG_EXTRAS = 3, PG_DISC = 4, PG_APP = 5;
+        static final int PG_PLAY = 0, PG_IMAGE = 1, PG_PAD = 2, PG_EXTRAS = 3, PG_DISC = 4, PG_APP = 5, PG_FX = 6;
         static final float RAIL_W = 124;
         /** every text of the launcher is drawn this much larger than the sizes written in the code (text(), tp sizes) */
         static final float TS = 1.15f;
@@ -1526,7 +1526,7 @@ public class LauncherActivity extends Activity {
         void build() {
             items.clear();
             if (screen == MAIN) {   // the rail, then the page's rows (buildPage)
-                int[] pages = palGame() || usaGame() ? new int[]{PG_PLAY, PG_IMAGE, PG_PAD, PG_EXTRAS, PG_DISC, PG_APP} : new int[]{PG_PLAY, PG_IMAGE, PG_PAD, PG_DISC, PG_APP};
+                int[] pages = palGame() || usaGame() ? new int[]{PG_PLAY, PG_IMAGE, PG_FX, PG_PAD, PG_EXTRAS, PG_DISC, PG_APP} : new int[]{PG_PLAY, PG_IMAGE, PG_FX, PG_PAD, PG_DISC, PG_APP};
                 boolean have = false;
                 for (int pg : pages) have |= pg == page;
                 if (!have) page = PG_PLAY;
@@ -1650,13 +1650,13 @@ public class LauncherActivity extends Activity {
         int railName(int pg) {
             switch (pg) {
                 case PG_PLAY: return R.string.rail_play; case PG_IMAGE: return R.string.rail_image; case PG_PAD: return R.string.rail_pad;
-                case PG_EXTRAS: return R.string.rail_extras; case PG_DISC: return R.string.rail_disc; default: return R.string.rail_app;
+                case PG_EXTRAS: return R.string.rail_extras; case PG_FX: return R.string.rail_fx; case PG_DISC: return R.string.rail_disc; default: return R.string.rail_app;
             }
         }
         int pageTitle(int pg) {
             switch (pg) {
                 case PG_IMAGE: return R.string.cat_image; case PG_PAD: return R.string.cat_pad; case PG_EXTRAS: return extrasMore ? R.string.cut_more_title : R.string.page_extras;
-                case PG_DISC: return R.string.cat_disc; default: return R.string.cat_launchdbg;
+                case PG_FX: return R.string.cat_fx; case PG_DISC: return R.string.cat_disc; default: return R.string.cat_launchdbg;
             }
         }
         int railCount() { int n = 0; for (Item it : items) if (it.rail >= 0) n++; return n; }
@@ -1721,9 +1721,6 @@ public class LauncherActivity extends Activity {
                     new Adjust() { public void by(int d) { prefs.edit().putBoolean("gl", !flag("gl", false)).apply(); } }));
                 if (flag("gl", false)) {   // (OpenGL only)
                     items.add(valueRow(R.string.opt_ires, iresName(pick("ires", IRES.length)), cycle("ires", IRES.length)));
-                    items.add(valueRow(R.string.opt_crt, crtName(pick("crt", CRT.length)), cycle("crt", CRT.length)));
-                    items.add(valueRow(R.string.opt_aa, aaName(pick("aa", AA.length)), cycle("aa", AA.length)));
-                    items.add(valueRow(R.string.opt_tf, tfName(pick("tf", TF.length)), cycle("tf", TF.length)));
                 }
                 if (pal) items.add(toggle(R.string.opt_hz60, "hz60"));   // (USA: 60 Hz is its own speed)
                 items.add(valueRow(R.string.opt_fps, fpsName(fpsIdx()), new Adjust() { public void by(int d) {
@@ -1759,6 +1756,15 @@ public class LauncherActivity extends Activity {
                 if (touchIdx() != 2) items.add(new Item(getString(R.string.opt_touch_edit), new Runnable() { public void run() {   // TouchEditActivity
                     try { startActivity(new Intent(LauncherActivity.this, TouchEditActivity.class)); }
                     catch (Throwable t) { CrashLog.append(LauncherActivity.this, "launcher: touch editor: " + t); } } }));
+            } else if (pg == PG_FX) {   // the picture filters' own page (the user, 2026-12-16); OpenGL only
+                if (!flag("gl", false))   // (the filters need OpenGL: the switch here too, then the filters show)
+                    items.add(seg(R.string.opt_renderer, new String[]{getString(R.string.renderer_soft), getString(R.string.renderer_gl_short)}, 0,
+                        new Adjust() { public void by(int d) { prefs.edit().putBoolean("gl", !flag("gl", false)).apply(); } }));
+                else {
+                    items.add(valueRow(R.string.opt_crt, crtName(pick("crt", CRT.length)), cycle("crt", CRT.length)));
+                    items.add(valueRow(R.string.opt_aa, aaName(pick("aa", AA.length)), cycle("aa", AA.length)));
+                    items.add(valueRow(R.string.opt_tf, tfName(pick("tf", TF.length)), cycle("tf", TF.length)));
+                }
             } else if (pg == PG_EXTRAS) {   // (PAL and USA: the rail hides it otherwise)
                 cutItems();
                 // (pal, above. USA: the items but the event titles, no glide, no translation file)
@@ -2231,14 +2237,14 @@ public class LauncherActivity extends Activity {
             float x0 = -ox / s;   // at the screen's left edge, whatever its shape (a phone is wider than 16:9)
             canvas.drawRect(x0, -oy / s, x0 + RAIL_W, 720 + oy / s, p);
             int rc = railCount();
-            float h = 100, gap = 6, top = 352 - (rc * h + (rc - 1) * gap) / 2;
+            float gap = 6, h = Math.min(100, (666 - (rc - 1) * gap) / rc), top = 352 - (rc * h + (rc - 1) * gap) / 2;   // (7 pages: 90 high, clear of "L1 / R1")
             for (int i = 0; i < rc; i++) {
                 Item it = items.get(i);
                 boolean f = i == focus, open = it.rail == page;
                 it.r.set(x0 + 8, top, x0 + RAIL_W - 8, top + h);
                 // the icon on a rounded square: accent when its page is open, faint when focused; the label under it
-                float bx = it.r.centerX() - 30, by = it.r.top + 8;
-                tmp.set(bx, by, bx + 60, by + 60);
+                float bs = h < 100 ? 54 : 60, bx = it.r.centerX() - bs / 2, by = it.r.top + (h < 100 ? 5 : 8);   // (7 pages: smaller)
+                tmp.set(bx, by, bx + bs, by + bs);
                 if (f) {
                     p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4); p.setColor(Color.WHITE);
                     RectF ring = new RectF(tmp.left - 6, tmp.top - 6, tmp.right + 6, tmp.bottom + 6);
@@ -2253,7 +2259,7 @@ public class LauncherActivity extends Activity {
                 }
                 railIcon(it.rail, tmp.centerX(), tmp.centerY(), open ? ACCENT_TEXT : CREAM);
                 text(nunito, 17, open ? Color.WHITE : CREAM);
-                drawFitAt(it.label, it.r.centerX(), it.r.bottom - 8, it.r.width() - 4);
+                drawFitAt(it.label, it.r.centerX(), it.r.bottom - (h < 100 ? 2 : 8), it.r.width() - 4);   // (7 pages: lower, clear of the icon)
                 top += h + gap;
             }
             text(nunito, 13, SUB);
@@ -2275,6 +2281,9 @@ public class LauncherActivity extends Activity {
                 p.setColor(col == CREAM ? CHIP : 0x40000000);
                 canvas.drawRect(cx - 15, cy - 2, cx - 7, cy + 1, p); canvas.drawRect(cx - 12.5f, cy - 5, cx - 9.5f, cy + 4, p);
                 canvas.drawCircle(cx + 9, cy - 1, 2.2f, p); canvas.drawCircle(cx + 15, cy - 4, 2.2f, p);
+            } else if (pg == PG_FX) {   // a half-filled circle (the filters)
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4); canvas.drawCircle(cx, cy, 17, p);
+                p.setStyle(Paint.Style.FILL); tmp.set(cx - 17, cy - 17, cx + 17, cy + 17); canvas.drawArc(tmp, 90, 180, true, p);
             } else if (pg == PG_EXTRAS) {   // a star
                 tri.reset();
                 for (int k = 0; k < 10; k++) {

@@ -6,7 +6,8 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 - **Graphics options (the user asked for CRT filters, anti-aliasing and texture filtering, 2026-12-16).**  `--crt
   scanlines|aperture|tv`, `--aa fxaa|ssaa`, `--texture-filter bilinear|3d` (OpenGL only; off = frames identical to
-  before), in the PC launcher, the Steam patcher and the Android launcher (which also gets the internal resolution).
+  before), in the PC launcher, the Steam patcher and the Android launcher (which also gets the internal resolution);
+  the launchers show them on their own *Filters* page (the user, 2026-12-16).
   The OpenGL renderer now starts on GL ES (Android fell back to software before).  docs/PORT.md "Graphics options".
   Checked under Xvfb: i386 and the arm64 code on the PC, desktop GL and GL ES.  Not run: a device, Windows.  Next
   (asked the same day): RetroArch shader presets downloaded from the launcher, with preview, parameters and a curated

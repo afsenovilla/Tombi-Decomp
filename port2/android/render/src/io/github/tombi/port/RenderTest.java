@@ -254,9 +254,9 @@ public class RenderTest {
         prefs.edit().putString("games", "sces01331,scus94236,slps01144").commit();
         // the pages of the USA game (no languages / translations / panel / extras) and of the PAL one
         prefs.edit().putString("game", "scus94236").commit();
-        int[] pgs = {LauncherActivity.LauncherView.PG_IMAGE, LauncherActivity.LauncherView.PG_PAD, LauncherActivity.LauncherView.PG_EXTRAS,
+        int[] pgs = {LauncherActivity.LauncherView.PG_IMAGE, LauncherActivity.LauncherView.PG_FX, LauncherActivity.LauncherView.PG_PAD, LauncherActivity.LauncherView.PG_EXTRAS,
                      LauncherActivity.LauncherView.PG_DISC, LauncherActivity.LauncherView.PG_APP};
-        String[] pgNames = {"image", "pad", "extras", "disc", "app"};
+        String[] pgNames = {"image", "fx", "pad", "extras", "disc", "app"};
         a.view.setScreen(LauncherActivity.LauncherView.MAIN); a.view.openPage(LauncherActivity.LauncherView.PG_IMAGE);
         shot(a, "page_usa_image");
         a.view.openPage(LauncherActivity.LauncherView.PG_PAD);
@@ -270,6 +270,8 @@ public class RenderTest {
         prefs.edit().putBoolean("gl", true).putInt("ires", 3).putInt("crt", 3).putInt("aa", 1).putInt("tf", 2).commit();
         a.view.setScreen(LauncherActivity.LauncherView.MAIN); a.view.openPage(LauncherActivity.LauncherView.PG_IMAGE);
         shot(a, "page_pal_image_gl");
+        a.view.openPage(LauncherActivity.LauncherView.PG_FX);
+        shot(a, "page_pal_fx_gl");
         prefs.edit().putBoolean("gl", false).remove("ires").remove("crt").remove("aa").remove("tf").commit();
         a.view.openPage(LauncherActivity.LauncherView.PG_PLAY);
         // the game screen (Disc) of the PAL game: the long status of a real extraction (the device report: it overlapped
