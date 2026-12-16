@@ -114,7 +114,7 @@ static int ws_need_gen_vb(void);
    generator's output changes (the build stamp of this file goes into the key too, so a rebuilt generator never takes
    the strips of an older one).  The key's sum is a hash of every input the generator reads (the picture and the
    layers next to it); a result is kept only when its generation ran to the end (no heap failure, not all zero). */
-#define WS_GEN_VERSION 20u
+#define WS_GEN_VERSION 21u
 #ifndef WS_BACKDROP_MAIN
 #include "ws_cache.h"
 static unsigned wsc_version(void)
@@ -1899,7 +1899,9 @@ static void backdrop_reset(void)
     strip_sum = 0;
     room = 0;
     free(tw_strip);
-    tw_strip = 0;
+    free(tw_xs);
+    free(tw_xc);
+    tw_strip = tw_xs = tw_xc = 0;
     tw_pad = 0;
     tw_sum = 0;
     free(mm_strip);
@@ -2031,6 +2033,8 @@ static const u16 *backdrop(const u16 *vram, int pad, int x, int y, int w, int h,
     }
     port_ws_backdrop_dy = 0;
     port_ws_backdrop_side = 3;
+    port_ws_band = 0;
+    port_ws_band_h = 0;
     if (enabled && pad > 0 && depth == 1 && cx == 128 && (cy == 510 || cy == 511)) {   /* AREA06 s1 / s2 (mm_take) */
         u8 *g = port_ram_ptr(PORT_A_GAME);
         int a = *(u16 *)(g + 0),
