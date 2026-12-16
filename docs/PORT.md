@@ -5690,6 +5690,34 @@ quads (page 0x29) recycled five at a time, small pickups appearing.  Headless on
 Launcher: Play tab, "Imagen" 16:9 / 21:9 / 32:9.  Remaining: some far backdrop layers still end near the 4:3 edges (sky
 colour in the top corners in AREA00), and any screen-space cull not matching the patterns above is untouched.
 
+### Zoom out (experimental): `--zoom-out ROWS[:BELOW]`
+
+Added 2026-12-16 at the user's request (study: project files `vertical_extend/`).  ROWS more lines of picture above the
+frame (BELOW under it, default 0; each at most 128), and the frame as many times wider (pad = round(((320 + 2 * pad) *
+(rows + ROWS + BELOW) / rows - 320) / 2), rows 256 PAL / 224 NTSC, clamped to 1..267), so the same screen stays filled
+and the camera looks further away.  The PC launcher ("Zoom out (experimental)", Picture card: off, 1..4 = 16, 32, 48,
+64 rows) and the Android launcher (Image page) pass it.  Off: every frame byte-identical (checked on five rooms at
+4:3 and 16:9, 1900 frames each, against the build before).  Not with the 3DS renderer (its wide target is 1024 wide).
+
+- `shims/gpu.c`: the wide plane takes the frame WSS = 128 rows higher (a buffer at y 256 sits at plane rows 128..383)
+  and ROWS / BELOW more rows around it; the clip, the copy down, the host writes, the full-buffer fills, the frame
+  readout, the presents (software and OpenGL) and the full-screen tiles / quads (fades) follow.  The 3D scene, the
+  sprites and the room pictures simply draw there.
+- Culls: the screen-Y tests of the same drawers as the widescreen X culls (`port/fixes.txt`, PORT_WSY / PORT_WSH in
+  `port_prelude.h`; exactly the original test when off, signed or not).
+- HUD: weapon, vitality and AP move up by ROWS, the lives counter down by BELOW (`drawHud`).
+- Window: `runtime/sdl.c` makes the window ROWS + BELOW lines taller and `port_window_fit` keeps the 4:3 shape of
+  the 256 (240) rows.  wasm2c: `port_zoom_top` / `port_zoom_bot` are bridge variables (`wasm/bridge_vars.h`).
+- Rooms (`shims/gpu.c` `zoom_flat`, checked at the debug select's start point of the 77 rooms it loads, 2026-12-16):
+  the user chose level 4 for the Village of All Beginnings and Forest of 100 Flowers rooms ("4 en todas"); in the
+  rooms where the rows above show nothing of the room (the pre-rendered picture rooms, which the game letterboxes,
+  the top-down maps, the Trick Room) the frame keeps its width and drops the rows, so the window shows bars and the
+  picture keeps the other rooms' scale.  The plane's row shift (WSS) stays the same in every room.  Sheets: project
+  files `vertical_extend/zoom_out/`.
+- Not done: other camera heights than the start points, object activation windows in Y, the USA lives counter with
+  BELOW.  Not loadable from the debug select (crash there without --zoom-out too): Lumberjack Town (11:0), Stonetown
+  (16:0), Iron Town (17:0), Civilization Village (18:0), Pig Island Cave end (13:2).
+
 ### High frame rates: `--fps N|auto|unlimited` (both renderers, PC and Android)
 
 The game logic keeps advancing once per vblank (50 Hz PAL; `--hz 60` = NTSC speed), so audio, physics and every timer

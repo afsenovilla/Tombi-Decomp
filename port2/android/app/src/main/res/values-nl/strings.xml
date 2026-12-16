@@ -213,6 +213,7 @@
     <string name="crt_tv">Tv (bol)</string>
     <string name="opt_aa">Anti-aliasing</string>
     <string name="opt_tf">Textuurfiltering</string>
+    <string name="opt_zoom">Uitzoomen (experimenteel)</string>
     <string name="tf_bilinear">Zacht</string>
     <string name="tf_3d">Zacht, alleen 3D</string>
 </resources>

@@ -213,6 +213,7 @@
     <string name="crt_tv">TV (zakrzywiony)</string>
     <string name="opt_aa">Wygładzanie krawędzi</string>
     <string name="opt_tf">Filtrowanie tekstur</string>
+    <string name="opt_zoom">Oddal kamerę (eksperymentalne)</string>
     <string name="tf_bilinear">Gładkie</string>
     <string name="tf_3d">Gładkie, tylko 3D</string>
 </resources>

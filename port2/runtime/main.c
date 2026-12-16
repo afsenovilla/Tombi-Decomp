@@ -456,7 +456,7 @@ static int usage(const char *argv0) {
     port_printf("usage: %s [--data DIR | --disc Tombi.bin|.cue|.iso] [--lang N] [--cut-content] [--crawler-patrol] "
                 "[--no-save-heal] [--memcard-mono] [--memcard-prop [GAP[,SPACE]]] [--log-anim [FILE]] "
                 "[--log-anim-force CAT:TYPE,...] [--noclip] [--frames N] [--headless] [--window [--scale N] [--fit] "
-                "[--aspect 4:3|square|16:9|21:9|32:9|auto] [--widescreen [16:9|21:9|32:9|auto]] [--display-size WxH] "
+                "[--aspect 4:3|square|16:9|21:9|32:9|auto] [--widescreen [16:9|21:9|32:9|auto]] [--display-size WxH] [--zoom-out ROWS[:BELOW]] "
                 "[--fullscreen] [--keys up=Up,cross=X,...] [--pad-map r1=rightshoulder,l2=lefttrigger,...]]\n"
                 "       [--renderer gl|soft] [--internal-res 1..8] [--crt off|scanlines|aperture|tv] [--aa off|fxaa|ssaa] "
                 "[--texture-filter off|bilinear|3d] [--dump-window DIR] [--fps N|auto|unlimited] "
@@ -1938,6 +1938,14 @@ int main(int argc, char **argv) {
                 else if (!strcmp(ws, "auto"))
                     port_ws_auto = 1;
             }
+        } else if (!strcmp(a, "--zoom-out") && v) {
+            /* experimental (docs/PORT.md "Zoom out"): ROWS more picture above the frame (and BELOW under it), the
+               frame wider in proportion, so the camera looks further away on the same screen */
+            extern int port_zoom_top, port_zoom_bot;
+            int t = 0, b = 0;
+            if (sscanf(argv[++i], "%d:%d", &t, &b) < 1) return usage(argv[0]);
+            port_zoom_top = t < 0 ? 0 : t > 128 ? 128 : t;
+            port_zoom_bot = b < 0 ? 0 : b > 128 ? 128 : b;
         } else if (!strcmp(a, "--display-size") && v) { /* testing --widescreen auto: pretend the display is W x H */
             if (sscanf(argv[++i], "%dx%d", &port_ws_disp_w, &port_ws_disp_h) != 2) return usage(argv[0]);
         } else if (!strcmp(a, "--keys") && v)
@@ -2225,6 +2233,20 @@ int main(int argc, char **argv) {
         if (port_widescreen == 53) port_widescreen = port_ws_pad_for(16, 9);
         else if (port_widescreen == 120) port_widescreen = port_ws_pad_for(21, 9);
         else if (port_widescreen == 267) port_widescreen = port_ws_pad_for(32, 9);
+    }
+    {   /* --zoom-out: the frame as many times wider as it is taller (the same screen shape), at least a column a side
+           (the rows above and below live in the wide plane); not with the 3DS renderer (its wide target is 1024) */
+        extern int port_widescreen, port_renderer, port_zoom_top, port_zoom_bot;
+        int rows = port_ws_224() ? 224 : 256, z = port_zoom_top + port_zoom_bot;
+        if (port_renderer == 2) port_zoom_top = port_zoom_bot = z = 0;
+        if (z) {
+            int pad = (int)(((320.0 + 2 * port_widescreen) * (rows + z) / rows - 320.0) / 2.0 + 0.5);
+            port_widescreen = pad < 1 ? 1 : pad > 267 ? 267 : pad;
+            extern int port_zoom_on;
+            port_zoom_on = 1;
+            port_printf("[port2] zoom out: %d rows above, %d below -> %dx%d frame (pad %d)\n", port_zoom_top,
+                        port_zoom_bot, 320 + 2 * port_widescreen, rows + z, port_widescreen);
+        }
     }
     {
         extern int port_widescreen, port_renderer, port_ws_cull;

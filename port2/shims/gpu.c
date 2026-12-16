@@ -484,7 +484,14 @@ static inline int sx11(u32 v) { return ((s32)(v << 21)) >> 21; }
 
 /* widescreen redirection: active while the drawing area is a 320-wide, >= 200-line buffer at (ax, ay) at the displayed
    x; its wide copy sits in wvram at columns 2*ax .. 2*ax + 320 + 2*pad - 1 (so buffers side by side never meet) */
-static int ws_on, ws_drew, ws_dx, ws_ax, ws_ay, ws_ah, ws_saved[4];
+static int ws_on, ws_drew, ws_dx, ws_ax, ws_ay, ws_ah, ws_saved[6];
+/* --zoom-out (docs/PORT.md "Zoom out"): the wide plane also takes port_zoom_top rows above the frame and port_zoom_bot
+   below it.  Its rows are then the frame's VRAM rows less WSS (128), so a 256-row buffer at y 256 and 128 rows on each
+   side fit in its 512 */
+int port_zoom_top, port_zoom_bot,
+    port_zoom_on;   /* (main.c: --zoom-out given; the plane's row shift stays the same in every room) */
+#define WSS (port_zoom_on ? 128 : 0)
+#define WSZ (port_zoom_top + port_zoom_bot)
 static u8 cur_drawenv[0x5C], cur_dispenv[0x14];
 static int ws_dispx[4], ws_ndispx;          /* every x a DISPENV has shown (Tombi flips between x 384 and 704) */
 static struct { int x, y, h; } ws_areas[8]; static int ws_nareas;   /* the buffers that have a wide copy */
@@ -528,6 +535,10 @@ static void ws_begin(void) {
     ws_drew = 1;
     ws_saved[0] = gs.x1;
     ws_saved[1] = gs.x2;
+    ws_saved[4] = gs.y1;
+    ws_saved[5] = gs.y2;
+    gs.y1 = ws_ay - WSS - port_zoom_top;
+    gs.y2 = ws_ay + ws_ah - 1 - WSS + port_zoom_bot;
     gs.x1 = ws_base(ws_ax);
     gs.x2 = ws_base(ws_ax) + 320 + 2 * port_widescreen - 1;
     tgt = &wvram[0][0];
@@ -538,6 +549,8 @@ static void ws_end(void) {
     if (!ws_on) return;
     if (gs.x1 == ws_base(ws_ax)) gs.x1 = ws_saved[0];           /* (an E3/E4 inside the packet keeps its new value) */
     if (gs.x2 == ws_base(ws_ax) + 320 + 2 * port_widescreen - 1) gs.x2 = ws_saved[1];
+    if (gs.y1 == ws_ay - WSS - port_zoom_top) gs.y1 = ws_saved[4];
+    if (gs.y2 == ws_ay + ws_ah - 1 - WSS + port_zoom_bot) gs.y2 = ws_saved[5];
     tgt = &vram[0][0];
     tgt_stride = 1024;
     gs.wide = 0;
@@ -548,13 +561,13 @@ static void ws_end(void) {
 static void ws_sync_down(void) {
     if (!ws_drew) return;
     ws_drew = 0;
-    if (hfr_rec) hfr_wsdown(ws_base(ws_ax) + port_widescreen, ws_ay, ws_ax, ws_ay, 320, ws_ah);
+    if (hfr_rec) hfr_wsdown(ws_base(ws_ax) + port_widescreen, ws_ay - WSS, ws_ax, ws_ay, 320, ws_ah);
     if (be->ws_copy_down) {
-        be->ws_copy_down(ws_base(ws_ax) + port_widescreen, ws_ay, ws_ax, ws_ay, 320, ws_ah);
+        be->ws_copy_down(ws_base(ws_ax) + port_widescreen, ws_ay - WSS, ws_ax, ws_ay, 320, ws_ah);
         return;
     }
     for (int j = 0; j < ws_ah; j++)
-        memcpy(&vram[(ws_ay + j) & 511][ws_ax], &wvram[(ws_ay + j) & 511][ws_base(ws_ax) + port_widescreen], 320 * 2);
+        memcpy(&vram[(ws_ay + j) & 511][ws_ax], &wvram[(ws_ay + j - WSS) & 511][ws_base(ws_ax) + port_widescreen], 320 * 2);
 }
 static void ws_mirror_write(int x, int y, int w, int h) {
     for (int k = 0; k < ws_nareas; k++) {
@@ -565,7 +578,7 @@ static void ws_mirror_write(int x, int y, int w, int h) {
             int vx = x + i,
                 vy = (y + j) & 511;
             if (vx < ax || vx >= ax + 320 || vy < ay || vy >= ay + ah) continue;
-            wvram[vy][ws_base(ax) + port_widescreen + vx - ax] = vram[vy][vx & 1023];
+            wvram[(vy - WSS) & 511][ws_base(ax) + port_widescreen + vx - ax] = vram[vy][vx & 1023];
         }
         {
             int x1 = x > ax ? x : ax,
@@ -574,8 +587,8 @@ static void ws_mirror_write(int x, int y, int w, int h) {
                 y2 = y + h < ay + ah ? y + h : ay + ah;
             if (x1 < x2 && y1 < y2) {
                 int wx = ws_base(ax) + port_widescreen + x1 - ax;
-                if (be->ws_upload) be->ws_upload(wx, y1, x2 - x1, y2 - y1, &wvram[y1][wx], WS_STRIDE);
-                if (hfr_rec) hfr_upload(wx, y1, x2 - x1, y2 - y1, 1);
+                if (be->ws_upload) be->ws_upload(wx, y1 - WSS, x2 - x1, y2 - y1, &wvram[y1 - WSS][wx], WS_STRIDE);
+                if (hfr_rec) hfr_upload(wx, y1 - WSS, x2 - x1, y2 - y1, 1);
             }
         }
     }
@@ -607,6 +620,8 @@ static void ws_fill(int x, int y, int w, int h, u16 c) {
         }
         if (wc >= 0) c = (u16)wc;
     }
+    y -= WSS + port_zoom_top;   /* (--zoom-out: the rows above and below the frame too) */
+    h += WSZ;
     for (int ax = x; ax + 320 <= x + w && ax + 320 <= 1024; ax += 320) {
         if (hfr_rec) hfr_fill(ws_base(ax), y, 320 + 2 * port_widescreen, h, c, 1);
         if (be->ws_fill)
@@ -682,7 +697,10 @@ static int st_lookup(int x, int y) {   /* the shift of a vertex at this screen p
 static void vertex(Vtx *o, u32 w) {
     o->x = sx11(w) + gs.ox;
     o->y = sx11(w >> 16) + gs.oy;
-    if (ws_on) o->x += ws_dx;
+    if (ws_on) {
+        o->x += ws_dx;
+        o->y -= WSS;
+    }
     o->sh = st_dx;
     if (st_eye) {
         int s = st_lookup(sx11(w), sx11(w >> 16));
@@ -697,10 +715,22 @@ static void color(Vtx *o, u32 c) {
 
 /* --widescreen: an untextured tile or quad that covers the whole 4:3 width (pause dimming, fades to black/white,
    screen flashes and wipes) is stretched over the side strips too; anything narrower is left alone */
-static void ws_full_width_rect(int *x, int *w) {
+/* (--zoom-out: one that covers most of the frame's height is stretched over the rows above and below it as well) */
+static void ws_full_height(int *y, int *h) {
+    int T = ws_ay - WSS,
+        B = T + ws_ah;
+    if (!WSZ || *h < 200) return;
+    if (*y <= T + 16 && *y > T - port_zoom_top) {
+        *h += *y - (T - port_zoom_top);
+        *y = T - port_zoom_top;
+    }
+    if (*y + *h >= B - 40 && *y + *h < B + port_zoom_bot) *h = B + port_zoom_bot - *y;
+}
+static void ws_full_width_rect(int *x, int *y, int *w, int *h) {
     int L = ws_ax + ws_dx,
         R = L + 320;
     if (*x > L || *x + *w < R) return;
+    ws_full_height(y, h);
     if (*x > L - port_widescreen) {
         *w += *x - (L - port_widescreen);
         *x = L - port_widescreen;
@@ -725,6 +755,20 @@ static void ws_full_width_quad(Vtx *v) {
     for (i = 0; i < 4; i++) {
         if (v[i].x <= L && v[i].x > L - port_widescreen) v[i].x = L - port_widescreen;
         if (v[i].x >= R && v[i].x < R + port_widescreen) v[i].x = R + port_widescreen;
+    }
+    if (WSZ) {
+        int y0 = v[0].y, y1 = v[0].y, ny, nh;
+        for (i = 1; i < 4; i++) {
+            if (v[i].y < y0) y0 = v[i].y;
+            if (v[i].y > y1) y1 = v[i].y;
+        }
+        ny = y0;
+        nh = y1 - y0;
+        ws_full_height(&ny, &nh);
+        for (i = 0; i < 4; i++) {
+            if (v[i].y == y0) v[i].y = ny;
+            else if (v[i].y == y1) v[i].y = ny + nh;
+        }
     }
 }
 
@@ -873,7 +917,7 @@ static int poly_fast(const u32 *p, int n, u32 cmd) {
         v[i].b = (c >> 16) & 255;
         u32 w = p[k++];
         v[i].x = sx11(w) + gs.ox + wdx;
-        v[i].y = sx11(w >> 16) + gs.oy;
+        v[i].y = sx11(w >> 16) + gs.oy - (ws_on ? WSS : 0);
         v[i].sh = st_dx;
         if (st_eye) {
             int s = st_lookup(sx11(w), sx11(w >> 16));
@@ -1164,7 +1208,7 @@ static int gp0(const u32 *p, int n) {
             t.rep = port_texpack_on && w && h && t.cy != PORT_CLUT_Y
                         ? port_texpack_box(&t, u, v, (u + w - 1) & 255, (v + h - 1) & 255)
                         : 0;
-        if (ws_on && !tex && w && h) ws_full_width_rect(&a.x, &w);
+        if (ws_on && !tex && w && h) ws_full_width_rect(&a.x, &a.y, &w, &h);
         if (w && h && ws_layout_active()) {
             int tile = 0,
                 mk = ws_mark_of(p),
@@ -1624,7 +1668,7 @@ static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *
                                                   int, int, int, int *);
     int P = port_widescreen,
         fx = a->x - gs.ox - ws_dx,
-        fy = a->y - gs.oy,
+        fy = a->y - gs.oy + WSS,
         bx = ws_base(ws_ax),
         y = a->y;
     /* h: the strips' rows */
@@ -2163,11 +2207,13 @@ int port_gpu_frame(u8 *rgb, int *w, int *h) {
     if (H > 512) H = 512;
     if (ws_frame(d, W, rgb24)) {
         int bx = ws_base(d->x & 1023),
-            WW = 320 + 2 * port_widescreen;
-        if (be->ws_read && disp_mask) be->ws_read(bx, d->y & 511, WW, H, &wvram[d->y & 511][bx], WS_STRIDE);
+            WW = 320 + 2 * port_widescreen,
+            Y0 = ((d->y & 511) - WSS - port_zoom_top) & 511;
+        H += WSZ;
+        if (be->ws_read && disp_mask) be->ws_read(bx, Y0, WW, H, &wvram[Y0][bx], WS_STRIDE);
         for (int y = 0; y < H; y++) for (int x = 0; x < WW; x++) {
             u8 *o = rgb + (y * WW + x) * 3;
-            u16 c = disp_mask ? wvram[(d->y + y) & 511][bx + x] : 0;
+            u16 c = disp_mask ? wvram[(Y0 + y) & 511][bx + x] : 0;
             o[0] = (c & 31) << 3 | (c & 31) >> 2;
             o[1] = ((c >> 5) & 31) << 3 | ((c >> 5) & 31) >> 2;
             o[2] = ((c >> 10) & 31) << 3 | ((c >> 10) & 31) >> 2;
@@ -2210,7 +2256,7 @@ int port_gpu_overlay_fill(int x, int y, int w, int h, u16 c) {
     hfr_overlay_frame = port_frame;
     if (ws_frame(d, W > 1024 ? 1024 : W, 0)) {
         int bx = ws_base(d->x & 1023) + port_widescreen + x,
-            by = (d->y + y) & 511;
+            by = (d->y + y - WSS - port_zoom_top) & 511;   /* (--zoom-out: y from the taller frame's top) */
         if (be->ws_fill) be->ws_fill(bx, by, w, h, c);
         else for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) wvram[(by + j) & 511][bx + i] = c;
     } else
@@ -2270,7 +2316,8 @@ static void present_window(void) {
             port_gpu_frame(frame_rgb, &w, &h);
             if (!be->present_rgb || !be->present_rgb(frame_rgb, w, h)) port_window_frame(frame_rgb, w, h);
         } else if (be->ws_present && disp_mask && ws_frame(d, w, 0)
-                   && be->ws_present(ws_base(d->x & 1023), d->y & 511, 320 + 2 * port_widescreen, h)) {
+                   && be->ws_present(ws_base(d->x & 1023), ((d->y & 511) - WSS - port_zoom_top) & 511,
+                                     320 + 2 * port_widescreen, h + WSZ)) {
         } else if (!be->present(d->x & 1023, d->y & 511, w, h, !disp_mask)) {
             port_gpu_frame(frame_rgb, &w, &h);
             port_window_frame(frame_rgb, w, h);
@@ -2291,7 +2338,32 @@ void port_mkdir(const char *dir) {
 extern int port_hz;
 #include "hfr.inc"
 
+/* --zoom-out: the rooms where the rows above show nothing of the room (checked at the debug select's start point of
+   every room, 2026-12-16): the pre-rendered picture rooms (the game letterboxes their 224-line pictures), the top-down
+   maps and the Trick Room's wall.  There the frame keeps its width and loses the rows (the window shows bars above and
+   below, the picture at the same scale as in the other rooms).  area << 8 | section */
+static const unsigned short zoom_flat[] = {
+    0x0201, 0x0205, 0x0200, 0x040D, 0x0500, 0x0501, 0x0502, 0x0503, 0x0601, 0x0800, 0x0801, 0x0802, 0x0803,
+    0x0901, 0x0902, 0x0903, 0x0904, 0x0905, 0x0B01, 0x0B02, 0x1003, 0x1004, 0x1005, 0x1101, 0x1102, 0x1103,
+    0x1104, 0x1105, 0x1202, 0x1300, 0x1301, 0x1302, 0x0C0D };
+static void zoom_room(void) {
+    static int top = -1, bot;
+    const u8 *g = (const u8 *)port_ram_ptr(PORT_A_GAME);
+    unsigned k;
+    int flat = 0;
+    if (!port_zoom_on || !g) return;
+    if (top < 0) {
+        top = port_zoom_top;
+        bot = port_zoom_bot;
+    }
+    k = (unsigned)(*(const u16 *)g & 0xFF) << 8 | (*(const u16 *)(g + 2) & 0xFF);
+    for (unsigned i = 0; i < sizeof zoom_flat / sizeof zoom_flat[0]; i++)
+        if (zoom_flat[i] == k) flat = 1;
+    port_zoom_top = flat ? 0 : top;
+    port_zoom_bot = flat ? 0 : bot;
+}
 void port_gpu_vblank(void) {
+    zoom_room();
     {
         extern int port_show_collision;
         extern void port_colview_draw(void);
@@ -2364,8 +2436,9 @@ void port_gpu_vblank(void) {
             static u8 *hd;
             if (!hd) hd = (u8 *)malloc((size_t)2048 * 512 * 3 * port_internal_res * port_internal_res);
             if (hd
-                && !port_gl_frame_hd(hd, wide ? ws_base(d->x & 1023) : d->x & 1023, d->y & 511,
-                                     wide ? 320 + 2 * port_widescreen : W, H, wide, &ow, &oh)) {
+                && !port_gl_frame_hd(hd, wide ? ws_base(d->x & 1023) : d->x & 1023,
+                                     wide ? ((d->y & 511) - WSS - port_zoom_top) & 511 : d->y & 511,
+                                     wide ? 320 + 2 * port_widescreen : W, wide ? H + WSZ : H, wide, &ow, &oh)) {
                 /* GL rows are bottom-up in memory order = VRAM top-down: already in PNG order */
                 path_for(path, "hd_");
                 write_png(path, hd, ow, oh);

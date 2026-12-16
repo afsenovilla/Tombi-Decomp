@@ -226,6 +226,7 @@
     <string name="crt_tv">TV (curved)</string>
     <string name="opt_aa">Anti-aliasing</string>
     <string name="opt_tf">Texture filtering</string>
+    <string name="opt_zoom">Zoom out (experimental)</string>
     <string name="tf_bilinear">Smooth</string>
     <string name="tf_3d">Smooth, 3D only</string>
 </resources>

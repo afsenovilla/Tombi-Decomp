@@ -213,6 +213,7 @@
     <string name="crt_tv">TV (curva)</string>
     <string name="opt_aa">Anti-aliasing</string>
     <string name="opt_tf">Filtro delle texture</string>
+    <string name="opt_zoom">Allontana la visuale (sperimentale)</string>
     <string name="tf_bilinear">Morbido</string>
     <string name="tf_3d">Morbido, solo 3D</string>
 </resources>
