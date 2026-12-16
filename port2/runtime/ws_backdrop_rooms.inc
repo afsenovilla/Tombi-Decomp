@@ -3739,6 +3739,9 @@ static void cv_tone(int side, int y0, int y1)
             }
     }
 }
+static void cv_zrows(int pad);                           /* (ws_backdrop_rooms2.inc) */
+static u16 *hl_xs;                                       /* (the rows kept for --zoom-out: defined with the hall's) */
+static int hl_xs_pad;
 static void gen_cv(int pad)
 {
     if (!ws_need_gen_cv()) return;
@@ -3755,6 +3758,7 @@ static void gen_cv(int pad)
             for (int X = 1; X <= pad; X++)
                 strip[(size_t)y * 2 * pad + (side ? pad + (X - 1) : pad - X)] = quant(cv[(size_t)y * vb_ow + X - 1]);
     }
+    if (hl_xs && hl_xs_pad == pad) cv_zrows(pad);       /* (the rows --zoom-out shows over and under) */
     vb_ex = VB_EXCL;
     canvas_close();
 }
@@ -3905,8 +3909,6 @@ static Rgb st_xfade(int side, int x, int y, int k, int xs, Rgb c)
 }
 static int st_g[2][72][3];                               /* the stair's light per row of its cross-section, per side */
 static void st_zrows(int pad);                           /* (ws_backdrop_rooms2.inc) */
-static u16 *hl_xs;                                       /* (the rows kept for --zoom-out: defined with the hall's) */
-static int hl_xs_pad;
 static void st_stair(int side)
 {
     int (*const g)[3] = st_g[side], sm[72][3][2];

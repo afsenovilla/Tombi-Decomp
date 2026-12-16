@@ -354,10 +354,18 @@ static int zr_ctx(int x, int y, Rgb *c)
     }
     return 1;
 }
+static int zr_own;
 static void zr_close(void)
 {
     free(zr_l);
     zr_l = 0;
+    if (zr_own) {
+        free(zr_lf);
+        free(zr_alb);
+        zr_lf = 0;
+        zr_alb = 0;
+        zr_own = 0;
+    }
     zq_close();
 }
 static int zr_open(int pad)
@@ -420,6 +428,85 @@ static void zr_piclight(int fx, int fy, int gs)
             ZR_L(x, y) = (short)l;
         }
     }
+}
+/* For a room whose generator has no light of its own: the frame's light measured (the luminance of its wall texels,
+   picture and strips, averaged over 17 x 17, zr_excl's left out), the picture's texels over it (zr_lf / zr_alb, made
+   here and freed by zr_close), and the light of the rows over and under as zr_piclight's without a flame, on every
+   frame column: 1 when made. */
+static int zr_framelight(void)
+{
+    int W = zq_w,
+        pad = zq_pad;
+    int *S = (int *)calloc((size_t)(PH + 1) * (W + 1), sizeof *S),
+        *C = (int *)calloc((size_t)(PH + 1) * (W + 1), sizeof *C);
+    zr_lf = malloc(sizeof *zr_lf * PH);
+    zr_alb = malloc(sizeof *zr_alb * PH);
+    zr_own = 1;
+    if (!S || !C || !zr_lf || !zr_alb) {
+        free(S);
+        free(C);
+        return 0;
+    }
+    for (int y = 0; y < PH; y++)                         /* (zr_raw reads zr_lf: every picture texel counts here) */
+        for (int x = 0; x < PW; x++) zr_lf[y][x] = 1;
+    for (int y = 0; y < PH; y++)
+        for (int i = 0; i < W; i++) {
+            Rgb k;
+            int m = zr_raw(i - pad, y, &k);
+            S[(y + 1) * (W + 1) + i + 1] = S[y * (W + 1) + i + 1] + S[(y + 1) * (W + 1) + i] - S[y * (W + 1) + i]
+                                           + (m ? lum(k) : 0);
+            C[(y + 1) * (W + 1) + i + 1] = C[y * (W + 1) + i + 1] + C[(y + 1) * (W + 1) + i] - C[y * (W + 1) + i] + m;
+        }
+    for (int y = 0; y < PH; y++)
+        for (int i = 0; i < W; i++) {
+            int x0 = i - 8 < 0 ? 0 : i - 8,
+                x1 = i + 9 > W ? W : i + 9,
+                y0 = y - 8 < 0 ? 0 : y - 8,
+                y1 = y + 9 > PH ? PH : y + 9;
+            int sm = S[y1 * (W + 1) + x1] - S[y0 * (W + 1) + x1] - S[y1 * (W + 1) + x0] + S[y0 * (W + 1) + x0],
+                c = C[y1 * (W + 1) + x1] - C[y0 * (W + 1) + x1] - C[y1 * (W + 1) + x0] + C[y0 * (W + 1) + x0],
+                l = c >= 16 ? (sm / c > 4 ? sm / c : 4) : 0,
+                x = i - pad;
+            ZR_L(x, y) = (short)l;
+            if (x >= 0 && x < PW) {
+                Rgb k = rgb15(pic[y][x]);
+                int d = l ? l : 64;
+                zr_lf[y][x] = (short)l;
+                zr_alb[y][x].r = k.r * 128 / d;
+                zr_alb[y][x].g = k.g * 128 / d;
+                zr_alb[y][x].b = k.b * 128 / d;
+            }
+        }
+    free(S);
+    free(C);
+    for (int up = 0; up < 2; up++) {                     /* the edge rows' light, gaps bridged along the row */
+        int ye = up ? 0 : PH - 1,
+            last = 0;
+        short *e = (short *)malloc(sizeof *e * W);
+        if (!e) return 0;
+        for (int i = 0; i < W; i++) e[i] = ZR_L(i - pad, ye);
+        for (int i = 0; i < W; i++) {
+            if (e[i]) last = e[i];
+            else e[i] = (short)last;
+        }
+        for (int i = W - 1, nx = 0; i >= 0; i--) {
+            if (e[i]) nx = e[i];
+            else e[i] = (short)(nx ? nx : 32);
+        }
+        for (int i = 0; i < W; i++)
+            for (int j = 0; j < (up ? HL_ZT : HL_ZB); j++) {
+                int r = up ? clampi(j + 1, 0, 48) : 0,
+                    sm = 0,
+                    nm = 0;
+                for (int q = i - r; q <= i + r; q++) {
+                    sm += e[clampi(q, 0, W - 1)];
+                    nm++;
+                }
+                ZR_L(i - pad, up ? -1 - j : PH + j) = (short)(sm / nm > 4 ? sm / nm : 4);
+            }
+        free(e);
+    }
+    return 1;
 }
 static void zr_striplight(int side, int (*want)(int side, int X, int y))
 {
@@ -527,6 +614,36 @@ static void zr_lit(void)
                 p->b = clampi(p->b + dl[2] * w / 256, 0, 255);
             }
         }
+    /* the join's own row: the rows' first one onto the frame's edge row (their difference over 5 columns), fading
+       over 4 rows - the windows only meet the frame along a straight row, which showed as a line on a rough wall */
+    for (int up = 0; up < 2; up++) {
+        static const short JW[4] = { 179, 115, 64, 26 };
+        short (*dj)[3] = malloc(sizeof *dj * zq_w);
+        if (!dj) break;
+        for (int x = -pad; x < PW + pad; x++) {
+            int s[3] = { 0, 0, 0 },
+                n = 0;
+            for (int xx = x - 2; xx <= x + 2; xx++) {
+                int yz = up ? -1 : PH,
+                    j = zq_at(xx, yz);
+                Rgb a;
+                if (j < 0 || zr_excl(xx, yz) || !zr_raw(xx, up ? 0 : PH - 1, &a)) continue;
+                s[0] += a.r - zq_cv[j].r;
+                s[1] += a.g - zq_cv[j].g;
+                s[2] += a.b - zq_cv[j].b;
+                n++;
+            }
+            for (int c = 0; c < 3; c++) dj[x + pad][c] = (short)(n ? s[c] / n : 0);
+        }
+        for (int x = -pad; x < PW + pad; x++)
+            for (int i = 0; i < 4; i++) {
+                Rgb *p = &zq_cv[zq_at(x, up ? -1 - i : PH + i)];
+                p->r = clampi(p->r + dj[x + pad][0] * JW[i] / 256, 0, 255);
+                p->g = clampi(p->g + dj[x + pad][1] * JW[i] / 256, 0, 255);
+                p->b = clampi(p->b + dj[x + pad][2] * JW[i] / 256, 0, 255);
+            }
+        free(dj);
+    }
 }
 /* a flame the picture's top cuts (at (fx, fy)), closed with the texels of the same sconce (sx, sy) further on */
 static void zr_flame(int fx, int fy, int sx, int sy)
@@ -627,6 +744,30 @@ static void st_zrows(int pad)
     zr_close();
     free(st_zalb);
     st_zalb = 0;
+}
+
+/* ================================================================== AREA11 s2, the cave with the brick tower (gen_cv,
+ * ws_backdrop_rooms.inc): its rows with --zoom-out.  The tower and the niches stand inside the picture; over it there
+ * is only the ceiling's rock and under it the mossy floor, so both are quilted: the ceiling from the picture's rows
+ * 0-39, the floor from its rows 190 on left of column 200 (right of it the floor is under the wall's shadow), on
+ * their texels over the frame's measured light (zr_framelight). */
+static int cv_zexcl(int x, int y) { return x >= 0 && x < PW && y >= 0 && y < PH && vb_excl(x, y); }
+static int cv_zok_top(int x, int y) { return !vb_excl(x, y); }
+static const RqBand CV_ZQT = { 0, 0, 28, 16, 6, 6, 0, PW, 0, 40, -1 },
+                    CV_ZQB = { 0, 0, 28, 16, 6, 6, 0, 200, 190, PH, -1 };
+static void cv_zrows(int pad)
+{
+    if (!zr_open(pad)) return;
+    zr_excl = cv_zexcl;
+    if (zr_framelight()) {
+        rq_src = zr_alb;
+        rq_ok = cv_zok_top;
+        zq_quilt(1, &CV_ZQT, 6911, -pad, PW + pad);
+        zq_quilt(0, &CV_ZQB, 6912, -pad, PW + pad);
+        zr_lit();
+        zr_store(0);
+    }
+    zr_close();
 }
 
 /* ================================================================== AREA09 s4: the rock wall with the stair down to

@@ -114,7 +114,7 @@ static int ws_need_gen_vb(void);
    generator's output changes (the build stamp of this file goes into the key too, so a rebuilt generator never takes
    the strips of an older one).  The key's sum is a hash of every input the generator reads (the picture and the
    layers next to it); a result is kept only when its generation ran to the end (no heap failure, not all zero). */
-#define WS_GEN_VERSION 26u
+#define WS_GEN_VERSION 27u
 #ifndef WS_BACKDROP_MAIN
 #include "ws_cache.h"
 static unsigned wsc_version(void)
@@ -1636,7 +1636,9 @@ static int ws_need_gen_cv(void)
     static const WsTab t[] = { WS_T(vb_quilt__err, 320 * 128), WS_T(pic, PH), WS_T(qcache, 32768),
         WS_T(vb_quilt__win, VB_MAXH), WS_T(vb_period__L, PH), WS_T(pal_make__seen, 32768), WS_T(qhave, 32768),
         WS_T(vb_quilt__em, VB_MAXH), WS_T(vb_quilt__ev, VB_MAXH), WS_T(vb_E, VB_MAXH), WS_T(cv_tone__jd, PH),
-        WS_T(vb_quilt__pm, VB_MAXH) };
+        WS_T(vb_quilt__pm, VB_MAXH),
+        WS_T(rq_quilt__cand, (PW / 2 + 1) * (PH / 2 + 1)), WS_T(rq_quilt__errs, (PW / 2 + 1) * (PH / 2 + 1)),
+        WS_T(rq_quilt__ev, VB_MAXH), WS_T(rq_quilt__em, VB_MAXH) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
 static int ws_need_gen_en(void)
@@ -1971,6 +1973,8 @@ static void backdrop_reset(void)
     hl_xs_pad = 0;
     pr_have_layers = 0;
 }
+/* the generators that make the rows --zoom-out shows over and under their room with the strips (hl_xs / hl_xc) */
+static int ws_zrows_gen(void (*g)(int)) { return g == gen_hl || g == gen_rw || g == gen_st || g == gen_cv; }
 /* the Iron Castle hall's strips for this frame with --zoom-out on (hl_zrows' rows over and under them) */
 static const u16 *hl_zoom(int pad, int *rows)
 {
@@ -2305,7 +2309,7 @@ static void build_cached(int pad)
         p[np].p = kt_fix;
         p[np++].n = sizeof kt_fix;
     }
-    if (room->gen == gen_hl || room->gen == gen_rw || room->gen == gen_st) {   /* (the rows --zoom-out shows over and
+    if (ws_zrows_gen(room->gen)) {   /* (the rows --zoom-out shows over and
                                                             under) */
         free(hl_xs);
         hl_xs = calloc((size_t)2 * pad * HL_ZR, 2);
@@ -2479,7 +2483,7 @@ static const u16 *backdrop(const u16 *vram, int pad, int x, int y, int w, int h,
     }
     *rows = PH;
     if (room->gen == gen_bt && port_zoom_top > 0) return bt_zoom(pad, rows);
-    if ((room->gen == gen_hl || room->gen == gen_rw || room->gen == gen_st) && port_zoom_top > 0)
+    if ((ws_zrows_gen(room->gen)) && port_zoom_top > 0)
         return hl_zoom(pad, rows);
     if (room->gen == gen_en && port_zoom_top > 0) return en_zoom(pad, rows);
     if (room->gen == gen_kt && port_zoom_top > 0) return kt_zoom(pad, rows);

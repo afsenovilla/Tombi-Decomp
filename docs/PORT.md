@@ -5854,6 +5854,15 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     scrap under the brick stair): gpu.c stops such a quad where the rows under the picture start
     (`port_ws_front_piece`).  9:5 without the zoom too: the marble stringer's copies showed a step of tone every 90
     columns; the 45 columns before each now cross over to the next copy (`st_xfade`).
+  - The cave with the brick tower (11:2; `cv_zrows` in ws_backdrop_rooms2.inc; on, 2026-12-16).  The tower and the
+    niches stand inside the picture: over it there is only the ceiling's rock and under it the mossy floor, so both
+    are quilted with `zq_quilt` (the ceiling from the picture's rows 0-39, the floor from its rows 190 on left of
+    column 200: right of it the floor is under the wall's shadow).  `gen_cv` has no light of its own, so
+    `zr_framelight` measures one (the frame's luminance over 17 x 17, picture and strips; the rows over the frame
+    take its first row's, averaged over more columns the further up).  The quilter's windows only meet the frame
+    along a straight row, which showed as a 1-row line on this rough rock: `zr_lit` now also brings the rows' first
+    one onto the frame's edge row (their difference over 5 columns, fading over 4 rows), for the stairs rooms too
+    (`WS_GEN_VERSION` 27).
   - Tried and left with bars: the gears rooms (16:3, 16:6: the rows over the picture are two giant gears of which it
     shows the rims only; three ways of drawing their bodies in a mock-up, none convincing) and the Iron Castle main
     room (17:2: the picture shows two rows of the ceiling over the central tower).
