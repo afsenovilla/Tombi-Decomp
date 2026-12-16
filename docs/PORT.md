@@ -5785,8 +5785,7 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     `bt_low256`, `bt_far256`); the shaded foot, a few columns wide above, from the picture's foot texels (rows
     188-199).  Texels along the lines to the horizon's middle point bent the feet's outlines at the join.
     i386 = arm64 code at 4:3, 16:9, 21:9, 32:9, levels 1-4 and walking (30 frames).  Not run: USA, OpenGL, a device.
-  - Lake beach (9:1, `lk_take`, `ws_backdrop_lake.inc`): made and shown, NOT on (0x0901 is still in `zoom_flat`:
-    waiting for the user's OK).  The picture is 512 x 256 and the frame shows its rows 12-235, so the rows the zoom
+  - Lake beach (9:1, `lk_take`, `ws_backdrop_lake.inc`): on since the user's OK, 2026-12-16.  The picture is 512 x 256 and the frame shows its rows 12-235, so the rows the zoom
     uncovers are mostly its own: 12 above (over them the sky's first row again, which is the clear colour's tone) and
     20 below; under the strips' last row the sea's rows back up, each 2 columns further (9 turned the glints into
     streaks) and with the picture's tone at the join, and at the cliff's end the
@@ -5794,8 +5793,7 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     are (`port_ws_bars_off`).  Without the option too: the left half's first 20 rows have no texels and showed the
     game's clear colour (99, 206, 247) beside the right half's sky (99, 206, 239), a lighter rectangle; on a wide
     frame those rows are now the right half's tone (`lk_band`), at every camera position.
-  - Mansion clock room (9:2, `ck_take`, `ws_backdrop_clock.inc`): made and shown, NOT on (0x0902 still in
-    `zoom_flat`).  The picture is 480 x 288 from the frame's row -48 with the camera down, so 16 rows are missing
+  - Mansion clock room (9:2, `ck_take`, `ws_backdrop_clock.inc`): on since the user's OK, 2026-12-16.  The picture is 480 x 288 from the frame's row -48 with the camera down, so 16 rows are missing
     above at level 4 and 16 below.  Above (`ck_top_make`): the vault with the light each column has on rows 0-5 and
     the vault's own mottling (texels of its middle less the mean of 13 round each); past the wall arch's end (32:9)
     the cornice and the wall come up into those rows as the frame's own first rows seen from nearer the vanishing
