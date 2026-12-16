@@ -213,6 +213,7 @@
     <string name="crt_tv">TV (gewölbt)</string>
     <string name="opt_aa">Kantenglättung</string>
     <string name="opt_tf">Texturfilterung</string>
+    <string name="opt_zoom">Herauszoomen (experimentell)</string>
     <string name="tf_bilinear">Weich</string>
     <string name="tf_3d">Weich, nur 3D</string>
     <string name="sh_row">RetroArch-Shader</string>

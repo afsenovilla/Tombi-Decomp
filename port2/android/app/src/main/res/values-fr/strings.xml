@@ -213,6 +213,7 @@
     <string name="crt_tv">TV (incurvée)</string>
     <string name="opt_aa">Anticrénelage</string>
     <string name="opt_tf">Filtrage des textures</string>
+    <string name="opt_zoom">Dézoomer (expérimental)</string>
     <string name="tf_bilinear">Lissé</string>
     <string name="tf_3d">Lissé, 3D seulement</string>
     <string name="sh_row">Shader RetroArch</string>

@@ -213,6 +213,7 @@
     <string name="crt_tv">Հեռուստացույց (կոր)</string>
     <string name="opt_aa">Եզրերի հարթեցում</string>
     <string name="opt_tf">Տեքստուրաների ֆիլտրում</string>
+    <string name="opt_zoom">Հեռացնել տեսախցիկը (փորձնական)</string>
     <string name="tf_bilinear">Հարթ</string>
     <string name="tf_3d">Հարթ, միայն 3D</string>
     <string name="sh_row">RetroArch-ի շեյդեր</string>

@@ -133,6 +133,9 @@ void port_window_start(void) {
     tvh = 240;
     port_window_scale = 1;
 #endif
+    /* (--zoom-out: the rows above and below the frame make the window taller by as many lines) */
+    extern int port_zoom_top, port_zoom_bot;
+    tvh += port_widescreen ? port_zoom_top + port_zoom_bot : 0;
     if (want_gl) gl_es_attributes();
     win = SDL_CreateWindow("Tombi! (PC port)", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, ww,
                            tvh * port_window_scale, SDL_WINDOW_RESIZABLE | (want_gl ? SDL_WINDOW_OPENGL : 0) |
@@ -787,7 +790,10 @@ int port_window_fill;            /* --fit: fill the screen with a non-integer sc
 void port_window_fit(int W, int H, int h, int *x, int *y, int *w, int *hh) {
     extern int port_widescreen;
     /* the NTSC picture's 224 lines (--picture ntsc) are 224 of the 240 a 4:3 NTSC screen shows: 320 wide either way */
-    int tv = h == 224 ? 240 : h;
+    /* (--zoom-out: the rows above and below the frame are rows of the same picture: the 4:3 shape is the frame's) */
+    extern int port_zoom_top, port_zoom_bot;
+    int base = port_window_fit_wide ? h - port_zoom_top - port_zoom_bot : h;
+    int tv = base == 224 ? 240 : base;
     int lw = port_window_square ? 320 : tv * 4 / 3;
     if (port_window_fit_wide)
         lw = port_window_square ? 320 + 2 * port_widescreen : tv * 4 * (320 + 2 * port_widescreen) / (3 * 320);

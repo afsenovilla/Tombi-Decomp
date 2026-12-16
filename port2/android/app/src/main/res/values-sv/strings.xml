@@ -213,6 +213,7 @@
     <string name="crt_tv">TV (buktig)</string>
     <string name="opt_aa">Kantutjämning</string>
     <string name="opt_tf">Texturfiltrering</string>
+    <string name="opt_zoom">Zooma ut (experimentell)</string>
     <string name="tf_bilinear">Mjuk</string>
     <string name="tf_3d">Mjuk, bara 3D</string>
     <string name="sh_row">RetroArch-shader</string>

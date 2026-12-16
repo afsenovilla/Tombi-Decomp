@@ -371,7 +371,11 @@ public class LauncherActivity extends Activity {
     String crtName(int i) { return getString(new int[]{ R.string.fx_off, R.string.crt_scanlines, R.string.crt_aperture, R.string.crt_tv }[i]); }
     String aaName(int i) { return i == 0 ? getString(R.string.fx_off) : AA[i].toUpperCase(); }
     String tfName(int i) { return getString(new int[]{ R.string.fx_off, R.string.tf_bilinear, R.string.tf_3d }[i]); }
+    // experimental --zoom-out ROWS: more picture above the frame, the frame wider in proportion (docs/PORT.md "Zoom out")
+    static final int[] ZOOM = { 0, 16, 32, 48, 64 };
+    String zoomName(int i) { return i == 0 ? getString(R.string.fx_off) : String.valueOf(i); }
     void gfxArgs(List<String> a) {
+        if (pick("zoom", ZOOM.length) > 0) { a.add("--zoom-out"); a.add(String.valueOf(ZOOM[pick("zoom", ZOOM.length)])); }
         if (!flag("gl", false)) return;
         if (pick("ires", IRES.length) > 0) { a.add("--internal-res"); a.add(String.valueOf(IRES[pick("ires", IRES.length)])); }
         if (pick("crt", CRT.length) > 0) { a.add("--crt"); a.add(CRT[pick("crt", CRT.length)]); }
@@ -1860,6 +1864,7 @@ public class LauncherActivity extends Activity {
                 items.add(toggle(R.string.opt_subtitles, "subtitles"));
             } else if (pg == PG_IMAGE) {
                 items.add(aspectSeg());
+                items.add(valueRow(R.string.opt_zoom, zoomName(pick("zoom", ZOOM.length)), cycle("zoom", ZOOM.length)));
                 items.add(seg(R.string.opt_renderer, new String[]{getString(R.string.renderer_soft), getString(R.string.renderer_gl_short)}, flag("gl", false) ? 1 : 0,
                     new Adjust() { public void by(int d) { prefs.edit().putBoolean("gl", !flag("gl", false)).apply(); } }));
                 if (flag("gl", false)) {   // (OpenGL only)

@@ -213,6 +213,7 @@
     <string name="crt_tv">TV (buet)</string>
     <string name="opt_aa">Kantudjævning</string>
     <string name="opt_tf">Teksturfiltrering</string>
+    <string name="opt_zoom">Zoom ud (eksperimentel)</string>
     <string name="tf_bilinear">Blød</string>
     <string name="tf_3d">Blød, kun 3D</string>
     <string name="sh_row">RetroArch-shader</string>

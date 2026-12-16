@@ -38,6 +38,10 @@ extern int port_ws_cull;          /* --widescreen: extra screen columns each sid
 extern int port_ws_xtra;          /* research: PORT_WSXTRA (shims/gpu.c), culls widened further to find what they miss */
 #define PORT_WSX(v) ((unsigned short)((v) + port_ws_cull + port_ws_xtra))
 #define PORT_WSW(c) ((c) + 2 * (port_ws_cull + port_ws_xtra))
+extern int port_zoom_top, port_zoom_bot;  /* --zoom-out (shims/gpu.c): rows shown above / below the frame */
+/* the screen-Y culls widened by them; exactly the original test when they are 0 (a signed y stays signed) */
+#define PORT_WSY(v) ((port_zoom_top | port_zoom_bot) ? (int)(unsigned short)((v) + port_zoom_top) : (v))
+#define PORT_WSH(c) ((c) + port_zoom_top + port_zoom_bot)
 #define PORT_WSO (2 * port_ws_cull)   /* object windows (world units): fixes.txt "object windows" */
 extern int port_ws_side_margin(int right);   /* widescreen exit rooms (runtime/ws_exits.c): how far past its 4:3 limit Tomba walks */
 #define PORT_WSL port_ws_side_margin(0)

@@ -64,7 +64,7 @@ i18n.add({
         "l.disc": "Imagen del disco (.bin / .cue / .iso / .chd / .zip / .7z; se extrae una vez a la carpeta data/):", "b.browse": "Elegir...", "l.savedir": "Carpeta de partidas guardadas:", "b.saveimp": "Importar partida…", "b.saveexp": "Exportar partida…", "s.saverun": "Cierra el juego antes de importar o exportar partidas.", "s.saveimpok": "Partida importada", "s.saveexpok": "Tarjeta exportada a {}", "s.saveerr": "No se pudo importar/exportar: {}", "s.saveask": "¿Importar este archivo en la tarjeta del port ({})?\nUna tarjeta completa sustituye a la actual (se guarda una copia en backup/).\nSi ya hay una partida con el mismo nombre, se pregunta si reemplazarla.", "s.saveexpq": "¿Exportar solo una partida como .mcs? (No = tarjeta completa .mcd)",
         "l.scale": "Tamaño de la ventana:", "l.fullscreen": "Pantalla completa (F11 en el juego)", "l.hz": "Velocidad:",
         "l.ires": "Resolución interna (solo OpenGL):", "r.ires1": "1x (original)",
-        "l.renderer": "Dibujado:", "r.gl": "OpenGL (tarjeta gráfica)", "r.soft": "Software (CPU, más lento)", "l.aspect": "Imagen:", "a.tv": "4:3 (como en la tele)", "a.sq": "Píxeles cuadrados", "a.w16": "16:9 panorámica", "a.w21": "21:9", "a.w32": "32:9", "a.auto": "Auto (llena la pantalla)",
+        "l.renderer": "Dibujado:", "r.gl": "OpenGL (tarjeta gráfica)", "r.soft": "Software (CPU, más lento)", "l.aspect": "Imagen:", "a.tv": "4:3 (como en la tele)", "a.sq": "Píxeles cuadrados", "a.w16": "16:9 panorámica", "a.w21": "21:9", "a.w32": "32:9", "a.auto": "Auto (llena la pantalla)", "l.zoom": "Alejar cámara (experimental)", "l.zoomhint": "Más imagen por arriba y por los lados, como si la cámara estuviera más lejos; la pantalla sigue llena. 1 a 4: cuánto.",
         "ft.image": "Imágenes",
         "c.texpack": "Pack de texturas (HD) · experimental", "l.texpack": "Carpeta del pack (déjalo vacío para usar las texturas originales). Solo con OpenGL.",
         "b.dumpall": "Volcar todas las texturas", "b.openfolder": "Abrir carpeta",
@@ -97,7 +97,7 @@ i18n.add({
         "l.disc": "Disc image (.bin / .cue / .iso / .chd / .zip / .7z; extracted once into the data/ folder):", "b.browse": "Browse...", "l.savedir": "Save folder (memory cards):", "b.saveimp": "Import save…", "b.saveexp": "Export save…", "s.saverun": "Close the game before importing or exporting saves.", "s.saveimpok": "Save imported", "s.saveexpok": "Card exported to {}", "s.saveerr": "Import/export failed: {}", "s.saveask": "Import this file into the port's memory card ({})?\nA whole card replaces the current one (a copy is kept in backup/).\nIf a save with the same name is there, you are asked whether to replace it.", "s.saveexpq": "Export a single save as .mcs? (No = whole card .mcd)",
         "l.scale": "Window size:", "l.fullscreen": "Fullscreen (F11 in game)", "l.hz": "Speed:",
         "l.ires": "Internal resolution (OpenGL only):", "r.ires1": "1x (original)",
-        "l.renderer": "Renderer:", "r.gl": "OpenGL (graphics card)", "r.soft": "Software (CPU, slower)", "l.aspect": "Picture:", "a.tv": "4:3 (as on a TV)", "a.sq": "Square pixels", "a.w16": "16:9 widescreen", "a.w21": "21:9", "a.w32": "32:9", "a.auto": "Auto (fill the display)",
+        "l.renderer": "Renderer:", "r.gl": "OpenGL (graphics card)", "r.soft": "Software (CPU, slower)", "l.aspect": "Picture:", "a.tv": "4:3 (as on a TV)", "a.sq": "Square pixels", "a.w16": "16:9 widescreen", "a.w21": "21:9", "a.w32": "32:9", "a.auto": "Auto (fill the display)", "l.zoom": "Zoom out (experimental)", "l.zoomhint": "More picture above and at the sides, as if the camera were further away; the screen stays filled. 1 to 4: how much.",
         "ft.image": "Images",
         "c.texpack": "Texture pack (HD) · experimental", "l.texpack": "Pack folder (leave empty for the original textures). OpenGL only.",
         "b.dumpall": "Dump all textures", "b.openfolder": "Open folder",
@@ -1572,6 +1572,8 @@ def build_command(s, civ_play=None):
            "--log-fps", "2",      # the measured vblank rate and its histogram in the log (no counter on screen)
            "--renderer", "soft" if s.get("renderer") == "soft" else "gl",
            "--aspect", s.get("aspect", "auto") if s.get("aspect", "auto") in ("square", "16:9", "21:9", "32:9", "auto") else "4:3"]
+    if s.get("zoom_out") in (16, 32, 48, 64):   # experimental: more picture above (docs/PORT.md "Zoom out")
+        cmd += ["--zoom-out", str(s["zoom_out"])]
     if s.get("renderer") != "soft" and s.get("internal_res", 1) in (2, 3, 4, 6, 8):
         cmd += ["--internal-res", str(s["internal_res"])]
     if s.get("renderer") != "soft":        # the graphics options (OpenGL only; docs/PORT.md "Graphics options")
@@ -3751,6 +3753,10 @@ class App(QMainWindow):
         g.addWidget(c.frame, 1, 0)
         self.radios(c, "aspect", str, "auto", [(tr("a.tv"), "tv"), (tr("a.sq"), "square"), (tr("a.w16"), "16:9"),
                                             (tr("a.w21"), "21:9"), (tr("a.w32"), "32:9"), (tr("a.auto"), "auto")])
+        c.addSpacing(8)                       # --zoom-out ROWS (docs/PORT.md "Zoom out")
+        t = QLabel(tr("l.zoom")); t.setObjectName("cellTitle"); c.addWidget(t)
+        c.addWidget(self.segmented("zoom_out", int, 0, [(tr("fx.off"), 0), ("1", 16), ("2", 32), ("3", 48), ("4", 64)], min_w=44))
+        c.addWidget(wrap_label(tr("l.zoomhint"), "muted"))
         c.addStretch(1)
         c = self.card(None, tr("c.ires"))     # --internal-res: 3D drawn at N x (docs/PORT.md "HD"), OpenGL only
         g.addWidget(c.frame, 1, 1)
