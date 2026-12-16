@@ -105,7 +105,12 @@ USA, on by default; it passes `--achievements`, and `--ach-lang pl|hy` for a tes
   on a dark brown square. Achievements that are no event take the event icon of the same thing: Animal Dash 78
   (Charles), Gold Medal 135, Math Beads 126, red / green / blue exp 58 / 129 / 90 (the Hidden Power events), vitality
   87 (the fruit), all events 185 (the chest), all 175 (Tomba's face); the pants: item 28 (Flash Pants) out of its box;
-- no sound (Steam's sound is read from the player's Steam folder; there is none on Android).
+- the sound (2026-12-16, chosen by the user among several): a short "tun-cu-TAN" played with the instruments of the
+  ending theme's bank, `SOUND/SND_END.WVD` of the player's disc (program 0 bells: G5, D6, then a long G6; program 6
+  pad: G3 B3 D4; program 4 bass: G2 D2 G2), rendered once at the first pop-up by `runtime/ach_sound.inc` the way
+  `tools/audio.py render_song` plays a SEQ, plus a small reverb and the level (RMS) of Steam's achievement sound.
+  Nothing is shipped. The C render equals the Python mock-up the user heard to 1 LSB. The port has no libm (math
+  calls link to stubs that return 0), so the file has its own exp2 / sin / sqrt. `--toast-sound WAV` still wins.
 
 The arm64 (wasm2c) build draws it in both presenters now (`port2/wasm/rt_wasm.c` exports `port_wasm_toast_overlay`,
 `host_sdl.c` bridges it for `runtime/sdl.c`). Checked headless on the PC (2026-12-16): `build/port2/tombi2` (OpenGL,

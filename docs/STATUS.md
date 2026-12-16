@@ -283,7 +283,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   Steam name in the game's language and the event icon from the disc (`runtime/ach_names.inc`, `achievements.c`;
   docs/ACHIEVEMENTS.md "The pop-up without Steam"). The wasm2c build draws it in software too. Checked on PC headless
   (i386 GL, wasm2c soft + GL, seven languages); not on a device, not USA. Still to do: the list inside the game, a
-  "reset progress" entry, a sound on Android.
+  "reset progress" entry. Sound (2026-12-16, the user's pick): a "tun-cu-TAN" made at run time from the ending
+  theme's bank on the disc (`runtime/ach_sound.inc`), heard in the i386 and wasm2c audio dumps; not on a device.
 - **Achievements (the user's request, 2026-12-05): engine in, nothing shown yet.** Based on the 32 trophies of
   Tomba! Special Edition; `docs/ACHIEVEMENTS.md` has each condition, its source and confidence, the check against the
   user's save, what is implemented and what was decided. `port2/runtime/achievements.c` detects them and writes

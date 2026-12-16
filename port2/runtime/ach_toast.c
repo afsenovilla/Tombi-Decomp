@@ -136,6 +136,13 @@ int port_toast_sound_wav(const unsigned char *d, long n) {
     }
     return 0;
 }
+/* a sound made by the port (achievements.c, ach_sound.inc), when no file gave one */
+int port_toast_has_sound(void) { return snd != 0; }
+void port_toast_sound_set(short *pcm, unsigned frames, unsigned rate) {
+    snd = pcm;
+    snd_frames = frames;
+    snd_rate = rate;
+}
 int port_toast_sound_file(const char *path) {
     FILE *f = fopen(path, "rb");
     long n;

@@ -176,6 +176,7 @@ const char *port_ach_name(int i) {
 /* the icon: an event's (or for the pants an item's) icon of the pause menu, from the disc (panel_assets.c), on a dark
    square; the achievements that are no event take the event icon that tells of the same thing */
 #include "panel_assets.h"
+#include "ach_sound.inc"   /* ach_sound_render: the pop-up's sound, from the disc */
 static int icon_of(int i, int *item) {
     static const struct {
         const char *id;
@@ -276,6 +277,15 @@ static void own_popup(int i) {
 #else
     unsigned char *icon = icon_rgba(i);
 #endif
+    static int sound_made;
+    if (!sound_made) {   /* the sound, made once from the disc unless --toast-sound gave one */
+        extern int port_toast_has_sound(void);
+        extern void port_toast_sound_set(short *pcm, unsigned frames, unsigned rate);
+        unsigned fr = 0;
+        short *pcm;
+        sound_made = 1;
+        if (!port_toast_has_sound() && (pcm = ach_sound_render(&fr))) port_toast_sound_set(pcm, fr, AS_RATE);
+    }
     const char *title = port_toast_title(tl);
     if (!port_lg_has_all(title)) title = port_toast_title("english");   /* (letters the pop-up's font lacks) */
     port_toast_push(title, ACH_NAMES[i][col], icon, icon ? icon_side : 0, icon ? icon_side : 0);
