@@ -2450,6 +2450,8 @@ void port_st_stop(void) {
     port_sound_xa_end();
 }
 static void st_stop(void) { port_st_stop(); }
+/* a movie stream is running (gpu.c: --zoom-out stays off over a movie) */
+int port_movie_streaming(void) { return st_active; }
 void StClearRing(void);
 void StSetRing(void *a, int n) {
     st_ring = (StHEADER *)a;

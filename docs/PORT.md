@@ -1427,7 +1427,10 @@ button icons in the screens reached (status, event, map; the item screen was not
 I0NFO screens use message boxes (covered by the glyph path) but were not reached; other languages: the hashes were
 taken from the English (PAL default) pages, a page whose icon texels differ is left unpatched (no harm); the GL renderer
 path is the same `gpu.c` code but was not rendered here. The second-screen panel (`runtime/panel*.c`) draws no PS
-button symbols. Text that names a button in words (START, SELECT, L1...) is left as it is.
+button symbols. Text that names a button in words (START, SELECT, L1...) is left as it is, except the title's
+"[START]" ("(START)", Portuguese "[INÍCIO]"): with every controller style but PlayStation it is drawn as a key cap as
+wide as the word with START in it, the keyboard style's wide key (`port_title_key`, 2026-12-16, the user's pick of
+four); PlayStation keeps the disc's word.
 
 **DualShock (`--dualshock`, launchers: "Mando DualShock (analógico)", default off).** The original game supports the
 analog pad: `setAnalogPadMode` switches a DualShock to analog, `readPadPort` keeps the left stick for pad type 7
@@ -5714,6 +5717,11 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
   the top-down maps, the Trick Room) the frame keeps its width and drops the rows, so the window shows bars and the
   picture keeps the other rooms' scale.  The plane's row shift (WSS) stays the same in every room.  Sheets: project
   files `vertical_extend/zoom_out/`.
+- Only in play (2026-12-16, the user: the save screen, the inventory, the main menu and the movies showed the rows
+  above as a flat pink band): `zoom_room` turns the rows off unless the main task (task 0) is in the game (+0x48 =
+  1, 1) in an area mode (+0x4C 1, 2, 4, 5, 6 of `gameplayStateDispatcher`; 0 loading, 3 the menu screens, 7 / 8 the
+  transitions are off) and no movie stream runs (`port_movie_streaming`, psyq.c).  `-v` logs each switch.  Checked
+  headless (i386 and arm64 identical): Lava Caves 3:2 play, the save screen, a movie in the area, the title.
 - Picture rooms with the rows drawn (2026-12-16; the brief: project files
   `vertical_extend/zoom_out/prerendered_rooms_brief.md`; the user approves each room, which then leaves `zoom_flat`):
   - How: a room whose strips exist for every row of its picture hands the rows from the frame's first one

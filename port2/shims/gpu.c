@@ -2382,6 +2382,19 @@ static void zoom_room(void) {
     k = (unsigned)(*(const u16 *)g & 0xFF) << 8 | (*(const u16 *)(g + 2) & 0xFF);
     for (unsigned i = 0; i < sizeof zoom_flat / sizeof zoom_flat[0]; i++)
         if (zoom_flat[i] == k) flat = 1;
+    {   /* only in play: the main task (task 0, port_hiram) in the game (+0x48 = 1, 1) and in an area mode
+           (gameplayStateDispatcher, +0x4C: 1 the normal one, 2 / 4 / 5 / 6 the special rooms'); not 0 (loading), 3
+           (the menu screens: inventory, save, load, map ...), 7 / 8 (the area transition, game over), nor the title,
+           the movies (port_movie_streaming: also the ones played in an area) and the menus before the game.  Those
+           draw for 4:3 / 16:9 and showed the rows above as a flat band (the user, 2026-12-16) */
+        const u16 *w = (const u16 *)((const u8 *)port_hiram + 0x48);
+        int m = w[2];
+        static int was = -1;
+        extern int port_movie_streaming(void);
+        if (!(w[0] == 1 && w[1] == 1 && (m == 1 || m == 2 || (m >= 4 && m <= 6))) || port_movie_streaming()) flat = 1;
+        if (flat != was && port_verbose) port_printf("[gpu] frame %d: zoom out %s (task %u %u %u, room %04x)\n", port_frame, flat ? "off" : "on", w[0], w[1], m, k);
+        was = flat;
+    }
     port_zoom_top = flat ? 0 : top;
     port_zoom_bot = flat ? 0 : bot;
 }
