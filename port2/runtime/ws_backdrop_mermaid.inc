@@ -1193,6 +1193,8 @@ static void mm1_gen(void)
     }
 }
 
+#define MM_TX 80 /* --zoom-out: the rows made over s1's picture */
+#define MM_BX 16 /* and under it */
 #ifndef WS_BACKDROP_MAIN
 static u16 *mm_strip;
 static int mm_pad = -1,
@@ -1262,8 +1264,10 @@ static int mm_build(const u16 *vram, int pad, int sc)
     free(mm_buf);
     mm_buf = 0;
     mm_strip = calloc((size_t)nphases * PH * 2 * pad, 2);
-    if (sc == 1) mm_buf = calloc((size_t)PH * 2 * pad, 2);
-    if (!mm_strip || (sc == 1 && !mm_buf) || !mm_canvas(pad)) {
+    if (sc == 1) mm_buf = calloc((size_t)(PH + MM_TX + MM_BX) * 2 * pad, 2);
+    /* (the quilter's canvas holds MQ_SW - 56 columns: a wider strip, 32:9's 267, repeats its last ones) */
+    int cw = pad < MQ_SW - 56 ? pad : MQ_SW - 56;
+    if (!mm_strip || (sc == 1 && !mm_buf) || !mm_canvas(cw)) {
         free(mm_strip);
         free(mm_buf);
         mm_strip = 0;
@@ -1278,8 +1282,9 @@ static int mm_build(const u16 *vram, int pad, int sc)
         for (int y = 0; y < PH; y++)
             for (int X = 1; X <= pad; X++) {
                 u16 *row = mm_strip + ((size_t)mm_ph * PH + y) * 2 * pad;
-                row[pad - X] = mm_quant(*mm_at(0, X, y));
-                row[pad + X - 1] = mm_quant(*mm_at(1, X, y));
+                int Xc = X <= cw ? X : X - (pad - cw);
+                row[pad - X] = mm_quant(*mm_at(0, Xc, y));
+                row[pad + X - 1] = mm_quant(*mm_at(1, Xc, y));
             }
     }
     mm_ph = 0;
@@ -1322,7 +1327,7 @@ static int mm_cached(const u16 *vram, int pad, int sc)
     free(mm_buf);
     mm_buf = 0;
     mm_strip = calloc(size / 2, 2);
-    if (sc == 1) mm_buf = calloc((size_t)PH * 2 * pad, 2);
+    if (sc == 1) mm_buf = calloc((size_t)(PH + MM_TX + MM_BX) * 2 * pad, 2);
     entry.p = mm_strip;
     entry.n = size;
     if (mm_strip && (sc != 1 || mm_buf) && wsc_get("mm", 6, sc, pad, key, (u32)mm_gl, &entry, 1)) return 1;
@@ -1331,12 +1336,138 @@ static int mm_cached(const u16 *vram, int pad, int sc)
     wsc_put("mm", 6, sc, pad, key, (u32)mm_gl, &entry, 1);
     return 1;
 }
+/* --zoom-out, s1: the MM_TX rows over the picture and both extensions (mm_top: MM_W + 2 pad columns, the first row
+   MM_TX rows over the picture's; docs/PORT.md "Zoom out").
+   The sky: the frame's own top rows again, texel for texel (m1_sky), so its flat tones and streaks are the
+   picture's; the row next to the picture is the picture's first row, and each row further up is moved M1_SH
+   columns, so the rows over the join are no mirror image of the ones under it.
+   The arch: the picture cuts its top from column M1_AX on, and the right extension closes it from 16 rows over the
+   picture's corner (MP_OL).  Its outline between the two is a smooth curve (a cubic through both ends along their
+   slopes, M1_BZ: the picture has no source for it), with sub-texel coverage; its rock is the picture's own, moved
+   along the strata (M1_D columns and M1_DY rows: the long ridges rise 0.58 rows per column, so a ridge goes on
+   across the join; the 5 rows next to the picture start as its first row carried up the same slope), and lit towards the outline as the picture's rock is under its own (1.45 times the inside
+   over 6 rows, falling to it over 12 more; measured on columns 425-499). */
+#define M1_SR 30
+#define M1_SW 400
+#define M1_AX 499
+#define M1_D 46
+#define M1_DY 27
+static const short M1_BZ[4][2] = { { 499, 0 }, { 561, -20 }, { 616, -48 }, { 640, -16 } };
+static u16 *mm_top;
+static int mm_top_pad;
+static short m1_ol[MM_W + 16 - M1_AX]; /* the arch's top row (x 256) per column from M1_AX */
+static u16 m1_w(int pad, int x, int y) /* the frame's texel at the picture's column x (the extensions beside it) */
+{
+    if (x < 0) return x >= -pad ? mm_strip[(size_t)y * 2 * pad + pad + x] : 0;
+    if (x >= MM_W) return x - MM_W < pad ? mm_strip[(size_t)y * 2 * pad + pad + x - MM_W] : 0;
+    return mm_src[0][y][x];
+}
+/* the sky's texel at column x, k rows over the picture: the frame's own sky (the picture's columns left of the arch
+   and both extensions) of row k - 1 back and forth over M1_SR rows, M1_SH columns further per row; where that
+   column is the arch or past the extension's end, M1_SJ columns back (the 24 columns before either: one or the
+   other by a position hash, so the tones stay the picture's) */
+#define M1_SH 10
+#define M1_SJ 330
+#define M1_AE (MM_W + 64) /* the arch's last column on these rows, in the right extension */
+static int m1_sky_ok(int pad, int sx) { return sx >= -pad && (sx < M1_SW || sx >= M1_AE) && sx < MM_W + pad; }
+static u16 m1_sky(int pad, int x, int k)
+{
+    int m = (k - 1) % (2 * M1_SR),
+        sx = x + (k - 1) * M1_SH,
+        n = 0;
+    if (m >= M1_SR) m = 2 * M1_SR - 1 - m;
+    for (;;) {
+        int lim = sx < M1_SW ? M1_SW : MM_W + pad; /* the end of this run of sky */
+        if (m1_sky_ok(pad, sx) && (lim - sx > 24 || (int)(hash3(x, k, 0x53 + n) % 24) < lim - sx)) break;
+        sx -= M1_SJ;
+        if (sx < -pad) sx += M1_SJ * 2 - 37; /* (a narrow frame: forwards again, another way) */
+        if (++n > 12) break;
+    }
+    return m1_w(pad, clampi(sx, -pad, MM_W + pad - 1), m);
+}
+/* the sand's texel at column x, i rows under the picture: its last rows (218-223: one tone, fine grain) again, each
+   row from another of them and some columns aside */
+static u16 m1_sand(int pad, int x, int i)
+{
+    int m = PH - 6 + (i * 5 + 2) % 6,
+        sx = x + (int)(hash3(i, 0, 0x57) % 49) - 24;
+    return m1_w(pad, clampi(sx, -pad, MM_W + pad - 1), m);
+}
+static int m1_gain(int t256) /* the rock's light t rows under its outline (x 256) */
+{
+    return t256 <= 6 * 256 ? 371 : t256 >= 18 * 256 ? 256 : 371 - (t256 - 6 * 256) * 115 / (12 * 256);
+}
+static int m1_top256(int x) { return x >= M1_AX && x < M1_AX + (int)(sizeof m1_ol / sizeof *m1_ol) ? m1_ol[x - M1_AX] : 0; }
+static void mm1_top(int pad)
+{
+    int tw = MM_W + 2 * pad,
+        po[MM_W];
+    free(mm_top);
+    mm_top = 0;
+    if (!ws_need_mm_build()) return;
+    mm_top = calloc((size_t)MM_TX * tw, 2);
+    mm_top_pad = pad;
+    if (!mm_top) return;
+    memset(mm_qh, 0, (sizeof *mm_qh * (32768)));
+    /* the outline: the cubic, then the extension's (MP_OL: 12 columns in the 16 rows over the corner) */
+    for (int i = 0; i <= 4096; i++) {
+        long long u = 4096 - i,
+                  bx = u * u * u * M1_BZ[0][0] + 3 * u * u * i * M1_BZ[1][0] + 3 * u * i * i * M1_BZ[2][0]
+                       + (long long)i * i * i * M1_BZ[3][0],
+                  by = u * u * u * M1_BZ[0][1] + 3 * u * u * i * M1_BZ[1][1] + 3 * u * i * i * M1_BZ[2][1]
+                       + (long long)i * i * i * M1_BZ[3][1];
+        int x = (int)(bx >> 36);
+        if (x >= M1_AX && x < MM_W) m1_ol[x - M1_AX] = (short)(by / (1LL << 28));
+    }
+    for (int X = 0; X < 16; X++) m1_ol[MM_W - M1_AX + X] = (short)(X < 12 ? -16 * 256 + X * 4096 / 12 : 256);
+    /* the picture's own outline: the rock's first row per column */
+    for (int x = 0; x < MM_W; x++) {
+        po[x] = 0;
+        for (int y = 0; y < PH; y++) {
+            Rgb c = rgb15(mm_src[0][y][x]);
+            if (c.r > c.b + 10) {
+                po[x] = y;
+                break;
+            }
+        }
+    }
+    for (int k = 1; k <= MM_TX; k++) {
+        u16 *row = mm_top + (size_t)(MM_TX - k) * tw;
+        for (int x = -pad; x < MM_W + pad; x++) {
+            int top = m1_top256(x),
+                cov = clampi(-(k - 1) * 256 - top, 0, 256);
+            Rgb c = rgb15(m1_sky(pad, x, k));
+            if (cov) {
+                int sx = x - M1_D,
+                    sy = -k + M1_DY,
+                    g, ds;
+                Rgb p;
+                while (sy < 0) {
+                    sx -= M1_D;
+                    sy += M1_DY;
+                }
+                ds = sy * 256 - (sx >= M1_AX ? m1_top256(sx) : po[clampi(sx, 0, MM_W - 1)] * 256);
+                g = m1_gain(-k * 256 - top) * 256 / m1_gain(ds);
+                p = rgb15(m1_w(pad, sx, sy));
+                if (k <= 5) /* next to the picture: its first row carried up along the strata, fading into the rock */
+                    p = mix(rgb15(m1_w(pad, x - (k * 441 + 128) / 256, 0)), p, k <= 2 ? 0 : (k - 2) * 64);
+                p.r = clampi(p.r * g / 256, 0, 255);
+                p.g = clampi(p.g * g / 256, 0, 255);
+                p.b = clampi(p.b * g / 256, 0, 255);
+                c = mix(c, p, cov);
+            }
+            row[x + pad] = mm_quant(c);
+        }
+    }
+}
 /* a 256-column sprite of CLUT (128, 510 / 511) at frame (x, y) in section sc: the strips when it is that picture's */
 static const u16 *mm_take(const u16 *vram, int pad, int sc, int x, int y, int w, int h, int u, int v, int tx, int ty,
                           int cy, int *rows)
 {
     if (!ws_need_mm_take()) return 0;
     u32 check;
+    int fresh = 0,
+        top = 0;
     if (y != 16 || w != 256 || h != PH || u || v || ty) return 0;
     if (sc == 2 ? x != 0 || tx != 128 || cy != 511 : tx != 576 || cy != 510) return 0;
     check = mm_check(vram, sc);
@@ -1347,6 +1478,7 @@ static const u16 *mm_take(const u16 *vram, int pad, int sc, int x, int y, int w,
         mm_room = sc;
         mm_sum = check;
         mm_gl = ws_gl();
+        fresh = 1;
         if (sky.b < sky.r + 24 || !mm_cached(vram, pad, sc)) {
             free(mm_strip);
             mm_strip = 0;
@@ -1357,9 +1489,42 @@ static const u16 *mm_take(const u16 *vram, int pad, int sc, int x, int y, int w,
     if (sc == 2) {
         return mm_strip + (size_t)mm2_phase() * PH * 2 * pad;
     }
-    if (x <= -pad && x + MM_W >= 320 + pad) return 0; /* the picture covers the wide frame */
+    {
+        int n = port_zoom_top > 0 ? 16 - ((PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top) : 0, /* rows over it */
+            nb = port_zoom_top > 0 && PORT_VERSION_PAL50 ? MM_BX : 0;                           /* and under */
+        if (n > MM_TX) n = MM_TX;
+        if (n > 0 && (!mm_top || mm_top_pad != pad || fresh)) mm1_top(pad);
+        if (n > 0 && mm_top) {
+            static u16 band[(MM_TX + MM_BX) * PW];
+            int tw = MM_W + 2 * pad;
+            for (int j = 0; j < n + nb; j++) {
+                u16 *row = mm_buf + (size_t)(j < n ? j : PH + j) * 2 * pad;
+                for (int c = -pad; c < PW + pad; c++) {
+                    int e = c - x; /* the picture's column */
+                    u16 t = 0;
+                    if (e >= -pad && e < MM_W + pad)
+                        t = j < n ? mm_top[(size_t)(MM_TX - n + j) * tw + pad + e] : m1_sand(pad, e, j - n);
+                    if (c < 0)
+                        row[c + pad] = t;
+                    else if (c >= PW)
+                        row[c - PW + pad] = t;
+                    else
+                        band[j * PW + c] = t;
+                }
+            }
+            port_ws_band = band;
+            port_ws_band_dy = -n;
+            port_ws_band_h = n;
+            port_ws_band_dy2 = PH;
+            port_ws_band_h2 = nb;
+            port_ws_backdrop_dy = -n;
+            *rows = n + PH + nb;
+            top = n;
+        } else if (x <= -pad && x + MM_W >= 320 + pad)
+            return 0; /* the picture covers the wide frame */
+    }
     for (int j = 0; j < PH; j++) {
-        u16 *row = mm_buf + (size_t)j * 2 * pad;
+        u16 *row = mm_buf + (size_t)(top + j) * 2 * pad;
         const u16 *ext = mm_strip + (size_t)j * 2 * pad;
         for (int c = 0; c < pad; c++) {
             /* the picture's column at the left / right strip's column c */
