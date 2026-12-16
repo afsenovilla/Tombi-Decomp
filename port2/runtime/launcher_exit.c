@@ -393,9 +393,11 @@ void *port_lx_pause_list(void *list) {
     return out;
 }
 /* a highlight bar of the pause / Select menus reaches 6 px past the text of the menu's entries (x0..x1, from
- * port_es_pause) */
+ * port_es_pause).  The 4th entry's span counts only in the frame whose list port_lx_pause_list just built
+ * (port_lx_dy, reset by every drawPauseMenu): it stays in ent_x0 / ent_x1 after the Start menu closes, and the
+ * Select menu's bar took it (far wider than its box) */
 void port_lx_bar(short *x, short *w, int x0, int x1) {
-    if (ent_x1 > ent_x0) {
+    if (port_lx_dy && ent_x1 > ent_x0) {
         if (ent_x0 < x0) x0 = ent_x0;
         if (ent_x1 > x1) x1 = ent_x1;
     }

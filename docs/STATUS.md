@@ -4,6 +4,11 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Select menu highlight bar too wide after the Start menu (the user's report on Android, Spanish PAL, 2026-12-16).**
+  `port_lx_bar` (port2/runtime/launcher_exit.c) widened every bar to the Start menu's 4th entry (back to the launcher),
+  whose span stayed set after that menu closed, so the Select menu's bar ran past its box.  It now counts only while
+  the 4-entry list is drawn (`port_lx_dy`).  Checked headless (Start then Select, PAL Spanish, `--launcher-exit`): i386
+  and the arm64 code on the PC (same frames).  The USA menu has its own code and never had it.  Not run: a device.
 - **Zoom out, experimental (the user asked for more picture above, "alejar cámara", 2026-12-16).**  `--zoom-out
   ROWS[:BELOW]`: rows of picture above (below) the frame and the frame wider in proportion, so the screen stays filled
   and the camera looks further away; HUD to the new corners; PC launcher (Picture card) and Android launcher (Image
