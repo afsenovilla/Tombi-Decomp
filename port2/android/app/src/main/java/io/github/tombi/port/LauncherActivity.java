@@ -821,6 +821,7 @@ public class LauncherActivity extends Activity {
         if ("custom".equals(PROMPTS[promptIdx()])) { a.add("--prompt-colors"); a.add(pcArg()); }
         if (flag("skipintro", false)) a.add("--skip-intro");
         if (flag("subtitles", false)) a.add("--subtitles");
+        achArgs(a, testing ? INTRO_KEY[-LANG_N[langIdx()] - 1] : null);
         if (flag("hz60", false)) { a.add("--hz"); a.add("60"); }
         if (fpsIdx() > 0) { a.add("--fps"); a.add(FPS[fpsIdx()]); }
         if (flag("showfps", false)) a.add("--show-fps");
@@ -835,6 +836,13 @@ public class LauncherActivity extends Activity {
         if (flag("infhealth", false)) { a.add("--poke-every"); a.add("1:GAME+10:4:1"); }
         // loading a save keeps the saved vitality (port/fixes.txt memCardFileListStep; PAL and USA refill it, JP never does)
         if (flag("nosaveheal", false)) a.add("--no-save-heal");
+    }
+    /** the achievements and their pop-up (runtime/achievements.c, ach_toast.c): on unless switched off; lang, the
+     *  testing language's code (pl, hy) for the pop-up's words, the game being English then */
+    void achArgs(List<String> a, String lang) {
+        if (!flag("achievements", true)) return;
+        a.add("--achievements");
+        if (lang != null) { a.add("--ach-lang"); a.add(lang); }
     }
     /** the dubbed intro of testing language k (assets/patches/<INTRO_KEY[k]>_intro.wav), when it has one: --movie-audio
      *  MOVIE=FILE, MOVIE being the English intro movie of the game's disc */
@@ -882,6 +890,7 @@ public class LauncherActivity extends Activity {
         }
         if (flag("skipintro", false)) a.add("--skip-intro");
         if (flag("subtitles", false)) a.add("--subtitles");
+        if (usaGame()) achArgs(a, usaLangIdx() > 0 ? INTRO_KEY[usaLangIdx() - 1] : null);
         if (fpsIdx() > 0) { a.add("--fps"); a.add(FPS[fpsIdx()]); }
         if (flag("showfps", false)) a.add("--show-fps");
         a.add("--fit");
@@ -1923,6 +1932,11 @@ public class LauncherActivity extends Activity {
                     items.add(new Item(getString(R.string.back), new Runnable() { public void run() { extrasMore = false; openPage(PG_EXTRAS); } }));
                     return;
                 }
+                // achievements (runtime/achievements.c): on by default; first on the page (the Play page has no room)
+                Item ach = new Item(getString(R.string.opt_achievements), null);
+                ach.check = flag("achievements", true) ? 1 : 0;
+                ach.adj = new Adjust() { public void by(int d) { prefs.edit().putBoolean("achievements", !flag("achievements", true)).apply(); } };
+                items.add(ach);
                 for (int k = 0; k < CUT_ITEMS.length; k++) {
                     boolean more = false;
                     for (int m : CUT_MORE) more |= m == k;
