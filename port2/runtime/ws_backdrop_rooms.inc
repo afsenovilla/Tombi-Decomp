@@ -4402,6 +4402,7 @@ static void th_register(void)
     }
 }
 static u16 (*th_raw)[PW];                                /* the picture, given back to pic at the end */
+static void th_zrows(int pad);                           /* (ws_backdrop_rooms2.inc) */
 static void gen_th(int pad)
 {
     if (!ws_need_gen_th()) return;
@@ -4501,6 +4502,7 @@ static void gen_th(int pad)
         }
     }
     memcpy(pic, th_raw, (sizeof *pic * (PH)));
+    if (hl_xs && hl_xs_pad == pad) th_zrows(pad);       /* (the rows --zoom-out shows over and under) */
     free(vb_srcmap);
     vb_srcmap = 0;
     free(cv0);

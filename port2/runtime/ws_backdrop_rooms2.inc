@@ -770,6 +770,162 @@ static void cv_zrows(int pad)
     zr_close();
 }
 
+/* ================================================================== AREA09 s3, the treasure hall (gen_th,
+ * ws_backdrop_rooms.inc): its rows with --zoom-out.  Everything that runs along the depth (the side walls with their
+ * beams, the wall over the beams, the floor, the carpet's edges) maps onto itself under a homothety about the
+ * vanishing point, so a row over or under the frame is the frame itself read nearer that point: at (x, y) the texel
+ * of vp + ((x, y) - vp) / s.  Over the frame s goes by tiers of x 1.15 (a constant s keeps the plaster's grain the
+ * same along and across the lines; an s growing with the row drew it out into streaks), each tier's last 40 % crossing
+ * over to the next one's s (no step of tone between tiers).  The back wall is frontal, so the homothety does not hold
+ * there: the picture's top shows it between two lines that lean outwards going up (the first column of the darker
+ * band beside each corner: 57 + 0.31 y and 262 - 0.31 y), and no ceiling at all.  So over the frame the back wall
+ * goes on up by its columns (its first 4 rows' texels, the two bands stretched to their leaning lines, the
+ * chandelier's rod with them: the picture's top cuts it), and a ray that would read the back wall reads the wall just
+ * outside that line instead.  Under the frame: one homothety of x 1.15 (16 rows). */
+#define TH_ZQ 75366                                       /* a tier's scale (x 65536): 1.15 */
+#define TH_ZXL 57                                         /* the back wall's bands at the top row: first / last column */
+#define TH_ZXR 262
+#define TH_ZCL 77                                         /* its corner lines */
+#define TH_ZCR 243
+#define TH_ZSL 79                                         /* the bands' lean (x 256 per row) */
+static int th_zpad;
+static Rgb th_zf(int x, int y)                           /* the frame's texel */
+{
+    x = clampi(x, -th_zpad, PW + th_zpad - 1);
+    y = clampi(y, 0, PH - 1);
+    if (x >= 0 && x < PW) return rgb15(pic[y][x]);
+    return rgb15(strip[(size_t)y * 2 * th_zpad + (x < 0 ? th_zpad + x : th_zpad + x - PW)]);
+}
+static Rgb th_zbil(int x256, int y256)
+{
+    int x0 = x256 >> 8,
+        y0 = y256 >> 8;
+    return mix(mix(th_zf(x0, y0), th_zf(x0 + 1, y0), x256 & 255), mix(th_zf(x0, y0 + 1), th_zf(x0 + 1, y0 + 1), x256 & 255),
+               y256 & 255);
+}
+/* the frame at scale s (x 65536) for the place (x, y); top: over the frame (the back wall kept out) */
+static Rgb th_zray(int x, int y, long long s, int top)
+{
+    const int vx = TH_VX16 * 16,
+              vy = TH_VY16 * 16;
+    long long smin = top ? (long long)(vy - y * 256) * 65536 / vy : s;
+    int xs, ys;
+    if (s < smin) s = smin;
+    for (;;) {
+        xs = vx + (int)((long long)(x * 256 - vx) * 65536 / s);
+        ys = vy + (int)((long long)(y * 256 - vy) * 65536 / s);
+        if (!top || s <= smin) break;
+        if (xs > TH_ZXL * 256 + TH_ZSL * ys / 256 - 384 && xs < (TH_ZXR + 1) * 256 - TH_ZSL * ys / 256 + 384)
+            s = s * 63 / 64 > smin ? s * 63 / 64 : smin;
+        else break;
+    }
+    if (top) {
+        if (ys < 0) ys = 0;
+        if (x * 256 < vx) {
+            if (xs > TH_ZXL * 256 + TH_ZSL * ys / 256 - 384) xs = TH_ZXL * 256 + TH_ZSL * ys / 256 - 384;
+        } else if (xs < (TH_ZXR + 1) * 256 - TH_ZSL * ys / 256 + 384) xs = (TH_ZXR + 1) * 256 - TH_ZSL * ys / 256 + 384;
+    }
+    return th_zbil(xs, ys);
+}
+static void th_zrows(int pad)
+{
+    const int vy = TH_VY16 * 16,
+              zw = PW + 2 * pad;
+    Rgb *bf = (Rgb *)malloc(sizeof *bf * HL_ZR * zw);
+    if (!bf) return;
+    th_zpad = pad;
+    for (int q = 0; q < HL_ZR; q++) {
+        int y = q < HL_ZT ? q - HL_ZT : PH + q - HL_ZT,
+            xl = TH_ZXL * 256 + TH_ZSL * y,              /* (x 256) */
+            xr = TH_ZXR * 256 - TH_ZSL * y,
+            w = 0;
+        long long s0 = TH_ZQ, s1;
+        if (y < 0) {
+            long long R = (long long)(vy - y * 256) * 65536 / vy,
+                      lo = 65536;
+            while (s0 < R) {
+                lo = s0;
+                s0 = s0 * TH_ZQ >> 16;
+            }
+            w = (int)((R - lo) * 256 / (s0 - lo));       /* along the tier: 0 next to the frame's side */
+            w = w > 154 ? (w - 154) * 256 / 102 : 0;
+        }
+        s1 = s0 * TH_ZQ >> 16;
+        for (int x = -pad; x < PW + pad; x++) {
+            Rgb c;
+            if (y < 0 && x * 256 >= xl && x * 256 <= xr) {   /* the back wall: its columns */
+                int xs = x,
+                    r = (int)(hash3(x, y, 9301) & 3);
+                if (x < TH_ZCL) {
+                    xs = TH_ZXL + ((x * 256 - xl) * (TH_ZCL - TH_ZXL) + (TH_ZCL * 256 - xl) / 2) / (TH_ZCL * 256 - xl);
+                    r &= 1;
+                } else if (x > TH_ZCR) {
+                    xs = TH_ZXR - ((xr - x * 256) * (TH_ZXR - TH_ZCR) + (xr - TH_ZCR * 256) / 2) / (xr - TH_ZCR * 256);
+                    r &= 1;
+                } else if (x >= 158 && x <= 162) r = -y & 3;      /* (the rod) */
+                else if (x >= 150 && x < 170 && r == 3) r = 1;
+                c = rgb15(pic[r][clampi(xs, TH_ZXL, TH_ZXR)]);
+            } else {
+                c = th_zray(x, y, s0, y < 0);
+                if (w) c = mix(c, th_zray(x, y, s1, 1), w);
+            }
+            bf[(size_t)q * zw + x + pad] = c;
+        }
+    }
+    /* the join's tone: per column, the rows' first 3 (9 columns) onto the frame's 3 next to them, carried along the
+       line through the vanishing point (the edges between wall, floor and carpet are such lines); over the frame
+       fading by 24 rows (the walls' light barely changes along the depth), under it kept (the carpet darkens towards
+       the camera: its rows read 13 further in were a step lighter) */
+    for (int up = 0; up < 2; up++) {
+        short (*dj)[3] = malloc(sizeof *dj * zw);
+        if (!dj) break;
+        for (int x = -pad; x < PW + pad; x++) {
+            int sm[2][3] = { { 0 } },
+                n = 0;
+            for (int xx = x - 4; xx <= x + 4; xx++)
+                for (int i = 0; i < 3; i++) {
+                    Rgb f, z;
+                    if (xx < -pad || xx >= PW + pad) continue;
+                    f = th_zf(xx, up ? i : PH - 1 - i);
+                    z = bf[(size_t)(up ? HL_ZT - 1 - i : HL_ZT + i) * zw + xx + pad];
+                    sm[0][0] += f.r;
+                    sm[0][1] += f.g;
+                    sm[0][2] += f.b;
+                    sm[1][0] += z.r;
+                    sm[1][1] += z.g;
+                    sm[1][2] += z.b;
+                    n++;
+                }
+            /* (bounded: where an edge crosses the join half a texel off, the difference is the edge's, not a tone's) */
+            for (int c = 0; c < 3; c++)
+                dj[x + pad][c] = (short)clampi((sm[0][c] - sm[1][c]) / n, up ? -6 : -20, up ? 6 : 20);
+        }
+        for (int i = 0; i < (up ? 24 : HL_ZB); i++) {
+            int y = up ? -1 - i : PH + i,
+                w = up ? (24 - i) * 256 / 24 : 256;
+            for (int x = -pad; x < PW + pad; x++) {
+                Rgb *p = &bf[(size_t)(up ? HL_ZT - 1 - i : HL_ZT + i) * zw + x + pad];
+                int vx = TH_VX16 * 16,
+                    ye = up ? -128 : PH * 256 - 128,     /* (the join's row, x 256) */
+                    xj = clampi((vx + (int)((long long)(x * 256 - vx) * (ye - vy) / (y * 256 - vy)) + 128) >> 8, -pad,
+                                PW + pad - 1);
+                p->r = clampi(p->r + dj[xj + pad][0] * w / 256, 0, 255);
+                p->g = clampi(p->g + dj[xj + pad][1] * w / 256, 0, 255);
+                p->b = clampi(p->b + dj[xj + pad][2] * w / 256, 0, 255);
+            }
+        }
+        free(dj);
+    }
+    for (int q = 0; q < HL_ZR; q++)
+        for (int x = -pad; x < PW + pad; x++) {
+            u16 t = quant(bf[(size_t)q * zw + x + pad]);
+            if (x < 0) hl_xs[(size_t)q * 2 * pad + pad + x] = t;
+            else if (x >= PW) hl_xs[(size_t)q * 2 * pad + pad + x - PW] = t;
+            else hl_xc[q][x] = t;
+        }
+    free(bf);
+}
+
 /* ================================================================== AREA09 s4: the rock wall with the stair down to
  * the right (gen_rw)
  * A rock wall lit by five sconces (each on a rock mound, the mounds in a row along the stair, one every (50, 30.5)),

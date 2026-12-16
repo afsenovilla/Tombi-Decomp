@@ -5863,6 +5863,16 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     along a straight row, which showed as a 1-row line on this rough rock: `zr_lit` now also brings the rows' first
     one onto the frame's edge row (their difference over 5 columns, fading over 4 rows), for the stairs rooms too
     (`WS_GEN_VERSION` 27).
+  - The Lake Mansion treasure hall (9:3; `th_zrows` in ws_backdrop_rooms2.inc; on, 2026-12-16).  A box room seen
+    frontally, so everything along the depth (the side walls and their beams, the wall over the beams, the floor,
+    the carpet's edges) maps onto itself under a homothety about the vanishing point `gen_th` measured: a row over
+    or under the frame is the frame read nearer that point, at (x, y) the texel of vp + ((x, y) - vp) / s.  Over the
+    frame s goes by tiers of x 1.15, each tier's last 40 % crossing over to the next (a constant s keeps the
+    plaster's grain; an s growing with the row drew it into streaks; one s of x 1.69 read the back wall); under it
+    one x 1.15.  The back wall is frontal and the picture shows no ceiling: over the frame it goes on up by its
+    columns between its two leaning lines (57 + 0.31 y, 262 - 0.31 y), with the chandelier's rod, which the
+    picture's top cuts (it is in the picture, not an object).  The join's tone is carried along the lines through
+    the vanishing point (per column it smeared the carpet's edge) and bounded (`WS_GEN_VERSION` 28).
   - Tried and left with bars: the gears rooms (16:3, 16:6: the rows over the picture are two giant gears of which it
     shows the rims only; three ways of drawing their bodies in a mock-up, none convincing) and the Iron Castle main
     room (17:2: the picture shows two rows of the ceiling over the central tower).
