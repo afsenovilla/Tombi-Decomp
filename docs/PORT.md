@@ -5754,8 +5754,7 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     sideways (rows 656-671 left of the bushes, 666-671 in the shadow right of them, 668-671 in the slivers by the
     path).  Rows picked at random per block made the grass busier than the picture's; row 664 is still partly lit.
     i386 = arm64 code at 16:9, 32:9, 4:3 and along the pan (21 frames, level 4).  Not run: USA, OpenGL, a device.
-  - Mermaid's Singing Rock beach (6:1, `mm_take` / `mm1_top`; made and shown, still in `zoom_flat` until the user's
-    OK): MM_TX = 80 rows over the 640-column picture and both extensions, MM_BX = 16 under them (the hook's second
+  - Mermaid's Singing Rock beach (6:1, `mm_take` / `mm1_top`, on since the user's OK, 2026-12-16): MM_TX = 80 rows over the 640-column picture and both extensions, MM_BX = 16 under them (the hook's second
     part: `port_ws_band_h2` rows at `port_ws_band_dy2`, after the first in the same buffer).  The sky = the frame's
     own top rows again, texel for texel (rows 0-29 back and forth, each row 10 columns further, so nothing is a
     mirror image over the join; columns of the arch skipped).  Taking the streaks less each row's mean and adding
@@ -5766,8 +5765,8 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     plain translation showed the join).  The sand = rows 218-223 again, each some columns aside.
     i386 = arm64 code at 16:9, 32:9, 4:3, levels 1-4, walking the whole room (57 frames).  Not run: USA, OpenGL, a
     device.
-  - Clock Tower bell room (16:5, `bt_zoom` / `btx_build` in ws_backdrop_belltower.inc; made and shown, still in
-    `zoom_flat` until the user's OK): BX_T = 80 rows over the picture and the strips, BX_B = 16 under them.  Over it,
+  - Clock Tower bell room (16:5, `bt_zoom` / `btx_build` in ws_backdrop_belltower.inc, on since the user's OK,
+    2026-12-16): BX_T = 80 rows over the picture and the strips, BX_B = 16 under them.  Over it,
     whatever stands goes on along its own lines, which meet at (160, -2200): a texel is the frame's own of a row
     below on that line, 49 rows at a time (four links of the chain, 12.25 rows each), the stone in the light it has
     at the top (its light round the place over the light round the source: without it every 49 rows showed a step);
