@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Polish: Blackjack is "Korbacz" (the user's reviewers, 2026-12-16).** Was "Kiścień" (name, item lists, description,
+  the mirror dialogue "z Hakiem i Korbaczem"); GrappleJack, a blend of the two names, followed: "Hakorbacz" (was
+  "Hakiścień"; "o Hakorbaczu", "Oto Hakorbacz!"). Glossary and pl_descriptions.json updated, the three .tpatch rebuilt.
+  Checked headless (item list, Mushroom Forest): PAL i386 = wasm2c, Rev 0 and USA i386. Not run on a device.
 - **Select menu highlight bar too wide after the Start menu (the user's report on Android, Spanish PAL, 2026-12-16).**
   `port_lx_bar` (port2/runtime/launcher_exit.c) widened every bar to the Start menu's 4th entry (back to the launcher),
   whose span stayed set after that menu closed, so the Select menu's bar ran past its box.  It now counts only while
