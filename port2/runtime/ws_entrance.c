@@ -46,3 +46,39 @@ int port_ws_walkin_step(void)
     if (!wi_frames || k >= wi_frames) return 1;
     return (int)((long long)wi_total * (k + 1) / wi_frames - (long long)wi_total * k / wi_frames);
 }
+
+/* --zoom-out: an actor the game parks over the frame's top for a scripted descent (docs/PORT.md "Zoom out", "Parked
+ * actors").  The rows shown over a picture room uncover it waiting there (the user, 2026-12-16: "the Small Strange
+ * Room has an NPC up there"), so it is parked that many rows higher (port_zoom_park_dy) and its descent, one row a
+ * frame in the game, covers the extra rows in the retail number of frames (port_zoom_drop_step): it lands on the
+ * same frame, and the script, its timers and events run as without the option.  Identity when off: dy 0, one row a
+ * frame.
+ *
+ * Users (port/fixes.txt): AREA02 s5 "Small Strange Room": the pig with the halo (SCRIPT_OBJECTS[8], spawned at
+ * x 232, y -256), which pigGateDiscoveryScene state 2 lowers until it is 32 rows over Tomba; and the first of the
+ * seven grey pig figures (D_8009F378[0], x 210), which the game hides 240 rows over its place while its flag
+ * (GV2.bc3 bit 0) is not set - nothing lowers it (it is in place the next time the room is entered), so it is
+ * just parked port_zoom_rows_over() higher.  The other six are hidden 300 / 320 rows up: out of the rows shown. */
+extern int port_zoom_rows_over(void);
+static int zd_dy, zd_k, zd_frames, zd_total;
+
+int port_zoom_park_dy(void)
+{
+    zd_k = 0;
+    return zd_dy = -port_zoom_rows_over();
+}
+
+/* y: the actor's row now; target: the row the script lowers it past (it stops when y > target); returns the rows to
+   lower it this frame */
+int port_zoom_drop_step(int y, int target)
+{
+    int k = zd_k++;
+    if (!zd_dy) return 1;
+    if (!k) {
+        zd_total = target + 1 - y;                       /* (with the parking rows) */
+        zd_frames = zd_total + zd_dy;                    /* the retail count */
+        if (zd_frames < 1 || zd_total < 1) zd_frames = 0;
+    }
+    if (!zd_frames || k >= zd_frames) return 1;
+    return (int)((long long)zd_total * (k + 1) / zd_frames - (long long)zd_total * k / zd_frames);
+}

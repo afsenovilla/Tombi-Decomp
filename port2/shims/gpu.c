@@ -2425,6 +2425,10 @@ static const unsigned short zoom_flat[] = {
     0x1003, 0x1006, 0x1102,
     0x1300, 0x1301, 0x1302, 0x0C0D };
 int port_zoom_base_pad;   /* --zoom-out: the --widescreen pad of the screen without the zoom (main.c) */
+static int zoom_cfg_top;  /* --zoom-out's rows (0: off) */
+/* --zoom-out: the rows shown over a picture room's frame (the option's, plus the 16 of the letterbox it uncovers), 0
+   when off.  For the actors the game parks over the frame (runtime/ws_entrance.c) */
+int port_zoom_rows_over(void) { return port_zoom_on && zoom_cfg_top > 0 ? zoom_cfg_top + 16 : 0; }
 static void zoom_room(void) {
     static int top = -1, bot, pad;
     int menu = 0;
@@ -2433,7 +2437,7 @@ static void zoom_room(void) {
     int flat = 0;
     if (!port_zoom_on || !g) return;
     if (top < 0) {
-        top = port_zoom_top;
+        top = zoom_cfg_top = port_zoom_top;
         bot = port_zoom_bot;
         pad = port_widescreen;
     }

@@ -381,6 +381,13 @@ src/x001/komaPigDropIn.c | o->h->p.whole = (*(unsigned short*)((char*)&SPAD.i174
 src/x002/spawnPigGateSceneNpcs.c | SCRIPT_OBJECTS[i] = p; | SCRIPT_OBJECTS[i] = p; if (i == 1) { extern int port_ws_park_dx(int); p->a.p.whole += port_ws_park_dx(p->a.p.whole); }
 src/x002/pigGateDiscoveryScene.c | o->w08 = b->h->p.whole - PLAYER.h->p.whole; | { extern int port_ws_walkin_frames(int); o->w08 = port_ws_walkin_frames(b->h->p.whole - PLAYER.h->p.whole); }
 src/x002/pigGateDiscoveryScene.c | b->h->p.whole--; | { extern int port_ws_walkin_step(void); int m_ = port_ws_walkin_step(); b->h->p.whole -= m_; if (m_ > 1) AnimAdvance(b); }
+# AREA02 s5 with --zoom-out: the Evil Pig waits at y -256, over the frame's top, in the rows the option shows; parked
+# that many rows higher, its descent (pigGateDiscoveryScene state 2) spread over the retail frame count
+# (runtime/ws_entrance.c; identity when off)
+src/x002/spawnPigGateSceneNpcs.c | SCRIPT_OBJECTS[i] = p; if (i == 1) { | SCRIPT_OBJECTS[i] = p; if (i == 8) { extern int port_zoom_park_dy(void); p->y.p.whole += port_zoom_park_dy(); } if (i == 1) {
+src/x002/pigGateDiscoveryScene.c | c->y.p.whole++; | { extern int port_zoom_drop_step(int, int); c->y.p.whole += port_zoom_drop_step(c->y.p.whole, PLAYER.y.p.whole - 0x20); }
+# the same room and option: the first grey pig figure is hidden only 240 rows over its place (the others 300 / 320)
+src/x002/spawnPigGateSceneNpcs.c | p->y.p.whole -= 0xf0; | { extern int port_zoom_rows_over(void); p->y.p.whole -= 0xf0 + port_zoom_rows_over(); }
 src/x004/cullObjectPerspective.c | + 0x40 + h) > h * 2 + 0x1c0 | + 0x40 + h + (port_ws_cull * k >> 7)) > h * 2 + 0x1c0 + 2 * (port_ws_cull * k >> 7)
 src/x004/cullObjectPerspectiveWide.c | + 0x40 + h) > h * 2 + 0x1c0 | + 0x40 + h + (port_ws_cull * k >> 7)) > h * 2 + 0x1c0 + 2 * (port_ws_cull * k >> 7)
 # --widescreen: the gameplay HUD anchored to the wide frame's edges (lives, vitality, weapon left; AP right)

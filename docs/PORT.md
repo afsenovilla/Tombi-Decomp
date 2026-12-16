@@ -5892,7 +5892,14 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     (the fine-leaved strands' texture on the side walls' big leaves), the first rows turned over (lozenges at the
     join), each column at its own length (threads).  `zh_*` (the treasure hall's homothety, now generic) stays for
     box rooms.  Seen with the rows: the Evil Pig waits above the door, over the picture's top (the game's own
-    actor, hidden by the frame without the option); asked the user (2026-12-16).  `WS_GEN_VERSION` 30.
+    actor, hidden by the frame without the option).  The user: "move that pig somewhere else" (2026-12-16).
+    There were two: the pig with the halo (`SCRIPT_OBJECTS[8]`, spawned at y -256, lowered by
+    `pigGateDiscoveryScene` state 2) and the first grey pig figure (`D_8009F378[0]`, hidden 240 rows over its
+    place while its flag is not set).  Both are parked `port_zoom_rows_over()` rows higher (the option's rows + 16);
+    the pig's descent covers the extra rows in the retail number of frames (`port_zoom_park_dy` /
+    `port_zoom_drop_step`, runtime/ws_entrance.c, rules in port/fixes.txt; identity without the option).  The
+    descent itself was not seen in a run (the scene needs the story's flags): its arithmetic was checked apart
+    (201 frames, ending on the same row, for 0 to 144 rows).  `WS_GEN_VERSION` 30.
   - Baccus Pier (8:1 and 8:3, the same picture; `pr_zrows` in ws_backdrop_pier.inc; on, 2026-12-16; rows over the
     frame only: the water layer ends with the picture and the pier is cut there, so the letterbox stays under it).
     Over the picture there is only the canopy, and in it the sun: the glow's centre G = (12, -44) and the rays'
