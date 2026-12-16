@@ -5717,6 +5717,28 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
   the top-down maps, the Trick Room) the frame keeps its width and drops the rows, so the window shows bars and the
   picture keeps the other rooms' scale.  The plane's row shift (WSS) stays the same in every room.  Sheets: project
   files `vertical_extend/zoom_out/`.
+- Picture rooms with the rows drawn (2026-12-16; the brief: project files
+  `vertical_extend/zoom_out/prerendered_rooms_brief.md`; the user approves each room, which then leaves `zoom_flat`):
+  - How: a room whose strips exist for every row of its picture hands the rows from the frame's first one
+    (`port_zoom_top`) instead of rows 16-239; `shims/gpu.c` leaves out the game's letterbox bars (two near-black
+    320 x 16 tiles over the frame's rows 0-15 and 240-255) where the strips laid this frame cover those rows; rows the
+    picture itself does not have come from the generator as `port_ws_band` (320-column rows, `port_ws_band_dy` from
+    the sprite's row, laid into the wide plane with the strips, before the picture's sprites).
+  - Iron Castle entrance (17:1, `ic_take` / `ic_gen`, on since the user's "opción B"): the picture is drawn from frame
+    row -144, so the 80 rows above are its own and the strips'.  Under it, IC_BX = 16 rows are drawn (the strips' and
+    the picture's own columns): the grass' row colour carried on with the slope of its last 16 rows (`ic_gcol`), the
+    strips' grain, each column starting at the tone of the picture's lit grass above it; the chains by their link
+    periods as in the strips; the right chain's shadow = the picture's own two links of it, which grow 1.28 times a
+    link about (184, 327) (fitted on rows 377-383 against the rows a link back): the shadow at a point below is the
+    picture's at that point's 1 / 1.28 (`ic_shade`, the darkening of a grass texel against its row's lit grass, from a
+    point past the picture's edge one more link back).  The same shadow replaces what the right strip had on rows
+    372-383 without the option too (the edge texels' tone fading out: a dark streak along each row).
+    `PORT_ZOOM_NO_BELOW=1` (research) keeps the bar below.  i386 = arm64 code at 16:9, 32:9 and 4:3 (level 4);
+    levels 1-3 and 21:9 looked at on i386.  Not run: USA, OpenGL, a device.
+  - Clock Tower entrance (16:4, `tw_take` / `tw_extend`; in the code, still in `zoom_flat` until the user's verdict):
+    TW_TX = 80 rows of sky over the roof for the top of the camera's pan (T up to 8): each texel one of the first row
+    pairs', picked per 4 x 2 block with up to 8 columns of jitter (its own column alone gave vertical streaks), not
+    the roof tip's columns.  Its foot's last 16 rows are not drawn (the picture ends through the bushes and the path).
 - Not done: other camera heights than the start points, object activation windows in Y, the USA lives counter with
   BELOW.  Not loadable from the debug select (crash there without --zoom-out too): Lumberjack Town (11:0), Stonetown
   (16:0), Iron Town (17:0), Civilization Village (18:0), Pig Island Cave end (13:2).
