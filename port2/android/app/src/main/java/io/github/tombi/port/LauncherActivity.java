@@ -381,6 +381,60 @@ public class LauncherActivity extends Activity {
         if (pick("crt", CRT.length) > 0) { a.add("--crt"); a.add(CRT[pick("crt", CRT.length)]); }
         if (pick("aa", AA.length) > 0) { a.add("--aa"); a.add(AA[pick("aa", AA.length)]); }
         if (pick("tf", TF.length) > 0) { a.add("--texture-filter"); a.add(TF[pick("tf", TF.length)]); }
+        String sh = shaderChoice();   // a RetroArch preset (Shaders.java; the port draws it instead of the CRT filter / FXAA)
+        if (!sh.isEmpty()) shaders().args(sh, shaderUser(sh), a);
+    }
+
+    // ---- RetroArch shaders (Shaders.java; docs/PORT.md "RetroArch shaders") ----
+    Shaders shaders;
+    String shBusy, shErr;   // the download row's status while it works / after it failed
+    Shaders shaders() { if (shaders == null) shaders = new Shaders(getFilesDir()); return shaders; }
+    /** the chosen preset: "" (none), "cur:<id>" or a pack-relative .glslp; "" while the pack is missing */
+    String shaderChoice() {
+        String c = prefs.getString("shader", "");
+        return c == null || c.isEmpty() || !shaders().ready() || shaders().files(c).isEmpty() ? "" : c;
+    }
+    java.util.Map<String, Double> shaderUser(String choice) { return Shaders.parseUser(prefs.getString("shp:" + choice, "")); }
+    String shaderName(String choice) {
+        if (choice.isEmpty()) return getString(R.string.sh_none);
+        Shaders.Pick c = Shaders.pick(choice);
+        if (c != null) return c.name != null ? c.name : getString(R.string.sh_glow);
+        return Shaders.fileName(choice);
+    }
+    /** the help line under the Filters page: the focused shader's description */
+    String shaderDesc(String choice) {
+        Shaders.Pick c = Shaders.pick(choice);
+        if (choice.isEmpty()) return getString(R.string.sh_d_off);
+        if (c == null) return getString(R.string.sh_d_pack, choice);
+        int[] ids = {R.string.sh_d_pixel_aa, R.string.sh_d_bandlimit, R.string.sh_d_crt_1tap, R.string.sh_d_zfast, R.string.sh_d_glow_crt,
+                     R.string.sh_d_blurpi, R.string.sh_d_consumer, R.string.sh_d_royale};
+        return getString(ids[Shaders.CURATED.indexOf(c)]);
+    }
+    void shaderRefresh(final String busy, final String err) {
+        runOnUiThread(new Runnable() { public void run() {
+            shBusy = busy; shErr = err;
+            if (view != null) { view.build(); view.invalidate(); }
+        } });
+    }
+    void downloadShaders() {
+        if (shBusy != null) return;
+        shBusy = getString(R.string.sh_dl_pct, 0); shErr = null;
+        if (view != null) { view.build(); view.invalidate(); }
+        new Thread(new Runnable() { public void run() {
+            final int[] shown = {-1};
+            try {
+                shaders().download(new Shaders.Progress() { public void at(long done, long total, boolean unpacking) {
+                    if (unpacking) { shaderRefresh(getString(R.string.sh_unzip), null); return; }
+                    int pct = total > 0 ? (int) (done * 100 / total) : 0;
+                    if (pct != shown[0]) { shown[0] = pct; shaderRefresh(getString(R.string.sh_dl_pct, pct), null); }
+                } });
+                shaders().paramCache.clear(); shaders().total = -1;
+                shaderRefresh(null, null);
+            } catch (Throwable t) {
+                CrashLog.append(LauncherActivity.this, "launcher: shader pack download: " + t);
+                shaderRefresh(null, getString(R.string.sh_dl_fail));
+            }
+        } }, "tombi-shaders").start();
     }
     int fpsIdx() { return clamp(prefs.getInt("fps", flag("fps60", false) ? 1 : 0), FPS.length); }
     /** "off" = the game's own rate: 60 for the USA / Japanese game and for PAL with the 60 Hz switch on, else 50 */
@@ -1385,6 +1439,7 @@ public class LauncherActivity extends Activity {
         boolean add, dim; // the library: the "Add game" card; a button that cannot act now (drawn faded)
         String[] opts; int sel; RectF[] optR;   // a segmented row: the choices as chips, the chosen one; their rects (tap)
         int rail = -1;    // the rail (MAIN): the page this icon opens
+        String shader;    // the Filters page: the RetroArch preset this row shows (its description is the help line)
         Item(String l, Runnable a) { label = l; act = a; }
     }
     interface Adjust { void by(int d); }
@@ -1405,6 +1460,8 @@ public class LauncherActivity extends Activity {
         final RectF[] pcSw = new RectF[PC_PALETTE.length];
         int screen = MAIN, focus = 0, page = PG_PLAY;
         boolean extrasMore;   // the Extras page shows its section "More cut content"
+        int fxSub;            // the Filters page: 0 its rows, 1 the pack's folders, 2 the presets of shFolder, 3 the shader's settings
+        String shFolder;
         int[] lastFocus = new int[9];
         /* Scrolling list (only the pad-mapping list overflows now; the 1280x720 canvas is scaled to fit any screen,
          *  so Options needs none): listScroll/listMax in canvas units. Keys keep the focused row visible
@@ -1667,6 +1724,7 @@ public class LauncherActivity extends Activity {
         /** the rail: open a page, the focus on its first row */
         void openPage(int pg) {
             if (pg != PG_EXTRAS) extrasMore = false;
+            if (pg != PG_FX) fxSub = 0;
             page = pg; confirmWipe = false;
             listScroll = 0; followFocus = true; scroller.forceFinished(true);
             build();
@@ -1685,6 +1743,91 @@ public class LauncherActivity extends Activity {
             Item it = new Item(getString(label), null);
             it.value = value; it.adj = adj;
             return it;
+        }
+        /** the Filters page's RetroArch rows: the download, or the preset (none + the curated picks; left / right),
+         *  "All shaders" and the chosen preset's settings */
+        void fxShaderRows() {
+            if (!shaders().ready()) {
+                Item d = new Item(getString(R.string.sh_dl), new Runnable() { public void run() { downloadShaders(); } });
+                d.sub = shBusy != null ? shBusy : shErr != null ? shErr : getString(R.string.sh_dl_size);
+                d.gap = 22; d.shader = "";
+                items.add(d);
+                return;
+            }
+            final String cur = shaderChoice();
+            final List<String> cyc = new ArrayList<>();
+            cyc.add("");
+            for (Shaders.Pick c : Shaders.CURATED) cyc.add("cur:" + c.id);
+            if (!cyc.contains(cur)) cyc.add(cur);   // (a preset from "All shaders": in the cycle until another is chosen)
+            Item r = valueRow(R.string.sh_row, shaderName(cur), new Adjust() { public void by(int d) {
+                int i = (cyc.indexOf(cur) + d + cyc.size()) % cyc.size();
+                prefs.edit().putString("shader", cyc.get(i)).apply(); } });
+            r.gap = 22; r.shader = cur;
+            items.add(r);
+            Item all = new Item(getString(R.string.sh_all), new Runnable() { public void run() { fxOpen(1, null); } });
+            all.sub = String.valueOf(shaders().total());   // (how many presets the pack has)
+            items.add(all);
+            if (!cur.isEmpty()) {
+                int n = shaders().params(cur).size();
+                if (n > 0) {
+                    Item s = new Item(getString(R.string.sh_params), new Runnable() { public void run() { fxOpen(3, null); } });
+                    s.sub = String.valueOf(n);
+                    items.add(s);
+                }
+            }
+        }
+        void fxOpen(int sub, String folder) {
+            fxSub = sub; if (folder != null) shFolder = folder;
+            listScroll = 0; followFocus = true; scroller.forceFinished(true);
+            build();
+            focus = Math.min(railCount(), items.size() - 1);
+            invalidate();
+        }
+        /** B / Back in a section of the Filters page: a folder's presets go back to the folders, the rest to the page */
+        void fxBack() {
+            if (fxSub == 2) { String f = shFolder; fxOpen(1, null); focusLabel(f); }
+            else { int was = fxSub; fxOpen(0, null); focusLabel(getString(was == 3 ? R.string.sh_params : R.string.sh_all)); }
+        }
+        void focusLabel(String label) {
+            for (int i = 0; i < items.size(); i++) if (items.get(i).rail < 0 && label != null && label.equals(items.get(i).label)) { focus = i; break; }
+            invalidate();
+        }
+        void fxSubPage() {
+            final String cur = shaderChoice();
+            if (fxSub == 1) {   // the pack's folders, each with its number of presets
+                for (final String f : shaders().folders()) {
+                    Item it = new Item(f, new Runnable() { public void run() { fxOpen(2, f); } });
+                    int n = shaders().presets(f).size();
+                    it.sub = cur.startsWith(f + "/") ? "\u25cf  " + n : String.valueOf(n);
+                    items.add(it);
+                }
+            } else if (fxSub == 2) {   // the presets of one folder: A chooses one and goes back to the page
+                for (final String p : shaders().presets(shFolder)) {
+                    String name = p.substring(shFolder.length() + 1);
+                    Item it = new Item(name.endsWith(".glslp") ? name.substring(0, name.length() - 6) : name, new Runnable() { public void run() {
+                        prefs.edit().putString("shader", p).apply(); fxOpen(0, null); focusLabel(getString(R.string.sh_row)); } });
+                    it.sub = p.equals(cur) ? "\u25cf" : "";   // (the chosen one marked; a sub keeps the names left-aligned)
+                    it.shader = p;
+                    items.add(it);
+                }
+            } else if (fxSub == 3 && !cur.isEmpty()) {   // the preset's parameters: left / right by its step
+                final java.util.Map<String, Double> user = shaderUser(cur);
+                for (final Shaders.Param q : shaders().params(cur)) {
+                    double v = user.containsKey(q.name) ? user.get(q.name) : q.dflt;
+                    Item it = new Item(q.label.isEmpty() ? q.name : q.label, null);
+                    it.value = Shaders.num(v);
+                    it.adj = new Adjust() { public void by(int d) {
+                        java.util.Map<String, Double> u = shaderUser(cur);
+                        double x = u.containsKey(q.name) ? u.get(q.name) : q.dflt;
+                        x = Math.max(q.min, Math.min(q.max, Math.round((x + d * q.step) * 1e6) / 1e6));
+                        if (Math.abs(x - q.dflt) < q.step / 1000) u.remove(q.name); else u.put(q.name, x);
+                        prefs.edit().putString("shp:" + cur, Shaders.formatUser(u)).apply(); } };
+                    items.add(it);
+                }
+                items.add(new Item(getString(R.string.sh_reset), new Runnable() { public void run() {
+                    prefs.edit().remove("shp:" + cur).apply(); build(); invalidate(); } }));
+            }
+            items.add(new Item(getString(R.string.back), new Runnable() { public void run() { fxBack(); } }));
         }
         /** the rows of one page (the PAL-only ones left out for another version: docs/USA.md "Native port") */
         void buildPage(int pg) {
@@ -1765,10 +1908,12 @@ public class LauncherActivity extends Activity {
                 if (!flag("gl", false))   // (the filters need OpenGL: the switch here too, then the filters show)
                     items.add(seg(R.string.opt_renderer, new String[]{getString(R.string.renderer_soft), getString(R.string.renderer_gl_short)}, 0,
                         new Adjust() { public void by(int d) { prefs.edit().putBoolean("gl", !flag("gl", false)).apply(); } }));
+                else if (fxSub > 0) fxSubPage();
                 else {
                     items.add(valueRow(R.string.opt_crt, crtName(pick("crt", CRT.length)), cycle("crt", CRT.length)));
                     items.add(valueRow(R.string.opt_aa, aaName(pick("aa", AA.length)), cycle("aa", AA.length)));
                     items.add(valueRow(R.string.opt_tf, tfName(pick("tf", TF.length)), cycle("tf", TF.length)));
+                    fxShaderRows();
                 }
             } else if (pg == PG_EXTRAS) {   // (PAL and USA: the rail hides it otherwise)
                 cutItems();
@@ -1875,7 +2020,7 @@ public class LauncherActivity extends Activity {
                 case KeyEvent.KEYCODE_BUTTON_B: case KeyEvent.KEYCODE_BACK: case KeyEvent.KEYCODE_ESCAPE:
                     if (phase != IDLE) requestCancel();
                     else if (screen == CRASH || screen == LOG) closeLog();
-                    else if (screen == MAIN) { if (page == PG_PLAY) finish(); else if (extrasMore) { extrasMore = false; openPage(PG_EXTRAS); } else openPage(PG_PLAY); }
+                    else if (screen == MAIN) { if (page == PG_PLAY) finish(); else if (extrasMore) { extrasMore = false; openPage(PG_EXTRAS); } else if (page == PG_FX && fxSub > 0) fxBack(); else openPage(PG_PLAY); }
                     else if (screen == COLOR) setScreen(CUSTOM);
                     else setScreen(MAIN);
                     break;
@@ -2387,7 +2532,8 @@ public class LauncherActivity extends Activity {
         void drawPage() {
             float left = RAIL_W + 40, right = 1240;
             text(lilita, 44, ACCENT_SH); p.setTextAlign(Paint.Align.LEFT);
-            String t = getString(pageTitle(page));
+            String t = page == PG_FX && fxSub == 2 ? shFolder : page == PG_FX && fxSub == 3 ? shaderName(shaderChoice())
+                : page == PG_FX && fxSub == 1 ? getString(R.string.sh_all) : getString(pageTitle(page));
             canvas.drawText(t, left + 4, 69, p);
             p.setColor(ACCENT); canvas.drawText(t, left + 4, 66, p);
             List<Item> rows = new ArrayList<>();
@@ -2420,7 +2566,9 @@ public class LauncherActivity extends Activity {
                 canvas.drawRoundRect(new RectF(right + 12, ty, right + 18, ty + th), 3, 3, p);
             }
             tp.setTypeface(nunito); tp.setTextSize(14 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
-            wrapped(getString(R.string.opt_hint), 660, 1000);
+            String hint = getString(R.string.opt_hint);
+            if (page == PG_FX && focus >= 0 && focus < items.size() && items.get(focus).shader != null) hint = shaderDesc(items.get(focus).shader);
+            wrapped(hint, 660, 1000);
         }
 
         /** one row in its rect: a switch (check), a segment (opts), a value ("◀ value ▶"), an action with a summary

@@ -199,8 +199,8 @@ def resolve(app, choice):
         c = next((c for c in CURATED if c["id"] == choice[4:]), None)
         if not c:
             return [], {}
-        return [os.path.join(root, p) for p in c["presets"]], dict(c.get("params") or {})
-    return [os.path.join(root, choice)], {}
+        return [os.path.normpath(os.path.join(root, p)) for p in c["presets"]], dict(c.get("params") or {})
+    return [os.path.normpath(os.path.join(root, choice))], {}   # (normpath: one kind of separator on Windows)
 
 
 def port_preset(app, choice, user_params=None):

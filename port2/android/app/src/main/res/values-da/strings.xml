@@ -216,4 +216,25 @@
     <string name="opt_zoom">Zoom ud (eksperimentel)</string>
     <string name="tf_bilinear">Blød</string>
     <string name="tf_3d">Blød, kun 3D</string>
+    <string name="sh_row">RetroArch-shader</string>
+    <string name="sh_none">Ingen</string>
+    <string name="sh_glow">Glød + CRT</string>
+    <string name="sh_dl">Hent RetroArch-shaders</string>
+    <string name="sh_dl_size">omkring 27 MB</string>
+    <string name="sh_dl_pct" formatted="true">Henter… %1$d %%</string>
+    <string name="sh_unzip">Pakker ud…</string>
+    <string name="sh_dl_fail">Hentningen mislykkedes</string>
+    <string name="sh_all">Alle shaders</string>
+    <string name="sh_params">Shaderindstillinger</string>
+    <string name="sh_reset">Standardværdier</string>
+    <string name="sh_d_off">De samme filtre som i RetroArch: libretros officielle GLSL-pakke, hentet separat. Den valgte shader erstatter CRT-filteret og kantudjævningen ovenfor.</string>
+    <string name="sh_d_pack">En preset fra libretros pakke: %1$s.</string>
+    <string name="sh_d_pixel_aa">Skarpe pixels uden takkede kanter. Retro Game Corps\' valg til PlayStation. Let.</string>
+    <string name="sh_d_bandlimit">Udglattede pixels, der ikke flimrer i bevægelse. Let.</string>
+    <string name="sh_d_crt_1tap">Let CRT: enkle scanlinjer.</string>
+    <string name="sh_d_zfast">Let CRT med buet skærm og konvergens (S-Video).</string>
+    <string name="sh_d_glow_crt">kawase_glow + zfast-crt med Retro Game Corps\' indstillinger. Kraftig effekt: gør teksten meget lysere. Mellem.</string>
+    <string name="sh_d_blurpi">Blød CRT, lavet til beskeden hardware. Let.</string>
+    <string name="sh_d_consumer">Hjemme-tv med maske og krumning. Mellem.</string>
+    <string name="sh_d_royale">Den mest komplette CRT. Meget tung: kan gøre spillet langsomt på mange enheder.</string>
 </resources>

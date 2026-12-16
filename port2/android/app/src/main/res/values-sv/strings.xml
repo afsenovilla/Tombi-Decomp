@@ -216,4 +216,25 @@
     <string name="opt_zoom">Zooma ut (experimentell)</string>
     <string name="tf_bilinear">Mjuk</string>
     <string name="tf_3d">Mjuk, bara 3D</string>
+    <string name="sh_row">RetroArch-shader</string>
+    <string name="sh_none">Ingen</string>
+    <string name="sh_glow">Glöd + CRT</string>
+    <string name="sh_dl">Ladda ner RetroArch-shaders</string>
+    <string name="sh_dl_size">cirka 27 MB</string>
+    <string name="sh_dl_pct" formatted="true">Laddar ner… %1$d %%</string>
+    <string name="sh_unzip">Packar upp…</string>
+    <string name="sh_dl_fail">Nedladdningen misslyckades</string>
+    <string name="sh_all">Alla shaders</string>
+    <string name="sh_params">Shaderinställningar</string>
+    <string name="sh_reset">Standardvärden</string>
+    <string name="sh_d_off">Samma filter som i RetroArch: libretros officiella GLSL-paket, nedladdat separat. Vald shader ersätter CRT-filtret och kantutjämningen ovan.</string>
+    <string name="sh_d_pack">En preset ur libretros paket: %1$s.</string>
+    <string name="sh_d_pixel_aa">Skarpa pixlar utan hackiga kanter. Retro Game Corps val för PlayStation. Lätt.</string>
+    <string name="sh_d_bandlimit">Utjämnade pixlar som inte flimrar i rörelse. Lätt.</string>
+    <string name="sh_d_crt_1tap">Lätt CRT: enkla scanlines.</string>
+    <string name="sh_d_zfast">Lätt CRT med böjd skärm och konvergens (S-Video).</string>
+    <string name="sh_d_glow_crt">kawase_glow + zfast-crt med Retro Game Corps inställningar. Stark effekt: gör texten mycket ljusare. Medel.</string>
+    <string name="sh_d_blurpi">Mjuk CRT, gjord för enklare hårdvara. Lätt.</string>
+    <string name="sh_d_consumer">Hem-tv, med mask och krökning. Medel.</string>
+    <string name="sh_d_royale">Den mest kompletta CRT:n. Mycket tung: kan göra spelet långsamt på många enheter.</string>
 </resources>

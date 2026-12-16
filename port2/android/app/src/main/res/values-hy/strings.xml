@@ -216,4 +216,25 @@
     <string name="opt_zoom">Հեռացնել տեսախցիկը (փորձնական)</string>
     <string name="tf_bilinear">Հարթ</string>
     <string name="tf_3d">Հարթ, միայն 3D</string>
+    <string name="sh_row">RetroArch-ի շեյդեր</string>
+    <string name="sh_none">Ոչ մեկը</string>
+    <string name="sh_glow">Փայլ + CRT</string>
+    <string name="sh_dl">Ներբեռնել RetroArch-ի շեյդերները</string>
+    <string name="sh_dl_size">մոտ 27 ՄԲ</string>
+    <string name="sh_dl_pct" formatted="true">Ներբեռնվում է… %1$d %%</string>
+    <string name="sh_unzip">Բացվում է…</string>
+    <string name="sh_dl_fail">Ներբեռնումը ձախողվեց</string>
+    <string name="sh_all">Բոլոր շեյդերները</string>
+    <string name="sh_params">Շեյդերի կարգավորումներ</string>
+    <string name="sh_reset">Լռելյայն արժեքներ</string>
+    <string name="sh_d_off">Նույն ֆիլտրերը, ինչ RetroArch-ում՝ libretro-ի պաշտոնական GLSL փաթեթը, որը ներբեռնվում է առանձին։ Ընտրված շեյդերը փոխարինում է վերևի CRT ֆիլտրին և եզրերի հարթեցմանը։</string>
+    <string name="sh_d_pack">Նախադրված տարբերակ libretro-ի փաթեթից՝ %1$s։</string>
+    <string name="sh_d_pixel_aa">Հստակ պիքսելներ՝ առանց ատամնավոր եզրերի։ Retro Game Corps-ի ընտրությունը PlayStation-ի համար։ Թեթև։</string>
+    <string name="sh_d_bandlimit">Հարթեցված պիքսելներ, որոնք շարժման ժամանակ չեն թարթում։ Թեթև։</string>
+    <string name="sh_d_crt_1tap">Թեթև CRT՝ պարզ տողագծեր։</string>
+    <string name="sh_d_zfast">Թեթև CRT՝ կոր էկրանով և կոնվերգենցիայով (S-Video)։</string>
+    <string name="sh_d_glow_crt">kawase_glow + zfast-crt՝ Retro Game Corps-ի կարգավորումներով։ Ուժեղ էֆեկտ՝ շատ է բացացնում տեքստը։ Միջին։</string>
+    <string name="sh_d_blurpi">Փափուկ CRT՝ համեստ սարքերի համար։ Թեթև։</string>
+    <string name="sh_d_consumer">Տնային հեռուստացույց՝ դիմակով և կորությամբ։ Միջին։</string>
+    <string name="sh_d_royale">Ամենաամբողջական CRT-ն։ Շատ ծանր՝ կարող է դանդաղեցնել խաղը շատ սարքերում։</string>
 </resources>

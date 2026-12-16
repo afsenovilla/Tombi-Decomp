@@ -225,4 +225,25 @@
     <string name="opt_zoom">Alejar cámara (experimental)</string>
     <string name="tf_bilinear">Suavizado</string>
     <string name="tf_3d">Suavizado, solo 3D</string>
+    <string name="sh_row">Shader de RetroArch</string>
+    <string name="sh_none">Ninguno</string>
+    <string name="sh_glow">Brillo + CRT</string>
+    <string name="sh_dl">Descargar shaders de RetroArch</string>
+    <string name="sh_dl_size">unos 27 MB</string>
+    <string name="sh_dl_pct" formatted="true">Descargando… %1$d %%</string>
+    <string name="sh_unzip">Descomprimiendo…</string>
+    <string name="sh_dl_fail">No se pudo descargar</string>
+    <string name="sh_all">Todos los shaders</string>
+    <string name="sh_params">Ajustes del shader</string>
+    <string name="sh_reset">Valores por defecto</string>
+    <string name="sh_d_off">Los mismos filtros que RetroArch: el pack GLSL oficial de libretro, que se descarga aparte. El shader elegido sustituye al filtro CRT y al suavizado de bordes de arriba.</string>
+    <string name="sh_d_pack">Un preset del pack de libretro: %1$s.</string>
+    <string name="sh_d_pixel_aa">Píxeles nítidos sin dientes de sierra. La elección de Retro Game Corps para PlayStation. Ligero.</string>
+    <string name="sh_d_bandlimit">Píxeles suavizados, sin parpadeo al moverse. Ligero.</string>
+    <string name="sh_d_crt_1tap">CRT ligero: líneas de barrido simples.</string>
+    <string name="sh_d_zfast">CRT ligero con pantalla curva y convergencia (S-Video).</string>
+    <string name="sh_d_glow_crt">kawase_glow + zfast-crt con los ajustes de Retro Game Corps. Efecto fuerte: aclara mucho el texto. Medio.</string>
+    <string name="sh_d_blurpi">CRT suave, pensado para equipos modestos. Ligero.</string>
+    <string name="sh_d_consumer">Televisor doméstico, con máscara y curvatura. Medio.</string>
+    <string name="sh_d_royale">El CRT más completo. Muy pesado: puede ralentizar el juego en muchos dispositivos.</string>
 </resources>
