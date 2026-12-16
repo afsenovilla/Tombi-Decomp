@@ -5797,8 +5797,8 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     the five, moved whole tiles sideways), with the two cross joints the rows fall on (293.3, 302.4: the joints are
     even steps of 1 / rows under the horizon); the walls' feet along their rays, the left wainscot's panels one
     period deeper.  The chandeliers are objects whose chains start in mid air at the picture's row 17, hidden over
-    the 4:3 frame: the chain goes on straight up with its own texture's links (`ck_fix`, laid after the picture's
-    sprites through `port_ws_backdrop_patch`, under every object).  The strips' ceiling was the picture's 72 columns
+    the 4:3 frame: they are left as they are (a first version drew them on up to the frame's top; the user: "terminan
+    donde terminan, en su eje; continuarlas queda cómicamente mal", 2026-12-16).  The strips' ceiling was the picture's 72 columns
     again and again, which showed as blocks in the rows the zoom uncovers at 32:9: from 40 columns out it is the
     tiles' mean over one period with the vault's mottling (`WS_GEN_VERSION` 22; the rows seen without the option do
     not change at 16:9 with the camera at the door).

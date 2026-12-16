@@ -2180,15 +2180,6 @@ const u16 *port_ws_backdrop_fix(int tx, int u, int v, int *x, int *w)
    (shims/gpu.c checks that); else 0.  AREA18 s2 (kt_fix: the chimney's top). */
 const u16 *port_ws_backdrop_patch(int tx, int u, int v, int sw, int *x, int *y, int *w, int *h)
 {
-    if (tx == 128 && !u && !v && sw == 256) { /* AREA09 s2: the chains (--zoom-out) */
-        extern int port_frame;
-        if (ck_fix_frame != port_frame || ck_fix_h <= 0) return 0;
-        *x = ck_fix_x;
-        *y = 0;
-        *w = CK_CW;
-        *h = ck_fix_h;
-        return ck_fix;
-    }
     if (!room || room->gen != gen_kt || !strip || tx != 256 || u || v || sw != 64) return 0;
     *x = KTT_PX;
     *y = KTT_PY;

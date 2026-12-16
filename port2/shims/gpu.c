@@ -1267,7 +1267,7 @@ static int gp0(const u32 *p, int n) {
             be->rect(a.x, a.y, w, h, p[0] & 0xFFFFFF, tex ? &t : 0, u, v, semi, raw);
             if (hfr_rec) hfr_rect(a.x, a.y, w, h, p[0] & 0xFFFFFF, tex ? &t : 0, u, v, semi, raw);
         }
-        if (ws_on && tex && (w == 64 || w == 256) && ws_ov_frame == port_frame) ws_backdrop_patch(t.tx, u, v, w);
+        if (ws_on && tex && w == 64 && ws_ov_frame == port_frame) ws_backdrop_patch(t.tx, u, v, w);
         return need;
     }
     switch (cmd) {

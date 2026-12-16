@@ -1053,21 +1053,9 @@ static void ck_bot_make(int pad)
                 (u16)(clampi(c.r, 0, 255) >> 3 | (clampi(c.g, 0, 255) >> 3) << 5 | (clampi(c.b, 0, 255) >> 3) << 10);
         }
 }
-/* --zoom-out: the two chandeliers are objects whose chains start in mid air at the picture's row 17 (columns 160.5
- * and 320.5), over the 4:3 frame's top while the camera is down; with the rows over it shown, the chain goes on
- * straight up to the frame's top: the chain's own texels (its 16 x 80 texture at (504, 32) of the page at (384, 0),
- * the picture's CLUT; rows CK_CV0-CK_CV1 are two whole links), laid over the picture after its sprites
- * (port_ws_backdrop_patch), so under every object. */
-#define CK_CX 153  /* the picture's column of the texture's first one (its links are columns 7-8) */
-#define CK_CY 17   /* the picture's row the object's chain starts at */
-#define CK_CD 160  /* from one chain to the other */
-#define CK_CW (CK_CD + 16)
-#define CK_CTX 384
-#define CK_CU 240
-#define CK_CV0 56
-#define CK_CV1 75
-static u16 ck_fix[(CK_ZT + CK_CY) * CK_CW];
-static int ck_fix_x, ck_fix_h, ck_fix_frame = -1;
+/* (--zoom-out: the two chandeliers are objects whose chains start at their pivots, the picture's row 17, columns
+   160.5 and 320.5: with the rows over the 4:3 frame shown they are seen to start there.  The port once drew them on
+   up to the frame's top; the user: they end where they end, at their pivot, do not continue them, 2026-12-16.) */
 static const u16 *ck_take(const u16 *vram, int pad, int x, int y, int *rows)
 {
     if (!ws_need_ck_take()) return 0;
@@ -1193,25 +1181,6 @@ static const u16 *ck_take(const u16 *vram, int pad, int x, int y, int *rows)
     }
     port_ws_backdrop_dy = first_row - y;
     *rows = end_row - first_row;
-    ck_fix_h = 0;
-    if (zoom && first_row < y + CK_CY) { /* --zoom-out: the chandeliers' chains go on up from where they hang */
-        int h = y + CK_CY - first_row;
-        if (h > CK_ZT + CK_CY) h = CK_ZT + CK_CY;
-        for (int j = 0; j < h; j++) {
-            int d = h - 1 - j,                       /* rows over the chain's first one */
-                tv = CK_CV1 - d % (CK_CV1 + 1 - CK_CV0);
-            for (int i = 0; i < CK_CW; i++) {
-                int k = i >= CK_CD ? i - CK_CD : i,  /* (the second chain, CK_CD columns on) */
-                    fx = x + CK_CX + i,
-                    ix = k < 16 ? vram[tv * 1024 + CK_CTX + (CK_CU + k) / 2] >> (((CK_CU + k) & 1) * 8) & 255 : 0;
-                u16 q = ix && fx >= -pad && fx < PW + pad ? ck_clut[ix] : 0;
-                ck_fix[j * CK_CW + i] = q ? q | 0x8000 : 0;
-            }
-        }
-        ck_fix_x = x + CK_CX;
-        ck_fix_h = h;
-        ck_fix_frame = port_frame;
-    }
     return ck_buf;
 }
 #endif
