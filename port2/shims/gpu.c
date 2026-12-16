@@ -227,6 +227,7 @@ static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *
 static void ws_backdrop_over(int tx, int u, int v);
 static void ws_backdrop_patch(int tx, int u, int v, int w);
 static int ws_ov_bars;
+static int ws_ov_dy;       /* the picture's first row in the strips laid (rows over it: --zoom-out), else 0 */
 static int ws_band_clip;   /* the sprite's rows down to the room's rows under it (ws_backdrop) */
 static int ws_ov_frame = -1,
            ws_ov_bx, ws_ov_y, ws_ov_h, ws_ov_sd;   /* the strips laid this frame (ws_backdrop) */
@@ -1709,6 +1710,10 @@ static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *
     ws_ov_bx = bx;
     ws_ov_y = y;
     ws_ov_h = h;
+    {
+        extern int port_ws_backdrop_dy;
+        ws_ov_dy = port_ws_backdrop_dy < 0 ? a->y - y : 0;
+    }
     {   /* (a room whose picture has the rows the bars hide: the bars go wherever its strips are) */
         extern int port_ws_bars_off;
         ws_ov_bars = port_ws_bars_off;
@@ -1757,20 +1762,23 @@ static void ws_backdrop_over(int tx, int u, int v) {
         fx = 0,
         fw = 0;
     const unsigned short *s;
+    /* (the texels are the picture's rows: with rows laid over it they start ws_ov_dy further down, 224 of them) */
+    int oy = ws_ov_y + ws_ov_dy,
+        oh = ws_ov_dy > 0 ? (ws_ov_h - ws_ov_dy < 224 ? ws_ov_h - ws_ov_dy : 224) : ws_ov_h;
     if (ws_ov_frame != port_frame) return;
     if ((s = port_ws_backdrop_fix(tx, u, v, &fx, &fw)))    /* (texels of the picture itself: AREA11 s1) */
-        for (int j = 0; j < ws_ov_h; j++)
+        for (int j = 0; j < oh; j++)
             for (int i = 0; i < fw; i++) {
                 u16 q = s[j * fw + i];
                 u32 c = (u32)(q & 31) << 3 | (u32)((q >> 5) & 31) << 11 | (u32)((q >> 10) & 31) << 19;
                 if (!q) continue;
-                be->rect(ws_ov_bx + P + fx + i, ws_ov_y + j, 1, 1, c, 0, 0, 0, 0, 1);
-                if (hfr_rec) hfr_rect(ws_ov_bx + P + fx + i, ws_ov_y + j, 1, 1, c, 0, 0, 0, 0, 1);
+                be->rect(ws_ov_bx + P + fx + i, oy + j, 1, 1, c, 0, 0, 0, 0, 1);
+                if (hfr_rec) hfr_rect(ws_ov_bx + P + fx + i, oy + j, 1, 1, c, 0, 0, 0, 0, 1);
             }
     if (!(s = port_ws_backdrop_over(P, tx, u, v))) return;
     for (int side = 0; side < 2; side++) {
         if (!(ws_ov_sd >> side & 1)) continue;
-        for (int j = 0; j < ws_ov_h; j++) {
+        for (int j = 0; j < oh; j++) {
             const unsigned short *r = s + (size_t)j * 2 * P + (side ? P : 0);
             for (int i = 0; i < P; ) {
                 int k = i + 1;
@@ -1781,8 +1789,8 @@ static void ws_backdrop_over(int tx, int u, int v) {
                 }
                 while (k < P && r[k] == r[i]) k++;
                 c = (u32)(r[i] & 31) << 3 | (u32)((r[i] >> 5) & 31) << 11 | (u32)((r[i] >> 10) & 31) << 19;
-                be->rect(ws_ov_bx + (side ? P + 320 : 0) + i, ws_ov_y + j, k - i, 1, c, 0, 0, 0, 0, 1);
-                if (hfr_rec) hfr_rect(ws_ov_bx + (side ? P + 320 : 0) + i, ws_ov_y + j, k - i, 1, c, 0, 0, 0, 0, 1);
+                be->rect(ws_ov_bx + (side ? P + 320 : 0) + i, oy + j, k - i, 1, c, 0, 0, 0, 0, 1);
+                if (hfr_rec) hfr_rect(ws_ov_bx + (side ? P + 320 : 0) + i, oy + j, k - i, 1, c, 0, 0, 0, 0, 1);
                 i = k;
             }
         }
@@ -1795,6 +1803,7 @@ static void ws_backdrop_patch(int tx, int u, int v, int w) {
     int P = port_widescreen, px, py, pw, ph;
     const unsigned short *s = port_ws_backdrop_patch(tx, u, v, w, &px, &py, &pw, &ph);
     if (!s) return;
+    py += ws_ov_dy;
     for (int j = 0; j < ph && py + j < ws_ov_h; j++)
         for (int i = 0; i < pw; i++) {
             u16 q = s[j * pw + i];

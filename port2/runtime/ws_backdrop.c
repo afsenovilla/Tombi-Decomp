@@ -1891,6 +1891,8 @@ static u32 grab(const u16 *vram, int cx, int cy)
 extern int port_gpu_is_gl(void);                          /* shims/gpu.c */
 /* the room changed (ws_heap.c, before its WS_ROOM tables go): the strips and every cache key that depends on those
    tables, so the next room, or this one again, builds anew */
+static u16 *en_zb;                                        /* (en_zoom's rows) */
+static int en_zb_pad;
 static void backdrop_reset(void)
 {
     free(strip);
@@ -1954,6 +1956,9 @@ static void backdrop_reset(void)
     en_ov_pad = 0;
     free(hl_xs);
     free(hl_zb);
+    free(en_zb);
+    en_zb = 0;
+    en_zb_pad = -1;
     hl_xs = hl_zb = 0;
     hl_xs_pad = 0;
     pr_have_layers = 0;
@@ -1967,6 +1972,9 @@ static const u16 *hl_zoom(int pad, int *rows)
     if (n <= 0 || !hl_xs || hl_xs_pad != pad || !strip) return strip;
     if (!hl_zb || hl_zb_pad != pad || hl_zb_n != n || hl_zb_sum != strip_sum) {
         free(hl_zb);
+    free(en_zb);
+    en_zb = 0;
+    en_zb_pad = -1;
         hl_zb = malloc((size_t)(n + PH + HL_ZB) * 2 * pad * 2);
         if (!hl_zb) return strip;
         memcpy(hl_zb, hl_xs + (size_t)(HL_ZT - n) * 2 * pad, (size_t)n * 2 * pad * 2);
@@ -1988,6 +1996,113 @@ static const u16 *hl_zoom(int pad, int *rows)
     }
     port_ws_bars_off = 1;
     return hl_zb;
+}
+/* The Iron Castle engine room (17:5, gen_en) with --zoom-out on: EN_ZT rows over and EN_ZB under the picture and its
+   strips, from the finished strips and the picture as the renderer shows it (docs/PORT.md "Zoom out").  Over them
+   everything the top row cuts runs straight up (the pipes, the wall's panels), so a texel is its own column's, from
+   one of that column's first rows picked by a hash (the rows before the column's first fitting, and of those the ones
+   within 10 of their median luminance: the collars, the rivets and the panels' seam are not repeated); the two beams that leave by the top right corner go on along their
+   slope (1.117 columns a row, measured on the pipe's ridge over rows 0-30), behind the front pipe that stands there.
+   Under them the floor and the skirting, whose lines all meet at (160, 154.5): a homothety about it (0.8), and the
+   two front pipes that leave by the bottom straight down (their edges are vertical on rows 205-223). */
+#define EN_ZT 80
+#define EN_ZB 16
+static u16 *en_zb;
+static u16 en_zc[EN_ZT + EN_ZB][PW];
+static int en_zb_pad = -1, en_zb_n;
+static u32 en_zb_sum;
+static u16 en_zs(int pad, int x, int r)                   /* the scene at picture column x (the strips: < 0, >= PW) */
+{
+    r = clampi(r, 0, PH - 1);
+    x = clampi(x, -pad, PW + pad - 1);
+    return x < 0 ? strip[(size_t)r * 2 * pad + pad + x] : x >= PW ? strip[(size_t)r * 2 * pad + pad + x - PW] : pic[r][x];
+}
+static u16 en_ztop(int pad, int x, int y)
+{
+    static const short RR[][3] = { { 0, 24, 20 }, { 52, 72, 13 }, { 140, 159, 10 }, { 271, 299, 4 }, { 0, PW - 1, 7 } };
+    int front = x >= 343 && x <= 381,                     /* the front pipe of the right strip */
+        cx = x, R = 14;
+    long long x0 = (long long)x * 256 + 286 * y;
+    if (!front && x0 >= 299 * 256 + 128 && x0 <= 342 * 256 + 128) {      /* the beams */
+        int r = (int)(hash3(x, y, 0x3d) & 1),
+            c = (int)((x0 - 286 * r + 128) >> 8);
+        if (c < PW + pad) return en_zs(pad, c, r);
+    }
+    if (!front && x >= 300 && x <= 342) {                 /* (behind the beams' first rows: the wall) */
+        if (x >= PW && pad >= 104) cx = 383 + (x - PW) % 20;
+        else {
+            cx = 289 + (x - 300) % 7;
+            R = 2;
+        }
+    }
+    if (cx >= 0 && cx < PW && R == 14)
+        for (int i = 0;; i++)
+            if (cx >= RR[i][0] && cx <= RR[i][1]) {
+                R = RR[i][2];
+                break;
+            }
+    {   /* one of the column's rows 0..R, not an odd one (a rivet, a fitting's rim): within 10 of their median */
+        int l[21], o[21], m, r = (int)(hash3(x, y, 0x3e) % (unsigned)(R + 1));
+        for (int i = 0; i <= R; i++) {
+            int v = lum(rgb15(en_zs(pad, cx, i))), j = i;
+            l[i] = v;
+            for (; j > 0 && o[j - 1] > v; j--) o[j] = o[j - 1];
+            o[j] = v;
+        }
+        m = o[R / 2];
+        for (int i = 0; i <= R; i++, r = r < R ? r + 1 : 0)
+            if (abs(l[r] - m) <= 10) break;
+        return en_zs(pad, cx, r);
+    }
+}
+static u16 en_zbot(int pad, int x, int y)
+{
+    int c, r;
+    if ((x >= 2 && x <= 63) || (x >= 259 && x <= 298)) return en_zs(pad, x, 218 + (int)(hash3(x, y, 0x3f) % 6));
+    c = fdiv(160 * 256 + (x * 256 - 160 * 256) * 205 / 256 + 128, 256);
+    r = (39552 + (y * 256 - 39552) * 205 / 256 + 128) >> 8;
+    if (c >= 2 && c <= 63) c = 1 - (c - 2) % 24;          /* (the floor behind a front pipe: the floor on its outer side) */
+    if (c >= 259 && c <= 298) c = 299 + (298 - c) % 21;
+    return en_zs(pad, c, r);
+}
+static const u16 *en_zoom(int pad, int *rows)
+{
+    int n = 16 - ((PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top),
+        nb = PORT_VERSION_PAL50 ? EN_ZB : 0;
+    if (n > EN_ZT) n = EN_ZT;
+    if (n <= 0 || !strip) return strip;
+    if (!en_zb || en_zb_pad != pad || en_zb_n != n || en_zb_sum != strip_sum) {
+        free(en_zb);
+        en_zb = malloc((size_t)(n + PH + EN_ZB) * 2 * pad * 2);
+        en_zb_pad = -1;
+        if (!en_zb) return strip;
+        memcpy(en_zb + (size_t)n * 2 * pad, strip, (size_t)PH * 2 * pad * 2);
+        for (int q = 0; q < n + EN_ZB; q++) {
+            int y = q < n ? q - n : PH + q - n;
+            u16 *d = en_zb + (size_t)(q < n ? q : q + PH) * 2 * pad;
+            for (int x = -pad; x < PW + pad; x++) {
+                u16 t = y < 0 ? en_ztop(pad, x, y) : en_zbot(pad, x, y);
+                if (x < 0) d[pad + x] = t;
+                else if (x >= PW) d[pad + x - PW] = t;
+                else en_zc[q < n ? EN_ZT - n + q : EN_ZT + q - n][x] = t;
+            }
+        }
+        en_zb_pad = pad;
+        en_zb_n = n;
+        en_zb_sum = strip_sum;
+    }
+    port_ws_band = &en_zc[EN_ZT - n][0];
+    port_ws_band_dy = -n;
+    port_ws_band_h = n;
+    port_ws_backdrop_dy = -n;
+    *rows = n + PH;
+    if (nb) {
+        port_ws_band_dy2 = PH;
+        port_ws_band_h2 = nb;
+        *rows += nb;
+    }
+    port_ws_bars_off = 1;
+    return en_zb;
 }
 /* build() through the cache (ws_cache): the strips, and what later frames read next to them (AREA17 s5's front
    texels, AREA11 s1's fixed columns), keyed by the picture, its over pieces and the layers the room's generator
@@ -2203,6 +2318,7 @@ static const u16 *backdrop(const u16 *vram, int pad, int x, int y, int w, int h,
     *rows = PH;
     if (room->gen == gen_bt && port_zoom_top > 0) return bt_zoom(pad, rows);
     if (room->gen == gen_hl && port_zoom_top > 0) return hl_zoom(pad, rows);
+    if (room->gen == gen_en && port_zoom_top > 0) return en_zoom(pad, rows);
     return strip;
 }
 /* The strips' texels that stand in front of the actors (bit 15 set, 0 = none; laid out as the strips), when the
