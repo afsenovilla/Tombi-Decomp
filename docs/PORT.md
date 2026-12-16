@@ -5722,6 +5722,10 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
   1, 1) in an area mode (+0x4C 1, 2, 4, 5, 6 of `gameplayStateDispatcher`; 0 loading, 3 the menu screens, 7 / 8 the
   transitions are off) and no movie stream runs (`port_movie_streaming`, psyq.c).  `-v` logs each switch.  Checked
   headless (i386 and arm64 identical): Lava Caves 3:2 play, the save screen, a movie in the area, the title.
+  Out of play the frame also goes back to the screen's own width (`port_zoom_base_pad`, the pad before `--zoom-out`
+  widened it; the user: the menus' tiled backgrounds must not get black bars), so menus, title and movies are the
+  same frames as without `--zoom-out`; `openMenuScreen` / `openMenuScreenEx` call `port_zoom_update` so a menu lays
+  itself out at that width from its first frame.
 - Picture rooms with the rows drawn (2026-12-16; the brief: project files
   `vertical_extend/zoom_out/prerendered_rooms_brief.md`; the user approves each room, which then leaves `zoom_flat`):
   - How: a room whose strips exist for every row of its picture hands the rows from the frame's first one
