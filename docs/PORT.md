@@ -5905,7 +5905,7 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     in the picture's corner, and the strips' first rows next to the sun changed with it (also without the option).
     The thin light line along the join right of the sun is the layer's own shallow ray (rows 0-1 of the picture).
     `WS_GEN_VERSION` 31.
-  - The village's house with the wall (5:1 and 5:3; `a5_zrows` in ws_backdrop_rooms2.inc; on, 2026-12-16; rows over
+  - Baccus Village's Central Park, the house with the wall (5:1 and 5:3; `a5_zrows` in ws_backdrop_rooms2.inc; on, 2026-12-16; rows over
     the frame only: the bushes are cut by the picture's last row, so the letterbox stays under it).  The picture's
     first row is nearly all sky (white along most of it), a few conifer tips and the house's roof, cut two courses
     of tiles up.  The sky is white (the strips' sky ramps' top) with soft grey cloud (their low end) where two
