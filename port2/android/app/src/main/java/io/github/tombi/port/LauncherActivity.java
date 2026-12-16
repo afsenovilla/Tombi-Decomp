@@ -1512,6 +1512,7 @@ public class LauncherActivity extends Activity {
         final TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         Typeface lilita, nunito;
         float s = 1, ox, oy;
+        float VH = 720;   // the canvas height in the 1280-wide space: 720, more on a screen taller than 16:9 (MAIN only)
         final RectF tmp = new RectF();
 
         LauncherView(Context c) {
@@ -2185,6 +2186,10 @@ public class LauncherActivity extends Activity {
             int w = getWidth(), h = getHeight();
             s = Math.min(w / 1280f, h / 720f);
             ox = (w - 1280 * s) / 2; oy = (h - 720 * s) / 2;
+            // a screen taller than 16:9 (the AYN Thor's lower one, 1240x1080): the rail and its pages fill its height
+            // instead of a 16:9 band in the middle (the other screens keep their 1280x720 layout, centred)
+            VH = 720;
+            if (screen == MAIN && h / s > 724) { VH = h / s; oy = 0; }
             c.drawColor(BG);
             p.setStyle(Paint.Style.FILL);
             p.setColor(CIRCLE_BL); c.drawCircle(110 * s, h + 70 * s, 400 * s, p);
@@ -2400,9 +2405,9 @@ public class LauncherActivity extends Activity {
         void drawRail() {
             p.setStyle(Paint.Style.FILL); p.setColor(CHIP);
             float x0 = -ox / s;   // at the screen's left edge, whatever its shape (a phone is wider than 16:9)
-            canvas.drawRect(x0, -oy / s, x0 + RAIL_W, 720 + oy / s, p);
+            canvas.drawRect(x0, -oy / s, x0 + RAIL_W, VH + oy / s, p);
             int rc = railCount();
-            float gap = 6, h = Math.min(100, (666 - (rc - 1) * gap) / rc), top = 352 - (rc * h + (rc - 1) * gap) / 2;   // (7 pages: 90 high, clear of "L1 / R1")
+            float gap = 6, h = Math.min(100, (VH - 54 - (rc - 1) * gap) / rc), top = (VH - 16) / 2 - (rc * h + (rc - 1) * gap) / 2;   // (7 pages: 90 high, clear of "L1 / R1")
             for (int i = 0; i < rc; i++) {
                 Item it = items.get(i);
                 boolean f = i == focus, open = it.rail == page;
@@ -2428,7 +2433,7 @@ public class LauncherActivity extends Activity {
                 top += h + gap;
             }
             text(nunito, 13, SUB);
-            canvas.drawText("L1 / R1", x0 + RAIL_W / 2, 710, p);
+            canvas.drawText("L1 / R1", x0 + RAIL_W / 2, VH - 10, p);
         }
         /** a simple drawn icon for a page (no image files), centred at (cx, cy), about 36 wide */
         void railIcon(int pg, float cx, float cy, int col) {
@@ -2473,7 +2478,6 @@ public class LauncherActivity extends Activity {
         }
 
         /** the Play page: the game cards on the left, the selected game with Play and the essentials on the right */
-        static final int PLAY_VARIANT = 0;   // (options for the user, 2026-12-16: 0 smaller logo, 1 shorter rows, 2 no big logo)
         void drawPlay() {
             float left = RAIL_W + 26;
             text(lilita, 44, ACCENT_SH); p.setTextAlign(Paint.Align.LEFT);
@@ -2481,8 +2485,8 @@ public class LauncherActivity extends Activity {
             p.setColor(ACCENT); canvas.drawText(getString(R.string.lib_title), left + 4, 66, p);
             List<Item> rows = new ArrayList<>(), rest = new ArrayList<>();
             for (Item it : items) { if (it.rail >= 0) continue; (it.game >= 0 || it.add ? rows : rest).add(it); }
-            float top = 92, bottom = 690, gap = 14, cw = 500;
-            float rh = Math.min(124, (bottom - top - (rows.size() - 1) * gap) / Math.max(1, rows.size()));
+            float top = 92, bottom = VH - 30, gap = 14, cw = 500;
+            float rh = Math.min(VH > 724 ? 160 : 124, (bottom - top - (rows.size() - 1) * gap) / Math.max(1, rows.size()));
             float y = top;
             for (Item it : rows) {
                 int i = items.indexOf(it);
@@ -2508,32 +2512,22 @@ public class LauncherActivity extends Activity {
                 y += rh + gap;
             }
             // the selected game: logo, name, serial and flags, Play, the essentials
-            RectF pane = new RectF(left + cw + 22, 40, 1256, 690);
+            RectF pane = new RectF(left + cw + 22, 40, 1256, VH - 30);
             p.setColor(CHIP); canvas.drawRoundRect(pane, 28, 28, p);
             Library.Game g = game();
             float py = pane.top + 14;
-            // the rows under the header: Play (64 + 22), the others 50 + 10 each
-            float need = 0, rowH = 50, rowGap = 10;
-            for (Item it : rest) need += it.primary ? 64 + 22 : 60;
-            float room = pane.bottom - 14 - py;   // (header + rows)
-            float logoH = 140;
-            if (PLAY_VARIANT == 0) logoH = Math.max(60, Math.min(140, room - need - 88));
-            else if (PLAY_VARIANT == 1) {
-                int n = 0; for (Item it : rest) if (!it.primary) n++;
-                float avail = room - 228 - (64 + 22);
-                if (n > 0 && avail < n * 60) { rowGap = 7; rowH = Math.max(36, avail / n - rowGap); }
-            } else if (PLAY_VARIANT == 2) logoH = 0;
+            // the selected game's logo only (its name, serial and flags are on its card at the left: the user,
+            // 2026-12-16), smaller when the rows under it need the room (Play 64 + 22, the others 50 + 10)
+            // (a screen taller than 16:9 gives the extra height to the logo and the rows, up to 1.4 times)
+            int nRows = 0, nPrim = 0;
+            for (Item it : rest) { if (it.primary) nPrim++; else nRows++; }
+            float k = Math.max(1, Math.min(1.4f, (pane.bottom - 14 - py) / (150 + 24 + nPrim * (64 + 22) + nRows * 60f)));
+            float bH = 64 * k, bGap = 22 * k, rH = 50 * k, rGap = 10 * k;
+            float need = nPrim * (bH + bGap) + nRows * (rH + rGap);
+            float logoH = Math.max(70, Math.min(150 * k, pane.bottom - 14 - py - need - 24 * k));
             if (g != null) {
-                if (logoH > 0) drawLogo(g, new RectF(pane.left + 30, py, pane.right - 30, py + logoH), true);
-                float hy = py + logoH;
-                text(nunito, 24, Color.WHITE);
-                drawFitAt(versionName(g.ver), pane.centerX(), hy + 30, pane.width() - 40);
-                text(nunito, 15, SUB);
-                float sw = p.measureText(g.serial), fw = flagsWidth(g, 15), all = sw + (fw > 0 ? 14 + fw : 0);
-                p.setTextAlign(Paint.Align.LEFT);
-                canvas.drawText(g.serial, pane.centerX() - all / 2, hy + 57, p);
-                if (fw > 0) flags(g, pane.centerX() - all / 2 + sw + 14, hy + 52, 15);
-                py = hy + 88;   // (air between the flags and the Play button's focus ring)
+                drawLogo(g, new RectF(pane.left + 30, py, pane.right - 30, py + logoH), true);
+                py += logoH + 24 * k;   // (air between the logo and the Play button's focus ring)
             } else {
                 tp.setTypeface(nunito); tp.setTextSize(17 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
                 @SuppressWarnings("deprecation")
@@ -2545,13 +2539,13 @@ public class LauncherActivity extends Activity {
             for (Item it : rest) {
                 boolean f = items.indexOf(it) == focus;
                 if (it.primary) {
-                    it.r.set(pane.left + inset, py, pane.right - inset, py + 64);
-                    button(it, f, 28);
-                    py += 64 + 22;
+                    it.r.set(pane.left + inset, py, pane.right - inset, py + bH);
+                    button(it, f, 28 * k);
+                    py += bH + bGap;
                 } else {
-                    it.r.set(pane.left + inset, py, pane.right - inset, py + rowH);
-                    row(it, f, 19);
-                    py += rowH + rowGap;
+                    it.r.set(pane.left + inset, py, pane.right - inset, py + rH);
+                    row(it, f, 19 * k);
+                    py += rH + rGap;
                 }
             }
         }
@@ -2568,7 +2562,7 @@ public class LauncherActivity extends Activity {
             for (Item it : items) if (it.rail < 0) rows.add(it);
             // rows (at most 68 tall incl. the gap) between 96 and 650; the help text in its own band below
             // (a page with more rows than fit scrolls, by finger or following the focus: the rows are never squeezed)
-            float top = 96, bottom = 650, rowH = 68, bh = rowH - 10;
+            float top = 96, bottom = VH - 70, rowH = 68, bh = rowH - 10;
             int fr = -1;
             for (int i = 0; i < rows.size(); i++) if (items.indexOf(rows.get(i)) == focus) fr = i;
             float[] ry = new float[rows.size() + 1];   // each row's y in the list (Item.gap: extra space above a row)
@@ -2596,7 +2590,7 @@ public class LauncherActivity extends Activity {
             tp.setTypeface(nunito); tp.setTextSize(14 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
             String hint = getString(R.string.opt_hint);
             if (page == PG_FX && focus >= 0 && focus < items.size() && items.get(focus).shader != null) hint = shaderDesc(items.get(focus).shader);
-            wrapped(hint, 660, 1000);
+            wrapped(hint, VH - 60, 1000);
         }
 
         /** one row in its rect: a switch (check), a segment (opts), a value ("◀ value ▶"), an action with a summary
