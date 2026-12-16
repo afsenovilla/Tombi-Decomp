@@ -4,9 +4,12 @@
  * Every condition is a fact of the game state the pause menu also shows: event flags (SCRIPT_FLAGS), item
  * quantities, the three exp levels, the max vitality.  The state is looked at once per vblank while a game is on
  * (GAME.totalTimePlayed != 0: it is 0 at the title screen until a game starts or a save is loaded); a condition must
- * hold for HOLD looks in a row before it counts, so a half-loaded save cannot unlock anything.  Loading an older
- * save therefore gives what that save already earned, and never takes anything away: the unlocked list is the
- * port's own file, achievements.txt next to the memory cards (one "id unix-time" line each), not part of a save.
+ * hold for HOLD looks in a row before it counts, so a half-loaded save cannot unlock anything.
+ *
+ * Without Steam the achievements belong to the game being played (the user's wish, 2026-12-16): a new game starts
+ * with none, loading a save gives what that save already earned without pop-ups, and nothing is written to disk.
+ * Under Steam (TOMBI_STEAM_ACH) they are Steam's, for good: the unlocked list is the port's own file,
+ * achievements.txt next to the memory cards (one "id unix-time" line each), mirrored to the bridge's file.
  *
  * Where Steam is not (Android, the plain PC port with --achievements) each unlock also shows the port's own pop-up
  * (runtime/ach_toast.c): Limited Run's official name in the game's language (ach_names.inc) and an icon drawn from the
@@ -81,6 +84,7 @@ static const Ach list[] = {
 #include "ach_names.inc"   /* ACH_NAMES[N][6]: en fr de it es pt, in the order of list[] */
 typedef char ach_names_rows_match[(int)(sizeof ACH_NAMES / sizeof ACH_NAMES[0]) == N ? 1 : -1];
 #define HOLD 30
+#define SETTLE (HOLD + 50)   /* looks after a game starts or a save is loaded (no Steam): what holds is not new */
 
 static unsigned char got[N], hold[N];
 static long long when[N];
@@ -293,7 +297,8 @@ static void own_popup(int i) {
 
 /* once per vblank (shims/gpu.c) */
 void port_ach_vblank(void) {
-    static int env_seen, steam;
+    static int env_seen, steam, settle = SETTLE;
+    static unsigned last_time;
     int changed = 0;
     if (!env_seen) {   /* a game started by the Steam bridge has them on */
         const char *m = getenv("TOMBI_STEAM_ACH");
@@ -301,11 +306,18 @@ void port_ach_vblank(void) {
         if (m && *m) port_ach_off = 0, steam = 1;
     }
     if (port_ach_off || PORT_VERSION_JP) return;   /* panel_addrs.h has no JP column yet */
-    if (!loaded) load();
-    if (!G32(PV_GAME_TIME)) {
+    if (steam && !loaded) load();
+    unsigned t = G32(PV_GAME_TIME);
+    /* Without Steam they belong to the game being played (the user's wish, 2026-12-16): back at the title, or when
+       the play time jumps (another save loaded), the list starts again and what the game already holds is taken
+       quietly during the first SETTLE looks; only what is earned after that shows the pop-up. */
+    if (!t || t < last_time || t > last_time + 25) {
         memset(hold, 0, sizeof hold);
-        return;
+        if (!steam) memset(got, 0, sizeof got), nfresh = 0;
+        settle = SETTLE;
     }
+    last_time = t;
+    if (!t) return;
     for (int i = 0; i < N; i++) {
         if (got[i]) continue;
         if (!holds(i)) {
@@ -314,20 +326,21 @@ void port_ach_vblank(void) {
         }
         if (++hold[i] < HOLD) continue;
         got[i] = 1;
+        if (!steam && settle) continue;   /* already earned in this game */
         when[i] = (long long)time(NULL);
         if (nfresh < N) fresh[nfresh++] = i;
         changed = 1;
         port_printf("[achievements] unlocked: %s\n", list[i].id);
         if (!steam) own_popup(i);
     }
-    if (changed) save();
+    if (settle) settle--;
+    if (changed && steam) save();
 }
 
 /* for whoever shows them */
 int port_ach_count(void) { return N; }
 const char *port_ach_id(int i) { return i >= 0 && i < N ? list[i].id : ""; }
 int port_ach_unlocked(int i) {
-    if (!loaded) load();
     return i >= 0 && i < N && got[i];
 }
 /* the next one unlocked since the last call, -1 when there is none (for the on-screen notice) */

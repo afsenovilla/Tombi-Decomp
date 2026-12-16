@@ -78,8 +78,11 @@ pigs.
 
 `port2/runtime/achievements.c`, called once per vblank from `shims/gpu.c`: the table above as 32 entries (ids such as
 `fog`, `pig_fire`, `all`), looked at while a game is on (`GAME.totalTimePlayed != 0`); a condition must hold for 30
-looks in a row. Unlocked ones go to `achievements.txt` next to the memory cards (`id unix-time` per line), so they
-belong to the port, not to a save: loading an older save gives what that save had earned and takes nothing away.
+looks in a row. **Without Steam they belong to the game being played (the user's wish, 2026-12-16: to start again
+and earn them again):** a new game has none; loading a save (seen as the play time going back to 0 at the title or
+jumping) takes quietly what that save already holds during the first 80 looks, and only what is earned after that
+shows the pop-up; nothing is written to disk. Under Steam they are Steam's for good: the unlocked ones go to
+`achievements.txt` next to the memory cards (`id unix-time` per line) and the bridge's file.
 **On master it is off unless `--achievements` is given; the branch `dev`, where the user tries the feature, has it on (`--no-achievements` turns it off): the one line that differs is `port_ach_off`'s initial value. Since 2026-12-16 the work is on master: the user wants them on Android, where the launcher turns them on.** Off on the JP build (no address column in `panel_addrs.h`). For whoever shows
 them: `port_ach_count / port_ach_id / port_ach_unlocked / port_ach_pop_fresh`.
 
@@ -124,7 +127,8 @@ the 3DS (no icon there: its panel draws in a worker thread).
   and achievements; the tab keeps reading "Event". A fifth tab was dropped: the four 64-px tabs fill the 4:3 width in
   every language, and "Achievements" / "Trophies" do not fit a tab or a one-line leaf ("Awards" does; the leaf takes
   two lines, "Achieve / ments"). The word is drawn on the leaf per language.
-- Storage: the port's own file, with a "reset progress" entry in the launchers (not written yet).
+- Storage: none without Steam since 2026-12-16 (they come from the save being played, so no "reset progress" is
+  needed); under Steam, `achievements.txt`.
 - Still to choose: one line per achievement or name + description (five per page), the unlock notice, the names.
 
 ## Open

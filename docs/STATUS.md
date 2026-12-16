@@ -282,19 +282,20 @@ Update this file whenever something lands or a task is decided. Newest first.
   on by default, 11 UI languages); without Steam every unlock shows the port's own pop-up with Limited Run's official
   Steam name in the game's language and the event icon from the disc (`runtime/ach_names.inc`, `achievements.c`;
   docs/ACHIEVEMENTS.md "The pop-up without Steam"). The wasm2c build draws it in software too. Checked on PC headless
-  (i386 GL, wasm2c soft + GL, seven languages); not on a device, not USA. Still to do: the list inside the game, a
-  "reset progress" entry. Sound (2026-12-16, the user's pick): a "tun-cu-TAN" made at run time from the ending
+  (i386 GL, wasm2c soft + GL, seven languages); not on a device, not USA. Still to do: the list inside the game. Since
+  2026-12-16 (the user's wish) they belong to the save being played without Steam: nothing on disk, a loaded save's
+  ones are taken quietly, a new game earns them again (checked headless i386 + wasm2c). Sound (2026-12-16, the user's pick): a "tun-cu-TAN" made at run time from the ending
   theme's bank on the disc (`runtime/ach_sound.inc`), heard in the i386 and wasm2c audio dumps; not on a device.
 - **Achievements (the user's request, 2026-12-05): engine in, nothing shown yet.** Based on the 32 trophies of
   Tomba! Special Edition; `docs/ACHIEVEMENTS.md` has each condition, its source and confidence, the check against the
-  user's save, what is implemented and what was decided. `port2/runtime/achievements.c` detects them and writes
-  `achievements.txt` next to the memory cards (off on JP). Master has them off unless `--achievements`
+  user's save, what is implemented and what was decided. `port2/runtime/achievements.c` detects them (off on JP);
+  only under Steam does it write `achievements.txt` next to the memory cards. Master has them off unless `--achievements`
   (the Android launcher passes it by default since 2026-12-16, when the user asked for them on Android; the old
   branch `dev`, which differed only in that default, is not used any more). Checked headless on the
   i386 and wasm2c builds (PAL); not on USA, not on a device. Decided: the list goes inside the Events screen (a second
   leaf under "View" swaps the list; no new tab, the word is drawn on the leaf per language). Next: that leaf and
   list in D0SPSUB (`subScreenEventListStep` / `subScreenDrawEventList` / `SUBSCREEN_TAB_IDS[2][1]`, a leaf texture
-  composed as `runtime/subscreen_es.c` does), the unlock notice, "reset progress" in both launchers, names in every
+  composed as `runtime/subscreen_es.c` does), names in every
   language. Scratch renders of the options were made with temporary text patches (not in the repo).
 - **Polish: the dubbed intro movie (the user's request, 2026-12-04).** New `--movie-audio NAME=FILE.wav`
   (`port2/shims/psyq.c`, `port_sound_xa_pcm` in `sound.c`; docs/PORT.md "Testing languages"): a movie plays a WAV
