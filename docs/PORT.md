@@ -5782,7 +5782,8 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
   - Lake beach (9:1, `lk_take`, `ws_backdrop_lake.inc`): made and shown, NOT on (0x0901 is still in `zoom_flat`:
     waiting for the user's OK).  The picture is 512 x 256 and the frame shows its rows 12-235, so the rows the zoom
     uncovers are mostly its own: 12 above (over them the sky's first row again, which is the clear colour's tone) and
-    20 below; under the strips' last row the sea's rows back up, each 9 columns further, and at the cliff's end the
+    20 below; under the strips' last row the sea's rows back up, each 2 columns further (9 turned the glints into
+    streaks) and with the picture's tone at the join, and at the cliff's end the
     rock and the sand 80 columns and 16 rows back along the foot's line.  The bars go wherever the room's strips
     are (`port_ws_bars_off`).  Without the option too: the left half's first 20 rows have no texels and showed the
     game's clear colour (99, 206, 247) beside the right half's sky (99, 206, 239), a lighter rectangle; on a wide
@@ -5802,9 +5803,12 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     tiles' mean over one period with the vault's mottling (`WS_GEN_VERSION` 22; the rows seen without the option do
     not change at 16:9 with the camera at the door).
     Both rooms: i386 = arm64 code, 248 frames (4:3, 16:9, 21:9, 32:9, levels 1-4, no option, walking the rooms).
-    Not seen: the clock room with its camera up (it never rose in these runs), USA, OpenGL, a device.  Known and
-    left: the Lake beach's left strip at 32:9 joins the picture with a hard cut once the camera leaves the cave end
-    (with or without the option).
+    Not seen: the clock room with its camera up (it never rose in these runs), USA, OpenGL, a device.  The Lake
+    beach's left strip at 32:9 ended in a hard cut once the camera leaves the cave end, with or without the option:
+    not at the picture but 128 columns out, where the game draws the island's mosaic over the strip.  Now the strip's
+    last 64 columns come to the island's edge (`lk_bridge`: rows from 100 down rise up to 3, so the horizons meet,
+    and each row takes the difference between the island's last 4 columns and its own, means over 5 rows;
+    `WS_GEN_VERSION` 23).
   - Found on the way: at 32:9 (267 columns) the Singing Rock rooms (6:1, 6:2) had no strips at all (the plain clear
     blue): the quilter's canvas holds 264 columns and `mm_canvas` gave up.  Now the canvas is 264 and the last 3
     columns repeat.  The mermaid's room (6:2) and the gears room without exit (16:6) were not in `zoom_flat` (a blue

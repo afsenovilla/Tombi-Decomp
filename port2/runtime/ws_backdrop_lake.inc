@@ -87,10 +87,99 @@ static const MbBand LK_L[3] = {
     { LK_H, 180, MC_ANY, 4, 190, LK_H, 180, 0, 0, 20, 1, 8, 16, 7, 8, 3, 1, 1, 2, 0, 16, 30, 0, 0, 1 },          /* the far sea */
     { 180, PH, MC_ANY, 4, 190, 180, PH, 0, 0, 20, 2, 8, 12, 11, 6, 4, 8, 1, 2, 0, 16, 1, 0, 0, 0 },              /* the near sea */
 };
-/* the left end's extension: the sky and clouds, the far sea, the near sea */
-static void lk_gen_l(void)
+/* The strip's far end.  The island's mosaic (ws_backdrop_island.inc) ends LK_IX columns left of this picture and the
+   game draws it over the strip from there (32:9): the strip, made to go on from this picture alone, met it with a
+   hard cut (another cloud bank, the horizon 3 rows higher, a lighter sea).  So over its last LK_IB columns before
+   the island the strip comes to what the island's edge has: its rows from row 100 down rise by up to LK_IR (the
+   horizon meets the island's), and each row takes the difference between the island's last LK_IK columns and its own
+   there (means over 5 rows), all of it at the island's edge and none LK_IB columns before.  The island's texels
+   are read from its pages (coordinates only: its three pieces of columns 512-639, CLUT (128, 511)). */
+#define LK_IX 128 /* the columns between the two pictures */
+#define LK_IY 205 /* the island's row on the strip's row 0 */
+#define LK_IB 64
+#define LK_IR 3
+#define LK_IK 4
+#define LK_JF 48 /* --zoom-out: the rows under the strip take the picture's tone at the join over this many columns */
+static int lk_isle(const u16 *vram, int x, int y, Rgb *o) /* the island's texel (columns 512-639); 0: none there */
+{
+    u16 t;
+    if (y >= 328 && y < 448)
+        t = tex8(vram, 256, 24 + x - 512, y - 328, 128, 511);
+    else if (y >= 256 && y < 328)
+        t = tex8(vram, 768, x - 512, 184 + y - 256, 128, 511);
+    else if (y >= 216 && y < 256)
+        t = x < 576 ? tex8(vram, 256, 88 + x - 512, 120 + y - 216, 128, 511)
+                    : tex8(vram, 256, 88 + x - 576, 160 + y - 216, 128, 511);
+    else
+        return 0;
+    *o = rgb15(t);
+    return 1;
+}
+static void lk_bridge(const u16 *vram)
+{
+    static int e[PH][3], sm[PH][3], ok[PH];
+    Rgb *cp;
+    Rgb sea0, isle0;
+    if (mm_cw < LK_IX || !(cp = malloc((size_t)PH * LK_IB * sizeof *cp))) return;
+    /* (the island's picture is there: sea under its horizon at the edge, as this picture's) */
+    if (!lk_isle(vram, 636, LK_IY + PH - 8, &isle0) || (sea0 = *mm_at(0, 4, PH - 8), isle0.b < isle0.r + 16)
+        || sea0.b < sea0.r + 16) {
+        free(cp);
+        return;
+    }
+    for (int y = 0; y < PH; y++)
+        for (int i = 0; i < LK_IB; i++) {
+            int X = LK_IX - LK_IB + 1 + i,
+                t = (i + 1) * 256 / LK_IB,
+                rise = y >= 120 ? 256 : y <= 100 ? 0 : (y - 100) * 256 / 20,
+                sh = LK_IR * (t * t * (768 - 2 * t) >> 16) * rise / 256, /* rows x 256 */
+                y0 = clampi(y + (sh >> 8), 0, PH - 1),
+                y1 = clampi(y0 + 1, 0, PH - 1);
+            cp[(size_t)y * LK_IB + i] = mix(*mm_at(0, X, y0), *mm_at(0, X, y1), sh & 255);
+        }
+    for (int y = 0; y < PH; y++) {
+        int n = 0;
+        e[y][0] = e[y][1] = e[y][2] = sm[y][0] = sm[y][1] = sm[y][2] = 0;
+        for (int k = 0; k < LK_IK; k++) {
+            Rgb q, c = cp[(size_t)y * LK_IB + LK_IB - 1 - k];
+            if (lk_isle(vram, 639 - k, LK_IY + y, &q)) {
+                e[y][0] += q.r;
+                e[y][1] += q.g;
+                e[y][2] += q.b;
+                n++;
+            }
+            sm[y][0] += c.r;
+            sm[y][1] += c.g;
+            sm[y][2] += c.b;
+        }
+        ok[y] = n == LK_IK;
+    }
+    for (int y = 0; y < PH; y++)
+        for (int i = 0; i < LK_IB; i++) {
+            int t = (i + 1) * 256 / LK_IB,
+                w = t * t * (768 - 2 * t) >> 16,
+                d[3] = { 0, 0, 0 },
+                n = 0;
+            Rgb c = cp[(size_t)y * LK_IB + i];
+            for (int yy = y - 2; yy <= y + 2; yy++)
+                if (yy >= 0 && yy < PH && ok[yy]) {
+                    for (int ch = 0; ch < 3; ch++) d[ch] += e[yy][ch] - sm[yy][ch];
+                    n += LK_IK;
+                }
+            if (n) {
+                c.r = clampi(c.r + d[0] * w / (n * 256), 0, 255);
+                c.g = clampi(c.g + d[1] * w / (n * 256), 0, 255);
+                c.b = clampi(c.b + d[2] * w / (n * 256), 0, 255);
+            }
+            *mm_at(0, LK_IX - LK_IB + 1 + i, y) = c;
+        }
+    free(cp);
+}
+/* the left end's extension: the sky and clouds, the far sea, the near sea; then its far end to the island's edge */
+static void lk_gen_l(const u16 *vram)
 {
     for (int i = 0; i < 3; i++) mb_band(0, &LK_L[i], i);
+    lk_bridge(vram);
 }
 
 #ifndef WS_BACKDROP_MAIN
@@ -138,7 +227,7 @@ static void lk_build(const u16 *vram, int side)
     if (side)
         lk_gen();
     else
-        lk_gen_l();
+        lk_gen_l(vram);
     for (int y = 0; y < PH; y++)
         for (int X = 1; X <= w; X++) lk_ext[side][(size_t)y * w + X - 1] = mm_quant(*mm_at(side, X, y));
     mm_canvas_free();
@@ -224,7 +313,7 @@ static const u16 *lk_take(const u16 *vram, int pad, int x, int *rows)
     if ((need_left && !lk_ext[0]) || (need_right && !lk_ext[1])) return 0;
     /* --zoom-out: the picture is 256 rows, 12 over the frame's first and 20 under its last, and its sky ends in the
        game's clear colour, which is what stands over it: the strips go on over those rows (the sky's first row
-       again; under the last row the sea's rows back up, each 9 columns further, and at the cliff's end the rock and
+       again; under the last row the sea's rows back up, each 2 columns further, and at the cliff's end the rock and
        the sand 80 columns and 16 rows back, along the foot's line), and the bars are left out */
     /* (the left margin is always laid, and the room's strips at every camera position of a wide frame: the rows
        over the left half are the right half's tone on the frame's 320 columns (lk_band), and the game's sprite
@@ -234,7 +323,17 @@ static const u16 *lk_take(const u16 *vram, int pad, int x, int *rows)
         int nb = PORT_VERSION_PAL50 ? LK_ZB : 0;
         for (int j = -LK_ZT; j < PH + nb; j++) {
             u16 *row = lk_buf + (size_t)(j + LK_ZT) * 2 * pad;
-            int je = clampi(j, 0, PH - 1);
+            int je = clampi(j, 0, PH - 1),
+                jd[3] = { 0, 0, 0 }; /* under the strip: the picture's first 4 columns less the strip's, this row */
+            if (j >= PH && need_left && lk_ext[0])
+                for (int k = 0; k < 4; k++) {
+                    Rgb a = rgb15(lk_tex(vram, k, j)),
+                        b = rgb15(lk_ext[0][(size_t)(2 * PH - 1 - j) * lk_ext_w[0]
+                                            + clampi(k + 1 + 2 * (j - PH + 1), 1, lk_ext_w[0]) - 1]);
+                    jd[0] += a.r - b.r;
+                    jd[1] += a.g - b.g;
+                    jd[2] += a.b - b.b;
+                }
             for (int c = 0; c < pad; c++) {
                 if (lay_left) {
                     int left_col = c - pad - (x - 256),
@@ -243,9 +342,20 @@ static const u16 *lk_take(const u16 *vram, int pad, int x, int *rows)
                         row[c] = lk_tex(vram, left_col, j);
                     else if (j < PH)
                         row[c] = lk_ext[0][(size_t)je * lk_ext_w[0] + X - 1];
-                    else
-                        row[c] = lk_ext[0][(size_t)(2 * PH - 1 - j) * lk_ext_w[0]
-                                           + clampi(X + 9 * (j - PH + 1), 1, lk_ext_w[0]) - 1];
+                    else {
+                        /* (not past the island's edge, where the strip is not made to meet anything: back from it) */
+                        int xs = X + 2 * (j - PH + 1);
+                        if (X <= LK_IX && xs > LK_IX) xs = 2 * LK_IX - xs;
+                        row[c] = lk_ext[0][(size_t)(2 * PH - 1 - j) * lk_ext_w[0] + clampi(xs, 1, lk_ext_w[0]) - 1];
+                        if (X <= LK_JF) { /* (the picture's rows there are the shore's foam: its tone fades out) */
+                            Rgb q = rgb15(row[c]);
+                            int w = LK_JF + 1 - X,
+                                r = clampi(q.r + jd[0] * w / (4 * LK_JF), 0, 255),
+                                g = clampi(q.g + jd[1] * w / (4 * LK_JF), 0, 255),
+                                b = clampi(q.b + jd[2] * w / (4 * LK_JF), 0, 255);
+                            row[c] = (u16)(r >> 3 | (g >> 3) << 5 | (b >> 3) << 10);
+                        }
+                    }
                 }
                 if (need_right) {
                     int right_col = 320 + c - (x - 256),
