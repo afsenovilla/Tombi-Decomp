@@ -226,6 +226,7 @@ typedef GpuVtx Vtx;
 static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *t);
 static void ws_backdrop_over(int tx, int u, int v);
 static void ws_backdrop_patch(int tx, int u, int v, int w);
+static int ws_ov_bars;
 static int ws_ov_frame = -1,
            ws_ov_bx, ws_ov_y, ws_ov_h, ws_ov_sd;   /* the strips laid this frame (ws_backdrop) */
 
@@ -1211,7 +1212,7 @@ static int gp0(const u32 *p, int n) {
         /* --zoom-out: the letterbox bars of a picture room (two black 320 x 16 tiles over the frame's first and last
            rows) are left out where the room's strips cover those rows: the picture goes on above there */
         if (ws_on && !tex && !semi && port_zoom_top && w == 320 && h == 16 && !(p[0] & 0xF8F8F8)
-            && ws_ov_frame == port_frame && a.y >= ws_ov_y && a.y + h <= ws_ov_y + ws_ov_h)
+            && ws_ov_frame == port_frame && (ws_ov_bars || (a.y >= ws_ov_y && a.y + h <= ws_ov_y + ws_ov_h)))
             return need;
         if (ws_on && !tex && w && h) ws_full_width_rect(&a.x, &a.y, &w, &h);
         if (w && h && ws_layout_active()) {
@@ -1266,7 +1267,7 @@ static int gp0(const u32 *p, int n) {
             be->rect(a.x, a.y, w, h, p[0] & 0xFFFFFF, tex ? &t : 0, u, v, semi, raw);
             if (hfr_rec) hfr_rect(a.x, a.y, w, h, p[0] & 0xFFFFFF, tex ? &t : 0, u, v, semi, raw);
         }
-        if (ws_on && tex && w == 64 && ws_ov_frame == port_frame) ws_backdrop_patch(t.tx, u, v, w);
+        if (ws_on && tex && (w == 64 || w == 256) && ws_ov_frame == port_frame) ws_backdrop_patch(t.tx, u, v, w);
         return need;
     }
     switch (cmd) {
@@ -1696,6 +1697,10 @@ static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *
     ws_ov_bx = bx;
     ws_ov_y = y;
     ws_ov_h = h;
+    {   /* (a room whose picture has the rows the bars hide: the bars go wherever its strips are) */
+        extern int port_ws_bars_off;
+        ws_ov_bars = port_ws_bars_off;
+    }
     ws_ov_sd = sd;
     for (int j = 0; j < h; j++) {
         if (sd & 1) memcpy(&wvram[y + j][bx], s + (size_t)j * 2 * P, (size_t)P * 2);
@@ -1879,7 +1884,8 @@ void DrawOTag(u32 *ot) {
         port_skip_draw = (++fskip_n % (fskip + 1)) != 0;
     }
 #endif
-    poly_lean = !hfr_rec && !port_texpack_on && !port_drawdump_path && !port_prompt_icons_on && !hfr_test_cut_dx;
+    poly_lean = !hfr_rec && !port_texpack_on && !port_drawdump_path && !port_primlog_on && !port_prompt_icons_on
+                && !hfr_test_cut_dx; /* (PORT_PRIMLOG: the objects' polygons too) */
 #ifdef __3DS__
     extern int pica_prof_on;
     extern unsigned long long pica_prof[6], port_ticks(void);

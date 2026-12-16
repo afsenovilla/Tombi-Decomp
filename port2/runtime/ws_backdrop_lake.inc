@@ -52,6 +52,8 @@
 #define LK_G 50                            /* the grass' first row at the edge */
 #define LK_F 201                           /* the sand's first row at the edge */
 #define LK_X0 110                          /* the right half's frame column, camera at its right limit */
+#define LK_ZT 12                           /* --zoom-out: the picture's rows over the frame's first */
+#define LK_ZB 16                           /* and the frame's rows under its last */
 #define LK_X1 200                          /* and at the other end of the screen (playing) */
 static void gen_lk(int pad) { (void)pad; } /* (the table's gen: lk_take makes the strip) */
 static const MbBand LK_B[3] = {
@@ -180,15 +182,29 @@ static void lk_cached(const u16 *vram, int side)
         wsc_put("lk", 9, 1, lk_pad, key, (u32)side, &entry, 1);
     }
 }
+/* The left half has no texels on its first rows: the game's clear colour shows there, one step of blue lighter than
+   the right half's first rows and than what the strips have beside it (a lighter rectangle in the sky).  With the
+   strips on both sides, those rows of the frame's own columns get the right half's tone under the picture
+   (port_ws_band: strip rows j0 to LK_S - 1). */
+static void lk_band(const u16 *vram, int x, int j0)
+{
+    static u16 band[(LK_ZT + LK_S) * PW];
+    for (int j = j0; j < LK_S; j++)
+        for (int c = 0; c < PW; c++) band[(j - j0) * PW + c] = lk_tex(vram, clampi(c - (x - 256), 0, LK_W - 1), j);
+    port_ws_band = band;
+    port_ws_band_dy = 12 + j0;
+    port_ws_band_h = LK_S - j0;
+}
 /* the picture's right half (page (0, 256), CLUT (128, 510)) at frame column x: the strips of the ends the wide frame
    looks past, the picture's own columns and then the extension's */
 static const u16 *lk_take(const u16 *vram, int pad, int x, int *rows)
 {
     int need_left = x - 256 > -pad,
         need_right = x + 256 < 320 + pad,
+        lay_left,
         top;
     u32 sum;
-    if (x < LK_X0 || (!need_left && !need_right)) return 0;
+    if (x < LK_X0) return 0;
     sum = lk_check(vram);
     if (!lk_buf || lk_pad != pad || sum != lk_sum) {
         lk_pad = pad;
@@ -200,17 +216,62 @@ static const u16 *lk_take(const u16 *vram, int pad, int x, int *rows)
         lk_ext[0] = lk_ext[1] = 0;
         lk_made[0] = lk_made[1] = 0;
         free(lk_buf);
-        lk_buf = calloc((size_t)PH * 2 * pad, 2);
+        lk_buf = calloc((size_t)(LK_ZT + PH + LK_ZB) * 2 * pad, 2);
     }
     if (!lk_buf) return 0;
     if (need_left && !lk_made[0]) lk_cached(vram, 0);
     if (need_right && !lk_made[1]) lk_cached(vram, 1);
     if ((need_left && !lk_ext[0]) || (need_right && !lk_ext[1])) return 0;
-    /* the left strip alone: the rows above it stay the clear colour */
-    top = need_right ? 0 : LK_S;
+    /* --zoom-out: the picture is 256 rows, 12 over the frame's first and 20 under its last, and its sky ends in the
+       game's clear colour, which is what stands over it: the strips go on over those rows (the sky's first row
+       again; under the last row the sea's rows back up, each 9 columns further, and at the cliff's end the rock and
+       the sand 80 columns and 16 rows back, along the foot's line), and the bars are left out */
+    /* (the left margin is always laid, and the room's strips at every camera position of a wide frame: the rows
+       over the left half are the right half's tone on the frame's 320 columns (lk_band), and the game's sprite
+       leaves the clear colour beside them; laid only at the ends, that tone would change while walking) */
+    lay_left = 1;
+    if (port_zoom_top > 0) {
+        int nb = PORT_VERSION_PAL50 ? LK_ZB : 0;
+        for (int j = -LK_ZT; j < PH + nb; j++) {
+            u16 *row = lk_buf + (size_t)(j + LK_ZT) * 2 * pad;
+            int je = clampi(j, 0, PH - 1);
+            for (int c = 0; c < pad; c++) {
+                if (lay_left) {
+                    int left_col = c - pad - (x - 256),
+                        X = -left_col > lk_ext_w[0] ? lk_ext_w[0] : -left_col;
+                    if (left_col >= 0)
+                        row[c] = lk_tex(vram, left_col, j);
+                    else if (j < PH)
+                        row[c] = lk_ext[0][(size_t)je * lk_ext_w[0] + X - 1];
+                    else
+                        row[c] = lk_ext[0][(size_t)(2 * PH - 1 - j) * lk_ext_w[0]
+                                           + clampi(X + 9 * (j - PH + 1), 1, lk_ext_w[0]) - 1];
+                }
+                if (need_right) {
+                    int right_col = 320 + c - (x - 256),
+                        jj = j;
+                    if (right_col >= LK_W && j >= PH) {
+                        right_col -= 80;
+                        jj -= 16;
+                    }
+                    row[pad + c] = right_col < LK_W ? lk_tex(vram, right_col, jj)
+                                   : right_col - LK_W < lk_ext_w[1]
+                                         ? lk_ext[1][(size_t)clampi(jj, 0, PH - 1) * lk_ext_w[1] + right_col - LK_W] : 0;
+                }
+            }
+        }
+        lk_band(vram, x, -LK_ZT);
+        port_ws_backdrop_dy = 12 - LK_ZT;
+        port_ws_backdrop_side = (lay_left ? 1 : 0) | (need_right ? 2 : 0);
+        port_ws_bars_off = 1;
+        *rows = LK_ZT + PH + nb;
+        return lk_buf;
+    }
+    /* (once the left strip alone left the rows over it the clear colour: see lay_left) */
+    top = 0;
     for (int j = top; j < PH; j++) {
         u16 *row = lk_buf + (size_t)j * 2 * pad;
-        if (need_left)
+        if (lay_left)
             for (int c = 0; c < pad; c++) {
                 /* the picture's column at the left strip's column c */
                 int left_col = c - pad - (x - 256),
@@ -225,8 +286,9 @@ static const u16 *lk_take(const u16 *vram, int pad, int x, int *rows)
                                                                 : 0;
             }
     }
+    if (!top) lk_band(vram, x, 0);
     port_ws_backdrop_dy = 12 + top;
-    port_ws_backdrop_side = (need_left ? 1 : 0) | (need_right ? 2 : 0);
+    port_ws_backdrop_side = (lay_left ? 1 : 0) | (need_right ? 2 : 0);
     *rows = PH - top;
     return lk_buf + (size_t)top * 2 * pad;
 }

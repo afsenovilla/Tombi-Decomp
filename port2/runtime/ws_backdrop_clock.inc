@@ -80,6 +80,9 @@ typedef long long ck_i64;
 #define CK_TY 20      /* the join's tone: from this row (the wall under the arch) */
 #define CK_TF 32      /* ... halved this many columns out */
 #define CK_CS 72      /* the ceiling: the picture's, this many columns further in */
+#define CK_VB0 40     /* the ceiling's tiles give way to their mean from this column out ... */
+#define CK_VBW 32     /* ... over this many */
+#define CK_VBY 3
 #define CK_LAM 923    /* the rib's other edge: the same curve at 0.923 of the distance */
 
 static u16 ck_quant(Rgb c)
@@ -534,7 +537,8 @@ static void ck_gen(int pad)
 {
     if (!ws_need_ck_gen()) return;
     int out_w = pad;
-    Rgb *cv, *cv_copy;
+    Rgb *cv, *cv_copy, *cl; /* (cl, cm: the ceiling's texels and how much of each is ceiling, of 256) */
+    u16 *cm;
     Rgb (*const delta) = ck_gen__dl,
         (*const delta_s) = ck_gen__ds;
     int (*const lun_n) = ck_gen__ln,
@@ -543,9 +547,13 @@ static void ck_gen(int pad)
     pad += 3;
     cv = malloc((size_t)CK_H * pad * sizeof *cv);
     cv_copy = malloc((size_t)CK_H * pad * sizeof *cv);
-    if (!cv || !cv_copy) {
+    cl = malloc((size_t)CK_H * pad * sizeof *cl);
+    cm = malloc((size_t)CK_H * pad * sizeof *cm);
+    if (!cv || !cv_copy || !cl || !cm) {
         free(cv);
         free(cv_copy);
+        free(cl);
+        free(cm);
         return;
     }
     memset(ck_qh, 0, (sizeof *ck_qh * (32768)));
@@ -742,6 +750,7 @@ static void ck_gen(int pad)
             delta[y].b = b / 6;
         }
         /* the vault over the wall arch: the rib along it, the ceiling above */
+        memset(cm, 0, (size_t)CK_H * pad * sizeof *cm);
         for (int X = 1; X <= pad; X++) {
             ck_i64 d16 = (ck_i64)(479 + 2 * X) << 15;
             int yi = ck_arch(d16),
@@ -766,9 +775,54 @@ static void ck_gen(int pad)
                 ce.g += delta[y].g * w / 256;
                 ce.b += delta[y].b * w / 256;
                 *c = mix(*c, band[k], ci);
-                *c = mix(*c, ce, cc);
+                cl[(size_t)y * pad + X - 1] = ce;
+                cm[(size_t)y * pad + X - 1] = (u16)cc;
             }
         }
+        /* (the ceiling CK_VB0 columns out and further is no longer the picture's 72 columns again and again, whose
+           tiles showed as blocks in the rows --zoom-out uncovers: its tone is the tiles' mean over one period,
+           +-CK_VBY rows, and on it the vault's own mottling, as over the picture (ck_top_make)) */
+        for (int X = 1; X <= pad; X++)
+            for (int y = 0; y < CK_H; y++) {
+                int cc = cm[(size_t)y * pad + X - 1],
+                    wn = clampi((X - CK_VB0) * 256 / CK_VBW, 0, 256);
+                Rgb ce = cl[(size_t)y * pad + X - 1];
+                if (!cc) continue;
+                if (wn) {
+                    int sum[3] = { 0, 0, 0 },
+                        n = 0,
+                        sx = 110 + (X + 53 * y) % 260,
+                        sy = y % 56,
+                        mean[3] = { 0, 0, 0 };
+                    Rgb d = rgb15(ck_src[sy][sx]),
+                        o = ce;
+                    for (int yy = y - CK_VBY; yy <= y + CK_VBY; yy++)
+                        for (int xx = X - CK_CS / 2; xx <= X + CK_CS / 2; xx++)
+                            if (yy >= 0 && yy < CK_H && xx >= 1 && xx <= pad && cm[(size_t)yy * pad + xx - 1] == 256) {
+                                const Rgb *q = &cl[(size_t)yy * pad + xx - 1];
+                                sum[0] += q->r;
+                                sum[1] += q->g;
+                                sum[2] += q->b;
+                                n++;
+                            }
+                    for (int j = -6; j <= 6; j++) {
+                        Rgb q = rgb15(ck_src[sy][sx + j]);
+                        mean[0] += q.r;
+                        mean[1] += q.g;
+                        mean[2] += q.b;
+                    }
+                    if (n) {
+                        o.r = sum[0] / n;
+                        o.g = sum[1] / n;
+                        o.b = sum[2] / n;
+                    }
+                    o.r += d.r - mean[0] / 13;
+                    o.g += d.g - mean[1] / 13;
+                    o.b += d.b - mean[2] / 13;
+                    ce = mix(ce, o, wn);
+                }
+                cv[(size_t)y * pad + X - 1] = mix(cv[(size_t)y * pad + X - 1], ce, cc);
+            }
         for (int y = 0; y < CK_H; y++)
             for (int X = 1; X <= out_w; X++)
                 ck_ext[(size_t)y * 2 * out_w + (ck_side ? out_w + X - 1 : out_w - X)] =
@@ -777,6 +831,8 @@ static void ck_gen(int pad)
     ck_side = 0;
     free(cv);
     free(cv_copy);
+    free(cl);
+    free(cm);
 }
 #ifndef WS_BACKDROP_MAIN
 static u16 *ck_buf;
@@ -797,13 +853,233 @@ static u32 ck_grab(const u16 *vram)
         for (int x = 0; x < CK_W; x++) fnv = (fnv ^ ck_src[y][x]) * 16777619u;
     return fnv;
 }
+/* --zoom-out: the CK_ZT rows over the picture and both strips (ck_top: CK_W + 2 pad columns; docs/PORT.md "Zoom
+   out").  The picture's first rows are the vault alone, from edge to edge (the side arches' tops are 9 rows down),
+   and so are the strips': it goes on with the light each column has on rows 0-5 (the creases stay where they are)
+   and, over it, the vault's own mottling: texels of its middle (columns 110-369, rows 0-55, all vault) less the
+   mean of the 13 texels round each on its row. */
+#define CK_ZT 80
+#define CK_ZX 100 /* the strip's column the wall arch has ended by (it ends 97 out) */
+static u16 *ck_top;
+static int ck_top_pad;
+static u32 ck_top_sum;
+static u16 ck_fw(int pad, int x, int y) /* the frame's texel at the picture's column x */
+{
+    if (x < 0) return ck_ext[(size_t)y * 2 * pad + (x >= -pad ? pad + x : 0)];
+    if (x >= CK_W) return ck_ext[(size_t)y * 2 * pad + (x - CK_W < pad ? pad + x - CK_W : 2 * pad - 1)];
+    return ck_src[y][x];
+}
+static void ck_top_make(int pad)
+{
+    int tw = CK_W + 2 * pad,
+        (*tone)[3] = malloc(sizeof(int[3]) * (size_t)tw),
+        (*raw)[3] = malloc(sizeof(int[3]) * (size_t)tw);
+    free(ck_top);
+    ck_top = calloc((size_t)CK_ZT * tw, 2);
+    if (!ck_top || !tone || !raw) {
+        free(ck_top);
+        free(tone);
+        free(raw);
+        ck_top = 0;
+        return;
+    }
+    for (int x = -pad; x < CK_W + pad; x++) {
+        int *o = raw[x + pad];
+        o[0] = o[1] = o[2] = 0;
+        for (int y = 0; y < 6; y++) {
+            Rgb c = rgb15(ck_fw(pad, x, y));
+            o[0] += c.r;
+            o[1] += c.g;
+            o[2] += c.b;
+        }
+    }
+    for (int i = 0; i < tw; i++)
+        for (int ch = 0; ch < 3; ch++) {
+            int sum = 0,
+                n = 0;
+            for (int j = -4; j <= 4; j++)
+                if (i + j >= 0 && i + j < tw) {
+                    sum += raw[i + j][ch];
+                    n += 6;
+                }
+            tone[i][ch] = sum * 16 / n;
+        }
+    for (int k = 1; k <= CK_ZT; k++)
+        for (int x = -pad; x < CK_W + pad; x++) {
+            int sx = 110 + (x + 4096 + 53 * k) % 260,
+                sy = (k - 1) % 56,
+                mean[3] = { 0, 0, 0 },
+                o[3];
+            Rgb c = rgb15(ck_src[sy][sx]);
+            for (int j = -6; j <= 6; j++) {
+                Rgb q = rgb15(ck_src[sy][sx + j]);
+                mean[0] += q.r;
+                mean[1] += q.g;
+                mean[2] += q.b;
+            }
+            o[0] = (tone[x + pad][0] + c.r * 16 - mean[0] * 16 / 13 + 8) / 16;
+            o[1] = (tone[x + pad][1] + c.g * 16 - mean[1] * 16 / 13 + 8) / 16;
+            o[2] = (tone[x + pad][2] + c.b * 16 - mean[2] * 16 / 13 + 8) / 16;
+            {   /* past the wall arch's end the cornice and the wall come up into these rows: the frame's own first
+                   rows seen from nearer the vanishing point (every line of the wall is a ray to it) */
+                int X = x < 0 ? -x : x >= CK_W ? x - CK_W + 1 : 0,
+                    wh = clampi((X - CK_ZX) * 256 / 16, 0, 256);
+                if (wh) {
+                    int r = (k - 1) % 24,
+                        p8;
+                    ck_i64 s16;
+                    Rgb a, b;
+                    if (r >= 12) r = 23 - r;
+                    s16 = ((ck_i64)(47168 - r * 256) << 16) / (47168 + k * 256);
+                    p8 = (int)(61312 + (((ck_i64)(x * 256 - 61312) * s16) >> 16));
+                    a = rgb15(ck_fw(pad, p8 >> 8, r));
+                    b = rgb15(ck_fw(pad, (p8 >> 8) + 1, r));
+                    a = mix(a, b, p8 & 255);
+                    o[0] += (a.r - o[0]) * wh / 256;
+                    o[1] += (a.g - o[1]) * wh / 256;
+                    o[2] += (a.b - o[2]) * wh / 256;
+                }
+            }
+            ck_top[(size_t)(CK_ZT - k) * tw + x + pad] =
+                (u16)(clampi(o[0], 0, 255) >> 3 | (clampi(o[1], 0, 255) >> 3) << 5 | (clampi(o[2], 0, 255) >> 3) << 10);
+        }
+    free(tone);
+    free(raw);
+}
+/* --zoom-out: the CK_ZB rows under the picture and both strips (ck_bot: CK_W + 2 pad columns), which the frame shows
+   while the camera is down (the picture ends at the 4:3 frame's last row).  Measured on the picture: the table's
+   shadow ends at row 276; the floor's cross joints are at rows 263, 268, 273, 279 and 285.5, even steps of 1 / (rows
+   under the horizon), so the next ones are at rows 293.3 and 302.4; the joints towards the vanishing point are
+   CK_TILE apart.
+   - the floor: each texel is the picture's on its own ray on rows 280-284 (clean: no shadow, no cross joint), moved
+     whole tiles sideways when that falls on a wall, so the joints run on where they are; the two cross joints are
+     darkened rows (15 %, as the last one of the picture);
+   - the walls, all but the wainscot's panels: the frame's own texel on the same ray on rows 282-287 (every line of
+     the wall is a ray: skirting, rails);
+   - the left wainscot's panels: the frame one period deeper along the wall (as ck_deep), so the stiles stay
+     upright and at their period. */
+#define CK_ZB 16
+#define CK_FM 8
+static u16 *ck_bot;
+static int ck_bot_pad;
+static u32 ck_bot_sum;
+static Rgb ck_fwl(int pad, int p8, int y) /* the frame's row y at the picture's column p8 / 256 */
+{
+    Rgb a = rgb15(ck_fw(pad, p8 >> 8, y)),
+        b = rgb15(ck_fw(pad, (p8 >> 8) + 1, y));
+    return mix(a, b, p8 & 255);
+}
+static Rgb ck_floor(int x, int y)
+{
+    static const int joint[2][2] = { { 2924, 2942 }, { 3014, 3034 } }; /* the cross joints (rows x 10) */
+    int r = (y - CK_H) % 8,
+        h8 = y * 256 - 47168,
+        dark = 0,
+        t[5][3];
+    ck_i64 c16 = ((ck_i64)(x * 256 - 61312) << 16) / h8; /* the ray: columns per row */
+    Rgb c;
+    if (r > 4) r = 8 - r;
+    while (61312 + ((c16 * (282 * 256 - 47168)) >> 16) < 70 * 256) c16 += CK_TILE * 64;
+    while (61312 + ((c16 * (282 * 256 - 47168)) >> 16) > 410 * 256) c16 -= CK_TILE * 64;
+    for (int k = 0; k < 5; k++) {
+        Rgb q = rgb15(ck_src[280 + k][(int)((61312 + ((c16 * ((280 + k) * 256 - 47168)) >> 16) + 128) >> 8)]);
+        t[k][0] = q.r;
+        t[k][1] = q.g;
+        t[k][2] = q.b;
+    }
+    /* (the ray's median of the five rows, and no more than CK_FM of this row's own texel on it: the tiles' few dark
+       specks would come back in every tile, twice) */
+    {
+        int o[3];
+        for (int ch = 0; ch < 3; ch++) {
+            int v[5], own = t[4 - r][ch];
+            for (int k = 0; k < 5; k++) v[k] = t[k][ch];
+            for (int i = 1; i < 5; i++)
+                for (int j = i; j > 0 && v[j] < v[j - 1]; j--) {
+                    int tmp = v[j];
+                    v[j] = v[j - 1];
+                    v[j - 1] = tmp;
+                }
+            o[ch] = v[2] + clampi(own - v[2], -CK_FM, CK_FM);
+        }
+        c.r = o[0];
+        c.g = o[1];
+        c.b = o[2];
+    }
+    for (int j = 0; j < 2; j++) {
+        int lo = y * 10 - 5 > joint[j][0] ? y * 10 - 5 : joint[j][0],
+            hi = y * 10 + 5 < joint[j][1] ? y * 10 + 5 : joint[j][1];
+        if (hi > lo) dark += hi - lo;
+    }
+    if (dark) {
+        c.r = c.r * (1000 - 15 * dark) / 1000;
+        c.g = c.g * (1000 - 15 * dark) / 1000;
+        c.b = c.b * (1000 - 15 * dark) / 1000;
+    }
+    return c;
+}
+static void ck_bot_make(int pad)
+{
+    int tw = CK_W + 2 * pad;
+    free(ck_bot);
+    ck_bot = calloc((size_t)CK_ZB * tw, 2);
+    if (!ck_bot) return;
+    for (int y = CK_H; y < CK_H + CK_ZB; y++)
+        for (int x = -pad; x < CK_W + pad; x++) {
+            int h8 = y * 256 - 47168,
+                dx8 = x * 256 - 61312,
+                d8 = dx8 < 0 ? -dx8 : dx8,
+                wf = clampi(h8 - (int)((ck_i64)379 * d8 / 1000) + 128, 0, 256); /* floor, of 256 */
+            Rgb c = { 0, 0, 0 };
+            if (wf < 256) {
+                ck_i64 v = (ck_i64)h8 * 1000;
+                if (dx8 < 0 && v >= (ck_i64)200 * d8 && v <= (ck_i64)318 * d8) {
+                    ck_i64 s16 = ((ck_i64)(CK_P2 * 128) << 16) / (CK_P2 * 128 + d8);
+                    int p8 = (int)(61312 + ((dx8 * s16) >> 16)),
+                        y8 = (int)(47168 + ((h8 * s16) >> 16));
+                    c = mix(ck_fwl(pad, p8, y8 >> 8), ck_fwl(pad, p8, (y8 >> 8) + 1), y8 & 255);
+                } else {
+                    int r = (y - CK_H) % 12,
+                        yr;
+                    ck_i64 s16;
+                    if (r > 5) r = 11 - r;
+                    yr = CK_H - 1 - r;
+                    s16 = ((ck_i64)(yr * 256 - 47168) << 16) / h8;
+                    c = ck_fwl(pad, (int)(61312 + ((dx8 * s16) >> 16)), yr);
+                }
+            }
+            if (wf) c = mix(c, ck_floor(x, y), wf);
+            ck_bot[(size_t)(y - CK_H) * tw + x + pad] =
+                (u16)(clampi(c.r, 0, 255) >> 3 | (clampi(c.g, 0, 255) >> 3) << 5 | (clampi(c.b, 0, 255) >> 3) << 10);
+        }
+}
+/* --zoom-out: the two chandeliers are objects whose chains start in mid air at the picture's row 17 (columns 160.5
+ * and 320.5), over the 4:3 frame's top while the camera is down; with the rows over it shown, the chain goes on
+ * straight up to the frame's top: the chain's own texels (its 16 x 80 texture at (504, 32) of the page at (384, 0),
+ * the picture's CLUT; rows CK_CV0-CK_CV1 are two whole links), laid over the picture after its sprites
+ * (port_ws_backdrop_patch), so under every object. */
+#define CK_CX 153  /* the picture's column of the texture's first one (its links are columns 7-8) */
+#define CK_CY 17   /* the picture's row the object's chain starts at */
+#define CK_CD 160  /* from one chain to the other */
+#define CK_CW (CK_CD + 16)
+#define CK_CTX 384
+#define CK_CU 240
+#define CK_CV0 56
+#define CK_CV1 75
+static u16 ck_fix[(CK_ZT + CK_CY) * CK_CW];
+static int ck_fix_x, ck_fix_h, ck_fix_frame = -1;
 static const u16 *ck_take(const u16 *vram, int pad, int x, int y, int *rows)
 {
     if (!ws_need_ck_take()) return 0;
     static int last = -1;
     extern int port_frame;
-    int first_row = y > 16 ? y : 16,
-        end_row = y + CK_H < 240 ? y + CK_H : 240;
+    int zoom = port_zoom_top > 0,
+        top = zoom ? (PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top : 16,
+        bot = zoom && PORT_VERSION_PAL50 ? 256 : 240,
+        y0 = zoom ? y - CK_ZT : y,               /* the first row there is something for */
+        first_row = y0 > top ? y0 : top,
+        pic_end = y + CK_H + (zoom ? CK_ZB : 0),  /* (with the rows drawn under the picture) */
+        end_row = pic_end < bot ? pic_end : bot;
     if (last != port_frame || !ck_ext || ck_pad != pad) {
         u32 check = ck_grab(vram);
         last = port_frame;
@@ -813,7 +1089,7 @@ static const u16 *ck_take(const u16 *vram, int pad, int x, int y, int *rows)
             free(ck_ext);
             free(ck_buf);
             ck_ext = calloc((size_t)CK_H * 2 * pad, 2);
-            ck_buf = calloc((size_t)PH * 2 * pad, 2);
+            ck_buf = calloc((size_t)(PH + 96) * 2 * pad, 2);
             /* (the vault's peach, the floor's grey: this picture) */
             {
                 Rgb vault = rgb15(ck_src[4][240]),
@@ -846,8 +1122,64 @@ static const u16 *ck_take(const u16 *vram, int pad, int x, int y, int *rows)
         }
     }
     if (!ck_ext || end_row <= first_row) return 0;
-    if (x <= -pad && x + CK_W >= 320 + pad) return 0; /* the picture covers the wide frame */
-    for (int j = first_row; j < end_row; j++) {
+    static u16 band[(CK_ZT + CK_ZB) * PW];
+    if (zoom) port_ws_bars_off = 1;
+    if (first_row < y) { /* --zoom-out: the vault over the picture */
+        int tw = CK_W + 2 * pad;
+        if (!ck_top || ck_top_pad != pad || ck_top_sum != ck_sum) {
+            ck_top_make(pad);
+            ck_top_pad = pad;
+            ck_top_sum = ck_sum;
+        }
+        if (!ck_top) return 0;
+        for (int j = first_row; j < y; j++) {
+            const u16 *src = ck_top + (size_t)(CK_ZT - (y - j)) * tw + pad;
+            u16 *row = ck_buf + (size_t)(j - first_row) * 2 * pad;
+            for (int c = -pad; c < PW + pad; c++) {
+                int e = c - x;
+                u16 t = e >= -pad && e < CK_W + pad ? src[e] : 0;
+                if (c < 0)
+                    row[c + pad] = t;
+                else if (c >= PW)
+                    row[c - PW + pad] = t;
+                else
+                    band[(j - first_row) * PW + c] = t;
+            }
+        }
+        port_ws_band = band;
+        port_ws_band_dy = first_row - y;
+        port_ws_band_h = y - first_row;
+    } else if (!zoom && x <= -pad && x + CK_W >= 320 + pad)
+        return 0; /* the picture covers the wide frame */
+    if (end_row > y + CK_H) { /* --zoom-out: the floor and the walls' feet under the picture */
+        int tw = CK_W + 2 * pad,
+            bh = port_ws_band ? port_ws_band_h : 0;
+        if (!ck_bot || ck_bot_pad != pad || ck_bot_sum != ck_sum) {
+            ck_bot_make(pad);
+            ck_bot_pad = pad;
+            ck_bot_sum = ck_sum;
+        }
+        if (!ck_bot) return 0;
+        for (int j = y + CK_H; j < end_row; j++) {
+            const u16 *src = ck_bot + (size_t)(j - y - CK_H) * tw + pad;
+            u16 *row = ck_buf + (size_t)(j - first_row) * 2 * pad;
+            for (int c = -pad; c < PW + pad; c++) {
+                int e = c - x;
+                u16 t = e >= -pad && e < CK_W + pad ? src[e] : 0;
+                if (c < 0)
+                    row[c + pad] = t;
+                else if (c >= PW)
+                    row[c - PW + pad] = t;
+                else
+                    band[(bh + j - y - CK_H) * PW + c] = t;
+            }
+        }
+        port_ws_band = band;
+        port_ws_band_h = bh;
+        port_ws_band_dy2 = CK_H;
+        port_ws_band_h2 = end_row - y - CK_H;
+    }
+    for (int j = first_row > y ? first_row : y; j < end_row && j < y + CK_H; j++) {
         u16 *row = ck_buf + (size_t)(j - first_row) * 2 * pad;
         const u16 *ext = ck_ext + (size_t)(j - y) * 2 * pad,
                   *src = ck_src[j - y];
@@ -861,6 +1193,25 @@ static const u16 *ck_take(const u16 *vram, int pad, int x, int y, int *rows)
     }
     port_ws_backdrop_dy = first_row - y;
     *rows = end_row - first_row;
+    ck_fix_h = 0;
+    if (zoom && first_row < y + CK_CY) { /* --zoom-out: the chandeliers' chains go on up from where they hang */
+        int h = y + CK_CY - first_row;
+        if (h > CK_ZT + CK_CY) h = CK_ZT + CK_CY;
+        for (int j = 0; j < h; j++) {
+            int d = h - 1 - j,                       /* rows over the chain's first one */
+                tv = CK_CV1 - d % (CK_CV1 + 1 - CK_CV0);
+            for (int i = 0; i < CK_CW; i++) {
+                int k = i >= CK_CD ? i - CK_CD : i,  /* (the second chain, CK_CD columns on) */
+                    fx = x + CK_CX + i,
+                    ix = k < 16 ? vram[tv * 1024 + CK_CTX + (CK_CU + k) / 2] >> (((CK_CU + k) & 1) * 8) & 255 : 0;
+                u16 q = ix && fx >= -pad && fx < PW + pad ? ck_clut[ix] : 0;
+                ck_fix[j * CK_CW + i] = q ? q | 0x8000 : 0;
+            }
+        }
+        ck_fix_x = x + CK_CX;
+        ck_fix_h = h;
+        ck_fix_frame = port_frame;
+    }
     return ck_buf;
 }
 #endif

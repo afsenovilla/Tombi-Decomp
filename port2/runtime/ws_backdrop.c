@@ -114,7 +114,7 @@ static int ws_need_gen_vb(void);
    generator's output changes (the build stamp of this file goes into the key too, so a rebuilt generator never takes
    the strips of an older one).  The key's sum is a hash of every input the generator reads (the picture and the
    layers next to it); a result is kept only when its generation ran to the end (no heap failure, not all zero). */
-#define WS_GEN_VERSION 21u
+#define WS_GEN_VERSION 22u
 #ifndef WS_BACKDROP_MAIN
 #include "ws_cache.h"
 static unsigned wsc_version(void)
@@ -1926,7 +1926,9 @@ static void backdrop_reset(void)
     ic_sum = 0;
     free(ck_ext);
     free(ck_buf);
-    ck_ext = ck_buf = 0;
+    free(ck_top);
+    free(ck_bot);
+    ck_ext = ck_buf = ck_top = ck_bot = 0;
     ck_pad = -1;
     ck_sum = 0;
     for (int s = 0; s < 2; s++) {
@@ -2040,6 +2042,7 @@ static const u16 *backdrop(const u16 *vram, int pad, int x, int y, int w, int h,
     port_ws_band = 0;
     port_ws_band_h = 0;
     port_ws_band_h2 = 0;
+    port_ws_bars_off = 0;
     if (enabled && pad > 0 && depth == 1 && cx == 128 && (cy == 510 || cy == 511)) {   /* AREA06 s1 / s2 (mm_take) */
         u8 *g = port_ram_ptr(PORT_A_GAME);
         int a = *(u16 *)(g + 0),
@@ -2177,6 +2180,15 @@ const u16 *port_ws_backdrop_fix(int tx, int u, int v, int *x, int *w)
    (shims/gpu.c checks that); else 0.  AREA18 s2 (kt_fix: the chimney's top). */
 const u16 *port_ws_backdrop_patch(int tx, int u, int v, int sw, int *x, int *y, int *w, int *h)
 {
+    if (tx == 128 && !u && !v && sw == 256) { /* AREA09 s2: the chains (--zoom-out) */
+        extern int port_frame;
+        if (ck_fix_frame != port_frame || ck_fix_h <= 0) return 0;
+        *x = ck_fix_x;
+        *y = 0;
+        *w = CK_CW;
+        *h = ck_fix_h;
+        return ck_fix;
+    }
     if (!room || room->gen != gen_kt || !strip || tx != 256 || u || v || sw != 64) return 0;
     *x = KTT_PX;
     *y = KTT_PY;
