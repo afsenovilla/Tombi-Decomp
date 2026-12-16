@@ -6117,6 +6117,17 @@ never ships it.  Slang (`.slangp`) is not supported.
   the chosen one's `#pragma parameter`s are sliders (saved per preset in `shader_params`, passed as `--shader-param`,
   the big preview redrawn 0.7 s after the last change).  A pick of two presets is joined into
   `<app>/shaders/joined/<id>.glslp` (RetroArch's "append").  Settings: `shader` ("off", "cur:<id>" or a pack path).
+- Android launcher (Filters page, `fxShaderRows` / `fxSubPage` in LauncherActivity.java; `Shaders.java`, a Java copy
+  of tools/shader_presets.py: the same curated list, parameter parsing and join): "Download RetroArch shaders" fetches
+  the same pack into `filesDir/shaders/glsl` (HttpURLConnection + ZipInputStream, members outside the folder
+  skipped); "RetroArch shader" cycles None and the curated picks with left / right (the help line under the page is
+  the focused pick's description); "All shaders" lists the pack's folders, then a folder's presets (A chooses one);
+  "Shader settings" lists the chosen preset's `#pragma parameter`s as "◀ value ▶" rows (its step, clamped), plus
+  "Default values".  Prefs: `shader` ("" none, "cur:<id>" or a pack path), `shp:<choice>` the user's own values
+  ("NAME=VALUE;..."); `gfxArgs` passes `--shader` / `--shader-param` (OpenGL only).  No previews on Android yet (the
+  PC's come from a headless run of the port, which the app cannot do beside the launcher).  The joined preset the
+  Java code writes is byte for byte the Python one, and the arm64 and i386 builds draw it identically to the PC
+  launcher's preview; RenderTest shots `page_pal_fx_shader`, `_all`, `_folder`, `_params`.
 - New GL imports (gl_wasm.h, host_gl.c, GL_FUNCS): glUniform2f, glUniformMatrix4fv, glGetAttribLocation,
   glVertexAttrib4f, glGenerateMipmap.
 - Tested under Xvfb (Mesa) in the Lava Caves (Phoenix Mountain, debug select 3:2), 4x window: zfast_crt_geo_svideo, crt-1tap, crt-blurPi,

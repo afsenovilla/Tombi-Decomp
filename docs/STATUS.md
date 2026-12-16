@@ -7,7 +7,8 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **RetroArch shaders (the user, 2026-12-16): `--shader PRESET.glslp`, `--shader-param`, `--shader-preview`.**  Loads
   libretro's GLSL presets (multi-pass, LUTs, parameters, history), docs/PORT.md "RetroArch shaders".  Tested under Xvfb
   with 9 presets on i386, arm64 code and GL ES.  PC launcher: download, curated tiles with previews of the user's own
-  game, every preset, parameter sliders (Filters page).  Next: the same in the Android launcher.
+  game, every preset, parameter sliders (Filters page).  Android launcher (Filters page): download, curated picks,
+  every preset by folder, parameter rows (Shaders.java); no previews on Android yet.  Not run: a device, Windows.
 - **Graphics options (the user asked for CRT filters, anti-aliasing and texture filtering, 2026-12-16).**  `--crt
   scanlines|aperture|tv`, `--aa fxaa|ssaa`, `--texture-filter bilinear|3d` (OpenGL only; off = frames identical to
   before), in the PC launcher, the Steam patcher and the Android launcher (which also gets the internal resolution);

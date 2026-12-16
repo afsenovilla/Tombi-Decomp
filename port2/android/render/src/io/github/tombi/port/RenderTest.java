@@ -53,6 +53,11 @@ public class RenderTest {
         Library.Version v = Library.byKey(ver);
         if (fs != null) for (String f : new String[]{v.logoPage, v.logoClut, v.logoOvl}) copy(new File(fs, f), new File(d, f));
     }
+    static void put(java.io.File root, String rel, String text) throws Exception {
+        java.io.File f = new java.io.File(root, rel);
+        f.getParentFile().mkdirs();
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(text.getBytes("UTF-8")); }
+    }
     static void shot(LauncherActivity a, String name) throws Exception {
         Bitmap b = draw(a);
         File out = new File(System.getProperty("out"), name + ".png");
@@ -271,7 +276,46 @@ public class RenderTest {
         a.view.setScreen(LauncherActivity.LauncherView.MAIN); a.view.openPage(LauncherActivity.LauncherView.PG_IMAGE);
         shot(a, "page_pal_image_gl");
         a.view.openPage(LauncherActivity.LauncherView.PG_FX);
-        shot(a, "page_pal_fx_gl");
+        shot(a, "page_pal_fx_gl");   // (no shader pack yet: the download row)
+        {   // RetroArch shaders (Shaders.java): a small stand-in for libretro's pack, a curated pick that joins two presets,
+            // "All shaders", one folder, the settings; the arguments Play would pass
+            java.io.File pk = new java.io.File(a.getFilesDir(), "shaders/glsl");
+            put(pk, "crt/crt-1tap.glslp", "shaders = 1\nshader0 = shaders/crt-1tap.glsl\n");
+            put(pk, "crt/shaders/crt-1tap.glsl", "#pragma parameter SCANLINE_WEIGHT \"Scanline Weight\" 6.0 0.0 15.0 0.1\n");
+            put(pk, "crt/zfast_crt_geo_svideo.glslp", "shaders = 1\nshader0 = shaders/zfast_crt/zfast_crt_geo_svideo.glsl\nfilter_linear0 = true\n");
+            put(pk, "crt/shaders/zfast_crt/zfast_crt_geo_svideo.glsl", "#pragma parameter SCANLINE_WEIGHT \"Scanline Shape\" 6.0 0.0 15.0 0.5\n"
+                + "#pragma parameter MASK_DARK \"Mask Effect Amount\" 0.3 0.0 1.0 0.05\n#pragma parameter CURVATURE \"Curvature\" 0.02 0.0 0.1 0.01\n");
+            put(pk, "crt/crt-royale.glslp", "shaders = 1\nshader0 = shaders/crt-1tap.glsl\n");
+            put(pk, "blurs/kawase_glow.glslp", "shaders = 2\nshader0 = shaders/kawase/linearize.glsl\nscale_type0 = source\nshader1 = shaders/kawase/delinearize.glsl\n");
+            put(pk, "blurs/shaders/kawase/linearize.glsl", "#pragma parameter blurx \"Blur X\" 1.0 -5.0 5.0 0.1\n#pragma parameter blury \"Blur Y\" 1.0 -5.0 5.0 0.1\n");
+            put(pk, "blurs/shaders/kawase/delinearize.glsl", "\n");
+            put(pk, "pixel-art-scaling/pixel_aa_fast.glslp", "shaders = 1\nshader0 = shaders/pixel_aa.glsl\n");
+            put(pk, "pixel-art-scaling/shaders/pixel_aa.glsl", "\n");
+            prefs.edit().putString("shader", "cur:glow_crt").putString("shp:cur:glow_crt", "CURVATURE=0.05").commit();
+            a.view.openPage(LauncherActivity.LauncherView.PG_FX);
+            for (int i = 0; i < a.view.items.size(); i++) if (a.view.items.get(i).shader != null) a.view.focus = i;
+            shot(a, "page_pal_fx_shader");
+            java.util.List<String> args = new java.util.ArrayList<>();
+            a.gfxArgs(args);
+            System.out.println("shader args: " + args);
+            System.out.println("joined preset:\n" + Shaders.read(new java.io.File(a.getFilesDir(), "shaders/joined/glow_crt.glslp")));
+            a.view.fxOpen(1, null);
+            shot(a, "page_pal_fx_all");
+            a.view.fxOpen(2, "crt");
+            shot(a, "page_pal_fx_folder");
+            a.view.items.get(a.view.railCount() + 2).act.run();   // (crt/zfast_crt_geo_svideo: back on the page)
+            System.out.println("chosen: " + prefs.getString("shader", "?") + ", page " + a.view.fxSub);
+            prefs.edit().putString("shader", "cur:glow_crt").commit();
+            a.view.fxOpen(3, null);
+            a.view.focus = a.view.railCount() + 1;
+            a.view.items.get(a.view.focus).adj.by(1);   // (blury -0.2 -> -0.1)
+            a.view.build();
+            shot(a, "page_pal_fx_params");
+            System.out.println("user values: " + prefs.getString("shp:cur:glow_crt", "?"));
+            a.view.fxBack();
+            prefs.edit().remove("shader").remove("shp:cur:glow_crt").commit();
+            Shaders.deleteTree(new java.io.File(a.getFilesDir(), "shaders"));
+        }
         prefs.edit().putBoolean("gl", false).remove("ires").remove("crt").remove("aa").remove("tf").commit();
         a.view.openPage(LauncherActivity.LauncherView.PG_PLAY);
         // the game screen (Disc) of the PAL game: the long status of a real extraction (the device report: it overlapped
