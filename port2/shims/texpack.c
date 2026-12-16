@@ -1348,3 +1348,6 @@ void port_texpack_stop(void) {
     }
     if (port_texdump_dir) port_printf("[texpack] %d textures dumped to %s\n", n_dumped, port_texdump_dir);
 }
+
+/* for gpu_gl_shader.inc (a RetroArch preset's LUT textures): RGBA, top row first; the caller frees */
+unsigned char *port_png_rgba(const char *path, int *w, int *h) { return read_png_rgba(path, w, h); }

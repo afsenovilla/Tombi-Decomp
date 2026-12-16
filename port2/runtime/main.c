@@ -459,7 +459,7 @@ static int usage(const char *argv0) {
                 "[--aspect 4:3|square|16:9|21:9|32:9|auto] [--widescreen [16:9|21:9|32:9|auto]] [--display-size WxH] "
                 "[--fullscreen] [--keys up=Up,cross=X,...] [--pad-map r1=rightshoulder,l2=lefttrigger,...]]\n"
                 "       [--renderer gl|soft] [--internal-res 1..8] [--crt off|scanlines|aperture|tv] [--aa off|fxaa|ssaa] "
-                "[--texture-filter off|bilinear|3d] [--dump-window DIR] [--fps N|auto|unlimited] "
+                "[--texture-filter off|bilinear|3d] [--shader PRESET.glslp [--shader-param NAME=VALUE]...] [--dump-window DIR] [--fps N|auto|unlimited] "
                 "[--dump-presents DIR[:FROM:TO]] [--realtime] [--hz 50|60] [--picture ntsc|pal] [--show-fps [1|2]] "
                 "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--movie-audio NAME=FILE.wav]... [--music-pak ost.pak] [--subtitles] [--lrg-videos DIR] [--lrg-fixed DIR] [--lrg-no-fix] [--fix-lrg-video IN.ogv OUT.ogv] [--subscreen-labels "
                 "item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..] "
@@ -493,6 +493,9 @@ static int usage(const char *argv0) {
                 "         anti-aliasing (FXAA; SSAA = twice the internal resolution averaged down), bilinear textures "
                 "(3d: not the\n"
                 "         2D sprites); --dump-window DIR writes what the window shows every --dump-every frames\n"
+                "  --shader PRESET.glslp|SHADER.glsl (OpenGL) draws the picture through a RetroArch GLSL shader preset "
+                "(libretro's\n"
+                "         glsl-shaders); --shader-param NAME=VALUE sets one of its parameters\n"
                 "  --fps N|auto|unlimited presents N frames a second (auto: the display's refresh rate; unlimited: no "
                 "vsync), the\n"
                 "  in-between ones interpolated between the 50 Hz logic steps; the game runs at its normal speed (both "
@@ -1890,6 +1893,18 @@ int main(int argc, char **argv) {
             extern int port_tex_filter;
             const char *m = argv[++i];
             port_tex_filter = !strcmp(m, "bilinear") || !strcmp(m, "all") ? 1 : !strcmp(m, "3d") ? 2 : 0;
+        } else if (!strcmp(a, "--shader") && v) {   /* docs/PORT.md "RetroArch shaders" (OpenGL) */
+            extern const char *port_shader_path;
+            port_shader_path = argv[++i];
+            if (!*port_shader_path || !strcmp(port_shader_path, "off")) port_shader_path = 0;
+        } else if (!strcmp(a, "--shader-preview") && v) {   /* (the launchers' previews; exits) */
+            extern const char *port_shader_preview;
+            port_shader_preview = argv[++i];
+        } else if (!strcmp(a, "--shader-param") && v) {
+            extern char port_shader_params[32][96];
+            extern int port_n_shader_params;
+            const char *kv = argv[++i];
+            if (port_n_shader_params < 32 && strlen(kv) < 96) strcpy(port_shader_params[port_n_shader_params++], kv);
         } else if (!strcmp(a, "--dump-window") && v) {
             extern const char *port_dump_window_dir;
             port_dump_window_dir = argv[++i];

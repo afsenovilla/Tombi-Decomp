@@ -6079,6 +6079,42 @@ All three are off by default and then nothing changes (GL frame dumps at 1x and 
   --scale 4 --renderer gl --internal-res 4`, the D-Bus variables of docs/AGENT_GUIDE.md, debug select AREA00 s0,
   frame 1700.  The i386 build and the arm64 code on the PC (`build/wasm/tombi2w`) give identical window dumps.
 
+### RetroArch shaders: `--shader PRESET.glslp`, `--shader-param NAME=VALUE` (OpenGL, port only, opt-in; 2026-12-16)
+
+The user asked for every RetroArch filter, downloadable as in RetroArch, with previews, parameters and a curated
+selection (Retro Game Corps' PS1 picks).  `port2/shims/gpu_gl_shader.inc` (included by gpu_gl.c) loads libretro's
+GLSL presets (`.glslp`, or one `.glsl` as a single pass) from the libretro glsl-shaders pack
+(<https://buildbot.libretro.com/assets/frontend/shaders_glsl.zip>).  The pack is GPL: the user downloads it, the port
+never ships it.  Slang (`.slangp`) is not supported.
+
+- What it does, as RetroArch: a chain of passes (`shaders`, `shaderN`, `filter_linearN`, `wrap_modeN`,
+  `scale_typeN` / `_x` / `_y` source|viewport|absolute, `scaleN` / `_x` / `_y`, `float_framebufferN`,
+  `srgb_framebufferN`, `mipmap_inputN`, `frame_count_modN`, `aliasN`), LUT textures (`textures`, `NAME`,
+  `NAME_linear`, `NAME_wrap_mode`, `NAME_mipmap`; PNGs read by texpack.c), `#reference` presets, and the uniforms
+  MVPMatrix, FrameDirection, FrameCount, OutputSize, TextureSize, InputSize, Texture, Orig*, PassN*, PassPrevN*,
+  Prev..Prev6 (a ring of earlier frames, kept only when a pass asks for one) and the aliases.  The `#pragma parameter`
+  defaults, then the preset's values, then `--shader-param` set the parameters; the log lists them.
+- Textures are exactly their picture's size, so TextureSize = InputSize and every `*TexCoord` attribute is the same
+  0..1.  Row 0 of every texture is the picture's top (RetroArch's convention, so LUTs and bezels read the right way
+  up); the last pass flips onto the window.  A last pass without its own scale draws straight onto the picture's
+  rectangle in the window; one with a scale draws into a texture that is stretched onto it (`filter_linearN`, N =
+  the number of passes, default linear).
+- The input is the native frame: the source rectangle box-filtered down to the PlayStation's scan lines (`--internal-res`
+  N gives N x N blocks, sampled linearly at their centres), which is what these shaders are written for.
+- GL ES: `#version 300 es` for shaders written for 1.30 or later, `#version 100` otherwise (RetroArch's rule), plus
+  `precision mediump float` in the fragment half; `clamp_to_border` becomes `clamp_to_edge`; float / sRGB targets fall
+  back to RGBA8 when the driver cannot render to them.  Any error (a file, a compile or link log) is logged and the
+  picture is drawn without the shader.  `--shader` wins over `--crt` / `--aa fxaa`.
+- `--shader-preview SRC.png:OUT.png[:WxH]` (for the launchers' previews; with `--headless --renderer gl`): a native
+  frame of the user's own game (`--dump-frames`) through the `--shader` preset into a W x H PNG, then the port exits
+  (0 = written).  It runs at the end of gl_start, before the game (about 2 s for crt-royale under Xvfb).
+- New GL imports (gl_wasm.h, host_gl.c, GL_FUNCS): glUniform2f, glUniformMatrix4fv, glGetAttribLocation,
+  glVertexAttrib4f, glGenerateMipmap.
+- Tested under Xvfb (Mesa) in the Lava Caves (Phoenix Mountain, debug select 3:2), 4x window: zfast_crt_geo_svideo, crt-1tap, crt-blurPi,
+  crt-consumer, crt-geom, crt-lottes, crt-royale (12 passes, 6 LUTs), pixel_aa_fast, kawase_glow (8 sRGB passes);
+  the arm64 code (build/wasm/tombi2w) gives the same window as i386, GL ES (`PORT_GL_ES=1`) the same within
+  precision (mean 0.1 level).  Not run on a device.
+
 ### Texture packs: `--dump-textures DIR`, `--texture-pack DIR` (port only, opt-in)
 
 `port2/shims/texpack.c`. Both off by default: nothing runs and the output is byte-identical (checked with 36 frame
