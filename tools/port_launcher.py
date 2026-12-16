@@ -15,13 +15,13 @@ image (the disc field is optional while data/ is valid for the same MAIN0.EXE).
 import hashlib, re, json, os, shutil, struct, subprocess, sys, threading
 
 try:
-    from PySide6.QtCore import Qt, QTimer, QObject, Signal, QEvent, QSize, QRectF, QPointF, QUrl
+    from PySide6.QtCore import Qt, QTimer, QObject, Signal, QEvent, QSize, QRect, QRectF, QPointF, QUrl
     from PySide6.QtGui import QIcon, QPixmap, QPainter, QColor, QPen, QFont, QFontMetricsF, QFontDatabase, QPainterPath, \
         QPalette, QGuiApplication, QImage, QLinearGradient, QDesktopServices
     from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QFrame, QLabel, QPushButton, QToolButton, QAbstractButton, \
         QHBoxLayout, QVBoxLayout, QGridLayout, QLineEdit, QComboBox, QCheckBox, QRadioButton, QButtonGroup, QSpinBox, \
         QAbstractSpinBox, QProgressBar, QPlainTextEdit, QScrollArea, QStackedWidget, QFileDialog, QMessageBox, \
-        QInputDialog, QDialog, QColorDialog, QSizePolicy, QStyleFactory, QLayout
+        QInputDialog, QDialog, QColorDialog, QSizePolicy, QStyleFactory, QLayout, QSlider
 except ImportError as _e:       # running from source without Qt
     sys.exit("tombi-port launcher: PySide6 is needed (pip install PySide6-Essentials): %s" % _e)
 
@@ -36,6 +36,7 @@ import extract_data as X
 import data_patch as DP
 import game_library as GL
 import disc_archive as DA
+import shader_presets as SHP
 
 MAIN0_SHA1 = "bec8dc5f4116f5e497f2337eef8c523ff6dee8fc"     # EXE/MAIN0.EXE of SCES-01331 / SCES-01330 Rev 1 (August 1998; .github/workflows/report.yml)
 REV0_SHA1 = "118459cef9b3747f57b13a498c475ffb8ab512ec"      # EXE/MAIN0.EXE of SCES-01331 / SCES-01330 Rev 0 (July 1998; Steam's image): tombi-pc-rev0
@@ -969,6 +970,22 @@ i18n.add({
            "tf.off": "Original", "tf.all": "Suavizado", "tf.3d": "Solo 3D",
            "l.fxhint": "Líneas: líneas de barrido de un monitor. Rejilla: con la máscara de colores de un Trinitron. TV: televisor doméstico, con máscara y pantalla curva. FXAA suaviza los bordes del 3D con resolución interna de 2x o más; SSAA dibuja al doble de la resolución interna y la promedia (más pesado). Solo 3D deja nítidos los sprites 2D.",
            "l.fxoff": "Solo con OpenGL.",
+           "c.shaders": "Shaders de RetroArch", "l.shhint": "Los mismos filtros que RetroArch: el pack GLSL oficial de libretro, que se descarga aparte (unos 27 MB). Solo con OpenGL; el shader elegido sustituye al filtro CRT y al FXAA de arriba.",
+           "b.shdl": "Descargar shaders", "b.shredl": "Volver a descargar", "s.shdl": "Descargando los shaders… {0}", "s.shunzip": "Descomprimiendo…",
+           "s.shok": "{0} shaders listos.", "s.shfail": "No se han podido descargar: {0}", "l.shcur": "Selección recomendada", "l.shall": "Todos los shaders",
+           "l.shallpick": "Otro de los {0} shaders…", "l.shprev": "Vista previa con tu juego", "l.shparams": "Ajustes del shader",
+           "b.shreset": "Valores por defecto", "l.shnoparams": "Este shader no tiene ajustes.", "l.shbusy": "Generando la vista previa…",
+           "l.shnoprev": "Sin vista previa: hace falta el juego extraído y el port.", "l.shprevfail": "No se ha podido generar la vista previa.",
+           "sh.off": "Ninguno", "shd.off": "La imagen sin shader.",
+           "sh.pixel_aa": "pixel_aa_fast", "shd.pixel_aa": "Píxeles nítidos sin dientes de sierra. La elección de Retro Game Corps para PlayStation.",
+           "sh.bandlimit": "bandlimit-pixel", "shd.bandlimit": "Píxeles suavizados, sin parpadeo al moverse.",
+           "sh.crt_1tap": "crt-1tap", "shd.crt_1tap": "CRT ligero: líneas de barrido simples.",
+           "sh.zfast": "zfast-crt", "shd.zfast": "CRT ligero con pantalla curva y convergencia (S-Video).",
+           "sh.glow_crt": "Brillo + CRT", "shd.glow_crt": "kawase_glow + zfast-crt con los ajustes de Retro Game Corps. Efecto fuerte: aclara mucho el texto.",
+           "sh.blurpi": "crt-blurPi", "shd.blurpi": "CRT suave, pensado para equipos modestos.",
+           "sh.consumer": "crt-consumer", "shd.consumer": "Televisor doméstico, con máscara y curvatura. Pesado.",
+           "sh.royale": "crt-royale", "shd.royale": "El CRT más completo. Muy pesado: solo para tarjetas gráficas potentes.",
+           "heavy.1": "Ligero", "heavy.2": "Medio", "heavy.3": "Pesado",
            "c.keys": "Teclado", "c.pad": "Mando", "c.mods": "Mods", 
            "c.cmd": "Línea de comandos", "c.log": "Últimas líneas del registro", "c.status": "Estado"},
     "en": {"l.experimental": "Experimental features", "l.fps60": "60 fps (experimental)", "nav.play": "Play", "nav.gfx": "Graphics & performance", "nav.fx": "Filters", "nav.controls": "Controls", "nav.mods": "Patches and mods", "nav.cut": "Cut content", "nav.log": "Log",
@@ -997,6 +1014,22 @@ i18n.add({
            "tf.off": "Original", "tf.all": "Smooth", "tf.3d": "3D only",
            "l.fxhint": "Scanlines: a monitor's scan lines. Aperture: with a Trinitron's colour stripes. TV: a home TV, with slot mask and a curved screen. FXAA smooths the 3D's edges at an internal resolution of 2x or more; SSAA draws at twice the internal resolution and averages it down (heavier). 3D only keeps the 2D sprites sharp.",
            "l.fxoff": "OpenGL only.",
+           "c.shaders": "RetroArch shaders", "l.shhint": "The same filters as RetroArch: libretro's official GLSL pack, downloaded separately (about 27 MB). OpenGL only; the chosen shader replaces the CRT filter and FXAA above.",
+           "b.shdl": "Download shaders", "b.shredl": "Download again", "s.shdl": "Downloading the shaders… {0}", "s.shunzip": "Unpacking…",
+           "s.shok": "{0} shaders ready.", "s.shfail": "Could not download them: {0}", "l.shcur": "Recommended", "l.shall": "All shaders",
+           "l.shallpick": "Another of the {0} shaders…", "l.shprev": "Preview with your game", "l.shparams": "Shader settings",
+           "b.shreset": "Defaults", "l.shnoparams": "This shader has no settings.", "l.shbusy": "Making the preview…",
+           "l.shnoprev": "No preview: it needs the extracted game and the port.", "l.shprevfail": "Could not make the preview.",
+           "sh.off": "None", "shd.off": "The picture without a shader.",
+           "sh.pixel_aa": "pixel_aa_fast", "shd.pixel_aa": "Sharp pixels without jagged edges. Retro Game Corps' pick for the PlayStation.",
+           "sh.bandlimit": "bandlimit-pixel", "shd.bandlimit": "Smoothed pixels that do not shimmer in motion.",
+           "sh.crt_1tap": "crt-1tap", "shd.crt_1tap": "Light CRT: simple scan lines.",
+           "sh.zfast": "zfast-crt", "shd.zfast": "Light CRT with a curved screen and convergence (S-Video).",
+           "sh.glow_crt": "Glow + CRT", "shd.glow_crt": "kawase_glow + zfast-crt with Retro Game Corps' settings. A strong effect: it brightens the text a lot.",
+           "sh.blurpi": "crt-blurPi", "shd.blurpi": "Soft CRT, made for modest hardware.",
+           "sh.consumer": "crt-consumer", "shd.consumer": "Home TV, with mask and curvature. Heavy.",
+           "sh.royale": "crt-royale", "shd.royale": "The most complete CRT. Very heavy: powerful graphics cards only.",
+           "heavy.1": "Light", "heavy.2": "Medium", "heavy.3": "Heavy",
            "c.keys": "Keyboard", "c.pad": "Controller", "c.mods": "Mods", 
            "c.cmd": "Command line", "c.log": "Last lines of the log", "c.status": "Status"},
 })
@@ -1194,6 +1227,10 @@ THEMES = {
 }
 DOT = {"ok": "#1e9e4a", "bad": "#d13438", "busy": "#e08a00", "info": "#8a8f98"}
 PAGES = ["play", "gfx", "fx", "controls", "mods", "cut", "log"]
+# the shader previews: the still drawn at 3x (960 x 768, PAL 320 x 256), the tiles show a part of it at half size, the
+# big preview another part at 1:1 (the text box and Tombi)
+SH_PREVIEW_SIZE = (960, 768)
+SH_TILE, SH_BIG = QRect(40, 420, 400, 320), QRect(0, 190, 640, 512)
 NAV_GLYPHS = {"play": "▶", "gfx": "▣", "fx": "◐", "controls": "✛", "mods": "✦", "cut": "✂", "log": "☰"}
 
 
@@ -1340,6 +1377,10 @@ QPushButton#seg:checked, QPushButton#segL:checked, QPushButton#segR:checked {
 QPushButton#keycap { font-weight: 600; text-align: center; }
 QPushButton#keycap:checked { background: %(accent)s; border-color: %(accent)s; color: %(accent_t)s; }
 QPushButton#swatch { min-width: 64px; }
+QToolButton#shTile { border: 1px solid %(line)s; border-radius: 8px; padding: 6px; background: %(card)s; }
+QToolButton#shTile:hover { background: %(nav_hover)s; }
+QToolButton#shTile:checked { border: 2px solid %(accent)s; color: %(accent)s; font-weight: 600; }
+QLabel#shPreview { background: #000000; border-radius: 6px; color: #d0d0d0; }
 QToolButton#info { border: none; background: transparent; color: %(accent)s; font-size: 13pt; font-weight: 700; padding: 0px 2px; }
 QToolButton#info:hover { color: %(accent_hi)s; }
 QLineEdit, QComboBox, QSpinBox { background: %(input)s; border: 1px solid %(input_line)s; border-radius: 7px;
@@ -1540,6 +1581,10 @@ def build_command(s, civ_play=None):
             cmd += ["--aa", s["aa"]]
         if s.get("texture_filter") in ("bilinear", "3d"):
             cmd += ["--texture-filter", s["texture_filter"]]
+        if s.get("shader") and s.get("shader") != "off":   # a RetroArch preset (tools/shader_presets.py)
+            preset, pargs = SHP.port_preset(app_dir(), s["shader"], (s.get("shader_params") or {}).get(s["shader"]))
+            if preset:
+                cmd += ["--shader", preset] + pargs
     fps = s.get("fps") or ("auto" if s.get("fps60") and s.get("experimental") else "off")
     if fps != "off":                       # --fps: interpolated presents (both renderers; the old OpenGL-only 60 fps switch = auto)
         cmd += ["--fps", str(fps)]
@@ -2811,6 +2856,8 @@ class App(QMainWindow):
                 self.fx_note.setVisible(not gl)
                 for w in self.fx_frame.findChildren(QPushButton):
                     w.setEnabled(gl)
+            if hasattr(self, "sh_frame"):
+                self.sh_frame.setEnabled(gl)
         except (RuntimeError, AttributeError):
             pass
 
@@ -3744,7 +3791,276 @@ class App(QMainWindow):
         c.addWidget(wrap_label(tr("l.fxhint"), "muted"))
         self.fx_note = wrap_label(tr("l.fxoff"), "muted")
         c.addWidget(self.fx_note)
+        self._build_shaders(f)
         f.addStretch(1)
+
+    # ---- RetroArch shaders (tools/shader_presets.py; docs/PORT.md "RetroArch shaders"): the pack downloaded on
+    # request, the curated picks as tiles with previews of the user's own game, every preset in a list, and the
+    # chosen one's parameters as sliders (saved per preset: shader_params)
+    def _build_shaders(self, f):
+        c = self.card(f, tr("c.shaders"))
+        self.sh_frame = c.frame
+        c.addWidget(wrap_label(tr("l.shhint"), "muted"))
+        self.sh_dl_btn = QPushButton()
+        self.sh_dl_btn.clicked.connect(self._sh_download)
+        self.sh_dl_bar = QProgressBar()
+        self.sh_dl_bar.setVisible(False)
+        self.sh_dl_lbl = QLabel("")
+        self.sh_dl_lbl.setObjectName("muted")
+        row, _ = hbox(self.sh_dl_btn, self.sh_dl_lbl, None)
+        c.addWidget(row)
+        c.addWidget(self.sh_dl_bar)
+        self.sh_body = QWidget()
+        b = QVBoxLayout(self.sh_body)
+        b.setContentsMargins(0, 6, 0, 0)
+        b.setSpacing(10)
+        t = QLabel(tr("l.shcur")); t.setObjectName("cellTitle"); b.addWidget(t)
+        g = QGridLayout()
+        g.setHorizontalSpacing(10)
+        g.setVerticalSpacing(10)
+        self.sh_tiles = {}
+        self.sh_tile_grp = QButtonGroup(self.sh_body)
+        self.sh_tile_grp.setExclusive(True)
+        for i, cid in enumerate(["off"] + SHP.CURATED_IDS):
+            choice = "off" if cid == "off" else "cur:" + cid
+            heavy = next((x["heavy"] for x in SHP.CURATED if x["id"] == cid), 0)
+            tb = QToolButton()
+            tb.setObjectName("shTile")
+            tb.setCheckable(True)
+            tb.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
+            tb.setIconSize(QSize(SH_TILE.width() // 2, SH_TILE.height() // 2))
+            tb.setText(tr("sh." + cid) + ("\n" + tr("heavy.%d" % heavy) if heavy else "\n "))
+            tb.setToolTip(tr("shd." + cid))
+            tb.setCursor(Qt.PointingHandCursor)
+            tb.setMinimumWidth(SH_TILE.width() // 2 + 14)
+            tb.clicked.connect(lambda _=False, ch=choice: self._sh_pick(ch))
+            self.sh_tile_grp.addButton(tb)
+            g.addWidget(tb, i // 3, i % 3)
+            self.sh_tiles[choice] = tb
+        b.addLayout(g)
+        t = QLabel(tr("l.shall")); t.setObjectName("cellTitle"); b.addWidget(t)
+        self.sh_all = QComboBox()
+        self.sh_all.setMaxVisibleItems(24)
+        self.sh_all.activated.connect(self._sh_all_picked)
+        b.addWidget(self.sh_all)
+        self.sh_desc = wrap_label("", "muted")
+        b.addWidget(self.sh_desc)
+        t = QLabel(tr("l.shprev")); t.setObjectName("cellTitle"); b.addWidget(t)
+        self.sh_prev = QLabel()
+        self.sh_prev.setFixedSize(SH_BIG.width(), SH_BIG.height())
+        self.sh_prev.setAlignment(Qt.AlignCenter)
+        self.sh_prev.setObjectName("shPreview")
+        b.addWidget(self.sh_prev)
+        t = QLabel(tr("l.shparams")); t.setObjectName("cellTitle"); b.addWidget(t)
+        self.sh_params = QGridLayout()
+        self.sh_params.setHorizontalSpacing(10)
+        self.sh_params.setVerticalSpacing(4)
+        self.sh_params.setColumnStretch(1, 1)
+        b.addLayout(self.sh_params)
+        rb = QPushButton(tr("b.shreset"))
+        rb.clicked.connect(self._sh_reset)
+        self.sh_reset_btn = rb
+        row, _ = hbox(None, rb)
+        b.addWidget(row)
+        c.addWidget(self.sh_body)
+        self.sh_prev_jobs, self.sh_prev_busy, self.sh_src_state = [], False, None
+        self.sh_param_timer = QTimer(self)
+        self.sh_param_timer.setSingleShot(True)
+        self.sh_param_timer.timeout.connect(lambda: self._sh_preview_want(self.v("shader", str, "off"), big=True))
+        self._sh_sync()
+
+    def _sh_sync(self):
+        """The card after a download or a pick: the download button, the tiles, the list, the parameters, previews."""
+        ready = SHP.pack_ready(app_dir())
+        self.sh_dl_btn.setText(tr("b.shredl" if ready else "b.shdl"))
+        self.sh_body.setVisible(ready)
+        if not ready:
+            return
+        presets = SHP.list_presets(app_dir())
+        cur = self.v("shader", str, "off")
+        self.sh_all.blockSignals(True)
+        self.sh_all.clear()
+        self.sh_all.addItem(tr("l.shallpick", len(presets)), "")
+        for p in presets:
+            self.sh_all.addItem(p[:-6], p)
+        i = self.sh_all.findData(cur)
+        self.sh_all.setCurrentIndex(max(i, 0))
+        self.sh_all.blockSignals(False)
+        for ch, tb in self.sh_tiles.items():
+            tb.setChecked(ch == cur)
+        if cur.startswith("cur:") or cur == "off":
+            self.sh_desc.setText(tr("shd." + (cur[4:] if cur != "off" else "off")))
+        else:
+            self.sh_desc.setText(cur)
+        self._sh_build_params()
+        for ch in self.sh_tiles:
+            self._sh_preview_want(ch, big=False)
+        self._sh_preview_want(cur, big=True)
+
+    def _sh_pick(self, choice):
+        self.s["shader"] = choice
+        self._sh_sync()
+
+    def _sh_all_picked(self, i):
+        p = self.sh_all.itemData(i)
+        if p:
+            self._sh_pick(p)
+
+    def _sh_user_params(self, choice=None):
+        choice = choice or self.v("shader", str, "off")
+        return dict((self.s.get("shader_params") or {}).get(choice) or {})
+
+    def _sh_build_params(self):
+        self.sh_params_widgets = {}
+        while self.sh_params.count():
+            it = self.sh_params.takeAt(0)
+            if it.widget():
+                it.widget().deleteLater()
+        choice = self.v("shader", str, "off")
+        paths, cur = SHP.resolve(app_dir(), choice)
+        plist = SHP.parameters(paths) if paths else []
+        user = self._sh_user_params(choice)
+        self.sh_reset_btn.setEnabled(bool(plist))
+        if not plist:
+            if choice != "off":
+                self.sh_params.addWidget(wrap_label(tr("l.shnoparams"), "muted"), 0, 0, 1, 3)
+            return
+        r = 0
+        self.sh_params_widgets = {}
+        for name, label, dflt, lo, hi, step in plist:
+            if hi <= lo:                                     # a heading ("=== GEOMETRY ===")
+                h = QLabel(label.strip(" =-[]#"))
+                h.setObjectName("muted")
+                self.sh_params.addWidget(h, r, 0, 1, 3)
+                r += 1
+                continue
+            val = float(user.get(name, cur.get(name, dflt)))
+            n = max(1, int(round((hi - lo) / step))) if step > 0 else 100
+            sl = QSlider(Qt.Horizontal)
+            sl.setRange(0, n)
+            sl.setValue(int(round((val - lo) / (hi - lo) * n)))
+            vl = QLabel("%g" % val)
+            vl.setMinimumWidth(48)
+            lab = QLabel(label or name)
+            lab.setToolTip(name)
+
+            def moved(k, name=name, lo=lo, hi=hi, n=n, vl=vl):
+                x = round(lo + (hi - lo) * k / n, 6)
+                vl.setText("%g" % x)
+                sp = self.s.setdefault("shader_params", {})
+                sp.setdefault(self.v("shader", str, "off"), {})[name] = x
+                self.sh_param_timer.start(700)
+            sl.valueChanged.connect(moved)
+            self.sh_params_widgets[name] = sl
+            self.sh_params.addWidget(lab, r, 0)
+            self.sh_params.addWidget(sl, r, 1)
+            self.sh_params.addWidget(vl, r, 2)
+            r += 1
+
+    def _sh_reset(self):
+        sp = self.s.setdefault("shader_params", {})
+        sp.pop(self.v("shader", str, "off"), None)
+        self._sh_build_params()
+        self._sh_preview_want(self.v("shader", str, "off"), big=True)
+
+    def _sh_download(self):
+        self.sh_dl_btn.setEnabled(False)
+        self.sh_dl_bar.setVisible(True)
+        self.sh_dl_bar.setRange(0, 0)
+
+        def prog(done, total):
+            mb = "%.1f MB" % (done / 1e6)
+            self.later(self._sh_dl_progress, done, total, tr("s.shdl", mb if not total else "%d %%" % (done * 100 // total)))
+
+        def work():
+            try:
+                SHP.download_pack(app_dir(), prog)
+                n = len(SHP.list_presets(app_dir()))
+                self.later(self._sh_dl_done, tr("s.shok", n))
+            except Exception as e:            # (network, disk, a bad zip: said on the card)
+                self.later(self._sh_dl_done, tr("s.shfail", e))
+        threading.Thread(target=work, daemon=True).start()
+
+    def _sh_dl_progress(self, done, total, text):
+        if total:
+            self.sh_dl_bar.setRange(0, 1000)
+            self.sh_dl_bar.setValue(int(done * 1000 / total))
+        self.sh_dl_lbl.setText(text)
+
+    def _sh_dl_done(self, text):
+        self.sh_dl_btn.setEnabled(True)
+        self.sh_dl_bar.setVisible(False)
+        self.sh_dl_lbl.setText(text)
+        self._sh_sync()
+
+    # previews: one still of the user's own game (made once, headless), then each pick through --shader-preview
+    def _sh_source_args(self):
+        return ["--data", data_dir()] if data_ready() else []
+
+    def _sh_preview_want(self, choice, big):
+        params = self._sh_user_params(choice) if big else {}
+        key = SHP.preview_key(choice, params)
+        out = os.path.join(SHP.previews_dir(app_dir()), key + ".png")
+        if os.path.isfile(out):
+            self._sh_show_preview(choice, big, out)
+            return
+        if big:
+            self.sh_prev.setText(tr("l.shbusy"))
+        self.sh_prev_jobs = [j for j in self.sh_prev_jobs if not (j[1] and big)]   # (only the latest big one)
+        self.sh_prev_jobs.append((choice, big, params, out))
+        self._sh_preview_next()
+
+    def _sh_preview_next(self):
+        if self.sh_prev_busy or not self.sh_prev_jobs:
+            return
+        exe = game_binary()
+        src_args = self._sh_source_args()
+        if not src_args or not exe or not os.path.isfile(exe):
+            self.sh_prev.setText(tr("l.shnoprev"))
+            self.sh_prev_jobs = []
+            return
+        choice, big, params, out = self.sh_prev_jobs.pop(0)
+        self.sh_prev_busy = True
+        pdir = SHP.previews_dir(app_dir())
+
+        def work():
+            ok = False
+            try:
+                os.makedirs(pdir, exist_ok=True)
+                src = SHP.source_frame_path(pdir)
+                if not os.path.isfile(src):
+                    subprocess.run(SHP.source_frame_cmd(exe, src_args, pdir), timeout=120, capture_output=True,
+                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                if os.path.isfile(src):
+                    preset, pargs = SHP.port_preset(app_dir(), choice, params) if choice != "off" else (None, [])
+                    cmd = SHP.preview_cmd(exe, src_args, preset, pargs, src, out, size=SH_PREVIEW_SIZE)
+                    r = subprocess.run(cmd, timeout=120, capture_output=True,
+                                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                    ok = r.returncode == 0 and os.path.isfile(out)
+            except (OSError, subprocess.SubprocessError):
+                ok = False
+            self.later(self._sh_preview_done, choice, big, out if ok else None)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _sh_preview_done(self, choice, big, out):
+        self.sh_prev_busy = False
+        if out:
+            self._sh_show_preview(choice, big, out)
+        elif big:
+            self.sh_prev.setText(tr("l.shprevfail"))
+        self._sh_preview_next()
+
+    def _sh_show_preview(self, choice, big, path):
+        pm = QPixmap(path)
+        if pm.isNull():
+            return
+        if not big:
+            tb = self.sh_tiles.get(choice)
+            if tb is not None:
+                tb.setIcon(QIcon(pm.copy(SH_TILE).scaled(SH_TILE.width() // 2, SH_TILE.height() // 2, Qt.KeepAspectRatio,
+                                                         Qt.SmoothTransformation)))
+        elif choice == self.v("shader", str, "off"):
+            self.sh_prev.setPixmap(pm.copy(SH_BIG))   # (1:1: the filter as it looks on a screen at 3x)
 
     def _build_controls(self, f):
         """Three cards: the button icons of the texts (--prompts, a combobox), the keyboard bindings (--keys, a table:

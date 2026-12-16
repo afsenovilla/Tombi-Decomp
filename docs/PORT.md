@@ -6108,6 +6108,15 @@ never ships it.  Slang (`.slangp`) is not supported.
 - `--shader-preview SRC.png:OUT.png[:WxH]` (for the launchers' previews; with `--headless --renderer gl`): a native
   frame of the user's own game (`--dump-frames`) through the `--shader` preset into a W x H PNG, then the port exits
   (0 = written).  It runs at the end of gl_start, before the game (about 2 s for crt-royale under Xvfb).
+- PC launcher (Filters page, `_build_shaders`; logic in `tools/shader_presets.py`, tests `tools/test_shader_presets.py`):
+  "Download shaders" fetches libretro's pack into `<app>/shaders/glsl`; the curated picks (`CURATED`: pixel_aa_fast,
+  bandlimit-pixel, crt-1tap, zfast-crt, kawase_glow + zfast-crt with Retro Game Corps' values, crt-blurPi,
+  crt-consumer, crt-royale) are tiles with previews of the user's own game (Village of All Beginnings, debug select
+  0:0, frame 1700, drawn once headless into `<app>/shaders/previews`, then each pick at 960 x 768 through
+  `--shader-preview`; tiles show a part at half size, the big preview a part at 1:1); every other preset is in a list;
+  the chosen one's `#pragma parameter`s are sliders (saved per preset in `shader_params`, passed as `--shader-param`,
+  the big preview redrawn 0.7 s after the last change).  A pick of two presets is joined into
+  `<app>/shaders/joined/<id>.glslp` (RetroArch's "append").  Settings: `shader` ("off", "cur:<id>" or a pack path).
 - New GL imports (gl_wasm.h, host_gl.c, GL_FUNCS): glUniform2f, glUniformMatrix4fv, glGetAttribLocation,
   glVertexAttrib4f, glGenerateMipmap.
 - Tested under Xvfb (Mesa) in the Lava Caves (Phoenix Mountain, debug select 3:2), 4x window: zfast_crt_geo_svideo, crt-1tap, crt-blurPi,
