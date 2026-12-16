@@ -1720,6 +1720,12 @@ What the cross build needed (`port2/CMakeLists.txt` `if(WIN32)`, `port2/cmake/mi
   PS1 button's defaults; the triggers are L2 / R2 by default, past half way), `--patch-tex FILE` (button prompts), `--show-fps [1|2]`,
   `--test-null` (fault-handler self-test: exit code 0 when both emulations work on this host). `--poke`,
   `--poke-every`, `--pad-script`, `--menu` were already there.
+- **The window's size** (2026-12-16; the user's laptop: 2880 x 1800 at 200 % display scaling): the port is per-monitor
+  DPI aware on Windows (`SDL_HINT_WINDOWS_DPI_AWARENESS` permonitorv2, `dpi_aware` in runtime/sdl.c), so it draws in
+  the display's own pixels; before, Windows took the 3x window's 1701 x 960 as logical pixels, made it 3402 x 1920
+  (cut on every side, bigger than the screen) and stretched the picture (blurred, CRT shader masks smeared).  The
+  window is `--scale` times the display's scaling (`SDL_GetDisplayDPI` / 96), and never bigger than the desktop's
+  usable area less a title bar (then the largest of the same shape: the log says "window A x B -> C x D").
 - **`--show-fps [1|2]`** (the launchers' "Show FPS" / "Mostrar FPS") draws an on-screen counter in the top-left corner
   of the game picture (inside it, so also right with `--widescreen` / `--aspect`): white 3x5 digits on a
   semi-transparent dark box, drawn at window resolution after the frame (integer scale from the picture height, 2..8),

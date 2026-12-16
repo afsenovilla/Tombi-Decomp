@@ -84,11 +84,22 @@ void port_audio_yield(void) {
 #endif
 }
 
+/* Windows: the port draws in the display's own pixels (per-monitor DPI aware).  Without it, Windows with display
+   scaling (200 % on a 2880 x 1800 laptop: the user, 2026-12-16) took the 3x window's 1701 x 960 as logical pixels,
+   made it 3402 x 1920 (bigger than the screen: cut on every side) and stretched the picture (blurred, CRT masks
+   smeared).  Set before SDL's video starts. */
+static void dpi_aware(void) {
+#ifdef _WIN32
+    SDL_SetHint(SDL_HINT_WINDOWS_DPI_AWARENESS, "permonitorv2");
+#endif
+}
+
 /* the desktop size of display 0 (--widescreen auto); 0 = ok */
 int port_display_size(int *w, int *h) {
     SDL_DisplayMode m;
     int r = -1;
     SDL_SetMainReady();
+    dpi_aware();
     if (SDL_InitSubSystem(SDL_INIT_VIDEO) == 0) {
         if (SDL_GetDesktopDisplayMode(0, &m) == 0) {
             *w = m.w;
@@ -106,6 +117,7 @@ void port_window_start(void) {
     /* positional face buttons on Nintendo pads too (SDL "A" = south), so Cross is the bottom button on every pad and
        the button icons (shims/prompts.c) can name the printed label by position */
     SDL_SetHint("SDL_GAMECONTROLLER_USE_BUTTON_LABELS", "0");
+    dpi_aware();
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) < 0)
         port_fatal("SDL_Init: %s", SDL_GetError());
     int want_gl = port_renderer != 0 && port_renderer != 2;   /* (2: --renderer pica, no GL context of its own) */
@@ -137,14 +149,38 @@ void port_window_start(void) {
     extern int port_zoom_top, port_zoom_bot;
     tvh += port_widescreen ? port_zoom_top + port_zoom_bot : 0;
     if (want_gl) gl_es_attributes();
+    /* the window on the screen: as big as the scale asks times the display's scaling (Windows 150 %: 1.5; the same size
+       on the desk as before it was DPI aware, now sharp), never bigger than the desktop's usable area less a title bar
+       (then the largest that fits, same shape); the picture fits whatever size the window has (port_window_fit) */
+    int wh = tvh * port_window_scale;
+#if !defined(__3DS__) && !defined(__ANDROID__)
+    if (!port_window_fullscreen) {
+        float f = 1.0f, ddpi = 0;
+#ifdef _WIN32
+        if (SDL_GetDisplayDPI(0, &ddpi, NULL, NULL) == 0 && ddpi > 100.0f) f = ddpi / 96.0f;
+#endif
+        SDL_Rect ub = {0, 0, 0, 0};
+        float w = ww * f, h = wh * f;
+        if (SDL_GetDisplayUsableBounds(0, &ub) == 0 && ub.w > 0 && ub.h > 0) {
+            float bw = (float)ub.w, bh = (float)ub.h - 40.0f * (f > 1.0f ? f : 1.0f);   /* (the title bar) */
+            float s = bw / w < bh / h ? bw / w : bh / h;
+            if (s < 1.0f) { w *= s; h *= s; }
+        }
+        if ((int)(w + 0.5f) != ww || (int)(h + 0.5f) != wh)
+            port_printf("[port2] window %dx%d -> %dx%d (display scaling %.0f %%, desktop %dx%d)\n", ww, wh,
+                        (int)(w + 0.5f), (int)(h + 0.5f), f * 100.0f, ub.w, ub.h);
+        ww = (int)(w + 0.5f);
+        wh = (int)(h + 0.5f);
+    }
+#endif
     win = SDL_CreateWindow("Tombi! (PC port)", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, ww,
-                           tvh * port_window_scale, SDL_WINDOW_RESIZABLE | (want_gl ? SDL_WINDOW_OPENGL : 0) |
+                           wh, SDL_WINDOW_RESIZABLE | (want_gl ? SDL_WINDOW_OPENGL : 0) |
                            (port_window_fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
     if (!win && want_gl) {
         port_printf("[port2] SDL_CreateWindow (OpenGL): %s; trying without\n", SDL_GetError());
         port_renderer = 0;
         win = SDL_CreateWindow("Tombi! (PC port)", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, ww,
-                               tvh * port_window_scale,
+                               wh,
                                SDL_WINDOW_RESIZABLE | (port_window_fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
     }
     if (!win) port_fatal("SDL_CreateWindow: %s", SDL_GetError());
@@ -200,7 +236,7 @@ void port_window_start(void) {
 #ifdef __ANDROID__
     android_pad_register();
 #endif
-    port_printf("[port2] window %dx%d (scale %d, %s)%s\n", ww, tvh * port_window_scale, port_window_scale,
+    port_printf("[port2] window %dx%d (scale %d, %s)%s\n", ww, wh, port_window_scale,
                 port_window_square ? "square pixels" : "4:3", dev ? ", audio 44.1 kHz (device pulls the mixer)" : "");
 }
 
