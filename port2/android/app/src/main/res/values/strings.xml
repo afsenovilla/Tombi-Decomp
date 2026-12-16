@@ -231,7 +231,6 @@
     <string name="tf_3d">Smooth, 3D only</string>
     <string name="sh_row">RetroArch shader</string>
     <string name="sh_none">None</string>
-    <string name="sh_glow">Glow + CRT</string>
     <string name="sh_dl">Download RetroArch shaders</string>
     <string name="sh_dl_size">about 27 MB</string>
     <string name="sh_dl_pct" formatted="true">Downloading… %1$d %%</string>
@@ -240,13 +239,16 @@
     <string name="sh_all">All shaders</string>
     <string name="sh_params">Shader settings</string>
     <string name="sh_reset">Default values</string>
+    <string name="sh_fav">Favourites</string>
+    <string name="sh_fav_add">Add to favourites</string>
+    <string name="sh_fav_del">Remove from favourites</string>
     <string name="sh_d_off">The same filters as RetroArch: libretro\'s official GLSL pack, downloaded separately. A chosen shader replaces the CRT filter and the anti-aliasing above.</string>
     <string name="sh_d_pack">A preset from libretro\'s pack: %1$s.</string>
     <string name="sh_d_pixel_aa">Sharp pixels without jagged edges. Retro Game Corps\' pick for the PlayStation. Light.</string>
     <string name="sh_d_bandlimit">Smoothed pixels that do not shimmer in motion. Light.</string>
     <string name="sh_d_crt_1tap">Light CRT: simple scan lines.</string>
     <string name="sh_d_zfast">Light CRT with a curved screen and convergence (S-Video).</string>
-    <string name="sh_d_glow_crt">kawase_glow + zfast-crt with Retro Game Corps\' settings. A strong effect: it brightens the text a lot. Medium.</string>
+    <string name="sh_d_royale_pal">crt-royale fed a PAL TV signal (r57shell): the colours and colour bleed of PAL composite video. Very heavy.</string>
     <string name="sh_d_blurpi">Soft CRT, made for modest hardware. Light.</string>
     <string name="sh_d_consumer">Home TV, with mask and curvature. Medium.</string>
     <string name="sh_d_royale">The most complete CRT. Very heavy: it can slow the game down on many devices.</string>

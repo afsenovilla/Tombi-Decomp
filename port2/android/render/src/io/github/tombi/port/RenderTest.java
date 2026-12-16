@@ -277,7 +277,7 @@ public class RenderTest {
         shot(a, "page_pal_image_gl");
         a.view.openPage(LauncherActivity.LauncherView.PG_FX);
         shot(a, "page_pal_fx_gl");   // (no shader pack yet: the download row)
-        {   // RetroArch shaders (Shaders.java): a small stand-in for libretro's pack, a curated pick that joins two presets,
+        {   // RetroArch shaders (Shaders.java): a small stand-in for libretro's pack, a curated pick, the favourites,
             // "All shaders", one folder, the settings; the arguments Play would pass
             java.io.File pk = new java.io.File(a.getFilesDir(), "shaders/glsl");
             put(pk, "crt/crt-1tap.glslp", "shaders = 1\nshader0 = shaders/crt-1tap.glsl\n");
@@ -286,34 +286,45 @@ public class RenderTest {
             put(pk, "crt/shaders/zfast_crt/zfast_crt_geo_svideo.glsl", "#pragma parameter SCANLINE_WEIGHT \"Scanline Shape\" 6.0 0.0 15.0 0.5\n"
                 + "#pragma parameter MASK_DARK \"Mask Effect Amount\" 0.3 0.0 1.0 0.05\n#pragma parameter CURVATURE \"Curvature\" 0.02 0.0 0.1 0.01\n");
             put(pk, "crt/crt-royale.glslp", "shaders = 1\nshader0 = shaders/crt-1tap.glsl\n");
+            put(pk, "crt/crt-royale-pal-r57shell.glslp", "shaders = 2\nshader0 = ../pal/shaders/pal-r57shell.glsl\nshader1 = shaders/crt-1tap.glsl\n");
+            put(pk, "pal/shaders/pal-r57shell.glsl", "#pragma parameter Gamma \"Gamma\" 2.5 0.0 5.0 0.1\n#pragma parameter HueShift \"Hue shift\" -2.5 -6.0 6.0 0.5\n");
             put(pk, "blurs/kawase_glow.glslp", "shaders = 2\nshader0 = shaders/kawase/linearize.glsl\nscale_type0 = source\nshader1 = shaders/kawase/delinearize.glsl\n");
             put(pk, "blurs/shaders/kawase/linearize.glsl", "#pragma parameter blurx \"Blur X\" 1.0 -5.0 5.0 0.1\n#pragma parameter blury \"Blur Y\" 1.0 -5.0 5.0 0.1\n");
             put(pk, "blurs/shaders/kawase/delinearize.glsl", "\n");
             put(pk, "pixel-art-scaling/pixel_aa_fast.glslp", "shaders = 1\nshader0 = shaders/pixel_aa.glsl\n");
             put(pk, "pixel-art-scaling/shaders/pixel_aa.glsl", "\n");
-            prefs.edit().putString("shader", "cur:glow_crt").putString("shp:cur:glow_crt", "CURVATURE=0.05").commit();
+            prefs.edit().putString("shader", "cur:royale_pal").putString("shp:cur:royale_pal", "Gamma=2.2").commit();
             a.view.openPage(LauncherActivity.LauncherView.PG_FX);
-            for (int i = 0; i < a.view.items.size(); i++) if (a.view.items.get(i).shader != null) a.view.focus = i;
+            for (int i = 0; i < a.view.items.size(); i++) if (a.view.items.get(i).shader != null) { a.view.focus = i; break; }
             shot(a, "page_pal_fx_shader");
             java.util.List<String> args = new java.util.ArrayList<>();
             a.gfxArgs(args);
             System.out.println("shader args: " + args);
-            System.out.println("joined preset:\n" + Shaders.read(new java.io.File(a.getFilesDir(), "shaders/joined/glow_crt.glslp")));
+            // the favourites: the chosen one added from its row, one more from the pack; the cycle starts with them
+            for (int i = 0; i < a.view.items.size(); i++) if (a.view.items.get(i).label.endsWith(a.getString(R.string.sh_fav_add))) { a.view.items.get(i).act.run(); break; }
+            a.shaderFavToggle("crt/crt-1tap.glslp");
+            a.view.build();
+            System.out.println("favourites: " + a.shaderFavs() + ", focus " + a.view.items.get(a.view.focus).label);
+            shot(a, "page_pal_fx_favs");
+            a.view.fxOpen(4, null);
+            shot(a, "page_pal_fx_favlist");
+            a.view.items.get(a.view.railCount() + 1).act.run();   // (crt/crt-1tap: back on the page)
+            System.out.println("chosen from the favourites: " + prefs.getString("shader", "?") + ", page " + a.view.fxSub);
             a.view.fxOpen(1, null);
             shot(a, "page_pal_fx_all");
             a.view.fxOpen(2, "crt");
             shot(a, "page_pal_fx_folder");
-            a.view.items.get(a.view.railCount() + 2).act.run();   // (crt/zfast_crt_geo_svideo: back on the page)
+            a.view.items.get(a.view.railCount() + 2).act.run();   // (crt/crt-royale: back on the page)
             System.out.println("chosen: " + prefs.getString("shader", "?") + ", page " + a.view.fxSub);
-            prefs.edit().putString("shader", "cur:glow_crt").commit();
+            prefs.edit().putString("shader", "cur:royale_pal").commit();
             a.view.fxOpen(3, null);
             a.view.focus = a.view.railCount() + 1;
-            a.view.items.get(a.view.focus).adj.by(1);   // (blury -0.2 -> -0.1)
+            a.view.items.get(a.view.focus).adj.by(1);   // (HueShift -2.5 -> -2)
             a.view.build();
             shot(a, "page_pal_fx_params");
-            System.out.println("user values: " + prefs.getString("shp:cur:glow_crt", "?"));
+            System.out.println("user values: " + prefs.getString("shp:cur:royale_pal", "?"));
             a.view.fxBack();
-            prefs.edit().remove("shader").remove("shp:cur:glow_crt").commit();
+            prefs.edit().remove("shader").remove("shp:cur:royale_pal").remove("sh_favs").commit();
             Shaders.deleteTree(new java.io.File(a.getFilesDir(), "shaders"));
         }
         prefs.edit().putBoolean("gl", false).remove("ires").remove("crt").remove("aa").remove("tf").commit();

@@ -218,7 +218,6 @@
     <string name="tf_3d">Zacht, alleen 3D</string>
     <string name="sh_row">RetroArch-shader</string>
     <string name="sh_none">Geen</string>
-    <string name="sh_glow">Gloed + CRT</string>
     <string name="sh_dl">RetroArch-shaders downloaden</string>
     <string name="sh_dl_size">ongeveer 27 MB</string>
     <string name="sh_dl_pct" formatted="true">Downloaden… %1$d %%</string>
@@ -227,13 +226,16 @@
     <string name="sh_all">Alle shaders</string>
     <string name="sh_params">Shaderinstellingen</string>
     <string name="sh_reset">Standaardwaarden</string>
+    <string name="sh_fav">Favorieten</string>
+    <string name="sh_fav_add">Toevoegen aan favorieten</string>
+    <string name="sh_fav_del">Uit favorieten verwijderen</string>
     <string name="sh_d_off">Dezelfde filters als RetroArch: het officiële GLSL-pakket van libretro, apart gedownload. De gekozen shader vervangt het CRT-filter en de anti-aliasing hierboven.</string>
     <string name="sh_d_pack">Een preset uit het pakket van libretro: %1$s.</string>
     <string name="sh_d_pixel_aa">Scherpe pixels zonder kartelranden. De keuze van Retro Game Corps voor de PlayStation. Licht.</string>
     <string name="sh_d_bandlimit">Verzachte pixels die niet flikkeren bij beweging. Licht.</string>
     <string name="sh_d_crt_1tap">Lichte CRT: eenvoudige scanlijnen.</string>
     <string name="sh_d_zfast">Lichte CRT met gebogen scherm en convergentie (S-Video).</string>
-    <string name="sh_d_glow_crt">kawase_glow + zfast-crt met de instellingen van Retro Game Corps. Sterk effect: maakt de tekst veel lichter. Gemiddeld.</string>
+    <string name="sh_d_royale_pal">crt-royale met het signaal van een PAL-televisie (r57shell): de kleuren en kleurvervloeiing van PAL-composietvideo. Zeer zwaar.</string>
     <string name="sh_d_blurpi">Zachte CRT, gemaakt voor eenvoudige hardware. Licht.</string>
     <string name="sh_d_consumer">Huiskamertelevisie, met masker en kromming. Gemiddeld.</string>
     <string name="sh_d_royale">De meest complete CRT. Zeer zwaar: kan het spel op veel apparaten vertragen.</string>

@@ -398,7 +398,7 @@ public class LauncherActivity extends Activity {
     String shaderName(String choice) {
         if (choice.isEmpty()) return getString(R.string.sh_none);
         Shaders.Pick c = Shaders.pick(choice);
-        if (c != null) return c.name != null ? c.name : getString(R.string.sh_glow);
+        if (c != null) return c.name != null ? c.name : c.id;
         return Shaders.fileName(choice);
     }
     /** the help line under the Filters page: the focused shader's description */
@@ -406,9 +406,24 @@ public class LauncherActivity extends Activity {
         Shaders.Pick c = Shaders.pick(choice);
         if (choice.isEmpty()) return getString(R.string.sh_d_off);
         if (c == null) return getString(R.string.sh_d_pack, choice);
-        int[] ids = {R.string.sh_d_pixel_aa, R.string.sh_d_bandlimit, R.string.sh_d_crt_1tap, R.string.sh_d_zfast, R.string.sh_d_glow_crt,
-                     R.string.sh_d_blurpi, R.string.sh_d_consumer, R.string.sh_d_royale};
+        int[] ids = {R.string.sh_d_pixel_aa, R.string.sh_d_bandlimit, R.string.sh_d_crt_1tap, R.string.sh_d_zfast,
+                     R.string.sh_d_blurpi, R.string.sh_d_consumer, R.string.sh_d_royale, R.string.sh_d_royale_pal};
         return getString(ids[Shaders.CURATED.indexOf(c)]);
+    }
+    /** the favourite shaders (the user, 2026-12-16): choices as in "shader", one per line, those the pack still has */
+    List<String> shaderFavs() {
+        List<String> r = new ArrayList<>();
+        for (String x : prefs.getString("sh_favs", "").split("\n"))
+            if (!x.isEmpty() && !r.contains(x) && !shaders().files(x).isEmpty()) r.add(x);
+        return r;
+    }
+    void shaderFavToggle(String choice) {
+        List<String> f = new ArrayList<>();
+        for (String x : prefs.getString("sh_favs", "").split("\n")) if (!x.isEmpty() && !f.contains(x)) f.add(x);
+        if (f.contains(choice)) f.remove(choice); else f.add(choice);
+        StringBuilder b = new StringBuilder();
+        for (String x : f) { if (b.length() > 0) b.append('\n'); b.append(x); }
+        prefs.edit().putString("sh_favs", b.toString()).apply();
     }
     void shaderRefresh(final String busy, final String err) {
         runOnUiThread(new Runnable() { public void run() {
@@ -1460,7 +1475,7 @@ public class LauncherActivity extends Activity {
         final RectF[] pcSw = new RectF[PC_PALETTE.length];
         int screen = MAIN, focus = 0, page = PG_PLAY;
         boolean extrasMore;   // the Extras page shows its section "More cut content"
-        int fxSub;            // the Filters page: 0 its rows, 1 the pack's folders, 2 the presets of shFolder, 3 the shader's settings
+        int fxSub;            // the Filters page: 0 its rows, 1 the pack's folders, 2 the presets of shFolder, 3 the shader's settings, 4 the favourites
         String shFolder;
         int[] lastFocus = new int[9];
         /* Scrolling list (only the pad-mapping list overflows now; the 1280x720 canvas is scaled to fit any screen,
@@ -1756,14 +1771,29 @@ public class LauncherActivity extends Activity {
             }
             final String cur = shaderChoice();
             final List<String> cyc = new ArrayList<>();
+            final List<String> favs = shaderFavs();
             cyc.add("");
-            for (Shaders.Pick c : Shaders.CURATED) cyc.add("cur:" + c.id);
+            cyc.addAll(favs);
+            for (Shaders.Pick c : Shaders.CURATED) if (!cyc.contains("cur:" + c.id)) cyc.add("cur:" + c.id);
             if (!cyc.contains(cur)) cyc.add(cur);   // (a preset from "All shaders": in the cycle until another is chosen)
             Item r = valueRow(R.string.sh_row, shaderName(cur), new Adjust() { public void by(int d) {
                 int i = (cyc.indexOf(cur) + d + cyc.size()) % cyc.size();
                 prefs.edit().putString("shader", cyc.get(i)).apply(); } });
             r.gap = 22; r.shader = cur;
             items.add(r);
+            if (!cur.isEmpty()) {   // the chosen one into / out of the favourites
+                final boolean in = favs.contains(cur);
+                Item fv = new Item((in ? "\u2605  " : "\u2606  ") + getString(in ? R.string.sh_fav_del : R.string.sh_fav_add),
+                    new Runnable() { public void run() { shaderFavToggle(cur); build(); focusLabel(
+                        (favs.contains(cur) ? "\u2606  " : "\u2605  ") + getString(favs.contains(cur) ? R.string.sh_fav_add : R.string.sh_fav_del)); } });
+                fv.shader = cur;
+                items.add(fv);
+            }
+            if (!favs.isEmpty()) {
+                Item fl = new Item(getString(R.string.sh_fav), new Runnable() { public void run() { fxOpen(4, null); } });
+                fl.sub = String.valueOf(favs.size());
+                items.add(fl);
+            }
             Item all = new Item(getString(R.string.sh_all), new Runnable() { public void run() { fxOpen(1, null); } });
             all.sub = String.valueOf(shaders().total());   // (how many presets the pack has)
             items.add(all);
@@ -1786,7 +1816,7 @@ public class LauncherActivity extends Activity {
         /** B / Back in a section of the Filters page: a folder's presets go back to the folders, the rest to the page */
         void fxBack() {
             if (fxSub == 2) { String f = shFolder; fxOpen(1, null); focusLabel(f); }
-            else { int was = fxSub; fxOpen(0, null); focusLabel(getString(was == 3 ? R.string.sh_params : R.string.sh_all)); }
+            else { int was = fxSub; fxOpen(0, null); focusLabel(getString(was == 3 ? R.string.sh_params : was == 4 ? R.string.sh_fav : R.string.sh_all)); }
         }
         void focusLabel(String label) {
             for (int i = 0; i < items.size(); i++) if (items.get(i).rail < 0 && label != null && label.equals(items.get(i).label)) { focus = i; break; }
@@ -1807,6 +1837,14 @@ public class LauncherActivity extends Activity {
                     Item it = new Item(name.endsWith(".glslp") ? name.substring(0, name.length() - 6) : name, new Runnable() { public void run() {
                         prefs.edit().putString("shader", p).apply(); fxOpen(0, null); focusLabel(getString(R.string.sh_row)); } });
                     it.sub = p.equals(cur) ? "\u25cf" : "";   // (the chosen one marked; a sub keeps the names left-aligned)
+                    it.shader = p;
+                    items.add(it);
+                }
+            } else if (fxSub == 4) {   // the favourites: A chooses one and goes back to the page
+                for (final String p : shaderFavs()) {
+                    Item it = new Item(shaderName(p), new Runnable() { public void run() {
+                        prefs.edit().putString("shader", p).apply(); fxOpen(0, null); focusLabel(getString(R.string.sh_row)); } });
+                    it.sub = p.equals(cur) ? "\u25cf" : "";
                     it.shader = p;
                     items.add(it);
                 }
@@ -2533,6 +2571,7 @@ public class LauncherActivity extends Activity {
             float left = RAIL_W + 40, right = 1240;
             text(lilita, 44, ACCENT_SH); p.setTextAlign(Paint.Align.LEFT);
             String t = page == PG_FX && fxSub == 2 ? shFolder : page == PG_FX && fxSub == 3 ? shaderName(shaderChoice())
+                : page == PG_FX && fxSub == 4 ? getString(R.string.sh_fav)
                 : page == PG_FX && fxSub == 1 ? getString(R.string.sh_all) : getString(pageTitle(page));
             canvas.drawText(t, left + 4, 69, p);
             p.setColor(ACCENT); canvas.drawText(t, left + 4, 66, p);

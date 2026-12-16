@@ -218,7 +218,6 @@
     <string name="tf_3d">Lissé, 3D seulement</string>
     <string name="sh_row">Shader RetroArch</string>
     <string name="sh_none">Aucun</string>
-    <string name="sh_glow">Lueur + CRT</string>
     <string name="sh_dl">Télécharger les shaders RetroArch</string>
     <string name="sh_dl_size">environ 27 Mo</string>
     <string name="sh_dl_pct" formatted="true">Téléchargement… %1$d %%</string>
@@ -227,13 +226,16 @@
     <string name="sh_all">Tous les shaders</string>
     <string name="sh_params">Réglages du shader</string>
     <string name="sh_reset">Valeurs par défaut</string>
+    <string name="sh_fav">Favoris</string>
+    <string name="sh_fav_add">Ajouter aux favoris</string>
+    <string name="sh_fav_del">Retirer des favoris</string>
     <string name="sh_d_off">Les mêmes filtres que RetroArch : le pack GLSL officiel de libretro, téléchargé à part. Le shader choisi remplace le filtre CRT et l\'anticrénelage ci-dessus.</string>
     <string name="sh_d_pack">Un preset du pack de libretro : %1$s.</string>
     <string name="sh_d_pixel_aa">Pixels nets sans crénelage. Le choix de Retro Game Corps pour la PlayStation. Léger.</string>
     <string name="sh_d_bandlimit">Pixels lissés, sans scintillement en mouvement. Léger.</string>
     <string name="sh_d_crt_1tap">CRT léger : simples lignes de balayage.</string>
     <string name="sh_d_zfast">CRT léger avec écran incurvé et convergence (S-Vidéo).</string>
-    <string name="sh_d_glow_crt">kawase_glow + zfast-crt avec les réglages de Retro Game Corps. Effet fort : éclaircit beaucoup le texte. Moyen.</string>
+    <string name="sh_d_royale_pal">crt-royale avec le signal d\'un téléviseur PAL (r57shell) : les couleurs et les bavures de la vidéo composite PAL. Très lourd.</string>
     <string name="sh_d_blurpi">CRT doux, pensé pour le matériel modeste. Léger.</string>
     <string name="sh_d_consumer">Téléviseur domestique, avec masque et courbure. Moyen.</string>
     <string name="sh_d_royale">Le CRT le plus complet. Très lourd : peut ralentir le jeu sur de nombreux appareils.</string>

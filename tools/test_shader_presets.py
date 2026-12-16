@@ -57,7 +57,7 @@ class Test(unittest.TestCase):
         p = S.parameters([os.path.join(S.pack_dir(self.app), "blurs/kawase_glow.glslp")])
         self.assertEqual([x[0] for x in p], ["GLOW", "dummy"])
         self.assertEqual(p[0][2], 0.25)                      # the preset's own value over the #pragma default
-        p = S.parameters(S.resolve(self.app, "cur:glow_crt")[0])
+        p = S.parameters(S.resolve(self.app, "blurs/kawase_glow.glslp")[0] + S.resolve(self.app, "cur:zfast")[0])
         self.assertEqual([x[0] for x in p], ["GLOW", "dummy", "SCANLINE_WEIGHT"])   # the first GLOW wins
         p = S.parameters([os.path.join(S.pack_dir(self.app), "crt/ref.glslp")])   # through #reference
         self.assertEqual(p, [("SCANLINE_WEIGHT", "Scanline Amount", 3.0, 0.0, 15.0, 0.5),
@@ -68,11 +68,12 @@ class Test(unittest.TestCase):
         self.assertEqual(S.port_preset(self.app, "off"), (None, []))
         self.assertEqual(S.port_preset(self.app, "crt/crt-1tap.glslp", {"SCANLINE_WEIGHT": 4}),
                          (os.path.join(root, "crt", "crt-1tap.glslp"), ["--shader-param", "SCANLINE_WEIGHT=4"]))
-        preset, args = S.port_preset(self.app, "cur:glow_crt", {"MASK_DARK": 0.1})
-        self.assertEqual(preset, os.path.join(self.app, "shaders", "joined", "glow_crt.glslp"))
-        self.assertIn("--shader-param", args)
-        self.assertIn("SCANLINE_WEIGHT=12", args)          # the curated values
-        self.assertIn("MASK_DARK=0.1", args)               # the user's over them
+        preset, args = S.port_preset(self.app, "cur:zfast", {"MASK_DARK": 0.1})
+        self.assertEqual(preset, os.path.join(root, "crt", "zfast_crt_geo_svideo.glslp"))
+        self.assertEqual(args, ["--shader-param", "MASK_DARK=0.1"])   # the user's values
+        # two presets joined into one (RetroArch's "append"; no curated pick needs it since 2026-12-16)
+        preset = S.join_presets(S.resolve(self.app, "blurs/kawase_glow.glslp")[0] + S.resolve(self.app, "cur:zfast")[0],
+                                {}, os.path.join(self.app, "shaders", "joined", "glow_zfast.glslp"))
         text = open(preset).read()
         self.assertIn("shaders = 3", text)
         self.assertIn('shader2 = "%s"' % os.path.join(root, "crt/shaders/b.glsl").replace("\\", "/"), text)

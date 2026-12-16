@@ -34,17 +34,15 @@ final class Shaders {
     }
     static final List<Pick> CURATED = new ArrayList<>();
     static {
-        Map<String, Double> glow = new LinkedHashMap<>();
-        glow.put("SCANLINE_WEIGHT", 12.0); glow.put("MASK_DARK", 0.4); glow.put("blurx", 0.5); glow.put("blury", -0.2);
         Map<String, Double> none = Collections.emptyMap();
         CURATED.add(new Pick("pixel_aa", "pixel_aa_fast", new String[]{"pixel-art-scaling/pixel_aa_fast.glslp"}, none, 1));
         CURATED.add(new Pick("bandlimit", "bandlimit-pixel", new String[]{"interpolation/bandlimit-pixel.glslp"}, none, 1));
         CURATED.add(new Pick("crt_1tap", "crt-1tap", new String[]{"crt/crt-1tap.glslp"}, none, 1));
         CURATED.add(new Pick("zfast", "zfast-crt", new String[]{"crt/zfast_crt_geo_svideo.glslp"}, none, 1));
-        CURATED.add(new Pick("glow_crt", null, new String[]{"blurs/kawase_glow.glslp", "crt/zfast_crt_geo_svideo.glslp"}, glow, 2));
         CURATED.add(new Pick("blurpi", "crt-blurPi", new String[]{"crt/crt-blurPi.glslp"}, none, 1));
         CURATED.add(new Pick("consumer", "crt-consumer", new String[]{"crt/crt-consumer.glslp"}, none, 2));
         CURATED.add(new Pick("royale", "crt-royale", new String[]{"crt/crt-royale.glslp"}, none, 3));
+        CURATED.add(new Pick("royale_pal", "crt-royale PAL", new String[]{"crt/crt-royale-pal-r57shell.glslp"}, none, 3));
     }
     static Pick pick(String choice) {
         if (choice == null || !choice.startsWith("cur:")) return null;

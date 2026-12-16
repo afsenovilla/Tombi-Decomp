@@ -218,7 +218,6 @@
     <string name="tf_3d">Weich, nur 3D</string>
     <string name="sh_row">RetroArch-Shader</string>
     <string name="sh_none">Keiner</string>
-    <string name="sh_glow">Leuchten + CRT</string>
     <string name="sh_dl">RetroArch-Shader herunterladen</string>
     <string name="sh_dl_size">etwa 27 MB</string>
     <string name="sh_dl_pct" formatted="true">Lädt herunter… %1$d %%</string>
@@ -227,13 +226,16 @@
     <string name="sh_all">Alle Shader</string>
     <string name="sh_params">Shader-Einstellungen</string>
     <string name="sh_reset">Standardwerte</string>
+    <string name="sh_fav">Favoriten</string>
+    <string name="sh_fav_add">Zu Favoriten hinzufügen</string>
+    <string name="sh_fav_del">Aus Favoriten entfernen</string>
     <string name="sh_d_off">Dieselben Filter wie in RetroArch: das offizielle GLSL-Paket von libretro, separat heruntergeladen. Der gewählte Shader ersetzt den CRT-Filter und die Kantenglättung oben.</string>
     <string name="sh_d_pack">Ein Preset aus dem libretro-Paket: %1$s.</string>
     <string name="sh_d_pixel_aa">Scharfe Pixel ohne Treppenkanten. Die Wahl von Retro Game Corps für die PlayStation. Leicht.</string>
     <string name="sh_d_bandlimit">Geglättete Pixel, die in Bewegung nicht flimmern. Leicht.</string>
     <string name="sh_d_crt_1tap">Leichter CRT: einfache Scanlines.</string>
     <string name="sh_d_zfast">Leichter CRT mit gewölbtem Bild und Konvergenz (S-Video).</string>
-    <string name="sh_d_glow_crt">kawase_glow + zfast-crt mit den Einstellungen von Retro Game Corps. Starker Effekt: hellt den Text stark auf. Mittel.</string>
+    <string name="sh_d_royale_pal">crt-royale mit dem Signal eines PAL-Fernsehers (r57shell): die Farben und das Farbbluten von PAL-Composite-Video. Sehr schwer.</string>
     <string name="sh_d_blurpi">Weicher CRT für schwächere Geräte. Leicht.</string>
     <string name="sh_d_consumer">Heimfernseher mit Maske und Wölbung. Mittel.</string>
     <string name="sh_d_royale">Der vollständigste CRT. Sehr schwer: kann das Spiel auf vielen Geräten verlangsamen.</string>

@@ -972,7 +972,7 @@ i18n.add({
            "l.fxoff": "Solo con OpenGL.",
            "c.shaders": "Shaders de RetroArch", "l.shhint": "Los mismos filtros que RetroArch: el pack GLSL oficial de libretro, que se descarga aparte (unos 27 MB). Solo con OpenGL; el shader elegido sustituye al filtro CRT y al FXAA de arriba.",
            "b.shdl": "Descargar shaders", "b.shredl": "Volver a descargar", "s.shdl": "Descargando los shaders… {0}", "s.shunzip": "Descomprimiendo…",
-           "s.shok": "{0} shaders listos.", "s.shfail": "No se han podido descargar: {0}", "l.shcur": "Selección recomendada", "l.shall": "Todos los shaders",
+           "s.shok": "{0} shaders listos.", "s.shfail": "No se han podido descargar: {0}", "l.shcur": "Selección recomendada", "l.shall": "Todos los shaders", "l.shfav": "Favoritos", "l.shfavnone": "Aún no tienes favoritos: elige un shader y pulsa «☆ Añadir a favoritos».", "b.shfav": "☆ Añadir a favoritos", "b.shunfav": "★ Quitar de favoritos",
            "l.shallpick": "Otro de los {0} shaders…", "l.shprev": "Vista previa con tu juego", "l.shparams": "Ajustes del shader",
            "b.shreset": "Valores por defecto", "l.shnoparams": "Este shader no tiene ajustes.", "l.shbusy": "Generando la vista previa…",
            "l.shnoprev": "Sin vista previa: hace falta el juego extraído y el port.", "l.shprevfail": "No se ha podido generar la vista previa.",
@@ -981,7 +981,7 @@ i18n.add({
            "sh.bandlimit": "bandlimit-pixel", "shd.bandlimit": "Píxeles suavizados, sin parpadeo al moverse.",
            "sh.crt_1tap": "crt-1tap", "shd.crt_1tap": "CRT ligero: líneas de barrido simples.",
            "sh.zfast": "zfast-crt", "shd.zfast": "CRT ligero con pantalla curva y convergencia (S-Video).",
-           "sh.glow_crt": "Brillo + CRT", "shd.glow_crt": "kawase_glow + zfast-crt con los ajustes de Retro Game Corps. Efecto fuerte: aclara mucho el texto.",
+           "sh.royale_pal": "crt-royale PAL", "shd.royale_pal": "crt-royale con la señal de un televisor PAL (r57shell): colores y sangrado de color del vídeo compuesto PAL. Muy pesado.",
            "sh.blurpi": "crt-blurPi", "shd.blurpi": "CRT suave, pensado para equipos modestos.",
            "sh.consumer": "crt-consumer", "shd.consumer": "Televisor doméstico, con máscara y curvatura. Pesado.",
            "sh.royale": "crt-royale", "shd.royale": "El CRT más completo. Muy pesado: solo para tarjetas gráficas potentes.",
@@ -1016,7 +1016,7 @@ i18n.add({
            "l.fxoff": "OpenGL only.",
            "c.shaders": "RetroArch shaders", "l.shhint": "The same filters as RetroArch: libretro's official GLSL pack, downloaded separately (about 27 MB). OpenGL only; the chosen shader replaces the CRT filter and FXAA above.",
            "b.shdl": "Download shaders", "b.shredl": "Download again", "s.shdl": "Downloading the shaders… {0}", "s.shunzip": "Unpacking…",
-           "s.shok": "{0} shaders ready.", "s.shfail": "Could not download them: {0}", "l.shcur": "Recommended", "l.shall": "All shaders",
+           "s.shok": "{0} shaders ready.", "s.shfail": "Could not download them: {0}", "l.shcur": "Recommended", "l.shall": "All shaders", "l.shfav": "Favourites", "l.shfavnone": "No favourites yet: choose a shader and press “☆ Add to favourites”.", "b.shfav": "☆ Add to favourites", "b.shunfav": "★ Remove from favourites",
            "l.shallpick": "Another of the {0} shaders…", "l.shprev": "Preview with your game", "l.shparams": "Shader settings",
            "b.shreset": "Defaults", "l.shnoparams": "This shader has no settings.", "l.shbusy": "Making the preview…",
            "l.shnoprev": "No preview: it needs the extracted game and the port.", "l.shprevfail": "Could not make the preview.",
@@ -1025,7 +1025,7 @@ i18n.add({
            "sh.bandlimit": "bandlimit-pixel", "shd.bandlimit": "Smoothed pixels that do not shimmer in motion.",
            "sh.crt_1tap": "crt-1tap", "shd.crt_1tap": "Light CRT: simple scan lines.",
            "sh.zfast": "zfast-crt", "shd.zfast": "Light CRT with a curved screen and convergence (S-Video).",
-           "sh.glow_crt": "Glow + CRT", "shd.glow_crt": "kawase_glow + zfast-crt with Retro Game Corps' settings. A strong effect: it brightens the text a lot.",
+           "sh.royale_pal": "crt-royale PAL", "shd.royale_pal": "crt-royale fed a PAL TV signal (r57shell): the colours and colour bleed of PAL composite video. Very heavy.",
            "sh.blurpi": "crt-blurPi", "shd.blurpi": "Soft CRT, made for modest hardware.",
            "sh.consumer": "crt-consumer", "shd.consumer": "Home TV, with mask and curvature. Heavy.",
            "sh.royale": "crt-royale", "shd.royale": "The most complete CRT. Very heavy: powerful graphics cards only.",
@@ -3843,6 +3843,13 @@ class App(QMainWindow):
             self.sh_tile_grp.addButton(tb)
             g.addWidget(tb, i // 3, i % 3)
             self.sh_tiles[choice] = tb
+        # the favourites: their title and tiles in the same grid, under the curated ones (rebuilt by _sh_sync)
+        self.sh_grid, self.sh_fav_row0 = g, (len(SHP.CURATED_IDS) + 1 + 2) // 3
+        t = QLabel(tr("l.shfav")); t.setObjectName("cellTitle")
+        g.addWidget(t, self.sh_fav_row0, 0, 1, 3)
+        self.sh_fav_none = wrap_label(tr("l.shfavnone"), "muted")
+        g.addWidget(self.sh_fav_none, self.sh_fav_row0 + 1, 0, 1, 3)
+        self.sh_fav_tiles = {}
         b.addLayout(g)
         t = QLabel(tr("l.shall")); t.setObjectName("cellTitle"); b.addWidget(t)
         self.sh_all = QComboBox()
@@ -3850,7 +3857,11 @@ class App(QMainWindow):
         self.sh_all.activated.connect(self._sh_all_picked)
         b.addWidget(self.sh_all)
         self.sh_desc = wrap_label("", "muted")
-        b.addWidget(self.sh_desc)
+        self.sh_fav_btn = QPushButton()
+        self.sh_fav_btn.clicked.connect(self._sh_fav_toggle)
+        row, lay = hbox(self.sh_desc, self.sh_fav_btn)
+        lay.setStretch(0, 1)
+        b.addWidget(row)
         t = QLabel(tr("l.shprev")); t.setObjectName("cellTitle"); b.addWidget(t)
         self.sh_prev = QLabel()
         self.sh_prev.setFixedSize(SH_BIG.width(), SH_BIG.height())
@@ -3884,6 +3895,8 @@ class App(QMainWindow):
             return
         presets = SHP.list_presets(app_dir())
         cur = self.v("shader", str, "off")
+        if cur.startswith("cur:") and cur[4:] not in SHP.CURATED_IDS:   # (a pick taken out: glow_crt, 2026-12-16)
+            cur = self.s["shader"] = "off"
         self.sh_all.blockSignals(True)
         self.sh_all.clear()
         self.sh_all.addItem(tr("l.shallpick", len(presets)), "")
@@ -3894,14 +3907,62 @@ class App(QMainWindow):
         self.sh_all.blockSignals(False)
         for ch, tb in self.sh_tiles.items():
             tb.setChecked(ch == cur)
+        self._sh_fav_build(cur)
         if cur.startswith("cur:") or cur == "off":
             self.sh_desc.setText(tr("shd." + (cur[4:] if cur != "off" else "off")))
         else:
             self.sh_desc.setText(cur)
         self._sh_build_params()
-        for ch in self.sh_tiles:
+        for ch in list(self.sh_tiles) + list(self.sh_fav_tiles):
             self._sh_preview_want(ch, big=False)
         self._sh_preview_want(cur, big=True)
+
+    # favourites (the user, 2026-12-16): any preset, curated or from the pack, kept as tiles with previews
+    def _sh_favs(self):
+        return [x for x in (self.s.get("shader_favs") or []) if isinstance(x, str) and x != "off"]
+
+    def _sh_name(self, choice):
+        if choice.startswith("cur:"):
+            return tr("sh." + choice[4:])
+        n = choice.replace("\\", "/").rsplit("/", 1)[-1]
+        return n[:-6] if n.endswith(".glslp") else n
+
+    def _sh_fav_build(self, cur):
+        for tb in self.sh_fav_tiles.values():
+            self.sh_grid.removeWidget(tb)
+            tb.deleteLater()
+        self.sh_fav_tiles = {}
+        favs = [x for x in self._sh_favs() if SHP.resolve(app_dir(), x)[0]
+                and all(os.path.isfile(p) for p in SHP.resolve(app_dir(), x)[0])]   # (still in the pack)
+        for i, choice in enumerate(favs):
+            tb = QToolButton()
+            tb.setObjectName("shTile")
+            tb.setCheckable(True)
+            tb.setChecked(choice == cur)
+            tb.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
+            tb.setIconSize(QSize(SH_TILE.width() // 2, SH_TILE.height() // 2))
+            tb.setText(self._sh_name(choice) + "\n ")
+            tb.setToolTip(choice if not choice.startswith("cur:") else tr("shd." + choice[4:]))
+            tb.setCursor(Qt.PointingHandCursor)
+            tb.setMinimumWidth(SH_TILE.width() // 2 + 14)
+            tb.clicked.connect(lambda _=False, ch=choice: self._sh_pick(ch))
+            self.sh_grid.addWidget(tb, self.sh_fav_row0 + 1 + i // 3, i % 3)
+            self.sh_fav_tiles[choice] = tb
+        self.sh_fav_none.setVisible(not favs)
+        self.sh_fav_btn.setVisible(cur != "off")
+        self.sh_fav_btn.setText(tr("b.shunfav" if cur in favs else "b.shfav"))
+
+    def _sh_fav_toggle(self):
+        cur = self.v("shader", str, "off")
+        if cur == "off":
+            return
+        favs = self._sh_favs()
+        if cur in favs:
+            favs.remove(cur)
+        else:
+            favs.append(cur)
+        self.s["shader_favs"] = favs
+        self._sh_sync()
 
     def _sh_pick(self, choice):
         self.s["shader"] = choice
@@ -4061,10 +4122,10 @@ class App(QMainWindow):
         if pm.isNull():
             return
         if not big:
-            tb = self.sh_tiles.get(choice)
-            if tb is not None:
-                tb.setIcon(QIcon(pm.copy(SH_TILE).scaled(SH_TILE.width() // 2, SH_TILE.height() // 2, Qt.KeepAspectRatio,
-                                                         Qt.SmoothTransformation)))
+            for tb in (self.sh_tiles.get(choice), self.sh_fav_tiles.get(choice)):
+                if tb is not None:
+                    tb.setIcon(QIcon(pm.copy(SH_TILE).scaled(SH_TILE.width() // 2, SH_TILE.height() // 2,
+                                                             Qt.KeepAspectRatio, Qt.SmoothTransformation)))
         elif choice == self.v("shader", str, "off"):
             self.sh_prev.setPixmap(pm.copy(SH_BIG))   # (1:1: the filter as it looks on a screen at 3x)
 
