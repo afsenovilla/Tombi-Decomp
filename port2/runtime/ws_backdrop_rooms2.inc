@@ -552,15 +552,79 @@ static u32 tw_grab(const u16 *vram, int cx, int cy)
 }
 #ifndef WS_BACKDROP_MAIN
 int port_ws_backdrop_dy;                                 /* shims/gpu.c: the strips' first row against the sprite's */
+extern int port_zoom_top, port_zoom_bot;
+/* --zoom-out: rows of a room's picture that the game does not have (under its last row, over its first), for the
+   picture's own 320 columns: port_ws_band_h rows of PW texels, the first at the sprite's row + port_ws_band_dy
+   (shims/gpu.c lays them with the strips, before the picture's sprites) */
+const u16 *port_ws_band;
+int port_ws_band_dy, port_ws_band_h;
 extern int port_frame;
-/* the sprite of set k (page 128 / 256 / 384) at frame row fy: the strips' rows for frame rows 16-239 */
+/* --zoom-out: the frame shows rows the picture does not have over its first row when the camera is at the top of
+   the tower: TW_TX rows of sky.  tw_xs: the strips with those rows added (TW_TX + TW_H rows), tw_xc: the same rows
+   of the picture's own 320 columns (TW_TX rows of PW).  Made from the picture and the finished strips.  (Under the
+   picture's last row, at the tower's foot, the frame's last 16 rows stay letterboxed as in the game: not drawn.) */
+#define TW_TX 80
+static u16 *tw_xs, *tw_xc;
+static int tw_sky15(u16 c)
+{
+    Rgb k = rgb15(c);
+    return k.b >= k.g + 48 && k.b >= k.r + 64;
+}
+static void tw_extend(int pad)
+{
+    int W2 = 2 * pad;
+    free(tw_xs);
+    free(tw_xc);
+    tw_xs = calloc((size_t)W2 * (TW_TX + TW_H), 2);
+    tw_xc = calloc((size_t)PW * TW_TX, 2);
+    if (!tw_xs || !tw_xc) {
+        free(tw_xs);
+        free(tw_xc);
+        tw_xs = tw_xc = 0;
+        return;
+    }
+    memcpy(tw_xs + (size_t)TW_TX * W2, tw_strip, (size_t)W2 * TW_H * 2);
+    /* the sky over the picture: clear, two tones a step apart in clumps a few texels wide and two rows tall, lighter
+       to the right, no gradient to speak of in its first rows.  Each texel is the one of its own column in one of
+       the first four row pairs, picked per 2 x 2 block (the clumps keep their size, the columns their tone) */
+    for (int r = 0; r < TW_TX; r++) {
+        for (int c = 0; c < W2; c++) {
+            u32 h = hash3(c >> 2, r >> 1, 7411);
+            int k = (int)(h % 4u) * 2 + (r & 1),
+                cs = c + (int)((h >> 8) % 17u) - 8;
+            u16 v;
+            /* (each strip's own columns) */
+            cs = c < pad ? clampi(cs, 0, pad - 1) : clampi(cs, pad, W2 - 1);
+            v = tw_strip[(size_t)k * W2 + cs];
+            if (!tw_sky15(v)) v = tw_strip[c];
+            tw_xs[(size_t)r * W2 + c] = v;
+        }
+        for (int x = 0; x < PW; x++) {
+            u32 h = hash3((x >> 2) + 5000, r >> 1, 7411);
+            int k = (int)(h % 2u) * 2 + (r & 1),
+                xs = clampi(x + (int)((h >> 8) % 17u) - 8, 0, PW - 1);
+            u16 v;
+            if (abs(xs - PW / 2) < 14) xs += xs < x ? -28 : 28;      /* (the roof's tip is in those rows) */
+            v = tw_pic[k][xs];
+            if (!tw_sky15(v)) v = tw_pic[0][x < PW / 2 ? PW / 2 - 20 : PW / 2 + 20];
+            tw_xc[(size_t)r * PW + x] = v;
+        }
+    }
+}
+/* the sprite of set k (page 128 / 256 / 384) at frame row fy: the strips' rows for frame rows 16-239 (--zoom-out:
+   from the frame's first row to its last) */
 static const u16 *tw_take(const u16 *vram, int pad, int fy, int tx, int *rows)
 {
     if (!ws_need_tw_take()) return 0;
     static int last = -1;
     int T = fy - 256 * (tx / 128 - 1),
-        f0 = T > 16 ? T : 16,
-        f1 = T + TW_H < 240 ? T + TW_H : 240;
+        zoom = port_zoom_top > 0,
+        top = zoom ? (PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top : 16,
+        bot = zoom && PORT_VERSION_PAL50 ? 256 : 240,   /* (the letterbox's rows: the picture's own while it pans) */
+        P0 = zoom ? T - TW_TX : T,                       /* the frame rows the strips have */
+        P1 = T + TW_H,
+        f0 = P0 > top ? P0 : top,
+        f1 = P1 < bot ? P1 : bot;
     if (last != port_frame || !tw_strip || tw_pad != pad) {
         u32 s = tw_grab(vram, 128, 511);
         last = port_frame;
@@ -578,6 +642,8 @@ static const u16 *tw_take(const u16 *vram, int pad, int fy, int tx, int *rows)
             WsCPart p;                                   /* (made once: ws_cache) */
             tw_sum = s;
             free(tw_strip);
+            free(tw_xs);
+            tw_xs = 0;
             tw_strip = calloc((size_t)2 * pad * TW_H, 2);
             tw_pad = pad;
             p.p = tw_strip;
@@ -605,7 +671,15 @@ static const u16 *tw_take(const u16 *vram, int pad, int fy, int tx, int *rows)
     if (!tw_strip || f1 <= f0) return 0;
     port_ws_backdrop_dy = f0 - fy;
     *rows = f1 - f0;
-    return tw_strip + (size_t)(f0 - T) * 2 * pad;
+    if (!zoom) return tw_strip + (size_t)(f0 - T) * 2 * pad;
+    if (!tw_xs) tw_extend(pad);
+    if (!tw_xs) return 0;
+    if (f0 < T) {                                        /* the picture's own columns: the sky over it */
+        port_ws_band = tw_xc + (size_t)(f0 - P0) * PW;
+        port_ws_band_dy = f0 - fy;
+        port_ws_band_h = (T < f1 ? T : f1) - f0;
+    }
+    return tw_xs + (size_t)(f0 - P0) * 2 * pad;
 }
 #endif
 /* --- the generator.  Labels of the picture's texels (smoothed over 5 x 5): sky, cloud, foliage, ground (foliage-
