@@ -5893,6 +5893,18 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     join), each column at its own length (threads).  `zh_*` (the treasure hall's homothety, now generic) stays for
     box rooms.  Seen with the rows: the Evil Pig waits above the door, over the picture's top (the game's own
     actor, hidden by the frame without the option); asked the user (2026-12-16).  `WS_GEN_VERSION` 30.
+  - Baccus Pier (8:1 and 8:3, the same picture; `pr_zrows` in ws_backdrop_pier.inc; on, 2026-12-16; rows over the
+    frame only: the water layer ends with the picture and the pier is cut there, so the letterbox stays under it).
+    Over the picture there is only the canopy, and in it the sun: the glow's centre G = (12, -44) and the rays'
+    common point C = (30.25, -15.25) are both inside the rows.  The canopy is quilted (`zq_quilt`) from the frame
+    without its light (the picture's rows 0-29, no trunk texel; a strip's texel with its glow taken off), then the
+    light is added as the game adds its layer: the glow by `pr_light`'s radial profile and the rays of the picture's
+    first row along their lines up to C.  The profile nearer than the picture reaches was wrong (the smoothing
+    diluted the rings under 52 texels with empty ones): the layer holds its top value (200) along the picture's row
+    0 out to 52 texels from G, so the profile is that value inwards - the leaves still show faintly in the sun, as
+    in the picture's corner, and the strips' first rows next to the sun changed with it (also without the option).
+    The thin light line along the join right of the sun is the layer's own shallow ray (rows 0-1 of the picture).
+    `WS_GEN_VERSION` 31.
   - Tried and left with bars: the gears rooms (16:3, 16:6: the rows over the picture are two giant gears of which it
     shows the rims only; three ways of drawing their bodies in a mock-up, none convincing) and the Iron Castle main
     room (17:2: the picture shows two rows of the ceiling over the central tower).

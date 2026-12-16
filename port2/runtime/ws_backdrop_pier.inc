@@ -695,6 +695,14 @@ static void pr_light(int side)
         for (int k = -8; k <= 8; k++) s += g[clampi(r + k, 0, 399)];
         g2[r] = s / 17;
     }
+    {   /* nearer than the picture reaches (its first row is 44 texels under G) the layer is at its top value: the
+           picture's row 0 holds it out to 52 texels; the smoothing above would dilute those rings */
+        int top = 0;
+        for (int y = 0; y < PH; y++)
+            for (int x = 0; x < PW; x++)
+                if (pr_ray[y][x] > top) top = pr_ray[y][x];
+        for (int r = 0; r < 58; r++) g2[r] = r <= 52 ? top * 256 : g2[58] + (58 - r) * (top * 256 - g2[58]) / 6;
+    }
 #define PR_GLOW(x, y) g2[clampi(isqrt_i(((x) - 12) * ((x) - 12) + ((y) + 44) * ((y) + 44)), 0, 399)]
     for (int y = 0; y < PH; y++)
         ray_edge[y] =
@@ -727,6 +735,80 @@ static void pr_light(int side)
 #undef PR_GLOW
 }
 
+/* --- the rows --zoom-out shows over the room (docs/PORT.md "Zoom out"; kept with the strips, hl_xs / hl_xc; under
+   the frame the letterbox stays: the water layer ends with the picture and the pier is cut there).  Over the picture
+   there is only the canopy, and in it the sun the rays come from: the glow's centre G = (12, -44) and the rays'
+   common point C = (30.25, -15.25) are both inside those rows.  So: the canopy quilted (zq_quilt) from the frame
+   without rays (pr_C: the picture's rows 0-29, no trunk texel), then the light added as the game adds its layer over
+   the picture - the glow by its radial profile (pr_light's; the layer's top value from 52 texels off G inwards, so
+   the leaves still show faintly in the sun, as in the picture's corner), and the rays of the picture's first row along their lines up to C. */
+static Rgb (*pr_zsrc)[PW];
+static int pr_zok(int x, int y) { return y < 30 && pr_lab[y][x] != 3; }
+static int pr_zglow(int x, int y)                        /* x 256 */
+{
+    return pr_light__g2[clampi(isqrt_i((x - 12) * (x - 12) + (y + 44) * (y + 44)), 0, 399)];
+}
+static int pr_zctx(int x, int y, Rgb *c)
+{
+    if (x >= 0 && x < PW) *c = pr_zsrc[y][x];
+    else {                                               /* (a strip's texel, its glow taken off) */
+        int l = pr_zglow(x, y) >> 8;
+        *c = rgb15(strip[(size_t)y * 2 * zq_pad + (x < 0 ? zq_pad + x : zq_pad + x - PW)]);
+        c->r = c->r > l ? c->r - l : 0;
+        c->g = c->g > l ? c->g - l : 0;
+        c->b = c->b > l ? c->b - l : 0;
+    }
+    return 1;
+}
+static const RqBand PR_ZQ = { 0, 0, 16, 8, 4, 4, 0, PW, 0, 30, -1 };
+static void pr_zrows(int pad)
+{
+    pr_zsrc = malloc(sizeof *pr_zsrc * PH);
+    if (!pr_zsrc || !zq_open(pad)) {
+        free(pr_zsrc);
+        pr_zsrc = 0;
+        return;
+    }
+    for (int y = 0; y < PH; y++)
+        for (int x = 0; x < PW; x++) {
+            pr_zsrc[y][x].r = pr_C[y][x][0];
+            pr_zsrc[y][x].g = pr_C[y][x][1];
+            pr_zsrc[y][x].b = pr_C[y][x][2];
+        }
+    rq_src = pr_zsrc;
+    rq_ok = pr_zok;
+    zq_ctx = pr_zctx;
+    zq_quilt(1, &PR_ZQ, 8101, -pad, PW + pad);
+    for (int q = 0; q < HL_ZR; q++) {
+        int y = q - HL_ZT;
+        for (int x = -pad; x < PW + pad; x++) {
+            u16 t = 0;
+            if (q < HL_ZT) {
+                Rgb c = zq_cv[(size_t)q * zq_w + x + pad];
+                int light = pr_zglow(x, y),
+                    den = 4 * y + 2 + 61;                /* (rows under C) */
+                if (den > 0) {
+                    int x0 = (121 + (4 * x + 2 - 121) * 61 / den) >> 2;
+                    if (x0 >= 0 && x0 < PW) {
+                        int ray = pr_ray[0][x0] * 256 - pr_zglow(x0, 0);
+                        if (ray > 0) light += ray;
+                    }
+                }
+                c.r = clampi(c.r + (light >> 8), 0, 248);
+                c.g = clampi(c.g + (light >> 8), 0, 248);
+                c.b = clampi(c.b + (light >> 8), 0, 248);
+                t = (u16)(c.r >> 3 | (c.g >> 3) << 5 | (c.b >> 3) << 10);
+            }
+            if (x < 0) hl_xs[(size_t)q * 2 * pad + pad + x] = t;
+            else if (x >= PW) hl_xs[(size_t)q * 2 * pad + pad + x - PW] = t;
+            else hl_xc[q][x] = t;
+        }
+    }
+    zq_close();
+    free(pr_zsrc);
+    pr_zsrc = 0;
+}
+
 /* both strips: the picture carried on, a near tree, the leaves the edge cuts completed, then the light */
 static void gen_pr(int pad)
 {
@@ -751,6 +833,7 @@ static void gen_pr(int pad)
                           (clampi(p[2], 0, 248) >> 3) << 10);
             }
     }
+    if (hl_xs && hl_xs_pad == pad) pr_zrows(pad);       /* (the rows --zoom-out shows over the frame) */
     free(pr_cv);
     pr_cv = 0;
 }
