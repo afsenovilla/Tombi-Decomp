@@ -1871,6 +1871,12 @@ public class LauncherActivity extends Activity {
                 items.add(aspectSeg());
                 items.add(toggle(R.string.opt_skipintro, "skipintro"));
                 items.add(toggle(R.string.opt_subtitles, "subtitles"));
+                if (pal || usaGame()) {   // achievements (runtime/achievements.c): on by default; not JP (no addresses)
+                    Item ach = new Item(getString(R.string.opt_achievements), null);
+                    ach.check = flag("achievements", true) ? 1 : 0;
+                    ach.adj = new Adjust() { public void by(int d) { prefs.edit().putBoolean("achievements", !flag("achievements", true)).apply(); } };
+                    items.add(ach);
+                }
             } else if (pg == PG_IMAGE) {
                 items.add(aspectSeg());
                 items.add(valueRow(R.string.opt_zoom, zoomName(pick("zoom", ZOOM.length)), cycle("zoom", ZOOM.length)));
@@ -1932,11 +1938,6 @@ public class LauncherActivity extends Activity {
                     items.add(new Item(getString(R.string.back), new Runnable() { public void run() { extrasMore = false; openPage(PG_EXTRAS); } }));
                     return;
                 }
-                // achievements (runtime/achievements.c): on by default; first on the page (the Play page has no room)
-                Item ach = new Item(getString(R.string.opt_achievements), null);
-                ach.check = flag("achievements", true) ? 1 : 0;
-                ach.adj = new Adjust() { public void by(int d) { prefs.edit().putBoolean("achievements", !flag("achievements", true)).apply(); } };
-                items.add(ach);
                 for (int k = 0; k < CUT_ITEMS.length; k++) {
                     boolean more = false;
                     for (int m : CUT_MORE) more |= m == k;
@@ -2472,6 +2473,7 @@ public class LauncherActivity extends Activity {
         }
 
         /** the Play page: the game cards on the left, the selected game with Play and the essentials on the right */
+        static final int PLAY_VARIANT = 0;   // (options for the user, 2026-12-16: 0 smaller logo, 1 shorter rows, 2 no big logo)
         void drawPlay() {
             float left = RAIL_W + 26;
             text(lilita, 44, ACCENT_SH); p.setTextAlign(Paint.Align.LEFT);
@@ -2510,16 +2512,28 @@ public class LauncherActivity extends Activity {
             p.setColor(CHIP); canvas.drawRoundRect(pane, 28, 28, p);
             Library.Game g = game();
             float py = pane.top + 14;
+            // the rows under the header: Play (64 + 22), the others 50 + 10 each
+            float need = 0, rowH = 50, rowGap = 10;
+            for (Item it : rest) need += it.primary ? 64 + 22 : 60;
+            float room = pane.bottom - 14 - py;   // (header + rows)
+            float logoH = 140;
+            if (PLAY_VARIANT == 0) logoH = Math.max(60, Math.min(140, room - need - 88));
+            else if (PLAY_VARIANT == 1) {
+                int n = 0; for (Item it : rest) if (!it.primary) n++;
+                float avail = room - 228 - (64 + 22);
+                if (n > 0 && avail < n * 60) { rowGap = 7; rowH = Math.max(36, avail / n - rowGap); }
+            } else if (PLAY_VARIANT == 2) logoH = 0;
             if (g != null) {
-                drawLogo(g, new RectF(pane.left + 30, py, pane.right - 30, py + 140), true);
+                if (logoH > 0) drawLogo(g, new RectF(pane.left + 30, py, pane.right - 30, py + logoH), true);
+                float hy = py + logoH;
                 text(nunito, 24, Color.WHITE);
-                drawFitAt(versionName(g.ver), pane.centerX(), py + 170, pane.width() - 40);
+                drawFitAt(versionName(g.ver), pane.centerX(), hy + 30, pane.width() - 40);
                 text(nunito, 15, SUB);
                 float sw = p.measureText(g.serial), fw = flagsWidth(g, 15), all = sw + (fw > 0 ? 14 + fw : 0);
                 p.setTextAlign(Paint.Align.LEFT);
-                canvas.drawText(g.serial, pane.centerX() - all / 2, py + 197, p);
-                if (fw > 0) flags(g, pane.centerX() - all / 2 + sw + 14, py + 192, 15);
-                py += 228;   // (air between the flags and the Play button's focus ring)
+                canvas.drawText(g.serial, pane.centerX() - all / 2, hy + 57, p);
+                if (fw > 0) flags(g, pane.centerX() - all / 2 + sw + 14, hy + 52, 15);
+                py = hy + 88;   // (air between the flags and the Play button's focus ring)
             } else {
                 tp.setTypeface(nunito); tp.setTextSize(17 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
                 @SuppressWarnings("deprecation")
@@ -2535,9 +2549,9 @@ public class LauncherActivity extends Activity {
                     button(it, f, 28);
                     py += 64 + 22;
                 } else {
-                    it.r.set(pane.left + inset, py, pane.right - inset, py + 50);
+                    it.r.set(pane.left + inset, py, pane.right - inset, py + rowH);
                     row(it, f, 19);
-                    py += 50 + 10;
+                    py += rowH + rowGap;
                 }
             }
         }
