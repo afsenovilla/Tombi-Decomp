@@ -5905,18 +5905,18 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     in the picture's corner, and the strips' first rows next to the sun changed with it (also without the option).
     The thin light line along the join right of the sun is the layer's own shallow ray (rows 0-1 of the picture).
     `WS_GEN_VERSION` 31.
-  - Baccus Village's Central Park, the house with the wall (5:1 and 5:3; `a5_zrows` in ws_backdrop_rooms2.inc; on, 2026-12-16; rows over
-    the frame only: the bushes are cut by the picture's last row, so the letterbox stays under it).  The picture's
-    first row is nearly all sky (white along most of it), a few conifer tips and the house's roof, cut two courses
-    of tiles up.  The sky is white (the strips' sky ramps' top) with soft grey cloud (their low end) where two
-    octaves of noise run high, coming out of the first row's sky in 16 rows, wider row by row (a column's own
-    texel carried up left 1-column streaks; the strips' a5_rank sky read as camouflage over 80 rows).  A conifer
-    cut by the first row is closed: its first rows turned over, drawn in towards the middle of its run (a tip
-    between a cone and a dome, 0.55 of the run high, 12 rows at most).  The roof goes on four courses (a course
-    is 6 rows: the picture's first 12 rows repeated, the tiles' columns upright), its hips leaning in as measured
-    (2 columns every 3 rows; the hip's 3 columns carried along it), and ends in a ridge of round tiles, 4 rows
-    (the tiles' tones by row, a joint every 9 columns).  The roof's height is a guess: the picture does not show
-    where it ends.  `WS_GEN_VERSION` 32.
+  - Baccus Village's Central Park, the house with the wall (5:1 and 5:3; `a5_zrows` in ws_backdrop_rooms2.inc; on,
+    2026-12-16; rows over the frame only: the bushes are cut by the picture's last row, so the letterbox stays under
+    it).  The picture's first row is nearly all sky (white along most of it), a few conifer tips and the house's roof,
+    cut two courses of tiles up.  The sky is white (the strips' sky ramps' top) with soft grey cloud (their low end)
+    where two octaves of noise run high, coming out of the first row's sky in 16 rows, wider row by row (a column's
+    own texel carried up left 1-column streaks; the strips' a5_rank sky read as camouflage over 80 rows).  A conifer
+    cut by the first row is closed: its first rows turned over, drawn in towards the middle of its run (a tip between
+    a cone and a dome, 0.55 of the run high, 12 rows at most).  The roof goes on four courses (a course is 6 rows: the
+    picture's first 12 rows repeated, the tiles' columns upright), its hips leaning in as measured (2 columns every 3
+    rows; the hip's 3 columns carried along it), and ends in a ridge of round tiles, 4 rows (the tiles' tones by row,
+    a joint every 9 columns).  The roof's height is a guess: the picture does not show where it ends.
+    `WS_GEN_VERSION` 32.
   - Tried and left with bars: the gears rooms (16:3, 16:6: the rows over the picture are two giant gears of which it
     shows the rims only; three ways of drawing their bodies in a mock-up, none convincing) and the Iron Castle main
     room (17:2: the picture shows two rows of the ceiling over the central tower).
