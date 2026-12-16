@@ -5880,6 +5880,19 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     sand is the frame's last 11 rows twice, slid sideways (61 columns, then 97 the other way) with each row's tone
     moved onto the last row's, crossing over in 3 rows at each seam (texels picked at random lost the sand's soft
     grain).  `WS_GEN_VERSION` 29.
+  - The Small Strange Room (2:5; `sr_zrows` in ws_backdrop_rooms2.inc; on, 2026-12-16; rows over the frame only: the
+    stepping stones hide nearly all the floor along the picture's last rows, so the letterbox stays under it).  The
+    back wall's courses are stacked (a course is 16 rows of blocks 28 columns wide, half a block off the one under
+    it; the top course's clean stretch, columns 92-231, slid by whole blocks, its light by column matched to the
+    wall's own, which darkens towards the corners).  Each side wall goes on by its own period, two courses (32 rows
+    at the corner x the column's scale): the frame's texel that many rows under, in the same column.  Every ivy
+    curtain that crosses the frame's first row goes on up: its leaves down to where it ends, laid again drape over
+    drape (the longest column within 8 sets the length).  Tried and dropped: a homothety for the side walls (no
+    line to read in the wedge next to each corner; the corner's column drawn out along the lines), a quilted ivy
+    (the fine-leaved strands' texture on the side walls' big leaves), the first rows turned over (lozenges at the
+    join), each column at its own length (threads).  `zh_*` (the treasure hall's homothety, now generic) stays for
+    box rooms.  Seen with the rows: the Evil Pig waits above the door, over the picture's top (the game's own
+    actor, hidden by the frame without the option); asked the user (2026-12-16).  `WS_GEN_VERSION` 30.
   - Tried and left with bars: the gears rooms (16:3, 16:6: the rows over the picture are two giant gears of which it
     shows the rims only; three ways of drawing their bodies in a mock-up, none convincing) and the Iron Castle main
     room (17:2: the picture shows two rows of the ceiling over the central tower).

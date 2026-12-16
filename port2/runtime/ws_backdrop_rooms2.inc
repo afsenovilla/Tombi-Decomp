@@ -788,26 +788,29 @@ static void cv_zrows(int pad)
 #define TH_ZCL 77                                         /* its corner lines */
 #define TH_ZCR 243
 #define TH_ZSL 79                                         /* the bands' lean (x 256 per row) */
-static int th_zpad;
-static Rgb th_zf(int x, int y)                           /* the frame's texel */
+/* a homothety about a room's vanishing point (zh_*): the frame (picture and strips) read at vp + (p - vp) / s.  The
+   back wall, frontal, is kept out: between two lines (zh_xl / zh_xr at the top row, leaning zh_sl per row; x 256) a
+   ray is not read, s falls until it reads the wall just outside them. */
+static int zh_pad, zh_vx, zh_vy, zh_xl, zh_xr, zh_sl;
+static Rgb zh_f(int x, int y)                            /* the frame's texel */
 {
-    x = clampi(x, -th_zpad, PW + th_zpad - 1);
+    x = clampi(x, -zh_pad, PW + zh_pad - 1);
     y = clampi(y, 0, PH - 1);
     if (x >= 0 && x < PW) return rgb15(pic[y][x]);
-    return rgb15(strip[(size_t)y * 2 * th_zpad + (x < 0 ? th_zpad + x : th_zpad + x - PW)]);
+    return rgb15(strip[(size_t)y * 2 * zh_pad + (x < 0 ? zh_pad + x : zh_pad + x - PW)]);
 }
-static Rgb th_zbil(int x256, int y256)
+static Rgb zh_bil(int x256, int y256)
 {
     int x0 = x256 >> 8,
         y0 = y256 >> 8;
-    return mix(mix(th_zf(x0, y0), th_zf(x0 + 1, y0), x256 & 255), mix(th_zf(x0, y0 + 1), th_zf(x0 + 1, y0 + 1), x256 & 255),
+    return mix(mix(zh_f(x0, y0), zh_f(x0 + 1, y0), x256 & 255), mix(zh_f(x0, y0 + 1), zh_f(x0 + 1, y0 + 1), x256 & 255),
                y256 & 255);
 }
 /* the frame at scale s (x 65536) for the place (x, y); top: over the frame (the back wall kept out) */
-static Rgb th_zray(int x, int y, long long s, int top)
+static Rgb zh_ray(int x, int y, long long s, int top)
 {
-    const int vx = TH_VX16 * 16,
-              vy = TH_VY16 * 16;
+    const int vx = zh_vx,
+              vy = zh_vy;
     long long smin = top ? (long long)(vy - y * 256) * 65536 / vy : s;
     int xs, ys;
     if (s < smin) s = smin;
@@ -815,17 +818,33 @@ static Rgb th_zray(int x, int y, long long s, int top)
         xs = vx + (int)((long long)(x * 256 - vx) * 65536 / s);
         ys = vy + (int)((long long)(y * 256 - vy) * 65536 / s);
         if (!top || s <= smin) break;
-        if (xs > TH_ZXL * 256 + TH_ZSL * ys / 256 - 384 && xs < (TH_ZXR + 1) * 256 - TH_ZSL * ys / 256 + 384)
+        if (xs > zh_xl + zh_sl * ys / 256 - 384 && xs < zh_xr - zh_sl * ys / 256 + 384)
             s = s * 63 / 64 > smin ? s * 63 / 64 : smin;
         else break;
     }
     if (top) {
         if (ys < 0) ys = 0;
         if (x * 256 < vx) {
-            if (xs > TH_ZXL * 256 + TH_ZSL * ys / 256 - 384) xs = TH_ZXL * 256 + TH_ZSL * ys / 256 - 384;
-        } else if (xs < (TH_ZXR + 1) * 256 - TH_ZSL * ys / 256 + 384) xs = (TH_ZXR + 1) * 256 - TH_ZSL * ys / 256 + 384;
+            if (xs > zh_xl + zh_sl * ys / 256 - 384) xs = zh_xl + zh_sl * ys / 256 - 384;
+        } else if (xs < zh_xr - zh_sl * ys / 256 + 384) xs = zh_xr - zh_sl * ys / 256 + 384;
     }
-    return th_zbil(xs, ys);
+    return zh_bil(xs, ys);
+}
+/* the tier of row y < 0 (tiers of x q, x 65536): its scale *s0, the next one's *s1, and how far it has crossed over
+   to that one (x 256: its last 40 %) */
+static int zh_tier(int y, long long q, long long *s0, long long *s1)
+{
+    long long R = (long long)(zh_vy - y * 256) * 65536 / zh_vy,
+              lo = 65536;
+    int w;
+    *s0 = q;
+    while (*s0 < R) {
+        lo = *s0;
+        *s0 = *s0 * q >> 16;
+    }
+    *s1 = *s0 * q >> 16;
+    w = (int)((R - lo) * 256 / (*s0 - lo));              /* along the tier: 0 next to the frame's side */
+    return w > 154 ? (w - 154) * 256 / 102 : 0;
 }
 static void th_zrows(int pad)
 {
@@ -833,24 +852,20 @@ static void th_zrows(int pad)
               zw = PW + 2 * pad;
     Rgb *bf = (Rgb *)malloc(sizeof *bf * HL_ZR * zw);
     if (!bf) return;
-    th_zpad = pad;
+    zh_pad = pad;
+    zh_vx = TH_VX16 * 16;
+    zh_vy = vy;
+    zh_xl = TH_ZXL * 256;
+    zh_xr = (TH_ZXR + 1) * 256;
+    zh_sl = TH_ZSL;
     for (int q = 0; q < HL_ZR; q++) {
         int y = q < HL_ZT ? q - HL_ZT : PH + q - HL_ZT,
             xl = TH_ZXL * 256 + TH_ZSL * y,              /* (x 256) */
             xr = TH_ZXR * 256 - TH_ZSL * y,
             w = 0;
-        long long s0 = TH_ZQ, s1;
-        if (y < 0) {
-            long long R = (long long)(vy - y * 256) * 65536 / vy,
-                      lo = 65536;
-            while (s0 < R) {
-                lo = s0;
-                s0 = s0 * TH_ZQ >> 16;
-            }
-            w = (int)((R - lo) * 256 / (s0 - lo));       /* along the tier: 0 next to the frame's side */
-            w = w > 154 ? (w - 154) * 256 / 102 : 0;
-        }
-        s1 = s0 * TH_ZQ >> 16;
+        long long s0 = TH_ZQ,
+                  s1 = TH_ZQ;
+        if (y < 0) w = zh_tier(y, TH_ZQ, &s0, &s1);
         for (int x = -pad; x < PW + pad; x++) {
             Rgb c;
             if (y < 0 && x * 256 >= xl && x * 256 <= xr) {   /* the back wall: its columns */
@@ -866,8 +881,8 @@ static void th_zrows(int pad)
                 else if (x >= 150 && x < 170 && r == 3) r = 1;
                 c = rgb15(pic[r][clampi(xs, TH_ZXL, TH_ZXR)]);
             } else {
-                c = th_zray(x, y, s0, y < 0);
-                if (w) c = mix(c, th_zray(x, y, s1, 1), w);
+                c = zh_ray(x, y, s0, y < 0);
+                if (w) c = mix(c, zh_ray(x, y, s1, 1), w);
             }
             bf[(size_t)q * zw + x + pad] = c;
         }
@@ -886,7 +901,7 @@ static void th_zrows(int pad)
                 for (int i = 0; i < 3; i++) {
                     Rgb f, z;
                     if (xx < -pad || xx >= PW + pad) continue;
-                    f = th_zf(xx, up ? i : PH - 1 - i);
+                    f = zh_f(xx, up ? i : PH - 1 - i);
                     z = bf[(size_t)(up ? HL_ZT - 1 - i : HL_ZT + i) * zw + xx + pad];
                     sm[0][0] += f.r;
                     sm[0][1] += f.g;
@@ -924,6 +939,136 @@ static void th_zrows(int pad)
             else hl_xc[q][x] = t;
         }
     free(bf);
+}
+
+/* ================================================================== AREA02 s5, the Small Strange Room (build_redraw,
+ * ws_backdrop.c): its rows with --zoom-out, over the frame only (under it the letterbox stays: the stepping stones
+ * hide nearly all the floor along the picture's last rows, nothing to take it from).
+ *   - the back wall (frontal, between the room's corners at columns 19.5 and 296.5): its courses stacked.  A course is
+ *     16 rows (2 lit rows on top, 11 of stone, 2 in shade, the joint) of blocks 28 columns wide, each course half a
+ *     block off the one under it.  The picture's top course lacks its 2 lit rows (made from its first row, x 1.18 and
+ *     x 1.08, the next course's own ratio); the courses above are that course again, slid by whole blocks (a different
+ *     count each time) inside its clean stretch (columns 92-231: no ivy, no twig);
+ *   - the ivy: its curtains and strands hang from above the frame, so every one that crosses the frame's first row
+ *     goes on up to the top: per column, its leaves (green texels) from the first row down to where it ends (the
+ *     first 4 rows without a leaf, 40 rows at most; the longest of the columns within 8, so a curtain's columns go
+ *     together: each at its own length drew it out into threads), laid again and again over the stone, drape over
+ *     drape (turned over at the frame's first row they made lozenges with the frame's own);
+ *   - the side walls: each goes on by its own period, two courses (32 rows at the corner, x the column's scale, the
+ *     column's distance from the vanishing point over the corner's): the frame's texel that many rows under the
+ *     place, in the same column - the courses, the blocks' joints and the ivy's drapes as the strips have them.  (A
+ *     homothety about the vanishing point, as the treasure hall's, has no line to read for the wedge between each
+ *     corner and the highest line of the wall the frame shows, and drew the corner's column out along the lines
+ *     next to it.) */
+#define SR_ZA0 92                                         /* the top course's clean stretch */
+#define SR_ZA1 232
+static int sr_zgreen(Rgb c) { return c.g > c.r + 12 && c.g > c.b + 12; }
+static Rgb sr_zlit(Rgb c, int k)                         /* a course's lit rows */
+{
+    c.r = clampi(c.r * k / 256, 0, 255);
+    c.g = clampi(c.g * k / 256, 0, 255);
+    c.b = clampi(c.b * k / 256, 0, 255);
+    return c;
+}
+static void sr_zrows(int pad)
+{
+    static const short SH[8] = { 0, 14, 56, 98, 28, 42, 84, 126 };   /* a course's slide: half a block when odd */
+    const int vx = VPX16 * 16;
+    short *run = (short *)malloc(sizeof *run * (2 * PW + 2 * pad)),
+          *gain = run + PW + 2 * pad;
+    if (!run) return;
+    zh_pad = pad;
+    /* the ivy that crosses the frame's first row, by column: its rows down to the first 4 without a leaf (40 at most) */
+    for (int x = -pad; x < PW + pad; x++) {
+        int L = 0;
+        for (int y = 0, gap = 0; y < 40 && gap < 4; y++) {
+            if (sr_zgreen(zh_f(x, y))) {
+                gap = 0;
+                L = y + 1;
+            } else gap++;
+        }
+        run[x + pad] = (short)L;
+    }
+    for (int x = -pad; x < PW + pad; x++) {
+        int L = 0;
+        for (int i = x - 8; i <= x + 8; i++)
+            if (i >= -pad && i < PW + pad && (run[i + pad] & 63) > L) L = run[i + pad] & 63;
+        run[x + pad] |= (short)((L >= 8 ? L : 0) << 6);  /* (a few leaves alone made a dotted line) */
+    }
+    /* the back wall's light by column (it darkens towards the corners): its top course's stone here (rows 0-10, a
+       block's width, 29 columns, so each block's own tone and one joint are in it; no leaf) over the clean
+       stretch's, x 256; the columns all under ivy take the nearest one's */
+    {
+        long long sa = 0;
+        int na = 0,
+            last = 256;
+        for (int y = 0; y < 11; y++)
+            for (int x = SR_ZA0; x < SR_ZA1; x++) {
+                sa += lum(rgb15(pic[y][x]));
+                na++;
+            }
+        for (int x = 0; x < PW; x++) {
+            long long sm = 0;
+            int n = 0;
+            for (int y = 0; y < 11; y++)
+                for (int i = x - 14; i <= x + 14; i++) {
+                    Rgb c;
+                    if (i < 0 || i >= PW) continue;
+                    c = rgb15(pic[y][i]);
+                    if (sr_zgreen(c)) continue;
+                    sm += lum(c);
+                    n++;
+                }
+            gain[x] = (short)(n >= 60 ? clampi((int)(sm * na * 256 / (n * sa)), 96, 320) : -1);
+        }
+        for (int x = SR_ZA0; x >= 0; x--) {
+            if (gain[x] < 0) gain[x] = (short)last;
+            last = gain[x];
+        }
+        last = 256;
+        for (int x = SR_ZA0; x < PW; x++) {
+            if (gain[x] < 0) gain[x] = (short)last;
+            last = gain[x];
+        }
+    }
+    for (int q = 0; q < HL_ZR; q++) {
+        int y = q < HL_ZT ? q - HL_ZT : PH + q - HL_ZT;
+        for (int x = -pad; x < PW + pad; x++) {
+            Rgb c = { 0, 0, 0 };
+            u16 t;
+            int tt = -y - 1,
+                L = run[x + pad] >> 6,
+                m = L ? L - 1 - tt % L : 0,
+                leaf = 0;
+            if (y < 0 && L) {                            /* the ivy's rows again, drape over drape */
+                c = zh_f(x, m);
+                leaf = sr_zgreen(c);
+            }
+            if (leaf) ;
+            else if (y < 0 && x * 16 > CORNER16[0] && x * 16 < CORNER16[1]) {   /* the back wall */
+                if (tt < 2) c = sr_zlit(rgb15(pic[0][x]), tt ? 302 : 276);
+                else {
+                    int u = tt - 2,
+                        n = u / 16 + 1,
+                        p = 15 - u % 16,
+                        xs = SR_ZA0 + ((x - SR_ZA0 + SH[n & 7]) % (SR_ZA1 - SR_ZA0) + (SR_ZA1 - SR_ZA0)) % (SR_ZA1 - SR_ZA0);
+                    c = p >= 2 ? rgb15(pic[p - 2][xs]) : sr_zlit(rgb15(pic[0][xs]), p ? 276 : 302);
+                    c = sr_zlit(c, gain[x]);
+                }
+            } else if (y < 0) {                          /* a side wall: its own period, in the same column */
+                int side = x * 256 > vx,
+                    per = (int)((long long)32 * 256 * (x * 256 - vx) / (CORNER16[side] * 16 - vx)),   /* (x 256) */
+                    ys = y * 256 + 128;
+                while (ys < 128) ys += per;
+                c = mix(zh_f(x, (ys - 128) >> 8), zh_f(x, ((ys - 128) >> 8) + 1), (ys - 128) & 255);
+            }
+            t = y < 0 ? quant(c) : 0;
+            if (x < 0) hl_xs[(size_t)q * 2 * pad + pad + x] = t;
+            else if (x >= PW) hl_xs[(size_t)q * 2 * pad + pad + x - PW] = t;
+            else hl_xc[q][x] = t;
+        }
+    }
+    free(run);
 }
 
 /* ================================================================== AREA09 s4: the rock wall with the stair down to

@@ -114,7 +114,7 @@ static int ws_need_gen_vb(void);
    generator's output changes (the build stamp of this file goes into the key too, so a rebuilt generator never takes
    the strips of an older one).  The key's sum is a hash of every input the generator reads (the picture and the
    layers next to it); a result is kept only when its generation ran to the end (no heap failure, not all zero). */
-#define WS_GEN_VERSION 29u
+#define WS_GEN_VERSION 30u
 #ifndef WS_BACKDROP_MAIN
 #include "ws_cache.h"
 static unsigned wsc_version(void)
@@ -1370,6 +1370,9 @@ static void balance(int side)
 #endif
 }
 
+static void sr_zrows(int pad);                           /* (ws_backdrop_rooms2.inc) */
+static u16 *hl_xs;                                       /* (the rows kept for --zoom-out: defined with the hall's) */
+static int hl_xs_pad;
 static void build_redraw(int pad)
 {
     if (!ws_need_build_redraw()) return;
@@ -1407,6 +1410,7 @@ static void build_redraw(int pad)
                 strip[(size_t)y * 2 * pad + (side ? pad + (X - 1) : pad - X)] = quant(c);
             }
     }
+    if (hl_xs && hl_xs_pad == pad) sr_zrows(pad);       /* (the rows --zoom-out shows over the frame) */
     free(cv);
     free(occ);
     free(S256);
@@ -1975,7 +1979,8 @@ static void backdrop_reset(void)
 }
 /* the generators that make the rows --zoom-out shows over and under their room with the strips (hl_xs / hl_xc) */
 static int ws_zrows_gen(void (*g)(int)) { return g == gen_hl || g == gen_rw || g == gen_st || g == gen_cv
-                                                           || g == gen_th || g == gen_lf; }
+                                                           || g == gen_th || g == gen_lf
+                                                           || g == build_redraw; }
 /* the Iron Castle hall's strips for this frame with --zoom-out on (hl_zrows' rows over and under them) */
 static const u16 *hl_zoom(int pad, int *rows)
 {
