@@ -1892,6 +1892,8 @@ extern int port_gpu_is_gl(void);                          /* shims/gpu.c */
 /* the room changed (ws_heap.c, before its WS_ROOM tables go): the strips and every cache key that depends on those
    tables, so the next room, or this one again, builds anew */
 static u16 *en_zb;                                        /* (en_zoom's rows) */
+static u16 *kt_zb;                                        /* (kt_zoom's) */
+static unsigned char *kt_zf, *kt_zm;
 static int en_zb_pad;
 static void backdrop_reset(void)
 {
@@ -1957,7 +1959,11 @@ static void backdrop_reset(void)
     free(hl_xs);
     free(hl_zb);
     free(en_zb);
-    en_zb = 0;
+    free(kt_zb);
+    free(kt_zf);
+    free(kt_zm);
+    en_zb = kt_zb = 0;
+    kt_zf = kt_zm = 0;
     en_zb_pad = -1;
     hl_xs = hl_zb = 0;
     hl_xs_pad = 0;
@@ -1973,7 +1979,11 @@ static const u16 *hl_zoom(int pad, int *rows)
     if (!hl_zb || hl_zb_pad != pad || hl_zb_n != n || hl_zb_sum != strip_sum) {
         free(hl_zb);
     free(en_zb);
-    en_zb = 0;
+    free(kt_zb);
+    free(kt_zf);
+    free(kt_zm);
+    en_zb = kt_zb = 0;
+    kt_zf = kt_zm = 0;
     en_zb_pad = -1;
         hl_zb = malloc((size_t)(n + PH + HL_ZB) * 2 * pad * 2);
         if (!hl_zb) return strip;
@@ -2103,6 +2113,162 @@ static const u16 *en_zoom(int pad, int *rows)
     }
     port_ws_bars_off = 1;
     return en_zb;
+}
+/* The Witch's hut (18:2, gen_kt) with --zoom-out on: KT_ZT rows over and KT_ZB under the picture and its strips, from
+   the finished strips and the picture (docs/PORT.md "Zoom out").  The top row cuts seven straight things, which go on
+   along their own slopes (KT_B: the span on row 0 and the columns a row up, measured on the picture: the two beams
+   of the A frame by their lit ridges over 40 rows, the rafters by their edges), the nearer ones over the others; the
+   two short rafters under the tie beam only between the A frame's beams (they end behind them).  The rest is the
+   cork wall: a texel from the 13 x 6 texels around its column on rows 0-5, near their median (so the wall keeps its
+   light from place to place and no column is drawn out), the baskets' strings (dark one-column lines found on rows
+   0-5) straight up, and the lit part of the right wall keeps its round edge (an arc of radius 390 about (56, 125),
+   fitted on rows 2-120).  Under the picture the sand the same way from rows 218-223, and the A frame's feet along
+   their slopes. */
+#define KT_ZT 80
+#define KT_ZB 16
+typedef struct { short a, b, k, in; } KtBand;             /* row-0 columns a..b, 1/256 column a row up, 1: inside the A */
+static const KtBand KT_B[] = { { 48, 83, 225, 0 }, { 243, 284, -207, 0 }, { 84, 116, -154, 1 }, { 191, 209, 90, 1 },
+                               { -72, 12, -384, 0 }, { 285, 343, 384, 0 }, { 161, 164, 0, 0 } };
+#define KT_NB ((int)(sizeof KT_B / sizeof KT_B[0]))
+static const KtBand KT_F[] = { { -143, -106, 225, 0 }, { 434, 466, -219, 0 } };   /* the feet on row 223 (a row down: -k) */
+static u16 *kt_zb;
+static u16 kt_zc[KT_ZT + KT_ZB][PW];
+static int kt_zb_n;
+static u32 kt_zb_sum;
+static unsigned char *kt_zf;                              /* per column: 1 a string on rows 0-5 */
+static unsigned char *kt_zm;                              /* per column: the median luminance around it, top; bottom */
+static int kt_zl(int pad, int x, int r) { return lum(rgb15(en_zs(pad, x, r))); }
+static int kt_under(const KtBand *b, int n, int c)
+{
+    for (int i = 0; i < n; i++)
+        if (c >= b[i].a && c <= b[i].b) return 1;
+    return 0;
+}
+/* a texel of the wall (top = 1) or of the sand around column cx */
+static u16 kt_grain(int pad, int cx, int x, int y, int top)
+{
+    int r0 = top ? 0 : PH - 6, c2 = cx, r = r0;
+    int m = kt_zm[(top ? 0 : PW + 2 * pad) + pad + clampi(cx, -pad, PW + pad - 1)];
+    for (int t = 0; t < 6; t++) {
+        u32 h = hash3(x * 7 + t, y, 0x4b);
+        c2 = clampi(cx + (int)((h >> 8) % 13) - 6, -pad, PW + pad - 1);
+        r = r0 + (int)((h >> 16) % 6);
+        if (top ? !kt_zf[pad + c2] && !kt_under(KT_B, KT_NB, c2) : !kt_under(KT_F, 2, c2))
+            if (abs(kt_zl(pad, c2, r) - m) <= 22) break;
+    }
+    return en_zs(pad, c2, r);
+}
+static u16 kt_ztop(int pad, int x, int y)
+{
+    u32 h = hash3(x, y, 0x4a);
+    int cx = x;
+    for (int i = 0; i < KT_NB; i++) {
+        const KtBand *b = &KT_B[i];
+        int x0 = x * 256 + b->k * y, r = (int)(h % (b->k ? 4u : 6u));
+        if (x0 < b->a * 256 - 128 || x0 > b->b * 256 + 128) continue;
+        if (b->in && (x * 256 <= 83 * 256 - 225 * y || x * 256 >= 243 * 256 + 207 * y)) continue;
+        cx = fdiv(x0 - b->k * r + 128, 256);
+        if (cx < -pad || cx >= PW + pad) break;
+        return en_zs(pad, cx, r);
+    }
+    cx = x;
+    if (x > 300) {                                        /* (the lit wall's edge: the same distance from its arc) */
+        int c = x + (int)hl_isqrt(390LL * 390 - 125LL * 125) - (int)hl_isqrt(390LL * 390 - (long long)(125 - y) * (125 - y));
+        if (c >= 380) cx = c;
+    }
+    cx = clampi(cx, -pad, PW + pad - 7);
+    if (x * 256 < 48 * 256 - 225 * y && x * 256 - 384 * y > 12 * 256) {     /* (over the left rafter: the lit wall between it and the
+                                                            A frame, columns 14-44 of row 0; under it the wall in
+                                                            its shadow) */
+        cx = 20 + (int)((h >> 8) % 21);
+    } else if (x > -72 && x * 256 < 48 * 256 - 225 * y) cx = pad >= 126 ? -90 - (int)((h >> 8) % 30) : 118 + (int)((h >> 8) % 42);
+    if (kt_under(KT_B, KT_NB - 1, cx)) {                  /* (behind a beam on row 0: the wall next to it) */
+        if (cx >= 84 && cx <= 116) cx = 118 + (int)((h >> 8) % 10);    /* (the short rafters: the wall by them) */
+        else if (cx >= 191 && cx <= 209) cx = 180 + (int)((h >> 8) % 10);
+        else if (cx < 118 && pad >= 126) cx = -90 - (int)((h >> 8) % 30);
+        else if (cx > 209 && pad >= 62) cx = 350 + (int)((h >> 8) % 30);
+        else cx = 118 + (int)((h >> 8) % 42);
+    }
+    if (kt_zf[pad + cx]) return en_zs(pad, cx, (int)(h % 6));
+    return kt_grain(pad, cx, x, y, 1);
+}
+static u16 kt_zbot(int pad, int x, int y)
+{
+    u32 h = hash3(x, y, 0x4c);
+    int cx = x;
+    for (int i = 0; i < 2; i++) {
+        const KtBand *b = &KT_F[i];
+        int x0 = x * 256 + b->k * (y - (PH - 1)), r = (int)(h % 4);
+        if (x0 < b->a * 256 - 128 || x0 > b->b * 256 + 128) continue;
+        cx = fdiv(x0 + b->k * r + 128, 256);
+        if (cx < -pad || cx >= PW + pad) break;
+        return en_zs(pad, cx, PH - 1 - r);
+    }
+    cx = x;
+    if (kt_under(KT_F, 2, cx)) cx = cx < 0 ? -105 + (int)((h >> 8) % 20) : 433 - (int)((h >> 8) % 20);
+    return kt_grain(pad, cx, x, y, 0);
+}
+static const u16 *kt_zoom(int pad, int *rows)
+{
+    int n = 16 - ((PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top),
+        nb = PORT_VERSION_PAL50 ? KT_ZB : 0,
+        w = PW + 2 * pad;
+    if (n > KT_ZT) n = KT_ZT;
+    if (n <= 0 || !strip) return strip;
+    if (!kt_zb || en_zb_pad != pad || kt_zb_n != n || kt_zb_sum != strip_sum) {
+        free(kt_zb);
+        free(kt_zf);
+        free(kt_zm);
+        kt_zb = malloc((size_t)(n + PH + KT_ZB) * 2 * pad * 2);
+        kt_zf = calloc((size_t)w, 1);
+        kt_zm = calloc((size_t)w, 2);
+        en_zb_pad = -1;
+        if (!kt_zb || !kt_zf || !kt_zm) return strip;
+        for (int c = -pad; c < PW + pad; c++) {           /* the strings; the medians */
+            int dark = 0, lit = 0;
+            for (int part = 0; part < 2; part++) {
+                int v[78], nv = 0;
+                for (int r = 0; r < 6; r++)
+                    for (int d = -6; d <= 6; d++) {
+                        int l = kt_zl(pad, clampi(c + d, -pad, PW + pad - 1), (part ? PH - 6 : 0) + r), j = nv++;
+                        for (; j > 0 && v[j - 1] > l; j--) v[j] = v[j - 1];
+                        v[j] = l;
+                    }
+                kt_zm[part * w + pad + c] = (unsigned char)v[39];
+            }
+            for (int r = 0; r < 6 && c - 2 >= -pad && c + 2 < PW + pad; r++) {
+                dark += kt_zl(pad, c, r) <= 36;
+                lit += kt_zl(pad, c - 2, r) + kt_zl(pad, c + 2, r);
+            }
+            kt_zf[pad + c] = dark >= 5 && lit >= 45 * 12 && !kt_under(KT_B, KT_NB - 1, c);
+        }
+        memcpy(kt_zb + (size_t)n * 2 * pad, strip, (size_t)PH * 2 * pad * 2);
+        for (int q = 0; q < n + KT_ZB; q++) {
+            int y = q < n ? q - n : PH + q - n;
+            u16 *d = kt_zb + (size_t)(q < n ? q : q + PH) * 2 * pad;
+            for (int x = -pad; x < PW + pad; x++) {
+                u16 t = y < 0 ? kt_ztop(pad, x, y) : kt_zbot(pad, x, y);
+                if (x < 0) d[pad + x] = t;
+                else if (x >= PW) d[pad + x - PW] = t;
+                else kt_zc[q < n ? KT_ZT - n + q : KT_ZT + q - n][x] = t;
+            }
+        }
+        en_zb_pad = pad;
+        kt_zb_n = n;
+        kt_zb_sum = strip_sum;
+    }
+    port_ws_band = &kt_zc[KT_ZT - n][0];
+    port_ws_band_dy = -n;
+    port_ws_band_h = n;
+    port_ws_backdrop_dy = -n;
+    *rows = n + PH;
+    if (nb) {
+        port_ws_band_dy2 = PH;
+        port_ws_band_h2 = nb;
+        *rows += nb;
+    }
+    port_ws_bars_off = 1;
+    return kt_zb;
 }
 /* build() through the cache (ws_cache): the strips, and what later frames read next to them (AREA17 s5's front
    texels, AREA11 s1's fixed columns), keyed by the picture, its over pieces and the layers the room's generator
@@ -2319,6 +2485,7 @@ static const u16 *backdrop(const u16 *vram, int pad, int x, int y, int w, int h,
     if (room->gen == gen_bt && port_zoom_top > 0) return bt_zoom(pad, rows);
     if (room->gen == gen_hl && port_zoom_top > 0) return hl_zoom(pad, rows);
     if (room->gen == gen_en && port_zoom_top > 0) return en_zoom(pad, rows);
+    if (room->gen == gen_kt && port_zoom_top > 0) return kt_zoom(pad, rows);
     return strip;
 }
 /* The strips' texels that stand in front of the actors (bit 15 set, 0 = none; laid out as the strips), when the
