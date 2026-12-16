@@ -98,6 +98,10 @@ void port_subs_stream(int lba, int skipped) {
     port_lrgv_stream(lba, skipped);           /* (--lrg-videos, lrg_video.c) */
     sub_movie = -1;
     sub_frame = 0;
+    {
+        extern void port_endcard_stream(int, int);
+        port_endcard_stream(lba, skipped);
+    }
     if (!port_subtitles || skipped) return;
     static int range[sizeof SUB_MOVIES / sizeof SUB_MOVIES[0]][3];   /* looked up, first sector, sectors */
     for (int i = 0; i < (int)(sizeof SUB_MOVIES / sizeof SUB_MOVIES[0]); i++) {
@@ -492,3 +496,229 @@ void port_lg_draw(unsigned char *cov, int W, int H, const char *text, float em, 
 }
 /* (ach_toast.c has no libm either) */
 double port_lg_sqrt(double x) { return sub_sqrt(x); }
+
+/* ---- the end credits card (port only): one more card after the ending movie's last one ("Developed by: WHOOPEE CAMP
+ * Co., Ltd."), drawn as the movie's own credits are: the role in small letters, the name below in bold ones, white on
+ * black, at the movie's resolution, blurred as the disc's pictures are, in Comic Neue Bold (a free font close to the
+ * credits' own).  The movie's file is not touched: when the ending movie ends on its own (not skipped), StUnSetRing
+ * (shims/psyq.c) calls port_endcard_hold, which writes the card into the displayed frame (LoadImage, so every renderer
+ * and the widescreen copy get it) and runs the vblanks of a fade in, a hold and a fade out before the game goes on.
+ * The sizes and places are those of each movie's last card, measured (END_CARDS). */
+#include "../third_party/fonts/comic_neue_bold.inc"
+
+static const char *const ENDCARD_ROLE = "Decompilation & PC / Android port",
+                         *const ENDCARD_NAME = "Alberto F. Senovilla";
+/* a line's look: caps cap px high, letters xs of their width, bolder by bold px, the caps' top at row top of the
+   display area */
+typedef struct {
+    float cap, xs, bold;
+    int top;
+} EcLine;
+static const struct {
+    const char *iso;
+    EcLine role, name;
+    float centre;                           /* the block's middle column */
+} END_CARDS[] = {
+    /* PAL (Rev 0 / 1, SCES-01330), display 320 x 256: "Developed by:" columns 92..145 rows 149..160, "WHOOPEE CAMP Co.,
+       Ltd." 91..231, 190..201 */
+    {"MOVIE/END_EU.STR", {9.0f, 0.70f, 0.25f, 149}, {9.8f, 0.84f, 0.5f, 190}, 161},
+    /* USA, display 320 x 224: smaller and lighter, 98..146 x 140..149 and 97..216 x 175..185 */
+    {"MOVIE/END_US.STR", {7.6f, 0.76f, 0.125f, 140}, {9.0f, 0.83f, 0.25f, 175}, 157},
+};
+#define N_END_CARDS ((int)(sizeof END_CARDS / sizeof END_CARDS[0]))
+static int endcard_movie = -1;              /* the END_CARDS entry of the stream playing (shown), -1 none */
+
+void port_endcard_stream(int lba, int skipped) {
+    static int range[N_END_CARDS][3];       /* looked up, first sector, sectors */
+    endcard_movie = -1;
+    if (skipped) return;
+    for (int i = 0; i < N_END_CARDS; i++) {
+        if (!range[i][0]) {
+            range[i][0] = 1;
+            if (!port_cd_file_range(END_CARDS[i].iso, &range[i][1], &range[i][2])) range[i][2] = 0;
+        }
+        if (range[i][2] && lba >= range[i][1] && lba < range[i][1] + range[i][2]) endcard_movie = i;
+    }
+}
+
+#define EC_SS 8                             /* supersampling */
+static stbtt_fontinfo ec_font;
+static int ec_ok = -1;
+static float ec_scale(float cap) {          /* font units -> pixels for caps cap px high */
+    int x0, y0, x1, y1;
+    stbtt_GetCodepointBox(&ec_font, 'H', &x0, &y0, &x1, &y1);
+    return cap / (float)(y1 > 0 ? y1 : 1);
+}
+/* the ink width of a line (pixels) */
+static float endcard_width(const char *text, const EcLine *l) {
+    float sy = ec_scale(l->cap), sx = sy * l->xs, px = 0, lo = 1e9f, hi = -1e9f;
+    int prev = 0;
+    for (const char *s = text; *s;) {
+        int c = utf8_next(&s), adv, lsb, x0, y0, x1, y1;
+        if (prev) px += sx * stbtt_GetCodepointKernAdvance(&ec_font, prev, c);
+        stbtt_GetCodepointHMetrics(&ec_font, c, &adv, &lsb);
+        if (stbtt_GetCodepointBox(&ec_font, c, &x0, &y0, &x1, &y1)) {
+            if (px + x0 * sx < lo) lo = px + x0 * sx;
+            if (px + x1 * sx > hi) hi = px + x1 * sx;
+        }
+        px += sx * adv;
+        prev = c;
+    }
+    return hi > lo ? hi - lo + 2 * l->bold : 0;
+}
+/* one line's coverage added to cov (W x H): the pen at x */
+static void endcard_line(unsigned char *cov, int W, int H, const char *text, const EcLine *l, float x) {
+    float sy = ec_scale(l->cap) * EC_SS, sx = sy * l->xs;
+    int asc, desc, gap;
+    stbtt_GetFontVMetrics(&ec_font, &asc, &desc, &gap);
+    /* the band of rows the line can touch: from its caps' top (less the ascenders and the boldness) to its descenders */
+    int b0 = l->top - (int)(l->cap * 0.4f) - 2, b1 = l->top + (int)(l->cap * 1.5f) + 3;
+    if (b0 < 0) b0 = 0;
+    if (b1 > H) b1 = H;
+    if (b1 <= b0) return;
+    int SW = W * EC_SS, SH = (b1 - b0) * EC_SS;
+    unsigned char *big = calloc((size_t)SW * SH, 1), *dil = calloc((size_t)SW * SH, 1);
+    if (!big || !dil) {
+        free(big);
+        free(dil);
+        return;
+    }
+    int hx0, hy0, hx1, hy1;
+    stbtt_GetCodepointBox(&ec_font, 'H', &hx0, &hy0, &hx1, &hy1);
+    float px = x * EC_SS;
+    int base = (int)((l->top - b0) * EC_SS + hy1 * sy + 0.5f), prev = 0, xmin = SW, xmax = 0;
+    for (const char *s = text; *s;) {
+        int c = utf8_next(&s), adv, lsb, x0, y0, x1, y1;
+        if (prev) px += sx * stbtt_GetCodepointKernAdvance(&ec_font, prev, c);
+        stbtt_GetCodepointHMetrics(&ec_font, c, &adv, &lsb);
+        float fx = px - (float)sub_floor(px);
+        stbtt_GetCodepointBitmapBoxSubpixel(&ec_font, c, sx, sy, fx, 0, &x0, &y0, &x1, &y1);
+        int gw = x1 - x0, gh = y1 - y0;
+        if (gw > 0 && gh > 0) {
+            unsigned char *g = malloc((size_t)gw * gh);
+            if (g) {
+                stbtt_MakeCodepointBitmapSubpixel(&ec_font, g, gw, gh, gw, sx, sy, fx, 0, c);
+                int ox = (int)sub_floor(px) + x0, oy = base + y0;
+                if (ox < xmin) xmin = ox;
+                if (ox + gw > xmax) xmax = ox + gw;
+                for (int yy = 0; yy < gh; yy++)
+                    for (int xx = 0; xx < gw; xx++) {
+                        int X = ox + xx, Y = oy + yy;
+                        if (X < 0 || Y < 0 || X >= SW || Y >= SH) continue;
+                        int v = big[Y * SW + X] + g[yy * gw + xx];
+                        big[Y * SW + X] = v > 255 ? 255 : (unsigned char)v;
+                    }
+                free(g);
+            }
+        }
+        px += sx * adv;
+        prev = c;
+    }
+    /* bolder: the largest coverage within a disc of radius bold (as a stroke of that width round the letters) */
+    float r = l->bold * EC_SS;
+    int R = (int)r;
+    xmin -= R + 1;
+    xmax += R + 1;
+    if (xmin < 0) xmin = 0;
+    if (xmax > SW) xmax = SW;
+    for (int y = 0; y < SH; y++)
+        for (int xx = xmin; xx < xmax; xx++) {
+            int best = 0;
+            for (int dy = -R; dy <= R && best < 255; dy++) {
+                int Y = y + dy;
+                if (Y < 0 || Y >= SH) continue;
+                for (int dx = -R; dx <= R; dx++) {
+                    int X = xx + dx;
+                    if (X < 0 || X >= SW || dx * dx + dy * dy > r * r) continue;
+                    if (big[Y * SW + X] > best) best = big[Y * SW + X];
+                }
+            }
+            dil[y * SW + xx] = (unsigned char)best;
+        }
+    for (int y = b0; y < b1; y++)
+        for (int xx = xmin / EC_SS; xx < W && xx * EC_SS < xmax; xx++) {
+            int sum = 0;
+            for (int j = 0; j < EC_SS; j++)
+                for (int i = 0; i < EC_SS; i++) {
+                    int X = xx * EC_SS + i;
+                    if (X < SW) sum += dil[((y - b0) * EC_SS + j) * SW + X];
+                }
+            int v = cov[y * W + xx] + sum / (EC_SS * EC_SS);
+            cov[y * W + xx] = v > 255 ? 255 : (unsigned char)v;
+        }
+    free(big);
+    free(dil);
+}
+
+/* StUnSetRing: the ending movie ended on its own (skipped: the game's MOVIE_SKIP_REQUEST): the card */
+void port_endcard_hold(int skipped) {
+    int m = endcard_movie;
+    endcard_movie = -1;
+    if (m < 0 || skipped) return;
+    if (ec_ok < 0) ec_ok = stbtt_InitFont(&ec_font, font_comic_neue_bold, stbtt_GetFontOffsetForIndex(font_comic_neue_bold, 0));
+    if (!ec_ok) return;
+    extern void port_gpu_disp(int *, int *, int *, int *, int *);
+    extern int LoadImage(void *, unsigned int *);
+    extern void port_vblank(void);
+    extern int port_hz;
+    int dx, dy, W, H, rgb24;
+    port_gpu_disp(&dx, &dy, &W, &H, &rgb24);
+    if (W != 320 || H < 200 || H > 256) return;              /* (the movies' display: 320 x 224 / 256) */
+    const EcLine *role = &END_CARDS[m].role, *name = &END_CARDS[m].name;
+    unsigned char *cov = calloc((size_t)W * H, 1), *tmp = calloc((size_t)W * H, 1);
+    int words = rgb24 ? W * 3 / 2 : W;                       /* (24-bit: 1.5 VRAM columns a pixel) */
+    unsigned short *img = calloc((size_t)words * H, 2);
+    if (!cov || !tmp || !img) {
+        free(cov);
+        free(tmp);
+        free(img);
+        return;
+    }
+    float wr = endcard_width(ENDCARD_ROLE, role), wn = endcard_width(ENDCARD_NAME, name), bw = wr > wn ? wr : wn,
+          x = END_CARDS[m].centre - bw / 2;
+    endcard_line(cov, W, H, ENDCARD_ROLE, role, x + role->bold);
+    endcard_line(cov, W, H, ENDCARD_NAME, name, x + name->bold);
+    /* the disc pictures' softness: a gaussian of sigma 0.45 (taps 0.072, 0.856, 0.072), across then down */
+    for (int pass = 0; pass < 2; pass++) {
+        for (int y = 0; y < H; y++)
+            for (int xx = 0; xx < W; xx++) {
+                int a = pass ? (y > 0 ? cov[(y - 1) * W + xx] : 0) : (xx > 0 ? cov[y * W + xx - 1] : 0),
+                    b = cov[y * W + xx],
+                    c = pass ? (y + 1 < H ? cov[(y + 1) * W + xx] : 0) : (xx + 1 < W ? cov[y * W + xx + 1] : 0);
+                tmp[y * W + xx] = (unsigned char)((72 * a + 856 * b + 72 * c + 500) / 1000);
+            }
+        memcpy(cov, tmp, (size_t)W * H);
+    }
+    /* a quarter second of black, 0.6 s fading in, 3.6 s shown, 0.6 s fading out, a quarter second of black */
+    const int black = port_hz / 4, fade = port_hz * 6 / 10, hold = port_hz * 36 / 10;
+    const int total = black + fade + hold + fade + black;
+    int last = -1;
+    for (int t = 0; t < total; t++) {
+        int k = t - black;
+        int lv = k < 0 ? 0 : k < fade ? k * 256 / fade : k < fade + hold ? 256
+               : k < 2 * fade + hold ? (2 * fade + hold - k) * 256 / fade : 0;   /* 0..256 */
+        if (lv != last) {
+            last = lv;
+            memset(img, 0, (size_t)words * H * 2);
+            for (int y = 0; y < H; y++)
+                for (int xx = 0; xx < W; xx++) {
+                    int v = cov[y * W + xx] * lv >> 8;
+                    if (!v) continue;
+                    if (rgb24) {
+                        unsigned char *b = (unsigned char *)img + (size_t)y * words * 2 + xx * 3;
+                        b[0] = b[1] = b[2] = (unsigned char)v;
+                    } else {
+                        int g = v >> 3;
+                        img[(size_t)y * words + xx] = (unsigned short)(g | g << 5 | g << 10);
+                    }
+                }
+            struct { short x, y, w, h; } r = {(short)dx, (short)dy, (short)words, (short)H};
+            LoadImage(&r, (unsigned int *)img);
+        }
+        port_vblank();
+    }
+    free(cov);
+    free(tmp);
+    free(img);
+    if (port_verbose) port_printf("[port] end credits card shown (%d vblanks)\n", total);
+}

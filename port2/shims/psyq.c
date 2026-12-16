@@ -2465,7 +2465,15 @@ void StClearRing(void) {
     st_chunk_expect = 0;
     st_last.addr = 0;
 }
-void StUnSetRing(void) { st_stop(); }
+void StUnSetRing(void) {
+    /* the ending movie: the port's own card after its last (runtime/movie_subs.c); a movie the player skipped has
+       MOVIE_SKIP_REQUEST set (moviePlayerTask) */
+    extern unsigned char MOVIE_SKIP_REQUEST;
+    extern void port_endcard_hold(int);
+    int skipped = MOVIE_SKIP_REQUEST == 1;
+    st_stop();
+    port_endcard_hold(skipped);
+}
 void StSetStream(int mode, u32 start, u32 end, void *f1, void *f2) {
     (void)mode;
     st_mask = 1;

@@ -4,6 +4,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The port's own card after the ending movie's credits (the user asked to be in the credits, 2026-12-16).**  After
+  "Developed by: WHOOPEE CAMP Co., Ltd." the port shows one more card, "Decompilation & PC / Android port" /
+  "Alberto F. Senovilla", in the same layout and lettering size as that card (Comic Neue Bold, measured per disc),
+  5.3 s with fades, then the game goes on; not shown when the movie is skipped; no movie file touched (docs/PORT.md
+  "End credits card").  Also fixed in `port2/wasm/apply_aliases.py`: symbol renames no longer rewrite bytes inside
+  string constants (the embedded font's "@h" became "@SfxPlay2" and the arm64 build failed).  Checked headless with
+  `--movie 1200:20`: PAL and USA, i386 and the arm64 code on the PC (same frames), 16:9, GL at 4x.  Not run: a
+  device, the ending reached by playing (only through `--movie`), the FR/DE/IT/NL and Rev 0 discs.
 - **Points star centred on the number (2026-12-15, the user: "the number is not centred").**  The yellow star behind
   the points (500 for an apple, ...) is a 40-texel texture whose art covers texels 0..34 only, so in the original game
   the number sits ~2 px right of the star (6 px of star on the left, 2 on the right for 500).  `port/fixes.txt`

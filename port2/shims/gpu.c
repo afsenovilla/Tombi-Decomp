@@ -2143,6 +2143,15 @@ static int ws_frame(const RECT *d, int W, int rgb24) {
             return 1;
     return 0;
 }
+/* the displayed area (DISPENV.disp) and its colour depth (1: 24-bit), for runtime/movie_subs.c's end credits card */
+void port_gpu_disp(int *x, int *y, int *w, int *h, int *rgb24) {
+    RECT *d = (RECT *)cur_dispenv;
+    *x = d->x & 1023;
+    *y = d->y & 511;
+    *w = d->w > 0 ? d->w : 320;
+    *h = d->h > 0 ? d->h : 240;
+    *rgb24 = cur_dispenv[0x11];
+}
 /* converts the displayed area (DISPENV.disp, 15-bit or 24-bit mode) to RGB8; returns its size */
 int port_gpu_frame(u8 *rgb, int *w, int *h) {
     RECT *d = (RECT *)cur_dispenv;

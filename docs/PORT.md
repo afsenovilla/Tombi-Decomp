@@ -2055,6 +2055,26 @@ uses. `--subtitles` draws them separately, over the picture, in the same font (L
 - Options: PC launcher quick option "Subtitles in movies" (off by default), Android Options toggle (off), Steam
   patcher "Subtitles in the movies" (ini `subtitles=`, on by default, as Limited Run always shows them).
 
+### End credits card (`runtime/movie_subs.c` `port_endcard_*`, port only, always on)
+
+The ending movie (`END_EU.STR` on the PAL discs, `END_US.STR` on the USA disc) scrolls the staff along the bottom
+and closes on a still card, "Developed by: WHOOPEE CAMP Co., Ltd." on black, then fades out.  The port adds one more
+card after it, the port's own credit ("Decompilation & PC / Android port" / "Alberto F. Senovilla"), drawn as that
+last card is: the role small, the name below in bold, white on black, at the movie's 320-wide resolution and blurred
+as the MDEC pictures are, in Comic Neue Bold (`third_party/fonts/comic_neue_bold.inc`, SIL OFL 1.1, close to the
+credits' own lettering).  Sizes and places are measured on each disc's last card (`END_CARDS`: PAL caps 9 / 9.8 px,
+USA smaller, 7.6 / 9 px), so the new card's lines sit where the old card's were.
+
+- No movie file is changed and nothing is drawn over the movie: `StUnSetRing` (`shims/psyq.c`, called by
+  `moviePlayerTask` when a movie ends) calls `port_endcard_hold`, which, only for the ending movie and only when it
+  was not skipped (`MOVIE_SKIP_REQUEST`), writes the card into the displayed frame with `LoadImage` (so every renderer,
+  the widescreen copy and the arm64 build get it) and runs the vblanks of 0.25 s black, 0.6 s fade in, 3.6 s shown,
+  0.6 s fade out, 0.25 s black (5.3 s) before the game goes on.
+- The Japanese disc's ending (`ENDING.STR`, Japanese credits) gets no card.  Limited Run's own videos (`--lrg-videos`)
+  leave the ending on the disc's picture, so the card follows it there too.
+- Test: `--movie 1200:20` plays the ending from the title (PAL and USA id 20); the card is at vblanks ~4360..4624 (PAL)
+  and ~4961..5279 (USA).
+
 ### Limited Run's HD movies: `--lrg-videos DIR` (`runtime/lrg_video.c`, port only, opt-in)
 
 Tomba! Special Edition (Steam) ships the movies re-encoded at 1920x1080, 30 fps, Theora in Ogg (`assets/videos`):

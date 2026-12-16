@@ -107,9 +107,15 @@ array made by `tools/embed_font.py`, unmodified, under the Apache License 2.0 (`
 The port draws the movie subtitles with it (`port2/runtime/movie_subs.c`); it is the font of Limited Run's Tomba!
 Special Edition subtitles.
 
+## Comic Neue — https://github.com/crozynski/comicneue
+`port2/third_party/fonts/comic_neue_bold.inc`: the font file ComicNeue-Bold.ttf 2.003 (Copyright 2014 The Comic Neue
+Project Authors) from Google Fonts (https://github.com/google/fonts, `ofl/comicneue`), as a C array made by
+`tools/embed_font.py`, unmodified, under the SIL Open Font License 1.1 (`port2/third_party/fonts/OFL_ComicNeue.txt`).
+The port draws its own end credits card with it (`port2/runtime/movie_subs.c`).
+
 ## stb_truetype — https://github.com/nothings/stb
 `port2/third_party/stb/stb_truetype.h` v1.28 (Sean Barrett), public domain / MIT (the licence is at the end of the file),
-unmodified: rasterises the subtitle font.
+unmodified: rasterises the subtitle and end credits fonts.
 
 ## libtheora and libogg — https://github.com/xiph/theora, https://github.com/xiph/ogg
 `port2/third_party/theora` (the decoder's and encoder's sources and headers of libtheora, git 28fd5ec, Copyright (C) 2002-2009

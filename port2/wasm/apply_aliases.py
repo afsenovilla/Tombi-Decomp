@@ -55,8 +55,10 @@ for t, i in need.items():
     out.append(re.sub(r'@"?[^"(\s]+"?(?=\()', "@" + t, lines[i], count=1) if lines[i].startswith("declare") else
                re.sub(r'^@"?[^"\s=]+"?', "@" + t, lines[i]))
 out += aliases
-pat = re.compile(r'@([A-Za-z_][\w$]*)(?![\w.$])')
-res = pat.sub(lambda m: "@" + rename[m.group(1)] if m.group(1) in rename else m.group(0), "\n".join(out))
+# (never inside a string constant, c"...": an embedded font's bytes "@h" became "@SfxPlay2")
+pat = re.compile(r'(?<= )(c"[^"]*")|@([A-Za-z_][\w$]*)(?![\w.$])')
+res = pat.sub(lambda m: m.group(0) if m.group(1) or m.group(2) not in rename else "@" + rename[m.group(2)],
+              "\n".join(out))
 # The i386 build (gcc) re-extends a short / char argument or return value where it is used; clang's wasm32 code trusts
 # the other side's extension (`signext` / `zeroext`), and the game passes ints where the callee declares a short
 # (K&R prototypes, aliases with other prototypes: drawNowLoading's pulse index got the unextended word, the frame-1632
@@ -69,6 +71,8 @@ res = pat.sub(lambda m: "@" + rename[m.group(1)] if m.group(1) in rename else m.
 # camera turned (Tombi grabbing the bending branch).  Callers still re-extend (the call sites lose the attribute).
 lines = res.split("\n")
 n_ext = 0
+str_pat = re.compile(r'(?<= )c"[^"]*"')
+attr_pat = re.compile(r'(?<= )(c"[^"]*")|\b(?:signext|zeroext|noundef) ')   # (string constants kept as they are)
 for i, l in enumerate(lines):
     if l.startswith("define "):
         at = l.find("@")
@@ -77,7 +81,7 @@ for i, l in enumerate(lines):
         head, k2 = re.subn(r"\bnoundef ", "", head)
         lines[i] = head + tail; n_ext += k + k2
     else:
-        lines[i], k = re.subn(r"\b(?:signext|zeroext|noundef) ", "", l); n_ext += k
+        lines[i], k = attr_pat.subn(lambda m: m.group(1) or "", l); n_ext += k - len(str_pat.findall(l))
 res = "\n".join(lines)
 n_ret = len(re.findall(r"(?m)^define [^@\n]*\b(?:signext|zeroext) ", res))
 # A function matched as void whose value a caller uses (the console's $v0 still held its last callee's result; the i386
