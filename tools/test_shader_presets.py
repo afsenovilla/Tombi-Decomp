@@ -67,7 +67,7 @@ class Test(unittest.TestCase):
         root = make_pack(self.app)
         self.assertEqual(S.port_preset(self.app, "off"), (None, []))
         self.assertEqual(S.port_preset(self.app, "crt/crt-1tap.glslp", {"SCANLINE_WEIGHT": 4}),
-                         (os.path.join(root, "crt/crt-1tap.glslp"), ["--shader-param", "SCANLINE_WEIGHT=4"]))
+                         (os.path.join(root, "crt", "crt-1tap.glslp"), ["--shader-param", "SCANLINE_WEIGHT=4"]))
         preset, args = S.port_preset(self.app, "cur:glow_crt", {"MASK_DARK": 0.1})
         self.assertEqual(preset, os.path.join(self.app, "shaders", "joined", "glow_crt.glslp"))
         self.assertIn("--shader-param", args)
