@@ -18,6 +18,7 @@
  * dependency on Linux; opengl32 on Windows).  The differences from the software rasteriser are listed in
  * docs/PORT.md ("what is approximated"). */
 #include <string.h>
+#include <stdlib.h>
 #include <stdio.h>
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -189,11 +190,11 @@ static int gl_load(void) {
    a_tex: CLUT x/y, texture page x + depth * 1024, texture page y */
 static const char vs_src[] =
     "uniform float u_hw;\n"
-    "attribute vec2 a_pos; attribute vec4 a_col; attribute vec2 a_uv; attribute vec4 a_tex;\n"
-    "varying vec4 v_col; varying vec2 v_uv; varying vec4 v_tex;\n"
+    "attribute vec2 a_pos; attribute vec4 a_col; attribute vec2 a_uv; attribute vec4 a_tex; attribute vec4 a_lim;\n"
+    "varying vec4 v_col; varying vec2 v_uv; varying vec4 v_tex; varying vec4 v_lim;\n"
     "void main() {\n"
     "  gl_Position = vec4(a_pos.x / u_hw - 1.0, a_pos.y / 256.0 - 1.0, 0.0, 1.0);\n"
-    "  v_col = a_col; v_uv = a_uv; v_tex = a_tex;\n"
+    "  v_col = a_col; v_uv = a_uv; v_tex = a_tex; v_lim = a_lim;\n"
     "}\n";
 /* u_tex: 0 flat/gouraud, 1 textured + modulated, 2 textured raw; u_pass: 0 all texels, 1 only the opaque ones
    (bit 15 clear), 2 only the semi-transparent ones; u_tw: texture window mask x, offset x, mask y, offset y in
@@ -203,8 +204,8 @@ static const char fs_src[] =
     /* --texture-pack: the replacement, its texel box in the page */
     "uniform sampler2D u_rep; uniform int u_reps; uniform vec4 u_repr;\n"
     "uniform sampler2D u_vram; uniform int u_tex; uniform int u_pass; uniform vec4 u_tw; uniform float u_setmask; "
-    "uniform float u_half;\n"
-    "varying vec4 v_col; varying vec2 v_uv; varying vec4 v_tex;\n"
+    "uniform float u_half; uniform int u_filt;\n"
+    "varying vec4 v_col; varying vec2 v_uv; varying vec4 v_tex; varying vec4 v_lim;\n"
     "float vword(float x, float y) {\n"
     "  vec4 t = texture2D(u_vram, vec2((x + u_half) / 1024.0, (y + u_half) / 512.0));\n"
     "  return floor(t.r * 31.0 + 0.5) + floor(t.g * 31.0 + 0.5) * 32.0 + floor(t.b * 31.0 + 0.5) * 1024.0 + "
@@ -219,6 +220,22 @@ static const char fs_src[] =
         "r += (1.0 - mb) * ub * b; b *= 2.0; }\n"
     "  return r + off;\n"
     "}\n"
+    /* the 15-bit word of texel (u, v) (window applied) of the page / CLUT in tp */
+    "float texw(float u, float v, vec4 tp) {\n"
+    "  float depth = floor(tp.z / 1024.0), tx = tp.z - depth * 1024.0, ty = tp.w, w;\n"
+    "  if (depth < 0.5) {\n"
+    "    w = vword(mod(tx + floor(u / 4.0), 1024.0), mod(ty + v, 512.0));\n"
+    "    float sh = mod(u, 4.0), dv = sh < 0.5 ? 1.0 : sh < 1.5 ? 16.0 : sh < 2.5 ? 256.0 : 4096.0;\n"
+    "    float idx = mod(floor(w / dv), 16.0);\n"
+    "    w = tp.y > 511.5 ? pclut(tp.x + idx) : vword(mod(tp.x + idx, 1024.0), tp.y);\n"
+    "  } else if (depth < 1.5) {\n"
+    "    w = vword(mod(tx + floor(u / 2.0), 1024.0), mod(ty + v, 512.0));\n"
+    "    float idx = mod(floor(w / (mod(u, 2.0) < 0.5 ? 1.0 : 256.0)), 256.0);\n"
+    "    w = tp.y > 511.5 ? pclut(tp.x + mod(idx, 16.0)) : vword(mod(tp.x + idx, 1024.0), tp.y);\n"
+    "  } else w = vword(mod(tx + u, 1024.0), mod(ty + v, 512.0));\n"
+    "  return w;\n"
+    "}\n"
+    "vec3 rgb5(float w) { return vec3(mod(w, 32.0), mod(floor(w / 32.0), 32.0), mod(floor(w / 1024.0), 32.0)); }\n"
     "void main() {\n"
     "  vec3 c = floor(v_col.rgb * 255.0 + 0.5);\n"
     "  float a = u_setmask; vec3 o;\n"
@@ -242,22 +259,38 @@ static const char fs_src[] =
     "        return;\n"
     "      }\n"
     "    }\n"
-    "    float depth = floor(tp.z / 1024.0), tx = tp.z - depth * 1024.0, ty = tp.w, w;\n"
-    "    if (depth < 0.5) {\n"
-    "      w = vword(mod(tx + floor(u / 4.0), 1024.0), mod(ty + v, 512.0));\n"
-    "      float sh = mod(u, 4.0), dv = sh < 0.5 ? 1.0 : sh < 1.5 ? 16.0 : sh < 2.5 ? 256.0 : 4096.0;\n"
-    "      float idx = mod(floor(w / dv), 16.0);\n"
-    "      w = tp.y > 511.5 ? pclut(tp.x + idx) : vword(mod(tp.x + idx, 1024.0), tp.y);\n"
-    "    } else if (depth < 1.5) {\n"
-    "      w = vword(mod(tx + floor(u / 2.0), 1024.0), mod(ty + v, 512.0));\n"
-    "      float idx = mod(floor(w / (mod(u, 2.0) < 0.5 ? 1.0 : 256.0)), 256.0);\n"
-    "      w = tp.y > 511.5 ? pclut(tp.x + mod(idx, 16.0)) : vword(mod(tp.x + idx, 1024.0), tp.y);\n"
-    "    } else w = vword(mod(tx + u, 1024.0), mod(ty + v, 512.0));\n"
+    "    if (u_filt > 0 && v_lim.x < 1023.5) {\n"
+    /* --texture-filter: bilinear over the four nearest texels, each decoded as the PS1 does; the taps stay inside the
+       primitive's own texels (v_lim: u min, v min, u max, v max), transparent ones (0x0000) carry no weight, the
+       result is drawn where they cover at least half of it; bit 15 (the semi-transparency class) is the heaviest
+       tap's */
+    "      vec2 p = v_uv - 0.5 + 0.015625, f = fract(p), i0 = floor(p);\n"
+    "      vec2 q0 = clamp(i0, v_lim.xy, v_lim.zw), q1 = clamp(i0 + 1.0, v_lim.xy, v_lim.zw);\n"
+    "      float ua = twin(mod(q0.x, 256.0), u_tw.x, u_tw.y), ub = twin(mod(q1.x, 256.0), u_tw.x, u_tw.y), "
+        "va = twin(mod(q0.y, 256.0), u_tw.z, u_tw.w), vb = twin(mod(q1.y, 256.0), u_tw.z, u_tw.w);\n"
+    "      float w0 = texw(ua, va, tp), w1 = texw(ub, va, tp), w2 = texw(ua, vb, tp), w3 = texw(ub, vb, tp);\n"
+    "      vec4 k = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);\n"
+    "      vec4 op = vec4(w0 > 0.5 ? 1.0 : 0.0, w1 > 0.5 ? 1.0 : 0.0, w2 > 0.5 ? 1.0 : 0.0, w3 > 0.5 ? 1.0 : 0.0);\n"
+    "      vec4 kw = k * op; float cov = kw.x + kw.y + kw.z + kw.w;\n"
+    "      if (cov < 0.5) discard;\n"
+    "      float wm = w0, km = kw.x;\n"
+    "      if (kw.y > km) { wm = w1; km = kw.y; }\n"
+    "      if (kw.z > km) { wm = w2; km = kw.z; }\n"
+    "      if (kw.w > km) wm = w3;\n"
+    "      float ta = floor(wm / 32768.0);\n"
+    "      if (u_pass == 1 && ta > 0.5) discard;\n"
+    "      if (u_pass == 2 && ta < 0.5) discard;\n"
+    "      o = (kw.x * rgb5(w0) + kw.y * rgb5(w1) + kw.z * rgb5(w2) + kw.w * rgb5(w3)) / cov;\n"
+    "      if (u_tex == 1) o = min(o * c / 128.0, 31.0);\n"
+    "      gl_FragColor = vec4(o / 31.0, max(a, ta));\n"
+    "      return;\n"
+    "    }\n"
+    "    float w = texw(u, v, tp);\n"
     "    if (w < 0.5) discard;\n"
     "    float ta = floor(w / 32768.0);\n"
     "    if (u_pass == 1 && ta > 0.5) discard;\n"
     "    if (u_pass == 2 && ta < 0.5) discard;\n"
-    "    o = vec3(mod(w, 32.0), mod(floor(w / 32.0), 32.0), mod(floor(w / 1024.0), 32.0));\n"
+    "    o = rgb5(w);\n"
     "    if (u_tex == 1) o = min(floor(o * c / 128.0), 31.0);\n"
     "    a = max(a, ta);\n"
     "  }\n"
@@ -274,6 +307,103 @@ static const char bfs_src[] =
 static const char ofs_src[] =   /* the --show-fps counter: RGBA, blended */
     "uniform sampler2D u_vram; varying vec2 v_uv;\n"
     "void main() { gl_FragColor = texture2D(u_vram, v_uv); }\n";
+
+/* ---- the graphics options' passes (docs/PORT.md "Graphics options"); none of them runs while all are off */
+/* --aa fxaa: the frame at the internal resolution into the post target, edges smoothed along their direction (the
+   FXAA idea: four diagonal lumas give the edge's direction, two or four taps along it are averaged, the wider average
+   is kept only when it stays inside the local luma range).  u_img: the source (linear), u_rect: its rectangle (texture
+   coordinates), u_px: one source texel; the taps stay inside the rectangle (the next frame buffer is beside it) */
+static const char fxfs_src[] =
+    "uniform sampler2D u_img; uniform vec4 u_rect; uniform vec4 u_px; uniform float u_res; varying vec2 v_uv;\n"
+    "vec3 tp(vec2 q) { return texture2D(u_img, clamp(q, u_rect.xy + 0.5 * u_px.xy, u_rect.zw - 0.5 * u_px.xy)).rgb; }\n"
+    "float lu(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }\n"
+    "void main() {\n"
+    "  vec2 q = mix(u_rect.xy, u_rect.zw, v_uv), d = u_px.xy;\n"
+    "  vec3 m = tp(q);\n"
+    /* a whole PS1 pixel of one colour (its N x N block at N x internal resolution) is pixel art or a texture's texel,
+       not a polygon edge: left alone (FXAA rounded the corners of the sprites' pixels: Tombi's pupils became crosses) */
+    "  vec2 bp = floor(q * u_px.zw / u_res) * u_res, b0 = (bp + 0.5) * u_px.xy, b1 = (bp + u_res - 0.5) * u_px.xy;\n"
+    "  vec3 c00 = tp(b0), c11 = tp(b1), c01 = tp(vec2(b0.x, b1.y)), c10 = tp(vec2(b1.x, b0.y));\n"
+    "  vec3 dv = abs(c00 - c11) + abs(c01 - c10) + abs(c00 - c01) + abs(c00 - m);\n"
+    "  if (max(dv.r, max(dv.g, dv.b)) < 0.004) { gl_FragColor = vec4(m, 1.0); return; }\n"
+    "  float nw = lu(tp(q + vec2(-d.x, -d.y))), ne = lu(tp(q + vec2(d.x, -d.y))), "
+        "sw = lu(tp(q + vec2(-d.x, d.y))), se = lu(tp(q + vec2(d.x, d.y))), lm = lu(m);\n"
+    "  float lmin = min(lm, min(min(nw, ne), min(sw, se))), lmax = max(lm, max(max(nw, ne), max(sw, se)));\n"
+    "  if (lmax - lmin < max(0.0312, lmax * 0.125)) { gl_FragColor = vec4(m, 1.0); return; }\n"
+    "  vec2 dir = vec2(-((nw + ne) - (sw + se)), (nw + sw) - (ne + se));\n"
+    "  float red = max((nw + ne + sw + se) * 0.03125, 0.0078125);\n"
+    "  dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + red), -8.0, 8.0) * d;\n"
+    "  vec3 a = 0.5 * (tp(q - dir / 6.0) + tp(q + dir / 6.0));\n"
+    "  vec3 b = 0.5 * a + 0.25 * (tp(q - dir * 0.5) + tp(q + dir * 0.5));\n"
+    "  float lb = lu(b);\n"
+    "  gl_FragColor = vec4(lb < lmin || lb > lmax ? a : b, 1.0);\n"
+    "}\n";
+/* the final pass onto the window.  u_mode: 1 = downsample (--aa ssaa: a 4 x 4 box over each window pixel's footprint),
+   2..4 = --crt 1..3.  u_rect: the picture's rectangle in the source (texture coordinates), u_px: one source texel
+   (x, y) and the source's size in texels; u_out: the picture's size on the window, its scan lines (the PS1's display
+   height), the window pixels per mask triad.  CRT: every scan line is a beam whose height grows with its brightness
+   (gaussian, in linear light), drawn from the line's own colour and its neighbour's; across the line the picture is
+   read with a sharpened linear filter; then the phosphor mask (aperture grille: R G B columns; slot mask: the columns
+   staggered every other row), a glow from a wider read, a brightness lift for what the dark gaps take, and for the
+   TV style a slight curvature and a vignette. */
+static const char pfs_src[] =
+    "uniform sampler2D u_img; uniform int u_mode; uniform vec4 u_rect; uniform vec4 u_px; uniform vec4 u_out;\n"
+    "varying vec2 v_uv;\n"
+    "vec3 rd(vec2 p) { return texture2D(u_img, clamp(mix(u_rect.xy, u_rect.zw, p), u_rect.xy + 0.5 * u_px.xy, "
+        "u_rect.zw - 0.5 * u_px.xy)).rgb; }\n"
+    /* one scan line's colour at picture x p.x, sharpened across: the texel position's fraction pushed towards 0 / 1 */
+    "vec3 line(float x, float l, float sharp) {\n"
+    "  float sw = (u_rect.z - u_rect.x) * u_px.z, t = x * sw - 0.5, f = fract(t);\n"
+    "  f = clamp((f - 0.5) * sharp + 0.5, 0.0, 1.0);\n"
+    "  float x2 = (floor(t) + f + 0.5) / sw;\n"
+    /* down the line: its height in the source averaged (4 reads; one source row at 1x, the N rows of a line at N x) */
+    "  vec3 c = vec3(0.0);\n"
+    "  for (int k = 0; k < 4; k++) { vec3 r = rd(vec2(x2, (l + (float(k) + 0.5) * 0.25) / u_out.z)); c += r * r; }\n"
+    "  return c * 0.25;\n"   /* (gamma 2 into linear light) */
+    "}\n"
+    "float beam(float d, float lum, float wmin, float wmax) {\n"
+    "  float w = mix(wmin, wmax, sqrt(lum));\n"
+    "  return exp(-d * d / (2.0 * w * w));\n"
+    "}\n"
+    "void main() {\n"
+    "  vec2 p = v_uv;\n"
+    "  if (u_mode == 0) { gl_FragColor = vec4(rd(p), 1.0); return; }\n"
+    "  if (u_mode == 1) {\n"
+    "    vec2 fp = (u_rect.zw - u_rect.xy) / u_out.xy; vec3 s = vec3(0.0);\n"
+    "    vec2 q = mix(u_rect.xy, u_rect.zw, p);\n"
+    "    for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++)\n"
+    "      s += texture2D(u_img, q + (vec2(float(i), float(j)) + 0.5 - 2.0) * 0.25 * fp).rgb;\n"
+    "    gl_FragColor = vec4(s / 16.0, 1.0); return;\n"
+    "  }\n"
+    "  float sharp = 2.5, wmin = 0.16, wmax = 0.32, mask = 0.0, glow = 0.06, lift = 1.35, slot = 0.0;\n"
+    "  if (u_mode == 3) { sharp = 3.0; wmin = 0.14; wmax = 0.30; mask = 0.28; glow = 0.08; lift = 1.6; }\n"
+    "  if (u_mode == 4) { sharp = 1.6; wmin = 0.20; wmax = 0.36; mask = 0.22; glow = 0.12; lift = 1.45; slot = 1.0; }\n"
+    "  if (u_mode == 4) {\n"   /* curvature: a slight barrel */
+    "    vec2 c = p * 2.0 - 1.0; c *= 1.0 + vec2(0.035, 0.05) * (c.yx * c.yx); p = c * 0.5 + 0.5;\n"
+    "    if (p.x < 0.0 || p.y < 0.0 || p.x > 1.0 || p.y > 1.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }\n"
+    "  }\n"
+    "  float y = p.y * u_out.z - 0.5, l0 = floor(y), dy = y - l0;\n"
+    "  vec3 a = line(p.x, max(l0, 0.0), sharp), b = line(p.x, min(l0 + 1.0, u_out.z - 1.0), sharp);\n"
+    "  vec3 lw = vec3(0.299, 0.587, 0.114);\n"
+    "  vec3 o = a * beam(dy, dot(a, lw), wmin, wmax) + b * beam(1.0 - dy, dot(b, lw), wmin, wmax);\n"
+    "  o *= lift;\n"
+    "  if (glow > 0.0) {\n"
+    "    vec2 g = vec2(0.75, 1.0) / u_out.z;\n"
+    "    vec3 gc = rd(p + vec2(g.x, 0.0)) + rd(p - vec2(g.x, 0.0)) + rd(p + vec2(0.0, g.y)) + rd(p - vec2(0.0, g.y));\n"
+    "    o += glow * gc * gc / 4.0;\n"
+    "  }\n"
+    "  if (mask > 0.0) {\n"
+    "    float px = floor(gl_FragCoord.x / u_out.w), py = floor(gl_FragCoord.y / u_out.w);\n"
+    "    float k = mod(px, 3.0);\n"
+    "    vec3 m = vec3(1.0 - mask);\n"
+    "    if (k < 1.0) m.r = 1.0; else if (k < 2.0) m.g = 1.0; else m.b = 1.0;\n"
+    /* slot mask: a dark row every 4, half a cell lower on every other triad */
+    "    if (slot > 0.0 && mod(py + 2.0 * mod(floor(px / 3.0), 2.0), 4.0) < 1.0) m *= 1.0 - mask;\n"
+    "    o *= m;\n"
+    "  }\n"
+    "  if (u_mode == 4) { vec2 v = p * (1.0 - p); o *= pow(16.0 * v.x * v.y, 0.12); }\n"
+    "  gl_FragColor = vec4(sqrt(clamp(o, 0.0, 1.0)), 1.0);\n"
+    "}\n";
 
 static GLuint compile(GLenum kind, const char *src, const char *what) {
     const char *parts[2];
@@ -311,6 +441,7 @@ static GLuint link(const char *vs, const char *fs, const char *what) {
     p_glBindAttribLocation(p, 1, "a_col");
     p_glBindAttribLocation(p, 2, "a_uv");
     p_glBindAttribLocation(p, 3, "a_tex");
+    p_glBindAttribLocation(p, 4, "a_lim");
     p_glLinkProgram(p);
     GLint ok = 0;
     p_glGetProgramiv(p, GL_LINK_STATUS, &ok);
@@ -326,7 +457,8 @@ static GLuint link(const char *vs, const char *fs, const char *what) {
 }
 
 /* ------------------------------------------------------------------ the command list */
-typedef struct { float x, y; u8 r, g, b, a; float u, v; u16 cx, cy, tx, ty; } GVtx;     /* 28 bytes */
+/* lu0 .. lv1: --texture-filter, the primitive's texel box (u min, v min, u max, v max; lu0 >= 1024: not filtered) */
+typedef struct { float x, y; u8 r, g, b, a; float u, v; u16 cx, cy, tx, ty; u16 lu0, lv0, lu1, lv1; } GVtx; /* 36 B */
 /* the state a batch shares (equal keys: one draw call); rep..: --texture-pack (PortTexRep), 0 = none */
 typedef struct {
     int semi, abr, tex, raw, twmx, twmy, twox, twoy, x1, y1, x2, y2, set_mask, check_mask, prim, wide;
@@ -351,6 +483,9 @@ static GLint u_tex, u_pass, u_tw, u_setmask, bu_vram, u_hw, u_reps, u_repr;
    whose centre is the native sample point when N is odd), host uploads are replicated N x N, readbacks take that same
    sub-pixel.  1 = the original path, bit for bit. */
 int port_internal_res = 1;   /* 1..PORT_MAX_INTERNAL_RES (gpu_backend.h) */
+/* --texture-filter (docs/PORT.md "Graphics options"): 0 = nearest (the PS1), 1 = bilinear on everything, 2 = bilinear
+   on the 3D only (the 2D sprites stay sharp: GP0 rectangles and polygons mapped without rotation or shear) */
+int port_tex_filter;
 static int R = 1;
 /* --widescreen: the wide plane (gpu.c "widescreen"), 2048x512 RGBA8 with its own framebuffer; drawn into, never
    sampled */
@@ -498,6 +633,19 @@ static void set_vtx(GVtx *o, float x, float y, int r, int g, int b, float u, flo
         o->ty = (u16)t->ty;
     } else
         o->cx = o->cy = o->tx = o->ty = 0;
+    o->lu0 = 1024;
+    o->lv0 = o->lu1 = o->lv1 = 0;
+}
+/* --texture-filter: the texel box of the n vertices just set (u min .. max, v min .. max); sprite: a GP0 rectangle or
+   a polygon mapped as one (gl_tri), filtered only with --texture-filter bilinear */
+static void set_lim(GVtx *v, int n, int u0, int v0, int u1, int v1, int sprite) {
+    if (!port_tex_filter || (sprite && port_tex_filter != 1)) return;
+    for (int i = 0; i < n; i++) {
+        v[i].lu0 = (u16)u0;
+        v[i].lv0 = (u16)v0;
+        v[i].lu1 = (u16)u1;
+        v[i].lv1 = (u16)v1;
+    }
 }
 /* PS1 sample points are the integer pixel positions; GL samples pixel centres, so polygons move by +0.5 and by
    -1/64 (both axes) so that a centre exactly on an edge follows the PS1's top-left rule whatever the driver's own
@@ -533,6 +681,24 @@ static void gl_tri(const GpuVtx *a, const GpuVtx *b, const GpuVtx *c, int shade,
             (float)b->v, tex);
     set_vtx(v + 2, c->x + POLY_SHIFT + subpx[2][0], c->y + POLY_SHIFT + subpx[2][1], c->r, c->g, c->b, (float)c->u,
             (float)c->v, tex);
+    if (tex) {
+        int u0 = a->u < b->u ? a->u : b->u, u1 = a->u > b->u ? a->u : b->u,
+            v0 = a->v < b->v ? a->v : b->v, v1 = a->v > b->v ? a->v : b->v;
+        if (c->u < u0) u0 = c->u;
+        if (c->u > u1) u1 = c->u;
+        if (c->v < v0) v0 = c->v;
+        if (c->v > v1) v1 = c->v;
+        /* a 2D sprite drawn as a polygon (Tombi himself, the NPCs, the HUD): the texture is mapped without rotation or
+           shear (u follows x only, v follows y only); --texture-filter 3d leaves it sharp like a GP0 rectangle */
+        int sprite = 0;
+        float d = (float)(b->x - a->x) * (c->y - a->y) - (float)(c->x - a->x) * (b->y - a->y);
+        if (d != 0) {
+            float dudy = ((float)(c->u - a->u) * (b->x - a->x) - (float)(b->u - a->u) * (c->x - a->x)) / d,
+                  dvdx = ((float)(b->v - a->v) * (c->y - a->y) - (float)(c->v - a->v) * (b->y - a->y)) / d;
+            sprite = dudy > -0.02f && dudy < 0.02f && dvdx > -0.02f && dvdx < 0.02f;
+        }
+        set_lim(v, 3, u0, v0, u1, v1, sprite);
+    }
 }
 static void gl_rect(int x, int y, int w, int h, u32 col, const GpuTex *tex, int u0, int v0, int semi, int raw) {
     Key k;
@@ -566,6 +732,7 @@ static void gl_rect(int x, int y, int w, int h, u32 col, const GpuTex *tex, int 
     set_vtx(v + 3, xb, ya, r, g, b, ub, va, tex);
     set_vtx(v + 4, xb, yb, r, g, b, ub, vb, tex);
     set_vtx(v + 5, xa, yb, r, g, b, ua, vb, tex);
+    if (tex) set_lim(v, 6, u0, v0, u0 + w - 1, v0 + h - 1, 1);
 }
 static void gl_line(int x0, int y0, u32 c0, int x1, int y1, u32 c1, int shade, int semi) {
     Key k;
@@ -706,6 +873,7 @@ static void submit(void) {
     p_glVertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(GVtx), (const void *)8);
     p_glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(GVtx), (const void *)12);
     p_glVertexAttribPointer(3, 4, GL_UNSIGNED_SHORT, GL_FALSE, sizeof(GVtx), (const void *)20);
+    p_glVertexAttribPointer(4, 4, GL_UNSIGNED_SHORT, GL_FALSE, sizeof(GVtx), (const void *)28);
     for (int i = 0; i < n_ops; i++) {
         const Op *op = &ops[i];
         stat_ops++;
@@ -853,7 +1021,70 @@ static int gl_ws_present(int wx, int wy, int w, int h);
    logical frame is 320 pixels wide whatever the display mode (a 512-wide mode shows at the same size), integer-scaled
    to the largest multiple that fits, centred; smaller windows get the fit */
 static int img_x, img_y, img_w, img_h;   /* the picture's rectangle on the window (last blit), for the overlays */
-static void blit(GLuint tex, float u0, float v0, float u1, float v1, int dh, int W, int H) {
+/* --crt 0..3, --aa 0 = off / 1 = fxaa / 2 = ssaa (docs/PORT.md "Graphics options"); --texture-filter: port_tex_filter */
+int port_crt, port_aa;
+static GLuint fxprog, pprog, pp_tex, pp_fbo;
+static GLint fx_rect, fx_px, pp_mode, pp_rect, pp_px, pp_out;
+static int pp_w, pp_h;
+static void quad_draw(float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1) {
+    float q[24] = { x0, y1, u0, v0,  x1, y1, u1, v0,  x0, y0, u0, v1,   x1, y1, u1, v0,  x1, y0, u1, v1,  x0, y0, u0, v1 };
+    p_glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    p_glBufferData(GL_ARRAY_BUFFER, sizeof q, q, GL_STREAM_DRAW);
+    p_glDisableVertexAttribArray(1);
+    p_glDisableVertexAttribArray(3);
+    p_glDisableVertexAttribArray(4);
+    p_glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 16, (const void *)0);
+    p_glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 16, (const void *)8);
+    p_glDrawArrays(GL_TRIANGLES, 0, 6);
+    p_glEnableVertexAttribArray(1);
+    p_glEnableVertexAttribArray(3);
+    p_glEnableVertexAttribArray(4);
+}
+/* --aa fxaa: the source rectangle (sw x sh texels) through the FXAA pass into pp_tex; 0 = not available */
+static int fxaa_pass(GLuint tex, float u0, float v0, float u1, float v1, int tw, int th, int sw, int sh, int W, int H) {
+    if (!fxprog || sw <= 0 || sh <= 0) return 0;
+    if (!pp_tex || sw > pp_w || sh > pp_h) {
+        int nw = sw > pp_w ? sw : pp_w, nh = sh > pp_h ? sh : pp_h;
+        if (!pp_tex) {
+            p_glGenTextures(1, &pp_tex);
+            p_glGenFramebuffers(1, &pp_fbo);
+        }
+        p_glBindTexture(GL_TEXTURE_2D, pp_tex);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        while (p_glGetError() != GL_NO_ERROR) {}
+        p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, nw, nh, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+        p_glBindFramebuffer(GL_FRAMEBUFFER, pp_fbo);
+        p_glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, pp_tex, 0);
+        if (p_glGetError() != GL_NO_ERROR || p_glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+            port_printf("[gpu] OpenGL: no post-processing target %dx%d: FXAA off\n", nw, nh);
+            fxprog = 0;
+            p_glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            return 0;
+        }
+        pp_w = nw;
+        pp_h = nh;
+    }
+    p_glBindFramebuffer(GL_FRAMEBUFFER, pp_fbo);
+    p_glViewport(0, 0, sw, sh);
+    p_glBindTexture(GL_TEXTURE_2D, tex);
+    p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    p_glUseProgram(fxprog);
+    p_glUniform4f(fx_rect, u0, v0, u1, v1);
+    p_glUniform4f(fx_px, 1.0f / tw, 1.0f / th, (float)tw, (float)th);
+    /* (row 0 of the target = the picture's top, as in VRAM: v_uv.y 0 at y = -1) */
+    quad_draw(-1, 1, 1, -1, 0, 0, 1, 1);
+    p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    p_glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    p_glViewport(0, 0, W, H);
+    return 1;
+}
+/* tw x th: the source texture's size in texels; lines: the PS1 picture's scan lines (--crt) */
+static void blit(GLuint tex, float u0, float v0, float u1, float v1, int dh, int W, int H, int tw, int th, int lines) {
     int fx, fy, fw, fh;
     port_window_fit(W, H, dh, &fx, &fy, &fw, &fh);   /* 4:3 as a PAL TV (or square pixels), centred */
     img_x = fx;
@@ -866,25 +1097,46 @@ static void blit(GLuint tex, float u0, float v0, float u1, float v1, int dh, int
           x1 = ow / W,
           y0 = -oh / H,
           y1 = oh / H;
+    int sw = (int)((u1 - u0) * tw + 0.5f),
+        sh = (int)((v1 - v0) * th + 0.5f);
+    int mode = port_crt >= 1 && port_crt <= 3 ? 1 + port_crt : port_aa == 2 && (sw > fw || sh > fh) ? 1 : 0;
+    if (port_aa == 1 && lines > 0 && fxaa_pass(tex, u0, v0, u1, v1, tw, th, sw, sh, W, H)) {
+        tex = pp_tex;
+        u0 = v0 = 0;
+        u1 = (float)sw / pp_w;
+        v1 = (float)sh / pp_h;
+        tw = pp_w;
+        th = pp_h;
+        if (!mode) mode = -1;   /* (the plain blit, from pp_tex: linear) */
+    }
+    if (mode && pprog) {
+        p_glBindTexture(GL_TEXTURE_2D, tex);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        p_glUseProgram(pprog);
+        p_glUniform1i(pp_mode, mode < 0 ? 0 : mode);
+        p_glUniform4f(pp_rect, u0, v0, u1, v1);
+        p_glUniform4f(pp_px, 1.0f / tw, 1.0f / th, (float)tw, (float)th);
+        {
+            int m = H / 1080 > 1 ? H / 1080 : 1;    /* the mask triad: 3 window pixels, 6 from 2160 lines */
+            p_glUniform4f(pp_out, ow, oh, (float)(lines > 0 ? lines : dh > 300 ? 240 : dh), (float)m);
+        }
+        quad_draw(x0, y0, x1, y1, 0, 0, 1, 1);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        p_glBindTexture(GL_TEXTURE_2D, vram_tex);
+        return;
+    }
     /* a non-integer horizontal scale (4:3) samples between texels: filter the blit linearly, the VRAM texture
        goes back to nearest for the game's own sampling */
     p_glBindTexture(GL_TEXTURE_2D, tex);
     p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, port_window_square ? GL_NEAREST : GL_LINEAR);
     /* N x internal in a smaller window */
     if (R > 1) p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    float q[24] = { x0, y1, u0, v0,  x1, y1, u1, v0,  x0, y0, u0, v1,   x1, y1, u1, v0,  x1, y0, u1, v1,  x0, y0, u0, v1 };
     p_glUseProgram(bprog);
-    p_glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    p_glBufferData(GL_ARRAY_BUFFER, sizeof q, q, GL_STREAM_DRAW);
-    p_glDisableVertexAttribArray(1);
-    p_glDisableVertexAttribArray(3);
-    p_glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 16, (const void *)0);
-    p_glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 16, (const void *)8);
-    p_glDrawArrays(GL_TRIANGLES, 0, 6);
+    quad_draw(x0, y0, x1, y1, u0, v0, u1, v1);
     p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    p_glEnableVertexAttribArray(1);
-    p_glEnableVertexAttribArray(3);
     p_glBindTexture(GL_TEXTURE_2D, vram_tex);
 }
 /* the overlays, blended over the frame just blitted at the window's resolution, then the swap: the --show-fps counter
@@ -931,16 +1183,64 @@ static void overlay_draw_sized(OverlayTex *o, const unsigned char *px, int w, in
     p_glBufferData(GL_ARRAY_BUFFER, sizeof verts, verts, GL_STREAM_DRAW);
     p_glDisableVertexAttribArray(1);
     p_glDisableVertexAttribArray(3);
+    p_glDisableVertexAttribArray(4);
     p_glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 16, (const void *)0);
     p_glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 16, (const void *)8);
     p_glDrawArrays(GL_TRIANGLES, 0, 6);
     p_glEnableVertexAttribArray(1);
     p_glEnableVertexAttribArray(3);
+    p_glEnableVertexAttribArray(4);
     p_glDisable(GL_BLEND);
     p_glBindTexture(GL_TEXTURE_2D, vram_tex);
 }
 static void overlay_draw(OverlayTex *o, const unsigned char *px, int w, int h, int changed, int x, int y, int W, int H) {
     overlay_draw_sized(o, px, w, h, changed, x, y, w, h, W, H);
+}
+/* --dump-window DIR: what the window shows (the graphics options included), every --dump-every frames */
+static int dump_window_due(void) {
+    extern const char *port_dump_window_dir;
+    extern int port_dump_every, port_dump_from;
+    return port_dump_window_dir && port_dump_every > 0 && port_frame % port_dump_every == 0 && port_frame >= port_dump_from;
+}
+static void dump_window(int W, int H, const char *suffix) {
+    extern const char *port_dump_window_dir;
+    extern int port_gpu_write_png(const char *, const u8 *, int, int);
+    extern void port_mkdir(const char *);
+    if (W <= 0 || H <= 0) return;
+    u8 *px8 = (u8 *)SDL_malloc((size_t)W * H * 3 * 2);
+    if (!px8) return;
+    char path[512];
+    u8 *flip = px8 + (size_t)W * H * 3;
+    p_glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    p_glReadPixels(0, 0, W, H, GL_RGB, GL_UNSIGNED_BYTE, px8);
+    for (int y = 0; y < H; y++) memcpy(flip + (size_t)y * W * 3, px8 + (size_t)(H - 1 - y) * W * 3, (size_t)W * 3);
+    port_mkdir(port_dump_window_dir);
+    snprintf(path, sizeof path, "%s/window_%06d%s.png", port_dump_window_dir, port_frame, suffix);
+    port_gpu_write_png(path, flip, W, H);
+    SDL_free(px8);
+}
+/* PORT_DUMP_POST_VARIANTS=1 with --dump-window (testing): the same frame also through every --crt / --aa fxaa
+   combination, window_NNNNNN_crtC_aaA.png, so the options can be compared on one game state */
+static void blit(GLuint tex, float u0, float v0, float u1, float v1, int dh, int W, int H, int tw, int th, int lines);
+static void dump_post_variants(GLuint tex, float u0, float v0, float u1, float v1, int dh, int W, int H, int tw, int th,
+                               int lines) {
+    static int on = -1;
+    if (on < 0) on = getenv("PORT_DUMP_POST_VARIANTS") != 0;
+    if (!on || !dump_window_due() || !pprog || !fxprog) return;
+    int sc = port_crt, sa = port_aa;
+    for (int c = 0; c <= 3; c++)
+        for (int a = 0; a <= 1; a++) {
+            char suf[32];
+            port_crt = c;
+            port_aa = a;
+            p_glClear(GL_COLOR_BUFFER_BIT);
+            blit(tex, u0, v0, u1, v1, dh, W, H, tw, th, lines);
+            snprintf(suf, sizeof suf, "_crt%d_aa%d", c, a);
+            dump_window(W, H, suf);
+        }
+    port_crt = sc;
+    port_aa = sa;
+    p_glClear(GL_COLOR_BUFFER_BIT);
 }
 static void overlay_swap(int W, int H) {
     extern const unsigned char *port_fps_overlay(int, int *, int *, int *);
@@ -961,6 +1261,7 @@ static void overlay_swap(int W, int H) {
         px = W > 0 && H > 0 ? port_toast_overlay(img_w, img_h, &w, &h, &changed, &x, &y, &dw, &dh) : 0;
         if (px && oprog) overlay_draw_sized(&toast_tex, px, w, h, changed, img_x + x, img_y + y, dw, dh, W, H);
     }
+    if (dump_window_due()) dump_window(W, H, "");
     port_window_gl_swap();
 }
 static int present_begin(int *W, int *H) {
@@ -979,8 +1280,12 @@ static int present_begin(int *W, int *H) {
 static int gl_present(int dx, int dy, int dw, int dh, int masked) {
     int W, H;
     if (!present_begin(&W, &H)) return 0;
-    if (W > 0 && H > 0 && !masked)
-        blit(vram_tex, dx / 1024.0f, dy / 512.0f, (dx + dw) / 1024.0f, (dy + dh) / 512.0f, dh, W, H);
+    if (W > 0 && H > 0 && !masked) {
+        dump_post_variants(vram_tex, dx / 1024.0f, dy / 512.0f, (dx + dw) / 1024.0f, (dy + dh) / 512.0f, dh, W, H,
+                           1024 * R, 512 * R, dh);
+        blit(vram_tex, dx / 1024.0f, dy / 512.0f, (dx + dw) / 1024.0f, (dy + dh) / 512.0f, dh, W, H, 1024 * R, 512 * R,
+             dh);
+    }
     overlay_swap(W, H);
     return 1;
 }
@@ -989,7 +1294,11 @@ static int gl_ws_present(int wx, int wy, int w, int h) {
     int W, H;
     if (!wide_fbo || !present_begin(&W, &H)) return 0;
     port_window_fit_wide = 1;
-    if (W > 0 && H > 0) blit(wide_tex, wx / 2048.0f, wy / 512.0f, (wx + w) / 2048.0f, (wy + h) / 512.0f, h, W, H);
+    if (W > 0 && H > 0) {
+        dump_post_variants(wide_tex, wx / 2048.0f, wy / 512.0f, (wx + w) / 2048.0f, (wy + h) / 512.0f, h, W, H,
+                           2048 * R, 512 * R, h);
+        blit(wide_tex, wx / 2048.0f, wy / 512.0f, (wx + w) / 2048.0f, (wy + h) / 512.0f, h, W, H, 2048 * R, 512 * R, h);
+    }
     port_window_fit_wide = 0;
     overlay_swap(W, H);
     bound_wide = -1;
@@ -1027,7 +1336,7 @@ static int gl_present_rgb(const gpu_u8 *rgb, int w, int h) {
         } else
             p_glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, rgb);
         p_glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
-        blit(frame_tex, 0.0f, 0.0f, 1.0f, 1.0f, h, W, H);
+        blit(frame_tex, 0.0f, 0.0f, 1.0f, 1.0f, h, W, H, w, h, 0);   /* (no FXAA on a movie; CRT lines: 240) */
     }
     overlay_swap(W, H);
     return 1;
@@ -1221,6 +1530,11 @@ static int gl_start(void) {
                                                            : "?",
                 p_glTextureBarrier ? ", texture barrier" : "", p_glFenceSync ? ", fences" : "");
     R = port_internal_res < 1 ? 1 : port_internal_res > PORT_MAX_INTERNAL_RES ? PORT_MAX_INTERNAL_RES : port_internal_res;
+    if (port_aa == 2) {    /* --aa ssaa: twice the internal resolution, averaged down to the window by the final pass */
+        R = R * 2 > PORT_MAX_INTERNAL_RES ? PORT_MAX_INTERNAL_RES : R * 2;
+        port_printf("[gpu] OpenGL: SSAA, drawn at %dx\n", R);
+        port_internal_res = R;
+    }
     {
         GLint max_tex = 0;
         p_glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_tex);
@@ -1281,6 +1595,30 @@ static int gl_start(void) {
     }
     bprog = link(bvs_src, bfs_src, "blit");
     oprog = link(bvs_src, ofs_src, "overlay");
+    int all_passes = getenv("PORT_DUMP_POST_VARIANTS") != 0;   /* (testing: dump_post_variants) */
+    if (port_aa == 1 || all_passes) {
+        fxprog = link(bvs_src, fxfs_src, "fxaa");
+        if (fxprog) {
+            p_glUseProgram(fxprog);
+            p_glUniform1i(p_glGetUniformLocation(fxprog, "u_img"), 0);
+            fx_rect = p_glGetUniformLocation(fxprog, "u_rect");
+            fx_px = p_glGetUniformLocation(fxprog, "u_px");
+            p_glUniform1f(p_glGetUniformLocation(fxprog, "u_res"), (float)R);
+        }
+    }
+    if (port_aa || port_crt || all_passes) {
+        pprog = link(bvs_src, pfs_src, "post");
+        if (pprog) {
+            p_glUseProgram(pprog);
+            p_glUniform1i(p_glGetUniformLocation(pprog, "u_img"), 0);
+            pp_mode = p_glGetUniformLocation(pprog, "u_mode");
+            pp_rect = p_glGetUniformLocation(pprog, "u_rect");
+            pp_px = p_glGetUniformLocation(pprog, "u_px");
+            pp_out = p_glGetUniformLocation(pprog, "u_out");
+        }
+        if (!pprog || (port_aa == 1 && !fxprog)) port_printf("[gpu] OpenGL: graphics options unavailable\n");
+        if (!pprog) fxprog = 0;
+    }
     if (!prog || !bprog) return -1;
     p_glUseProgram(prog);
     p_glUniform1i(p_glGetUniformLocation(prog, "u_vram"), 0);
@@ -1291,6 +1629,7 @@ static int gl_start(void) {
     u_hw = p_glGetUniformLocation(prog, "u_hw");
     p_glUniform1f(u_hw, 512.0f);
     u_reps = p_glGetUniformLocation(prog, "u_reps");
+    p_glUniform1i(p_glGetUniformLocation(prog, "u_filt"), port_tex_filter);
     u_repr = p_glGetUniformLocation(prog, "u_repr");
     p_glUniform1i(p_glGetUniformLocation(prog, "u_rep"), 1);
     p_glUniform1f(p_glGetUniformLocation(prog, "u_half"), (R / 2 + 0.5f) / R);
@@ -1350,6 +1689,7 @@ static int gl_start(void) {
     p_glEnableVertexAttribArray(1);
     p_glEnableVertexAttribArray(2);
     p_glEnableVertexAttribArray(3);
+    p_glEnableVertexAttribArray(4);
     p_glDisable(GL_DEPTH_TEST);
     p_glDisable(GL_CULL_FACE);
     p_glDisable(GL_DITHER);

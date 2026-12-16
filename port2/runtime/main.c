@@ -458,7 +458,8 @@ static int usage(const char *argv0) {
                 "[--log-anim-force CAT:TYPE,...] [--noclip] [--frames N] [--headless] [--window [--scale N] [--fit] "
                 "[--aspect 4:3|square|16:9|21:9|32:9|auto] [--widescreen [16:9|21:9|32:9|auto]] [--display-size WxH] "
                 "[--fullscreen] [--keys up=Up,cross=X,...] [--pad-map r1=rightshoulder,l2=lefttrigger,...]]\n"
-                "       [--renderer gl|soft] [--internal-res 1..8] [--fps N|auto|unlimited] "
+                "       [--renderer gl|soft] [--internal-res 1..8] [--crt off|scanlines|aperture|tv] [--aa off|fxaa|ssaa] "
+                "[--texture-filter off|bilinear|3d] [--dump-window DIR] [--fps N|auto|unlimited] "
                 "[--dump-presents DIR[:FROM:TO]] [--realtime] [--hz 50|60] [--picture ntsc|pal] [--show-fps [1|2]] "
                 "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--movie-audio NAME=FILE.wav]... [--music-pak ost.pak] [--subtitles] [--lrg-videos DIR] [--lrg-fixed DIR] [--lrg-no-fix] [--fix-lrg-video IN.ogv OUT.ogv] [--subscreen-labels "
                 "item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..] "
@@ -487,6 +488,11 @@ static int usage(const char *argv0) {
                 "(headless default)\n"
                 "  --internal-res N (OpenGL) renders at N x the PS1 resolution (1 = original); --dump-frames also "
                 "writes hd_*.png\n"
+                "  --crt, --aa, --texture-filter (OpenGL): a CRT look (scan lines; aperture grille; TV with slot mask "
+                "and curvature),\n"
+                "         anti-aliasing (FXAA; SSAA = twice the internal resolution averaged down), bilinear textures "
+                "(3d: not the\n"
+                "         2D sprites); --dump-window DIR writes what the window shows every --dump-every frames\n"
                 "  --fps N|auto|unlimited presents N frames a second (auto: the display's refresh rate; unlimited: no "
                 "vsync), the\n"
                 "  in-between ones interpolated between the 50 Hz logic steps; the game runs at its normal speed (both "
@@ -1871,6 +1877,22 @@ int main(int argc, char **argv) {
                 port_hfr_dump_from = atoi(c + 1);
             }
             port_hfr_dump_dir = dbuf;
+        } else if (!strcmp(a, "--crt") && v) {   /* docs/PORT.md "Graphics options" (OpenGL) */
+            extern int port_crt;
+            const char *m = argv[++i];
+            port_crt = !strcmp(m, "scanlines") ? 1 : !strcmp(m, "aperture") ? 2 : !strcmp(m, "tv") ? 3 : atoi(m);
+            if (port_crt < 0 || port_crt > 3) port_crt = 0;
+        } else if (!strcmp(a, "--aa") && v) {
+            extern int port_aa;
+            const char *m = argv[++i];
+            port_aa = !strcmp(m, "fxaa") ? 1 : !strcmp(m, "ssaa") ? 2 : 0;
+        } else if (!strcmp(a, "--texture-filter") && v) {
+            extern int port_tex_filter;
+            const char *m = argv[++i];
+            port_tex_filter = !strcmp(m, "bilinear") || !strcmp(m, "all") ? 1 : !strcmp(m, "3d") ? 2 : 0;
+        } else if (!strcmp(a, "--dump-window") && v) {
+            extern const char *port_dump_window_dir;
+            port_dump_window_dir = argv[++i];
         } else if (!strcmp(a, "--internal-res") && v) {
             extern int port_internal_res;
             port_internal_res = atoi(argv[++i]);

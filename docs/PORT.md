@@ -6039,6 +6039,36 @@ Three phases, all on the OpenGL backend only (the software renderer stays the re
    and the semi-transparency bit must survive.  Packs are derived from the game, so they are not committed: only the
    scripts that build them.
 
+### Graphics options: `--crt`, `--aa`, `--texture-filter` (OpenGL, port only, opt-in; 2026-12-16)
+
+All three are off by default and then nothing changes (GL frame dumps at 1x and 4x identical to the build before,
+2026-12-16).  They need the OpenGL renderer (`--renderer gl`); the software rasteriser ignores them.
+
+- `--texture-filter bilinear|3d` (`shims/gpu_gl.c`, the VRAM fragment shader): bilinear over the four nearest texels,
+  each decoded the PS1 way (page depth, CLUT, texture window), so it works on the 4/8-bit paletted pages.  Every vertex
+  carries its primitive's texel box (`a_lim`: u/v min and max), the taps are clamped to it, so nothing bleeds in from the
+  next texture of the page; transparent texels (0x0000) carry no weight and the pixel is drawn where the opaque ones
+  cover at least half of it (cut-out edges stay binary: VRAM has no alpha); the semi-transparency class (bit 15) is the
+  heaviest tap's.  `3d` leaves the 2D sprites sharp: GP0 rectangles and polygons whose texture is mapped without
+  rotation or shear (|du/dy| and |dv/dx| below 0.02: Tombi, the NPCs and the HUD are drawn as such polygons).
+- `--aa fxaa|ssaa`: FXAA is a pass at the internal resolution into a post target before the window blit (four diagonal
+  lumas give the edge direction, the taps along it are averaged; the taps stay inside the display rectangle).  A pixel
+  whose whole PS1 pixel (its N x N block) is one colour is left alone: that is pixel art or a texel, not a polygon edge
+  (without this test the corners of the sprites' pixels were rounded, Tombi's pupils became crosses), so FXAA does
+  nothing at 1x.  SSAA draws at twice the internal resolution (at most 8x) and the final pass averages a 4 x 4 box over
+  each window pixel's footprint.  Movies get no FXAA.
+- `--crt scanlines|aperture|tv`: the final pass onto the window (also the movies and the wide plane).  Each of the PS1's
+  display lines is a beam whose height grows with its brightness (gaussian, in linear light, gamma 2), built from the
+  line's colour (its source rows averaged: four reads, so at N x the line is the average of its N rows) and its
+  neighbour's; across the line a sharpened linear read.  `aperture` adds R/G/B columns (3 window pixels, 6 from 2160
+  lines up), `tv` a slot mask (dark row every 4, staggered per triad), a softer read, a slight barrel curvature and a
+  vignette; all add a glow (one PS1 pixel around) and a brightness lift for the dark gaps.
+- `--dump-window DIR` writes what the window shows (window_NNNNNN.png, with `--dump-every` / `--dump-from`);
+  `PORT_DUMP_POST_VARIANTS=1` also writes the same frame through every `--crt` / FXAA combination (i386 build only:
+  the wasm2c host does not pass the environment).  Recipe used: `xvfb-run -a -s "-screen 0 1920x1080x24"`, `--window
+  --scale 4 --renderer gl --internal-res 4`, the D-Bus variables of docs/AGENT_GUIDE.md, debug select AREA00 s0,
+  frame 1700.  The i386 build and the arm64 code on the PC (`build/wasm/tombi2w`) give identical window dumps.
+
 ### Texture packs: `--dump-textures DIR`, `--texture-pack DIR` (port only, opt-in)
 
 `port2/shims/texpack.c`. Both off by default: nothing runs and the output is byte-identical (checked with 36 frame

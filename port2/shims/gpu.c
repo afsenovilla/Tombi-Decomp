@@ -2028,6 +2028,7 @@ void SetTexWindow(DR_AREA *p, RECT *tw) {
 
 /* ------------------------------------------------------------------ display + PNG frame dumps */
 const char *port_dump_dir;
+const char *port_dump_window_dir;     /* --dump-window DIR (OpenGL: shims/gpu_gl.c overlay_swap) */
 int port_dump_every = 10;
 int port_dump_from;                     /* --dump-from N: no frame dumps before vblank N */
 int port_dump_vram;
