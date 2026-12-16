@@ -78,6 +78,13 @@ EXPORT(port_wasm_subs_overlay) const unsigned char *port_wasm_subs_overlay(int i
     return port_subs_overlay(img_w, img_h, &out[0], &out[1], &out[2]);
 }
 
+extern const unsigned char *port_toast_overlay(int pic_w, int pic_h, int *w, int *h, int *changed, int *x, int *y,
+                                              int *dw, int *dh);
+/* the achievement pop-up (runtime/ach_toast.c): out[0..6] = w, h, changed, x, y, drawn w, drawn h */
+EXPORT(port_wasm_toast_overlay) const unsigned char *port_wasm_toast_overlay(int pic_w, int pic_h, int *out) {
+    return port_toast_overlay(pic_w, pic_h, &out[0], &out[1], &out[2], &out[3], &out[4], &out[5], &out[6]);
+}
+
 /* the host passes its working directory as PWD (port2/wasm/host.c): relative paths as on the PC build */
 #include <stdlib.h>
 #include <unistd.h>

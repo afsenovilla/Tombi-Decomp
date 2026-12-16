@@ -203,8 +203,8 @@ of the picture, dropping in with a small bounce, 4 s, one after another; names t
 plays Steam's own sound, `<Steam>\steamui\sounds\deck_ui_achievement_toast.wav` (read on the player's PC; mixed by
 shims/sound.c `port_sound_effect`). Nothing of the names, icons or sound is in the repo or the patcher. Patcher
 option "Show achievements when you unlock them" (ini `achievement_popup=`, on by default; off: `--no-achievement-popup`),
-with an info button saying why. Drawn by both presenters (runtime/sdl.c, shims/gpu_gl.c; not the wasm2c builds'
-software presenter: no Steam there). Test: `--toast-test FRAME:TITLE|NAME[|ICON.rgba]` and `--toast-sound WAV`.
+with an info button saying why. Drawn by both presenters (runtime/sdl.c, shims/gpu_gl.c; the wasm2c builds too since
+2026-12-16, for Android: docs/ACHIEVEMENTS.md "The pop-up without Steam"). Test: `--toast-test FRAME:TITLE|NAME[|ICON.rgba]` and `--toast-sound WAV`.
 
 **Saves and Steam Cloud** (2026-12-10, from the Steam forum's save threads). Steam Cloud keeps this game's files
 under `<Saved Games>\Limited Run Games\Tomba\` (Steam's ufs settings of app 2851150, read from

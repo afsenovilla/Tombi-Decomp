@@ -17,4 +17,10 @@ void openMenuScreenEx(s16 arg0, s16 arg1, s16 arg2)
     p->state2 = 3;
     p->step.value = 0;
     playSFXWithNote(10, 10);
+#ifdef PORT2
+    {   /* --zoom-out: the menu screen's frame before it lays itself out (gpu.c zoom_room) */
+        extern void port_zoom_update(void);
+        port_zoom_update();
+    }
+#endif
 }

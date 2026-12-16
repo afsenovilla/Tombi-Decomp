@@ -2062,6 +2062,10 @@ int main(int argc, char **argv) {
             extern const char *port_music_pak;
             port_music_pak = argv[++i];
         }
+        else if (!strcmp(a, "--ach-lang") && v) {   /* runtime/achievements.c: the pop-up's language (testing languages) */
+            extern char port_ach_lang[8];
+            snprintf(port_ach_lang, sizeof port_ach_lang, "%s", argv[++i]);
+        }
         else if (!strcmp(a, "--no-achievement-popup")) {   /* runtime/ach_toast.c: no pop-up of our own */
             extern int port_toast_off;
             port_toast_off = 1;
@@ -2255,7 +2259,9 @@ int main(int argc, char **argv) {
         int rows = port_ws_224() ? 224 : 256, z = port_zoom_top + port_zoom_bot;
         if (port_renderer == 2) port_zoom_top = port_zoom_bot = z = 0;
         if (z) {
+            extern int port_zoom_base_pad;
             int pad = (int)(((320.0 + 2 * port_widescreen) * (rows + z) / rows - 320.0) / 2.0 + 0.5);
+            port_zoom_base_pad = port_widescreen;   /* (the menus and movies: gpu.c zoom_room) */
             port_widescreen = pad < 1 ? 1 : pad > 267 ? 267 : pad;
             extern int port_zoom_on;
             port_zoom_on = 1;

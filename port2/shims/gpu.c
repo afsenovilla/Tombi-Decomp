@@ -2369,11 +2369,13 @@ extern int port_hz;
    maps and the Trick Room's wall.  There the frame keeps its width and loses the rows (the window shows bars above and
    below, the picture at the same scale as in the other rooms).  area << 8 | section */
 static const unsigned short zoom_flat[] = {
-    0x0201, 0x0205, 0x0200, 0x040D, 0x0500, 0x0501, 0x0502, 0x0503, 0x0800, 0x0801, 0x0802, 0x0803,
-    0x0901, 0x0902, 0x0903, 0x0904, 0x0905, 0x0B01, 0x0B02, 0x1003, 0x1005, 0x0601, 0x1102, 0x1103,
-    0x1104, 0x1105, 0x1202, 0x1300, 0x1301, 0x1302, 0x0C0D, 0x0602, 0x1006 };
+    0x0201, 0x0205, 0x0200, 0x040D, 0x0500, 0x0501, 0x0502, 0x0503, 0x0601, 0x0602, 0x0800, 0x0801, 0x0802, 0x0803,
+    0x0901, 0x0902, 0x0903, 0x0904, 0x0905, 0x0B01, 0x0B02, 0x1003, 0x1005, 0x1006, 0x1102, 0x1103,
+    0x1104, 0x1105, 0x1202, 0x1300, 0x1301, 0x1302, 0x0C0D };
+int port_zoom_base_pad;   /* --zoom-out: the --widescreen pad of the screen without the zoom (main.c) */
 static void zoom_room(void) {
-    static int top = -1, bot;
+    static int top = -1, bot, pad;
+    int menu = 0;
     const u8 *g = (const u8 *)port_ram_ptr(PORT_A_GAME);
     unsigned k;
     int flat = 0;
@@ -2381,6 +2383,7 @@ static void zoom_room(void) {
     if (top < 0) {
         top = port_zoom_top;
         bot = port_zoom_bot;
+        pad = port_widescreen;
     }
     k = (unsigned)(*(const u16 *)g & 0xFF) << 8 | (*(const u16 *)(g + 2) & 0xFF);
     for (unsigned i = 0; i < sizeof zoom_flat / sizeof zoom_flat[0]; i++)
@@ -2394,13 +2397,18 @@ static void zoom_room(void) {
         int m = w[2];
         static int was = -1;
         extern int port_movie_streaming(void);
-        if (!(w[0] == 1 && w[1] == 1 && (m == 1 || m == 2 || (m >= 4 && m <= 6))) || port_movie_streaming()) flat = 1;
+        if (!(w[0] == 1 && w[1] == 1 && (m == 1 || m == 2 || (m >= 4 && m <= 6))) || port_movie_streaming()) flat = menu = 1;
         if (flat != was && port_verbose) port_printf("[gpu] frame %d: zoom out %s (task %u %u %u, room %04x)\n", port_frame, flat ? "off" : "on", w[0], w[1], m, k);
         was = flat;
     }
     port_zoom_top = flat ? 0 : top;
     port_zoom_bot = flat ? 0 : bot;
+    /* the menus and movies: the frame of the screen without the zoom (the pad of the same screen shape for 256 / 224
+       rows), so they fill the window as they do without --zoom-out (the user, 2026-12-16: no bars over the menus) */
+    port_widescreen = menu ? port_zoom_base_pad : pad;
+    port_ws_cull = port_widescreen;
 }
+void port_zoom_update(void) { zoom_room(); }
 void port_gpu_vblank(void) {
     zoom_room();
     {

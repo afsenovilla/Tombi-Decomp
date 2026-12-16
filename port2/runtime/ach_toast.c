@@ -92,6 +92,7 @@ const char *port_toast_title(const char *steam_lang) {
         { "dutch", "Prestatie ontgrendeld!" },
         { "swedish", "Prestation uppl\xC3\xA5st!" },
         { "danish", "Pr\xC3\xA6station l\xC3\xA5st op!" },
+        { "polish", "Osi\xC4\x85gni\xC4\x99" "cie odblokowane!" },
     };
     if (steam_lang)
         for (int i = 0; i < (int)(sizeof T / sizeof T[0]); i++)
