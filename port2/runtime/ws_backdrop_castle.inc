@@ -27,6 +27,10 @@
  * Integers only; a texel depends on its place, not on the strip's width. */
 #define IC_HM 1229 /* the ROOMS row's mark (no picture has this height) */
 #define IC_H 384
+/* --zoom-out: IC_BX rows of grass under the picture (the frame's last 16 rows, which the game letterboxes), in the
+ * strips (ext's rows IC_H..) and under the picture itself (ic_gen's last IC_BX x PW texels of ext) */
+#define IC_BX 16
+#define IC_HX (IC_H + IC_BX)
 static void gen_ic(int pad) { (void)pad; } /* (the table's gen: ic_take makes the strips) */
 static u16 (*ic_p)[PW];
 static u8 (*ic_k)[PW]; /* 1 grass, 2 copper, 4 sky, 8 chain / grey, 16 dark chain */
@@ -228,6 +232,56 @@ static void ic_prof(int side, int *profile, int n)
     }
 }
 
+/* the lit grass' colour on row y; under the picture's last row it goes on getting lighter as over its last 16 rows */
+static void ic_gcol(int y, int *o)
+{
+    int yy = clampi(y, ic_g0 + 4, ic_g1);
+    for (int k = 0; k < 3; k++) {
+        o[k] = ic_grow[yy][k];
+        if (y > ic_g1 && ic_g1 - 16 >= ic_g0)
+            o[k] = clampi(o[k] + (ic_grow[ic_g1][k] + ic_grow[ic_g1 - 1][k] - ic_grow[ic_g1 - 16][k]
+                                  - ic_grow[ic_g1 - 17][k]) * (y - ic_g1) / 32, 0, 255);
+    }
+}
+/* The right chain's shadow under the picture's last row.  The picture shows two of its links on the grass (columns
+ * 262-319, rows 364-383), the nearer one 1.28 times the size of the other: the shadow grows towards the viewer about
+ * the point (184, 327) (fitted on the picture's rows 377-383 against the rows a link back).  So the shadow at (x, y)
+ * below the picture is the picture's own at that point's 1 / 1.28: how dark the grass texel is against its row's lit
+ * grass, x 256 (256: no shadow).  x16, y16: the texel's centre x 16 */
+static int ic_shade1(int x, int y)
+{
+    int g[3], gl;
+    x = clampi(x, 0, PW - 1);
+    y = clampi(y, 0, IC_H - 1);
+    if (ic_k[y][x] != 1) return 256;
+    ic_gcol(y, g);
+    gl = (g[0] * 3 + g[1] * 6 + g[2]) / 10;
+    return clampi(ic_l[y][x] * 256 / (gl > 0 ? gl : 1), 0, 256);
+}
+static int ic_shade(int x16, int y16)
+{
+    int d = 256;
+    for (int it = 0; it < 4; it++) {                     /* (a point whose source is past the picture's right edge:
+                                                            that point's own source, a link further back) */
+        int sx = 184 * 16 + (x16 - 184 * 16) * 25 / 32,
+            sy = 327 * 16 + (y16 - 327 * 16) * 25 / 32,
+            x0 = (sx - 8) >> 4, y0 = (sy - 8) >> 4, fx = (sx - 8) & 15, fy = (sy - 8) & 15;
+        if (x0 < 258 || y0 < 362) return 256;
+        if (x0 >= PW - 1) {
+            x16 = sx;
+            y16 = sy;
+            continue;
+        }
+        if (y0 >= IC_H - 1) y0 = IC_H - 2, fy = 16;
+        d = ((ic_shade1(x0, y0) * (16 - fx) + ic_shade1(x0 + 1, y0) * fx) * (16 - fy)
+             + (ic_shade1(x0, y0 + 1) * (16 - fx) + ic_shade1(x0 + 1, y0 + 1) * fx) * fy) / 256;
+        break;
+    }
+    /* (only the shadow: the lit grass' own mottling is not magnified over the grain) */
+    if (d >= 226) return 256;
+    if (d > 196) return d + (256 - d) * (d - 196) / 30;
+    return d;
+}
 /* a chain's steel: a neutral grey (the texels on its rim are mixed with what the picture has behind it, copper or
    grass: copied to a strip, where something else is behind, they were noise on its edges) */
 static int ic_grey(Rgb c)
@@ -426,7 +480,7 @@ static void ic_gen(u16 *ext, int pad)
     if (!ws_need_ic_gen()) return;
     static const int WHITE[3] = { 232, 236, 248 };
     static const int VEC[2][2][2] = { { { 12, 11 }, { 17, 34 } }, { { 31, 34 }, { 31, 34 } } };
-    int (*canvas)[3] = malloc(sizeof(int[3]) * (size_t)IC_H * (size_t)pad);
+    int (*canvas)[3] = malloc(sizeof(int[3]) * (size_t)IC_HX * (size_t)pad);
     if (!canvas) return;
     {   /* research: the picture, raw 15-bit LE, 320 x 384 */
         const char *e = getenv("PORT_WS_BACKDROP_DUMP");
@@ -540,20 +594,11 @@ static void ic_gen(u16 *ext, int pad)
                 }
                 y = b;
             }
-        for (int y = 0; y < IC_H; y++) {
-            int cloud = 0,
-                cloud_n = 0,
-                grass_sum = 0,
+        for (int y = 0; y < IC_HX; y++) {
+            int grass_sum = 0,
                 grass_n = 0,
                 grass_lum;
-            for (int d = -4; d <= 4; d++)
-                if (y + d >= 0 && y + d < IC_H) {
-                    cloud += edge_cloud[y + d];
-                    cloud_n++;
-                }
-            cloud /= cloud_n;
-            (void)cloud;
-            for (int j = 0; j < pad; j++) { /* sky and clouds */
+            for (int j = 0; j < pad && y < IC_H; j++) { /* sky and clouds */
                 int n = noise(j + side * 700, y, 56, 22, 3) + noise(j + side * 700, y, 19, 9, 4) / 3 - 42;
                 int band = 70 - abs(y - 300),
                     amount,
@@ -600,9 +645,10 @@ static void ic_gen(u16 *ext, int pad)
             }
             if (y < grass_top - 2 || ic_g0 < 0) continue;
             {
-                int yy = clampi(y, ic_g0 + 4, ic_g1); /* grass */
-                grass_lum = (ic_grow[yy][0] * 3 + ic_grow[yy][1] * 6 + ic_grow[yy][2]) / 10;
-                for (int x = 0; x < 3; x++) {
+                int gc[3]; /* grass */
+                ic_gcol(y, gc);
+                grass_lum = (gc[0] * 3 + gc[1] * 6 + gc[2]) / 10;
+                for (int x = 0; x < 3 && y < IC_H; x++) {
                     int px = side ? PW - 1 - x : x;
                     if (ic_k[y][px] == 1) {
                         grass_sum += ic_l[y][px];
@@ -617,7 +663,10 @@ static void ic_gen(u16 *ext, int pad)
                     if (!side && y >= 352 && y < 364) { /* (there the edge is in the big chain's shadow: drawn below) */
                     } else if (grass_n && grass_lum > 0 && j < 30)
                         gain = 256 + (grass_sum / grass_n - grass_lum) * 256 / grass_lum * (30 - j) / 30;
-                    for (int k = 0; k < 3; k++) p[k] = clampi((ic_grow[yy][k] + grain) * gain / 256, 0, 255);
+                    /* (the right chain's shadow, from where it reaches the picture's edge: it went on as the edge
+                     * texels' tone fading out, a dark streak along each row) */
+                    if (side && y >= 372) gain = ic_shade((PW + j) * 16 + 8, y * 16 + 8);
+                    for (int k = 0; k < 3; k++) p[k] = clampi((gc[k] + grain) * gain / 256, 0, 255);
                 }
             }
         }
@@ -653,7 +702,7 @@ static void ic_gen(u16 *ext, int pad)
                     * their holes, as the right chain's shadow in the picture has them): across the shadow = across the
                     * chain, 0.7 chain columns a column; 4 samples a texel; until the chain lies on it. */
             for (int j = 0; j < pad && j < 46; j++)
-                for (int y = 346; y < IC_H; y++) {
+                for (int y = 346; y < IC_HX; y++) {
                     int cov = 0, *p = canvas[(size_t)y * pad + j];
                     for (int sb = 0; sb < 4; sb++) {
                         int jj = j * 256 + 64 + 128 * (sb & 1),
@@ -680,7 +729,7 @@ static void ic_gen(u16 *ext, int pad)
         for (int which = 0; which < (side ? 1 : 2); which++) { /* the chains: their own texels, link periods back */
             int dx = VEC[side][which][0],
                 dy = VEC[side][which][1],
-                ylim = IC_H;
+                ylim = IC_HX;
             for (int j = 0; j < pad; j++) {
                 int x = side ? PW + j : -1 - j;
                 /* the chains hang (the user, 2026-12-15: "less taut, like the right one"): past the edge each
@@ -725,7 +774,7 @@ static void ic_gen(u16 *ext, int pad)
                     }
             }
         }
-        for (int y = 0; y < IC_H; y++)
+        for (int y = 0; y < IC_HX; y++)
             for (int j = 0; j < pad; j++) {
                 const int *p = canvas[(size_t)y * pad + j];
                 ext[(size_t)y * 2 * pad + (side ? pad + j : pad - 1 - j)] =
@@ -734,6 +783,40 @@ static void ic_gen(u16 *ext, int pad)
             }
     }
     free(canvas);
+    /* under the picture itself: the grass goes on (its row colour, the strips' grain), each column starting at the
+     * tone of the picture's lit grass above it and easing to the row's over 12 rows; the right chain's shadow */
+    {
+        u16 *bot = ext + (size_t)IC_HX * 2 * pad;
+        int tone[PW];
+        for (int x = 0; x < PW; x++) {
+            int sm = 0, n = 0;
+            for (int y = IC_H - 4; y < IC_H; y++) {
+                int g[3], gl;
+                ic_gcol(y, g);
+                gl = (g[0] * 3 + g[1] * 6 + g[2]) / 10;
+                for (int d = -5; d <= 5; d++) {
+                    int xx = x + d;
+                    if (xx < 0 || xx >= PW || ic_k[y][xx] != 1 || gl <= 0 || ic_l[y][xx] * 256 < gl * 226) continue;
+                    sm += ic_l[y][xx] * 256 / gl;
+                    n++;
+                }
+            }
+            tone[x] = n >= 8 ? sm / n : 256;
+        }
+        for (int y = IC_H; y < IC_HX; y++) {
+            int gc[3];
+            ic_gcol(y, gc);
+            for (int x = 0; x < PW; x++) {
+                int grain = (noise(x + 2300, y, 3, 2, 9) - 128) * 14 / 128,
+                    t = y - IC_H < 12 ? 256 + (tone[x] - 256) * (12 - (y - IC_H)) / 12 : 256,
+                    gain = t * ic_shade(x * 16 + 8, y * 16 + 8) / 256,
+                    r = clampi((gc[0] + grain) * gain / 256, 0, 248) >> 3,
+                    g = clampi((gc[1] + grain) * gain / 256, 0, 248) >> 3,
+                    b = clampi((gc[2] + grain) * gain / 256, 0, 248) >> 3;
+                bot[(size_t)(y - IC_H) * PW + x] = (u16)(r | g << 5 | b << 10);
+            }
+        }
+    }
 }
 
 #ifndef WS_BACKDROP_MAIN
@@ -754,22 +837,38 @@ static u32 ic_check(const u16 *vram) /* the pages and the CLUT, sampled */
         for (int x = 128; x < 384; x++) fnv = (fnv ^ vram[(size_t)y * 1024 + x]) * 16777619u;
     return fnv;
 }
-/* the picture's first sprite at frame row y: both strips for the frame's rows 16..239 */
+/* research: PORT_ZOOM_NO_BELOW=1 leaves the rows under the pictures letterboxed with --zoom-out */
+static int ic_no_below(void)
+{
+    static int v = -1;
+    if (v < 0) {
+        const char *e = getenv("PORT_ZOOM_NO_BELOW");
+        v = e && *e == '1';
+    }
+    return v;
+}
+/* the picture's first sprite at frame row y: both strips for the frame's rows 16..239 (--zoom-out: from the frame's
+   first row to its last) */
 static const u16 *ic_take(const u16 *vram, int pad, int y, int *rows)
 {
     if (!ws_need_ic_take()) return 0;
     u32 check = ic_check(vram);
-    int first_row = 16 - y;
+    /* (--zoom-out: the rows above the letterbox too, the picture's own) */
+    int top = port_zoom_top ? (PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top : 16,
+        first_row = top - y,
+        /* (the frame's last 16 rows too, a 256-line frame's: the grass under the picture) */
+        below = port_zoom_top && PORT_VERSION_PAL50 && !ic_no_below(),
+        nrows = (below ? 256 : 240) - top;
     if (!ic_ext || ic_pad != pad || check != ic_sum) {
         ic_pad = pad;
         ic_sum = check;
         free(ic_ext);
-        ic_ext = calloc((size_t)IC_H * 2 * pad, 2);
+        ic_ext = calloc((size_t)IC_HX * 2 * pad + (size_t)IC_BX * PW, 2);
         if (!ic_ext) return 0;
         for (int yy = 0; yy < IC_H; yy++)
             for (int x = 0; x < PW; x++) ic_p[yy][x] = ic_tex(vram, x, yy);
         {
-            WsCPart entry = { ic_ext, (size_t)IC_H * 2 * pad * 2 }; /* (made once: ws_cache) */
+            WsCPart entry = { ic_ext, ((size_t)IC_HX * 2 * pad + (size_t)IC_BX * PW) * 2 }; /* (made once: ws_cache) */
             u32 key = wsc_hash(check, ic_p, sizeof *ic_p * IC_H);
             if (!wsc_get("ic", 17, 1, pad, key, 0, &entry, 1)) {
                 ic_measure();
@@ -778,10 +877,19 @@ static const u16 *ic_take(const u16 *vram, int pad, int y, int *rows)
             }
         }
     }
-    if (!ic_ext || first_row < 0 || first_row + PH > IC_H) return 0;
+    if (first_row < 0) {
+        nrows += first_row;
+        first_row = 0;
+    }
+    if (!ic_ext || nrows <= 0 || first_row + nrows > IC_HX) return 0;
+    if (first_row + nrows > IC_H) {                      /* the rows under the picture: its own 320 columns too */
+        port_ws_band = ic_ext + (size_t)IC_HX * 2 * pad;
+        port_ws_band_dy = IC_H;
+        port_ws_band_h = first_row + nrows - IC_H;
+    }
     port_ws_backdrop_dy = first_row;
     port_ws_backdrop_side = 3;
-    *rows = PH;
+    *rows = nrows;
     return ic_ext + (size_t)first_row * 2 * pad;
 }
 #endif
