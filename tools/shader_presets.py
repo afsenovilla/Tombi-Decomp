@@ -17,11 +17,10 @@ CURATED = [
     {"id": "bandlimit", "presets": ["interpolation/bandlimit-pixel.glslp"], "heavy": 1},
     {"id": "crt_1tap", "presets": ["crt/crt-1tap.glslp"], "heavy": 1},
     {"id": "zfast", "presets": ["crt/zfast_crt_geo_svideo.glslp"], "heavy": 1},
-    {"id": "glow_crt", "presets": ["blurs/kawase_glow.glslp", "crt/zfast_crt_geo_svideo.glslp"],
-     "params": {"SCANLINE_WEIGHT": 12.0, "MASK_DARK": 0.4, "blurx": 0.5, "blury": -0.2}, "heavy": 2},
     {"id": "blurpi", "presets": ["crt/crt-blurPi.glslp"], "heavy": 1},
     {"id": "consumer", "presets": ["crt/crt-consumer.glslp"], "heavy": 2},
     {"id": "royale", "presets": ["crt/crt-royale.glslp"], "heavy": 3},
+    {"id": "royale_pal", "presets": ["crt/crt-royale-pal-r57shell.glslp"], "heavy": 3},   # (the user's pick, 2026-12-16)
 ]
 CURATED_IDS = [c["id"] for c in CURATED]
 

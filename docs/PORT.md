@@ -6233,20 +6233,23 @@ never ships it.  Slang (`.slangp`) is not supported.
   (0 = written).  It runs at the end of gl_start, before the game (about 2 s for crt-royale under Xvfb).
 - PC launcher (Filters page, `_build_shaders`; logic in `tools/shader_presets.py`, tests `tools/test_shader_presets.py`):
   "Download shaders" fetches libretro's pack into `<app>/shaders/glsl`; the curated picks (`CURATED`: pixel_aa_fast,
-  bandlimit-pixel, crt-1tap, zfast-crt, kawase_glow + zfast-crt with Retro Game Corps' values, crt-blurPi,
-  crt-consumer, crt-royale) are tiles with previews of the user's own game (Village of All Beginnings, debug select
+  bandlimit-pixel, crt-1tap, zfast-crt, crt-blurPi, crt-consumer, crt-royale, crt-royale-pal-r57shell; the last one
+  replaced kawase_glow + zfast-crt at the user's request, 2026-12-16) are tiles with previews of the user's own game (Village of All Beginnings, debug select
   0:0, frame 1700, drawn once headless into `<app>/shaders/previews`, then each pick at 960 x 768 through
   `--shader-preview`; tiles show a part at half size, the big preview a part at 1:1); every other preset is in a list;
   the chosen one's `#pragma parameter`s are sliders (saved per preset in `shader_params`, passed as `--shader-param`,
   the big preview redrawn 0.7 s after the last change).  A pick of two presets is joined into
-  `<app>/shaders/joined/<id>.glslp` (RetroArch's "append").  Settings: `shader` ("off", "cur:<id>" or a pack path).
+  `<app>/shaders/joined/<id>.glslp` (RetroArch's "append").  Favourites (the user, 2026-12-16): "☆ Add to favourites"
+  beside the chosen shader's description keeps it (curated or from the pack) as a tile with its preview under
+  "Favourites".  Settings: `shader` ("off", "cur:<id>" or a pack path), `shader_favs` (a list of those).
 - Android launcher (Filters page, `fxShaderRows` / `fxSubPage` in LauncherActivity.java; `Shaders.java`, a Java copy
   of tools/shader_presets.py: the same curated list, parameter parsing and join): "Download RetroArch shaders" fetches
   the same pack into `filesDir/shaders/glsl` (HttpURLConnection + ZipInputStream, members outside the folder
-  skipped); "RetroArch shader" cycles None and the curated picks with left / right (the help line under the page is
-  the focused pick's description); "All shaders" lists the pack's folders, then a folder's presets (A chooses one);
+  skipped); "RetroArch shader" cycles None, the favourites and the curated picks with left / right (the help line
+  under the page is the focused pick's description); "Add to favourites" / "Remove from favourites" under it;
+  "Favourites" lists them (A chooses one); "All shaders" lists the pack's folders, then a folder's presets (A chooses one);
   "Shader settings" lists the chosen preset's `#pragma parameter`s as "◀ value ▶" rows (its step, clamped), plus
-  "Default values".  Prefs: `shader` ("" none, "cur:<id>" or a pack path), `shp:<choice>` the user's own values
+  "Default values".  Prefs: `shader` ("" none, "cur:<id>" or a pack path), `sh_favs` (those, one per line), `shp:<choice>` the user's own values
   ("NAME=VALUE;..."); `gfxArgs` passes `--shader` / `--shader-param` (OpenGL only).  No previews on Android yet (the
   PC's come from a headless run of the port, which the app cannot do beside the launcher).  The joined preset the
   Java code writes is byte for byte the Python one, and the arm64 and i386 builds draw it identically to the PC
