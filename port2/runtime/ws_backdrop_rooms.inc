@@ -3893,9 +3893,23 @@ static int st_want(int side, int X, int y)               /* the light wanted at 
         return st_amb + (int)((long long)g * (ST_S2 + ex * ex + dy * dy) / (ST_S2 + dx * dx + dy * dy));
     }
 }
+/* (the marble's shading is not periodic: where the copies change from k to k + 1 times four steps, the stringer's
+   face showed a step of tone every 90 columns; the 45 columns before it cross over to the next copy) */
+#define ST_XF 45
+static Rgb st_xfade(int side, int x, int y, int k, int xs, Rgb c)
+{
+    int room = side ? 300 - xs : xs - 8,
+        xs2, ys2;
+    if (st_t16(x, y) < 35 * 16 || room < 0 || room >= ST_XF || !st_src(side, x, y, k + 1, &xs2, &ys2)) return c;
+    return mix(rgb15(pic[ys2][xs2]), c, room * 256 / ST_XF);
+}
+static int st_g[2][72][3];                               /* the stair's light per row of its cross-section, per side */
+static void st_zrows(int pad);                           /* (ws_backdrop_rooms2.inc) */
+static u16 *hl_xs;                                       /* (the rows kept for --zoom-out: defined with the hall's) */
+static int hl_xs_pad;
 static void st_stair(int side)
 {
-    int g[72][3], sm[72][3][2];
+    int (*const g)[3] = st_g[side], sm[72][3][2];
     memset(sm, 0, sizeof sm);
     for (int i = 0; i < 16; i++)                         /* the light per row of the cross-section: the edge's stair
                                                             against the stair 90 columns in */
@@ -3937,6 +3951,7 @@ static void st_stair(int side)
             if (!st_src(side, x, y, k, &xs, &ys)) continue;
             c = rgb15(pic[ys][xs]);
             t = clampi(st_t16(x, y) / 16, 0, 71);
+            c = st_xfade(side, x, y, k, xs, c);
             c.r = clampi(c.r * g[t][0] / 256, 0, 255);
             c.g = clampi(c.g * g[t][1] / 256, 0, 255);
             c.b = clampi(c.b * g[t][2] / 256, 0, 255);
@@ -4023,6 +4038,7 @@ static void gen_st(int pad)
             for (int X = 1; X <= pad; X++)
                 strip[(size_t)y * 2 * pad + (side ? pad + (X - 1) : pad - X)] = quant(cv[(size_t)y * vb_ow + X - 1]);
     }
+    if (hl_xs && hl_xs_pad == pad) st_zrows(pad);       /* (the rows --zoom-out shows over and under) */
     free(vb_srcmap);
     vb_srcmap = 0;
     vb_ex = VB_EXCL;

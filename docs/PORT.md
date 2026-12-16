@@ -5825,6 +5825,40 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     is HL_ZPIL 1).  The floor: a homothety (0.8) about the joints' vanishing point (159.5, 155.5).  The game draws
     the hall's left sprite 256 rows high (32 rows of its page past the picture): gpu.c stops it where the room's rows
     under the picture start (`ws_band_clip`).  i386 = arm64 code on the frames compared; not run: USA, GL, a device.
+  - Iron Castle engine room (17:5, `en_zoom` in ws_backdrop.c, made at run time from the finished strips and the
+    picture; on, 2026-12-16): everything the top row cuts runs straight up, so a texel is its own column's, one of
+    its first rows picked by a position hash among those within 10 of the column's median luminance (rows taken back
+    and forth repeated the rivets and seams); the beams at the top right go on along their slope (1.117 columns a
+    row); the floor is a homothety (0.8) about (160, 154.5), the two front pipes straight down.  gpu.c: the texels
+    drawn again over the actors and the picture's patches follow the picture when rows are laid over it
+    (`ws_ov_dy`).
+  - Witch's hut (18:2, `kt_zoom`, at run time; on, 2026-12-16): the seven straight things the top row cuts go on
+    along their measured slopes (`KT_B`: the A frame's beams, the rafters, the short rafters only inside the A), the
+    cork wall and the sand are texels from the 13 x 6 around the column near the local median, the baskets' strings
+    go straight up, the lit right wall keeps its arc; the A frame's feet go on under the picture (`KT_F`).
+  - Lake Mansion stairs (9:4 rock wall, 9:5 brick wall; `rw_zrows` / `st_zrows` in ws_backdrop_rooms2.inc; on,
+    2026-12-16).  A second quilter, `zq_quilt`: rq_quilt turned a quarter, block rows from the frame outwards over
+    every frame column (the strips' too), each window matched to the frame's own rows (never written) and to the
+    block on its left, cut along minimum-error paths; a window used among the last 32 costs more (a band is many
+    blocks from few windows, and a few bland ones came back as a grid).  Around it the `zr_*` helpers: the light
+    wanted at every place (over the picture its first row's, averaged over more columns the further up; a sconce's
+    glow the top cuts taken out and put back round its flame; in the strips the generator's own `rw_want` /
+    `st_want`), the wall quilted on its texels over their light and lit, its contrast and tone matched to the
+    frame next to it (the strips' wall is softer than the picture's), the cut flame closed with the next sconce's
+    texels (9:4: 49 columns / 30 rows on; 9:5: 62 left / 36 down), the stair laid by whole steps as in the strips
+    (`rw_zstair`: two steps at least under the picture, one being 15 rows; `st_zstair`: four steps, (90, 55)).  Each
+    side of the stair is quilted from its own wall (lit / in the stair's shadow); the stair's rows hide where the two
+    meet.  The rows are made in the generator and kept in the cache with the strips (`hl_xs` / `hl_xc`, the hall's
+    arrays; `hl_zoom` serves the three generators; `WS_GEN_VERSION` 26).  The game draws the stair again over the
+    actors as two quads that run 8 rows of their page past the picture's last row (the letterbox hid them: a white
+    scrap under the brick stair): gpu.c stops such a quad where the rows under the picture start
+    (`port_ws_front_piece`).  9:5 without the zoom too: the marble stringer's copies showed a step of tone every 90
+    columns; the 45 columns before each now cross over to the next copy (`st_xfade`).
+  - Tried and left with bars: the gears rooms (16:3, 16:6: the rows over the picture are two giant gears of which it
+    shows the rims only; three ways of drawing their bodies in a mock-up, none convincing) and the Iron Castle main
+    room (17:2: the picture shows two rows of the ceiling over the central tower).
+  - The user, 2026-12-16: every finished room goes on without waiting for a per-room approval (the option is
+    experimental; he reviews while playing).
   - Research: `PORT_ZOOM_NOBARS=1` drops the two letterbox tiles with the zoom on (what a picture room has behind
     them).
   - Found on the way: at 32:9 (267 columns) the Singing Rock rooms (6:1, 6:2) had no strips at all (the plain clear

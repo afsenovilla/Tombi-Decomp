@@ -170,6 +170,465 @@ static void rq_quilt(int side, const RqBand *b, int seed)
     free(tg);
 }
 
+/* ================================================================== the rows --zoom-out shows over and under a
+ * quilted room (zq_quilt)
+ * The same quilter turned a quarter: the HL_ZT rows over the frame's first row and the HL_ZB under its last one, all
+ * the frame's columns (the strips' too), block rows from the frame outwards, each left to right.  A block's window
+ * overlaps OT rows of what is already there on the frame's side (the frame's own rows, given by zq_ctx in rq_src's
+ * space, or the row of blocks before) and OV columns of the block on its left; picked and cut as rq_quilt does (the
+ * frame's rows are never written).  The rows are kept with the strips in the cache (hl_xs / hl_xc, the Iron Castle
+ * hall's arrays: the same shape). */
+static Rgb *zq_cv;                                       /* HL_ZR rows of zq_w columns, frame column -zq_pad first */
+static u8 *zq_hv;
+static int zq_w, zq_pad;
+static int (*zq_ctx)(int x, int y, Rgb *c);              /* the frame's texel at column x, row y (0: none) */
+static void zq_close(void)
+{
+    free(zq_cv);
+    free(zq_hv);
+    zq_cv = 0;
+    zq_hv = 0;
+}
+static int zq_open(int pad)
+{
+    zq_pad = pad;
+    zq_w = PW + 2 * pad;
+    zq_cv = calloc((size_t)HL_ZR * zq_w, sizeof *zq_cv);
+    zq_hv = calloc((size_t)HL_ZR * zq_w, 1);
+    if (zq_cv && zq_hv) return 1;
+    zq_close();
+    return 0;
+}
+static int zq_at(int x, int y)                           /* the canvas index of frame column x, row y, or -1 */
+{
+    if (x < -zq_pad || x >= PW + zq_pad || y < -HL_ZT || y >= PH + HL_ZB || (y >= 0 && y < PH)) return -1;
+    return (y < 0 ? y + HL_ZT : y - PH + HL_ZT) * zq_w + x + zq_pad;
+}
+static int zq_get(int x, int y, Rgb *c)
+{
+    int i;
+    if (y >= 0 && y < PH) return x >= -zq_pad && x < PW + zq_pad ? zq_ctx(x, y, c) : 0;
+    i = zq_at(x, y);
+    if (i < 0 || !zq_hv[i]) return 0;
+    *c = zq_cv[i];
+    return 1;
+}
+/* (the blocks whose first column is in [xa, xb)) */
+static void zq_quilt(int up, const RqBand *b, int seed, int xa, int xb)
+{
+    int W = b->BW + b->OV,
+        H = b->BH + b->OT,
+        lim = up ? HL_ZT : HL_ZB,
+        nbk = 0,
+        ncand = 0,
+        used[32];
+    int (*const cand) = rq_quilt__cand;
+    static int path[VB_MAXH], tcut[VB_MAXW];
+    int (*const em)[VB_MAXW] = rq_quilt__em;
+    int (*const ev)[VB_MAXW] = rq_quilt__ev;
+    int (*const errs) = rq_quilt__errs;
+    VbTgt *tg;
+    if (H > VB_MAXH || W > VB_MAXW) return;
+    for (int u = 0; u < 32; u++) used[u] = -1;
+    for (int sy = b->sy0; sy + H <= b->sy1; sy += 2)
+        for (int sx = b->sx0; sx + W <= b->sx1; sx += 2) {
+            int ok = 1;
+            for (int y = 0; y < H && ok; y++)
+                for (int j = 0; j < W; j++)
+                    if (!rq_ok(sx + j, sy + y)) {
+                        ok = 0;
+                        break;
+                    }
+            if (ok) cand[ncand++] = sy * PW + sx;
+        }
+    if (!ncand) return;
+    tg = (VbTgt *)malloc(sizeof *tg * H * W);
+    if (!tg) return;
+    for (int tier = 0; tier * b->BH < lim; tier++) {
+        /* the window's rows: [wy0, wy0 + H), the overlap its OT rows on the frame's side */
+        int wy0 = up ? -(tier + 1) * b->BH : PH + tier * b->BH - b->OT;
+        for (int X0 = -zq_pad; X0 < PW + zq_pad; X0 += b->BW) {
+            int wx0 = X0 - b->OV,
+                mn = 1 << 30,
+                nc = 0,
+                k,
+                pick = -1,
+                nt = 0,
+                sx, sy,
+                vc[VB_MAXH];
+            if (X0 < xa || X0 >= xb) continue;
+            for (int y = 0; y < H; y++)
+                for (int j = 0; j < W; j++) {
+                    Rgb o;
+                    if (j >= b->OV && (up ? y < b->BH : y >= b->OT)) continue;
+                    if (!zq_get(wx0 + j, wy0 + y, &o)) continue;
+                    tg[nt].y = (short)y;
+                    tg[nt].j = (short)j;
+                    tg[nt].o = o;
+                    nt++;
+                }
+            for (int c = 0; c < ncand; c++) {
+                long long e = 0;
+                int dx, dy;
+                sx = cand[c] % PW;
+                sy = cand[c] / PW;
+                for (int i = 0; i < nt; i++) e += vb_d2(tg[i].o, rq_src[sy + tg[i].y][sx + tg[i].j]);
+                e = nt ? e * 64 / nt : 0;
+                dx = abs(sx - wx0);
+                dy = abs(sy - wy0);
+                if (dx < 64 && dy < 64) e += e / 2 + 2000;   /* (no copy of the picture next to itself) */
+                /* (the last windows again: the four before as rq_quilt, the 32 before when nearly the same one - a
+                   band is many blocks from few windows, and a few bland ones would come back in turns) */
+                for (int u = 0; u < 32; u++) {
+                    if (used[u] < 0) continue;
+                    dx = abs(sx - used[u] % PW);
+                    dy = abs(sy - used[u] / PW);
+                    if (dx < W / 2 && dy < H / 2) e += e + 4000;
+                    else if (u < 4 && dx < W && dy < H) e += e / 2 + 2000;
+                }
+                errs[c] = (int)(e > (1 << 29) ? (1 << 29) : e);
+                if (errs[c] < mn) mn = errs[c];
+            }
+            for (int c = 0; c < ncand; c++) if (errs[c] <= mn + mn / 8) nc++;
+            k = (int)(hash3(up * 977 + nbk, X0, seed) % (u32)nc);
+            for (int c = 0; c < ncand && pick < 0; c++)
+                if (errs[c] <= mn + mn / 8 && k-- == 0)
+                    pick = c;
+            sx = cand[pick] % PW;
+            sy = cand[pick] / PW;
+            for (int u = 31; u > 0; u--) used[u] = used[u - 1];   /* (the newest first) */
+            used[0] = cand[pick];
+            nbk++;
+            for (int y = 0; y < H; y++)
+                for (int j = 0; j < W; j++) {
+                    Rgb o;
+                    em[y][j] = zq_get(wx0 + j, wy0 + y, &o) ? vb_d2(o, rq_src[sy + y][sx + j]) : 0;
+                }
+            for (int y = 0; y < H; y++) for (int j = 0; j < b->OV; j++) ev[y][j] = em[y][j];
+            vb_cutpath(ev, H, b->OV, 1, path);
+            for (int y = 0; y < H; y++) vc[y] = path[y];
+            /* (the cut through the row overlap: its rows counted from the frame's side) */
+            for (int q = 0; q < b->OT; q++) for (int j = 0; j < W; j++) ev[q][j] = em[up ? H - 1 - q : q][j];
+            vb_cutpath(ev, b->OT, W, 0, tcut);
+            for (int y = 0; y < H; y++)
+                for (int j = 0; j < W; j++) {
+                    int i = zq_at(wx0 + j, wy0 + y),
+                        q = up ? H - 1 - y : y;
+                    Rgb o;
+                    if (i < 0) continue;
+                    if ((j < vc[y] || q < tcut[j]) && zq_get(wx0 + j, wy0 + y, &o)) continue;   /* (the old side) */
+                    zq_cv[i] = rq_src[sy + y][sx + j];
+                    zq_hv[i] = 1;
+                }
+        }
+    }
+    free(tg);
+}
+
+/* --- a quilted room's rows from start to end (zr_*): the light wanted at every place (zr_l: every frame column, from
+   the HL_ZT rows over the frame to the HL_ZB under it), the wall quilted over its light (zq_quilt, the room's
+   calls), lit, matched to the frame next to it (zr_lit), the room's own things over it, and stored (zr_store). */
+static short *zr_l;
+#define ZR_L(x, y) zr_l[(size_t)((y) + HL_ZT) * zq_w + (x) + zq_pad]
+static short (*zr_lf)[PW];                               /* the picture wall's light (0: none) */
+static Rgb (*zr_alb)[PW];                                /* its texels over that light (x 128) */
+static int (*zr_excl)(int x, int y);                     /* no wall at frame column x, row y (any place): the stair, a sconce */
+static int zr_raw(int x, int y, Rgb *c)                  /* the frame's wall texel (0: none) */
+{
+    if (y < 0 || y >= PH || zr_excl(x, y)) return 0;
+    if (x >= 0 && x < PW) {
+        if (!zr_lf[y][x]) return 0;
+        *c = rgb15(pic[y][x]);
+    } else *c = rgb15(strip[(size_t)y * 2 * zq_pad + (x < 0 ? zq_pad + x : zq_pad + x - PW)]);
+    return 1;
+}
+static int zr_ctx(int x, int y, Rgb *c)
+{
+    int l = ZR_L(x, y);
+    if (l <= 0 || !zr_raw(x, y, c)) return 0;
+    if (x >= 0 && x < PW) *c = zr_alb[y][x];
+    else {
+        c->r = c->r * 128 / l;
+        c->g = c->g * 128 / l;
+        c->b = c->b * 128 / l;
+    }
+    return 1;
+}
+static void zr_close(void)
+{
+    free(zr_l);
+    zr_l = 0;
+    zq_close();
+}
+static int zr_open(int pad)
+{
+    if (!zq_open(pad)) return 0;
+    zr_l = (short *)calloc((size_t)(HL_ZT + PH + HL_ZB) * zq_w, sizeof *zr_l);
+    if (!zr_l) {
+        zq_close();
+        return 0;
+    }
+    zq_ctx = zr_ctx;
+    return 1;
+}
+static int zr_row(int y, int x)                          /* the picture's light on row y by column x, gaps bridged */
+{
+    int xa = x, xb = x, la, lb;
+    if (zr_lf[y][x]) return zr_lf[y][x];
+    while (xa > 0 && !zr_lf[y][xa]) xa--;
+    while (xb < PW - 1 && !zr_lf[y][xb]) xb++;
+    la = zr_lf[y][xa];
+    lb = zr_lf[y][xb];
+    if (!la) return lb;
+    if (!lb) return la;
+    return la + (lb - la) * (x - xa) / (xb - xa);
+}
+/* The light over and under the picture's own columns.  Under it: its last row's.  Over it: its first row's, less
+   and less the column's own (its mean over more columns the further up, or a light or dark column would run to the
+   top); and when the top row cuts a sconce's glow (flame (fx, fy); fx < 0: none), that glow taken out of the first
+   row and put back round the flame, by its distance (the glow's profile: the wall's light on the flame's row, gs
+   columns a step, over its light 48 columns off). */
+static void zr_piclight(int fx, int fy, int gs)
+{
+    int G[64];
+    for (int d = 0; d < 64; d++) {
+        int xa = clampi(fx + gs * d, 0, PW - 1),
+            xb = clampi(fx + gs * 48, 0, PW - 1);
+        G[d] = fx >= 0 && d < 48 && zr_row(fy, xa) > zr_row(fy, xb) ? zr_row(fy, xa) - zr_row(fy, xb) : 0;
+    }
+    for (int d = 62; d >= 0; d--) if (G[d] < G[d + 1]) G[d] = G[d + 1];   /* (falling outwards) */
+    for (int x = 0; x < PW; x++) {
+        int lb = zr_row(PH - 1, x);
+        for (int y = -HL_ZT; y < PH + HL_ZB; y++) {
+            int l;
+            if (y >= 0 && y < PH) l = zr_lf[y][x];
+            else if (y >= PH) l = lb;
+            else {
+                int d = isqrt_i((x - fx) * (x - fx) + (y - fy) * (y - fy)),
+                    r = clampi(-y, 0, 48),
+                    sm = 0,
+                    nm = 0;
+                for (int i = x - r; i <= x + r; i++) {
+                    int xi = clampi(i, 0, PW - 1),
+                        di = isqrt_i((xi - fx) * (xi - fx) + fy * fy);
+                    sm += zr_row(0, xi) - (fx >= 0 && di < 64 ? G[di] : 0);
+                    nm++;
+                }
+                l = sm / nm + (fx >= 0 && d < 64 ? G[d] : 0);
+                if (l < 4) l = 4;
+            }
+            ZR_L(x, y) = (short)l;
+        }
+    }
+}
+static void zr_striplight(int side, int (*want)(int side, int X, int y))
+{
+    for (int X = 1; X <= zq_pad; X++)
+        for (int y = -HL_ZT; y < PH + HL_ZB; y++) ZR_L(side ? PW - 1 + X : -X, y) = (short)want(side, X, y);
+}
+static void zr_lit(void)
+{
+    int pad = zq_pad;
+    short *kk = (short *)malloc(sizeof *kk * 2 * zq_w * 2);
+    for (int i = 0; i < HL_ZR * zq_w; i++) {             /* lit */
+        int x = i % zq_w - pad,
+            q = i / zq_w,
+            l = ZR_L(x, q < HL_ZT ? q - HL_ZT : PH + q - HL_ZT);
+        Rgb *p = &zq_cv[i];
+        p->r = clampi(p->r * l / 128, 0, 255);
+        p->g = clampi(p->g * l / 128, 0, 255);
+        p->b = clampi(p->b * l / 128, 0, 255);
+    }
+    /* the wall's contrast next to the frame (as rw_contrast): per column, the spread of the rows' luminance (their
+       first 16, 33 columns) onto the frame's (its 24 rows next to them), x 0.6 .. x 1.25, fading from 16 rows to
+       56 - the strips' wall is softer than the picture's, and the rows over it would stand out along the join */
+    for (int up = 0; kk && up < 2; up++)
+        for (int x = -pad; x < PW + pad; x++) {
+            long long s[2] = { 0, 0 },
+                      q[2] = { 0, 0 };
+            int n[2] = { 0, 0 };
+            for (int xx = x - 16; xx <= x + 16; xx++)
+                for (int i = 0; i < 24; i++) {
+                    int yz = up ? -1 - i : PH + i,
+                        j = i < 16 ? zq_at(xx, yz) : -1,
+                        l;
+                    Rgb a;
+                    if (xx >= -pad && xx < PW + pad && zr_raw(xx, up ? i : PH - 1 - i, &a)) {
+                        l = lum(a);
+                        s[0] += l;
+                        q[0] += l * l;
+                        n[0]++;
+                    }
+                    if (j >= 0 && !zr_excl(xx, yz)) {
+                        l = lum(zq_cv[j]);
+                        s[1] += l;
+                        q[1] += l * l;
+                        n[1]++;
+                    }
+                }
+            kk[(up * zq_w + x + pad) * 2] = 256;
+            kk[(up * zq_w + x + pad) * 2 + 1] = (short)(n[1] ? s[1] / n[1] : 0);
+            if (n[0] > 64 && n[1] > 64) {
+                long long v0 = q[0] / n[0] - (s[0] / n[0]) * (s[0] / n[0]),
+                          v1 = q[1] / n[1] - (s[1] / n[1]) * (s[1] / n[1]);
+                if (v0 > 0 && v1 > 0)
+                    kk[(up * zq_w + x + pad) * 2] = (short)clampi(isqrt_i((int)(v0 * 65536 / v1)), 154, 320);
+            }
+        }
+    for (int up = 0; kk && up < 2; up++)
+        for (int x = -pad; x < PW + pad; x++) {
+            int k = kk[(up * zq_w + x + pad) * 2],
+                m = kk[(up * zq_w + x + pad) * 2 + 1];
+            for (int i = 0; i < (up ? 56 : HL_ZB); i++) {
+                Rgb *p = &zq_cv[zq_at(x, up ? -1 - i : PH + i)];
+                int w = i < 16 ? 256 : (56 - i) * 256 / 40,
+                    l = lum(*p),
+                    t;
+                if (l <= 0) continue;
+                t = m + (l - m) * (256 + (k - 256) * w / 256) / 256;
+                if (t < 0) t = 0;
+                p->r = clampi(p->r * t / l, 0, 255);
+                p->g = clampi(p->g * t / l, 0, 255);
+                p->b = clampi(p->b * t / l, 0, 255);
+            }
+        }
+    free(kk);
+    /* the join: per column, the rows' first 8 (9 columns) onto the frame's 8 next to them, fading over 40 rows */
+    for (int up = 0; up < 2; up++)
+        for (int x = -pad; x < PW + pad; x++) {
+            int s[2][3] = { { 0 } },
+                n[2] = { 0, 0 },
+                dl[3];
+            for (int xx = x - 4; xx <= x + 4; xx++)
+                for (int i = 0; i < 8; i++) {
+                    int yf = up ? i : PH - 1 - i,
+                        yz = up ? -1 - i : PH + i,
+                        j = zq_at(xx, yz);
+                    Rgb a;
+                    if (j < 0 || zr_excl(xx, yz) || !zr_raw(xx, yf, &a)) continue;
+                    s[0][0] += a.r;
+                    s[0][1] += a.g;
+                    s[0][2] += a.b;
+                    n[0]++;
+                    a = zq_cv[j];
+                    s[1][0] += a.r;
+                    s[1][1] += a.g;
+                    s[1][2] += a.b;
+                    n[1]++;
+                }
+            if (n[0] < 24) continue;
+            for (int c = 0; c < 3; c++) dl[c] = s[0][c] / n[0] - s[1][c] / n[1];
+            for (int i = 0; i < (up ? 40 : HL_ZB); i++) {
+                int j = zq_at(x, up ? -1 - i : PH + i),
+                    w = i < 8 ? 256 : (40 - i) * 8;
+                Rgb *p = &zq_cv[j];
+                p->r = clampi(p->r + dl[0] * w / 256, 0, 255);
+                p->g = clampi(p->g + dl[1] * w / 256, 0, 255);
+                p->b = clampi(p->b + dl[2] * w / 256, 0, 255);
+            }
+        }
+}
+/* a flame the picture's top cuts (at (fx, fy)), closed with the texels of the same sconce (sx, sy) further on */
+static void zr_flame(int fx, int fy, int sx, int sy)
+{
+    for (int y = -HL_ZT; y < 0; y++)
+        for (int x = 0; x < PW; x++) {
+            int d = isqrt_i(((x - fx) * (x - fx) + (y - fy) * (y - fy)) * 16),
+                xs = x + sx,
+                ys = y + sy;
+            Rgb *p = &zq_cv[zq_at(x, y)];
+            if (d < 24 * 4 && xs >= 0 && xs < PW && ys >= 0 && ys < PH)
+                *p = mix(*p, rgb15(pic[ys][xs]), d <= 12 * 4 ? 256 : (24 * 4 - d) * 256 / (12 * 4));
+        }
+}
+static void zr_store(int (*stair)(int x, int y, Rgb *o))
+{
+    int pad = zq_pad;
+    for (int q = 0; q < HL_ZR; q++) {
+        int y = q < HL_ZT ? q - HL_ZT : PH + q - HL_ZT;
+        for (int x = -pad; x < PW + pad; x++) {
+            Rgb c = zq_cv[(size_t)q * zq_w + x + pad], o;
+            u16 t;
+            if (stair && stair(x, y, &o)) c = o;
+            t = quant(c);
+            if (x < 0) hl_xs[(size_t)q * 2 * pad + pad + x] = t;
+            else if (x >= PW) hl_xs[(size_t)q * 2 * pad + pad + x - PW] = t;
+            else hl_xc[q][x] = t;
+        }
+    }
+}
+
+/* ================================================================== AREA09 s5, the brick wall with the staircase
+ * (gen_st, ws_backdrop_rooms.inc): its rows with --zoom-out (docs/PORT.md "Zoom out").  The bricks quilted on their
+ * texels over their light, each side of the stair from its own wall (the lit wall over the rail, the wall in the
+ * stair's shadow under the stringer); the light as the strips' (st_want), over the picture its first row's with the
+ * top sconce's glow going on round its flame, and that flame, which the top cuts, closed with the next sconce's
+ * texels (62 columns left, 36 rows down: the two sconces matched).  The stair goes on by four steps, (90, 55), as
+ * in the strips, with their light per row of its cross-section (st_g). */
+#define ST_ZFX 209                                       /* the top sconce's flame */
+#define ST_ZFY 7
+static Rgb (*st_zalb)[PW];
+static int st_zexcl(int x, int y) { return x >= 0 && x < PW && y >= 0 && y < PH ? vb_excl(x, y) : st_exf(x, y); }
+static int st_zok_lit(int x, int y) { return !vb_excl(x, y) && st_lf[y][x] && st_t16(x, y) < -48 * 16; }
+static int st_zok_dark(int x, int y) { return !vb_excl(x, y) && st_lf[y][x] && st_t16(x, y) > st_h16(x) + 48 * 16; }
+static int st_zwant(int side, int X, int y) { return st_want(side, X, side ? y : clampi(y, 0, PH - 1)); }
+static int st_zstair(int x, int y, Rgb *o)
+{
+    int side = y < 0,
+        k = 1,
+        xs, ys, t;
+    if (!st_band(x, y)) return 0;
+    while ((side ? x - ST_PX * k > 300 : x + ST_PX * k < 8) && k < 12) k++;
+    while (k < 12 && !st_src(side, x, y, k, &xs, &ys)) k++;
+    if (k == 12) return 0;
+    *o = st_xfade(side, x, y, k, xs, rgb15(pic[ys][xs]));
+    t = clampi(st_t16(x, y) / 16, 0, 71);
+    o->r = clampi(o->r * st_g[side][t][0] / 256, 0, 255);
+    o->g = clampi(o->g * st_g[side][t][1] / 256, 0, 255);
+    o->b = clampi(o->b * st_g[side][t][2] / 256, 0, 255);
+    return 1;
+}
+static const RqBand ST_ZQ = { 0, 0, 28, 16, 6, 6, 0, PW, 0, PH, -1 };
+static void st_zrows(int pad)
+{
+    st_zalb = malloc(sizeof *st_zalb * PH);
+    if (!st_zalb || !zr_open(pad)) {
+        free(st_zalb);
+        st_zalb = 0;
+        return;
+    }
+    for (int y = 0; y < PH; y++)
+        for (int x = 0; x < PW; x++) {
+            Rgb k = rgb15(pic[y][x]);
+            int l = st_lf[y][x] ? st_lf[y][x] : 64;
+            st_zalb[y][x].r = k.r * 128 / l;
+            st_zalb[y][x].g = k.g * 128 / l;
+            st_zalb[y][x].b = k.b * 128 / l;
+        }
+    zr_lf = st_lf;
+    zr_alb = st_zalb;
+    zr_excl = st_zexcl;
+    zr_piclight(ST_ZFX, ST_ZFY, 1);
+    for (int side = 0; side < 2; side++) {
+        st_edge(side);
+        zr_striplight(side, st_zwant);
+    }
+    rq_src = st_zalb;
+    /* (each side of the stair from its own wall: the stair's rows hide where they meet) */
+    rq_ok = st_zok_lit;
+    zq_quilt(1, &ST_ZQ, 5911, -pad, 440);
+    zq_quilt(0, &ST_ZQ, 5912, -pad, 20);
+    rq_ok = st_zok_dark;
+    zq_quilt(1, &ST_ZQ, 5913, 440, PW + pad);
+    zq_quilt(0, &ST_ZQ, 5914, 20, PW + pad);
+    zr_lit();
+    zr_flame(ST_ZFX, ST_ZFY, -62, 36);
+    zr_store(st_zstair);
+    zr_close();
+    free(st_zalb);
+    st_zalb = 0;
+}
+
 /* ================================================================== AREA09 s4: the rock wall with the stair down to
  * the right (gen_rw)
  * A rock wall lit by five sconces (each on a rock mound, the mounds in a row along the stair, one every (50, 30.5)),
@@ -459,6 +918,59 @@ static void rw_contrast(int side)
 static u16 (*rw_raw)[PW];                               /* the picture, given back to pic at the end */
 static const RqBand RW_BR ={ 0, PH, 16, 28, 6, 6, 0, PW, 0, PH, -1 };
 static const RqBand RW_BL = { 0, PH, 16, 28, 6, 6, 0, PW, 0, PH, -1 };
+/* --- the rows --zoom-out shows over and under this room (rw_zrows; docs/PORT.md "Zoom out").  The wall is quilted
+   as the strips' (zq_quilt: each side of the stair from its own rock, the lit wall over the mounds and the rock
+   under the stringer), lit with the light of the frame's row next to it: over the picture the first row's, the first
+   sconce's glow going on round its flame (zr_piclight); in the strips rw_want's.  The first flame, which the
+   picture's top cuts, is closed with the second one's texels (the same sconce 49 columns and 30 rows on).  The stair
+   goes on by whole steps as in the strips (rw_zstair): up to the left over the left strip, down to the right under
+   the picture's last columns and the right strip (two steps at least there: one step up is 15 rows, not the 16
+   needed). */
+static int rw_zexcl(int x, int y) { return rw_band(x, y) || (x >= 0 && x < PW && y >= 0 && y < PH && rw_sconce(x, y)); }
+static int rw_zwant(int side, int X, int y) { return rw_want(side, X, side ? clampi(y, 0, PH - 1) : y); }
+static int rw_zstair(int x, int y, Rgb *o)
+{
+    int up = y < 0,
+        x16 = x * 16 + 8,
+        st = up ? 326 : -392,
+        t = y * 16 + 8 - rw_yr16(x16);
+    if (t < -16 || t >= rw_h16(x16) + 16) return 0;
+    for (int k = up ? 1 : 2; k < 24; k++) {
+        int xs = x16 + st * k,
+            room = up ? xs - 3 * 16 : (PW - 4) * 16 - xs;
+        Rgb q;
+        if (room < 0) continue;
+        if (!rw_src(x16, t, xs, o)) continue;
+        if (t >= RW_FACE && room < RW_XF && rw_src(x16, t, xs + st, &q)) *o = mix(q, *o, room * 256 / RW_XF);
+        return 1;
+    }
+    return 0;
+}
+static const RqBand RW_ZQ = { 0, 0, 28, 16, 6, 6, 0, PW, 0, PH, -1 };
+static void rw_zrows(int pad)
+{
+    if (!zr_open(pad)) return;
+    zr_lf = rw_lf;
+    zr_alb = rw_alb;
+    zr_excl = rw_zexcl;
+    zr_piclight(RW_FL[0][0], RW_FL[0][1], -1);
+    for (int side = 0; side < 2; side++) {
+        rw_edge(side);
+        zr_striplight(side, rw_zwant);
+    }
+    rq_src = rw_alb;
+    /* (each side of the stair from its own rock: the stair's rows hide where they meet) */
+    rq_ok = rw_okL;
+    zq_quilt(1, &RW_ZQ, 4911, -pad, -130);
+    zq_quilt(0, &RW_ZQ, 4912, -pad, 280);
+    rq_ok = rw_okR;
+    zq_quilt(1, &RW_ZQ, 4913, -130, PW + pad);
+    zq_quilt(0, &RW_ZQ, 4914, 280, PW + pad);
+    zr_lit();
+    zr_flame(RW_FL[0][0], RW_FL[0][1], RW_FL[1][0] - RW_FL[0][0], RW_FL[1][1] - RW_FL[0][1]);
+    zr_store(rw_zstair);
+    zr_close();
+}
 static void gen_rw(int pad)
 {
     if (!ws_need_gen_rw()) return;
@@ -514,6 +1026,7 @@ static void gen_rw(int pad)
             for (int X = 1; X <= pad; X++)
                 strip[(size_t)y * 2 * pad + (side ? pad + (X - 1) : pad - X)] = quant(cv[(size_t)y * vb_ow + X - 1]);
     }
+    if (hl_xs && hl_xs_pad == pad) rw_zrows(pad);       /* (the rows --zoom-out shows over and under) */
     memcpy(pic, rw_raw, (sizeof *pic * (PH)));
     free(rq_have);
     rq_have = 0;

@@ -229,6 +229,8 @@ static void ws_backdrop_patch(int tx, int u, int v, int w);
 static int ws_ov_bars;
 static int ws_ov_dy;       /* the picture's first row in the strips laid (rows over it: --zoom-out), else 0 */
 static int ws_band_clip;   /* the sprite's rows down to the room's rows under it (ws_backdrop) */
+static int ws_under_frame = -1,
+           ws_under_y; /* rows laid under the picture this frame (--zoom-out): their first frame row (ws_backdrop) */
 static int ws_ov_frame = -1,
            ws_ov_bx, ws_ov_y, ws_ov_h, ws_ov_sd;   /* the strips laid this frame (ws_backdrop) */
 
@@ -1106,6 +1108,23 @@ static int gp0(const u32 *p, int n) {
                                    : 0;
                 }
             }
+            /* (a part of the picture the game draws again over the actors, with rows of its page past the
+               picture's last one - the letterbox hid them: it stops where the rows laid under the picture start) */
+            int ycl = 0,
+                sy2 = gs.y2;
+            if (ws_on && tex && quad && ws_under_frame == port_frame && ws_under_y - 1 < gs.y2) {
+                extern int port_ws_front_piece(int, int, int);
+                int ya = v[0].y,
+                    yb = v[0].y;
+                for (int i = 1; i < nv; i++) {
+                    if (v[i].y < ya) ya = v[i].y;
+                    if (v[i].y > yb) yb = v[i].y;
+                }
+                if (ya < ws_under_y && yb > ws_under_y && port_ws_front_piece(t.tx, v[0].u, v[0].v)) {
+                    gs.y2 = ws_under_y - 1;
+                    ycl = 1;
+                }
+            }
             /* the copies, then the piece itself */
             for (c = tile ? -(port_widescreen / (w ? w : 1) + 1) : 0; c <= 0; c++) {
                 int off = c ? -c * tile * w : dx;
@@ -1123,6 +1142,7 @@ static int gp0(const u32 *p, int n) {
                 for (int i = 0; i < nv; i++) v[i].x -= off;
                 if (c) ws_layout_clip(0, 0, 0, sv);
             }
+            if (ycl) gs.y2 = sy2;
         }
         return need;
     }
@@ -1741,7 +1761,11 @@ static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *
             if (b && by < gs.y1) { b += (size_t)(gs.y1 - by) * 320; bh -= gs.y1 - by; by = gs.y1; }
             if (b && by + bh > gs.y2 + 1) bh = gs.y2 + 1 - by;
             if (b && bh > 0 && by >= 0 && by + bh <= 512) {
-                if (part) ws_band_clip = port_ws_band_dy2;
+                if (part) {
+                    ws_band_clip = port_ws_band_dy2;
+                    ws_under_frame = port_frame;
+                    ws_under_y = by;
+                }
                 for (int j = 0; j < bh; j++) memcpy(&wvram[by + j][bx + P], b + (size_t)j * 320, 320 * 2);
                 if (be->ws_upload) be->ws_upload(bx + P, by, 320, bh, &wvram[by][bx + P], WS_STRIDE);
                 if (hfr_rec) hfr_upload(bx + P, by, 320, bh, 1);
@@ -2398,7 +2422,7 @@ extern int port_hz;
    below, the picture at the same scale as in the other rooms).  area << 8 | section */
 static const unsigned short zoom_flat[] = {
     0x0201, 0x0205, 0x0200, 0x040D, 0x0500, 0x0501, 0x0502, 0x0503, 0x0602, 0x0800, 0x0801, 0x0802, 0x0803,
-    0x0903, 0x0904, 0x0905, 0x0B01, 0x0B02, 0x1003, 0x1006, 0x1102, 0x1105, 0x1202,
+    0x0903, 0x0B01, 0x0B02, 0x1003, 0x1006, 0x1102,
     0x1300, 0x1301, 0x1302, 0x0C0D };
 int port_zoom_base_pad;   /* --zoom-out: the --widescreen pad of the screen without the zoom (main.c) */
 static void zoom_room(void) {

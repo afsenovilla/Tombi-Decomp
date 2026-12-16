@@ -114,7 +114,7 @@ static int ws_need_gen_vb(void);
    generator's output changes (the build stamp of this file goes into the key too, so a rebuilt generator never takes
    the strips of an older one).  The key's sum is a hash of every input the generator reads (the picture and the
    layers next to it); a result is kept only when its generation ran to the end (no heap failure, not all zero). */
-#define WS_GEN_VERSION 25u
+#define WS_GEN_VERSION 26u
 #ifndef WS_BACKDROP_MAIN
 #include "ws_cache.h"
 static unsigned wsc_version(void)
@@ -1702,7 +1702,9 @@ static int ws_need_gen_st(void)
     static const WsTab t[] = { WS_T(st_light__C, PH + 1), WS_T(st_light__S, PH + 1), WS_T(vb_quilt__err, 320 * 128),
         WS_T(st_lf, PH), WS_T(pic, PH), WS_T(qcache, 32768), WS_T(vb_quilt__win, VB_MAXH), WS_T(vb_period__L, PH),
         WS_T(pal_make__seen, 32768), WS_T(qhave, 32768), WS_T(vb_quilt__em, VB_MAXH), WS_T(vb_quilt__ev, VB_MAXH),
-        WS_T(vb_E, VB_MAXH), WS_T(st_join__jd, PH), WS_T(vb_quilt__pm, VB_MAXH) };
+        WS_T(vb_E, VB_MAXH), WS_T(st_join__jd, PH), WS_T(vb_quilt__pm, VB_MAXH),
+        WS_T(rq_quilt__cand, (PW / 2 + 1) * (PH / 2 + 1)), WS_T(rq_quilt__errs, (PW / 2 + 1) * (PH / 2 + 1)),
+        WS_T(rq_quilt__ev, VB_MAXH), WS_T(rq_quilt__em, VB_MAXH) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
 static int ws_need_gen_th(void)
@@ -1978,13 +1980,6 @@ static const u16 *hl_zoom(int pad, int *rows)
     if (n <= 0 || !hl_xs || hl_xs_pad != pad || !strip) return strip;
     if (!hl_zb || hl_zb_pad != pad || hl_zb_n != n || hl_zb_sum != strip_sum) {
         free(hl_zb);
-    free(en_zb);
-    free(kt_zb);
-    free(kt_zf);
-    free(kt_zm);
-    en_zb = kt_zb = 0;
-    kt_zf = kt_zm = 0;
-    en_zb_pad = -1;
         hl_zb = malloc((size_t)(n + PH + HL_ZB) * 2 * pad * 2);
         if (!hl_zb) return strip;
         memcpy(hl_zb, hl_xs + (size_t)(HL_ZT - n) * 2 * pad, (size_t)n * 2 * pad * 2);
@@ -2310,7 +2305,8 @@ static void build_cached(int pad)
         p[np].p = kt_fix;
         p[np++].n = sizeof kt_fix;
     }
-    if (room->gen == gen_hl) {                           /* (the rows --zoom-out shows over and under) */
+    if (room->gen == gen_hl || room->gen == gen_rw || room->gen == gen_st) {   /* (the rows --zoom-out shows over and
+                                                            under) */
         free(hl_xs);
         hl_xs = calloc((size_t)2 * pad * HL_ZR, 2);
         hl_xs_pad = pad;
@@ -2483,7 +2479,8 @@ static const u16 *backdrop(const u16 *vram, int pad, int x, int y, int w, int h,
     }
     *rows = PH;
     if (room->gen == gen_bt && port_zoom_top > 0) return bt_zoom(pad, rows);
-    if (room->gen == gen_hl && port_zoom_top > 0) return hl_zoom(pad, rows);
+    if ((room->gen == gen_hl || room->gen == gen_rw || room->gen == gen_st) && port_zoom_top > 0)
+        return hl_zoom(pad, rows);
     if (room->gen == gen_en && port_zoom_top > 0) return en_zoom(pad, rows);
     if (room->gen == gen_kt && port_zoom_top > 0) return kt_zoom(pad, rows);
     return strip;
@@ -2495,6 +2492,15 @@ const u16 *port_ws_backdrop_over(int pad, int tx, int u, int v)
 {
     if (!room || room->gen != gen_en || !strip || strip_pad != pad || !en_ov || en_ov_pad != pad) return 0;
     return tx == EN_Q[13].tx && u == EN_Q[13].u && v == EN_Q[13].v ? en_ov : 0;
+}
+/* 1 when a textured quad whose first texel is (tx, u, v) is one of this room's parts drawn again over the actors
+   (Room.over): shims/gpu.c stops those at the picture's last row when rows are laid under it (--zoom-out) */
+int port_ws_front_piece(int tx, int u, int v)
+{
+    if (!room || !strip) return 0;
+    for (int i = 0; i < 6 && room->over[i].w; i++)
+        if (room->over[i].tx == tx && room->over[i].u == u && room->over[i].v == v) return 1;
+    return 0;
 }
 /* Texels of the picture itself to draw again (bit 15 set; 0 = leave), *w columns from the picture's column *x, PH
    rows, when the game is about to draw that textured quad over the picture; else 0.  AREA11 s1 (lf_fix). */
