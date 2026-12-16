@@ -5714,6 +5714,11 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
   the top-down maps, the Trick Room) the frame keeps its width and drops the rows, so the window shows bars and the
   picture keeps the other rooms' scale.  The plane's row shift (WSS) stays the same in every room.  Sheets: project
   files `vertical_extend/zoom_out/`.
+- Only in play (2026-12-16, the user: the save screen, the inventory, the main menu and the movies showed the rows
+  above as a flat pink band): `zoom_room` turns the rows off unless the main task (task 0) is in the game (+0x48 =
+  1, 1) in an area mode (+0x4C 1, 2, 4, 5, 6 of `gameplayStateDispatcher`; 0 loading, 3 the menu screens, 7 / 8 the
+  transitions are off) and no movie stream runs (`port_movie_streaming`, psyq.c).  `-v` logs each switch.  Checked
+  headless (i386 and arm64 identical): Lava Caves 3:2 play, the save screen, a movie in the area, the title.
 - Not done: other camera heights than the start points, object activation windows in Y, the USA lives counter with
   BELOW.  Not loadable from the debug select (crash there without --zoom-out too): Lumberjack Town (11:0), Stonetown
   (16:0), Iron Town (17:0), Civilization Village (18:0), Pig Island Cave end (13:2).
