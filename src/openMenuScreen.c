@@ -22,4 +22,10 @@ void openMenuScreen(short x)
     s->b = 0;
     DAT_1f8003b8[0] = a;
     DAT_1f8003ba[0] = b;
+#ifdef PORT2
+    {   /* --zoom-out: the menu screen's frame (the screen's own width) before it lays itself out (gpu.c zoom_room) */
+        extern void port_zoom_update(void);
+        port_zoom_update();
+    }
+#endif
 }
