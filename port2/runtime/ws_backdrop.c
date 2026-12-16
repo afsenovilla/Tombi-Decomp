@@ -1906,7 +1906,8 @@ static void backdrop_reset(void)
     tw_sum = 0;
     free(mm_strip);
     free(mm_buf);
-    mm_strip = mm_buf = 0;
+    free(mm_top);
+    mm_strip = mm_buf = mm_top = 0;
     mm_pad = -1;
     mm_room = 0;
     mm_gl = 0;
@@ -2035,6 +2036,7 @@ static const u16 *backdrop(const u16 *vram, int pad, int x, int y, int w, int h,
     port_ws_backdrop_side = 3;
     port_ws_band = 0;
     port_ws_band_h = 0;
+    port_ws_band_h2 = 0;
     if (enabled && pad > 0 && depth == 1 && cx == 128 && (cy == 510 || cy == 511)) {   /* AREA06 s1 / s2 (mm_take) */
         u8 *g = port_ram_ptr(PORT_A_GAME);
         int a = *(u16 *)(g + 0),

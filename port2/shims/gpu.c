@@ -1709,17 +1709,20 @@ static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *
         if (sd & 1) hfr_upload(bx, y, P, h, 1);
         if (sd & 2) hfr_upload(bx + P + 320, y, P, h, 1);
     }
-    {   /* --zoom-out: the rows under (over) the picture that the room's generator made for its own 320 columns */
+    {   /* --zoom-out: the rows under (over) the picture that the room's generator made for its own 320 columns; a
+           room with both gives the rows under it after the ones over it (port_ws_band_h2 rows, at port_ws_band_dy2) */
         extern const unsigned short *port_ws_band;
-        extern int port_ws_band_dy, port_ws_band_h;
-        const unsigned short *b = port_ws_band;
-        int by = a->y + port_ws_band_dy, bh = port_ws_band_h;
-        if (b && by < gs.y1) { b += (size_t)(gs.y1 - by) * 320; bh -= gs.y1 - by; by = gs.y1; }
-        if (b && by + bh > gs.y2 + 1) bh = gs.y2 + 1 - by;
-        if (b && bh > 0 && by >= 0 && by + bh <= 512) {
-            for (int j = 0; j < bh; j++) memcpy(&wvram[by + j][bx + P], b + (size_t)j * 320, 320 * 2);
-            if (be->ws_upload) be->ws_upload(bx + P, by, 320, bh, &wvram[by][bx + P], WS_STRIDE);
-            if (hfr_rec) hfr_upload(bx + P, by, 320, bh, 1);
+        extern int port_ws_band_dy, port_ws_band_h, port_ws_band_dy2, port_ws_band_h2;
+        for (int part = 0; part < 2; part++) {
+            const unsigned short *b = port_ws_band ? port_ws_band + (part ? (size_t)port_ws_band_h * 320 : 0) : 0;
+            int by = a->y + (part ? port_ws_band_dy2 : port_ws_band_dy), bh = part ? port_ws_band_h2 : port_ws_band_h;
+            if (b && by < gs.y1) { b += (size_t)(gs.y1 - by) * 320; bh -= gs.y1 - by; by = gs.y1; }
+            if (b && by + bh > gs.y2 + 1) bh = gs.y2 + 1 - by;
+            if (b && bh > 0 && by >= 0 && by + bh <= 512) {
+                for (int j = 0; j < bh; j++) memcpy(&wvram[by + j][bx + P], b + (size_t)j * 320, 320 * 2);
+                if (be->ws_upload) be->ws_upload(bx + P, by, 320, bh, &wvram[by][bx + P], WS_STRIDE);
+                if (hfr_rec) hfr_upload(bx + P, by, 320, bh, 1);
+            }
         }
     }
     /* (the picture's texels done again: its right sprite comes first in the game's list in AREA18 s2, so they go
@@ -2366,8 +2369,8 @@ extern int port_hz;
    maps and the Trick Room's wall.  There the frame keeps its width and loses the rows (the window shows bars above and
    below, the picture at the same scale as in the other rooms).  area << 8 | section */
 static const unsigned short zoom_flat[] = {
-    0x0201, 0x0205, 0x0200, 0x040D, 0x0500, 0x0501, 0x0502, 0x0503, 0x0601, 0x0800, 0x0801, 0x0802, 0x0803,
-    0x0901, 0x0902, 0x0903, 0x0904, 0x0905, 0x0B01, 0x0B02, 0x1003, 0x1005, 0x1102, 0x1103,
+    0x0201, 0x0205, 0x0200, 0x040D, 0x0500, 0x0501, 0x0502, 0x0503, 0x0601, 0x0602, 0x0800, 0x0801, 0x0802, 0x0803,
+    0x0901, 0x0902, 0x0903, 0x0904, 0x0905, 0x0B01, 0x0B02, 0x1003, 0x1005, 0x1006, 0x1102, 0x1103,
     0x1104, 0x1105, 0x1202, 0x1300, 0x1301, 0x1302, 0x0C0D };
 int port_zoom_base_pad;   /* --zoom-out: the --widescreen pad of the screen without the zoom (main.c) */
 static void zoom_room(void) {
