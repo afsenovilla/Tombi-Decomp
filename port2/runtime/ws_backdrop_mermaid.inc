@@ -1264,10 +1264,10 @@ static int mm_build(const u16 *vram, int pad, int sc)
     free(mm_buf);
     mm_buf = 0;
     mm_strip = calloc((size_t)nphases * PH * 2 * pad, 2);
-    if (sc == 1) mm_buf = calloc((size_t)(PH + MM_TX + MM_BX) * 2 * pad, 2);
+    mm_buf = calloc((size_t)(PH + MM_TX + MM_BX) * 2 * pad, 2);
     /* (the quilter's canvas holds MQ_SW - 56 columns: a wider strip, 32:9's 267, repeats its last ones) */
     int cw = pad < MQ_SW - 56 ? pad : MQ_SW - 56;
-    if (!mm_strip || (sc == 1 && !mm_buf) || !mm_canvas(cw)) {
+    if (!mm_strip || !mm_buf || !mm_canvas(cw)) {
         free(mm_strip);
         free(mm_buf);
         mm_strip = 0;
@@ -1327,10 +1327,10 @@ static int mm_cached(const u16 *vram, int pad, int sc)
     free(mm_buf);
     mm_buf = 0;
     mm_strip = calloc(size / 2, 2);
-    if (sc == 1) mm_buf = calloc((size_t)(PH + MM_TX + MM_BX) * 2 * pad, 2);
+    mm_buf = calloc((size_t)(PH + MM_TX + MM_BX) * 2 * pad, 2);
     entry.p = mm_strip;
     entry.n = size;
-    if (mm_strip && (sc != 1 || mm_buf) && wsc_get("mm", 6, sc, pad, key, (u32)mm_gl, &entry, 1)) return 1;
+    if (mm_strip && mm_buf && wsc_get("mm", 6, sc, pad, key, (u32)mm_gl, &entry, 1)) return 1;
     if (!mm_build(vram, pad, sc)) return 0;
     entry.p = mm_strip;
     wsc_put("mm", 6, sc, pad, key, (u32)mm_gl, &entry, 1);
@@ -1460,6 +1460,120 @@ static void mm1_top(int pad)
         }
     }
 }
+/* --zoom-out, s2: the MM_TX rows over the picture and both strips (mm_top: PW + 2 pad columns; under the frame the
+   letterbox stays: the rocks are cut by the picture's last row).  Over the picture there is only sky, a gradient of
+   flat tones with no grain, so the rows are its tone carried on, column by column, from the frame smoothed (21 x 3):
+   the clear tone C (the least of rows 0-12: under a cloud the first row cuts), darker with the rows as the sky is
+   lighter 20-36 rows down (the dark zone round the arcs' centre goes on; damped, 50 k / (k + 50) rows' worth), and
+   the columns' differences melting with the rows (a mean over k columns).  The cloud in the top right corner is
+   not the picture's but two quads the game lays over it, flat-topped 2 rows over the picture (m2_cloud): it is
+   closed with its own rows turned over, a column aside every 2 rows, fading out in 14-34 rows (a smooth noise
+   along the columns sets where).  Then the picture's CLUT, which gives the flat tones back. */
+#define M2_TR 38
+static Rgb m2_f(int pad, int x, int y)
+{
+    x = clampi(x, -pad, PW + pad - 1);
+    if (x < 0) return rgb15(mm_strip[(size_t)y * 2 * pad + pad + x]);
+    if (x >= PW) return rgb15(mm_strip[(size_t)y * 2 * pad + pad + x - PW]);
+    return rgb15(mm_src[0][y][x]);
+}
+/* the cloud the game lays over the picture's top right corner: two quads of page (256, 0) whose first row is 2 rows
+   over the picture's (a flat top: the texture ends there).  Its texel at the picture's column x, j rows down */
+static u16 m2_cloud(const u16 *vram, int x, int j)
+{
+    u16 c;
+    if (j < 0 || x < 184 || x >= PW) return 0;
+    if (x < 256) c = j < 24 ? tex8(vram, 256, x, j, 128, 511) : 0;
+    else c = j < 48 ? tex8(vram, 256, 64 + x - 256, 40 + j, 128, 511) : 0;
+    return c && lum(rgb15(c)) >= 150 ? c : 0;            /* (its sky-toned texels: not cloud) */
+}
+static void mm2_top(const u16 *vram, int pad)
+{
+    int tw = PW + 2 * pad,
+        fl[3] = { 255, 255, 255 };
+    int (*B)[3];
+    free(mm_top);
+    mm_top = 0;
+    if (!ws_need_mm_build()) return;
+    mm_top = calloc((size_t)MM_TX * tw, 2);
+    B = malloc(sizeof *B * (size_t)M2_TR * tw);
+    mm_top_pad = pad;
+    if (!mm_top || !B) {
+        free(mm_top);
+        free(B);
+        mm_top = 0;
+        return;
+    }
+    memset(mm_qh, 0, (sizeof *mm_qh * (32768)));
+    for (int y = 0; y < M2_TR; y++)
+        for (int x = -pad; x < PW + pad; x++) {
+            int sm[3] = { 0, 0, 0 };
+            for (int v = -1; v <= 1; v++)
+                for (int u = -10; u <= 10; u++) {
+                    Rgb c = m2_f(pad, x + u, clampi(y + v, 0, PH - 1));
+                    sm[0] += c.r;
+                    sm[1] += c.g;
+                    sm[2] += c.b;
+                }
+            for (int ch = 0; ch < 3; ch++) {
+                int *b = B[(size_t)y * tw + x + pad];
+                b[ch] = sm[ch] * 16 / 63;                /* x 16 */
+                if (y < 25 && b[ch] < fl[ch] * 16) fl[ch] = b[ch] / 16;
+            }
+        }
+    {
+        int (*CG)[6] = malloc(sizeof *CG * (size_t)tw),  /* per column: C, G */
+            (*ps)[3] = malloc(sizeof *ps * (size_t)(tw + 1));
+        if (CG && ps) {
+            for (int i = 0; i < tw; i++)
+                for (int ch = 0; ch < 3; ch++) {
+                    int lo = B[(size_t)20 * tw + i][ch],
+                        c = B[i][ch];
+                    for (int y = 1; y <= 12; y++)
+                        if (B[(size_t)y * tw + i][ch] < c) c = B[(size_t)y * tw + i][ch];
+                    if (B[(size_t)28 * tw + i][ch] < lo) lo = B[(size_t)28 * tw + i][ch];
+                    if (B[(size_t)36 * tw + i][ch] < lo) lo = B[(size_t)36 * tw + i][ch];
+                    CG[i][ch] = c;
+                    CG[i][3 + ch] = clampi(lo - c, 0, 24 * 16);
+                }
+            for (int k = 1; k <= MM_TX; k++) {
+                int D = 50 * k * 16 / (k + 50),          /* x 16 */
+                    R = k / 2;                           /* (the columns' differences melt with the rows) */
+                ps[0][0] = ps[0][1] = ps[0][2] = 0;
+                for (int i = 0; i < tw; i++)
+                    for (int ch = 0; ch < 3; ch++)
+                        ps[i + 1][ch] = ps[i][ch] + CG[i][ch] - CG[i][3 + ch] * D / (24 * 16);
+                for (int i = 0; i < tw; i++) {
+                    int a = clampi(i - R, 0, tw - 1),
+                        b = clampi(i + R, 0, tw - 1),
+                        x = i - pad,
+                        L = 14 + noise(x, 0, 31, 1, 951) * 20 / 256,
+                        w = k - 2 < L ? 256 - (k - 2) * 256 / L : 0,
+                        v[3];
+                    /* its rows turned over (under the quads' own first rows, their own); where the texture's
+                       first rows are sky (a dent in its top), the first cloud texel down the column: no hole */
+                    int j0 = k > 2 ? k - 3 : 2 - k,
+                        xc = k > 2 ? x + (k - 3) / 2 : x;
+                    u16 e = 0;
+                    for (int j2 = j0; !e && j2 < (j0 < 8 ? 10 : j0 + 1); j2++) e = m2_cloud(vram, xc, j2);
+                    Rgb c;
+                    for (int ch = 0; ch < 3; ch++) {
+                        v[ch] = ((ps[b + 1][ch] - ps[a][ch]) / (b - a + 1) + 8) / 16;
+                        if (v[ch] < fl[ch] - 12) v[ch] = fl[ch] - 12;
+                    }
+                    c.r = clampi(v[0], 0, 255);
+                    c.g = clampi(v[1], 0, 255);
+                    c.b = clampi(v[2], 0, 255);
+                    if (e && (w || k <= 2)) c = mix(c, rgb15(e), k <= 2 ? 256 : w);
+                    mm_top[(size_t)(MM_TX - k) * tw + i] = mm_quant(c);
+                }
+            }
+        }
+        free(CG);
+        free(ps);
+    }
+    free(B);
+}
 /* a 256-column sprite of CLUT (128, 510 / 511) at frame (x, y) in section sc: the strips when it is that picture's */
 static const u16 *mm_take(const u16 *vram, int pad, int sc, int x, int y, int w, int h, int u, int v, int tx, int ty,
                           int cy, int *rows)
@@ -1487,7 +1601,30 @@ static const u16 *mm_take(const u16 *vram, int pad, int sc, int x, int y, int w,
     if (!mm_strip) return 0;
     *rows = PH;
     if (sc == 2) {
-        return mm_strip + (size_t)mm2_phase() * PH * 2 * pad;
+        const u16 *ph = mm_strip + (size_t)mm2_phase() * PH * 2 * pad;
+        int n = port_zoom_top > 0 ? 16 - ((PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top) : 0;  /* rows over it */
+        if (n > MM_TX) n = MM_TX;
+        if (n > 0 && (!mm_top || mm_top_pad != pad || fresh)) mm2_top(vram, pad);
+        if (n <= 0 || !mm_top) return ph;
+        {
+            static u16 band[MM_TX * PW];
+            int tw = PW + 2 * pad;
+            for (int j = 0; j < n; j++) {
+                const u16 *t = mm_top + (size_t)(MM_TX - n + j) * tw;
+                memcpy(mm_buf + (size_t)j * 2 * pad, t, (size_t)pad * 2);
+                memcpy(mm_buf + (size_t)j * 2 * pad + pad, t + pad + PW, (size_t)pad * 2);
+                memcpy(band + j * PW, t + pad, PW * 2);
+            }
+            memcpy(mm_buf + (size_t)n * 2 * pad, ph, (size_t)PH * 2 * pad * 2);
+            port_ws_band = band;
+            port_ws_band_dy = -n;
+            port_ws_band_h = n;
+            port_ws_band_dy2 = PH;
+            port_ws_band_h2 = 0;
+            port_ws_backdrop_dy = -n;
+            *rows = n + PH;
+            return mm_buf;
+        }
     }
     {
         int n = port_zoom_top > 0 ? 16 - ((PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top) : 0, /* rows over it */

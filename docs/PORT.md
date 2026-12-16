@@ -5917,6 +5917,18 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     rows; the hip's 3 columns carried along it), and ends in a ridge of round tiles, 4 rows (the tiles' tones by row,
     a joint every 9 columns).  The roof's height is a guess: the picture does not show where it ends.
     `WS_GEN_VERSION` 32.
+  - The Mermaid's rock (6:2, Mermaid Singing Rock's second room; `mm2_top` in ws_backdrop_mermaid.inc, laid through
+    `port_ws_band` like the beach's rows; on, 2026-12-16; rows over the frame only: the rocks are cut by the picture's
+    last row, so the letterbox stays under it). Over the picture there is only sky, a gradient of flat tones with no
+    grain: the rows are its tone carried on column by column from the frame smoothed (21 x 3) - the clear tone (the
+    least of rows 0-12), darker with the rows as the sky is lighter 20-36 rows down (the dark zone round the arcs'
+    centre goes on; damped), the columns' differences melting with the rows (a mean over k columns: the light beam of
+    the left strip widens and fades) - then the picture's CLUT. The cloud in the top right corner is not the
+    picture's: the game lays two quads of page (256, 0) over it, flat-topped 2 rows over the picture's first row (the
+    texture ends there; found with PORT_PRIMLOG). It is closed with its own rows turned over, fading out in 14-34
+    rows; the dent of sky in the texture's first rows is filled (it left a hole), and a faint darker streak stays
+    where the quads' own first rows have it. The strips' cache is not touched (the rows are made when the room is
+    entered).
   - Tried and left with bars: the gears rooms (16:3, 16:6: the rows over the picture are two giant gears of which it
     shows the rims only; three ways of drawing their bodies in a mock-up, none convincing) and the Iron Castle main
     room (17:2: the picture shows two rows of the ceiling over the central tower).
