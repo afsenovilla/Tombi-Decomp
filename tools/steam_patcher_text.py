@@ -15,6 +15,8 @@ TEXTS = {
                  "inglés, el neerlandés, el sueco y el danés del disco europeo. No se cambia ningún archivo del juego. "
                  "Mantén pulsado Mayús al empezar la partida para jugar en el emulador de Limited Run; el juego "
                  "japonés también se juega en él.",
+        "intro.short": "El botón Jugar de Steam sigue abriendo el menú de Limited Run; la partida que empiezas desde él se juega en el port nativo de Tombi. No se cambia ningún archivo del juego.",
+        "tab.game": "Juego", "tab.videos": "Vídeos", "tab.picture": "Imagen",
         "folder": "Carpeta del juego", "change": "Cambiar…", "patch": "Parchear", "repatch": "Volver a parchear",
         "restore": "Restaurar el original",
         "none": "No se ha encontrado Tomba! Special Edition en las bibliotecas de Steam. Elige su carpeta con "
@@ -104,6 +106,8 @@ TEXTS = {
                  "aussi l'anglais, le néerlandais, le suédois et le danois du disque européen. Aucun fichier du jeu "
                  "n'est modifié. Maintenez Maj au lancement de la partie pour jouer dans l'émulateur de Limited Run ; "
                  "le jeu japonais s'y joue aussi.",
+        "intro.short": "Le bouton Jouer de Steam ouvre toujours le menu de Limited Run ; la partie lancée depuis ce menu tourne dans le portage natif de Tombi. Aucun fichier du jeu n'est modifié.",
+        "tab.game": "Jeu", "tab.videos": "Vidéos", "tab.picture": "Image",
         "folder": "Dossier du jeu", "change": "Changer…", "patch": "Patcher", "repatch": "Patcher à nouveau",
         "restore": "Rétablir l'original",
         "none": "Tomba! Special Edition est introuvable dans les bibliothèques Steam. Choisissez son dossier avec "
@@ -195,6 +199,8 @@ TEXTS = {
                  "Niederländisch, Schwedisch und Dänisch der europäischen Disc an. Keine Spieldatei wird verändert. "
                  "Halte beim Spielstart Umschalt gedrückt, um im Emulator von Limited Run zu spielen; das japanische "
                  "Spiel läuft ebenfalls dort.",
+        "intro.short": "Steams Spielen-Knopf öffnet weiterhin das Menü von Limited Run; das Spiel, das du dort startest, läuft in der nativen Tombi-Portierung. Keine Spieldatei wird verändert.",
+        "tab.game": "Spiel", "tab.videos": "Videos", "tab.picture": "Bild",
         "folder": "Spielordner", "change": "Ändern…", "patch": "Patchen", "repatch": "Erneut patchen",
         "restore": "Original wiederherstellen",
         "none": "Tomba! Special Edition wurde in den Steam-Bibliotheken nicht gefunden. Wähle den Ordner mit "
@@ -283,6 +289,8 @@ TEXTS = {
                  "l'inglese, l'olandese, lo svedese e il danese del disco europeo. Nessun file del gioco viene "
                  "modificato. Tieni premuto Maiusc all'avvio della partita per giocare nell'emulatore di Limited Run; "
                  "anche il gioco giapponese si gioca lì.",
+        "intro.short": "Il pulsante Gioca di Steam apre sempre il menu di Limited Run; la partita avviata da lì gira nel port nativo di Tombi. Nessun file del gioco viene modificato.",
+        "tab.game": "Gioco", "tab.videos": "Filmati", "tab.picture": "Immagine",
         "folder": "Cartella del gioco", "change": "Cambia…", "patch": "Applica la patch",
         "repatch": "Applica di nuovo", "restore": "Ripristina l'originale",
         "none": "Tomba! Special Edition non è stato trovato nelle librerie di Steam. Scegli la sua cartella con "
@@ -370,6 +378,8 @@ TEXTS = {
                  "inglês, o neerlandês, o sueco e o dinamarquês do disco europeu. Nenhum ficheiro do jogo é alterado. "
                  "Mantém Shift premido ao começar o jogo para jogar no emulador da Limited Run; o jogo japonês "
                  "também corre nele.",
+        "intro.short": "O botão Jogar do Steam continua a abrir o menu da Limited Run; o jogo que começas a partir dele corre no port nativo de Tombi. Nenhum ficheiro do jogo é alterado.",
+        "tab.game": "Jogo", "tab.videos": "Vídeos", "tab.picture": "Imagem",
         "folder": "Pasta do jogo", "change": "Alterar…", "patch": "Aplicar patch", "repatch": "Aplicar de novo",
         "restore": "Repor o original",
         "none": "O Tomba! Special Edition não foi encontrado nas bibliotecas do Steam. Escolhe a pasta com "
@@ -454,6 +464,8 @@ TEXTS = {
                  "Engels, Nederlands, Zweeds en Deens van de Europese disc. Er wordt geen spelbestand gewijzigd. Houd "
                  "Shift ingedrukt bij het starten om in de emulator van Limited Run te spelen; het Japanse spel draait "
                  "daar ook.",
+        "intro.short": "De Spelen-knop van Steam opent nog steeds het menu van Limited Run; het spel dat je daar start, draait in de native Tombi-port. Er wordt geen spelbestand gewijzigd.",
+        "tab.game": "Spel", "tab.videos": "Video's", "tab.picture": "Beeld",
         "folder": "Spelmap", "change": "Wijzigen…", "patch": "Patchen", "repatch": "Opnieuw patchen",
         "restore": "Origineel terugzetten",
         "none": "Tomba! Special Edition is niet gevonden in de Steam-bibliotheken. Kies de map met \"Wijzigen…\".",
@@ -539,6 +551,8 @@ TEXTS = {
                  "och dess prestationer når Steam. Limited Runs språkmeny visar också den europeiska skivans engelska, "
                  "nederländska, svenska och danska. Ingen spelfil ändras. Håll ned Skift när spelet startar för att "
                  "spela i Limited Runs emulator; det japanska spelet körs också där.",
+        "intro.short": "Steams Spela-knapp öppnar fortfarande Limited Runs meny; spelet du startar därifrån körs i den native Tombi-porten. Inga spelfiler ändras.",
+        "tab.game": "Spel", "tab.videos": "Filmer", "tab.picture": "Bild",
         "folder": "Spelmapp", "change": "Ändra…", "patch": "Patcha", "repatch": "Patcha igen",
         "restore": "Återställ originalet",
         "none": "Tomba! Special Edition hittades inte i Steam-biblioteken. Välj mappen med \"Ändra…\".",
@@ -619,6 +633,8 @@ TEXTS = {
                  "præstationer når Steam. Limited Runs sprogmenu viser også den europæiske disks engelsk, hollandsk, "
                  "svensk og dansk. Ingen spilfil ændres. Hold Shift nede, når spillet starter, for at spille i Limited "
                  "Runs emulator; det japanske spil kører også der.",
+        "intro.short": "Steams Spil-knap åbner stadig Limited Runs menu; spillet, du starter derfra, kører i den native Tombi-port. Ingen spilfiler ændres.",
+        "tab.game": "Spil", "tab.videos": "Film", "tab.picture": "Billede",
         "folder": "Spilmappe", "change": "Skift…", "patch": "Patch", "repatch": "Patch igen",
         "restore": "Gendan originalen",
         "none": "Tomba! Special Edition blev ikke fundet i Steam-bibliotekerne. Vælg mappen med \"Skift…\".",
@@ -699,6 +715,8 @@ TEXTS = {
                  "実績も Steam に届きます。Limited Run の言語メニューには、ヨーロッパ版ディスクの英語・オランダ語・"
                  "スウェーデン語・デンマーク語も並びます。ゲームのファイルは一切変更しません。ゲーム開始時に Shift を"
                  "押し続けると Limited Run のエミュレーターで遊べます。日本語版のゲームもそちらで動きます。",
+        "intro.short": "Steam の「プレイ」ボタンでは今まで通り Limited Run のメニューが開き、そこから始めたゲームはネイティブの Tombi 移植版で動きます。ゲームのファイルは一切変更しません。",
+        "tab.game": "ゲーム", "tab.videos": "ムービー", "tab.picture": "画面",
         "folder": "ゲームフォルダー", "change": "変更…", "patch": "パッチを当てる", "repatch": "パッチを当て直す",
         "restore": "元に戻す",
         "none": "Steam ライブラリに Tomba! Special Edition が見つかりませんでした。「変更…」でフォルダーを選んでください。",

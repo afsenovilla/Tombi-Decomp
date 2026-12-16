@@ -57,6 +57,9 @@ TEXT = {   # English; the other languages in tools/steam_patcher_text.py, shown 
              "reach Steam. Limited Run's language menu also lists the European disc's English, Dutch, Swedish and Danish. "
              "No game file is changed. Hold Shift while the game starts to play Limited Run's emulator; the Japanese "
              "game does too.",
+    "intro.short": "Steam's Play button still opens Limited Run's menu; the game you start from it plays in the native "
+                   "Tombi port. No game file is changed.",
+    "tab.game": "Game", "tab.videos": "Movies", "tab.picture": "Picture",
     "folder": "Game folder", "change": "Change…", "patch": "Patch", "repatch": "Patch again",
     "restore": "Restore the original",
     "none": "Tomba! Special Edition was not found in the Steam libraries. Pick its folder with \"Change…\".",
@@ -648,7 +651,8 @@ def gui(start_dir=None, pregen_now=False):
     from PySide6.QtCore import QRect, Qt, QTimer
     from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPainter, QPixmap
     from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
-                                   QMessageBox, QProgressDialog, QPushButton, QStyleFactory, QVBoxLayout, QWidget)
+                                   QMessageBox, QProgressDialog, QPushButton, QStyleFactory, QTabWidget, QGridLayout,
+                                   QVBoxLayout, QWidget)
     if os.name == "nt":       # its own taskbar button and icon (not python's, nor none)
         try:
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("TombiPort.SteamPatcher")
@@ -713,10 +717,14 @@ def gui(start_dir=None, pregen_now=False):
     hf.setBold(True)
     head.setFont(hf)
     v.addWidget(head)
-    intro = QLabel(tr("intro"))
+    irow = QHBoxLayout()           # two lines, the whole story behind the "i" (the user chose tabs, 2026-12-16)
+    intro = QLabel(tr("intro.short"))
     intro.setWordWrap(True)
-    intro.setMinimumHeight(intro.heightForWidth(620 - 44) + 4)   # a wrapped label in a top-level layout: its height
-    v.addWidget(intro)
+    intro.setMinimumHeight(intro.heightForWidth(620 - 44 - 26) + 4)   # a wrapped label in a top-level layout: its height
+    intro.setToolTip(rich_tip("intro"))
+    irow.addWidget(intro, 1)
+    irow.addWidget(info("intro"), 0, Qt.AlignTop)
+    v.addLayout(irow)
     v.addWidget(QLabel(tr("folder")))
     row = QHBoxLayout()
     path = QLineEdit()
@@ -729,92 +737,104 @@ def gui(start_dir=None, pregen_now=False):
     status.setWordWrap(True)
     status.setTextInteractionFlags(Qt.TextSelectableByMouse)
     v.addWidget(status)
-    ot = QLabel(tr("options"))
-    of = QFont(f)
-    of.setBold(True)
-    ot.setFont(of)
-    v.addSpacing(4)
-    v.addWidget(ot)
+    # the options in three tabs: Game, Movies, Picture (the user's pick of four layouts, 2026-12-16)
+    tabs = QTabWidget()
+    pages = {}
+    for key in ("game", "videos", "picture"):
+        pg = QWidget()
+        g = QGridLayout(pg)
+        g.setContentsMargins(14, 14, 14, 14)
+        g.setHorizontalSpacing(12)
+        g.setVerticalSpacing(12)
+        g.setColumnStretch(2, 1)
+        pages[key] = g
+        tabs.addTab(pg, tr("tab." + key))
+
+    def add_row(key, label, *ws, indent=0):
+        """one row of a tab: a label (or None: the widget from the left edge), then the widgets, then the rest empty"""
+        g = pages[key]
+        r = g.rowCount()
+        row = QHBoxLayout()
+        row.setSpacing(6)
+        if indent:
+            row.addSpacing(indent)
+        for x in ws:
+            row.addWidget(x)
+        row.addStretch(1)
+        if label is not None:
+            lab = QLabel(tr(label).rstrip(":："))
+            g.addWidget(lab, r, 0)
+            g.addLayout(row, r, 1, 1, 2)
+            return lab
+        g.addLayout(row, r, 0, 1, 3)
+        return None
+
+    def finish(key):
+        pages[key].setRowStretch(pages[key].rowCount(), 1)
+
     cw, ces, cgfx = QCheckBox(tr("o.wide")), QCheckBox(tr("o.es")), QCheckBox(tr("o.gfx"))
-    cw.setToolTip(tr("o.wide.tip"))
-    ces.setToolTip(tr("o.es.tip"))
-    for c in (cw, ces):
-        v.addWidget(c)
-    grow = QHBoxLayout()           # the redrawn graphics: the languages as flags
-    grow.setSpacing(6)
-    grow.addWidget(cgfx)
-    cgfx.setToolTip(tr("o.gfx.tip"))
-    grow.addWidget(info("o.gfx.tip"))
-    grow.addSpacing(4)
-    for code in FLAGS:
+    cw.setToolTip(rich_tip("o.wide.tip"))
+    ces.setToolTip(rich_tip("o.es.tip"))
+    cgfx.setToolTip(rich_tip("o.gfx.tip"))
+    add_row("game", None, cw, info("o.wide.tip"))
+    add_row("game", None, ces, info("o.es.tip"))
+    flags = []
+    for code in FLAGS:                       # the redrawn graphics: the languages as flags
         fl = QLabel()
         fl.setPixmap(flag_pixmap(code, QPixmap, QPainter, QColor, QRect, Qt))
         fl.setToolTip(tr("lang." + code))
-        grow.addWidget(fl)
-    grow.addStretch(1)
-    v.addLayout(grow)
-    vrow = QHBoxLayout()
-    vlab = QLabel(tr("o.videos"))
-    vrow.addWidget(vlab)
+        flags.append(fl)
+    add_row("game", None, cgfx, info("o.gfx.tip"), *flags)
+    cprompt = QComboBox()
+    for k in PROMPTS:
+        cprompt.addItem(tr("p." + k), k)
+    cprompt.setToolTip(rich_tip("o.prompts.tip"))
+    add_row("game", "o.prompts", cprompt, info("o.prompts.tip"))
+    cach = QCheckBox(tr("o.ach"))            # the port's own achievement pop-up, with why it is an option
+    cach.setToolTip(rich_tip("o.ach.tip"))
+    add_row("game", None, cach, info("o.ach.tip"))
+    finish("game")
+
     cvid = QComboBox()
     for k in VIDEOS:
         cvid.addItem(tr("v." + k), k)
-    cvid.setToolTip(tr("o.videos.tip"))
-    vlab.setToolTip(tr("o.videos.tip"))
-    vrow.addWidget(cvid)
-    vrow.addWidget(info("o.videos.tip"))
-    vrow.addStretch(1)
-    v.addLayout(vrow)
+    cvid.setToolTip(rich_tip("o.videos.tip"))
+    add_row("videos", "o.videos", cvid, info("o.videos.tip"))
     cfix = QCheckBox(tr("o.fixvid"))             # shown with Limited Run's HD movies only
     cfix.setChecked(True)
-    cfix.setToolTip(tr("o.fixvid.tip"))
-    frow = QHBoxLayout()
-    frow.addSpacing(24)
-    frow.addWidget(cfix)
-    frow.addStretch(1)
-    v.addLayout(frow)
+    cfix.setToolTip(rich_tip("o.fixvid.tip"))
+    fix_i = info("o.fixvid.tip")
+    add_row("videos", None, cfix, fix_i, indent=24)
+    finish("videos")
 
     def fix_shown():
-        cfix.setVisible(cvid.currentData() == "hd")
+        for x in (cfix, fix_i):
+            x.setVisible(cvid.currentData() == "hd")
     cvid.currentIndexChanged.connect(lambda _i: fix_shown())
-    rrow = QHBoxLayout()
-    rrow.addWidget(QLabel(tr("o.res")))
+
+    def wide_combo(cb):
+        cb.setMinimumWidth(200)
+        return cb
     cres = QComboBox()
     for k in (8, 6, 4, 3, 2, 1):
         cres.addItem("%dx" % k, k)
-    rrow.addWidget(cres)
-    cres.setToolTip(tr("o.res.tip"))
-    rrow.addStretch(1)
-    v.addLayout(rrow)
+    cres.setToolTip(rich_tip("o.res.tip"))
+    add_row("picture", "o.res", wide_combo(cres), info("o.res.tip"))
     fx = {}                                     # CRT filter, anti-aliasing, texture filtering: one row each
     for key, label, items in (("crt", "o.crt", [("c." + k, k) for k in CRT_CHOICES]),
                               ("aa", "o.aa", [("c.off", "off"), (None, "fxaa"), (None, "ssaa")]),
                               ("tf", "o.tf", [("t." + k, k) for k in TF_CHOICES])):
-        row = QHBoxLayout()
-        row.addWidget(QLabel(tr(label)))
         cb = QComboBox()
         for text, val in items:
             cb.addItem(tr(text) if text else val.upper(), val)
-        cb.setToolTip(tr("o.fx.tip"))
-        row.addWidget(cb)
-        row.addWidget(info("o.fx.tip"))
-        row.addStretch(1)
-        v.addLayout(row)
+        cb.setToolTip(rich_tip("o.fx.tip"))
+        add_row("picture", label, wide_combo(cb), info("o.fx.tip"))
         fx[key] = cb
-    prow = QHBoxLayout()
-    prow.addWidget(QLabel(tr("o.prompts")))
-    cprompt = QComboBox()
-    for k in PROMPTS:
-        cprompt.addItem(tr("p." + k), k)
-    prow.addWidget(cprompt)
-    cprompt.setToolTip(tr("o.prompts.tip"))
-    prow.addStretch(1)
-    v.addLayout(prow)
-    cach = QCheckBox(tr("o.ach"))  # the port's own achievement pop-up, with why it is an option
-    v.addLayout(with_info(cach, "o.ach.tip"))
+    finish("picture")
+    v.addWidget(tabs)
     note = QLabel(tr("o.note"))
     note.setWordWrap(True)
-    note.setStyleSheet("color: #6b6b6b;")
+    note.setStyleSheet("color: #6b6b6b; font-size: 9pt;")
     note.setMinimumHeight(note.heightForWidth(620 - 44))
     v.addWidget(note)
     v.addSpacing(4)
