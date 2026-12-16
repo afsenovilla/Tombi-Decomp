@@ -18,8 +18,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   arm64 code on the PC (same frames).  Not run: a device, Windows, the USA build, camera heights other than the
   rooms' start points.  Study that led to it (portrait / square screens): project files `vertical_extend/`.
   Picture rooms, one by one with the user (docs/PORT.md "Zoom out", "Picture rooms with the rows drawn"): the Iron
-  Castle entrance (17:1) is on (rows above + 16 rows of grass drawn below, the user's option B, 2026-12-16); the
-  Clock Tower entrance (16:4) is coded (sky over the roof) but still in `zoom_flat`, awaiting his verdict; the other
+  Castle entrance (17:1) and the Clock Tower entrance (16:4) are on (rows above, the sky over the tower's roof for
+  the camera's pan, 16 rows drawn under each picture; the user's OK, 2026-12-16); the other
   picture rooms are not started.
 - **RetroArch shaders (the user, 2026-12-16): `--shader PRESET.glslp`, `--shader-param`, `--shader-preview`.**  Loads
   libretro's GLSL presets (multi-pass, LUTs, parameters, history), docs/PORT.md "RetroArch shaders".  Tested under Xvfb

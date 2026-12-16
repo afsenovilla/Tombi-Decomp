@@ -1063,6 +1063,7 @@ static const TitleWord *title_words(void) {
    words in its codes (latin-1 - 32 below 0x80, 0xC0..0xFF -> 0x60..0x9F; 0xFFFF ends).  The USA disc draws it with
    subScreenDrawString in a font of its own: latin-1 + 74 (A..F also at + 35, which its strings use: "B" is 101), space
    106, the button icons 197..200 */
+const unsigned char *port_mc_font;   /* (PAL: mc_icon below) */
 #if PORT_VERSION_USA
 static int mc_code(unsigned char ch) { return ch + 74; }
 static int mc_is(unsigned c, unsigned char ch) { return c == (unsigned)ch + 74 || (ch >= 'A' && ch <= 'F' && c == (unsigned)ch + 35); }
@@ -1076,7 +1077,14 @@ static int mc_sep(unsigned c) { return c == 0 || c >= 0xA0; }
 static int mc_letter(unsigned c) { return (c >= 33 && c <= 58) || (c >= 65 && c <= 90) || (c >= 0x60 && c <= 0x9F); }
 /* the button icons 0xA8..0xAB (12x12); 0xA0..0xA7 are 8x8 letters (0xA7 the Spanish '¿', which is not a key: "¿Quieres"
    kept its place, the user, 2026-12-16) and 0xAC.. the big font's */
-static int mc_icon(unsigned c) { return c >= 0xA8 && c <= 0xAB; }
+/* memCardDrawString's font while it calls port_mc_text (port/fixes.txt): a text patch may move the icons ("font" of
+   patches/es_mejorada: 0x5F the circle, 0xA8 an empty glyph that only starts the footer's second line), so there a
+   key is a 12x12 glyph; "{0xA8}Botón" with an empty 0xA8 is not "[key] Botón" (it got a space and the swap, the
+   second line's key 8 px right of the first's, the user, 2026-12-16) */
+static int mc_icon(unsigned c) {
+    if (port_mc_font && c < 0x100) return port_mc_font[c * 5 + 2] == 12 && port_mc_font[c * 5 + 3] == 12;
+    return c >= 0xA8 && c <= 0xAB;
+}
 #endif
 /* keyboard keys: the key cap is as wide as its cell and touches the word after it ("[X]Key:Select"), unlike the
    round button icons, so a space goes between them (the user, 2026-12-14) */
