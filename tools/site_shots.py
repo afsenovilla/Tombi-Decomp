@@ -96,7 +96,6 @@ RUNS = [
     ("uw-clock-gears", "10", "6", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-clock-gears", "pixel", (1708, 448), (0, 16, 854, 240))}),
     ("uw-castle-entrance", "11", "1", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-entrance", "pixel", (1708, 448), (0, 16, 854, 240))}),
     ("uw-castle-main", "11", "2", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-main", "pixel", (1708, 448), (0, 16, 854, 240))}),
-    ("uw-castle-left", "11", "3", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-left", "pixel", (1708, 448), (0, 16, 854, 240))}),
     ("uw-castle-right", "11", "4", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-right", "pixel", (1708, 448), (0, 16, 854, 240))}),
     ("uw-castle-engine", "11", "5", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-castle-engine", "pixel", (1708, 448), (0, 16, 854, 240))}),
     ("uw-crossing", "12", "1", ["--widescreen", "32:9"], STAND, False, {1700: ("uw-crossing", "pixel", (1708, 512), (0, 0, 854, 256))}),
