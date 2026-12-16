@@ -416,6 +416,103 @@ static void lf_fix_make(void)
 
 /* both strips: the sky, the deck and the sand, the foliage, then each side's own pieces (left: the eave and the
    brace; right: the jamb, the shed's shadow and the deck's shadow on the sand) */
+/* The rows --zoom-out shows over and under the room (docs/PORT.md "Zoom out"; kept with the strips, hl_xs / hl_xc).
+   Everything stands inside the picture: over it there is only the sky, under it the sand.  The sky: the clear blue
+   of the frame's top row, and on it the wisps of cloud which the top cuts, closing in 24 rows (what the frame's first
+   rows have over their own clear blue, turned over, a column further on per row, fading).  The sand: the frame's
+   last 11 rows twice, each time slid sideways (61 columns left, then 97 right, going round the frame's width: the
+   sand has no drawing, only grain), each row's tone moved onto the last row's; the first copy crosses over from the
+   frame's last rows turned over in 3 rows, and to the second copy in 3 more (a straight seam showed). */
+static int lf_zpad;
+static Rgb lf_zf(int x, int y)
+{
+    x = clampi(x, -lf_zpad, PW + lf_zpad - 1);
+    if (x >= 0 && x < PW) return rgb15(pic[y][x]);
+    return rgb15(strip[(size_t)y * 2 * lf_zpad + (x < 0 ? lf_zpad + x : lf_zpad + x - PW)]);
+}
+static int lf_zsky(Rgb c) { return c.b > 150 && c.b > c.r + 80; }
+static int lf_zblue(int y, Rgb *B)                       /* the clear blue of row y: its sky texels without cloud */
+{
+    int mn = 255,
+        n = 0;
+    long long sm[3] = { 0, 0, 0 };
+    for (int x = -lf_zpad; x < PW + lf_zpad; x++) {
+        Rgb c = lf_zf(x, y);
+        if (lf_zsky(c) && c.r < mn) mn = c.r;
+    }
+    for (int x = -lf_zpad; x < PW + lf_zpad; x++) {
+        Rgb c = lf_zf(x, y);
+        if (!lf_zsky(c) || c.r > mn + 10) continue;
+        sm[0] += c.r;
+        sm[1] += c.g;
+        sm[2] += c.b;
+        n++;
+    }
+    if (!n) return 0;
+    B->r = (int)(sm[0] / n);
+    B->g = (int)(sm[1] / n);
+    B->b = (int)(sm[2] / n);
+    return 1;
+}
+#define LF_ZS 11                                          /* the sand's rows taken */
+static Rgb lf_zsand(int x, int t, int r, const Rgb *S)   /* copy t's row r at column x */
+{
+    int zw = PW + 2 * lf_zpad;
+    Rgb c = lf_zf((x + lf_zpad + (t ? zw - 97 : 61)) % zw - lf_zpad, PH - LF_ZS + r);
+    c.r += S[LF_ZS - 1].r - S[r].r;
+    c.g += S[LF_ZS - 1].g - S[r].g;
+    c.b += S[LF_ZS - 1].b - S[r].b;
+    return c;
+}
+static void lf_zrows(int pad)
+{
+    const int zw = PW + 2 * pad;
+    Rgb B[24], S[LF_ZS];
+    lf_zpad = pad;
+    for (int y = 0; y < 24; y++) if (!lf_zblue(y, &B[y])) return;
+    for (int i = 0; i < LF_ZS; i++) {                    /* the sand's tone by row */
+        long long sm[3] = { 0, 0, 0 };
+        for (int x = -pad; x < PW + pad; x++) {
+            Rgb c = lf_zf(x, PH - LF_ZS + i);
+            sm[0] += c.r;
+            sm[1] += c.g;
+            sm[2] += c.b;
+        }
+        S[i].r = (int)(sm[0] / zw);
+        S[i].g = (int)(sm[1] / zw);
+        S[i].b = (int)(sm[2] / zw);
+    }
+    for (int q = 0; q < HL_ZR; q++)
+        for (int x = -pad; x < PW + pad; x++) {
+            Rgb c;
+            u16 t;
+            if (q < HL_ZT) {
+                int k = HL_ZT - q;                       /* (rows over the frame's first) */
+                c = B[0];
+                if (k < 24) {
+                    Rgb f = lf_zf(x + k, k - 1);
+                    int w = 256 - k * 256 / 24;
+                    if (lf_zsky(f)) {
+                        c.r += (f.r > B[k - 1].r ? f.r - B[k - 1].r : 0) * w / 256;
+                        c.g += (f.g > B[k - 1].g ? f.g - B[k - 1].g : 0) * w / 256;
+                        c.b += (f.b > B[k - 1].b ? f.b - B[k - 1].b : 0) * w / 256;
+                    }
+                }
+            } else {
+                int i = q - HL_ZT;
+                c = lf_zsand(x, i < 11 ? 0 : 1, i < 11 ? i : i - 8, S);
+                if (i < 3) c = mix(lf_zf(x, PH - 1 - i), c, 64 + i * 64);          /* (onto the frame's last rows) */
+                else if (i >= 8 && i < 11) c = mix(c, lf_zsand(x, 1, i - 8, S), (i - 7) * 64);
+            }
+            c.r = clampi(c.r, 0, 255);
+            c.g = clampi(c.g, 0, 255);
+            c.b = clampi(c.b, 0, 255);
+            t = th_15(c);
+            if (x < 0) hl_xs[(size_t)q * 2 * pad + pad + x] = t;
+            else if (x >= PW) hl_xs[(size_t)q * 2 * pad + pad + x - PW] = t;
+            else hl_xc[q][x] = t;
+        }
+}
 static void gen_lf(int pad)
 {
     if (!ws_need_gen_lf()) return;
@@ -529,6 +626,7 @@ static void gen_lf(int pad)
                           (clampi(p[2], 0, 248) >> 3) << 10);
             }
     }
+    if (hl_xs && hl_xs_pad == pad) lf_zrows(pad);       /* (the rows --zoom-out shows over and under) */
     free(lf_cv);
     free(lf_T);
     free(lf_Z);

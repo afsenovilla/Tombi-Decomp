@@ -5873,6 +5873,13 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     columns between its two leaning lines (57 + 0.31 y, 262 - 0.31 y), with the chandelier's rod, which the
     picture's top cuts (it is in the picture, not an object).  The join's tone is carried along the lines through
     the vanishing point (per column it smeared the carpet's edge) and bounded (`WS_GEN_VERSION` 28).
+  - The Lumberjack Factory (11:1; `lf_zrows` in ws_backdrop_factory.inc; on, 2026-12-16).  Everything stands inside
+    the picture: over it only sky, under it sand.  The sky is the clear blue of the frame's top row, with the wisps
+    of cloud the top cuts closing in 24 rows (what the first rows have over their own clear blue, turned over, a
+    column further on per row, fading; turning the rows over whole brought their darker blue back as a band).  The
+    sand is the frame's last 11 rows twice, slid sideways (61 columns, then 97 the other way) with each row's tone
+    moved onto the last row's, crossing over in 3 rows at each seam (texels picked at random lost the sand's soft
+    grain).  `WS_GEN_VERSION` 29.
   - Tried and left with bars: the gears rooms (16:3, 16:6: the rows over the picture are two giant gears of which it
     shows the rims only; three ways of drawing their bodies in a mock-up, none convincing) and the Iron Castle main
     room (17:2: the picture shows two rows of the ceiling over the central tower).
