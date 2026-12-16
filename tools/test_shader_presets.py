@@ -1,5 +1,5 @@
 """Tests of tools/shader_presets.py on a small made-up pack (no download): python3 tools/test_shader_presets.py"""
-import os, sys, tempfile, unittest, zipfile
+import os, pathlib, sys, tempfile, unittest, zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shader_presets as S
@@ -95,7 +95,7 @@ class Test(unittest.TestCase):
                     f.write(full, os.path.relpath(full, S.pack_dir(src)))
             f.writestr("../evil.txt", "x")
         seen = []
-        S.download_pack(self.app, lambda done, total: seen.append(done), url="file://" + z.replace("\\", "/"))
+        S.download_pack(self.app, lambda done, total: seen.append(done), url=pathlib.Path(z).as_uri())
         self.assertTrue(S.pack_ready(self.app))
         self.assertTrue(seen)
         self.assertFalse(os.path.exists(os.path.join(self.app, "shaders", "evil.txt")))

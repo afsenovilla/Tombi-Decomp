@@ -992,6 +992,7 @@ jobs:
           fi
           QT_QPA_PLATFORM=offscreen python tools/test_tombi_save_editor.py
           QT_QPA_PLATFORM=offscreen python tools/test_port_launcher.py
+          python tools/test_shader_presets.py
           python tools/test_save_import.py
           echo "${GITHUB_SHA::7}" > build_id.txt
           # the USA / JP games (tombi-pc-usa[.exe], tombi-pc-jp[.exe]) next to the PAL one when the game job built them
@@ -1147,6 +1148,7 @@ jobs:
             python -m pip install pyinstaller pyinstaller-hooks-contrib pillow "numpy<2.3" "PySide6-Essentials==6.8.1"
           fi
           QT_QPA_PLATFORM=offscreen python tools/test_port_launcher.py
+          python tools/test_shader_presets.py
           python tools/test_save_import.py
           echo "${GITHUB_SHA::7}" > build_id.txt
           # the USA / JP games (tombi-pc-usa[.exe], tombi-pc-jp[.exe]) next to the PAL one when the game job built them
