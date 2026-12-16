@@ -5813,6 +5813,20 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     last 64 columns come to the island's edge (`lk_bridge`: rows from 100 down rise up to 3, so the horizons meet,
     and each row takes the difference between the island's last 4 columns and its own, means over 5 rows;
     `WS_GEN_VERSION` 23).
+  - Iron Castle side halls (17:3, 17:4: one picture, `hl_zrows` / `hl_zoom`, in gen_hl's file; on since the user's
+    choice of option B, 2026-12-16): nothing of the room is in VRAM past the picture's 224 rows, so HL_ZT = 80 rows over
+    and HL_ZB = 16 under the picture and both strips are drawn while gen_hl's tables are set, and kept in the cache
+    with the strips (`hl_xs`, `hl_xc`).  The gold ribs over the corner pilasters: their edges are arcs of one centre
+    (side-local (-55.5, 22), radii 93.5 / 116 / 127, fitted on rows 0-30 of both sides), so they go on as those arcs
+    to 45 degrees and straight from there, with the picture's own texels at the same radius.  Under the rib the side
+    wall by its rectified rows: the strips' generator (`hl_tex`) where it has them, the cornice's top side from the
+    picture's same wall row, the grey wall by the distance to the rib.  Over the rib the back wall: the window frames
+    end one row over the picture, plain grey wall from there (option A, the fluted strips going on up as pilasters,
+    is HL_ZPIL 1).  The floor: a homothety (0.8) about the joints' vanishing point (159.5, 155.5).  The game draws
+    the hall's left sprite 256 rows high (32 rows of its page past the picture): gpu.c stops it where the room's rows
+    under the picture start (`ws_band_clip`).  i386 = arm64 code on the frames compared; not run: USA, GL, a device.
+  - Research: `PORT_ZOOM_NOBARS=1` drops the two letterbox tiles with the zoom on (what a picture room has behind
+    them).
   - Found on the way: at 32:9 (267 columns) the Singing Rock rooms (6:1, 6:2) had no strips at all (the plain clear
     blue): the quilter's canvas holds 264 columns and `mm_canvas` gave up.  Now the canvas is 264 and the last 3
     columns repeat.  The mermaid's room (6:2) and the gears room without exit (16:6) were not in `zoom_flat` (a blue

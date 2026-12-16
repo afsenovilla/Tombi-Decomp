@@ -114,7 +114,7 @@ static int ws_need_gen_vb(void);
    generator's output changes (the build stamp of this file goes into the key too, so a rebuilt generator never takes
    the strips of an older one).  The key's sum is a hash of every input the generator reads (the picture and the
    layers next to it); a result is kept only when its generation ran to the end (no heap failure, not all zero). */
-#define WS_GEN_VERSION 23u
+#define WS_GEN_VERSION 25u
 #ifndef WS_BACKDROP_MAIN
 #include "ws_cache.h"
 static unsigned wsc_version(void)
@@ -1952,7 +1952,42 @@ static void backdrop_reset(void)
     free(en_ov);
     en_ov = 0;
     en_ov_pad = 0;
+    free(hl_xs);
+    free(hl_zb);
+    hl_xs = hl_zb = 0;
+    hl_xs_pad = 0;
     pr_have_layers = 0;
+}
+/* the Iron Castle hall's strips for this frame with --zoom-out on (hl_zrows' rows over and under them) */
+static const u16 *hl_zoom(int pad, int *rows)
+{
+    int n = 16 - ((PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top),
+        nb = PORT_VERSION_PAL50 ? HL_ZB : 0;
+    if (n > HL_ZT) n = HL_ZT;
+    if (n <= 0 || !hl_xs || hl_xs_pad != pad || !strip) return strip;
+    if (!hl_zb || hl_zb_pad != pad || hl_zb_n != n || hl_zb_sum != strip_sum) {
+        free(hl_zb);
+        hl_zb = malloc((size_t)(n + PH + HL_ZB) * 2 * pad * 2);
+        if (!hl_zb) return strip;
+        memcpy(hl_zb, hl_xs + (size_t)(HL_ZT - n) * 2 * pad, (size_t)n * 2 * pad * 2);
+        memcpy(hl_zb + (size_t)n * 2 * pad, strip, (size_t)PH * 2 * pad * 2);
+        memcpy(hl_zb + (size_t)(n + PH) * 2 * pad, hl_xs + (size_t)HL_ZT * 2 * pad, (size_t)HL_ZB * 2 * pad * 2);
+        hl_zb_pad = pad;
+        hl_zb_n = n;
+        hl_zb_sum = strip_sum;
+    }
+    port_ws_band = &hl_xc[HL_ZT - n][0];
+    port_ws_band_dy = -n;
+    port_ws_band_h = n;
+    port_ws_backdrop_dy = -n;
+    *rows = n + PH;
+    if (nb) {
+        port_ws_band_dy2 = PH;
+        port_ws_band_h2 = nb;
+        *rows += nb;
+    }
+    port_ws_bars_off = 1;
+    return hl_zb;
 }
 /* build() through the cache (ws_cache): the strips, and what later frames read next to them (AREA17 s5's front
    texels, AREA11 s1's fixed columns), keyed by the picture, its over pieces and the layers the room's generator
@@ -1965,7 +2000,7 @@ static void build_cached(int pad)
     u32 fl = (u32)shown_gl | (u32)mirror << 1,
         h = wsc_hash(strip_sum, pic_ov, sizeof *pic_ov * PH);
     char tag[16];
-    WsCPart p[3];
+    WsCPart p[4];
     size_t n = (size_t)2 * pad * PH * 2;
     if (room->gen == gen_pr && pr_have_layers)
         h = wsc_hash(wsc_hash(h, pr_W, sizeof *pr_W * PH), pr_ray, sizeof *pr_ray * PH);
@@ -1993,6 +2028,17 @@ static void build_cached(int pad)
     if (room->gen == gen_kt) {
         p[np].p = kt_fix;
         p[np++].n = sizeof kt_fix;
+    }
+    if (room->gen == gen_hl) {                           /* (the rows --zoom-out shows over and under) */
+        free(hl_xs);
+        hl_xs = calloc((size_t)2 * pad * HL_ZR, 2);
+        hl_xs_pad = pad;
+        if (hl_xs) {
+            p[np].p = hl_xs;
+            p[np++].n = (size_t)2 * pad * HL_ZR * 2;
+            p[np].p = hl_xc;
+            p[np++].n = sizeof hl_xc;
+        }
     }
     if (strip && (room->gen != gen_en || en_ov) && wsc_get(tag, room->area, room->sec, pad, h, fl, p, np)) return;
     build(pad);
@@ -2156,6 +2202,7 @@ static const u16 *backdrop(const u16 *vram, int pad, int x, int y, int w, int h,
     }
     *rows = PH;
     if (room->gen == gen_bt && port_zoom_top > 0) return bt_zoom(pad, rows);
+    if (room->gen == gen_hl && port_zoom_top > 0) return hl_zoom(pad, rows);
     return strip;
 }
 /* The strips' texels that stand in front of the actors (bit 15 set, 0 = none; laid out as the strips), when the

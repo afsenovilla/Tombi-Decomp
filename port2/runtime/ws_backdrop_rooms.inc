@@ -5300,6 +5300,222 @@ static int hl_unit(int s, long long kg, long long jq, Rgb *o)
     return 1;
 }
 static u16 (*hl_raw)[PW];
+/* the strip texel of side s at strip column X (1..), row y */
+static Rgb hl_tex(int side, int X, int y)
+{
+    Rgb o = { 0, 0, 0 };
+    long long k1, j1, kg, jq;
+    int mag;
+    hl_kj(side, (long long)-(X + 1) * 256, (long long)y * 256, &k1, &j1);
+    hl_kj(side, (long long)-X * 256, (long long)y * 256, &kg, &jq);
+    /* strip columns a rectified column (x 256) */
+    mag = (int)(65536 * 256 / ((kg - k1 > 16 ? kg - k1 : 16) * HL_KS));
+    hl_wdn = clampi(mag - 320, 0, 256);
+    if (jq >= HL_PA0 * 256 && jq < HL_PA1 * 256) {       /* the panels: the unit, repeated */
+        if (!hl_unit(side, kg, jq, &o)) o = rgb15(hl_p0[clampi(y, 0, PH - 1)][side ? PW - 1 : 0]);
+    } else if (!hl_src(side, kg, jq, &o)) {
+        o = rgb15(hl_p0[clampi(y, 0, PH - 1)][side ? PW - 1 : 0]);
+#ifdef WS_BACKDROP_MAIN
+        if (getenv("WSB_INFO"))
+            fprintf(stderr, "side %d X %d y %d: no source (k %lld j %lld)\n", side, X, y, kg * HL_KS / 65536, jq >> 8);
+#endif
+    }
+    if (hl_wdn) {                                         /* the grain */
+        int g = ((int)(hash3(X, y, 0x61 + side) % 9) - 4) * hl_wdn / 256;
+        o.r = clampi(o.r + g, 0, 255);
+        o.g = clampi(o.g + g, 0, 255);
+        o.b = clampi(o.b + g, 0, 255);
+    }
+    return o;
+}
+/* --- --zoom-out: the rows over and under the hall's picture and its strips (hl_zrows; docs/PORT.md "Zoom out").
+   The picture ends where the frame did, so the HL_ZT rows over it and the HL_ZB under it are drawn from what it
+   shows, by the same measured geometry:
+   - the gold ribs that rise from the corner pilasters: their edges are arcs of one centre (side-local (-55.5, 22),
+     radii 93.5 the outer side, 116 the bevel, 127 the shadow's end; fitted on rows 0-30 of both sides, within half a
+     column), so they go on as those arcs, to 45 degrees and straight from there (the rib leaves by the frame's top,
+     not across the side wall), their texels the picture's own at the same radius, rows 0-22 back and forth along
+     the arc;
+   - under the rib the side wall: the strips' own texels where its rectified row is one the generator makes (hl_tex),
+     the cornice's top side (rectified rows -15..0: the picture shows them only right of its edge) the picture's at
+     the same wall row, back and forth along the wall, and the grey wall above it its texels by the distance to the
+     rib (darker by it), one pick a wall texel;
+   - over the rib the back wall: the window frames end one row over the picture (their top corners are in rows 0-3),
+     grey wall from there (texels of the wall between the rib and the first frame).  HL_ZPIL 1 draws the fluted
+     strips between the frames on up as pilasters, along the verticals: shown to the user as option A, who chose the
+     plain wall;
+   - under the picture the floor: the joints all meet at (159.5, 155.5), so the rows are the floor's own by a
+     homothety about it (0.8: rows 209-222), from the picture or the finished strips; the strips' rows whose
+     rectified row the generator has are its own.
+   Kept with the strips in the cache (hl_xs: HL_ZR rows of 2 x pad; hl_xc: the picture's 320 columns). */
+#define HL_ZT 80
+#define HL_ZB 16
+#define HL_ZR (HL_ZT + HL_ZB)
+#define HL_AX (-14208)                                    /* the arcs' centre (side-local, 1/256) */
+#define HL_AY (22 * 256)
+#define HL_AL 23936                                       /* the rib's outer side: radius 93.5 */
+#define HL_AS 32512                                       /* its shadow's end: 127 */
+#define HL_AM 384                                         /* the edges' own texels: 1.5 more each side */
+#define HL_QP 51472                                       /* pi / 4 (1/65536 rad) */
+#define HL_CT (-15 * 256)                                 /* the cornice's top side from this rectified row */
+static u16 *hl_xs;
+static int hl_xs_pad;
+static u16 *hl_zb;                                        /* (hl_zoom's rows for the frame) */
+static int hl_zb_pad, hl_zb_n;
+static u32 hl_zb_sum;
+static u16 hl_xc[HL_ZR][PW];
+#define HL_ZPIL 0                                         /* (the user chose the plain wall, 2026-12-16) */
+static long long hl_isqrt(long long v)
+{
+    long long r = 0, b = 1LL << 40;
+    while (b > v) b >>= 2;
+    for (; b; b >>= 2)
+        if (v >= r + b) {
+            v -= r + b;
+            r = (r >> 1) + b;
+        } else r >>= 1;
+    return r;
+}
+/* sine and cosine (x 65536) of a (1/65536 rad, 0 .. 2) */
+static void hl_sc(long long a, long long *s, long long *c)
+{
+    long long q = a * a >> 16, t;
+    t = 65536 - q / 72;
+    t = 65536 - (q * t >> 16) / 42;
+    t = 65536 - (q * t >> 16) / 20;
+    t = 65536 - (q * t >> 16) / 6;
+    *s = a * t >> 16;
+    t = 65536 - q / 56;
+    t = 65536 - (q * t >> 16) / 30;
+    t = 65536 - (q * t >> 16) / 12;
+    *c = 65536 - (q * t >> 16) / 2;
+}
+/* the angle (0 .. pi / 4) whose tangent is n / d (d >= n >= 0), or whose sine is n / d (d == 0: n is the sine x 65536) */
+static long long hl_ang(long long n, long long d)
+{
+    long long lo = 0, hi = HL_QP + 64;
+    for (int i = 0; i < 17; i++) {
+        long long m = (lo + hi) / 2, sn, cs;
+        hl_sc(m, &sn, &cs);
+        if (d ? n * cs > d * sn : n > sn) lo = m;
+        else hi = m;
+    }
+    return (lo + hi) / 2;
+}
+static u16 hl_px(int s, int i, int r)
+{
+    return hl_p0[clampi(r, 0, PH - 1)][clampi(s ? PW - 1 - i : i, 0, PW - 1)];
+}
+static long long hl_pp(long long t, long long span)        /* back and forth over 0 .. span */
+{
+    if (span <= 0) return 0;
+    t %= 2 * span;
+    if (t < 0) t += 2 * span;
+    return t > span ? 2 * span - t : t;
+}
+/* the back wall over the picture: screen column sx, row y < 0 */
+static u16 hl_zwall(int sx, int y)
+{
+    static const short FR[3][2] = { { 81, 118 }, { 142, 177 }, { 203, 239 } },     /* the frames' top row */
+                       MU[2][2] = { { 122, 137 }, { 182, 197 } };                 /* the fluted strips (with their shadow) */
+    unsigned h = hash3(sx, y, 0x51);
+    u16 wall = hl_p0[h % 21][72 + (h >> 8) % 3];
+    if (y == -1) {
+        for (int f = 0; f < 3; f++) {
+            if (sx >= FR[f][0] && sx <= FR[f][1]) return hl_p0[6 + (h >> 4) % 6][FR[f][0] - 2 + sx % 3];
+            if (sx == FR[f][0] - 1 || sx == FR[f][1] + 1)
+                return quant(mix(rgb15(wall), rgb15(hl_p0[6][FR[f][0] - 1]), 128));
+        }
+        if (!HL_ZPIL)
+            for (int m = 0; m < 2; m++)
+                if (sx >= MU[m][0] && sx <= MU[m][1]) return hl_p0[0][sx];
+    }
+    if (HL_ZPIL) {
+        int r = (int)hl_pp(-1 - y, 20);
+        long long xs = HL_VX + ((long long)sx * 256 - HL_VX) * -HL_VY / ((long long)y * 256 - HL_VY);   /* (at row 0) */
+        int c = (int)((xs + 128) >> 8);
+        for (int m = 0; m < 2; m++)
+            if (c >= MU[m][0] && c <= MU[m][1]) return hl_p0[r][c];
+    }
+    return wall;
+}
+/* a texel over the picture or a strip: side s, side-local column i (< 0: the strip's column -i), row y < 0 */
+static u16 hl_ztop(int s, int i, int y)
+{
+    long long dx = (long long)i * 256 - HL_AX,
+              dy = HL_AY - (long long)y * 256,
+              rho, th = 0, kg, jq;
+    Rgb o;
+    if (dx >= dy) {
+        rho = hl_isqrt(dx * dx + dy * dy);
+        th = hl_ang(dy, dx);
+    } else {
+        rho = (dx + dy) * 46341 >> 16;
+        if (rho > 0) th = HL_QP + ((dy - dx) * 46341 >> 16) * 65536 / rho;
+    }
+    if (rho > HL_AS + HL_AM) return hl_zwall(s ? PW - 1 - i : i, y);
+    if (rho >= HL_AL - HL_AM) {                           /* the rib */
+        long long t0 = hl_ang((long long)(HL_AY + 128) * 65536 / rho, 0), sn, cs;
+        hl_sc(t0 - hl_pp(th - t0, t0), &sn, &cs);
+        return hl_px(s, (int)((HL_AX + (rho * cs >> 16) + 128) >> 8), (int)((HL_AY - (rho * sn >> 16) + 128) >> 8));
+    }
+    hl_kj(s, (long long)i * 256, (long long)y * 256, &kg, &jq);
+    if (i < 0 && jq >= 0) return quant(hl_tex(s, -i, y));
+    if (jq >= HL_CT) {                                    /* the cornice's top side */
+        long long hx = HL_HX[s],
+                  x0 = hx - hx * (HL_HY + 128) / (HL_HY - jq),     /* its line at row -0.5 */
+                  ka, kb, jj, x, yy;
+        hl_kj(s, x0, -128, &ka, &jj);
+        hl_kj(s, 31 * 256, HL_HY + (jq - HL_HY) * (hx - 31 * 256) / hx, &kb, &jj);
+        hl_pt(s, ka + hl_pp(ka - kg, kb - ka), jq, &x, &yy);
+        if (yy < 0) yy = 0;
+        if (x < 0) x = 0;
+        if (hl_bil(s ? 319 * 256 - x : x, yy, &o)) return quant(o);
+        return hl_px(s, (int)((x + 128) >> 8), (int)((yy + 128) >> 8));
+    }
+    {   /* the grey wall over the cornice */
+        unsigned h = hash3((int)fdiv((int)(kg * HL_KS / 256), 256), (int)fdiv((int)jq, 256), 0x77 + s);
+        int r = (int)(h % 4),
+            d = (int)((HL_AL - HL_AM - rho) >> 8),
+            c = 34 - d + (int)((h >> 4) % 3) - 1;
+        if (c > 34) c = 34;
+        if (c < 17 + r) c = 17 + r + (int)((h >> 8) % 5);
+        return hl_px(s, c, r);
+    }
+}
+/* a texel under the picture or a strip: rows PH .. */
+static u16 hl_zbot(int s, int i, int y, int pad)
+{
+    long long xs, ys, kg, jq;
+    Rgb o;
+    if (i < 0) {
+        hl_kj(s, (long long)i * 256, (long long)y * 256, &kg, &jq);
+        if (jq < PH * 256 - 128) return quant(hl_tex(s, -i, y));
+    }
+    xs = 40832 + ((long long)i * 256 - 40832) * 205 / 256;
+    ys = HL_HY + ((long long)y * 256 - HL_HY) * 205 / 256;
+    if (xs >= 0) {
+        if (hl_bil(s ? 319 * 256 - xs : xs, ys, &o)) return quant(o);
+        return hl_px(s, (int)((xs + 128) >> 8), (int)((ys + 128) >> 8));
+    }
+    {
+        int X = clampi((int)((128 - xs) >> 8), 1, pad),
+            r = clampi((int)((ys + 128) >> 8), 0, PH - 1);
+        return strip[(size_t)r * 2 * pad + (s ? pad + (X - 1) : pad - X)];
+    }
+}
+/* side s's part of the rows over and under (its strip, its half of the picture's columns); gen_hl's tables are set */
+static void hl_zrows(int s, int pad)
+{
+    for (int q = 0; q < HL_ZR; q++) {
+        int y = q < HL_ZT ? q - HL_ZT : PH + q - HL_ZT;
+        for (int i = -pad; i < PW / 2; i++) {
+            u16 t = y < 0 ? hl_ztop(s, i, y) : hl_zbot(s, i, y, pad);
+            if (i < 0) hl_xs[(size_t)q * 2 * pad + (s ? pad + (-i - 1) : pad + i)] = t;
+            else hl_xc[q][s ? PW - 1 - i : i] = t;
+        }
+    }
+}
 static void gen_hl(int pad)
 {
     if (!ws_need_gen_hl()) return;
@@ -5340,33 +5556,9 @@ static void gen_hl(int pad)
         hl_denoise();
         hl_light(side);
         for (int X = 1; X <= pad; X++)
-            for (int y = 0; y < PH; y++) {
-                Rgb o = { 0, 0, 0 };
-                long long k1, j1;
-                int mag;
-                hl_kj(side, (long long)-(X + 1) * 256, (long long)y * 256, &k1, &j1);
-                hl_kj(side, (long long)-X * 256, (long long)y * 256, &kg, &jq);
-                /* strip columns a rectified column (x 256) */
-                mag = (int)(65536 * 256 / ((kg - k1 > 16 ? kg - k1 : 16) * HL_KS));
-                hl_wdn = clampi(mag - 320, 0, 256);
-                if (jq >= HL_PA0 * 256 && jq < HL_PA1 * 256) {   /* the panels: the unit, repeated */
-                    if (!hl_unit(side, kg, jq, &o)) o = rgb15(hl_p0[y][side ? PW - 1 : 0]);
-                } else if (!hl_src(side, kg, jq, &o)) {
-                    o = rgb15(hl_p0[y][side ? PW - 1 : 0]);
-#ifdef WS_BACKDROP_MAIN
-                    if (getenv("WSB_INFO"))
-                        fprintf(stderr, "side %d X %d y %d: no source (k %lld j %lld)\n", side, X, y,
-                                kg * HL_KS / 65536, jq >> 8);
-#endif
-                }
-                if (hl_wdn) {                              /* the grain */
-                    int g = ((int)(hash3(X, y, 0x61 + side) % 9) - 4) * hl_wdn / 256;
-                    o.r = clampi(o.r + g, 0, 255);
-                    o.g = clampi(o.g + g, 0, 255);
-                    o.b = clampi(o.b + g, 0, 255);
-                }
-                strip[(size_t)y * 2 * pad + (side ? pad + (X - 1) : pad - X)] = quant(o);
-            }
+            for (int y = 0; y < PH; y++)
+                strip[(size_t)y * 2 * pad + (side ? pad + (X - 1) : pad - X)] = quant(hl_tex(side, X, y));
+        if (hl_xs && hl_xs_pad == pad) hl_zrows(side, pad);
         hl_mode = 0;
         hl_wdn = 0;
     }

@@ -227,6 +227,7 @@ static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *
 static void ws_backdrop_over(int tx, int u, int v);
 static void ws_backdrop_patch(int tx, int u, int v, int w);
 static int ws_ov_bars;
+static int ws_band_clip;   /* the sprite's rows down to the room's rows under it (ws_backdrop) */
 static int ws_ov_frame = -1,
            ws_ov_bx, ws_ov_y, ws_ov_h, ws_ov_sd;   /* the strips laid this frame (ws_backdrop) */
 
@@ -1214,6 +1215,11 @@ static int gp0(const u32 *p, int n) {
         if (ws_on && !tex && !semi && port_zoom_top && w == 320 && h == 16 && !(p[0] & 0xF8F8F8)
             && ws_ov_frame == port_frame && (ws_ov_bars || (a.y >= ws_ov_y && a.y + h <= ws_ov_y + ws_ov_h)))
             return need;
+        if (ws_on && !tex && !semi && port_zoom_top && w == 320 && h == 16 && !(p[0] & 0xF8F8F8)) { /* (research: PORT_ZOOM_NOBARS, a picture room's hidden rows) */
+            static int nb = -1;
+            if (nb < 0) nb = getenv("PORT_ZOOM_NOBARS") != 0;
+            if (nb) return need;
+        }
         if (ws_on && !tex && w && h) ws_full_width_rect(&a.x, &a.y, &w, &h);
         if (w && h && ws_layout_active()) {
             int tile = 0,
@@ -1240,7 +1246,13 @@ static int gp0(const u32 *p, int n) {
             be->rect(a.x, a.y, w, h, uc, 0, 0, 0, 0, 1);
             if (hfr_rec) hfr_rect(a.x, a.y, w, h, uc, 0, 0, 0, 0, 1);
         }
-        if (ws_on && tex && w == 256) ws_backdrop(&a, w, h, u, v, &t);
+        if (ws_on && tex && w == 256) {
+            ws_band_clip = 0;
+            ws_backdrop(&a, w, h, u, v, &t);
+            /* (a picture drawn with rows of its page past its own, the Iron Castle hall: they stop where the room's
+               rows under it start) */
+            if (ws_band_clip > 0 && h > ws_band_clip) h = ws_band_clip;
+        }
         {   /* (a small menu key drawn bigger, in a 15 x 15 image: prompts.c port_prompt_big_icon) */
             extern int port_prompt_big_icon(int, int, int, int, int, int, int *, int *, const unsigned char **);
             extern unsigned short port_prompt_clut[];
@@ -1724,6 +1736,7 @@ static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *
             if (b && by < gs.y1) { b += (size_t)(gs.y1 - by) * 320; bh -= gs.y1 - by; by = gs.y1; }
             if (b && by + bh > gs.y2 + 1) bh = gs.y2 + 1 - by;
             if (b && bh > 0 && by >= 0 && by + bh <= 512) {
+                if (part) ws_band_clip = port_ws_band_dy2;
                 for (int j = 0; j < bh; j++) memcpy(&wvram[by + j][bx + P], b + (size_t)j * 320, 320 * 2);
                 if (be->ws_upload) be->ws_upload(bx + P, by, 320, bh, &wvram[by][bx + P], WS_STRIDE);
                 if (hfr_rec) hfr_upload(bx + P, by, 320, bh, 1);
@@ -2376,8 +2389,8 @@ extern int port_hz;
    below, the picture at the same scale as in the other rooms).  area << 8 | section */
 static const unsigned short zoom_flat[] = {
     0x0201, 0x0205, 0x0200, 0x040D, 0x0500, 0x0501, 0x0502, 0x0503, 0x0602, 0x0800, 0x0801, 0x0802, 0x0803,
-    0x0903, 0x0904, 0x0905, 0x0B01, 0x0B02, 0x1003, 0x1006, 0x1102, 0x1103,
-    0x1104, 0x1105, 0x1202, 0x1300, 0x1301, 0x1302, 0x0C0D };
+    0x0903, 0x0904, 0x0905, 0x0B01, 0x0B02, 0x1003, 0x1006, 0x1102, 0x1105, 0x1202,
+    0x1300, 0x1301, 0x1302, 0x0C0D };
 int port_zoom_base_pad;   /* --zoom-out: the --widescreen pad of the screen without the zoom (main.c) */
 static void zoom_room(void) {
     static int top = -1, bot, pad;
