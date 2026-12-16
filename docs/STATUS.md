@@ -19,8 +19,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   rooms' start points.  Study that led to it (portrait / square screens): project files `vertical_extend/`.
   Picture rooms, one by one with the user (docs/PORT.md "Zoom out", "Picture rooms with the rows drawn"): the Iron
   Castle entrance (17:1) and the Clock Tower entrance (16:4) are on (rows above, the sky over the tower's roof for
-  the camera's pan, 16 rows drawn under each picture; the user's OK, 2026-12-16); the other
-  picture rooms are not started.
+  the camera's pan, 16 rows drawn under each picture; the user's OK, 2026-12-16).  The Singing Rock beach (6:1: sky, the arch's top,
+  sand) and the Clock Tower bell room (16:5: sky, pillars, chain, the bell's body, floor) are on too (the user's
+  "todo bien", 2026-12-16).  The other picture rooms are not started (next by the plan: the Lake rooms 9:1, 9:2).
+  The Singing Rock rooms now have their strips at 32:9 too (they
+  were plain blue there).
 - **RetroArch shaders (the user, 2026-12-16): `--shader PRESET.glslp`, `--shader-param`, `--shader-preview`.**  Loads
   libretro's GLSL presets (multi-pass, LUTs, parameters, history), docs/PORT.md "RetroArch shaders".  Tested under Xvfb
   with 9 presets on i386, arm64 code and GL ES.  PC launcher: download, curated tiles with previews of the user's own
@@ -275,16 +278,24 @@ Update this file whenever something lands or a task is decided. Newest first.
   2026-12-09; the other three stay in the code for renders only (no launcher row).
   Then (the user): d-pad and face buttons raised to 56 % of the height, Select / Start under their shoulder pairs on the
   bottom edge, the other buttons of a kind fade while one is held, size option and a drag editor in the launcher.
+- **Achievements on Android (the user's request, 2026-12-16).** Android launcher switch "Achievements" (Play page,
+  on by default, 11 UI languages); without Steam every unlock shows the port's own pop-up with Limited Run's official
+  Steam name in the game's language and the event icon from the disc (`runtime/ach_names.inc`, `achievements.c`;
+  docs/ACHIEVEMENTS.md "The pop-up without Steam"). The wasm2c build draws it in software too. Checked on PC headless
+  (i386 GL, wasm2c soft + GL, seven languages); not on a device, not USA. Still to do: the list inside the game. Since
+  2026-12-16 (the user's wish) they belong to the save being played without Steam: nothing on disk, a loaded save's
+  ones are taken quietly, a new game earns them again (checked headless i386 + wasm2c). Sound (2026-12-16, the user's pick): a "tun-cu-TAN" made at run time from the ending
+  theme's bank on the disc (`runtime/ach_sound.inc`), heard in the i386 and wasm2c audio dumps; not on a device.
 - **Achievements (the user's request, 2026-12-05): engine in, nothing shown yet.** Based on the 32 trophies of
   Tomba! Special Edition; `docs/ACHIEVEMENTS.md` has each condition, its source and confidence, the check against the
-  user's save, what is implemented and what was decided. `port2/runtime/achievements.c` detects them and writes
-  `achievements.txt` next to the memory cards (off on JP). **The user tries the achievements on the branch `dev`
-  (2026-12-05): master has them off unless `--achievements`, `dev` has them on; push achievements work to `dev`,
-  not to master, and merge master into `dev` to keep it current (never the other way until he says so).** Checked headless on the
+  user's save, what is implemented and what was decided. `port2/runtime/achievements.c` detects them (off on JP);
+  only under Steam does it write `achievements.txt` next to the memory cards. Master has them off unless `--achievements`
+  (the Android launcher passes it by default since 2026-12-16, when the user asked for them on Android; the old
+  branch `dev`, which differed only in that default, is not used any more). Checked headless on the
   i386 and wasm2c builds (PAL); not on USA, not on a device. Decided: the list goes inside the Events screen (a second
   leaf under "View" swaps the list; no new tab, the word is drawn on the leaf per language). Next: that leaf and
   list in D0SPSUB (`subScreenEventListStep` / `subScreenDrawEventList` / `SUBSCREEN_TAB_IDS[2][1]`, a leaf texture
-  composed as `runtime/subscreen_es.c` does), the unlock notice, "reset progress" in both launchers, names in every
+  composed as `runtime/subscreen_es.c` does), names in every
   language. Scratch renders of the options were made with temporary text patches (not in the repo).
 - **Polish: the dubbed intro movie (the user's request, 2026-12-04).** New `--movie-audio NAME=FILE.wav`
   (`port2/shims/psyq.c`, `port_sound_xa_pcm` in `sound.c`; docs/PORT.md "Testing languages"): a movie plays a WAV

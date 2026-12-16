@@ -1,6 +1,7 @@
 # Achievements: conditions for the Special Edition's list
 
-The engine is in the port (`port2/runtime/achievements.c`, see "Implemented" below); nothing shows them yet. This is the map from the 32 trophies of Tomba! Special Edition (list read from a community tracker,
+The engine is in the port (`port2/runtime/achievements.c`, see "Implemented" below), with an unlock pop-up (see "The pop-up
+without Steam"); the list itself is not shown in the game yet. This is the map from the 32 trophies of Tomba! Special Edition (list read from a community tracker,
 trophieshunter.com, 2026-12-05; not an official list) to the game state the port can read. Everything here comes from
 reading the decompiled code and the disc's tables (2026-12-05); **no condition has been checked by playing yet**.
 
@@ -77,9 +78,12 @@ pigs.
 
 `port2/runtime/achievements.c`, called once per vblank from `shims/gpu.c`: the table above as 32 entries (ids such as
 `fog`, `pig_fire`, `all`), looked at while a game is on (`GAME.totalTimePlayed != 0`); a condition must hold for 30
-looks in a row. Unlocked ones go to `achievements.txt` next to the memory cards (`id unix-time` per line), so they
-belong to the port, not to a save: loading an older save gives what that save had earned and takes nothing away.
-**On master it is off unless `--achievements` is given; the branch `dev`, where the user tries the feature, has it on (`--no-achievements` turns it off): the one line that differs is `port_ach_off`'s initial value. All achievements work goes to `dev` until the user says it moves to master.** Off on the JP build (no address column in `panel_addrs.h`). For whoever shows
+looks in a row. **Without Steam they belong to the game being played (the user's wish, 2026-12-16: to start again
+and earn them again):** a new game has none; loading a save (seen as the play time going back to 0 at the title or
+jumping) takes quietly what that save already holds during the first 80 looks, and only what is earned after that
+shows the pop-up; nothing is written to disk. Under Steam they are Steam's for good: the unlocked ones go to
+`achievements.txt` next to the memory cards (`id unix-time` per line) and the bridge's file.
+**On master it is off unless `--achievements` is given; the branch `dev`, where the user tries the feature, has it on (`--no-achievements` turns it off): the one line that differs is `port_ach_off`'s initial value. Since 2026-12-16 the work is on master: the user wants them on Android, where the launcher turns them on.** Off on the JP build (no address column in `panel_addrs.h`). For whoever shows
 them: `port_ach_count / port_ach_id / port_ach_unlocked / port_ach_pop_fresh`.
 
 Checked headless on `build/port2/tombi2` and `build/wasm/tombi2w` (PAL): poked flags, items and exp level unlock
@@ -87,13 +91,44 @@ and are written; a second run reads the file and adds only what is new; a real n
 dialogue) unlocks nothing and writes no file. Not run: the USA build, a device. The debug area select itself sets
 event 2, so it unlocks `fog` (a cheat path, like the pokes).
 
+## The pop-up without Steam; Android (2026-12-16)
+
+The user wants the achievements on Android. The Android launcher has a switch "Achievements" on the Play page (PAL and
+USA, on by default; it passes `--achievements`, and `--ach-lang pl|hy` for a testing language). Where Steam is not
+(TOMBI_STEAM_ACH unset: Android, the plain PC port with `--achievements`) every unlock shows the port's own pop-up of
+`runtime/ach_toast.c` (the Steam style the user chose, 2026-12-13), with:
+
+- the name: **Limited Run's official Steam name** (the user's choice, 2026-12-16), in `runtime/ach_names.inc`, read from
+  the Steam community page of app 2851150 on 2026-12-16. Steam has them in English, French, German, Italian, Spanish
+  and Portuguese; Dutch, Swedish, Danish and the testing languages get the English names, as on Steam. Four spelling
+  slips of that page are fixed (fr "lambeaus", "Danceur", "neufs"; pt "LÍngua"). "all" has no Steam achievement: "Me!
+  Tomba!", the platinum trophy's name. The title "Achievement unlocked!" is in the game's language (Polish too; a
+  title the Luckiest Guy font cannot draw falls back to English, e.g. Armenian);
+- the icon: the pause menu's event icon from the player's disc (`panel_assets.c`), cropped to its texels and centred
+  on a dark brown square. Achievements that are no event take the event icon of the same thing: Animal Dash 78
+  (Charles), Gold Medal 135, Math Beads 126, red / green / blue exp 58 / 129 / 90 (the Hidden Power events), vitality
+  87 (the fruit), all events 185 (the chest), all 175 (Tomba's face); the pants: item 28 (Flash Pants) out of its box;
+- the sound (2026-12-16, chosen by the user among several): a short "tun-cu-TAN" played with the instruments of the
+  ending theme's bank, `SOUND/SND_END.WVD` of the player's disc (program 0 bells: G5, D6, then a long G6; program 6
+  pad: G3 B3 D4; program 4 bass: G2 D2 G2), rendered once at the first pop-up by `runtime/ach_sound.inc` the way
+  `tools/audio.py render_song` plays a SEQ, plus a small reverb and the level (RMS) of Steam's achievement sound.
+  Nothing is shipped. The C render equals the Python mock-up the user heard to 1 LSB. The port has no libm (math
+  calls link to stubs that return 0), so the file has its own exp2 / sin / sqrt. `--toast-sound WAV` still wins.
+
+The arm64 (wasm2c) build draws it in both presenters now (`port2/wasm/rt_wasm.c` exports `port_wasm_toast_overlay`,
+`host_sdl.c` bridges it for `runtime/sdl.c`). Checked headless on the PC (2026-12-16): `build/port2/tombi2` (OpenGL,
+English) and `build/wasm/tombi2w` (software: French; OpenGL: Spanish, German, Italian, Portuguese, Polish): poked
+flags unlock eight in a row and each pop-up shows in turn with its name and icon. Not run: a device, the USA disc,
+the 3DS (no icon there: its panel draws in a worker thread).
+
 ## Decided with the user (2026-12-05)
 
 - In the game the list lives **inside the Events screen**: a second leaf under "View" swaps the list between events
   and achievements; the tab keeps reading "Event". A fifth tab was dropped: the four 64-px tabs fill the 4:3 width in
   every language, and "Achievements" / "Trophies" do not fit a tab or a one-line leaf ("Awards" does; the leaf takes
   two lines, "Achieve / ments"). The word is drawn on the leaf per language.
-- Storage: the port's own file, with a "reset progress" entry in the launchers (not written yet).
+- Storage: none without Steam since 2026-12-16 (they come from the save being played, so no "reset progress" is
+  needed); under Steam, `achievements.txt`.
 - Still to choose: one line per achievement or name + description (five per page), the unlock notice, the names.
 
 ## Open

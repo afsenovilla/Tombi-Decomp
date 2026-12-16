@@ -557,7 +557,7 @@ extern int port_zoom_top, port_zoom_bot;
    picture's own 320 columns: port_ws_band_h rows of PW texels, the first at the sprite's row + port_ws_band_dy
    (shims/gpu.c lays them with the strips, before the picture's sprites) */
 const u16 *port_ws_band;
-int port_ws_band_dy, port_ws_band_h;
+int port_ws_band_dy, port_ws_band_h, port_ws_band_dy2, port_ws_band_h2;
 extern int port_frame;
 /* --zoom-out: the frame shows rows the picture does not have: over its first row when the camera is at the top of
    the tower (TW_TX rows of sky) and under its last one when it rests at the foot (TW_BX rows, the 16 the game

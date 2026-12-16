@@ -92,6 +92,7 @@ const char *port_toast_title(const char *steam_lang) {
         { "dutch", "Prestatie ontgrendeld!" },
         { "swedish", "Prestation uppl\xC3\xA5st!" },
         { "danish", "Pr\xC3\xA6station l\xC3\xA5st op!" },
+        { "polish", "Osi\xC4\x85gni\xC4\x99" "cie odblokowane!" },
     };
     if (steam_lang)
         for (int i = 0; i < (int)(sizeof T / sizeof T[0]); i++)
@@ -134,6 +135,13 @@ int port_toast_sound_wav(const unsigned char *d, long n) {
         p += 8 + len + (len & 1);
     }
     return 0;
+}
+/* a sound made by the port (achievements.c, ach_sound.inc), when no file gave one */
+int port_toast_has_sound(void) { return snd != 0; }
+void port_toast_sound_set(short *pcm, unsigned frames, unsigned rate) {
+    snd = pcm;
+    snd_frames = frames;
+    snd_rate = rate;
 }
 int port_toast_sound_file(const char *path) {
     FILE *f = fopen(path, "rb");

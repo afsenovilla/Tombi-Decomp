@@ -2062,6 +2062,10 @@ int main(int argc, char **argv) {
             extern const char *port_music_pak;
             port_music_pak = argv[++i];
         }
+        else if (!strcmp(a, "--ach-lang") && v) {   /* runtime/achievements.c: the pop-up's language (testing languages) */
+            extern char port_ach_lang[8];
+            snprintf(port_ach_lang, sizeof port_ach_lang, "%s", argv[++i]);
+        }
         else if (!strcmp(a, "--no-achievement-popup")) {   /* runtime/ach_toast.c: no pop-up of our own */
             extern int port_toast_off;
             port_toast_off = 1;
