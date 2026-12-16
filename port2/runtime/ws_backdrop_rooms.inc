@@ -1625,6 +1625,7 @@ static void a5_soften(int side, int y0, int y1)
     free(t);
 }
 
+static void a5_zrows(int pad);                           /* (ws_backdrop_rooms2.inc) */
 static void gen_a5(int pad)
 {
     if (!ws_need_gen_a5()) return;
@@ -1654,6 +1655,7 @@ static void gen_a5(int pad)
         a5_soften(side, 200, PH);
         emit(side);
     }
+    if (hl_xs && hl_xs_pad == pad) a5_zrows(pad);       /* (the rows --zoom-out shows over the frame) */
     free(a5s);
     a5s = 0;
     a5ns = a5cap = 0;

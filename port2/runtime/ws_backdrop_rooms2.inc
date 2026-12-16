@@ -2750,3 +2750,125 @@ static int tw_main(int argc, char **argv)
     return 0;
 }
 #endif
+
+/* --- the village's house with the wall (AREA05 s1 / s3): the rows --zoom-out shows over the frame (docs/PORT.md
+   "Zoom out"; kept with the strips, hl_xs / hl_xc; under the frame the letterbox stays: the bushes are cut by the
+   picture's last row).  Over the picture there is the overcast sky (white along most of the first row), the tips of
+   a few conifers and the house's roof, cut two courses of tiles up:
+   - the sky is white (the sky ramps' top) with soft grey cloud (their low end) where two octaves of noise run
+     high, coming out of the first row's sky in 16 rows, wider row by row;
+   - a conifer cut by the first row is closed: its first rows turned over, drawn in towards the middle of its run
+     (a tip between a cone and a dome, as high as 0.55 of the run, 12 rows at most);
+   - the roof goes on four courses (a course is 6 rows; the picture's first 12 rows repeated, the tiles' columns
+     upright), its hips leaning in as measured (2 columns every 3 rows, the hip tiles' 3 columns carried along them),
+     and ends in a ridge: a line of round tiles end to end, 4 rows (the tiles' tones by row, a joint every 9). */
+#define A5_ZRL 95                                         /* the roof at the first row: first / last column */
+#define A5_ZRR 225
+#define A5_ZRK 24                                         /* its rows over the frame */
+static int a5_zgreen(int x) { return a5_green(zh_f(x, 0)) || a5_green(zh_f(x, 1)); }
+static void a5_zrows(int pad)
+{
+    const int zw = PW + 2 * pad;
+    short *ra = malloc(sizeof *ra * (size_t)zw * 2);     /* per column: its run of conifer at the first row */
+    if (!ra) return;
+    zh_pad = pad;
+    for (int i = 0; i < zw; ) {
+        int j = i;
+        if (!a5_zgreen(i - pad)) {
+            ra[2 * i] = ra[2 * i + 1] = 0;
+            i++;
+            continue;
+        }
+        while (j < zw && a5_zgreen(j - pad)) j++;
+        for (int k = i; k < j; k++) {
+            ra[2 * k] = (short)(i - pad);
+            ra[2 * k + 1] = (short)(j - i);
+        }
+        i = j;
+    }
+    for (int q = 0; q < HL_ZR; q++)
+        for (int x = -pad; x < PW + pad; x++) {
+            u16 t = 0;
+            if (q < HL_ZT) {
+                int k = HL_ZT - q,                       /* (rows over the frame's first) */
+                    side = x >= PW / 2,
+                    w = ra[2 * (x + pad) + 1];
+                Rgb c, f;
+                {   /* the sky: white, with soft grey cloud where two octaves of noise run high */
+                    int n = (noise(x, -k, 48, 20, 941) * 2 + noise(x, -k, 23, 11, 943)) / 3,
+                        g = clampi((n - 128) * 5 - 60, 0, 200),
+                        m = x < 0 ? 0 : x >= PW ? 256 : x * 256 / PW;    /* (one ramp into the other across the picture) */
+                    c = mix(mix(ramp(&A5_rsky[0], 244), ramp(&A5_rsky[1], 244), m),
+                            mix(ramp(&A5_rsky[0], 40), ramp(&A5_rsky[1], 40), m), g);
+                    (void)side;
+                }
+                if (k <= 16) {                           /* out of the first row's sky, wider with the rows */
+                    int sm[3] = { 0, 0, 0 },
+                        cn = 0;
+                    for (int d = -2 - k; d <= 2 + k; d++) {
+                        f = zh_f(x + d, 0);
+                        if (x + d < -pad || x + d >= PW + pad || !a5_sky(f)) continue;
+                        sm[0] += f.r;
+                        sm[1] += f.g;
+                        sm[2] += f.b;
+                        cn++;
+                    }
+                    if (cn) {                            /* (less where a tree or the roof takes the row) */
+                        f.r = sm[0] / cn;
+                        f.g = sm[1] / cn;
+                        f.b = sm[2] / cn;
+                        c = mix(c, f, (256 - k * 16) * cn / (2 * k + 5));
+                    }
+                }
+                if (w) {                                 /* a conifer's tip */
+                    int h = clampi(w * 11 / 20, 2, 12),
+                        c2 = ra[2 * (x + pad)] * 2 + w,  /* (its middle x 2) */
+                        d = 2 * x + 1 - c2;              /* (x 2) */
+                    if (k <= h) {
+                        int hw = (w * isqrt_i((h * h - (k - 1) * (k - 1)) * 4096 / (h * h)) / 64       /* x 2 */
+                                  + w * (h - k + 1) / h) / 2;
+                        hw += (int)(hash3(x, k, 931) & 3) - 1;
+                        if (hw > 0 && (d < 0 ? -d : d) <= hw) {
+                            Rgb g = zh_f((c2 + d * w / hw) >> 1, k - 1);
+                            if (a5_green(g) || lum(g) < 150) c = g;
+                        }
+                    }
+                }
+                if (x >= 0 && x < PW && k <= A5_ZRK) {             /* the roof */
+                    int xl = A5_ZRL + (2 * k + 1) / 3,
+                        xr = A5_ZRR - (2 * k + 1) / 3,
+                        s = (12 - k % 12) % 12;
+                    if (x >= xl && x <= xr) {
+                        int el = A5_ZRL - (2 * s + 1) / 3,          /* (the hips at the source row) */
+                            er = A5_ZRR + (2 * s + 1) / 3;
+                        if (x < xl + 3) c = rgb15(pic[s][el + x - xl]);
+                        else if (x > xr - 3) c = rgb15(pic[s][er + x - xr]);
+                        else c = rgb15(pic[s][x]);
+                    }
+                } else if (x >= 0 && x < PW && k <= A5_ZRK + 4) {  /* its ridge: a line of round tiles end to end */
+                    static const short SRC[4] = { 5, 9, 8, 6 }, GAIN[4] = { 150, 240, 256, 256 };
+                    int xl = A5_ZRL + (2 * A5_ZRK + 1) / 3 - 1,
+                        xr = A5_ZRR - (2 * A5_ZRK + 1) / 3 + 1,
+                        i = k - A5_ZRK - 1;
+                    if (x >= xl && x <= xr && !((i == 0 || i == 3) && (x == xl || x == xr))) {
+                        int sm[3] = { 0, 0, 0 },
+                            gn = GAIN[i] * ((x - xl) % 9 == 8 ? 200 : 256) / 256;
+                        for (int u = 120; u < 200; u++) {
+                            Rgb e = rgb15(pic[SRC[i]][u]);
+                            sm[0] += e.r;
+                            sm[1] += e.g;
+                            sm[2] += e.b;
+                        }
+                        c.r = sm[0] / 80 * gn / 256;
+                        c.g = sm[1] / 80 * gn / 256;
+                        c.b = sm[2] / 80 * gn / 256;
+                    }
+                }
+                t = th_15(c);
+            }
+            if (x < 0) hl_xs[(size_t)q * 2 * pad + pad + x] = t;
+            else if (x >= PW) hl_xs[(size_t)q * 2 * pad + pad + x - PW] = t;
+            else hl_xc[q][x] = t;
+        }
+    free(ra);
+}
