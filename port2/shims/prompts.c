@@ -1348,11 +1348,42 @@ const short *port_title_text(const short *s, unsigned char **pal, unsigned short
     return o;
 }
 
+/* ---- the title's "PRESS [START]" with a controller: the Start button drawn in place of the word ----
+ * Every controller style but PlayStation (whose pad says START itself) draws the run "[START]" / "(START)" / "[INÍCIO]"
+ * as one key cap as wide as the run with START in it, the keyboard style's wide key (the user's pick of four,
+ * 2026-12-16): 15 rows from row 1 of the line, port CLUT row 2. */
+static int title_start_run(const short *cur, int *wsum);
+static int title_start_draw(const short *cur, unsigned short *x, int y, int pri) {
+    int wsum, n = title_start_run(cur, &wsum);
+    if (!n) return 0;
+    int bw = wsum - 2;
+    if (bw > TKW) bw = TKW;
+    memset(tkimg, 0, sizeof tkimg);
+    wide_key(&tkimg[0][0], TKW, TKW, TKH, 0, 0, bw, 15, -1, "START", 0);
+    const u16 *row = port_prompt_clut + ROW_NINTENDO * 16;
+    for (int yy = 0; yy < 15; yy++)
+        for (int xx = 0; xx < bw;) {
+            int c = tkimg[yy][xx] & 15, e = xx + 1;
+            while (e < bw && (tkimg[yy][e] & 15) == c) e++;
+            if (c && row[c]) {
+                u16 v = row[c];
+                title_tile(pri, *x + 1 + xx, y + 1 + yy, e - xx,
+                           (unsigned)(v & 31) << 3 | (unsigned)(v >> 5 & 31) << 11 | (unsigned)(v >> 10 & 31) << 19);
+            }
+            xx = e;
+        }
+    *x = (unsigned short)(*x + wsum);
+    return n;
+}
+
 /* cur: the glyph being drawn (cur[0]), *x its x (advanced past the run), pal: the string's palette pointer when it
    has one per glyph (advanced past the run's drawn glyphs); returns the run's length, 0 = not one (drawn as usual) */
 int port_title_key(const short *cur, const void *font, unsigned short *x, int y, int pri, unsigned char **pal) {
-    /* "[START]" or "(START)": the brackets and the word, in the font's codes (latin-1 - 32; - 33 on the USA disc) */
-    static const short start[5] = { 'S' - TITLE_OFF, 'T' - TITLE_OFF, 'A' - TITLE_OFF, 'R' - TITLE_OFF, 'T' - TITLE_OFF };
+    if (font == (const void *)TITLE_FONT && port_prompt_style != PROMPT_KEYBOARD && port_prompt_style != PROMPT_PS) {
+        int n = title_start_draw(cur, x, y, pri);
+        if (n && pal && *pal) *pal += n;   /* (every glyph of the run is a drawn one) */
+        return n;
+    }
     if (port_prompt_style != PROMPT_KEYBOARD || font != (const void *)TITLE_FONT) return 0;
 #if PORT_VERSION_USA
     /* the USA title's X icon (code 108, a 16 x 16 glyph) holds the button in only 12 x 12: the key drawn here 2 px
@@ -1379,18 +1410,9 @@ int port_title_key(const short *cur, const void *font, unsigned short *x, int y,
         return 1;
     }
 #endif
-    const int close = cur[0] == '[' - TITLE_OFF ? ']' - TITLE_OFF : cur[0] == '(' - TITLE_OFF ? ')' - TITLE_OFF : -1;
-    if (close < 0) return 0;
-    int n = 0;
-    if (!memcmp(cur + 1, start, sizeof start) && cur[6] == close) n = 7;
-    else {   /* the Portuguese title's "[INICIO]" (I acute) */
-        static const char inicio[] = "IN\x8D" "CIO";   /* (the title font's I acute: code 109) */
-        int j = 0;
-        while (inicio[j] && cur[1 + j] == (unsigned char)inicio[j] - TITLE_OFF) j++;
-        if (!inicio[j] && cur[1 + j] == close) n = j + 2;
-    }
+    int wsum, drawn = 0, n = title_start_run(cur, &wsum);
     if (!n) return 0;
-    int wsum = 0, drawn = 0;
+    wsum = 0;
     for (int k = 0; k < n; k++) {
         wsum += (unsigned char)TITLE_FONT[cur[k] * 5 + 2];
         drawn += cur[k] != 0;
@@ -1420,6 +1442,25 @@ int port_title_key(const short *cur, const void *font, unsigned short *x, int y,
         }
     *x = (unsigned short)(*x + wsum);
     if (pal && *pal) *pal += drawn;
+    return n;
+}
+
+/* the run at cur: "[START]" or "(START)" (the brackets and the word, in the font's codes: latin-1 - 32, - 33 on the USA
+   disc) or the Portuguese title's "[INICIO]" (I acute); returns its length (0 = none), *wsum its width */
+static int title_start_run(const short *cur, int *wsum) {
+    static const short start[5] = { 'S' - TITLE_OFF, 'T' - TITLE_OFF, 'A' - TITLE_OFF, 'R' - TITLE_OFF, 'T' - TITLE_OFF };
+    const int close = cur[0] == '[' - TITLE_OFF ? ']' - TITLE_OFF : cur[0] == '(' - TITLE_OFF ? ')' - TITLE_OFF : -1;
+    if (close < 0) return 0;
+    int n = 0;
+    if (!memcmp(cur + 1, start, sizeof start) && cur[6] == close) n = 7;
+    else {
+        static const char inicio[] = "IN\x8D" "CIO";   /* (the title font's I acute: code 109) */
+        int j = 0;
+        while (inicio[j] && cur[1 + j] == (unsigned char)inicio[j] - TITLE_OFF) j++;
+        if (!inicio[j] && cur[1 + j] == close) n = j + 2;
+    }
+    *wsum = 0;
+    for (int k = 0; k < n; k++) *wsum += (unsigned char)TITLE_FONT[cur[k] * 5 + 2];
     return n;
 }
 

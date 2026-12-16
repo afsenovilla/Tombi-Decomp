@@ -1427,7 +1427,10 @@ button icons in the screens reached (status, event, map; the item screen was not
 I0NFO screens use message boxes (covered by the glyph path) but were not reached; other languages: the hashes were
 taken from the English (PAL default) pages, a page whose icon texels differ is left unpatched (no harm); the GL renderer
 path is the same `gpu.c` code but was not rendered here. The second-screen panel (`runtime/panel*.c`) draws no PS
-button symbols. Text that names a button in words (START, SELECT, L1...) is left as it is.
+button symbols. Text that names a button in words (START, SELECT, L1...) is left as it is, except the title's
+"[START]" ("(START)", Portuguese "[INÍCIO]"): with every controller style but PlayStation it is drawn as a key cap as
+wide as the word with START in it, the keyboard style's wide key (`port_title_key`, 2026-12-16, the user's pick of
+four); PlayStation keeps the disc's word.
 
 **DualShock (`--dualshock`, launchers: "Mando DualShock (analógico)", default off).** The original game supports the
 analog pad: `setAnalogPadMode` switches a DualShock to analog, `readPadPort` keeps the left stick for pad type 7
