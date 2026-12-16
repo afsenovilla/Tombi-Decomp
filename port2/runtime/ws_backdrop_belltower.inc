@@ -865,3 +865,329 @@ static void gen_bt(int pad)
     bt_use = 0;
     bt_ncand = 0;
 }
+
+/* --- --zoom-out: the BX_T rows over the picture and both strips (bt_zoom; docs/PORT.md "Zoom out").  The picture's
+   top row cuts everything that stands: the side pillars (the strips' lit faces), the two back pillars, the right
+   chain and the bell, of which it shows the lip and 8 rows of the body.  Over it:
+   - whatever stands goes on along its own lines, which meet at (160, -2200) (the header's measure): a texel k rows
+     over the picture is the frame's own (picture or strip) of a row below, on the line through that point
+     (btx_line).  The rows come BX_P = 49 at a time, 48 down to 0: four links of the chain (12.25 rows each,
+     measured), so the chain goes on link by link; the stone's 4 rows next to the picture start as its first row;
+   - the sky is the top rows' own texels (the picture's gets lighter downwards: rows from further down would show a
+     step), picked per 4 x 2 block from rows 0-5 some columns aside (btx_sky);
+   - the back pillars are hidden by the bell's lip on those rows: their texels are the ones under the bell (rows
+     90-111, back and forth), in the light their visible part has at the top (bx_gain), between their edges'
+     lines (BX_LO.. : the outer edges from the top row, the inner ones from row 100), over the sky;
+   - the bell's body goes on to the frame's top: its half width from the 62.5 columns of the top row, narrowing
+     as it does there (0.26 columns a row, easing) and rounding into the shoulder from 52 rows up (btx_hw); its
+     colour across is the body's own (rows 0-5 by the place across, bx_tone), its mottling the same rows' texels over
+     that colour, picked per 2 x 2 block near the place (the lip's texels gave bands: its light changes by rows),
+     sub-texel coverage at the outline. */
+#define BX_T 80
+#define BX_B 16 /* the rows under the picture */
+#define BX_P 49
+#define BX_VY 2200
+#define BX_CX256 (159 * 256 + 64)
+#define BX_NU 128
+static u16 *bt_xs, *bt_xc;                   /* the strips with the rows over them; the picture's own columns */
+static int bt_x_pad;
+static u32 bt_x_sum;
+static u16 bx_skytop;
+static int bx_gain[2], bx_tone[BX_NU][3];
+static u16 btx_f(int pad, int x, int y)      /* the frame's texel at the picture's column x */
+{
+    if (x < 0) return strip[(size_t)y * 2 * pad + (x >= -pad ? pad + x : 0)];
+    if (x >= PW) return strip[(size_t)y * 2 * pad + (x - PW < pad ? pad + x - PW : 2 * pad - 1)];
+    return pic[y][x];
+}
+static int btx_sky_c(Rgb c) { return c.b > c.r + 40; }
+static int btx_gold_c(Rgb c) { return c.r > c.b + 40 && c.b < 70; }
+static u16 btx_15(Rgb c) { return (u16)(clampi(c.r, 0, 255) >> 3 | (clampi(c.g, 0, 255) >> 3) << 5 | (clampi(c.b, 0, 255) >> 3) << 10); }
+/* the column on row m of the line that passes column x, k rows over the picture */
+static int btx_line(int x, int k, int m) { return 160 + fdiv((x - 160) * (BX_VY + m) + (BX_VY - k) / 2, BX_VY - k); }
+static u16 btx_sky(int pad, int x, int k)
+{
+    for (int n = 0; n < 4; n++) {
+        u32 h = hash3(x >> 2, k >> 1, 0x61 + n);
+        Rgb c;
+        u16 t = btx_f(pad, x + (int)((h >> 8) % 17) - 8, (int)(h % 6));
+        c = rgb15(t);
+        if (btx_sky_c(c) && c.r < 150) return t; /* (not a texel of an edge against the sky) */
+    }
+    return bx_skytop;
+}
+/* the stone's light (luminance x 16) round the frame's (x, y): its texels within 3 columns and 2 rows; 0: none */
+static int btx_light(int pad, int x, int y)
+{
+    int sum = 0,
+        n = 0;
+    for (int yy = y - 2; yy <= y + 2; yy++)
+        for (int xx = x - 3; xx <= x + 3; xx++) {
+            Rgb c;
+            if (yy < 0 || yy >= PH || xx < -pad || xx >= PW + pad) continue;
+            c = rgb15(btx_f(pad, xx, yy));
+            if (btx_sky_c(c) || btx_gold_c(c)) continue;
+            sum += lum(c);
+            n++;
+        }
+    return n >= 6 ? sum * 16 / n : 0;
+}
+static int btx_hw256(int k) /* the bell's half width k rows over the picture (x 256) */
+{
+    int w = 16000 - 67 * k + k * k * 9 / 32;
+    if (k > 52) w -= (k - 52) * (k - 52) * 45 / 8;
+    return w;
+}
+/* the back pillars' edges on row y (x 256): left outer, left inner, right inner, right outer */
+static int btx_edge256(int e, int y)
+{
+    static const int at[4] = { -79 * 256, -8320, 8576, 20147 }, /* columns from 160: rows 0, 100, 100, 0 */
+                     row[4] = { 0, 100, 100, 0 };
+    return 160 * 256 + (int)((long long)at[e] * (BX_VY + y) / (BX_VY + row[e]));
+}
+static u16 btx_pillar(int pad, int side, int x, int k)
+{
+    int m = (k - 1) % 44,
+        xs;
+    Rgb c;
+    if (m >= 22) m = 43 - m;
+    m += 90;
+    xs = btx_line(x, k, m);
+    /* (inside the pillar: the bracket's end stands before the left one's edge down to row 105) */
+    xs = side ? clampi(xs, 196, 241) : clampi(xs, 83, 125);
+    c = rgb15(btx_f(pad, xs, m));
+    c.r = c.r * bx_gain[side] / 256;
+    c.g = c.g * bx_gain[side] / 256;
+    c.b = c.b * bx_gain[side] / 256;
+    return btx_15(c);
+}
+static void btx_measure(void)
+{
+    u16 best = pic[0][60];
+    {   /* the top rows' most frequent sky colour */
+        int bn = 0;
+        for (int x = 38; x < 80; x++) {
+            int c = 0;
+            for (int y = 0; y < 6; y++)
+                for (int xx = 38; xx < 80; xx++) c += pic[y][xx] == pic[0][x];
+            if (c > bn && btx_sky_c(rgb15(pic[0][x]))) {
+                bn = c;
+                best = pic[0][x];
+            }
+        }
+        bx_skytop = best;
+    }
+    for (int side = 0; side < 2; side++) { /* the back pillars' light at the top over the light under the bell */
+        int a = 0,
+            b = 0,
+            x0 = side ? 225 : 84;
+        for (int x = x0; x < x0 + 11; x++) {
+            for (int y = 0; y < 4; y++) a += lum(rgb15(pic[y][x]));
+            for (int y = 96; y < 108; y++) b += lum(rgb15(pic[y][btx_line(x, 0, y)]));
+        }
+        bx_gain[side] = b ? clampi(a * 3 * 256 / b, 180, 300) : 256;
+    }
+    {   /* the body's colour across (rows 0-5) */
+        int raw[BX_NU][3];
+        for (int i = 0; i < BX_NU; i++) {
+            int x = (BX_CX256 + (2 * i - (BX_NU - 1)) * 61 * 256 / (BX_NU - 1)) >> 8;
+            raw[i][0] = raw[i][1] = raw[i][2] = 0;
+            for (int y = 0; y < 6; y++) {
+                Rgb c = rgb15(pic[y][x]);
+                raw[i][0] += c.r;
+                raw[i][1] += c.g;
+                raw[i][2] += c.b;
+            }
+        }
+        for (int i = 0; i < BX_NU; i++)
+            for (int ch = 0; ch < 3; ch++) {
+                int sum = 0,
+                    cn = 0;
+                for (int j = -10; j <= 10; j++)
+                    if (i + j >= 0 && i + j < BX_NU) {
+                        sum += raw[i + j][ch];
+                        cn += 6;
+                    }
+                bx_tone[i][ch] = sum * 16 / cn;
+            }
+    }
+}
+static void btx_build(int pad)
+{
+    free(bt_xs);
+    free(bt_xc);
+    bt_xs = calloc((size_t)(BX_T + PH + BX_B) * 2 * pad, 2);
+    bt_xc = calloc((size_t)(BX_T + BX_B) * PW, 2);
+    if (!bt_xs || !bt_xc) {
+        free(bt_xs);
+        free(bt_xc);
+        bt_xs = bt_xc = 0;
+        return;
+    }
+    btx_measure();
+    for (int k = 1; k <= BX_T; k++) {
+        int m = BX_P - 1 - (k - 1) % BX_P,
+            hw = btx_hw256(k),
+            e[4];
+        for (int i = 0; i < 4; i++) e[i] = btx_edge256(i, -k);
+        for (int x = -pad; x < PW + pad; x++) {
+            int x256 = x * 256,
+                gap = x256 > e[0] - 20 * 256 && x256 < e[3] + 18 * 256, /* the back pillars and the sky by them */
+                bell;
+            Rgb c;
+            if (gap)
+                c = rgb15(btx_sky(pad, x, k));
+            else {
+                int X = x < 0 ? -x : x - PW + 1,                /* a strip's column, from the picture's edge */
+                    far = X > 0 ? clampi(bt_far256(-k) - (X * 256 - 128), 0, 256) : 256, /* inside the lit face */
+                    xs0 = clampi(btx_line(x, k, 0), -pad, PW + pad - 1),
+                    xs = clampi(btx_line(x, k, m), -pad, PW + pad - 1);
+                Rgb c0, sky = rgb15(btx_sky(pad, x, k));
+                if (X > 0 && far) { /* (the lit face's own texels: not its far edge's) */
+                    int lim0 = (bt_far256(0) >> 8) - 2,
+                        lim = (bt_far256(m) >> 8) - 2;
+                    if (x < 0) {
+                        if (xs0 < -lim0) xs0 = -lim0;
+                        if (xs < -lim) xs = -lim;
+                    } else {
+                        if (xs0 > PW - 1 + lim0) xs0 = PW - 1 + lim0;
+                        if (xs > PW - 1 + lim) xs = PW - 1 + lim;
+                    }
+                }
+                c0 = rgb15(btx_f(pad, xs0, 0));
+                c = rgb15(btx_f(pad, xs, m));
+                if (!far || btx_sky_c(c))
+                    c = sky;
+                else {
+                    if (xs0 < 256 || xs0 > 274) { /* the stone in the light it has at the top (the chain as it is) */
+                        int l0 = btx_light(pad, xs0, 1),
+                            l1 = btx_light(pad, xs, m),
+                            g = l0 && l1 ? clampi(l0 * 256 / l1, 180, 360) : 256;
+                        c.r = clampi(c.r * g / 256, 0, 255);
+                        c.g = clampi(c.g * g / 256, 0, 255);
+                        c.b = clampi(c.b * g / 256, 0, 255);
+                        if (k <= 4 && !btx_sky_c(c0)) c = mix(c0, c, (k - 1) * 64);
+                    }
+                    if (far < 256) c = mix(sky, c, far);
+                }
+            }
+            if (gap)
+                for (int side = 0; side < 2; side++) {
+                    int lo = e[side * 2],
+                        hi = e[side * 2 + 1],
+                        cov = clampi(x256 + 128 - lo, 0, 256) * clampi(hi - (x256 - 128), 0, 256) / 256;
+                    if (cov) c = mix(c, rgb15(btx_pillar(pad, side, x, k)), cov);
+                }
+            bell = clampi(hw + 128 - abs(x256 - BX_CX256), 0, 256);
+            if (bell) {
+                int ui = clampi(((x256 - BX_CX256) * (BX_NU - 1) / hw + (BX_NU - 1)) / 2, 0, BX_NU - 1),
+                    d = 256;
+                {   /* the mottling: a texel of the body's own rows near that place across, per 2 x 2 block */
+                    u32 h = hash3(x >> 1, k >> 1, 0x67);
+                    int sx = clampi(((BX_CX256 + (2 * ui - (BX_NU - 1)) * 61 * 256 / (BX_NU - 1)) >> 8)
+                                    + (int)((h >> 8) % 21) - 10 + (x & 1), 99, 219),
+                        sy = (int)(h % 7) + (k & 1),
+                        si = clampi(((sx * 256 - BX_CX256) * (BX_NU - 1) / (61 * 256) + (BX_NU - 1)) / 2, 0, BX_NU - 1),
+                        t = bx_tone[si][0] * 3 + bx_tone[si][1] * 6 + bx_tone[si][2];
+                    if (t) d = clampi(lum(rgb15(pic[sy][sx])) * 16 * 10 * 256 / t, 180, 296);
+                }
+                Rgb g = { bx_tone[ui][0] * d / 4096, bx_tone[ui][1] * d / 4096, bx_tone[ui][2] * d / 4096 };
+                c = mix(c, g, bell);
+            }
+            if (x < 0)
+                bt_xs[(size_t)(BX_T - k) * 2 * pad + pad + x] = btx_15(c);
+            else if (x >= PW)
+                bt_xs[(size_t)(BX_T - k) * 2 * pad + pad + x - PW] = btx_15(c);
+            else
+                bt_xc[(BX_T - k) * PW + x] = btx_15(c);
+        }
+    }
+    memcpy(bt_xs + (size_t)BX_T * 2 * pad, strip, (size_t)PH * 2 * pad * 2);
+    /* under the picture: a row i rows under it is the frame's own row i - 1 over its last (so the join is that row
+       twice), and across it each part stays between its own outlines, which go on as the generator has them: the
+       floor's disc (the ellipse), the foot's shaded face out to the lit face's lower edge (bt_low256), the lit face
+       out to its far edge (bt_far256), the land beyond.  (Taking the texels along the lines to the horizon's
+       middle point bent the feet's outlines at the join: they are curves.) */
+    for (int i = 1; i <= BX_B; i++) {
+        int y = PH - 1 + i,
+            ys = PH - i;
+        for (int side = 0; side < 2; side++) {
+            int e = (side ? PW - 160 : 160) * 256 - 128, /* the picture's edge from column 159 / 160 (x 256) */
+                b[2][4];
+            for (int q = 0; q < 2; q++) {
+                int yy = q ? ys : y,
+                    d = yy * 10 - BT_YC10;
+                b[q][0] = 0;
+                b[q][1] = d * d < BT_B10 * BT_B10
+                              ? BT_A10 * 256 / 10 * isqrt_i((BT_B10 * BT_B10 - d * d) * 256) / (BT_B10 * 16) : 0;
+                b[q][2] = e + bt_low256(side, yy);
+                b[q][3] = e + bt_far256(yy);
+                if (b[q][2] < b[q][1]) b[q][2] = b[q][1];
+                if (b[q][3] < b[q][2]) b[q][3] = b[q][2];
+            }
+            for (int dx = 0; dx < (side ? PW - 160 : 160) + pad; dx++) {
+                int x = side ? 160 + dx : 159 - dx,
+                    d256 = dx * 256,
+                    z = d256 < b[0][1] ? 0 : d256 < b[0][2] ? 1 : d256 < b[0][3] ? 2 : 3,
+                    s256, xs;
+                u16 t;
+                if (z == 3)
+                    s256 = b[1][3] + (d256 - b[0][3]);
+                else {
+                    int w0 = b[0][z + 1] - b[0][z],
+                        w1 = b[1][z + 1] - b[1][z];
+                    s256 = b[1][z] + (w0 > 0 ? (int)((long long)(d256 - b[0][z]) * w1 / w0) : 0);
+                }
+                xs = (s256 + 128) >> 8;
+                xs = clampi(side ? 160 + xs : 159 - xs, -pad, PW + pad - 1);
+                t = btx_f(pad, xs, ys);
+                /* the shaded face is a few columns wide on the rows above and many here: instead of those columns
+                   pulled wide, its texels in the picture (the foot beside the disc on rows 188-199), in 4 x 4 pieces */
+                if (z == 1 && b[0][2] - b[0][1] > 2 * (b[1][2] - b[1][1]))
+                    for (int n = 0; n < 6; n++) {
+                        u32 h = hash3(dx >> 2, y >> 2, 0x6B + n + side * 16);
+                        int q = 2 + (int)(h % 38) + (dx & 3),
+                            r = 188 + (int)((h >> 8) % 9) + (y & 3),
+                            dd = r * 10 - BT_YC10,
+                            rim = BT_A10 * 256 / 10 * isqrt_i((BT_B10 * BT_B10 - dd * dd) * 256) / (BT_B10 * 16);
+                        if ((159 - q) * 256 > rim + 3 * 256) {
+                            t = pic[r][side ? PW - 1 - q : q];
+                            break;
+                        }
+                    }
+                if (x < 0)
+                    bt_xs[(size_t)(BX_T + PH + i - 1) * 2 * pad + pad + x] = t;
+                else if (x >= PW)
+                    bt_xs[(size_t)(BX_T + PH + i - 1) * 2 * pad + pad + x - PW] = t;
+                else
+                    bt_xc[(BX_T + i - 1) * PW + x] = t;
+            }
+        }
+    }
+}
+#ifndef WS_BACKDROP_MAIN
+/* the strips for this frame with --zoom-out on: the rows over the picture first */
+static const u16 *bt_zoom(int pad, int *rows)
+{
+    int n = 16 - ((PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top);
+    if (n > BX_T) n = BX_T;
+    if (n <= 0) return strip;
+    if (!bt_xs || bt_x_pad != pad || bt_x_sum != strip_sum) {
+        btx_build(pad);
+        bt_x_pad = pad;
+        bt_x_sum = strip_sum;
+    }
+    if (!bt_xs) return strip;
+    port_ws_band = bt_xc + (size_t)(BX_T - n) * PW;
+    port_ws_band_dy = -n;
+    port_ws_band_h = n;
+    port_ws_backdrop_dy = -n;
+    *rows = PH + n;
+    if (PORT_VERSION_PAL50) { /* (the frame's 16 rows under the picture) */
+        port_ws_band_dy2 = PH;
+        port_ws_band_h2 = BX_B;
+        *rows += BX_B;
+    }
+    return bt_xs + (size_t)(BX_T - n) * 2 * pad;
+}
+#endif

@@ -1906,6 +1906,9 @@ static void backdrop_reset(void)
     tw_sum = 0;
     free(mm_strip);
     free(mm_buf);
+    free(bt_xs);
+    free(bt_xc);
+    bt_xs = bt_xc = 0;
     free(mm_top);
     mm_strip = mm_buf = mm_top = 0;
     mm_pad = -1;
@@ -2149,6 +2152,7 @@ static const u16 *backdrop(const u16 *vram, int pad, int x, int y, int w, int h,
         }
     }
     *rows = PH;
+    if (room->gen == gen_bt && port_zoom_top > 0) return bt_zoom(pad, rows);
     return strip;
 }
 /* The strips' texels that stand in front of the actors (bit 15 set, 0 = none; laid out as the strips), when the

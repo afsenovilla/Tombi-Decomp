@@ -20,8 +20,9 @@ Update this file whenever something lands or a task is decided. Newest first.
   Picture rooms, one by one with the user (docs/PORT.md "Zoom out", "Picture rooms with the rows drawn"): the Iron
   Castle entrance (17:1) and the Clock Tower entrance (16:4) are on (rows above, the sky over the tower's roof for
   the camera's pan, 16 rows drawn under each picture; the user's OK, 2026-12-16).  The Singing Rock beach (6:1) is
-  made (sky, the arch's top, sand) and shown: still in `zoom_flat`, waiting for the user's OK.  Next: the bell room
-  (16:5); the other picture rooms are not started.  The Singing Rock rooms now have their strips at 32:9 too (they
+  made (sky, the arch's top, sand) and shown, and so is the Clock Tower bell room (16:5: sky, pillars, chain, the
+  bell's body, floor): both still in `zoom_flat`, waiting for the user's OK.  The other picture rooms are not
+  started (next by the plan: the Lake rooms 9:1, 9:2).  The Singing Rock rooms now have their strips at 32:9 too (they
   were plain blue there).
 - **RetroArch shaders (the user, 2026-12-16): `--shader PRESET.glslp`, `--shader-param`, `--shader-preview`.**  Loads
   libretro's GLSL presets (multi-pass, LUTs, parameters, history), docs/PORT.md "RetroArch shaders".  Tested under Xvfb

@@ -5766,6 +5766,20 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     plain translation showed the join).  The sand = rows 218-223 again, each some columns aside.
     i386 = arm64 code at 16:9, 32:9, 4:3, levels 1-4, walking the whole room (57 frames).  Not run: USA, OpenGL, a
     device.
+  - Clock Tower bell room (16:5, `bt_zoom` / `btx_build` in ws_backdrop_belltower.inc; made and shown, still in
+    `zoom_flat` until the user's OK): BX_T = 80 rows over the picture and the strips, BX_B = 16 under them.  Over it,
+    whatever stands goes on along its own lines, which meet at (160, -2200): a texel is the frame's own of a row
+    below on that line, 49 rows at a time (four links of the chain, 12.25 rows each), the stone in the light it has
+    at the top (its light round the place over the light round the source: without it every 49 rows showed a step);
+    the sky = the top rows' own texels (the picture's gets lighter downwards); the lit faces' far edges as the
+    generator draws them (`bt_far256`); the back pillars, which the bell's lip hides on those rows, from their
+    texels under the bell (rows 90-111) between their edges' lines; the bell's body to the frame's top: half width
+    62.5 columns at the top row, narrowing 0.26 a row and rounding into the shoulder from 52 rows up, its colour
+    across the body's own (rows 0-5), its mottling those rows' texels (the lip's gave bands).  Under it, each row is
+    the frame's own row as far over the last, each part kept between its outlines (the disc's ellipse,
+    `bt_low256`, `bt_far256`); the shaded foot, a few columns wide above, from the picture's foot texels (rows
+    188-199).  Texels along the lines to the horizon's middle point bent the feet's outlines at the join.
+    i386 = arm64 code at 4:3, 16:9, 21:9, 32:9, levels 1-4 and walking (30 frames).  Not run: USA, OpenGL, a device.
   - Found on the way: at 32:9 (267 columns) the Singing Rock rooms (6:1, 6:2) had no strips at all (the plain clear
     blue): the quilter's canvas holds 264 columns and `mm_canvas` gave up.  Now the canvas is 264 and the last 3
     columns repeat.  The mermaid's room (6:2) and the gears room without exit (16:6) were not in `zoom_flat` (a blue
