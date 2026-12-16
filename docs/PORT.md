@@ -5732,10 +5732,16 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     372-383 without the option too (the edge texels' tone fading out: a dark streak along each row).
     `PORT_ZOOM_NO_BELOW=1` (research) keeps the bar below.  i386 = arm64 code at 16:9, 32:9 and 4:3 (level 4);
     levels 1-3 and 21:9 looked at on i386.  Not run: USA, OpenGL, a device.
-  - Clock Tower entrance (16:4, `tw_take` / `tw_extend`; in the code, still in `zoom_flat` until the user's verdict):
-    TW_TX = 80 rows of sky over the roof for the top of the camera's pan (T up to 8): each texel one of the first row
-    pairs', picked per 4 x 2 block with up to 8 columns of jitter (its own column alone gave vertical streaks), not
-    the roof tip's columns.  Its foot's last 16 rows are not drawn (the picture ends through the bushes and the path).
+  - Clock Tower entrance (16:4, `tw_take` / `tw_extend`, on since the user's OK of v2): TW_TX = 80 rows of sky over
+    the roof for the top of the camera's pan (T up to 8): each texel one of the first row pairs', picked per 4 x 2
+    block with up to 8 columns of jitter (its own column alone gave vertical streaks), not the roof tip's columns.
+    While the camera pans, the letterbox's rows show the picture's own.  At the foot, TW_BX = 16 rows under the
+    picture (`tw_foot_px`, from the picture and the finished strips, so the same at every ratio): the path = the
+    picture's own 1.3 times larger about the point its edges meet at, (157, 617.5); the two bushes the picture's end
+    cuts = their own columns from row 661 on, darkening to 0.55, the edges ragged; the grass = whole rows again moved
+    sideways (rows 656-671 left of the bushes, 666-671 in the shadow right of them, 668-671 in the slivers by the
+    path).  Rows picked at random per block made the grass busier than the picture's; row 664 is still partly lit.
+    i386 = arm64 code at 16:9, 32:9, 4:3 and along the pan (21 frames, level 4).  Not run: USA, OpenGL, a device.
 - Not done: other camera heights than the start points, object activation windows in Y, the USA lives counter with
   BELOW.  Not loadable from the debug select (crash there without --zoom-out too): Lumberjack Town (11:0), Stonetown
   (16:0), Iron Town (17:0), Civilization Village (18:0), Pig Island Cave end (13:2).
