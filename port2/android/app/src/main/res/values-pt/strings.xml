@@ -202,4 +202,15 @@
     <string name="page_extras">Extras</string>
     <string name="upd_new">Nova versão %1$s: transferir</string>
     <string name="opt_checkupd">Procurar atualizações ao abrir</string>
+    <string name="opt_ires">Resolução interna</string>
+    <string name="ires_orig">1x (original)</string>
+    <string name="opt_crt">Filtro CRT</string>
+    <string name="fx_off">Não</string>
+    <string name="crt_scanlines">Linhas de varrimento</string>
+    <string name="crt_aperture">Grelha de abertura</string>
+    <string name="crt_tv">TV (curva)</string>
+    <string name="opt_aa">Antisserrilhado</string>
+    <string name="opt_tf">Filtragem de texturas</string>
+    <string name="tf_bilinear">Suavizado</string>
+    <string name="tf_3d">Suavizado, só 3D</string>
 </resources>

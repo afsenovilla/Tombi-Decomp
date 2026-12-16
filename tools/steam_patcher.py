@@ -106,6 +106,17 @@ TEXT = {   # English; the other languages in tools/steam_patcher_text.py, shown 
     "o.res": "Internal resolution:",
     "o.res.tip": "How sharply the 3D is drawn. 1x is the PlayStation's own resolution; each step up draws it sharper "
                  "and asks more of the graphics card. 4x suits a 1080p screen, 8x a 4K one.",
+    "o.crt": "CRT filter:",
+    "c.off": "Off",
+    "c.scanlines": "Scanlines",
+    "c.aperture": "Aperture grille",
+    "c.tv": "TV (curved)",
+    "o.aa": "Anti-aliasing:",
+    "o.tf": "Texture filtering:",
+    "t.off": "Original (sharp)",
+    "t.bilinear": "Smooth",
+    "t.3d": "Smooth, 3D only",
+    "o.fx.tip": "How the picture looks. CRT filter: the scan lines of a monitor; aperture grille adds a Trinitron's colour stripes; TV is a home set with a slot mask and a curved screen. Anti-aliasing smooths the edges of the 3D: FXAA is light (it needs an internal resolution of 2x or more), SSAA draws at twice the internal resolution and averages it down (heavier). Texture filtering smooths the textures; 3D only keeps the 2D sprites sharp.",
     "o.prompts": "Button icons in the texts:",
     "o.prompts.tip": "The buttons the game's texts and tutorials show (\"press ✕\"…). Auto changes them to the "
                      "controller or the keyboard you used last.",
@@ -510,6 +521,10 @@ def _ini(d):
 
 # --internal-res factors offered (6x: 1440p, 8x: 1920 lines, for 4K screens); 4 stays the default
 RES_CHOICES = ("1", "2", "3", "4", "6", "8")
+# the port's graphics options (docs/PORT.md "Graphics options"): --crt, --aa, --texture-filter; "off" first
+CRT_CHOICES = ("off", "scanlines", "aperture", "tv")
+AA_CHOICES = ("off", "fxaa", "ssaa")
+TF_CHOICES = ("off", "bilinear", "3d")
 
 
 def get_options(d):
@@ -524,21 +539,25 @@ def get_options(d):
             "ach": s.get("achievement_popup", "1") != "0",
             "res": int(res) if res in RES_CHOICES else 4,
             "prompts": s.get("prompts") if s.get("prompts") in PROMPTS else "auto",
-            "lang": s.get("language") if s.get("language") in LANG_CODES else "auto"}
+            "lang": s.get("language") if s.get("language") in LANG_CODES else "auto",
+            "crt": s.get("crt") if s.get("crt") in CRT_CHOICES else "off",
+            "aa": s.get("aa") if s.get("aa") in AA_CHOICES else "off",
+            "tf": s.get("texture_filter") if s.get("texture_filter") in TF_CHOICES else "off"}
 
 
 def set_options(d, wide=True, spanish=True, gfx=True, videos="hd", res=4, prompts=None, lang=None,
-                fixvid=False, ach=True):
+                fixvid=False, ach=True, crt="off", aa="off", tf="off"):
     """lang None: the language Limited Run's menu last wrote stays."""
     if lang is None:
         lang = get_options(d)["lang"]
     path = os.path.join(d, PORT_DIR, INI)
     text = ("# written by the Steam patcher (tools/steam_patcher.py), read by version.dll (port2/steam/lrg_hook.c)\n"
             "mode=%s\naspect=%s\ninternal_res=%d\nspanish=%d\ngfx=%d\nvideos=%s\nfix_videos=%d\nprompts=%s\n"
-            "language=%s\nachievement_popup=%d\n"
+            "language=%s\nachievement_popup=%d\ncrt=%s\naa=%s\ntexture_filter=%s\n"
             % ("port", "auto" if wide else "4:3", res if str(res) in RES_CHOICES else 4, bool(spanish), bool(gfx),
                videos if videos in VIDEOS else "hd", bool(fixvid),
-               prompts if prompts in PROMPTS else "auto", lang if lang in LANG_CODES else "auto", bool(ach)))
+               prompts if prompts in PROMPTS else "auto", lang if lang in LANG_CODES else "auto", bool(ach),
+               crt if crt in CRT_CHOICES else "off", aa if aa in AA_CHOICES else "off", tf if tf in TF_CHOICES else "off"))
     try:
         with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
@@ -767,6 +786,21 @@ def gui(start_dir=None, pregen_now=False):
     cres.setToolTip(tr("o.res.tip"))
     rrow.addStretch(1)
     v.addLayout(rrow)
+    fx = {}                                     # CRT filter, anti-aliasing, texture filtering: one row each
+    for key, label, items in (("crt", "o.crt", [("c." + k, k) for k in CRT_CHOICES]),
+                              ("aa", "o.aa", [("c.off", "off"), (None, "fxaa"), (None, "ssaa")]),
+                              ("tf", "o.tf", [("t." + k, k) for k in TF_CHOICES])):
+        row = QHBoxLayout()
+        row.addWidget(QLabel(tr(label)))
+        cb = QComboBox()
+        for text, val in items:
+            cb.addItem(tr(text) if text else val.upper(), val)
+        cb.setToolTip(tr("o.fx.tip"))
+        row.addWidget(cb)
+        row.addWidget(info("o.fx.tip"))
+        row.addStretch(1)
+        v.addLayout(row)
+        fx[key] = cb
     prow = QHBoxLayout()
     prow.addWidget(QLabel(tr("o.prompts")))
     cprompt = QComboBox()
@@ -815,9 +849,11 @@ def gui(start_dir=None, pregen_now=False):
             fix_shown()
             cres.setCurrentIndex(max(cres.findData(o["res"]), 0))
             cach.setChecked(o["ach"])
+            for k, cb in fx.items():
+                cb.setCurrentIndex(max(cb.findData(o[k]), 0))
             i = cprompt.findData(o["prompts"])
             cprompt.setCurrentIndex(max(i, 0))
-        for c in (cw, ces, cgfx, cvid, cfix, cres, cprompt, cach):
+        for c in (cw, ces, cgfx, cvid, cfix, cres, cprompt, cach) + tuple(fx.values()):
             c.setEnabled(ok)
 
     def pick():
@@ -886,7 +922,8 @@ def gui(start_dir=None, pregen_now=False):
         try:
             o = {"wide": cw.isChecked(), "spanish": ces.isChecked(), "gfx": cgfx.isChecked(),
                  "videos": cvid.currentData(), "res": cres.currentData(), "prompts": cprompt.currentData(),
-                 "fixvid": cvid.currentData() == "hd" and cfix.isChecked(), "ach": cach.isChecked()}
+                 "fixvid": cvid.currentData() == "hd" and cfix.isChecked(), "ach": cach.isChecked(),
+                 "crt": fx["crt"].currentData(), "aa": fx["aa"].currentData(), "tf": fx["tf"].currentData()}
             if action == "patch":
                 patch(d, options=o)
             else:
@@ -898,7 +935,8 @@ def gui(start_dir=None, pregen_now=False):
                     args += ["--options", ",".join([k for k in ("wide", "spanish", "gfx", "fixvid", "ach") if o[k]] +
                                                    ["res=%d" % cres.currentData(),
                                                                          "videos=" + cvid.currentData(),
-                                                                         "prompts=" + cprompt.currentData()])]
+                                                                         "prompts=" + cprompt.currentData()] +
+                                                   ["%s=%s" % (k, o[k]) for k in ("crt", "aa", "tf")])]
                 if relaunch_elevated(args + ["--then-window"]):
                     app.quit()
                     return
@@ -944,6 +982,9 @@ def main(argv=None):
         res = next((x[4:] for x in on if x.startswith("res=")), "4")
         options["res"] = int(res) if res in RES_CHOICES else 4
         options["prompts"] = next((x[8:] for x in on if x.startswith("prompts=")), None)
+        for k, ok in (("crt", CRT_CHOICES), ("aa", AA_CHOICES), ("tf", TF_CHOICES)):
+            val = next((x[len(k) + 1:] for x in on if x.startswith(k + "=")), "off")
+            options[k] = val if val in ok else "off"
         del a[i:i + 2]
     then_window = "--then-window" in a
     if then_window:

@@ -96,7 +96,7 @@ static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FI
 
 /* ---- the patcher's options: TombiPort\steam_hook.ini, key=value lines ---- */
 static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto",
-            opt_videos[16] = "hd";
+            opt_videos[16] = "hd", opt_crt[16] = "off", opt_aa[16] = "off", opt_tf[16] = "off";
 static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0, opt_overlay = 1, opt_hook_ach = 0,
            opt_popup = 1;
 static void read_ini(void) {
@@ -112,6 +112,9 @@ static void read_ini(void) {
         else if (!strcmp(k, "prompts")) snprintf(opt_prompts, sizeof opt_prompts, "%s", v);
         else if (!strcmp(k, "language")) snprintf(opt_language, sizeof opt_language, "%s", v);
         else if (!strcmp(k, "internal_res")) opt_res = atoi(v);
+        else if (!strcmp(k, "crt")) snprintf(opt_crt, sizeof opt_crt, "%s", v);   /* docs/PORT.md "Graphics options" */
+        else if (!strcmp(k, "aa")) snprintf(opt_aa, sizeof opt_aa, "%s", v);
+        else if (!strcmp(k, "texture_filter")) snprintf(opt_tf, sizeof opt_tf, "%s", v);
         else if (!strcmp(k, "spanish")) opt_spanish = atoi(v);
         else if (!strcmp(k, "gfx")) opt_gfx = atoi(v);
         else if (!strcmp(k, "videos")) snprintf(opt_videos, sizeof opt_videos, "%s", v);
@@ -456,6 +459,9 @@ static int run_port(const char *code) {
                    L" --cache-dir \"%ls\"", exe, disc, saves, cache);
     if (opt_res >= 1 && opt_res <= 8) n += _snwprintf(cmd + n, 8191 - n, L" --internal-res %d", opt_res);
     if (clean(opt_aspect)) n += _snwprintf(cmd + n, 8191 - n, L" --aspect %hs", opt_aspect);
+    if (clean(opt_crt) && strcmp(opt_crt, "off")) n += _snwprintf(cmd + n, 8191 - n, L" --crt %hs", opt_crt);
+    if (clean(opt_aa) && strcmp(opt_aa, "off")) n += _snwprintf(cmd + n, 8191 - n, L" --aa %hs", opt_aa);
+    if (clean(opt_tf) && strcmp(opt_tf, "off")) n += _snwprintf(cmd + n, 8191 - n, L" --texture-filter %hs", opt_tf);
     if (clean(opt_prompts) && strcmp(opt_prompts, "auto")) n += _snwprintf(cmd + n, 8191 - n, L" --prompts %hs", opt_prompts);
     if (lang >= 0) n += _snwprintf(cmd + n, 8191 - n, L" --lang %d", lang);
     if (lang > 0 && !opt_gfx) n += _snwprintf(cmd + n, 8191 - n, L" --no-gfx-es");

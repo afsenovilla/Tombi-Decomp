@@ -964,6 +964,11 @@ i18n.add({
            "sum.window": "{0}x ventana", "sum.full": "pantalla completa",
            "sum.ires": "{0}x interna", "c.renderer": "Dibujado", "c.window": "Ventana", "c.aspect": "Imagen", "c.ires": "Resolución interna",
            "l.iresoff": "Solo con OpenGL: el dibujado por software usa siempre la resolución original.",
+           "c.fx": "Efectos de imagen", "l.crt": "Filtro CRT", "l.aa": "Antialiasing", "l.tf": "Filtrado de texturas",
+           "fx.off": "No", "crt.scan": "Líneas", "crt.aperture": "Rejilla", "crt.tv": "TV",
+           "tf.off": "Original", "tf.all": "Suavizado", "tf.3d": "Solo 3D",
+           "l.fxhint": "Líneas: líneas de barrido de un monitor. Rejilla: con la máscara de colores de un Trinitron. TV: televisor doméstico, con máscara y pantalla curva. FXAA suaviza los bordes del 3D con resolución interna de 2x o más; SSAA dibuja al doble de la resolución interna y la promedia (más pesado). Solo 3D deja nítidos los sprites 2D.",
+           "l.fxoff": "Solo con OpenGL.",
            "c.keys": "Teclado", "c.pad": "Mando", "c.mods": "Mods", 
            "c.cmd": "Línea de comandos", "c.log": "Últimas líneas del registro", "c.status": "Estado"},
     "en": {"l.experimental": "Experimental features", "l.fps60": "60 fps (experimental)", "nav.play": "Play", "nav.gfx": "Graphics & performance", "nav.controls": "Controls", "nav.mods": "Patches and mods", "nav.cut": "Cut content", "nav.log": "Log",
@@ -987,6 +992,11 @@ i18n.add({
            "sum.window": "{0}x window", "sum.full": "fullscreen",
            "sum.ires": "{0}x internal", "c.renderer": "Renderer", "c.window": "Window", "c.aspect": "Picture", "c.ires": "Internal resolution",
            "l.iresoff": "OpenGL only: the software renderer always draws at the original resolution.",
+           "c.fx": "Picture effects", "l.crt": "CRT filter", "l.aa": "Anti-aliasing", "l.tf": "Texture filtering",
+           "fx.off": "Off", "crt.scan": "Scanlines", "crt.aperture": "Aperture", "crt.tv": "TV",
+           "tf.off": "Original", "tf.all": "Smooth", "tf.3d": "3D only",
+           "l.fxhint": "Scanlines: a monitor's scan lines. Aperture: with a Trinitron's colour stripes. TV: a home TV, with slot mask and a curved screen. FXAA smooths the 3D's edges at an internal resolution of 2x or more; SSAA draws at twice the internal resolution and averages it down (heavier). 3D only keeps the 2D sprites sharp.",
+           "l.fxoff": "OpenGL only.",
            "c.keys": "Keyboard", "c.pad": "Controller", "c.mods": "Mods", 
            "c.cmd": "Command line", "c.log": "Last lines of the log", "c.status": "Status"},
 })
@@ -1523,6 +1533,13 @@ def build_command(s, civ_play=None):
            "--aspect", s.get("aspect", "auto") if s.get("aspect", "auto") in ("square", "16:9", "21:9", "32:9", "auto") else "4:3"]
     if s.get("renderer") != "soft" and s.get("internal_res", 1) in (2, 3, 4, 6, 8):
         cmd += ["--internal-res", str(s["internal_res"])]
+    if s.get("renderer") != "soft":        # the graphics options (OpenGL only; docs/PORT.md "Graphics options")
+        if s.get("crt") in ("scanlines", "aperture", "tv"):
+            cmd += ["--crt", s["crt"]]
+        if s.get("aa") in ("fxaa", "ssaa"):
+            cmd += ["--aa", s["aa"]]
+        if s.get("texture_filter") in ("bilinear", "3d"):
+            cmd += ["--texture-filter", s["texture_filter"]]
     fps = s.get("fps") or ("auto" if s.get("fps60") and s.get("experimental") else "off")
     if fps != "off":                       # --fps: interpolated presents (both renderers; the old OpenGL-only 60 fps switch = auto)
         cmd += ["--fps", str(fps)]
@@ -2789,6 +2806,10 @@ class App(QMainWindow):
                 b.setEnabled(gl)
             if hasattr(self, "ires_note"):
                 self.ires_note.setVisible(not gl)
+            if hasattr(self, "fx_note"):
+                self.fx_note.setVisible(not gl)
+                for w in self.fx_frame.findChildren(QPushButton):
+                    w.setEnabled(gl)
         except (RuntimeError, AttributeError):
             pass
 
@@ -3689,10 +3710,24 @@ class App(QMainWindow):
         self.ires_note = wrap_label(tr("l.iresoff"), "muted")
         c.addWidget(self.ires_note)
         c.addStretch(1)
+        # --crt / --aa / --texture-filter (docs/PORT.md "Graphics options"), OpenGL only
+        c = self.card(None, tr("c.fx"))
+        g.addWidget(c.frame, 2, 0, 1, 2)
+        self.fx_frame = c.frame
+        for key, label, items in (("crt", "l.crt", [(tr("fx.off"), "off"), (tr("crt.scan"), "scanlines"),
+                                                     (tr("crt.aperture"), "aperture"), (tr("crt.tv"), "tv")]),
+                                  ("aa", "l.aa", [(tr("fx.off"), "off"), ("FXAA", "fxaa"), ("SSAA", "ssaa")]),
+                                  ("texture_filter", "l.tf", [(tr("tf.off"), "off"), (tr("tf.all"), "bilinear"),
+                                                               (tr("tf.3d"), "3d")])):
+            t = QLabel(tr(label)); t.setObjectName("cellTitle"); c.addWidget(t)
+            c.addWidget(self.segmented(key, str, "off", items, min_w=96))
+        c.addWidget(wrap_label(tr("l.fxhint"), "muted"))
+        self.fx_note = wrap_label(tr("l.fxoff"), "muted")
+        c.addWidget(self.fx_note)
         # performance: the game's speed (--hz 60, the hz60 mod) and the frame rate (--fps: presents per second,
         # interpolated, both renderers) in one card, so it is clear which is which
         c = self.card(None, tr("c.perf"))
-        g.addWidget(c.frame, 2, 0, 1, 2)
+        g.addWidget(c.frame, 3, 0, 1, 2)
         t = QLabel(tr("c.speed")); t.setObjectName("cellTitle"); c.addWidget(t)
         if has("hz"):
             c.addWidget(self.segmented("hz60", bool, True, [("50 Hz (PAL)", False), ("60 Hz", True)], min_w=110))

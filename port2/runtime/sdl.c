@@ -100,6 +100,7 @@ int port_display_size(int *w, int *h) {
     return r;
 }
 
+static void gl_es_attributes(void);   /* (below, before port_window_gl_start) */
 void port_window_start(void) {
     SDL_SetMainReady();     /* (no SDL2main on Windows: main() is the plain C one, the launcher captures stderr) */
     /* positional face buttons on Nintendo pads too (SDL "A" = south), so Cross is the bottom button on every pad and
@@ -132,6 +133,7 @@ void port_window_start(void) {
     tvh = 240;
     port_window_scale = 1;
 #endif
+    if (want_gl) gl_es_attributes();
     win = SDL_CreateWindow("Tombi! (PC port)", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, ww,
                            tvh * port_window_scale, SDL_WINDOW_RESIZABLE | (want_gl ? SDL_WINDOW_OPENGL : 0) |
                            (port_window_fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
@@ -244,6 +246,16 @@ static void window_stop_h(void *u) {
 void port_window_stop(void) { port_host_call(window_stop_h, 0); }
 
 /* the OpenGL backend (shims/gpu_gl.c): a context on the window, or on a hidden one in headless mode */
+/* OpenGL ES 3.0 (shims/gpu_gl.c needs it: RGBA8 render targets): always on Android, where SDL would ask for ES 2.0;
+   on a PC with PORT_GL_ES=1, to test the Android path (docs/PORT.md "Graphics options") */
+static void gl_es_attributes(void) {
+#ifndef __ANDROID__
+    if (!getenv("PORT_GL_ES")) return;
+#endif
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+}
 int port_window_gl_start(void) {
     if (!win) {
         SDL_SetMainReady();
@@ -252,6 +264,7 @@ int port_window_gl_start(void) {
             return -1;
         }
         SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+        gl_es_attributes();
         win = SDL_CreateWindow("Tombi! (PC port)", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 64, 64,
                                SDL_WINDOW_HIDDEN | SDL_WINDOW_OPENGL);
         if (!win) {

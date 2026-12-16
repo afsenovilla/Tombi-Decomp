@@ -202,4 +202,15 @@
     <string name="page_extras">Հավելյալ</string>
     <string name="upd_new">Նոր տարբերակ %1$s՝ թարմացնել</string>
     <string name="opt_checkupd">Գործարկելիս ստուգել թարմացումները</string>
+    <string name="opt_ires">Ներքին լուծաչափ</string>
+    <string name="ires_orig">1x (բնօրինակ)</string>
+    <string name="opt_crt">CRT ֆիլտր</string>
+    <string name="fx_off">Անջատված</string>
+    <string name="crt_scanlines">Տողային գծեր</string>
+    <string name="crt_aperture">Ապերտուրային ցանց</string>
+    <string name="crt_tv">Հեռուստացույց (կոր)</string>
+    <string name="opt_aa">Եզրերի հարթեցում</string>
+    <string name="opt_tf">Տեքստուրաների ֆիլտրում</string>
+    <string name="tf_bilinear">Հարթ</string>
+    <string name="tf_3d">Հարթ, միայն 3D</string>
 </resources>

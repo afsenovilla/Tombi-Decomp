@@ -202,4 +202,15 @@
     <string name="page_extras">Ekstra</string>
     <string name="upd_new">Ny version %1$s: hent</string>
     <string name="opt_checkupd">Søg efter opdateringer ved start</string>
+    <string name="opt_ires">Intern opløsning</string>
+    <string name="ires_orig">1x (original)</string>
+    <string name="opt_crt">CRT-filter</string>
+    <string name="fx_off">Fra</string>
+    <string name="crt_scanlines">Skanlinjer</string>
+    <string name="crt_aperture">Blændegitter</string>
+    <string name="crt_tv">TV (buet)</string>
+    <string name="opt_aa">Kantudjævning</string>
+    <string name="opt_tf">Teksturfiltrering</string>
+    <string name="tf_bilinear">Blød</string>
+    <string name="tf_3d">Blød, kun 3D</string>
 </resources>

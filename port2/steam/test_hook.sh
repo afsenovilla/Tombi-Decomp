@@ -34,7 +34,7 @@ cp "$DLL" "$G/version.dll"
 : > "$G/assets/data/t_data_u.car"; : > "$G/assets/data/t_data_e.car"
 for l in u es jp; do : > "$G/assets/game/t_start_$l.stt"; done
 : > "$G/TombiPort/patches/es_mejorada.tombipatch.json"
-printf 'mode=port\naspect=16:9\ninternal_res=4\nspanish=1\ngfx=0\nprompts=xbox\nhook_achievements=1\n' > "$G/TombiPort/steam_hook.ini"
+printf 'mode=port\naspect=16:9\ninternal_res=4\nspanish=1\ngfx=0\nprompts=xbox\nhook_achievements=1\ncrt=tv\naa=fxaa\ntexture_filter=off\n' > "$G/TombiPort/steam_hook.ini"
 winpath() { if [ "${OS:-}" = Windows_NT ]; then cygpath -w "$1"; else echo "Z:${1//\//\\}"; fi; }
 export MOCK_LOG_DIR=$(winpath "$T/log") SteamAppId=2851150 SteamGameId=2851150 TOMBI_STEAM_WAIT_MS=0   # (Steam sets the ids for its games; the port's
 # first unlock waits 15 s for its window otherwise)
@@ -57,6 +57,8 @@ grep -qx "lrg window visible 0" "$P" || fail "Limited Run's window hidden"
 grep -q 'arg .*TombiPort\\tombi-pc-rev0.exe' "$P" || fail "Rev 0 binary"
 for a in --fullscreen --window --skip-intro "--internal-res" 4 "--aspect" 16:9 "--lang" 5 --no-gfx-es --prompts xbox --text-patch; do
   grep -qx -- "arg $a" "$P" || fail "argument $a"; done
+for a in --crt tv --aa fxaa; do grep -qx -- "arg $a" "$P" || fail "argument $a"; done
+grep -qx -- "arg --texture-filter" "$P" && fail "texture_filter=off passed on"
 grep -q 'arg .*assets\\data\\t_data_e.car' "$P" || fail "the European disc"
 grep -q 'arg .*es_mejorada.tombipatch.json' "$P" || fail "the improved Spanish"
 grep -A1 -x 'arg --save-dir' "$P" | grep -q 'Saved Games\\Limited Run Games\\Tomba\\TombiPort\\rev0$' || fail "save folder in Steam Cloud's"

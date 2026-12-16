@@ -60,14 +60,17 @@ class Patcher(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.game, "TombiPort")))
 
     def test_options(self):
-        o = {"wide": True, "spanish": True, "gfx": True, "videos": "subs", "res": 4, "prompts": "xbox", "lang": "sv", "fixvid": True, "ach": False}
+        o = {"wide": True, "spanish": True, "gfx": True, "videos": "subs", "res": 4, "prompts": "xbox", "lang": "sv", "fixvid": True, "ach": False,
+             "crt": "tv", "aa": "ssaa", "tf": "3d"}
         SP.patch(self.game, self.payload, o)
         self.assertEqual(SP.get_options(self.game), o)
         ini = self.read("TombiPort", "steam_hook.ini").decode()
-        for line in ("aspect=auto", "internal_res=4", "spanish=1", "gfx=1", "videos=subs", "fix_videos=1", "mode=port", "prompts=xbox", "language=sv", "achievement_popup=0"):
+        for line in ("aspect=auto", "internal_res=4", "spanish=1", "gfx=1", "videos=subs", "fix_videos=1", "mode=port", "prompts=xbox", "language=sv", "achievement_popup=0", "crt=tv",
+                     "aa=ssaa", "texture_filter=3d"):
             self.assertIn(line + "\n", ini)
-        SP.main(["--patch", self.game, "--payload", self.payload, "--options", "res=2,videos=disc,prompts=nintendo"])
-        o2 = {"wide": False, "spanish": False, "gfx": False, "videos": "disc", "res": 2, "prompts": "nintendo", "lang": "sv", "fixvid": False, "ach": False}   # language: the menu's, kept
+        SP.main(["--patch", self.game, "--payload", self.payload, "--options", "res=2,videos=disc,prompts=nintendo,crt=scanlines"])
+        o2 = {"wide": False, "spanish": False, "gfx": False, "videos": "disc", "res": 2, "prompts": "nintendo", "lang": "sv", "fixvid": False, "ach": False,
+              "crt": "scanlines", "aa": "off", "tf": "off"}   # language: the menu's, kept
         self.assertEqual(SP.get_options(self.game), o2)
         self.assertIn("aspect=4:3\n", self.read("TombiPort", "steam_hook.ini").decode())
         SP.patch(self.game, self.payload)                      # no options given: the current ones stay

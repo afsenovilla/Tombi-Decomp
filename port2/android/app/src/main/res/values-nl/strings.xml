@@ -202,4 +202,15 @@
     <string name="page_extras">Extra\'s</string>
     <string name="upd_new">Nieuwe versie %1$s: downloaden</string>
     <string name="opt_checkupd">Bij het starten op updates controleren</string>
+    <string name="opt_ires">Interne resolutie</string>
+    <string name="ires_orig">1x (origineel)</string>
+    <string name="opt_crt">CRT-filter</string>
+    <string name="fx_off">Uit</string>
+    <string name="crt_scanlines">Scanlijnen</string>
+    <string name="crt_aperture">Apertuurrooster</string>
+    <string name="crt_tv">Tv (bol)</string>
+    <string name="opt_aa">Anti-aliasing</string>
+    <string name="opt_tf">Textuurfiltering</string>
+    <string name="tf_bilinear">Zacht</string>
+    <string name="tf_3d">Zacht, alleen 3D</string>
 </resources>

@@ -202,4 +202,15 @@
     <string name="page_extras">Extra</string>
     <string name="upd_new">Ny version %1$s: ladda ner</string>
     <string name="opt_checkupd">Sök efter uppdateringar vid start</string>
+    <string name="opt_ires">Intern upplösning</string>
+    <string name="ires_orig">1x (original)</string>
+    <string name="opt_crt">CRT-filter</string>
+    <string name="fx_off">Av</string>
+    <string name="crt_scanlines">Avsökningslinjer</string>
+    <string name="crt_aperture">Bländargaller</string>
+    <string name="crt_tv">TV (buktig)</string>
+    <string name="opt_aa">Kantutjämning</string>
+    <string name="opt_tf">Texturfiltrering</string>
+    <string name="tf_bilinear">Mjuk</string>
+    <string name="tf_3d">Mjuk, bara 3D</string>
 </resources>

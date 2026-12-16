@@ -918,11 +918,31 @@ static void gl_list_end(void) {
 }
 
 /* ------------------------------------------------------------------ coherence with vram[] */
+/* an OpenGL ES context (Android): no GL_UNSIGNED_SHORT_1_5_5_5_REV uploads (the texture was never made and the VRAM
+   framebuffer came out incomplete, so the software rasteriser took over); the words go up as RGBA8 */
+static int gl_es;
+/* w x h 15-bit words at (x, y) of the bound texture (texels, not PS1 pixels) */
+static void tex_put_words(int x, int y, int w, int h, const u16 *src) {
+    if (!gl_es) {
+        p_glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
+        p_glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, w, h, GL_RGBA, GL_UNSIGNED_SHORT_1_5_5_5_REV, src);
+        return;
+    }
+    u8 *d = stage8;
+    for (size_t i = 0, n = (size_t)w * h; i < n; i++, d += 4) {
+        u16 c = src[i];
+        d[0] = (u8)(((c & 31) * 255 + 15) / 31);
+        d[1] = (u8)((((c >> 5) & 31) * 255 + 15) / 31);
+        d[2] = (u8)((((c >> 10) & 31) * 255 + 15) / 31);
+        d[3] = c & 0x8000 ? 255 : 0;
+    }
+    p_glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    p_glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, stage8);
+}
 /* stage[] (w x h words) into the bound texture at (x, y) PS1 pixels, each word replicated R x R */
 static void upload_stage(int x, int y, int w, int h) {
-    p_glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
     if (R == 1) {
-        p_glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, w, h, GL_RGBA, GL_UNSIGNED_SHORT_1_5_5_5_REV, stage);
+        tex_put_words(x, y, w, h, stage);
         return;
     }
     u16 *big = stage + (size_t)w * h;            /* after the source words (the buffer holds 2048x512xRxR + that) */
@@ -931,7 +951,7 @@ static void upload_stage(int x, int y, int w, int h) {
         for (int i = 0; i < w; i++) for (int k = 0; k < R; k++) row[i * R + k] = stage[j * w + i];
         for (int k = 1; k < R; k++) memcpy(row + (size_t)k * w * R, row, (size_t)w * R * 2);
     }
-    p_glTexSubImage2D(GL_TEXTURE_2D, 0, x * R, y * R, w * R, h * R, GL_RGBA, GL_UNSIGNED_SHORT_1_5_5_5_REV, big);
+    tex_put_words(x * R, y * R, w * R, h * R, big);
 }
 /* the bound framebuffer's (x, y, w, h) PS1 pixels as 15-bit words (the centre sub-pixel of each) */
 static void read_words(int x, int y, int w, int h, u16 *dst, int stride) {
@@ -1207,13 +1227,14 @@ static void dump_window(int W, int H, const char *suffix) {
     extern int port_gpu_write_png(const char *, const u8 *, int, int);
     extern void port_mkdir(const char *);
     if (W <= 0 || H <= 0) return;
-    u8 *px8 = (u8 *)SDL_malloc((size_t)W * H * 3 * 2);
+    u8 *px8 = (u8 *)SDL_malloc((size_t)W * H * 7);
     if (!px8) return;
     char path[512];
-    u8 *flip = px8 + (size_t)W * H * 3;
-    p_glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    p_glReadPixels(0, 0, W, H, GL_RGB, GL_UNSIGNED_BYTE, px8);
-    for (int y = 0; y < H; y++) memcpy(flip + (size_t)y * W * 3, px8 + (size_t)(H - 1 - y) * W * 3, (size_t)W * 3);
+    u8 *flip = px8 + (size_t)W * H * 4;
+    p_glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    p_glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, px8);   /* (RGBA: the one format GL ES must read) */
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) memcpy(flip + ((size_t)y * W + x) * 3, px8 + ((size_t)(H - 1 - y) * W + x) * 4, 3);
     port_mkdir(port_dump_window_dir);
     snprintf(path, sizeof path, "%s/window_%06d%s.png", port_dump_window_dir, port_frame, suffix);
     port_gpu_write_png(path, flip, W, H);
@@ -1529,6 +1550,7 @@ static int gl_start(void) {
                 p_glGetString(GL_SHADING_LANGUAGE_VERSION) ? (const char *)p_glGetString(GL_SHADING_LANGUAGE_VERSION)
                                                            : "?",
                 p_glTextureBarrier ? ", texture barrier" : "", p_glFenceSync ? ", fences" : "");
+    gl_es = ver && !strncmp(ver, "OpenGL ES", 9);
     R = port_internal_res < 1 ? 1 : port_internal_res > PORT_MAX_INTERNAL_RES ? PORT_MAX_INTERNAL_RES : port_internal_res;
     if (port_aa == 2) {    /* --aa ssaa: twice the internal resolution, averaged down to the window by the final pass */
         R = R * 2 > PORT_MAX_INTERNAL_RES ? PORT_MAX_INTERNAL_RES : R * 2;
@@ -1645,9 +1667,12 @@ static int gl_start(void) {
     p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     p_glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
-    p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1024 * R, 512 * R, 0, GL_RGBA, GL_UNSIGNED_SHORT_1_5_5_5_REV,
-                   R == 1 ? port_vram() : 0);
-    if (R > 1) {
+    if (gl_es)
+        p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1024 * R, 512 * R, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+    else
+        p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1024 * R, 512 * R, 0, GL_RGBA, GL_UNSIGNED_SHORT_1_5_5_5_REV,
+                       R == 1 ? port_vram() : 0);
+    if (R > 1 || gl_es) {
         memcpy(stage, port_vram(), 1024 * 512 * 2);
         upload_stage(0, 0, 1024, 512);
     }
@@ -1669,9 +1694,9 @@ static int gl_start(void) {
             p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
             p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
             p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 2048 * R, 512 * R, 0, GL_RGBA, GL_UNSIGNED_SHORT_1_5_5_5_REV, 0);
-            for (int y = 0; y < 512 * R; y++)
-                p_glTexSubImage2D(GL_TEXTURE_2D, 0, 0, y, 2048 * R, 1, GL_RGBA, GL_UNSIGNED_SHORT_1_5_5_5_REV, zero);
+            p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 2048 * R, 512 * R, 0, GL_RGBA,
+                           gl_es ? GL_UNSIGNED_BYTE : GL_UNSIGNED_SHORT_1_5_5_5_REV, 0);
+            for (int y = 0; y < 512 * R; y++) tex_put_words(0, y, 2048 * R, 1, zero);
             p_glGenFramebuffers(1, &wide_fbo);
             p_glBindFramebuffer(GL_FRAMEBUFFER, wide_fbo);
             p_glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, wide_tex, 0);

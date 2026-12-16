@@ -211,4 +211,15 @@
     <string name="upd_downloading">Descargando %1$s… %2$d%%</string>
     <string name="upd_installing">Instalando %1$s…</string>
     <string name="opt_checkupd">Buscar actualizaciones al abrir</string>
+    <string name="opt_ires">Resolución interna</string>
+    <string name="ires_orig">1x (original)</string>
+    <string name="opt_crt">Filtro CRT</string>
+    <string name="fx_off">No</string>
+    <string name="crt_scanlines">Líneas de barrido</string>
+    <string name="crt_aperture">Rejilla de apertura</string>
+    <string name="crt_tv">TV (curva)</string>
+    <string name="opt_aa">Antialiasing</string>
+    <string name="opt_tf">Filtrado de texturas</string>
+    <string name="tf_bilinear">Suavizado</string>
+    <string name="tf_3d">Suavizado, solo 3D</string>
 </resources>

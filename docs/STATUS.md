@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Graphics options (the user asked for CRT filters, anti-aliasing and texture filtering, 2026-12-16).**  `--crt
+  scanlines|aperture|tv`, `--aa fxaa|ssaa`, `--texture-filter bilinear|3d` (OpenGL only; off = frames identical to
+  before), in the PC launcher, the Steam patcher and the Android launcher (which also gets the internal resolution).
+  The OpenGL renderer now starts on GL ES (Android fell back to software before).  docs/PORT.md "Graphics options".
+  Checked under Xvfb: i386 and the arm64 code on the PC, desktop GL and GL ES.  Not run: a device, Windows.  Next
+  (asked the same day): RetroArch shader presets downloaded from the launcher, with preview, parameters and a curated
+  list.
 - **The port's own card after the ending movie's credits (the user asked to be in the credits, 2026-12-16).**  After
   "Developed by: WHOOPEE CAMP Co., Ltd." the port shows one more card, "Decompilation & PC / Android port" /
   "Alberto F. Senovilla", in the same layout and lettering size as that card (Comic Neue Bold, measured per disc),

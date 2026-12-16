@@ -363,6 +363,21 @@ public class LauncherActivity extends Activity {
     // --fps (shims/hfr.inc): presents per second, the in-between ones interpolated; the game keeps its 50 Hz speed.
     // "off" = one frame per vblank (the default); the old "fps60" switch counts as auto
     static final String[] FPS = { "off", "auto", "60", "90", "120", "144", "unlimited" };
+    // OpenGL only: --internal-res and the graphics options --crt / --aa / --texture-filter (docs/PORT.md "Graphics options")
+    static final int[] IRES = { 1, 2, 3, 4 };
+    static final String[] CRT = { "off", "scanlines", "aperture", "tv" }, AA = { "off", "fxaa", "ssaa" }, TF = { "off", "bilinear", "3d" };
+    int pick(String key, int n) { return clamp(prefs.getInt(key, 0), n); }
+    String iresName(int i) { return i == 0 ? getString(R.string.ires_orig) : IRES[i] + "x"; }
+    String crtName(int i) { return getString(new int[]{ R.string.fx_off, R.string.crt_scanlines, R.string.crt_aperture, R.string.crt_tv }[i]); }
+    String aaName(int i) { return i == 0 ? getString(R.string.fx_off) : AA[i].toUpperCase(); }
+    String tfName(int i) { return getString(new int[]{ R.string.fx_off, R.string.tf_bilinear, R.string.tf_3d }[i]); }
+    void gfxArgs(List<String> a) {
+        if (!flag("gl", false)) return;
+        if (pick("ires", IRES.length) > 0) { a.add("--internal-res"); a.add(String.valueOf(IRES[pick("ires", IRES.length)])); }
+        if (pick("crt", CRT.length) > 0) { a.add("--crt"); a.add(CRT[pick("crt", CRT.length)]); }
+        if (pick("aa", AA.length) > 0) { a.add("--aa"); a.add(AA[pick("aa", AA.length)]); }
+        if (pick("tf", TF.length) > 0) { a.add("--texture-filter"); a.add(TF[pick("tf", TF.length)]); }
+    }
     int fpsIdx() { return clamp(prefs.getInt("fps", flag("fps60", false) ? 1 : 0), FPS.length); }
     /** "off" = the game's own rate: 60 for the USA / Japanese game and for PAL with the 60 Hz switch on, else 50 */
     String fpsName(int i) { return i == 0 ? (palGame() && !flag("hz60", false) ? "50 (PAL)" : "60 (NTSC)") : i == 1 ? "Auto" : i == FPS.length - 1 ? getString(R.string.fps_unlimited) : FPS[i]; }
@@ -723,6 +738,7 @@ public class LauncherActivity extends Activity {
         if (LANG_N[langIdx()] == 5) a.add("--gfx-es");
         a.add("--aspect"); a.add(ASPECTS[aspectIdx()]);
         a.add("--renderer"); a.add(flag("gl", false) ? "gl" : "soft");
+        gfxArgs(a);
         List<String> cut = cutItems();   // the pick list (--cut-content=LIST; every item = the plain switch)
         if (!cut.isEmpty()) {
             a.add(cut.size() == CUT_ITEMS.length ? "--cut-content" : "--cut-content=" + android.text.TextUtils.join(",", cut));
@@ -784,6 +800,7 @@ public class LauncherActivity extends Activity {
         }
         a.add("--aspect"); a.add(ASPECTS[aspectIdx()]);
         a.add("--renderer"); a.add(flag("gl", false) ? "gl" : "soft");
+        gfxArgs(a);
         if (usaGame()) {   // the second-screen panel, as on PAL (docs/USA.md "Second-screen panel")
             boolean panel = secondScreenOn() && hasSecondDisplay();
             if (panel) a.add("--second-screen");
@@ -1657,6 +1674,9 @@ public class LauncherActivity extends Activity {
             it.opts = opts; it.sel = sel; it.adj = adj;
             return it;
         }
+        Adjust cycle(final String key, final int n) {
+            return new Adjust() { public void by(int d) { prefs.edit().putInt(key, (pick(key, n) + d + n) % n).apply(); } };
+        }
         Item valueRow(int label, String value, Adjust adj) {
             Item it = new Item(getString(label), null);
             it.value = value; it.adj = adj;
@@ -1699,6 +1719,12 @@ public class LauncherActivity extends Activity {
                 items.add(aspectSeg());
                 items.add(seg(R.string.opt_renderer, new String[]{getString(R.string.renderer_soft), getString(R.string.renderer_gl_short)}, flag("gl", false) ? 1 : 0,
                     new Adjust() { public void by(int d) { prefs.edit().putBoolean("gl", !flag("gl", false)).apply(); } }));
+                if (flag("gl", false)) {   // (OpenGL only)
+                    items.add(valueRow(R.string.opt_ires, iresName(pick("ires", IRES.length)), cycle("ires", IRES.length)));
+                    items.add(valueRow(R.string.opt_crt, crtName(pick("crt", CRT.length)), cycle("crt", CRT.length)));
+                    items.add(valueRow(R.string.opt_aa, aaName(pick("aa", AA.length)), cycle("aa", AA.length)));
+                    items.add(valueRow(R.string.opt_tf, tfName(pick("tf", TF.length)), cycle("tf", TF.length)));
+                }
                 if (pal) items.add(toggle(R.string.opt_hz60, "hz60"));   // (USA: 60 Hz is its own speed)
                 items.add(valueRow(R.string.opt_fps, fpsName(fpsIdx()), new Adjust() { public void by(int d) {
                     prefs.edit().putInt("fps", (fpsIdx() + d + FPS.length) % FPS.length).apply(); } }));

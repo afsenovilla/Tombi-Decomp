@@ -6007,7 +6007,7 @@ Three phases, all on the OpenGL backend only (the software renderer stays the re
 
 1. **Internal resolution** (done, prototype): `--internal-res 1..8` (launchers offer 1, 2, 3, 4, 6, 8: 6x = 1440
    lines for 1440p, 8x = 1920 lines for 4K; the PC launcher's Graphics tab and the Steam patcher; the Android launcher
-   has no choice; ignored with `--renderer soft`).  Memory at 6x / 8x: the VRAM target 72 / 128 MiB and the wide plane
+   offers 1-4x with OpenGL since 2026-12-16; ignored with `--renderer soft`).  Memory at 6x / 8x: the VRAM target 72 / 128 MiB and the wide plane
    144 / 256 MiB of GPU memory, host staging 218 / 386 MiB; `--fps` adds up to five more copies of both.  A GPU that
    reports GL_OUT_OF_MEMORY for the wide plane drops to the next factor (8 -> 6 -> 4), a failed host allocation too,
    and a failed `--fps` copy turns the in-between frames off (log lines `[gpu] OpenGL: ...`).  `shims/gpu_gl.c` allocates the VRAM target at (1024N)x(512N) and the wide plane
@@ -6063,6 +6063,15 @@ All three are off by default and then nothing changes (GL frame dumps at 1x and 
   neighbour's; across the line a sharpened linear read.  `aperture` adds R/G/B columns (3 window pixels, 6 from 2160
   lines up), `tv` a slot mask (dark row every 4, staggered per triad), a softer read, a slight barrel curvature and a
   vignette; all add a glow (one PS1 pixel around) and a brightness lift for the dark gaps.
+- **OpenGL ES (Android)**: until 2026-12-16 the backend never started on a GL ES context: the VRAM texture was
+  specified with `GL_UNSIGNED_SHORT_1_5_5_5_REV`, which ES does not take, the framebuffer came out incomplete and the
+  software rasteriser took over (log: `VRAM framebuffer incomplete (0x8cd6)`).  On ES the words now go up as RGBA8
+  (`tex_put_words`), and `runtime/sdl.c` asks for an ES 3.0 context on Android (RGBA8 render targets).  On a PC,
+  `PORT_GL_ES=1` makes the same ES 3.0 context (Mesa), which is how this was tested: the i386 build and the arm64 code
+  give identical window dumps on ES, and ES matches desktop GL within 8 levels per channel.  Not run on a device.
+- Where they are chosen: the PC launcher's *Picture effects* card (Graphics page, OpenGL only); the Steam patcher's
+  three rows (`steam_hook.ini` keys `crt`, `aa`, `texture_filter`, passed on by `port2/steam/lrg_hook.c`); the Android
+  launcher's Picture page with OpenGL ES on (internal resolution 1-4x and the three options).
 - `--dump-window DIR` writes what the window shows (window_NNNNNN.png, with `--dump-every` / `--dump-from`);
   `PORT_DUMP_POST_VARIANTS=1` also writes the same frame through every `--crt` / FXAA combination (i386 build only:
   the wasm2c host does not pass the environment).  Recipe used: `xvfb-run -a -s "-screen 0 1920x1080x24"`, `--window

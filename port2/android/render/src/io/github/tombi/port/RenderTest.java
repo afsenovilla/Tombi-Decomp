@@ -266,6 +266,11 @@ public class RenderTest {
             a.view.setScreen(LauncherActivity.LauncherView.MAIN); a.view.openPage(pgs[pi]);
             shot(a, "page_pal_" + pgNames[pi]);
         }
+        // OpenGL on: the internal resolution and the graphics options (docs/PORT.md "Graphics options")
+        prefs.edit().putBoolean("gl", true).putInt("ires", 3).putInt("crt", 3).putInt("aa", 1).putInt("tf", 2).commit();
+        a.view.setScreen(LauncherActivity.LauncherView.MAIN); a.view.openPage(LauncherActivity.LauncherView.PG_IMAGE);
+        shot(a, "page_pal_image_gl");
+        prefs.edit().putBoolean("gl", false).remove("ires").remove("crt").remove("aa").remove("tf").commit();
         a.view.openPage(LauncherActivity.LauncherView.PG_PLAY);
         // the game screen (Disc) of the PAL game: the long status of a real extraction (the device report: it overlapped
         // the help paragraph)
