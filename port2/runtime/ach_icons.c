@@ -689,8 +689,8 @@ static void rays(int cx, int cy, int n, const unsigned char *c, int amax) {
             mix(x, y, c, a);
         }
 }
-static const unsigned char BLACK_GOLD[5][3] = { {14, 11, 8}, {150, 112, 30}, {64, 46, 10}, {120, 78, 8},
-                                               {236, 178, 48} };
+static const unsigned char BLACK_GOLD[5][3] = {   /* (the logo kept dark: Tomba's skin must stand out on it) */
+    {14, 11, 8}, {110, 82, 22}, {28, 20, 6}, {54, 38, 6}, {92, 68, 18} };
 static void gold_frame(void) {   /* the double gold frame, lit from the top left */
     for (int y = 0; y < S; y++)
         for (int x = 0; x < S; x++) {
