@@ -513,6 +513,7 @@ static int ws_base(int ax) {
     if (2 * port_widescreen <= 320) return 2 * ax;
     return ax < 512 ? 0 : 1024;
 }
+int port_ws_frame_rows(void) { return ws_ah >= 200 ? ws_ah : 256; }   /* (runtime/ws_topdown.c) */
 static int ws_area(void) {                 /* (only at a displayed x: a 320-wide off-screen target is a texture) */
     int shown = 0;
     if (!port_widescreen) return 0;
@@ -2423,13 +2424,13 @@ extern int port_hz;
 #include "hfr.inc"
 
 /* --zoom-out: the rooms where the rows above show nothing of the room (checked at the debug select's start point of
-   every room, 2026-12-16): the pre-rendered picture rooms (the game letterboxes their 224-line pictures), the top-down
-   maps and the Trick Room's wall.  There the frame keeps its width and loses the rows (the window shows bars above and
+   every room, 2026-12-16): the pre-rendered picture rooms (the game letterboxes their 224-line pictures) and the Trick
+   Room's wall (the top-down maps zoom out since 2026-12-17: runtime/ws_topdown.c draws their rows).  There the frame keeps its width and loses the rows (the window shows bars above and
    below, the picture at the same scale as in the other rooms).  area << 8 | section */
 static const unsigned short zoom_flat[] = {
-    0x0201, 0x0200, 0x040D, 0x0500, 0x0502, 0x0800, 0x0802,
+    0x0201, 0x040D,
     0x1003, 0x1006, 0x1102,
-    0x1300, 0x1301, 0x1302, 0x0C0D };
+    0x1301, 0x0C0D };
 int port_zoom_base_pad;   /* --zoom-out: the --widescreen pad of the screen without the zoom (main.c) */
 static int zoom_cfg_top;  /* --zoom-out's rows (0: off) */
 /* --zoom-out: the rows shown over a picture room's frame (the option's, plus the 16 of the letterbox it uncovers), 0

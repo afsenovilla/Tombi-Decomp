@@ -56,8 +56,10 @@ typedef struct {
     int ww;                               /* window width (px) */
     int n;
     Rect r[MAXR];
-    /* uploads per batch (k = -2..2); tx..cy: the strip SPRT's texels (the pica path) */
-    struct { int k, ri, du, dw, j0, j1, tx, ty, u, v, cx, cy; } up[5 * MAXR];
+    int wh;                               /* window height (px) */
+    /* uploads per batch (k = -2..2 sideways, kv = -2..2 up / down); tx..cy: the strip SPRT's texels (the pica
+       path) */
+    struct { int k, kv, ri, du, dw, j0, j1, tx, ty, u, v, cx, cy; } up[25 * MAXR];
     int nup;
     int pica;                             /* the strips go to the pica backend's own slots, not into VRAM (below) */
     /* save: MAXR rows, allocated the first time the VRAM path needs them (the pica path of the 3DS never does: not
@@ -72,11 +74,11 @@ static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] 
 static u16 rd16(const u8 *p) { return (u16)(p[0] | p[1] << 8); }
 
 /* uploads batch k's pieces of the picture into the game's VRAM rects (first saving what the game put there) */
-static void upload(Slot *s, int k)
+static void upload(Slot *s, int k, int kv)
 {
     static u16 buf[256 * 288];
     for (int i = 0; i < s->nup; i++) {
-        if (s->up[i].k != k) continue;
+        if (s->up[i].k != k || s->up[i].kv != kv) continue;
         Rect *r = &s->r[s->up[i].ri];
         int du = s->up[i].du, dw = s->up[i].dw, j0 = s->up[i].j0, j1 = s->up[i].j1;
         if (!s->saved[s->up[i].ri]) {     /* what the game uploaded there, put back by the last marker */
@@ -88,22 +90,26 @@ static void upload(Slot *s, int k)
         }
         int pcol = s->px0 + r->ex + k * s->ww + du;
         for (int j = j0; j < j1; j++)
-            memcpy((u8 *)buf + (size_t)(j - j0) * dw, s->pic + (size_t)(s->py0 + r->ey + j) * s->stride + pcol,
+            memcpy((u8 *)buf + (size_t)(j - j0) * dw,
+                   s->pic + (size_t)(s->py0 + r->ey + kv * s->wh + j) * s->stride + pcol,
                    (size_t)dw);
         RECT rc = { (s16)(r->x + du / 2), (s16)(r->y + j0), (s16)(dw / 2), (s16)(j1 - j0) };
         LoadImage(&rc, (u32 *)buf);
     }
 }
 
-/* shims/gpu.c, at a marker packet in DrawOTag: id = slot * 8 + batch (k + 2), batch 7 = put the game's VRAM back */
+/* shims/gpu.c, at a marker packet in DrawOTag: id = slot * 32 + batch, batch = (kv + 2) * 5 + k + 2 (the pica path:
+   kv = 0, so batch 10 + k + 2), batch 31 = put the game's VRAM back */
+#define BATCH_END 31
 static void mark(u32 id)
 {
-    Slot *s = &slots[(id >> 3) % SLOTS];
-    int batch = id & 7;
+    Slot *s = &slots[(id >> 5) % SLOTS];
+    int batch = id & 31;
     if (!s->used) return;
     /* the pica backend (the 3DS): the strips' pieces go to slots of its own, the game's VRAM is left alone */
     if (s->pica) {
-        if (batch < 5) {
+        if (batch != BATCH_END) {
+            batch -= 10;
             PicaStrip pieces[2 * MAXR];
             int n = 0;
             for (int i = 0; i < s->nup && n < 2 * MAXR; i++) {
@@ -130,8 +136,8 @@ static void mark(u32 id)
         }
         return;
     }
-    if (batch < 5) {
-        upload(s, batch - 2);
+    if (batch != BATCH_END) {
+        upload(s, batch % 5 - 2, batch / 5 - 2);
         return;
     }
     /* the game's pixels back, only where a strip went (the rest of its window was never touched: putting it all back
@@ -182,11 +188,13 @@ static void link_prim(u32 *ot, char *p)          /* addPrim: keeps the packet's 
    (port_ws_cull, PORT_WSX) keep pad + |dx| columns, so what enters from the far edge is there.  dx follows the camera
    of the frame being drawn: picture column c lies at screen x K - SCREEN_ORIGIN_X + c, with K and the picture width
    taken from the previous map draw (the room's map must have drawn in the previous scene draw, else dx = 0). */
-extern int port_gte_dx;                           /* runtime/gte.c */
-static int td_seq, td_hook_seq = -100, td_K, td_pw, td_dx, td_cull = -1, td_slack;
+extern int port_gte_dx, port_gte_dy;              /* runtime/gte.c */
+extern int port_zoom_top, port_zoom_bot;          /* shims/gpu.c (--zoom-out) */
+extern int port_ws_frame_rows(void);              /* shims/gpu.c: the frame buffer's rows (256 PAL) */
+static int td_seq, td_hook_seq = -100, td_K, td_T, td_pw, td_ph, td_dx, td_dy, td_cull = -1, td_slack;
 void port_ws_topdown_begin(void)
 {
-    int pad = port_widescreen, dx = 0;
+    int pad = port_widescreen, dx = 0, dy = 0;
     if (td_cull < 0) td_cull = port_ws_cull;
     td_seq++;
     if (pad > 0 && td_cull > 0 && td_hook_seq == td_seq - 1) {
@@ -197,15 +205,28 @@ void port_ws_topdown_begin(void)
         } else if (pw >= 320) dx = (320 - pw) / 2 - L0;
         if (dx > pad + td_slack) dx = pad + td_slack;   /* (td_slack: a trimmed picture, port_ws_overhead_map) */
         if (dx < -pad - td_slack) dx = -pad - td_slack;
+        /* --zoom-out: the same up and down.  The game keeps its own rows inside the picture; the rows over and under
+           them ([-top, rows + bot) of the frame) are the picture's too, the frame moved dy rows at its top / bottom
+           edge (a picture shorter than that frame: its top on the frame's top) */
+        if (port_zoom_top | port_zoom_bot) {
+            int T0 = td_T - *(const s16 *)port_ram_ptr(0x1F800186u), ph = td_ph;   /* picture row 0, frame row */
+            int top = -port_zoom_top, bot = port_ws_frame_rows() + port_zoom_bot;
+            if (T0 > top) dy = top - T0;
+            else if (T0 + ph < bot) dy = bot - (T0 + ph);
+            if (T0 + dy > top) dy = top - T0;
+        }
     }
     td_dx = dx;
+    td_dy = dy;
     port_gte_dx = dx;
+    port_gte_dy = dy;
     if (td_cull > 0) port_ws_cull = td_cull + (dx < 0 ? -dx : dx);
 }
-void port_ws_topdown_end(void) { port_gte_dx = 0; }
+void port_ws_topdown_end(void) { port_gte_dx = port_gte_dy = 0; }
 /* fixes.txt drawMessageBox: a balloon that follows its speaker (openMessageBox's anim, +0x2E, nonzero: the game
    places it from the speaker's world position each frame) moves with the scene, so the tail stays on the speaker */
 int port_ws_balloon_dx(const void *o) { return *(const s16 *)((const char *)o + 0x2E) ? port_gte_dx : 0; }
+int port_ws_balloon_dy(const void *o) { return *(const s16 *)((const char *)o + 0x2E) ? port_gte_dy : 0; }
 
 /* fixes.txt, at the end of the map draw (inside its `o->b6b != 0`): n = the game's SPRT count, row_off = picture row
    of tile row 0 (PAL -24: topdownBuildMapStrip's `(v / w) * 32 - 24`; USA / JP 0).  The game's packets are the last
@@ -216,11 +237,13 @@ void port_ws_overhead_map(void *o, int n, int row_off)
     int pad = port_widescreen;
     if (pad <= 0 || !port_ws_cull || n < 1 || n > MAXR) return;
     char *first = NEXT_PRIM - (0xC + n * 0x20);
-    int dx = td_dx;
+    int dx = td_dx, dy = td_dy;
     for (int i = 0; i < n; i++)
         if ((rd32((u8 *)first + 0x10 + i * 0x20) >> 24) != 0x65) return;
-    for (int i = 0; i < n; i++)                     /* the frame inside the picture: the map moves with the objects */
+    for (int i = 0; i < n; i++) {                   /* the frame inside the picture: the map moves with the objects */
         *(s16 *)(first + 0x14 + i * 0x20) = (s16)(*(s16 *)(first + 0x14 + i * 0x20) + dx);
+        *(s16 *)(first + 0x16 + i * 0x20) = (s16)(*(s16 *)(first + 0x16 + i * 0x20) + dy);
+    }
     {   /* The 3DS (and PORT_WS_NO_WINDOWS=1 on a PC to see it): not the windows beside the game's.  Its wide frame
            is 40 columns a side, of which the game's window has 32 already; the two more windows were three map
            uploads into the same VRAM a frame, each a texture decode there (Baccus at 30 vblank/s, 22 ms a frame
@@ -272,7 +295,7 @@ void port_ws_overhead_map(void *o, int n, int row_off)
     s->px0 = tile_x * 32;
     s->py0 = tile_y * 32 + row_off;
     const u8 *sp0 = (const u8 *)first + 0xC;
-    int X = (s16)rd16(sp0 + 8), Y = (s16)rd16(sp0 + 10), ww = 0;
+    int X = (s16)rd16(sp0 + 8), Y = (s16)rd16(sp0 + 10), ww = 0, wh = 0;
     for (int i = 0; i < n; i++) {
         const u8 *sp = (const u8 *)first + 0xC + i * 0x20, *dm = sp + 0x14;
         u32 e1 = rd32(dm + 4);
@@ -288,8 +311,10 @@ void port_ws_overhead_map(void *o, int n, int row_off)
         r->ey = (s16)rd16(sp + 10) - Y;
         if (r->ex < 0 || r->ey < 0 || r->y + h > 512) return;
         if (r->ex + w > ww) ww = r->ex + w;
+        if (r->ey + h > wh) wh = r->ey + h;
     }
     s->ww = ww;
+    s->wh = wh;
     /* the window the game uploaded must be the picture at (px0, py0): its first row in VRAM, where it lies inside */
     {
         const u16 *v = port_vram();
@@ -305,7 +330,9 @@ void port_ws_overhead_map(void *o, int n, int row_off)
         }
     }
     td_K = X - dx - s->px0 + *(const s16 *)port_ram_ptr(0x1F800176u);
+    td_T = Y - td_dy - s->py0 + *(const s16 *)port_ram_ptr(0x1F800186u);
     td_pw = pw;
+    td_ph = ph;
     td_hook_seq = td_seq;
 
     /* the game's own window past the picture's right / bottom edge holds the wrapped next row (or what follows the
@@ -344,10 +371,13 @@ void port_ws_overhead_map(void *o, int n, int row_off)
     }
 
     /* the batches: the window moved k widths, each SPRT clipped to the wide frame [-pad, 320 + pad) and the picture */
-    char *packets[2 + 5 * (1 + 2 * MAXR)];
+    /* --zoom-out: the rows over / under the frame [-top, rows + bot) are windows moved kv heights up / down */
+    int ytop = -port_zoom_top, ybot = port_ws_frame_rows() + port_zoom_bot, kvmax = port_zoom_top | port_zoom_bot ? 2 : 0;
+    char *packets[2 + 25 * (1 + 2 * MAXR)];
     int packet_count = 0, any = 0;
+    for (int kv = -kvmax; kv <= kvmax; kv++)
     for (int k = -2; k <= 2; k++) {
-        if (!k && !margin_cols) continue;           /* k = 0 (margin only): the right margin inside the game's window */
+        if (!k && !kv && !margin_cols) continue;    /* k = 0 (margin only): the right margin inside the game's window */
         int mark_at = -1;
         for (int i = 0; i < n; i++) {
             Rect *r = &s->r[i];
@@ -357,24 +387,29 @@ void port_ws_overhead_map(void *o, int n, int row_off)
             if (b > 320 + pad) b = 320 + pad;
             if (a < sx0 - pic_col) a = sx0 - pic_col;                /* picture column 0 */
             if (b > sx0 - pic_col + pw) b = sx0 - pic_col + pw;
-            if (!k && a < sx0 - pic_col + margin_cols + own_pw) a = sx0 - pic_col + margin_cols + own_pw;
+            if (!k && !kv && a < sx0 - pic_col + margin_cols + own_pw) a = sx0 - pic_col + margin_cols + own_pw;
             a = sx0 + ((a - sx0) & ~1);
             b = sx0 + ((b - sx0 + 1) & ~1);
             if (b - a < 2) continue;
-            int j0 = 0, j1 = r->h, pr = s->py0 + r->ey;
+            int j0 = 0, j1 = r->h, pr = s->py0 + r->ey + kv * wh, sy0 = Y + r->ey + kv * wh;
             if (pr + j0 < 0) j0 = -pr;
             if (pr + j1 > ph) j1 = ph - pr;
+            if (kv) {                                /* only the rows of the frame */
+                if (sy0 + j0 < ytop) j0 = ytop - sy0;
+                if (sy0 + j1 > ybot) j1 = ybot - sy0;
+            }
             if (j1 <= j0) continue;
             if (mark_at < 0) {
                 char *m = prim(12);
                 ((u32 *)m)[0] = 2u << 24;
                 ((u32 *)m)[1] = OT_MARK;
-                ((u32 *)m)[2] = (u32)(slot_next * 8 + k + 2);
+                ((u32 *)m)[2] = (u32)(slot_next * 32 + (kv + 2) * 5 + k + 2);
                 packets[packet_count++] = m;
                 mark_at = packet_count;
             }
             int q = s->nup++;
             s->up[q].k = k;
+            s->up[q].kv = kv;
             s->up[q].ri = i;
             s->up[q].du = a - sx0;
             s->up[q].dw = b - a;
@@ -395,7 +430,7 @@ void port_ws_overhead_map(void *o, int n, int row_off)
             memcpy(dm, game_sprt + 0x14, 12);
             memcpy(sp, game_sprt, 0x14);
             *(s16 *)(sp + 8) = (s16)a;
-            *(s16 *)(sp + 10) = (s16)(Y + r->ey + j0);
+            *(s16 *)(sp + 10) = (s16)(sy0 + j0);
             sp[12] = (u8)(sp[12] + (a - sx0));
             sp[13] = (u8)(sp[13] + j0);
             *(u16 *)(sp + 16) = (u16)(b - a);
@@ -409,12 +444,12 @@ void port_ws_overhead_map(void *o, int n, int row_off)
     char *m = prim(12);
     ((u32 *)m)[0] = 2u << 24;
     ((u32 *)m)[1] = OT_MARK;
-    ((u32 *)m)[2] = (u32)(slot_next * 8 + 7);
+    ((u32 *)m)[2] = (u32)(slot_next * 32 + BATCH_END);
     packets[packet_count++] = m;
     {   /* the pica backend takes the strips into its own slots (one per side: windows one width away only) */
         extern int port_renderer;
         int far = 0;
-        for (int q = 0; q < s->nup; q++) far |= s->up[q].k < -1 || s->up[q].k > 1;
+        for (int q = 0; q < s->nup; q++) far |= s->up[q].k < -1 || s->up[q].k > 1 || s->up[q].kv;
         static int vram_way = -1;
         if (vram_way < 0) {
             const char *e = getenv("PORT_WS_VRAM_STRIPS");

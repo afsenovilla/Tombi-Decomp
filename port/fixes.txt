@@ -476,8 +476,8 @@ src/i0nfo2/func_800EDDE0_slps01144.c | } while (i < 2); | } while (i < 2); { ext
 src/drawGameplayScene.c | FUN_80063e0c(LIGHTING); | FUN_80063e0c(LIGHTING); { extern void port_ws_topdown_begin(void); port_ws_topdown_begin(); }
 # (a message balloon that follows a speaker, openMessageBox's anim != 0 at +0x2E, moves with the scene so its tail stays
 #  on the speaker; boxes at a screen position stay put)
-src/drawMessageBox.c |                 FUN_8005e580(CURRENT_OT + 8, q); |                 { extern int port_ws_balloon_dx(const void *); q->x0 += port_ws_balloon_dx(o); } FUN_8005e580(CURRENT_OT + 8, q);
-src/drawMessageBox.c |     drawBalloonFrame(&l, 0, o->v1e); |     { extern int port_ws_balloon_dx(const void *); l.a += port_ws_balloon_dx(o); } drawBalloonFrame(&l, 0, o->v1e);
+src/drawMessageBox.c |                 FUN_8005e580(CURRENT_OT + 8, q); |                 { extern int port_ws_balloon_dx(const void *), port_ws_balloon_dy(const void *); q->x0 += port_ws_balloon_dx(o); q->y0 += port_ws_balloon_dy(o); } FUN_8005e580(CURRENT_OT + 8, q);
+src/drawMessageBox.c |     drawBalloonFrame(&l, 0, o->v1e); |     { extern int port_ws_balloon_dx(const void *), port_ws_balloon_dy(const void *); l.a += port_ws_balloon_dx(o); l.b += port_ws_balloon_dy(o); } drawBalloonFrame(&l, 0, o->v1e);
 @version pal rev0 usa jp beta prepre8
 src/drawGameplayScene.c |     drawCategory7Objects(); |     drawCategory7Objects(); { extern void port_ws_topdown_end(void); port_ws_topdown_end(); }
 @version jpdemo
