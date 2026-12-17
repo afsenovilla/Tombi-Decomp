@@ -463,7 +463,9 @@ const unsigned char *port_toast_overlay(int pic_w, int pic_h, int *w, int *h, in
                                         int *dh) {
     *changed = 0;
     if (test_frame >= 0 && port_frame >= test_frame) {
+        extern void port_ach_sound_make(void);
         test_frame = -1;
+        port_ach_sound_make();   /* (the port's own sound, as a real unlock has it) */
         test_push();
     }
     if (pic_h <= 0) return 0;

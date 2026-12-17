@@ -270,6 +270,17 @@ static unsigned char *icon_rgba(int i) {
         }
     return out;
 }
+void port_ach_sound_make(void) {   /* the sound, made once from the disc unless --toast-sound gave one */
+    static int sound_made;
+    if (!sound_made) {
+        extern int port_toast_has_sound(void);
+        extern void port_toast_sound_set(short *pcm, unsigned frames, unsigned rate);
+        unsigned fr = 0;
+        short *pcm;
+        sound_made = 1;
+        if (!port_toast_has_sound() && (pcm = ach_sound_render(&fr))) port_toast_sound_set(pcm, fr, AS_RATE);
+    }
+}
 static void own_popup(int i) {
     extern void port_toast_push(const char *title, const char *name, const unsigned char *icon, int iw, int ih);
     extern const char *port_toast_title(const char *steam_lang);
@@ -284,15 +295,7 @@ static void own_popup(int i) {
     const unsigned char *art = port_ach_art(i);   /* (runtime/ach_icons.c: the picture like Steam's) */
     unsigned char *icon = art ? 0 : icon_rgba(i);
 #endif
-    static int sound_made;
-    if (!sound_made) {   /* the sound, made once from the disc unless --toast-sound gave one */
-        extern int port_toast_has_sound(void);
-        extern void port_toast_sound_set(short *pcm, unsigned frames, unsigned rate);
-        unsigned fr = 0;
-        short *pcm;
-        sound_made = 1;
-        if (!port_toast_has_sound() && (pcm = ach_sound_render(&fr))) port_toast_sound_set(pcm, fr, AS_RATE);
-    }
+    port_ach_sound_make();
     const char *title = port_toast_title(tl);
     if (!port_lg_has_all(title)) title = port_toast_title("english");   /* (letters the pop-up's font lacks) */
     if (art) port_toast_push(title, ACH_NAMES[i][col], art, 128, 128);
