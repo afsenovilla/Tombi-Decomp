@@ -33,7 +33,7 @@ void port_sound_effect(const short *pcm, unsigned frames, unsigned rate);
 
 /* ---- the queue */
 typedef struct {
-    char title[96], name[192];
+    char title[320], name[192];   /* (title: the line under the name, the description) */
     unsigned char *icon;                     /* RGBA, iw x ih (0: none) */
     int iw, ih;
 } Toast;
@@ -171,7 +171,7 @@ int port_toast_test(const char *spec) {
     return 1;
 }
 static void test_push(void) {
-    char title[96] = "", name[192] = "", icon_path[256] = "";
+    char title[320] = "", name[192] = "", icon_path[256] = "";
     unsigned char icon[64 * 64 * 4];
     int have_icon = 0;
     const char *a = test_spec, *b = strchr(a, '|'), *e;
@@ -328,6 +328,36 @@ static void text(const char *t, float em, float x, float top, int r, int g, int 
     free(cov);
 }
 
+/* the words of t on lines no wider than maxw at size sz (design units), at most max lines (the last takes the rest);
+   the number of lines */
+static int wrap_lines(const char *t, int sz, float maxw, char (*ln)[256], int max) {
+    int n = 0;
+    ln[0][0] = 0;
+    while (*t == ' ') t++;
+    while (*t && n < max) {
+        const char *e = strchr(t, ' ');
+        int wl = e ? (int)(e - t) : (int)strlen(t);
+        char tryl[256];
+        if (!ln[n][0]) snprintf(tryl, sizeof tryl, "%.*s", wl, t);
+        else snprintf(tryl, sizeof tryl, "%s %.*s", ln[n], wl, t);
+        if (ln[n][0] && port_lg_width(tryl, sz * S) > maxw && n + 1 < max) {
+            ln[++n][0] = 0;
+            continue;
+        }
+        memcpy(ln[n], tryl, sizeof tryl);
+        t += wl;
+        while (*t == ' ') t++;
+    }
+    return ln[0][0] ? n + 1 : 0;
+}
+static float widest(char (*ln)[256], int n, int sz) {
+    float w = 0;
+    for (int k = 0; k < n; k++) {
+        float x = port_lg_width(ln[k], sz * S);
+        if (x > w) w = x;
+    }
+    return w;
+}
 static unsigned char *img;
 static int img_w, img_h;
 
@@ -392,34 +422,37 @@ static int draw(const Toast *t, int pic_h) {
                 if (wsum > 0 && acc[3] > 0) over(i, acc[0] / acc[3], acc[1] / acc[3], acc[2] / acc[3], acc[3] / wsum);
             }
     }
-    /* the texts: the title (34 units, white) at (150, 20); the name (yellow) below, 56 units, smaller if long, on two
-       lines at 32 units or less if it does not fit at 42 */
+    /* the texts (the user, 2026-12-17: no "Achievement unlocked!", the description instead): the name (yellow) at the
+       top, 46 units, smaller if long, on two lines if it does not fit at 30; under it the description (white), up to
+       26 units, wrapped onto as many lines as the box holds at the largest size that fits */
     {
-        char T[256], N[512];
-        upper(T, sizeof T, t->title);
+        char N[512], D[512], ln[8][256];
         upper(N, sizeof N, t->name);
-        text(T, 34, 150, 20, 255, 255, 255);
+        upper(D, sizeof D, t->title);
         float maxw = (BOX_W - 150 - 30) * S;
-        int sz = 56;
-        while (sz > 42 && port_lg_width(N, sz * S) > maxw) sz -= 2;
-        if (port_lg_width(N, sz * S) <= maxw || !strchr(N, ' ')) {
-            while (sz > 22 && port_lg_width(N, sz * S) > maxw) sz -= 2;   /* (one long word) */
-            text(N, (float)sz, 150, 64 + (56 - sz) / 2.0f, 255, 240, 120);
-        } else {
-            /* two lines, split at the space that makes the longer line shortest */
-            char a[512], best_a[512] = "", *b = 0;
-            float best = 1e9f;
-            for (char *p = strchr(N, ' '); p; p = strchr(p + 1, ' ')) {
-                snprintf(a, sizeof a, "%.*s", (int)(p - N), N);
-                float wa = port_lg_width(a, 32 * S), wb = port_lg_width(p + 1, 32 * S), mx = wa > wb ? wa : wb;
-                if (mx < best) best = mx, b = p + 1, memcpy(best_a, a, sizeof a);
+        int nsz = 46, nl, top = 16;
+        while (nsz > 30 && port_lg_width(N, nsz * S) > maxw) nsz -= 2;
+        nl = wrap_lines(N, nsz, maxw, ln, 2);
+        if (nl > 1) {   /* (two lines: as large as both fit) */
+            while (nsz > 22 && (nl = wrap_lines(N, nsz, maxw, ln, 2)) > 0 && widest(ln, nl, nsz) > maxw) nsz -= 2;
+            nl = wrap_lines(N, nsz, maxw, ln, 2);
+        } else
+            while (nsz > 22 && port_lg_width(N, nsz * S) > maxw) nsz -= 2;   /* (one long word) */
+        int dsz = 26, dl = 0;
+        float room = BOX_H - 14;
+        if (*D) {
+            for (; dsz >= 16; dsz -= 2) {
+                dl = wrap_lines(D, dsz, maxw, ln + 2, 6);
+                if (dl > 0 && top + nl * (nsz + 2) + 6 + dl * (dsz + 4) <= room && widest(ln + 2, dl, dsz) <= maxw) break;
             }
-            sz = 32;
-            while (sz > 22 && best * sz / 32 > maxw) sz -= 2;
-            text(best_a, (float)sz, 150, 60, 255, 240, 120);
-            text(b, (float)sz, 150, 60 + sz + 2, 255, 240, 120);
+            if (dsz < 16) dsz = 16, dl = wrap_lines(D, dsz, maxw, ln + 2, 6);
         }
-        if (!port_lg_has_all(N) || !port_lg_has_all(T))
+        float h = nl * (nsz + 2) + (dl ? 6 + dl * (dsz + 4) - 4 : 0), y = (BOX_H - h) / 2;
+        if (y < 14) y = 14;
+        for (int k = 0; k < nl; k++) text(ln[k], (float)nsz, 150, y + k * (nsz + 2), 255, 240, 120);
+        y += nl * (nsz + 2) + 6;
+        for (int k = 0; k < dl; k++) text(ln[2 + k], (float)dsz, 150, y + k * (dsz + 4), 255, 255, 255);
+        if (!port_lg_has_all(N) || !port_lg_has_all(D))
             port_printf("[port] achievement pop-up: the font lacks letters of \"%s\"\n", t->name);
     }
     /* straight alpha, 8 bits */

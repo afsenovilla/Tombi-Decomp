@@ -38,12 +38,12 @@ static const unsigned char menu_events[130] = {
     82,  170, 178, 104, 121, 133, 134, 36,  103, 150, 24,  62,  87,  88,  23,  113, 40,  114, 19,  182, 120, 33,
     116, 132, 161, 47,  90,  127, 119, 146, 63,  129, 177, 169, 151, 190, 191, 81,  135, 180, 167, 164};
 
-enum { K_EVENT, K_ITEMS, K_BEADS, K_EXP, K_VITALITY, K_ALL_EVENTS, K_ALL, K_GAME_BIT };
+enum { K_EVENT, K_ITEMS, K_BEADS, K_EXP, K_VITALITY, K_ALL_EVENTS, K_ALL, K_GAME_BIT, K_ROOM };
 typedef struct {
     const char *id;       /* the name in achievements.txt: never change one */
     unsigned char kind;
     unsigned char a, b, c; /* K_EVENT: the event; K_ITEMS: up to three items, 0 ends; K_EXP: the colour 0..2;
-                              K_GAME_BIT: the u32 at GAME + a, bit mask b */
+                              K_GAME_BIT: the u32 at GAME + a, bit mask b; K_ROOM: area a, section b */
 } Ach;
 static const Ach list[] = {
     {"fog", K_EVENT, 2},            /* Blow Away The Thick Fog */
@@ -78,11 +78,17 @@ static const Ach list[] = {
     {"pig_forest", K_EVENT, 80},
     {"pig_jungle", K_EVENT, 85},
     {"pig_real", K_EVENT, 160},
-    {"all", K_ALL},                 /* every other one; kept last */
+    {"all", K_ALL},                 /* every one above (Steam's 31) */
+    /* the port's own, after the platinum (Steam has none of them: their pop-up is the port's under Steam too) */
+    {"tomba_club", K_ROOM, 0x12, 1}, /* Tomba Club (secret in spirit): reaching the Y Crossing, where the road to the
+                                        cut Village of Civilization begins (the user, 2026-12-17) */
 };
 #define N ((int)(sizeof list / sizeof list[0]))
+#define ALL_I 31   /* list[ALL_I] is the platinum: the ones before it are Steam's */
 #include "ach_names.inc"   /* ACH_NAMES[N][6]: en fr de it es pt, in the order of list[] */
 typedef char ach_names_rows_match[(int)(sizeof ACH_NAMES / sizeof ACH_NAMES[0]) == N ? 1 : -1];
+#include "ach_desc.inc"   /* ACH_DESC[N][6]: en fr de it es pt */
+typedef char ach_desc_rows_match[(int)(sizeof ACH_DESC / sizeof ACH_DESC[0]) == N ? 1 : -1];
 #define HOLD 30
 #define SETTLE (HOLD + 50)   /* looks after a game starts or a save is loaded (no Steam): what holds is not new */
 
@@ -151,8 +157,11 @@ static int holds(int i) {
         for (int k = 0; k < 130; k++) if (!DONE(menu_events[k])) return 0;
         return 1;
     case K_ALL:
-        for (int k = 0; k < N - 1; k++) if (!got[k]) return 0;
+        for (int k = 0; k < ALL_I; k++) if (!got[k]) return 0;
         return 1;
+    case K_ROOM:   /* (in the room, its fade-in over: the area and section change while the old room fades out
+                      and NOW LOADING shows, GAME.fade 1 / 2) */
+        return G8(PV_GAME_AREA) == a->a && G8(PV_GAME_SECTION) == a->b && !G8(PV_GAME_FADE) && G8(PV_GVARS_LANDED);
     }
     return 0;
 }
@@ -296,10 +305,12 @@ static void own_popup(int i) {
     unsigned char *icon = art ? 0 : icon_rgba(i);
 #endif
     port_ach_sound_make();
-    const char *title = port_toast_title(tl);
-    if (!port_lg_has_all(title)) title = port_toast_title("english");   /* (letters the pop-up's font lacks) */
-    if (art) port_toast_push(title, ACH_NAMES[i][col], art, 128, 128);
-    else port_toast_push(title, ACH_NAMES[i][col], icon, icon ? icon_side : 0, icon ? icon_side : 0);
+    /* under the name its description (the user, 2026-12-17: instead of "Achievement unlocked!") */
+    const char *desc = ACH_DESC[i][col];
+    (void)tl;
+    if (!port_lg_has_all(desc)) desc = ACH_DESC[i][0];   /* (letters the pop-up's font lacks) */
+    if (art) port_toast_push(desc, ACH_NAMES[i][col], art, 128, 128);
+    else port_toast_push(desc, ACH_NAMES[i][col], icon, icon ? icon_side : 0, icon ? icon_side : 0);
 }
 
 /* once per vblank (shims/gpu.c) */
@@ -344,7 +355,7 @@ void port_ach_vblank(void) {
         if (nfresh < N) fresh[nfresh++] = i;
         changed = 1;
         port_printf("[achievements] unlocked: %s\n", list[i].id);
-        if (!steam) own_popup(i);
+        if (!steam || i >= ALL_I) own_popup(i);   /* (Steam shows its own; the port's are the port's) */
     }
     if (settle) settle--;
     if (changed && steam) save();
@@ -366,8 +377,6 @@ int port_ach_pop_fresh(void) {
 }
 
 /* ---- for the achievements screen (runtime/ach_menu.c) */
-#include "ach_desc.inc"   /* ACH_DESC[N][6]: en fr de it es pt */
-typedef char ach_desc_rows_match[(int)(sizeof ACH_DESC / sizeof ACH_DESC[0]) == N ? 1 : -1];
 const char *port_ach_desc(int i) {
     const char *tl;
     return i >= 0 && i < N ? ACH_DESC[i][name_col(&tl)] : "";
@@ -412,10 +421,10 @@ void port_ach_progress(int i, int *cur, int *max, int *ev, int *st) {
         *cur = n, *max = 130;
         break;
     case K_ALL:
-        for (int k = 0; k < N - 1; k++) n += got[k];
-        *cur = n, *max = N - 1;
+        for (int k = 0; k < ALL_I; k++) n += got[k];
+        *cur = n, *max = ALL_I;
         break;
-    case K_GAME_BIT: break;
+    case K_GAME_BIT: case K_ROOM: break;
     }
     if (*cur > *max) *cur = *max;
     if (*ev >= 0) *st = DONE(*ev) ? 2 : EV(*ev) ? 1 : 0;

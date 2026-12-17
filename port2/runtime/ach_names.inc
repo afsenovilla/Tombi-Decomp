@@ -36,4 +36,5 @@ static const char *const ACH_NAMES[][6] = {   /* en fr de it es pt */
     /* pig_jungle */ { "Capture the Jungle Pig", "Capture le Jungle Pig", "Dschungelschwein Gefangen", "Cattura il Maiale della Giungla", "Captura al Cerdiablo de la Jungla", "Captura o Porco da Selva" },
     /* pig_real */ { "Capture the Real Evil Pig", "Capture le Real Evil Pig", "Das richtig fiese Schwein Gefangen", "Cattura il Vero Maiale Cattivo", "Captura al Cerdiablo Real", "Captura o Verdadeiro Porco Malvado" },
     /* all */ { "Me! Tomba!", "Me! Tomba!", "Me! Tomba!", "Me! Tomba!", "Me! Tomba!", "Me! Tomba!" },
+    /* tomba_club (the port's own) */ { "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club" },
 };

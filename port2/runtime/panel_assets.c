@@ -832,6 +832,32 @@ static void load_fonts(void) {
             glyphs[0]['-'].img = img;
         }
     }
+    /* a font with no 8 px question mark (the English disc's): drawn in the ink of its 'o', as wide, 7 rows like its
+       capitals (halving the 16 px one came out too small) */
+    if (!glyphs[0]['?'].img && glyphs[0]['o'].img && glyphs[0]['C'].img) {
+        static const char *const Q[7] = { ".###.", "##.##", "...##", "..##.", "..##.", ".....", "..##." };
+        const Glyph *o = &glyphs[0]['o'], *cap = &glyphs[0]['C'];
+        int cnt[16] = { 0 }, ink = 0, top = -1, w = o->w;
+        for (int p = 0; p < o->w * o->h; p++) cnt[(o->img[p >> 1] >> ((p & 1) * 4)) & 15]++;
+        for (int c = 1; c < 16; c++) if (cnt[c] > cnt[ink] || !ink) ink = cnt[c] ? c : ink;
+        for (int y = 0; y < cap->h && top < 0; y++)   /* (the capitals' first row) */
+            for (int x = 0; x < cap->w; x++) if ((cap->img[(y * cap->w + x) >> 1] >> (((y * cap->w + x) & 1) * 4)) & 15) {
+                top = y;
+                break;
+            }
+        u8 *img = ink && top >= 0 && w >= 5 ? calloc((size_t)(w * cap->h + 1) / 2, 1) : NULL;
+        if (img) {
+            for (int y = 0; y < 7 && top + y < cap->h; y++)
+                for (int x = 0; x < 5; x++)
+                    if (Q[y][x] == '#') {
+                        int p = (top + y) * w + x;
+                        img[p >> 1] |= (u8)(ink << ((p & 1) * 4));
+                    }
+            glyphs[0]['?'].w = (u8)w;
+            glyphs[0]['?'].h = cap->h;
+            glyphs[0]['?'].img = img;
+        }
+    }
     int n8 = 0,
         n16 = 0,
         n24 = 0;

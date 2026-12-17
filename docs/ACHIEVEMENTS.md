@@ -91,7 +91,10 @@ and are written; a second run reads the file and adds only what is new; a real n
 dialogue) unlocks nothing and writes no file. Not run: the USA build, a device. The debug area select itself sets
 event 2, so it unlocks `fog` (a cheat path, like the pokes).
 
-## The pop-up without Steam; Android (2026-12-16)
+## The pop-up without Steam
+
+Since 2026-12-17 (the user) it shows no "Achievement unlocked!": the name on top and the achievement's description
+under it (`ach_toast.c` wraps it onto as many lines as the box holds; under Steam the description is Steam's "desc").; Android (2026-12-16)
 
 The user wants the achievements on Android. The Android launcher has a switch "Achievements" on the Play page (PAL and
 USA, on by default; it passes `--achievements`, and `--ach-lang pl|hy` for a testing language). Where Steam is not
@@ -102,8 +105,9 @@ USA, on by default; it passes `--achievements`, and `--ach-lang pl|hy` for a tes
   the Steam community page of app 2851150 on 2026-12-16. Steam has them in English, French, German, Italian, Spanish
   and Portuguese; Dutch, Swedish, Danish and the testing languages get the English names, as on Steam. Four spelling
   slips of that page are fixed (fr "lambeaus", "Danceur", "neufs"; pt "LÍngua"). "all" has no Steam achievement: "Me!
-  Tomba!", the platinum trophy's name. The title "Achievement unlocked!" is in the game's language (Polish too; a
-  title the Luckiest Guy font cannot draw falls back to English, e.g. Armenian);
+  Tomba!", the platinum trophy's name. Under it the description (`runtime/ach_desc.inc`) in the game's
+  language (one the Luckiest Guy font cannot draw falls back to English); no "Achievement unlocked!" title since
+  2026-12-17;
 - the icon: the pause menu's event icon from the player's disc (`panel_assets.c`), cropped to its texels and centred
   on a dark brown square. Achievements that are no event take the event icon of the same thing: Animal Dash 78
   (Charles), Gold Medal 135, Math Beads 126, red / green / blue exp 58 / 129 / 90 (the Hidden Power events), vitality
@@ -187,7 +191,9 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   of `O0PTSUB0.BIN`; USA `A00012/A00013` + `OPTSUB00.BIN`: TOMBI! or TOMBA!, the TM removed, reduced and tilted
   10 degrees) and hearts is drawn by code (the user, 2026-12-17: the logo, not a font); the platinum has it in silver
   with a gold ring and Tomba flexing (WPP frame 188).
-- Tomba Club (#33, port only, art drawn, achievement not wired yet): black and gold, rays, gold frame, and Tomba
+- Tomba Club (#33, port only, list index 32 after the platinum; unlocked on reaching the Y Crossing, area 0x12 section 1,
+  `K_ROOM`, once GAME.fade is 0 and Tomba has landed so it does not pop over NOW LOADING; description "Where's Village of
+  Civilisation?", the user's words; its pop-up is the port's under Steam too): black and gold, rays, gold frame, and Tomba
   dabbing: the fan picture the user sent (2026-12-17, "replicate this"), read back at its own pixel size into the
   `DAB` table of `runtime/ach_icons.c` as indices into Tomba's palette (colours from the disc's AREA00/CLUT01, pants
   from its row 1). Two tries that rebuilt the pose by turning pieces of frame 143 (RotSprite) were rejected: the

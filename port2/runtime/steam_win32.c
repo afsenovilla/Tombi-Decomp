@@ -133,7 +133,10 @@ static void toast(void *stats, void *utils, FnGetCallback get_cb, FnFreeLastCall
     }
     say("[steam] pop-up: %s (icon %d, %ux%u)\n", nm, icon, rgba ? w : 0, rgba ? h : 0);
     if (rgba && port_id(api)) port_ach_art_steam(port_id(api), rgba, w, h);   /* (now the earned one) */
-    port_toast_push(title, nm, rgba, rgba ? (int)w : 0, rgba ? (int)h : 0);
+    /* under the name Steam's description (the user, 2026-12-17: instead of "Achievement unlocked!") */
+    const char *desc = ((FnAchAttr)SLOT(stats, STATS_ACH_ATTR))(stats, api, "desc");
+    (void)title;
+    port_toast_push(desc ? desc : "", nm, rgba, rgba ? (int)w : 0, rgba ? (int)h : 0);
     free(rgba);
 }
 
