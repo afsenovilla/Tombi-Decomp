@@ -87,6 +87,29 @@ static void load_sound(const wchar_t *steam_dir) {
     fclose(f);
 }
 
+/* runtime/ach_icons.c: Steam's own picture of an achievement, for the achievements screen and the pop-up */
+void port_ach_art_steam(const char *id, const unsigned char *rgba, unsigned w, unsigned h);
+static const char *port_id(const char *api) {
+    for (int i = 0; i < NMAP; i++)
+        if (!strcmp(MAP[i][1], api)) return MAP[i][0];
+    return NULL;
+}
+/* the icon of an achievement as Steam has it now (the earned one or the locked one), RGBA; NULL when Steam has not
+   got it yet (it fetches it and tells with UserAchievementIconFetched: ask again later) */
+static unsigned char *steam_icon(void *stats, void *utils, const char *api, unsigned *w, unsigned *h) {
+    unsigned char *rgba;
+    int icon = ((FnAchIcon)SLOT(stats, STATS_ACH_ICON))(stats, api);
+    *w = *h = 0;
+    if (!icon || !utils || !((FnImageSize)SLOT(utils, UTILS_IMAGE_SIZE))(utils, icon, w, h) || !*w || !*h ||
+        *w > 1024 || *h > 1024 || !(rgba = malloc((size_t)*w * *h * 4)))
+        return NULL;
+    if (!((FnImageRGBA)SLOT(utils, UTILS_IMAGE_RGBA))(utils, icon, rgba, (int)(*w * *h * 4))) {
+        free(rgba);
+        return NULL;
+    }
+    return rgba;
+}
+
 /* the pop-up for an achievement just set: its name in Steam's language for the game and its icon, from Steam (the icon
    may come a moment later: UserAchievementIconFetched) */
 static void toast(void *stats, void *utils, FnGetCallback get_cb, FnFreeLastCallback free_cb, int pipe, const char *api,
@@ -109,6 +132,7 @@ static void toast(void *stats, void *utils, FnGetCallback get_cb, FnFreeLastCall
         rgba = NULL;
     }
     say("[steam] pop-up: %s (icon %d, %ux%u)\n", nm, icon, rgba ? w : 0, rgba ? h : 0);
+    if (rgba && port_id(api)) port_ach_art_steam(port_id(api), rgba, w, h);   /* (now the earned one) */
     port_toast_push(title, nm, rgba, rgba ? (int)w : 0, rgba ? (int)h : 0);
     free(rgba);
 }
@@ -179,9 +203,27 @@ static DWORD WINAPI steam_thread(LPVOID unused) {
             Sleep(50);
         }
     }
+    int have_icon[NMAP], icon_tries = 0;
+    memset(have_icon, 0, sizeof have_icon);
     for (;;) {
         int call;
         while (get_cb(pipe, msg, &call)) free_cb(pipe);   /* nothing to read: they only have to be taken */
+        /* every 250 ms for the first minute: Steam's pictures of every achievement, for the achievements screen */
+        if (steam_utils && icon_tries < 240 && GetTickCount() - last_try >= 250) {
+            int missing = 0;
+            icon_tries++;
+            for (int i = 0; i < NMAP; i++) {
+                unsigned w, h;
+                unsigned char *rgba;
+                if (have_icon[i]) continue;
+                if ((rgba = steam_icon(stats, steam_utils, MAP[i][1], &w, &h))) {
+                    port_ach_art_steam(MAP[i][0], rgba, w, h);
+                    free(rgba);
+                    have_icon[i] = 1;
+                } else missing++;
+            }
+            if (!missing) icon_tries = 240;
+        }
         /* every 250 ms: the list the port writes (all its unlocks, the earlier ones too) */
         if (GetTickCount() - last_try >= 250) {
             char line[256], id[64];

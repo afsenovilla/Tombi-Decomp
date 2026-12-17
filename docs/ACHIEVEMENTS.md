@@ -163,6 +163,40 @@ Spanish (4:3, software), 16:9 and 32:9 (OpenGL), and `build/wasm/tombi2w` (softw
 the entry, the screen, scrolling to the last row, closing back to the menu; the USA disc on
 `build/port2-scus94236/tombi2` and `build/wasm-usa/tombi2w` ("Medals", the screen in English). Not run: a device.
 
+## The icons (2026-12-17)
+
+The user's request: every achievement has its own picture, recreating Steam's icon (Limited Run's, 256 x 256) as
+closely as possible instead of the event icons; the platinum "Me! Tomba!" (ours, not on Steam) gets its own.
+`runtime/ach_icons.c` builds a 128 x 128 picture per achievement at run time, from the disc (nothing of Steam's or of
+the game's is shipped): `port_ach_art(i)`, used by the achievements screen (28 px in the list, 52 px in the window,
+in grey while locked, `port_ach_art_draw`) and by the pop-up (in colour).
+
+Measured on Steam's icons: the game's sprite scaled with nearest neighbour (pigs about 3.3x, the event / item / exp
+pictures about 7.6x), a black shadow about 10 px to the right (256-px units), no outline; the laugh is mirrored. Each
+entry of the `ICON` table has the scale, the place and the shadow fitted on Steam's icon.
+
+- Sprites of `SPR` files (the pigs, the pants, Tomba): `runtime/ach_icon_parts.inc`, made by
+  `tools/ach_icon_table.py` (after `tools/extract_sprites.py ... --only sprites,animations`): for every part of the
+  frame only the file, offset and stride of its texels and of its CLUT, as the game loads them into VRAM (the tool
+  rebuilds the VRAM context with `tools/vram.py`); `--check` redraws the frames and compares them with the
+  extractor's (pixel-exact). The USA disc's names (A00003.GAM, A005.000) are mapped in `disc_name`.
+- Tomba's faces (laugh, pout) and the platinum: frames of `AREA00/A004.000` (Tomba's big animation set), decoded from
+  their RLE; the pants' colours come from the second CLUT row, as the game does.
+- Event and item icons, the exp level pictures and the HUD's vitality fruit at 16: drawn with the panel's pieces.
+- The pink background with "TOMBA!" in Luckiest Guy (tilted, rows shifted) and hearts is drawn by code; the platinum
+  has it in silver with a gold ring and Tomba flexing (WPP frame 188).
+- Under Steam, `runtime/steam_win32.c` asks Steam for each achievement's icon (GetAchievementIcon + ISteamUtils) and
+  `port_ach_art_steam` uses it instead of ours (not run on Steam yet).
+- Differences left: Steam's vitality ring has more teeth than the HUD fruit; Steam's Math Bead is redrawn rounder.
+- Still to do: the 11 scene icons (fog, wise man, dwarf language, frog, seven dwarfs, civilized world, ready set go,
+  phoenix, gold medal, golden items, green thumb) are Steam screenshots of the game; until they are made from the game
+  the event / item icon stands in.
+
+`--ach-icons-dump DIR` writes every sprite (`spr_NN.rgba`) and picture (`art_NN.rgba`: u16 w, u16 h, RGBA) and exits.
+Checked (2026-12-17): the dumps of `build/port2/tombi2`, `build/wasm/tombi2w` (PAL) and `build/port2-scus94236/tombi2`,
+`build/wasm-usa/tombi2w` (USA) are byte for byte the same; the screen and the pop-up headless on the PC (software,
+Spanish). Not run: a device, Steam.
+
 ## Decided with the user (2026-12-05)
 
 - (Replaced on 2026-12-17 by the Select menu's 5th entry, the user's request: see "The achievements screen".) In the
@@ -178,4 +212,4 @@ the entry, the screen, scrolling to the last row, closing back to the menu; the 
 - Confirm the B / C rows by playing or with a finished save (a memory card of a completed game would settle the
   state rows at once; the "moment" is only checked by playing).
 - (Settled: no file without Steam, the port's own pop-up, the list in the Select menu's 5th entry.)
-- Icons: nothing from the Special Edition; built at run time from the disc's event and item icons.
+- Icons: see "The icons" (the 11 scene icons are still the event / item icons).

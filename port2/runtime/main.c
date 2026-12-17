@@ -2070,6 +2070,10 @@ int main(int argc, char **argv) {
             extern int port_toast_off;
             port_toast_off = 1;
         }
+        else if (!strcmp(a, "--ach-icons-dump") && v) {   /* runtime/ach_icons.c: the achievements' pictures (tests) */
+            extern int port_ach_icons_dump_set(const char *);
+            port_ach_icons_dump_set(argv[++i]);
+        }
         else if (!strcmp(a, "--toast-test") && v) {   /* runtime/ach_toast.c: an achievement pop-up (tests) */
             extern int port_toast_test(const char *);
             if (!port_toast_test(argv[++i])) return usage(argv[0]);

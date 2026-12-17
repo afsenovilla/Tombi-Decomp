@@ -290,6 +290,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   every achievement (icon, official name, state or count), the selected one's official description, its event and a
   progress bar (`runtime/ach_menu.c`; docs/ACHIEVEMENTS.md "The achievements screen"). Checked headless with window
   dumps on i386 (nine languages, 4:3 / 16:9 / 32:9, soft and GL) and wasm2c (soft and GL); not on a device.
+- **Achievement icons (the user's request, 2026-12-17).** Each achievement has its own picture recreating Steam's
+  icon, built at run time from the disc (sprites by file / offset table, `runtime/ach_icons.c`,
+  `tools/ach_icon_table.py`), on the pink "TOMBA!" background drawn by code; the platinum in silver. Under Steam,
+  Steam's own icons. Open: the 11 scene icons (still the event icons). docs/ACHIEVEMENTS.md "The icons".
 - **16 px comma (2026-12-17, the user's rule: fix what looks wrong).** The disc's comma read as a full stop; redrawn
   with a tail in the message boxes, the panel and the achievements screen (docs/PORT.md "The 16 px comma").
 - **Achievements on Android (the user's request, 2026-12-16).** Android launcher switch "Achievements" (Play page,

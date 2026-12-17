@@ -278,8 +278,11 @@ static void own_popup(int i) {
     extern int port_lg_has_all(const char *text);
 #ifdef __3DS__
     unsigned char *icon = 0;   /* (the 3DS draws the panel in a worker thread: the icon canvas is not ours there) */
+    const unsigned char *art = 0;
 #else
-    unsigned char *icon = icon_rgba(i);
+    extern const unsigned char *port_ach_art(int i);
+    const unsigned char *art = port_ach_art(i);   /* (runtime/ach_icons.c: the picture like Steam's) */
+    unsigned char *icon = art ? 0 : icon_rgba(i);
 #endif
     static int sound_made;
     if (!sound_made) {   /* the sound, made once from the disc unless --toast-sound gave one */
@@ -292,7 +295,8 @@ static void own_popup(int i) {
     }
     const char *title = port_toast_title(tl);
     if (!port_lg_has_all(title)) title = port_toast_title("english");   /* (letters the pop-up's font lacks) */
-    port_toast_push(title, ACH_NAMES[i][col], icon, icon ? icon_side : 0, icon ? icon_side : 0);
+    if (art) port_toast_push(title, ACH_NAMES[i][col], art, 128, 128);
+    else port_toast_push(title, ACH_NAMES[i][col], icon, icon ? icon_side : 0, icon ? icon_side : 0);
 }
 
 /* once per vblank (shims/gpu.c) */
@@ -300,6 +304,8 @@ void port_ach_vblank(void) {
     static int env_seen, steam, settle = SETTLE;
     static unsigned last_time;
     int changed = 0;
+    extern void port_ach_icons_tick(void);
+    port_ach_icons_tick();   /* (--ach-icons-dump) */
     if (!env_seen) {   /* a game started by the Steam bridge has them on */
         const char *m = getenv("TOMBI_STEAM_ACH");
         env_seen = 1;
@@ -360,6 +366,12 @@ const char *port_ach_desc(int i) {
     return i >= 0 && i < N ? ACH_DESC[i][name_col(&tl)] : "";
 }
 /* the icon the pop-up shows: an event's (item 0) or an item's (item 1); -1: none */
+/* the index in list[] of an achievement's id (achievements.txt's name), -1 if none */
+int port_ach_index(const char *id) {
+    for (int i = 0; i < N; i++)
+        if (!strcmp(list[i].id, id)) return i;
+    return -1;
+}
 int port_ach_icon(int i, int *item) {
     *item = 0;
     return i >= 0 && i < N ? icon_of(i, item) : -1;

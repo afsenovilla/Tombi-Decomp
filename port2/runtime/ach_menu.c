@@ -219,6 +219,9 @@ static void bar(int x, int y, int w, int h, int cur, int max) {
 }
 /* the icon of achievement i at (x, y) in a box of side bs (centred); dim when locked */
 static void icon(int i, int cx, int cy, int flags, int sc) {
+    extern int port_ach_art_draw(int i, int x, int y, int side, int grey);
+    int side = sc == 2 ? 52 : 28;
+    if (port_ach_art_draw(i, cx - side / 2, cy - side / 2, side, (flags & PA_SHADE) != 0)) return;
     int item, n = port_ach_icon(i, &item);
     int fl = flags | (sc == 2 ? PA_X2 : sc == 3 ? PA_X3 : 0);
     if (n < 0) return;
