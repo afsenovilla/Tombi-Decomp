@@ -1236,6 +1236,12 @@ static int gp0(const u32 *p, int n) {
         if (ws_on && !tex && !semi && port_zoom_top && w == 320 && h == 16 && !(p[0] & 0xF8F8F8)
             && ws_ov_frame == port_frame && (ws_ov_bars || (a.y >= ws_ov_y && a.y + h <= ws_ov_y + ws_ov_h)))
             return need;
+        /* the top bar (frame rows 0-15) in every room the rows over the frame are shown: the game's letterbox of a
+           224-line room, but those rows are the room's own, shown with the 64 over them (the user, 2026-12-17: a
+           black stripe between the rows above and the picture, in the beach and in the 100 Year Old Man's hut) */
+        if (ws_on && !tex && !semi && port_zoom_top && w == 320 && h == 16 && !(p[0] & 0xF8F8F8)
+            && a.y == ws_ay - WSS)
+            return need;
         if (ws_on && !tex && !semi && port_zoom_top && w == 320 && h == 16 && !(p[0] & 0xF8F8F8)) { /* (research: PORT_ZOOM_NOBARS, a picture room's hidden rows) */
             static int nb = -1;
             if (nb < 0) nb = getenv("PORT_ZOOM_NOBARS") != 0;
