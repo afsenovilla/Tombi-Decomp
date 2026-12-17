@@ -166,6 +166,10 @@ void port_pad_vblank(void) {
         extern void port_debug_pad(u16 *);
         if (port_debug_menu) port_debug_pad(&port_pad_buttons[0]);
     }
+    {   /* the achievements screen (runtime/ach_menu.c) takes the pad while it is open */
+        extern void port_am_pad(unsigned short *);
+        port_am_pad(&port_pad_buttons[0]);
+    }
     if (!started) return;
     for (int i = 0; i < 2; i++) {
         if (!rx_buf[i]) continue;

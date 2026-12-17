@@ -649,6 +649,22 @@ static void load_fonts(void) {
             snprintf(name, sizeof name, "AREA%02d/MFNT%02d0%c.WFM", a, a, l);
             load_wfm(name);
         }
+        /* letters the language's own text never uses (the Danish fonts have no x, the Swedish and Danish 8 px no W or
+           w) but the English names shown for it do (the achievements screen: Steam has those languages in English):
+           from the English fonts, which only fill the glyphs still missing */
+        for (int a = 0; a < 20 && l != 'B'; a++) {
+            int miss = 0;
+            for (const char *s = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"; *s; s++)
+                miss += !glyphs[0][(u8)*s].img || !glyphs[1][(u8)*s].img;
+            if (!miss) break;
+            if (a == 0) {
+                load_wfm("AREA00/MFNT000B.WFM");
+                load_wfm("AREA00/MFNT001B.WFM");
+            } else {
+                snprintf(name, sizeof name, "AREA%02d/MFNT%02d0B.WFM", a, a);
+                load_wfm(name);
+            }
+        }
     }
 #endif
     /* the fonts that lack the Spanish opening marks: draw them as the ? / ! glyph turned 180 degrees */

@@ -99,6 +99,14 @@ const unsigned char *port_toast_overlay(int pic_w, int pic_h, int *w, int *h, in
     *dw = (int)wget32(scratch + 20); *dh = (int)wget32(scratch + 24);
     return px ? (const unsigned char *)wptr(px) : 0;
 }
+const unsigned char *port_am_overlay(int pic_w, int pic_h, int *w, int *h, int *changed, int *x, int *y, int *dw,
+                                     int *dh) {
+    u32 px = w2c_tombi_port_wasm_am_overlay(&inst, (u32)pic_w, (u32)pic_h, scratch);
+    *w = (int)wget32(scratch); *h = (int)wget32(scratch + 4); *changed = (int)wget32(scratch + 8);
+    *x = (int)wget32(scratch + 12); *y = (int)wget32(scratch + 16);
+    *dw = (int)wget32(scratch + 20); *dh = (int)wget32(scratch + 24);
+    return px ? (const unsigned char *)wptr(px) : 0;
+}
 
 /* ------------------------------------------------------------------------------- sdl.c's entry points (imports) */
 void port_audio_lock(void); void port_audio_unlock(void); int port_display_size(int *w, int *h);

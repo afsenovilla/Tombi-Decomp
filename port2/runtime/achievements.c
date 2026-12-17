@@ -351,3 +351,54 @@ int port_ach_pop_fresh(void) {
     memmove(fresh, fresh + 1, (size_t)--nfresh * sizeof fresh[0]);
     return i;
 }
+
+/* ---- for the achievements screen (runtime/ach_menu.c) */
+#include "ach_desc.inc"   /* ACH_DESC[N][6]: en fr de it es pt */
+typedef char ach_desc_rows_match[(int)(sizeof ACH_DESC / sizeof ACH_DESC[0]) == N ? 1 : -1];
+const char *port_ach_desc(int i) {
+    const char *tl;
+    return i >= 0 && i < N ? ACH_DESC[i][name_col(&tl)] : "";
+}
+/* the icon the pop-up shows: an event's (item 0) or an item's (item 1); -1: none */
+int port_ach_icon(int i, int *item) {
+    *item = 0;
+    return i >= 0 && i < N ? icon_of(i, item) : -1;
+}
+/* how far the game is: *cur of *max (max 0: not a count); *ev: the event that tells of it (-1: none) and *st its state,
+   0 not started, 1 started, 2 completed */
+void port_ach_progress(int i, int *cur, int *max, int *ev, int *st) {
+    const Ach *a = &list[i];
+    int n = 0;
+    *cur = *max = 0;
+    *ev = -1;
+    *st = 0;
+    if (i < 0 || i >= N || port_ach_off || PORT_VERSION_JP) return;
+    switch (a->kind) {
+    case K_EVENT: *ev = a->a; break;
+    case K_ITEMS:
+        if (a->b) {   /* the pants: the three to find and the Normal Pants (32) the game starts with */
+            n = !!QTY(32) + !!QTY(a->a) + !!QTY(a->b) + !!QTY(a->c);
+            *cur = n, *max = 4;
+        } else if (a->a == 89) *ev = 135;   /* the Gold Medal: "I Want a Gold Medal" */
+        break;
+    case K_BEADS:
+        if (DONE(126)) n = 10;
+        else for (int k = 67; k <= 76; k++) n += !!QTY(k);
+        *cur = n, *max = 10, *ev = 126;
+        break;
+    case K_EXP: *cur = G8(PV_GCD_EXPLEV + a->a) + 1, *max = 10; break;
+    case K_VITALITY: *cur = G8(PV_GAME_MAXHEALTH), *max = 16; break;
+    case K_ALL_EVENTS:
+        for (int k = 0; k < 130; k++) n += DONE(menu_events[k]);
+        *cur = n, *max = 130;
+        break;
+    case K_ALL:
+        for (int k = 0; k < N - 1; k++) n += got[k];
+        *cur = n, *max = N - 1;
+        break;
+    case K_GAME_BIT: break;
+    }
+    if (*cur > *max) *cur = *max;
+    if (*ev >= 0) *st = DONE(*ev) ? 2 : EV(*ev) ? 1 : 0;
+}
+int port_ach_is_off(void) { return port_ach_off || PORT_VERSION_JP; }

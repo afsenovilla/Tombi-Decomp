@@ -899,6 +899,13 @@ static void overlays_soft(int ix, int iy, int iw, int ih) {
     if (px) overlay_soft(&fps, px, w, h, changed, ix + h / 4, iy + h / 4);
     px = port_subs_overlay(iw, ih, &w, &h, &changed);
     if (px) overlay_soft(&subs, px, w, h, changed, ix + (iw - w) / 2, iy + ih - h - port_subs_margin(ih));
+    {   /* the achievements screen (runtime/ach_menu.c), over the whole picture */
+        extern const unsigned char *port_am_overlay(int, int, int *, int *, int *, int *, int *, int *, int *);
+        static SoftOverlay am;
+        int x, y, dw, dh;
+        px = port_am_overlay(iw, ih, &w, &h, &changed, &x, &y, &dw, &dh);
+        if (px) overlay_soft_sized(&am, px, w, h, changed, ix + x, iy + y, dw, dh);
+    }
     {   /* the achievement pop-up (runtime/ach_toast.c; the wasm2c builds: port2/wasm/host_sdl.c bridges it) */
         extern const unsigned char *port_toast_overlay(int, int, int *, int *, int *, int *, int *, int *, int *);
         static SoftOverlay toast;

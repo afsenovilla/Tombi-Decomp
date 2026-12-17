@@ -292,11 +292,17 @@ Update this file whenever something lands or a task is decided. Newest first.
   2026-12-09; the other three stay in the code for renders only (no launcher row).
   Then (the user): d-pad and face buttons raised to 56 % of the height, Select / Start under their shoulder pairs on the
   bottom edge, the other buttons of a kind fade while one is held, size option and a drag editor in the launcher.
+- **Achievements screen (the user's request, 2026-12-17).** The Select menu gets a 5th entry under Map ("Logros",
+  "Achievements"... in every language) when the achievements are on; it opens a screen in the sub-screen's look with
+  every achievement (icon, official name, state or count), the selected one's official description, its event and a
+  progress bar (`runtime/ach_menu.c`; docs/ACHIEVEMENTS.md "The achievements screen"). Checked headless with window
+  dumps on i386 (nine languages, 4:3 / 16:9 / 32:9, soft and GL) and wasm2c (soft and GL); not on a device.
 - **Achievements on Android (the user's request, 2026-12-16).** Android launcher switch "Achievements" (Play page,
   on by default, 11 UI languages); without Steam every unlock shows the port's own pop-up with Limited Run's official
   Steam name in the game's language and the event icon from the disc (`runtime/ach_names.inc`, `achievements.c`;
   docs/ACHIEVEMENTS.md "The pop-up without Steam"). The wasm2c build draws it in software too. Checked on PC headless
-  (i386 GL, wasm2c soft + GL, seven languages); not on a device, not USA. Still to do: the list inside the game. Since
+  (i386 GL, wasm2c soft + GL, seven languages); not on a device, not USA. The list inside the game: the Select menu's
+  5th entry (2026-12-17, below). Since
   2026-12-16 (the user's wish) they belong to the save being played without Steam: nothing on disk, a loaded save's
   ones are taken quietly, a new game earns them again (checked headless i386 + wasm2c). Sound (2026-12-16, the user's pick): a "tun-cu-TAN" made at run time from the ending
   theme's bank on the disc (`runtime/ach_sound.inc`), heard in the i386 and wasm2c audio dumps; not on a device.
@@ -306,11 +312,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   only under Steam does it write `achievements.txt` next to the memory cards. Master has them off unless `--achievements`
   (the Android launcher passes it by default since 2026-12-16, when the user asked for them on Android; the old
   branch `dev`, which differed only in that default, is not used any more). Checked headless on the
-  i386 and wasm2c builds (PAL); not on USA, not on a device. Decided: the list goes inside the Events screen (a second
-  leaf under "View" swaps the list; no new tab, the word is drawn on the leaf per language). Next: that leaf and
-  list in D0SPSUB (`subScreenEventListStep` / `subScreenDrawEventList` / `SUBSCREEN_TAB_IDS[2][1]`, a leaf texture
-  composed as `runtime/subscreen_es.c` does), names in every
-  language. Scratch renders of the options were made with temporary text patches (not in the repo).
+  i386 and wasm2c builds (PAL); not on USA, not on a device. The list in the game: the Select menu's 5th entry
+  (2026-12-17, above; it replaced the 2026-12-05 plan of a leaf in the Events screen).
 - **Polish: the dubbed intro movie (the user's request, 2026-12-04).** New `--movie-audio NAME=FILE.wav`
   (`port2/shims/psyq.c`, `port_sound_xa_pcm` in `sound.c`; docs/PORT.md "Testing languages"): a movie plays a WAV
   (16-bit PCM or IMA ADPCM) in place of its XA audio, sector for sector, so the picture and the game's CD volume are

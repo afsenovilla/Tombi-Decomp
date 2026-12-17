@@ -1,7 +1,7 @@
 # Achievements: conditions for the Special Edition's list
 
 The engine is in the port (`port2/runtime/achievements.c`, see "Implemented" below), with an unlock pop-up (see "The pop-up
-without Steam"); the list itself is not shown in the game yet. This is the map from the 32 trophies of Tomba! Special Edition (list read from a community tracker,
+without Steam") and a screen with the list, opened from the Select menu (see "The achievements screen"). This is the map from the 32 trophies of Tomba! Special Edition (list read from a community tracker,
 trophieshunter.com, 2026-12-05; not an official list) to the game state the port can read. Everything here comes from
 reading the decompiled code and the disc's tables (2026-12-05); **no condition has been checked by playing yet**.
 
@@ -121,10 +121,52 @@ English) and `build/wasm/tombi2w` (software: French; OpenGL: Spanish, German, It
 flags unlock eight in a row and each pop-up shows in turn with its name and icon. Not run: a device, the USA disc,
 the 3DS (no icon there: its panel draws in a worker thread).
 
+## The achievements screen (2026-12-17)
+
+The user's request: see which achievements are unlocked and which are missing from the pause menu, in a menu like the
+inventory, with information and progress. With the achievements on (the Android switch, `--achievements`, Steam) the
+Select menu (Item / Event / Status / Map) gets a **5th entry** under Map, in the menu's own 8x16 font: "Achievements",
+"Succès", "Erfolge", "Obiettivi", "Prestaties", "Logros", "Conquistas", "Prestationer", "Bedrifter" (USA: "Medals", the
+one USA strip has no A, c or h); letters a language's strip lacks are built from the other strips at run time
+(`runtime/launcher_exit.c` `port_am_select_list`; new builds: è / é = e with the Spanish í's mark, q = the p mirrored,
+l = the ascender of the d). The USA build draws the menu in `func_8004F5A4_scus94236` (its own `port/fixes.txt` rule).
+The frame grows 16 px down and as wide as the word, as for the Start menu's launcher entry. Cross on it opens the
+screen (`port/fixes.txt` rules on `updatePauseMenu` / `drawPauseMenu`); Circle, Triangle, Select or Start closes it and
+the Select menu is back with the cursor on the entry; the game sees no button while it is open (`shims/pad.c`
+`port_am_pad`, the closing button is held back until released).
+
+The screen (`runtime/ach_menu.c`) is drawn like the sub-screen with the panel's pieces from the disc
+(`runtime/panel_assets.c`: stone, planks, the cream window, the game's 16 / 8 px fonts, the event and item icons):
+
+- a plank with the title and "N of 32";
+- the list, one row per achievement: its icon (the pop-up's, darker while locked), the official name (16 px, wrapped,
+  never cut), and under it "Unlocked", a count ("7 of 10") or the state of the event that tells of it ("In progress",
+  "Not started"); a tick on the unlocked ones. Up / Down (held: repeat), L1 / R1 five rows;
+- a window under it with the selected one: the icon at 2x, Limited Run's official description
+  (`runtime/ach_desc.inc`, Steam community page of app 2851150 read 2026-12-17, slips fixed; Spanish written with the
+  improved translation's place names), and either the event and its state (`port_panel_event_title`) or, for a
+  count, a bar; the window is as tall as the tallest of the 32, so the list does not jump from one row to the next.
+
+Counts (`port_ach_progress`): pants (the Normal Pants and the three to find) of 4, Math Beads of 10 (10 once event 126
+is done), exp level 1..10, max vitality of 16, completed events of 130, the others of 31. Event states: the event of
+the condition (Gold Medal: 135, Math Beads: 126); Animal Dash shows none (event 78 is not its condition).
+
+The canvas is in game pixels, the display's rows (256 PAL, 240 USA) and as wide as the picture's shape (320 at 4:3, up
+to 1024 at 32:9), drawn in the vblank only when something changed and shown by the presenters as an overlay over the
+whole picture (`port_am_overlay`: `runtime/sdl.c`, `shims/gpu_gl.c`, the wasm2c host through `port_wasm_am_overlay`),
+scaled by a whole number with nearest neighbour first. Not on the 3DS nor the JP build. The fonts of Swedish and
+Danish lack x / W / w, which the English names they show need: `panel_assets.c` now fills the glyphs still missing
+from the English fonts (the second-screen panel too).
+
+Checked (2026-12-17) headless on the PC with window dumps: `build/port2/tombi2` in the nine languages and the improved
+Spanish (4:3, software), 16:9 and 32:9 (OpenGL), and `build/wasm/tombi2w` (software and OpenGL, Spanish and German):
+the entry, the screen, scrolling to the last row, closing back to the menu; the USA disc on
+`build/port2-scus94236/tombi2` and `build/wasm-usa/tombi2w` ("Medals", the screen in English). Not run: a device.
+
 ## Decided with the user (2026-12-05)
 
-- In the game the list lives **inside the Events screen**: a second leaf under "View" swaps the list between events
-  and achievements; the tab keeps reading "Event". A fifth tab was dropped: the four 64-px tabs fill the 4:3 width in
+- (Replaced on 2026-12-17 by the Select menu's 5th entry, the user's request: see "The achievements screen".) In the
+  game the list was to live inside the Events screen: a second leaf under "View" swapping the list. A fifth tab was dropped: the four 64-px tabs fill the 4:3 width in
   every language, and "Achievements" / "Trophies" do not fit a tab or a one-line leaf ("Awards" does; the leaf takes
   two lines, "Achieve / ments"). The word is drawn on the leaf per language.
 - Storage: none without Steam since 2026-12-16 (they come from the save being played, so no "reset progress" is
@@ -135,7 +177,5 @@ the 3DS (no icon there: its panel draws in a worker thread).
 
 - Confirm the B / C rows by playing or with a finished save (a memory card of a completed game would settle the
   state rows at once; the "moment" is only checked by playing).
-- Decisions for the user: where the unlocked list lives (a file of the port next to the memory cards, with "reset
-  progress" in the launchers, is the proposal), how an unlock is shown, and where the list is seen in the game
-  (an extra icon in the pause menu is the user's idea; options to be rendered).
+- (Settled: no file without Steam, the port's own pop-up, the list in the Select menu's 5th entry.)
 - Icons: nothing from the Special Edition; built at run time from the disc's event and item icons.

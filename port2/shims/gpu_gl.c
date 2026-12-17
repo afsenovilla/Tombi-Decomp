@@ -1174,7 +1174,7 @@ typedef struct {
     GLuint tex;
     int w, h;
 } OverlayTex;
-static OverlayTex fps_tex, subs_tex, toast_tex;
+static OverlayTex fps_tex, subs_tex, toast_tex, am_tex;
 static void overlay_draw_sized(OverlayTex *o, const unsigned char *px, int w, int h, int changed, int x, int y, int dw,
                                int dh, int W, int H) {
     if (!o->tex) {
@@ -1283,6 +1283,12 @@ static void overlay_swap(int W, int H) {
     if (px && oprog)
         overlay_draw(&subs_tex, px, w, h, changed, img_x + (img_w - w) / 2, img_y + img_h - h - port_subs_margin(img_h),
                      W, H);
+    {   /* the achievements screen (runtime/ach_menu.c), over the whole picture */
+        extern const unsigned char *port_am_overlay(int, int, int *, int *, int *, int *, int *, int *, int *);
+        int x, y, dw, dh;
+        px = W > 0 && H > 0 ? port_am_overlay(img_w, img_h, &w, &h, &changed, &x, &y, &dw, &dh) : 0;
+        if (px && oprog) overlay_draw_sized(&am_tex, px, w, h, changed, img_x + x, img_y + y, dw, dh, W, H);
+    }
     {   /* the Steam achievement pop-up (runtime/ach_toast.c) */
         extern const unsigned char *port_toast_overlay(int, int, int *, int *, int *, int *, int *, int *, int *);
         int x, y, dw, dh;
