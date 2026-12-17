@@ -34,6 +34,10 @@ static const char *TC attr_(void *t, const char *n, const char *k) {
     static char b[128];
     (void)t;
     lg("Attr", k);
+    if (!strcmp(k, "desc")) {   /* (the pop-up shows it under the name) */
+        snprintf(b, sizeof b, "Desc of %s", n);
+        return b;
+    }
     if (!strcmp(n, "ACH_BLOW_AWAY_THE_THICK_FOG")) return "Despejar la Niebla";
     snprintf(b, sizeof b, "Name of %s", n);
     return b;

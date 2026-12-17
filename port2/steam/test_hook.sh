@@ -96,9 +96,9 @@ grep -q "^Store" "$C" || fail "port's Steam line: StoreStats"
 grep -q "CLEAR\|WRONG SLOT" "$C" && fail "port's Steam line: a wrong vtable slot"
 grep -q '^Set ' "$S" && fail "the hook set one without hook_achievements=1"
 grep -q "\[steam\] unlocked ACH_SHRED_THREADS" "$G/TombiPort/tombi-port.log" || fail "port's Steam line: its log"
-# the port's own pop-up: name and icon from Steam, the title in Steam's language for the game, Steam's sound
-grep -qx "toast title(spanish)|Despejar la Niebla|64x64" "$P" || fail "pop-up: name / icon / language"
-grep -qx "toast title(spanish)|Name of ACH_CAPTURE_REAL_EVIL_PIG|64x64" "$P" || fail "pop-up: the later one"
+# the port's own pop-up: name, description (in place of a title since 2026-12-17) and icon from Steam, Steam's sound
+grep -qx "toast Desc of ACH_BLOW_AWAY_THE_THICK_FOG|Despejar la Niebla|64x64" "$P" || fail "pop-up: name / description / icon"
+grep -qx "toast Desc of ACH_CAPTURE_REAL_EVIL_PIG|Name of ACH_CAPTURE_REAL_EVIL_PIG|64x64" "$P" || fail "pop-up: the later one"
 [ "$(grep -c '^toast ' "$P")" = 3 ] || fail "pop-up: one per new achievement"
 grep -q "^sound 16 bytes" "$P" || fail "pop-up: Steam's sound read"
 grep -qx -- "arg --no-achievement-popup" "$P" && fail "pop-up: turned off without achievement_popup=0"
