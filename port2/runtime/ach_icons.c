@@ -45,7 +45,7 @@ enum { F_PANTS, F_VITALITY, F_TOMBA, F_PIG_FIRE, F_PIG_GHOST, F_PIG_MOUSE, F_PIG
 
 /* where the sprite comes from */
 enum { SRC_NONE, SRC_SPR, SRC_WPP, SRC_EVENT, SRC_ITEM, SRC_EXP, SRC_FRUIT, SRC_PLAT, SRC_CLUB, SRC_SPEED };
-#define NART 36   /* Steam's 31, the platinum, Tomba! Club, the three speedruns */
+#define NART 36   /* Steam's 31, the platinum, Tomba Club, the three speedruns */
 typedef struct {
     unsigned char src;
     short n;          /* SPR: AIP_FRAMES index; WPP: Tomba's frame; EVENT / ITEM: its number; EXP: the colour */
@@ -83,7 +83,7 @@ static const Icon ICON[NART] = {
     {SRC_SPR, F_PIG_JUNGLE, 333, 51, 48, 10, 0},
     {SRC_SPR, F_PIG_REAL, 322, 31, 0, 10, 0},
     {SRC_PLAT, 0, 0, 0, 0, 1},                                     /* Me! Tomba! */
-    {SRC_CLUB},                                                    /* Tomba! Club (secret, the port's own) */
+    {SRC_CLUB},                                                    /* Tomba Club (secret, the port's own) */
     {SRC_SPEED, 0}, {SRC_SPEED, 1}, {SRC_SPEED, 2},                /* speedruns: under 3 h, 2 h, 1 h 15 (secret) */
 };
 
@@ -580,7 +580,7 @@ void port_ach_art_steam(const char *id, const unsigned char *rgba, unsigned w, u
     steam_art[i] = p;   /* (an older one is left: the game's thread may be drawing it) */
 }
 
-/* ---- the port's own pictures: Tomba! Club and the speedruns (no libm in the port: own square root and angles) */
+/* ---- the port's own pictures: Tomba Club and the speedruns (no libm in the port: own square root and angles) */
 static int isqrt(int v) {
     int r = 0;
     for (int b = 1 << 14; b; b >>= 1)
