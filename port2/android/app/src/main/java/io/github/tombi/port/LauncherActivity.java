@@ -353,7 +353,7 @@ public class LauncherActivity extends Activity {
     static final int[] RUMBLE = { 0, 25, 50, 75, 100, 125, 150, 200 };   // --rumble steps, %
     int rumbleIdx() { return clamp(prefs.getInt("rumble", 4), RUMBLE.length); }
     static final String[] TOUCH = { "auto", "on", "off" };   // TombiActivity.EXTRA_TOUCH
-    int touchIdx() { return clamp(prefs.getInt("touch", 0), TOUCH.length); }
+    int touchIdx() { return clamp(prefs.getInt("touch", 2), TOUCH.length); }   // "off" until the player picks them (the user, 2026-12-17)
     static final int[] TOUCH_ALPHA = { 20, 30, 40, 50, 60, 70, 80, 100 };   // TombiActivity.EXTRA_TOUCH_ALPHA, %
     static final int[] TOUCH_SIZE = { 70, 80, 90, 100, 110, 120, 135, 150 };   // TombiActivity.EXTRA_TOUCH_SIZE, %
     static final int TOUCH_SIZE_DEFAULT = 3;

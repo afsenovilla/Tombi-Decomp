@@ -381,7 +381,7 @@ public class TombiActivity extends SDLActivity {
     };
     private void setupTouch(Context app) {
         String mode = getIntent() != null ? getIntent().getStringExtra(EXTRA_TOUCH) : null;
-        if (mode == null) mode = "auto";
+        if (mode == null) mode = "off";   // only when the launcher asks for them (its other runs, e.g. the shader preview still, never)
         if ("off".equals(mode)) return;
         try {
             touch = new TouchPad(this);
@@ -414,7 +414,8 @@ public class TombiActivity extends SDLActivity {
         } catch (Throwable ignored) { }
         return false;
     }
-    /* auto mode: a controller's button or stick hides the overlay (its fingers let go), a touch on the screen brings it back */
+    /* auto mode: a controller's button or stick hides the overlay (its fingers let go); a touch on the screen brings it back only
+     * while no controller is connected ("Auto (no controller)": a handheld's built-in controller, e.g. the AYN Thor's, keeps it hidden) */
     private void touchHide() {
         if (touch == null || !touchAuto || touch.getVisibility() != View.VISIBLE) return;
         touch.releaseAll();
@@ -426,7 +427,8 @@ public class TombiActivity extends SDLActivity {
     @Override
     public boolean dispatchTouchEvent(MotionEvent e) {
         // shown at the finger's down, before the dispatch picks the touch targets: this finger already presses a button
-        if (touch != null && e.getActionMasked() == MotionEvent.ACTION_DOWN && (quitDialog == null || !quitDialog.showing())) touchShow();
+        if (touch != null && e.getActionMasked() == MotionEvent.ACTION_DOWN && touch.getVisibility() != View.VISIBLE
+                && (quitDialog == null || !quitDialog.showing()) && !gamepadConnected()) touchShow();
         return super.dispatchTouchEvent(e);
     }
     @Override
