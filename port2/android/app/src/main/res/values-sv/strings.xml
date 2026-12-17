@@ -218,6 +218,13 @@
     <string name="tf_bilinear">Mjuk</string>
     <string name="tf_3d">Mjuk, bara 3D</string>
     <string name="fx_needs_gl">CRT-filtret, kantutjämning, texturfiltrering och RetroArch-shaders kräver OpenGL ES. Med Software-renderaren gör de ingenting: byt renderare ovan till OpenGL ES för att se och använda dem.</string>
+    <string name="sh_prev_make">Förbered förhandsvisningarna</string>
+    <string name="sh_prev_make_sub">öppnar spelet några sekunder</string>
+    <string name="sh_prev_need">Förhandsvisningarna ritas på en bild från ditt eget spel. Välj ”Förbered förhandsvisningarna” en gång: spelet öppnas några sekunder och stängs av sig självt.</string>
+    <string name="sh_prev_busy">Ritar förhandsvisningen…</string>
+    <string name="sh_prev_fail">Den här förhandsvisningen kunde inte ritas.</string>
+    <string name="sh_prev_pal">Förhandsvisningarna kräver PAL-versionen av spelet (Tombi!).</string>
+    <string name="sh_prev">Förhandsvisning</string>
     <string name="sh_row">RetroArch-shader</string>
     <string name="sh_none">Ingen</string>
     <string name="sh_dl">Ladda ner RetroArch-shaders</string>

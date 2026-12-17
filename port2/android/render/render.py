@@ -29,6 +29,9 @@ ap.add_argument("--pal"); ap.add_argument("--usa"); ap.add_argument("--jp"); ap.
 ap.add_argument("--uilang", default="2")
 ap.add_argument("--discs"); ap.add_argument("--test"); ap.add_argument("--size")
 ap.add_argument("--bg"); ap.add_argument("--touch-styles"); ap.add_argument("--touch-alpha")
+# the shader previews of the Filters page: an unpacked libretro shaders_glsl pack and the game's still (frame_001700.png
+# of tools/shader_presets.py source_frame_cmd)
+ap.add_argument("--shader-pack"); ap.add_argument("--shader-still")
 ap.add_argument("--work", default=os.path.join(ROOT, "build", "android-render"))
 a = ap.parse_args()
 W = os.path.abspath(a.work); os.makedirs(W, exist_ok=True)
@@ -121,6 +124,14 @@ try:
 except (subprocess.CalledProcessError, OSError) as e:
     print("no PC libtombidisc.so (%s): the import stops before the disc check" % e)
 
+# the launcher's shader previews (libtombishader.so) for the PC: Mesa's EGL / GL ES, no display (surfaceless)
+try:
+    sh(["gcc", "-O2", "-shared", "-fPIC", "-DTOMBI_SHADER_JNI", "-I" + jh, "-I" + os.path.join(jh, "linux"),
+        os.path.join(ROOT, "port2", "android", "shaderprev.c"), "-lEGL", "-lGLESv2", "-o", os.path.join(native, "libtombishader.so")])
+    os.environ.setdefault("EGL_PLATFORM", "surfaceless")
+except (subprocess.CalledProcessError, OSError) as e:
+    print("no PC libtombishader.so (%s): the Filters page shows no previews" % e)
+
 # 4. the renders
 os.makedirs(a.out, exist_ok=True)
 props = ["-Djava.library.path=" + native, "-Drobolectric.offline=true", "-Drobolectric.dependency.dir=" + deps, "-Dout=" + os.path.abspath(a.out), "-Duilang=" + a.uilang]
@@ -131,6 +142,8 @@ if a.jp_ready: props.append("-Djpready=1")
 if a.size: props.append("-Dsize=" + a.size)
 if a.discs: props.append("-Ddiscs=" + os.path.abspath(a.discs))
 if a.bg: props.append("-Dbg=" + os.path.abspath(a.bg))
+if a.shader_pack: props.append("-Dshpack=" + os.path.abspath(a.shader_pack))
+if a.shader_still: props.append("-Dshsrc=" + os.path.abspath(a.shader_still))
 if a.touch_styles: props.append("-Dtouchstyles=" + a.touch_styles)
 if a.touch_alpha: props.append("-Dtouchalpha=" + a.touch_alpha)
 cpath = os.pathsep.join([classes, os.path.join(W, "cfg")] + cp + [plain])
