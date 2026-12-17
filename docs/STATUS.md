@@ -19,7 +19,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   `turbo` (fast forward while held, 3x).  Defaults: triggers / L2 R2 keys, keyboard A / E, touch L2 / R2.
   docs/PORT.md "Port actions".  Checked headless i386 + arm64 code on the PC (same frames; toggles, turbo pacing),
   xvfb window keyboard test, PC launcher tests.  Not run: Android build / device, real controller triggers, Windows.
-  Open choice for the user: more actions (achievements screen, quick save/load, view/filter cycle) were proposed.
+  Also proposed, not done: quick save / load and a view / filter cycle as further actions.
 - **Zoom out, experimental (the user asked for more picture above, "alejar cámara", 2026-12-16).**  `--zoom-out
   ROWS[:BELOW]`: rows of picture above (below) the frame and the frame wider in proportion, so the screen stays filled
   and the camera looks further away; HUD to the new corners; PC launcher (Picture card) and Android launcher (Image
