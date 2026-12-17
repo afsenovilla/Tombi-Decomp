@@ -38,12 +38,13 @@ static const unsigned char menu_events[130] = {
     82,  170, 178, 104, 121, 133, 134, 36,  103, 150, 24,  62,  87,  88,  23,  113, 40,  114, 19,  182, 120, 33,
     116, 132, 161, 47,  90,  127, 119, 146, 63,  129, 177, 169, 151, 190, 191, 81,  135, 180, 167, 164};
 
-enum { K_EVENT, K_ITEMS, K_BEADS, K_EXP, K_VITALITY, K_ALL_EVENTS, K_ALL, K_GAME_BIT, K_ROOM };
+enum { K_EVENT, K_ITEMS, K_BEADS, K_EXP, K_VITALITY, K_ALL_EVENTS, K_ALL, K_GAME_BIT, K_ROOM, K_REC };
 typedef struct {
     const char *id;       /* the name in achievements.txt: never change one */
     unsigned char kind;
     unsigned char a, b, c; /* K_EVENT: the event; K_ITEMS: up to three items, 0 ends; K_EXP: the colour 0..2;
-                              K_GAME_BIT: the u32 at GAME + a, bit mask b; K_ROOM: area a, section b */
+                              K_GAME_BIT: the u32 at GAME + a, bit mask b; K_ROOM: area a, section b;
+                              K_REC: bit a of the save's own record (rec.earned, below) */
 } Ach;
 static const Ach list[] = {
     {"fog", K_EVENT, 2},            /* Blow Away The Thick Fog */
@@ -82,6 +83,23 @@ static const Ach list[] = {
     /* the port's own, after the platinum (Steam has none of them: their pop-up is the port's under Steam too) */
     {"tomba_club", K_ROOM, 0x12, 1}, /* Tomba Club (secret in spirit): reaching the Y Crossing, where the road to the
                                         cut Village of Civilization begins (the user, 2026-12-17) */
+    /* the user's ideas (2026-12-17): moments, not states of the game, so each is kept in the save (rec below) */
+    {"speed_3h", K_REC, 0},          /* the Real Evil Pig captured with under 3 h on the save's clock */
+    {"speed_2h", K_REC, 1},
+    {"speed_1h15", K_REC, 2},        /* (secret) */
+    {"fumes", K_REC, 3},             /* Running on Fumes: the Motocross Course won with the gauge nearly empty */
+    {"bacon_fire", K_REC, 4},        /* Ten-Second Bacon: an Evil Pig beaten 10 s after the fight starts, unhurt */
+    {"bacon_ghost", K_REC, 5},
+    {"bacon_mouse", K_REC, 6},
+    {"bacon_storm", K_REC, 7},
+    {"bacon_water", K_REC, 8},
+    {"bacon_forest", K_REC, 9},
+    {"bacon_jungle", K_REC, 10},
+    {"bacon_real", K_REC, 11},
+    {"cant_touch", K_REC, 12},       /* Can't Touch This: the game beaten without losing any vitality */
+    {"pigs_fly", K_REC, 13},         /* When Pigs Fly: 10 flying pigs of the Lava Caves bitten in a row in the air */
+    {"by_numbers", K_REC, 14},       /* By the Numbers: the ten Math Beads found in their order */
+    {"overflowing", K_REC, 15},      /* Overflowing: the three exp at 10 without ever using the Sacred Fish */
 };
 #define N ((int)(sizeof list / sizeof list[0]))
 #define ALL_I 31   /* list[ALL_I] is the platinum: the ones before it are Steam's */
@@ -141,17 +159,22 @@ static void save(void) {
     mirror();
 }
 
+#include "ach_record.inc"   /* rec: what the save remembers for them (K_REC), port_ach_card_read / _write */
+
 static int holds(int i) {
     const Ach *a = &list[i];
     switch (a->kind) {
     case K_EVENT: return DONE(a->a);
-    case K_GAME_BIT: return (G32(PV_GAME_AREA + a->a) & a->b) != 0;   /* PV_GAME_AREA = GAME + 0 */
+    case K_GAME_BIT:   /* PV_GAME_AREA = GAME + 0; (the Sacred Fish lends the animal dash while it is used) */
+        return !FISH() && (G32(PV_GAME_AREA + a->a) & a->b) != 0;
     case K_ITEMS: return QTY(a->a) && (!a->b || QTY(a->b)) && (!a->c || QTY(a->c));
     case K_BEADS:
         if (DONE(126)) return 1;
         for (int k = 67; k <= 76; k++) if (!QTY(k)) return 0;
         return 1;
-    case K_EXP: return G8(PV_GCD_EXPLEV + a->a) >= 9;   /* stored 0..9, shown 1..10 (docs/ACHIEVEMENTS.md) */
+    case K_EXP:   /* stored 0..9, shown 1..10 (docs/ACHIEVEMENTS.md); the Sacred Fish lends 10 while it is used */
+        return !FISH() && G8(PV_GCD_EXPLEV + a->a) >= 9;
+    case K_REC: return rec_ready && (rec_earned() >> a->a & 1);
     case K_VITALITY: return G8(PV_GAME_MAXHEALTH) >= 16;
     case K_ALL_EVENTS:
         for (int k = 0; k < 130; k++) if (!DONE(menu_events[k])) return 0;
@@ -329,9 +352,11 @@ void port_ach_vblank(void) {
         env_seen = 1;
         if (m && *m) port_ach_off = 0, steam = 1;
     }
-    if (port_ach_off || PORT_VERSION_JP) return;   /* panel_addrs.h has no JP column yet */
-    if (steam && !loaded) load();
+    if (PORT_VERSION_JP) return;   /* panel_addrs.h has no JP column yet */
     unsigned t = G32(PV_GAME_TIME);
+    rec_tick(t);   /* (also with the achievements off: the save keeps its record right for when they are on) */
+    if (port_ach_off) return;
+    if (steam && !loaded) load();
     /* Without Steam they belong to the game being played (the user's wish, 2026-12-16): back at the title, or when
        the play time jumps (another save loaded), the list starts again and what the game already holds is taken
        quietly during the first SETTLE looks; only what is earned after that shows the pop-up. */
@@ -423,6 +448,9 @@ void port_ach_progress(int i, int *cur, int *max, int *ev, int *st) {
     case K_ALL:
         for (int k = 0; k < ALL_I; k++) n += got[k];
         *cur = n, *max = ALL_I;
+        break;
+    case K_REC:
+        if (a->a == 14 && rec_ready) *cur = rec_beads(), *max = 10;   /* (By the Numbers: the beads so far in order) */
         break;
     case K_GAME_BIT: case K_ROOM: break;
     }

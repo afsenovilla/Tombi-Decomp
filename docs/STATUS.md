@@ -306,8 +306,13 @@ Update this file whenever something lands or a task is decided. Newest first.
   `tools/ach_icon_table.py`), on a pink background with the disc's title logo; the platinum in silver. Under Steam,
   Steam's own icons. The scene icons are made by the game itself (`runtime/ach_scenes.c`, `--ach-scenes-make`, run
   in the background on the PC and by the Android launcher): 9 of 11 done; open: seven dwarves (6) and green thumb
-  (19). Approved, not built yet: secret #33 "Tomba Club" (no "!", the user 2026-12-17; icon: Tomba dabbing, beat the Real Evil Pig with no Game Over in that save;
-  black and gold icon) and speedrun achievements on the save's play time (< 3 h, < 2 h, secret < 1 h 15).
+  (19). The port's own: #33 "Tomba Club" (Y Crossing, Tomba dabbing), and the user's ideas #34-49 (2026-12-17):
+  speedruns (< 3 h, < 2 h, secret < 1 h 15; names not confirmed), Running on Fumes, Ten-Second Bacon (one per pig),
+  Can't Touch This, When Pigs Fly, By the Numbers, Overflowing (no Sacred Fish), their icons made only of the disc's
+  graphics; what happened is kept in the save's unused tail (`runtime/ach_record.inc`, docs/ACHIEVEMENTS.md "The
+  port's own moments"). The Sacred Fish no longer unlocks the exp / animal dash ones. Checked by pokes headless and
+  a record loaded from a card; not played through (race, bites, a Bacon fight, a game save), not on a device.
+  Waiting on the user: "Ore! Tomba!" (no Game Over; the count is kept), Tomba Club's real requirement.
   docs/ACHIEVEMENTS.md "The icons".
 - **16 px comma (2026-12-17, the user's rule: fix what looks wrong).** The disc's comma read as a full stop; redrawn
   with a tail in the message boxes, the panel and the achievements screen (docs/PORT.md "The 16 px comma").

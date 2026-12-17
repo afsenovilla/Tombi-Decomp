@@ -35,7 +35,7 @@ A save takes **1 block**; the game writes 0xC00 bytes (the rest of the block is 
 | 0x044 | 0x1C | zero |
 | 0x060 | 32 | icon CLUT (`D_800F6A2C[lang]`) |
 | 0x080 | 0x180 | icon bitmap 16x16 4bpp (`D_800F6A24[lang]`) |
-| 0x200 | 0xA00 | **GAME block**: 0x988 bytes copied from RAM 0x8009C960, zero to 0xBFE, checksum at 0xBFF |
+| 0x200 | 0xA00 | **GAME block**: 0x988 bytes copied from RAM 0x8009C960, zero to 0xBFE (the native port keeps its achievements record at 0xB88, docs/ACHIEVEMENTS.md "The port's own moments"), checksum at 0xBFF |
 
 **Checksum** (`memCardStoreChecksum(p, 0xA00)`): byte at save+0xBFF = XOR of the 0x9FF bytes save+0x200..+0xBFE.
 The loader rejects a save whose XOR does not match. The title / icon header is not covered.

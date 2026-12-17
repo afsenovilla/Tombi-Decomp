@@ -516,6 +516,9 @@ static int file_xfer(int fd, u8 *buf, int len, int write_) {
     u32 size = dir_size(DIR(c, fds[fd].head)),
         pos = fds[fd].pos;
     if (pos + (u32)len > size) return -1;
+    /* a whole Tombi! save (0xC00 bytes from its start, all in the first block): the achievements' record in its
+       unused tail (runtime/ach_record.inc) */
+    int whole = pos == 0 && len >= 0xC00 && tombi_name(DIR(c, fds[fd].head) + 0x0A);
     int done = 0;
     while (done < len) {
         int blk = fds[fd].head;
@@ -532,6 +535,12 @@ static int file_xfer(int fd, u8 *buf, int len, int write_) {
         done += chunk;
     }
     fds[fd].pos += len;
+    if (whole) {
+        extern void port_ach_card_write(unsigned char *s);
+        extern void port_ach_card_read(const unsigned char *s);
+        if (write_) port_ach_card_write(c + fds[fd].head * BLOCK);
+        else port_ach_card_read(c + fds[fd].head * BLOCK);
+    }
     if (write_) card_flush(n);
     return len;
 }

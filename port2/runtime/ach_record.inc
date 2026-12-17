@@ -1,0 +1,156 @@
+/* ach_record.inc (included by achievements.c): what a save remembers for the achievements that are moments rather
+ * than states of the game (K_REC: the speedruns, Running on Fumes, Ten-Second Bacon, Can't Touch This, When Pigs Fly,
+ * By the Numbers, Overflowing).
+ *
+ * Where: in the save itself.  The game writes 0xC00 bytes per save (memCardWriteFile, one write) and on load checks
+ * the XOR of 0x200..0xBFE against the byte at 0xBFF, then copies only 0x988 bytes (GAME) from 0x200.  So 0xB88..0xBFE
+ * is zero, read by nobody and under the checksum: the record goes at 0xB88 and the checksum is made again
+ * (shims/card.c calls port_ach_card_write / port_ach_card_read for every whole Tombi! save written or read).
+ *
+ * Which save is being played: the card reads are remembered with their GAME clock (save + 0x208 = GAME + 8); when the
+ * clock jumps (a save loaded) the record of the read with that clock is taken.  A new game (clock under a minute,
+ * no such read) starts a clean record.  A save made without it (older port, console, another emulator) has an
+ * unknown past: hit, fish used and bead order broken are taken as true, so those three cannot be earned in it.
+ *
+ * Record (12 bytes): "TPA" 1, flags (1 hit, 2 Sacred Fish used, 4 bead order broken), next bead 0..10, game overs
+ * (255 = unknown or more), 0, earned (u32 little endian: bit = list[].a of K_REC). */
+#define REC_OFF 0xB88
+#define REC_LEN 12
+#define RF_HIT 1
+#define RF_FISH 2
+#define RF_BEADS 4
+#define GV8(o) G8(PV_GVARS_LANDED - 0xA + (o))          /* GVARS + o (include/gvars.h) */
+#define FISH() G8(PV_GCD_EXPLEV - 0x98 + 0x2FB)         /* GCD.bcffb: the Sacred Fish in use (D0SPSUB item 0x84) */
+#define RATE (PORT_VERSION_PAL50 ? 50u : 60u)           /* GAME clock ticks a second (one a frame) */
+
+static unsigned char rec[REC_LEN];
+static int rec_ready;   /* rec is this game's */
+static struct { unsigned t; unsigned char r[REC_LEN]; } seen[16];
+static int nseen;
+
+static unsigned rec_earned(void) { return rec[8] | rec[9] << 8 | rec[10] << 16 | (unsigned)rec[11] << 24; }
+static int rec_beads(void) { return rec[4] & RF_BEADS ? 0 : rec[5]; }
+static void rec_earn(int bit) {
+    unsigned e = rec_earned() | 1u << bit;
+    rec[8] = (unsigned char)e, rec[9] = (unsigned char)(e >> 8), rec[10] = (unsigned char)(e >> 16), rec[11] = (unsigned char)(e >> 24);
+}
+static void rec_clean(int unknown) {
+    memset(rec, 0, sizeof rec);
+    rec[0] = 'T', rec[1] = 'P', rec[2] = 'A', rec[3] = 1;
+    if (unknown) rec[4] = RF_HIT | RF_FISH | RF_BEADS, rec[6] = 255;
+}
+static int rec_valid(const unsigned char *r) { return r[0] == 'T' && r[1] == 'P' && r[2] == 'A' && r[3] == 1; }
+
+/* shims/card.c: a whole Tombi! save (0xC00 bytes at s) was read / is being written */
+void port_ach_card_read(const unsigned char *s) {
+    int k = nseen++ % 16;
+    seen[k].t = s[0x208] | s[0x209] << 8 | s[0x20A] << 16 | (unsigned)s[0x20B] << 24;
+    if (rec_valid(s + REC_OFF)) memcpy(seen[k].r, s + REC_OFF, REC_LEN);
+    else memset(seen[k].r, 0, REC_LEN);
+}
+void port_ach_card_write(unsigned char *s) {
+    unsigned char x = 0;
+    if (!rec_ready || PORT_VERSION_JP) return;
+    memcpy(s + REC_OFF, rec, REC_LEN);
+    for (int i = 0x200; i < 0xBFF; i++) x ^= s[i];
+    s[0xBFF] = x;
+}
+
+/* the moments, looked at once per vblank */
+static const unsigned char PIG_EV[8] = { 30, 111, 124, 34, 80, 85, 54, 160 };   /* the pigs' room sections 0..7 (x014 D_801256A8) */
+static const unsigned char PIG_BIT[8] = { 7, 6, 8, 4, 9, 10, 5, 11 };            /* storm mouse water fire forest jungle ghost real */
+static struct {
+    unsigned last_t;
+    unsigned char health, hurt, step, done160, pigdone, b3f, qty[10], over, fish;
+    unsigned short bike_at;
+    unsigned bacon_start, bacon_stop;   /* the GAME clock when Tomba could move / when the pig fell (0: none) */
+    int bacon_hit, chain;
+} m;
+static void rec_look(unsigned t, int fresh) {
+    unsigned area = G8(PV_GAME_AREA), sec = G8(PV_GAME_SECTION);
+    unsigned char health = G8(PV_GAME_HEALTH), hurt = GV8(0x08), step = G8(PV_PLAYER_STEP), b3f = GV8(0x0F);
+    const unsigned short *task = (const unsigned short *)((const unsigned char *)port_hiram + 0x48);
+    int hit = !fresh && (health < m.health || (hurt && !m.hurt));
+    if (!fresh) {
+        if (hit) rec[4] |= RF_HIT;
+        if (FISH()) rec[4] |= RF_FISH;
+        /* game over (transitionToGameOver: the main task's mode 3) */
+        if (task[0] == 1 && task[1] == 3 && !m.over && rec[6] < 255) rec[6]++;
+        /* the Real Evil Pig captured: the speedruns and Can't Touch This */
+        if (DONE(160) && !m.done160) {
+            if (t < 3 * 3600 * RATE) rec_earn(0);
+            if (t < 2 * 3600 * RATE) rec_earn(1);
+            if (t < 75 * 60 * RATE) rec_earn(2);
+            if (!(rec[4] & RF_HIT)) rec_earn(12);
+        }
+        /* the Math Beads (items 67..76 = beads 1..10), each one new must be the next */
+        for (int k = 0; k < 10; k++)
+            if (QTY(67 + k) && !m.qty[k] && !(rec[4] & RF_BEADS)) {
+                if (k == rec[5]) {
+                    if (++rec[5] == 10) rec_earn(14);
+                } else rec[4] |= RF_BEADS;
+            }
+        /* the three exp at 10 for real */
+        if (!(rec[4] & RF_FISH) && !FISH() && G8(PV_GCD_EXPLEV) >= 9 && G8(PV_GCD_EXPLEV + 1) >= 9 && G8(PV_GCD_EXPLEV + 2) >= 9)
+            rec_earn(15);
+    }
+    /* Ten-Second Bacon: the Evil Pigs' rooms (area 0x0E).  evilPigBossIntroTalk holds GVARS.b3f at 1 through the
+       talk and lets it go 60 frames after it: Tomba can move, the clock starts; evilPigBossDefeated sets it again,
+       the clock stops; the section's event then becomes done (updateSectionClearController step 4) */
+    if (area == 0x0E && sec < 8 && !fresh) {
+        if (!b3f && m.b3f) m.bacon_start = t ? t : 1, m.bacon_stop = 0, m.bacon_hit = 0;
+        if (b3f && !m.b3f && m.bacon_start && !m.bacon_stop) m.bacon_stop = t;
+        if (hit) m.bacon_hit = 1;
+        if (DONE(PIG_EV[sec]) && !m.pigdone && m.bacon_start && !m.bacon_hit &&
+            (m.bacon_stop ? m.bacon_stop : t) - m.bacon_start <= 10 * RATE)
+            rec_earn(PIG_BIT[sec]);
+    } else m.bacon_start = 0;
+    m.pigdone = area == 0x0E && sec < 8 && DONE(PIG_EV[sec]);
+    /* When Pigs Fly: the Lava Caves (3:2); a bite on a pig in the air is player step 0xE (playerStepBitten); any
+       step on the ground or a hit ends the chain */
+    if (area == 3 && sec == 2 && !fresh) {
+        if (step == 0xE && m.step != 0xE && ++m.chain >= 10) rec_earn(13);
+        if (step == 0 || step == 1 || step == 3 || step == 0x10 || step == 0x13 || step == 0x1C || step == 0x3D || hit)
+            m.chain = 0;
+    } else m.chain = 0;
+    /* Running on Fumes: the Motocross Course (area 6): the gogocar (GVARS.p4c) passes the end of its path
+       (animTimer over 0xC0: updateMotocrossRaceStarter's win) with fuel (+0xD0, from 0x80) at 6 or less */
+    {
+        unsigned char *bike = area == 6 ? *(unsigned char **)PORT_M0(PV_GVARS_LANDED - 0xA + 0x1C) : 0;
+        unsigned short at = 0;
+        if (bike && port_is_ram_ptr(bike)) {
+            at = *(unsigned short *)(bike + 0x2C);
+            short fuel = *(short *)(bike + 0xD0);
+            if (!fresh && at > 0xC0 && m.bike_at > 0xA0 && m.bike_at <= 0xC0 && GV8(0x12) != 1 && fuel > 0 && fuel <= 6)
+                rec_earn(3);
+        }
+        m.bike_at = at;
+    }
+    m.health = health, m.hurt = hurt, m.step = step, m.b3f = b3f, m.done160 = DONE(160), m.over = task[1] == 3;
+    for (int k = 0; k < 10; k++) m.qty[k] = QTY(67 + k);
+}
+static void rec_tick(unsigned t) {
+    if (!t || t < m.last_t || t > m.last_t + 25) rec_ready = 0;   /* (the title, or another save loaded) */
+    m.last_t = t;
+    if (!t) return;
+    if (!rec_ready) {
+        int k, found = -1;
+        for (k = 0; k < 16 && k < nseen; k++) {   /* the newest read first */
+            int j = (nseen - 1 - k) % 16;
+            if (t >= seen[j].t && t <= seen[j].t + 100) {
+                found = j;
+                break;
+            }
+        }
+        if (found >= 0 && rec_valid(seen[found].r)) memcpy(rec, seen[found].r, REC_LEN);
+        else rec_clean(found >= 0 || t > 60 * RATE);
+        rec_ready = 1;
+        port_printf("[achievements] save record: %s (clock %u)\n",
+                    found >= 0 && rec_valid(seen[found].r) ? "the save's" : found >= 0 || t > 60 * RATE ? "unknown past" : "new game", t);
+        memset(&m, 0, sizeof m);
+        m.last_t = t;
+        rec_look(t, 1);   /* (what holds now is the save's, not new) */
+        return;
+    }
+    rec_look(t, 0);
+}

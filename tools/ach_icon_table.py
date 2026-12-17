@@ -32,6 +32,13 @@ SPR = [
     ("pig_forest", "AREA14/list05/spr32", 0),
     ("pig_jungle", "AREA14/list06/spr32", 0),
     ("pig_real", "AREA14/list08/spr32", 50),
+    # the port's own achievements (only game sprites: the user, 2026-12-17)
+] + [("race_%d" % d, "AREA06/list01/spr33", 16 + d) for d in range(10)] + [
+    ("race_min", "AREA06/list01/spr33", 26),       # the race timer's ' and "
+    ("race_sec", "AREA06/list01/spr33", 27),
+    ("race_gauge", "AREA06/list01/spr33", 6),      # the race's fuel gauge (empty)
+    ("pig_wings", "AREA03/list05/spr32", 62),      # a pig flying with its little wings
+] + [("big_%d" % d, "AREA00/list00/spr34", 117 + d) for d in range(1, 11)] + [
 ]
 
 

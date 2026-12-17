@@ -218,8 +218,16 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   dabbing: the fan picture the user sent (2026-12-17, "replicate this"), read back at its own pixel size into the
   `DAB` table of `runtime/ach_icons.c` as indices into Tomba's palette (colours from the disc's AREA00/CLUT01, pants
   from its row 1). Two tries that rebuilt the pose by turning pieces of frame 143 (RotSprite) were rejected: the
-  turned head smears. Speedruns (#34-36): a stopwatch at 3:00 bronze / 2:00 silver / 1:15 gold (black and gold) with Tomba
-  dashing.
+  turned head smears.
+- The port's own after the club (#34-49): only the game's own graphics, read from the disc (the user, 2026-12-17: the
+  stopwatches, gauge, wings and drops drawn by code did not look like the game, smooth or as pixel art). Speedruns:
+  the time as hours'minutes (3'00 bronze, 2'00, 1'15 gold on the club's black and gold) in the gogocar race's timer
+  digits (AREA06 list01 spr33 frames 16-27) over Tomba dashing; Ten-Second Bacon: the pig of its capture achievement
+  and 10" in the same digits; Running on Fumes: the race's fuel gauge (same file, frame 6: wider than the sprite
+  buffer, drawn in two pieces) over the Motocross Course's event icon; When Pigs Fly: three pigs with their little
+  wings (AREA03 list05 spr32 frame 62); By the Numbers: the ten Math Beads round the pause menu's big "10" (AREA00
+  list00 spr34 frames 118-127 = 1..10); Can't Touch This: Tomba (WPP 131) and the vitality fruit at 16;
+  Overflowing: the three exp balls at 10 (the user: only those).
 - Under Steam, `runtime/steam_win32.c` asks Steam for each achievement's icon (GetAchievementIcon + ISteamUtils) and
   `port_ach_art_steam` uses it instead of ours (not run on Steam yet).
 - Differences left: Steam's vitality ring has more teeth than the HUD fruit; Steam's Math Bead is redrawn rounder.
@@ -245,6 +253,38 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
 Checked (2026-12-17): the dumps of `build/port2/tombi2`, `build/wasm/tombi2w` (PAL) and `build/port2-scus94236/tombi2`,
 `build/wasm-usa/tombi2w` (USA) are byte for byte the same; the screen and the pop-up headless on the PC (software,
 Spanish). Not run: a device, Steam.
+
+## The port's own moments (2026-12-17)
+
+The user's ideas, numbered after Tomba Club (list index 33..48, `K_REC`): each is a moment, not a state of the game,
+so what has happened is kept in the save itself (`runtime/ach_record.inc`). Names: the user's, or proposed and not
+confirmed yet for the speedruns (Running Wild, Pig Rush, Faster Than an Evil Pig).
+
+| # | Name | Condition (looked at once per vblank) |
+|---|---|---|
+| 34-36 | speedruns | the Real Evil Pig captured (event 160 turns 0xFF) with the GAME clock under 3 h / 2 h / 1 h 15 (clock = vblanks: PAL 50, USA 60 a second); 36 is meant to be secret |
+| 37 | Running on Fumes | Motocross Course (area 6): the gogocar (`GVARS.p4c`) passes the end of its path (`animTimer` from <= 0xC0 to > 0xC0, `updateMotocrossRaceStarter`'s win, `GVARS.b42` != 1) with fuel (+0xD0, 0x80 at the start, the HUD gauge) 1..6 |
+| 38-45 | Ten-Second Bacon: Lava Caves, Haunted Mansion, Baccus Village, Phoenix Mountain, Trick Village, 100 Flower Forest, Deep Jungle, Real Evil Pig | in the pigs' area 0x0E: the clock starts when `GVARS.b3f` falls (evilPigBossIntroTalk lets it go 60 frames after the talk: seen in a run of 0E:3, Tomba moves then), stops when it rises again (evilPigBossDefeated); unlocked when the section's event turns 0xFF if that took <= 10 s and the vitality never dropped (nor `hurtState` set) since the start |
+| 46 | Can't Touch This | event 160 turns 0xFF and the save never lost vitality (any drop, a pit too, or `hurtState`) |
+| 47 | When Pigs Fly | Lava Caves (3:2): 10 entries into player step 0xE (a bite) in a row; any ground step (0, 1, 3, 0x10, 0x13, 0x1C, 0x3D) or a hit ends the chain; the user: "probemos con 10" |
+| 48 | By the Numbers | the Math Beads (items 67..76) got in their order 1..10 |
+| 49 | Overflowing | the three exp levels at 10 while the Sacred Fish (item 0x84) has never been in use in that save (`GCD.bcffb`, + 0x2FB) |
+
+The Sacred Fish (D0SPSUB `func_800E89F8` case 0x84) sets the three exp to 10 and the animal dash bit while it is
+used and puts the real values back after: the Steam ones (exp_red/green/blue, animal_dash) now ignore those values.
+
+The record: 12 bytes at save + 0xB88 ("TPA" 1, flags hit / fish used / bead order broken, next bead, game overs,
+earned bits). The game writes 0xC00 bytes per save but copies only 0x988 (GAME) back, and its XOR at 0xBFF covers
+0x200..0xBFE: `shims/card.c` hands every whole Tombi! save written to `port_ach_card_write` (record in, checksum made
+again) and every one read to `port_ach_card_read` (remembered with its GAME clock, save + 0x208). When the clock jumps
+(a save loaded) the record read with that clock is taken; a new game (no such read, clock under a minute) starts a
+clean one; a save without a record has an unknown past (hit, fish and bead order taken as broken). The game-over count
+(main task mode 3, `transitionToGameOver`) is kept for "Ore! Tomba!" (not built: waiting on the user).
+Checked (2026-12-17, PAL headless): pokes for the beads in order / out of order, the exp with and without the fish,
+event 160 with a clean save, a hit, 2.5 h on the clock; a card with a record loaded from the title's load screen
+("the save's"); the write and read back in a small harness (checksum right). The Bacon timer's start seen in 0E:3.
+Not checked by playing: the race, the bites in the Lava Caves, a Bacon fight to the end, a real save written by the
+game, a game over (a forced death gives TRY AGAIN, not GAME OVER).
 
 ## Decided with the user (2026-12-05)
 

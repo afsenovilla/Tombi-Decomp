@@ -41,11 +41,14 @@ typedef struct {
 } AipFrame;
 #include "ach_icon_parts.inc"
 enum { F_PANTS, F_VITALITY, F_TOMBA, F_PIG_FIRE, F_PIG_GHOST, F_PIG_MOUSE, F_PIG_STORM, F_PIG_WATER, F_PIG_FOREST,
-       F_PIG_JUNGLE, F_PIG_REAL };
+       F_PIG_JUNGLE, F_PIG_REAL, F_RACE0, F_RACE_MIN = F_RACE0 + 10, F_RACE_SEC, F_GAUGE, F_PIGWING, F_BIG1 };
+typedef char aip_frames_match[(int)(sizeof AIP_FRAMES / sizeof AIP_FRAMES[0]) == F_BIG1 + 10 ? 1 : -1];
 
 /* where the sprite comes from */
-enum { SRC_NONE, SRC_SPR, SRC_WPP, SRC_EVENT, SRC_ITEM, SRC_EXP, SRC_FRUIT, SRC_PLAT, SRC_CLUB, SRC_SPEED };
-#define NART 36   /* Steam's 31, the platinum, Tomba Club, the three speedruns */
+enum { SRC_NONE, SRC_SPR, SRC_WPP, SRC_EVENT, SRC_ITEM, SRC_EXP, SRC_FRUIT, SRC_PLAT, SRC_CLUB, SRC_SPEED, SRC_FUMES,
+       SRC_BACON, SRC_TOUCH, SRC_PIGFLY, SRC_BEADS, SRC_OVERFLOW };
+#define NART 49   /* Steam's 31, the platinum, Tomba Club, the three speedruns, the user's six ideas (Ten-Second Bacon: one
+                     per Evil Pig) */
 typedef struct {
     unsigned char src;
     short n;          /* SPR: AIP_FRAMES index; WPP: Tomba's frame; EVENT / ITEM: its number; EXP: the colour */
@@ -85,6 +88,13 @@ static const Icon ICON[NART] = {
     {SRC_PLAT, 0, 0, 0, 0, 1},                                     /* Me! Tomba! */
     {SRC_CLUB},                                                    /* Tomba Club (secret, the port's own) */
     {SRC_SPEED, 0}, {SRC_SPEED, 1}, {SRC_SPEED, 2},                /* speedruns: under 3 h, 2 h, 1 h 15 (secret) */
+    {SRC_FUMES},                                                   /* Running on Fumes */
+    {SRC_BACON, F_PIG_FIRE}, {SRC_BACON, F_PIG_GHOST}, {SRC_BACON, F_PIG_MOUSE}, {SRC_BACON, F_PIG_STORM},
+    {SRC_BACON, F_PIG_WATER}, {SRC_BACON, F_PIG_FOREST}, {SRC_BACON, F_PIG_JUNGLE}, {SRC_BACON, F_PIG_REAL},
+    {SRC_TOUCH},                                                   /* Can't Touch This */
+    {SRC_PIGFLY},                                                  /* When Pigs Fly */
+    {SRC_BEADS},                                                   /* By the Numbers */
+    {SRC_OVERFLOW},                                                /* Overflowing */
 };
 
 /* ---- disc files (the USA disc names two of them otherwise) */
@@ -115,9 +125,13 @@ static unsigned rd16(const unsigned char *d, unsigned word) { return d[word * 2]
 static unsigned sp[SPMAX * SPMAX];
 static int spw, sph;
 
+static int spr_x0;   /* the first column taken (a frame wider than SPMAX is taken in pieces: the race's gauge) */
 static int spr_frame(int f) {
     const AipFrame *fr = &AIP_FRAMES[f];
-    spw = fr->w, sph = fr->h;
+    memset(sp, 0, sizeof sp);
+    spw = fr->w - spr_x0, sph = fr->h;
+    if (spw > SPMAX) spw = SPMAX;
+    if (spw <= 0 || sph > SPMAX) return 0;
     for (int k = 0; k < fr->n; k++) {
         const AipPart *p = &AIP_PARTS[fr->first + k];
         unsigned n, cn;
@@ -125,7 +139,7 @@ static int spr_frame(int f) {
         if (!d || !c || (p->coff + 16u) * 2 > cn) return 0;
         for (int j = 0; j < p->h; j++)
             for (int i = 0; i < p->w; i++) {
-                unsigned t = p->sh + i, a = p->off + j * p->stride + t / 4, x = p->x + i, y = p->y + j;
+                unsigned t = p->sh + i, a = p->off + j * p->stride + t / 4, x = p->x + i - spr_x0, y = p->y + j;
                 if ((a + 1) * 2 > n) return 0;
                 unsigned ix = rd16(d, a) >> 4 * (t & 3) & 15;
                 if (ix && x < (unsigned)spw && y < (unsigned)sph) sp[y * SPMAX + x] = c16(rd16(c, p->coff + ix));
@@ -718,52 +732,129 @@ static void club_art(int i) {
     gold_frame();
     sparkle(22, 26, 7, pale), sparkle(104, 20, 5, pale), sparkle(108, 92, 6, pale), sparkle(18, 98, 4, pale);
 }
-/* the speedruns: a stopwatch in the tier's metal showing the time (3:00, 2:00, 1:15), Tomba dashing in front */
+/* ---- the port's own pictures after the club: only the game's own sprites, read from the disc (the user, 2026-12-17:
+   drawings made here do not look like the game) */
+/* the loaded sprite fitted in a box (Steam's 256 px units), centred */
+static void fit_sprite(int bx, int by, int bw, int bh, int sx, int sy, int flip) {
+    int k = 100 * bw / spw;
+    if (100 * bh / sph < k) k = 100 * bh / sph;
+    put_sprite(k, bx + (bw - spw * k / 100) / 2, by + (bh - sph * k / 100) / 2, sx, sy, flip);
+}
+/* an SPR frame of ach_icon_parts.inc; tint: 0 as it is, else its light pixels take that colour (0xAABBGGRR) */
+static int spr_tinted(int f, unsigned tint) {
+    if (!spr_frame(f)) return 0;
+    if (tint)
+        for (int y = 0; y < sph; y++)
+            for (int x = 0; x < spw; x++) {
+                unsigned c = sp[y * SPMAX + x];
+                int r = c & 255, g = c >> 8 & 255, b = c >> 16 & 255;
+                if (c >> 24 && r + g + b > 450) {   /* (the letters' white, shaded as the colour) */
+                    int l = (r + g + b) / 3;
+                    sp[y * SPMAX + x] = 0xFF000000u | (unsigned)((tint >> 16 & 255) * l / 255) << 16 |
+                                        (unsigned)((tint >> 8 & 255) * l / 255) << 8 | (unsigned)((tint & 255) * l / 255);
+                }
+            }
+    return 1;
+}
+/* text in the race's timer digits (0-9, ' and "), k / 100 icon pixels per sprite pixel, right-aligned at x1 */
+static void race_text(const char *t, int x1, int y, int k, unsigned tint, int shadow) {
+    int w = 0;
+    for (const char *c = t; *c; c++) {
+        int f = *c == '\'' ? F_RACE_MIN : *c == '"' ? F_RACE_SEC : F_RACE0 + (*c - '0');
+        if (spr_tinted(f, tint)) w += spw * k / 100;
+    }
+    int x = x1 - w;
+    for (const char *c = t; *c; c++) {
+        int f = *c == '\'' ? F_RACE_MIN : *c == '"' ? F_RACE_SEC : F_RACE0 + (*c - '0');
+        if (!spr_tinted(f, tint)) continue;
+        put_sprite(k, x, y, shadow, 0, 0);
+        x += spw * k / 100;
+    }
+}
+#define BRONZE 0xFF4C96E6u   /* (0xAABBGGRR) */
+#define GOLD 0xFF3CCEFFu
+/* the speedruns: the time (hours'minutes) in the race's timer digits, in the tier's metal; Tomba dashing under it */
 static void speed_art(int i, int tier) {
-    static const unsigned char face[3] = { 252, 248, 236 }, ink[3] = { 30, 24, 28 }, red[3] = { 220, 40, 40 },
-                               pale[3] = { 255, 244, 190 };
-    static const short HAND[3][4] = {   /* hour hand, minute hand: sin, cos x 1000 (0 = up) */
-        { 1000, 0, 0, 1000 }, { 866, 500, 0, 1000 }, { 609, 793, 1000, 0 } };
-    static const short TICK[12][2] = { {0, 1000}, {500, 866}, {866, 500}, {1000, 0}, {866, -500}, {500, -866},
-                                       {0, -1000}, {-500, -866}, {-866, -500}, {-1000, 0}, {-866, 500}, {-500, 866} };
-    int kind = tier == 0 ? 0 : tier == 1 ? 1 : 2;
-    int cx = 80 * 4, cy = 62 * 4, r = 38 * 4;
+    static const char *const T[3] = { "3'00", "2'00", "1'15" };
+    static const unsigned TINT[3] = { BRONZE, 0, GOLD };
+    static const unsigned char pale[3] = { 255, 244, 190 };
     if (tier == 2) {   /* the secret one: the black and gold of the club */
         static const unsigned char gold[3] = { 255, 206, 60 };
         background(i, BLACK_GOLD);
-        rays(80, 62, 12, gold, 120);
+        rays(64, 64, 12, gold, 120);
     } else
         background(i, PINK);
-    /* the crown and buttons, the case, the face */
-    unsigned char c[3];
-    metal(kind, 200, c);
-    line(cx, cy - r - 10, cx, cy - r - 30, 12, c);
-    line(cx - 30, cy - r - 34, cx + 30, cy - r - 34, 10, c);
-    line(cx + r * 707 / 1000, cy - r * 707 / 1000, cx + (r + 22) * 707 / 1000, cy - (r + 22) * 707 / 1000, 9, c);
-    disc(cx + 6, cy + 8, r + 4, ink, 110);   /* (its shadow) */
-    metal_ring(cx, cy, r - 22, r + 2, kind);
-    disc(cx, cy, r - 22, face, 255);
-    for (int k = 0; k < 12; k++) {
-        int l = k % 3 ? 10 : 22, ro = r - 30;
-        line(cx + TICK[k][0] * ro / 1000, cy - TICK[k][1] * ro / 1000, cx + TICK[k][0] * (ro - l) / 1000,
-             cy - TICK[k][1] * (ro - l) / 1000, k % 3 ? 3 : 5, ink);
-    }
-    line(cx, cy, cx + HAND[tier][0] * 70 / 1000, cy - HAND[tier][1] * 70 / 1000, 8, ink);    /* hours */
-    line(cx, cy, cx + HAND[tier][2] * 104 / 1000, cy - HAND[tier][3] * 104 / 1000, 5, red);   /* minutes */
-    disc(cx, cy, 9, ink, 255);
-    /* Tomba dashing (Animal Dash's picture) in front, bottom left, with Steam's shadow */
+    race_text(T[tier], 238, 22, 250, TINT[tier], 8);
     static const Icon dash = { SRC_EVENT, 28, 0, 0, 0, 0, 0 };
     if (load_sprite(&dash)) {
         int k = 100 * 140 / (spw > sph ? spw : sph);
-        if (tier == 2) {   /* (on black: a gold edge to stand out) */
+        if (tier == 2) {   /* (on black: a gold edge to stand out, as the club's Tomba) */
             static unsigned char m[S * S];
             static const unsigned char gold[3] = { 255, 206, 60 };
-            sprite_mask(m, k, 8, 256 - sph * k / 100 - 12);
+            sprite_mask(m, k, 16, 256 - sph * k / 100 - 14);
             glow(m, 5, gold, 150);
         }
-        put_sprite(k, 8, 256 - sph * k / 100 - 12, 0, 0, 0);
+        put_sprite(k, 16, 256 - sph * k / 100 - 14, 8, 0, 0);
     }
-    if (tier == 2) gold_frame(), sparkle(26, 24, 7, pale), sparkle(112, 106, 5, pale), sparkle(116, 30, 5, pale);
+    if (tier == 2) gold_frame(), sparkle(22, 108, 6, pale), sparkle(116, 104, 5, pale);
+}
+/* Ten-Second Bacon: the pig (its place on Steam's icon, a little smaller) and 10" in the race's timer digits */
+static void bacon_art(int i, int pig) {
+    background(i, PINK);
+    for (int k = 23; k <= 30; k++)
+        if (ICON[k].src == SRC_SPR && ICON[k].n == pig) {
+            const Icon *ic = &ICON[k];
+            int z = pig == F_PIG_REAL ? 66 : 80;   /* (the Real Evil Pig's bell would reach the time) */
+            if (load_sprite(ic)) put_sprite(ic->k * z / 100, ic->x * z / 100 + 4, ic->y * z / 100 + 256 - 256 * z / 100 - 2, 8, 0, 0);
+        }
+    race_text("10\"", 244, 14, 200, 0, 8);
+}
+/* Running on Fumes: the Motocross Course (event 4's picture) under the race's fuel gauge, empty */
+static void fumes_art(int i) {
+    static const Icon bike = { SRC_EVENT, 4, 0, 0, 0, 0, 0 };
+    background(i, PINK);
+    for (int h = 0; h < 2; h++) {   /* (wider than the sprite buffer: in two pieces) */
+        spr_x0 = h * 88;
+        if (spr_frame(F_GAUGE)) put_sprite(128, 16 + h * 88 * 128 / 100, 30, 6, 0, 0);
+    }
+    spr_x0 = 0;
+    if (load_sprite(&bike)) fit_sprite(36, 92, 184, 146, 10, 0, 0);
+}
+/* Can't Touch This: Tomba daring them, arms out, the vitality fruit still full */
+static void touch_art(int i) {
+    static const Icon flip = { SRC_WPP, 131, 0, 0, 0, 0, 0 }, fruit = { SRC_FRUIT, 0, 0, 0, 0, 0, 0 };
+    background(i, PINK);
+    if (load_sprite(&flip)) fit_sprite(10, 26, 184, 180, 10, 0, 0);
+    if (load_sprite(&fruit)) fit_sprite(158, 160, 92, 92, 8, 0, 0);
+}
+/* When Pigs Fly: three of the game's flying pigs (wings out) one above the other */
+static void pigfly_art(int i) {
+    static const short P[3][2] = { {4, 170}, {70, 96}, {136, 22} };
+    background(i, PINK);
+    for (int k = 0; k < 3; k++)
+        if (spr_frame(F_PIGWING)) put_sprite(240, P[k][0], P[k][1], 8, 0, 0);
+}
+/* By the Numbers: the ten Math Beads round a circle, 1 at the top, in order clockwise; the pause menu's 10 inside */
+static void beads_art(int i) {
+    static const short C10[10][2] = { {0, 1000}, {588, 809}, {951, 309}, {951, -309}, {588, -809}, {0, -1000},
+                                      {-588, -809}, {-951, -309}, {-951, 309}, {-588, 809} };
+    background(i, PINK);
+    if (spr_frame(F_BIG1 + 9)) put_sprite(500, 128 - spw * 5 / 2, 128 - sph * 5 / 2, 8, 0, 0);
+    for (int k = 0; k < 10; k++) {
+        Icon b = { SRC_ITEM, (short)(67 + k), 0, 0, 0, 0, 0 };
+        int x = 128 + C10[k][0] * 92 / 1000, y = 128 - C10[k][1] * 92 / 1000;
+        if (load_sprite(&b)) put_sprite(400, x - 24, y - 24, 6, 0, 0);
+    }
+}
+/* Overflowing: the three exp gauges' balls at 10, drops running off them */
+static void overflow_art(int i) {
+    /* the three exp gauges' balls with their "10" (the user, 2026-12-17: only those, nothing drawn) */
+    static const short P[3][2] = { {0, 104}, {84, 64}, {168, 104} };
+    background(i, PINK);
+    for (int k = 0; k < 3; k++) {
+        Icon e = { SRC_EXP, (short)k, 0, 0, 0, 0, 0 };
+        if (load_sprite(&e)) fit_sprite(P[k][0], P[k][1], 88, 88, 8, 0, 0);
+    }
 }
 
 const unsigned char *port_ach_art(int i) {
@@ -799,6 +890,18 @@ const unsigned char *port_ach_art(int i) {
         club_art(i);
     else if (ic->src == SRC_SPEED)
         speed_art(i, ic->n);
+    else if (ic->src == SRC_FUMES)
+        fumes_art(i);
+    else if (ic->src == SRC_BACON)
+        bacon_art(i, ic->n);
+    else if (ic->src == SRC_TOUCH)
+        touch_art(i);
+    else if (ic->src == SRC_PIGFLY)
+        pigfly_art(i);
+    else if (ic->src == SRC_BEADS)
+        beads_art(i);
+    else if (ic->src == SRC_OVERFLOW)
+        overflow_art(i);
     else if (ic->src == SRC_PLAT) {
         static const Icon cheer = { SRC_WPP, 188, 0, 0, 0, 0, 0 };   /* Tomba showing his muscles */
         if (!load_sprite(&cheer)) return free(art_px), art_px = 0, (const unsigned char *)0;
