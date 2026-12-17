@@ -51,6 +51,7 @@ game/disc/Tombi.bin patches/es_mejorada.tombipatch.json`.
 | Baron's Strength (evento 113) | *El potencial de Barón* | el curandero cree que el cachorro tiene poderes especiales ("puede volar con esas orejas"); antes "Fuerza de Barón" |
 | Charles' Pants | Pantalones de Charles (título: *Los pantalones de Charles*) | como el objeto |
 | Precious Treasure Chest? | *¿Un cofre del tesoro?* | antes "de tesoro" |
+| Master of the Skies (el Fénix) | el señor de los cielos (título: *El señor de los cielos*) | igual en el título del evento y en los dos diálogos que lo nombran; antes los diálogos decían "Maestro de los cielos" |
 | Monster Hunt (evento 37) | *A la caza del monstruo* | antes "Caza del monstruo" (el título del disco, sin tocar) |
 | Pump Rocks | rocas acordeón, en minúscula (título: *Las rocas acordeón*) | el nombre del español original (se hunden al pisarlas); el parche había puesto "Rocas bombeo" |
 | Trick Village | Ciudad de trucos | antes "Ciudad trucos" en el título |
