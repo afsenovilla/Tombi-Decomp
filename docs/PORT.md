@@ -1367,6 +1367,14 @@ controls screen's left action plate grows to the left in 8 px steps when its wor
 Checked headless: PAL EN / ES and USA, i386 = wasm2c pixel for pixel (title,
 sign, save prompt, config, memory card). Not checked: the GL renderer, a device.
 
+*The 16 px comma (2026-12-17).* The disc's 16 px fonts draw the comma as a 2 x 2 dot with one pixel of tail, a row
+above the full stop: in the message boxes it reads as a full stop. `port_comma16` (runtime/panel_assets.c) recognises
+that bitmap anywhere in its 8 x 16 cell (the improved translation moves it sideways) and redraws it as the full stop's
+dot with a tail under the baseline; the message boxes take it through the same `port_prompt_glyph` hook of
+loadMessageGlyph (shims/prompts.c), the panel and the achievements screen when they load the WFM banks (there in a 5 px
+cell). Checked headless: the first dialogue of a new game in PAL English, German, improved Spanish and USA (i386), the
+achievements screen; wasm2c Spanish and USA.
+
 *Thor colour variants.* The AYN Thor comes with three button variants: black buttons with white letters, white
 buttons with grey letters, and SNES-coloured ("rainbow") ones. `--prompts thor-black` (also `thor_black`), `thor-white`
 (`thor_white`) and `thor` (`thor-rainbow`) draw the same Thor letters and positions on a near-black disc (port CLUT row

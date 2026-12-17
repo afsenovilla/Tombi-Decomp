@@ -1571,6 +1571,16 @@ static void pack(void) {
    the pixels to load (ours for a button glyph, src otherwise); slot = the glyph cache slot it is loaded into */
 const u16 *port_prompt_glyph(const u16 *src, int w, int h, int slot) {
     if (slot >= 0 && slot < NSLOTS) slot_port_clut[slot] = 0;
+    if (w == 2 && h == 16) {   /* the 16 px comma, redrawn so it does not read as a full stop (panel_assets.c) */
+        extern int port_comma16(unsigned char px[16][8]);
+        static u16 comma[32];
+        unsigned char px[16][8];
+        for (int p = 0; p < 128; p++) px[p / 8][p % 8] = src[p / 4] >> (4 * (p & 3)) & 15;
+        if (!port_comma16(px)) return src;
+        memset(comma, 0, sizeof comma);
+        for (int p = 0; p < 128; p++) comma[p / 4] |= (u16)(px[p / 8][p % 8] << (4 * (p & 3)));
+        return comma;
+    }
     if (w != GW / 4 || h != GH) return src;
     u32 fnv = 2166136261u;
     const u8 *pix_bytes = (const u8 *)src;
