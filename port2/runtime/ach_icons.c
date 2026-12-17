@@ -135,9 +135,9 @@ static int spr_frame(int f) {
 }
 
 /* Tomba Club's Tomba dabbing (after a fan picture Alberto sent): his throw (WPP frame 143) taken apart and put back
-   together. The head turns 32 degrees down with its eye shut, the raised arm comes down to 22 degrees for the
-   straight arm and goes again, turned up 12 degrees, across the face for the bent one; the fist in front of the
-   chest goes. Turns are RotSprite's (Scale2x three times, then nearest), all on palette indices. */
+   together. The head turns 50 degrees about its middle (hair up to the left, face down behind the arm, eye shut),
+   the raised arm comes down to 22 degrees for the straight arm and goes again, turned up 8 degrees and moved,
+   across the face for the bent one; the arm in front of the chest goes. Turns are RotSprite's (Scale2x three times, then nearest), all on palette indices. */
 static int wpp_dab;
 static void scale2x(const unsigned char *a, int w, int h, unsigned char *o) {
     for (int y = 0; y < h; y++)
@@ -166,13 +166,14 @@ static void dab_turn(const unsigned char *l, float co, float si, float px, float
             if (ix >= 0 && iy >= 0 && ix < DW * 8 && iy < DH * 8 && b3[iy * DW * 8 + ix]) out[y * DW + x] = b3[iy * DW * 8 + ix];
         }
 }
-static int dab_arm(int x, int y) {   /* frame 143's raised arm: within 4.2 px of the line shoulder - fist (5.5 at the fist) */
+static float dab_arm(int x, int y) {   /* frame 143's raised arm: within 4.2 px of the line shoulder - fist (5.5 at
+                                         the fist): where along it (0 shoulder .. 1 fist), -1 outside */
     float x0 = 26, y0 = 17, x1 = 40, y1 = 6, vx = x1 - x0, vy = y1 - y0;
     float t = ((x - x0) * vx + (y - y0) * vy) / (vx * vx + vy * vy);
     if (t < 0) t = 0;
     if (t > 1) t = 1;
     float ex = x - (x0 + t * vx), ey = y - (y0 + t * vy), r = t > .8f ? 5.5f : 4.2f;
-    return x >= 23 && ex * ex + ey * ey <= r * r;
+    return x >= 23 && ex * ex + ey * ey <= r * r ? t : -1;
 }
 static void dab(unsigned char *ix, int *w, int *h) {
     static unsigned char head[DW * DH], arm[DW * DH], out[DW * DH];
@@ -182,14 +183,19 @@ static void dab(unsigned char *ix, int *w, int *h) {
         for (int x = 0; x < *w; x++) {
             unsigned char c = ix[y * SPMAX + x];
             int o = (y + DOY) * DW + x + DOX;
+            float t;
             if (!c) continue;
-            if (dab_arm(x, y)) arm[o] = c;
-            else if (y <= 19 && x <= 27) head[o] = c == 15 ? 5 : c == 14 ? 4 : c == 1 ? 2 : c;   /* (eye shut) */
-            else if (!(x <= 10 && y >= 17 && y <= 28)) out[o] = c;
+            if ((t = dab_arm(x, y)) >= 0) {
+                arm[o] = c;
+                if (t <= .3f) out[o] = c;   /* (the shoulder stays under the turned arms) */
+            } else if (y <= 19 && x <= 27) {
+                head[o] = c == 15 ? 5 : c == 14 ? 4 : c == 1 ? 4 : c;   /* (eye shut, mouth hidden) */
+                if (x >= 19 && y >= 14) out[o] = head[o];               /* (the neck stays under) */
+            } else if (!(x <= 14 && y >= 17 && y <= 30)) out[o] = c;   /* (without the arm in front of the chest) */
         }
-    dab_turn(head, .848048f, .529919f, DOX + 20, DOY + 21, -1, 1, out);   /* 32 degrees */
-    dab_turn(arm, .927184f, .374607f, DOX + 25, DOY + 17, 0, 0, out);     /* 22 */
-    dab_turn(arm, .978148f, -.207912f, DOX + 25, DOY + 17, -9, 1, out);   /* -12 */
+    dab_turn(head, .642788f, .766044f, DOX + 13, DOY + 11, -2, 3, out);   /* 50 degrees about the head: bowed */
+    dab_turn(arm, .927184f, .374607f, DOX + 25, DOY + 17, 0, 0, out);     /* 22: the straight arm */
+    dab_turn(arm, .990268f, -.139173f, DOX + 25, DOY + 17, -10, 4, out);  /* -8, moved: the bent one */
     for (int pass = 0; pass < 2; pass++) {   /* the turns' loose pixels */
         static unsigned char keep[DW * DH];
         for (int y = 0; y < DH; y++)
