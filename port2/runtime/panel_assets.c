@@ -563,6 +563,30 @@ static int glyph_char(int h, int w, const u8 *img, u8 **norm) {
     else free(packed);
     return c;
 }
+/* The 16 px comma of the game's fonts is a 2 x 2 dot with one pixel of tail, a row above the full stop: on screen it
+   reads as a full stop ("Dejen paso. que voy ardiendo").  px: an 8 x 16 glyph's palette indices (1 the body, 3 a rim
+   shade); when it is that comma (anywhere in the cell: the improved translation moves it sideways) it is redrawn as
+   the full stop's dot with a tail under the baseline, and 1 is returned.  The message boxes too (shims/prompts.c). */
+int port_comma16(unsigned char px[16][8]) {
+    static const signed char pat[5][3] = { { 0, 0, 1 }, { 0, 1, 3 }, { 1, 0, 1 }, { 1, 1, 1 }, { 2, 1, 3 } };
+    int n = 0, x0 = 8, y0 = 16;
+    for (int y = 0; y < 16; y++)
+        for (int x = 0; x < 8; x++)
+            if (px[y][x]) {
+                n++;
+                if (y < y0) y0 = y;
+                if (x < x0) x0 = x;
+            }
+    if (n != 5 || x0 > 6 || y0 > 11) return 0;
+    for (int i = 0; i < 5; i++)
+        if (px[y0 + pat[i][0]][x0 + pat[i][1]] != pat[i][2]) return 0;
+    memset(px, 0, 16 * 8);
+    px[y0 + 1][x0] = px[y0 + 1][x0 + 1] = 1;   /* the dot on the full stop's rows */
+    px[y0 + 2][x0] = px[y0 + 2][x0 + 1] = 1;
+    px[y0 + 3][x0 + 1] = 1;                     /* the tail, down to the left */
+    px[y0 + 4][x0] = 3;
+    return 1;
+}
 /* the glyphs of the WFM3 bank at d (n bytes); returns how many were new */
 static unsigned load_wfm_bank(u8 *d, unsigned n) {
     unsigned n_glyphs = rd16(d, 14),
@@ -582,6 +606,25 @@ static unsigned load_wfm_bank(u8 *d, unsigned n) {
             glyphs[k][ch].h = (u8)h;
             glyphs[k][ch].img = norm ? norm : d + glyph_off + 8;
             used++;
+            if (ch == ',' && h == 16 && w == 8) {   /* (a comma that reads as one) */
+                unsigned char px[16][8];
+                u8 *im = malloc(64);
+                for (int p = 0; p < 128; p++) px[p / 8][p % 8] = (glyphs[k][ch].img[p >> 1] >> ((p & 1) * 4)) & 15;
+                if (im && port_comma16(px)) {   /* (in a cell of 5, its ink from the 2nd column: the 8 of the disc
+                                                     left 6 empty columns after it) */
+                    int x0 = 8;
+                    for (int p = 0; p < 128; p++) if (px[p / 8][p % 8] && p % 8 < x0) x0 = p % 8;
+                    memset(im, 0, 64);
+                    for (int y = 0; y < 16; y++)
+                        for (int x = 0; x < 5; x++) {
+                            int sx = x - 1 + x0, p = y * 5 + x;
+                            if (sx >= 0 && sx < 8) im[p >> 1] |= (u8)(px[y][sx] << ((p & 1) * 4));
+                        }
+                    if (norm) free(norm);
+                    glyphs[k][ch].img = im;
+                    glyphs[k][ch].w = 5;
+                } else free(im);
+            }
         } else free(norm);
     }
     return used;

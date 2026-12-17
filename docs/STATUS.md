@@ -297,6 +297,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   every achievement (icon, official name, state or count), the selected one's official description, its event and a
   progress bar (`runtime/ach_menu.c`; docs/ACHIEVEMENTS.md "The achievements screen"). Checked headless with window
   dumps on i386 (nine languages, 4:3 / 16:9 / 32:9, soft and GL) and wasm2c (soft and GL); not on a device.
+- **16 px comma (2026-12-17, the user's rule: fix what looks wrong).** The disc's comma read as a full stop; redrawn
+  with a tail in the message boxes, the panel and the achievements screen (docs/PORT.md "The 16 px comma").
 - **Achievements on Android (the user's request, 2026-12-16).** Android launcher switch "Achievements" (Play page,
   on by default, 11 UI languages); without Steam every unlock shows the port's own pop-up with Limited Run's official
   Steam name in the game's language and the event icon from the disc (`runtime/ach_names.inc`, `achievements.c`;
