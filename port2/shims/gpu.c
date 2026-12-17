@@ -2486,6 +2486,8 @@ void port_gpu_vblank(void) {
     {
         extern void port_ach_vblank(void);   /* runtime/achievements.c */
         port_ach_vblank();
+        extern void port_am_vblank(void);   /* runtime/ach_menu.c: the achievements screen's canvas, while open */
+        port_am_vblank();
     }
     {
         extern int port_panel_on;

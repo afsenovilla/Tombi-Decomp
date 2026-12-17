@@ -236,6 +236,71 @@ static int build(int ch, GLY *g) {
                 if (a.px[y][x] && !b.px[y][x]) g->px[y][x] = a.px[y][x];
         return 1;
     }
+    if ((ch == 0xe9 || ch == 0xe8) && any_strip('e', g) && any_strip(0xed, &a) && any_strip('x', &b)) {
+        /* é è: the 'e' with the mark of the Spanish 'í' above the x-height */
+        int xt, xb, x0 = 8, x1 = -1, e0 = 8, e1 = -1;
+        rows(&b, &xt, &xb);
+        for (int y = 0; y < xt; y++)
+            for (int x = 0; x < 8; x++)
+                if (a.px[y][x]) {
+                    if (x < x0) x0 = x;
+                    if (x > x1) x1 = x;
+                }
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 8; x++)
+                if (g->px[y][x]) {
+                    if (x < e0) e0 = x;
+                    if (x > e1) e1 = x;
+                }
+        if (x1 < 0 || e1 < 0) return 0;
+        int dx = (e0 + e1) / 2 - (x0 + x1) / 2, ab = -1, et, eb, up;
+        for (int y = 0; y < xt; y++)
+            for (int x = 0; x < 8; x++)
+                if (a.px[y][x]) ab = y;
+        rows(g, &et, &eb);
+        up = ab > et - 2 ? ab - (et - 2) : 0;   /* one clear row between the mark and the 'e' */
+        /* (the 'í' of the Spanish strip leans like a grave: the acute is its mirror image) */
+        for (int y = 0; y < xt; y++)
+            for (int x = x0; x <= x1; x++)
+                if (a.px[y][x] && y - up >= 0) {
+                    int X = (ch == 0xe9 ? x0 + x1 - x : x) + dx;
+                    if (X >= 0 && X < 8) g->px[y - up][X] = a.px[y][x];
+                }
+        return 1;
+    }
+    if (ch == 'q' && any_strip('p', &a)) {                              /* q: the 'p' mirrored in its own box */
+        int x0 = 8, x1 = -1;
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 8; x++)
+                if (a.px[y][x]) {
+                    if (x < x0) x0 = x;
+                    if (x > x1) x1 = x;
+                }
+        for (int y = 0; y < 16; y++)
+            for (int x = x0; x <= x1; x++) g->px[y][x0 + x1 - x] = a.px[y][x];
+        return 1;
+    }
+    if (ch == 'l' && any_strip('d', &a) && any_strip('x', &b)) {      /* l: the ascender of the 'd', full height */
+        int t, bt, xt, xb, x0 = 8, x1 = -1;
+        rows(&a, &t, &bt);
+        rows(&b, &xt, &xb);
+        for (int y = t; y < xt; y++)
+            for (int x = 0; x < 8; x++)
+                if (a.px[y][x]) {
+                    if (x < x0) x0 = x;
+                    if (x > x1) x1 = x;
+                }
+        if (x1 < 0) return 0;
+        int dx = (8 - (x1 - x0 + 1)) / 2 - x0, i0 = 8;
+        if (any_strip('i', &b))                                         /* (where the font's 'i' stands its stem) */
+            for (int y = xt + 2; y < 16; y++)
+                for (int x = 0; x < 8; x++)
+                    if (b.px[y][x] && x < i0) i0 = x;
+        if (i0 < 8) dx = i0 - x0;
+        for (int y = t; y <= bt; y++)
+            for (int x = x0; x <= x1; x++) g->px[y][x + dx] = a.px[y][x];
+        return 1;
+    }
     if (ch == 'W' && any_strip('M', &a)) {                              /* M upside down */
         int t, bt;
         rows(&a, &t, &bt);
@@ -407,6 +472,35 @@ void port_lx_bar(short *x, short *w, int x0, int x1) {
     if (x1 + 6 > b) b = x1 + 6;
     *x = (short)a;
     *w = (short)(b - a);
+}
+/* The Select menu (Item / Event / Status / Map) gets a 5th entry, the achievements screen (runtime/ach_menu.c), when the
+   achievements are on: under Map, centred on the others, in the language's word ("Logros", "Achievements"...); the
+   frame grows 16 px down as for the Start menu's 4th entry (port_lx_dy) */
+#if PORT_VERSION_USA      /* (the one strip has no A, c or h, and no other strip to borrow them from) */
+#define AM_EN "Medals"
+#else
+#define AM_EN "Achievements"
+#endif
+static const char *const AM_WORD[9] = { AM_EN, "Succ\xe8s", "Erfolge", "Obiettivi", "Prestaties", "Logros", "Conquistas",
+                                        "Prestationer", "Bedrifter" };
+extern int port_am_entry(void);
+void *port_am_select_list(void *list) {
+    static ENT out[8];
+    static unsigned char txt[44];
+    ENT *e = (ENT *)list;
+    int n, a, b, len;
+    if (!port_am_entry() || port_pause_strip) return list;   /* (a new language's strip: its codes are not ours) */
+    for (n = 0; n < 6 && e[n].x != -1; n++) out[n] = e[n];
+    if (n != 4 || !span(e, n, &a, &b)) return list;
+    len = encode(AM_WORD[lang()], txt, 0);
+    out[4].s = txt;
+    out[4].y = (short)(out[3].y + 16);
+    out[4].x = (short)((a + b) / 2 - 4 * len);
+    out[5] = e[4];
+    ent_x0 = out[4].x;
+    ent_x1 = out[4].x + 8 * len;
+    port_lx_dy = 16;
+    return out;
 }
 /* the Yes / No box of the 4th entry: the language's quit box (its Yes / No line) with our question over it */
 static ENT confirm[8];

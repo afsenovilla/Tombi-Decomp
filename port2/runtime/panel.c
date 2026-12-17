@@ -863,6 +863,11 @@ static const char *ev_title(int e, char *b, int n) {
     snprintf(b, n, T("Event %d", "Evento %d"), e);
     return b;
 }
+/* an event's title as the pause menu shows it (Latin-1; NULL: unknown), for the achievements screen (runtime/ach_menu.c) */
+const char *port_panel_event_title(int e) {
+    if (!loaded) load_tables();
+    return e >= 0 && e < EVENTS ? ev_name[e] : NULL;
+}
 /* the k-th event of the menu's order (all ids when D0SPSUB could not be read) */
 static int ev_count(void) { return ev_norder ? ev_norder : EVENTS; }
 static int ev_id(int k) { return ev_norder ? ev_order[k] : k; }

@@ -185,6 +185,14 @@ src/updatePauseMenu.c | if (pad & 0x4008) { | if ((pad & 0x4008) && GAME_INVENTO
 src/updatePauseMenu.c | switch (*(u8*)0x1F8003CD) { | switch (*(u8*)0x1F8003CD == 4 ? 3 : *(u8*)0x1F8003CD) {
 src/updatePauseMenu.c | if (c10b == 0) { | if (c10b == 0) { if (*(u8*)0x1F8003CD == 4) { port_launcher_quit(); return; }
 src/updatePauseMenu.c | GAME_INVENTORY_SCREEN = 2; | GAME_INVENTORY_SCREEN = *(u8*)0x1F8003CD == 4 ? 3 : 2;
+# The achievements screen (runtime/ach_menu.c, runtime/launcher_exit.c port_am_select_list): with the achievements on, the
+# Select menu (Item / Event / Status / Map, pause state 1F8003CD = 0) gets a 5th entry under Map; Cross on it opens the
+# port's own screen over the menu (it takes the pad until it closes, then the menu is back as it was)
+src/drawPauseMenu.c | void drawPauseMenu(void) | extern void *port_am_select_list(void *); void drawPauseMenu(void)
+src/drawPauseMenu.c | e = (ENT *)port_lang_item(D_800803dc); | e = (ENT *)port_am_select_list(port_lang_item(D_800803dc));
+src/updatePauseMenu.c | void updatePauseMenu(void) { | extern int port_am_entry(void); extern void port_am_open(void); void updatePauseMenu(void) {
+src/updatePauseMenu.c | if (val < 3) { | if (val < 3 + port_am_entry()) {
+src/updatePauseMenu.c | if (pad & 0x4000) { | if ((pad & 0x4000) && GAME_INVENTORY_SCREEN == 4) { port_am_open(); return; } if (pad & 0x4000) {
 #
 # weaponOnHitGetResult(o, p, r) returns its third argument r for weapon types it does not handle (2, 3, > 10: in
 # practice cat-3 type 3, AREA04's thrown breakable, updateThrownBreakable sets ba5). The C passes (o, p); the R3000
@@ -1303,6 +1311,8 @@ src/func_8004F5A4_scus94236.c | poly->y3 = poly->y2; | poly->y3 = poly->y2; if (
 src/func_8004F5A4_scus94236.c | extern int port_lx_dy; static int port_us_lx; | extern int port_lx_dy; static int port_us_lx; static MenuLine *port_us_list; static void port_us_yn(TILE *t, int k) { MenuLine *q; int i, x, a = 0, b = 0, n = 0, z, in = 0, y = -0x7fff; if (!port_pause_strip || !port_us_list) return; for (q = port_us_list; q->x != -1; q++) if (q->y > y) y = q->y; for (q = port_us_list; q->x != -1 && n <= k; q++) { if (q->y != y) continue; for (i = 0, x = q->x, z = 0; n <= k; i++, x += 8) { if (q->text[i] == 0xff || (q->text[i] == 0 && ++z >= 2)) { if (in) { in = 0; n++; } if (q->text[i] == 0xff) break; continue; } if (q->text[i] == 0) continue; z = 0; if (!in) { in = 1; a = x; } b = x + 8; } } if (n <= k) return; if (b - a < 24) { a -= (24 - (b - a)) / 2; b = a + 24; } t->x0 = a; t->w = b - a; }
 src/func_8004F5A4_scus94236.c | static void port_us_text(MenuLine *q) { int i, x; port_us_tx0 = 0x7fff; | static void port_us_text(MenuLine *q) { int i, x; port_us_list = q; port_us_tx0 = 0x7fff;
 src/func_8004F5A4_scus94236.c | if (kind != 2) port_us_bar(tile); if (port_lx_dy) | if (kind != 2) port_us_bar(tile); else port_us_yn(tile, D_8009C10B_Arr[0]); if (port_lx_dy)
+# the achievements entry under Map in the USA Select menu (same as drawPauseMenu's rule on the PAL build)
+src/func_8004F5A4_scus94236.c | l = D_8007ED70; | { extern void *port_am_select_list(void *); l = (MenuLine *)port_am_select_list(D_8007ED70); }
 src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | if (port_title_debug) port_title_debug_list(&s, &pal); | { extern int port_launcher_exit; if (port_title_debug || port_launcher_exit) port_title_debug_list(&s, &pal); }
 # (the USA branch of loopTitleScreen calls the carousel as func_800E8E78: the Yes / No box of the title's entry after it)
 src/loopTitleScreen.c | func_800E8E78(TASK_C->b6a, TASK_C->b69); | func_800E8E78(TASK_C->b6a, TASK_C->b69); { extern void port_lx_title_draw(void); port_lx_title_draw(); }
