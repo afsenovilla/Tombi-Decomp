@@ -16,8 +16,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Zoom out, experimental (the user asked for more picture above, "alejar cámara", 2026-12-16).**  `--zoom-out
   ROWS[:BELOW]`: rows of picture above (below) the frame and the frame wider in proportion, so the screen stays filled
   and the camera looks further away; HUD to the new corners; PC launcher (Picture card) and Android launcher (Image
-  page): off / 1..4 = 16..64 rows.  The user chose level 4 for AREA00 and AREA01; the pre-rendered picture rooms, the
-  top-down maps and the Trick Room keep the plain frame (bars above and below).  docs/PORT.md "Zoom out".  Off: frames
+  page): off / 1..4 = 16..64 rows.  The user chose level 4 for AREA00 and AREA01; the pre-rendered picture rooms
+  not drawn yet and the Trick Room keep the plain frame (bars above and below).  The top-down maps (Baccus Village,
+  Baccus Lake, Dwarf Village, purified Dwarf Village, Hidden Village) zoom out too since 2026-12-17 (the user: "en
+  Ciudad Baco la visión está limitada"; docs/PORT.md "Zoom out", "Top-down maps").  docs/PORT.md "Zoom out".  Off: frames
   byte-identical to before (5 rooms, 4:3 and 16:9).  Checked headless: i386 software and OpenGL (Xvfb window), the
   arm64 code on the PC (same frames).  Not run: a device, Windows, the USA build, camera heights other than the
   rooms' start points.  Study that led to it (portrait / square screens): project files `vertical_extend/`.

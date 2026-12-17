@@ -49,7 +49,7 @@ static void set_ir(int lm) {
 
 /* --widescreen top-down rooms (runtime/ws_topdown.c): screen X added to RTPS / RTPT while the scene's objects are
    drawn, so the frame keeps inside the map picture at its edges; 0 otherwise (identity) */
-int port_gte_dx;
+int port_gte_dx, port_gte_dy;   /* (dy: --zoom-out on a top-down map, runtime/ws_topdown.c) */
 
 static inline s32 clamp32(s32 v, s32 lo, s32 hi, u32 flag) {
     if (v < lo) { FLAG |= flag; return lo; }
@@ -138,7 +138,7 @@ static inline __attribute__((always_inline)) void rtp(int n, int last, int slot)
         if (q > 0x1FFFF) { q = 0x1FFFF; FLAG |= 1u << 17; }
     }
     s64 sx = (((s64)C[24] + GTE_MUL(ir1, q)) >> 16) + port_gte_dx;
-    s64 sy = ((s64)C[25] + GTE_MUL(ir2, q)) >> 16;
+    s64 sy = (((s64)C[25] + GTE_MUL(ir2, q)) >> 16) + port_gte_dy;
     s32 SX = clampf(sx, -0x400, 0x3FF, 1u << 14), SY = clampf(sy, -0x400, 0x3FF, 1u << 13);
     const s32 sxy = (SX & 0xFFFF) | ((u32)SY << 16);
     if (slot < 0) { D[12] = D[13]; D[13] = D[14]; D[14] = sxy; D[15] = sxy; }

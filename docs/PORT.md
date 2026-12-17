@@ -5724,6 +5724,18 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
   the top-down maps, the Trick Room) the frame keeps its width and drops the rows, so the window shows bars and the
   picture keeps the other rooms' scale.  The plane's row shift (WSS) stays the same in every room.  Sheets: project
   files `vertical_extend/zoom_out/`.
+- Top-down maps (2026-12-17; the user saw Baccus Village and the Dwarf Village "limited": they were in `zoom_flat`, so
+  the zoom only added bars): AREA05 s0 / s2, AREA08 s0 / s2, AREA02 s0, AREA19 s0 / s2 now zoom out like the 3D rooms.
+  The map picture is far taller than the frame (Baccus 608 rows), so `runtime/ws_topdown.c` `port_ws_overhead_map`
+  draws the game's map window also moved kv = -2..2 window heights up / down (the batches are now (k, kv) pairs,
+  marker id = slot * 32 + (kv + 2) * 5 + k + 2, 31 = put VRAM back), cut to the frame's rows [-top, rows + bot)
+  (`port_ws_frame_rows`, shims/gpu.c).  At the picture's top / bottom edge the scene moves dy rows as it moves dx
+  columns at the sides (`port_gte_dy` in the GTE's RTPS / RTPT screen Y, the map packets, a balloon that follows its
+  speaker: `port_ws_balloon_dy`, fixes.txt `drawMessageBox`).  Checked headless, PAL, i386 software = arm64 code (28
+  frames each, walking to the edges, of 5:0, 2:0, 8:0, 19:2, and 5:0 at `--zoom-out 64:64`, where dy reaches 25 at
+  the bottom edge): no black rows, no seam row; at 4:3, 21:9 and 32:9 on i386.  Without `--zoom-out` the frames are
+  byte-identical to before (5:0 at 4:3 and 16:9, 2:0 at 16:9, 17 frames each).  Not run: OpenGL, USA, a device; the
+  map's top edge was not reached by the walk (the dy logic there is the bottom's mirrored).
 - Only in play (2026-12-16, the user: the save screen, the inventory, the main menu and the movies showed the rows
   above as a flat pink band): `zoom_room` turns the rows off unless the main task (task 0) is in the game (+0x48 =
   1, 1) in an area mode (+0x4C 1, 2, 4, 5, 6 of `gameplayStateDispatcher`; 0 loading, 3 the menu screens, 7 / 8 the
