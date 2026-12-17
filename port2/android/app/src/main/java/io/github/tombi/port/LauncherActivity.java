@@ -376,6 +376,8 @@ public class LauncherActivity extends Activity {
     String zoomName(int i) { return i == 0 ? getString(R.string.fx_off) : String.valueOf(i); }
     void gfxArgs(List<String> a) {
         if (pick("zoom", ZOOM.length) > 0) { a.add("--zoom-out"); a.add(String.valueOf(ZOOM[pick("zoom", ZOOM.length)])); }
+        // the option off: level 4 set up but not shown until the zoom action (L2 by default, PadMap "zoom") turns it on
+        else { a.add("--zoom-out"); a.add("64"); a.add("--zoom-start"); a.add("off"); }
         if (!flag("gl", false)) return;
         if (pick("ires", IRES.length) > 0) { a.add("--internal-res"); a.add(String.valueOf(IRES[pick("ires", IRES.length)])); }
         if (pick("crt", CRT.length) > 0) { a.add("--crt"); a.add(CRT[pick("crt", CRT.length)]); }

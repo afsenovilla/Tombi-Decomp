@@ -35,7 +35,7 @@ int port_rumble_pct = 100;
 
 extern int port_hfr_fps, port_prompt_option, port_prompt_style, port_prompt_map_fixed, port_prompt_src[4], port_prompt_key[9],
     port_dualshock, port_pad_lx, port_pad_ly, port_debug_key, port_exit_status, port_clean_exit, port_renderer, port_widescreen;
-extern int port_zoom_top, port_zoom_bot;   /* (shims/gpu.c: --zoom-out) */
+extern int port_zoom_top, port_zoom_bot, port_zoom_user_off, port_zoom_base_pad;   /* (shims/gpu.c: --zoom-out) */
 EXPORT(port_wasm_var) int *port_wasm_var(int i) {
 #define PORT_WASM_VAR_CASE(name) case PORT_WASM_VAR_##name: return &name;
     switch (i) {

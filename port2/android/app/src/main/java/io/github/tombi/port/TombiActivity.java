@@ -263,7 +263,7 @@ public class TombiActivity extends SDLActivity {
         }
         if (pad == null) return true;
         int p = pad.pressed(t);
-        for (int i = PadMap.PS1; i < PadMap.NAMES.length; i++)
+        for (int i = PadMap.PS1; i < PadMap.ACT; i++)
             if ((p >> i & 1) != 0) try { nativePanelKey(PadMap.PANEL_ACTION[i - PadMap.PS1]); } catch (UnsatisfiedLinkError ignored) { }
         return true;
     }

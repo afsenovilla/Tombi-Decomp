@@ -613,6 +613,21 @@ void port_vblank(void) {
     {
         extern int port_frameskip, port_skip_draw;
         if (port_frameskip == 2) port_skip_draw = port_frame & 1;
+        /* the turbo action (shims/pad.c): two frames in three are not drawn nor shown (gpu.c's --frameskip path), so the
+           display's vsync does not hold the game back to its refresh rate */
+        extern int port_turbo;
+        static int saved = -1, n;
+        if (port_turbo) {
+            if (saved < 0) {
+                saved = port_frameskip;
+                port_frameskip = 3;
+            }
+            port_skip_draw = (++n % 3) != 0;
+        } else if (saved >= 0) {
+            port_frameskip = saved;
+            saved = -1;
+            port_skip_draw = 0;
+        }
     }
     if (port_stall_frame && port_frame + 1 == port_stall_frame) port_sleep_us((unsigned long long)port_stall_ms * 1000);
     if (port_realtime) {
@@ -620,14 +635,23 @@ void port_vblank(void) {
            slower game).  Late by more than one period (a slow frame, the viewer pipe blocked): the schedule is
            re-anchored to now, so at most one vblank runs without waiting and the game drops to real time instead of
            running a burst of fast frames to catch up. */
+        /* the turbo action (shims/pad.c, R2 by default): paced at 3x while held; the schedule starts again from now
+           on each change */
+        extern int port_turbo;
+        static int turbo_was;
+        unsigned hz = (unsigned)port_hz * (port_turbo ? 3u : 1u);
+        if (port_turbo != turbo_was) {
+            turbo_was = port_turbo;
+            vblank_epoch_us = 0;
+        }
         unsigned long long now = port_time_us(),
-                           period = 1000000ull / (unsigned)port_hz;
+                           period = 1000000ull / hz;
         if (!vblank_epoch_us) {
             vblank_epoch_us = now;
             vblank_n = 0;
         }
         vblank_n++;
-        unsigned long long due = vblank_epoch_us + (unsigned long long)vblank_n * 1000000ull / (unsigned)port_hz;
+        unsigned long long due = vblank_epoch_us + (unsigned long long)vblank_n * 1000000ull / hz;
         {   /* --frameskip: behind the clock, the next frame is not drawn (three in a row at most); then the
                schedule is only given up when four periods late, or the frames skipped would win nothing back */
             extern int port_frameskip, port_skip_draw;
@@ -650,14 +674,14 @@ void port_vblank(void) {
             }
         }
         if (now > due + period) {
-            vblank_epoch_us = now - (unsigned long long)vblank_n * 1000000ull / (unsigned)port_hz;
+            vblank_epoch_us = now - (unsigned long long)vblank_n * 1000000ull / hz;
             due = now;
-            if (port_hfr_fps) {
+            if (port_hfr_fps && !port_turbo) {   /* (turbo: no interpolated presents, gpu.c) */
                 extern void port_hfr_wait(unsigned long long, unsigned long long, int);
                 port_hfr_wait(due, period, 1);
             }
         }
-        else if (port_hfr_fps) {
+        else if (port_hfr_fps && !port_turbo) {
             extern void port_hfr_wait(unsigned long long, unsigned long long, int);
             port_hfr_wait(due, period, 1);
             port_prof_wait_us += port_time_us() - now;

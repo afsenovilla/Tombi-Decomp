@@ -391,10 +391,10 @@ src/x002/spawnPigGateSceneNpcs.c | p->y.p.whole -= 0xf0; | { extern int port_zoo
 src/x004/cullObjectPerspective.c | + 0x40 + h) > h * 2 + 0x1c0 | + 0x40 + h + (port_ws_cull * k >> 7)) > h * 2 + 0x1c0 + 2 * (port_ws_cull * k >> 7)
 src/x004/cullObjectPerspectiveWide.c | + 0x40 + h) > h * 2 + 0x1c0 | + 0x40 + h + (port_ws_cull * k >> 7)) > h * 2 + 0x1c0 + 2 * (port_ws_cull * k >> 7)
 # --widescreen: the gameplay HUD anchored to the wide frame's edges (lives, vitality, weapon left; AP right)
-src/drawHud.c | drawHudLives(o, 0x18, 0xf0); | drawHudLives(o, 0x18 - port_ws_cull, 0xf0);
-src/drawHud.c | drawHudAP(o, 0x12c, 0x10); | drawHudAP(o, 0x12c + port_ws_cull, 0x10);
-src/drawHud.c | drawHudVitality(o, 0x24, 0x1c, | drawHudVitality(o, 0x24 - port_ws_cull, 0x1c,
-src/drawHud.c | drawHudWeaponIcon(o, 0x48, 0x10); | drawHudWeaponIcon(o, 0x48 - port_ws_cull, 0x10);
+src/drawHud.c | drawHudLives(o, 0x18, 0xf0); | drawHudLives(o, 0x18 - PORT_WS_HUD, 0xf0);
+src/drawHud.c | drawHudAP(o, 0x12c, 0x10); | drawHudAP(o, 0x12c + PORT_WS_HUD, 0x10);
+src/drawHud.c | drawHudVitality(o, 0x24, 0x1c, | drawHudVitality(o, 0x24 - PORT_WS_HUD, 0x1c,
+src/drawHud.c | drawHudWeaponIcon(o, 0x48, 0x10); | drawHudWeaponIcon(o, 0x48 - PORT_WS_HUD, 0x10);
 #
 # --skip-intro (port_skip_movies == 2): straight to the title screen. The SCE logo jumps to its fade-out end,
 # the Whoopee Camp movie/still is never started (bootLogoState goes from its load to the title loads), and the
@@ -882,7 +882,7 @@ src/cameraModeHandler6.c | *(short *)&o->d30, 0x90); | *(short *)&o->d30, PORT_N
 src/ObjCheckHeadCollision.c | CAMERA_SCROLL.minY - 0x90 | CAMERA_SCROLL.minY - PORT_NTSC(0x90, 0x88)
 # HUD lives counter y 240 -> 208 (USA drawHud 0x8004E468), full-screen fade height (0x8004FB54), event message y 160 ->
 # 144 (0x8001ECD8), loading sprite y 160 -> 128 (0x80023CE0)
-src/drawHud.c | drawHudLives(o, 0x18 - port_ws_cull, 0xf0); | drawHudLives(o, 0x18 - port_ws_cull, PORT_NTSC(0xf0, 0xd0));
+src/drawHud.c | drawHudLives(o, 0x18 - PORT_WS_HUD, 0xf0); | drawHudLives(o, 0x18 - PORT_WS_HUD, PORT_NTSC(0xf0, 0xd0));
 src/drawScreenFade.c | p->s1a = 0x100; | p->s1a = PORT_NTSC(0x100, 0xf0);
 src/printEventMessage.c | o->y.raw = 0xa00000; | o->y.raw = PORT_NTSC(0xa00000, 0x900000);
 src/drawLoadingSprites.c | FUN_80021478(0xc0, 0xa0, 0, 0, s); | FUN_80021478(0xc0, PORT_NTSC(0xa0, 0x80), 0, 0, s);
@@ -1081,7 +1081,7 @@ src/bootLogoState_scus94236.c | void bootLogoState(void) | extern int port_skip_
 src/bootLogoState_scus94236.c | case 2: | case 2: if (port_skip_movies == 2) { (CURRENT_TASK)->timer = 1; (CURRENT_TASK)->state1 = 5U; goto skip_intro; }
 src/bootLogoState_scus94236.c | case 5: | case 5: skip_intro:
 # --widescreen HUD: the lives counter at the wide frame's left edge (the USA branch draws it at y 208)
-src/drawHud.c | drawHudLives(o, 0x18, 0xd0); | drawHudLives(o, 0x18 - port_ws_cull, 0xd0);
+src/drawHud.c | drawHudLives(o, 0x18, 0xd0); | drawHudLives(o, 0x18 - PORT_WS_HUD, 0xd0);
 # --widescreen culls: drawObjectSpriteRotScaled (USA 0x80049994, psx_tomba port)
 src/func_80049994_scus94236.c | p->x0 < 0x140 | PORT_WSX(p->x0) < PORT_WSW(0x140)
 src/func_80049994_scus94236.c | p->x1 < 0x140 | PORT_WSX(p->x1) < PORT_WSW(0x140)
@@ -1726,7 +1726,7 @@ src/x009/drawArea9ModelGT4.c | p->y1 < 0xf1 | PORT_WSY(p->y1) < PORT_WSH(0xf1)
 src/x009/drawArea9ModelGT4.c | p->y2 < 0xf1 | PORT_WSY(p->y2) < PORT_WSH(0xf1)
 src/x009/drawArea9ModelGT4.c | p->y3 < 0xf1 | PORT_WSY(p->y3) < PORT_WSH(0xf1)
 # --zoom-out: the gameplay HUD anchored to the taller frame's top (weapon, vitality, AP) and bottom (lives)
-src/drawHud.c | drawHudAP(o, 0x12c + port_ws_cull, 0x10); | drawHudAP(o, 0x12c + port_ws_cull, 0x10 - port_zoom_top);
-src/drawHud.c | drawHudVitality(o, 0x24 - port_ws_cull, 0x1c, | drawHudVitality(o, 0x24 - port_ws_cull, 0x1c - port_zoom_top,
-src/drawHud.c | drawHudWeaponIcon(o, 0x48 - port_ws_cull, 0x10); | drawHudWeaponIcon(o, 0x48 - port_ws_cull, 0x10 - port_zoom_top);
-src/drawHud.c | drawHudLives(o, 0x18 - port_ws_cull, PORT_NTSC(0xf0, 0xd0)); | drawHudLives(o, 0x18 - port_ws_cull, PORT_NTSC(0xf0, 0xd0) + port_zoom_bot);
+src/drawHud.c | drawHudAP(o, 0x12c + PORT_WS_HUD, 0x10); | drawHudAP(o, 0x12c + PORT_WS_HUD, 0x10 - port_zoom_top);
+src/drawHud.c | drawHudVitality(o, 0x24 - PORT_WS_HUD, 0x1c, | drawHudVitality(o, 0x24 - PORT_WS_HUD, 0x1c - port_zoom_top,
+src/drawHud.c | drawHudWeaponIcon(o, 0x48 - PORT_WS_HUD, 0x10); | drawHudWeaponIcon(o, 0x48 - PORT_WS_HUD, 0x10 - port_zoom_top);
+src/drawHud.c | drawHudLives(o, 0x18 - PORT_WS_HUD, PORT_NTSC(0xf0, 0xd0)); | drawHudLives(o, 0x18 - PORT_WS_HUD, PORT_NTSC(0xf0, 0xd0) + port_zoom_bot);

@@ -29,12 +29,12 @@ static int act_sent = -1;
 void port_window_rumble(int small, int big);
 
 /* --pad-script "FRAME:BUTTONS[:LEN[xCOUNT/PERIOD]],...": hold BUTTONS (names joined by '+': start select up down
-   left right cross circle square triangle l1 r1 l2 r2, or a hex mask) from vblank FRAME for LEN vblanks (default
-   4); with xCOUNT/PERIOD the press repeats COUNT times, every PERIOD vblanks. */
+   left right cross circle square triangle l1 r1 l2 r2, the port's actions zoom turbo, or a hex mask) from vblank
+   FRAME for LEN vblanks (default 4); with xCOUNT/PERIOD the press repeats COUNT times, every PERIOD vblanks. */
 #define MAX_SCRIPT 64
 static struct {
     int frame, len, count, period;
-    u16 mask;
+    unsigned mask;   /* PS1 bits, the actions over bit 16 (as runtime/sdl.c's A_*) */
 } script[MAX_SCRIPT];
 static int n_script;
 /* before the command line is parsed again (--load) */
@@ -44,11 +44,11 @@ void port_pad_script_reset(void) {
 }
 static const struct {
     const char *n;
-    u16 m;
+    unsigned m;
 } pad_names[] = {
     {"select", 0x0001}, {"start", 0x0008}, {"up", 0x0010}, {"right", 0x0020}, {"down", 0x0040}, {"left", 0x0080},
     {"l2", 0x0100}, {"r2", 0x0200}, {"l1", 0x0400}, {"r1", 0x0800}, {"triangle", 0x1000}, {"circle", 0x2000},
-    {"cross", 0x4000}, {"square", 0x8000}, {0, 0}};
+    {"cross", 0x4000}, {"square", 0x8000}, {"zoom", 0x10000}, {"turbo", 0x20000}, {0, 0}};
 /* reads a decimal or hex number at *p and moves *p past it */
 static int num(const char **p, int base) {
     int value = 0;
@@ -62,11 +62,30 @@ static int num(const char **p, int base) {
         (*p)++;
     }
 }
+/* the port's own actions (docs/PORT.md "Port actions"), bound in the launchers like the PS1 buttons (L2 / R2 by
+   default: the game reads neither).  bit 0 zoom: a press toggles the zoom out (shims/gpu.c port_zoom_user_off; the
+   launcher's level, or 4 = 64 rows when its option is off: main.c --zoom-start off); bit 1 turbo: fast forward while
+   held (shims/psyq.c port_turbo) */
+int port_turbo;
+static void port_actions_step(unsigned a) {
+    static unsigned held;
+    extern int port_zoom_on, port_zoom_user_off;
+    if ((a & 1) && !(held & 1)) {
+        if (port_zoom_on) {
+            port_zoom_user_off = !port_zoom_user_off;
+            port_printf("[port2] frame %d: zoom out %s (action)\n", port_frame, port_zoom_user_off ? "off" : "on");
+        } else
+            port_printf("[port2] frame %d: zoom action: no --zoom-out\n", port_frame);
+    }
+    if ((a & 2) != (held & 2)) port_printf("[port2] frame %d: turbo %s\n", port_frame, a & 2 ? "on" : "off");
+    port_turbo = (a & 2) != 0;
+    held = a;
+}
 void port_pad_script(const char *s) {
     while (*s && n_script < MAX_SCRIPT) {
         int start_frame = num(&s, 10),
             len = 4;
-        u16 buttons = 0;
+        unsigned buttons = 0;
         if (*s == ':') s++;
         while (*s && *s != ':' && *s != ',') {
             if (s[0] == '0' && s[1] == 'x') {
@@ -117,23 +136,27 @@ void port_pad_script(const char *s) {
 }
 
 void port_pad_vblank(void) {
+    unsigned actions = 0;
     if (n_script) {
-        u16 held_mask = 0;
+        unsigned held_mask = 0;
         for (int i = 0; i < n_script; i++) {
             int elapsed = port_frame - script[i].frame;
             /* inside one of the entry's COUNT presses, each LEN vblanks long, every PERIOD */
             if (elapsed >= 0 && elapsed / script[i].period < script[i].count
                 && elapsed % script[i].period < script[i].len) held_mask |= script[i].mask;
         }
-        port_pad_buttons[0] = held_mask;
+        port_pad_buttons[0] = (u16)held_mask;
+        actions = held_mask >> 16;
     }
     {   /* --window: the keyboard / game controller state (merged with a script, if any) */
         u16 host;
         if (port_window_poll_pad(&host)) {
             if (n_script) port_pad_buttons[0] |= host;
             else port_pad_buttons[0] = host;
+            actions |= port_window_poll_actions();
         }
     }
+    port_actions_step(actions);
     if (port_autostart && port_frame % port_autostart < 4)
         port_pad_buttons[0] = (port_frame / port_autostart) & 1 ? 0x4000 : 0x0008;
     else if (port_autostart)

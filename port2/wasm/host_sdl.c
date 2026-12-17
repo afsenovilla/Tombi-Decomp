@@ -105,7 +105,7 @@ void port_audio_lock(void); void port_audio_unlock(void); int port_display_size(
 void port_window_start(void); void port_window_stop(void); int port_window_gl_start(void);
 void port_window_gl_size(int *w, int *h); void port_window_gl_swap(void); void port_window_keys(const char *spec);
 void port_window_pad_map(const char *spec); void port_window_fit(int W, int H, int h, int *x, int *y, int *w, int *hh);
-void port_window_frame(const unsigned char *rgb, int w, int h); int port_window_poll_pad(unsigned short *out);
+void port_window_frame(const unsigned char *rgb, int w, int h); int port_window_poll_pad(unsigned short *out); int port_window_poll_actions(void);
 void port_window_rumble(int small, int big); int port_window_refresh(void);
 void port_panel_window_frame(const unsigned char *rgba, int w, int h);
 
@@ -132,6 +132,7 @@ THUNK(frame, port_window_frame((const unsigned char *)wptr(A->a[0]), (int)A->a[1
 THUNK(pad, unsigned short m = 0; A->r = port_window_poll_pad(&m); memcpy(WMEM + A->a[0], &m, 2))
 THUNK(rumble, port_window_rumble((int)A->a[0], (int)A->a[1]))
 THUNK(refresh, A->r = port_window_refresh())
+THUNK(pollact, A->r = port_window_poll_actions())
 void w2c_port_port_audio_lock(PW) { (void)u_; CALL(lock, 0); }
 void w2c_port_port_audio_unlock(PW) { (void)u_; CALL(unlock, 0); }
 u32 w2c_port_port_display_size(PW, u32 w, u32 h) { (void)u_; return (u32)CALL(dsize, w, h); }
@@ -147,6 +148,7 @@ void w2c_port_port_window_frame(PW, u32 rgb, u32 w, u32 h) { (void)u_; CALL(fram
 u32 w2c_port_port_window_poll_pad(PW, u32 out) { (void)u_; return (u32)CALL(pad, out); }
 void w2c_port_port_window_rumble(PW, u32 s, u32 b) { (void)u_; CALL(rumble, s, b); }
 u32 w2c_port_port_window_refresh(PW) { (void)u_; return (u32)CALL(refresh, 0); }
+u32 w2c_port_port_window_poll_actions(PW) { (void)u_; return (u32)CALL(pollact, 0); }
 
 #ifdef __ANDROID__
 #include <jni.h>

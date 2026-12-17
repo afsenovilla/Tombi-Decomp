@@ -32,6 +32,8 @@ extern int (*port_hv_port_prompt_src)[4], (*port_hv_port_prompt_key)[9];
 #define port_clean_exit (*port_hv_port_clean_exit)
 #define port_zoom_top (*port_hv_port_zoom_top)
 #define port_zoom_bot (*port_hv_port_zoom_bot)
+#define port_zoom_user_off (*port_hv_port_zoom_user_off)
+#define port_zoom_base_pad (*port_hv_port_zoom_base_pad)
 #define port_prompt_src (*port_hv_port_prompt_src)
 #define port_prompt_key (*port_hv_port_prompt_key)
 #endif

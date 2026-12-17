@@ -13,6 +13,13 @@ Update this file whenever something lands or a task is decided. Newest first.
   whose span stayed set after that menu closed, so the Select menu's bar ran past its box.  It now counts only while
   the 4-entry list is drawn (`port_lx_dy`).  Checked headless (Start then Select, PAL Spanish, `--launcher-exit`): i386
   and the arm64 code on the PC (same frames).  The USA menu has its own code and never had it.  Not run: a device.
+- **Port actions on L2 / R2 (2026-12-17, the user: "dar la opción a todo desde el launcher al mapear botones").**  The
+  game never reads L2 / R2; two port actions are bound like the PS1 buttons in both launchers' button mapping:
+  `zoom` (a press turns the zoom out on / off; with the launcher's option off, level 4 set up and started off) and
+  `turbo` (fast forward while held, 3x).  Defaults: triggers / L2 R2 keys, keyboard A / E, touch L2 / R2.
+  docs/PORT.md "Port actions".  Checked headless i386 + arm64 code on the PC (same frames; toggles, turbo pacing),
+  xvfb window keyboard test, PC launcher tests.  Not run: Android build / device, real controller triggers, Windows.
+  Open choice for the user: more actions (achievements screen, quick save/load, view/filter cycle) were proposed.
 - **Zoom out, experimental (the user asked for more picture above, "alejar cámara", 2026-12-16).**  `--zoom-out
   ROWS[:BELOW]`: rows of picture above (below) the frame and the frame wider in proportion, so the screen stays filled
   and the camera looks further away; HUD to the new corners; PC launcher (Picture card) and Android launcher (Image

@@ -2433,6 +2433,7 @@ static const unsigned short zoom_flat[] = {
     0x1301, 0x0C0D };
 int port_zoom_base_pad;   /* --zoom-out: the --widescreen pad of the screen without the zoom (main.c) */
 static int zoom_cfg_top;  /* --zoom-out's rows (0: off) */
+int port_zoom_user_off;   /* the zoom action (shims/pad.c) or --zoom-start off: no zoom out until it is pressed */
 /* --zoom-out: the rows shown over a picture room's frame (the option's, plus the 16 of the letterbox it uncovers), 0
    when off.  For the actors the game parks over the frame (runtime/ws_entrance.c) */
 int port_zoom_rows_over(void) { return port_zoom_on && zoom_cfg_top > 0 ? zoom_cfg_top + 16 : 0; }
@@ -2441,7 +2442,7 @@ static void zoom_room(void) {
     int menu = 0;
     const u8 *g = (const u8 *)port_ram_ptr(PORT_A_GAME);
     unsigned k;
-    int flat = 0;
+    int flat = 0, play_off = 0;
     if (!port_zoom_on || !g) return;
     if (top < 0) {
         top = zoom_cfg_top = port_zoom_top;
@@ -2461,6 +2462,9 @@ static void zoom_room(void) {
         static int was = -1;
         extern int port_movie_streaming(void);
         if (!(w[0] == 1 && w[1] == 1 && (m == 1 || m == 2 || (m >= 4 && m <= 6))) || port_movie_streaming()) flat = menu = 1;
+        /* the zoom action turned it off (shims/pad.c, L2 by default): the frame of the screen without the zoom, as in
+           the menus, but in play the culls keep the zoom's width (below) */
+        if (port_zoom_user_off && !menu) flat = menu = play_off = 1;
         if (flat != was && port_verbose) port_printf("[gpu] frame %d: zoom out %s (task %u %u %u, room %04x)\n", port_frame, flat ? "off" : "on", w[0], w[1], m, k);
         was = flat;
     }
@@ -2469,7 +2473,11 @@ static void zoom_room(void) {
     /* the menus and movies: the frame of the screen without the zoom (the pad of the same screen shape for 256 / 224
        rows), so they fill the window as they do without --zoom-out (the user, 2026-12-16: no bars over the menus) */
     port_widescreen = menu ? port_zoom_base_pad : pad;
-    port_ws_cull = port_widescreen;
+    /* the zoom action off in play: the culls (and the widescreen modules' side pieces) keep the zoom's width, out of
+       sight, so what the game and those modules set up for the sides is there when it is turned on (with the
+       screen's width the sides stayed empty until the next room: the Village's hill, the Lake's cliff).  The layouts
+       (HUD, titles) take port_widescreen then: port_prelude.h PORT_WS_HUD */
+    port_ws_cull = play_off ? pad : port_widescreen;
 }
 void port_zoom_update(void) { zoom_room(); }
 void port_gpu_vblank(void) {
@@ -2508,7 +2516,8 @@ void port_gpu_vblank(void) {
             hfr_rate(), port_hz);
         port_hfr_fps = 0;
     }
-    if (port_hfr_fps) hfr_vblank();         /* --fps: the presents happen in port_hfr_wait */
+    extern int port_turbo;                   /* (the turbo action, shims/pad.c: plain presents, no interpolation) */
+    if (port_hfr_fps && !port_turbo) hfr_vblank();   /* --fps: the presents happen in port_hfr_wait */
     else if (port_window) present_window();
     if (!port_dump_dir || port_dump_every <= 0 || port_frame % port_dump_every || port_frame < port_dump_from) return;
 #ifdef _WIN32

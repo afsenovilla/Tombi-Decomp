@@ -456,7 +456,7 @@ static int usage(const char *argv0) {
     port_printf("usage: %s [--data DIR | --disc Tombi.bin|.cue|.iso] [--lang N] [--cut-content] [--crawler-patrol] "
                 "[--no-save-heal] [--memcard-mono] [--memcard-prop [GAP[,SPACE]]] [--log-anim [FILE]] "
                 "[--log-anim-force CAT:TYPE,...] [--noclip] [--frames N] [--headless] [--window [--scale N] [--fit] "
-                "[--aspect 4:3|square|16:9|21:9|32:9|auto] [--widescreen [16:9|21:9|32:9|auto]] [--display-size WxH] [--zoom-out ROWS[:BELOW]] "
+                "[--aspect 4:3|square|16:9|21:9|32:9|auto] [--widescreen [16:9|21:9|32:9|auto]] [--display-size WxH] [--zoom-out ROWS[:BELOW] [--zoom-start on|off]] "
                 "[--fullscreen] [--keys up=Up,cross=X,...] [--pad-map r1=rightshoulder,l2=lefttrigger,...]]\n"
                 "       [--renderer gl|soft] [--internal-res 1..8] [--crt off|scanlines|aperture|tv] [--aa off|fxaa|ssaa] "
                 "[--texture-filter off|bilinear|3d] [--shader PRESET.glslp [--shader-param NAME=VALUE]...] [--dump-window DIR] [--fps N|auto|unlimited] "
@@ -1961,6 +1961,10 @@ int main(int argc, char **argv) {
             if (sscanf(argv[++i], "%d:%d", &t, &b) < 1) return usage(argv[0]);
             port_zoom_top = t < 0 ? 0 : t > 128 ? 128 : t;
             port_zoom_bot = b < 0 ? 0 : b > 128 ? 128 : b;
+        } else if (!strcmp(a, "--zoom-start") && v) {
+            /* off: --zoom-out set up but not shown until the zoom action (L2 by default, shims/pad.c) turns it on */
+            extern int port_zoom_user_off;
+            port_zoom_user_off = !strcmp(argv[++i], "off");
         } else if (!strcmp(a, "--display-size") && v) { /* testing --widescreen auto: pretend the display is W x H */
             if (sscanf(argv[++i], "%dx%d", &port_ws_disp_w, &port_ws_disp_h) != 2) return usage(argv[0]);
         } else if (!strcmp(a, "--keys") && v)
@@ -2267,6 +2271,9 @@ int main(int argc, char **argv) {
             port_zoom_on = 1;
             port_printf("[port2] zoom out: %d rows above, %d below -> %dx%d frame (pad %d)\n", port_zoom_top,
                         port_zoom_bot, 320 + 2 * port_widescreen, rows + z, port_widescreen);
+        } else {
+            extern int port_zoom_user_off;
+            port_zoom_user_off = 0;   /* (--zoom-start off without a zoom out: nothing to turn on) */
         }
     }
     {
