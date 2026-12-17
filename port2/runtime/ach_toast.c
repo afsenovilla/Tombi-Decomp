@@ -508,7 +508,10 @@ const unsigned char *port_toast_overlay(int pic_w, int pic_h, int *w, int *h, in
         cur_drawn_h = 0;
         t0 = 0;
     }
-    unsigned long long now = port_time_us();
+    /* (recording the window frame by frame, --dump-window: the game's clock, 50 a second, so a video made of the dumps
+       at 50 fps shows the animation at its speed whatever the machine's) */
+    extern const char *port_dump_window_dir;
+    unsigned long long now = port_dump_window_dir ? (unsigned long long)port_frame * 20000ull + 1 : port_time_us();
     if (!t0) {
         t0 = now ? now : 1;
         if (snd) port_sound_effect(snd, snd_frames, snd_rate);
