@@ -702,6 +702,24 @@ static void gl_tri(const GpuVtx *a, const GpuVtx *b, const GpuVtx *c, int shade,
                   dvdx = ((float)(b->v - a->v) * (c->y - a->y) - (float)(c->v - a->v) * (b->y - a->y)) / d;
             sprite = dudy > -0.02f && dudy < 0.02f && dvdx > -0.02f && dvdx < 0.02f;
         }
+        /* POLY_SHIFT's -1/64 / R puts the GL sample 1/64 / R right of and below the PS1 point, so the interpolated
+           u/v are the PS1's plus (du/dx + du/dy) / 64R.  On a mirrored 2D sprite (u falling by one texel a pixel:
+           Tombi facing left) that cancels the shader's +1/64 exactly and the texel came out of float rounding, which
+           differs from one VRAM slot to another: Tombi's two alternating slots (u 4.. and 68..) drew him one pixel
+           apart every other frame (he shook standing still).  Sprites mapped backwards get that offset taken back
+           out of their u/v, so the shader sees the PS1's values (the software renderer's texels); everything else is
+           drawn as before. */
+        if (sprite) {
+            float e = 1.0f / (64.0f * (float)R),
+                  gu = ((float)(b->u - a->u) * (c->y - a->y) - (float)(c->u - a->u) * (b->y - a->y)) / d,
+                  gv = ((float)(c->v - a->v) * (b->x - a->x) - (float)(b->v - a->v) * (c->x - a->x)) / d;
+            if (gu > 0) gu = 0;   /* (only where the texture runs backwards: elsewhere the offset adds to the +1/64) */
+            if (gv > 0) gv = 0;
+            for (int i = 0; i < 3; i++) {
+                v[i].u -= gu * e;
+                v[i].v -= gv * e;
+            }
+        }
         set_lim(v, 3, u0, v0, u1, v1, sprite);
     }
 }
