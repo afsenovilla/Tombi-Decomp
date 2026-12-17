@@ -30,7 +30,7 @@ typedef short s16;
 #define S 128   /* the pictures' side (ach_icons.c) */
 /* the file written once every scene is made; its name changes with the scenes (a new table: made again).  The Android
    launcher (LauncherActivity ACH_SCENES_DONE) looks for the same name */
-#define SCENES_DONE "done_1"
+#define SCENES_DONE "done_2"
 
 /* one scene: the room, what is done there (pad: --pad-script entries, frames counted from the moment gameplay
    runs), when the picture is taken, and the square cropped from the 320 x 256 (PAL) picture */
@@ -66,6 +66,10 @@ static const Scene SCENES_BUILT_IN[] = {
     /* Gold Medal Champ: the race, the cart leaving the cliff over the sea (GCD.bcfce: the first talk heard; last in the
        table: the race is fitted for that state) */
     { 15, 0x06, 0, 0, "30:cross:3x25/40,400:right:3000", 1720, 32, 54, 144, "22A=1,C=D32,V=-290" },
+    /* Running on Fumes (the port's own, list index 36): the same race at its finish: Tomba on the gogocar just before
+       the goal gate (the user, 2026-12-17: the finish line, the picture BEFORE crossing it), with the game's own HUD
+       and its nearly empty gauge */
+    { 38, 0x06, 0, 0, "30:cross:3x25/40,400:right:3000", 2400, 46, 58, 188, "22A=1,C=E08" },
     /* Rise (and Shine) of the Phoenix: the Phoenix Nest, the Phoenix spreading its wings with Tomba on its back
        (masterOfTheSkiesScene: GCD.bd004 with event 35 done; GV2.bc3 7F: the purified sky, as on Steam; last: it
        changes the other rooms) */
@@ -171,6 +175,7 @@ static void save(const Scene *sc) {
     port_gpu_frame(rgb, &w, &h);
     int x0 = sc->x, y0 = sc->y - (256 - h) / 2, n = sc->n;   /* (USA: 240 rows, the same picture without 8 rows at
                                                                 top and bottom) */
+    if (y0 + n > h && n <= h) y0 = h - n;   /* (a crop past a shorter picture's last row: moved up, not smeared) */
     for (int y = 0; y < S; y++)
         for (int x = 0; x < S; x++) {
             float fx = x0 + (x + 0.5f) * n / S - 0.5f, fy = y0 + (y + 0.5f) * n / S - 0.5f;

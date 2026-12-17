@@ -40,7 +40,7 @@
 typedef unsigned u32;
 extern int port_lang;
 extern int port_frame, port_verbose;
-extern int port_ach_count(void), port_ach_unlocked(int), port_ach_icon(int, int *), port_ach_is_off(void);
+extern int port_ach_count(void), port_ach_unlocked(int), port_ach_secret(int), port_ach_icon(int, int *), port_ach_is_off(void);
 extern const char *port_ach_name(int), *port_ach_desc(int);
 extern void port_ach_progress(int i, int *cur, int *max, int *ev, int *st);
 extern const char *port_panel_event_title(int e);
@@ -432,6 +432,7 @@ static const u32 *art_scaled(int i, int side, int grey) {
     if (o && cside[i][grey][k] < side) free(o), o = 0;
     if (!o && !(o = cache[i][grey][k] = malloc((size_t)side * side * 4))) return 0;
     cside[i][grey][k] = side;
+    int secret = port_ach_secret(i);
     for (int Y = 0; Y < side; Y++)
         for (int X = 0; X < side; X++) {
             int x0 = X * 128 / side, x1 = (X + 1) * 128 / side, y0 = Y * 128 / side, y1 = (Y + 1) * 128 / side;
@@ -444,7 +445,11 @@ static const u32 *art_scaled(int i, int side, int grey) {
                     r += p[0], g += p[1], b += p[2], n++;
                 }
             r /= n, g /= n, b /= n;
-            if (grey) {   /* Steam's locked look: grey, a little darker, warmed towards the screen's browns */
+            if (grey && secret) {   /* a secret one: nearly black, only its outlines show (the user, 2026-12-17:
+                                         black, not grey, so it is harder to guess) */
+                unsigned l = (r * 77 + g * 150 + b * 29) >> 8;
+                r = g = b = l / 7 + 4;
+            } else if (grey) {   /* Steam's locked look: grey, a little darker, warmed towards the screen's browns */
                 unsigned l = (r * 77 + g * 150 + b * 29) >> 8;
                 r = l * 3 / 4 + 14, g = l * 3 / 4 + 8, b = l * 3 / 4 + 2;
             }

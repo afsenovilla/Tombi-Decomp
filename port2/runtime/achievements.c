@@ -392,6 +392,11 @@ const char *port_ach_id(int i) { return i >= 0 && i < N ? list[i].id : ""; }
 int port_ach_unlocked(int i) {
     return i >= 0 && i < N && got[i];
 }
+/* the secret ones (the achievements screen shows them locked in black, not grey: the user, 2026-12-17) */
+int port_ach_secret(int i) {
+    const char *id = port_ach_id(i);
+    return !strcmp(id, "tomba_club") || !strcmp(id, "speed_1h15");
+}
 /* the next one unlocked since the last call, -1 when there is none (for the on-screen notice) */
 int port_ach_pop_fresh(void) {
     int i;

@@ -41,11 +41,11 @@ typedef struct {
 } AipFrame;
 #include "ach_icon_parts.inc"
 enum { F_PANTS, F_VITALITY, F_TOMBA, F_PIG_FIRE, F_PIG_GHOST, F_PIG_MOUSE, F_PIG_STORM, F_PIG_WATER, F_PIG_FOREST,
-       F_PIG_JUNGLE, F_PIG_REAL, F_RACE0, F_RACE_MIN = F_RACE0 + 10, F_RACE_SEC, F_GAUGE, F_PIGWING, F_BIG1 };
-typedef char aip_frames_match[(int)(sizeof AIP_FRAMES / sizeof AIP_FRAMES[0]) == F_BIG1 + 10 ? 1 : -1];
+       F_PIG_JUNGLE, F_PIG_REAL, F_RACE0, F_RACE_MIN = F_RACE0 + 10, F_RACE_SEC, F_PIGFLY, F_END };
+typedef char aip_frames_match[(int)(sizeof AIP_FRAMES / sizeof AIP_FRAMES[0]) == F_END ? 1 : -1];
 
 /* where the sprite comes from */
-enum { SRC_NONE, SRC_SPR, SRC_WPP, SRC_EVENT, SRC_ITEM, SRC_EXP, SRC_FRUIT, SRC_PLAT, SRC_CLUB, SRC_SPEED, SRC_FUMES,
+enum { SRC_NONE, SRC_SPR, SRC_WPP, SRC_EVENT, SRC_ITEM, SRC_EXP, SRC_FRUIT, SRC_PLAT, SRC_CLUB, SRC_SPEED,
        SRC_BACON, SRC_TOUCH, SRC_PIGFLY, SRC_BEADS, SRC_OVERFLOW };
 #define NART 49   /* Steam's 31, the platinum, Tomba Club, the three speedruns, the user's six ideas (Ten-Second Bacon: one
                      per Evil Pig) */
@@ -88,7 +88,8 @@ static const Icon ICON[NART] = {
     {SRC_PLAT, 0, 0, 0, 0, 1},                                     /* Me! Tomba! */
     {SRC_CLUB},                                                    /* Tomba Club (secret, the port's own) */
     {SRC_SPEED, 0}, {SRC_SPEED, 1}, {SRC_SPEED, 2},                /* speedruns: under 3 h, 2 h, 1 h 15 (secret) */
-    {SRC_FUMES},                                                   /* Running on Fumes */
+    {SRC_NONE},                                                    /* Running on Fumes: a scene (the race's finish,
+                                                                      the game's HUD with its nearly empty gauge) */
     {SRC_BACON, F_PIG_FIRE}, {SRC_BACON, F_PIG_GHOST}, {SRC_BACON, F_PIG_MOUSE}, {SRC_BACON, F_PIG_STORM},
     {SRC_BACON, F_PIG_WATER}, {SRC_BACON, F_PIG_FOREST}, {SRC_BACON, F_PIG_JUNGLE}, {SRC_BACON, F_PIG_REAL},
     {SRC_TOUCH},                                                   /* Can't Touch This */
@@ -97,11 +98,12 @@ static const Icon ICON[NART] = {
     {SRC_OVERFLOW},                                                /* Overflowing */
 };
 
-/* ---- disc files (the USA disc names two of them otherwise) */
+/* ---- disc files (the USA disc names three of them otherwise) */
 static const char *disc_name(const char *n) {
 #if PORT_VERSION_USA
     if (!strcmp(n, "SYSTEM/A10003.GAM")) return "SYSTEM/A00003.GAM";
     if (!strcmp(n, "AREA00/A004.000")) return "AREA00/A005.000";
+    if (!strcmp(n, "SYSTEM/A02600.000")) return "SYSTEM/A00077.000";   /* (the Lava Caves' winged fork pig) */
 #endif
     return n;
 }
@@ -257,6 +259,13 @@ static int wpp_frame(int f) {
             seen = 1, gap = 0;
         } else gap++;
     }
+    if (f == 339) pants = h;   /* (the shock frame: a skeleton, no pants) */
+    /* the shock frame is never shown (its animation, 80, is set only for a hurt reason nothing gives), so it has no
+       palette of its own: drawn as a white skeleton (the user, 2026-12-17) with a grey row of the disc's,
+       AREA02/CLUT01 words 32..47 (1 black, 10..13 greys 160..208) */
+    unsigned bn = 0;
+    const unsigned char *bones = f == 339 ? pa_read(disc_name("AREA02/CLUT01.GAM"), &bn) : 0;
+    if (bones && bn < 2 * 48) free((void *)bones), bones = 0;
     static unsigned char ixs[SPMAX * SPMAX];   /* the palette indices, + 16 = the pants' palette */
     memset(ixs, 0, sizeof ixs);
     for (int y = 0; y < h; y++)
@@ -268,8 +277,9 @@ static int wpp_frame(int f) {
     for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++) {
             unsigned ix = ixs[y * SPMAX + x];
-            if (ix) sp[y * SPMAX + x] = c16(rd16(c, (ix & 16 ? 256 : 0) + (ix & 15)));
+            if (ix) sp[y * SPMAX + x] = c16(bones ? rd16(bones, 32 + (ix & 15)) : rd16(c, (ix & 16 ? 256 : 0) + (ix & 15)));
         }
+    free((void *)bones);
     return 1;
 }
 
@@ -809,37 +819,26 @@ static void bacon_art(int i, int pig) {
         }
     race_text("10\"", 244, 14, 200, 0, 8);
 }
-/* Running on Fumes: the Motocross Course (event 4's picture) under the race's fuel gauge, empty */
-static void fumes_art(int i) {
-    static const Icon bike = { SRC_EVENT, 4, 0, 0, 0, 0, 0 };
-    background(i, PINK);
-    for (int h = 0; h < 2; h++) {   /* (wider than the sprite buffer: in two pieces) */
-        spr_x0 = h * 88;
-        if (spr_frame(F_GAUGE)) put_sprite(128, 16 + h * 88 * 128 / 100, 30, 6, 0, 0);
-    }
-    spr_x0 = 0;
-    if (load_sprite(&bike)) fit_sprite(36, 92, 184, 146, 10, 0, 0);
-}
-/* Can't Touch This: Tomba daring them, arms out, the vitality fruit still full */
+/* Can't Touch This: Tomba being shocked, his skeleton showing (the frame the game flashes on an electric hit) */
 static void touch_art(int i) {
-    static const Icon flip = { SRC_WPP, 131, 0, 0, 0, 0, 0 }, fruit = { SRC_FRUIT, 0, 0, 0, 0, 0, 0 };
+    /* Tomba's electric-shock frame: his skeleton showing (WPP 339; the user's pick, 2026-12-17) */
+    static const Icon shock = { SRC_WPP, 339, 0, 0, 0, 0, 0 };
     background(i, PINK);
-    if (load_sprite(&flip)) fit_sprite(10, 26, 184, 180, 10, 0, 0);
-    if (load_sprite(&fruit)) fit_sprite(158, 160, 92, 92, 8, 0, 0);
+    if (load_sprite(&shock)) fit_sprite(14, 14, 228, 228, 10, 0, 0);
 }
-/* When Pigs Fly: three of the game's flying pigs (wings out) one above the other */
+/* When Pigs Fly: three of the Lava Caves' winged fork pigs in a rising line, the way Tomba hops from one to the next
+   (they face left: the line climbs to the left) */
 static void pigfly_art(int i) {
-    static const short P[3][2] = { {4, 170}, {70, 96}, {136, 22} };
+    static const short P[3][2] = { {148, 166}, {80, 94}, {12, 22} };
     background(i, PINK);
     for (int k = 0; k < 3; k++)
-        if (spr_frame(F_PIGWING)) put_sprite(240, P[k][0], P[k][1], 8, 0, 0);
+        if (spr_frame(F_PIGFLY)) put_sprite(205, P[k][0], P[k][1], 8, 0, 0);
 }
-/* By the Numbers: the ten Math Beads round a circle, 1 at the top, in order clockwise; the pause menu's 10 inside */
+/* By the Numbers: the ten Math Beads round a circle, 1 at the top, in order clockwise (the user, 2026-12-17: no number in the middle) */
 static void beads_art(int i) {
     static const short C10[10][2] = { {0, 1000}, {588, 809}, {951, 309}, {951, -309}, {588, -809}, {0, -1000},
                                       {-588, -809}, {-951, -309}, {-951, 309}, {-588, 809} };
     background(i, PINK);
-    if (spr_frame(F_BIG1 + 9)) put_sprite(500, 128 - spw * 5 / 2, 128 - sph * 5 / 2, 8, 0, 0);
     for (int k = 0; k < 10; k++) {
         Icon b = { SRC_ITEM, (short)(67 + k), 0, 0, 0, 0, 0 };
         int x = 128 + C10[k][0] * 92 / 1000, y = 128 - C10[k][1] * 92 / 1000;
@@ -849,11 +848,12 @@ static void beads_art(int i) {
 /* Overflowing: the three exp gauges' balls at 10, drops running off them */
 static void overflow_art(int i) {
     /* the three exp gauges' balls with their "10" (the user, 2026-12-17: only those, nothing drawn) */
-    static const short P[3][2] = { {0, 104}, {84, 64}, {168, 104} };
+    /* (spaced: the user, 2026-12-17, they were too close to each other and to the edge) */
+    static const short P[3][2] = { {14, 112}, {94, 52}, {174, 112} };
     background(i, PINK);
     for (int k = 0; k < 3; k++) {
         Icon e = { SRC_EXP, (short)k, 0, 0, 0, 0, 0 };
-        if (load_sprite(&e)) fit_sprite(P[k][0], P[k][1], 88, 88, 8, 0, 0);
+        if (load_sprite(&e)) fit_sprite(P[k][0], P[k][1], 68, 68, 8, 0, 0);
     }
 }
 
@@ -865,7 +865,7 @@ const unsigned char *port_ach_art(int i) {
     const Icon *ic = &ICON[i];
     if (ic->src == SRC_NONE) {   /* a scene: the picture the game made of it (ach_scenes.c, --ach-scenes-make) */
         extern const char *port_ach_scenes_dir(void);
-        static int tried[32];
+        static int tried[NART];
         char p[1200];
         unsigned char hd[4];
         FILE *f;
@@ -890,8 +890,6 @@ const unsigned char *port_ach_art(int i) {
         club_art(i);
     else if (ic->src == SRC_SPEED)
         speed_art(i, ic->n);
-    else if (ic->src == SRC_FUMES)
-        fumes_art(i);
     else if (ic->src == SRC_BACON)
         bacon_art(i, ic->n);
     else if (ic->src == SRC_TOUCH)

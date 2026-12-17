@@ -19,6 +19,8 @@ import vram as V
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "port2", "runtime", "ach_icon_parts.inc")
 
+# the winged fork pig's records (see pig_fly)
+PIG_RECS = (("SYSTEM/A02600.000", 64, 0, 192, 256), ("AREA03/CLUT03.GAM", 128, 480, 256, 32))
 # (label, extractor folder under spr/, frame): the SPR frames of the icons drawn from sprites
 SPR = [
     ("pants", "AREA00/list00/spr34", 174),       # Shred Threads: the Flash Pants
@@ -36,9 +38,11 @@ SPR = [
 ] + [("race_%d" % d, "AREA06/list01/spr33", 16 + d) for d in range(10)] + [
     ("race_min", "AREA06/list01/spr33", 26),       # the race timer's ' and "
     ("race_sec", "AREA06/list01/spr33", 27),
-    ("race_gauge", "AREA06/list01/spr33", 6),      # the race's fuel gauge (empty)
-    ("pig_wings", "AREA03/list05/spr32", 62),      # a pig flying with its little wings
-] + [("big_%d" % d, "AREA00/list00/spr34", 117 + d) for d in range(1, 11)] + [
+    # When Pigs Fly: a winged fork pig of the Lava Caves (the user: "uno de los cerdos voladores de la cueva").  The
+    # extractor's VRAM guess for this table is wrong (tpage offset 5; the game draws it from page 1), so the frame is
+    # resolved on the records a run of the Lava Caves shows there (PORT_VRAM_RAW dump, 2026-12-17): the pig's page
+    # SYSTEM/A02600.000 at VRAM (64, 0), 192 words wide, its palette in AREA03/CLUT03.GAM at (128, 480)
+    ("pig_fly", "AREA03/list03/spr35", 8, -4, PIG_RECS),      # flying, the fork held out
 ]
 
 
@@ -51,15 +55,18 @@ def context(man):
     return V.ctx_get(ld, idx, src.get("sys_list"))
 
 
-def rec_at(v, x, y, w=1, h=1):
-    """The last load record that covers the word rect (x, y, w, h) whole."""
+def rec_at(v, x, y, w=1, h=1, extra=()):
+    """The last load record that covers the word rect (x, y, w, h) whole (the entry's own records first)."""
+    for name, rx, ry, rw, rh in extra:
+        if rx <= x and x + w <= rx + rw and ry <= y and y + h <= ry + rh:
+            return name, rx, ry, rw
     for name, rx, ry, rw, rh, kind in reversed(v.recs):
         if rx <= x and x + w <= rx + rw and ry <= y and y + h <= ry + rh:
             return name, rx, ry, rw
     return None
 
 
-def resolve(ext, folder, fi, tpd=0):
+def resolve(ext, folder, fi, tpd=0, extra=()):
     man = json.load(open(os.path.join(ext, "spr", folder, "manifest.json")))
     v = context(man)
     fr = man["frame_list"][fi]
@@ -67,6 +74,8 @@ def resolve(ext, folder, fi, tpd=0):
     ox, oy = fr["origin"]
     parts = []
     for p in fr["parts"]:
+        if p.get("blank"):
+            continue
         tp = int(p["tpage"], 16) + man["tpage_offset"] + tpd
         cl = int(p["clut"], 16)
         if (tp >> 7) & 3:
@@ -77,9 +86,9 @@ def resolve(ext, folder, fi, tpd=0):
             raise SystemExit("%s %d: part wraps the texture window" % (folder, fi))
         x0 = px + u // 4
         x1 = px + (u + p["w"] - 1) // 4
-        r = rec_at(v, x0, py + vv, x1 - x0 + 1, p["h"])
+        r = rec_at(v, x0, py + vv, x1 - x0 + 1, p["h"], extra)
         cx, cy = (cl & 63) * 16, cl >> 6
-        c = rec_at(v, cx, cy, 16, 1)
+        c = rec_at(v, cx, cy, 16, 1, extra)
         if not r or not c:
             raise SystemExit("%s %d: no single load record for a part" % (folder, fi))
         name, rx, ry, rw = r
@@ -119,7 +128,9 @@ def main():
         return names.index(n)
     for label, folder, fi, *tpd in SPR:
         W, H, parts = resolve(ext, folder, fi, *tpd)
-        if check:
+        if check and len(tpd) > 1:
+            print("%-11s %3dx%-3d %d parts: own records (not the extractor's VRAM: not compared)" % (label, W, H, len(parts)))
+        elif check:
             from PIL import Image
             ref = Image.open(os.path.join(ext, "spr", folder, "frame_%04d.png" % fi)).convert("RGBA")
             mine = draw(W, H, parts)

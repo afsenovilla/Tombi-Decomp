@@ -652,7 +652,11 @@ def sources(outdir, progs, ovls=(), areas=()):
                 if unnamed:
                     print("gen_port: WARNING %s calls %s, a name no symbol file knows (stubbed); its retail bytes jal to %s without a name in the file"
                           % (os.path.relpath(u.file, ROOT), ", ".join(unknown), ", ".join("%08X" % t for t in unnamed)))
-            local = set(re.findall(r"^static\b[^;=(]*?\b(\w+)\s*\(", src, re.M))   # file-local helpers
+            # file-local helpers, of this version's branches only: a JP-only `static` copy of a helper the other
+            # branch calls as an extern (src/x003/wingedForkPigFlyAcross.c, wingedForkPigGrabbedB.c) kept the PAL
+            # call from being renamed X003_..., so it went to a stub returning 0 (the winged fork pigs never turned
+            # at a wall)
+            local = set(re.findall(r"^static\b[^;=(]*?\b(\w+)\s*\(", strip_versions(src, PV.MACRO), re.M))
             for n in set(re.findall(r"\b[A-Za-z_]\w*\b", src)):
                 a = asyms[prog].get(n)
                 if a is None or n in local: continue

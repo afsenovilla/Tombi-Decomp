@@ -223,11 +223,21 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   stopwatches, gauge, wings and drops drawn by code did not look like the game, smooth or as pixel art). Speedruns:
   the time as hours'minutes (3'00 bronze, 2'00, 1'15 gold on the club's black and gold) in the gogocar race's timer
   digits (AREA06 list01 spr33 frames 16-27) over Tomba dashing; Ten-Second Bacon: the pig of its capture achievement
-  and 10" in the same digits; Running on Fumes: the race's fuel gauge (same file, frame 6: wider than the sprite
-  buffer, drawn in two pieces) over the Motocross Course's event icon; When Pigs Fly: three pigs with their little
-  wings (AREA03 list05 spr32 frame 62); By the Numbers: the ten Math Beads round the pause menu's big "10" (AREA00
-  list00 spr34 frames 118-127 = 1..10); Can't Touch This: Tomba (WPP 131) and the vitality fruit at 16;
-  Overflowing: the three exp balls at 10 (the user: only those).
+  and 10" in the same digits; Running on Fumes (v5): a scene (`ach_scenes.c`, number 38, after Gold Medal Champ: the
+  same race at its finish, Tomba on the gogocar just before the goal gate, picture when his x reaches 0xE08, with the
+  game's own HUD and its nearly empty gauge; the user: the finish line, the moment BEFORE crossing it). The USA picture
+  is 224 rows: a crop that would pass its last row is moved up (`save`). When Pigs Fly (v4):
+  three of the Lava Caves' winged fork pigs (the user: "uno de los cerdos voladores de la cueva"); By the Numbers: the
+  ten Math Beads in a circle (the user: no number in the middle); Can't Touch This (v5, the user's pick): Tomba's
+  electric-shock frame, his skeleton showing (WPP 339; animation 80, set only for hurt reason 3, which nothing gives:
+  never shown), with no palette of its own, so drawn white as the user asked with the disc's grey row AREA02/CLUT01
+  words 32..47; Overflowing: the three exp balls at 10, 68 px and spaced (the user: only those; their colours are the
+  disc's, the same as Steam's Fire Fighter / Wind Walker / Water Dancer icons). The achievements screen shows the
+  secret ones (`port_ach_secret`: Tomba Club, Ore! Speed!) locked in near black instead of grey (the user).
+  The winged fork pig (AREA03 list03 spr35 frames 8 and 12): the extractor's VRAM guess for that table is wrong
+  (tpage offset 5), so `tools/ach_icon_table.py` resolves it on the records a run of the Lava Caves shows (a
+  PORT_VRAM_RAW dump): SYSTEM/A02600.000 at VRAM (64, 0) (USA: SYSTEM/A00077.000, same bytes), palette
+  AREA03/CLUT03.GAM at (128, 480).
 - Under Steam, `runtime/steam_win32.c` asks Steam for each achievement's icon (GetAchievementIcon + ISteamUtils) and
   `port_ach_art_steam` uses it instead of ours (not run on Steam yet).
 - Differences left: Steam's vitality ring has more teeth than the HUD fruit; Steam's Math Bead is redrawn rounder.
@@ -257,8 +267,8 @@ Spanish). Not run: a device, Steam.
 ## The port's own moments (2026-12-17)
 
 The user's ideas, numbered after Tomba Club (list index 33..48, `K_REC`): each is a moment, not a state of the game,
-so what has happened is kept in the save itself (`runtime/ach_record.inc`). Names: the user's, or proposed and not
-confirmed yet for the speedruns (Running Wild, Pig Rush, Faster Than an Evil Pig).
+so what has happened is kept in the save itself (`runtime/ach_record.inc`). Names: the user's; the speedruns' picked by the user
+(2026-12-17): Tombi Express (Tomba Express on the USA / JP discs, `ACH_HERO_EXPRESS`), Pink Blur, Ore! Speed!.
 
 | # | Name | Condition (looked at once per vblank) |
 |---|---|---|

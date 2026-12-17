@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Lava Caves: the winged fork pigs never turned at a wall (port bug, found 2026-12-17).**  `wingedForkPigCheckWall`
+  (X003) was linked to a stub returning 0 on PAL (i386 and arm64): its callers `wingedForkPigFlyAcross.c` and
+  `wingedForkPigGrabbedB.c` hold a JP-only `static` copy of it, and gen_port took that for a file-local helper, so the
+  PAL call was not renamed `X003_...`.  gen_port now looks for file-local helpers in the version's own branches only
+  (`strip_versions`).  The stub list has no game function left on PAL.  Checked headless in the purified Lava Caves (PAL
+  i386: frames differ from frame 2160 on, the pig turns at the wall).  USA was not affected (its own generator path).
 - **Polish: Blackjack is "Korbacz" (the user's reviewers, 2026-12-16).** Was "Kiścień" (name, item lists, description,
   the mirror dialogue "z Hakiem i Korbaczem"); GrappleJack, a blend of the two names, followed: "Hakorbacz" (was
   "Hakiścień"; "o Hakorbaczu", "Oto Hakorbacz!"). Glossary and pl_descriptions.json updated, the three .tpatch rebuilt.

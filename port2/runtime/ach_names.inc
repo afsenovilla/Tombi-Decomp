@@ -3,6 +3,12 @@
  * Steam has them in; the others are English there too).  Shown by the port's own pop-up where Steam is not (Android,
  * the plain PC port): runtime/achievements.c.  Four spelling slips of the page are fixed here (fr lambeaus, Danceur,
  * neufs; pt LÍngua).  The last row, "all", has no Steam achievement: it is the platinum trophy's name. */
+/* the hero's name as the disc spells it (the user, 2026-12-17: "Tomba/i Express según el juego") */
+#if PORT_VERSION_PAL
+#define ACH_HERO_EXPRESS "Tombi Express"
+#else
+#define ACH_HERO_EXPRESS "Tomba Express"
+#endif
 static const char *const ACH_NAMES[][6] = {   /* en fr de it es pt */
     /* fog */ { "Blow Away The Thick Fog", "Souffle sur le brouillard \xC3\xA9pais", "Den dicken Nebel wegblasen", "Soffia via la spessa nebbia", "Despejar la Niebla", "Disperse o nevoeiro" },
     /* wise_man */ { "The 100 Year Old Wise Man", "Le vieil homme sage de 100 ans", "Der 100 Jahre alte Weise Mann", "L'anziano saggio centenario", "El Sabio Anciano Centenario", "O S\xC3\xA1" "bio Com 100 Anos" },
@@ -37,9 +43,9 @@ static const char *const ACH_NAMES[][6] = {   /* en fr de it es pt */
     /* pig_real */ { "Capture the Real Evil Pig", "Capture le Real Evil Pig", "Das richtig fiese Schwein Gefangen", "Cattura il Vero Maiale Cattivo", "Captura al Cerdiablo Real", "Captura o Verdadeiro Porco Malvado" },
     /* all */ { "Me! Tomba!", "Me! Tomba!", "Me! Tomba!", "Me! Tomba!", "Me! Tomba!", "Me! Tomba!" },
     /* tomba_club (the port's own) */ { "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club" },
-    /* speed_3h */ { "Running Wild", "Running Wild", "Running Wild", "Running Wild", "Running Wild", "Running Wild" },
-    /* speed_2h */ { "Pig Rush", "Pig Rush", "Pig Rush", "Pig Rush", "Pig Rush", "Pig Rush" },
-    /* speed_1h15 */ { "Faster Than an Evil Pig", "Faster Than an Evil Pig", "Faster Than an Evil Pig", "Faster Than an Evil Pig", "Faster Than an Evil Pig", "Faster Than an Evil Pig" },
+    /* speed_3h */ { ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS },
+    /* speed_2h */ { "Pink Blur", "Pink Blur", "Pink Blur", "Pink Blur", "Pink Blur", "Pink Blur" },
+    /* speed_1h15 */ { "Ore! Speed!", "Ore! Speed!", "Ore! Speed!", "Ore! Speed!", "Ore! Speed!", "Ore! Speed!" },
     /* fumes */ { "Running on Fumes", "Running on Fumes", "Running on Fumes", "Running on Fumes", "Running on Fumes", "Running on Fumes" },
     /* bacon_fire */ { "Ten-Second Bacon: Lava Caves", "Ten-Second Bacon: Lava Caves", "Ten-Second Bacon: Lava Caves", "Ten-Second Bacon: Lava Caves", "Ten-Second Bacon: Lava Caves", "Ten-Second Bacon: Lava Caves" },
     /* bacon_ghost */ { "Ten-Second Bacon: Haunted Mansion", "Ten-Second Bacon: Haunted Mansion", "Ten-Second Bacon: Haunted Mansion", "Ten-Second Bacon: Haunted Mansion", "Ten-Second Bacon: Haunted Mansion", "Ten-Second Bacon: Haunted Mansion" },
