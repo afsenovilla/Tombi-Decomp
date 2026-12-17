@@ -284,6 +284,11 @@ public class LauncherActivity extends Activity {
             else if (view.screen != LauncherView.CRASH && CrashLog.crashedLastRun(this)) view.setScreen(LauncherView.CRASH);
         } catch (Throwable ignored) { }
         view.invalidate();
+        if (achScenesPending) {   // the achievement pictures' run has ended: now the game itself
+            achScenesPending = false;
+            CrashLog.clearMarkers(this);
+            view.post(this::play);
+        }
     }
 
     // ---- the game's log (CrashLog): copy / share / export ----
@@ -1066,6 +1071,7 @@ public class LauncherActivity extends Activity {
         String[] args;
         try { args = buildArgs(); }
         catch (Throwable t) { Toast.makeText(this, String.valueOf(t), Toast.LENGTH_LONG).show(); return; }
+        if (makeAchScenes(g, args)) return;   // (the game starts once they are made: onResume)
         // markers (CrashLog): "running" until TombiActivity finishes cleanly; a stale "crashed" is cleared
         CrashLog.clearMarkers(this);
         CrashLog.writeMarker(this, CrashLog.RUNNING, "launcher " + version() + " " + System.currentTimeMillis() + "\n");
@@ -1088,6 +1094,36 @@ public class LauncherActivity extends Activity {
             CrashLog.append(this, "launcher: startActivity(TombiActivity) failed: " + CrashLog.stack(t));
             CrashLog.writeMarker(this, CrashLog.CRASHED, "startActivity failed: " + t + "\n");
             view.setScreen(LauncherView.CRASH);
+        }
+    }
+
+    /** the pictures of the achievements that are scenes of the game (runtime/ach_scenes.c): made once by the game
+     *  itself, headless (a few seconds), into the version's saves folder, before the first game with the achievements
+     *  on; true when that run was started (play() again from onResume when it ends).  Tried once per launcher run. */
+    static final String ACH_SCENES_DONE = "done_1";   // = ach_scenes.c SCENES_DONE
+    boolean achScenesPending, achScenesTried;
+    boolean makeAchScenes(Library.Game g, String[] args) {
+        if (achScenesTried || !java.util.Arrays.asList(args).contains("--achievements")) return false;
+        String sub = g != null && g.ver != null && g.ver.saveSub != null ? g.ver.saveSub : "saves";
+        if (new File(new File(new File(filesDir(), sub), "ach_scenes"), ACH_SCENES_DONE).isFile()) return false;
+        achScenesTried = true;
+        List<String> a = new ArrayList<>(java.util.Arrays.asList(args));
+        a.add("--headless"); a.add("--ach-scenes-make");
+        // the run ends by itself (exit status 0): not a crash for the crash card
+        CrashLog.clearMarkers(this);
+        CrashLog.writeMarker(this, CrashLog.CLEAN, "achievement scenes " + System.currentTimeMillis() + "\n");
+        CrashLog.append(this, "launcher: making the achievement scene pictures");
+        killStaleGame();
+        try {
+            Intent i = new Intent(this, TombiActivity.class);
+            i.putExtra(TombiActivity.EXTRA_ARGS, a.toArray(new String[0]));
+            startActivity(i);
+            achScenesPending = true;
+            Toast.makeText(this, R.string.ach_scenes_make, Toast.LENGTH_LONG).show();
+            return true;
+        } catch (Throwable t) {
+            CrashLog.append(this, "launcher: achievement scenes: " + CrashLog.stack(t));
+            return false;
         }
     }
 

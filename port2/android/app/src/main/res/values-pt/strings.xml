@@ -220,6 +220,7 @@
     <string name="fx_needs_gl">O filtro CRT, o antialiasing, a filtragem de texturas e os shaders do RetroArch precisam de OpenGL ES. Com o renderizador Software não fazem nada: muda acima o renderizador para OpenGL ES para os ver e usar.</string>
     <string name="sh_prev_make">Preparar as pré-visualizações</string>
     <string name="sh_prev_make_sub">abre o jogo alguns segundos</string>
+    <string name="ach_scenes_make">A preparar as imagens das conquistas (só da primeira vez)…</string>
     <string name="sh_prev_need">As pré-visualizações são desenhadas sobre uma imagem do teu próprio jogo. Escolhe «Preparar as pré-visualizações» uma vez: o jogo abre-se alguns segundos e fecha-se sozinho.</string>
     <string name="sh_prev_busy">A desenhar a pré-visualização…</string>
     <string name="sh_prev_fail">Não foi possível desenhar esta pré-visualização.</string>

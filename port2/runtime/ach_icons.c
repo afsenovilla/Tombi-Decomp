@@ -44,7 +44,8 @@ enum { F_PANTS, F_VITALITY, F_TOMBA, F_PIG_FIRE, F_PIG_GHOST, F_PIG_MOUSE, F_PIG
        F_PIG_JUNGLE, F_PIG_REAL };
 
 /* where the sprite comes from */
-enum { SRC_NONE, SRC_SPR, SRC_WPP, SRC_EVENT, SRC_ITEM, SRC_EXP, SRC_FRUIT, SRC_PLAT };
+enum { SRC_NONE, SRC_SPR, SRC_WPP, SRC_EVENT, SRC_ITEM, SRC_EXP, SRC_FRUIT, SRC_PLAT, SRC_CLUB, SRC_SPEED };
+#define NART 36   /* Steam's 31, the platinum, Tomba! Club, the three speedruns */
 typedef struct {
     unsigned char src;
     short n;          /* SPR: AIP_FRAMES index; WPP: Tomba's frame; EVENT / ITEM: its number; EXP: the colour */
@@ -56,7 +57,7 @@ typedef struct {
 } Icon;
 /* in the order of achievements.c list[] (= the order of Steam's page); scale, place and shadow measured on Steam's
    icons (256 px): the sprite's colours against Steam's, the best of a search over scale and place */
-static const Icon ICON[32] = {
+static const Icon ICON[NART] = {
     {SRC_NONE}, {SRC_NONE}, {SRC_NONE}, {SRC_NONE}, {SRC_NONE},   /* fog .. seven dwarves: scenes */
     {SRC_WPP, 190, 1020, -61, 10, 0, 0, 1},                        /* laugh (mirrored) */
     {SRC_WPP, 233, 1030, -22, -32, 0, 0},                          /* pout */
@@ -82,6 +83,8 @@ static const Icon ICON[32] = {
     {SRC_SPR, F_PIG_JUNGLE, 333, 51, 48, 10, 0},
     {SRC_SPR, F_PIG_REAL, 322, 31, 0, 10, 0},
     {SRC_PLAT, 0, 0, 0, 0, 1},                                     /* Me! Tomba! */
+    {SRC_CLUB},                                                    /* Tomba! Club (secret, the port's own) */
+    {SRC_SPEED, 0}, {SRC_SPEED, 1}, {SRC_SPEED, 2},                /* speedruns: under 3 h, 2 h, 1 h 15 (secret) */
 };
 
 /* ---- disc files (the USA disc names two of them otherwise) */
@@ -241,34 +244,130 @@ static int pa_frame(const Icon *ic) {
     return ok && spw > 0;
 }
 
-/* ---- the background: Steam's pink with rows of "TOMBA!" and small hearts */
-extern void port_lg_draw(unsigned char *cov, int W, int H, const char *text, float em, float x, int base);
-extern float port_lg_width(const char *text, float em);
+/* ---- the background: Steam's pink with rows of the game's logo (the title screen's, from the player's disc: TOMBI!
+   on the European disc, TOMBA! on the American one; the user's choice, 2026-12-17, over Steam's own lettering) in
+   pinks, and small hearts */
 #define WW 132
 #define WH 72
 static unsigned char word_a[WH * WW], word_e[WH * WW], word_h[WH * WW];   /* letters, dark edge, halo coverage */
 static int word_ok;
-static void dilate(const unsigned char *src, unsigned char *dst, int r) {   /* coverage spread over a disc of radius r */
-    for (int y = 0; y < WH; y++)
-        for (int x = 0; x < WW; x++) {
-            int best = 0;
-            for (int dy = -r; dy <= r; dy++)
-                for (int dx = -r; dx <= r; dx++) {
-                    int X = x + dx, Y = y + dy;
-                    if (dx * dx + dy * dy > r * r + r || X < 0 || Y < 0 || X >= WW || Y >= WH) continue;
-                    if (src[Y * WW + X] > best) best = src[Y * WW + X];
-                }
-            dst[y * WW + x] = (unsigned char)best;
+#define LW 320
+#define LH 160
+/* the logo as the title screen draws it: the overlay's sprite list with the logo's CLUT (128, 510) (16-byte records
+   x, y, u, v, w, h, tpage, clut x, clut y; tools/game_library.py logo_sprites) over the 8 bpp page; *n classes per
+   pixel: 0 none, 1 the white rim, 2 dark lines, 3 colour.  0 when the files are not there */
+static int logo_classes(unsigned char *cls, int *w, int *h) {
+#if PORT_VERSION_USA
+    const char *pg = "SYSTEM/A00012.000", *pl = "SYSTEM/A00013.000", *ov = "SYSTEM/OPTSUB00.BIN";
+#else
+    const char *pg = "SYSTEM/A00202.000", *pl = "SYSTEM/A00203.000", *ov = "SYSTEM/O0PTSUB0.BIN";
+#endif
+    unsigned np = 0, nc = 0, no = 0;
+    unsigned char *page = pa_read(pg, &np), *clut = pa_read(pl, &nc), *ovl = pa_read(ov, &no);
+    int ok = 0, x0 = 1 << 30, y0 = 1 << 30, x1 = -1, y1 = -1;
+    if (page && clut && ovl && np >= 256 * 256 && nc >= 512) {
+        for (unsigned o = 0; o + 48 <= no && !ok; o += 2) {
+            unsigned q = o;
+            int cnt = 0;
+            for (;;) {
+                const unsigned char *r = ovl + q;
+                int w = (short)(r[6] | r[7] << 8), hh = (short)(r[8] | r[9] << 8), cx = (short)(r[12] | r[13] << 8),
+                    cy = (short)(r[14] | r[15] << 8);
+                if (q + 16 > no || cx != 128 || cy != 510 || w <= 0 || w > 256 || hh <= 0 || hh > 256 ||
+                    r[4] + w > 256 || r[5] + hh > 256)
+                    break;
+                cnt++;
+                q += 16;
+            }
+            if (!cnt || q + 2 > no || (short)(ovl[q] | ovl[q + 1] << 8) != -1) continue;
+            memset(cls, 0, LW * LH);
+            ok = 1;
+            for (unsigned e = o; e < q; e += 16) {
+                const unsigned char *r = ovl + e;
+                int x = (short)(r[0] | r[1] << 8), y = (short)(r[2] | r[3] << 8), u = r[4], v = r[5],
+                    sw = (short)(r[6] | r[7] << 8), sh = (short)(r[8] | r[9] << 8);
+                for (int yy = 0; yy < sh; yy++)
+                    for (int xx = 0; xx < sw; xx++) {
+                        int k = page[(v + yy) * 256 + u + xx];
+                        unsigned c = clut[2 * k] | clut[2 * k + 1] << 8;
+                        if (!c) continue;
+                        int X = x + xx, Y = y + yy;
+                        if (X < 0 || Y < 0 || X >= LW || Y >= LH) continue;
+                        int R = (c & 31) << 3, G = (c >> 5 & 31) << 3, B = (c >> 10 & 31) << 3,
+                            lo = R < G ? (R < B ? R : B) : (G < B ? G : B);
+                        cls[Y * LW + X] = R + G + B < 150 ? 2 : lo > 200 ? 1 : 3;
+                        if (X < x0) x0 = X;
+                        if (Y < y0) y0 = Y;
+                        if (X > x1) x1 = X;
+                        if (Y > y1) y1 = Y;
+                    }
+            }
         }
+    }
+    free(page), free(clut), free(ovl);
+    if (!ok || x1 < 0) return 0;
+    /* without the small pieces (the TM): parts of fewer than 300 pixels */
+    {
+        static int stack[LW * LH], mark[LW * LH];
+        static int comp[LW * LH];
+        memset(mark, 0, sizeof mark);
+        x0 = 1 << 30, y0 = 1 << 30, x1 = -1, y1 = -1;
+        for (int i = 0; i < LW * LH; i++) {
+            int n = 0, sp = 0;
+            if (!cls[i] || mark[i]) continue;
+            stack[sp++] = i, mark[i] = 1;
+            while (sp) {
+                int j = stack[--sp], jx = j % LW, jy = j / LW;
+                comp[n++] = j;
+                for (int k = 0; k < 4; k++) {
+                    int X = jx + (k == 0) - (k == 1), Y = jy + (k == 2) - (k == 3), q = Y * LW + X;
+                    if (X < 0 || Y < 0 || X >= LW || Y >= LH || !cls[q] || mark[q]) continue;
+                    mark[q] = 1, stack[sp++] = q;
+                }
+            }
+            for (int k = 0; k < n; k++) {
+                int X = comp[k] % LW, Y = comp[k] / LW;
+                if (n < 300) {
+                    cls[comp[k]] = 0;
+                    continue;
+                }
+                if (X < x0) x0 = X;
+                if (Y < y0) y0 = Y;
+                if (X > x1) x1 = X;
+                if (Y > y1) y1 = Y;
+            }
+        }
+        if (x1 < 0) return 0;
+    }
+    /* moved to the top left */
+    *w = x1 - x0 + 1, *h = y1 - y0 + 1;
+    for (int y = 0; y < *h; y++) memmove(cls + y * LW, cls + (y + y0) * LW + x0, (size_t)*w);
+    return 1;
 }
 static void make_word(void) {
-    static unsigned char flat[WH * WW], e[WH * WW], h[WH * WW];
-    /* the word 100 pixels wide (Steam's letters: about 40 of its 256 px high), flat, then turned by 10 degrees (no libm: the sine and
-       cosine written out) */
-    float em = 30.0f * 100.0f / port_lg_width("TOMBA!", 30.0f);
-    port_lg_draw(flat, WW, WH, "TOMBA!", em, (WW - port_lg_width("TOMBA!", em)) / 2, WH / 2 + (int)(em * 0.36f));
-    dilate(flat, e, 2);
-    dilate(e, h, 3);
+    static unsigned char cls[LW * LH];
+    static unsigned char flat[3][WH * WW];   /* rim + all (the halo), dark lines, colour */
+    int lw, lh;
+    memset(flat, 0, sizeof flat);
+    if (logo_classes(cls, &lw, &lh)) {
+        /* the logo 100 pixels wide (Steam's words: about 40 of its 256 px high), each pixel the share of each class under it */
+        float f = lw / 100.0f;
+        int ow = 100, oh = (int)(lh / f + 0.5f), ox = (WW - ow) / 2, oy = (WH - oh) / 2;
+        for (int y = 0; y < oh; y++)
+            for (int x = 0; x < ow; x++) {
+                int sx0 = (int)(x * f), sx1 = (int)((x + 1) * f), sy0 = (int)(y * f), sy1 = (int)((y + 1) * f), n = 0,
+                    c[4] = { 0, 0, 0, 0 };
+                if (sx1 <= sx0) sx1 = sx0 + 1;
+                if (sy1 <= sy0) sy1 = sy0 + 1;
+                for (int yy = sy0; yy < sy1 && yy < lh; yy++)
+                    for (int xx = sx0; xx < sx1 && xx < lw; xx++) c[cls[yy * LW + xx]]++, n++;
+                if (!n) continue;
+                flat[0][(oy + y) * WW + ox + x] = (unsigned char)(255 * (c[1] + c[2] + c[3]) / n);
+                flat[1][(oy + y) * WW + ox + x] = (unsigned char)(255 * c[2] / n);
+                flat[2][(oy + y) * WW + ox + x] = (unsigned char)(255 * c[3] / n);
+            }
+    }
+    /* turned by 10 degrees (no libm: the sine and cosine written out) */
     const float co = 0.98481f, si = 0.17365f, cx = WW / 2.0f, cy = WH / 2.0f;
     for (int y = 0; y < WH; y++)
         for (int x = 0; x < WW; x++) {
@@ -277,19 +376,18 @@ static void make_word(void) {
             int x0 = (int)(sx + 1) - 1, y0 = (int)(sy + 1) - 1;
             float fx = sx - x0, fy = sy - y0;
             int v[3] = { 0, 0, 0 };
-            const unsigned char *src[3] = { flat, e, h };
             for (int k = 0; k < 3; k++) {
                 float a = 0;
                 for (int j = 0; j < 2; j++)
                     for (int i = 0; i < 2; i++) {
                         int X = x0 + i, Y = y0 + j;
                         if (X < 0 || Y < 0 || X >= WW || Y >= WH) continue;
-                        a += src[k][Y * WW + X] * (i ? fx : 1 - fx) * (j ? fy : 1 - fy);
+                        a += flat[k][Y * WW + X] * (i ? fx : 1 - fx) * (j ? fy : 1 - fy);
                     }
                 v[k] = (int)(a + 0.5f);
             }
-            word_a[y * WW + x] = (unsigned char)v[0], word_e[y * WW + x] = (unsigned char)v[1],
-            word_h[y * WW + x] = (unsigned char)v[2];
+            word_h[y * WW + x] = (unsigned char)v[0], word_e[y * WW + x] = (unsigned char)v[1],
+            word_a[y * WW + x] = (unsigned char)v[2];
         }
     word_ok = 1;
 }
@@ -367,9 +465,9 @@ static int load_sprite(const Icon *ic) {
     }
 }
 
-static unsigned char *art[32];
-static signed char art_state[32];   /* 0 not tried, 1 made, -1 not possible */
-static unsigned char *volatile steam_art[32];
+static unsigned char *art[NART];
+static signed char art_state[NART];   /* 0 not tried, 1 made, -1 not possible */
+static unsigned char *volatile steam_art[NART];
 
 /* Steam's own picture (steam_win32.c, its thread: GetAchievementIcon, 64 x 64 as Steam hands them out): used instead
    of ours, at S x S (nearest when smaller, the area's average when larger) */
@@ -391,14 +489,247 @@ void port_ach_art_steam(const char *id, const unsigned char *rgba, unsigned w, u
     steam_art[i] = p;   /* (an older one is left: the game's thread may be drawing it) */
 }
 
+/* ---- the port's own pictures: Tomba! Club and the speedruns (no libm in the port: own square root and angles) */
+static int isqrt(int v) {
+    int r = 0;
+    for (int b = 1 << 14; b; b >>= 1)
+        if ((r + b) * (r + b) <= v) r += b;
+    return r;
+}
+/* the angle of (x, y) in 1/1024 of a turn, 0 = up, clockwise (atan by a polynomial, octants) */
+static int turn1024(int x, int y) {
+    int ax = x < 0 ? -x : x, ay = y < 0 ? -y : y, a;
+    if (!ax && !ay) return 0;
+    if (ax <= ay) {   /* angle from the vertical: atan(ax / ay) */
+        int z = ax * 1024 / ay;   /* 0..1024 */
+        a = z * (1000 - 190 * z / 1024 * z / 1024) / 1000 * 128 / 804;   /* (0.785 rad = 128) */
+    } else {
+        int z = ay * 1024 / ax;
+        a = 256 - z * (1000 - 190 * z / 1024 * z / 1024) / 1000 * 128 / 804;
+    }
+    /* quadrants: x right, y down; up = 0 */
+    if (x >= 0 && y < 0) return a;
+    if (x >= 0) return 512 - a;
+    if (y >= 0) return 512 + a;
+    return (1024 - a) & 1023;
+}
+/* a metal at brightness t (0..255): dark, mid, light, highlight */
+static void metal(int kind, int t, unsigned char *c) {
+    static const unsigned char M[3][4][3] = {
+        { {74, 40, 16}, {176, 104, 48}, {226, 160, 96}, {255, 226, 186} },     /* bronze */
+        { {70, 74, 92}, {160, 166, 184}, {214, 218, 232}, {255, 255, 255} },   /* silver */
+        { {96, 56, 0}, {226, 160, 16}, {255, 214, 64}, {255, 250, 200} } };   /* gold */
+    int k = t * 3 / 256, f = t * 3 % 256;
+    if (k > 2) k = 2, f = 255;
+    for (int j = 0; j < 3; j++) c[j] = (unsigned char)(M[kind][k][j] + (M[kind][k + 1][j] - M[kind][k][j]) * f / 255);
+}
+/* a ring between radii r0 and r1 (1/4 px) around (cx, cy) (1/4 px), the metal lit from the top left */
+static void metal_ring(int cx, int cy, int r0, int r1, int kind) {
+    for (int y = 0; y < S; y++)
+        for (int x = 0; x < S; x++) {
+            int in = 0, lit = 0;
+            for (int sy = 0; sy < 4; sy++)
+                for (int sx = 0; sx < 4; sx++) {
+                    int dx = x * 4 + sx - cx, dy = y * 4 + sy - cy, d2 = dx * dx + dy * dy;
+                    if (d2 >= r0 * r0 && d2 < r1 * r1) in++, lit += (-dx - dy);
+                }
+            if (!in) continue;
+            int r = (r0 + r1) / 2, t = 128 + lit / in * 127 / (r + 1);   /* (light from the top left) */
+            unsigned char c[3];
+            metal(kind, t < 0 ? 0 : t > 255 ? 255 : t, c);
+            mix(x, y, c, in * 255 / 16);
+        }
+}
+static void disc(int cx, int cy, int r, const unsigned char *c, int alpha) {   /* (1/4 px) */
+    for (int y = 0; y < S; y++)
+        for (int x = 0; x < S; x++) {
+            int in = 0;
+            for (int sy = 0; sy < 4; sy++)
+                for (int sx = 0; sx < 4; sx++) {
+                    int dx = x * 4 + sx - cx, dy = y * 4 + sy - cy;
+                    in += dx * dx + dy * dy < r * r;
+                }
+            if (in) mix(x, y, c, in * alpha / 16);
+        }
+}
+/* a thick line from (x0, y0) to (x1, y1), half width w (all 1/4 px), round ends */
+static void line(int x0, int y0, int x1, int y1, int w, const unsigned char *c) {
+    int vx = x1 - x0, vy = y1 - y0, l2 = vx * vx + vy * vy;
+    for (int y = 0; y < S; y++)
+        for (int x = 0; x < S; x++) {
+            int in = 0;
+            for (int sy = 0; sy < 4; sy++)
+                for (int sx = 0; sx < 4; sx++) {
+                    int px = x * 4 + sx - x0, py = y * 4 + sy - y0;
+                    long t = l2 ? ((long)px * vx + (long)py * vy) * 1024 / l2 : 0;
+                    if (t < 0) t = 0;
+                    if (t > 1024) t = 1024;
+                    int dx = px - (int)(vx * t / 1024), dy = py - (int)(vy * t / 1024);
+                    in += dx * dx + dy * dy < w * w;
+                }
+            if (in) mix(x, y, c, in * 255 / 16);
+        }
+}
+/* a four-pointed sparkle at (x, y) (px), arms r px */
+static void sparkle(int x, int y, int r, const unsigned char *c) {
+    for (int k = -r; k <= r; k++) {
+        int a = 255 - (k < 0 ? -k : k) * 200 / r;
+        mix(x + k, y, c, a), mix(x, y + k, c, a);
+        if ((k < 0 ? -k : k) <= r / 3) mix(x + k, y + k, c, a / 2), mix(x + k, y - k, c, a / 2);
+    }
+    static const unsigned char white[3] = { 255, 255, 255 };
+    mix(x, y, white, 255);
+}
+/* the sprite's shape at Steam's place (as put_sprite) into a mask of S x S */
+static void sprite_mask(unsigned char *m, int k, int x0, int y0) {
+    memset(m, 0, S * S);
+    for (int y = 0; y < S; y++)
+        for (int x = 0; x < S; x++) {
+            int dx = 2 * x + 1 - x0, dy = 2 * y + 1 - y0;
+            if (dx < 0 || dy < 0) continue;
+            int u = dx * 100 / k, v = dy * 100 / k;
+            if (u < spw && v < sph && sp[v * SPMAX + u] >> 24) m[y * S + x] = 1;
+        }
+}
+/* a glow around the mask: up to R px out, strongest at the edge */
+static void glow(const unsigned char *m, int R, const unsigned char *c, int amax) {
+    for (int y = 0; y < S; y++)
+        for (int x = 0; x < S; x++) {
+            if (m[y * S + x]) continue;
+            int best = R * R + 1;
+            for (int v = -R; v <= R; v++)
+                for (int u = -R; u <= R; u++) {
+                    int X = x + u, Y = y + v;
+                    if (X >= 0 && Y >= 0 && X < S && Y < S && m[Y * S + X] && u * u + v * v < best) best = u * u + v * v;
+                }
+            if (best > R * R) continue;
+            int d = isqrt(best * 16) ;   /* 1/4 px */
+            int a = amax * (R * 4 - d) / (R * 4);
+            mix(x, y, c, a * (R * 4 - d) / (R * 4) + (d <= 6 ? 255 - a : 0));
+        }
+}
+/* rays from (cx, cy) (px): n light wedges */
+static void rays(int cx, int cy, int n, const unsigned char *c, int amax) {
+    for (int y = 0; y < S; y++)
+        for (int x = 0; x < S; x++) {
+            int t = turn1024(x - cx, y - cy) * n % 1024, d = isqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+            int w = t < 512 ? t : 1024 - t;   /* 0 at a ray's middle .. 512 between */
+            if (w > 200) continue;
+            int a = amax * (200 - w) / 200 * (d < 90 ? 90 - d / 2 : 45) / 90;
+            mix(x, y, c, a);
+        }
+}
+static const unsigned char BLACK_GOLD[5][3] = { {14, 11, 8}, {150, 112, 30}, {64, 46, 10}, {120, 78, 8},
+                                               {236, 178, 48} };
+static void gold_frame(void) {   /* the double gold frame, lit from the top left */
+    for (int y = 0; y < S; y++)
+        for (int x = 0; x < S; x++) {
+            int d = x < y ? x : y;
+            if (S - 1 - x < d) d = S - 1 - x;
+            if (S - 1 - y < d) d = S - 1 - y;
+            unsigned char c[3];
+            int t = 255 - (x + y) * 160 / (2 * S);
+            if (d < 5) metal(2, d == 0 || d == 4 ? t / 3 : d == 2 ? t : t * 3 / 4, c), mix(x, y, c, 255);
+            else if (d == 7 || d == 8) metal(2, d == 7 ? t : t / 2, c), mix(x, y, c, 255);
+        }
+}
+static void club_art(int i) {
+    static const Icon flex = { SRC_WPP, 188, 0, 0, 0, 0, 0 };
+    static unsigned char m[S * S];
+    static const unsigned char gold[3] = { 255, 206, 60 }, pale[3] = { 255, 244, 190 };
+    background(i, BLACK_GOLD);
+    rays(64, 66, 12, gold, 120);
+    if (load_sprite(&flex)) {
+        int k = 100 * 196 / (spw > sph ? spw : sph), x0 = (256 - spw * k / 100) / 2, y0 = (256 - sph * k / 100) / 2 + 4;
+        sprite_mask(m, k, x0, y0);
+        glow(m, 9, gold, 170);
+        put_sprite(k, x0, y0, 0, 0, 0);
+    }
+    gold_frame();
+    sparkle(22, 26, 7, pale), sparkle(104, 20, 5, pale), sparkle(108, 92, 6, pale), sparkle(18, 98, 4, pale);
+}
+/* the speedruns: a stopwatch in the tier's metal showing the time (3:00, 2:00, 1:15), Tomba dashing in front */
+static void speed_art(int i, int tier) {
+    static const unsigned char face[3] = { 252, 248, 236 }, ink[3] = { 30, 24, 28 }, red[3] = { 220, 40, 40 },
+                               pale[3] = { 255, 244, 190 };
+    static const short HAND[3][4] = {   /* hour hand, minute hand: sin, cos x 1000 (0 = up) */
+        { 1000, 0, 0, 1000 }, { 866, 500, 0, 1000 }, { 609, 793, 1000, 0 } };
+    static const short TICK[12][2] = { {0, 1000}, {500, 866}, {866, 500}, {1000, 0}, {866, -500}, {500, -866},
+                                       {0, -1000}, {-500, -866}, {-866, -500}, {-1000, 0}, {-866, 500}, {-500, 866} };
+    int kind = tier == 0 ? 0 : tier == 1 ? 1 : 2;
+    int cx = 80 * 4, cy = 62 * 4, r = 38 * 4;
+    if (tier == 2) {   /* the secret one: the black and gold of the club */
+        static const unsigned char gold[3] = { 255, 206, 60 };
+        background(i, BLACK_GOLD);
+        rays(80, 62, 12, gold, 120);
+    } else
+        background(i, PINK);
+    /* the crown and buttons, the case, the face */
+    unsigned char c[3];
+    metal(kind, 200, c);
+    line(cx, cy - r - 10, cx, cy - r - 30, 12, c);
+    line(cx - 30, cy - r - 34, cx + 30, cy - r - 34, 10, c);
+    line(cx + r * 707 / 1000, cy - r * 707 / 1000, cx + (r + 22) * 707 / 1000, cy - (r + 22) * 707 / 1000, 9, c);
+    disc(cx + 6, cy + 8, r + 4, ink, 110);   /* (its shadow) */
+    metal_ring(cx, cy, r - 22, r + 2, kind);
+    disc(cx, cy, r - 22, face, 255);
+    for (int k = 0; k < 12; k++) {
+        int l = k % 3 ? 10 : 22, ro = r - 30;
+        line(cx + TICK[k][0] * ro / 1000, cy - TICK[k][1] * ro / 1000, cx + TICK[k][0] * (ro - l) / 1000,
+             cy - TICK[k][1] * (ro - l) / 1000, k % 3 ? 3 : 5, ink);
+    }
+    line(cx, cy, cx + HAND[tier][0] * 70 / 1000, cy - HAND[tier][1] * 70 / 1000, 8, ink);    /* hours */
+    line(cx, cy, cx + HAND[tier][2] * 104 / 1000, cy - HAND[tier][3] * 104 / 1000, 5, red);   /* minutes */
+    disc(cx, cy, 9, ink, 255);
+    /* Tomba dashing (Animal Dash's picture) in front, bottom left, with Steam's shadow */
+    static const Icon dash = { SRC_EVENT, 28, 0, 0, 0, 0, 0 };
+    if (load_sprite(&dash)) {
+        int k = 100 * 140 / (spw > sph ? spw : sph);
+        if (tier == 2) {   /* (on black: a gold edge to stand out) */
+            static unsigned char m[S * S];
+            static const unsigned char gold[3] = { 255, 206, 60 };
+            sprite_mask(m, k, 8, 256 - sph * k / 100 - 12);
+            glow(m, 5, gold, 150);
+        }
+        put_sprite(k, 8, 256 - sph * k / 100 - 12, 0, 0, 0);
+    }
+    if (tier == 2) gold_frame(), sparkle(26, 24, 7, pale), sparkle(112, 106, 5, pale), sparkle(116, 30, 5, pale);
+}
+
 const unsigned char *port_ach_art(int i) {
-    if (i < 0 || i >= 32) return 0;
+    if (i < 0 || i >= NART) return 0;
     if (steam_art[i]) return steam_art[i];
     if (art_state[i]) return art_state[i] > 0 ? art[i] : 0;
     art_state[i] = -1;
     const Icon *ic = &ICON[i];
-    if (ic->src == SRC_NONE || !(art_px = malloc(S * S * 4))) return 0;
-    if (ic->src == SRC_PLAT) {
+    if (ic->src == SRC_NONE) {   /* a scene: the picture the game made of it (ach_scenes.c, --ach-scenes-make) */
+        extern const char *port_ach_scenes_dir(void);
+        static int tried[32];
+        char p[1200];
+        unsigned char hd[4];
+        FILE *f;
+        /* (not made yet, or being made in the background: looked for again every 5 seconds or so) */
+        art_state[i] = 0;
+        if (tried[i] && port_frame - tried[i] < 250 && port_frame >= tried[i]) return 0;
+        tried[i] = port_frame ? port_frame : 1;
+        snprintf(p, sizeof p, "%s/scene_%02d.rgba", port_ach_scenes_dir(), i + 2);   /* (the achievement's number) */
+        if (!(f = fopen(p, "rb"))) return 0;
+        if (fread(hd, 1, 4, f) == 4 && hd[0] == S && !hd[1] && hd[2] == S && !hd[3] && (art_px = malloc(S * S * 4)) &&
+            fread(art_px, 1, S * S * 4, f) == S * S * 4) {
+            art[i] = art_px;
+            art_state[i] = 1;
+        } else
+            free(art_px);
+        art_px = 0;
+        fclose(f);
+        return art[i];
+    }
+    if (!(art_px = malloc(S * S * 4))) return 0;
+    if (ic->src == SRC_CLUB)
+        club_art(i);
+    else if (ic->src == SRC_SPEED)
+        speed_art(i, ic->n);
+    else if (ic->src == SRC_PLAT) {
         static const Icon cheer = { SRC_WPP, 188, 0, 0, 0, 0, 0 };   /* Tomba showing his muscles */
         if (!load_sprite(&cheer)) return free(art_px), art_px = 0, (const unsigned char *)0;
         int k = 100 * 208 / (spw > sph ? spw : sph);
@@ -433,10 +764,10 @@ int port_ach_icons_dump_set(const char *dir) {
 void port_ach_icons_tick(void) {
     static int frames;
     if (!dump_dir[0] || ++frames < 30) return;
-    for (int i = 0; i < 32; i++) {
+    for (int i = 0; i < NART; i++) {
         char p[600];
         FILE *f;
-        const Icon *ic = ICON[i].src == SRC_PLAT ? 0 : &ICON[i];
+        const Icon *ic = ICON[i].src >= SRC_PLAT ? 0 : &ICON[i];
         if (ic && load_sprite(ic)) {
             snprintf(p, sizeof p, "%s/spr_%02d.rgba", dump_dir, i + 1);
             if ((f = fopen(p, "wb"))) {

@@ -306,6 +306,10 @@ void port_ach_vblank(void) {
     int changed = 0;
     extern void port_ach_icons_tick(void);
     port_ach_icons_tick();   /* (--ach-icons-dump) */
+    extern void port_ach_scenes_tick(void);
+    port_ach_scenes_tick();   /* (--ach-scenes-make) */
+    extern int port_ach_scenes_making(void);
+    if (port_ach_scenes_making()) return;
     if (!env_seen) {   /* a game started by the Steam bridge has them on */
         const char *m = getenv("TOMBI_STEAM_ACH");
         env_seen = 1;

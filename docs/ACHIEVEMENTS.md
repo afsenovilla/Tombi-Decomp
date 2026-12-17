@@ -183,14 +183,30 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
 - Tomba's faces (laugh, pout) and the platinum: frames of `AREA00/A004.000` (Tomba's big animation set), decoded from
   their RLE; the pants' colours come from the second CLUT row, as the game does.
 - Event and item icons, the exp level pictures and the HUD's vitality fruit at 16: drawn with the panel's pieces.
-- The pink background with "TOMBA!" in Luckiest Guy (tilted, rows shifted) and hearts is drawn by code; the platinum
-  has it in silver with a gold ring and Tomba flexing (WPP frame 188).
+- The pink background with the disc's own title logo (PAL `SYSTEM/A00202.000` + `A00203.000` placed by the sprite list
+  of `O0PTSUB0.BIN`; USA `A00012/A00013` + `OPTSUB00.BIN`: TOMBI! or TOMBA!, the TM removed, reduced and tilted
+  10 degrees) and hearts is drawn by code (the user, 2026-12-17: the logo, not a font); the platinum has it in silver
+  with a gold ring and Tomba flexing (WPP frame 188).
 - Under Steam, `runtime/steam_win32.c` asks Steam for each achievement's icon (GetAchievementIcon + ISteamUtils) and
   `port_ach_art_steam` uses it instead of ours (not run on Steam yet).
 - Differences left: Steam's vitality ring has more teeth than the HUD fruit; Steam's Math Bead is redrawn rounder.
-- Still to do: the 11 scene icons (fog, wise man, dwarf language, frog, seven dwarfs, civilized world, ready set go,
-  phoenix, gold medal, golden items, green thumb) are Steam screenshots of the game; until they are made from the game
-  the event / item icon stands in.
+- The scene icons (Steam's are screenshots of the game) are made by the game itself: `runtime/ach_scenes.c`.
+  `--ach-scenes-make [DIR]` starts the game from the debug area select, warps to each scene's room like the debug
+  menu (next area / section / spawn, main task mode 7), sets the flags the moment needs, plays the moves (pad script
+  relative to the room's start), waits and crops the frame (bilinear to 128 px) into `scene_NN.rgba` (NN = the
+  achievement's number above), then `done_1` and exit. Table `SCENES_BUILT_IN` (the `set` field: event / GCD / GV2
+  bytes, `@N` delayed, Tomba's place `X=`/`Y=` held `H=` frames, GAME bytes `G`/`B`, objects moved away `Otype.sub`,
+  a capture on Tomba's x / y `C=`/`V=`). Each scene depends on the state left by the ones before it: keep the order,
+  add new ones at the end, and check the whole run (`-v -v` also writes `frame_NN.rgb`). `TOMBI_ACH_SCENES` replaces the
+  table to try places (`ACH/AREA/SEC/SPAWN/WAIT/PAD[/SET];...`). The pictures go to `--cache-dir`/ach_scenes, else
+  the save folder's `ach_scenes`; `port_ach_art` reads them (and looks again every few seconds until they are there).
+  Started automatically: on the PC (Windows, Linux) a game with the achievements on and no `done_1` starts the same
+  program again with `--ach-scenes-make` in the background, low priority (a few seconds); on Android the launcher runs
+  it once headless before the game (`LauncherActivity.makeAchScenes`, toast `ach_scenes_make`).
+  Made (2026-12-17): fog (2: Tomba on the roof by the fog, the villager moved away), wise man (3), dwarf language (4),
+  frog (5), civilized world (9), ready set go (10: "Get set...go!" at the start; Steam's "Ready?" with the arrow is the
+  rematch, not reproduced), phoenix (11: the nest, wings spread, the purified sky), gold medal (15: the cart leaving the
+  cliff over the sea), golden items (16). Still the event icon: seven dwarves (6) and green thumb (19).
 
 `--ach-icons-dump DIR` writes every sprite (`spr_NN.rgba`) and picture (`art_NN.rgba`: u16 w, u16 h, RGBA) and exits.
 Checked (2026-12-17): the dumps of `build/port2/tombi2`, `build/wasm/tombi2w` (PAL) and `build/port2-scus94236/tombi2`,

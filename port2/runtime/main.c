@@ -1629,8 +1629,12 @@ int main(int argc, char **argv) {
     {   /* started by the Steam hook: Steam's overlay before SDL's window, the port's own line to Steam
            (runtime/host_win32.c, runtime/steam_win32.c; nothing without their environment variables) */
         extern void port_steam_overlay(void), port_steam_client(void);
-        port_steam_overlay();
-        port_steam_client();
+        int scenes = 0;   /* (the scene pictures' run, runtime/ach_scenes.c: no Steam) */
+        for (int i = 1; i < argc; i++) scenes |= !strcmp(argv[i], "--ach-scenes-make");
+        if (!scenes) {
+            port_steam_overlay();
+            port_steam_client();
+        }
     }
 #endif
     port_window = 1;
@@ -2078,6 +2082,10 @@ int main(int argc, char **argv) {
             extern int port_ach_icons_dump_set(const char *);
             port_ach_icons_dump_set(argv[++i]);
         }
+        else if (!strcmp(a, "--ach-scenes-make")) {   /* runtime/ach_scenes.c: the scene pictures, then exit */
+            extern void port_ach_scenes_make(const char *);
+            port_ach_scenes_make(v && argv[i + 1][0] != '-' ? argv[++i] : 0);
+        }
         else if (!strcmp(a, "--toast-test") && v) {   /* runtime/ach_toast.c: an achievement pop-up (tests) */
             extern int port_toast_test(const char *);
             if (!port_toast_test(argv[++i])) return usage(argv[0]);
@@ -2203,6 +2211,33 @@ int main(int argc, char **argv) {
         else return usage(argv[0]);
     }
     if (headless) port_window = 0;
+    {   /* --ach-scenes-make (runtime/ach_scenes.c): the plain 4:3 picture of the game, headless, whatever else the
+           command line asks for (a launcher may pass its usual flags) */
+        extern int port_ach_scenes_making(void);
+        if (port_ach_scenes_making()) {
+            extern int port_widescreen, port_zoom_top, port_zoom_bot, port_renderer, port_hfr_fps, port_panel_on,
+                port_panel_window, port_ach_off;
+            extern const char *port_shader_path;
+            port_window = 0;
+            port_skip_movies = 1;
+            port_widescreen = 0, port_ws_auto = 0, port_zoom_top = port_zoom_bot = 0;
+            port_renderer = 0, port_hfr_fps = 0;   /* (software: the GL options do not apply) */
+            port_shader_path = 0;
+            port_panel_on = port_panel_window = 0;
+            port_ach_off = 1;   /* (the scenes set event flags: nothing may be unlocked from them) */
+            port_max_frames = 0;   /* (it ends by itself; a scene it cannot reach is skipped) */
+            if (!strcmp(argv[argc - 1], "--ach-scenes-make")) {   /* started by a game (the flag added at the end):
+                                                                     not into that game's frame dumps */
+                extern const char *port_dump_dir, *port_dump_window_dir;
+                port_dump_dir = port_dump_window_dir = 0;
+            }
+        } else {   /* the achievements on (here or by the Steam bridge): their scene pictures, once */
+            extern int port_ach_off;
+            extern void port_ach_scenes_spawn(int, char **);
+            const char *st = getenv("TOMBI_STEAM_ACH");
+            if (!port_ach_off || (st && *st)) port_ach_scenes_spawn(argc, argv);
+        }
+    }
 #if !PORT_VERSION_PAL
     /* another version (gen/version/port_version.h): the PAL-only features (the language overlays, the text patches,
        the PAL->NTSC picture, the cut-content and Civilization rebuilds) read PAL addresses and the PAL disc's files:
