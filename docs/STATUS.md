@@ -297,6 +297,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   every achievement (icon, official name, state or count), the selected one's official description, its event and a
   progress bar (`runtime/ach_menu.c`; docs/ACHIEVEMENTS.md "The achievements screen"). Checked headless with window
   dumps on i386 (nine languages, 4:3 / 16:9 / 32:9, soft and GL) and wasm2c (soft and GL); not on a device.
+  Redesigned the same day (the user: "looks cheap"): a trophy case of picture tiles (gold frame / grey with a padlock,
+  small progress bars), a plaque with the big picture, rays, name, description and bar, a gauge of the whole, and
+  animations (pop-in, gliding pulsing cursor, glints, bounce, bar fill). `--am-test` / `--am-dump` for headless
+  checks; i386 and wasm2c frames identical (PAL and USA); not run on a device.
 - **Achievement icons (the user's request, 2026-12-17).** Each achievement has its own picture recreating Steam's
   icon, built at run time from the disc (sprites by file / offset table, `runtime/ach_icons.c`,
   `tools/ach_icon_table.py`), on a pink background with the disc's title logo; the platinum in silver. Under Steam,

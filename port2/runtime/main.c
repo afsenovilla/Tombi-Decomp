@@ -2086,6 +2086,14 @@ int main(int argc, char **argv) {
             extern void port_ach_scenes_make(const char *);
             port_ach_scenes_make(v && argv[i + 1][0] != '-' ? argv[++i] : 0);
         }
+        else if (!strcmp(a, "--am-test") && v) {   /* runtime/ach_menu.c: the achievements screen opened (tests) */
+            extern int port_am_test(const char *);
+            if (!port_am_test(argv[++i])) return usage(argv[0]);
+        }
+        else if (!strcmp(a, "--am-dump") && v) {   /* runtime/ach_menu.c: its frames as PPM files (tests) */
+            extern void port_am_dump_set(const char *);
+            port_am_dump_set(argv[++i]);
+        }
         else if (!strcmp(a, "--toast-test") && v) {   /* runtime/ach_toast.c: an achievement pop-up (tests) */
             extern int port_toast_test(const char *);
             if (!port_toast_test(argv[++i])) return usage(argv[0]);

@@ -139,26 +139,43 @@ screen (`port/fixes.txt` rules on `updatePauseMenu` / `drawPauseMenu`); Circle, 
 the Select menu is back with the cursor on the entry; the game sees no button while it is open (`shims/pad.c`
 `port_am_pad`, the closing button is held back until released).
 
-The screen (`runtime/ach_menu.c`) is drawn like the sub-screen with the panel's pieces from the disc
-(`runtime/panel_assets.c`: stone, planks, the cream window, the game's 16 / 8 px fonts, the event and item icons):
+The screen (`runtime/ach_menu.c`) is drawn with the sub-screen's pieces from the disc (`runtime/panel_assets.c`:
+stone, the wooden plank, the cream windows of the Status page, the game's 16 / 8 px fonts). Redesigned on 2026-12-17
+at the user's request ("the achievements menu looks cheap as can be"): a trophy case instead of a list.
 
-- a plank with the title and "N of 32";
-- the list, one row per achievement: its icon (the pop-up's, darker while locked), the official name (16 px, wrapped,
-  never cut), and under it "Unlocked", a count ("7 of 10") or the state of the event that tells of it ("In progress",
-  "Not started"); a tick on the unlocked ones. Up / Down (held: repeat), L1 / R1 five rows;
-- a window under it with the selected one: the icon at 2x, Limited Run's official description
-  (`runtime/ach_desc.inc`, Steam community page of app 2851150 read 2026-12-17, slips fixed; Spanish written with the
-  improved translation's place names), and either the event and its state (`port_panel_event_title`) or, for a
-  count, a bar; the window is as tall as the tallest of the 32, so the list does not jump from one row to the next.
+- the plank with the title and "N of M", and under it a gold gauge of the whole with the percentage;
+- the case: every achievement as a tile with its picture (`runtime/ach_icons.c`; a dark margin between the picture
+  and its frame, the user's request), in a gold bevelled frame once
+  unlocked, in grey (Steam's locked look) in a wood frame with a padlock while locked, a thin gold bar along its foot
+  for a count under way. The tiles are as big as the case allows with every row in view (20, 24 or 28 game pixels:
+  20 at 4:3, 24 at 16:9, 28 at 32:9); when the rows do not fit (4:3, 4 columns) the case scrolls by whole rows,
+  gliding, with bobbing arrows. D-pad in four directions (held: repeat), L1 / R1 a page;
+- the plaque of the selected one: its picture at up to 64 game pixels (the tallest plaque of the language decides
+  the size, so it does not jump: 40 in the improved Spanish at 4:3, 48 in English), in a gold or wood frame, the
+  official name (16 px, wrapped, never cut), "Unlocked" with a tick or "Locked" with a padlock, Limited Run's
+  description (`runtime/ach_desc.inc`, Steam community page of app 2851150 read 2026-12-17, slips fixed; Spanish
+  written with the improved translation's place names) in the 8 px font set tight (the game's glyphs sit in wide
+  boxes: each one is drawn from its first inked column, one pixel apart; '%' and ':' drawn), and at its foot either a
+  gold bar with the count or the event that tells of it (`port_panel_event_title`) and its state.
+
+Animations (counted in frames; the port has no libm: a sine table and an integer atan): a fade in, the tiles pop in
+one diagonal after the other, the gold cursor glides from tile to tile and pulses, the selected picture lifts out of
+its frame with a shadow, a glint crosses the unlocked tiles in turn, the plaque's picture bounces in and its bar fills
+on every new selection, light rays turn behind an unlocked picture, sparkles twinkle on its frame, a glint runs along
+the gauge. Pictures not made yet (the scenes are made in the background) show the event or item icon meanwhile.
 
 Counts (`port_ach_progress`): pants (the Normal Pants and the three to find) of 4, Math Beads of 10 (10 once event 126
 is done), exp level 1..10, max vitality of 16, completed events of 130, the others of 31. Event states: the event of
 the condition (Gold Medal: 135, Math Beads: 126); Animal Dash shows none (event 78 is not its condition).
 
 The canvas is in game pixels, the display's rows (256 PAL, 240 USA) and as wide as the picture's shape (320 at 4:3, up
-to 1024 at 32:9), drawn in the vblank only when something changed and shown by the presenters as an overlay over the
-whole picture (`port_am_overlay`: `runtime/sdl.c`, `shims/gpu_gl.c`, the wasm2c host through `port_wasm_am_overlay`),
-scaled by a whole number with nearest neighbour first. Not on the 3DS nor the JP build. The fonts of Swedish and
+to 1024 at 32:9; the content at most 560 wide in the middle, stone on both sides), drawn every vblank while open
+(about 0.4 ms at 4:3 and 1.4 ms at 32:9 on the cloud container's i386 build, measured 2026-12-17) in two layers: the
+game-pixel canvas doubled, and over it at the doubled size the pictures, the cursor and the light (so a 64 px picture
+shows the 128 px art pixel for pixel). The presenters show it as an overlay over the whole picture (`port_am_overlay`:
+`runtime/sdl.c`, `shims/gpu_gl.c`, the wasm2c host through `port_wasm_am_overlay`), scaled by a whole number with
+nearest neighbour first (at most 9 MB). Tests: `--am-test FRAME[:SEL[:MASK[:WIDTH]]]` opens it (MASK, hex: the ones
+shown unlocked, with made-up counts for the others), `--am-dump DIR` writes every frame as a PPM. Not on the 3DS nor the JP build. The fonts of Swedish and
 Danish lack x / W / w, which the English names they show need: `panel_assets.c` now fills the glyphs still missing
 from the English fonts (the second-screen panel too).
 
@@ -166,6 +183,10 @@ Checked (2026-12-17) headless on the PC with window dumps: `build/port2/tombi2` 
 Spanish (4:3, software), 16:9 and 32:9 (OpenGL), and `build/wasm/tombi2w` (software and OpenGL, Spanish and German):
 the entry, the screen, scrolling to the last row, closing back to the menu; the USA disc on
 `build/port2-scus94236/tombi2` and `build/wasm-usa/tombi2w` ("Medals", the screen in English). Not run: a device.
+The redesign (2026-12-17): `--am-dump` frames of `build/port2/tombi2` and `build/wasm/tombi2w` byte-identical (PAL
+improved Spanish, USA on `build/port2-scus94236` / `build/wasm-usa`), the nine languages at 4:3, 16:9 and 32:9 (software,
+`--am-test` widths), OpenGL with a window dump (the fade in), the real path (Select menu, Cross, moving, Circle back to
+the menu). Not run: a device.
 
 ## The icons (2026-12-17)
 
