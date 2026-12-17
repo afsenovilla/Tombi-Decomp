@@ -134,92 +134,66 @@ static int spr_frame(int f) {
     return 1;
 }
 
-/* Tomba Club's Tomba dabbing (after a fan picture Alberto sent): his throw (WPP frame 143) taken apart and put back
-   together. The head turns 50 degrees about its middle (hair up to the left, face down behind the arm, eye shut),
-   the raised arm comes down to 22 degrees for the straight arm and goes again, turned up 8 degrees and moved,
-   across the face for the bent one; the arm in front of the chest goes. Turns are RotSprite's (Scale2x three times, then nearest), all on palette indices. */
-static int wpp_dab;
-static void scale2x(const unsigned char *a, int w, int h, unsigned char *o) {
-    for (int y = 0; y < h; y++)
-        for (int x = 0; x < w; x++) {
-#define AT(X, Y) a[((Y) < 0 ? 0 : (Y) >= h ? h - 1 : (Y)) * w + ((X) < 0 ? 0 : (X) >= w ? w - 1 : (X))]
-            unsigned char E = AT(x, y), B = AT(x, y - 1), D = AT(x - 1, y), F = AT(x + 1, y), H = AT(x, y + 1);
-#undef AT
-            unsigned char e0 = E, e1 = E, e2 = E, e3 = E;
-            if (B != H && D != F) {
-                e0 = D == B ? D : E, e1 = B == F ? F : E, e2 = D == H ? D : E, e3 = H == F ? F : E;
-            }
-            o[2 * y * 2 * w + 2 * x] = e0, o[2 * y * 2 * w + 2 * x + 1] = e1;
-            o[(2 * y + 1) * 2 * w + 2 * x] = e2, o[(2 * y + 1) * 2 * w + 2 * x + 1] = e3;
+/* Tomba Club's Tomba dabbing: the fan picture the user sent (2026-12-17, "replicate this"), read back at its own pixel
+   size, as indices into Tomba's palette (. = clear, 1-9 A-F = colours 1..15 of AREA00/CLUT01 row 0, G-K = the pants'
+   colours 9..13 of row 1); the colours come from the disc */
+static const char *const DAB[] = {
+    ".........9.............................",
+    "........9B.............................",
+    ".......9BB.............................",
+    ".......9CA.............................",
+    "......9DB9......AA9....................",
+    ".....9DCB9...9CDDC9....78..............",
+    "....9DDBA9.9BDDCB9...38888.............",
+    "....BDCBA9ACDDCA9...888888.............",
+    "...9DDCBAADDCCAA99998888887............",
+    "...9DCBBABCCBA9BDDD888855..............",
+    "..9BCCBAABCBA9DDDC788772...............",
+    "..ACCBAABCBABDDCC7787648......33466753.",
+    "..ACBAAACCAACCCB76777773..3357777776653",
+    "..9BAAACCBACCC8887774333256776678877654",
+    "..9ABBBCBBCC677887643356677777678877764",
+    "9BCCCCCCBBB888776437277767777766777532.",
+    "..9ACCCBBB78887453577777667776545......",
+    ".9BCCCBB277787742116777766644..........",
+    ".9BBAA92887777429115766544.............",
+    ".9A9992888775442A94554322..............",
+    ".....937887643292458753................",
+    ".....267777332884587743................",
+    ".....157763688888887553................",
+    "......36754788848876664................",
+    "......245353333777657753...............",
+    "........63348876665877649..............",
+    ".........2467763358777643..............",
+    "..........244564678777753..............",
+    "..........2467776777IIIIIH.............",
+    "...........3567736HKJJJIIH.............",
+    "..........J445677IJJJJJKJIG............",
+    "........GIJJIIIIIJJJJJJJJKIG...........",
+    ".......GHJJJIIIIKKJJIIIJJJJJI..........",
+    ".......JJKJIIIIIIIIHHHIJKJ874..........",
+    ".......7IJIIIII111111GHII78875.........",
+    ".......78IIIIHH11....11HI478886........",
+    ".......877HHG11........1H3678886.......",
+    "........567765............3578888......",
+    "........2567773............4567888.....",
+    "........88887783............356777763..",
+    ".....68888777778...........9677678873..",
+};
+static int dab_frame(void) {
+    unsigned cn;
+    const unsigned char *c = 0;
+    for (int i = 0; i < (int)(sizeof AIP_FILES / sizeof AIP_FILES[0]); i++)
+        if (!strcmp(AIP_FILES[i], "AREA00/CLUT01.GAM")) c = aip_file(i, &cn);
+    if (!c || cn < 512 + 32) return 0;
+    sph = (int)(sizeof DAB / sizeof DAB[0]), spw = (int)strlen(DAB[0]);
+    for (int y = 0; y < sph; y++)
+        for (int x = 0; x < spw && DAB[y][x]; x++) {
+            char k = DAB[y][x];
+            int ix = k >= '1' && k <= '9' ? k - '0' : k >= 'A' && k <= 'F' ? k - 'A' + 10 : k >= 'G' && k <= 'K' ? 256 + 9 + k - 'G' : 0;
+            if (ix) sp[y * SPMAX + x] = c16(rd16(c, ix));
         }
-}
-enum { DW = 56, DH = 48, DOX = 4, DOY = 6 };
-/* turn layer l (DW x DH) by an angle (cos, sin) about (px, py), the pivot moved by (dx, dy), over out */
-static void dab_turn(const unsigned char *l, float co, float si, float px, float py, int dx, int dy,
-                     unsigned char *out) {
-    static unsigned char b1[DW * DH * 4], b2[DW * DH * 16], b3[DW * DH * 64];
-    scale2x(l, DW, DH, b1), scale2x(b1, DW * 2, DH * 2, b2), scale2x(b2, DW * 4, DH * 4, b3);
-    for (int y = 0; y < DH; y++)
-        for (int x = 0; x < DW; x++) {
-            float X = x + .5f - (px + dx), Y = y + .5f - (py + dy);
-            int ix = (int)((co * X + si * Y + px) * 8), iy = (int)((-si * X + co * Y + py) * 8);
-            if (ix >= 0 && iy >= 0 && ix < DW * 8 && iy < DH * 8 && b3[iy * DW * 8 + ix]) out[y * DW + x] = b3[iy * DW * 8 + ix];
-        }
-}
-static float dab_arm(int x, int y) {   /* frame 143's raised arm: within 4.2 px of the line shoulder - fist (5.5 at
-                                         the fist): where along it (0 shoulder .. 1 fist), -1 outside */
-    float x0 = 26, y0 = 17, x1 = 40, y1 = 6, vx = x1 - x0, vy = y1 - y0;
-    float t = ((x - x0) * vx + (y - y0) * vy) / (vx * vx + vy * vy);
-    if (t < 0) t = 0;
-    if (t > 1) t = 1;
-    float ex = x - (x0 + t * vx), ey = y - (y0 + t * vy), r = t > .8f ? 5.5f : 4.2f;
-    return x >= 23 && ex * ex + ey * ey <= r * r ? t : -1;
-}
-static void dab(unsigned char *ix, int *w, int *h) {
-    static unsigned char head[DW * DH], arm[DW * DH], out[DW * DH];
-    memset(head, 0, sizeof head), memset(arm, 0, sizeof arm), memset(out, 0, sizeof out);
-    if (*w > 48 || *h > 40) return;
-    for (int y = 0; y < *h; y++)
-        for (int x = 0; x < *w; x++) {
-            unsigned char c = ix[y * SPMAX + x];
-            int o = (y + DOY) * DW + x + DOX;
-            float t;
-            if (!c) continue;
-            if ((t = dab_arm(x, y)) >= 0) {
-                arm[o] = c;
-                if (t <= .3f) out[o] = c;   /* (the shoulder stays under the turned arms) */
-            } else if (y <= 19 && x <= 27) {
-                head[o] = c == 15 ? 5 : c == 14 ? 4 : c == 1 ? 4 : c;   /* (eye shut, mouth hidden) */
-                if (x >= 19 && y >= 14) out[o] = head[o];               /* (the neck stays under) */
-            } else if (!(x <= 14 && y >= 17 && y <= 30)) out[o] = c;   /* (without the arm in front of the chest) */
-        }
-    dab_turn(head, .642788f, .766044f, DOX + 13, DOY + 11, -2, 3, out);   /* 50 degrees about the head: bowed */
-    dab_turn(arm, .927184f, .374607f, DOX + 25, DOY + 17, 0, 0, out);     /* 22: the straight arm */
-    dab_turn(arm, .990268f, -.139173f, DOX + 25, DOY + 17, -10, 4, out);  /* -8, moved: the bent one */
-    for (int pass = 0; pass < 2; pass++) {   /* the turns' loose pixels */
-        static unsigned char keep[DW * DH];
-        for (int y = 0; y < DH; y++)
-            for (int x = 0; x < DW; x++) {
-                int n = (y > 0 && out[(y - 1) * DW + x]) + (y < DH - 1 && out[(y + 1) * DW + x]) +
-                        (x > 0 && out[y * DW + x - 1]) + (x < DW - 1 && out[y * DW + x + 1]);
-                keep[y * DW + x] = n > 1 ? out[y * DW + x] : 0;
-            }
-        memcpy(out, keep, sizeof out);
-    }
-    int x0 = DW, y0 = DH, x1 = -1, y1 = -1;
-    for (int y = 0; y < DH; y++)
-        for (int x = 0; x < DW; x++)
-            if (out[y * DW + x]) {
-                if (x < x0) x0 = x;
-                if (x > x1) x1 = x;
-                if (y < y0) y0 = y;
-                if (y > y1) y1 = y;
-            }
-    if (x1 < 0) return;
-    memset(ix, 0, SPMAX * SPMAX);
-    for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++) ix[(y - y0) * SPMAX + x - x0] = out[y * DW + x];
-    *w = x1 - x0 + 1, *h = y1 - y0 + 1;
+    return 1;
 }
 
 /* Tomba's big frames (WPP: a table of flag-byte RLE items, each u16 W words, u16 H, then 4 bpp rows; tools/wpp.py),
@@ -276,7 +250,6 @@ static int wpp_frame(int f) {
             unsigned ix = out[4 + y * (w / 2) + x / 2] >> 4 * (x & 1) & 15;
             ixs[y * SPMAX + x] = ix && y >= pants && ix >= 9 && ix <= 13 ? ix + 16 : ix;
         }
-    if (wpp_dab) dab(ixs, &w, &h);
     spw = w, sph = h;
     for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++) {
@@ -731,15 +704,12 @@ static void gold_frame(void) {   /* the double gold frame, lit from the top left
         }
 }
 static void club_art(int i) {
-    static const Icon throw_ = { SRC_WPP, 143, 0, 0, 0, 0, 0 };
     static unsigned char m[S * S];
     static const unsigned char gold[3] = { 255, 206, 60 }, pale[3] = { 255, 244, 190 };
     background(i, BLACK_GOLD);
     rays(64, 66, 12, gold, 120);
-    wpp_dab = 1;
-    int ok = load_sprite(&throw_);
-    wpp_dab = 0;
-    if (ok) {
+    memset(sp, 0, sizeof sp);
+    if (dab_frame()) {
         int k = 100 * 196 / (spw > sph ? spw : sph), x0 = (256 - spw * k / 100) / 2, y0 = (256 - sph * k / 100) / 2 + 4;
         sprite_mask(m, k, x0, y0);
         glow(m, 9, gold, 170);

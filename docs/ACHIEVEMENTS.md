@@ -188,13 +188,10 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   10 degrees) and hearts is drawn by code (the user, 2026-12-17: the logo, not a font); the platinum has it in silver
   with a gold ring and Tomba flexing (WPP frame 188).
 - Tomba Club (#33, port only, art drawn, achievement not wired yet): black and gold, rays, gold frame, and Tomba
-  dabbing after a fan picture the user sent (2026-12-17). `dab()` in `runtime/ach_icons.c` takes his throw (WPP frame
-  143) apart on palette indices: the head turns 50 degrees about its middle (hair up to the left as in the picture,
-  face down behind the arm, eye shut: white/grey/black -> skin shades; the user 2026-12-17: the first try at 32
-  degrees about the neck had the head the wrong way), the raised arm turns down 22 degrees for the straight arm and
-  again, up 8 degrees and moved, across the face for the bent one, the arm in front of the chest goes (it stuck out of
-  the armpit); the shoulder and neck stay under the turned pieces. Turns are RotSprite's (Scale2x x3, nearest), loose pixels
-  removed. Speedruns (#34-36): a stopwatch at 3:00 bronze / 2:00 silver / 1:15 gold (black and gold) with Tomba
+  dabbing: the fan picture the user sent (2026-12-17, "replicate this"), read back at its own pixel size into the
+  `DAB` table of `runtime/ach_icons.c` as indices into Tomba's palette (colours from the disc's AREA00/CLUT01, pants
+  from its row 1). Two tries that rebuilt the pose by turning pieces of frame 143 (RotSprite) were rejected: the
+  turned head smears. Speedruns (#34-36): a stopwatch at 3:00 bronze / 2:00 silver / 1:15 gold (black and gold) with Tomba
   dashing.
 - Under Steam, `runtime/steam_win32.c` asks Steam for each achievement's icon (GetAchievementIcon + ISteamUtils) and
   `port_ach_art_steam` uses it instead of ours (not run on Steam yet).
