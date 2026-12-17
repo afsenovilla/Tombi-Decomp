@@ -28,6 +28,9 @@ const char *port_toast_title(const char *lang) {
     snprintf(b, sizeof b, "title(%s)", lang);
     return b;
 }
+void port_ach_art_steam(const char *id, const unsigned char *rgba, unsigned w, unsigned h) {
+    plog("art %s%s%dx%d\n", id, "", rgba ? (int)w : 0, rgba ? (int)h : 0);
+}
 int port_toast_sound_wav(const unsigned char *d, long n) {
     (void)d;
     plog("sound %s%s%d bytes (%d)\n", "", "", (int)n, 0);
