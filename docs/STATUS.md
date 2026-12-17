@@ -32,7 +32,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   libretro's GLSL presets (multi-pass, LUTs, parameters, history), docs/PORT.md "RetroArch shaders".  Tested under Xvfb
   with 9 presets on i386, arm64 code and GL ES.  PC launcher: download, curated tiles with previews of the user's own
   game, every preset, parameter sliders (Filters page).  Android launcher (Filters page): download, curated picks,
-  every preset by folder, parameter rows (Shaders.java); no previews on Android yet.  Not run: a device, Windows.
+  every preset by folder, parameter rows (Shaders.java), previews drawn in the launcher on GL ES (libtombishader.so,
+  2026-12-17; the still made once by a headless run of the game).  Not run: a device, Windows.
 - **Graphics options (the user asked for CRT filters, anti-aliasing and texture filtering, 2026-12-16).**  `--crt
   scanlines|aperture|tv`, `--aa fxaa|ssaa`, `--texture-filter bilinear|3d` (OpenGL only; off = frames identical to
   before), in the PC launcher, the Steam patcher and the Android launcher (which also gets the internal resolution);

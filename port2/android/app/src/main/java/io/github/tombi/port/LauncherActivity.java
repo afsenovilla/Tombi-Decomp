@@ -444,12 +444,127 @@ public class LauncherActivity extends Activity {
                     if (pct != shown[0]) { shown[0] = pct; shaderRefresh(getString(R.string.sh_dl_pct, pct), null); }
                 } });
                 shaders().paramCache.clear(); shaders().total = -1;
+                File[] old = ShaderPreview.dir(getFilesDir()).listFiles();   // (the old pack's previews; the still stays)
+                if (old != null) for (File f : old) if (!f.equals(ShaderPreview.source(getFilesDir()))) f.delete();
+                runOnUiThread(new Runnable() { public void run() { shPrevMem.clear(); shPrevBad.clear(); } });
                 shaderRefresh(null, null);
             } catch (Throwable t) {
                 CrashLog.append(LauncherActivity.this, "launcher: shader pack download: " + t);
                 shaderRefresh(null, getString(R.string.sh_dl_fail));
             }
         } }, "tombi-shaders").start();
+    }
+    // ---- shader previews (ShaderPreview.java, libtombishader.so): one still of the user's own game, then each preset
+    // drawn over it on the launcher's own OpenGL ES context, cached as PNGs (filesDir/shaders/previews) ----
+    final java.util.Map<String, android.graphics.Bitmap> shPrevMem = new java.util.LinkedHashMap<String, android.graphics.Bitmap>(8, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, android.graphics.Bitmap> e) { return size() > 6; }
+    };
+    final java.util.Set<String> shPrevBad = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+    final Object shPrevLock = new Object();
+    String shPrevJob, shPrevJobKey;   // the latest preview asked for (only the latest is drawn next)
+    String shPrevDoing;               // the one being drawn
+    boolean shPrevRunning;
+    /** the file name of a preview: the choice and the user's values for it */
+    String shPrevKey(String choice) {
+        String id = choice + "\n" + prefs.getString("shp:" + choice, "");
+        String h;
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-1").digest(id.getBytes("UTF-8"));
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < 6; i++) b.append(String.format(java.util.Locale.ROOT, "%02x", d[i] & 0xff));
+            h = b.toString();
+        } catch (Throwable t) { h = Integer.toHexString(id.hashCode()); }
+        String n = choice.isEmpty() ? "none" : choice.replaceAll("[^A-Za-z0-9]+", "_");
+        return (n.length() > 40 ? n.substring(n.length() - 40) : n) + "_" + h;
+    }
+    boolean shPrevSource() { return ShaderPreview.source(getFilesDir()).isFile(); }
+    /** previews on the Filters page: the shader pack there, OpenGL ES on (else the page says the filters need it) */
+    boolean shPrevOn() { return flag("gl", false) && shaders().ready(); }
+    /** the preview of a choice when it is ready (null: being drawn, or it failed: shPrevBad), asked for when it is not */
+    android.graphics.Bitmap shPreview(String choice) {
+        String k = shPrevKey(choice);
+        android.graphics.Bitmap b = shPrevMem.get(k);
+        if (b != null || shPrevBad.contains(k)) return b;
+        File f = new File(ShaderPreview.dir(getFilesDir()), k + ".png");
+        if (f.isFile()) {
+            b = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
+            if (b != null) { shPrevMem.put(k, b); return b; }
+        }
+        shaders();   // (made here, on the UI thread, before the worker uses it)
+        synchronized (shPrevLock) {
+            if (k.equals(shPrevDoing)) return null;
+            shPrevJob = choice; shPrevJobKey = k;
+            if (shPrevRunning) return null;
+            shPrevRunning = true;
+        }
+        new Thread(new Runnable() { public void run() {
+            while (true) {
+                String c, key;
+                synchronized (shPrevLock) {
+                    c = shPrevJob; key = shPrevJobKey; shPrevJob = shPrevJobKey = null;
+                    shPrevDoing = key;
+                    if (c == null) { shPrevRunning = false; return; }
+                }
+                boolean ok = false;
+                try {
+                    List<String> a = new ArrayList<>();
+                    if (!c.isEmpty()) shaders().args(c, shaderUser(c), a);
+                    String preset = "";
+                    StringBuilder params = new StringBuilder();
+                    for (int i = 0; i + 1 < a.size(); i += 2) {
+                        if ("--shader".equals(a.get(i))) preset = a.get(i + 1);
+                        else if ("--shader-param".equals(a.get(i))) { if (params.length() > 0) params.append(';'); params.append(a.get(i + 1)); }
+                    }
+                    if (c.isEmpty() || !preset.isEmpty())
+                        ok = ShaderPreview.make(ShaderPreview.source(getFilesDir()), preset, params.toString(),
+                                                new File(ShaderPreview.dir(getFilesDir()), key + ".png"));
+                } catch (Throwable t) { CrashLog.append(LauncherActivity.this, "launcher: shader preview " + c + ": " + t); }
+                final boolean fok = ok; final String fc = c;
+                if (!ok) shPrevBad.add(key);
+                synchronized (shPrevLock) { shPrevDoing = null; }
+                runOnUiThread(new Runnable() { public void run() {
+                    if (!fok) CrashLog.append(LauncherActivity.this, "launcher: shader preview failed: " + fc);
+                    if (view != null) view.invalidate();
+                } });
+            }
+        } }, "tombi-shader-preview").start();
+        return null;
+    }
+    /** a preview of this choice is being drawn or waits for its turn */
+    boolean shPrevPending(String choice) {
+        String k = shPrevKey(choice);
+        synchronized (shPrevLock) { return shPrevRunning && !shPrevBad.contains(k) && !shPrevMem.containsKey(k); }
+    }
+    /** the still the previews are drawn on: the game itself, headless, a few seconds (debug area select 0:0, Village of
+     *  All Beginnings, frame 1700: tools/shader_presets.py source_frame_cmd), into filesDir/shaders/previews */
+    void makePreviewSource() {
+        File pd = ShaderPreview.dir(getFilesDir());
+        pd.mkdirs();
+        List<String> a = new ArrayList<>();
+        File disc = discFile();
+        if (dataReady()) { a.add("--data"); a.add(dataDir().getAbsolutePath()); }
+        else if (disc != null) { a.add("--disc"); a.add(disc.getAbsolutePath()); }
+        else return;
+        a.add("--game-lib"); a.add("libtombi.so");
+        a.add("--save-sub"); a.add("preview_saves");   // (the debug select saves nothing; the player's cards stay apart anyway)
+        a.add("--files-dir"); a.add(filesDir().getAbsolutePath());
+        String[] x = {"--headless", "--frames", String.valueOf(ShaderPreview.SOURCE_FRAME), "--skip-movies",
+                      "--poke", "900:1F8001B4:1", "--poke", "1250:8009C960:0:2", "--poke", "1250:8009C962:0:2",
+                      "--pad-script", "1000:start,1300:circle:3", "--dump-frames", pd.getAbsolutePath(),
+                      "--dump-every", String.valueOf(ShaderPreview.SOURCE_FRAME), "--dump-from", String.valueOf(ShaderPreview.SOURCE_FRAME)};
+        java.util.Collections.addAll(a, x);
+        // the run ends by itself at that frame (exit status 0): not a crash for the crash card
+        CrashLog.clearMarkers(this);
+        CrashLog.writeMarker(this, CrashLog.CLEAN, "shader preview still " + System.currentTimeMillis() + "\n");
+        CrashLog.append(this, "launcher: making the shader preview still");
+        killStaleGame();
+        shPrevBad.clear();
+        try {
+            Intent i = new Intent(this, TombiActivity.class);
+            i.putExtra(TombiActivity.EXTRA_ARGS, a.toArray(new String[0]));
+            startActivity(i);
+            Toast.makeText(this, R.string.sh_prev_make_sub, Toast.LENGTH_SHORT).show();
+        } catch (Throwable t) { CrashLog.append(this, "launcher: preview still: " + CrashLog.stack(t)); }
     }
     int fpsIdx() { return clamp(prefs.getInt("fps", flag("fps60", false) ? 1 : 0), FPS.length); }
     /** "off" = the game's own rate: 60 for the USA / Japanese game and for PAL with the 60 Hz switch on, else 50 */
@@ -1791,6 +1906,11 @@ public class LauncherActivity extends Activity {
                 prefs.edit().putString("shader", cyc.get(i)).apply(); } });
             r.gap = 22; r.shader = cur;
             items.add(r);
+            if (shPrevOn() && palGame() && !shPrevSource()) {   // the still the previews are drawn on, made once
+                Item mk = new Item(getString(R.string.sh_prev_make), new Runnable() { public void run() { makePreviewSource(); } });
+                mk.sub = getString(R.string.sh_prev_make_sub);
+                items.add(mk);
+            }
             if (!cur.isEmpty()) {   // the chosen one into / out of the favourites
                 final boolean in = favs.contains(cur);
                 Item fv = new Item((in ? "\u2605  " : "\u2606  ") + getString(in ? R.string.sh_fav_del : R.string.sh_fav_add),
@@ -2590,7 +2710,9 @@ public class LauncherActivity extends Activity {
 
         /** a flat page: its title and rows (switches, segments, values, actions), one column */
         void drawPage() {
-            float left = RAIL_W + 40, right = 1240;
+            // the Filters page with the shader pack: the rows on the left, the preview of the focused / chosen preset on the right
+            boolean prev = page == PG_FX && shPrevOn();
+            float left = RAIL_W + 40, right = prev ? 790 : 1240;
             text(lilita, 44, ACCENT_SH); p.setTextAlign(Paint.Align.LEFT);
             String t = page == PG_FX && fxSub == 2 ? shFolder : page == PG_FX && fxSub == 3 ? shaderName(shaderChoice())
                 : page == PG_FX && fxSub == 4 ? getString(R.string.sh_fav)
@@ -2635,10 +2757,52 @@ public class LauncherActivity extends Activity {
                 p.setStyle(Paint.Style.FILL); p.setColor(0x50ffffff);
                 canvas.drawRoundRect(new RectF(right + 12, ty, right + 18, ty + th), 3, 3, p);
             }
+            if (prev) drawShaderPreview(right + 36, 100, 1240);
             tp.setTypeface(nunito); tp.setTextSize(14 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
             String hint = getString(R.string.opt_hint);
             if (page == PG_FX && focus >= 0 && focus < items.size() && items.get(focus).shader != null) hint = shaderDesc(items.get(focus).shader);
             wrapped(hint, VH - 60, 1000);
+        }
+
+        final Paint prevPaint = new Paint();   // (no filtering: the preview is drawn 1:1 on the screen's pixels)
+        final android.graphics.Rect prevSrc = new android.graphics.Rect();
+        /** the shader preview panel (x0..x1 from y0, 4:3): the focused row's preset, else the chosen one */
+        void drawShaderPreview(float x0, float y0, float x1) {
+            Item fi = focus >= 0 && focus < items.size() ? items.get(focus) : null;
+            String choice = fi != null && fi.shader != null ? fi.shader : shaderChoice();
+            float pw = x1 - x0, ph = pw * 3 / 4;
+            RectF box = new RectF(x0, y0, x1, y0 + ph);
+            p.setStyle(Paint.Style.FILL); p.setColor(CHIP);
+            canvas.drawRoundRect(box, 18, 18, p);
+            String msg = null;
+            android.graphics.Bitmap b = null;
+            if (!palGame()) msg = getString(R.string.sh_prev_pal);
+            else if (!shPrevSource()) msg = getString(R.string.sh_prev_need);
+            else if ((b = shPreview(choice)) == null) msg = getString(shPrevBad.contains(shPrevKey(choice)) ? R.string.sh_prev_fail : R.string.sh_prev_busy);
+            if (b != null) {
+                // a part of the 3x picture at one picture pixel per screen pixel (the shader's mask and scanlines as on a
+                // screen), around Tombi and the speech balloon
+                int cw = Math.min(b.getWidth(), Math.round(pw * s)), chh = Math.min(b.getHeight(), Math.round(ph * s));
+                int cx = Math.max(0, Math.min(b.getWidth() - cw, b.getWidth() * 5 / 24 - cw / 2));
+                int cy = Math.max(0, Math.min(b.getHeight() - chh, b.getHeight() * 57 / 100 - chh / 2));
+                prevSrc.set(cx, cy, cx + cw, cy + chh);
+                canvas.save();
+                android.graphics.Path clip = new android.graphics.Path();
+                clip.addRoundRect(box, 18, 18, android.graphics.Path.Direction.CW);
+                canvas.clipPath(clip);
+                canvas.drawBitmap(b, prevSrc, box, prevPaint);
+                canvas.restore();
+            } else {
+                tp.setTypeface(nunito); tp.setTextSize(18 * TS); tp.setColor(CREAM); tp.setTextAlign(Paint.Align.LEFT);
+                @SuppressWarnings("deprecation")
+                StaticLayout l = new StaticLayout(msg, tp, (int) (pw - 48), Layout.Alignment.ALIGN_CENTER, 1.15f, 0, false);
+                canvas.save();
+                canvas.translate(x0 + 24, y0 + (ph - l.getHeight()) / 2);
+                l.draw(canvas);
+                canvas.restore();
+            }
+            text(nunito, 18, CREAM); p.setTextAlign(Paint.Align.CENTER);
+            drawFit(getString(R.string.sh_prev) + ": " + shaderName(choice), (x0 + x1) / 2, new RectF(x0, y0 + ph + 10, x1, y0 + ph + 44), pw);
         }
 
         /** one row in its rect: a switch (check), a segment (opts), a value ("◀ value ▶"), an action with a summary

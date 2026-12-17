@@ -227,6 +227,13 @@
     <string name="tf_bilinear">Suavizado</string>
     <string name="tf_3d">Suavizado, solo 3D</string>
     <string name="fx_needs_gl">El filtro CRT, el suavizado de bordes, el filtrado de texturas y los shaders de RetroArch necesitan OpenGL ES. Con el renderizador Software no hacen nada: cambia arriba el renderizador a OpenGL ES para verlos y usarlos.</string>
+    <string name="sh_prev_make">Preparar las vistas previas</string>
+    <string name="sh_prev_make_sub">abre el juego unos segundos</string>
+    <string name="sh_prev_need">Las vistas previas se dibujan sobre una imagen de tu propio juego. Elige «Preparar las vistas previas» una vez: el juego se abre unos segundos y se cierra solo.</string>
+    <string name="sh_prev_busy">Dibujando la vista previa…</string>
+    <string name="sh_prev_fail">No se ha podido dibujar esta vista previa.</string>
+    <string name="sh_prev_pal">Las vistas previas necesitan la versión PAL del juego (Tombi!).</string>
+    <string name="sh_prev">Vista previa</string>
     <string name="sh_row">Shader de RetroArch</string>
     <string name="sh_none">Ninguno</string>
     <string name="sh_dl">Descargar shaders de RetroArch</string>

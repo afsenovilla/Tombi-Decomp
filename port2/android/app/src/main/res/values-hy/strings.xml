@@ -218,6 +218,13 @@
     <string name="tf_bilinear">Հարթ</string>
     <string name="tf_3d">Հարթ, միայն 3D</string>
     <string name="fx_needs_gl">CRT զտիչը, եզրերի հարթեցումը, հյուսվածքների զտումը և RetroArch-ի շեյդերները պահանջում են OpenGL ES։ Software ռենդերերով դրանք չեն աշխատում․ վերևում ռենդերերը փոխեք OpenGL ES-ի՝ դրանք տեսնելու և օգտագործելու համար։</string>
+    <string name="sh_prev_make">Պատրաստել նախադիտումները</string>
+    <string name="sh_prev_make_sub">բացում է խաղը մի քանի վայրկյանով</string>
+    <string name="sh_prev_need">Նախադիտումները նկարվում են ձեր սեփական խաղի պատկերի վրա։ Մեկ անգամ ընտրեք «Պատրաստել նախադիտումները». խաղը կբացվի մի քանի վայրկյանով և ինքն իրեն կփակվի։</string>
+    <string name="sh_prev_busy">Նախադիտումը նկարվում է…</string>
+    <string name="sh_prev_fail">Այս նախադիտումը հնարավոր չեղավ նկարել։</string>
+    <string name="sh_prev_pal">Նախադիտումների համար անհրաժեշտ է խաղի PAL տարբերակը (Tombi!)։</string>
+    <string name="sh_prev">Նախադիտում</string>
     <string name="sh_row">RetroArch-ի շեյդեր</string>
     <string name="sh_none">Ոչ մեկը</string>
     <string name="sh_dl">Ներբեռնել RetroArch-ի շեյդերները</string>

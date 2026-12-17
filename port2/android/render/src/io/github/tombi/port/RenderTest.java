@@ -58,6 +58,20 @@ public class RenderTest {
         f.getParentFile().mkdirs();
         try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(text.getBytes("UTF-8")); }
     }
+    static void focusShader(LauncherActivity a) {
+        for (int i = 0; i < a.view.items.size(); i++) if (a.view.items.get(i).shader != null) { a.view.focus = i; break; }
+    }
+    /** a shot of the Filters page once the focused preset's preview is drawn (by its worker thread, as on the device) */
+    static void prevShot(LauncherActivity a, String name) throws Exception {
+        LauncherActivity.Item fi = a.view.items.get(a.view.focus);
+        String c = fi.shader != null ? fi.shader : a.shaderChoice();
+        a.shPreview(c);
+        java.io.File f = new java.io.File(ShaderPreview.dir(a.getFilesDir()), a.shPrevKey(c) + ".png");
+        long t0 = System.currentTimeMillis();
+        while (!f.isFile() && !a.shPrevBad.contains(a.shPrevKey(c)) && System.currentTimeMillis() - t0 < 180000) Thread.sleep(100);
+        System.out.println("preview " + c + ": " + (f.isFile() ? "drawn" : "failed") + " in " + (System.currentTimeMillis() - t0) + " ms");
+        shot(a, name);
+    }
     static void shot(LauncherActivity a, String name) throws Exception {
         Bitmap b = draw(a);
         File out = new File(System.getProperty("out"), name + ".png");
@@ -326,6 +340,34 @@ public class RenderTest {
             a.view.fxBack();
             prefs.edit().remove("shader").remove("shp:cur:royale_pal").remove("sh_favs").commit();
             Shaders.deleteTree(new java.io.File(a.getFilesDir(), "shaders"));
+        }
+        if (System.getProperty("shpack") != null) {   // the shader previews (ShaderPreview.java): libretro's real pack, the PC libtombishader.so
+            java.io.File sd = new java.io.File(a.getFilesDir(), "shaders");
+            sd.mkdirs();
+            java.nio.file.Files.createSymbolicLink(new java.io.File(sd, "glsl").toPath(), new java.io.File(System.getProperty("shpack")).toPath());
+            prefs.edit().putString("shader", "cur:royale_pal").commit();
+            a.view.openPage(LauncherActivity.LauncherView.PG_FX);
+            focusShader(a);
+            shot(a, "page_pal_fx_prev_need");   // (no still yet: the row that makes it, and why)
+            System.out.println("preview library loaded: " + ShaderPreview.LOADED);
+            if (System.getProperty("shsrc") != null) {
+                ShaderPreview.dir(a.getFilesDir()).mkdirs();
+                java.nio.file.Files.copy(new java.io.File(System.getProperty("shsrc")).toPath(), ShaderPreview.source(a.getFilesDir()).toPath());
+                a.view.build();
+                focusShader(a);
+                prevShot(a, "page_pal_fx_prev_royale_pal");
+                a.view.items.get(a.view.focus).adj.by(-1);   // (left: the preset before it in the cycle)
+                a.view.build();
+                focusShader(a);
+                prevShot(a, "page_pal_fx_prev_cycle");
+                a.view.fxOpen(2, "crt");
+                for (int i = 0; i < a.view.items.size(); i++) if ("crt/crt-1tap.glslp".equals(a.view.items.get(i).shader)) { a.view.focus = i; break; }
+                prevShot(a, "page_pal_fx_prev_folder");
+                a.view.fxBack(); a.view.fxBack();
+            }
+            prefs.edit().remove("shader").commit();
+            new java.io.File(sd, "glsl").delete();   // (the link first: deleteTree would empty the real pack through it)
+            Shaders.deleteTree(sd);
         }
         prefs.edit().putBoolean("gl", false).remove("ires").remove("crt").remove("aa").remove("tf").commit();
         a.view.openPage(LauncherActivity.LauncherView.PG_PLAY);

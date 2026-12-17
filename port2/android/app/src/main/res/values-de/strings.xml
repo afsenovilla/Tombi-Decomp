@@ -218,6 +218,13 @@
     <string name="tf_bilinear">Weich</string>
     <string name="tf_3d">Weich, nur 3D</string>
     <string name="fx_needs_gl">CRT-Filter, Kantenglättung, Texturfilterung und RetroArch-Shader brauchen OpenGL ES. Mit dem Software-Renderer wirken sie nicht: Stelle oben den Renderer auf OpenGL ES, um sie zu sehen und zu nutzen.</string>
+    <string name="sh_prev_make">Vorschauen vorbereiten</string>
+    <string name="sh_prev_make_sub">öffnet das Spiel für ein paar Sekunden</string>
+    <string name="sh_prev_need">Die Vorschauen werden auf ein Bild deines eigenen Spiels gezeichnet. Wähle einmal „Vorschauen vorbereiten“: Das Spiel öffnet sich für ein paar Sekunden und schließt sich selbst.</string>
+    <string name="sh_prev_busy">Vorschau wird gezeichnet…</string>
+    <string name="sh_prev_fail">Diese Vorschau konnte nicht gezeichnet werden.</string>
+    <string name="sh_prev_pal">Die Vorschauen brauchen die PAL-Version des Spiels (Tombi!).</string>
+    <string name="sh_prev">Vorschau</string>
     <string name="sh_row">RetroArch-Shader</string>
     <string name="sh_none">Keiner</string>
     <string name="sh_dl">RetroArch-Shader herunterladen</string>
