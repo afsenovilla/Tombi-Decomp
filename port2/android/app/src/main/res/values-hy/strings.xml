@@ -90,7 +90,7 @@
     <string name="pad_reset_done">Կոճակների լռելյայն նշանակումը վերականգնվեց</string>
     <string name="pad_bound">%1$s՝ %2$s</string>
     <string name="pad_cancelled">Չի փոխվել</string>
-    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Վերև</item><item>Աջ</item><item>Ներքև</item><item>Ձախ</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Եռանկյուն</item><item>Շրջան</item><item>Խաչ</item><item>Քառակուսի</item><item>Վահանակ՝ նախորդ ներդիր</item><item>Վահանակ՝ հաջորդ ներդիր</item><item>Վահանակ՝ փոքրացնել</item><item>Վահանակ՝ մեծացնել</item><item>Վահանակ՝ թաքցնել / ցույց տալ իրադարձությունը</item></string-array>
+    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Վերև</item><item>Աջ</item><item>Ներքև</item><item>Ձախ</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Եռանկյուն</item><item>Շրջան</item><item>Խաչ</item><item>Քառակուսի</item><item>Վահանակ՝ նախորդ ներդիր</item><item>Վահանակ՝ հաջորդ ներդիր</item><item>Վահանակ՝ փոքրացնել</item><item>Վահանակ՝ մեծացնել</item><item>Վահանակ՝ թաքցնել / ցույց տալ իրադարձությունը</item><item>Port՝ տեսախցիկը հեռացնել (սեղմել՝ միացնել / անջատել)</item><item>Port՝ արագ առաջ (պահել)</item></string-array>
     <string name="disc_phase_extract">Բացազատում…</string>
     <string name="disc_extract_files">%1$d / %2$d ֆայլ</string>
     <string name="disc_short">%1$s ֆայլի թերի պատճեն՝ %2$d / %3$d բայթ։</string>

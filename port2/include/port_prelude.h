@@ -36,6 +36,8 @@ void *port_bios_tcb_table(void);
 #include "port2_syms.h"
 extern int port_ws_cull;          /* --widescreen: extra screen columns each side the culls keep (shims/gpu.c); 0 = off */
 extern int port_ws_xtra;          /* research: PORT_WSXTRA (shims/gpu.c), culls widened further to find what they miss */
+extern int port_zoom_user_off, port_widescreen;   /* the zoom action off (shims/gpu.c): culls wider than the screen */
+#define PORT_WS_HUD (port_zoom_user_off ? port_widescreen : port_ws_cull)   /* the screen's pad, for layouts (HUD) */
 #define PORT_WSX(v) ((unsigned short)((v) + port_ws_cull + port_ws_xtra))
 #define PORT_WSW(c) ((c) + 2 * (port_ws_cull + port_ws_xtra))
 extern int port_zoom_top, port_zoom_bot;  /* --zoom-out (shims/gpu.c): rows shown above / below the frame */

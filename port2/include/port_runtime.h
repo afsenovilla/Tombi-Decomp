@@ -186,6 +186,7 @@ void port_window_pad_map(const char *spec);       /* --pad-map r1=rightshoulder,
 void port_window_start(void);
 void port_window_frame(const unsigned char *rgb, int w, int h);
 int port_window_poll_pad(unsigned short *out);   /* 1 when a window is open */
+int port_window_poll_actions(void);              /* the port's actions held / pressed (1 zoom, 2 turbo) */
 void port_window_stop(void);
 int port_window_gl_start(void);                  /* OpenGL context on the window (a hidden one when headless); < 0 = none */
 void port_window_gl_size(int *w, int *h);

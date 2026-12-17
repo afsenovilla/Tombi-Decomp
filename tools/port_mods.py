@@ -34,8 +34,24 @@ DOOR_ROOMS = {(11, 0), (11, 3), (11, 4), (16, 0), (16, 1), (16, 2), (17, 0), (17
 EVENT_COUNT = 0x82     # event ids 0..0x81 (notes/names.md "Event links"); the flag bytes follow each other
 
 BUTTONS = ["up", "down", "left", "right", "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "select"]
+# the port's own actions (runtime/sdl.c A_*, shims/pad.c): toggle the zoom out, fast forward while held.  The game reads
+# no L2 / R2, so their keys (and the controller's triggers) went to these by default (2026-12-17)
+ACTIONS = ["zoom", "turbo"]
 DEFAULT_KEYS = {"up": "Up", "down": "Down", "left": "Left", "right": "Right", "cross": "X", "circle": "D", "square": "Z",
-                "triangle": "S", "l1": "Q", "r1": "W", "l2": "A", "r2": "E", "start": "Return", "select": "Backspace"}
+                "triangle": "S", "l1": "Q", "r1": "W", "l2": "", "r2": "", "start": "Return", "select": "Backspace",
+                "zoom": "A", "turbo": "E"}
+
+
+def saved_keys(keys):
+    """The saved keys with the defaults filled in; a save from before the actions (no "zoom") had L2 = A and R2 = E
+    as defaults, which are the actions' keys now."""
+    keys = dict(keys or {})
+    if "zoom" not in keys:
+        if keys.get("l2") == "A":
+            keys["l2"] = ""
+        if keys.get("r2") == "E":
+            keys["r2"] = ""
+    return dict(DEFAULT_KEYS, **keys)
 
 i18n.add({
     "es": {
@@ -228,9 +244,9 @@ def args_prompts(s, out_dir=None):
 def args_keys(s):
     if not s.get("keys_on"):
         return []
-    keys = s.get("keys") or {}
+    keys = saved_keys(s.get("keys"))
     # only the keys that differ from runtime/sdl.c's defaults (a default kept keeps its second key, e.g. select's Right Shift)
-    spec = ",".join("%s=%s" % (b, keys[b]) for b in BUTTONS if keys.get(b) and keys[b] != DEFAULT_KEYS[b])
+    spec = ",".join("%s=%s" % (b, keys[b]) for b in BUTTONS + ACTIONS if keys.get(b) and keys[b] != DEFAULT_KEYS[b])
     return ["--keys", spec] if spec else []
 
 

@@ -64,7 +64,7 @@ i18n.add({
         "l.disc": "Imagen del disco (.bin / .cue / .iso / .chd / .zip / .7z; se extrae una vez a la carpeta data/):", "b.browse": "Elegir...", "l.savedir": "Carpeta de partidas guardadas:", "b.saveimp": "Importar partida…", "b.saveexp": "Exportar partida…", "s.saverun": "Cierra el juego antes de importar o exportar partidas.", "s.saveimpok": "Partida importada", "s.saveexpok": "Tarjeta exportada a {}", "s.saveerr": "No se pudo importar/exportar: {}", "s.saveask": "¿Importar este archivo en la tarjeta del port ({})?\nUna tarjeta completa sustituye a la actual (se guarda una copia en backup/).\nSi ya hay una partida con el mismo nombre, se pregunta si reemplazarla.", "s.saveexpq": "¿Exportar solo una partida como .mcs? (No = tarjeta completa .mcd)",
         "l.scale": "Tamaño de la ventana:", "l.fullscreen": "Pantalla completa (F11 en el juego)", "l.hz": "Velocidad:",
         "l.ires": "Resolución interna (solo OpenGL):", "r.ires1": "1x (original)",
-        "l.renderer": "Dibujado:", "r.gl": "OpenGL (tarjeta gráfica)", "r.soft": "Software (CPU, más lento)", "l.aspect": "Imagen:", "a.tv": "4:3 (como en la tele)", "a.sq": "Píxeles cuadrados", "a.w16": "16:9 panorámica", "a.w21": "21:9", "a.w32": "32:9", "a.auto": "Auto (llena la pantalla)", "l.zoom": "Alejar cámara (experimental)", "l.zoomhint": "Más imagen por arriba y por los lados, como si la cámara estuviera más lejos; la pantalla sigue llena. 1 a 4: cuánto.",
+        "l.renderer": "Dibujado:", "r.gl": "OpenGL (tarjeta gráfica)", "r.soft": "Software (CPU, más lento)", "l.aspect": "Imagen:", "a.tv": "4:3 (como en la tele)", "a.sq": "Píxeles cuadrados", "a.w16": "16:9 panorámica", "a.w21": "21:9", "a.w32": "32:9", "a.auto": "Auto (llena la pantalla)", "l.zoom": "Alejar cámara (experimental)", "l.zoomhint": "Más imagen por arriba y por los lados, como si la cámara estuviera más lejos; la pantalla sigue llena. 1 a 4: cuánto. En la partida, L2 (o la tecla A) lo activa y lo quita; si aquí está apagado, usa el nivel 4.",
         "ft.image": "Imágenes",
         "c.texpack": "Pack de texturas (HD) · experimental", "l.texpack": "Carpeta del pack (déjalo vacío para usar las texturas originales). Solo con OpenGL.",
         "b.dumpall": "Volcar todas las texturas", "b.openfolder": "Abrir carpeta",
@@ -97,7 +97,7 @@ i18n.add({
         "l.disc": "Disc image (.bin / .cue / .iso / .chd / .zip / .7z; extracted once into the data/ folder):", "b.browse": "Browse...", "l.savedir": "Save folder (memory cards):", "b.saveimp": "Import save…", "b.saveexp": "Export save…", "s.saverun": "Close the game before importing or exporting saves.", "s.saveimpok": "Save imported", "s.saveexpok": "Card exported to {}", "s.saveerr": "Import/export failed: {}", "s.saveask": "Import this file into the port's memory card ({})?\nA whole card replaces the current one (a copy is kept in backup/).\nIf a save with the same name is there, you are asked whether to replace it.", "s.saveexpq": "Export a single save as .mcs? (No = whole card .mcd)",
         "l.scale": "Window size:", "l.fullscreen": "Fullscreen (F11 in game)", "l.hz": "Speed:",
         "l.ires": "Internal resolution (OpenGL only):", "r.ires1": "1x (original)",
-        "l.renderer": "Renderer:", "r.gl": "OpenGL (graphics card)", "r.soft": "Software (CPU, slower)", "l.aspect": "Picture:", "a.tv": "4:3 (as on a TV)", "a.sq": "Square pixels", "a.w16": "16:9 widescreen", "a.w21": "21:9", "a.w32": "32:9", "a.auto": "Auto (fill the display)", "l.zoom": "Zoom out (experimental)", "l.zoomhint": "More picture above and at the sides, as if the camera were further away; the screen stays filled. 1 to 4: how much.",
+        "l.renderer": "Renderer:", "r.gl": "OpenGL (graphics card)", "r.soft": "Software (CPU, slower)", "l.aspect": "Picture:", "a.tv": "4:3 (as on a TV)", "a.sq": "Square pixels", "a.w16": "16:9 widescreen", "a.w21": "21:9", "a.w32": "32:9", "a.auto": "Auto (fill the display)", "l.zoom": "Zoom out (experimental)", "l.zoomhint": "More picture above and at the sides, as if the camera were further away; the screen stays filled. 1 to 4: how much. In the game, L2 (or the A key) turns it on and off; with it off here, it uses level 4.",
         "ft.image": "Images",
         "c.texpack": "Texture pack (HD) · experimental", "l.texpack": "Pack folder (leave empty for the original textures). OpenGL only.",
         "b.dumpall": "Dump all textures", "b.openfolder": "Open folder",
@@ -1050,6 +1050,28 @@ i18n.add({
            "btn.start": "Start", "btn.select": "Select"},
 })
 
+# the Controls page: the port's own actions (runtime/sdl.c A_*, shims/pad.c; docs/PORT.md "Port actions")
+i18n.add({
+    "es": {"act.title": "Acciones del port", "act.hint": "Funciones propias del port, que el mando de PlayStation no tiene. El juego no usa L2 ni R2, así que por defecto van en sus teclas y en los gatillos.",
+           "btn.zoom": "Alejar cámara (pulsar: activar / quitar)", "btn.turbo": "Avance rápido (mantener)"},
+    "en": {"act.title": "Port actions", "act.hint": "The port's own functions, which the PlayStation pad does not have. The game does not use L2 or R2, so by default they are on their keys and on the triggers.",
+           "btn.zoom": "Zoom out (press: on / off)", "btn.turbo": "Fast forward (hold)"},
+    "fr": {"act.title": "Actions du portage", "act.hint": "Des fonctions propres au portage, que la manette PlayStation n'a pas. Le jeu n'utilise ni L2 ni R2 : par défaut, elles sont sur leurs touches et sur les gâchettes.",
+           "btn.zoom": "Éloigner la caméra (appui : oui / non)", "btn.turbo": "Avance rapide (maintenir)"},
+    "de": {"act.title": "Aktionen der Portierung", "act.hint": "Eigene Funktionen der Portierung, die das PlayStation-Pad nicht hat. Das Spiel nutzt weder L2 noch R2, daher liegen sie standardmäßig auf deren Tasten und auf den Triggern.",
+           "btn.zoom": "Kamera weiter weg (drücken: an / aus)", "btn.turbo": "Schneller Vorlauf (halten)"},
+    "it": {"act.title": "Azioni del port", "act.hint": "Funzioni proprie del port, che il controller PlayStation non ha. Il gioco non usa L2 né R2, quindi di base sono sui loro tasti e sui grilletti.",
+           "btn.zoom": "Allontana la telecamera (premi: sì / no)", "btn.turbo": "Avanzamento veloce (tieni premuto)"},
+    "nl": {"act.title": "Acties van de port", "act.hint": "Eigen functies van de port, die de PlayStation-controller niet heeft. Het spel gebruikt L2 en R2 niet, dus standaard zitten ze op hun toetsen en op de triggers.",
+           "btn.zoom": "Camera verder weg (drukken: aan / uit)", "btn.turbo": "Snel vooruit (ingedrukt houden)"},
+    "pt": {"act.title": "Ações do port", "act.hint": "Funções próprias do port, que o comando PlayStation não tem. O jogo não usa L2 nem R2, por isso, por omissão, estão nas suas teclas e nos gatilhos.",
+           "btn.zoom": "Afastar a câmara (premir: sim / não)", "btn.turbo": "Avanço rápido (manter premido)"},
+    "sv": {"act.title": "Portens funktioner", "act.hint": "Portens egna funktioner, som PlayStation-handkontrollen saknar. Spelet använder varken L2 eller R2, så som standard ligger de på deras tangenter och på avtryckarna.",
+           "btn.zoom": "Kameran längre bort (tryck: på / av)", "btn.turbo": "Snabbspolning (håll in)"},
+    "da": {"act.title": "Portens funktioner", "act.hint": "Portens egne funktioner, som PlayStation-controlleren ikke har. Spillet bruger hverken L2 eller R2, så som standard ligger de på deres taster og på aftrækkerne.",
+           "btn.zoom": "Kameraet længere væk (tryk: til / fra)", "btn.turbo": "Hurtig fremspoling (hold)"},
+})
+
 # the Controls page: the controller card (--dualshock, --prompts; docs/PORT.md "DualShock" / "Button prompts")
 i18n.add({
     "es": {"l.rumble": "Intensidad de vibración:", "rumble.off": "Apagada",
@@ -1099,8 +1121,20 @@ PROMPT_STYLES = [("auto", "p.auto"), ("playstation", "p.ps"), ("xbox", "p.xbox")
                  ("custom", "pi.custom"), ("keyboard", "p.kb")]
 # --pad-map: the defaults of runtime/sdl.c cbind_defaults(), and the SDL GameController sources offered
 PAD_DEFAULTS = {"up": "dpup", "down": "dpdown", "left": "dpleft", "right": "dpright", "cross": "a", "circle": "b", "square": "x",
-                "triangle": "y", "l1": "leftshoulder", "r1": "rightshoulder", "l2": "lefttrigger", "r2": "righttrigger",
-                "start": "start", "select": "back"}
+                "triangle": "y", "l1": "leftshoulder", "r1": "rightshoulder", "l2": "", "r2": "",
+                "start": "start", "select": "back", "zoom": "lefttrigger", "turbo": "righttrigger"}
+
+
+def saved_pad_map(pm):
+    """The saved controller bindings with the defaults filled in; a save from before the port's actions (no "zoom")
+    had the triggers on L2 / R2 as defaults, which are the actions' now (the game reads no L2 / R2)."""
+    pm = dict(pm or {})
+    if "zoom" not in pm:
+        if pm.get("l2") == "lefttrigger":
+            pm["l2"] = ""
+        if pm.get("r2") == "righttrigger":
+            pm["r2"] = ""
+    return dict(PAD_DEFAULTS, **pm)
 PAD_SOURCES = [   # SDL name, English label, Spanish label
     ("dpup", "D-pad up", "Cruceta arriba"), ("dpdown", "D-pad down", "Cruceta abajo"), ("dpleft", "D-pad left", "Cruceta izquierda"),
     ("dpright", "D-pad right", "Cruceta derecha"), ("a", "A (bottom)", "A (abajo)"), ("b", "B (right)", "B (derecha)"),
@@ -1129,8 +1163,8 @@ PAD_SHORT = {"dpup": "D-pad \u2191", "dpdown": "D-pad \u2193", "dpleft": "D-pad 
 
 def pad_map_arg(pm):
     """--pad-map value: only the PS1 buttons that differ from runtime/sdl.c's defaults ("" = unbound), or None."""
-    pm = pm or {}
-    diff = [(b, pm[b]) for b in M.BUTTONS if b in pm and pm[b] != PAD_DEFAULTS[b]]
+    pm = saved_pad_map(pm)
+    diff = [(b, pm[b]) for b in M.BUTTONS + M.ACTIONS if pm[b] != PAD_DEFAULTS[b]]
     return ",".join("%s=%s" % d for d in diff) or None
 
 
@@ -1574,6 +1608,8 @@ def build_command(s, civ_play=None):
            "--aspect", s.get("aspect", "auto") if s.get("aspect", "auto") in ("square", "16:9", "21:9", "32:9", "auto") else "4:3"]
     if s.get("zoom_out") in (16, 32, 48, 64):   # experimental: more picture above (docs/PORT.md "Zoom out")
         cmd += ["--zoom-out", str(s["zoom_out"])]
+    else:   # the option off: level 4 set up but not shown until the zoom action (L2 / LT / A) turns it on
+        cmd += ["--zoom-out", "64", "--zoom-start", "off"]
     if s.get("renderer") != "soft" and s.get("internal_res", 1) in (2, 3, 4, 6, 8):
         cmd += ["--internal-res", str(s["internal_res"])]
     if s.get("renderer") != "soft":        # the graphics options (OpenGL only; docs/PORT.md "Graphics options")
@@ -4154,8 +4190,7 @@ class App(QMainWindow):
         # ---- keyboard
         c = self.card(f, tr("c.keyboard"))
         c.addWidget(wrap_label(tr("kb.hint"), "muted"))
-        keys = self.s.get("keys") if self.s.get("keys_on") else None
-        keys = dict(M.DEFAULT_KEYS, **(keys or {}))
+        keys = M.saved_keys(self.s.get("keys") if self.s.get("keys_on") else None)
         keys["start"] = M.DEFAULT_KEYS["start"]   # Start is always Enter on the keyboard (the user, 2026-12-13)
         self.key_vals, self.key_btns, self.key_names = {}, {}, {}
         self.key_capture = None
@@ -4177,6 +4212,15 @@ class App(QMainWindow):
             if b == "start":
                 kb.setEnabled(False)
         c.addLayout(g)
+        g = self._actions_grid(c)
+        for i, b in enumerate(M.ACTIONS):
+            self.key_vals[b] = keys.get(b) or ""
+            nm = QLabel(tr("btn." + b))
+            kb = KeyButton(self, b)
+            kb.setMinimumWidth(150)
+            g.addWidget(nm, i, 0)
+            g.addWidget(kb, i, 1)
+            self.key_btns[b], self.key_names[b] = kb, nm
         self.key_warn = wrap_label("", "warn")
         c.addWidget(self.key_warn)
         rb = QPushButton(tr("b.restore"))
@@ -4191,7 +4235,7 @@ class App(QMainWindow):
         self.pad_capture = None              # the selected PS1 button (its row in the table below)
         self.pad_view = PadView(self)
         c.addWidget(self.pad_view)
-        pm = dict(PAD_DEFAULTS, **(self.s.get("pad_map") or {}))
+        pm = saved_pad_map(self.s.get("pad_map"))
         labels = [self._src_label(k) for k, _, _ in PAD_SOURCES]
         self.pad_vals, self.pad_cbs, self.pad_names = {}, {}, {}
         g = QGridLayout()
@@ -4200,8 +4244,11 @@ class App(QMainWindow):
         g.setColumnStretch(1, 1)
         g.setColumnStretch(4, 1)
         g.setColumnMinimumWidth(2, 24)
-        for i, b in enumerate(M.BUTTONS):
-            r, col = i % 7, (i // 7) * 3
+        for i, b in enumerate(M.BUTTONS + M.ACTIONS):
+            if b == M.ACTIONS[0]:
+                c.addLayout(g)
+                g = self._actions_grid(c)
+            r, col = (i % 7, (i // 7) * 3) if b in M.BUTTONS else (i - len(M.BUTTONS), 0)
             val = self.pad_vals[b] = pm.get(b, "")
             nm = QLabel(tr("btn." + b))
             cb = QComboBox()
@@ -4213,7 +4260,6 @@ class App(QMainWindow):
             g.addWidget(nm, r, col)
             g.addWidget(cb, r, col + 1)
             self.pad_cbs[b], self.pad_names[b] = cb, nm
-        c.addLayout(g)
         self.pad_warn = wrap_label("", "warn")
         c.addWidget(self.pad_warn)
         rb = QPushButton(tr("b.restore"))
@@ -4234,6 +4280,23 @@ class App(QMainWindow):
         c.addWidget(row)
         self._padmap_sync()
         f.addStretch(1)
+
+    def _actions_grid(self, c):
+        """The port's actions under the PS1 buttons of a card (keyboard, controller): a title, a hint and a grid laid out
+        as the buttons' first column."""
+        c.addSpacing(6)
+        t = QLabel(tr("act.title"))
+        t.setObjectName("cellTitle")
+        c.addWidget(t)
+        c.addWidget(wrap_label(tr("act.hint"), "muted"))
+        g = QGridLayout()
+        g.setHorizontalSpacing(10)
+        g.setVerticalSpacing(6)
+        g.setColumnStretch(1, 1)
+        g.setColumnStretch(4, 1)
+        g.setColumnMinimumWidth(2, 24)
+        c.addLayout(g)
+        return g
 
     def eventFilter(self, obj, e):
         if e.type() == QEvent.FocusIn and getattr(obj, "_pad_button", None):
@@ -4262,7 +4325,7 @@ class App(QMainWindow):
 
     def _keys_sync(self):
         used = {}
-        for b in M.BUTTONS:
+        for b in M.BUTTONS + M.ACTIONS:
             k = self.key_vals[b].strip().lower()
             if k:
                 used.setdefault(k, []).append(b)
@@ -4270,7 +4333,7 @@ class App(QMainWindow):
             btn.setText(tr("pad.press") + "…" if self.key_capture == b else self._key_text(b))
             btn.setChecked(self.key_capture == b)
         clash = [bs for bs in used.values() if len(bs) > 1]
-        for b in M.BUTTONS:
+        for b in M.BUTTONS + M.ACTIONS:
             lb = self.key_names[b]
             lb.setObjectName("nameWarn" if any(b in bs for bs in clash) else "")
             lb.style().unpolish(lb)
@@ -4322,7 +4385,7 @@ class App(QMainWindow):
 
     def _padmap_sync(self):
         used = {}
-        for b in M.BUTTONS:
+        for b in M.BUTTONS + M.ACTIONS:
             k = self.pad_vals[b]
             cb = self.pad_cbs[b]
             i = cb.findText(self._src_label(k))
@@ -4333,7 +4396,7 @@ class App(QMainWindow):
             if k:
                 used.setdefault(k, []).append(b)
         clash = [(k, bs) for k, bs in used.items() if len(bs) > 1]
-        for b in M.BUTTONS:
+        for b in M.BUTTONS + M.ACTIONS:
             lb = self.pad_names[b]
             lb.setObjectName("nameSel" if b == self.pad_capture else ("nameWarn" if any(b in bs for _, bs in clash) else ""))
             lb.style().unpolish(lb)

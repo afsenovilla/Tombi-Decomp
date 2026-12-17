@@ -35,9 +35,9 @@ static int pwin_closed;
 static int win_hidden;             /* --headless --renderer gl: a hidden window carries the context */
 static SDL_AudioDeviceID dev;
 static SDL_GameController *ctrl;
-static unsigned short keys_down, ctrl_down, seen_since;
+static unsigned keys_down, ctrl_down, seen_since;   /* PS1 bits (P_*), and the port's actions over them (A_*) */
 #ifdef __ANDROID__
-static volatile unsigned short java_down, java_seen;   /* TombiActivity.nativePadState */
+static volatile unsigned java_down, java_seen;   /* TombiActivity.nativePadState (PS1 bits and A_* actions) */
 static int java_pad;                                    /* its natives are registered: Java reads the controller */
 static void android_pad_register(void);
 #endif
@@ -134,10 +134,14 @@ void port_window_start(void) {
 #else
     int tvh = 256;
 #endif
+    /* (--zoom-start off: the window of the screen without the zoom out, which the zoom action may turn on later; the
+       picture then fits the window as when it is resized) */
+    extern int port_zoom_user_off, port_zoom_base_pad;
+    int wpad = port_zoom_user_off ? port_zoom_base_pad : port_widescreen;
     int ww = (port_window_square ? 320 : tvh * 4 / 3) * port_window_scale;
-    if (port_widescreen)        /* the same logical width port_window_fit uses, times the scale (scaling the rounded 4:3
+    if (wpad)        /* the same logical width port_window_fit uses, times the scale (scaling the rounded 4:3
                                    width came out a pixel short of k * lw, so the fit dropped to 1x) */
-        ww = (port_window_square ? 320 + 2 * port_widescreen : tvh * 4 * (320 + 2 * port_widescreen) / (3 * 320)) *
+        ww = (port_window_square ? 320 + 2 * wpad : tvh * 4 * (320 + 2 * wpad) / (3 * 320)) *
              port_window_scale;
 #ifdef __3DS__
     /* the top screen */
@@ -147,7 +151,7 @@ void port_window_start(void) {
 #endif
     /* (--zoom-out: the rows above and below the frame make the window taller by as many lines) */
     extern int port_zoom_top, port_zoom_bot;
-    tvh += port_widescreen ? port_zoom_top + port_zoom_bot : 0;
+    tvh += port_widescreen && !port_zoom_user_off ? port_zoom_top + port_zoom_bot : 0;
     if (want_gl) gl_es_attributes();
     /* the window on the screen: as big as the scale asks times the display's scaling (Windows 150 %: 1.5; the same size
        on the desk as before it was DPI aware, now sharp), never bigger than the desktop's usable area less a title bar
@@ -351,23 +355,29 @@ void port_window_gl_swap(void) {
 
 enum { P_SELECT = 1, P_START = 8, P_UP = 0x10, P_RIGHT = 0x20, P_DOWN = 0x40, P_LEFT = 0x80, P_L2 = 0x100, P_R2 = 0x200,
        P_L1 = 0x400, P_R1 = 0x800, P_TRI = 0x1000, P_CIRCLE = 0x2000, P_CROSS = 0x4000, P_SQUARE = 0x8000 };
-static const char *button_names[14] = { "select", "start", "up", "right", "down", "left", "l2", "r2", "l1", "r1",
-                                        "triangle", "circle", "cross", "square" };
-static const unsigned short button_bits[14] = { P_SELECT, P_START, P_UP, P_RIGHT, P_DOWN, P_LEFT, P_L2, P_R2, P_L1,
-                                                P_R1, P_TRI, P_CIRCLE, P_CROSS, P_SQUARE };
-static SDL_Scancode keymap[14][2] = {
+/* the port's own actions (docs/PORT.md "Port actions"; shims/pad.c port_actions_step), bound like the PS1 buttons
+   (--keys zoom=A, --pad-map turbo=righttrigger): toggle the zoom out, fast forward while held.  The game reads no L2
+   / R2 (2026-12-17, the PAL code), so the triggers and the keys of L2 / R2 went to these by default */
+enum { A_ZOOM = 0x10000, A_TURBO = 0x20000 };
+#define N_TARGETS 16
+static const char *button_names[N_TARGETS] = { "select", "start", "up", "right", "down", "left", "l2", "r2", "l1", "r1",
+                                        "triangle", "circle", "cross", "square", "zoom", "turbo" };
+static const unsigned button_bits[N_TARGETS] = { P_SELECT, P_START, P_UP, P_RIGHT, P_DOWN, P_LEFT, P_L2, P_R2, P_L1,
+                                                P_R1, P_TRI, P_CIRCLE, P_CROSS, P_SQUARE, A_ZOOM, A_TURBO };
+static SDL_Scancode keymap[N_TARGETS][2] = {
     { SDL_SCANCODE_BACKSPACE, SDL_SCANCODE_RSHIFT }, { SDL_SCANCODE_RETURN, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_UP, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_RIGHT, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_DOWN, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_LEFT, SDL_SCANCODE_UNKNOWN },
-    { SDL_SCANCODE_A, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_E, SDL_SCANCODE_UNKNOWN },
+    { SDL_SCANCODE_UNKNOWN, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_UNKNOWN, SDL_SCANCODE_UNKNOWN },   /* L2, R2 */
     { SDL_SCANCODE_Q, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_W, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_S, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_D, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_X, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_Z, SDL_SCANCODE_UNKNOWN },
+    { SDL_SCANCODE_A, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_E, SDL_SCANCODE_UNKNOWN },               /* zoom, turbo */
 };
-static unsigned short key_mask(SDL_Scancode k) {
-    unsigned short m = 0;
+static unsigned key_mask(SDL_Scancode k) {
+    unsigned m = 0;
     if (k == SDL_SCANCODE_UNKNOWN) return 0;
-    for (int i = 0; i < 14; i++) if (keymap[i][0] == k || keymap[i][1] == k) m |= button_bits[i];
+    for (int i = 0; i < N_TARGETS; i++) if (keymap[i][0] == k || keymap[i][1] == k) m |= button_bits[i];
     return m;
 }
 /* the keyboard button icons (shims/prompts.c, --prompts keyboard): the key of cross, circle, square, triangle and
@@ -410,7 +420,7 @@ void port_window_keys(const char *spec) {
             port_printf("[port2] --keys: Caps Lock cannot be bound (%s)\n", tok);
             continue;
         }
-        for (int i = 0; i < 14; i++)
+        for (int i = 0; i < N_TARGETS; i++)
             if (!strcmp(tok, button_names[i])) {
                 keymap[i][0] = sc;
                 keymap[i][1] = SDL_SCANCODE_UNKNOWN;
@@ -422,11 +432,11 @@ void port_window_keys(const char *spec) {
 enum { CB_BUTTON, CB_AXIS, CB_JBUTTON, CB_JAXIS, CB_JHAT };
 typedef struct {
     unsigned char kind, idx, dir;   /* dir: axis +1 / -1 (0 = +), hat mask */
-    unsigned short bit;
+    unsigned bit;
 } CtrlBind;
 static CtrlBind cbind[64];
 static int ncbind;
-static void cbind_add(int kind, int idx, int dir, unsigned short bit) {
+static void cbind_add(int kind, int idx, int dir, unsigned bit) {
     if (ncbind < 64) {
         CtrlBind b = { (unsigned char)kind, (unsigned char)idx, (unsigned char)dir, bit };
         cbind[ncbind++] = b;
@@ -448,8 +458,9 @@ static void cbind_defaults(void) {
 #endif
         cbind_add(CB_BUTTON, d[i].b, 0, m);
     }
-    cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_TRIGGERLEFT, 1, P_L2);    /* (L2 / R2 were not read at all before) */
-    cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_TRIGGERRIGHT, 1, P_R2);
+    /* the triggers: the port's actions (the game reads no L2 / R2; --pad-map l2=lefttrigger gives them back) */
+    cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_TRIGGERLEFT, 1, A_ZOOM);
+    cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_TRIGGERRIGHT, 1, A_TURBO);
 #ifdef __3DS__
     /* the Circle Pad moves as the d-pad does (the console's main stick; the game is digital) */
     cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTX, 2, P_LEFT);
@@ -478,7 +489,7 @@ static void cbind_apply_map(void) {
         int bi = -1;
         if (!eq) continue;
         *eq = 0;
-        for (int i = 0; i < 14; i++) if (!strcmp(tok, button_names[i])) bi = i;
+        for (int i = 0; i < N_TARGETS; i++) if (!strcmp(tok, button_names[i])) bi = i;
         if (bi < 0) {
             port_printf("[port2] --pad-map: unknown PS1 button '%s'\n", tok);
             continue;
@@ -518,8 +529,8 @@ static void cbind_apply_map(void) {
     }
 }
 /* the PS1 buttons held on the controller now (polled state: no event can be missed or doubled) */
-static unsigned short ctrl_state(void) {
-    unsigned short m = 0;
+static unsigned ctrl_state(void) {
+    unsigned m = 0;
     SDL_Joystick *j = ctrl ? SDL_GameControllerGetJoystick(ctrl) : NULL;
 #ifdef __3DS__
     {   /* the face buttons by place, as a PlayStation pad's: B (the lower one) cross, A circle, Y square, X triangle */
@@ -659,7 +670,7 @@ static int stick_byte(int v) {
     return f < 0 ? (0x80 - r < 0 ? 0 : 0x80 - r) : (0x7F + r > 0xFF ? 0xFF : 0x7F + r);
 }
 static void ctrl_update(void) {
-    unsigned short m = ctrl_state();
+    unsigned m = ctrl_state();
     if ((m & ~ctrl_down) && kb_last) {   /* a button after the keyboard: the controller's icons again */
         kb_last = 0;
         if (port_prompt_option == -1) prompts_update();
@@ -953,13 +964,26 @@ void port_window_frame(const unsigned char *rgb, int w, int h) {
 int port_window_poll_pad(unsigned short *out) {
     if (!win) return 0;
     port_host_call(pump_h, 0);
-    *out = keys_down | ctrl_down | seen_since;
-    seen_since = 0;
+    *out = (unsigned short)(keys_down | ctrl_down | seen_since);
+    seen_since &= ~0xFFFFu;
 #ifdef __ANDROID__
-    *out |= java_down | java_seen;
-    java_seen = 0;
+    *out |= (unsigned short)(java_down | java_seen);
+    java_seen &= ~0xFFFFu;
 #endif
     return 1;
+}
+/* called by pad.c each vblank after port_window_poll_pad: the port's actions held now or pressed since the last call
+   (A_* >> 16: 1 zoom, 2 turbo) */
+int port_window_poll_actions(void) {
+    unsigned m;
+    if (!win) return 0;
+    m = keys_down | ctrl_down | seen_since;
+    seen_since &= 0xFFFFu;
+#ifdef __ANDROID__
+    m |= java_down | java_seen;
+    java_seen &= 0xFFFFu;
+#endif
+    return (int)(m >> 16);
 }
 
 /* --fps auto: the display's refresh rate (Hz), 0 = unknown (no window, or the driver does not say) */
@@ -1023,7 +1047,7 @@ void port_panel_window_frame(const unsigned char *rgba, int w, int h) {
 static void JNICALL n_pad_state(JNIEnv *env, jclass c, jint buttons) {
     (void)env;
     (void)c;
-    unsigned short m = (unsigned short)buttons;
+    unsigned m = (unsigned)buttons;   /* (PadMap.ps1Bits: the actions over bit 16) */
     java_seen |= m & ~java_down;
     java_down = m;
 }

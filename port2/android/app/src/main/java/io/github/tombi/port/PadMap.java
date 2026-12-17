@@ -16,14 +16,18 @@ import java.util.List;
  * so a button works whatever SDL's own Android mapping makes of the device (it left R1, L2 and R2 out on some).
  */
 final class PadMap {
-    /** PS1 buttons in runtime/sdl.c's order (button_names), then the panel's actions (runtime/panel_events.inc IN_*) */
+    /** PS1 buttons in runtime/sdl.c's order (button_names), then the panel's actions (runtime/panel_events.inc IN_*),
+     *  then the port's own actions (runtime/sdl.c A_*: zoom out on / off, fast forward while held) */
     static final String[] NAMES = {"select", "start", "up", "right", "down", "left", "l2", "r2", "l1", "r1",
-            "triangle", "circle", "cross", "square", "p_tabl", "p_tabr", "p_zoomout", "p_zoomin", "p_hide"};
+            "triangle", "circle", "cross", "square", "p_tabl", "p_tabr", "p_zoomout", "p_zoomin", "p_hide", "zoom", "turbo"};
     static final int PS1 = 14;
     /** the pad's bits (shims/pad.c, P_* of runtime/sdl.c) of the 14 PS1 buttons */
     static final int[] BITS = {0x1, 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x4000, 0x8000};
     /** panel actions (IN_TAB_L, IN_TAB_R, IN_ZOOM_OUT, IN_ZOOM_IN, IN_HIDE) */
     static final int[] PANEL_ACTION = {7, 8, 9, 10, 11};
+    /** the first port action (NAMES), and its bits to the game over the PS1 ones (runtime/sdl.c A_ZOOM, A_TURBO) */
+    static final int ACT = 19;
+    static final int[] ACT_BITS = {0x10000, 0x20000};
 
     static String[] defaults(int t) {
         switch (NAMES[t]) {
@@ -33,8 +37,9 @@ final class PadMap {
             case "down": return new String[]{"k" + KeyEvent.KEYCODE_DPAD_DOWN, "a" + MotionEvent.AXIS_HAT_Y + "+", "a" + MotionEvent.AXIS_Y + "+"};
             case "left": return new String[]{"k" + KeyEvent.KEYCODE_DPAD_LEFT, "a" + MotionEvent.AXIS_HAT_X + "-", "a" + MotionEvent.AXIS_X + "-"};
             case "right": return new String[]{"k" + KeyEvent.KEYCODE_DPAD_RIGHT, "a" + MotionEvent.AXIS_HAT_X + "+", "a" + MotionEvent.AXIS_X + "+"};
-            case "l2": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_L2, "a" + MotionEvent.AXIS_LTRIGGER + "+", "a" + MotionEvent.AXIS_BRAKE + "+"};
-            case "r2": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_R2, "a" + MotionEvent.AXIS_RTRIGGER + "+", "a" + MotionEvent.AXIS_GAS + "+"};
+            // the triggers: the port's actions (the game reads no L2 / R2; the player can give them back)
+            case "zoom": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_L2, "a" + MotionEvent.AXIS_LTRIGGER + "+", "a" + MotionEvent.AXIS_BRAKE + "+"};
+            case "turbo": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_R2, "a" + MotionEvent.AXIS_RTRIGGER + "+", "a" + MotionEvent.AXIS_GAS + "+"};
             case "l1": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_L1};
             case "r1": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_R1};
             case "triangle": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_Y};
@@ -127,7 +132,13 @@ final class PadMap {
         for (int t = 0; t < NAMES.length; t++) for (String s : src[t]) if (held(s)) { m |= 1 << t; break; }
         return m;
     }
-    static int ps1Bits(int targets) { int b = 0; for (int t = 0; t < PS1; t++) if ((targets >> t & 1) != 0) b |= BITS[t]; return b; }
+    /** the bits to the game (nativePadState): the PS1 buttons, and the port's actions over bit 16 */
+    static int ps1Bits(int targets) {
+        int b = 0;
+        for (int t = 0; t < PS1; t++) if ((targets >> t & 1) != 0) b |= BITS[t];
+        for (int a = 0; a < ACT_BITS.length; a++) if ((targets >> (ACT + a) & 1) != 0) b |= ACT_BITS[a];
+        return b;
+    }
     /** targets newly held since the last call (for the panel's actions: one step per press) */
     int pressed(int now) { int p = now & ~lastTargets; lastTargets = now; return p; }
 

@@ -1151,7 +1151,8 @@ card). The USA save layout is docs/SAVE_FORMAT.md "USA saves".
   not offered on PC; a saved PC setting holding one reads as Auto. The custom editor's presets still include the Thor
   palettes (just colours).
 - *Keyboard*: a table of the 14 PS1 buttons with their keys (defaults = `runtime/sdl.c` `keymap`: arrows, X ✕, D ○,
-  Z □, S △, Q L1, W R1, A L2, E R2, Return Start, Backspace / Right Shift Select). Click a key, press the new one
+  Z □, S △, Q L1, W R1, L2 / R2 none, Return Start, Backspace / Right Shift Select; under them the port's actions,
+  A zoom out on / off, E fast forward: "Port actions" below). Click a key, press the new one
   (Esc cancels); a key bound to two buttons is flagged in red; *Restore defaults*. Only the keys that differ from the
   defaults are passed, as `--keys btn=Key,...` (so an untouched Select keeps Right Shift too).
 - *Controller*: the PS1 pad photo with a leader line from each button to the controller button that drives it
@@ -1726,7 +1727,8 @@ What the cross build needed (`port2/CMakeLists.txt` `if(WIN32)`, `port2/cmake/mi
 - **Options for the launcher / mods** (also on Linux): `--scale N`, `--fullscreen` (F11 toggles),
   `--keys up=Up,cross=X,...` (SDL key names), `--pad-map r1=rightshoulder,l2=lefttrigger,cross=a+b,...` (game controller:
   an SDL button or axis name, `leftx-` for a direction, or the raw joystick's `bN`, `aN+` / `aN-`, `hN.M`; it replaces that
-  PS1 button's defaults; the triggers are L2 / R2 by default, past half way), `--patch-tex FILE` (button prompts), `--show-fps [1|2]`,
+  PS1 button's defaults; the triggers drive the port's actions `zoom` / `turbo` by default, past half way: "Port
+  actions"), `--patch-tex FILE` (button prompts), `--show-fps [1|2]`,
   `--test-null` (fault-handler self-test: exit code 0 when both emulations work on this host). `--poke`,
   `--poke-every`, `--pad-script`, `--menu` were already there.
 - **The window's size** (2026-12-16; the user's laptop: 2880 x 1800 at 200 % display scaling): the port is per-monitor
@@ -5976,6 +5978,38 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
 - Not done: other camera heights than the start points, object activation windows in Y, the USA lives counter with
   BELOW.  Not loadable from the debug select (crash there without --zoom-out too): Lumberjack Town (11:0), Stonetown
   (16:0), Iron Town (17:0), Civilization Village (18:0), Pig Island Cave end (13:2).
+
+### Port actions: L2 / R2 (2026-12-17)
+
+The game reads neither L2 nor R2 (checked in the PAL code: no read of pad bits 0x100 / 0x200; L1 / R1 page the item and
+event lists, move the map view and look up / down while held).  The user asked for port-only uses of them, bound
+in the launchers' button mapping like the PS1 buttons:
+
+- **`zoom`**: a press turns the zoom out on or off (`shims/gpu.c` `port_zoom_user_off`: off, `zoom_room` shows the
+  screen without the zoom, as in the menus).  With the launchers' *Zoom out* option at a level, it starts on at that
+  level; with the option off, the launchers pass `--zoom-out 64 --zoom-start off` (level 4, the user's choice for
+  every room, set up but not shown until the first press; the window keeps the size of the screen without the zoom).
+  Off in play, the culls (`port_ws_cull`) keep the zoom's width out of sight and only the frame and the layouts use
+  the screen's (`port_prelude.h` `PORT_WS_HUD`: HUD, event titles): with the screen's width, what the game and the
+  widescreen modules set up for the sides as the room loads was missing when it was turned on (the Village's hill,
+  the Lake's cliff) until the next room.  Checked headless (i386 = arm64): off at 16:9 = the frames without
+  `--zoom-out` (rooms 0:0 9:1 2:0 11:1 5:0; 3:0 differs only in the storm's fog wisps), turned on mid-room = on from
+  the start, turned off mid-room = without zoom.  At 4:3 off can show a few more props at the sides (the Village's
+  fence left of the sign), out of the original's culls.
+- **`turbo`**: fast forward while held (`shims/psyq.c` paces at 3 x `--hz`; the schedule restarts on each change).
+  The music sequencer runs with the game, so the music speeds up too, as in an emulator's fast forward.
+
+Defaults: keyboard A / E (L2 / R2's keys before), controller triggers (`lefttrigger` / `righttrigger`; on Android
+the L2 / R2 key codes and the trigger axes), the touch controls' L2 / R2 buttons.  L2 / R2 themselves are unbound by
+default (`--keys l2=A` / `--pad-map l2=lefttrigger` give them back).  A launcher save from before has L2 = A, R2 = E
+and the triggers on L2 / R2 as old defaults: they read as unbound (`port_mods.saved_keys`,
+`port_launcher.saved_pad_map`).
+
+How the bits travel: `runtime/sdl.c` binds the targets `zoom` / `turbo` (`--keys`, `--pad-map`, `A_ZOOM` 0x10000 /
+`A_TURBO` 0x20000 over the 16 PS1 bits; Android: `PadMap` targets 19 / 20 and `TouchPad` send them in
+`nativePadState`'s int); `shims/pad.c` reads them each vblank with `port_window_poll_actions()` (a wasm import for the
+arm64 build) and runs `port_actions_step`.  Headless tests: `--pad-script FRAME:zoom` / `FRAME:turbo:LEN` (`--realtime`
+for the pacing).
 
 ### High frame rates: `--fps N|auto|unlimited` (both renderers, PC and Android)
 

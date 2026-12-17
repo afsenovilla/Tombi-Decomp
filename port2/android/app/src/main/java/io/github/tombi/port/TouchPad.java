@@ -38,7 +38,9 @@ final class TouchPad extends View {
     private final float[] fx = new float[4], fy = new float[4];
     private static final int[] FACE = {TRIANGLE, CIRCLE, CROSS, SQUARE};
     /* the rectangle buttons: L1 L2 R1 R2 SELECT START */
-    private static final int[] RECT_BITS = {L1, L2, R2, R1, SELECT, START};
+    /* (L2 / R2 send the port's actions as the controller's triggers do, PadMap "zoom" / "turbo": the game reads
+       neither button) */
+    private static final int[] RECT_BITS = {L1, 0x10000, 0x20000, R1, SELECT, START};
     private static final String[] RECT_LABELS = {"L1", "L2", "R2", "R1", "SELECT", "START"};
     private final RectF[] rects = new RectF[6];
 
