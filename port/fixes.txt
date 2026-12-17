@@ -1740,3 +1740,7 @@ src/drawHud.c | drawHudAP(o, 0x12c + PORT_WS_HUD, 0x10); | drawHudAP(o, 0x12c + 
 src/drawHud.c | drawHudVitality(o, 0x24 - PORT_WS_HUD, 0x1c, | drawHudVitality(o, 0x24 - PORT_WS_HUD, 0x1c - port_zoom_top,
 src/drawHud.c | drawHudWeaponIcon(o, 0x48 - PORT_WS_HUD, 0x10); | drawHudWeaponIcon(o, 0x48 - PORT_WS_HUD, 0x10 - port_zoom_top);
 src/drawHud.c | drawHudLives(o, 0x18 - PORT_WS_HUD, PORT_NTSC(0xf0, 0xd0)); | drawHudLives(o, 0x18 - PORT_WS_HUD, PORT_NTSC(0xf0, 0xd0) + port_zoom_bot);
+#
+# Leftovers (the port's own achievement, runtime/leftovers.c): the "2" graffiti plaque of the Dwarf Forest can be read
+# again, as in PrePre Vol. 9 (Up in front of it: the big "?" bubble and the close-up)
+src/updateStaticDecorModel.c | f2(); | f2(); { extern void port_rock_tick(char *); port_rock_tick(o); }

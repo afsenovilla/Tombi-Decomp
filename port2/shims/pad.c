@@ -170,6 +170,10 @@ void port_pad_vblank(void) {
         extern void port_am_pad(unsigned short *);
         port_am_pad(&port_pad_buttons[0]);
     }
+    {   /* the "2" plaque's close-up (runtime/leftovers.c) takes it while the plaque is up */
+        extern void port_rock_pad(unsigned short *);
+        port_rock_pad(&port_pad_buttons[0]);
+    }
     if (!started) return;
     for (int i = 0; i < 2; i++) {
         if (!rx_buf[i]) continue;

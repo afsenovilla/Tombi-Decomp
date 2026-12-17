@@ -100,6 +100,7 @@ static const Ach list[] = {
     {"pigs_fly", K_REC, 13},         /* When Pigs Fly: 10 flying pigs of the Lava Caves bitten in a row in the air */
     {"by_numbers", K_REC, 14},       /* By the Numbers: the ten Math Beads found in their order */
     {"overflowing", K_REC, 15},      /* Overflowing: the three exp at 10 without ever using the Sacred Fish */
+    {"leftovers", K_REC, 16},        /* Leftovers (secret): the "2" plaque of the Dwarf Forest read (runtime/leftovers.c) */
 };
 #define N ((int)(sizeof list / sizeof list[0]))
 #define ALL_I 31   /* list[ALL_I] is the platinum: the ones before it are Steam's */
@@ -160,6 +161,10 @@ static void save(void) {
 }
 
 #include "ach_record.inc"   /* rec: what the save remembers for them (K_REC), port_ach_card_read / _write */
+/* runtime/leftovers.c: a moment the game reports itself */
+void port_ach_rec_earn(int bit) {
+    if (rec_ready) rec_earn(bit);
+}
 
 static int holds(int i) {
     const Ach *a = &list[i];
@@ -395,7 +400,7 @@ int port_ach_unlocked(int i) {
 /* the secret ones (the achievements screen shows them locked in black, not grey: the user, 2026-12-17) */
 int port_ach_secret(int i) {
     const char *id = port_ach_id(i);
-    return !strcmp(id, "tomba_club") || !strcmp(id, "speed_1h15");
+    return !strcmp(id, "tomba_club") || !strcmp(id, "speed_1h15") || !strcmp(id, "leftovers");
 }
 /* the next one unlocked since the last call, -1 when there is none (for the on-screen notice) */
 int port_ach_pop_fresh(void) {

@@ -59,4 +59,5 @@ static const char *const ACH_NAMES[][6] = {   /* en fr de it es pt */
     /* pigs_fly */ { "When Pigs Fly", "When Pigs Fly", "When Pigs Fly", "When Pigs Fly", "When Pigs Fly", "When Pigs Fly" },
     /* by_numbers */ { "By the Numbers", "By the Numbers", "By the Numbers", "By the Numbers", "By the Numbers", "By the Numbers" },
     /* overflowing */ { "Overflowing", "Overflowing", "Overflowing", "Overflowing", "Overflowing", "Overflowing" },
+    /* leftovers (secret) */ { "Leftovers", "Leftovers", "Leftovers", "Leftovers", "Leftovers", "Leftovers" },
 };

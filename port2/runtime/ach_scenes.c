@@ -30,7 +30,7 @@ typedef short s16;
 #define S 128   /* the pictures' side (ach_icons.c) */
 /* the file written once every scene is made; its name changes with the scenes (a new table: made again).  The Android
    launcher (LauncherActivity ACH_SCENES_DONE) looks for the same name */
-#define SCENES_DONE "done_2"
+#define SCENES_DONE "done_3"
 
 /* one scene: the room, what is done there (pad: --pad-script entries, frames counted from the moment gameplay
    runs), when the picture is taken, and the square cropped from the 320 x 256 (PAL) picture */
@@ -63,6 +63,10 @@ static const Scene SCENES_BUILT_IN[] = {
     { 2, 0x00, 0, 0, 0, 430, 113, 100, 156, "X=600,Y=FE00,H=200,2F1=1,O24.5" },   /* Blow Away The Thick Fog: on the
                                                                      roof by the fog (the villager on the straw
                                                                      block moved away, the talk not started) */
+    /* Leftovers (the port's own, list index 49): the "2" plaque of the Dwarf Forest up close, read with Up as in
+       PrePre Vol. 9 (runtime/leftovers.c; the user, 2026-12-17: the icon is the plaque itself); before the races,
+       whose Right is still held when they end */
+    { 51, 0x01, 1, 1, "80:up:3", 95, 42, 70, 116, "X=1008,H=30" },
     /* Gold Medal Champ: the race, the cart leaving the cliff over the sea (GCD.bcfce: the first talk heard; last in the
        table: the race is fitted for that state) */
     { 15, 0x06, 0, 0, "30:cross:3x25/40,400:right:3000", 1720, 32, 54, 144, "22A=1,C=D32,V=-290" },

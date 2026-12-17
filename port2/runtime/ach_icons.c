@@ -47,8 +47,8 @@ typedef char aip_frames_match[(int)(sizeof AIP_FRAMES / sizeof AIP_FRAMES[0]) ==
 /* where the sprite comes from */
 enum { SRC_NONE, SRC_SPR, SRC_WPP, SRC_EVENT, SRC_ITEM, SRC_EXP, SRC_FRUIT, SRC_PLAT, SRC_CLUB, SRC_SPEED,
        SRC_BACON, SRC_TOUCH, SRC_PIGFLY, SRC_BEADS, SRC_OVERFLOW };
-#define NART 49   /* Steam's 31, the platinum, Tomba Club, the three speedruns, the user's six ideas (Ten-Second Bacon: one
-                     per Evil Pig) */
+#define NART 50   /* Steam's 31, the platinum, Tomba Club, the three speedruns, the user's six ideas (Ten-Second Bacon: one
+                     per Evil Pig), Leftovers */
 typedef struct {
     unsigned char src;
     short n;          /* SPR: AIP_FRAMES index; WPP: Tomba's frame; EVENT / ITEM: its number; EXP: the colour */
@@ -96,6 +96,7 @@ static const Icon ICON[NART] = {
     {SRC_PIGFLY},                                                  /* When Pigs Fly */
     {SRC_BEADS},                                                   /* By the Numbers */
     {SRC_OVERFLOW},                                                /* Overflowing */
+    {SRC_NONE},                                                    /* Leftovers (secret): a scene, the "2" plaque up close */
 };
 
 /* ---- disc files (the USA disc names three of them otherwise) */

@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Leftovers (2026-12-17, secret achievement): the "2" plaque of the Dwarf Forest can be read again.**  Up in front of
+  it pops the unused big "?" bubble and brings the plaque up close, as in PrePre Vol. 9 (`runtime/leftovers.c`,
+  port/fixes.txt hook in `updateStaticDecorModel`; docs/ACHIEVEMENTS.md "The port's own moments").  Its icon is a scene
+  of the close-up.  Checked headless (PAL, USA); the unlock in a played game and the device were not.
 - **Lava Caves: the winged fork pigs never turned at a wall (port bug, found 2026-12-17).**  `wingedForkPigCheckWall`
   (X003) was linked to a stub returning 0 on PAL (i386 and arm64): its callers `wingedForkPigFlyAcross.c` and
   `wingedForkPigGrabbedB.c` hold a JP-only `static` copy of it, and gen_port took that for a file-local helper, so the

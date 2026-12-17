@@ -233,7 +233,7 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   never shown), with no palette of its own, so drawn white as the user asked with the disc's grey row AREA02/CLUT01
   words 32..47; Overflowing: the three exp balls at 10, 68 px and spaced (the user: only those; their colours are the
   disc's, the same as Steam's Fire Fighter / Wind Walker / Water Dancer icons). The achievements screen shows the
-  secret ones (`port_ach_secret`: Tomba Club, Ore! Speed!) locked in near black instead of grey (the user).
+  secret ones (`port_ach_secret`: Tomba Club, Ore! Speed!, Leftovers) locked in near black instead of grey (the user).
   The winged fork pig (AREA03 list03 spr35 frames 8 and 12): the extractor's VRAM guess for that table is wrong
   (tpage offset 5), so `tools/ach_icon_table.py` resolves it on the records a run of the Lava Caves shows (a
   PORT_VRAM_RAW dump): SYSTEM/A02600.000 at VRAM (64, 0) (USA: SYSTEM/A00077.000, same bytes), palette
@@ -266,7 +266,7 @@ Spanish). Not run: a device, Steam.
 
 ## The port's own moments (2026-12-17)
 
-The user's ideas, numbered after Tomba Club (list index 33..48, `K_REC`): each is a moment, not a state of the game,
+The user's ideas, numbered after Tomba Club (list index 33..49, `K_REC`): each is a moment, not a state of the game,
 so what has happened is kept in the save itself (`runtime/ach_record.inc`). Names: the user's; the speedruns' picked by the user
 (2026-12-17): Tombi Express (Tomba Express on the USA / JP discs, `ACH_HERO_EXPRESS`), Pink Blur, Ore! Speed!.
 
@@ -279,6 +279,23 @@ so what has happened is kept in the save itself (`runtime/ach_record.inc`). Name
 | 47 | When Pigs Fly | Lava Caves (3:2): 10 entries into player step 0xE (a bite) in a row; any ground step (0, 1, 3, 0x10, 0x13, 0x1C, 0x3D) or a hit ends the chain; the user: "probemos con 10" |
 | 48 | By the Numbers | the Math Beads (items 67..76) got in their order 1..10 |
 | 49 | Overflowing | the three exp levels at 10 while the Sacred Fish (item 0x84) has never been in use in that save (`GCD.bcffb`, + 0x2FB) |
+| 50 | Leftovers (secret) | the "2" graffiti plaque of the Dwarf Forest read (below) |
+
+**Leftovers** (the user's idea and name, 2026-12-17; secret; record bit 16). The graffiti plaque with the Maya "2"
+(AREA01 sections 1 and 3, layer 4 type 0x13 at (4110, -399, 48), just left of the way into the Dwarf Village) could be
+examined in PrePre Vol. 9 (docs/CUT_CONTENT.md, "PrePre Vol. 9: the "2" rock can be examined"); retail reduced the type
+to the draw-only `updateStaticDecorModel`. `runtime/leftovers.c` brings it back (port/fixes.txt calls `port_rock_tick`
+from that handler's idle state, in the game loop): standing in front of it (player x 4093..4112, landed, normal state,
+no fade), Up without Left / Right pops the big "?" bubble over Tomba (`spawnItemPickupObject(1)`: the pool icon 0x0D
+with b0c 1, which retail never spawns; it plays its own sound), and the plaque comes forward as in the demo's code: 10
+frames, z -24 and scale +0x199 a frame (twice the size) through `drawObjectModelRotScaled` (b0a 0x13), x -6 (to the
+left: the demo's side comes from an object not identified) and y -3 a frame (clear of Tomba and his "?"); held until a
+face button, then 10 frames back. While it is up the pad is taken (`port_rock_pad`, shims/pad.c; let go if the plaque's
+tick stops, the room left). The demo left a copy of the plaque on the cliff; here the plaque itself moves (Tomba stands
+in front of the empty spot). It works with the achievements off too (non-JP builds). The icon is a scene of the
+close-up (`ach_scenes.c` 51, before the races: their Right is still held when they end). Checked (PAL and USA
+headless): the "?", the close-up, the button, the return. Not checked: the unlock itself in a played game (the scene
+runs do not run the achievements), the device.
 
 The Sacred Fish (D0SPSUB `func_800E89F8` case 0x84) sets the three exp to 10 and the animal dash bit while it is
 used and puts the real values back after: the Steam ones (exp_red/green/blue, animal_dash) now ignore those values.
