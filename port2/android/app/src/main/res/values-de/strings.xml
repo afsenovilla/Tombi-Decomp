@@ -217,6 +217,7 @@
     <string name="opt_zoom">Herauszoomen (experimentell)</string>
     <string name="tf_bilinear">Weich</string>
     <string name="tf_3d">Weich, nur 3D</string>
+    <string name="fx_needs_gl">CRT-Filter, Kantenglättung, Texturfilterung und RetroArch-Shader brauchen OpenGL ES. Mit dem Software-Renderer wirken sie nicht: Stelle oben den Renderer auf OpenGL ES, um sie zu sehen und zu nutzen.</string>
     <string name="sh_row">RetroArch-Shader</string>
     <string name="sh_none">Keiner</string>
     <string name="sh_dl">RetroArch-Shader herunterladen</string>

@@ -2620,6 +2620,15 @@ public class LauncherActivity extends Activity {
                 if (y + bh < top - 12 || y > bottom + 8) { it.r.set(-1, -1, -1, -1); continue; }
                 row(it, items.indexOf(it) == focus, 22);
             }
+            if (page == PG_FX && !flag("gl", false) && !rows.isEmpty()) {   // the filters need OpenGL ES: said under the switch
+                tp.setTypeface(nunito); tp.setTextSize(20 * TS); tp.setColor(CREAM); tp.setTextAlign(Paint.Align.LEFT);
+                @SuppressWarnings("deprecation")
+                StaticLayout l = new StaticLayout(getString(R.string.fx_needs_gl), tp, (int) (right - left - 40), Layout.Alignment.ALIGN_NORMAL, 1.15f, 0, false);
+                canvas.save();
+                canvas.translate(left + 20, rows.get(rows.size() - 1).r.bottom + 28);
+                l.draw(canvas);
+                canvas.restore();
+            }
             canvas.restore();
             if (listMax > 0) {   // a scroll bar at the right edge
                 float th = (bottom - top) * (bottom - top) / total, ty = top + (bottom - top - th) * listScroll / listMax;

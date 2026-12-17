@@ -969,7 +969,7 @@ i18n.add({
            "fx.off": "No", "crt.scan": "Líneas", "crt.aperture": "Rejilla", "crt.tv": "TV",
            "tf.off": "Original", "tf.all": "Suavizado", "tf.3d": "Solo 3D",
            "l.fxhint": "Líneas: líneas de barrido de un monitor. Rejilla: con la máscara de colores de un Trinitron. TV: televisor doméstico, con máscara y pantalla curva. FXAA suaviza los bordes del 3D con resolución interna de 2x o más; SSAA dibuja al doble de la resolución interna y la promedia (más pesado). Solo 3D deja nítidos los sprites 2D.",
-           "l.fxoff": "Solo con OpenGL.",
+           "l.fxoff": "El filtro CRT, el suavizado de bordes, el filtrado de texturas y los shaders de RetroArch necesitan OpenGL. Con el renderizador Software no hacen nada: cámbialo a OpenGL en «Gráficos y rendimiento» para usarlos.",
            "c.shaders": "Shaders de RetroArch", "l.shhint": "Los mismos filtros que RetroArch: el pack GLSL oficial de libretro, que se descarga aparte (unos 27 MB). Solo con OpenGL; el shader elegido sustituye al filtro CRT y al FXAA de arriba.",
            "b.shdl": "Descargar shaders", "b.shredl": "Volver a descargar", "s.shdl": "Descargando los shaders… {0}", "s.shunzip": "Descomprimiendo…",
            "s.shok": "{0} shaders listos.", "s.shfail": "No se han podido descargar: {0}", "l.shcur": "Selección recomendada", "l.shall": "Todos los shaders", "l.shfav": "Favoritos", "l.shfavnone": "Aún no tienes favoritos: elige un shader y pulsa «☆ Añadir a favoritos».", "b.shfav": "☆ Añadir a favoritos", "b.shunfav": "★ Quitar de favoritos",
@@ -1013,7 +1013,7 @@ i18n.add({
            "fx.off": "Off", "crt.scan": "Scanlines", "crt.aperture": "Aperture", "crt.tv": "TV",
            "tf.off": "Original", "tf.all": "Smooth", "tf.3d": "3D only",
            "l.fxhint": "Scanlines: a monitor's scan lines. Aperture: with a Trinitron's colour stripes. TV: a home TV, with slot mask and a curved screen. FXAA smooths the 3D's edges at an internal resolution of 2x or more; SSAA draws at twice the internal resolution and averages it down (heavier). 3D only keeps the 2D sprites sharp.",
-           "l.fxoff": "OpenGL only.",
+           "l.fxoff": "The CRT filter, anti-aliasing, texture filtering and RetroArch shaders need OpenGL. With the Software renderer they do nothing: switch it to OpenGL in “Graphics & performance” to use them.",
            "c.shaders": "RetroArch shaders", "l.shhint": "The same filters as RetroArch: libretro's official GLSL pack, downloaded separately (about 27 MB). OpenGL only; the chosen shader replaces the CRT filter and FXAA above.",
            "b.shdl": "Download shaders", "b.shredl": "Download again", "s.shdl": "Downloading the shaders… {0}", "s.shunzip": "Unpacking…",
            "s.shok": "{0} shaders ready.", "s.shfail": "Could not download them: {0}", "l.shcur": "Recommended", "l.shall": "All shaders", "l.shfav": "Favourites", "l.shfavnone": "No favourites yet: choose a shader and press “☆ Add to favourites”.", "b.shfav": "☆ Add to favourites", "b.shunfav": "★ Remove from favourites",
@@ -3787,6 +3787,8 @@ class App(QMainWindow):
         # --crt / --aa / --texture-filter (docs/PORT.md "Graphics options"), OpenGL only
         c = self.card(f, tr("c.fx"))
         self.fx_frame = c.frame
+        self.fx_note = wrap_label(tr("l.fxoff"), "warn")   # (Software renderer: said first, in red; the user, 2026-12-17)
+        c.addWidget(self.fx_note)
         for key, label, items in (("crt", "l.crt", [(tr("fx.off"), "off"), (tr("crt.scan"), "scanlines"),
                                                      (tr("crt.aperture"), "aperture"), (tr("crt.tv"), "tv")]),
                                   ("aa", "l.aa", [(tr("fx.off"), "off"), ("FXAA", "fxaa"), ("SSAA", "ssaa")]),
@@ -3795,8 +3797,6 @@ class App(QMainWindow):
             t = QLabel(tr(label)); t.setObjectName("cellTitle"); c.addWidget(t)
             c.addWidget(self.segmented(key, str, "off", items, min_w=96))
         c.addWidget(wrap_label(tr("l.fxhint"), "muted"))
-        self.fx_note = wrap_label(tr("l.fxoff"), "muted")
-        c.addWidget(self.fx_note)
         self._build_shaders(f)
         f.addStretch(1)
 

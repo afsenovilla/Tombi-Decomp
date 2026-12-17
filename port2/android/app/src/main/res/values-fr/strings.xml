@@ -217,6 +217,7 @@
     <string name="opt_zoom">Dézoomer (expérimental)</string>
     <string name="tf_bilinear">Lissé</string>
     <string name="tf_3d">Lissé, 3D seulement</string>
+    <string name="fx_needs_gl">Le filtre CRT, l\'anticrénelage, le filtrage des textures et les shaders RetroArch demandent OpenGL ES. Avec le rendu Logiciel ils n\'ont aucun effet : passez le rendu ci-dessus sur OpenGL ES pour les voir et les utiliser.</string>
     <string name="sh_row">Shader RetroArch</string>
     <string name="sh_none">Aucun</string>
     <string name="sh_dl">Télécharger les shaders RetroArch</string>

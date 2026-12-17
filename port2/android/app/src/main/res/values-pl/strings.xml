@@ -217,6 +217,7 @@
     <string name="opt_zoom">Oddal kamerę (eksperymentalne)</string>
     <string name="tf_bilinear">Gładkie</string>
     <string name="tf_3d">Gładkie, tylko 3D</string>
+    <string name="fx_needs_gl">Filtr CRT, wygładzanie krawędzi, filtrowanie tekstur i shadery RetroArch wymagają OpenGL ES. Z rendererem Software nic nie robią: przełącz renderer powyżej na OpenGL ES, aby je zobaczyć i używać.</string>
     <string name="sh_row">Shader RetroArch</string>
     <string name="sh_none">Brak</string>
     <string name="sh_dl">Pobierz shadery RetroArch</string>

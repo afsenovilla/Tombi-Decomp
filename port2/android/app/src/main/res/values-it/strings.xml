@@ -217,6 +217,7 @@
     <string name="opt_zoom">Allontana la visuale (sperimentale)</string>
     <string name="tf_bilinear">Morbido</string>
     <string name="tf_3d">Morbido, solo 3D</string>
+    <string name="fx_needs_gl">Il filtro CRT, l\'antialiasing, il filtraggio delle texture e gli shader di RetroArch richiedono OpenGL ES. Con il renderer Software non hanno effetto: passa qui sopra a OpenGL ES per vederli e usarli.</string>
     <string name="sh_row">Shader di RetroArch</string>
     <string name="sh_none">Nessuno</string>
     <string name="sh_dl">Scarica gli shader di RetroArch</string>

@@ -217,6 +217,7 @@
     <string name="opt_zoom">Uitzoomen (experimenteel)</string>
     <string name="tf_bilinear">Zacht</string>
     <string name="tf_3d">Zacht, alleen 3D</string>
+    <string name="fx_needs_gl">Het CRT-filter, anti-aliasing, textuurfiltering en RetroArch-shaders hebben OpenGL ES nodig. Met de Software-renderer doen ze niets: zet de renderer hierboven op OpenGL ES om ze te zien en te gebruiken.</string>
     <string name="sh_row">RetroArch-shader</string>
     <string name="sh_none">Geen</string>
     <string name="sh_dl">RetroArch-shaders downloaden</string>
