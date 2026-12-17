@@ -204,7 +204,92 @@ static void sh_scan_params(const char *src) {
         sh_par[n_sh_par++].v = dflt;
     }
 }
-static GLuint sh_compile(GLenum kind, const char *hdr, const char *src, const char *file) {
+/* GLSL ES refuses a global variable whose initializer is not a constant expression, which desktop GLSL allows and
+   some presets use (pal-r57shell: bool USE_RAW = bool(USE_RAW_param);). When a pass does not compile on ES, it is
+   tried once more with every global "TYPE NAME = EXPR;" that nothing assigns later made "#define NAME (TYPE(EXPR))"
+   (the same value wherever it is read). */
+static int sh_isw(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'; }
+static int sh_word_at(const char *s, const char *p, const char *w, size_t n) {
+    return !strncmp(p, w, n) && (p == s || !(sh_isw(p[-1])))
+        && !(sh_isw(p[n]));
+}
+static const char *sh_types[] = { "bool", "int", "float", "vec2", "vec3", "vec4", "mat2", "mat3", "mat4",
+                                  "float2", "float3", "float4", 0 };
+static int sh_is_type(const char *w, size_t n) {
+    for (int t = 0; sh_types[t]; t++) if (strlen(sh_types[t]) == n && !strncmp(w, sh_types[t], n)) return 1;
+    return 0;
+}
+static int sh_assigned(const char *src, const char *from, const char *name) {
+    size_t n = strlen(name);
+    for (const char *p = strstr(from, name); p; p = strstr(p + 1, name)) {
+        if (!sh_word_at(src, p, name, n)) continue;
+        const char *b = p;                   /* "TYPE NAME = ..." is a declaration (another #if branch's), not a write */
+        while (b > src && (b[-1] == ' ' || b[-1] == '\t')) b--;
+        const char *bw = b;
+        while (bw > src && sh_isw(bw[-1])) bw--;
+        if (bw < b && sh_is_type(bw, b - bw)) continue;
+        const char *q = p + n;
+        while (*q == ' ' || *q == '\t') q++;
+        if (strchr("+-*/", *q) && q[1] == '=') return 1;
+        if (*q == '=' && q[1] != '=') return 1;
+    }
+    return 0;
+}
+static char *sh_es_globals(char *src) {
+    const char **types = sh_types;
+    size_t len = strlen(src);
+    char *out = malloc(len * 2 + 64), *o = out;
+    if (!out) return src;
+    int depth = 0, changed = 0;
+    for (char *l = src; *l; ) {
+        char *nl = strchr(l, '\n'), *le = nl ? nl : l + strlen(l);
+        char *c = l;
+        while (*c == ' ' || *c == '\t') c++;
+        if (!strncmp(c, "static", 6) && (c[6] == ' ' || c[6] == '\t')) {   /* (#define static, in Cg-style files) */
+            c += 6;
+            while (*c == ' ' || *c == '\t') c++;
+        }
+        int done = 0;
+        if (depth == 0) {
+            for (int t = 0; types[t] && !done; t++) {
+                size_t tn = strlen(types[t]);
+                if (strncmp(c, types[t], tn) || (c[tn] != ' ' && c[tn] != '\t')) continue;
+                char *nm = c + tn, name[64];
+                while (*nm == ' ' || *nm == '\t') nm++;
+                int k = 0;
+                while ((sh_isw(nm[k])) && k < 63) { name[k] = nm[k]; k++; }
+                name[k] = 0;
+                char *eq = nm + k;
+                while (*eq == ' ' || *eq == '\t') eq++;
+                char *semi = memchr(eq, ';', le - eq);
+                if (!k || *eq != '=' || eq[1] == '=' || !semi) continue;
+                if (sh_assigned(src, semi, name)) continue;
+                o += sprintf(o, "#define %s (%s(", name, types[t]);
+                memcpy(o, eq + 1, semi - eq - 1); o += semi - eq - 1;
+                *o++ = ')'; *o++ = ')';
+                memcpy(o, semi + 1, le - semi - 1); o += le - semi - 1;
+                done = changed = 1;
+            }
+        }
+        if (!done) { memcpy(o, l, le - l); o += le - l; }
+        int cm = 0;                                /* braces outside // comments (enough for file scope) */
+        for (char *p = l; p < le; p++) {
+            if (p[0] == '/' && p[1] == '/') break;
+            if (p[0] == '/' && p[1] == '*') cm = 1;
+            if (cm && p[0] == '*' && p[1] == '/') cm = 0;
+            if (!cm && *p == '{') depth++;
+            if (!cm && *p == '}' && depth > 0) depth--;
+        }
+        if (!nl) break;
+        *o++ = '\n';
+        l = nl + 1;
+    }
+    *o = 0;
+    if (!changed) { free(out); return src; }
+    free(src);
+    return out;
+}
+static GLuint sh_compile(GLenum kind, const char *hdr, const char *src, const char *file, int quiet) {
     const char *parts[2] = { hdr, src };
     GLuint s = p_glCreateShader(kind);
     p_glShaderSource(s, 2, parts, 0);
@@ -214,6 +299,7 @@ static GLuint sh_compile(GLenum kind, const char *hdr, const char *src, const ch
     if (!ok) {
         char log[2048];
         GLsizei n = 0;
+        if (quiet) return 0;   /* (a failed shader object is left, as everywhere here: a few per session) */
         p_glGetShaderInfoLog(s, sizeof log, &n, log);
         log[n < 2047 ? n : 2047] = 0;
         port_printf("[shader] %s (%s): %s\n", file, kind == GL_VERTEX_SHADER ? "vertex" : "fragment", log);
@@ -238,7 +324,12 @@ static GLuint sh_program(const char *file) {
     snprintf(hv, sizeof hv, "%s%s#define VERTEX\n#define PARAMETER_UNIFORM\n", gl_es ? vl : vb, "");
     snprintf(hf, sizeof hf, "%s%s#define FRAGMENT\n#define PARAMETER_UNIFORM\n", gl_es ? vl : vb,
                  gl_es ? "precision mediump float;\n" : "");
-    GLuint vs = sh_compile(GL_VERTEX_SHADER, hv, src, file), fs = vs ? sh_compile(GL_FRAGMENT_SHADER, hf, src, file) : 0;
+    GLuint vs = sh_compile(GL_VERTEX_SHADER, hv, src, file, gl_es), fs = vs ? sh_compile(GL_FRAGMENT_SHADER, hf, src, file, gl_es) : 0;
+    if (gl_es && (!vs || !fs)) {   /* (see sh_es_globals) */
+        src = sh_es_globals(src);
+        vs = sh_compile(GL_VERTEX_SHADER, hv, src, file, 0);
+        fs = vs ? sh_compile(GL_FRAGMENT_SHADER, hf, src, file, 0) : 0;
+    }
     free(src);
     if (!vs || !fs) return 0;
     GLuint p = p_glCreateProgram();

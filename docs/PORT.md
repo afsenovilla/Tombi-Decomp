@@ -6368,7 +6368,11 @@ never ships it.  Slang (`.slangp`) is not supported.
 - The input is the native frame: the source rectangle box-filtered down to the PlayStation's scan lines (`--internal-res`
   N gives N x N blocks, sampled linearly at their centres), which is what these shaders are written for.
 - GL ES: `#version 300 es` for shaders written for 1.30 or later, `#version 100` otherwise (RetroArch's rule), plus
-  `precision mediump float` in the fragment half; `clamp_to_border` becomes `clamp_to_edge`; float / sRGB targets fall
+  `precision mediump float` in the fragment half; a pass that does not compile on ES is tried once more with each
+  global `TYPE NAME = EXPR;` that nothing assigns later made `#define NAME (TYPE(EXPR))` (`sh_es_globals`: GLSL ES
+  wants constant initializers for globals, desktop GLSL does not; crt-royale-pal-r57shell's pal-r57shell.glsl has
+  `bool USE_RAW = bool(USE_RAW_param);` and `static float RGB_y = Contrast_static/...;`, so it was off on Android
+  before 2026-12-17); `clamp_to_border` becomes `clamp_to_edge`; float / sRGB targets fall
   back to RGBA8 when the driver cannot render to them.  Any error (a file, a compile or link log) is logged and the
   picture is drawn without the shader.  `--shader` wins over `--crt` / `--aa fxaa`.
 - `--shader-preview SRC.png:OUT.png[:WxH]` (for the launchers' previews; with `--headless --renderer gl`): a native
@@ -6393,10 +6397,23 @@ never ships it.  Slang (`.slangp`) is not supported.
   "Favourites" lists them (A chooses one); "All shaders" lists the pack's folders, then a folder's presets (A chooses one);
   "Shader settings" lists the chosen preset's `#pragma parameter`s as "◀ value ▶" rows (its step, clamped), plus
   "Default values".  Prefs: `shader` ("" none, "cur:<id>" or a pack path), `sh_favs` (those, one per line), `shp:<choice>` the user's own values
-  ("NAME=VALUE;..."); `gfxArgs` passes `--shader` / `--shader-param` (OpenGL only).  No previews on Android yet (the
-  PC's come from a headless run of the port, which the app cannot do beside the launcher).  The joined preset the
+  ("NAME=VALUE;..."); `gfxArgs` passes `--shader` / `--shader-param` (OpenGL only).  The joined preset the
   Java code writes is byte for byte the Python one, and the arm64 and i386 builds draw it identically to the PC
   launcher's preview; RenderTest shots `page_pal_fx_shader`, `_all`, `_folder`, `_params`.
+- Android previews (the user, 2026-12-17; `ShaderPreview.java`, `port2/android/shaderprev.c` = libtombishader.so,
+  loaded by the launcher process): the port's own gpu_gl_shader.inc compiled on its own against EGL + GL ES 3, a
+  pbuffer context per preview, the same steps as `--shader-preview` (`tombi_shader_render`; LUT PNGs decoded by
+  BitmapFactory through `ShaderPreview.png`).  The still is the PC's (debug select 0:0, frame 1700): "Prepare the
+  previews" (shown while it is missing, PAL game only) starts TombiActivity once with `--headless --frames 1700
+  --dump-frames filesDir/shaders/previews` (saves in `preview_saves`; a "clean" marker first, so the run's own end is
+  not a crash); the game ends by itself.  With OpenGL ES on and the pack there, the Filters page's rows are narrower
+  and a 4:3 panel on the right shows the focused row's preset (else the chosen one, with the user's values) at 960 x
+  768, a part at one picture pixel per screen pixel; one worker thread draws only the latest asked for, cached as
+  `<choice>_<sha1>.png` (a new pack download clears them).  Checked on the PC: the library (Mesa EGL, surfaceless) gives
+  the port's ES `--shader-preview` byte for byte for none, crt-1tap (also with a parameter), zfast_crt_geo_svideo,
+  pixel_aa_fast, crt-consumer and crt-royale-pal-r57shell; render.py `--shader-pack DIR --shader-still PNG` builds it
+  for the PC and RenderTest draws real previews (`page_pal_fx_prev_need`, `_royale_pal`, `_cycle`, `_folder`).  Not
+  run on a device (nor the headless still run in TombiActivity).
 - New GL imports (gl_wasm.h, host_gl.c, GL_FUNCS): glUniform2f, glUniformMatrix4fv, glGetAttribLocation,
   glVertexAttrib4f, glGenerateMipmap.
 - Tested under Xvfb (Mesa) in the Lava Caves (Phoenix Mountain, debug select 3:2), 4x window: zfast_crt_geo_svideo, crt-1tap, crt-blurPi,

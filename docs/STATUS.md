@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Polish: Blackjack is "Korbacz" (the user's reviewers, 2026-12-16).** Was "Kiścień" (name, item lists, description,
+  the mirror dialogue "z Hakiem i Korbaczem"); GrappleJack, a blend of the two names, followed: "Hakorbacz" (was
+  "Hakiścień"; "o Hakorbaczu", "Oto Hakorbacz!"). Glossary and pl_descriptions.json updated, the three .tpatch rebuilt.
+  Checked headless (item list, Mushroom Forest): PAL i386 = wasm2c, Rev 0 and USA i386. Not run on a device.
 - **Select menu highlight bar too wide after the Start menu (the user's report on Android, Spanish PAL, 2026-12-16).**
   `port_lx_bar` (port2/runtime/launcher_exit.c) widened every bar to the Start menu's 4th entry (back to the launcher),
   whose span stayed set after that menu closed, so the Select menu's bar ran past its box.  It now counts only while
@@ -28,7 +32,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   libretro's GLSL presets (multi-pass, LUTs, parameters, history), docs/PORT.md "RetroArch shaders".  Tested under Xvfb
   with 9 presets on i386, arm64 code and GL ES.  PC launcher: download, curated tiles with previews of the user's own
   game, every preset, parameter sliders (Filters page).  Android launcher (Filters page): download, curated picks,
-  every preset by folder, parameter rows (Shaders.java); no previews on Android yet.  Not run: a device, Windows.
+  every preset by folder, parameter rows (Shaders.java), previews drawn in the launcher on GL ES (libtombishader.so,
+  2026-12-17; the still made once by a headless run of the game).  Not run: a device, Windows.
 - **Graphics options (the user asked for CRT filters, anti-aliasing and texture filtering, 2026-12-16).**  `--crt
   scanlines|aperture|tv`, `--aa fxaa|ssaa`, `--texture-filter bilinear|3d` (OpenGL only; off = frames identical to
   before), in the PC launcher, the Steam patcher and the Android launcher (which also gets the internal resolution);
@@ -604,6 +609,8 @@ rejected and the user said to leave it for now. Nothing changed in the generator
 docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without the user asking.
 
 ## Last release
+
+v0.9.12 (2026-12-16, built from master 6ad3a2e; see notes/releases/0.9.12.md): picture filters (CRT, AA, texture filtering), RetroArch shaders with favourites, zoom out (experimental, 21 picture rooms), achievements on Android, Start key cap on the title, Steam patcher tabs, Windows DPI window, Polish "Korbacz". Windows exe run of 6ad3a2e green; Android APK rebuilt by hand on 6ad3a2e (its path filter skips patches/, so the push did not rebuild it with the Polish change); checked headless i386 + arm64 (PAL, same frames, 11 rooms) and arm64 USA; no Tombi-Tools; 3DS zip still 0.9.5's build. Website version updated to 0.9.12. Not run: a device, Windows itself, the DPI fix at 200 %.
 
 v0.9.11 (2026-12-16, built from master 994abd2; see notes/releases/0.9.11.md): widescreen no longer experimental (PC launcher default Auto), the 32:9 rooms and top-down maps, widescreen view limits, Polish/Armenian dubbed intro on every disc, keyboard key order, points star centred, own end credits card, Steam patcher as a folder. Windows exe and Android APK runs of 994abd2 green; checked headless i386 + arm64 (PAL) and arm64 USA; no Tombi-Tools; 3DS zip still 0.9.5's build. Website version updated to 0.9.11.
 

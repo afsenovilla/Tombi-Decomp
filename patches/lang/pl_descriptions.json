@@ -37,7 +37,7 @@
  "9af9d5d94db4": "{BOX 200 29}\n{MOVE 0 0}Odnawia całą witalność.{WAIT}{CLEAR}\n",
  "5b36d9f0defc": "{BOX 168 42}\n{MOVE 0 0}Twoje ulubione{NL}\nspodnie.{WAIT}{CLEAR}\n",
  "a60d930ff961": "{BOX 184 55}\n{MOVE 0 0}Przydatna rzecz do{NL}\nbujania się na czym{NL}\nsię da.{WAIT}{CLEAR}\n",
- "8f12e16ff385": "{BOX 232 42}\n{MOVE 0 0}Kiścień i hak w jednym.{NL}\nPotężna broń.{WAIT}{CLEAR}\n",
+ "8f12e16ff385": "{BOX 232 42}\n{MOVE 0 0}Korbacz i hak w jednym.{NL}\nPotężna broń.{WAIT}{CLEAR}\n",
  "b61293e57d65": "{BOX 232 42}\n{MOVE 0 0}Świnia Koma zmniejszona{NL}\ngazem z kwiatu brzoskwini.{WAIT}{CLEAR}\n",
  "ec3c8c7835b5": "{BOX 216 42}\n{MOVE 0 0}Klucz do tysiącletnich{NL}\nskrzyń.{WAIT}{CLEAR}\n",
  "dd161a4b633e": "{BOX 192 55}\n{MOVE 0 0}Czerwona Sakwa{NL}\npieczętuje moce{NL}\nCzerwonej Złej Świni.{WAIT}{CLEAR}\n",

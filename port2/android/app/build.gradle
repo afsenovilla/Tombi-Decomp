@@ -30,7 +30,7 @@ android {
                 // the generator (port2/tools/gen2.py) runs on the host Python with tools/requirements.txt installed
                 if (System.getenv('PORT2_PYTHON')) arguments "-DPython3_EXECUTABLE=${System.getenv('PORT2_PYTHON')}"
                 if (System.getenv('PORT2_W2C_DIR')) arguments "-DPORT2_W2C_DIR=${System.getenv('PORT2_W2C_DIR')}"
-                targets 'main', 'tombi2', 'SDL2', 'tombidisc'
+                targets 'main', 'tombi2', 'SDL2', 'tombidisc', 'tombishader'
             }
         }
     }

@@ -203,9 +203,9 @@
 | giant spores | wielkie zarodniki | |
 | Funky Parasol | Odlotowa parasolka | "the parasol" = parasolka |
 | Wood / Stone / Iron Boomerang | Drewniany / Kamienny / Żelazny bumerang | |
-| Blackjack | Kiścień | spiked ball on a chain; acc. the same; instr. kiścieniem |
+| Blackjack | Korbacz | the user's reviewers (2026-12-16; was "Kiścień"); acc. the same; instr. Korbaczem; loc. Korbaczu |
 | Grapple | Hak | |
-| GrappleJack | Hakiścień | hak + kiścień |
+| GrappleJack | Hakorbacz | hak + korbacz (was "Hakiścień" until 2026-12-16); loc. Hakorbaczu |
 | Normal Pants | Zwykłe spodnie | |
 | Dashing Pants | Szybkie spodnie | |
 | Flash Pants | Błyskawiczne spodnie | |

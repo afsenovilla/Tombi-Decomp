@@ -217,6 +217,14 @@
     <string name="opt_zoom">Afastar a câmara (experimental)</string>
     <string name="tf_bilinear">Suavizado</string>
     <string name="tf_3d">Suavizado, só 3D</string>
+    <string name="fx_needs_gl">O filtro CRT, o antialiasing, a filtragem de texturas e os shaders do RetroArch precisam de OpenGL ES. Com o renderizador Software não fazem nada: muda acima o renderizador para OpenGL ES para os ver e usar.</string>
+    <string name="sh_prev_make">Preparar as pré-visualizações</string>
+    <string name="sh_prev_make_sub">abre o jogo alguns segundos</string>
+    <string name="sh_prev_need">As pré-visualizações são desenhadas sobre uma imagem do teu próprio jogo. Escolhe «Preparar as pré-visualizações» uma vez: o jogo abre-se alguns segundos e fecha-se sozinho.</string>
+    <string name="sh_prev_busy">A desenhar a pré-visualização…</string>
+    <string name="sh_prev_fail">Não foi possível desenhar esta pré-visualização.</string>
+    <string name="sh_prev_pal">As pré-visualizações precisam da versão PAL do jogo (Tombi!).</string>
+    <string name="sh_prev">Pré-visualização</string>
     <string name="sh_row">Shader do RetroArch</string>
     <string name="sh_none">Nenhum</string>
     <string name="sh_dl">Transferir shaders do RetroArch</string>

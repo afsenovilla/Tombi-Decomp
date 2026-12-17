@@ -217,6 +217,14 @@
     <string name="opt_zoom">Zoom ud (eksperimentel)</string>
     <string name="tf_bilinear">Blød</string>
     <string name="tf_3d">Blød, kun 3D</string>
+    <string name="fx_needs_gl">CRT-filteret, kantudjævning, teksturfiltrering og RetroArch-shaders kræver OpenGL ES. Med Software-rendereren gør de ingenting: skift rendereren ovenfor til OpenGL ES for at se og bruge dem.</string>
+    <string name="sh_prev_make">Forbered forhåndsvisningerne</string>
+    <string name="sh_prev_make_sub">åbner spillet et par sekunder</string>
+    <string name="sh_prev_need">Forhåndsvisningerne tegnes på et billede fra dit eget spil. Vælg “Forbered forhåndsvisningerne” én gang: spillet åbner et par sekunder og lukker af sig selv.</string>
+    <string name="sh_prev_busy">Tegner forhåndsvisningen…</string>
+    <string name="sh_prev_fail">Denne forhåndsvisning kunne ikke tegnes.</string>
+    <string name="sh_prev_pal">Forhåndsvisningerne kræver PAL-versionen af spillet (Tombi!).</string>
+    <string name="sh_prev">Forhåndsvisning</string>
     <string name="sh_row">RetroArch-shader</string>
     <string name="sh_none">Ingen</string>
     <string name="sh_dl">Hent RetroArch-shaders</string>
