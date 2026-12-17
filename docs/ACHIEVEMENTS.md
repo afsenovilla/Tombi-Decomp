@@ -187,6 +187,13 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   of `O0PTSUB0.BIN`; USA `A00012/A00013` + `OPTSUB00.BIN`: TOMBI! or TOMBA!, the TM removed, reduced and tilted
   10 degrees) and hearts is drawn by code (the user, 2026-12-17: the logo, not a font); the platinum has it in silver
   with a gold ring and Tomba flexing (WPP frame 188).
+- Tomba Club (#33, port only, art drawn, achievement not wired yet): black and gold, rays, gold frame, and Tomba
+  dabbing after a fan picture the user sent (2026-12-17). `dab()` in `runtime/ach_icons.c` takes his throw (WPP frame
+  143) apart on palette indices: the head turns 32 degrees down with the eye shut (white/grey/black -> skin shades),
+  the raised arm turns down 22 degrees for the straight arm and again, up 12 degrees and moved left, across the face
+  for the bent one, the fist in front of the chest goes. Turns are RotSprite's (Scale2x x3, nearest), loose pixels
+  removed. Speedruns (#34-36): a stopwatch at 3:00 bronze / 2:00 silver / 1:15 gold (black and gold) with Tomba
+  dashing.
 - Under Steam, `runtime/steam_win32.c` asks Steam for each achievement's icon (GetAchievementIcon + ISteamUtils) and
   `port_ach_art_steam` uses it instead of ours (not run on Steam yet).
 - Differences left: Steam's vitality ring has more teeth than the HUD fruit; Steam's Math Bead is redrawn rounder.

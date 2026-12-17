@@ -302,7 +302,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   `tools/ach_icon_table.py`), on a pink background with the disc's title logo; the platinum in silver. Under Steam,
   Steam's own icons. The scene icons are made by the game itself (`runtime/ach_scenes.c`, `--ach-scenes-make`, run
   in the background on the PC and by the Android launcher): 9 of 11 done; open: seven dwarves (6) and green thumb
-  (19). Approved, not built yet: secret #33 "Tomba! Club" (beat the Real Evil Pig with no Game Over in that save;
+  (19). Approved, not built yet: secret #33 "Tomba Club" (no "!", the user 2026-12-17; icon: Tomba dabbing, beat the Real Evil Pig with no Game Over in that save;
   black and gold icon) and speedrun achievements on the save's play time (< 3 h, < 2 h, secret < 1 h 15).
   docs/ACHIEVEMENTS.md "The icons".
 - **16 px comma (2026-12-17, the user's rule: fix what looks wrong).** The disc's comma read as a full stop; redrawn
