@@ -1123,12 +1123,27 @@ public class LauncherActivity extends Activity {
     /** the pictures of the achievements that are scenes of the game (runtime/ach_scenes.c): made once by the game
      *  itself, headless (a few seconds), into the version's saves folder, before the first game with the achievements
      *  on; true when that run was started (play() again from onResume when it ends).  Tried once per launcher run. */
-    static final String ACH_SCENES_DONE = "done_5";   // = ach_scenes.c SCENES_DONE
+    static final String ACH_SCENES_DONE = "done_6";   // = ach_scenes.c SCENES_DONE
     boolean achScenesPending, achScenesTried;
+    File achScenesDir(Library.Game g) {
+        String sub = g != null && g.ver != null && g.ver.saveSub != null ? g.ver.saveSub : "saves";
+        return new File(new File(filesDir(), sub), "ach_scenes");
+    }
+    /** the achievements switched on (the user, 2026-12-18: off and on again makes the pictures again): the old pictures
+     *  deleted and made now, the game's screen saying so until they are done; the game does not start after them */
+    void remakeAchScenes() {
+        Library.Game g = game();
+        if (g == null || !ready()) return;
+        File[] old = achScenesDir(g).listFiles();
+        if (old != null) for (File f : old) f.delete();
+        String[] args;
+        try { args = buildArgs(); } catch (Throwable t) { return; }
+        achScenesTried = false;
+        if (makeAchScenes(g, args)) achScenesPending = false;
+    }
     boolean makeAchScenes(Library.Game g, String[] args) {
         if (achScenesTried || !java.util.Arrays.asList(args).contains("--achievements")) return false;
-        String sub = g != null && g.ver != null && g.ver.saveSub != null ? g.ver.saveSub : "saves";
-        if (new File(new File(new File(filesDir(), sub), "ach_scenes"), ACH_SCENES_DONE).isFile()) return false;
+        if (new File(achScenesDir(g), ACH_SCENES_DONE).isFile()) return false;
         achScenesTried = true;
         List<String> a = new ArrayList<>(java.util.Arrays.asList(args));
         a.add("--headless"); a.add("--ach-scenes-make");
@@ -1142,8 +1157,7 @@ public class LauncherActivity extends Activity {
             i.putExtra(TombiActivity.EXTRA_ARGS, a.toArray(new String[0]));
             startActivity(i);
             achScenesPending = true;
-            Toast.makeText(this, R.string.ach_scenes_make, Toast.LENGTH_LONG).show();
-            return true;
+            return true;   // (TombiActivity shows the notice over the run: ach_scenes_make)
         } catch (Throwable t) {
             CrashLog.append(this, "launcher: achievement scenes: " + CrashLog.stack(t));
             return false;
@@ -2103,7 +2117,11 @@ public class LauncherActivity extends Activity {
                 if (pal || usaGame()) {   // achievements (runtime/achievements.c): on by default; not JP (no addresses)
                     Item ach = new Item(getString(R.string.opt_achievements), null);
                     ach.check = flag("achievements", true) ? 1 : 0;
-                    ach.adj = new Adjust() { public void by(int d) { prefs.edit().putBoolean("achievements", !flag("achievements", true)).apply(); } };
+                    ach.adj = new Adjust() { public void by(int d) {
+                        boolean on = !flag("achievements", true);
+                        prefs.edit().putBoolean("achievements", on).apply();
+                        if (on) remakeAchScenes();   // (switched on: the pictures made again now, with the notice)
+                    } };
                     items.add(ach);
                 }
             } else if (pg == PG_IMAGE) {

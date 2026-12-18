@@ -226,7 +226,7 @@
     <string name="sh_prev_make">Prepara le anteprime</string>
     <string name="sh_prev_redo">Rigenera le anteprime</string>
     <string name="sh_prev_make_sub">apre il gioco per qualche secondo</string>
-    <string name="ach_scenes_make">Preparazione delle immagini degli obiettivi (solo la prima volta)…</string>
+    <string name="ach_scenes_make">Generazione degli obiettivi, attendi…</string>
     <string name="sh_prev_need">Le anteprime sono disegnate su un\'immagine del tuo gioco. Scegli «Prepara le anteprime» una volta: il gioco si apre per qualche secondo e si chiude da solo.</string>
     <string name="sh_prev_busy">Disegno dell\'anteprima…</string>
     <string name="sh_prev_fail">Impossibile disegnare questa anteprima.</string>

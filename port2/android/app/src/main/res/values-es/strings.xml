@@ -235,7 +235,7 @@
     <string name="sh_prev_make">Preparar las vistas previas</string>
     <string name="sh_prev_redo">Regenerar las vistas previas</string>
     <string name="sh_prev_make_sub">abre el juego unos segundos</string>
-    <string name="ach_scenes_make">Preparando las imágenes de los logros (solo la primera vez)…</string>
+    <string name="ach_scenes_make">Generando los logros, espera…</string>
     <string name="sh_prev_need">Las vistas previas se dibujan sobre una imagen de tu propio juego. Elige «Preparar las vistas previas» una vez: el juego se abre unos segundos y se cierra solo.</string>
     <string name="sh_prev_busy">Dibujando la vista previa…</string>
     <string name="sh_prev_fail">No se ha podido dibujar esta vista previa.</string>

@@ -30,7 +30,7 @@ typedef short s16;
 #define S 128   /* the pictures' side (ach_icons.c) */
 /* the file written once every scene is made; its name changes with the scenes (a new table: made again).  The Android
    launcher (LauncherActivity ACH_SCENES_DONE) looks for the same name */
-#define SCENES_DONE "done_5"
+#define SCENES_DONE "done_6"
 
 /* one scene: the room, what is done there (pad: --pad-script entries, frames counted from the moment gameplay
    runs), when the picture is taken, and the square cropped from the 320 x 256 (PAL) picture */
@@ -278,7 +278,7 @@ void port_ach_scenes_tick(void) {
         if (!in_gameplay() || !here || !left) {
             steady = 0;
             /* still playing in the last room: the warp did not start (a dialogue running, say): again */
-            if (in_gameplay() && !left && (port_frame - t0) % 200 == 199) warp(sc);
+            if (in_gameplay() && (!left || !here) && (port_frame - t0) % 200 == 199) warp(sc);
             return;
         }
         if (++steady < 30) return;   /* (the room's first frames: still loading) */
@@ -355,6 +355,25 @@ void port_ach_scenes_tick(void) {
             }
         } else if (port_frame - t0 < sc->wait)
             return;
+    }
+    {   /* the picture only in the scene's room, in play: never a NOW LOADING screen or another room (a move that took
+           Tomba through a door); the scene is played again, twice at most */
+        static int tries;
+        int here = *(u16 *)PORT_M0(PORT_A_GAME) == sc->area && *(u16 *)PORT_M0(PORT_A_GAME + 2) == sc->sec;
+        if (!here || !in_gameplay()) {
+            port_printf("[ach] scene %d: not in %X:%d in play at the picture (try %d)\n", sc->ach, sc->area, sc->sec,
+                        tries + 1);
+            if (++tries < 3) {
+                if (in_gameplay()) warp(sc);   /* (in a loading: the warp once it is in play again, below) */
+                t0 = port_frame;
+                phase = 0;
+                left = 0;
+                return;
+            }
+            tries = 0;
+            goto skip;
+        }
+        tries = 0;
     }
     save(sc);
     if (0) {

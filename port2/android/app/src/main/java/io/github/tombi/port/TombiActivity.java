@@ -219,6 +219,7 @@ public class TombiActivity extends SDLActivity {
         logControllers(app);
         super.onCreate(b);
         CrashLog.append(app, "SDLActivity.onCreate done");
+        achScenesNotice();
         setupTouch(app);
         if (panelWanted()) {
             try {
@@ -229,6 +230,30 @@ public class TombiActivity extends SDLActivity {
                 dm = null;
             }
         }
+    }
+
+    /* the achievements' scene pictures being made (--ach-scenes-make, LauncherActivity.makeAchScenes: headless, a black
+       screen for some seconds): "Generating the achievements, please wait" over it until the run ends */
+    private void achScenesNotice() {
+        try {
+            if (!java.util.Arrays.asList(getArguments()).contains("--ach-scenes-make")) return;
+            android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+            box.setOrientation(android.widget.LinearLayout.VERTICAL);
+            box.setGravity(android.view.Gravity.CENTER);
+            box.setBackgroundColor(0xFF000000);
+            android.widget.ProgressBar spin = new android.widget.ProgressBar(this);
+            spin.setIndeterminate(true);
+            box.addView(spin);
+            android.widget.TextView t = new android.widget.TextView(this);
+            t.setText(R.string.ach_scenes_make);
+            t.setTextColor(0xFFFFFFFF);
+            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 20);
+            t.setGravity(android.view.Gravity.CENTER);
+            t.setPadding(48, 32, 48, 0);
+            box.addView(t);
+            addContentView(box, new android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        } catch (Throwable t) { CrashLog.append(getApplicationContext(), "achievement scenes notice: " + t); }
     }
 
     // ---- the controller (PadMap) ----

@@ -94,9 +94,9 @@ TEXTS = {
                          "cambia al mando o al teclado que hayas usado por última vez.",
         "p.auto": "Automático (el último que hayas usado)", "p.keyboard": "Teclado (las teclas configuradas)",
         "pregen": "Preparando archivos a partir del juego (el vídeo corregido, las imágenes panorámicas de las "
-                  "salas)…",
+                  "salas, las imágenes de los logros)…",
         "pregen.n": "Preparando archivos a partir del juego: el vídeo corregido, las imágenes panorámicas de las "
-                    "salas ({0} de {1})…",
+                    "salas, las imágenes de los logros ({0} de {1})…",
         "pregen.fail": "{0} de {1} archivos no se han podido preparar ahora. Vuelve a parchear para intentarlo otra "
                        "vez (las imágenes de las salas también se hacen la primera vez que entras en ellas).",
         "o.note": "Tus partidas y estados guardados de Limited Run siguen siendo de Limited Run; el port guarda su "
@@ -193,9 +193,9 @@ TEXTS = {
         "o.prompts.tip": "Les boutons montrés par les textes et tutoriels du jeu (« appuyez sur ✕ »…). Auto suit la "
                          "manette ou le clavier utilisé en dernier.",
         "p.auto": "Auto (le dernier utilisé)", "p.keyboard": "Clavier (les touches configurées)",
-        "pregen": "Préparation de fichiers à partir du jeu (la vidéo corrigée, les images écran large des salles)…",
-        "pregen.n": "Préparation de fichiers à partir du jeu : la vidéo corrigée, les images écran large des salles "
-                    "({0} sur {1})…",
+        "pregen": "Préparation de fichiers à partir du jeu (la vidéo corrigée, les images écran large des salles, les images des succès)…",
+        "pregen.n": "Préparation de fichiers à partir du jeu : la vidéo corrigée, les images écran large des salles, "
+                    "les images des succès ({0} sur {1})…",
         "pregen.fail": "{0} fichiers sur {1} n'ont pas pu être préparés. Patchez à nouveau pour réessayer (les images "
                        "des salles sont aussi faites à la première visite).",
         "o.note": "Vos sauvegardes et états sauvegardés de Limited Run restent ceux de Limited Run ; le portage garde "
@@ -289,9 +289,9 @@ TEXTS = {
         "o.prompts.tip": "Die Tasten, die die Texte und Tutorials des Spiels zeigen („drücke ✕“…). Auto folgt dem "
                          "Controller oder der Tastatur, die du zuletzt benutzt hast.",
         "p.auto": "Auto (zuletzt benutzt)", "p.keyboard": "Tastatur (die belegten Tasten)",
-        "pregen": "Dateien aus dem Spiel werden vorbereitet (der korrigierte Film, die Breitbildbilder der Räume)…",
-        "pregen.n": "Dateien aus dem Spiel werden vorbereitet: der korrigierte Film, die Breitbildbilder der Räume "
-                    "({0} von {1})…",
+        "pregen": "Dateien aus dem Spiel werden vorbereitet (der korrigierte Film, die Breitbildbilder der Räume, die Bilder der Erfolge)…",
+        "pregen.n": "Dateien aus dem Spiel werden vorbereitet: der korrigierte Film, die Breitbildbilder der Räume, "
+                    "die Bilder der Erfolge ({0} von {1})…",
         "pregen.fail": "{0} von {1} Dateien konnten jetzt nicht vorbereitet werden. Patche erneut, um es noch einmal "
                        "zu versuchen (die Raumbilder entstehen auch beim ersten Betreten).",
         "o.note": "Deine Spielstände und Savestates von Limited Run bleiben die von Limited Run; der Port hat seine "
@@ -384,9 +384,9 @@ TEXTS = {
         "o.prompts.tip": "I pulsanti mostrati dai testi e dai tutorial del gioco (\"premi ✕\"…). Auto segue il "
                          "controller o la tastiera usati per ultimi.",
         "p.auto": "Auto (l'ultimo usato)", "p.keyboard": "Tastiera (i tasti assegnati)",
-        "pregen": "Preparazione dei file dal gioco (il filmato corretto, le immagini panoramiche delle stanze)…",
-        "pregen.n": "Preparazione dei file dal gioco: il filmato corretto, le immagini panoramiche delle stanze ({0} "
-                    "di {1})…",
+        "pregen": "Preparazione dei file dal gioco (il filmato corretto, le immagini panoramiche delle stanze, le immagini degli obiettivi)…",
+        "pregen.n": "Preparazione dei file dal gioco: il filmato corretto, le immagini panoramiche delle stanze, le "
+                    "immagini degli obiettivi ({0} di {1})…",
         "pregen.fail": "{0} file su {1} non sono stati preparati. Applica di nuovo la patch per riprovare (le immagini "
                        "delle stanze si creano anche la prima volta che ci entri).",
         "o.note": "I tuoi salvataggi e stati salvati di Limited Run restano di Limited Run; il port tiene la sua "
@@ -476,9 +476,9 @@ TEXTS = {
         "o.prompts.tip": "Os botões que os textos e tutoriais do jogo mostram (\"carrega em ✕\"…). Auto segue o "
                          "comando ou o teclado que usaste por último.",
         "p.auto": "Auto (o último que usaste)", "p.keyboard": "Teclado (as teclas configuradas)",
-        "pregen": "A preparar ficheiros a partir do jogo (o vídeo corrigido, as imagens panorâmicas das salas)…",
-        "pregen.n": "A preparar ficheiros a partir do jogo: o vídeo corrigido, as imagens panorâmicas das salas ({0} "
-                    "de {1})…",
+        "pregen": "A preparar ficheiros a partir do jogo (o vídeo corrigido, as imagens panorâmicas das salas, as imagens das conquistas)…",
+        "pregen.n": "A preparar ficheiros a partir do jogo: o vídeo corrigido, as imagens panorâmicas das salas, as "
+                    "imagens das conquistas ({0} de {1})…",
         "pregen.fail": "{0} de {1} ficheiros não puderam ser preparados agora. Aplica o patch de novo para tentar outra "
                        "vez (as imagens das salas também são feitas na primeira vez que lá entras).",
         "o.note": "Os teus jogos guardados e estados guardados da Limited Run continuam a ser da Limited Run; o port "
@@ -570,9 +570,9 @@ TEXTS = {
         "o.prompts.tip": "De knoppen die de teksten en tutorials van het spel tonen (\"druk op ✕\"…). Auto volgt de "
                          "controller of het toetsenbord dat je het laatst gebruikte.",
         "p.auto": "Auto (laatst gebruikt)", "p.keyboard": "Toetsenbord (de ingestelde toetsen)",
-        "pregen": "Bestanden uit het spel voorbereiden (het verbeterde filmpje, de breedbeeldplaatjes van de kamers)…",
-        "pregen.n": "Bestanden uit het spel voorbereiden: het verbeterde filmpje, de breedbeeldplaatjes van de kamers "
-                    "({0} van {1})…",
+        "pregen": "Bestanden uit het spel voorbereiden (het verbeterde filmpje, de breedbeeldplaatjes van de kamers, de plaatjes van de prestaties)…",
+        "pregen.n": "Bestanden uit het spel voorbereiden: het verbeterde filmpje, de breedbeeldplaatjes van de kamers, "
+                    "de plaatjes van de prestaties ({0} van {1})…",
         "pregen.fail": "{0} van {1} bestanden konden nu niet worden voorbereid. Patch opnieuw om het nog eens te "
                        "proberen (de plaatjes van de kamers worden ook gemaakt als je ze voor het eerst betreedt).",
         "o.note": "Je opgeslagen spellen en savestates van Limited Run blijven van Limited Run; de port bewaart een "
@@ -660,8 +660,8 @@ TEXTS = {
         "o.prompts.tip": "Knapparna som spelets texter och guider visar (\"tryck på ✕\"…). Auto följer den handkontroll "
                          "eller det tangentbord du använde senast.",
         "p.auto": "Auto (senast använd)", "p.keyboard": "Tangentbord (tangenterna som används)",
-        "pregen": "Förbereder filer från spelet (den rättade filmen, rummens bredbildsbilder)…",
-        "pregen.n": "Förbereder filer från spelet: den rättade filmen, rummens bredbildsbilder ({0} av {1})…",
+        "pregen": "Förbereder filer från spelet (den rättade filmen, rummens bredbildsbilder, prestationernas bilder)…",
+        "pregen.n": "Förbereder filer från spelet: den rättade filmen, rummens bredbildsbilder, prestationernas bilder ({0} av {1})…",
         "pregen.fail": "{0} av {1} filer kunde inte förberedas nu. Patcha igen för att försöka på nytt (rummens bilder "
                        "skapas också första gången du går in i dem).",
         "o.note": "Dina sparfiler och sparlägen från Limited Run förblir Limited Runs; porten har ett eget minneskort "
@@ -747,8 +747,8 @@ TEXTS = {
         "o.prompts.tip": "Knapperne, som spillets tekster og vejledninger viser (\"tryk på ✕\"…). Auto følger den "
                          "controller eller det tastatur, du brugte sidst.",
         "p.auto": "Auto (senest brugt)", "p.keyboard": "Tastatur (de tildelte taster)",
-        "pregen": "Forbereder filer fra spillet (den rettede film, rummenes widescreen-billeder)…",
-        "pregen.n": "Forbereder filer fra spillet: den rettede film, rummenes widescreen-billeder ({0} af {1})…",
+        "pregen": "Forbereder filer fra spillet (den rettede film, rummenes widescreen-billeder, bedrifternes billeder)…",
+        "pregen.n": "Forbereder filer fra spillet: den rettede film, rummenes widescreen-billeder, bedrifternes billeder ({0} af {1})…",
         "pregen.fail": "{0} af {1} filer kunne ikke forberedes nu. Patch igen for at prøve en gang til (rummenes "
                        "billeder laves også, første gang du går ind i dem).",
         "o.note": "Dine gemte spil og gemte tilstande fra Limited Run forbliver Limited Runs; porten har sit eget "
@@ -834,8 +834,8 @@ TEXTS = {
         "o.prompts.tip": "ゲームのテキストやチュートリアルに表示されるボタン（「✕を押す」など）。自動にすると、最後に"
                          "使ったコントローラーかキーボードに合わせて切り替わります。",
         "p.auto": "自動（最後に使ったもの）", "p.keyboard": "キーボード（割り当て中のキー）",
-        "pregen": "ゲームからファイルを準備しています（修正版ムービー、部屋のワイド画像）…",
-        "pregen.n": "ゲームからファイルを準備しています：修正版ムービー、部屋のワイド画像（{1} 件中 {0} 件）…",
+        "pregen": "ゲームからファイルを準備しています（修正版ムービー、部屋のワイド画像、実績の画像）…",
+        "pregen.n": "ゲームからファイルを準備しています：修正版ムービー、部屋のワイド画像、実績の画像（{1} 件中 {0} 件）…",
         "pregen.fail": "{1} 件中 {0} 件のファイルを今は準備できませんでした。もう一度パッチを当てると再試行します"
                        "（部屋の画像は初めてその部屋に入ったときにも作られます）。",
         "o.note": "Limited Run のセーブデータとステートセーブはそのまま Limited Run のものです。移植版は独自のメモリー"

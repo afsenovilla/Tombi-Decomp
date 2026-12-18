@@ -226,7 +226,7 @@
     <string name="sh_prev_make">Voorbeelden voorbereiden</string>
     <string name="sh_prev_redo">Voorbeelden opnieuw maken</string>
     <string name="sh_prev_make_sub">opent het spel een paar seconden</string>
-    <string name="ach_scenes_make">De afbeeldingen van de prestaties worden voorbereid (alleen de eerste keer)…</string>
+    <string name="ach_scenes_make">De prestaties worden gemaakt, even geduld…</string>
     <string name="sh_prev_need">De voorbeelden worden getekend op een beeld van je eigen spel. Kies één keer „Voorbeelden voorbereiden”: het spel opent een paar seconden en sluit vanzelf.</string>
     <string name="sh_prev_busy">Voorbeeld wordt getekend…</string>
     <string name="sh_prev_fail">Dit voorbeeld kon niet worden getekend.</string>

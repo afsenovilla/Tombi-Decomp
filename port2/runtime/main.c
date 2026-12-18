@@ -2241,6 +2241,11 @@ int main(int argc, char **argv) {
             port_renderer = 0, port_hfr_fps = 0;   /* (software: the GL options do not apply) */
             port_shader_path = 0;
             port_panel_on = port_panel_window = 0;
+            {   /* the plain digital pad: with --dualshock the scenes' D-pad moves become the stick at its end, a run
+                   (Tomba ran out of the Dwarf Elder's Hut and the picture was the NOW LOADING screen; 2026-12-18) */
+                extern int port_dualshock;
+                port_dualshock = 0;
+            }
             port_ach_off = 1;   /* (the scenes set event flags: nothing may be unlocked from them) */
             port_max_frames = 0;   /* (it ends by itself; a scene it cannot reach is skipped) */
             if (!strcmp(argv[argc - 1], "--ach-scenes-make")) {   /* started by a game (the flag added at the end):

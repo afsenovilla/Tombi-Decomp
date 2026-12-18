@@ -4,6 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Achievement scene pictures made wrongly with the DualShock option (2026-12-18, the user's report).**  With
+  `--dualshock` the scene run's D-pad became the stick: Tomba ran out of the Dwarf Elder's Hut, so Beginner's Dwarf
+  Language got the NOW LOADING screen and Civilized World had no picture.  The run now ignores `--dualshock`, writes a
+  picture only in the scene's room in play, and the marker is `done_6` (all made again).  Android remakes them when
+  the Achievements switch is turned on (black screen with "Generating the achievements, please wait…"); the Steam
+  patcher makes them in its pre-generation at every patch.  Achievement screen: event icons of missing pictures stay
+  inside their tile; the port's own ones are darker while locked and their description is "???" until Square.
+  Checked headless: PAL i386 and arm64 code on the PC (scenes and screen frames byte-identical), patcher tests.  Not
+  run: the Android Java (compiled by CI only), the patcher on Windows, the USA disc.  Still event icons: Seven
+  Missing Dwarves (6) and Green Thumb (19).
 - **`--fast-load` broke the title screen on the i386 build (found by the 0.9.13 release check, 2026-12-18).**  A
   boot with `--skip-movies --fast-load` loaded the title's whole queue in one vblank; the game reuses a read buffer that
   another task empties a vblank later, so the title's pictures and the message box borders came out garbled (the arm64

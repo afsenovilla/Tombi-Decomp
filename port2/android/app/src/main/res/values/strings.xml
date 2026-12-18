@@ -239,7 +239,7 @@
     <string name="sh_prev_make">Prepare the previews</string>
     <string name="sh_prev_redo">Make the previews again</string>
     <string name="sh_prev_make_sub">opens the game a few seconds</string>
-    <string name="ach_scenes_make">Preparing the achievement pictures (only the first time)…</string>
+    <string name="ach_scenes_make">Generating the achievements, please wait…</string>
     <string name="sh_prev_need">The previews are drawn on a picture of your own game. Choose “Prepare the previews” once: the game opens for a few seconds and closes by itself.</string>
     <string name="sh_prev_busy">Drawing the preview…</string>
     <string name="sh_prev_fail">This preview could not be drawn.</string>

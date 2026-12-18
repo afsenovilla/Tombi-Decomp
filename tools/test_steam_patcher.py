@@ -159,17 +159,25 @@ class Patcher(unittest.TestCase):
         os.chmod(exe, 0o755)
         seen = []
         failed, total = SP.pregenerate(self.game, progress=lambda k, n: seen.append((k, n)), workers=3)
-        self.assertEqual((failed, total), (0, len(SP.WS_ROOMS)))       # the USA disc is missing: Rev 0 only
+        self.assertEqual((failed, total), (0, len(SP.WS_ROOMS) + 1))   # the USA disc is missing: Rev 0 only (+1: the
+                                                                        # achievements' scene pictures)
         self.assertEqual(seen[0], (0, total))
         self.assertEqual(seen[-1], (total, total))
         runs = open(log).read().splitlines()
         self.assertEqual(len(runs), total)
+        scenes = [r for r in runs if r.endswith("--ach-scenes-make")]
+        self.assertEqual(len(scenes), 1)
+        self.assertTrue("--lang 5" in scenes[0] and "--headless" in scenes[0] and "--cache-dir" in scenes[0])
         self.assertTrue(all(r.startswith("dummy ") and "--ws-as-gl" in r and "--lang 5" in r and "--headless" in r
-                            for r in runs))
+                            for r in runs if r not in scenes))
         self.assertTrue(any("1250:GAME:13:2 --poke 1250:GAME+2:1:2" in r for r in runs))   # AREA19 s1, hex
         self.assertTrue(os.path.isdir(os.path.join(self.game, "TombiPort", "saves", "rev0")))
+        old = os.path.join(self.game, "TombiPort", "saves", "rev0", "ach_scenes")
+        os.makedirs(old, exist_ok=True)
+        open(os.path.join(old, "scene_04.rgba"), "wb").write(b"old")
         SP.set_options(self.game, wide=False)
-        self.assertEqual(SP.pregenerate(self.game), (0, 0))             # 4:3: nothing to make
+        self.assertEqual(SP.pregenerate(self.game), (0, 1))             # 4:3: only the achievements' pictures
+        self.assertFalse(os.path.exists(os.path.join(old, "scene_04.rgba")))   # (the old ones deleted first)
 
     def test_libraries(self):
         root = os.path.join(self.tmp.name, "steam")

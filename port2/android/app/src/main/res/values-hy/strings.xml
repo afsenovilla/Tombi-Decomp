@@ -226,7 +226,7 @@
     <string name="sh_prev_make">Պատրաստել նախադիտումները</string>
     <string name="sh_prev_redo">Նորից ստեղծել նախադիտումները</string>
     <string name="sh_prev_make_sub">բացում է խաղը մի քանի վայրկյանով</string>
-    <string name="ach_scenes_make">Նվաճումների նկարները պատրաստվում են (միայն առաջին անգամ)…</string>
+    <string name="ach_scenes_make">Նվաճումները ստեղծվում են, սպասեք…</string>
     <string name="sh_prev_need">Նախադիտումները նկարվում են ձեր սեփական խաղի պատկերի վրա։ Մեկ անգամ ընտրեք «Պատրաստել նախադիտումները». խաղը կբացվի մի քանի վայրկյանով և ինքն իրեն կփակվի։</string>
     <string name="sh_prev_busy">Նախադիտումը նկարվում է…</string>
     <string name="sh_prev_fail">Այս նախադիտումը հնարավոր չեղավ նկարել։</string>

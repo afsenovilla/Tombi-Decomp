@@ -250,15 +250,25 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   `--ach-scenes-make [DIR]` starts the game from the debug area select, warps to each scene's room like the debug
   menu (next area / section / spawn, main task mode 7), sets the flags the moment needs, plays the moves (pad script
   relative to the room's start), waits and crops the frame (bilinear to 128 px) into `scene_NN.rgba` (NN = the
-  achievement's number above), then `done_1` and exit. Table `SCENES_BUILT_IN` (the `set` field: event / GCD / GV2
+  achievement's number above), then the done marker and exit. Table `SCENES_BUILT_IN` (the `set` field: event / GCD / GV2
   bytes, `@N` delayed, Tomba's place `X=`/`Y=` held `H=` frames, GAME bytes `G`/`B`, objects moved away `Otype.sub`,
   a capture on Tomba's x / y `C=`/`V=`). Each scene depends on the state left by the ones before it: keep the order,
   add new ones at the end, and check the whole run (`-v -v` also writes `frame_NN.rgb`). `TOMBI_ACH_SCENES` replaces the
   table to try places (`ACH/AREA/SEC/SPAWN/WAIT/PAD[/SET];...`). The pictures go to `--cache-dir`/ach_scenes, else
   the save folder's `ach_scenes`; `port_ach_art` reads them (and looks again every few seconds until they are there).
-  Started automatically: on the PC (Windows, Linux) a game with the achievements on and no `done_1` starts the same
+  Started automatically: on the PC (Windows, Linux) a game with the achievements on and no done marker starts the same
   program again with `--ach-scenes-make` in the background, low priority (a few seconds); on Android the launcher runs
-  it once headless before the game (`LauncherActivity.makeAchScenes`, toast `ach_scenes_make`).
+  it once headless before the game (`LauncherActivity.makeAchScenes`). Since 2026-12-18 (the user's ask) Android also
+  deletes and makes them again each time the "Achievements" switch is turned on (`remakeAchScenes`), and
+  `TombiActivity` covers the run with "Generating the achievements, please wait…" (`ach_scenes_make`); the Steam
+  patcher makes them in its pre-generation step at every patch (one run per disc, the old folder deleted first;
+  `steam_patcher.py pregen_jobs`). The marker is now `done_6` (2026-12-18: pictures made wrongly before are made
+  again). The run ignores `--dualshock` (with it the D-pad moves became a run on the stick: Tomba ran out of the Dwarf
+  Elder's Hut, the dwarf language picture was the NOW LOADING screen and the Civilized World scene was lost), and a
+  picture is only written in the scene's room in play; otherwise the scene is played again (3 tries, then skipped).
+  Achievement screen: a missing picture's event icon is clipped to its tile and drawn 2x on the plaque when 3x does
+  not fit; the port's own achievements (the platinum and after, `port_ach_own`) are darker than Steam's while locked
+  and their description reads "???" until Square (the user, 2026-12-18; nothing on screen says so, on purpose).
   Made (2026-12-17): fog (2: Tomba on the roof by the fog, the villager moved away), wise man (3), dwarf language (4),
   frog (5), civilized world (9), ready set go (10: the start, cropped under the racer's "Get set...go!" bubble so no
   language's words stay in it; Steam's "Ready?" with the arrow is the

@@ -226,7 +226,7 @@
     <string name="sh_prev_make">Forbered forhåndsvisningerne</string>
     <string name="sh_prev_redo">Lav forhåndsvisningerne igen</string>
     <string name="sh_prev_make_sub">åbner spillet et par sekunder</string>
-    <string name="ach_scenes_make">Forbereder billederne til bedrifterne (kun første gang)…</string>
+    <string name="ach_scenes_make">Opretter bedrifterne, vent venligst…</string>
     <string name="sh_prev_need">Forhåndsvisningerne tegnes på et billede fra dit eget spil. Vælg “Forbered forhåndsvisningerne” én gang: spillet åbner et par sekunder og lukker af sig selv.</string>
     <string name="sh_prev_busy">Tegner forhåndsvisningen…</string>
     <string name="sh_prev_fail">Denne forhåndsvisning kunne ikke tegnes.</string>

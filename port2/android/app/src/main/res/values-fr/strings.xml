@@ -226,7 +226,7 @@
     <string name="sh_prev_make">Préparer les aperçus</string>
     <string name="sh_prev_redo">Refaire les aperçus</string>
     <string name="sh_prev_make_sub">ouvre le jeu quelques secondes</string>
-    <string name="ach_scenes_make">Préparation des images des succès (seulement la première fois)…</string>
+    <string name="ach_scenes_make">Génération des succès, veuillez patienter…</string>
     <string name="sh_prev_need">Les aperçus sont dessinés sur une image de votre propre jeu. Choisissez « Préparer les aperçus » une fois : le jeu s\'ouvre quelques secondes et se ferme tout seul.</string>
     <string name="sh_prev_busy">Dessin de l\'aperçu…</string>
     <string name="sh_prev_fail">Impossible de dessiner cet aperçu.</string>

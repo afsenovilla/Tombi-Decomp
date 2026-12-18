@@ -40,13 +40,14 @@
 typedef unsigned u32;
 extern int port_lang;
 extern int port_frame, port_verbose;
-extern int port_ach_count(void), port_ach_unlocked(int), port_ach_secret(int), port_ach_icon(int, int *), port_ach_is_off(void);
+extern int port_ach_count(void), port_ach_unlocked(int), port_ach_secret(int), port_ach_own(int), port_ach_icon(int, int *), port_ach_is_off(void);
 extern const char *port_ach_name(int), *port_ach_desc(int);
 extern void port_ach_progress(int i, int *cur, int *max, int *ev, int *st);
 extern const char *port_panel_event_title(int e);
 extern const unsigned char *port_ach_art(int i);   /* runtime/ach_icons.c: 128 x 128 RGBA */
 
 static int open_, sel, dirty = 1, follow;
+static int reveal;   /* Square on a locked one of the port's own: its description shown (until the selection moves) */
 static unsigned short prev, swallow;
 static int rep_btn, rep_t;
 static int t_open, t_sel;        /* frames since the screen opened, since the selection changed */
@@ -129,6 +130,7 @@ void port_am_open(void) {
     if (!port_am_entry()) return;
     open_ = 1;
     dirty = 1;
+    reveal = 0;
     follow = 2;          /* (the case scrolled to the selection at once, the cursor put there without gliding) */
     t_open = t_sel = 0;
     swallow = 0xffff;   /* the Cross that opened it, and whatever else is held, until let go */
@@ -150,6 +152,7 @@ static void move(int d) {
     }
     if (s != sel) {
         sel = s;
+        reveal = 0;
         follow = 1;
         dirty = 1;
         t_sel = 0;
@@ -184,6 +187,10 @@ void port_am_pad(unsigned short *buttons) {
             rep_t = 5;
         }
     } else rep_btn = 0;
+    if ((press & 0x8000) && port_ach_own(sel) && !unl(sel)) {   /* Square: its description shown, or hidden again */
+        reveal ^= 1;
+        dirty = 1;
+    }
     if (press & 0x0400) move(-cols * (vis_rows > 1 ? vis_rows - 1 : 1));
     if (press & 0x0800) move(cols * (vis_rows > 1 ? vis_rows - 1 : 1));
 }
@@ -432,7 +439,7 @@ static const u32 *art_scaled(int i, int side, int grey) {
     if (o && cside[i][grey][k] < side) free(o), o = 0;
     if (!o && !(o = cache[i][grey][k] = malloc((size_t)side * side * 4))) return 0;
     cside[i][grey][k] = side;
-    int secret = port_ach_secret(i);
+    int secret = port_ach_secret(i), own = port_ach_own(i);
     for (int Y = 0; Y < side; Y++)
         for (int X = 0; X < side; X++) {
             int x0 = X * 128 / side, x1 = (X + 1) * 128 / side, y0 = Y * 128 / side, y1 = (Y + 1) * 128 / side;
@@ -449,6 +456,10 @@ static const u32 *art_scaled(int i, int side, int grey) {
                                          black, not grey, so it is harder to guess) */
                 unsigned l = (r * 77 + g * 150 + b * 29) >> 8;
                 r = g = b = l / 7 + 4;
+            } else if (grey && own) {   /* the port's own: darker still (the user, 2026-12-18), between the grey of
+                                           Steam's and the black of the secret ones */
+                unsigned l = (r * 77 + g * 150 + b * 29) >> 8;
+                r = l * 2 / 5 + 10, g = l * 2 / 5 + 6, b = l * 2 / 5 + 2;
             } else if (grey) {   /* Steam's locked look: grey, a little darker, warmed towards the screen's browns */
                 unsigned l = (r * 77 + g * 150 + b * 29) >> 8;
                 r = l * 3 / 4 + 14, g = l * 3 / 4 + 8, b = l * 3 / 4 + 2;
@@ -691,7 +702,15 @@ static void render(void) {
         pa_fill(x, y, TILE, TILE, C_MAT);   /* (a margin round the picture, the user's request; under it while it pops in) */
         if (!port_ach_art(i)) {   /* (a picture not made yet: the event or item icon, as before the pictures) */
             pa_fill(x, y, TILE, TILE, RGB(236, 206, 188));
-            small_icon(i, x + TILE / 2, y + TILE / 2, unl(i) ? 0 : PA_SHADE);
+            {   /* (inside its frame: an event icon is wider than the tile) */
+                int k0 = pa_clip_x0, k1 = pa_clip_y0, k2 = pa_clip_x1, k3 = pa_clip_y1;
+                if (pa_clip_x0 < x) pa_clip_x0 = x;
+                if (pa_clip_y0 < y) pa_clip_y0 = y;
+                if (pa_clip_x1 > x + TILE) pa_clip_x1 = x + TILE;
+                if (pa_clip_y1 > y + TILE) pa_clip_y1 = y + TILE;
+                small_icon(i, x + TILE / 2, y + TILE / 2, unl(i) ? 0 : PA_SHADE);
+                pa_clip_x0 = k0, pa_clip_y0 = k1, pa_clip_x1 = k2, pa_clip_y1 = k3;
+            }
         }
     }
     pa_clip_x0 = c0, pa_clip_y0 = c1, pa_clip_x1 = c2, pa_clip_y1 = c3;
@@ -711,11 +730,17 @@ static void render(void) {
     bevel(bx, by, big, big, 3, u);
     pa_fill(bx, by, big, big, C_MAT);   /* (a margin round the picture) */
     if (!port_ach_art(sel)) {   /* (its picture not made yet: the event or item icon, 3x) */
-        int item, n = port_ach_icon(sel, &item), fl = PA_X3 | (u ? 0 : PA_SHADE);
+        int item, n = port_ach_icon(sel, &item), k = 3;
         pa_fill(bx, by, big, big, RGB(236, 206, 188));
-        if (n >= 0 && item) pa_item_icon(bx + big / 2 - 24, by + big / 2 - 24, n, fl);
+        if (n >= 0 && !item) {   /* (3x, or smaller when that is wider than the picture's square) */
+            int m = pa_event_icon_w(n) > pa_event_icon_h(n) ? pa_event_icon_w(n) : pa_event_icon_h(n);
+            while (k > 1 && m * k > big - 8) k--;
+        } else if (16 * k > big - 8)
+            k = 2;
+        int fl = (k == 3 ? PA_X3 : k == 2 ? PA_X2 : 0) | (u ? 0 : PA_SHADE);
+        if (n >= 0 && item) pa_item_icon(bx + big / 2 - 8 * k, by + big / 2 - 8 * k, n, fl);
         else if (n >= 0)
-            pa_event_icon(bx + big / 2 - pa_event_icon_w(n) * 3 / 2, by + big / 2 - pa_event_icon_h(n) * 3 / 2, n, fl);
+            pa_event_icon(bx + big / 2 - pa_event_icon_w(n) * k / 2, by + big / 2 - pa_event_icon_h(n) * k / 2, n, fl);
     }
     latin1(port_ach_name(sel), nm, sizeof nm);
     y += wrap(tx, y, 16, tw, 16, nm, u ? C_BROWN : C_DARK, C_EDGE, 1, 1) * 16 + 2;
@@ -727,6 +752,7 @@ static void render(void) {
     {
         char desc[300];
         latin1(port_ach_desc(sel), desc, sizeof desc);
+        if (port_ach_own(sel) && !u && !reveal) snprintf(desc, sizeof desc, "???");   /* (Square shows it) */
         y += wrap(tx, y, 8, tw, 10, desc, C_DARK, C_EDGE8, 1, 1) * 10;
     }
     int bar_y = -1, bar_w = 0;
