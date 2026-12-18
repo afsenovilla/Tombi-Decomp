@@ -22,6 +22,7 @@
  *   1. the same letter in another language's strip (the nine strips together have A-W, Y, Z and a-x except q);
  *   2. a diacritic: the base letter plus the marks of the Swedish 'ä' over its 'a' (ü);
  *   3. 'W': the 'M' turned upside down within its rows; a small letter: the capital resampled to the x-height of 'x'.
+ *   4. the USA disc (one strip, no A, C, c, H, h): 'c' from its 'e', 'h' from its 'n' and 'd', 'A' drawn in code.
  * Nothing of the game's pixels is in the repository. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -225,6 +226,43 @@ static int build(int ch, GLY *g) {
     GLY a, b;
     memset(g, 0, sizeof *g);
     if (any_strip(ch, g)) return 1;
+    /* The USA disc's one strip has no A, C, c, H or h (the user, 2026-12-17: "draw them as the PAL disc does", for
+       "Achievements" in the Select menu).  'c': the PAL 'c' is the 'e' without its bar and its right side, so the
+       'e' with its middle rows cut back to the left stem; 'h': as PAL's, the 'n' with the stem of the 'l' / 'd' run
+       up to the ascender's top; 'A': drawn here in the strip's palette indices after the PAL strips' capital (a
+       pointed top, the bar two thirds down, the legs spread at the foot; '.' = transparent, '0'..'4' = indices 1..5) */
+    if (ch == 'c' && any_strip('e', &a) && any_strip('x', &b)) {
+        int xt, xb;
+        rows(&b, &xt, &xb);
+        *g = a;
+        for (int y = xt + 2; y <= xb - 2; y++)
+            for (int x = 0; x < 8; x++) g->px[y][x] = x < 3 ? a.px[xt + 2][x] : 0;
+        g->px[xt + 1][3] = a.px[xt + 2][2];
+        return 1;
+    }
+    if (ch == 'h' && any_strip('n', &a) && any_strip('d', &b)) {
+        int t, bt, st = -1, nt, nb;
+        rows(&b, &t, &bt);
+        rows(&a, &nt, &nb);
+        *g = a;
+        for (int x = 0; x < 8 && st < 0; x++) if (a.px[nt + 2][x]) st = x;   /* the 'n''s stem, 2 wide */
+        for (int x = 7; x >= 0 && st >= 0; x--)                              /* the 'd''s stem, from its top row */
+            if (b.px[t][x] && x > 0) {
+                for (int y = t; y <= nt; y++) g->px[y][st] = b.px[t][x - 1], g->px[y][st + 1] = b.px[t][x];
+                break;
+            }
+        return st >= 0;
+    }
+    if (ch == 'A') {
+        static const char *const A[11] = { "....001.", "...1001.", "...0001.", "..10304.", "..03.03.", ".101.00.",
+                                           ".0000001", "103..404", "30....03", "03....03", "01....03" };
+        if (!any_strip('E', &a)) return 0;
+        int t, bt;
+        rows(&a, &t, &bt);   /* (the capitals' rows: 3..13 on both discs) */
+        for (int y = 0; y < 11 && t + y < 16; y++)
+            for (int x = 0; x < 8; x++) g->px[t + y][x] = A[y][x] == '.' ? 0 : (unsigned char)(A[y][x] - '0' + 1);
+        return 1;
+    }
     if (ch == 0xfc || ch == 0xf6 || ch == 0xeb || ch == 0xef) {        /* ü ö ë ï: base + the marks of ä over a */
         int base = ch == 0xfc ? 'u' : ch == 0xf6 ? 'o' : ch == 0xeb ? 'e' : 'i';
         if (!any_strip(base, g) || !from_strip(7, strip_code(7, 0xe4), &a) || !from_strip(7, strip_code(7, 'a'), &b))
@@ -476,12 +514,7 @@ void port_lx_bar(short *x, short *w, int x0, int x1) {
 /* The Select menu (Item / Event / Status / Map) gets a 5th entry, the achievements screen (runtime/ach_menu.c), when the
    achievements are on: under Map, centred on the others, in the language's word ("Logros", "Achievements"...); the
    frame grows 16 px down as for the Start menu's 4th entry (port_lx_dy) */
-#if PORT_VERSION_USA      /* (the one strip has no A, c or h, and no other strip to borrow them from) */
-#define AM_EN "Medals"
-#else
-#define AM_EN "Achievements"
-#endif
-static const char *const AM_WORD[9] = { AM_EN, "Succ\xe8s", "Erfolge", "Obiettivi", "Prestaties", "Logros", "Conquistas",
+static const char *const AM_WORD[9] = { "Achievements", "Succ\xe8s", "Erfolge", "Obiettivi", "Prestaties", "Logros", "Conquistas",
                                         "Prestationer", "Bedrifter" };
 extern int port_am_entry(void);
 void *port_am_select_list(void *list) {
