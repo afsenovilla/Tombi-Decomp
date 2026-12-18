@@ -6,8 +6,8 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 - **Rewind (2026-12-18, the user: "añade eso como feature igual que pusimos acelerar").**  A third port action,
   `rewind`: held, the game goes back in time one vblank per vblank (silent), as in Limited Run's edition but without
-  its bug (there the d-pad stops answering after a rewind).  Keyboard R, the controller's right stick click, bindable
-  in both launchers' "Port actions"; `--rewind-mb N` (64 MB default, 0 = off).  The game's state (RAM, task stacks,
+  its bug (there the d-pad stops answering after a rewind).  Optional: unbound by default (the user), bound in both
+  launchers' "Port actions"; unbound, the launchers pass `--rewind-mb 0` (no history kept); `--rewind-mb N` (64 MB default, 0 = off).  The game's state (RAM, task stacks,
   VRAM, GPU / GTE / SPU / sequencer / CD / BIOS state) is compared each vblank and the changes kept in a ring
   (`runtime/rewind.c`, docs/PORT.md "Rewind").  The user's rule: once rewound, that game cannot earn the speedruns,
   no-hit and similar achievements (record flag kept in the save).  Checked headless i386 (software and OpenGL, 4:3 and

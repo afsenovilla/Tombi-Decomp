@@ -1052,23 +1052,23 @@ i18n.add({
 
 # the Controls page: the port's own actions (runtime/sdl.c A_*, shims/pad.c; docs/PORT.md "Port actions")
 i18n.add({
-    "es": {"act.title": "Acciones del port", "act.hint": "Funciones propias del port, que el mando de PlayStation no tiene. El juego no usa L2 ni R2, así que por defecto alejar y avanzar van en sus teclas y en los gatillos; rebobinar va en la R y en el clic del stick derecho. Rebobinar cierra en esa partida los logros de speedrun, sin daño y similares.",
+    "es": {"act.title": "Acciones del port", "act.hint": "Funciones propias del port, que el mando de PlayStation no tiene. El juego no usa L2 ni R2, así que por defecto alejar y avanzar van en sus teclas y en los gatillos; rebobinar es opcional y no tiene botón hasta que se lo asignes. Rebobinar cierra en esa partida los logros de speedrun, sin daño y similares.",
            "btn.zoom": "Alejar cámara (pulsar: activar / quitar)", "btn.turbo": "Avance rápido (mantener)", "btn.rewind": "Rebobinar (mantener)"},
-    "en": {"act.title": "Port actions", "act.hint": "The port's own functions, which the PlayStation pad does not have. The game does not use L2 or R2, so by default zoom and fast forward are on their keys and on the triggers; rewind is on R and the right stick's click. Rewinding closes the speedrun, no-hit and similar achievements for that game.",
+    "en": {"act.title": "Port actions", "act.hint": "The port's own functions, which the PlayStation pad does not have. The game does not use L2 or R2, so by default zoom and fast forward are on their keys and on the triggers; rewind is optional and has no button until you bind one. Rewinding closes the speedrun, no-hit and similar achievements for that game.",
            "btn.zoom": "Zoom out (press: on / off)", "btn.turbo": "Fast forward (hold)", "btn.rewind": "Rewind (hold)"},
-    "fr": {"act.title": "Actions du portage", "act.hint": "Des fonctions propres au portage, que la manette PlayStation n'a pas. Le jeu n'utilise ni L2 ni R2 : par défaut, éloigner et avance rapide sont sur leurs touches et sur les gâchettes ; rembobiner est sur R et le clic du stick droit. Rembobiner ferme pour cette partie les succès de speedrun, sans dégâts et similaires.",
+    "fr": {"act.title": "Actions du portage", "act.hint": "Des fonctions propres au portage, que la manette PlayStation n'a pas. Le jeu n'utilise ni L2 ni R2 : par défaut, éloigner et avance rapide sont sur leurs touches et sur les gâchettes ; rembobiner est optionnel et n'a aucun bouton tant que vous ne lui en attribuez pas. Rembobiner ferme pour cette partie les succès de speedrun, sans dégâts et similaires.",
            "btn.zoom": "Éloigner la caméra (appui : oui / non)", "btn.turbo": "Avance rapide (maintenir)", "btn.rewind": "Rembobiner (maintenir)"},
-    "de": {"act.title": "Aktionen der Portierung", "act.hint": "Eigene Funktionen der Portierung, die das PlayStation-Pad nicht hat. Das Spiel nutzt weder L2 noch R2, daher liegen Kamera und Vorlauf standardmäßig auf deren Tasten und auf den Triggern; Zurückspulen liegt auf R und dem Klick des rechten Sticks. Zurückspulen schließt für dieses Spiel die Speedrun-, Ohne-Treffer- und ähnliche Erfolge.",
+    "de": {"act.title": "Aktionen der Portierung", "act.hint": "Eigene Funktionen der Portierung, die das PlayStation-Pad nicht hat. Das Spiel nutzt weder L2 noch R2, daher liegen Kamera und Vorlauf standardmäßig auf deren Tasten und auf den Triggern; Zurückspulen ist optional und hat keine Taste, bis du eine zuweist. Zurückspulen schließt für dieses Spiel die Speedrun-, Ohne-Treffer- und ähnliche Erfolge.",
            "btn.zoom": "Kamera weiter weg (drücken: an / aus)", "btn.turbo": "Schneller Vorlauf (halten)", "btn.rewind": "Zurückspulen (halten)"},
-    "it": {"act.title": "Azioni del port", "act.hint": "Funzioni proprie del port, che il controller PlayStation non ha. Il gioco non usa L2 né R2, quindi di base telecamera e avanzamento sono sui loro tasti e sui grilletti; riavvolgi è su R e sul clic della levetta destra. Riavvolgere chiude per quella partita gli obiettivi di speedrun, senza danni e simili.",
+    "it": {"act.title": "Azioni del port", "act.hint": "Funzioni proprie del port, che il controller PlayStation non ha. Il gioco non usa L2 né R2, quindi di base telecamera e avanzamento sono sui loro tasti e sui grilletti; riavvolgi è facoltativo e non ha un tasto finché non ne assegni uno. Riavvolgere chiude per quella partita gli obiettivi di speedrun, senza danni e simili.",
            "btn.zoom": "Allontana la telecamera (premi: sì / no)", "btn.turbo": "Avanzamento veloce (tieni premuto)", "btn.rewind": "Riavvolgi (tieni premuto)"},
-    "nl": {"act.title": "Acties van de port", "act.hint": "Eigen functies van de port, die de PlayStation-controller niet heeft. Het spel gebruikt L2 en R2 niet, dus standaard zitten camera en snel vooruit op hun toetsen en op de triggers; terugspoelen zit op R en de klik van de rechterstick. Terugspoelen sluit voor dat spel de speedrun-, zonder-schade- en vergelijkbare prestaties.",
+    "nl": {"act.title": "Acties van de port", "act.hint": "Eigen functies van de port, die de PlayStation-controller niet heeft. Het spel gebruikt L2 en R2 niet, dus standaard zitten camera en snel vooruit op hun toetsen en op de triggers; terugspoelen is optioneel en heeft geen knop tot je er een toewijst. Terugspoelen sluit voor dat spel de speedrun-, zonder-schade- en vergelijkbare prestaties.",
            "btn.zoom": "Camera verder weg (drukken: aan / uit)", "btn.turbo": "Snel vooruit (ingedrukt houden)", "btn.rewind": "Terugspoelen (ingedrukt houden)"},
-    "pt": {"act.title": "Ações do port", "act.hint": "Funções próprias do port, que o comando PlayStation não tem. O jogo não usa L2 nem R2, por isso, por omissão, afastar e avançar estão nas suas teclas e nos gatilhos; rebobinar está no R e no clique do manípulo direito. Rebobinar fecha nesse jogo as conquistas de speedrun, sem dano e semelhantes.",
+    "pt": {"act.title": "Ações do port", "act.hint": "Funções próprias do port, que o comando PlayStation não tem. O jogo não usa L2 nem R2, por isso, por omissão, afastar e avançar estão nas suas teclas e nos gatilhos; rebobinar é opcional e não tem botão até lhe atribuíres um. Rebobinar fecha nesse jogo as conquistas de speedrun, sem dano e semelhantes.",
            "btn.zoom": "Afastar a câmara (premir: sim / não)", "btn.turbo": "Avanço rápido (manter premido)", "btn.rewind": "Rebobinar (manter premido)"},
-    "sv": {"act.title": "Portens funktioner", "act.hint": "Portens egna funktioner, som PlayStation-handkontrollen saknar. Spelet använder varken L2 eller R2, så som standard ligger kamera och snabbspolning på deras tangenter och på avtryckarna; spola tillbaka ligger på R och högra spakens klick. Att spola tillbaka stänger speedrun-, utan-skada- och liknande prestationer för det spelet.",
+    "sv": {"act.title": "Portens funktioner", "act.hint": "Portens egna funktioner, som PlayStation-handkontrollen saknar. Spelet använder varken L2 eller R2, så som standard ligger kamera och snabbspolning på deras tangenter och på avtryckarna; spola tillbaka är valfritt och har ingen knapp förrän du tilldelar en. Att spola tillbaka stänger speedrun-, utan-skada- och liknande prestationer för det spelet.",
            "btn.zoom": "Kameran längre bort (tryck: på / av)", "btn.turbo": "Snabbspolning (håll in)", "btn.rewind": "Spola tillbaka (håll in)"},
-    "da": {"act.title": "Portens funktioner", "act.hint": "Portens egne funktioner, som PlayStation-controlleren ikke har. Spillet bruger hverken L2 eller R2, så som standard ligger kamera og fremspoling på deres taster og på aftrækkerne; spol tilbage ligger på R og højre pinds klik. At spole tilbage lukker speedrun-, uden-skade- og lignende præstationer for det spil.",
+    "da": {"act.title": "Portens funktioner", "act.hint": "Portens egne funktioner, som PlayStation-controlleren ikke har. Spillet bruger hverken L2 eller R2, så som standard ligger kamera og fremspoling på deres taster og på aftrækkerne; spol tilbage er valgfrit og har ingen knap, før du tildeler en. At spole tilbage lukker speedrun-, uden-skade- og lignende præstationer for det spil.",
            "btn.zoom": "Kameraet længere væk (tryk: til / fra)", "btn.turbo": "Hurtig fremspoling (hold)", "btn.rewind": "Spol tilbage (hold)"},
 })
 
@@ -1122,7 +1122,7 @@ PROMPT_STYLES = [("auto", "p.auto"), ("playstation", "p.ps"), ("xbox", "p.xbox")
 # --pad-map: the defaults of runtime/sdl.c cbind_defaults(), and the SDL GameController sources offered
 PAD_DEFAULTS = {"up": "dpup", "down": "dpdown", "left": "dpleft", "right": "dpright", "cross": "a", "circle": "b", "square": "x",
                 "triangle": "y", "l1": "leftshoulder", "r1": "rightshoulder", "l2": "", "r2": "",
-                "start": "start", "select": "back", "zoom": "lefttrigger", "turbo": "righttrigger", "rewind": "rightstick"}
+                "start": "start", "select": "back", "zoom": "lefttrigger", "turbo": "righttrigger", "rewind": ""}
 
 
 def saved_pad_map(pm):
@@ -1610,6 +1610,9 @@ def build_command(s, civ_play=None):
         cmd += ["--zoom-out", str(s["zoom_out"])]
     else:   # the option off: level 4 set up but not shown until the zoom action (L2 / LT / A) turns it on
         cmd += ["--zoom-out", "64", "--zoom-start", "off"]
+    # rewind is optional (the user, 2026-12-18): with no key or button bound to it the game keeps no history
+    if not M.saved_keys(s.get("keys") if s.get("keys_on") else None).get("rewind") and not saved_pad_map(s.get("pad_map")).get("rewind"):
+        cmd += ["--rewind-mb", "0"]
     if s.get("renderer") != "soft" and s.get("internal_res", 1) in (2, 3, 4, 6, 8):
         cmd += ["--internal-res", str(s["internal_res"])]
     if s.get("renderer") != "soft":        # the graphics options (OpenGL only; docs/PORT.md "Graphics options")
