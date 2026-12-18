@@ -30,7 +30,7 @@ typedef short s16;
 #define S 128   /* the pictures' side (ach_icons.c) */
 /* the file written once every scene is made; its name changes with the scenes (a new table: made again).  The Android
    launcher (LauncherActivity ACH_SCENES_DONE) looks for the same name */
-#define SCENES_DONE "done_6"
+#define SCENES_DONE "done_7"
 
 /* one scene: the room, what is done there (pad: --pad-script entries, frames counted from the moment gameplay
    runs), when the picture is taken, and the square cropped from the 320 x 256 (PAL) picture */
@@ -71,6 +71,11 @@ static const Scene SCENES_BUILT_IN[] = {
     { 51, 0x01, 1, 1, "80:up:3", 95, 42, 70, 116, "X=1008,H=30" },
     { 53, 0x01, 0, 0, 0, 120, 34, 140, 64, "X=3F2,H=30" },        /* Signs? What Signs?: the Dwarf Village's save
                                                                      signpost, Tomba stepped right of it */
+    /* Green Thumb: Old Tree Hill, Tomba landing on the pump rock under the Tree of Knowledge, the parrot and the
+       strawberry above (event 63 done: GCD.bcde3, parrotPumpRocksClutFlash).  Held up in the air at the rock's x until
+       the game puts him back by the tree (804, -193), then a jump onto the rock: the picture as he lands, the rock
+       not pressed down yet (2026-12-18; before the races, whose Right is still held when they end) */
+    { 19, 0x0A, 2, 0, "100:cross:25,115:right:8", 153, 38, 0, 200, "3F=FF,X=345,Y=FEF0,H=80" },
     /* Gold Medal Champ: the race, the cart leaving the cliff over the sea (GCD.bcfce: the first talk heard; last in the
        table: the race is fitted for that state) */
     { 15, 0x06, 0, 0, "30:cross:3x25/40,400:right:3000", 1720, 32, 54, 144, "22A=1,C=D32,V=-290" },

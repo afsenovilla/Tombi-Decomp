@@ -413,9 +413,10 @@ int port_ach_unlocked(int i) {
     return i >= 0 && i < N && got[i];
 }
 /* the secret ones (the achievements screen shows them locked in black, not grey: the user, 2026-12-17) */
-/* the port's own, made from nothing (the platinum and the ones after it; Steam has the 31 before): darker while locked,
-   their description hidden until Square (ach_menu.c; the user, 2026-12-18) */
-int port_ach_own(int i) { return i >= ALL_I && i < N; }
+/* the port's own, made from nothing (the ones after the platinum; Steam has the 31 before it): darker while locked,
+   their description hidden until Square (ach_menu.c; the user, 2026-12-18; the platinum is not one of them: it may be
+   seen as it is) */
+int port_ach_own(int i) { return i > ALL_I && i < N; }
 int port_ach_secret(int i) {
     const char *id = port_ach_id(i);
     return !strcmp(id, "tomba_club") || !strcmp(id, "speed_1h15") || !strcmp(id, "leftovers");

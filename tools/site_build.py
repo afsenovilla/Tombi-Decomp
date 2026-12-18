@@ -431,7 +431,8 @@ def page_achievements():
                 f'<span>{T("Hidden. Click to reveal it.", "Oculto. Pulsa para desvelarlo.")}</span></div></li>')
 
     def grid(lst, all_hidden=False):
-        return '<ul class="achs">' + "".join(card(a, all_hidden or a[1] in ACH_SECRET) for a in lst) + "</ul>"
+        # the platinum ("all") is never hidden: the user, 2026-12-18
+        return '<ul class="achs">' + "".join(card(a, (all_hidden or a[1] in ACH_SECRET) and a[1] != "all") for a in lst) + "</ul>"
 
     warn = T("These are surprises: knowing them before you find them could spoil the fun. Reveal them only if you want to.",
              "Son sorpresas: conocerlos antes de encontrarlos podría arruinarte la diversión. Desvélalos solo si quieres.")

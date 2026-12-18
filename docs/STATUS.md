@@ -7,13 +7,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Achievement scene pictures made wrongly with the DualShock option (2026-12-18, the user's report).**  With
   `--dualshock` the scene run's D-pad became the stick: Tomba ran out of the Dwarf Elder's Hut, so Beginner's Dwarf
   Language got the NOW LOADING screen and Civilized World had no picture.  The run now ignores `--dualshock`, writes a
-  picture only in the scene's room in play, and the marker is `done_6` (all made again).  Android remakes them when
+  picture only in the scene's room in play, and the marker is `done_7` (all made again).  Android remakes them when
   the Achievements switch is turned on (black screen with "Generating the achievements, please wait…"); the Steam
   patcher makes them in its pre-generation at every patch.  Achievement screen: event icons of missing pictures stay
   inside their tile; the port's own ones are darker while locked and their description is "???" until Square.
   Checked headless: PAL i386 and arm64 code on the PC (scenes and screen frames byte-identical), patcher tests.  Not
-  run: the Android Java (compiled by CI only), the patcher on Windows, the USA disc.  Still event icons: Seven
-  Missing Dwarves (6) and Green Thumb (19).
+  run: the Android Java (compiled by CI only), the patcher on Windows, the USA disc.  Green Thumb (19) has its scene
+  now (Old Tree Hill: Tomba landing on the pump rock under the Tree of Knowledge, the parrot and the strawberry);
+  still an event icon: Seven Missing Dwarves (6).  The platinum is not one of the "own" ones (the user: not secret).
 - **Website brought up to date (2026-12-18, the user: "ten la web actualizada").**  New page `achievements.html`: the
   54 achievements read from `runtime/ach_names.inc` / `ach_desc.inc` at build time, in three tabs the user named
   (Steam 31, Speedrun 11, New (secret) 12); the new ones and the secret ones stay hidden ("???", black picture) until
