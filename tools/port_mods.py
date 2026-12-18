@@ -36,11 +36,11 @@ EVENT_COUNT = 0x82     # event ids 0..0x81 (notes/names.md "Event links"); the f
 BUTTONS = ["up", "down", "left", "right", "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "select"]
 # the port's own actions (runtime/sdl.c A_*, shims/pad.c): toggle the zoom out, fast forward while held, go back in time
 # while held (runtime/rewind.c).  The game reads no L2 / R2, so their keys (and the controller's triggers) went to zoom /
-# turbo by default (2026-12-17); rewind is R and the right stick's click (2026-12-18)
+# turbo by default (2026-12-17); rewind is unbound until the player binds it (the user, 2026-12-18)
 ACTIONS = ["zoom", "turbo", "rewind"]
 DEFAULT_KEYS = {"up": "Up", "down": "Down", "left": "Left", "right": "Right", "cross": "X", "circle": "D", "square": "Z",
                 "triangle": "S", "l1": "Q", "r1": "W", "l2": "", "r2": "", "start": "Return", "select": "Backspace",
-                "zoom": "A", "turbo": "E", "rewind": "R"}
+                "zoom": "A", "turbo": "E", "rewind": ""}
 
 
 def saved_keys(keys):

@@ -6015,8 +6015,9 @@ for the pacing).
 
 A third port action (the user asked for it after seeing it in Limited Run's edition, where the d-pad stops answering
 after a rewind): while `rewind` is held the game goes back in time, one vblank per vblank, silent; let go and it plays
-on from there.  Defaults: keyboard R, the controller's right stick click (`rightstick`; Android `KEYCODE_BUTTON_THUMBR`;
-the game reads no right stick), no touch button.  Bound in both launchers' "Port actions" like zoom / turbo
+on from there.  Optional (the user, 2026-12-18: "no lo metas en la R"): unbound by default on the keyboard, the
+controller and Android, no touch button; while nothing is bound to it the launchers pass `--rewind-mb 0`, so no
+history is kept (the command line alone keeps the 64 MB default, for `--pad-script`).  Bound in both launchers' "Port actions" like zoom / turbo
 (`--keys rewind=K`, `--pad-map rewind=SRC`, Android `PadMap` target 21, bit `A_REWIND` 0x40000).  Headless:
 `--pad-script FRAME:rewind:LEN`.
 

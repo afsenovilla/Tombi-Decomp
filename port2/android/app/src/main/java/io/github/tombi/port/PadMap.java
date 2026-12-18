@@ -40,8 +40,7 @@ final class PadMap {
             // the triggers: the port's actions (the game reads no L2 / R2; the player can give them back)
             case "zoom": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_L2, "a" + MotionEvent.AXIS_LTRIGGER + "+", "a" + MotionEvent.AXIS_BRAKE + "+"};
             case "turbo": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_R2, "a" + MotionEvent.AXIS_RTRIGGER + "+", "a" + MotionEvent.AXIS_GAS + "+"};
-            // the right stick's click (the game reads no right stick), as on the PC (runtime/sdl.c)
-            case "rewind": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_THUMBR};
+            // rewind: unbound until the player binds it (the user, 2026-12-18), as on the PC (runtime/sdl.c)
             case "l1": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_L1};
             case "r1": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_R1};
             case "triangle": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_Y};

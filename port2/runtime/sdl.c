@@ -358,8 +358,8 @@ enum { P_SELECT = 1, P_START = 8, P_UP = 0x10, P_RIGHT = 0x20, P_DOWN = 0x40, P_
 /* the port's own actions (docs/PORT.md "Port actions"; shims/pad.c port_actions_step), bound like the PS1 buttons
    (--keys zoom=A, --pad-map turbo=righttrigger): toggle the zoom out, fast forward while held, go back in time while
    held (runtime/rewind.c).  The game reads no L2 / R2 (2026-12-17, the PAL code), so the triggers and the keys of L2 /
-   R2 went to zoom / turbo by default; rewind is R on the keyboard and the right stick's click (the game reads no right
-   stick) */
+   R2 went to zoom / turbo by default; rewind is unbound until the player binds it
+   (the user, 2026-12-18) */
 enum { A_ZOOM = 0x10000, A_TURBO = 0x20000, A_REWIND = 0x40000 };
 #define N_TARGETS 17
 static const char *button_names[N_TARGETS] = { "select", "start", "up", "right", "down", "left", "l2", "r2", "l1", "r1",
@@ -375,7 +375,7 @@ static SDL_Scancode keymap[N_TARGETS][2] = {
     { SDL_SCANCODE_S, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_D, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_X, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_Z, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_A, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_E, SDL_SCANCODE_UNKNOWN },               /* zoom, turbo */
-    { SDL_SCANCODE_R, SDL_SCANCODE_UNKNOWN },                                                          /* rewind */
+    { SDL_SCANCODE_UNKNOWN, SDL_SCANCODE_UNKNOWN },                                                    /* rewind: unbound */
 };
 static unsigned key_mask(SDL_Scancode k) {
     unsigned m = 0;
@@ -464,7 +464,7 @@ static void cbind_defaults(void) {
     /* the triggers: the port's actions (the game reads no L2 / R2; --pad-map l2=lefttrigger gives them back) */
     cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_TRIGGERLEFT, 1, A_ZOOM);
     cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_TRIGGERRIGHT, 1, A_TURBO);
-    cbind_add(CB_BUTTON, SDL_CONTROLLER_BUTTON_RIGHTSTICK, 0, A_REWIND);
+    /* (rewind is unbound by default: the player gives it a key or button, the user 2026-12-18) */
 #ifdef __3DS__
     /* the Circle Pad moves as the d-pad does (the console's main stick; the game is digital) */
     cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTX, 2, P_LEFT);

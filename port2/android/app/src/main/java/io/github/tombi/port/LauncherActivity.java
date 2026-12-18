@@ -383,6 +383,8 @@ public class LauncherActivity extends Activity {
         if (pick("zoom", ZOOM.length) > 0) { a.add("--zoom-out"); a.add(String.valueOf(ZOOM[pick("zoom", ZOOM.length)])); }
         // the option off: level 4 set up but not shown until the zoom action (L2 by default, PadMap "zoom") turns it on
         else { a.add("--zoom-out"); a.add("64"); a.add("--zoom-start"); a.add("off"); }
+        // rewind is optional: with no button bound to it the game keeps no history (runtime/rewind.c)
+        if (new PadMap(prefs.getString("padmap", "")).src[PadMap.index("rewind")].length == 0) { a.add("--rewind-mb"); a.add("0"); }
         if (!flag("gl", false)) return;
         if (pick("ires", IRES.length) > 0) { a.add("--internal-res"); a.add(String.valueOf(IRES[pick("ires", IRES.length)])); }
         if (pick("crt", CRT.length) > 0) { a.add("--crt"); a.add(CRT[pick("crt", CRT.length)]); }
