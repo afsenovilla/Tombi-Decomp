@@ -25,6 +25,12 @@ public class TouchEditActivity extends Activity {
         view = new EditView(this, prefs);
         setContentView(view);
     }
+    /* the whole screen while the controls are moved, as in the game (Immersive.hideBars) */
+    @Override
+    public void onWindowFocusChanged(boolean f) {
+        super.onWindowFocusChanged(f);
+        if (f) Immersive.hideBars(getWindow());
+    }
     @Override
     protected void onPause() { save(); super.onPause(); }
     void save() {

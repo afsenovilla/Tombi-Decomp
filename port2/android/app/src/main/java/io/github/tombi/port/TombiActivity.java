@@ -219,6 +219,7 @@ public class TombiActivity extends SDLActivity {
         logControllers(app);
         super.onCreate(b);
         CrashLog.append(app, "SDLActivity.onCreate done");
+        immersive();
         achScenesNotice();
         setupTouch(app);
         if (panelWanted()) {
@@ -362,6 +363,35 @@ public class TombiActivity extends SDLActivity {
         try { nativeCleanExit(); } catch (Throwable ignored) { }
     }
     private static native void nativeCleanExit();
+    /* the whole screen for the game, without Android's navigation bar (the user, 2026-12-18: "a veces sale la barra
+       inferior de android y me corta la UI"). SDLActivity.onCreate asks for the bars VISIBLE plus
+       FLAG_FORCE_NOT_FULLSCREEN (its windowed style: the port's window is not SDL_WINDOW_FULLSCREEN on Android), so
+       the bar came back after every focus change and the picture lost its bottom rows to it. Hidden here as the
+       launcher does (immersive sticky: a swipe from the edge shows it for a moment), again on each focus gain / resume,
+       and whenever the system shows it (onSystemUiVisibilityChange). mFullscreenModeActive: SDL's own re-hide. */
+    private void immersive() {
+        mFullscreenModeActive = true;
+        Immersive.hideBars(getWindow());
+    }
+    private final Runnable rehide = new Runnable() { public void run() { immersive(); } };
+    @Override
+    public void onWindowFocusChanged(boolean f) {
+        super.onWindowFocusChanged(f);
+        if (f) immersive();
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        immersive();
+    }
+    @Override
+    public void onSystemUiVisibilityChange(int v) {
+        if ((v & (View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION))
+                != (View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)) {
+            ui.removeCallbacks(rehide);
+            ui.postDelayed(rehide, 1500);   // after a moment, as SDL does (no hide loop while the player swipes)
+        }
+    }
     @Override
     protected void onStart() {
         super.onStart();
@@ -542,6 +572,7 @@ public class TombiActivity extends SDLActivity {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL   // touchable, never takes the controller
                     | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             setContentView(new PanelView(getContext()));
+            Immersive.hideBars(getWindow());   // a second screen that shows a navigation bar: the panel takes all of it
         }
     }
 
