@@ -92,7 +92,7 @@
 // Achievements: the three groups as tabs; the hidden ones (the port's new achievements and the secret ones) are
 // revealed only after a warning, one by one or all at once.
 (function () {
-  var box = document.querySelector(".achtabs");
+  var box = document.querySelector(".achtabs:not(.shottabs .achtabs)");
   if (!box) return;
   var dlg = document.querySelector(".spoildlg"), pending = null;
   box.querySelectorAll("button").forEach(function (b) {
@@ -134,6 +134,20 @@
     });
     if (h) h.addEventListener("click", function () {
       pane.querySelectorAll(".ach.shown").forEach(function (li) { show(li, false); }); sync(pane);
+    });
+  });
+})();
+
+/* a picture with buttons that swap it (the Steam patcher's tabs) */
+(function () {
+  document.querySelectorAll(".shottabs").forEach(function (fig) {
+    var img = fig.querySelector("img"), bs = fig.querySelectorAll("button[data-src]");
+    bs.forEach(function (b) {
+      new Image().src = b.getAttribute("data-src");
+      b.addEventListener("click", function () {
+        bs.forEach(function (x) { x.classList.toggle("on", x === b); });
+        img.src = b.getAttribute("data-src");
+      });
     });
   });
 })();
