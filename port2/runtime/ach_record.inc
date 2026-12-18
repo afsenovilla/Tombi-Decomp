@@ -12,15 +12,16 @@
  * no such read) starts a clean record.  A save made without it (older port, console, another emulator) has an
  * unknown past: hit, fish used and bead order broken are taken as true, so those three cannot be earned in it.
  *
- * Record (12 bytes): "TPA" 1, flags (1 hit, 2 Sacred Fish used, 4 bead order broken, 8 saved), next bead 0..10, game overs
+ * Record (12 bytes): "TPA" 1, flags (1 hit, 2 Sacred Fish used, 4 bead order broken, 8 saved, 16 other equipment), next bead 0..10, game overs
  * (255 = unknown or more), the bells rung (bit 0 the 100 Year Old Bell, 1 the 1000, 2 the 10000, 3 the Million: was
- * 0 before), earned (u32 little endian: bit = list[].a of K_REC). */
+ * 0 before; bits 4-6 the Factory / Stonetown / Iron Town visited, Tomba Club), earned (u32 little endian: bit = list[].a of K_REC). */
 #define REC_OFF 0xB88
 #define REC_LEN 12
 #define RF_HIT 1
 #define RF_FISH 2
 #define RF_BEADS 4
 #define RF_SAVED 8   /* the game wrote this save (Signs? What Signs?: none may be made) */
+#define RF_EQUIP 16  /* a weapon or pants other than the Blackjack / Normal Pants equipped (Just As I Started) */
 #define GV8(o) G8(PV_GVARS_LANDED - 0xA + (o))          /* GVARS + o (include/gvars.h) */
 #define FISH() G8(PV_GCD_EXPLEV - 0x98 + 0x2FB)         /* GCD.bcffb: the Sacred Fish in use (D0SPSUB item 0x84) */
 #define RATE (PORT_VERSION_PAL50 ? 50u : 60u)           /* GAME clock ticks a second (one a frame) */
@@ -39,7 +40,7 @@ static void rec_earn(int bit) {
 static void rec_clean(int unknown) {
     memset(rec, 0, sizeof rec);
     rec[0] = 'T', rec[1] = 'P', rec[2] = 'A', rec[3] = 1;
-    if (unknown) rec[4] = RF_HIT | RF_FISH | RF_BEADS | RF_SAVED, rec[6] = 255;
+    if (unknown) rec[4] = RF_HIT | RF_FISH | RF_BEADS | RF_SAVED | RF_EQUIP, rec[6] = 255;
 }
 static int rec_valid(const unsigned char *r) { return r[0] == 'T' && r[1] == 'P' && r[2] == 'A' && r[3] == 1; }
 
@@ -60,6 +61,13 @@ void port_ach_card_write(unsigned char *s) {
 }
 
 /* D0SPSUB3 func_800E8950 (port/fixes.txt): an item used from the menu (or the panel's item tab) */
+/* the menu's item handler (both overlays, port/fixes.txt), every item chosen: the boomerangs, the Grapple, the
+   GrappleJack and the Dashing / Flash / Jumping Pants are equipped there (the Blackjack 0x1B and the Normal Pants 0x20
+   are what a game starts with) */
+void port_ach_item_chosen(int item) {
+    if (!rec_ready) return;
+    if ((item >= 0x15 && item <= 0x18) || item == 0x1C || item == 0x1D || item == 0x21 || item == 0x22 || item == 0x14) rec[4] |= RF_EQUIP;   /* 0x14: the umbrella (not needed to finish) */
+}
 void port_ach_item_used(int item) {
     int b = item == 5 ? 1 : item == 0x7C ? 2 : item == 0x97 ? 4 : item == 0x98 ? 8 : 0;
     if (!b || !rec_ready) return;
@@ -87,6 +95,12 @@ static void rec_look(unsigned t, int fresh) {
         if (FISH()) rec[4] |= RF_FISH;
         /* game over (transitionToGameOver: the main task's mode 3) */
         if (task[0] == 1 && task[1] == 3 && !m.over && rec[6] < 255) rec[6]++;
+        /* Tomba Club: the three quarters that took the place of the cut Village of Civilization towns visited (the
+           Factory AREA11, Stonetown AREA16, Iron Town AREA17), then back at the Y Crossing (18:1), fade-in over */
+        if (task[0] == 1 && !G8(PV_GAME_FADE)) {
+            rec[7] |= area == 0x0B ? 0x10 : area == 0x10 ? 0x20 : area == 0x11 ? 0x40 : 0;
+            if (area == 0x12 && sec == 1 && G8(PV_GVARS_LANDED) && (rec[7] & 0x70) == 0x70) rec_earn(20);
+        }
         /* the Real Evil Pig captured: the speedruns and Can't Touch This */
         if (DONE(160) && !m.done160) {
             if (t < 3 * 3600 * RATE) rec_earn(0);
@@ -94,6 +108,7 @@ static void rec_look(unsigned t, int fresh) {
             if (t < 75 * 60 * RATE) rec_earn(2);
             if (!(rec[4] & RF_HIT)) rec_earn(12);
             if (!(rec[4] & RF_SAVED)) rec_earn(18);
+            if (!(rec[4] & RF_EQUIP)) rec_earn(19);
         }
         /* the Math Beads (items 67..76 = beads 1..10), each one new must be the next */
         for (int k = 0; k < 10; k++)

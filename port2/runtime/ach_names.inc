@@ -41,7 +41,7 @@ static const char *const ACH_NAMES[][6] = {   /* en fr de it es pt */
     /* pig_forest */ { "Capture the Forest Pig", "Capture le Forest Pig", "Waldschwein Gefangen", "Cattura il Maiale della Foresta", "Captura al Cerdiablo del Bosque", "Captura o Porco da Floresta" },
     /* pig_jungle */ { "Capture the Jungle Pig", "Capture le Jungle Pig", "Dschungelschwein Gefangen", "Cattura il Maiale della Giungla", "Captura al Cerdiablo de la Jungla", "Captura o Porco da Selva" },
     /* pig_real */ { "Capture the Real Evil Pig", "Capture le Real Evil Pig", "Das richtig fiese Schwein Gefangen", "Cattura il Vero Maiale Cattivo", "Captura al Cerdiablo Real", "Captura o Verdadeiro Porco Malvado" },
-    /* all */ { "Me! Tomba!", "Me! Tomba!", "Me! Tomba!", "Me! Tomba!", "Me! Tomba!", "Me! Tomba!" },
+    /* all */ { "Ore! Tomba!", "Ore! Tomba!", "Ore! Tomba!", "Ore! Tomba!", "Ore! Tomba!", "Ore! Tomba!" },
     /* tomba_club (the port's own) */ { "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club" },
     /* speed_3h */ { ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS },
     /* speed_2h */ { "Pink Blur", "Pink Blur", "Pink Blur", "Pink Blur", "Pink Blur", "Pink Blur" },
@@ -62,4 +62,5 @@ static const char *const ACH_NAMES[][6] = {   /* en fr de it es pt */
     /* leftovers (secret) */ { "Leftovers", "Leftovers", "Leftovers", "Leftovers", "Leftovers", "Leftovers" },
     /* bells */ { "For Whom the Bell Tolls", "For Whom the Bell Tolls", "For Whom the Bell Tolls", "For Whom the Bell Tolls", "For Whom the Bell Tolls", "For Whom the Bell Tolls" },
     /* no_save */ { "Signs? What Signs?", "Signs? What Signs?", "Signs? What Signs?", "Signs? What Signs?", "Signs? What Signs?", "Signs? What Signs?" },
+    /* as_started */ { "Just As I Started", "Just As I Started", "Just As I Started", "Just As I Started", "Just As I Started", "Just As I Started" },
 };

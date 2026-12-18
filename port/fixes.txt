@@ -1747,3 +1747,6 @@ src/updateStaticDecorModel.c | f2(); | f2(); { extern void port_rock_tick(char *
 # For Whom the Bell Tolls (runtime/ach_record.inc): the item the menu uses, told to the achievements (the four bells)
 src/d0spsub3/func_800E8950.c | GVARS_USE_ITEM_ID = item; | GVARS_USE_ITEM_ID = item; { extern void port_ach_item_used(int); port_ach_item_used(item); }
 src/d0spsub/func_800E89F8.c | GVARS_USE_ITEM_ID = item; | GVARS_USE_ITEM_ID = item; { extern void port_ach_item_used(int); port_ach_item_used(item); }
+# Just As I Started (runtime/ach_record.inc): every item the menu's handler is given, before it acts (equipment changes)
+src/d0spsub/func_800E89F8.c | int func_800E89F8(int item) | static int port_item_handler_(int item); int func_800E89F8(int item) { extern void port_ach_item_chosen(int); port_ach_item_chosen(item); return port_item_handler_(item); } static int port_item_handler_(int item)
+src/d0spsub3/func_800E8950.c | int func_800E8950(int item) | static int port_item_handler_(int item); int func_800E8950(int item) { extern void port_ach_item_chosen(int); port_ach_item_chosen(item); return port_item_handler_(item); } static int port_item_handler_(int item)

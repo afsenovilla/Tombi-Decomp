@@ -18,7 +18,7 @@ table not read yet; **C** = a guess to confirm.
 
 | # | Trophy | Condition | Source | Conf. |
 |---|---|---|---|---|
-| 1 | Me! Tomba! (platinum) | all the others | derived | A |
+| 1 | Ore! Tomba! (platinum; "Me! Tomba!" until 2026-12-18, renamed by the user) | all the others | derived | A |
 | 2 | Blow Away The Thick Fog | event 2 "Clear the Fog" completed | `a00IntroEventScroll.c` | A |
 | 3 | The 100 Year Old Wise Man | event 1 "The 100 Year Old Wise Man" completed (and item 6, the 100 Year Old Key; event 10 "Tale of the Evil Pigs" is the other candidate) | object AREA00:3 (table) | B |
 | 4 | Beginner's Dwarf Language | event 13 completed | AREA15 script SCR0100.WSS | B |
@@ -193,7 +193,7 @@ the menu). Not run: a device.
 ## The icons (2026-12-17)
 
 The user's request: every achievement has its own picture, recreating Steam's icon (Limited Run's, 256 x 256) as
-closely as possible instead of the event icons; the platinum "Me! Tomba!" (ours, not on Steam) gets its own.
+closely as possible instead of the event icons; the platinum "Ore! Tomba!" (ours, not on Steam) gets its own.
 `runtime/ach_icons.c` builds a 128 x 128 picture per achievement at run time, from the disc (nothing of Steam's or of
 the game's is shipped): `port_ach_art(i)`, used by the achievements screen (28 px in the list, 52 px in the window,
 in grey while locked, `port_ach_art_draw`) and by the pop-up (in colour).
@@ -214,8 +214,11 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   of `O0PTSUB0.BIN`; USA `A00012/A00013` + `OPTSUB00.BIN`: TOMBI! or TOMBA!, the TM removed, reduced and tilted
   10 degrees) and hearts is drawn by code (the user, 2026-12-17: the logo, not a font); the platinum has it in silver
   with a gold ring and Tomba flexing (WPP frame 188).
-- Tomba Club (#33, port only, list index 32 after the platinum; unlocked on reaching the Y Crossing, area 0x12 section 1,
-  `K_ROOM`, once GAME.fade is 0 and Tomba has landed so it does not pop over NOW LOADING; description "Where's Village of
+- Tomba Club (#33, port only, list index 32 after the platinum; secret; record bit 20, the user's rule of 2026-12-18:
+  the three quarters that took the place of the cut Village of Civilization towns (docs/CIVILIZATION.md) visited in
+  that save, the Factory AREA11, Stonetown AREA16 and Iron Town AREA17 (record byte 7 bits 4-6, set in play once
+  GAME.fade is 0), then back at the Y Crossing, area 0x12 section 1, once GAME.fade is 0 and Tomba has landed so it
+  does not pop over NOW LOADING (until then it was the Y Crossing alone, `K_ROOM`); description "Where's Village of
   Civilisation?", the user's words; its pop-up is the port's under Steam too): black and gold, rays, gold frame, and Tomba
   dabbing: the fan picture the user sent (2026-12-17, "replicate this"), read back at its own pixel size into the
   `DAB` table of `runtime/ach_icons.c` as indices into Tomba's palette (colours from the disc's AREA00/CLUT01, pants
@@ -257,7 +260,8 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   program again with `--ach-scenes-make` in the background, low priority (a few seconds); on Android the launcher runs
   it once headless before the game (`LauncherActivity.makeAchScenes`, toast `ach_scenes_make`).
   Made (2026-12-17): fog (2: Tomba on the roof by the fog, the villager moved away), wise man (3), dwarf language (4),
-  frog (5), civilized world (9), ready set go (10: "Get set...go!" at the start; Steam's "Ready?" with the arrow is the
+  frog (5), civilized world (9), ready set go (10: the start, cropped under the racer's "Get set...go!" bubble so no
+  language's words stay in it; Steam's "Ready?" with the arrow is the
   rematch, not reproduced), phoenix (11: the nest, wings spread, the purified sky), gold medal (15: the cart leaving the
   cliff over the sea), golden items (16). Still the event icon: seven dwarves (6) and green thumb (19).
 
@@ -284,6 +288,7 @@ so what has happened is kept in the save itself (`runtime/ach_record.inc`). Name
 | 50 | Leftovers (secret) | the "2" graffiti plaque of the Dwarf Forest read (below) |
 | 51 | For Whom the Bell Tolls | the four old men's bells (items 5, 0x7C, 0x97, 0x98) each rung from the menu in that save (below) |
 | 52 | Signs? What Signs? | event 160 turns 0xFF and the game never wrote that save (below) |
+| 53 | Just As I Started | event 160 turns 0xFF and no weapon, pants or umbrella was ever chosen in the menu in that save (below) |
 
 **Leftovers** (the user's idea and name, 2026-12-17; secret; record bit 16). The graffiti plaque with the Maya "2"
 (AREA01 sections 1 and 3, layer 4 type 0x13 at (4110, -399, 48), just left of the way into the Dwarf Village) could be
@@ -318,6 +323,15 @@ writes the save (`port_ach_card_write`, before the copy), for a game taken from 
 past; event 160 turning 0xFF without it earns it. Its icon is a scene of the Dwarf Village's save signpost
 (`ach_scenes.c` 53). Not checked: a game played to the end.
 
+**Just As I Started** (the user's idea "como empecé", name picked 2026-12-18; record bit 19; description "Beat the game
+without changing your equipment."). Record flag 16 is set when the menu's item handler (both `func_800E89F8` and
+`func_800E8950`, hook `port_ach_item_chosen` before the handler acts) is given a weapon (0x15-0x17 boomerangs, 0x21
+Grapple, 0x22 GrappleJack), pants (0x18 Dashing, 0x1C Flash, 0x1D Jumping) or the umbrella (0x14; the user: not needed
+to finish); the Blackjack (0x1B) and the Normal Pants (0x20) are what a game starts with and do not count; the Sacred
+Fish lends pants for a while and is not equipment. A save of unknown past has the flag set. Icon: the Normal Pants and
+the Blackjack item icons without their box (`SRC_STARTED`). Not checked: a game played to the end, an item equipped in
+a played game (the hook is in the generated sources of all four builds).
+
 The Sacred Fish (D0SPSUB `func_800E89F8` case 0x84) sets the three exp to 10 and the animal dash bit while it is
 used and puts the real values back after: the Steam ones (exp_red/green/blue, animal_dash) now ignore those values.
 
@@ -327,7 +341,7 @@ earned bits). The game writes 0xC00 bytes per save but copies only 0x988 (GAME) 
 again) and every one read to `port_ach_card_read` (remembered with its GAME clock, save + 0x208). When the clock jumps
 (a save loaded) the record read with that clock is taken; a new game (no such read, clock under a minute) starts a
 clean one; a save without a record has an unknown past (hit, fish and bead order taken as broken). The game-over count
-(main task mode 3, `transitionToGameOver`) is kept for "Ore! Tomba!" (not built: waiting on the user).
+(main task mode 3, `transitionToGameOver`) is kept (unused: the user renamed the platinum "Ore! Tomba!" instead, 2026-12-18).
 Checked (2026-12-17, PAL headless): pokes for the beads in order / out of order, the exp with and without the fish,
 event 160 with a clean save, a hit, 2.5 h on the clock; a card with a record loaded from the title's load screen
 ("the save's"); the write and read back in a small harness (checksum right). The Bacon timer's start seen in 0E:3.

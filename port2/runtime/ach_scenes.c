@@ -30,7 +30,7 @@ typedef short s16;
 #define S 128   /* the pictures' side (ach_icons.c) */
 /* the file written once every scene is made; its name changes with the scenes (a new table: made again).  The Android
    launcher (LauncherActivity ACH_SCENES_DONE) looks for the same name */
-#define SCENES_DONE "done_4"
+#define SCENES_DONE "done_5"
 
 /* one scene: the room, what is done there (pad: --pad-script entries, frames counted from the moment gameplay
    runs), when the picture is taken, and the square cropped from the 320 x 256 (PAL) picture */
@@ -58,8 +58,10 @@ static const Scene SCENES_BUILT_IN[] = {
                                                                      (Tomba out of the picture, as on Steam) */
     { 9, 0x11, 5, 0, 0, 300, 87, 115, 125, "49=0,66=1" },          /* Civilized World: the Iron Castle's engine room
                                                                      (on Steam the boy in orange stands there too) */
-    { 10, 0x01, 3, 0, 0, 154, 40, 38, 168, "B5=1,BA=0,X=1000" },    /* Ready, Set, Go!: the race's start at the Watch
-                                                                     Tower (event 181 under way) */
+    { 10, 0x01, 3, 0, 0, 154, 48, 88, 152, "B5=1,BA=0,X=1000" },    /* Ready, Set, Go!: the race's start at the Watch
+                                                                     Tower (event 181 under way); cropped under the
+                                                                     racer's "Get set... go!" bubble (its words would
+                                                                     stay in the language the scenes were made in) */
     { 2, 0x00, 0, 0, 0, 430, 113, 100, 156, "X=600,Y=FE00,H=200,2F1=1,O24.5" },   /* Blow Away The Thick Fog: on the
                                                                      roof by the fog (the villager on the straw
                                                                      block moved away, the talk not started) */

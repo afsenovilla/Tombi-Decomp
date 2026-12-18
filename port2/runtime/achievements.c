@@ -81,8 +81,9 @@ static const Ach list[] = {
     {"pig_real", K_EVENT, 160},
     {"all", K_ALL},                 /* every one above (Steam's 31) */
     /* the port's own, after the platinum (Steam has none of them: their pop-up is the port's under Steam too) */
-    {"tomba_club", K_ROOM, 0x12, 1}, /* Tomba Club (secret in spirit): reaching the Y Crossing, where the road to the
-                                        cut Village of Civilization begins (the user, 2026-12-17) */
+    {"tomba_club", K_REC, 20},       /* Tomba Club (secret): the three quarters that replaced the cut Village of
+                                        Civilization towns visited, then back at the Y Crossing (the user, 2026-12-18;
+                                        rec_look) */
     /* the user's ideas (2026-12-17): moments, not states of the game, so each is kept in the save (rec below) */
     {"speed_3h", K_REC, 0},          /* the Real Evil Pig captured with under 3 h on the save's clock */
     {"speed_2h", K_REC, 1},
@@ -103,6 +104,7 @@ static const Ach list[] = {
     {"leftovers", K_REC, 16},        /* Leftovers (secret): the "2" plaque of the Dwarf Forest read (runtime/leftovers.c) */
     {"bells", K_REC, 17},            /* For Whom the Bell Tolls: the four old men's bells all rung (port_ach_item_used) */
     {"no_save", K_REC, 18},          /* Signs? What Signs?: the game beaten and no save of it ever written */
+    {"as_started", K_REC, 19},       /* Just As I Started: the game beaten with only the Blackjack and the Normal Pants */
 };
 #define N ((int)(sizeof list / sizeof list[0]))
 #define ALL_I 31   /* list[ALL_I] is the platinum: the ones before it are Steam's */

@@ -10,7 +10,7 @@
  *     as in Steam's icon (the scale and place were measured on Steam's icons: ICON[] below), over a pink background
  *     drawn here: the base pink, rows of "TOMBA!" in Luckiest Guy (light pink, a dark pink edge, a pale halo,
  *     tilted) and small hearts;
- *   - the platinum "Me! Tomba!" (the port's own, Steam has none): Tomba cheering on a silver version of the pattern
+ *   - the platinum "Ore! Tomba!" (the port's own, Steam has none): Tomba cheering on a silver version of the pattern
  *     in a gold ring;
  *   - the eleven of Steam that are scenes of the game: not made yet (the event icon on the pattern meanwhile).
  * The sprites' place on the disc comes from tools/ach_icon_table.py (ach_icon_parts.inc: names and offsets only).
@@ -46,9 +46,10 @@ typedef char aip_frames_match[(int)(sizeof AIP_FRAMES / sizeof AIP_FRAMES[0]) ==
 
 /* where the sprite comes from */
 enum { SRC_NONE, SRC_SPR, SRC_WPP, SRC_EVENT, SRC_ITEM, SRC_EXP, SRC_FRUIT, SRC_PLAT, SRC_CLUB, SRC_SPEED,
-       SRC_BACON, SRC_TOUCH, SRC_PIGFLY, SRC_BEADS, SRC_OVERFLOW, SRC_BELLS, SRC_ITEMCELL };
-#define NART 52   /* Steam's 31, the platinum, Tomba Club, the three speedruns, the user's six ideas (Ten-Second Bacon: one
-                     per Evil Pig), Leftovers, For Whom the Bell Tolls, Signs? What Signs? */
+       SRC_BACON, SRC_TOUCH, SRC_PIGFLY, SRC_BEADS, SRC_OVERFLOW, SRC_BELLS, SRC_ITEMCELL, SRC_STARTED };
+#define NART 53   /* Steam's 31, the platinum, Tomba Club, the three speedruns, the user's six ideas (Ten-Second Bacon: one
+                     per Evil Pig), Leftovers, For Whom the Bell Tolls, Signs? What Signs?,
+                     Just As I Started */
 typedef struct {
     unsigned char src;
     short n;          /* SPR: AIP_FRAMES index; WPP: Tomba's frame; EVENT / ITEM: its number; EXP: the colour */
@@ -85,7 +86,7 @@ static const Icon ICON[NART] = {
     {SRC_SPR, F_PIG_FOREST, 334, 44, 22, 10, 0},
     {SRC_SPR, F_PIG_JUNGLE, 333, 51, 48, 10, 0},
     {SRC_SPR, F_PIG_REAL, 322, 31, 0, 10, 0},
-    {SRC_PLAT, 0, 0, 0, 0, 1},                                     /* Me! Tomba! */
+    {SRC_PLAT, 0, 0, 0, 0, 1},                                     /* Ore! Tomba! */
     {SRC_CLUB},                                                    /* Tomba Club (secret, the port's own) */
     {SRC_SPEED, 0}, {SRC_SPEED, 1}, {SRC_SPEED, 2},                /* speedruns: under 3 h, 2 h, 1 h 15 (secret) */
     {SRC_NONE},                                                    /* Running on Fumes: a scene (the race's finish,
@@ -99,6 +100,7 @@ static const Icon ICON[NART] = {
     {SRC_NONE},                                                    /* Leftovers (secret): a scene, the "2" plaque up close */
     {SRC_BELLS},                                                   /* For Whom the Bell Tolls */
     {SRC_NONE},                                                    /* Signs? What Signs?: a scene, a save signpost */
+    {SRC_STARTED},                                                 /* Just As I Started */
 };
 
 /* ---- disc files (the USA disc names three of them otherwise) */
@@ -324,18 +326,21 @@ static int pa_frame(const Icon *ic) {
         /* an item icon that fills its box (the bells): the box's frame is the cell's two left columns, the last two
            and the top and bottom rows (rows 1 and 14 are frame and fill only); its dark fill is one colour, read at
            (4, 1): rows 2..13, columns 3..13 without that colour.  The bells' own dark outlines are other colours */
+        /* (ic->x 2: from column 2, for icons that reach it (the Blackjack's handle, the pants' outline): the box's
+           corner pixels at (2, 2) and (2, 13) left out) */
         static unsigned t[16 * 16];
+        int x0 = ic->x ? ic->x : 3, w = 14 - x0;
         pa_item_icon(0, 0, ic->n, 0);
         unsigned fill = sp[1 * SPMAX + 4];
         for (int y = 0; y < 12; y++)
-            for (int x = 0; x < 11; x++) {
-                unsigned c = sp[(y + 2) * SPMAX + x + 3];
-                t[y * 16 + x] = c == fill ? 0 : c;
+            for (int x = 0; x < w; x++) {
+                unsigned c = sp[(y + 2) * SPMAX + x + x0];
+                t[y * 16 + x] = c == fill || (x + x0 == 2 && (y == 0 || y == 11)) ? 0 : c;
             }
         memset(sp, 0, sizeof sp);
         for (int y = 0; y < 12; y++)
-            for (int x = 0; x < 11; x++) sp[y * SPMAX + x] = t[y * 16 + x];
-        spw = 11, sph = 12;
+            for (int x = 0; x < w; x++) sp[y * SPMAX + x] = t[y * 16 + x];
+        spw = w, sph = 12;
     } else if (ic->src == SRC_EXP) {
         /* the gauge's ball (the left end of the exp bar of that colour) under the status screen's "10" */
         pa_spr(0, 10, 256, 256, 8, 48, 20, 8, 336, 484 + 4 * ic->n, 0);
@@ -887,6 +892,16 @@ static void bells_art(int i) {
     }
 }
 
+/* Just As I Started: what a game starts with, the Normal Pants (0x20) and the Blackjack (0x1B), their item icons */
+static void started_art(int i) {
+    static const short B[2] = { 0x20, 0x1B };
+    background(i, PINK);
+    for (int k = 0; k < 2; k++) {
+        Icon b = { SRC_ITEMCELL, B[k], 0, 2, 0, 0, 0 };
+        if (load_sprite(&b)) fit_sprite(20 + k * 120, 80, 96, 96, 8, 0, 0);
+    }
+}
+
 const unsigned char *port_ach_art(int i) {
     if (i < 0 || i >= NART) return 0;
     if (steam_art[i]) return steam_art[i];
@@ -930,6 +945,8 @@ const unsigned char *port_ach_art(int i) {
         beads_art(i);
     else if (ic->src == SRC_OVERFLOW)
         overflow_art(i);
+    else if (ic->src == SRC_STARTED)
+        started_art(i);
     else if (ic->src == SRC_BELLS)
         bells_art(i);
     else if (ic->src == SRC_PLAT) {

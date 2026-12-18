@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Just As I Started and Tomba Club's requirement (2026-12-18, the user's ideas).**  Just As I Started: the game
+  beaten without changing weapon, pants or umbrella (hook on both item handlers).  Tomba Club now asks for the three
+  quarters that replaced the cut Civilization towns (Factory, Stonetown, Iron Town) and then the Y Crossing.  The
+  Ready, Set, Go! scene is cropped under the race's speech bubble.  Checked by pokes headless; not played through.
 - **For Whom the Bell Tolls and Signs? What Signs? (2026-12-17, the user's ideas): two more achievements.**  The four
   old men's bells rung from the menu (hook in both item use handlers), and the game beaten without ever saving (record
   flag set when the game writes the save).  Icons: the bells' item icons; a scene of a save signpost.  The Leftovers
@@ -326,7 +330,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   graphics; what happened is kept in the save's unused tail (`runtime/ach_record.inc`, docs/ACHIEVEMENTS.md "The
   port's own moments"). The Sacred Fish no longer unlocks the exp / animal dash ones. Checked by pokes headless and
   a record loaded from a card; not played through (race, bites, a Bacon fight, a game save), not on a device.
-  Waiting on the user: "Ore! Tomba!" (no Game Over; the count is kept), Tomba Club's real requirement.
+  The platinum is "Ore! Tomba!" (renamed by the user, 2026-12-18; the Game Over count is kept, unused).
   docs/ACHIEVEMENTS.md "The icons".
 - **16 px comma (2026-12-17, the user's rule: fix what looks wrong).** The disc's comma read as a full stop; redrawn
   with a tail in the message boxes, the panel and the achievements screen (docs/PORT.md "The 16 px comma").
