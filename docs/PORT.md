@@ -6177,7 +6177,9 @@ room of 19 files (AREA03 s0 from the debug select) spent 130 vblanks (2.6 s at 5
 reading 674 sectors (4.5 s of transfer alone on a double-speed PS1 drive, before the seeks). With `--fast-load`
 (`port/fixes.txt`, `shims/psyq.c` `port_cdl_mark` / `port_cdl_wait`) a state that moved on is followed by the next one
 in the same vblank; one that did not move (an empty queue, a retry) waits for the vblank as before (4096 steps in a row
-at most). The same room's files are in after 2 vblanks. `displayLoadingScreen` then draws nothing: the NOW LOADING
+at most), and so does the step after each file: one file a vblank, so the same room's files are in after 19 vblanks.
+(A whole queue in one vblank broke the title screen and the message box borders on the i386 build after a boot with
+`--skip-movies`, 2026-12-18: the game reuses a read buffer between files that another task empties a vblank later.) `displayLoadingScreen` then draws nothing: the NOW LOADING
 screen would only flash for one vblank between two black ones.
 
 Checked headless (2026-12-18): the 96 debug-select rooms of PAL, USA and Rev 0 (i386) light up 84-166 vblanks

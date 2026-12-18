@@ -4,6 +4,11 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **`--fast-load` broke the title screen on the i386 build (found by the 0.9.13 release check, 2026-12-18).**  A
+  boot with `--skip-movies --fast-load` loaded the title's whole queue in one vblank; the game reuses a read buffer that
+  another task empties a vblank later, so the title's pictures and the message box borders came out garbled (the arm64
+  code happened to be clean).  Now one file a vblank (still about 100 vblanks sooner a room).  Checked headless: the
+  release check's repro on PAL i386 = arm64 code on the PC, USA and Rev 0 boots, the 96 PAL rooms with `--skip-movies`.
 - **Just As I Started and Tomba Club's requirement (2026-12-18, the user's ideas).**  Just As I Started: the game
   beaten without changing weapon, pants or umbrella (hook on both item handlers).  Tomba Club now asks for the three
   quarters that replaced the cut Civilization towns (Factory, Stonetown, Iron Town) and then the Y Crossing.  The
