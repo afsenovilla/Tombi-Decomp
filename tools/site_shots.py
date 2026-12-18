@@ -107,6 +107,9 @@ RUNS = [
     ("prompt-thor", None, None, ["--prompts", "thor"], LOAD, True, {1200: ("prompt-thor", "pixel", (960, 240), PROMPTS)}),
     ("prompt-thor-black", None, None, ["--prompts", "thor-black"], LOAD, True, {1200: ("prompt-thor-black", "pixel", (960, 240), PROMPTS)}),
     ("prompt-generic", None, None, ["--prompts", "generic"], LOAD, True, {1200: ("prompt-generic", "pixel", (960, 240), PROMPTS)}),
+    # zoom out (--zoom-out 64, level 4) at the Iron Castle entrance, against the plain frame
+    ("zoom-off", "11", "1", WIDE, STAND, False, {1700: ("zoom-off", "frame", (1280, 720))}),
+    ("zoom-on", "11", "1", WIDE + ["--zoom-out", "64"], STAND, False, {1700: ("zoom-on", "frame", (1280, 720))}),
     ("blossom", "13", "1", ["--widescreen", "16:9"], STAND, False, {1800: ("room-blossom", "frame", (1280, 720))}),
     ("baccus", "5", "0", ["--widescreen", "16:9"], STAND, False, {1800: ("room-baccus", "frame", (1280, 720))}),
     ("pier", "8", "1", ["--widescreen", "16:9"], STAND, False, {1650: ("room-pier", "frame", (1280, 720))}),
@@ -114,7 +117,7 @@ RUNS = [
     ("mushroom", "9", "0", ["--widescreen", "16:9"], STAND, False, {1650: ("room-mushroom", "frame", (1280, 720))}),
     ("castle", "11", "2", ["--widescreen", "16:9"], STAND, False, {1650: ("room-castle", "frame", (1280, 720))}),
 ]
-LAUNCHER_PAGES = ["play", "gfx", "controls"]
+LAUNCHER_PAGES = ["play", "gfx", "fx", "controls"]
 
 
 def run_game(run, es, out, tmp):
@@ -291,6 +294,119 @@ def grab_android(out):
     return done
 
 
+# The achievements page: every achievement's picture (media/ach/NN.webp, NN = list index + 1), made by the port from the
+# disc (--ach-scenes-make, then --ach-icons-dump: 128 x 128 RGBA); the two still shown with their event icon (no picture
+# yet: Seven Missing Dwarfs, Green Thumb) are cut from the achievements screen.  Then the screen itself (--am-test, Steam's
+# achievements partly unlocked, the Phoenix selected) and, when xvfb-run is there, the pop-up in an OpenGL window.
+AM_MASK = "%X" % sum(1 << i for i in range(31) if i not in (6, 17, 22, 28, 29, 30))
+GAME_START = ["--poke", "900:1F8001B4:1", "--poke", "1250:8009C960:0:2", "--poke", "1250:8009C962:1:2", "--pad-script", STAND]
+POP_TEXT = {False: "Bring back the frog to the Ol' Pond.|Frog Friend", True: "Lleva la rana de vuelta al viejo estanque.|Esta Rana es mi Pana"}
+
+
+def ach_shots(out, tmp):
+    from PIL import Image
+    d = os.path.join(tmp, "ach")
+    saves, icons = os.path.join(d, "s"), os.path.join(d, "icons")
+    os.makedirs(icons)
+    os.makedirs(os.path.join(out, "ach"), exist_ok=True)
+    env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", PORT_DEBUG_QUIET="1")
+    base = [PORT, "--data", os.path.join(ROOT, "data"), "--headless", "--achievements", "--save-dir", saves]
+    run = lambda cmd, e=env: subprocess.run(cmd, env=e, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=900)
+    run(base + ["--ach-scenes-make"])
+    run(base + ["--ach-icons-dump", icons])
+    done = []
+    for f in sorted(os.listdir(icons)):
+        if f.startswith("art_"):
+            dst = os.path.join(out, "ach", f[4:6] + ".webp")
+            Image.frombytes("RGBA", (128, 128), open(os.path.join(icons, f), "rb").read()).save(dst, "WEBP", lossless=True)
+            done.append(dst)
+    for es in (False, True):
+        am = os.path.join(d, "am-es" if es else "am")
+        os.makedirs(am)
+        run(base + ["--skip-movies", "--widescreen", "16:9"] + GAME_START + (ES if es else [])
+            + ["--am-test", "1700:9:%s:427" % AM_MASK, "--am-dump", am, "--frames", "1800"])
+        src = os.path.join(am, "am_001790.ppm")
+        if os.path.exists(src):
+            dst = os.path.join(out, "ach-screen" + ("-es" if es else "") + ".webp")
+            Image.open(src).convert("RGB").save(dst, "WEBP", quality=92, method=6)
+            done.append(dst)
+    am = os.path.join(d, "am-all")                    # every one unlocked: the event icons of the two without a picture
+    os.makedirs(am)
+    run(base + ["--skip-movies", "--widescreen", "16:9"] + GAME_START + ["--am-test", "1700:4:3FFFFFFFFFFFFF:427", "--am-dump", am, "--frames", "1800"])
+    src = os.path.join(am, "am_001790.ppm")
+    if os.path.exists(src):
+        im = Image.open(src).convert("RGB")
+        px = im.load()
+        for n in (5, 18):                              # list index 4 / 17: grid cell (index % 7, index / 7)
+            if os.path.exists(os.path.join(out, "ach", "%02d.webp" % n)):
+                continue
+            cx, cy = (278, 147) if n == 5 else (220, 265)   # the cell's middle in the 16:9 dump (5 / 7 columns at 427)
+            pts = [(x, y) for y in range(cy - 30, cy + 30) for x in range(cx - 30, cx + 30) if px[x, y] == (236, 206, 188)]
+            if not pts:
+                continue
+            c = im.crop((min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts) + 1, max(p[1] for p in pts) + 1))
+            c.putdata([(58, 36, 22) if p == (236, 206, 188) else p for p in c.getdata()])
+            dst = os.path.join(out, "ach", "%02d.webp" % n)
+            c.resize((128, 128), Image.NEAREST).save(dst, "WEBP", lossless=True)
+            done.append(dst)
+    if shutil.which("xvfb-run"):                       # the pop-up, drawn by the presenter: an OpenGL window's dump
+        icon = Image.frombytes("RGBA", (128, 128), open(os.path.join(icons, "art_04.rgba"), "rb").read())
+        open(os.path.join(d, "frog64.rgba"), "wb").write(icon.resize((64, 64), Image.LANCZOS).tobytes())
+        wenv = dict(os.environ, SDL_AUDIODRIVER="dummy", DBUS_SESSION_BUS_ADDRESS="unix:path=/nonexistent",
+                    DBUS_SYSTEM_BUS_ADDRESS="unix:path=/nonexistent")
+        for es in (False, True):
+            w = os.path.join(d, "pop-es" if es else "pop")
+            os.makedirs(w)
+            run(["xvfb-run", "-a", "-s", "-screen 0 1920x1080x24", PORT, "--data", os.path.join(ROOT, "data"), "--window",
+                 "--scale", "3", "--renderer", "gl", "--widescreen", "16:9", "--skip-movies", "--achievements", "--save-dir",
+                 saves, "--poke", "900:1F8001B4:1", "--poke", "1250:8009C960:13:2", "--poke", "1250:8009C962:1:2",
+                 "--pad-script", STAND, "--toast-test", "1640:%s|%s" % (POP_TEXT[es], os.path.join(d, "frog64.rgba")),
+                 "--dump-window", w, "--dump-every", "10", "--dump-from", "1690", "--frames", "1700"] + (ES if es else []), wenv)
+            src = os.path.join(w, "window_001690.png")
+            if os.path.exists(src):
+                dst = os.path.join(out, "ach-popup" + ("-es" if es else "") + ".webp")
+                # the top middle of the 1362 x 768 window, where the pop-up drops in, at its own pixels
+                Image.open(src).convert("RGB").crop((361, 0, 1001, 360)).save(dst, "WEBP", quality=90, method=6)
+                done.append(dst)
+    return done
+
+
+def grab_patcher(out, tmp):
+    """The Steam patcher's window (its Game tab) with a made-up game folder, English and Spanish (offscreen Qt)."""
+    code = r'''
+import os, sys
+sys.path.insert(0, sys.argv[1]); out, d = sys.argv[2], sys.argv[3]
+import steam_patcher as SP
+os.makedirs(d)
+open(os.path.join(d, "gamedef.xml"), "w").write("<game %s/>" % SP.PACKAGE)
+open(os.path.join(d, "Tomba.exe"), "w").write("x")
+from PySide6.QtWidgets import QApplication, QLineEdit
+def shot(*a):
+    app = QApplication.instance(); app.processEvents()
+    for w in app.topLevelWidgets():
+        if w.isVisible():
+            e = w.findChild(QLineEdit); e.blockSignals(True)
+            e.setText(r"C:\Program Files (x86)\Steam\steamapps\common\Tomba! Special Edition"); e.setCursorPosition(0)
+            w.grab().save(out)
+    return 0
+QApplication.exec = staticmethod(shot)
+SP.gui(start_dir=d)
+'''
+    from PIL import Image
+    done = []
+    for lang in ("en", "es"):
+        png = os.path.join(tmp, "patcher-%s.png" % lang)
+        env = dict(os.environ, QT_QPA_PLATFORM="offscreen", TOMBA_PATCHER_LANG=lang)
+        subprocess.run([sys.executable, "-c", code, os.path.join(ROOT, "tools"), png,
+                        os.path.join(tmp, "patcher-" + lang, "Tomba! Special Edition")], env=env, timeout=120,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if os.path.exists(png):
+            dst = os.path.join(out, "steam-patcher" + ("-es" if lang == "es" else "") + ".webp")
+            Image.open(png).convert("RGB").save(dst, "WEBP", quality=92, method=6)
+            done.append(dst)
+    return done
+
+
 def grab_launcher(out, tmp):
     """The PC launcher's pages with the PAL game in its library, English and Spanish (a child process per language)."""
     code = r'''
@@ -389,7 +505,7 @@ def key_shots(out, tmp, jobs=4):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "site", "media"))
-    ap.add_argument("--only", help="comma-separated run keys (%s, keys, assets, fonts, 3ds)" % ", ".join(r[0] for r in RUNS))
+    ap.add_argument("--only", help="comma-separated run keys (%s, keys, assets, fonts, 3ds, ach, patcher)" % ", ".join(r[0] for r in RUNS))
     ap.add_argument("--no-launcher", action="store_true")
     ap.add_argument("--android", action="store_true", help="also the Android launcher's pages (slow, needs Java + Maven)")
     ap.add_argument("-j", type=int, default=4)
@@ -417,6 +533,12 @@ def main():
                 print(os.path.relpath(f, ROOT))
         if not only or "3ds" in only:
             for f in grab_3ds(a.out, tmp):
+                print(os.path.relpath(f, ROOT))
+        if not only or "ach" in only:
+            for f in ach_shots(a.out, tmp):
+                print(os.path.relpath(f, ROOT))
+        if not only or "patcher" in only:
+            for f in grab_patcher(a.out, tmp):
                 print(os.path.relpath(f, ROOT))
         if a.android:
             for f in grab_android(a.out):

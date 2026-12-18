@@ -99,13 +99,25 @@ def page_home():
          T("The game's button prompts as PlayStation, Xbox or Nintendo icons, or in colours you choose.",
            "Los iconos de botones del juego como PlayStation, Xbox o Nintendo, o con los colores que tú elijas."),
          T("Controls → Button icons · <a href='controls.html#buttons'>see them</a>", "Controles → Iconos de botones · <a href='controls.html#buttons'>míralos</a>")),
+        (T("Achievements", "Logros"),
+         T("Steam's 31, also without Steam (PC and Android), eleven against the clock and twelve new ones to discover, with a trophy case in the Select menu.",
+           "Los 31 de Steam, también sin Steam (PC y Android), once contra el reloj y doce nuevos por descubrir, con una vitrina en el menú de Select."),
+         T("Play → Achievements · <a href='achievements.html'>see them all</a>", "Jugar → Logros · <a href='achievements.html'>míralos todos</a>")),
+        (T("CRT looks and shaders", "Aspecto CRT y shaders"),
+         T("Scanlines, aperture grille or a curved TV, anti-aliasing, texture smoothing, and any RetroArch shader with its settings.",
+           "Líneas de barrido, rejilla de apertura o una tele curva, suavizado de bordes, texturas suavizadas y cualquier shader de RetroArch con sus ajustes."),
+         T("Filters (OpenGL)", "Filtros (OpenGL)")),
+        (T("Zoom out", "Alejar cámara"),
+         T("More of the world above and at the sides while you play, as if the camera were further away. Experimental.",
+           "Más mundo por arriba y por los lados mientras juegas, como si la cámara estuviera más lejos. Experimental."),
+         T("Graphics & performance → Picture · L2 in the game", "Gráficos y rendimiento → Imagen · L2 en la partida")),
     ]
     return f"""
 <div class="hero"><div><h1><img class="logo" src="{PRE}logo.png" width="600" height="244" alt="Tombi!"></h1>
 <p class="tag">{T("Tombi! rebuilt as a real program for Windows, Linux, Android and Nintendo 3DS.",
                   "Tombi! reconstruido como un programa de verdad para Windows, Linux, Android y Nintendo 3DS.")}</p>
-<p class="sub">{T("Widescreen, high frame rates, nine languages, a second-screen panel and your own saves. Free; you bring your own disc.",
-                  "Panorámico, más imágenes por segundo, nueve idiomas, panel de segunda pantalla y tus propias partidas. Gratis; el disco lo pones tú.")}</p>
+<p class="sub">{T("Widescreen, high frame rates, nine languages, achievements, CRT filters, a second-screen panel and your own saves. Free; you bring your own disc.",
+                  "Panorámico, más imágenes por segundo, nueve idiomas, logros, filtros CRT, panel de segunda pantalla y tus propias partidas. Gratis; el disco lo pones tú.")}</p>
 {buttons()}
 <p class="rel">{T("Release", "Versión")} <span data-version>{VERSION}</span> · <a href="{REPO}">GitHub</a> ·
 <a href="{REPO}/releases">{T("All releases", "Todas las versiones")}</a> ·
@@ -233,6 +245,28 @@ def page_features():
             (T("4:3 or square pixels", "4:3 o píxeles cuadrados"),
              T("The picture as on a TV, or with square pixels.", "La imagen como en la tele, o con píxeles cuadrados."),
              T("PC: Graphics & performance → Picture", "PC: Gráficos y rendimiento → Imagen")),
+            (T("Zoom out (experimental)", "Alejar cámara (experimental)"),
+             T("Levels 1 to 4 show more of the world above and at the sides, as if the camera were further away; menus and movies keep their size. The pre-rendered rooms and the top-down maps have the extra picture drawn for it. In the game, L2 turns it on and off.",
+               "Los niveles 1 a 4 enseñan más mundo por arriba y por los lados, como si la cámara estuviera más lejos; menús y vídeos mantienen su tamaño. Las salas prerrenderizadas y los mapas vistos desde arriba tienen dibujada la imagen que falta. En la partida, L2 lo activa y lo quita."),
+             T("PC: Graphics & performance → Picture → Zoom out · Android: Picture → Zoom out", "PC: Gráficos y rendimiento → Imagen → Alejar cámara · Android: Imagen → Alejar cámara")),
+        ]),
+        ("filters", T("Filters and shaders", "Filtros y shaders"), [
+            (T("CRT filter", "Filtro CRT"),
+             T("The scanlines of a monitor, a Trinitron's aperture grille, or a home TV with a slot mask and a curved screen.",
+               "Las líneas de barrido de un monitor, la rejilla de apertura de un Trinitron, o una tele de casa con su máscara y la pantalla curva."),
+             T("PC and Android: Filters → CRT filter", "PC y Android: Filtros → Filtro CRT")),
+            (T("Anti-aliasing and texture filtering", "Suavizado de bordes y de texturas"),
+             T("FXAA or supersampling smooth the edges of the 3D; textures can be smoothed too, or only those of the 3D so that the sprites stay sharp.",
+               "FXAA o supermuestreo suavizan los bordes del 3D; las texturas también se pueden suavizar, o solo las del 3D para que los sprites sigan nítidos."),
+             T("PC and Android: Filters → Anti-aliasing, Texture filtering", "PC y Android: Filtros → Antialiasing, Filtrado de texturas")),
+            (T("RetroArch shaders", "Shaders de RetroArch"),
+             T("The launchers download RetroArch's shader pack and run any of its presets with their settings: a curated list (crt-royale PAL among them), your favourites, and previews made from your own game.",
+               "Los launchers descargan el paquete de shaders de RetroArch y usan cualquiera de sus presets con sus ajustes: una lista escogida (con crt-royale PAL), tus favoritos y vistas previas hechas con tu propio juego."),
+             T("PC and Android: Filters → RetroArch shaders", "PC y Android: Filtros → Shaders de RetroArch")),
+            (T("They need OpenGL", "Necesitan OpenGL"),
+             T("Filters and shaders work with the OpenGL renderer (OpenGL ES on Android); with the software renderer they do nothing, and the Filters page says so.",
+               "Los filtros y shaders funcionan con el dibujado OpenGL (OpenGL ES en Android); con el dibujado por software no hacen nada, y la página Filtros lo avisa."),
+             T("PC: Graphics & performance → Renderer · Android: Picture → Renderer", "PC: Gráficos y rendimiento → Dibujado · Android: Imagen → Renderizador")),
         ]),
         ("speed", T("Speed and frame rate", "Velocidad e imágenes por segundo"), [
             (T("50 Hz or 60 Hz", "50 Hz o 60 Hz"),
@@ -246,6 +280,10 @@ def page_features():
             (T("Skip the intro", "Saltar la intro"),
              T("Straight to the title screen.", "Directo a la pantalla de título."),
              T("Play → Quick options → Skip logos and intro", "Jugar → Opciones rápidas → Saltar logos e intro")),
+            (T("Fast loading", "Carga rápida"),
+             T("Rooms load sooner: the game's load steps no longer wait a frame each. Off unless you tick it.",
+               "Las salas cargan antes: los pasos de carga del juego ya no esperan un fotograma cada uno. Desactivada salvo que la marques."),
+             T("PC: Graphics & performance → Speed and frame rate · Android: Picture → Fast loading", "PC: Gráficos y rendimiento → Velocidad e imágenes por segundo · Android: Imagen → Carga rápida")),
         ]),
         ("language", T("Languages and text", "Idiomas y textos"), [
             (T("Nine languages from one disc", "Nueve idiomas con un solo disco"),
@@ -289,9 +327,28 @@ def page_features():
                "Reasigna cada botón, activa el modo analógico DualShock y ajusta la vibración de apagada a 200 %."),
              T("Controls → Controller", "Controles → Mando")),
             (T("Button icons to match", "Iconos de botones a juego"),
-             T("The game's button prompts as PlayStation, Xbox, Nintendo or your own.",
-               "Los iconos de botones del juego como PlayStation, Xbox, Nintendo o los tuyos."),
+             T("The game's button prompts as PlayStation, Xbox, Nintendo or your own; playing with the keyboard, the keys you press.",
+               "Los iconos de botones del juego como PlayStation, Xbox, Nintendo o los tuyos; jugando con teclado, las teclas que pulsas."),
              T("Controls → Button icons", "Controles → Iconos de botones")),
+            (T("Port actions on L2 / R2", "Acciones del port en L2 / R2"),
+             T("The game does not use L2 and R2, so they do the port's own things: zoom out on / off and fast forward (hold). Rewind (hold to go back in time) has no button until you give it one.",
+               "El juego no usa L2 ni R2, así que hacen cosas propias del port: alejar cámara (activar / quitar) y avance rápido (mantener). Rebobinar (mantener para volver atrás en el tiempo) no tiene botón hasta que se lo asignas."),
+             T("Controls → Keyboard / Controller → Port actions", "Controles → Teclado / Mando → Acciones del port")),
+            (T("Touch controls (Android)", "Controles táctiles (Android)"),
+             T("On-screen buttons you can move and resize. Off until you choose them; Auto shows them only while no controller is connected.",
+               "Botones en pantalla que puedes mover y cambiar de tamaño. Apagados hasta que los eliges; Auto solo los muestra mientras no hay mando conectado."),
+             T("Android: Controls → Touch controls", "Android: Mando → Controles táctiles")),
+        ]),
+        ("achievements", T("Achievements", "Logros"), [
+            (T("54 achievements", "54 logros"),
+             T("Steam's 31, eleven against the clock and twelve new ones of the port's own, some of them secret. Each pops up over the game when you earn it.",
+               "Los 31 de Steam, once contra el reloj y doce nuevos propios del port, algunos secretos. Cada uno sale en un aviso sobre el juego al conseguirlo."),
+             T("PC: Play → Quick options → Achievements · Android: Play → Achievements · <a href='achievements.html'>the list</a>",
+               "PC: Jugar → Opciones rápidas → Logros · Android: Jugar → Logros · <a href='achievements.html'>la lista</a>")),
+            (T("A trophy case in the game", "Una vitrina en el juego"),
+             T("The Select menu gets an Achievements screen in the game's own look, with each one's picture, description and progress, in every language.",
+               "El menú de Select gana una pantalla de Logros con el aspecto del propio juego, con la imagen, la descripción y el progreso de cada uno, en todos los idiomas."),
+             T("In the game: Select → Achievements", "En la partida: Select → Logros")),
         ]),
         ("extras", T("Mods and cut content", "Mods y contenido recortado"), [
             (T("Cheats and helpers", "Trucos y ayudas"),
@@ -315,12 +372,111 @@ def page_features():
         if i == "picture":
             extra = (f'<div class="cmp" style="margin-top:14px">{shot("wide-43", "4:3")}{shot("wide-169", "16:9")}</div>'
                      f'<div style="max-width:640px;margin:14px auto 0">'
-                     f'{shot("launcher-gfx", T("Graphics & performance in the PC launcher", "Gráficos y rendimiento en el launcher de PC"), both=True)}</div>')
+                     f'{shot("launcher-gfx", T("Graphics & performance in the PC launcher", "Gráficos y rendimiento en el launcher de PC"), both=True)}</div>'
+                     f'<div class="pair" style="max-width:none">{shot("zoom-off", T("Iron Castle entrance at 16:9", "Entrada del Castillo de Hierro a 16:9"))}'
+                     f'{shot("zoom-on", T("The same moment with zoom out at level 4", "El mismo instante con Alejar cámara al nivel 4"))}</div>')
+        if i == "filters":
+            extra = f'<div style="max-width:640px;margin:14px auto 0">{shot("launcher-fx", T("The Filters page of the PC launcher", "La página Filtros del launcher de PC"), both=True)}</div>'
+        if i == "achievements":
+            extra = f'<div style="max-width:640px;margin-top:14px">{shot("ach-screen", T("The achievements screen", "La pantalla de logros"), both=True)}</div>'
         if i == "screens":
             extra = f'<div style="max-width:520px;margin-top:14px">{shot("panel", T("The event list", "La lista de eventos"), both=True)}</div>'
         body += f'<section id="{i}"><h2>{t}</h2>{cards(items, "three" if len(items) == 3 else "two")}{extra}</section>'
     return f"""<h1 class="title">{T("Features", "Funciones")}</h1>
 <p class="subtitle">{T("What the port adds to the game, and where each option is.", "Lo que el port añade al juego y dónde está cada opción.")}</p>{jump}{body}"""
+
+
+def ach_list():
+    """The achievements as the port has them: names (runtime/ach_names.inc) and descriptions (runtime/ach_desc.inc),
+    English and Spanish, in the list's order (the icon of entry i is media/ach/NN.webp, NN = i + 1)."""
+    def cstr(tok):
+        out = b""
+        for m in re.finditer(r'"((?:[^"\\]|\\.)*)"', tok):
+            out += m.group(1).encode("latin1").decode("unicode_escape").encode("latin1")
+        return out.decode("utf-8")
+
+    def rows(name, hero):
+        s = open(os.path.join(ROOT, "port2", "runtime", name), encoding="utf-8").read().replace("ACH_HERO_EXPRESS", '"%s"' % hero)
+        s = s[s.index("[6] = {"):]
+        return [(m.group(1), [cstr(p) for p in re.findall(r'((?:"(?:[^"\\]|\\.)*"\s*)+)', m.group(2))])
+                for m in re.finditer(r'/\* (\w+)[^*]*\*/ \{(.*?)\},?\n', s)]
+    desc = dict(rows("ach_desc.inc", ""))
+    return [(i, k, v[0], v[4], desc[k][0], desc[k][4]) for i, (k, v) in enumerate(rows("ach_names.inc", "Tombi Express"))]
+
+
+# The three groups of the achievements page (the user, 2026-12-18): Steam's own, the timed ones, and the port's new
+# ones, which stay hidden until the visitor chooses to see them.  SECRET: hidden in the speedrun group too (the game
+# shows them in black until they are earned: runtime/achievements.c port_ach_secret).
+ACH_SPEED = ["speed_3h", "speed_2h", "speed_1h15"] + ["bacon_" + p for p in ("fire", "ghost", "mouse", "storm", "water", "forest", "jungle", "real")]
+ACH_SECRET = {"tomba_club", "speed_1h15", "leftovers"}
+
+
+def page_achievements():
+    items = ach_list()
+    steam = [a for a in items[:31]]
+    speed = [a for a in items if a[1] in ACH_SPEED]
+    new = [a for a in items[31:] if a[1] not in ACH_SPEED]
+    e = lambda s: html.escape(s, quote=True)
+
+    def card(a, hidden):
+        i, k, n_en, n_es, d_en, d_es = a
+        n, d = T(n_en, n_es), T(d_en, d_es)
+        if k.startswith("speed_3h"):
+            d += T(" (Tomba Express on the American disc.)", " (Tomba Express en el disco americano.)")
+        img = f'<img src="{PRE}media/ach/{i + 1:02d}.webp" alt="" width="64" height="64" loading="lazy">'
+        if not hidden:
+            return f'<li class="ach">{img}<div><b>{e(n)}</b><span>{e(d)}</span></div></li>'
+        return (f'<li class="ach hid" tabindex="0" role="button" data-n="{e(n)}" data-d="{e(d)}" '
+                f'aria-label="{T("Hidden achievement: reveal it", "Logro oculto: desvélalo")}">{img}<div><b>???</b>'
+                f'<span>{T("Hidden. Click to reveal it.", "Oculto. Pulsa para desvelarlo.")}</span></div></li>')
+
+    def grid(lst, all_hidden=False):
+        return '<ul class="achs">' + "".join(card(a, all_hidden or a[1] in ACH_SECRET) for a in lst) + "</ul>"
+
+    warn = T("These are surprises: knowing them before you find them could spoil the fun. Reveal them only if you want to.",
+             "Son sorpresas: conocerlos antes de encontrarlos podría arruinarte la diversión. Desvélalos solo si quieres.")
+    tabs = [("steam", "Steam", len(steam), T("The 31 achievements of Limited Run Games' Tomba! Special Edition on Steam, with their official names and pictures recreated from the game. The names are Steam's, in your language.",
+                                            "Los 31 logros de Tomba! Special Edition de Limited Run Games en Steam, con sus nombres oficiales y las imágenes recreadas con el propio juego. Los nombres son los de Steam, en tu idioma."), grid(steam)),
+            ("speed", "Speedrun", len(speed), T("Against the clock: finish the game fast (the save's play time counts) or beat each Evil Pig within ten seconds without a scratch. Rewinding closes them for that game.",
+                                                "Contra el reloj: termina el juego deprisa (cuenta el tiempo de juego de la partida) o vence a cada Cerdiablo en diez segundos sin un rasguño. Rebobinar los cierra en esa partida."), grid(speed)),
+            ("new", T("New (secret)", "Nuevos (secretos)"), len(new), T("The port's own achievements, made for it and not on Steam, and the last one: get every other to earn Ore! Tomba!",
+                                                                         "Los logros propios del port, hechos para él y que no están en Steam, y el último: consigue todos los demás para ganar Ore! Tomba!"), grid(new, True))]
+    btn = "".join(f'<button type="button" role="tab" data-tab="{k}"{" class=on aria-selected=true" if k == "steam" else ""}>{n} <small>{c}</small></button>' for k, n, c, _, _ in tabs)
+    panes = "".join(
+        f'<div class="achpane" data-pane="{k}"{"" if k == "steam" else " hidden"}><p class="lead">{lead}</p>'
+        + (f'<div class="spoil"><p><b>{T("Spoilers", "Spoilers")}</b> {warn}</p>'
+           f'<button type="button" class="btn alt" data-reveal>{T("Reveal them all", "Desvelarlos todos")}</button>'
+           f'<button type="button" class="btn alt" data-hide hidden>{T("Hide them again", "Ocultarlos otra vez")}</button></div>'
+           if "ach hid" in g else "") + g + "</div>"
+        for k, n, c, lead, g in tabs)
+    dlg = (f'<dialog class="spoildlg"><p><b data-one>{T("Reveal it?", "¿Desvelarlo?")}</b><b data-all hidden>{T("Reveal them all?", "¿Desvelarlos todos?")}</b></p><p>{warn}</p>'
+           f'<div><button type="button" class="btn" data-yes>{T("Reveal", "Desvelar")}</button>'
+           f'<button type="button" class="btn alt" data-no>{T("Keep it hidden", "Mejor no")}</button></div></dialog>')
+    where = cards([
+        (T("Turn them on", "Actívalos"),
+         T("On by default. On Steam they are Steam's own: the patcher hands them to Steam as you play in the port.",
+           "Activados de serie. En Steam son los de Steam: el parcheador se los pasa a Steam mientras juegas en el port."),
+         T("PC: Play → Quick options → Achievements · Android: Play → Achievements",
+           "PC: Jugar → Opciones rápidas → Logros · Android: Jugar → Logros")),
+        (T("See how you are doing", "Mira cómo vas"),
+         T("The Select menu gets an Achievements screen: a trophy case in the game's own look, with each one's picture, description and progress.",
+           "El menú de Select gana una pantalla de Logros: una vitrina con el aspecto del propio juego, con la imagen, la descripción y el progreso de cada uno."),
+         T("In the game: Select → Achievements", "En la partida: Select → Logros")),
+        (T("They belong to your save", "Son de tu partida"),
+         T("Each unlock pops up over the game with its name and description. Outside Steam they belong to the save you play: a new game earns them again.",
+           "Cada logro que desbloqueas sale en un aviso sobre el juego, con su nombre y su descripción. Fuera de Steam son de la partida que juegas: una partida nueva los vuelve a ganar."),
+         "")], "three")
+    total = len(items)
+    return f"""<h1 class="title">{T("Achievements", "Logros")}</h1>
+<p class="subtitle">{T(f"{total} achievements: Steam's 31, eleven against the clock and twelve new ones of the port's own.",
+                       f"{total} logros: los 31 de Steam, once contra el reloj y doce nuevos, propios del port.")}</p>
+<section class="first">{where}
+<div class="pair" style="max-width:none">{shot("ach-screen", T("The achievements screen (Select menu)", "La pantalla de logros (menú de Select)"), both=True)}{shot("ach-popup", T("An unlock", "Un logro desbloqueado"), both=True)}</div></section>
+<section id="list"><h2>{T("All the achievements", "Todos los logros")}</h2>
+<div class="achtabs" role="tablist">{btn}</div>{panes}
+<p class="where">{T("The pictures are made by the port from your own disc, like Steam's icons. Names of the port's own achievements are the same in every language.",
+                   "Las imágenes las hace el port a partir de tu propio disco, como los iconos de Steam. Los nombres de los logros propios del port son iguales en todos los idiomas.")}</p>
+{dlg}</section>"""
 
 
 def page_screens():
@@ -376,13 +532,13 @@ def page_launchers():
 <p class="subtitle">{T("The same options everywhere, in the form that suits each device.", "Las mismas opciones en todas partes, con la forma que le va a cada dispositivo.")}</p>
 <ul class="jump"><li><a href="#pc">Windows / Linux</a></li><li><a href="#android">Android</a></li><li><a href="#n3ds">Nintendo 3DS</a></li></ul>
 <section id="pc"><h2>Windows {T("and", "y")} Linux</h2>
-<p>{T("A desktop window with a page for each thing: <b>Play</b> (your games, language, text patch, saves), <b>Graphics &amp; performance</b>, <b>Controls</b>, <b>Patches and mods</b>, <b>Cut content</b> and <b>Log</b>. It keeps a library of the discs you add, each extracted once, imports and exports saves, opens the save editor and checks for new releases. The launcher itself speaks nine languages.",
-      "Una ventana de escritorio con una página para cada cosa: <b>Jugar</b> (tus juegos, idioma, parche de texto, partidas), <b>Gráficos y rendimiento</b>, <b>Controles</b>, <b>Parches y mods</b>, <b>Contenido recortado</b> y <b>Registro</b>. Guarda una biblioteca con los discos que añades, cada uno extraído una sola vez, importa y exporta partidas, abre el editor de partidas y busca versiones nuevas. El propio launcher habla nueve idiomas.")}</p>
+<p>{T("A desktop window with a page for each thing: <b>Play</b> (your games, language, text patch, saves), <b>Graphics &amp; performance</b>, <b>Filters</b>, <b>Controls</b>, <b>Patches and mods</b>, <b>Cut content</b> and <b>Log</b>. It keeps a library of the discs you add, each extracted once, imports and exports saves, opens the save editor and checks for new releases. The launcher itself speaks nine languages.",
+      "Una ventana de escritorio con una página para cada cosa: <b>Jugar</b> (tus juegos, idioma, parche de texto, partidas), <b>Gráficos y rendimiento</b>, <b>Filtros</b>, <b>Controles</b>, <b>Parches y mods</b>, <b>Contenido recortado</b> y <b>Registro</b>. Guarda una biblioteca con los discos que añades, cada uno extraído una sola vez, importa y exporta partidas, abre el editor de partidas y busca versiones nuevas. El propio launcher habla nueve idiomas.")}</p>
 <div class="pair" style="max-width:none">{shot("launcher-play", T("Play", "Jugar"), both=True)}{shot("launcher-gfx", T("Graphics & performance", "Gráficos y rendimiento"), both=True)}
-{shot("launcher-controls", T("Controls", "Controles"), both=True)}</div></section>
+{shot("launcher-fx", T("Filters", "Filtros"), both=True)}{shot("launcher-controls", T("Controls", "Controles"), both=True)}</div></section>
 <section id="android"><h2>Android</h2>
-<p>{T("Made for a handheld: big targets for the finger, and every option reachable with the controller alone (D-pad to move, A to open, L1 / R1 to change page). Pages: <b>Play</b>, <b>Picture</b>, <b>Controls</b>, <b>Extras</b> (cut content and cheats), <b>Disc</b> (saves and data) and <b>App</b>. You add your disc with the system's file picker, and each game gets its card with the logo cut from your own disc.",
-      "Hecho para una consola portátil: zonas grandes para el dedo, y todas las opciones al alcance solo con el mando (cruceta para moverse, A para abrir, L1 / R1 para cambiar de página). Páginas: <b>Jugar</b>, <b>Imagen</b>, <b>Mando</b>, <b>Extras</b> (contenido recortado y trucos), <b>Disco</b> (partidas y datos) y <b>App</b>. El disco se añade con el selector de archivos del sistema, y cada juego tiene su tarjeta con el logotipo recortado de tu propio disco.")}</p>
+<p>{T("Made for a handheld: big targets for the finger, and every option reachable with the controller alone (D-pad to move, A to open, L1 / R1 to change page). Pages: <b>Play</b>, <b>Picture</b>, <b>Filters</b>, <b>Controls</b>, <b>Extras</b> (cut content and cheats), <b>Disc</b> (saves and data) and <b>App</b>. You add your disc with the system's file picker, and each game gets its card with the logo cut from your own disc.",
+      "Hecho para una consola portátil: zonas grandes para el dedo, y todas las opciones al alcance solo con el mando (cruceta para moverse, A para abrir, L1 / R1 para cambiar de página). Páginas: <b>Jugar</b>, <b>Imagen</b>, <b>Filtros</b>, <b>Mando</b>, <b>Extras</b> (contenido recortado y trucos), <b>Disco</b> (partidas y datos) y <b>App</b>. El disco se añade con el selector de archivos del sistema, y cada juego tiene su tarjeta con el logotipo recortado de tu propio disco.")}</p>
 <div class="pair" style="max-width:none">{shot("android-play", T("Play: your games", "Jugar: tus juegos"), both=True)}{shot("android-picture", T("Picture and screen", "Imagen y pantalla"), both=True)}
 {shot("android-controls", T("Controls", "Controles"), both=True)}{shot("android-extras", T("Extras", "Extras"), both=True)}</div></section>
 <section id="n3ds"><h2>Nintendo 3DS</h2>
@@ -394,9 +550,9 @@ def page_launchers():
 
 def page_controls():
     keys = [(T("D-pad", "Cruceta"), "↑ ↓ ← →"), ("✕", "X"), ("○", "D"), ("□", "Z"), ("△", "S"), ("L1", "Q"), ("R1", "W"),
-            ("L2", "A"), ("R2", "E"), ("Start", "Enter"), ("Select", T("Backspace / Right Shift", "Retroceso / Mayús derecha"))]
+            ("Start", "Enter"), ("Select", T("Backspace / Right Shift", "Retroceso / Mayús derecha"))]
     pad = [("✕", "A"), ("○", "B"), ("□", "X"), ("△", "Y"), ("L1 / R1", T("Shoulder buttons", "Botones superiores")),
-           ("L2 / R2", T("Triggers", "Gatillos")), ("Start", "Start"), ("Select", "Back")]
+           ("Start", "Start"), ("Select", "Back")]
     rows = "".join(f"<tr><td>{a}</td><td>{' '.join('<kbd>%s</kbd>' % k for k in b.split(' ')) if i == 0 else '<kbd>%s</kbd>' % b}</td></tr>"
                    for i, (a, b) in enumerate(keys))
     prow = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in pad)
@@ -407,6 +563,13 @@ def page_controls():
 <div class="scroll"><table><tr><th>PlayStation</th><th>{T("Key", "Tecla")}</th></tr>{rows}</table></div></div>
 <div><h2>{T("Controller", "Mando")}</h2>
 <div class="scroll"><table><tr><th>PlayStation</th><th>{T("Xbox-style controller", "Mando tipo Xbox")}</th></tr>{prow}</table></div>
+<h3>{T("Port actions", "Acciones del port")}</h3>
+<div class="scroll"><table><tr><th>{T("Action", "Acción")}</th><th>{T("Key", "Tecla")}</th><th>{T("Controller", "Mando")}</th></tr>
+<tr><td>{T("Zoom out on / off", "Alejar cámara (activar / quitar)")}</td><td><kbd>A</kbd></td><td>L2 · {T("left trigger", "gatillo izquierdo")}</td></tr>
+<tr><td>{T("Fast forward (hold)", "Avance rápido (mantener)")}</td><td><kbd>E</kbd></td><td>R2 · {T("right trigger", "gatillo derecho")}</td></tr>
+<tr><td>{T("Rewind (hold)", "Rebobinar (mantener)")}</td><td colspan="2">{T("none until you bind one", "ninguno hasta que le asignes uno")}</td></tr></table></div>
+<p class="where">{T("The game itself never uses L2 or R2, so the port puts its own functions there. Rewinding closes the speedrun, no-hit and similar achievements for that game.",
+                   "El juego nunca usa L2 ni R2, así que el port pone ahí sus propias funciones. Rebobinar cierra en esa partida los logros de speedrun, sin daño y similares.")}</p>
 <h3>{T("In the game window", "En la ventana del juego")}</h3>
 <div class="scroll"><table><tr><td>{T("Fullscreen", "Pantalla completa")}</td><td><kbd>F11</kbd></td></tr>
 <tr><td>{T("Quit the game", "Salir del juego")}</td><td><kbd>Esc</kbd></td></tr>
@@ -484,7 +647,7 @@ def page_steam():
     "Extrae el .zip y abre <code>Tomba! Special Edition Patcher.exe</code>. Windows puede avisar de que el programa no está firmado: <i>Más información</i> → <i>Ejecutar de todas formas</i>.")),
  (T("Pick the options and patch", "Elige las opciones y parchea"),
   T("It finds the game's Steam folder by itself (<i>Change…</i> to pick another). Choose the options and press <i>Patch</i>; if the folder needs it, Windows asks for administrator rights.",
-    "Encuentra solo la carpeta del juego en Steam (<i>Change…</i> para elegir otra). Elige las opciones y pulsa <i>Patch</i>; si la carpeta lo necesita, Windows pide permisos de administrador.")),
+    "Encuentra solo la carpeta del juego en Steam (<i>Cambiar…</i> para elegir otra). Elige las opciones y pulsa <i>Parchear</i>; si la carpeta lo necesita, Windows pide permisos de administrador.")),
  (T("Wait for the widescreen pictures", "Espera a las imágenes panorámicas"),
   T("Right after patching, a progress bar prepares the widescreen pictures of the rooms from the game, once.",
     "Justo después de parchear, una barra de progreso prepara una vez las imágenes panorámicas de las salas a partir del juego.")),
@@ -495,21 +658,36 @@ def page_steam():
 <section><h2>{T("What you get", "Qué consigues")}</h2>
 {cards([
  (T("The port's picture", "La imagen del port"),
-  T("Widescreen in your screen's shape and up to 4x internal resolution.", "Panorámico con la forma de tu pantalla y hasta 4x de resolución interna."), T("Patcher: Widescreen, Internal resolution", "Parcheador: Widescreen, Internal resolution")),
+  T("Widescreen in your screen's shape and up to 8x internal resolution (4x suits 1080p, 8x 4K).", "Panorámico con la forma de tu pantalla y hasta 8x de resolución interna (4x para 1080p, 8x para 4K)."),
+  T("Patcher: Game → Widescreen · Picture → Internal resolution", "Parcheador: Juego → Panorámico · Imagen → Resolución interna")),
+ (T("Smooth and quick", "Fluido y rápido"),
+  T("The European game runs at 50 steps a second; on a 60 Hz or faster screen the port draws the pictures in between, so it moves smoothly. Fast loading (off unless you tick it) makes rooms load sooner.",
+    "El juego europeo va a 50 pasos por segundo; en una pantalla de 60 Hz o más el port dibuja las imágenes intermedias, así que se mueve con fluidez. La carga rápida (desactivada salvo que la marques) hace que las salas carguen antes."),
+  T("Patcher: Picture → Frame rate (Auto) · Game → Fast loading", "Parcheador: Imagen → Imágenes por segundo (Auto) · Juego → Carga rápida")),
+ (T("CRT filter and smoothing", "Filtro CRT y suavizado"),
+  T("Scanlines, aperture grille or a curved TV, anti-aliasing and texture filtering, as in the launchers.",
+    "Líneas de barrido, rejilla de apertura o tele curva, suavizado de bordes y filtrado de texturas, como en los launchers."),
+  T("Patcher: Picture → CRT filter, Anti-aliasing, Texture filtering", "Parcheador: Imagen → Filtro CRT, Antialiasing, Filtrado de texturas")),
+ (T("HD movies and remastered music", "Vídeos HD y música remasterizada"),
+  T("Limited Run's HD movies (with the English typo of the 100 Year Old Man's movie fixed) or the original ones with subtitles. The remastered music is switched in Limited Run's own menu, as always.",
+    "Los vídeos HD de Limited Run (con la errata del vídeo inglés del anciano de 100 años corregida) o los originales con subtítulos. La música remasterizada se elige en el propio menú de Limited Run, como siempre."),
+  T("Patcher: Movies", "Parcheador: Vídeos")),
  (T("Nine languages", "Nueve idiomas"),
   T("Limited Run's language menu gains English (Europe), Dutch, Swedish and Danish, the European disc's languages its menu left out. They show in blue, with arrows when the list scrolls.",
     "El menú de idiomas de Limited Run gana inglés (Europa), neerlandés, sueco y danés, los idiomas del disco europeo que su menú dejaba fuera. Salen en azul, con flechas cuando la lista se desplaza."), T("Limited Run's menu: Languages", "Menú de Limited Run: Idiomas")),
  (T("Improved Spanish", "Español mejorado"),
   T("The improved Spanish translation, and the game's graphics with words redrawn in each European language.",
-    "La traducción mejorada al español, y los gráficos del juego con palabras redibujados en cada idioma europeo."), T("Patcher: Improved Spanish translation, Redrawn graphics", "Parcheador: Improved Spanish translation, Redrawn graphics")),
- (T("Steam achievements", "Logros de Steam"),
-  T("They unlock in Steam as you play in the port.", "Se desbloquean en Steam mientras juegas en el port."), ""),
+    "La traducción mejorada al español, y los gráficos del juego con palabras redibujados en cada idioma europeo."), T("Patcher: Game → Improved Spanish translation, Redrawn graphics", "Parcheador: Juego → Traducción al español mejorada, Gráficos redibujados")),
+ (T("Steam achievements, with their pop-up", "Logros de Steam, con su aviso"),
+  T("They unlock in Steam as you play in the port. Steam cannot draw its pop-up over the port, so the port shows its own, with Steam's name, icon and sound.",
+    "Se desbloquean en Steam mientras juegas en el port. Steam no puede dibujar su aviso sobre el port, así que el port muestra el suyo, con el nombre, el icono y el sonido de Steam."),
+  T("Patcher: Game → Show achievements when you unlock them · <a href='achievements.html'>the list</a>", "Parcheador: Juego → Mostrar los logros al desbloquearlos · <a href='achievements.html'>la lista</a>")),
  (T("Nothing of the game changed", "No se cambia nada del juego"),
   T("The patcher only adds <code>version.dll</code> and a <code>TombiPort</code> folder next to Tomba.exe. “Restore the original” takes them away.",
-    "El parcheador solo añade <code>version.dll</code> y una carpeta <code>TombiPort</code> junto a Tomba.exe. “Restore the original” los quita."), ""),
+    "El parcheador solo añade <code>version.dll</code> y una carpeta <code>TombiPort</code> junto a Tomba.exe. «Restaurar el original» los quita."), ""),
  (T("Limited Run's emulator when you want it", "El emulador de Limited Run cuando quieras"),
   T("Hold Shift while the game starts. The Japanese game always plays there.", "Mantén Shift mientras arranca la partida. El juego japonés siempre se juega ahí."), "")], "three")}
-<div class="cmp even" style="margin-top:32px">{shot("steam-patcher", T("The patcher (its window is in English)", "El parcheador (su ventana está en inglés)"))}{shot("steam-menu", T("Limited Run's language menu with the added languages", "El menú de idiomas de Limited Run con los idiomas añadidos"), both=True)}</div>
+<div class="cmp even" style="margin-top:32px">{shot("steam-patcher", T("The patcher (in your Windows language)", "El parcheador (en el idioma de tu Windows)"), both=True)}{shot("steam-menu", T("Limited Run's language menu with the added languages", "El menú de idiomas de Limited Run con los idiomas añadidos"), both=True)}</div>
 <p style="margin-top:24px">{T("Limited Run's saves and save states stay Limited Run's; the port keeps its own memory card next to them, in <code>Saved Games\\Limited Run Games\\Tomba\\TombiPort</code>, so Steam Cloud keeps it too.",
       "Las partidas y estados guardados de Limited Run siguen siendo de Limited Run; el port guarda su propia tarjeta de memoria junto a ellas, en <code>Saved Games\\Limited Run Games\\Tomba\\TombiPort</code>, así que Steam Cloud también la guarda.")}</p></section>
 <section><h2>{T("Questions and bugs", "Dudas y fallos")}</h2>
@@ -730,7 +908,8 @@ def page_decomp():
 
 
 PAGES = [("index", ("Home", "Inicio"), page_home), ("getting-started", ("Getting started", "Instalación"), page_start),
-         ("features", ("Features", "Funciones"), page_features), ("second-screen", ("Two screens", "Dos pantallas"), page_screens),
+         ("features", ("Features", "Funciones"), page_features),
+         ("achievements", ("Achievements", "Logros"), page_achievements), ("second-screen", ("Two screens", "Dos pantallas"), page_screens),
          ("launchers", ("Launchers", "Launchers"), page_launchers),
          ("controls", ("Controls", "Controles"), page_controls),
          ("3ds", ("3DS", "3DS"), page_3ds), ("steam", ("Steam", "Steam"), page_steam), ("translation", ("", "Traducción"), page_translation),

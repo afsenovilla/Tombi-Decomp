@@ -162,3 +162,31 @@ footer p { margin: 0 0 4px; }
 .uw button.on { background: #ffd54a; color: #1b1400; border-color: #ffd54a; }
 .wip { font-size: .6em; vertical-align: middle; background: #c0392b; color: #fff; border-radius: 99px; padding: .1em .6em; margin-left: .4em; }
 @media (max-width: 700px) { .uw-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .4rem; } .uw-tabs button { flex: none; white-space: nowrap; } .uw-snaps { display: flex; justify-content: space-between; height: auto; } .uw-snaps button, .uw-snaps button:first-child, .uw-snaps button:last-child { position: static; transform: none; } }
+
+/* Achievements (site.js): tabs, the cards, the hidden ones and the spoiler warning */
+[hidden] { display: none !important; }
+.achtabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+.achtabs button { font: 700 16px var(--body); background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+.achtabs button small { font-weight: 400; color: var(--dim); margin-left: 4px; }
+.achtabs button.on { background: var(--acc2); color: #1b1400; border-color: var(--acc2); }
+.achtabs button.on small { color: #4a3b00; }
+.achs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ach { display: flex; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.ach img { width: 64px; height: 64px; flex: none; border-radius: 8px; image-rendering: auto; background: #06100a; }
+.ach b { display: block; font-family: var(--head); font-size: 16.5px; line-height: 1.2; }
+.ach span { display: block; font-size: 13.5px; color: var(--dim); margin-top: 2px; }
+.ach.hid { cursor: pointer; border-style: dashed; }
+.ach.hid img { filter: brightness(0); }
+.ach.hid:hover, .ach.hid:focus-visible { border-color: var(--acc2); outline: none; }
+.ach.shown { border-color: var(--acc); }
+.spoil { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: #2a1a10; border: 1px solid #6b4a1f; border-left: 4px solid var(--acc2); border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; }
+.spoil p { margin: 0; flex: 1 1 320px; }
+.spoil .btn { font-size: 15px; padding: 8px 14px; }
+.spoildlg { background: var(--bg2); color: var(--text); border: 2px solid var(--acc2); border-radius: 14px; max-width: 420px; padding: 18px 20px; }
+.spoildlg::backdrop { background: rgba(0, 0, 0, .65); }
+.spoildlg p { margin: 0 0 10px; }
+.spoildlg div { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+.spoildlg .btn { font-size: 15px; padding: 8px 16px; cursor: pointer; border: 0; }
+@media (max-width: 860px) { .achs { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .achs { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .pair { grid-template-columns: 1fr; } }

@@ -4,6 +4,17 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Website brought up to date (2026-12-18, the user: "ten la web actualizada").**  New page `achievements.html`: the
+  54 achievements read from `runtime/ach_names.inc` / `ach_desc.inc` at build time, in three tabs the user named
+  (Steam 31, Speedrun 11, New (secret) 12); the new ones and the secret ones stay hidden ("???", black picture) until
+  the visitor reveals them after a spoiler warning (one or all; `site.js`).  Pictures: `site_shots.py --only ach`
+  (the port's own art, the screen, the pop-up through an OpenGL window), `patcher` (the Steam patcher, offscreen), the
+  PC launcher's Filters page, zoom out at the Iron Castle entrance.  Texts added: filters and shaders, zoom out, fast
+  loading, port actions on L2 / R2 (controls page), touch controls, the Steam patcher's new options.  The PC launcher
+  gets the **Achievements** switch the Android one has (Play → Quick options, on by default, `--achievements`; PAL,
+  Rev 0 and USA, `game_library` feature `ach`).  Fixed: the Spanish description "Termína" of Signs? What Signs?.
+  Not redone: the Android launcher's pictures (`--android`, needs Java / Maven).
+
 - **`--fast-load` broke the title screen on the i386 build (found by the 0.9.13 release check, 2026-12-18).**  A
   boot with `--skip-movies --fast-load` loaded the title's whole queue in one vblank; the game reuses a read buffer that
   another task empties a vblank later, so the title's pictures and the message box borders came out garbled (the arm64

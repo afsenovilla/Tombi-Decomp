@@ -97,7 +97,7 @@ Since 2026-12-17 (the user) it shows no "Achievement unlocked!": the name on top
 under it (`ach_toast.c` wraps it onto as many lines as the box holds; under Steam the description is Steam's "desc").; Android (2026-12-16)
 
 The user wants the achievements on Android. The Android launcher has a switch "Achievements" on the Play page (PAL and
-USA, on by default; it passes `--achievements`, and `--ach-lang pl|hy` for a testing language). Where Steam is not
+USA, on by default; the PC launcher the same under Play → Quick options since 2026-12-18; it passes `--achievements`, and `--ach-lang pl|hy` for a testing language). Where Steam is not
 (TOMBI_STEAM_ACH unset: Android, the plain PC port with `--achievements`) every unlock shows the port's own pop-up of
 `runtime/ach_toast.c` (the Steam style the user chose, 2026-12-13), with:
 

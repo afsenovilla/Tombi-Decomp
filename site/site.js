@@ -88,3 +88,52 @@
     img.addEventListener("load", fit); fit(); set(+rg.value);
   });
 })();
+
+// Achievements: the three groups as tabs; the hidden ones (the port's new achievements and the secret ones) are
+// revealed only after a warning, one by one or all at once.
+(function () {
+  var box = document.querySelector(".achtabs");
+  if (!box) return;
+  var dlg = document.querySelector(".spoildlg"), pending = null;
+  box.querySelectorAll("button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      box.querySelectorAll("button").forEach(function (c) { c.classList.toggle("on", c === b); c.setAttribute("aria-selected", c === b); });
+      document.querySelectorAll(".achpane").forEach(function (p) { p.hidden = p.dataset.pane !== b.dataset.tab; });
+    });
+  });
+  function show(li, on) {
+    var b = li.querySelector("b"), s = li.querySelector("span");
+    if (on) { li._h = li._h || [b.textContent, s.textContent]; b.textContent = li.dataset.n; s.textContent = li.dataset.d; }
+    else if (li._h) { b.textContent = li._h[0]; s.textContent = li._h[1]; }
+    li.classList.toggle("hid", !on); li.classList.toggle("shown", on);
+    li.setAttribute("tabindex", on ? "-1" : "0");
+  }
+  function sync(pane) {
+    var left = pane.querySelectorAll(".ach.hid").length, any = pane.querySelectorAll(".ach.shown").length;
+    var r = pane.querySelector("[data-reveal]"), h = pane.querySelector("[data-hide]");
+    if (r) r.hidden = !left; if (h) h.hidden = !any;
+  }
+  function ask(fn, all) {
+    if (!dlg || !dlg.showModal) { fn(); return; }
+    dlg.querySelector("[data-one]").hidden = !!all; dlg.querySelector("[data-all]").hidden = !all;
+    pending = fn; dlg.showModal(); dlg.querySelector("[data-no]").focus();
+  }
+  if (dlg) {
+    dlg.querySelector("[data-yes]").addEventListener("click", function () { dlg.close(); if (pending) pending(); pending = null; });
+    dlg.querySelector("[data-no]").addEventListener("click", function () { dlg.close(); pending = null; });
+  }
+  document.querySelectorAll(".achpane").forEach(function (pane) {
+    pane.querySelectorAll(".ach[data-n]").forEach(function (li) {
+      function go() { if (li.classList.contains("hid")) ask(function () { show(li, true); sync(pane); }); }
+      li.addEventListener("click", go);
+      li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    });
+    var r = pane.querySelector("[data-reveal]"), h = pane.querySelector("[data-hide]");
+    if (r) r.addEventListener("click", function () {
+      ask(function () { pane.querySelectorAll(".ach.hid").forEach(function (li) { show(li, true); }); sync(pane); }, true);
+    });
+    if (h) h.addEventListener("click", function () {
+      pane.querySelectorAll(".ach.shown").forEach(function (li) { show(li, false); }); sync(pane);
+    });
+  });
+})();

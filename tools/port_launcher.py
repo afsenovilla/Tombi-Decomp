@@ -948,7 +948,7 @@ i18n.add({
     "es": {"l.experimental": "Funciones experimentales", "l.fps60": "60 fps (experimental)", "nav.play": "Jugar", "nav.gfx": "Gráficos y rendimiento", "nav.fx": "Filtros", "nav.controls": "Controles", "nav.mods": "Parches y mods", "nav.cut": "Contenido recortado", "nav.log": "Registro",
            "l.uilang": "Idioma del launcher", "l.starting": "Iniciando el juego...", "c.disc": "Disco", "c.saves": "Partidas", "c.game": "Idioma del juego",
            "c.patch": "Parche de texto", "c.speed": "Velocidad", "c.quick": "Opciones rápidas", "l.skipintro": "Saltar logos e intro",
-           "l.remastered": "Música remasterizada (Steam)", "l.subtitles": "Subtítulos en los vídeos",
+           "l.remastered": "Música remasterizada (Steam)", "l.subtitles": "Subtítulos en los vídeos", "l.achievements": "Logros", "l.achhint": "Cada logro desbloqueado sale en un aviso, y el menú de Select gana una pantalla con todos. Son de la partida que juegas: una partida nueva los gana otra vez.",
            "l.lrgvideos": "Vídeos en HD (Steam)",
            "l.lrgvideoshint": "Los vídeos en alta definición de Limited Run, de tu Tomba! Special Edition de Steam "
                               "(con sus subtítulos).",
@@ -992,7 +992,7 @@ i18n.add({
     "en": {"l.experimental": "Experimental features", "l.fps60": "60 fps (experimental)", "nav.play": "Play", "nav.gfx": "Graphics & performance", "nav.fx": "Filters", "nav.controls": "Controls", "nav.mods": "Patches and mods", "nav.cut": "Cut content", "nav.log": "Log",
            "l.uilang": "Launcher language", "l.starting": "Starting the game...", "c.disc": "Disc", "c.saves": "Saves", "c.game": "Game language",
            "c.patch": "Text patch", "c.speed": "Speed", "c.quick": "Quick options", "l.skipintro": "Skip logos and intro",
-           "l.remastered": "Remastered music (Steam)", "l.subtitles": "Subtitles in movies",
+           "l.remastered": "Remastered music (Steam)", "l.subtitles": "Subtitles in movies", "l.achievements": "Achievements", "l.achhint": "Each unlock pops up over the game, and the Select menu gets a screen with all of them. They belong to the game being played: a new game earns them again.",
            "l.lrgvideos": "HD movies (Steam)",
            "l.lrgvideoshint": "Limited Run's high definition movies, from your Steam copy of Tomba! Special Edition "
                               "(with their subtitles).",
@@ -1708,7 +1708,9 @@ def build_command(s, civ_play=None):
     if vd:
         cmd += ["--lrg-videos", vd]      # Limited Run's HD movies in place of the disc's (runtime/lrg_video.c)
     if s.get("subtitles"):
-        cmd += ["--subtitles"]           # spoken movies (100 year old man) get subtitles (runtime/movie_subs.c)
+        cmd += ["--subtitles"]
+    if has("ach") and s.get("achievements", True):
+        cmd += ["--achievements"]        # the port's own pop-up and the Select menu's screen (docs/ACHIEVEMENTS.md)           # spoken movies (100 year old man) get subtitles (runtime/movie_subs.c)
     if s.get("fullscreen"):
         cmd += ["--fullscreen"]
     if s.get("show_fps"):
@@ -3065,6 +3067,10 @@ class App(QMainWindow):
         lay.addWidget(self.check("skipintro", tr("l.skipintro"), True))
         lay.addWidget(self.check("autostart", tr("l.autostart2"), False))
         lay.addWidget(self.check("subtitles", tr("l.subtitles"), False))
+        if has("ach"):   # --achievements (runtime/achievements.c): on by default, as the Android launcher's switch
+            cb = self.check("achievements", tr("l.achievements"), True)
+            cb.setToolTip(tr("l.achhint"))
+            lay.addWidget(cb)
         if steam_ost_pak(self.s):
             # Limited Run's remastered songs (--music-pak), offered when a Steam copy of the game is found
             cb = self.check("remastered_music", tr("l.remastered"), False)

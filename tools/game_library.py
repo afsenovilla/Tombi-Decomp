@@ -31,8 +31,8 @@ JP_SHA1 = "07d577698ad31ec1a69b9d7b80a7c3f90b650888"      # SLPS_011.44
 #              debug menu name their fields and run in the USA build too; title DEBUG and the 50/60 Hz switch do not)
 #   prompts    the button-icon styles (--prompts: redraws the fonts' and menus' button glyphs; PAL and USA)
 #   texdump    "Dump all textures" (tools/dump_all_textures.py reads the PAL disc layout)
-PAL_FEATURES = frozenset(("lang", "patch", "hz", "cut", "pokes", "prompts", "texdump"))
-USA_FEATURES = frozenset(("prompts", "cutitems"))   # (the JP build: none)
+PAL_FEATURES = frozenset(("lang", "patch", "hz", "cut", "pokes", "prompts", "texdump", "ach"))
+USA_FEATURES = frozenset(("prompts", "cutitems", "ach"))   # (the JP build: none; "ach": the achievements)
 
 # Every version the launcher knows. key: the boot executable's sha1.
 #   version    port version (port/tools/portver.py: PORT_VERSION; "" = PAL)
