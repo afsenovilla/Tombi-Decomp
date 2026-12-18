@@ -6168,7 +6168,7 @@ Known limitations:
 Recommendation: keep the default at 50 (off) for now and offer Auto as the suggested choice for OpenGL; the PC and
 Android launchers both default to 50.
 
-### Fast loading: `--fast-load` (PC launcher, Android launcher and Steam patcher: on by default)
+### Fast loading: `--fast-load` (PC launcher, Android launcher and Steam patcher: off by default, the user's choice, 2026-12-18)
 
 The port's CD answers every request at once (`CdRead`, `CdSync` and `CdReadSync` return complete), but the game's
 loader task (`cdLoadTask`, every version but the Japanese one, which has its own reader) still moves one state a vblank:

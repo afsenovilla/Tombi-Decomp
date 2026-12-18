@@ -11,7 +11,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Steam forum bugs of the Special Edition (2026-12-18, the user's screenshots of the forum): fast loading and smooth
   50 Hz.**  `--fast-load` (docs/PORT.md "Fast loading"): the loader task's steps in one vblank, no NOW LOADING screen;
   a room is in 84-166 vblanks sooner (PAL, USA, Rev 0 debug-select sweeps of 96 rooms, same pictures; PAL arm64 code
-  on the PC = i386; edge exits lead to the same rooms).  On by default in the PC launcher (Graphics, speed card), the
+  on the PC = i386; edge exits lead to the same rooms).  Off by default (the user, 2026-12-18) in the PC launcher (Graphics, speed card), the
   Android launcher (Graphics, "Carga rápida") and the Steam patcher (Game tab; ini `fast_load=`).  The Steam patcher
   also gets "Frame rate" (ini `fps=auto|off`, default auto = `--fps auto`): the European games' 50 steps a second on
   a 60 Hz screen jerked every fifth picture.  Checked: hook under wine (test_hook.sh), patcher and launcher tests.

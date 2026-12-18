@@ -99,7 +99,7 @@ static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "a
             opt_videos[16] = "hd", opt_crt[16] = "off", opt_aa[16] = "off", opt_tf[16] = "off",
             opt_fps[16] = "auto";
 static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0, opt_overlay = 1, opt_hook_ach = 0,
-           opt_popup = 1, opt_fast = 1;
+           opt_popup = 1, opt_fast = 0;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
     char line[128], k[32], v[32];
@@ -124,7 +124,7 @@ static void read_ini(void) {
         else if (!strcmp(k, "steam_overlay")) opt_overlay = atoi(v);
         else if (!strcmp(k, "achievement_popup")) opt_popup = atoi(v);   /* the port's own pop-up (runtime/ach_toast.c) */
         else if (!strcmp(k, "hook_achievements")) opt_hook_ach = atoi(v);
-        else if (!strcmp(k, "fast_load")) opt_fast = atoi(v);   /* --fast-load (shims/psyq.c); on without the line */
+        else if (!strcmp(k, "fast_load")) opt_fast = atoi(v);   /* --fast-load (shims/psyq.c); off by default (the user, 2026-12-18) */
         else if (!strcmp(k, "subtitles") && !atoi(v)) snprintf(opt_videos, sizeof opt_videos, "disc");   /* older patchers */
     }
     fclose(f);

@@ -549,7 +549,7 @@ def get_options(d):
             "videos": s.get("videos") if s.get("videos") in VIDEOS else "hd",
             "fixvid": s.get("fix_videos", "0") != "0",
             "ach": s.get("achievement_popup", "1") != "0",
-            "fastload": s.get("fast_load", "1") != "0",
+            "fastload": s.get("fast_load", "0") != "0",
             "res": int(res) if res in RES_CHOICES else 4,
             "prompts": s.get("prompts") if s.get("prompts") in PROMPTS else "auto",
             "lang": s.get("language") if s.get("language") in LANG_CODES else "auto",
@@ -560,7 +560,7 @@ def get_options(d):
 
 
 def set_options(d, wide=True, spanish=True, gfx=True, videos="hd", res=4, prompts=None, lang=None,
-                fixvid=False, ach=True, fastload=True, crt="off", aa="off", tf="off", fps="auto"):
+                fixvid=False, ach=True, fastload=False, crt="off", aa="off", tf="off", fps="auto"):
     """lang None: the language Limited Run's menu last wrote stays."""
     if lang is None:
         lang = get_options(d)["lang"]

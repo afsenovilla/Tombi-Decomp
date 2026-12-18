@@ -1631,7 +1631,7 @@ def build_command(s, civ_play=None):
     fps = s.get("fps") or ("auto" if s.get("fps60") and s.get("experimental") else "off")
     if fps != "off":                       # --fps: interpolated presents (both renderers; the old OpenGL-only 60 fps switch = auto)
         cmd += ["--fps", str(fps)]
-    if s.get("fast_load", True):           # --fast-load: the loader's steps in one go, no NOW LOADING (shims/psyq.c)
+    if s.get("fast_load"):           # --fast-load: the loader's steps in one go, no NOW LOADING (shims/psyq.c)
         cmd += ["--fast-load"]
     lang = has("lang")         # (the USA build is English only: no --lang, no Spanish redraws, no labels)
     if lang and s.get("lang"):
@@ -3824,7 +3824,7 @@ class App(QMainWindow):
                                                          ("120", "120"), ("144", "144"), (tr("fps.unl").split(" (")[0], "unlimited")]))
         c.addWidget(wrap_label(tr("fps.auto") + " · " + tr("fps.unl") + ". " + tr("l.fpshint"), "muted"))
         c.addSpacing(10)
-        c.addWidget(self.check("fast_load", tr("l.fastload"), True))   # --fast-load (shims/psyq.c)
+        c.addWidget(self.check("fast_load", tr("l.fastload"), False))   # --fast-load (shims/psyq.c)
         c.addWidget(wrap_label(tr("l.fastloadhint"), "muted"))
         f.addStretch(1)
 
