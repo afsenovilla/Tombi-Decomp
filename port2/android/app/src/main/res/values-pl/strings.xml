@@ -91,7 +91,7 @@
     <string name="pad_reset_done">Przywrócono domyślne przypisanie przycisków</string>
     <string name="pad_bound">%1$s: %2$s</string>
     <string name="pad_cancelled">Bez zmian</string>
-    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Góra</item><item>Prawo</item><item>Dół</item><item>Lewo</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Trójkąt</item><item>Kółko</item><item>Krzyżyk</item><item>Kwadrat</item><item>Panel: poprzednia karta</item><item>Panel: następna karta</item><item>Panel: pomniejsz</item><item>Panel: powiększ</item><item>Panel: ukryj / pokaż wydarzenie</item><item>Port: oddal kamerę (naciśnij: wł. / wył.)</item><item>Port: przewijanie (przytrzymaj)</item></string-array>
+    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Góra</item><item>Prawo</item><item>Dół</item><item>Lewo</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Trójkąt</item><item>Kółko</item><item>Krzyżyk</item><item>Kwadrat</item><item>Panel: poprzednia karta</item><item>Panel: następna karta</item><item>Panel: pomniejsz</item><item>Panel: powiększ</item><item>Panel: ukryj / pokaż wydarzenie</item><item>Port: oddal kamerę (naciśnij: wł. / wył.)</item><item>Port: przewijanie (przytrzymaj)</item><item>Port: cofanie czasu (przytrzymaj)</item></string-array>
     <string name="disc_phase_extract">Wypakowywanie…</string>
     <string name="disc_extract_files">Pliki: %1$d / %2$d</string>
     <string name="disc_short">Niepełna kopia pliku %1$s: %2$d z %3$d bajtów.</string>

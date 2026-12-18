@@ -549,3 +549,6 @@ void port_debug_draw(void) {
     }
     port_gpu_overlay_end();
 }
+
+/* the menu is up (runtime/rewind.c: no rewind under it) */
+int port_debug_menu_open(void) { return menu_open; }

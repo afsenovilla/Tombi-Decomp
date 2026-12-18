@@ -29,7 +29,7 @@ static int act_sent = -1;
 void port_window_rumble(int small, int big);
 
 /* --pad-script "FRAME:BUTTONS[:LEN[xCOUNT/PERIOD]],...": hold BUTTONS (names joined by '+': start select up down
-   left right cross circle square triangle l1 r1 l2 r2, the port's actions zoom turbo, or a hex mask) from vblank
+   left right cross circle square triangle l1 r1 l2 r2, the port's actions zoom turbo rewind, or a hex mask) from vblank
    FRAME for LEN vblanks (default 4); with xCOUNT/PERIOD the press repeats COUNT times, every PERIOD vblanks. */
 #define MAX_SCRIPT 64
 static struct {
@@ -48,7 +48,7 @@ static const struct {
 } pad_names[] = {
     {"select", 0x0001}, {"start", 0x0008}, {"up", 0x0010}, {"right", 0x0020}, {"down", 0x0040}, {"left", 0x0080},
     {"l2", 0x0100}, {"r2", 0x0200}, {"l1", 0x0400}, {"r1", 0x0800}, {"triangle", 0x1000}, {"circle", 0x2000},
-    {"cross", 0x4000}, {"square", 0x8000}, {"zoom", 0x10000}, {"turbo", 0x20000}, {0, 0}};
+    {"cross", 0x4000}, {"square", 0x8000}, {"zoom", 0x10000}, {"turbo", 0x20000}, {"rewind", 0x40000}, {0, 0}};
 /* reads a decimal or hex number at *p and moves *p past it */
 static int num(const char **p, int base) {
     int value = 0;
@@ -65,7 +65,7 @@ static int num(const char **p, int base) {
 /* the port's own actions (docs/PORT.md "Port actions"), bound in the launchers like the PS1 buttons (L2 / R2 by
    default: the game reads neither).  bit 0 zoom: a press toggles the zoom out (shims/gpu.c port_zoom_user_off; the
    launcher's level, or 4 = 64 rows when its option is off: main.c --zoom-start off); bit 1 turbo: fast forward while
-   held (shims/psyq.c port_turbo) */
+   held (shims/psyq.c port_turbo); bit 2 rewind: back in time while held (runtime/rewind.c) */
 int port_turbo;
 static void port_actions_step(unsigned a) {
     static unsigned held;
@@ -79,6 +79,7 @@ static void port_actions_step(unsigned a) {
     }
     if ((a & 2) != (held & 2)) port_printf("[port2] frame %d: turbo %s\n", port_frame, a & 2 ? "on" : "off");
     port_turbo = (a & 2) != 0;
+    port_rewind_held = (a & 4) != 0;
     held = a;
 }
 void port_pad_script(const char *s) {

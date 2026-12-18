@@ -1778,7 +1778,7 @@ public class LauncherActivity extends Activity {
                     items.add(it);
                 }
                 buildPage(page);
-            } else if (screen == PADMAP) {            } else if (screen == PADMAP) {
+            } else if (screen == PADMAP) {
                 PadMap pm = new PadMap(prefs.getString("padmap", ""));
                 String[] names = getResources().getStringArray(R.array.pad_names);
                 for (int t = 0; t < PadMap.NAMES.length; t++) {

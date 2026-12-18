@@ -65,3 +65,6 @@ void FUN_8005bd24(const void *s, void *d, unsigned int n)
     if (use_memmove) memmove(d, s, n);
     else psx_bcopy(s, d, n);
 }
+
+/* the rewind action (runtime/rewind.c): rand()'s seed */
+void port_libc_rw(void) { port_rw_add(&rand_next, sizeof rand_next, PORT_RW_PLAIN, "rand"); }

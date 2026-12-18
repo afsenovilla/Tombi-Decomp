@@ -107,6 +107,48 @@ void w2c_port_ctx_switch(struct w2c_port *unused, u32 save, u32 to) {
     *sp = ctx[n].ssp;
     port_w2c_switch(&ctx[from].sp, ctx[n].sp);
 }
+/* the rewind action (runtime/rewind.c, threads.c port_threads_rw_save / _load): the coroutines' native stacks, the
+   used part of each (from its saved sp to its top), copied into the module's buffer at buf and back.  Only called
+   from the main context, with every coroutine parked in a switch; the stacks stay where they are (same addresses),
+   so the frames copied back are valid where they were taken.  Layout: u32 count, then per coroutine u32 n, key, ssp,
+   used, and the used bytes. */
+static u32 ctx_saved_len;   /* (the buffer's tail past it is zero: an unchanged tail compares equal) */
+u32 w2c_port_ctx_save(struct w2c_port *unused, u32 buf, u32 cap) {
+    (void)unused;
+    u32 k = 4, count = 0;
+    if (cur_ctx != 0) return 0;
+    for (int n = 1; n < nctx; n++) {
+        if (!ctx[n].stack || !ctx[n].sp) continue;
+        uintptr_t top = ((uintptr_t)ctx[n].stack + NATIVE_STACK) & ~(uintptr_t)15;
+        u32 used = (u32)(top - (uintptr_t)ctx[n].sp);
+        if (used > NATIVE_STACK || (u64)k + 16 + used > cap) return 0;
+        W32(buf + k, (u32)n); W32(buf + k + 4, ctx[n].key); W32(buf + k + 8, ctx[n].ssp); W32(buf + k + 12, used);
+        memcpy(P(buf + k + 16), ctx[n].sp, used);
+        k += 16 + ((used + 3) & ~3u);
+        count++;
+    }
+    W32(buf, count);
+    if (ctx_saved_len > k) memset(P(buf + k), 0, ctx_saved_len - k);
+    ctx_saved_len = k;
+    return k;
+}
+void w2c_port_ctx_load(struct w2c_port *unused, u32 buf, u32 len) {
+    (void)unused; (void)len;
+    u32 count = R32(buf), k = 4;
+    if (cur_ctx != 0) return;
+    for (u32 i = 0; i < count; i++) {
+        int n = (int)R32(buf + k);
+        u32 used = R32(buf + k + 12);
+        if (n < 1 || n >= nctx || !ctx[n].stack || used > NATIVE_STACK) { fprintf(stderr, "[wasm] rewind: bad stack record\n"); exit(3); }
+        uintptr_t top = ((uintptr_t)ctx[n].stack + NATIVE_STACK) & ~(uintptr_t)15;
+        ctx[n].key = R32(buf + k + 4);
+        ctx[n].ssp = R32(buf + k + 8);
+        ctx[n].sp = (void *)(top - used);
+        memcpy(ctx[n].sp, P(buf + k + 16), used);
+        k += 16 + ((used + 3) & ~3u);
+    }
+    ctx_saved_len = k;
+}
 /* SDL (and through it JNI on Android) only runs on the thread's own stack (runtime/threads.c port_host_call, same
    contract).  The module's main context runs on a large stack of its own (port_main: the Android SDL thread's Java
    stack is about 1 MB), so every host call from the module runs on the thread's real stack, below port_main's frame,

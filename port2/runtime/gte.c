@@ -290,3 +290,10 @@ void port_gte_ctc2(int r, unsigned long v) {
 unsigned long port_gte_cfc2(int r) { return r == 31 ? FLAG : (u32)C[r]; }
 
 void port_gte_unsupported(const char *ins) { port_fatal("GTE macro instruction not translated: %s", ins); }
+
+/* the rewind action (runtime/rewind.c): the registers (the game keeps matrices and offsets in them across frames) */
+void port_gte_rw(void) {
+    port_rw_add(port_gte_D, sizeof port_gte_D, PORT_RW_PLAIN, "GTE data");
+    port_rw_add(port_gte_C, sizeof port_gte_C, PORT_RW_PLAIN, "GTE control");
+    port_rw_add(&port_gte_FLAG, sizeof port_gte_FLAG, PORT_RW_PLAIN, "GTE flag");
+}

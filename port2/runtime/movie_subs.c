@@ -660,6 +660,7 @@ void port_endcard_hold(int skipped) {
     extern void port_gpu_disp(int *, int *, int *, int *, int *);
     extern int LoadImage(void *, unsigned int *);
     extern void port_vblank(void);
+    extern int port_vblank_nested;
     extern int port_hz;
     int dx, dy, W, H, rgb24;
     port_gpu_disp(&dx, &dy, &W, &H, &rgb24);
@@ -715,7 +716,9 @@ void port_endcard_hold(int skipped) {
             struct { short x, y, w, h; } r = {(short)dx, (short)dy, (short)words, (short)H};
             LoadImage(&r, (unsigned int *)img);
         }
+        port_vblank_nested++;
         port_vblank();
+        port_vblank_nested--;
     }
     free(cov);
     free(tmp);

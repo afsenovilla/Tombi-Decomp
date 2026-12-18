@@ -670,4 +670,25 @@ public class RenderTest {
         try (OutputStream o = new FileOutputStream(out)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
         System.out.println("wrote " + out + " layout " + ev.pad.layoutString());
     }
+
+    /** The controller mapping (Options > button mapping) scrolled to its end: the port's actions (zoom, fast forward,
+     *  rewind) */
+    @Test
+    public void padmap() throws Exception {
+        Application app = RuntimeEnvironment.getApplication();
+        SharedPreferences prefs = app.getSharedPreferences("launcher", 0);
+        prefs.edit().putInt("uilang", Integer.parseInt(System.getProperty("uilang", "2"))).commit();
+        game(app, "sces01331", System.getProperty("pal"), "pal");
+        prefs.edit().putString("games", "sces01331").putString("game", "sces01331").putString("g.sces01331.ver", "pal")
+            .putString("g.sces01331.serial", "SCES-01331").commit();
+        ActivityController<LauncherActivity> c = Robolectric.buildActivity(LauncherActivity.class).setup();
+        LauncherActivity a = c.get();
+        a.view.setScreen(LauncherActivity.LauncherView.PADMAP);
+        a.view.build();
+        shot(a, "padmap_top");
+        for (int i = 0; i < a.view.items.size(); i++) if (a.view.items.get(i).label.contains("Port")) { a.view.focus = i; }
+        a.view.followFocus = true;
+        a.view.build();
+        shot(a, "padmap_actions");
+    }
 }
