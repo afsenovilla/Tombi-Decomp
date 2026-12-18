@@ -364,6 +364,10 @@ public class RenderTest {
                 for (int i = 0; i < a.view.items.size(); i++) if ("crt/crt-1tap.glslp".equals(a.view.items.get(i).shader)) { a.view.focus = i; break; }
                 prevShot(a, "page_pal_fx_prev_folder");
                 a.view.fxBack(); a.view.fxBack();
+                for (int i = 0; i < a.view.items.size(); i++) if (a.view.items.get(i).label.equals(a.getString(R.string.sh_prev_redo))) a.view.focus = i;
+                shot(a, "page_pal_fx_prev_redo");   // (the row that makes the still again, at the end)
+                a.view.fxOpen(2, "crt");
+                a.view.fxBack(); a.view.fxBack();
             }
             prefs.edit().remove("shader").commit();
             new java.io.File(sd, "glsl").delete();   // (the link first: deleteTree would empty the real pack through it)

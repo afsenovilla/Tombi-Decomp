@@ -220,6 +220,7 @@
     <string name="tf_3d">Mjuk, bara 3D</string>
     <string name="fx_needs_gl">CRT-filtret, kantutjämning, texturfiltrering och RetroArch-shaders kräver OpenGL ES. Med Software-renderaren gör de ingenting: byt renderare ovan till OpenGL ES för att se och använda dem.</string>
     <string name="sh_prev_make">Förbered förhandsvisningarna</string>
+    <string name="sh_prev_redo">Gör om förhandsvisningarna</string>
     <string name="sh_prev_make_sub">öppnar spelet några sekunder</string>
     <string name="ach_scenes_make">Förbereder bilderna till prestationerna (bara första gången)…</string>
     <string name="sh_prev_need">Förhandsvisningarna ritas på en bild från ditt eget spel. Välj ”Förbered förhandsvisningarna” en gång: spelet öppnas några sekunder och stängs av sig självt.</string>

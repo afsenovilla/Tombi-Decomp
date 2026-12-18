@@ -6531,9 +6531,11 @@ never ships it.  Slang (`.slangp`) is not supported.
   previews" (shown while it is missing, PAL game only) starts TombiActivity once with `--headless --frames 1700
   --dump-frames filesDir/shaders/previews` (saves in `preview_saves`; a "clean" marker first, so the run's own end is
   not a crash); the game ends by itself.  With OpenGL ES on and the pack there, the Filters page's rows are narrower
-  and a 4:3 panel on the right shows the focused row's preset (else the chosen one, with the user's values) at 960 x
-  768, a part at one picture pixel per screen pixel; one worker thread draws only the latest asked for, cached as
-  `<choice>_<sha1>.png` (a new pack download clears them).  Checked on the PC: the library (Mesa EGL, surfaceless) gives
+  and a 4:3 panel on the right shows the focused row's preset (else the chosen one, with the user's values): the
+  whole picture, drawn by the shader at the panel's size in screen pixels (2026-12-18: the user wanted all of Tombi,
+  not a 1:1 part of a 3x picture); one worker thread draws only the latest asked for, cached as `<choice>_<sha1>.png`
+  (the key holds the size and an engine revision; a new pack download clears them).  "Make the previews again" (last
+  shader row, once the still exists) deletes the still and every preview and makes the still again.  Checked on the PC: the library (Mesa EGL, surfaceless) gives
   the port's ES `--shader-preview` byte for byte for none, crt-1tap (also with a parameter), zfast_crt_geo_svideo,
   pixel_aa_fast, crt-consumer and crt-royale-pal-r57shell; render.py `--shader-pack DIR --shader-still PNG` builds it
   for the PC and RenderTest draws real previews (`page_pal_fx_prev_need`, `_royale_pal`, `_cycle`, `_folder`).  Not

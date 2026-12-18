@@ -229,6 +229,7 @@
     <string name="tf_3d">Suavizado, solo 3D</string>
     <string name="fx_needs_gl">El filtro CRT, el suavizado de bordes, el filtrado de texturas y los shaders de RetroArch necesitan OpenGL ES. Con el renderizador Software no hacen nada: cambia arriba el renderizador a OpenGL ES para verlos y usarlos.</string>
     <string name="sh_prev_make">Preparar las vistas previas</string>
+    <string name="sh_prev_redo">Regenerar las vistas previas</string>
     <string name="sh_prev_make_sub">abre el juego unos segundos</string>
     <string name="ach_scenes_make">Preparando las imágenes de los logros (solo la primera vez)…</string>
     <string name="sh_prev_need">Las vistas previas se dibujan sobre una imagen de tu propio juego. Elige «Preparar las vistas previas» una vez: el juego se abre unos segundos y se cierra solo.</string>

@@ -17,8 +17,6 @@ final class ShaderPreview {
         try { System.loadLibrary("tombishader"); ok = true; } catch (Throwable t) { ok = false; }
         LOADED = ok;
     }
-    /** the size the previews are drawn at: the frame (320 x 256) at 3x, as the PC launcher's (SH_PREVIEW_SIZE) */
-    static final int W = 960, H = 768;
     /** the game's frame the previews start from (tools/shader_presets.py SOURCE_FRAME: debug select 0:0, frame 1700) */
     static final int SOURCE_FRAME = 1700;
 
@@ -45,8 +43,9 @@ final class ShaderPreview {
     static File dir(File filesDir) { return new File(new File(filesDir, "shaders"), "previews"); }
     static File source(File filesDir) { return new File(dir(filesDir), String.format(java.util.Locale.ROOT, "frame_%06d.png", SOURCE_FRAME)); }
 
-    /** one preview into out (PNG); false when it could not be drawn (the reason is in logcat, tag tombishader) */
-    static boolean make(File src, String preset, String params, File out) {
+    /** one preview, W x H (the whole picture at 4:3, as the game shows it), into out (PNG); false when it could not
+     *  be drawn (the reason is in logcat, tag tombishader) */
+    static boolean make(File src, String preset, String params, int W, int H, File out) {
         if (!LOADED) return false;
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inScaled = false; o.inPreferredConfig = Bitmap.Config.ARGB_8888;

@@ -476,8 +476,10 @@ public class LauncherActivity extends Activity {
     String shPrevDoing;               // the one being drawn
     boolean shPrevRunning;
     /** the file name of a preview: the choice and the user's values for it */
+    int shPrevW = 660, shPrevH = 495;   // the preview's size: the panel's on this screen, in screen pixels
     String shPrevKey(String choice) {
-        String id = choice + "\n" + prefs.getString("shp:" + choice, "");
+        // (r2: the engine at full precision on GL ES, 2026-12-18: the green previews drawn before are redrawn)
+        String id = choice + "\n" + prefs.getString("shp:" + choice, "") + "\n" + shPrevW + "x" + shPrevH + "\nr2";
         String h;
         try {
             byte[] d = java.security.MessageDigest.getInstance("SHA-1").digest(id.getBytes("UTF-8"));
@@ -527,7 +529,7 @@ public class LauncherActivity extends Activity {
                         else if ("--shader-param".equals(a.get(i))) { if (params.length() > 0) params.append(';'); params.append(a.get(i + 1)); }
                     }
                     if (c.isEmpty() || !preset.isEmpty())
-                        ok = ShaderPreview.make(ShaderPreview.source(getFilesDir()), preset, params.toString(),
+                        ok = ShaderPreview.make(ShaderPreview.source(getFilesDir()), preset, params.toString(), shPrevW, shPrevH,
                                                 new File(ShaderPreview.dir(getFilesDir()), key + ".png"));
                 } catch (Throwable t) { CrashLog.append(LauncherActivity.this, "launcher: shader preview " + c + ": " + t); }
                 final boolean fok = ok; final String fc = c;
@@ -550,6 +552,9 @@ public class LauncherActivity extends Activity {
      *  All Beginnings, frame 1700: tools/shader_presets.py source_frame_cmd), into filesDir/shaders/previews */
     void makePreviewSource() {
         File pd = ShaderPreview.dir(getFilesDir());
+        File[] old = pd.listFiles();   // (again: the still and every preview drawn on it go)
+        if (old != null) for (File f : old) f.delete();
+        shPrevMem.clear();
         pd.mkdirs();
         List<String> a = new ArrayList<>();
         File disc = discFile();
@@ -1980,6 +1985,11 @@ public class LauncherActivity extends Activity {
                     items.add(s);
                 }
             }
+            if (shPrevOn() && palGame() && shPrevSource()) {   // the still made again (the user, 2026-12-18)
+                Item rg = new Item(getString(R.string.sh_prev_redo), new Runnable() { public void run() { makePreviewSource(); } });
+                rg.sub = getString(R.string.sh_prev_make_sub);
+                items.add(rg);
+            }
         }
         void fxOpen(int sub, String folder) {
             fxSub = sub; if (folder != null) shFolder = folder;
@@ -2803,7 +2813,7 @@ public class LauncherActivity extends Activity {
                 p.setStyle(Paint.Style.FILL); p.setColor(0x50ffffff);
                 canvas.drawRoundRect(new RectF(right + 12, ty, right + 18, ty + th), 3, 3, p);
             }
-            if (prev) drawShaderPreview(right + 36, 100, 1240);
+            if (prev) drawShaderPreview(right + 36, 170, 1240);
             tp.setTypeface(nunito); tp.setTextSize(14 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
             String hint = getString(R.string.opt_hint);
             if (page == PG_FX && focus >= 0 && focus < items.size() && items.get(focus).shader != null) hint = shaderDesc(items.get(focus).shader);
@@ -2817,6 +2827,7 @@ public class LauncherActivity extends Activity {
             Item fi = focus >= 0 && focus < items.size() ? items.get(focus) : null;
             String choice = fi != null && fi.shader != null ? fi.shader : shaderChoice();
             float pw = x1 - x0, ph = pw * 3 / 4;
+            shPrevW = Math.max(64, Math.round(pw * s)); shPrevH = Math.max(48, Math.round(ph * s));
             RectF box = new RectF(x0, y0, x1, y0 + ph);
             p.setStyle(Paint.Style.FILL); p.setColor(CHIP);
             canvas.drawRoundRect(box, 18, 18, p);
@@ -2826,12 +2837,9 @@ public class LauncherActivity extends Activity {
             else if (!shPrevSource()) msg = getString(R.string.sh_prev_need);
             else if ((b = shPreview(choice)) == null) msg = getString(shPrevBad.contains(shPrevKey(choice)) ? R.string.sh_prev_fail : R.string.sh_prev_busy);
             if (b != null) {
-                // a part of the 3x picture at one picture pixel per screen pixel (the shader's mask and scanlines as on a
-                // screen), around Tombi and the speech balloon
-                int cw = Math.min(b.getWidth(), Math.round(pw * s)), chh = Math.min(b.getHeight(), Math.round(ph * s));
-                int cx = Math.max(0, Math.min(b.getWidth() - cw, b.getWidth() * 5 / 24 - cw / 2));
-                int cy = Math.max(0, Math.min(b.getHeight() - chh, b.getHeight() * 57 / 100 - chh / 2));
-                prevSrc.set(cx, cy, cx + cw, cy + chh);
+                // the whole picture, drawn by the shader at the panel's own size in screen pixels (its mask and scanlines
+                // as on a screen that size: the user wanted all of Tombi in it, 2026-12-18)
+                prevSrc.set(0, 0, b.getWidth(), b.getHeight());
                 canvas.save();
                 android.graphics.Path clip = new android.graphics.Path();
                 clip.addRoundRect(box, 18, 18, android.graphics.Path.Direction.CW);

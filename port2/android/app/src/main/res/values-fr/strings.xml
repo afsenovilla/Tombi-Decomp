@@ -220,6 +220,7 @@
     <string name="tf_3d">Lissé, 3D seulement</string>
     <string name="fx_needs_gl">Le filtre CRT, l\'anticrénelage, le filtrage des textures et les shaders RetroArch demandent OpenGL ES. Avec le rendu Logiciel ils n\'ont aucun effet : passez le rendu ci-dessus sur OpenGL ES pour les voir et les utiliser.</string>
     <string name="sh_prev_make">Préparer les aperçus</string>
+    <string name="sh_prev_redo">Refaire les aperçus</string>
     <string name="sh_prev_make_sub">ouvre le jeu quelques secondes</string>
     <string name="ach_scenes_make">Préparation des images des succès (seulement la première fois)…</string>
     <string name="sh_prev_need">Les aperçus sont dessinés sur une image de votre propre jeu. Choisissez « Préparer les aperçus » une fois : le jeu s\'ouvre quelques secondes et se ferme tout seul.</string>
