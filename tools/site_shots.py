@@ -385,14 +385,17 @@ import steam_patcher as SP
 os.makedirs(d)
 open(os.path.join(d, "gamedef.xml"), "w").write("<game %s/>" % SP.PACKAGE)
 open(os.path.join(d, "Tomba.exe"), "w").write("x")
-from PySide6.QtWidgets import QApplication, QLineEdit
+from PySide6.QtWidgets import QApplication, QLineEdit, QTabWidget
 def shot(*a):
     app = QApplication.instance(); app.processEvents()
     for w in app.topLevelWidgets():
         if w.isVisible():
             e = w.findChild(QLineEdit); e.blockSignals(True)
             e.setText(r"C:\Program Files (x86)\Steam\steamapps\common\Tomba! Special Edition"); e.setCursorPosition(0)
-            w.grab().save(out)
+            t = w.findChild(QTabWidget)
+            for i in range(t.count()):
+                t.setCurrentIndex(i); app.processEvents()
+                w.grab().save(out % i)
     return 0
 QApplication.exec = staticmethod(shot)
 SP.gui(start_dir=d)
@@ -400,15 +403,17 @@ SP.gui(start_dir=d)
     from PIL import Image
     done = []
     for lang in ("en", "es"):
-        png = os.path.join(tmp, "patcher-%s.png" % lang)
+        png = os.path.join(tmp, "patcher-%s-%%d.png" % lang)
         env = dict(os.environ, QT_QPA_PLATFORM="offscreen", TOMBA_PATCHER_LANG=lang)
         subprocess.run([sys.executable, "-c", code, os.path.join(ROOT, "tools"), png,
                         os.path.join(tmp, "patcher-" + lang, "Tomba! Special Edition")], env=env, timeout=120,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        if os.path.exists(png):
-            dst = os.path.join(out, "steam-patcher" + ("-es" if lang == "es" else "") + ".webp")
-            Image.open(png).convert("RGB").save(dst, "WEBP", quality=92, method=6)
-            done.append(dst)
+        # one picture per tab: Game (steam-patcher), Movies (-videos), Picture (-picture)
+        for i, tab in enumerate(("", "-videos", "-picture")):
+            if os.path.exists(png % i):
+                dst = os.path.join(out, "steam-patcher" + tab + ("-es" if lang == "es" else "") + ".webp")
+                Image.open(png % i).convert("RGB").save(dst, "WEBP", quality=92, method=6)
+                done.append(dst)
     return done
 
 
