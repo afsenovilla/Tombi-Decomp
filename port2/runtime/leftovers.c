@@ -20,6 +20,10 @@
 #define ROCK_Y (-399)
 
 extern void spawnItemPickupObject(char);
+extern void ObjSetAnimFromTable(void *);
+extern void AnimJump(void *, int);
+extern unsigned char *PLAYER_EXT;   /* (PLAYER + 0xF8) */
+extern unsigned char D_8009C93F, D_8009C942, GAME_PLAYER_MODE[];
 extern void port_ach_rec_earn(int bit);   /* achievements.c */
 
 static int phase;            /* 0 idle, 1 coming forward, 2 held, 3 going back */
@@ -54,6 +58,21 @@ void port_rock_tick(char *o) {
         if (!(pr & 0x10) || (pad_now & 0xA0)) return;   /* Up, without Left / Right */
         if (px < ROCK_X - 17 || px > ROCK_X + 2 || py < ROCK_Y - 40 || py > ROCK_Y + 40) return;   /* (demo: 4093..4112) */
         if (!G8(PV_GVARS_LANDED) || G8(PLAYER_ + 4) != 1 || G8(PV_GAME_FADE)) return;
+        {   /* Tomba reads it as a sign: retail playerStepIdle's check press at a sign (contact 4): event mode, step
+               0x61 (the anim goes on, no tilt), the message-box player mode; undone as the sign's handler does */
+            char *P = (char *)PORT_M0(PLAYER_);
+            /* the turn to the sign: playerIdleAnimUpdate's Up at a sign (contact 4), SETANIM_IF(0x24) */
+            *(unsigned short *)(PLAYER_EXT + 0x2C) = 0x24;
+            if (*(unsigned short *)(PLAYER_EXT + 0x2E) != 0x24) {
+                ObjSetAnimFromTable(P);
+                AnimJump(P, 0);
+                *(unsigned short *)(PLAYER_EXT + 0x2E) = 0x24;
+            }
+            P[4] = 5, P[5] = 0x61, P[6] = 0, P[7] = 0, P[1] = 1;
+            *(short *)(P + 0xB2) = 0;
+            P[0xDE] = P[0xDF] = 0;
+            D_8009C93F = 1, D_8009C942 = 1, GAME_PLAYER_MODE[0] = 2;
+        }
         spawnItemPickupObject(1);
         x0 = *ox, z0 = *oz;
         side = -1;
@@ -74,7 +93,10 @@ void port_rock_tick(char *o) {
             step = 0;
             if (phase == 1) phase = 2;
             else {
+                char *P = (char *)PORT_M0(PLAYER_);
                 phase = 0, *ox = x0, *oy = ROCK_Y, *oz = z0, *(unsigned char *)(o + 0x0A) = 0x10;
+                D_8009C942 = 0, D_8009C93F = 0;
+                P[4] = 1, P[5] = 0, P[6] = 0;
                 scale[0] = scale[1] = scale[2] = 0x1000;
             }
         }

@@ -280,6 +280,8 @@ so what has happened is kept in the save itself (`runtime/ach_record.inc`). Name
 | 48 | By the Numbers | the Math Beads (items 67..76) got in their order 1..10 |
 | 49 | Overflowing | the three exp levels at 10 while the Sacred Fish (item 0x84) has never been in use in that save (`GCD.bcffb`, + 0x2FB) |
 | 50 | Leftovers (secret) | the "2" graffiti plaque of the Dwarf Forest read (below) |
+| 51 | For Whom the Bell Tolls | the four old men's bells (items 5, 0x7C, 0x97, 0x98) each rung from the menu in that save (below) |
+| 52 | Signs? What Signs? | event 160 turns 0xFF and the game never wrote that save (below) |
 
 **Leftovers** (the user's idea and name, 2026-12-17; secret; record bit 16). The graffiti plaque with the Maya "2"
 (AREA01 sections 1 and 3, layer 4 type 0x13 at (4110, -399, 48), just left of the way into the Dwarf Village) could be
@@ -290,12 +292,29 @@ no fade), Up without Left / Right pops the big "?" bubble over Tomba (`spawnItem
 with b0c 1, which retail never spawns; it plays its own sound), and the plaque comes forward as in the demo's code: 10
 frames, z -24 and scale +0x199 a frame (twice the size) through `drawObjectModelRotScaled` (b0a 0x13), x -6 (to the
 left: the demo's side comes from an object not identified) and y -3 a frame (clear of Tomba and his "?"); held until a
-face button, then 10 frames back. While it is up the pad is taken (`port_rock_pad`, shims/pad.c; let go if the plaque's
+face button, then 10 frames back. Tomba reads it as he reads a sign: at the press he turns his back with the game's own
+sign turn (`playerIdleAnimUpdate`, Up at a sign = contact 4: `SETANIM_IF(0x24)`, through `ObjSetAnimFromTable` /
+`AnimJump`), and stays in the state `playerStepIdle` gives a sign's check press (b04 5, step 0x61, `GAME_PLAYER_MODE`
+2, `D_8009C93F` / `D_8009C942` 1) until the plaque is back, then the state the sign's handler restores (1, 0, 0; the
+user, 2026-12-17: "Tombi se tiene que girar ... como cuando lee un cartel"). While it is up the pad is taken (`port_rock_pad`, shims/pad.c; let go if the plaque's
 tick stops, the room left). The demo left a copy of the plaque on the cliff; here the plaque itself moves (Tomba stands
 in front of the empty spot). It works with the achievements off too (non-JP builds). The icon is a scene of the
 close-up (`ach_scenes.c` 51, before the races: their Right is still held when they end). Checked (PAL and USA
-headless): the "?", the close-up, the button, the return. Not checked: the unlock itself in a played game (the scene
-runs do not run the achievements), the device.
+headless): the "?", the turn, the close-up, the button, the return; the unlock and pop-up in a GL window run of the
+scene with `TOMBI_ACH_SCENES_ACH=1` (a test aid: one `TOMBI_ACH_SCENES` scene played with the window, the renderer and
+the achievements as asked, e.g. for videos). Not checked: the device.
+
+**For Whom the Bell Tolls** (the user's idea, name picked 2026-12-17; record bit 17). The menu's use handler (D0SPSUB
+`func_800E89F8` and D0SPSUB3 `func_800E8950`, USA `func_800E89F8` in both; port/fixes.txt) calls `port_ach_item_used`
+where it sets `GVARS_USE_ITEM_ID`: record byte 7 keeps one bit per bell, and the fourth one earns it. A save made
+before it has no bells marked. The icon is the four bells' own item icons, two by two, without their box
+(`SRC_ITEMCELL`: rows 2..13, columns 3..13 of the cell, the box's fill colour taken out; the bells' dark outlines are
+other colours). Not checked: a bell rung in a played game (the hook is in the generated sources of all four builds).
+
+**Signs? What Signs?** (the user's idea, name picked 2026-12-17; record bit 18). Record flag 8 is set when the game
+writes the save (`port_ach_card_write`, before the copy), for a game taken from a save read and for a save of unknown
+past; event 160 turning 0xFF without it earns it. Its icon is a scene of the Dwarf Village's save signpost
+(`ach_scenes.c` 53). Not checked: a game played to the end.
 
 The Sacred Fish (D0SPSUB `func_800E89F8` case 0x84) sets the three exp to 10 and the animal dash bit while it is
 used and puts the real values back after: the Steam ones (exp_red/green/blue, animal_dash) now ignore those values.

@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **For Whom the Bell Tolls and Signs? What Signs? (2026-12-17, the user's ideas): two more achievements.**  The four
+  old men's bells rung from the menu (hook in both item use handlers), and the game beaten without ever saving (record
+  flag set when the game writes the save).  Icons: the bells' item icons; a scene of a save signpost.  The Leftovers
+  plaque now makes Tomba turn his back as at a sign (the game's own turn and reading state).
 - **Leftovers (2026-12-17, secret achievement): the "2" plaque of the Dwarf Forest can be read again.**  Up in front of
   it pops the unused big "?" bubble and brings the plaque up close, as in PrePre Vol. 9 (`runtime/leftovers.c`,
   port/fixes.txt hook in `updateStaticDecorModel`; docs/ACHIEVEMENTS.md "The port's own moments").  Its icon is a scene

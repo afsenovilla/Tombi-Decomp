@@ -2222,7 +2222,8 @@ int main(int argc, char **argv) {
     {   /* --ach-scenes-make (runtime/ach_scenes.c): the plain 4:3 picture of the game, headless, whatever else the
            command line asks for (a launcher may pass its usual flags) */
         extern int port_ach_scenes_making(void);
-        if (port_ach_scenes_making()) {
+        if (port_ach_scenes_making() && !getenv("TOMBI_ACH_SCENES_ACH")) {   /* (the env: one scene played as is, the
+                                                                           achievements on: videos) */
             extern int port_widescreen, port_zoom_top, port_zoom_bot, port_renderer, port_hfr_fps, port_panel_on,
                 port_panel_window, port_ach_off;
             extern const char *port_shader_path;

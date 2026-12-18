@@ -60,4 +60,6 @@ static const char *const ACH_NAMES[][6] = {   /* en fr de it es pt */
     /* by_numbers */ { "By the Numbers", "By the Numbers", "By the Numbers", "By the Numbers", "By the Numbers", "By the Numbers" },
     /* overflowing */ { "Overflowing", "Overflowing", "Overflowing", "Overflowing", "Overflowing", "Overflowing" },
     /* leftovers (secret) */ { "Leftovers", "Leftovers", "Leftovers", "Leftovers", "Leftovers", "Leftovers" },
+    /* bells */ { "For Whom the Bell Tolls", "For Whom the Bell Tolls", "For Whom the Bell Tolls", "For Whom the Bell Tolls", "For Whom the Bell Tolls", "For Whom the Bell Tolls" },
+    /* no_save */ { "Signs? What Signs?", "Signs? What Signs?", "Signs? What Signs?", "Signs? What Signs?", "Signs? What Signs?", "Signs? What Signs?" },
 };

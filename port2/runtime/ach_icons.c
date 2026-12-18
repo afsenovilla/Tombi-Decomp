@@ -46,9 +46,9 @@ typedef char aip_frames_match[(int)(sizeof AIP_FRAMES / sizeof AIP_FRAMES[0]) ==
 
 /* where the sprite comes from */
 enum { SRC_NONE, SRC_SPR, SRC_WPP, SRC_EVENT, SRC_ITEM, SRC_EXP, SRC_FRUIT, SRC_PLAT, SRC_CLUB, SRC_SPEED,
-       SRC_BACON, SRC_TOUCH, SRC_PIGFLY, SRC_BEADS, SRC_OVERFLOW };
-#define NART 50   /* Steam's 31, the platinum, Tomba Club, the three speedruns, the user's six ideas (Ten-Second Bacon: one
-                     per Evil Pig), Leftovers */
+       SRC_BACON, SRC_TOUCH, SRC_PIGFLY, SRC_BEADS, SRC_OVERFLOW, SRC_BELLS, SRC_ITEMCELL };
+#define NART 52   /* Steam's 31, the platinum, Tomba Club, the three speedruns, the user's six ideas (Ten-Second Bacon: one
+                     per Evil Pig), Leftovers, For Whom the Bell Tolls, Signs? What Signs? */
 typedef struct {
     unsigned char src;
     short n;          /* SPR: AIP_FRAMES index; WPP: Tomba's frame; EVENT / ITEM: its number; EXP: the colour */
@@ -97,6 +97,8 @@ static const Icon ICON[NART] = {
     {SRC_BEADS},                                                   /* By the Numbers */
     {SRC_OVERFLOW},                                                /* Overflowing */
     {SRC_NONE},                                                    /* Leftovers (secret): a scene, the "2" plaque up close */
+    {SRC_BELLS},                                                   /* For Whom the Bell Tolls */
+    {SRC_NONE},                                                    /* Signs? What Signs?: a scene, a save signpost */
 };
 
 /* ---- disc files (the USA disc names three of them otherwise) */
@@ -318,6 +320,22 @@ static int pa_frame(const Icon *ic) {
         }
 #undef DARK
         spw = sph = 12;
+    } else if (ic->src == SRC_ITEMCELL) {
+        /* an item icon that fills its box (the bells): the box's frame is the cell's two left columns, the last two
+           and the top and bottom rows (rows 1 and 14 are frame and fill only); its dark fill is one colour, read at
+           (4, 1): rows 2..13, columns 3..13 without that colour.  The bells' own dark outlines are other colours */
+        static unsigned t[16 * 16];
+        pa_item_icon(0, 0, ic->n, 0);
+        unsigned fill = sp[1 * SPMAX + 4];
+        for (int y = 0; y < 12; y++)
+            for (int x = 0; x < 11; x++) {
+                unsigned c = sp[(y + 2) * SPMAX + x + 3];
+                t[y * 16 + x] = c == fill ? 0 : c;
+            }
+        memset(sp, 0, sizeof sp);
+        for (int y = 0; y < 12; y++)
+            for (int x = 0; x < 11; x++) sp[y * SPMAX + x] = t[y * 16 + x];
+        spw = 11, sph = 12;
     } else if (ic->src == SRC_EXP) {
         /* the gauge's ball (the left end of the exp bar of that colour) under the status screen's "10" */
         pa_spr(0, 10, 256, 256, 8, 48, 20, 8, 336, 484 + 4 * ic->n, 0);
@@ -555,7 +573,7 @@ static int load_sprite(const Icon *ic) {
     switch (ic->src) {
     case SRC_SPR: return spr_frame(ic->n);
     case SRC_WPP: return wpp_frame(ic->n);
-    case SRC_EVENT: case SRC_ITEM: case SRC_EXP: case SRC_FRUIT: return pa_frame(ic);
+    case SRC_EVENT: case SRC_ITEM: case SRC_ITEMCELL: case SRC_EXP: case SRC_FRUIT: return pa_frame(ic);
     default: return 0;
     }
 }
@@ -858,6 +876,17 @@ static void overflow_art(int i) {
     }
 }
 
+/* For Whom the Bell Tolls: the four old men's bells (items 5, 0x7C, 0x97, 0x98: 100, 1000, 10000 and a million years),
+   their item icons two by two */
+static void bells_art(int i) {
+    static const short B[4] = { 5, 0x7C, 0x97, 0x98 };
+    background(i, PINK);
+    for (int k = 0; k < 4; k++) {
+        Icon b = { SRC_ITEMCELL, B[k], 0, 0, 0, 0, 0 };
+        if (load_sprite(&b)) fit_sprite(22 + k % 2 * 116, 22 + k / 2 * 116, 96, 96, 8, 0, 0);
+    }
+}
+
 const unsigned char *port_ach_art(int i) {
     if (i < 0 || i >= NART) return 0;
     if (steam_art[i]) return steam_art[i];
@@ -901,6 +930,8 @@ const unsigned char *port_ach_art(int i) {
         beads_art(i);
     else if (ic->src == SRC_OVERFLOW)
         overflow_art(i);
+    else if (ic->src == SRC_BELLS)
+        bells_art(i);
     else if (ic->src == SRC_PLAT) {
         static const Icon cheer = { SRC_WPP, 188, 0, 0, 0, 0, 0 };   /* Tomba showing his muscles */
         if (!load_sprite(&cheer)) return free(art_px), art_px = 0, (const unsigned char *)0;

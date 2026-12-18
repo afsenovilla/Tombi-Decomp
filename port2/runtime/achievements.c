@@ -101,6 +101,8 @@ static const Ach list[] = {
     {"by_numbers", K_REC, 14},       /* By the Numbers: the ten Math Beads found in their order */
     {"overflowing", K_REC, 15},      /* Overflowing: the three exp at 10 without ever using the Sacred Fish */
     {"leftovers", K_REC, 16},        /* Leftovers (secret): the "2" plaque of the Dwarf Forest read (runtime/leftovers.c) */
+    {"bells", K_REC, 17},            /* For Whom the Bell Tolls: the four old men's bells all rung (port_ach_item_used) */
+    {"no_save", K_REC, 18},          /* Signs? What Signs?: the game beaten and no save of it ever written */
 };
 #define N ((int)(sizeof list / sizeof list[0]))
 #define ALL_I 31   /* list[ALL_I] is the platinum: the ones before it are Steam's */
@@ -351,7 +353,8 @@ void port_ach_vblank(void) {
     extern void port_ach_scenes_tick(void);
     port_ach_scenes_tick();   /* (--ach-scenes-make) */
     extern int port_ach_scenes_making(void);
-    if (port_ach_scenes_making()) return;
+    if (port_ach_scenes_making() && !getenv("TOMBI_ACH_SCENES_ACH")) return;   /* (the env: a scene with the
+                                                                                    achievements on, for videos) */
     if (!env_seen) {   /* a game started by the Steam bridge has them on */
         const char *m = getenv("TOMBI_STEAM_ACH");
         env_seen = 1;

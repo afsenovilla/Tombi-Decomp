@@ -1744,3 +1744,6 @@ src/drawHud.c | drawHudLives(o, 0x18 - PORT_WS_HUD, PORT_NTSC(0xf0, 0xd0)); | dr
 # Leftovers (the port's own achievement, runtime/leftovers.c): the "2" graffiti plaque of the Dwarf Forest can be read
 # again, as in PrePre Vol. 9 (Up in front of it: the big "?" bubble and the close-up)
 src/updateStaticDecorModel.c | f2(); | f2(); { extern void port_rock_tick(char *); port_rock_tick(o); }
+# For Whom the Bell Tolls (runtime/ach_record.inc): the item the menu uses, told to the achievements (the four bells)
+src/d0spsub3/func_800E8950.c | GVARS_USE_ITEM_ID = item; | GVARS_USE_ITEM_ID = item; { extern void port_ach_item_used(int); port_ach_item_used(item); }
+src/d0spsub/func_800E89F8.c | GVARS_USE_ITEM_ID = item; | GVARS_USE_ITEM_ID = item; { extern void port_ach_item_used(int); port_ach_item_used(item); }
