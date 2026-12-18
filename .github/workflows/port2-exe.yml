@@ -1048,10 +1048,11 @@ jobs:
           # one folder (the exe + _internal/), not --onefile: a one-file exe that unpacks DLLs and programs into %TEMP% and
           # runs them is what antivirus heuristics call a dropper (Kaspersky: HEUR:Trojan.Win32.Generic, 2026-12-14);
           # the release zips the folder, so the download is the same. A version resource says what the exe is.
-          V=$(tr -d ' \r\n' < VERSION); IFS=. read -r a b c <<< "$V"
+          V=$(tr -d ' \r\n' < VERSION); IFS=. read -r a b c <<< "$V"; l=${c##*[0-9]}; c=${c%%[a-z]*}; d=0   # (0.9.13a: a = 1)
+          [ -z "$l" ] || d=$(( $(printf '%d' "'$l") - 96 ))
           cat > build/patcher_version.txt <<VEOF
           VSVersionInfo(
-            ffi=FixedFileInfo(filevers=(${a:-0}, ${b:-0}, ${c:-0}, 0), prodvers=(${a:-0}, ${b:-0}, ${c:-0}, 0), mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
+            ffi=FixedFileInfo(filevers=(${a:-0}, ${b:-0}, ${c:-0}, $d), prodvers=(${a:-0}, ${b:-0}, ${c:-0}, $d), mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
             kids=[StringFileInfo([StringTable('040904B0', [
               StringStruct('CompanyName', 'Tombi-Decomp (open source, github.com/afsenovilla/Tombi-Decomp)'),
               StringStruct('FileDescription', 'Tomba! Special Edition Patcher (installs the Tombi native port for the Steam game)'),
