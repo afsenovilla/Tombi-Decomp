@@ -6517,6 +6517,10 @@ never ships it.  Slang (`.slangp`) is not supported.
   `<app>/shaders/joined/<id>.glslp` (RetroArch's "append").  Favourites (the user, 2026-12-16): "☆ Add to favourites"
   beside the chosen shader's description keeps it (curated or from the pack) as a tile with its preview under
   "Favourites".  Settings: `shader` ("off", "cur:<id>" or a pack path), `shader_favs` (a list of those).
+- Steam patcher (Shaders tab, `ShadersTab` in tools/steam_patcher.py; docs/STEAM.md section 7): the same pack, picks,
+  favourites, list and sliders, the pack in `<game>/TombiPort/shaders/glsl`, the previews drawn by the patched port from
+  the Steam `.car` (Rev 0 at 960 x 768, else USA at 960 x 720); the hook passes `--shader` / `--shader-param` from
+  `steam_hook.ini`.
 - Android launcher (Filters page, `fxShaderRows` / `fxSubPage` in LauncherActivity.java; `Shaders.java`, a Java copy
   of tools/shader_presets.py: the same curated list, parameter parsing and join): "Download RetroArch shaders" fetches
   the same pack into `filesDir/shaders/glsl` (HttpURLConnection + ZipInputStream, members outside the folder

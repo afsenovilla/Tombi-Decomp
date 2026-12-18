@@ -232,7 +232,12 @@ vendor as a false positive (Kaspersky: opentip.kaspersky.com).
 **The patcher** (`tools/steam_patcher.py`, CI artifact `tomba-steam-patcher`; its window in the language Windows is in: English, Spanish, French, German, Italian, Portuguese, Dutch, Swedish, Danish or Japanese, texts in `tools/steam_patcher_text.py`, `TOMBA_PATCHER_LANG` to try one): finds the install
 (Steam registry + libraryfolders.vdf), copies the payload's `TombiPort/` (game binaries + SDL2.dll, the improved
 Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, 6 or 8, spanish, gfx, videos
-hd|subs|disc, fix_videos, prompts, crt, aa, texture_filter, fps auto|off), then `version.dll` last. `fps=auto` (the
+hd|subs|disc, fix_videos, prompts, crt, aa, texture_filter, fps auto|off, shader, shader_preset, shader_params), then
+`version.dll` last.  The Shaders tab (`ShadersTab`, as the PC launcher's, docs/PORT.md "RetroArch shaders") downloads
+libretro's GLSL pack into `TombiPort/shaders/glsl` and draws its previews with the patched port from the Steam `.car`;
+the choice's preset (relative to TombiPort) and parameter values go to `shader_preset=` / `shader_params=NAME=VALUE;...`,
+which the hook turns into `--shader "<TombiPort>\PRESET"` and `--shader-param` (a path outside TombiPort, a missing file or a
+parameter that is not NAME=NUMBER is left out and logged); favourites and per-preset values in `TombiPort/shader_settings.json`. `fps=auto` (the
 default, also when an older patcher's ini has no `fps=` line) passes `--fps auto`: the European games step 50 times a
 second, and shown one picture per step on a 60 Hz screen every fifth picture stays up twice, a jerk five times a
 second (the Steam forum's "stuttering", 2026-12-18); the in-between pictures are interpolated instead (docs/PORT.md

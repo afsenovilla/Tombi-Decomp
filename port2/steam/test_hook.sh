@@ -34,7 +34,8 @@ cp "$DLL" "$G/version.dll"
 : > "$G/assets/data/t_data_u.car"; : > "$G/assets/data/t_data_e.car"
 for l in u es jp; do : > "$G/assets/game/t_start_$l.stt"; done
 : > "$G/TombiPort/patches/es_mejorada.tombipatch.json"
-printf 'mode=port\naspect=16:9\ninternal_res=4\nspanish=1\ngfx=0\nprompts=xbox\nhook_achievements=1\ncrt=tv\naa=fxaa\ntexture_filter=off\n' > "$G/TombiPort/steam_hook.ini"
+printf 'mode=port\naspect=16:9\ninternal_res=4\nspanish=1\ngfx=0\nprompts=xbox\nhook_achievements=1\ncrt=tv\naa=fxaa\ntexture_filter=off\nshader=crt/crt 1tap.glslp\nshader_preset=shaders\\glsl\\crt\\crt 1tap.glslp\nshader_params=CURV=0.5;bad\"x=1;MASK=-1.25e-2\n' > "$G/TombiPort/steam_hook.ini"
+mkdir -p "$G/TombiPort/shaders/glsl/crt"; : > "$G/TombiPort/shaders/glsl/crt/crt 1tap.glslp"
 winpath() { if [ "${OS:-}" = Windows_NT ]; then cygpath -w "$1"; else echo "Z:${1//\//\\}"; fi; }
 export MOCK_LOG_DIR=$(winpath "$T/log") SteamAppId=2851150 SteamGameId=2851150 TOMBI_STEAM_WAIT_MS=0   # (Steam sets the ids for its games; the port's
 # first unlock waits 15 s for its window otherwise)
@@ -58,6 +59,9 @@ grep -q 'arg .*TombiPort\\tombi-pc-rev0.exe' "$P" || fail "Rev 0 binary"
 for a in --fullscreen --window --skip-intro "--internal-res" 4 "--aspect" 16:9 "--lang" 5 --no-gfx-es --prompts xbox --text-patch; do
   grep -qx -- "arg $a" "$P" || fail "argument $a"; done
 for a in --crt tv --aa fxaa; do grep -qx -- "arg $a" "$P" || fail "argument $a"; done
+grep -A1 -x -- "arg --shader" "$P" | grep -q 'TombiPort\\shaders\\glsl\\crt\\crt 1tap.glslp$' || fail "--shader (the preset, a path with a space)"
+[ "$(grep -A1 -x -- "arg --shader-param" "$P" | grep -cE '^arg (CURV=0.5|MASK=-1.25e-2)$')" = 2 ] || fail "--shader-param NAME=VALUE"
+[ "$(grep -cx -- "arg --shader-param" "$P")" = 2 ] || fail "a bad shader parameter passed on"
 grep -qx -- "arg --texture-filter" "$P" && fail "texture_filter=off passed on"
 grep -A1 -x -- "arg --fps" "$P" | grep -qx "arg auto" || fail "--fps auto by default (an ini without fps=)"
 grep -qx -- "arg --fast-load" "$P" && fail "--fast-load passed without fast_load=1"

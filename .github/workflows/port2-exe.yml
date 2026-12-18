@@ -24,6 +24,7 @@ on:
       - tools/port_launcher.py
       - tools/steam_patcher.py
       - tools/steam_patcher_text.py
+      - tools/shader_presets.py
       - tools/test_steam_patcher.py
       - tools/port_mods.py
       - tools/port_launcher_lang.py
@@ -1070,7 +1071,7 @@ jobs:
             --add-data "build/steam/payload;payload" --icon tools/icons/steam_patcher.ico --add-data "tools/icons/steam_patcher.ico;icons" \
             --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --exclude-module PySide6.QtOpenGL --exclude-module PySide6.QtPdf \
             --exclude-module tkinter --exclude-module _tkinter --exclude-module numpy \
-            --hidden-import __future__ --hidden-import steam_patcher_text \
+            --hidden-import __future__ --hidden-import steam_patcher_text --hidden-import shader_presets --paths tools \
             tools/steam_patcher.py
           # shiboken6's startup imports __future__, which the analysis left out: the windowed exe aborted at once
           # (0xC0000409) with no message. A start of the built exe must get through Python and PySide6's runtime hook.

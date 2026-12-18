@@ -29,8 +29,11 @@ What it adds to the game folder (steamapps/common/Tomba!); no file of the game i
     --no-pregen                          with --patch: patch only
     --payload DIR                        where version.dll and TombiPort/ are (default: bundled payload/)
 """
-import ctypes, os, re, shutil, subprocess, sys, threading
+import ctypes, json, os, re, shutil, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import shader_presets as SHP   # RetroArch shaders, shared with the PC launcher (docs/PORT.md "RetroArch shaders")
 
 HOOK = "version.dll"
 HOOK_MARK = b"TOMBI_STEAM_HOOK "              # port2/steam/lrg_hook.c tombi_hook_mark
@@ -59,7 +62,7 @@ TEXT = {   # English; the other languages in tools/steam_patcher_text.py, shown 
              "game does too.",
     "intro.short": "Steam's Play button still opens Limited Run's menu; the game you start from it plays in the native "
                    "Tombi port. No game file is changed.",
-    "tab.game": "Game", "tab.videos": "Movies", "tab.picture": "Picture",
+    "tab.game": "Game", "tab.videos": "Movies", "tab.picture": "Picture", "tab.shaders": "Shaders",
     "folder": "Game folder", "change": "Change…", "patch": "Patch", "repatch": "Patch again",
     "restore": "Restore the original",
     "none": "Tomba! Special Edition was not found in the Steam libraries. Pick its folder with \"Change…\".",
@@ -141,6 +144,28 @@ TEXT = {   # English; the other languages in tools/steam_patcher_text.py, shown 
               "next to them (Saved Games\\Limited Run Games\\Tomba\\TombiPort), so Steam Cloud keeps it too.",
     "lang.fr": "French", "lang.de": "German", "lang.it": "Italian", "lang.nl": "Dutch", "lang.es": "Spanish",
     "lang.pt": "Portuguese", "lang.se": "Swedish", "lang.dk": "Danish",
+    # RetroArch shaders (the Shaders tab: ShadersTab)
+    "sh.hint": "The same filters as RetroArch: libretro's official GLSL pack, downloaded separately (about 27 MB). "
+               "The chosen shader replaces the CRT filter and the FXAA of the Picture tab. Press “{0}” to use it.",
+    "sh.dl": "Download shaders", "sh.redl": "Download again", "sh.dling": "Downloading the shaders… {0}",
+    "sh.ok": "{0} shaders ready.", "sh.fail": "Could not download them: {0}",
+    "sh.needpatch": "Patch the game first: the shaders go into its TombiPort folder.",
+    "sh.cur": "Recommended", "sh.fav": "Favourites", "sh.all": "All shaders",
+    "sh.favnone": "No favourites yet: choose a shader and press “☆ Add to favourites”.",
+    "sh.addfav": "☆ Add to favourites", "sh.unfav": "★ Remove from favourites",
+    "sh.allpick": "Another of the {0} shaders…", "sh.prev": "Preview with your game", "sh.params": "Shader settings",
+    "sh.reset": "Defaults", "sh.noparams": "This shader has no settings.", "sh.busy": "Making the preview…",
+    "sh.noprev": "No preview: patch the game first.", "sh.prevfail": "Could not make the preview.",
+    "sh.off": "None", "shd.off": "The picture without a shader.",
+    "sh.pixel_aa": "pixel_aa_fast", "shd.pixel_aa": "Sharp pixels without jagged edges. Retro Game Corps' pick for the PlayStation.",
+    "sh.bandlimit": "bandlimit-pixel", "shd.bandlimit": "Smoothed pixels that do not shimmer in motion.",
+    "sh.crt_1tap": "crt-1tap", "shd.crt_1tap": "Light CRT: simple scan lines.",
+    "sh.zfast": "zfast-crt", "shd.zfast": "Light CRT with a curved screen and convergence (S-Video).",
+    "sh.royale_pal": "crt-royale PAL", "shd.royale_pal": "crt-royale fed a PAL TV signal (r57shell): the colours and colour bleed of PAL composite video. Very heavy.",
+    "sh.blurpi": "crt-blurPi", "shd.blurpi": "Soft CRT, made for modest hardware.",
+    "sh.consumer": "crt-consumer", "shd.consumer": "Home TV, with mask and curvature. Heavy.",
+    "sh.royale": "crt-royale", "shd.royale": "The most complete CRT. Very heavy: powerful graphics cards only.",
+    "heavy.1": "Light", "heavy.2": "Medium", "heavy.3": "Heavy",
 }
 
 
@@ -569,12 +594,14 @@ def get_options(d):
             "crt": s.get("crt") if s.get("crt") in CRT_CHOICES else "off",
             "aa": s.get("aa") if s.get("aa") in AA_CHOICES else "off",
             "tf": s.get("texture_filter") if s.get("texture_filter") in TF_CHOICES else "off",
-            "fps": s.get("fps") if s.get("fps") in FPS_CHOICES else "auto"}
+            "fps": s.get("fps") if s.get("fps") in FPS_CHOICES else "auto",
+            "shader": s.get("shader") or "off"}
 
 
 def set_options(d, wide=True, spanish=True, gfx=True, videos="hd", res=4, prompts=None, lang=None,
-                fixvid=False, ach=True, fastload=False, crt="off", aa="off", tf="off", fps="auto"):
-    """lang None: the language Limited Run's menu last wrote stays."""
+                fixvid=False, ach=True, fastload=False, crt="off", aa="off", tf="off", fps="auto", shader="off"):
+    """lang None: the language Limited Run's menu last wrote stays.  shader: a RetroArch preset ("off", "cur:<id>"
+    or a path in the pack), its parameters from shader_settings.json."""
     if lang is None:
         lang = get_options(d)["lang"]
     path = os.path.join(d, PORT_DIR, INI)
@@ -586,12 +613,112 @@ def set_options(d, wide=True, spanish=True, gfx=True, videos="hd", res=4, prompt
                prompts if prompts in PROMPTS else "auto", lang if lang in LANG_CODES else "auto", bool(ach), bool(fastload),
                crt if crt in CRT_CHOICES else "off", aa if aa in AA_CHOICES else "off", tf if tf in TF_CHOICES else "off",
                fps if fps in FPS_CHOICES else "auto"))
+    text += shader_ini(d, shader)
     try:
         with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
         os.replace(path + ".new", path)
     except PermissionError as e:
         raise PatchError(tr("err.busy", INI)) from e
+
+
+# ---- RetroArch shaders (tools/shader_presets.py, as the PC launcher's Filters page): libretro's GLSL pack downloaded
+# by the player into TombiPort/shaders/glsl (GPL: never in the patcher), the chosen preset and its parameters in the
+# ini for the hook (shader_preset= the file relative to TombiPort, shader_params= NAME=VALUE;...: --shader,
+# --shader-param), the favourites and each preset's own parameter values in TombiPort/shader_settings.json
+SHADER_SETTINGS = "shader_settings.json"
+# the previews: one native frame of the player's own game, Village of All Beginnings (debug area select 0:0, as the
+# launchers), then each preset through --shader-preview at 3x; the Rev 0 game first (the European disc, 320 x 256),
+# else the USA one (320 x 240)
+SH_PREVIEW_SIZE = {"rev0": (960, 768), "usa": (960, 720)}
+
+
+def shader_valid(choice):
+    """a choice that may go in the ini and on a command line: "off", "cur:<id>" or a .glslp path inside the pack"""
+    if choice == "off":
+        return True
+    if choice.startswith("cur:"):
+        return choice[4:] in SHP.CURATED_IDS
+    p = choice.replace("\\", "/")
+    return (p.endswith(".glslp") and not p.startswith("/") and ".." not in p.split("/") and ":" not in p
+            and re.fullmatch(r"[A-Za-z0-9_./ +()-]+", p) is not None)
+
+
+def shader_settings(d):
+    """{'favs': [choice...], 'params': {choice: {name: value}}}"""
+    try:
+        with open(os.path.join(d, PORT_DIR, SHADER_SETTINGS), encoding="utf-8") as f:
+            s = json.load(f)
+    except (OSError, ValueError):
+        s = {}
+    favs = [x for x in s.get("favs") or [] if isinstance(x, str) and x != "off" and shader_valid(x)]
+    params = {k: {n: float(v) for n, v in (p or {}).items() if re.fullmatch(r"\w+", n) and isinstance(v, (int, float))}
+              for k, p in (s.get("params") or {}).items() if isinstance(k, str) and isinstance(p, dict)}
+    return {"favs": favs, "params": params}
+
+
+def save_shader_settings(d, s):
+    path = os.path.join(d, PORT_DIR, SHADER_SETTINGS)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"favs": s.get("favs") or [], "params": s.get("params") or {}}, f, indent=1)
+    os.replace(path + ".new", path)
+
+
+def shader_ini(d, choice):
+    """the ini's shader lines: the choice (the patcher's), the preset file and parameter values (the hook's)"""
+    port = os.path.join(d, PORT_DIR)
+    if not shader_valid(choice or "off"):
+        choice = "off"
+    preset, args = (None, []) if choice == "off" else \
+        SHP.port_preset(port, choice, shader_settings(d)["params"].get(choice))
+    rel = os.path.relpath(preset, port) if preset else ""
+    if rel.startswith("..") or '"' in rel:
+        rel, args = "", []
+    vals = [args[i + 1] for i in range(0, len(args), 2)]
+    return "shader=%s\nshader_preset=%s\nshader_params=%s\n" % (choice, rel, ";".join(vals))
+
+
+def shader_preview_game(d):
+    """(program, disc, card folder, extra arguments) of the game the previews are drawn from, or None (not patched)"""
+    port = os.path.join(d, PORT_DIR)
+    for exe, car, sub, extra in WS_GAMES:
+        exe, disc = os.path.join(port, exe), os.path.join(d, "assets", "data", car)
+        if os.path.isfile(exe) and os.path.isfile(disc):
+            return exe, disc, os.path.join(port, "saves", sub), list(extra), SH_PREVIEW_SIZE[sub]
+    return None
+
+
+def shader_source_cmd(game, out_dir):
+    exe, disc, saves, extra, _size = game
+    return [exe, "--disc", disc, "--headless", "--save-dir", saves, "--cache-dir", saves] + extra + \
+        ["--frames", str(SHP.SOURCE_FRAME), "--skip-movies", "--poke", "900:IS_DEBUG_MODE_ENABLED:1",
+         "--poke", "1250:GAME:0:2", "--poke", "1250:GAME+2:0:2", "--pad-script", "1000:start,1300:circle:3",
+         "--dump-frames", out_dir, "--dump-every", str(SHP.SOURCE_FRAME), "--dump-from", str(SHP.SOURCE_FRAME)]
+
+
+def shader_preview(d, choice, params, out):
+    """Draws the preview of a choice into out (PNG); the still first if it is not there.  True when made."""
+    game = shader_preview_game(d)
+    if not game:
+        return False
+    port = os.path.join(d, PORT_DIR)
+    pdir = SHP.previews_dir(port)
+    os.makedirs(pdir, exist_ok=True)
+    env = dict(os.environ, SDL_AUDIODRIVER="dummy")
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    src = SHP.source_frame_path(pdir)
+    if not os.path.isfile(src):
+        subprocess.run(shader_source_cmd(game, pdir), cwd=port, env=dict(env, SDL_VIDEODRIVER="dummy"), timeout=180,
+                       capture_output=True, creationflags=flags)
+        if not os.path.isfile(src):
+            return False
+    preset, pargs = SHP.port_preset(port, choice, params) if choice != "off" else (None, [])
+    if choice != "off" and not preset:
+        return False
+    cmd = SHP.preview_cmd(game[0], ["--disc", game[1]], preset, pargs, src, out, size=game[4])
+    r = subprocess.run(cmd, cwd=port, env=env, timeout=180, capture_output=True, creationflags=flags)
+    return r.returncode == 0 and os.path.isfile(out)
 
 
 def restore(d, remove_port=False):
@@ -670,6 +797,430 @@ def flag_pixmap(code, QPixmap, QPainter, QColor, QRect, Qt, w=24, h=16):
     p.end()
     pm.setDevicePixelRatio(k)
     return pm
+
+
+# the shader previews (as the PC launcher): the still drawn at 3x (960 x 768 or 720), the tiles show a part of it at
+# 0.4x (Tombi and the sign), the big preview another part at 1:1 (as on a screen at 3x), sized to the tab
+SH_TILE = (40, 380, 400, 320)
+SH_TILE_SCALE = 0.4
+SH_BIG = (40, 300, 520, 400)
+SH_EXTRA_H = 220      # the window this much taller while the Shaders tab is shown
+
+
+class ShadersTab:
+    """The Shaders tab: download of libretro's pack, the recommended presets and the favourites as tiles with previews
+    of the player's own game, every preset of the pack in a list, the chosen one's parameters as sliders (kept per
+    preset in shader_settings.json).  The choice is written to the ini by Patch, as every other option."""
+
+    def __init__(self, grid, path_edit, info, window):
+        from PySide6.QtCore import Qt, QTimer
+        from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QScrollArea, QVBoxLayout, QWidget
+        self.path, self.window = path_edit, window
+        self.cur, self.settings, self.enabled, self.base_h, self.on_tab = "off", {"favs": [], "params": {}}, False, None, False
+        self.jobs, self.busy, self.tiles, self.fav_tiles, self.loaded_for = [], False, {}, {}, None
+        outer = QWidget()
+        grid.addWidget(outer, 0, 0, 1, 3)
+        grid.setRowStretch(0, 1)
+        grid.setContentsMargins(0, 0, 0, 0)
+        ov = QVBoxLayout(outer)
+        ov.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(scroll.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        ov.addWidget(scroll)
+        inner = QWidget()
+        scroll.setWidget(inner)
+        self.scroll = scroll
+        v = QVBoxLayout(inner)
+        v.setContentsMargins(14, 12, 14, 12)
+        v.setSpacing(8)
+        self.hint = QLabel(tr("sh.hint", tr("patch")))
+        self.hint.setWordWrap(True)
+        v.addWidget(self.hint)
+        row = QHBoxLayout()
+        self.dl = QPushButton()
+        self.dl.clicked.connect(self.download)
+        self.dl_lbl = QLabel("")
+        self.dl_lbl.setStyleSheet("color: #6b6b6b;")
+        self.dl_lbl.setWordWrap(True)
+        row.addWidget(self.dl)
+        row.addWidget(self.dl_lbl, 1)
+        v.addLayout(row)
+        self.bar = QProgressBar()
+        self.bar.setVisible(False)
+        v.addWidget(self.bar)
+        self.body = QWidget()
+        v.addWidget(self.body)
+        v.addStretch(1)
+        self._build_body(QVBoxLayout(self.body))
+        self.timer = QTimer(window)          # the worker threads' results, taken in the window's thread
+        self.timer.timeout.connect(self._poll)
+        self.timer.start(150)
+        self.inbox = []
+        self.param_timer = QTimer(window)
+        self.param_timer.setSingleShot(True)
+        self.param_timer.timeout.connect(lambda: self.want(self.cur, True))
+
+    def _title(self, text):
+        from PySide6.QtWidgets import QLabel
+        t = QLabel(text)
+        t.setStyleSheet("font-weight: 600; margin-top: 6px;")
+        return t
+
+    def _tile(self, choice, text, tip):
+        from PySide6.QtCore import QSize, Qt
+        from PySide6.QtWidgets import QToolButton
+        tb = QToolButton()
+        tb.setCheckable(True)
+        tb.setAutoExclusive(False)
+        tb.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
+        tw, th = int(SH_TILE[2] * SH_TILE_SCALE), int(SH_TILE[3] * SH_TILE_SCALE)
+        tb.setIconSize(QSize(tw, th))
+        tb.setFixedSize(tw + 12, th + 44)
+        tb.setText(text)
+        tb.setToolTip(tip)
+        tb.setCursor(Qt.PointingHandCursor)
+        tb.setStyleSheet("QToolButton { border: 1px solid #c9ccd3; border-radius: 6px; padding: 4px; background: #fafafa; }"
+                         "QToolButton:hover { border-color: #1565c0; }"
+                         "QToolButton:checked { border: 2px solid #1565c0; background: #e3eefb; }")
+        tb.clicked.connect(lambda _=False, ch=choice: self.pick(ch))
+        return tb
+
+    def _build_body(self, b):
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QLabel, QPushButton
+        b.setContentsMargins(0, 0, 0, 0)
+        b.setSpacing(8)
+        b.addWidget(self._title(tr("sh.cur")))
+        g = QGridLayout()
+        g.setHorizontalSpacing(8)
+        g.setVerticalSpacing(8)
+        for i, cid in enumerate(["off"] + SHP.CURATED_IDS):
+            choice = "off" if cid == "off" else "cur:" + cid
+            heavy = next((x["heavy"] for x in SHP.CURATED if x["id"] == cid), 0)
+            tb = self._tile(choice, tr("sh." + cid) + "\n" + (tr("heavy.%d" % heavy) if heavy else " "), tr("shd." + cid))
+            g.addWidget(tb, i // 3, i % 3, Qt.AlignLeft)
+            self.tiles[choice] = tb
+        b.addLayout(g)
+        b.addWidget(self._title(tr("sh.fav")))
+        self.fav_grid = QGridLayout()
+        self.fav_grid.setHorizontalSpacing(8)
+        self.fav_grid.setVerticalSpacing(8)
+        self.fav_grid.setColumnStretch(3, 1)                # (one or two favourites stay at the left, as the tiles above)
+        b.addLayout(self.fav_grid)
+        self.fav_none = QLabel(tr("sh.favnone"))
+        self.fav_none.setWordWrap(True)
+        self.fav_none.setStyleSheet("color: #6b6b6b;")
+        b.addWidget(self.fav_none)
+        b.addWidget(self._title(tr("sh.all")))
+        self.all = QComboBox()
+        self.all.setMaxVisibleItems(24)
+        self.all.activated.connect(self._all_picked)
+        b.addWidget(self.all)
+        row = QHBoxLayout()
+        self.desc = QLabel("")
+        self.desc.setWordWrap(True)
+        self.desc.setStyleSheet("color: #6b6b6b;")
+        self.fav_btn = QPushButton()
+        self.fav_btn.clicked.connect(self.fav_toggle)
+        row.addWidget(self.desc, 1)
+        row.addWidget(self.fav_btn, 0, Qt.AlignTop)
+        b.addLayout(row)
+        b.addWidget(self._title(tr("sh.prev")))
+        self.prev = QLabel()
+        self.prev.setFixedSize(SH_BIG[2], SH_BIG[3])
+        self.prev.setAlignment(Qt.AlignCenter)
+        self.prev.setWordWrap(True)
+        self.prev.setStyleSheet("background: #1b1b1b; color: #d0d0d0; border-radius: 4px;")
+        b.addWidget(self.prev)
+        self.params_title = self._title(tr("sh.params"))
+        b.addWidget(self.params_title)
+        self.params = QGridLayout()
+        self.params.setHorizontalSpacing(8)
+        self.params.setVerticalSpacing(2)
+        self.params.setColumnStretch(1, 1)
+        b.addLayout(self.params)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        self.reset = QPushButton(tr("sh.reset"))
+        self.reset.clicked.connect(self.reset_params)
+        row.addWidget(self.reset)
+        b.addLayout(row)
+
+    # ---- state
+    def d(self):
+        return self.path.text()
+
+    def port(self):
+        return os.path.join(self.d(), PORT_DIR)
+
+    def choice(self):
+        return self.cur if shader_valid(self.cur) else "off"
+
+    def load(self, choice):
+        """the ini's choice and the settings file of the folder shown (refresh())"""
+        self.cur = choice if shader_valid(choice) else "off"
+        self.settings = shader_settings(self.d())
+        self.loaded_for = self.d()
+
+    def enable(self, ok):
+        self.enabled = ok
+        self.body.setEnabled(ok)
+        self.sync()
+
+    def shown(self, on=True):
+        """the tab shown (the window taller while it shows the shaders: the other tabs keep their own height) or left"""
+        if on and self.base_h is None:
+            self.base_h = self.window.height()
+        self.on_tab = on
+        if on:
+            self.sync()
+        self._fit()
+
+    def _fit(self):
+        from PySide6.QtCore import QTimer
+        if self.base_h is None:
+            return
+        tall = self.on_tab and not self.body.isHidden()
+        QTimer.singleShot(0, lambda: self.window.resize(self.window.width(), self.base_h + (SH_EXTRA_H if tall else 0)))
+
+    def ready(self):
+        return bool(self.d()) and SHP.pack_ready(self.port())
+
+    def save(self):
+        try:
+            save_shader_settings(self.d(), self.settings)
+        except OSError:
+            pass             # (not patched yet and no write permission: kept for this session; Patch writes the ini)
+
+    def sync(self):
+        ready = self.ready()
+        self.dl.setText(tr("sh.redl" if ready else "sh.dl"))
+        patched = bool(self.d()) and shader_preview_game(self.d()) is not None
+        self.hint.setText(tr("sh.hint", tr("repatch" if patched else "patch")))
+        self.dl.setEnabled(self.enabled and patched and not self.bar.isVisible())
+        if not patched:                      # (the pack goes into TombiPort/, the previews need the port)
+            self.dl_lbl.setText(tr("sh.needpatch") if self.d() else "")
+        elif self.dl_lbl.text() == tr("sh.needpatch"):
+            self.dl_lbl.setText("")
+        self.body.setVisible(ready and patched)
+        self._fit()
+        if not (ready and patched):
+            return
+        port = self.port()
+        if self.cur != "off" and not all(os.path.isfile(p) for p in SHP.resolve(port, self.cur)[0] or [""]):
+            self.cur = "off"
+        presets = SHP.list_presets(port)
+        self.all.blockSignals(True)
+        self.all.clear()
+        self.all.addItem(tr("sh.allpick", len(presets)), "")
+        for p in presets:
+            self.all.addItem(p[:-6], p)
+        self.all.setCurrentIndex(max(self.all.findData(self.cur), 0))
+        self.all.blockSignals(False)
+        for ch, tb in self.tiles.items():
+            tb.setChecked(ch == self.cur)
+        self._favs_build()
+        self.desc.setText(tr("shd." + (self.cur[4:] if self.cur != "off" else "off")) if self.cur.startswith("cur:")
+                          or self.cur == "off" else self.cur)
+        self._params_build()
+        for ch in list(self.tiles) + list(self.fav_tiles):
+            self.want(ch, False)
+        self.want(self.cur, True)
+
+    def name(self, choice):
+        if choice.startswith("cur:"):
+            return tr("sh." + choice[4:])
+        n = choice.rsplit("/", 1)[-1]
+        return n[:-6] if n.endswith(".glslp") else n
+
+    def _favs_build(self):
+        from PySide6.QtCore import Qt
+        for tb in self.fav_tiles.values():
+            self.fav_grid.removeWidget(tb)
+            tb.deleteLater()
+        self.fav_tiles = {}
+        port = self.port()
+        favs = [x for x in self.settings["favs"] if SHP.resolve(port, x)[0]
+                and all(os.path.isfile(p) for p in SHP.resolve(port, x)[0])]   # (still in the pack)
+        for i, ch in enumerate(favs):
+            tb = self._tile(ch, self.name(ch) + "\n ", ch if not ch.startswith("cur:") else tr("shd." + ch[4:]))
+            tb.setChecked(ch == self.cur)
+            self.fav_grid.addWidget(tb, i // 3, i % 3, Qt.AlignLeft)
+            self.fav_tiles[ch] = tb
+        self.fav_none.setVisible(not favs)
+        self.fav_btn.setVisible(self.cur != "off")
+        self.fav_btn.setText(tr("sh.unfav" if self.cur in favs else "sh.addfav"))
+
+    def fav_toggle(self):
+        if self.cur == "off":
+            return
+        favs = self.settings["favs"]
+        favs.remove(self.cur) if self.cur in favs else favs.append(self.cur)
+        self.save()
+        self.sync()
+
+    def pick(self, choice):
+        self.cur = choice
+        self.sync()
+
+    def _all_picked(self, i):
+        p = self.all.itemData(i)
+        if p:
+            self.pick(p)
+
+    def user_params(self, choice=None):
+        return dict(self.settings["params"].get(choice or self.cur) or {})
+
+    def _params_build(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QLabel, QSlider
+        while self.params.count():
+            it = self.params.takeAt(0)
+            if it.widget():
+                it.widget().deleteLater()
+        paths, cur = SHP.resolve(self.port(), self.cur)
+        plist = SHP.parameters(paths) if paths else []
+        user = self.user_params()
+        self.reset.setEnabled(bool(plist))
+        self.params_title.setVisible(self.cur != "off")
+        self.reset.setVisible(self.cur != "off")
+        if not plist:
+            lab = QLabel(tr("sh.noparams") if self.cur != "off" else "")
+            lab.setStyleSheet("color: #6b6b6b;")
+            self.params.addWidget(lab, 0, 0, 1, 3)
+            return
+        r = 0
+        for pname, label, dflt, lo, hi, step in plist:
+            if hi <= lo:                                     # a heading ("=== GEOMETRY ===")
+                h = QLabel(label.strip(" =-[]#"))
+                h.setStyleSheet("color: #6b6b6b;")
+                self.params.addWidget(h, r, 0, 1, 3)
+                r += 1
+                continue
+            val = float(user.get(pname, cur.get(pname, dflt)))
+            n = max(1, int(round((hi - lo) / step))) if step > 0 else 100
+            sl = QSlider(Qt.Horizontal)
+            sl.setRange(0, n)
+            sl.setValue(int(round((val - lo) / (hi - lo) * n)))
+            vl = QLabel("%g" % val)
+            vl.setMinimumWidth(44)
+            lab = QLabel(label or pname)
+            lab.setToolTip(pname)
+            lab.setMaximumWidth(250)
+
+            def moved(k, pname=pname, lo=lo, hi=hi, n=n, vl=vl):
+                x = round(lo + (hi - lo) * k / n, 6)
+                vl.setText("%g" % x)
+                self.settings["params"].setdefault(self.cur, {})[pname] = x
+                self.save()
+                self.param_timer.start(700)
+            sl.valueChanged.connect(moved)
+            self.params.addWidget(lab, r, 0)
+            self.params.addWidget(sl, r, 1)
+            self.params.addWidget(vl, r, 2)
+            r += 1
+
+    def reset_params(self):
+        self.settings["params"].pop(self.cur, None)
+        self.save()
+        self._params_build()
+        self.want(self.cur, True)
+
+    # ---- the download (a worker thread; its news through self.inbox)
+    def download(self):
+        port = self.port()
+        try:
+            os.makedirs(os.path.join(port, "shaders"), exist_ok=True)
+        except OSError:
+            from PySide6.QtWidgets import QMessageBox
+            QMessageBox.warning(self.window, tr("title"), tr("err.perm"))
+            return
+        self.dl.setEnabled(False)
+        self.bar.setVisible(True)
+        self.bar.setRange(0, 0)
+
+        def prog(done, total):
+            self.inbox.append(("prog", done, total))
+
+        def work():
+            try:
+                SHP.download_pack(port, prog)
+                _let_users_write(os.path.join(port, "shaders"))
+                self.inbox.append(("dl", tr("sh.ok", len(SHP.list_presets(port)))))
+            except Exception as e:            # (network, disk, a bad zip: said beside the button)
+                self.inbox.append(("dl", tr("sh.fail", e)))
+        threading.Thread(target=work, daemon=True).start()
+
+    def _poll(self):
+        while self.inbox:
+            m = self.inbox.pop(0)
+            if m[0] == "prog":
+                done, total = m[1], m[2]
+                if total:
+                    self.bar.setRange(0, 1000)
+                    self.bar.setValue(int(done * 1000 / total))
+                self.dl_lbl.setText(tr("sh.dling", "%d %%" % (done * 100 // total) if total else "%.1f MB" % (done / 1e6)))
+            elif m[0] == "dl":
+                self.bar.setVisible(False)
+                self.dl_lbl.setText(m[1])
+                self.sync()
+            elif m[0] == "prev":
+                self.busy = False
+                _, choice, big, out = m
+                if out:
+                    self.show_preview(choice, big, out)
+                elif big and choice == self.cur:
+                    self.prev.setText(tr("sh.prevfail"))
+                self._next()
+
+    # ---- previews: the still of the player's game made once, then each choice (shader_preview)
+    def want(self, choice, big):
+        params = self.user_params(choice) if big else {}
+        out = os.path.join(SHP.previews_dir(self.port()), SHP.preview_key(choice, params) + ".png")
+        if os.path.isfile(out):
+            self.show_preview(choice, big, out)
+            return
+        if not shader_preview_game(self.d()):
+            if big:
+                self.prev.setText(tr("sh.noprev"))
+            return
+        if big:
+            self.prev.setText(tr("sh.busy"))
+        self.jobs = [j for j in self.jobs if not (j[1] and big) and j[3] != out]   # (only the latest big one)
+        self.jobs.append((choice, big, params, out))
+        self._next()
+
+    def _next(self):
+        if self.busy or not self.jobs:
+            return
+        choice, big, params, out = self.jobs.pop(0)
+        self.busy = True
+        d = self.d()
+
+        def work():
+            try:
+                ok = shader_preview(d, choice, params, out)
+            except (OSError, subprocess.SubprocessError):
+                ok = False
+            self.inbox.append(("prev", choice, big, out if ok else None))
+        threading.Thread(target=work, daemon=True).start()
+
+    def show_preview(self, choice, big, path):
+        from PySide6.QtCore import QRect, Qt
+        from PySide6.QtGui import QIcon, QPixmap
+        pm = QPixmap(path)
+        if pm.isNull():
+            return
+        if not big:
+            tile = pm.copy(QRect(*SH_TILE)).scaled(int(SH_TILE[2] * SH_TILE_SCALE), int(SH_TILE[3] * SH_TILE_SCALE),
+                                                   Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            for tb in (self.tiles.get(choice), self.fav_tiles.get(choice)):
+                if tb is not None:
+                    tb.setIcon(QIcon(tile))
+        elif choice == self.cur:
+            self.prev.setPixmap(pm.copy(QRect(*SH_BIG)))   # (1:1: the filter as it looks on a screen at 3x)
 
 
 def gui(start_dir=None, pregen_now=False):
@@ -765,7 +1316,7 @@ def gui(start_dir=None, pregen_now=False):
     # the options in three tabs: Game, Movies, Picture (the user's pick of four layouts, 2026-12-16)
     tabs = QTabWidget()
     pages = {}
-    for key in ("game", "videos", "picture"):
+    for key in ("game", "videos", "picture", "shaders"):
         pg = QWidget()
         g = QGridLayout(pg)
         g.setContentsMargins(14, 14, 14, 14)
@@ -865,6 +1416,8 @@ def gui(start_dir=None, pregen_now=False):
     add_row("picture", "o.fps", wide_combo(cfps), info("o.fps.tip"))
     fx["fps"] = cfps
     finish("picture")
+    sh = ShadersTab(pages["shaders"], path, info, w)
+    tabs.currentChanged.connect(lambda i: sh.shown(tabs.widget(i) is pages["shaders"].parentWidget()))
     v.addWidget(tabs)
     note = QLabel(tr("o.note"))
     note.setWordWrap(True)
@@ -908,6 +1461,8 @@ def gui(start_dir=None, pregen_now=False):
                 cb.setCurrentIndex(max(cb.findData(o[k]), 0))
             i = cprompt.findData(o["prompts"])
             cprompt.setCurrentIndex(max(i, 0))
+            sh.load(o["shader"])
+        sh.enable(ok)
         for c in (cw, ces, cgfx, cvid, cfix, cres, cprompt, cach, cfast) + tuple(fx.values()):
             c.setEnabled(ok)
 
@@ -979,7 +1534,7 @@ def gui(start_dir=None, pregen_now=False):
                  "videos": cvid.currentData(), "res": cres.currentData(), "prompts": cprompt.currentData(),
                  "fixvid": cvid.currentData() == "hd" and cfix.isChecked(), "ach": cach.isChecked(), "fastload": cfast.isChecked(),
                  "crt": fx["crt"].currentData(), "aa": fx["aa"].currentData(), "tf": fx["tf"].currentData(),
-                 "fps": fx["fps"].currentData()}
+                 "fps": fx["fps"].currentData(), "shader": sh.choice()}
             if action == "patch":
                 patch(d, options=o)
             else:
@@ -992,7 +1547,8 @@ def gui(start_dir=None, pregen_now=False):
                                                    ["res=%d" % cres.currentData(),
                                                                          "videos=" + cvid.currentData(),
                                                                          "prompts=" + cprompt.currentData()] +
-                                                   ["%s=%s" % (k, o[k]) for k in ("crt", "aa", "tf", "fps")])]
+                                                   ["%s=%s" % (k, o[k]) for k in ("crt", "aa", "tf", "fps")] +
+                                                   ["shader=" + o["shader"]])]
                 if relaunch_elevated(args + ["--then-window"]):
                     app.quit()
                     return
@@ -1043,6 +1599,8 @@ def main(argv=None):
             options[k] = val if val in ok else "off"
         fps = next((x[4:] for x in on if x.startswith("fps=")), "auto")
         options["fps"] = fps if fps in FPS_CHOICES else "auto"
+        shader = next((x[7:] for x in on if x.startswith("shader=")), "off")
+        options["shader"] = shader if shader_valid(shader) else "off"
         del a[i:i + 2]
     then_window = "--then-window" in a
     if then_window:

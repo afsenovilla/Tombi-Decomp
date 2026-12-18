@@ -98,15 +98,28 @@ static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FI
 static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto",
             opt_videos[16] = "hd", opt_crt[16] = "off", opt_aa[16] = "off", opt_tf[16] = "off",
             opt_fps[16] = "auto";
+/* the RetroArch shader (the patcher's Shaders tab, tools/shader_presets.py): the preset file relative to TombiPort and
+   its parameter values, NAME=VALUE;... (docs/PORT.md "RetroArch shaders") */
+static char opt_shader[512], opt_shparams[2048];
 static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0, opt_overlay = 1, opt_hook_ach = 0,
            opt_popup = 1, opt_fast = 0;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
-    char line[128], k[32], v[32];
+    char line[2560], k[32], v[32];
     FILE *f;
     _snwprintf(p, MAX_PATH, L"%ls\\steam_hook.ini", port_dir);
     if (!(f = _wfopen(p, L"r"))) return;
     while (fgets(line, sizeof line, f)) {
+        /* the two long values: the whole rest of the line (a path may hold spaces) */
+        char *e = strchr(line, '='), *r;
+        if (e && (!strncmp(line, "shader_preset=", 14) || !strncmp(line, "shader_params=", 14))) {
+            int preset = line[7] == 'p' && line[8] == 'r';   /* (shader_[pr]eset, shader_[pa]rams) */
+            for (r = e + 1; *r == ' '; r++) ;
+            r[strcspn(r, "\r\n")] = 0;
+            if (preset) snprintf(opt_shader, sizeof opt_shader, "%s", r);
+            else snprintf(opt_shparams, sizeof opt_shparams, "%s", r);
+            continue;
+        }
         if (sscanf(line, " %31[^= ] = %31s", k, v) != 2) continue;
         if (!strcmp(k, "mode")) snprintf(opt_mode, sizeof opt_mode, "%s", v);
         else if (!strcmp(k, "aspect")) snprintf(opt_aspect, sizeof opt_aspect, "%s", v);
@@ -381,6 +394,42 @@ static int clean(const char *s) {   /* option words go on a command line: letter
     return 1;
 }
 
+/* --shader "<TombiPort>\PRESET" and a --shader-param NAME=VALUE for each of shader_params (the patcher's Shaders tab):
+   a preset path inside TombiPort (no "..", no quote, no drive) that is there, parameters of word characters and
+   numbers only; anything else is left out (logged) */
+static int shader_args(wchar_t *cmd, int room) {
+    wchar_t p[MAX_PATH + 600];
+    char *s, *tok, buf[sizeof opt_shparams];
+    int n = 0;
+    if (!*opt_shader) return 0;
+    for (s = opt_shader; *s; s++)
+        if (*s == '"' || *s == ':' || *s == '%' || (unsigned char)*s < 32) break;
+    if (*s || strstr(opt_shader, "..") || opt_shader[0] == '\\' || opt_shader[0] == '/') {
+        logmsg("shader_preset=%s: not a path inside TombiPort, left out", opt_shader);
+        return 0;
+    }
+    _snwprintf(p, MAX_PATH + 600, L"%ls\\%hs", port_dir, opt_shader);
+    p[MAX_PATH + 599] = 0;
+    if (!exists(p)) {
+        logmsg("shader_preset=%s: not there (the pack removed?), left out", opt_shader);
+        return 0;
+    }
+    n += _snwprintf(cmd + n, room - n, L" --shader \"%ls\"", p);
+    snprintf(buf, sizeof buf, "%s", opt_shparams);
+    for (tok = strtok(buf, ";"); tok && n < room - 80; tok = strtok(NULL, ";")) {
+        char *eq = strchr(tok, '=');
+        for (s = tok; *s; s++)
+            if (!((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z') || (*s >= '0' && *s <= '9') || *s == '_' ||
+                  *s == '=' || *s == '.' || *s == '-' || *s == '+')) break;
+        if (*s || !eq || eq == tok || !eq[1] || strlen(tok) > 64) {
+            logmsg("shader_params: %s left out", tok);
+            continue;
+        }
+        n += _snwprintf(cmd + n, room - n, L" --shader-param %hs", tok);
+    }
+    return n;
+}
+
 /* Steam's in-game overlay for the port: Steam put GameOverlayRenderer64.dll into this Tomba.exe (only when the player
    has the overlay on), not into the 32-bit port, which never draws Steam's pop-ups (achievements unlocked, Shift+Tab)
    otherwise.  The port loads the 32-bit GameOverlayRenderer.dll of the same Steam folder at start
@@ -465,6 +514,7 @@ static int run_port(const char *code) {
     if (clean(opt_crt) && strcmp(opt_crt, "off")) n += _snwprintf(cmd + n, 8191 - n, L" --crt %hs", opt_crt);
     if (clean(opt_aa) && strcmp(opt_aa, "off")) n += _snwprintf(cmd + n, 8191 - n, L" --aa %hs", opt_aa);
     if (clean(opt_tf) && strcmp(opt_tf, "off")) n += _snwprintf(cmd + n, 8191 - n, L" --texture-filter %hs", opt_tf);
+    n += shader_args(cmd + n, 8191 - n);
     /* the screen's rate, the in-between pictures interpolated: the PAL game's 50 steps a second shown on a 60 Hz screen
        one by one hold every fifth picture twice, a jerk five times a second (the Steam forum's "stuttering"); the
        default, also for an ini of an older patcher (no fps= line) */

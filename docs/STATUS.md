@@ -4,6 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **RetroArch shaders in the Steam patcher (2026-12-18, the user: "¿por qué el parcheador no tiene los filtros de
+  RetroArch?").**  New fourth tab "Shaders", as the PC launcher's (tools/shader_presets.py): download of libretro's
+  GLSL pack into `TombiPort/shaders/glsl` (after patching), the recommended picks and the favourites as tiles with
+  previews of the player's own game (Village of All Beginnings drawn from the Steam `.car`: Rev 0 at 960 x 768, else
+  USA at 960 x 720), every preset in a list, the parameters as sliders (`TombiPort/shader_settings.json`: favourites and
+  per-preset values).  Patch writes `shader=`, `shader_preset=` (relative to TombiPort) and `shader_params=` to
+  `steam_hook.ini`; the hook passes `--shader` / `--shader-param` (paths and values checked).  Texts in the patcher's
+  ten languages.  The window grows while the tab is shown.  Checked: patcher tests, hook under wine (test_hook.sh),
+  the tab rendered offscreen with real previews from the USA disc as `t_data_u.car` (USA i386 build), and the USA build
+  run with the hook's arguments in a GL window (shader drawn).  Not run: Windows, the Rev 0 preview still.
 - **Leftovers needs both plaques; Seven Missing Dwarves icon (2026-12-18, the user).**  Leftovers: the "2" plaque of
   the Dwarf Forest and the "5" plaque of the Haunted Mansion, any order (docs/ACHIEVEMENTS.md). Seven dwarves: seven
   rescued dwarves from the disc instead of a scene. Checked: icons, menu and scene run byte-identical on i386 and

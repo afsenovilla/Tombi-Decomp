@@ -61,7 +61,7 @@ class Patcher(unittest.TestCase):
 
     def test_options(self):
         o = {"wide": True, "spanish": True, "gfx": True, "videos": "subs", "res": 4, "prompts": "xbox", "lang": "sv", "fixvid": True, "ach": False, "fastload": False,
-             "crt": "tv", "aa": "ssaa", "tf": "3d", "fps": "off"}
+             "crt": "tv", "aa": "ssaa", "tf": "3d", "fps": "off", "shader": "off"}
         SP.patch(self.game, self.payload, o)
         self.assertEqual(SP.get_options(self.game), o)
         ini = self.read("TombiPort", "steam_hook.ini").decode()
@@ -70,7 +70,7 @@ class Patcher(unittest.TestCase):
             self.assertIn(line + "\n", ini)
         SP.main(["--patch", self.game, "--payload", self.payload, "--options", "res=2,videos=disc,prompts=nintendo,crt=scanlines"])
         o2 = {"wide": False, "spanish": False, "gfx": False, "videos": "disc", "res": 2, "prompts": "nintendo", "lang": "sv", "fixvid": False, "ach": False, "fastload": False,
-              "crt": "scanlines", "aa": "off", "tf": "off", "fps": "auto"}   # language: the menu's, kept
+              "crt": "scanlines", "aa": "off", "tf": "off", "fps": "auto", "shader": "off"}   # language: the menu's, kept
         self.assertEqual(SP.get_options(self.game), o2)
         self.assertIn("aspect=4:3\n", self.read("TombiPort", "steam_hook.ini").decode())
         SP.patch(self.game, self.payload)                      # no options given: the current ones stay
@@ -188,13 +188,45 @@ class Patcher(unittest.TestCase):
         self.assertTrue(SP.is_game_dir(self.game))
 
 
+    def test_shader(self):
+        """the Shaders tab's choice: the preset relative to TombiPort and its parameters in the ini (for the hook's
+        --shader / --shader-param), the favourites and per-preset values in shader_settings.json; bad choices off"""
+        SP.patch(self.game, self.payload)
+        crt = os.path.join(self.game, "TombiPort", "shaders", "glsl", "crt")
+        os.makedirs(os.path.join(crt, "shaders"))
+        open(os.path.join(crt, "crt-1tap.glslp"), "w").write('shaders = 1\nshader0 = "shaders/crt-1tap.glsl"\n')
+        open(os.path.join(crt, "shaders", "crt-1tap.glsl"), "w").write('#pragma parameter CURV "Curvature" 0.1 0.0 1.0 0.01\n')
+        self.assertIn("shader=off\nshader_preset=\nshader_params=\n", self.read("TombiPort", "steam_hook.ini").decode())
+        SP.save_shader_settings(self.game, {"favs": ["crt/crt-1tap.glslp", "../x.glslp"], "params": {"crt/crt-1tap.glslp": {"CURV": 0.25}}})
+        st = SP.shader_settings(self.game)
+        self.assertEqual(st["favs"], ["crt/crt-1tap.glslp"])
+        o = dict(SP.get_options(self.game), shader="crt/crt-1tap.glslp")
+        SP.set_options(self.game, **o)
+        ini = self.read("TombiPort", "steam_hook.ini").decode()
+        self.assertIn("shader=crt/crt-1tap.glslp\n", ini)
+        self.assertIn("shader_preset=%s\n" % os.path.join("shaders", "glsl", "crt", "crt-1tap.glslp"), ini)
+        self.assertIn("shader_params=CURV=0.25\n", ini)
+        self.assertEqual(SP.get_options(self.game)["shader"], "crt/crt-1tap.glslp")
+        SP.set_options(self.game, **dict(o, shader="cur:crt_1tap"))   # a curated pick: the same preset
+        self.assertIn("shader_preset=%s\n" % os.path.join("shaders", "glsl", "crt", "crt-1tap.glslp"),
+                      self.read("TombiPort", "steam_hook.ini").decode())
+        for bad in ("../../x.glslp", "cur:nope", "C:/x.glslp", 'a"b.glslp', "crt/x.glsl"):
+            self.assertFalse(SP.shader_valid(bad), bad)
+            SP.set_options(self.game, **dict(o, shader=bad))
+            self.assertIn("shader=off\nshader_preset=\n", self.read("TombiPort", "steam_hook.ini").decode())
+        SP.set_options(self.game, **dict(o, shader="crt/missing.glslp"))   # (not in the pack: no preset for the hook)
+        self.assertIn("shader_preset=\nshader_params=\n", self.read("TombiPort", "steam_hook.ini").decode())
+        SP.main(["--patch", self.game, "--payload", self.payload, "--no-pregen", "--options", "res=4,shader=cur:crt_1tap"])
+        self.assertEqual(SP.get_options(self.game)["shader"], "cur:crt_1tap")
+
+
 class Texts(unittest.TestCase):
     def test_translations(self):
         """every language has the English keys (brand names apart) and the same placeholders; the pick follows
         TOMBA_PATCHER_LANG and falls back to English"""
         import re
         import steam_patcher_text as T
-        same = {"title", "p.playstation", "p.xbox", "p.nintendo"}
+        same = {"title", "p.playstation", "p.xbox", "p.nintendo"} | {"sh." + c for c in SP.SHP.CURATED_IDS}
         for lang, d in T.TEXTS.items():
             self.assertEqual(set(SP.TEXT) - same - set(d), set(), lang)
             self.assertEqual(set(d) - set(SP.TEXT), set(), lang)
