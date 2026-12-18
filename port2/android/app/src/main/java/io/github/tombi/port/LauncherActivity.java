@@ -131,12 +131,14 @@ public class LauncherActivity extends Activity {
     volatile String updateVer, updateUrl, updateApk, updateBusy;      // updateBusy: the row's text while it works
     static String updatePrefix = "https://github.com/afsenovilla/Tombi-Decomp/releases/download/";   // the only place an APK may come from
     static final String ACTION_UPDATE = "io.github.tombi.port.UPDATE_STATUS";
+    /** major, minor, patch, quick-fix letter ("0.9.13a": 0.9.13 < 0.9.13a < 0.9.14; none = 0) */
     static int[] verTuple(String v) {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)$").matcher(v == null ? "" : v.trim());
-        return m.matches() ? new int[]{Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3))} : null;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)([a-z]?)$").matcher(v == null ? "" : v.trim());
+        return m.matches() ? new int[]{Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)),
+                                       m.group(4).isEmpty() ? 0 : m.group(4).charAt(0)} : null;
     }
     static boolean newer(int[] a, int[] b) {
-        for (int i = 0; i < 3; i++) if (a[i] != b[i]) return a[i] > b[i];
+        for (int i = 0; i < 4; i++) if (a[i] != b[i]) return a[i] > b[i];
         return false;
     }
     /** The APK of a release (GitHub's JSON): the asset named ...-android.apk, from this project's downloads only. */
@@ -169,7 +171,7 @@ public class LauncherActivity extends Activity {
                 org.json.JSONObject j = new org.json.JSONObject(bo.toString("UTF-8"));
                 int[] t = verTuple(j.optString("tag_name"));
                 if (t == null || !newer(t, c) || j.optBoolean("draft") || j.optBoolean("prerelease")) return;
-                final String v = t[0] + "." + t[1] + "." + t[2], url = j.optString("html_url", "https://github.com/afsenovilla/Tombi-Decomp/releases/latest");
+                final String v = t[0] + "." + t[1] + "." + t[2] + (t[3] != 0 ? String.valueOf((char) t[3]) : ""), url = j.optString("html_url", "https://github.com/afsenovilla/Tombi-Decomp/releases/latest");
                 final String apk = apkAsset(j);
                 runOnUiThread(new Runnable() { public void run() {
                     updateVer = v; updateUrl = url; updateApk = apk;

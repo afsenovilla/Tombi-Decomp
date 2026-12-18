@@ -924,8 +924,10 @@ jobs:
           mkdir -p build/steam
           # with a version resource (port2/steam/version.rc): what the DLL is, for antivirus heuristics and the file's
           # Properties
-          V=$(tr -d ' \r\n' < VERSION); IFS=. read -r a b c <<< "$V"
-          printf '#define HOOK_VER %s,%s,%s,0\n#define HOOK_VER_STR "%s"\n' "${a:-0}" "${b:-0}" "${c:-0}" "$V" > build/steam/hook_ver.h
+          # (a quick fix's letter, 0.9.13a: the fourth number is its place in the alphabet, a = 1)
+          V=$(tr -d ' \r\n' < VERSION); IFS=. read -r a b c <<< "$V"; l=${c##*[0-9]}; c=${c%%[a-z]*}; d=0
+          [ -z "$l" ] || d=$(( $(printf '%d' "'$l") - 96 ))
+          printf '#define HOOK_VER %s,%s,%s,%s\n#define HOOK_VER_STR "%s"\n' "${a:-0}" "${b:-0}" "${c:-0}" "$d" "$V" > build/steam/hook_ver.h
           x86_64-w64-mingw32-windres -I build/steam -I port2/steam -O coff -o build/steam/version_res.o port2/steam/version.rc
           x86_64-w64-mingw32-gcc -O2 -s -Wall -Wextra -shared -o build/steam/version.dll port2/steam/lrg_hook.c build/steam/version_res.o port2/steam/version.def
           export WINEPREFIX="$RUNNER_TEMP/wine" WINEDEBUG=-all

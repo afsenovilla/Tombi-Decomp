@@ -837,8 +837,9 @@ RELEASES_API = "https://api.github.com/repos/afsenovilla/Tombi-Decomp/releases/l
 
 
 def _ver_tuple(v):
-    m = re.match(r"v?(\d+)\.(\d+)\.(\d+)$", (v or "").strip())
-    return tuple(int(x) for x in m.groups()) if m else None
+    """(major, minor, patch, letter) of "0.9.13" / "v0.9.13a" (a quick fix's letter: 0.9.13 < 0.9.13a < 0.9.14)"""
+    m = re.match(r"v?(\d+)\.(\d+)\.(\d+)([a-z]?)$", (v or "").strip())
+    return tuple(int(x) for x in m.groups()[:3]) + (ord(m.group(4)) if m.group(4) else 0,) if m else None
 
 
 def newer_release(current=None, timeout=6):
@@ -855,7 +856,7 @@ def newer_release(current=None, timeout=6):
         tag = j.get("tag_name") or ""
         new = _ver_tuple(tag)
         if new and new > cur and not j.get("draft") and not j.get("prerelease"):
-            return ".".join(map(str, new)), j.get("html_url") or "https://github.com/afsenovilla/Tombi-Decomp/releases/latest"
+            return tag.strip().lstrip("v"), j.get("html_url") or "https://github.com/afsenovilla/Tombi-Decomp/releases/latest"
     except Exception:
         pass
     return None

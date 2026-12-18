@@ -60,17 +60,17 @@ jobs:
         id: d
         run: |
           SHA=$(gh api "repos/$R/commits/master" --jq .sha)
-          PREV=$(gh api "repos/$R/releases?per_page=100" --jq '.[].tag_name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)
+          PREV=$(gh api "repos/$R/releases?per_page=100" --jq '.[].tag_name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+[a-z]?$' | sort -V | tail -n1)
           LAST=${PREV#v}; LAST=${LAST:-0.0.0}
           # VERSION (repo root) is the number baked into the Android launcher: the release uses it unless overridden
           FILEVER=$(tr -d ' \r\n' < VERSION 2>/dev/null || true)
           IN="${{ inputs.version }}"; IN=${IN#v}; IN=${IN:-$FILEVER}
           [ -z "$FILEVER" ] || [ "$IN" = "$FILEVER" ] || echo "::warning::version $IN differs from VERSION ($FILEVER): the APK shows v$FILEVER"
           if [ -n "$IN" ]; then
-            [[ "$IN" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9]+)?$ ]] || { echo "::error::version '$IN' is not X.Y.Z or X.Y.Z-word"; exit 1; }
+            [[ "$IN" =~ ^[0-9]+\.[0-9]+\.[0-9]+[a-z]?(-[a-z0-9]+)?$ ]] || { echo "::error::version '$IN' is not X.Y.Z, X.Y.Za (a quick fix) or X.Y.Z-word"; exit 1; }
             [ "$IN" != "$LAST" ] && [ "$(printf '%s\n%s\n' "$LAST" "$IN" | sort -V | tail -n1)" = "$IN" ] || { echo "::error::version $IN must be greater than $LAST"; exit 1; }
             VER=$IN
-          else IFS=. read -r a b c <<< "$LAST"; VER="$a.$b.$((c + 1))"; fi
+          else IFS=. read -r a b c <<< "$LAST"; c=${c%%[a-z]*}; VER="$a.$b.$((c + 1))"; fi
           if [ "${{ inputs.migrate_dev }}" = true ]; then echo "go=0" >> "$GITHUB_OUTPUT"; exit 0; fi
           [ -n "$PREV" ] && [ "$(gh api "repos/$R/releases/tags/$PREV" --jq .target_commitish 2>/dev/null)" = "$SHA" ] && { echo "$SHA already released as $PREV"; echo "go=0" >> "$GITHUB_OUTPUT"; exit 0; }
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"; echo "ver=$VER" >> "$GITHUB_OUTPUT"; echo "prev=$PREV" >> "$GITHUB_OUTPUT"
@@ -190,7 +190,7 @@ jobs:
           for t in $(gh api "repos/$R/releases?per_page=100" --jq '.[] | select(.tag_name | startswith("build-")) | select((.prerelease | not) or (.name | startswith("dev build") | not)) | .tag_name'); do
             gh release edit "$t" -R "$R" --prerelease --latest=false --title "dev build ${t#build-}" && echo "dev: $t"
           done
-          L=$(gh api "repos/$R/releases?per_page=100" --jq '.[].tag_name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)
+          L=$(gh api "repos/$R/releases?per_page=100" --jq '.[].tag_name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+[a-z]?$' | sort -V | tail -n1)
           [ -n "$L" ] && gh release edit "$L" -R "$R" --latest || true
 
       - name: Remove legacy releases (rolling "latest", build-* without the tombi-port-* assets)

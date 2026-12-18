@@ -6490,11 +6490,13 @@ never ships it.  Slang (`.slangp`) is not supported.
 - The input is the native frame: the source rectangle box-filtered down to the PlayStation's scan lines (`--internal-res`
   N gives N x N blocks, sampled linearly at their centres), which is what these shaders are written for.
 - GL ES: `#version 300 es` for shaders written for 1.30 or later, `#version 100` otherwise (RetroArch's rule), plus
-  `precision mediump float` in the fragment half; a pass that does not compile on ES is tried once more with each
-  global `TYPE NAME = EXPR;` that nothing assigns later made `#define NAME (TYPE(EXPR))` (`sh_es_globals`: GLSL ES
-  wants constant initializers for globals, desktop GLSL does not; crt-royale-pal-r57shell's pal-r57shell.glsl has
-  `bool USE_RAW = bool(USE_RAW_param);` and `static float RGB_y = Contrast_static/...;`, so it was off on Android
-  before 2026-12-17); `clamp_to_border` becomes `clamp_to_edge`; float / sRGB targets fall
+  `precision highp float` in the fragment half, and every `lowp` / `mediump` in the source made `highp`
+  (`sh_es_highp`, 2026-12-18: on ES mediump is 16-bit, and crt-royale-pal-r57shell came out teal / green on the
+  AYN Thor; Mesa lowers mediump too, so `PORT_GL_ES=1` showed the same tint; with highp 12 presets give the desktop
+  picture within 0.7 levels on average); each global `TYPE NAME = EXPR;` that nothing assigns later is made
+  `#define NAME (TYPE(EXPR))` before compiling, the pass as written tried if that fails (`sh_es_globals`: GLSL ES
+  wants constant initializers for globals, desktop GLSL does not; pal-r57shell.glsl has
+  `bool USE_RAW = bool(USE_RAW_param);` and `static float RGB_y = Contrast_static/...;`); `clamp_to_border` becomes `clamp_to_edge`; float / sRGB targets fall
   back to RGBA8 when the driver cannot render to them.  Any error (a file, a compile or link log) is logged and the
   picture is drawn without the shader.  `--shader` wins over `--crt` / `--aa fxaa`.
 - `--shader-preview SRC.png:OUT.png[:WxH]` (for the launchers' previews; with `--headless --renderer gl`): a native

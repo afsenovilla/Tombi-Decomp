@@ -205,9 +205,11 @@ static void sh_scan_params(const char *src) {
     }
 }
 /* GLSL ES refuses a global variable whose initializer is not a constant expression, which desktop GLSL allows and
-   some presets use (pal-r57shell: bool USE_RAW = bool(USE_RAW_param);). When a pass does not compile on ES, it is
-   tried once more with every global "TYPE NAME = EXPR;" that nothing assigns later made "#define NAME (TYPE(EXPR))"
-   (the same value wherever it is read). */
+   some presets use (pal-r57shell: bool USE_RAW = bool(USE_RAW_param); float RGB_y = Contrast/.../DeltaV, a uniform
+   and a varying). On ES every global "TYPE NAME = EXPR;" that nothing assigns later becomes "#define NAME (TYPE(EXPR))"
+   (the same value wherever it is read), before the first compile: Mesa refuses the original, but some phone drivers
+   (Adreno) take it and give the global another value (crt-royale-pal came out green on the AYN Thor, 2026-12-18).
+   If the changed pass does not compile, the pass as written is tried. */
 static int sh_isw(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'; }
 static int sh_word_at(const char *s, const char *p, const char *w, size_t n) {
     return !strncmp(p, w, n) && (p == s || !(sh_isw(p[-1])))
@@ -235,7 +237,7 @@ static int sh_assigned(const char *src, const char *from, const char *name) {
     }
     return 0;
 }
-static char *sh_es_globals(char *src) {
+static char *sh_es_globals(char *src) {   /* a new string (caller frees), or src itself when nothing changes */
     const char **types = sh_types;
     size_t len = strlen(src);
     char *out = malloc(len * 2 + 64), *o = out;
@@ -286,8 +288,27 @@ static char *sh_es_globals(char *src) {
     }
     *o = 0;
     if (!changed) { free(out); return src; }
-    free(src);
     return out;
+}
+/* GL ES: every precision qualifier made highp (lowp / mediump words, the fragment half's default).  Presets are
+   written for desktop GL, where they mean nothing; on ES mediump is 16-bit float, and pal-r57shell's PAL decode (its
+   uniforms are mediump there) comes out teal / green (crt-royale-pal on the AYN Thor, 2026-12-18; Mesa lowers mediump
+   too: same tint under PORT_GL_ES=1).  ES 3 guarantees highp in fragment shaders. */
+static void sh_es_highp(char **psrc) {
+    char *src = *psrc;
+    size_t n = 0;
+    for (char *p = src; *p; p++) if ((sh_word_at(src, p, "lowp", 4) || sh_word_at(src, p, "mediump", 7))) n++;
+    if (!n) return;
+    char *out = malloc(strlen(src) + n * 2 + 1), *o = out;
+    if (!out) return;
+    for (char *p = src; *p; ) {
+        if (sh_word_at(src, p, "lowp", 4)) { memcpy(o, "highp", 5); o += 5; p += 4; }
+        else if (sh_word_at(src, p, "mediump", 7)) { memcpy(o, "highp", 5); o += 5; p += 7; }
+        else *o++ = *p++;
+    }
+    *o = 0;
+    free(src);
+    *psrc = out;
 }
 static GLuint sh_compile(GLenum kind, const char *hdr, const char *src, const char *file, int quiet) {
     const char *parts[2] = { hdr, src };
@@ -317,19 +338,22 @@ static GLuint sh_program(const char *file) {
         while (*v && *v != '\n') *v++ = ' ';
     }
     sh_scan_params(src);
+    if (gl_es) sh_es_highp(&src);
     char hv[160], hf[160];
     const char *vl = gl_es ? (ver >= 130 ? "#version 300 es\n" : "#version 100\n") : "";
     char vb[32] = "";
     if (!gl_es && ver) snprintf(vb, sizeof vb, "#version %d\n", ver);
     snprintf(hv, sizeof hv, "%s%s#define VERTEX\n#define PARAMETER_UNIFORM\n", gl_es ? vl : vb, "");
     snprintf(hf, sizeof hf, "%s%s#define FRAGMENT\n#define PARAMETER_UNIFORM\n", gl_es ? vl : vb,
-                 gl_es ? "precision mediump float;\n" : "");
-    GLuint vs = sh_compile(GL_VERTEX_SHADER, hv, src, file, gl_es), fs = vs ? sh_compile(GL_FRAGMENT_SHADER, hf, src, file, gl_es) : 0;
-    if (gl_es && (!vs || !fs)) {   /* (see sh_es_globals) */
-        src = sh_es_globals(src);
+                 gl_es ? "precision highp float;\n" : "");
+    char *es = gl_es ? sh_es_globals(src) : src;   /* (see sh_es_globals; es != src: changed) */
+    GLuint vs = sh_compile(GL_VERTEX_SHADER, hv, es, file, es != src);
+    GLuint fs = vs ? sh_compile(GL_FRAGMENT_SHADER, hf, es, file, es != src) : 0;
+    if (es != src && (!vs || !fs)) {   /* the change itself broke it: the pass as written */
         vs = sh_compile(GL_VERTEX_SHADER, hv, src, file, 0);
         fs = vs ? sh_compile(GL_FRAGMENT_SHADER, hf, src, file, 0) : 0;
     }
+    if (es != src) free(es);
     free(src);
     if (!vs || !fs) return 0;
     GLuint p = p_glCreateProgram();
