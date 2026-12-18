@@ -130,8 +130,10 @@ the 3DS (no icon there: its panel draws in a worker thread).
 The user's request: see which achievements are unlocked and which are missing from the pause menu, in a menu like the
 inventory, with information and progress. With the achievements on (the Android switch, `--achievements`, Steam) the
 Select menu (Item / Event / Status / Map) gets a **5th entry** under Map, in the menu's own 8x16 font: "Achievements",
-"Succès", "Erfolge", "Obiettivi", "Prestaties", "Logros", "Conquistas", "Prestationer", "Bedrifter" (USA: "Medals", the
-one USA strip has no A, c or h); letters a language's strip lacks are built from the other strips at run time
+"Succès", "Erfolge", "Obiettivi", "Prestaties", "Logros", "Conquistas", "Prestationer", "Bedrifter" (USA too: its one
+strip has no A, c or h, so, as the user asked on 2026-12-17, they are made as the PAL strips draw them: c = the e
+without its bar and right side, h = the n with the d's stem run up, A drawn in the strip's palette indices after the
+PAL capital; side by side with PAL's English menu they read the same); letters a language's strip lacks are built from the other strips at run time
 (`runtime/launcher_exit.c` `port_am_select_list`; new builds: è / é = e with the Spanish í's mark, q = the p mirrored,
 l = the ascender of the d). The USA build draws the menu in `func_8004F5A4_scus94236` (its own `port/fixes.txt` rule).
 The frame grows 16 px down and as wide as the word, as for the Start menu's launcher entry. Cross on it opens the
@@ -182,7 +184,7 @@ from the English fonts (the second-screen panel too).
 Checked (2026-12-17) headless on the PC with window dumps: `build/port2/tombi2` in the nine languages and the improved
 Spanish (4:3, software), 16:9 and 32:9 (OpenGL), and `build/wasm/tombi2w` (software and OpenGL, Spanish and German):
 the entry, the screen, scrolling to the last row, closing back to the menu; the USA disc on
-`build/port2-scus94236/tombi2` and `build/wasm-usa/tombi2w` ("Medals", the screen in English). Not run: a device.
+`build/port2-scus94236/tombi2` and `build/wasm-usa/tombi2w` ("Achievements" since 2026-12-17, the screen in English). Not run: a device.
 The redesign (2026-12-17): `--am-dump` frames of `build/port2/tombi2` and `build/wasm/tombi2w` byte-identical (PAL
 improved Spanish, USA on `build/port2-scus94236` / `build/wasm-usa`), the nine languages at 4:3, 16:9 and 32:9 (software,
 `--am-test` widths), OpenGL with a window dump (the fade in), the real path (Select menu, Cross, moving, Circle back to
