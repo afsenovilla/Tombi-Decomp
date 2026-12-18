@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Leftovers needs both plaques; Seven Missing Dwarves icon (2026-12-18, the user).**  Leftovers: the "2" plaque of
+  the Dwarf Forest and the "5" plaque of the Haunted Mansion, any order (docs/ACHIEVEMENTS.md). Seven dwarves: seven
+  rescued dwarves from the disc instead of a scene. Checked: icons, menu and scene run byte-identical on i386 and
+  wasm2c; plaque reads tested on i386 only (the env-driven test does not run on the wasm build).
 - **Achievement scene pictures made wrongly with the DualShock option (2026-12-18, the user's report).**  With
   `--dualshock` the scene run's D-pad became the stick: Tomba ran out of the Dwarf Elder's Hut, so Beginner's Dwarf
   Language got the NOW LOADING screen and Civilized World had no picture.  The run now ignores `--dualshock`, writes a

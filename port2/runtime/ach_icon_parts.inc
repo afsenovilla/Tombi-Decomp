@@ -24,6 +24,8 @@ static const char *const AIP_FILES[] = {
     "AREA06/CLUT01.GAM",
     "SYSTEM/A02600.000",
     "AREA03/CLUT03.GAM",
+    "AREA02/B100.GAM",
+    "AREA02/CLUT02.GAM",
 };
 /* file, stride (words), first word, first texel in it, w, h, x, y in the frame, palette file, its word */
 static const AipPart AIP_PARTS[] = {
@@ -68,6 +70,7 @@ static const AipPart AIP_PARTS[] = {
     { 21, 192,  16924, 0,   8,   8,   29,   24, 22,  4224 },
     { 21, 192,  35430, 0,  56,  24,    0,   20, 22,  4496 },
     { 21, 192,  18446, 0,  48,  40,    0,    0, 22,  4224 },
+    { 23, 256,  26762, 0,  40,  40,    0,    0, 24,  4256 },
 };
 /* w, h, first part, parts */
 static const AipFrame AIP_FRAMES[] = {
@@ -95,4 +98,5 @@ static const AipFrame AIP_FRAMES[] = {
     {  16,  16,  36,  1 },   /* race_min */
     {  16,  16,  37,  1 },   /* race_sec */
     {  56,  44,  38,  3 },   /* pig_fly */
+    {  40,  40,  41,  1 },   /* dwarf */
 };

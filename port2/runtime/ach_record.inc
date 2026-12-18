@@ -12,7 +12,8 @@
  * no such read) starts a clean record.  A save made without it (older port, console, another emulator) has an
  * unknown past: hit, fish used and bead order broken are taken as true, so those three cannot be earned in it.
  *
- * Record (12 bytes): "TPA" 1, flags (1 hit, 2 Sacred Fish used, 4 bead order broken, 8 saved, 16 rewound, 32 other equipment), next bead 0..10, game overs
+ * Record (12 bytes): "TPA" 1, flags (1 hit, 2 Sacred Fish used, 4 bead order broken, 8 saved, 16 rewound, 32 other equipment, 64 / 128 the
+ * "2" / "5" plaque read), next bead 0..10, game overs
  * (255 = unknown or more), the bells rung (bit 0 the 100 Year Old Bell, 1 the 1000, 2 the 10000, 3 the Million: was
  * 0 before; bits 4-6 the Factory / Stonetown / Iron Town visited, Tomba Club), earned (u32 little endian: bit = list[].a of K_REC). */
 #define REC_OFF 0xB88
@@ -23,6 +24,8 @@
 #define RF_SAVED 8   /* the game wrote this save (Signs? What Signs?: none may be made) */
 #define RF_REWOUND 16   /* the rewind action was used in this game (rewind.c): the moments below cannot be earned */
 #define RF_EQUIP 32  /* a weapon, pants or umbrella other than what a game starts with chosen (Just As I Started) */
+#define RF_PLAQUE2 64    /* the "2" graffiti plaque of the Dwarf Forest read (Leftovers) */
+#define RF_PLAQUE5 128   /* the "5" plaque of the Haunted Mansion read (Leftovers: both) */
 /* the K_REC bits a rewind takes away (Alberto, 2026-12-18: the speedruns, the no-hit ones and the like): the speedruns
    (0..2), Running on Fumes (3), Ten-Second Bacon (4..11), Can't Touch This (12), When Pigs Fly (13), By the Numbers
    (14), Overflowing (15), Signs? What Signs? (18) and Just As I Started (19).  Leftovers (16) and For Whom the Bell Tolls (17) stay. */

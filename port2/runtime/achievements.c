@@ -101,7 +101,8 @@ static const Ach list[] = {
     {"pigs_fly", K_REC, 13},         /* When Pigs Fly: 10 flying pigs of the Lava Caves bitten in a row in the air */
     {"by_numbers", K_REC, 14},       /* By the Numbers: the ten Math Beads found in their order */
     {"overflowing", K_REC, 15},      /* Overflowing: the three exp at 10 without ever using the Sacred Fish */
-    {"leftovers", K_REC, 16},        /* Leftovers (secret): the "2" plaque of the Dwarf Forest read (runtime/leftovers.c) */
+    {"leftovers", K_REC, 16},        /* Leftovers (secret): the two graffiti plaques read, the "2" of the Dwarf Forest and the
+                                        "5" of the Haunted Mansion (runtime/leftovers.c) */
     {"bells", K_REC, 17},            /* For Whom the Bell Tolls: the four old men's bells all rung (port_ach_item_used) */
     {"no_save", K_REC, 18},          /* Signs? What Signs?: the game beaten and no save of it ever written */
     {"as_started", K_REC, 19},       /* Just As I Started: the game beaten with only the Blackjack and the Normal Pants */
@@ -169,6 +170,13 @@ static void save(void) {
 /* runtime/leftovers.c: a moment the game reports itself */
 void port_ach_rec_earn(int bit) {
     if (rec_ready) rec_earn(bit);
+}
+/* runtime/leftovers.c: graffiti plaque k read (0 the "2" of the Dwarf Forest, 1 the "5" of the Haunted Mansion; record
+   flags 64 / 128); Leftovers once both are, in any order (the user, 2026-12-18) */
+void port_ach_plaque_read(int k) {
+    if (!rec_ready) return;
+    rec[4] |= (unsigned char)(k ? RF_PLAQUE5 : RF_PLAQUE2);
+    if ((rec[4] & (RF_PLAQUE2 | RF_PLAQUE5)) == (RF_PLAQUE2 | RF_PLAQUE5)) rec_earn(16);
 }
 
 static int holds(int i) {

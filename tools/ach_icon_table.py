@@ -43,6 +43,9 @@ SPR = [
     # resolved on the records a run of the Lava Caves shows there (PORT_VRAM_RAW dump, 2026-12-17): the pig's page
     # SYSTEM/A02600.000 at VRAM (64, 0), 192 words wide, its palette in AREA03/CLUT03.GAM at (128, 480)
     ("pig_fly", "AREA03/list03/spr35", 8, -4, PIG_RECS),      # flying, the fork held out
+    # Seven Missing Dwarves: the rescued dwarves (red scarves) of the Dwarf Village, facing front, standing
+    # (the user, 2026-12-18: "metes 7 iconos de enanos")
+    ("dwarf", "AREA02/list02/spr37", 65),
 ]
 
 

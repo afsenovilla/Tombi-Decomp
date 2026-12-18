@@ -277,7 +277,10 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   frog (5), civilized world (9), ready set go (10: the start, cropped under the racer's "Get set...go!" bubble so no
   language's words stay in it; Steam's "Ready?" with the arrow is the
   rematch, not reproduced), phoenix (11: the nest, wings spread, the purified sky), gold medal (15: the cart leaving the
-  cliff over the sea), golden items (16). Still the event icon: seven dwarves (6) and green thumb (19).
+  cliff over the sea), golden items (16), green thumb (19, 2026-12-18). Seven dwarves (6) is no scene: the seven rescued dwarves (AIP frame
+  `dwarf`, AREA02 list02 spr37 frame 65, red scarves, facing front), three behind and four in front (`dwarves_art`;
+  the user, 2026-12-18, after the village scene could not be had). Scene keys added then: `Z=` (Tomba's z) and
+  `A=area.sec` (hex: the room the picture is checked in, when the moves walk to another).
 
 `--ach-icons-dump DIR` writes every sprite (`spr_NN.rgba`) and picture (`art_NN.rgba`: u16 w, u16 h, RGBA) and exits.
 Checked (2026-12-17): the dumps of `build/port2/tombi2`, `build/wasm/tombi2w` (PAL) and `build/port2-scus94236/tombi2`,
@@ -299,13 +302,17 @@ so what has happened is kept in the save itself (`runtime/ach_record.inc`). Name
 | 47 | When Pigs Fly | Lava Caves (3:2): 10 entries into player step 0xE (a bite) in a row; any ground step (0, 1, 3, 0x10, 0x13, 0x1C, 0x3D) or a hit ends the chain; the user: "probemos con 10" |
 | 48 | By the Numbers | the Math Beads (items 67..76) got in their order 1..10 |
 | 49 | Overflowing | the three exp levels at 10 while the Sacred Fish (item 0x84) has never been in use in that save (`GCD.bcffb`, + 0x2FB) |
-| 50 | Leftovers (secret) | the "2" graffiti plaque of the Dwarf Forest read (below) |
+| 50 | Leftovers (secret) | both unused plaques looked at, in any order: the "2" of the Dwarf Forest and the "5" of the Haunted Mansion (below) |
 | 51 | For Whom the Bell Tolls | the four old men's bells (items 5, 0x7C, 0x97, 0x98) each rung from the menu in that save (below) |
 | 52 | Signs? What Signs? | event 160 turns 0xFF and the game never wrote that save (below) |
 | 53 | Just As I Started | event 160 turns 0xFF and no weapon, pants or umbrella was ever chosen in the menu in that save (below) |
 | 54 | Get a Life | the HUD shows 50 lives (GAME.playerLives 51) (below) |
 
-**Leftovers** (the user's idea and name, 2026-12-17; secret; record bit 16). The graffiti plaque with the Maya "2"
+**Leftovers** (the user's idea and name, 2026-12-17; secret; record bit 16). Since 2026-12-18 (the user) both plaques
+are needed, in any order (record flags RF_PLAQUE2 / RF_PLAQUE5 in rec[4], `port_ach_plaque_read`): the "5" plaque of
+the Haunted Mansion (GAME area 4 / 0x0C, sections 0-1, x 985..1090, read from the foot of the slope) behaves the same,
+hooked on the f1 branch of `src/updateStaticDecorModel.c` (port/fixes.txt), its close-up moving up-right (mx +3, my
+-3). Description: "Look at the two plaques that were left behind." (es "Mira las dos placas olvidadas.", the user). The graffiti plaque with the Maya "2"
 (AREA01 sections 1 and 3, layer 4 type 0x13 at (4110, -399, 48), just left of the way into the Dwarf Village) could be
 examined in PrePre Vol. 9 (docs/CUT_CONTENT.md, "PrePre Vol. 9: the "2" rock can be examined"); retail reduced the type
 to the draw-only `updateStaticDecorModel`. `runtime/leftovers.c` brings it back (port/fixes.txt calls `port_rock_tick`

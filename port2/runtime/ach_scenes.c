@@ -43,9 +43,10 @@ typedef struct {
     const char *set;      /* or 0; comma-separated:
                                "EV=VAL" (hex): a byte of SCRIPT_FLAGS (event flags, then the rest of GCD and GV2) set before
                                             the warp and during the room's first 200 frames; "EV=VAL@N": from frame N;
-                               "X=hex" / "Y=hex": Tomba's place for the first 10 frames ("H=N": N frames);
+                               "X=hex" / "Y=hex" / "Z=hex": Tomba's place for the first 10 frames ("H=N": N frames);
                                "Ghex=hex" / "Bhex=hex": a u16 / u8 of GAME (first 200 frames);
                                "Otype.sub": the pool's objects of that type and subtype moved out of the picture;
+                               "A=area.sec" (hex): the room the picture is taken in, when the moves lead to another;
                                "C=hex": the picture when Tomba's x reaches that (around WAIT); "V=dec": and when his y
                                comes down to that */
 } Scene;
@@ -244,7 +245,7 @@ static void warp(const Scene *sc) {
     for (const char *e = sc->set; e && *e;) {   /* event flags (and other GCD bytes: GCD + 0xA4 + id) */
         unsigned ev = 0, v = 0;
         const char *at = strchr(e, '@'), *end = strchr(e, ',');
-        if (*e != 'X' && *e != 'Y' && (!at || (end && at > end)) && sscanf(e, "%x=%x", &ev, &v) == 2 && ev < 0x600)
+        if (*e != 'X' && *e != 'Y' && *e != 'Z' && !(e[0] == 'A' && e[1] == '=') && (!at || (end && at > end)) && sscanf(e, "%x=%x", &ev, &v) == 2 && ev < 0x600)
             *(u8 *)PORT_M0(PORT_A_SCRIPT_FLAGS + ev) = (u8)v;
         e = strchr(e, ',');
         if (e) e++;
@@ -312,15 +313,15 @@ void port_ach_scenes_tick(void) {
         int hold = h ? atoi(h + 2) : 10;
         for (const char *e = sc->set; e && *e;) {
             unsigned v = 0, ev = 0;
-            if (*e == 'H') {
+            if (*e == 'H' || (e[0] == 'A' && e[1] == '=')) {
             } else if (*e == 'G' || *e == 'B') {   /* "Ghex=hex" / "Bhex=hex": a u16 / u8 of GAME */
                 if (sscanf(e + 1, "%x=%x", &ev, &v) == 2 && ev < 0x1000) {
                     if (*e == 'G') *(u16 *)PORT_M0(PORT_A_GAME + ev) = (u16)v;
                     else *(u8 *)PORT_M0(PORT_A_GAME + ev) = (u8)v;
                 }
-            } else if ((*e == 'X' || *e == 'Y') && sscanf(e + 2, "%x", &v) == 1) {
+            } else if ((*e == 'X' || *e == 'Y' || *e == 'Z') && sscanf(e + 2, "%x", &v) == 1) {
                 if (port_frame - t0 < hold)
-                    *(s16 *)PORT_M0(PORT_A_PLAYER + (*e == 'X' ? 0x12 : 0x16)) = (s16)v;
+                    *(s16 *)PORT_M0(PORT_A_PLAYER + (*e == 'X' ? 0x12 : *e == 'Y' ? 0x16 : 0x1A)) = (s16)v;
             } else if (sscanf(e, "%x=%x", &ev, &v) == 2 && ev < 0x600) {   /* ("ID=VAL@dec": from that frame on) */
                 const char *at = strchr(e, '@'), *end = strchr(e, ',');
                 if (!at || (end && at > end) || port_frame - t0 >= atoi(at + 1))
@@ -364,7 +365,10 @@ void port_ach_scenes_tick(void) {
     {   /* the picture only in the scene's room, in play: never a NOW LOADING screen or another room (a move that took
            Tomba through a door); the scene is played again, twice at most */
         static int tries;
-        int here = *(u16 *)PORT_M0(PORT_A_GAME) == sc->area && *(u16 *)PORT_M0(PORT_A_GAME + 2) == sc->sec;
+        unsigned pa = sc->area, ps = sc->sec;   /* ("A=area.sec", hex: the picture is taken in that room, walked to) */
+        for (const char *ar = sc->set; ar && *ar; ar = strchr(ar, ',') ? strchr(ar, ',') + 1 : 0)
+            if (ar[0] == 'A' && ar[1] == '=') sscanf(ar + 2, "%x.%x", &pa, &ps);   /* (a key of its own: not "22A=") */
+        int here = *(u16 *)PORT_M0(PORT_A_GAME) == pa && *(u16 *)PORT_M0(PORT_A_GAME + 2) == ps;
         if (!here || !in_gameplay()) {
             port_printf("[ach] scene %d: not in %X:%d in play at the picture (try %d)\n", sc->ach, sc->area, sc->sec,
                         tries + 1);
