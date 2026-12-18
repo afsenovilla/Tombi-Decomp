@@ -1123,7 +1123,7 @@ public class LauncherActivity extends Activity {
     /** the pictures of the achievements that are scenes of the game (runtime/ach_scenes.c): made once by the game
      *  itself, headless (a few seconds), into the version's saves folder, before the first game with the achievements
      *  on; true when that run was started (play() again from onResume when it ends).  Tried once per launcher run. */
-    static final String ACH_SCENES_DONE = "done_6";   // = ach_scenes.c SCENES_DONE
+    static final String ACH_SCENES_DONE = "done_7";   // = ach_scenes.c SCENES_DONE
     boolean achScenesPending, achScenesTried;
     File achScenesDir(Library.Game g) {
         String sub = g != null && g.ver != null && g.ver.saveSub != null ? g.ver.saveSub : "saves";

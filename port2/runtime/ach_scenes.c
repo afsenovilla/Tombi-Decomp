@@ -30,7 +30,7 @@ typedef short s16;
 #define S 128   /* the pictures' side (ach_icons.c) */
 /* the file written once every scene is made; its name changes with the scenes (a new table: made again).  The Android
    launcher (LauncherActivity ACH_SCENES_DONE) looks for the same name */
-#define SCENES_DONE "done_6"
+#define SCENES_DONE "done_7"
 
 /* one scene: the room, what is done there (pad: --pad-script entries, frames counted from the moment gameplay
    runs), when the picture is taken, and the square cropped from the 320 x 256 (PAL) picture */

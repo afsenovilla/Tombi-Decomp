@@ -263,7 +263,7 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   `TombiActivity` covers the run with "Generating the achievements, please wait…" (`ach_scenes_make`); the PC
   launcher does the same behind a wait dialog (`App.remake_ach_scenes`, its Achievements switch); the Steam
   patcher makes them in its pre-generation step at every patch (one run per disc, the old folder deleted first;
-  `steam_patcher.py pregen_jobs`). The marker is now `done_6` (2026-12-18: pictures made wrongly before are made
+  `steam_patcher.py pregen_jobs`). The marker is now `done_7` (2026-12-18: pictures made wrongly before are made
   again). The run ignores `--dualshock` (with it the D-pad moves became a run on the stick: Tomba ran out of the Dwarf
   Elder's Hut, the dwarf language picture was the NOW LOADING screen and the Civilized World scene was lost), and a
   picture is only written in the scene's room in play (Green Thumb, 19, added 2026-12-18 before the races); otherwise the scene is played again (3 tries, then skipped).
