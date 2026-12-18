@@ -21,7 +21,7 @@ try:
     from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QFrame, QLabel, QPushButton, QToolButton, QAbstractButton, \
         QHBoxLayout, QVBoxLayout, QGridLayout, QLineEdit, QComboBox, QCheckBox, QRadioButton, QButtonGroup, QSpinBox, \
         QAbstractSpinBox, QProgressBar, QPlainTextEdit, QScrollArea, QStackedWidget, QFileDialog, QMessageBox, \
-        QInputDialog, QDialog, QColorDialog, QSizePolicy, QStyleFactory, QLayout, QSlider
+        QInputDialog, QDialog, QColorDialog, QSizePolicy, QStyleFactory, QLayout, QSlider, QProgressDialog
 except ImportError as _e:       # running from source without Qt
     sys.exit("tombi-port launcher: PySide6 is needed (pip install PySide6-Essentials): %s" % _e)
 
@@ -948,7 +948,7 @@ i18n.add({
     "es": {"l.experimental": "Funciones experimentales", "l.fps60": "60 fps (experimental)", "nav.play": "Jugar", "nav.gfx": "Gráficos y rendimiento", "nav.fx": "Filtros", "nav.controls": "Controles", "nav.mods": "Parches y mods", "nav.cut": "Contenido recortado", "nav.log": "Registro",
            "l.uilang": "Idioma del launcher", "l.starting": "Iniciando el juego...", "c.disc": "Disco", "c.saves": "Partidas", "c.game": "Idioma del juego",
            "c.patch": "Parche de texto", "c.speed": "Velocidad", "c.quick": "Opciones rápidas", "l.skipintro": "Saltar logos e intro",
-           "l.remastered": "Música remasterizada (Steam)", "l.subtitles": "Subtítulos en los vídeos", "l.achievements": "Logros", "l.achhint": "Cada logro desbloqueado sale en un aviso, y el menú de Select gana una pantalla con todos. Son de la partida que juegas: una partida nueva los gana otra vez.",
+           "l.remastered": "Música remasterizada (Steam)", "l.subtitles": "Subtítulos en los vídeos", "l.achievements": "Logros", "l.achmake": "Generando los logros, espera…", "l.achhint": "Cada logro desbloqueado sale en un aviso, y el menú de Select gana una pantalla con todos. Son de la partida que juegas: una partida nueva los gana otra vez.",
            "l.lrgvideos": "Vídeos en HD (Steam)",
            "l.lrgvideoshint": "Los vídeos en alta definición de Limited Run, de tu Tomba! Special Edition de Steam "
                               "(con sus subtítulos).",
@@ -992,7 +992,7 @@ i18n.add({
     "en": {"l.experimental": "Experimental features", "l.fps60": "60 fps (experimental)", "nav.play": "Play", "nav.gfx": "Graphics & performance", "nav.fx": "Filters", "nav.controls": "Controls", "nav.mods": "Patches and mods", "nav.cut": "Cut content", "nav.log": "Log",
            "l.uilang": "Launcher language", "l.starting": "Starting the game...", "c.disc": "Disc", "c.saves": "Saves", "c.game": "Game language",
            "c.patch": "Text patch", "c.speed": "Speed", "c.quick": "Quick options", "l.skipintro": "Skip logos and intro",
-           "l.remastered": "Remastered music (Steam)", "l.subtitles": "Subtitles in movies", "l.achievements": "Achievements", "l.achhint": "Each unlock pops up over the game, and the Select menu gets a screen with all of them. They belong to the game being played: a new game earns them again.",
+           "l.remastered": "Remastered music (Steam)", "l.subtitles": "Subtitles in movies", "l.achievements": "Achievements", "l.achmake": "Generating the achievements, please wait…", "l.achhint": "Each unlock pops up over the game, and the Select menu gets a screen with all of them. They belong to the game being played: a new game earns them again.",
            "l.lrgvideos": "HD movies (Steam)",
            "l.lrgvideoshint": "Limited Run's high definition movies, from your Steam copy of Tomba! Special Edition "
                               "(with their subtitles).",
@@ -3070,6 +3070,7 @@ class App(QMainWindow):
         if has("ach"):   # --achievements (runtime/achievements.c): on by default, as the Android launcher's switch
             cb = self.check("achievements", tr("l.achievements"), True)
             cb.setToolTip(tr("l.achhint"))
+            cb.toggled.connect(lambda on: on and QTimer.singleShot(0, self.remake_ach_scenes))
             lay.addWidget(cb)
         if steam_ost_pak(self.s):
             # Limited Run's remastered songs (--music-pak), offered when a Steam copy of the game is found
@@ -4873,6 +4874,37 @@ class App(QMainWindow):
         p = self._pick_dir()
         if p:
             self.set_edit("savedir", p)
+
+    def remake_ach_scenes(self):
+        """The achievements switched on (the user, 2026-12-18: off and on again makes the pictures again): the scene
+        pictures (runtime/ach_scenes.c) deleted and made now by the port, headless, behind a wait notice."""
+        cmd = self.command()
+        if "--achievements" not in cmd:
+            return
+        d = os.path.join(os.path.dirname(self.card_file()), "ach_scenes")   # (the port's: next to the card)
+        shutil.rmtree(d, ignore_errors=True)
+        env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
+        try:
+            p = subprocess.Popen(cmd + ["--headless", "--ach-scenes-make"], cwd=app_dir(), env=env,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except OSError:
+            return                       # (the game makes them itself at its start, in the background)
+        dlg = QProgressDialog(tr("l.achmake"), None, 0, 0, self)
+        dlg.setWindowTitle(tr("l.achievements"))
+        dlg.setWindowModality(Qt.WindowModal)
+        dlg.setMinimumDuration(0)
+        dlg.setMinimumWidth(360)
+        dlg.setCancelButton(None)
+        dlg.show()
+        t = QTimer(dlg)
+
+        def tick():
+            if p.poll() is not None:
+                t.stop()
+                dlg.close()
+        t.timeout.connect(tick)
+        t.start(200)
 
     def card_file(self):
         """the card the port uses (port2/shims/card.c: --save-dir, else next to the disc image / the data/ folder)"""

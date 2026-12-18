@@ -260,7 +260,8 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   program again with `--ach-scenes-make` in the background, low priority (a few seconds); on Android the launcher runs
   it once headless before the game (`LauncherActivity.makeAchScenes`). Since 2026-12-18 (the user's ask) Android also
   deletes and makes them again each time the "Achievements" switch is turned on (`remakeAchScenes`), and
-  `TombiActivity` covers the run with "Generating the achievements, please wait…" (`ach_scenes_make`); the Steam
+  `TombiActivity` covers the run with "Generating the achievements, please wait…" (`ach_scenes_make`); the PC
+  launcher does the same behind a wait dialog (`App.remake_ach_scenes`, its Achievements switch); the Steam
   patcher makes them in its pre-generation step at every patch (one run per disc, the old folder deleted first;
   `steam_patcher.py pregen_jobs`). The marker is now `done_6` (2026-12-18: pictures made wrongly before are made
   again). The run ignores `--dualshock` (with it the D-pad moves became a run on the stick: Tomba ran out of the Dwarf
