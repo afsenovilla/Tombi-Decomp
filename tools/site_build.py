@@ -699,7 +699,7 @@ def page_steam():
     "El parcheador solo añade <code>version.dll</code> y una carpeta <code>TombiPort</code> junto a Tomba.exe. «Restaurar el original» los quita."), ""),
  (T("Limited Run's emulator when you want it", "El emulador de Limited Run cuando quieras"),
   T("Hold Shift while the game starts. The Japanese game always plays there.", "Mantén Shift mientras arranca la partida. El juego japonés siempre se juega ahí."), "")], "three")}
-<div class="cmp even" style="margin-top:32px">{patcher_tabs()}{shot("steam-menu", T("Limited Run's language menu with the added languages", "El menú de idiomas de Limited Run con los idiomas añadidos"), both=True)}</div>
+<div class="cmp even bottom" style="margin-top:32px">{patcher_tabs()}{shot("steam-menu", T("Limited Run's language menu with the added languages", "El menú de idiomas de Limited Run con los idiomas añadidos"), both=True)}</div>
 <p style="margin-top:24px">{T("Limited Run's saves and save states stay Limited Run's; the port keeps its own memory card next to them, in <code>Saved Games\\Limited Run Games\\Tomba\\TombiPort</code>, so Steam Cloud keeps it too.",
       "Las partidas y estados guardados de Limited Run siguen siendo de Limited Run; el port guarda su propia tarjeta de memoria junto a ellas, en <code>Saved Games\\Limited Run Games\\Tomba\\TombiPort</code>, así que Steam Cloud también la guarda.")}</p></section>
 <section><h2>{T("Questions and bugs", "Dudas y fallos")}</h2>
