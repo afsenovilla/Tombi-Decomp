@@ -266,9 +266,9 @@ entry of the `ICON` table has the scale, the place and the shadow fitted on Stea
   `steam_patcher.py pregen_jobs`). The marker is now `done_6` (2026-12-18: pictures made wrongly before are made
   again). The run ignores `--dualshock` (with it the D-pad moves became a run on the stick: Tomba ran out of the Dwarf
   Elder's Hut, the dwarf language picture was the NOW LOADING screen and the Civilized World scene was lost), and a
-  picture is only written in the scene's room in play; otherwise the scene is played again (3 tries, then skipped).
+  picture is only written in the scene's room in play (Green Thumb, 19, added 2026-12-18 before the races); otherwise the scene is played again (3 tries, then skipped).
   Achievement screen: a missing picture's event icon is clipped to its tile and drawn 2x on the plaque when 3x does
-  not fit; the port's own achievements (the platinum and after, `port_ach_own`) are darker than Steam's while locked
+  not fit; the port's own achievements (after the platinum, `port_ach_own`; the platinum is shown as is) are darker than Steam's while locked
   and their description reads "???" until Square (the user, 2026-12-18; nothing on screen says so, on purpose).
   Made (2026-12-17): fog (2: Tomba on the roof by the fog, the villager moved away), wise man (3), dwarf language (4),
   frog (5), civilized world (9), ready set go (10: the start, cropped under the racer's "Get set...go!" bubble so no

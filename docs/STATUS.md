@@ -12,8 +12,9 @@ Update this file whenever something lands or a task is decided. Newest first.
   patcher makes them in its pre-generation at every patch.  Achievement screen: event icons of missing pictures stay
   inside their tile; the port's own ones are darker while locked and their description is "???" until Square.
   Checked headless: PAL i386 and arm64 code on the PC (scenes and screen frames byte-identical), patcher tests.  Not
-  run: the Android Java (compiled by CI only), the patcher on Windows, the USA disc.  Still event icons: Seven
-  Missing Dwarves (6) and Green Thumb (19).
+  run: the Android Java (compiled by CI only), the patcher on Windows, the USA disc.  Green Thumb (19) has its scene
+  now (Old Tree Hill: Tomba landing on the pump rock under the Tree of Knowledge, the parrot and the strawberry);
+  still an event icon: Seven Missing Dwarves (6).  The platinum is not one of the "own" ones (the user: not secret).
 - **Website brought up to date (2026-12-18, the user: "ten la web actualizada").**  New page `achievements.html`: the
   54 achievements read from `runtime/ach_names.inc` / `ach_desc.inc` at build time, in three tabs the user named
   (Steam 31, Speedrun 11, New (secret) 12); the new ones and the secret ones stay hidden ("???", black picture) until
