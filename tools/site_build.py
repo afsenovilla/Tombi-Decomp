@@ -474,8 +474,8 @@ def page_achievements():
 <div class="pair" style="max-width:none">{shot("ach-screen", T("The achievements screen (Select menu)", "La pantalla de logros (menú de Select)"), both=True)}{shot("ach-popup", T("An unlock", "Un logro desbloqueado"), both=True)}</div></section>
 <section id="list"><h2>{T("All the achievements", "Todos los logros")}</h2>
 <div class="achtabs" role="tablist">{btn}</div>{panes}
-<p class="where">{T("The pictures are made by the port from your own disc, like Steam's icons. Names of the port's own achievements are the same in every language.",
-                   "Las imágenes las hace el port a partir de tu propio disco, como los iconos de Steam. Los nombres de los logros propios del port son iguales en todos los idiomas.")}</p>
+<p class="where">{T("The pictures are made by the port from your own disc, like Steam's icons.",
+                   "Las imágenes las hace el port a partir de tu propio disco, como los iconos de Steam.")}</p>
 {dlg}</section>"""
 
 

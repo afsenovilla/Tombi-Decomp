@@ -2,7 +2,9 @@
  * community page gives them on 2026-12-16 for English, French, German, Italian, Spanish and Portuguese (the languages
  * Steam has them in; the others are English there too).  Shown by the port's own pop-up where Steam is not (Android,
  * the plain PC port): runtime/achievements.c.  Four spelling slips of the page are fixed here (fr lambeaus, Danceur,
- * neufs; pt LÍngua).  The last row, "all", has no Steam achievement: it is the platinum trophy's name. */
+ * neufs; pt LÍngua).  The last row of Steam's, "all", has no Steam achievement: it is the platinum trophy's name.
+ * The rows after it are the port's own achievements, translated here (Spanish with the improved translation's place
+ * names); proper names the user picked (Tomba Club, Tombi/Tomba Express, Ore! Speed!) stay as they are. */
 /* the hero's name as the disc spells it (the user, 2026-12-17: "Tomba/i Express según el juego") */
 #if PORT_VERSION_PAL
 #define ACH_HERO_EXPRESS "Tombi Express"
@@ -44,24 +46,24 @@ static const char *const ACH_NAMES[][6] = {   /* en fr de it es pt */
     /* all */ { "Ore! Tomba!", "Ore! Tomba!", "Ore! Tomba!", "Ore! Tomba!", "Ore! Tomba!", "Ore! Tomba!" },
     /* tomba_club (the port's own) */ { "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club" },
     /* speed_3h */ { ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS },
-    /* speed_2h */ { "Pink Blur", "Pink Blur", "Pink Blur", "Pink Blur", "Pink Blur", "Pink Blur" },
+    /* speed_2h */ { "Pink Blur", "\xC3\x89" "clair rose", "Rosa Blitz", "Lampo rosa", "Rayo rosa", "Rel\xC3\xA2mpago cor-de-rosa" },
     /* speed_1h15 */ { "Ore! Speed!", "Ore! Speed!", "Ore! Speed!", "Ore! Speed!", "Ore! Speed!", "Ore! Speed!" },
-    /* fumes */ { "Running on Fumes", "Running on Fumes", "Running on Fumes", "Running on Fumes", "Running on Fumes", "Running on Fumes" },
-    /* bacon_fire */ { "Ten-Second Bacon: Lava Caves", "Ten-Second Bacon: Lava Caves", "Ten-Second Bacon: Lava Caves", "Ten-Second Bacon: Lava Caves", "Ten-Second Bacon: Lava Caves", "Ten-Second Bacon: Lava Caves" },
-    /* bacon_ghost */ { "Ten-Second Bacon: Haunted Mansion", "Ten-Second Bacon: Haunted Mansion", "Ten-Second Bacon: Haunted Mansion", "Ten-Second Bacon: Haunted Mansion", "Ten-Second Bacon: Haunted Mansion", "Ten-Second Bacon: Haunted Mansion" },
-    /* bacon_mouse */ { "Ten-Second Bacon: Baccus Village", "Ten-Second Bacon: Baccus Village", "Ten-Second Bacon: Baccus Village", "Ten-Second Bacon: Baccus Village", "Ten-Second Bacon: Baccus Village", "Ten-Second Bacon: Baccus Village" },
-    /* bacon_storm */ { "Ten-Second Bacon: Phoenix Mountain", "Ten-Second Bacon: Phoenix Mountain", "Ten-Second Bacon: Phoenix Mountain", "Ten-Second Bacon: Phoenix Mountain", "Ten-Second Bacon: Phoenix Mountain", "Ten-Second Bacon: Phoenix Mountain" },
-    /* bacon_water */ { "Ten-Second Bacon: Trick Village", "Ten-Second Bacon: Trick Village", "Ten-Second Bacon: Trick Village", "Ten-Second Bacon: Trick Village", "Ten-Second Bacon: Trick Village", "Ten-Second Bacon: Trick Village" },
-    /* bacon_forest */ { "Ten-Second Bacon: 100 Flower Forest", "Ten-Second Bacon: 100 Flower Forest", "Ten-Second Bacon: 100 Flower Forest", "Ten-Second Bacon: 100 Flower Forest", "Ten-Second Bacon: 100 Flower Forest", "Ten-Second Bacon: 100 Flower Forest" },
-    /* bacon_jungle */ { "Ten-Second Bacon: Deep Jungle", "Ten-Second Bacon: Deep Jungle", "Ten-Second Bacon: Deep Jungle", "Ten-Second Bacon: Deep Jungle", "Ten-Second Bacon: Deep Jungle", "Ten-Second Bacon: Deep Jungle" },
-    /* bacon_real */ { "Ten-Second Bacon: Real Evil Pig", "Ten-Second Bacon: Real Evil Pig", "Ten-Second Bacon: Real Evil Pig", "Ten-Second Bacon: Real Evil Pig", "Ten-Second Bacon: Real Evil Pig", "Ten-Second Bacon: Real Evil Pig" },
-    /* cant_touch */ { "Can't Touch This", "Can't Touch This", "Can't Touch This", "Can't Touch This", "Can't Touch This", "Can't Touch This" },
-    /* pigs_fly */ { "When Pigs Fly", "When Pigs Fly", "When Pigs Fly", "When Pigs Fly", "When Pigs Fly", "When Pigs Fly" },
-    /* by_numbers */ { "By the Numbers", "By the Numbers", "By the Numbers", "By the Numbers", "By the Numbers", "By the Numbers" },
-    /* overflowing */ { "Overflowing", "Overflowing", "Overflowing", "Overflowing", "Overflowing", "Overflowing" },
-    /* leftovers (secret) */ { "Leftovers", "Leftovers", "Leftovers", "Leftovers", "Leftovers", "Leftovers" },
-    /* bells */ { "For Whom the Bell Tolls", "For Whom the Bell Tolls", "For Whom the Bell Tolls", "For Whom the Bell Tolls", "For Whom the Bell Tolls", "For Whom the Bell Tolls" },
-    /* no_save */ { "Signs? What Signs?", "Signs? What Signs?", "Signs? What Signs?", "Signs? What Signs?", "Signs? What Signs?", "Signs? What Signs?" },
-    /* as_started */ { "Just As I Started", "Just As I Started", "Just As I Started", "Just As I Started", "Just As I Started", "Just As I Started" },
-    /* get_a_life */ { "Get a Life", "Get a Life", "Get a Life", "Get a Life", "Get a Life", "Get a Life" },
+    /* fumes */ { "Running on Fumes", "Jusqu'\xC3\xA0 la derni\xC3\xA8re goutte", "Bis zum letzten Tropfen", "Fino all'ultima goccia", "Dep\xC3\xB3sito en reserva", "At\xC3\xA9 \xC3\xA0 \xC3\xBAltima gota" },
+    /* bacon_fire */ { "Ten-Second Bacon: Lava Caves", "Bacon en 10 secondes : Fire Pig", "Zehn-Sekunden-Speck: Feuerschwein", "Pancetta in 10 secondi: Maiale di Fuoco", "Beicon vuelta y vuelta: Cuevas de lava", "Bacon em 10 segundos: Porco de Fogo" },
+    /* bacon_ghost */ { "Ten-Second Bacon: Haunted Mansion", "Bacon en 10 secondes : Ghost Pig", "Zehn-Sekunden-Speck: Geisterschwein", "Pancetta in 10 secondi: Maiale Fantasma", "Beicon vuelta y vuelta: Mansi\xC3\xB3n encantada", "Bacon em 10 segundos: Porco Fantasma" },
+    /* bacon_mouse */ { "Ten-Second Bacon: Baccus Village", "Bacon en 10 secondes : Mouse Pig", "Zehn-Sekunden-Speck: M\xC3\xA4useschwein", "Pancetta in 10 secondi: Maiale Topo", "Beicon vuelta y vuelta: Ciudad Baco", "Bacon em 10 segundos: Porco Rato" },
+    /* bacon_storm */ { "Ten-Second Bacon: Phoenix Mountain", "Bacon en 10 secondes : Storm Pig", "Zehn-Sekunden-Speck: Sturmschwein", "Pancetta in 10 secondi: Maiale della Tempesta", "Beicon vuelta y vuelta: Monta\xC3\xB1" "a del F\xC3\xA9nix", "Bacon em 10 segundos: Porco das Tempestades" },
+    /* bacon_water */ { "Ten-Second Bacon: Trick Village", "Bacon en 10 secondes : Water Pig", "Zehn-Sekunden-Speck: Wasserschwein", "Pancetta in 10 secondi: Maiale d'Acqua", "Beicon vuelta y vuelta: Ciudad de los trucos", "Bacon em 10 segundos: Porco da \xC3\x81gua" },
+    /* bacon_forest */ { "Ten-Second Bacon: 100 Flower Forest", "Bacon en 10 secondes : Forest Pig", "Zehn-Sekunden-Speck: Waldschwein", "Pancetta in 10 secondi: Maiale della Foresta", "Beicon vuelta y vuelta: Bosque de las 100 flores", "Bacon em 10 segundos: Porco da Floresta" },
+    /* bacon_jungle */ { "Ten-Second Bacon: Deep Jungle", "Bacon en 10 secondes : Jungle Pig", "Zehn-Sekunden-Speck: Dschungelschwein", "Pancetta in 10 secondi: Maiale della Giungla", "Beicon vuelta y vuelta: Jungla profunda", "Bacon em 10 segundos: Porco da Selva" },
+    /* bacon_real */ { "Ten-Second Bacon: Real Evil Pig", "Bacon en 10 secondes : Real Evil Pig", "Zehn-Sekunden-Speck: Richtig fieses Schwein", "Pancetta in 10 secondi: Vero Maiale Cattivo", "Beicon vuelta y vuelta: Cerdiablo real", "Bacon em 10 segundos: Verdadeiro Porco Malvado" },
+    /* cant_touch */ { "Can't Touch This", "Intouchable", "Unantastbar", "Intoccabile", "Intocable", "Intoc\xC3\xA1vel" },
+    /* pigs_fly */ { "When Pigs Fly", "Quand les cochons voleront", "Wenn Schweine fliegen", "Quando i maiali volano", "Cuando los cerdos vuelen", "Quando os porcos voarem" },
+    /* by_numbers */ { "By the Numbers", "Compter jusqu'\xC3\xA0 dix", "Bis zehn z\xC3\xA4hlen", "Conta fino a dieci", "Cuenta hasta diez", "Conta at\xC3\xA9 dez" },
+    /* overflowing */ { "Overflowing", "\xC3\x80 ras bord", "Randvoll", "Pieno fino all'orlo", "A rebosar", "A transbordar" },
+    /* leftovers (secret) */ { "Leftovers", "Les restes", "\xC3\x9C" "berbleibsel", "Avanzi", "Vestigios", "Restos" },
+    /* bells */ { "For Whom the Bell Tolls", "Pour qui sonne le glas", "Wem die Stunde schl\xC3\xA4gt", "Per chi suona la campana", "Por qui\xC3\xA9n doblan las campanas", "Por quem os sinos dobram" },
+    /* no_save */ { "Signs? What Signs?", "Des panneaux ? Quels panneaux ?", "Schilder? Welche Schilder?", "Cartelli? Quali cartelli?", "\xC2\xBF" "Carteles? \xC2\xBFQu\xC3\xA9 carteles?", "Placas? Quais placas?" },
+    /* as_started */ { "Just As I Started", "Comme au d\xC3\xA9" "but", "Wie am Anfang", "Come all'inizio", "Como empec\xC3\xA9", "Tal como comecei" },
+    /* get_a_life */ { "Get a Life", "Trouve-toi une vie", "Hol dir ein Leben", "Fatti una vita", "B\xC3\xBAscate una vida", "Arranja uma vida" },
 };

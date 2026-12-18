@@ -104,8 +104,11 @@ USA, on by default; the PC launcher the same under Play → Quick options since 
 - the name: **Limited Run's official Steam name** (the user's choice, 2026-12-16), in `runtime/ach_names.inc`, read from
   the Steam community page of app 2851150 on 2026-12-16. Steam has them in English, French, German, Italian, Spanish
   and Portuguese; Dutch, Swedish, Danish and the testing languages get the English names, as on Steam. Four spelling
-  slips of that page are fixed (fr "lambeaus", "Danceur", "neufs"; pt "LÍngua"). "all" has no Steam achievement: "Me!
-  Tomba!", the platinum trophy's name. Under it the description (`runtime/ach_desc.inc`) in the game's
+  slips of that page are fixed (fr "lambeaus", "Danceur", "neufs"; pt "LÍngua"). "all" has no Steam achievement: "Ore!
+  Tomba!", the platinum trophy's name. The port's own achievements after it are translated in the same five languages
+  (2026-12-18; Spanish names chosen with the user, place names of the improved translation: "Beicon vuelta y vuelta:
+  ...", "Depósito en reserva", "Vestigios", "Como empecé"); the names the user picked (Tomba Club, Tombi / Tomba
+  Express, Ore! Speed!) stay the same in every language. Under it the description (`runtime/ach_desc.inc`) in the game's
   language (one the Luckiest Guy font cannot draw falls back to English); no "Achievement unlocked!" title since
   2026-12-17;
 - the icon: the pause menu's event icon from the player's disc (`panel_assets.c`), cropped to its texels and centred
