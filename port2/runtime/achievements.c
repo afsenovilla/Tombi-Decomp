@@ -105,6 +105,7 @@ static const Ach list[] = {
     {"bells", K_REC, 17},            /* For Whom the Bell Tolls: the four old men's bells all rung (port_ach_item_used) */
     {"no_save", K_REC, 18},          /* Signs? What Signs?: the game beaten and no save of it ever written */
     {"as_started", K_REC, 19},       /* Just As I Started: the game beaten with only the Blackjack and the Normal Pants */
+    {"get_a_life", K_REC, 21},       /* Get a Life: 50 lives on the HUD (GAME.playerLives 51; 57 at most can be had) */
 };
 #define N ((int)(sizeof list / sizeof list[0]))
 #define ALL_I 31   /* list[ALL_I] is the platinum: the ones before it are Steam's */

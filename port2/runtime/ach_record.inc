@@ -107,6 +107,8 @@ static void rec_look(unsigned t, int fresh) {
             rec[7] |= area == 0x0B ? 0x10 : area == 0x10 ? 0x20 : area == 0x11 ? 0x40 : 0;
             if (area == 0x12 && sec == 1 && G8(PV_GVARS_LANDED) && (rec[7] & 0x70) == 0x70) rec_earn(20);
         }
+        /* Get a Life: 50 on the HUD's lives (drawHudLives shows GAME.playerLives - 1) */
+        if (G8(PV_GAME_LIVES) >= 51) rec_earn(21);
         /* the Real Evil Pig captured: the speedruns and Can't Touch This */
         if (DONE(160) && !m.done160) {
             if (t < 3 * 3600 * RATE) rec_earn(0);

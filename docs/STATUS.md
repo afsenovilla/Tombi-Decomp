@@ -7,7 +7,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Just As I Started and Tomba Club's requirement (2026-12-18, the user's ideas).**  Just As I Started: the game
   beaten without changing weapon, pants or umbrella (hook on both item handlers).  Tomba Club now asks for the three
   quarters that replaced the cut Civilization towns (Factory, Stonetown, Iron Town) and then the Y Crossing.  The
-  Ready, Set, Go! scene is cropped under the race's speech bubble.  The platinum is renamed "Ore! Tomba!"; a rewind also closes Just As I Started.  Checked by pokes headless; not played through.
+  Ready, Set, Go! scene is cropped under the race's speech bubble.  The platinum is renamed "Ore! Tomba!"; a rewind also closes Just As I Started.  Get a Life: 50 lives on the HUD.  Checked by pokes headless; not played through.
 - **Steam forum bugs of the Special Edition (2026-12-18, the user's screenshots of the forum): fast loading and smooth
   50 Hz.**  `--fast-load` (docs/PORT.md "Fast loading"): the loader task's steps in one vblank, no NOW LOADING screen;
   a room is in 84-166 vblanks sooner (PAL, USA, Rev 0 debug-select sweeps of 96 rooms, same pictures; PAL arm64 code

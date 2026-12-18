@@ -289,6 +289,7 @@ so what has happened is kept in the save itself (`runtime/ach_record.inc`). Name
 | 51 | For Whom the Bell Tolls | the four old men's bells (items 5, 0x7C, 0x97, 0x98) each rung from the menu in that save (below) |
 | 52 | Signs? What Signs? | event 160 turns 0xFF and the game never wrote that save (below) |
 | 53 | Just As I Started | event 160 turns 0xFF and no weapon, pants or umbrella was ever chosen in the menu in that save (below) |
+| 54 | Get a Life | the HUD shows 50 lives (GAME.playerLives 51) (below) |
 
 **Leftovers** (the user's idea and name, 2026-12-17; secret; record bit 16). The graffiti plaque with the Maya "2"
 (AREA01 sections 1 and 3, layer 4 type 0x13 at (4110, -399, 48), just left of the way into the Dwarf Village) could be
@@ -331,6 +332,14 @@ to finish); the Blackjack (0x1B) and the Normal Pants (0x20) are what a game sta
 Fish lends pants for a while and is not equipment. A save of unknown past has the flag set. Icon: the Normal Pants and
 the Blackjack item icons without their box (`SRC_STARTED`). Not checked: a game played to the end, an item equipped in
 a played game (the hook is in the generated sources of all four builds).
+
+**Get a Life** (the user's idea and name, 2026-12-18; record bit 21; "Have 50 lives."). Earned when the HUD shows 50
+lives (`GAME.playerLives` 51: `drawHudLives` shows the value minus one). Most that can be had, from the PAL disc's data
+(not played): 3 at the start, 28 1UPs (subtype 16 of the layer 5 items, the only one with `rewardOneUp` in
+`REWARD_HANDLER_BY_SUBTYPE`: 2 placed, in AREA00 s2 and AREA09 s0, and 26 in 16 chests through each area overlay's
+`ITEM_DROP_ENTRIES` / `ITEM_DROP_LISTS`, in AREA01, 03, 09 and 10), and +3 at each of the 9 AP steps of `D_8007C290`
+(30,000 to 10,000,000): 58, i.e. 57 on the HUD; the game caps it at 99. Enemy drops were not checked. Icon: the HUD's
+lives with 50 in it, the HUD's own digits (`SRC_LIVES`).
 
 The Sacred Fish (D0SPSUB `func_800E89F8` case 0x84) sets the three exp to 10 and the animal dash bit while it is
 used and puts the real values back after: the Steam ones (exp_red/green/blue, animal_dash) now ignore those values.

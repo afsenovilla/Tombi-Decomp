@@ -46,10 +46,10 @@ typedef char aip_frames_match[(int)(sizeof AIP_FRAMES / sizeof AIP_FRAMES[0]) ==
 
 /* where the sprite comes from */
 enum { SRC_NONE, SRC_SPR, SRC_WPP, SRC_EVENT, SRC_ITEM, SRC_EXP, SRC_FRUIT, SRC_PLAT, SRC_CLUB, SRC_SPEED,
-       SRC_BACON, SRC_TOUCH, SRC_PIGFLY, SRC_BEADS, SRC_OVERFLOW, SRC_BELLS, SRC_ITEMCELL, SRC_STARTED };
-#define NART 53   /* Steam's 31, the platinum, Tomba Club, the three speedruns, the user's six ideas (Ten-Second Bacon: one
+       SRC_BACON, SRC_TOUCH, SRC_PIGFLY, SRC_BEADS, SRC_OVERFLOW, SRC_BELLS, SRC_ITEMCELL, SRC_STARTED, SRC_LIVES };
+#define NART 54   /* Steam's 31, the platinum, Tomba Club, the three speedruns, the user's six ideas (Ten-Second Bacon: one
                      per Evil Pig), Leftovers, For Whom the Bell Tolls, Signs? What Signs?,
-                     Just As I Started */
+                     Just As I Started, Get a Life */
 typedef struct {
     unsigned char src;
     short n;          /* SPR: AIP_FRAMES index; WPP: Tomba's frame; EVENT / ITEM: its number; EXP: the colour */
@@ -101,6 +101,7 @@ static const Icon ICON[NART] = {
     {SRC_BELLS},                                                   /* For Whom the Bell Tolls */
     {SRC_NONE},                                                    /* Signs? What Signs?: a scene, a save signpost */
     {SRC_STARTED},                                                 /* Just As I Started */
+    {SRC_LIVES, 0, 600, 28, 56, 10, 0},                            /* Get a Life: the HUD's lives with 50 in it */
 };
 
 /* ---- disc files (the USA disc names three of them otherwise) */
@@ -356,6 +357,12 @@ static int pa_frame(const Icon *ic) {
         pa_spr(24 - 14, 16 - 6, 320, 256, 144, 200, 24, 24, 368, 483, 0);
         pa_spr(28 - 14, 19 - 6, 320, 256, 112, 144, 16, 16, 368, 489, 0);
         spw = 44, sph = 44;
+    } else if (ic->src == SRC_LIVES) {
+        /* the HUD's lives (panel.c lives(), drawHudLives) showing 50, the HUD's own digits */
+        pa_spr(0, 0, 320, 256, 128, 56, 32, 24, 368, 481, 0);
+        pa_spr(7, 12, 320, 256, 8 * 5, 64, 8, 8, 368, 481, 0);
+        pa_spr(17, 12, 320, 256, 0, 64, 8, 8, 368, 481, 0);
+        spw = 32, sph = 24;
     }
     pa_cv = saved_cv, pa_cw = saved[0], pa_ch = saved[1], pa_clip_x0 = saved[2], pa_clip_y0 = saved[3],
     pa_clip_x1 = saved[4], pa_clip_y1 = saved[5];
@@ -578,7 +585,7 @@ static int load_sprite(const Icon *ic) {
     switch (ic->src) {
     case SRC_SPR: return spr_frame(ic->n);
     case SRC_WPP: return wpp_frame(ic->n);
-    case SRC_EVENT: case SRC_ITEM: case SRC_ITEMCELL: case SRC_EXP: case SRC_FRUIT: return pa_frame(ic);
+    case SRC_EVENT: case SRC_ITEM: case SRC_ITEMCELL: case SRC_EXP: case SRC_FRUIT: case SRC_LIVES: return pa_frame(ic);
     default: return 0;
     }
 }
