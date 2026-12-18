@@ -356,14 +356,16 @@ void port_window_gl_swap(void) {
 enum { P_SELECT = 1, P_START = 8, P_UP = 0x10, P_RIGHT = 0x20, P_DOWN = 0x40, P_LEFT = 0x80, P_L2 = 0x100, P_R2 = 0x200,
        P_L1 = 0x400, P_R1 = 0x800, P_TRI = 0x1000, P_CIRCLE = 0x2000, P_CROSS = 0x4000, P_SQUARE = 0x8000 };
 /* the port's own actions (docs/PORT.md "Port actions"; shims/pad.c port_actions_step), bound like the PS1 buttons
-   (--keys zoom=A, --pad-map turbo=righttrigger): toggle the zoom out, fast forward while held.  The game reads no L2
-   / R2 (2026-12-17, the PAL code), so the triggers and the keys of L2 / R2 went to these by default */
-enum { A_ZOOM = 0x10000, A_TURBO = 0x20000 };
-#define N_TARGETS 16
+   (--keys zoom=A, --pad-map turbo=righttrigger): toggle the zoom out, fast forward while held, go back in time while
+   held (runtime/rewind.c).  The game reads no L2 / R2 (2026-12-17, the PAL code), so the triggers and the keys of L2 /
+   R2 went to zoom / turbo by default; rewind is unbound until the player binds it
+   (the user, 2026-12-18) */
+enum { A_ZOOM = 0x10000, A_TURBO = 0x20000, A_REWIND = 0x40000 };
+#define N_TARGETS 17
 static const char *button_names[N_TARGETS] = { "select", "start", "up", "right", "down", "left", "l2", "r2", "l1", "r1",
-                                        "triangle", "circle", "cross", "square", "zoom", "turbo" };
+                                        "triangle", "circle", "cross", "square", "zoom", "turbo", "rewind" };
 static const unsigned button_bits[N_TARGETS] = { P_SELECT, P_START, P_UP, P_RIGHT, P_DOWN, P_LEFT, P_L2, P_R2, P_L1,
-                                                P_R1, P_TRI, P_CIRCLE, P_CROSS, P_SQUARE, A_ZOOM, A_TURBO };
+                                                P_R1, P_TRI, P_CIRCLE, P_CROSS, P_SQUARE, A_ZOOM, A_TURBO, A_REWIND };
 static SDL_Scancode keymap[N_TARGETS][2] = {
     { SDL_SCANCODE_BACKSPACE, SDL_SCANCODE_RSHIFT }, { SDL_SCANCODE_RETURN, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_UP, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_RIGHT, SDL_SCANCODE_UNKNOWN },
@@ -373,6 +375,7 @@ static SDL_Scancode keymap[N_TARGETS][2] = {
     { SDL_SCANCODE_S, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_D, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_X, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_Z, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_A, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_E, SDL_SCANCODE_UNKNOWN },               /* zoom, turbo */
+    { SDL_SCANCODE_UNKNOWN, SDL_SCANCODE_UNKNOWN },                                                    /* rewind: unbound */
 };
 static unsigned key_mask(SDL_Scancode k) {
     unsigned m = 0;
@@ -461,6 +464,7 @@ static void cbind_defaults(void) {
     /* the triggers: the port's actions (the game reads no L2 / R2; --pad-map l2=lefttrigger gives them back) */
     cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_TRIGGERLEFT, 1, A_ZOOM);
     cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_TRIGGERRIGHT, 1, A_TURBO);
+    /* (rewind is unbound by default: the player gives it a key or button, the user 2026-12-18) */
 #ifdef __3DS__
     /* the Circle Pad moves as the d-pad does (the console's main stick; the game is digital) */
     cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTX, 2, P_LEFT);
@@ -973,7 +977,7 @@ int port_window_poll_pad(unsigned short *out) {
     return 1;
 }
 /* called by pad.c each vblank after port_window_poll_pad: the port's actions held now or pressed since the last call
-   (A_* >> 16: 1 zoom, 2 turbo) */
+   (A_* >> 16: 1 zoom, 2 turbo, 4 rewind) */
 int port_window_poll_actions(void) {
     unsigned m;
     if (!win) return 0;

@@ -63,6 +63,8 @@ TEXTS = {
                         "remasterizaron se reproducen del disco con los subtítulos del port.\nOriginales con "
                         "subtítulos: los vídeos del disco, el del anciano de 100 años con subtítulos en el idioma del "
                         "juego y en la letra de Limited Run.\nOriginales: los vídeos del disco tal cual.",
+        "o.fastload": "Carga rápida",
+        "o.fastload.tip": "El port lee los archivos del juego al instante, pero el juego sigue dando un paso por fotograma para cargar cada archivo, así que una sala tardaba dos o tres segundos tras la pantalla NOW LOADING. Con esto activado los archivos se cargan en uno o dos fotogramas y la sala siguiente aparece enseguida. Desactivado: la carga del original, con su pantalla NOW LOADING.",
         "o.ach": "Mostrar los logros al desbloquearlos",
         "o.ach.tip": "Steam solo dibuja su aviso de logro en la ventana de Limited Run, que está oculta mientras "
                      "juegas en el port, así que no lo verías. Con esto activado, el port muestra uno propio: el "
@@ -83,6 +85,10 @@ TEXTS = {
         "t.bilinear": "Suavizado",
         "t.3d": "Suavizado, solo 3D",
         "o.fx.tip": "El aspecto de la imagen. Filtro CRT: las líneas de barrido de un monitor; la rejilla de apertura añade las franjas de color de un Trinitron; TV es un televisor doméstico, con máscara de ranuras y pantalla curva. El antialiasing suaviza los bordes del 3D: FXAA es ligero (necesita resolución interna de 2x o más); SSAA dibuja al doble de la resolución interna y la promedia (más pesado). El filtrado suaviza las texturas; solo 3D deja nítidos los sprites 2D.",
+        "o.fps": "Imágenes por segundo:",
+        "f.auto": "Auto (las de la pantalla)",
+        "f.off": "Igual que el juego",
+        "o.fps.tip": "Cuántas imágenes por segundo muestra el port. Auto se ajusta a tu pantalla: las versiones europeas van a 50 pasos por segundo (la velocidad de la consola PAL) y, en una pantalla de 60 Hz o más, las imágenes intermedias se interpolan, así que el movimiento es fluido en vez de dar un tirón cada pocos fotogramas. El juego mantiene su velocidad. Igual que el juego muestra una imagen por paso (la del original, que da tirones en pantallas de 60 Hz en las versiones europeas).",
         "o.prompts": "Iconos de botones en los textos:",
         "o.prompts.tip": "Los botones que muestran los textos y tutoriales del juego (\"pulsa ✕\"…). Automático los "
                          "cambia al mando o al teclado que hayas usado por última vez.",
@@ -156,6 +162,8 @@ TEXTS = {
                         "remastérisées sont lues depuis le disque avec les sous-titres du portage.\nOrigine "
                         "sous-titrées : les vidéos du disque, celle du vieil homme de 100 ans sous-titrée dans la "
                         "langue du jeu avec la police de Limited Run.\nOrigine : les vidéos du disque telles quelles.",
+        "o.fastload": "Chargement rapide",
+        "o.fastload.tip": "Le port lit les fichiers du jeu instantanément, mais le jeu prend encore une étape par image pour charger chaque fichier : une salle prenait deux à trois secondes derrière l'écran NOW LOADING. Activé, les fichiers se chargent en une ou deux images et la salle suivante apparaît aussitôt. Désactivé : le chargement de l'original, écran NOW LOADING compris.",
         "o.ach": "Afficher les succès quand vous les débloquez",
         "o.ach.tip": "Steam n'affiche sa notification de succès que dans la fenêtre de Limited Run, cachée pendant "
                      "que le portage tourne : vous ne la verriez pas. Avec cette option, le portage affiche la sienne : "
@@ -177,6 +185,10 @@ TEXTS = {
         "t.bilinear": "Lissé",
         "t.3d": "Lissé, 3D seulement",
         "o.fx.tip": "L'aspect de l'image. Filtre CRT : les lignes de balayage d'un moniteur ; la grille d'ouverture ajoute les bandes de couleur d'un Trinitron ; TV est un téléviseur de salon, avec masque à fentes et écran incurvé. L'anticrénelage lisse les bords de la 3D : FXAA est léger (il faut une résolution interne de 2x ou plus), SSAA dessine au double de la résolution interne puis la réduit (plus lourd). Le filtrage lisse les textures ; 3D seulement garde les sprites 2D nets.",
+        "o.fps": "Images par seconde :",
+        "f.auto": "Auto (celles de l'écran)",
+        "f.off": "Comme le jeu",
+        "o.fps.tip": "Combien d'images par seconde le port affiche. Auto suit votre écran : les versions européennes tournent à 50 pas par seconde (la vitesse de la console PAL) et, sur un écran de 60 Hz ou plus, les images intermédiaires sont interpolées : le mouvement est fluide au lieu de saccader toutes les quelques images. Le jeu garde sa vitesse. Comme le jeu affiche une image par pas (celle de l'original, qui saccade sur un écran 60 Hz dans les versions européennes).",
         "o.prompts": "Icônes des boutons dans les textes :",
         "o.prompts.tip": "Les boutons montrés par les textes et tutoriels du jeu (« appuyez sur ✕ »…). Auto suit la "
                          "manette ou le clavier utilisé en dernier.",
@@ -246,6 +258,8 @@ TEXTS = {
                         "laufen von der Disc mit den Untertiteln des Ports.\nOriginal mit Untertiteln: die Filme der "
                         "Disc, der des 100 Jahre alten Mannes mit Untertiteln in der Spielsprache in der Schrift von "
                         "Limited Run.\nOriginal: die Filme der Disc, wie sie sind.",
+        "o.fastload": "Schnelles Laden",
+        "o.fastload.tip": "Der Port liest die Spieldateien sofort, aber das Spiel braucht pro Datei immer noch einen Schritt pro Bild, so dass ein Raum zwei bis drei Sekunden hinter dem NOW-LOADING-Bildschirm brauchte. Damit laden die Dateien in ein bis zwei Bildern und der nächste Raum erscheint sofort. Aus: das Laden des Originals, mit dem NOW-LOADING-Bildschirm.",
         "o.ach": "Errungenschaften beim Freischalten anzeigen",
         "o.ach.tip": "Steam zeigt seine Errungenschafts-Meldung nur im Fenster von Limited Run, das versteckt ist, "
                      "während der Port läuft: Du würdest sie nicht sehen. Mit dieser Option zeigt der Port eine "
@@ -267,6 +281,10 @@ TEXTS = {
         "t.bilinear": "Weich",
         "t.3d": "Weich, nur 3D",
         "o.fx.tip": "Wie das Bild aussieht. CRT-Filter: die Zeilen eines Monitors; die Streifenmaske fügt die Farbstreifen eines Trinitron hinzu; TV ist ein Fernseher mit Schlitzmaske und gewölbtem Bildschirm. Die Kantenglättung glättet die Kanten des 3D: FXAA ist leicht (braucht eine interne Auflösung ab 2x), SSAA zeichnet mit doppelter interner Auflösung und rechnet herunter (aufwendiger). Die Texturfilterung glättet die Texturen; nur 3D lässt die 2D-Sprites scharf.",
+        "o.fps": "Bilder pro Sekunde:",
+        "f.auto": "Auto (die des Bildschirms)",
+        "f.off": "Wie das Spiel",
+        "o.fps.tip": "Wie viele Bilder pro Sekunde der Port zeigt. Auto passt sich deinem Bildschirm an: die europäischen Versionen laufen mit 50 Schritten pro Sekunde (die Geschwindigkeit der PAL-Konsole), und auf einem Bildschirm mit 60 Hz oder mehr werden die Zwischenbilder interpoliert, so dass die Bewegung flüssig ist, statt alle paar Bilder zu ruckeln. Das Spiel behält seine Geschwindigkeit. Wie das Spiel zeigt ein Bild pro Schritt (wie das Original, das in den europäischen Versionen auf 60-Hz-Bildschirmen ruckelt).",
         "o.prompts": "Tastensymbole in den Texten:",
         "o.prompts.tip": "Die Tasten, die die Texte und Tutorials des Spiels zeigen („drücke ✕“…). Auto folgt dem "
                          "Controller oder der Tastatur, die du zuletzt benutzt hast.",
@@ -337,6 +355,8 @@ TEXTS = {
                         "rimasterizzati partono dal disco con i sottotitoli del port.\nOriginali con sottotitoli: i "
                         "filmati del disco, quello del vecchio di 100 anni sottotitolato nella lingua del gioco con il "
                         "carattere di Limited Run.\nOriginali: i filmati del disco così come sono.",
+        "o.fastload": "Caricamento rapido",
+        "o.fastload.tip": "Il port legge subito i file del gioco, ma il gioco impiega ancora un passo per fotogramma per caricare ogni file, così una stanza richiedeva due o tre secondi dietro la schermata NOW LOADING. Attivo: i file si caricano in uno o due fotogrammi e la stanza successiva appare subito. Disattivo: il caricamento dell'originale, schermata NOW LOADING compresa.",
         "o.ach": "Mostra gli obiettivi quando li sblocchi",
         "o.ach.tip": "Steam mostra la notifica degli obiettivi solo nella finestra di Limited Run, nascosta mentre "
                      "gira il port: non la vedresti. Con questa opzione il port ne mostra una sua: nome e icona "
@@ -356,6 +376,10 @@ TEXTS = {
         "t.bilinear": "Morbido",
         "t.3d": "Morbido, solo 3D",
         "o.fx.tip": "L'aspetto dell'immagine. Filtro CRT: le linee di scansione di un monitor; la griglia di apertura aggiunge le strisce di colore di un Trinitron; TV è un televisore di casa, con maschera a fessure e schermo curvo. L'anti-aliasing ammorbidisce i bordi del 3D: FXAA è leggero (serve una risoluzione interna di 2x o più), SSAA disegna al doppio della risoluzione interna e la riduce (più pesante). Il filtro ammorbidisce le texture; solo 3D lascia nitidi gli sprite 2D.",
+        "o.fps": "Fotogrammi al secondo:",
+        "f.auto": "Auto (quelli dello schermo)",
+        "f.off": "Come il gioco",
+        "o.fps.tip": "Quante immagini al secondo mostra il port. Auto segue il tuo schermo: le versioni europee girano a 50 passi al secondo (la velocità della console PAL) e, su uno schermo da 60 Hz o più, le immagini intermedie vengono interpolate, così il movimento è fluido invece di scattare ogni pochi fotogrammi. Il gioco mantiene la sua velocità. Come il gioco mostra un'immagine per passo (quella dell'originale, che scatta sugli schermi a 60 Hz nelle versioni europee).",
         "o.prompts": "Icone dei pulsanti nei testi:",
         "o.prompts.tip": "I pulsanti mostrati dai testi e dai tutorial del gioco (\"premi ✕\"…). Auto segue il "
                          "controller o la tastiera usati per ultimi.",
@@ -423,6 +447,8 @@ TEXTS = {
                         "remasterizaram passam do disco com as legendas do port.\nOriginais com legendas: os vídeos do "
                         "disco, o do velho de 100 anos legendado no idioma do jogo na letra da Limited Run.\n"
                         "Originais: os vídeos do disco tal como são.",
+        "o.fastload": "Carregamento rápido",
+        "o.fastload.tip": "O port lê os ficheiros do jogo de imediato, mas o jogo ainda dá um passo por imagem para carregar cada ficheiro, por isso uma sala demorava dois a três segundos atrás do ecrã NOW LOADING. Ligado: os ficheiros carregam em uma ou duas imagens e a sala seguinte aparece logo. Desligado: o carregamento do original, com o ecrã NOW LOADING.",
         "o.ach": "Mostrar as conquistas ao desbloqueá-las",
         "o.ach.tip": "O Steam só mostra o aviso de conquista na janela da Limited Run, que fica escondida enquanto o "
                      "port corre: não o verias. Com esta opção, o port mostra o seu: nome e ícone da conquista dados "
@@ -442,6 +468,10 @@ TEXTS = {
         "t.bilinear": "Suavizado",
         "t.3d": "Suavizado, só 3D",
         "o.fx.tip": "O aspeto da imagem. Filtro CRT: as linhas de varrimento de um monitor; a grelha de abertura acrescenta as riscas de cor de um Trinitron; TV é um televisor doméstico, com máscara de fendas e ecrã curvo. O antisserrilhado suaviza as arestas do 3D: FXAA é leve (precisa de resolução interna de 2x ou mais), SSAA desenha ao dobro da resolução interna e reduz (mais pesado). A filtragem suaviza as texturas; só 3D mantém nítidos os sprites 2D.",
+        "o.fps": "Imagens por segundo:",
+        "f.auto": "Auto (as do ecrã)",
+        "f.off": "Igual ao jogo",
+        "o.fps.tip": "Quantas imagens por segundo o port mostra. Auto acompanha o teu ecrã: as versões europeias correm a 50 passos por segundo (a velocidade da consola PAL) e, num ecrã de 60 Hz ou mais, as imagens intermédias são interpoladas, por isso o movimento é fluido em vez de dar um solavanco a cada poucas imagens. O jogo mantém a sua velocidade. Igual ao jogo mostra uma imagem por passo (a do original, que dá solavancos em ecrãs de 60 Hz nas versões europeias).",
         "o.prompts": "Ícones de botões nos textos:",
         "o.prompts.tip": "Os botões que os textos e tutoriais do jogo mostram (\"carrega em ✕\"…). Auto segue o "
                          "comando ou o teclado que usaste por último.",
@@ -510,6 +540,8 @@ TEXTS = {
                         "remasterden spelen van de disc met de ondertitels van de port.\nOrigineel met ondertitels: de "
                         "filmpjes van de disc, dat van de 100 jaar oude man ondertiteld in de taal van het spel in het "
                         "lettertype van Limited Run.\nOrigineel: de filmpjes van de disc zoals ze zijn.",
+        "o.fastload": "Snel laden",
+        "o.fastload.tip": "De port leest de bestanden van het spel meteen, maar het spel neemt nog steeds één stap per beeld om elk bestand te laden, dus een kamer duurde twee à drie seconden achter het NOW LOADING-scherm. Aan: de bestanden laden in één of twee beelden en de volgende kamer verschijnt meteen. Uit: het laden van het origineel, met het NOW LOADING-scherm.",
         "o.ach": "Prestaties tonen als je ze vrijspeelt",
         "o.ach.tip": "Steam toont zijn melding alleen in het venster van Limited Run, dat verborgen is terwijl de port "
                      "draait: je zou hem niet zien. Met deze optie toont de port een eigen melding: naam en pictogram "
@@ -530,6 +562,10 @@ TEXTS = {
         "t.bilinear": "Zacht",
         "t.3d": "Zacht, alleen 3D",
         "o.fx.tip": "Hoe het beeld eruitziet. CRT-filter: de scanlijnen van een monitor; het apertuurrooster voegt de kleurstrepen van een Trinitron toe; tv is een gewone televisie met spleetmasker en bol scherm. Anti-aliasing maakt de randen van de 3D gladder: FXAA is licht (vraagt een interne resolutie van 2x of meer), SSAA tekent op de dubbele interne resolutie en rekent die terug (zwaarder). Textuurfiltering maakt de texturen zachter; alleen 3D houdt de 2D-sprites scherp.",
+        "o.fps": "Beelden per seconde:",
+        "f.auto": "Auto (die van het scherm)",
+        "f.off": "Zoals het spel",
+        "o.fps.tip": "Hoeveel beelden per seconde de port toont. Auto volgt je scherm: de Europese versies lopen met 50 stappen per seconde (de snelheid van de PAL-console) en op een scherm van 60 Hz of meer worden de tussenbeelden geïnterpoleerd, zodat de beweging vloeiend is in plaats van om de paar beelden te haperen. Het spel houdt zijn snelheid. Zoals het spel toont één beeld per stap (zoals het origineel, dat in de Europese versies hapert op 60 Hz-schermen).",
         "o.prompts": "Knoppictogrammen in de teksten:",
         "o.prompts.tip": "De knoppen die de teksten en tutorials van het spel tonen (\"druk op ✕\"…). Auto volgt de "
                          "controller of het toetsenbord dat je het laatst gebruikte.",
@@ -595,6 +631,8 @@ TEXTS = {
                         "från skivan med portens undertexter.\nOriginal med undertexter: skivans filmer, den 100-årige "
                         "mannens med undertexter på spelets språk i Limited Runs typsnitt.\nOriginal: skivans filmer "
                         "som de är.",
+        "o.fastload": "Snabb laddning",
+        "o.fastload.tip": "Porten läser spelets filer direkt, men spelet tar fortfarande ett steg per bild för att ladda varje fil, så ett rum tog två till tre sekunder bakom NOW LOADING-skärmen. På: filerna laddas på en eller två bilder och nästa rum syns genast. Av: originalets laddning, med NOW LOADING-skärmen.",
         "o.ach": "Visa prestationer när du låser upp dem",
         "o.ach.tip": "Steam visar sin prestationsavisering bara i Limited Runs fönster, som är dolt medan porten kör: "
                      "du skulle inte se den. Med det här på visar porten en egen: prestationens namn och ikon från "
@@ -614,6 +652,10 @@ TEXTS = {
         "t.bilinear": "Mjuk",
         "t.3d": "Mjuk, bara 3D",
         "o.fx.tip": "Hur bilden ser ut. CRT-filter: en bildskärms avsökningslinjer; bländargallret lägger till en Trinitrons färgränder; TV är en vanlig tv med slitsmask och buktig skärm. Kantutjämning jämnar ut 3D:ns kanter: FXAA är lätt (kräver intern upplösning 2x eller mer), SSAA ritar med dubbla interna upplösningen och skalar ner (tyngre). Texturfiltrering gör texturerna mjukare; bara 3D håller 2D-spritesen skarpa.",
+        "o.fps": "Bilder per sekund:",
+        "f.auto": "Auto (skärmens)",
+        "f.off": "Som spelet",
+        "o.fps.tip": "Hur många bilder per sekund porten visar. Auto följer din skärm: de europeiska versionerna går i 50 steg per sekund (PAL-konsolens hastighet), och på en skärm med 60 Hz eller mer interpoleras bilderna emellan, så rörelsen blir mjuk i stället för att hacka med några bilders mellanrum. Spelet behåller sin hastighet. Som spelet visar en bild per steg (originalets, som hackar på 60 Hz-skärmar i de europeiska versionerna).",
         "o.prompts": "Knappikoner i texterna:",
         "o.prompts.tip": "Knapparna som spelets texter och guider visar (\"tryck på ✕\"…). Auto följer den handkontroll "
                          "eller det tangentbord du använde senast.",
@@ -676,6 +718,8 @@ TEXTS = {
                         "afspilles fra disken med portens undertekster.\nOriginale med undertekster: diskens film, den "
                         "100 år gamle mands med undertekster på spillets sprog i Limited Runs skrifttype.\nOriginale: "
                         "diskens film, som de er.",
+        "o.fastload": "Hurtig indlæsning",
+        "o.fastload.tip": "Porten læser spillets filer med det samme, men spillet tager stadig ét trin pr. billede for at indlæse hver fil, så et rum tog to til tre sekunder bag NOW LOADING-skærmen. Til: filerne indlæses på et eller to billeder, og næste rum vises med det samme. Fra: originalens indlæsning, med NOW LOADING-skærmen.",
         "o.ach": "Vis præstationer, når du låser dem op",
         "o.ach.tip": "Steam viser kun sin præstationsmeddelelse i Limited Runs vindue, som er skjult, mens porten "
                      "kører: du ville ikke se den. Med dette slået til viser porten sin egen: præstationens navn og "
@@ -695,6 +739,10 @@ TEXTS = {
         "t.bilinear": "Blød",
         "t.3d": "Blød, kun 3D",
         "o.fx.tip": "Hvordan billedet ser ud. CRT-filter: en skærms skanlinjer; blændegitteret tilføjer en Trinitrons farvestriber; TV er et almindeligt fjernsyn med slidsmaske og buet skærm. Kantudjævning glatter 3D'ens kanter: FXAA er let (kræver intern opløsning på 2x eller mere), SSAA tegner med dobbelt intern opløsning og skalerer ned (tungere). Teksturfiltrering gør teksturerne blødere; kun 3D holder 2D-sprites skarpe.",
+        "o.fps": "Billeder pr. sekund:",
+        "f.auto": "Auto (skærmens)",
+        "f.off": "Som spillet",
+        "o.fps.tip": "Hvor mange billeder pr. sekund porten viser. Auto følger din skærm: de europæiske versioner kører med 50 trin pr. sekund (PAL-konsollens hastighed), og på en skærm med 60 Hz eller mere interpoleres billederne imellem, så bevægelsen er glidende i stedet for at hakke med få billeders mellemrum. Spillet beholder sin hastighed. Som spillet viser ét billede pr. trin (originalens, som hakker på 60 Hz-skærme i de europæiske versioner).",
         "o.prompts": "Knapikoner i teksterne:",
         "o.prompts.tip": "Knapperne, som spillets tekster og vejledninger viser (\"tryk på ✕\"…). Auto følger den "
                          "controller eller det tastatur, du brugte sidst.",
@@ -757,6 +805,8 @@ TEXTS = {
                         "ディスクから移植版の字幕付きで再生します。\nオリジナル（字幕付き）：ディスクのムービー。100 歳の"
                         "老人のムービーにはゲームの言語の字幕が Limited Run のフォントで付きます。\nオリジナル："
                         "ディスクのムービーそのまま。",
+        "o.fastload": "高速ロード",
+        "o.fastload.tip": "移植版はゲームのファイルを即座に読み込みますが、ゲームは各ファイルの読み込みに 1 フレーム 1 ステップずつ進むため、部屋の移動に NOW LOADING 画面の裏で 2〜3 秒かかっていました。オンにするとファイルは 1〜2 フレームで読み込まれ、次の部屋がすぐに現れます。オフ：オリジナルどおりの読み込み（NOW LOADING 画面あり）。",
         "o.ach": "実績を解除したときに表示する",
         "o.ach.tip": "Steam は実績の通知を Limited Run のウィンドウにしか表示しませんが、そのウィンドウは移植版の"
                      "プレイ中は隠れているため見えません。オンにすると、移植版が独自の通知を表示します。実績の名前と"
@@ -776,6 +826,10 @@ TEXTS = {
         "t.bilinear": "なめらか",
         "t.3d": "なめらか（3D のみ）",
         "o.fx.tip": "画面の見た目。CRT フィルター：モニターの走査線。アパーチャーグリルはトリニトロンの色の縞を加え、テレビはスロットマスクと曲面の家庭用テレビです。アンチエイリアスは 3D の輪郭をなめらかにします。FXAA は軽く（内部解像度 2x 以上が必要）、SSAA は内部解像度の 2 倍で描いて縮小します（重め）。テクスチャフィルターはテクスチャをなめらかにし、3D のみでは 2D スプライトをシャープなままにします。",
+        "o.fps": "フレームレート：",
+        "f.auto": "自動（画面のリフレッシュレート）",
+        "f.off": "ゲームと同じ",
+        "o.fps.tip": "移植版が 1 秒に表示する画像の数。自動は画面に合わせます。ヨーロッパ版は 1 秒 50 ステップ（PAL 本体の速度）で動き、60 Hz 以上の画面では間の画像を補間するので、数フレームごとにカクつかず動きがなめらかになります。ゲームの速度は変わりません。ゲームと同じは 1 ステップに 1 枚（オリジナルどおり。ヨーロッパ版は 60 Hz の画面でカクつきます）。",
         "o.prompts": "テキスト内のボタンアイコン：",
         "o.prompts.tip": "ゲームのテキストやチュートリアルに表示されるボタン（「✕を押す」など）。自動にすると、最後に"
                          "使ったコントローラーかキーボードに合わせて切り替わります。",

@@ -229,3 +229,33 @@ int port_test_null_coroutine(void) {
     port_thread_close(h);
     return co_result;
 }
+
+/* the rewind action (runtime/rewind.c): the tasks' state is their stacks and their entries in th[] (a state is only
+   taken on the main thread, with every task parked in ChangeTh).  The wasm2c build runs the translated code on native
+   stacks the host owns (port2/wasm/host.c): the host copies the used part of each into ctx_buf before a state is
+   compared and back after one is restored. */
+#ifdef __wasm__
+__attribute__((import_module("port"), import_name("ctx_save"))) unsigned port_w2c_ctx_save(void *buf, unsigned cap);
+__attribute__((import_module("port"), import_name("ctx_load"))) void port_w2c_ctx_load(const void *buf, unsigned len);
+static unsigned char ctx_buf[1 << 20] __attribute__((aligned(16)));
+#endif
+void port_threads_rw(void) {
+    port_rw_add(th, sizeof th, PORT_RW_PLAIN, "threads");
+    port_rw_add(stacks, sizeof stacks, PORT_RW_PLAIN, "task stacks");
+#ifdef __wasm__
+    port_rw_add(ctx_buf, sizeof ctx_buf, PORT_RW_PLAIN, "native task stacks");
+#endif
+}
+/* 0: the native stacks do not fit (no state now) */
+int port_threads_rw_save(void) {
+#ifdef __wasm__
+    return port_w2c_ctx_save(ctx_buf, sizeof ctx_buf) != 0;
+#else
+    return 1;
+#endif
+}
+void port_threads_rw_load(void) {
+#ifdef __wasm__
+    port_w2c_ctx_load(ctx_buf, sizeof ctx_buf);
+#endif
+}

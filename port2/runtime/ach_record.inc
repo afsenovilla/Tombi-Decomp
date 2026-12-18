@@ -12,7 +12,7 @@
  * no such read) starts a clean record.  A save made without it (older port, console, another emulator) has an
  * unknown past: hit, fish used and bead order broken are taken as true, so those three cannot be earned in it.
  *
- * Record (12 bytes): "TPA" 1, flags (1 hit, 2 Sacred Fish used, 4 bead order broken, 8 saved, 16 other equipment), next bead 0..10, game overs
+ * Record (12 bytes): "TPA" 1, flags (1 hit, 2 Sacred Fish used, 4 bead order broken, 8 saved, 16 rewound, 32 other equipment), next bead 0..10, game overs
  * (255 = unknown or more), the bells rung (bit 0 the 100 Year Old Bell, 1 the 1000, 2 the 10000, 3 the Million: was
  * 0 before; bits 4-6 the Factory / Stonetown / Iron Town visited, Tomba Club), earned (u32 little endian: bit = list[].a of K_REC). */
 #define REC_OFF 0xB88
@@ -21,7 +21,12 @@
 #define RF_FISH 2
 #define RF_BEADS 4
 #define RF_SAVED 8   /* the game wrote this save (Signs? What Signs?: none may be made) */
-#define RF_EQUIP 16  /* a weapon or pants other than the Blackjack / Normal Pants equipped (Just As I Started) */
+#define RF_REWOUND 16   /* the rewind action was used in this game (rewind.c): the moments below cannot be earned */
+#define RF_EQUIP 32  /* a weapon, pants or umbrella other than what a game starts with chosen (Just As I Started) */
+/* the K_REC bits a rewind takes away (Alberto, 2026-12-18: the speedruns, the no-hit ones and the like): the speedruns
+   (0..2), Running on Fumes (3), Ten-Second Bacon (4..11), Can't Touch This (12), When Pigs Fly (13), By the Numbers
+   (14), Overflowing (15), Signs? What Signs? (18) and Just As I Started (19).  Leftovers (16) and For Whom the Bell Tolls (17) stay. */
+#define REWIND_BLOCKS 0xCFFFFu
 #define GV8(o) G8(PV_GVARS_LANDED - 0xA + (o))          /* GVARS + o (include/gvars.h) */
 #define FISH() G8(PV_GCD_EXPLEV - 0x98 + 0x2FB)         /* GCD.bcffb: the Sacred Fish in use (D0SPSUB item 0x84) */
 #define RATE (PORT_VERSION_PAL50 ? 50u : 60u)           /* GAME clock ticks a second (one a frame) */
@@ -34,6 +39,7 @@ static int nseen;
 static unsigned rec_earned(void) { return rec[8] | rec[9] << 8 | rec[10] << 16 | (unsigned)rec[11] << 24; }
 static int rec_beads(void) { return rec[4] & RF_BEADS ? 0 : rec[5]; }
 static void rec_earn(int bit) {
+    if ((rec[4] & RF_REWOUND) && (REWIND_BLOCKS >> bit & 1)) return;
     unsigned e = rec_earned() | 1u << bit;
     rec[8] = (unsigned char)e, rec[9] = (unsigned char)(e >> 8), rec[10] = (unsigned char)(e >> 16), rec[11] = (unsigned char)(e >> 24);
 }
@@ -181,4 +187,18 @@ static void rec_tick(unsigned t) {
         return;
     }
     rec_look(t, 0);
+}
+
+/* the rewind action (runtime/rewind.c): about to go back.  The save's record keeps it (a save written later says so) */
+void port_ach_rewound(void) {
+    if (!rec_ready || PORT_VERSION_JP) return;
+    if (!(rec[4] & RF_REWOUND)) port_printf("[achievements] rewound: the speedrun / no-hit moments are closed in this game\n");
+    rec[4] |= RF_REWOUND;
+}
+/* ... and a state was put back: the clock is the state's, the moments look again from here */
+static void rec_restored(unsigned t) {
+    if (!rec_ready) return;
+    memset(&m, 0, sizeof m);
+    m.last_t = t;
+    if (t) rec_look(t, 1);
 }

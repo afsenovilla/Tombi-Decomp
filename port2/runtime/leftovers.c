@@ -104,3 +104,12 @@ void port_rock_tick(char *o) {
     }
     if (pr & 0xF000) phase = 3, step = 0;   /* (a face button) */
 }
+
+/* the rewind action (runtime/rewind.c): the plaque's steps (last_tick stays: it counts port_frame, which goes on) */
+void port_leftovers_rw(void) {
+    port_rw_add(&phase, sizeof phase, PORT_RW_PLAIN, "leftovers");
+    port_rw_add(&step, sizeof step, PORT_RW_PLAIN, "leftovers");
+    port_rw_add(&side, sizeof side, PORT_RW_PLAIN, "leftovers");
+    port_rw_add(&x0, sizeof x0, PORT_RW_PLAIN, "leftovers");
+    port_rw_add(&z0, sizeof z0, PORT_RW_PLAIN, "leftovers");
+}

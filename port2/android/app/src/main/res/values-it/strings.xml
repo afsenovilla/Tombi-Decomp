@@ -44,6 +44,7 @@
     <string name="opt_fps">Fotogrammi al secondo</string>
     <string name="fps_unlimited">Illimitato</string>
     <string name="opt_showfps">Mostra FPS</string>
+    <string name="opt_fastload">Caricamento rapido</string>
     <string name="opt_inflives">Vite infinite</string>
     <string name="opt_infhealth">Vita infinita</string>
     <string name="opt_nosaveheal">Salvare non ripristina la vita</string>
@@ -90,7 +91,7 @@
     <string name="pad_reset_done">Mappatura tasti ripristinata ai predefiniti</string>
     <string name="pad_bound">%1$s: %2$s</string>
     <string name="pad_cancelled">Nessuna modifica</string>
-    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Su</item><item>Destra</item><item>Giù</item><item>Sinistra</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Triangolo</item><item>Cerchio</item><item>Croce</item><item>Quadrato</item><item>Pannello: scheda precedente</item><item>Pannello: scheda successiva</item><item>Pannello: riduci zoom</item><item>Pannello: aumenta zoom</item><item>Pannello: nascondi / mostra evento</item><item>Port: allontana la telecamera (premi: sì / no)</item><item>Port: avanzamento veloce (tieni premuto)</item></string-array>
+    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Su</item><item>Destra</item><item>Giù</item><item>Sinistra</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Triangolo</item><item>Cerchio</item><item>Croce</item><item>Quadrato</item><item>Pannello: scheda precedente</item><item>Pannello: scheda successiva</item><item>Pannello: riduci zoom</item><item>Pannello: aumenta zoom</item><item>Pannello: nascondi / mostra evento</item><item>Port: allontana la telecamera (premi: sì / no)</item><item>Port: avanzamento veloce (tieni premuto)</item><item>Port: riavvolgi (tieni premuto)</item></string-array>
     <string name="disc_phase_extract">Estrazione…</string>
     <string name="disc_extract_files">%1$d / %2$d file</string>
     <string name="disc_short">Copia incompleta di %1$s: %2$d byte su %3$d.</string>

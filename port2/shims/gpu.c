@@ -2594,3 +2594,24 @@ const unsigned short *port_gpu_vram(int x, int y, int w, int h) {
     be->vram_read(x, y, w, h);
     return &vram[0][0];
 }
+
+/* the rewind action (runtime/rewind.c): VRAM (the software renderer's picture, the OpenGL renderer's CPU mirror of
+   what the host wrote), the drawing / display environments and the texture page state.  The wide plane is not: it
+   holds the wide frames, drawn again every frame. */
+void port_gpu_rw(void) {
+    port_rw_add(vram_store, sizeof vram_store, PORT_RW_VRAM, "VRAM");
+    port_rw_add(&port_gs, sizeof port_gs, PORT_RW_PLAIN, "GP0 state");
+    port_rw_add(&tpg, sizeof tpg, PORT_RW_PLAIN, "texture page");
+    port_rw_add(&tp_x, sizeof tp_x, PORT_RW_PLAIN, "tp_x");
+    port_rw_add(&tp_y, sizeof tp_y, PORT_RW_PLAIN, "tp_y");
+    port_rw_add(&tp_depth, sizeof tp_depth, PORT_RW_PLAIN, "tp_depth");
+    port_rw_add(&clut_x, sizeof clut_x, PORT_RW_PLAIN, "clut_x");
+    port_rw_add(&clut_y, sizeof clut_y, PORT_RW_PLAIN, "clut_y");
+    port_rw_add(cur_drawenv, sizeof cur_drawenv, PORT_RW_PLAIN, "DRAWENV");
+    port_rw_add(cur_dispenv, sizeof cur_dispenv, PORT_RW_PLAIN, "DISPENV");
+    port_rw_add(&disp_mask, sizeof disp_mask, PORT_RW_PLAIN, "display mask");
+}
+/* a rectangle of vram_store was put back: the backend's copy follows (OpenGL: uploaded) */
+void port_gpu_vram_restored(int x, int y, int w, int h) {
+    if (be->vram_written) be->vram_written(x, y, w, h);
+}

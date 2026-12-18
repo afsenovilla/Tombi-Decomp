@@ -7,7 +7,31 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Just As I Started and Tomba Club's requirement (2026-12-18, the user's ideas).**  Just As I Started: the game
   beaten without changing weapon, pants or umbrella (hook on both item handlers).  Tomba Club now asks for the three
   quarters that replaced the cut Civilization towns (Factory, Stonetown, Iron Town) and then the Y Crossing.  The
-  Ready, Set, Go! scene is cropped under the race's speech bubble.  Checked by pokes headless; not played through.
+  Ready, Set, Go! scene is cropped under the race's speech bubble.  The platinum is renamed "Ore! Tomba!"; a rewind also closes Just As I Started.  Checked by pokes headless; not played through.
+- **Steam forum bugs of the Special Edition (2026-12-18, the user's screenshots of the forum): fast loading and smooth
+  50 Hz.**  `--fast-load` (docs/PORT.md "Fast loading"): the loader task's steps in one vblank, no NOW LOADING screen;
+  a room is in 84-166 vblanks sooner (PAL, USA, Rev 0 debug-select sweeps of 96 rooms, same pictures; PAL arm64 code
+  on the PC = i386; edge exits lead to the same rooms).  On by default in the PC launcher (Graphics, speed card), the
+  Android launcher (Graphics, "Carga rápida") and the Steam patcher (Game tab; ini `fast_load=`).  The Steam patcher
+  also gets "Frame rate" (ini `fps=auto|off`, default auto = `--fps auto`): the European games' 50 steps a second on
+  a 60 Hz screen jerked every fifth picture.  Checked: hook under wine (test_hook.sh), patcher and launcher tests.
+  Not run: Windows / real Steam, the Android build (Java not compiled here; CI), a device.  Left as they are, being
+  Limited Run's emulator only: the D-pad after rewinding (the port has no rewind yet: another thread adds it), movies
+  playing twice in the European versions (the port starts each of the 25 movie ids once, checked headless).  Open:
+  the Japanese Steam image's corrupted screen after the Village of Civilization power quest (the patcher leaves
+  Japanese to Limited Run's emulator; needs `t_data_j.car` from the user's PC to study).
+- **Rewind (2026-12-18, the user: "añade eso como feature igual que pusimos acelerar").**  A third port action,
+  `rewind`: held, the game goes back in time one vblank per vblank (silent), as in Limited Run's edition but without
+  its bug (there the d-pad stops answering after a rewind).  Optional: unbound by default (the user), bound in both
+  launchers' "Port actions"; unbound, the launchers pass `--rewind-mb 0` (no history kept); `--rewind-mb N` (64 MB default, 0 = off).  The game's state (RAM, task stacks,
+  VRAM, GPU / GTE / SPU / sequencer / CD / BIOS state) is compared each vblank and the changes kept in a ring
+  (`runtime/rewind.c`, docs/PORT.md "Rewind").  The user's rule: once rewound, that game cannot earn the speedruns,
+  no-hit and similar achievements (record flag kept in the save).  Checked headless i386 (software and OpenGL, 4:3 and
+  16:9, across a section change and back into a room load), the arm64 code on the PC and the USA build (i386 and arm64).  Not
+  run: Android device, Windows, the remastered music (`--music-pak`) across a song change.
+- **Android button mapping screen was empty (bad merge 2026-12-16, in 0.9.12).**  A merge left a doubled
+  `else if (screen == PADMAP)` in `LauncherActivity.build()`, so the list of buttons never got its rows; fixed with
+  the rewind work (render test `RenderTest.padmap`).
 - **For Whom the Bell Tolls and Signs? What Signs? (2026-12-17, the user's ideas): two more achievements.**  The four
   old men's bells rung from the menu (hook in both item use handlers), and the game beaten without ever saving (record
   flag set when the game writes the save).  Icons: the bells' item icons; a scene of a save signpost.  The Leftovers

@@ -17,17 +17,17 @@ import java.util.List;
  */
 final class PadMap {
     /** PS1 buttons in runtime/sdl.c's order (button_names), then the panel's actions (runtime/panel_events.inc IN_*),
-     *  then the port's own actions (runtime/sdl.c A_*: zoom out on / off, fast forward while held) */
+     *  then the port's own actions (runtime/sdl.c A_*: zoom out on / off, fast forward while held, rewind while held) */
     static final String[] NAMES = {"select", "start", "up", "right", "down", "left", "l2", "r2", "l1", "r1",
-            "triangle", "circle", "cross", "square", "p_tabl", "p_tabr", "p_zoomout", "p_zoomin", "p_hide", "zoom", "turbo"};
+            "triangle", "circle", "cross", "square", "p_tabl", "p_tabr", "p_zoomout", "p_zoomin", "p_hide", "zoom", "turbo", "rewind"};
     static final int PS1 = 14;
     /** the pad's bits (shims/pad.c, P_* of runtime/sdl.c) of the 14 PS1 buttons */
     static final int[] BITS = {0x1, 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x4000, 0x8000};
     /** panel actions (IN_TAB_L, IN_TAB_R, IN_ZOOM_OUT, IN_ZOOM_IN, IN_HIDE) */
     static final int[] PANEL_ACTION = {7, 8, 9, 10, 11};
-    /** the first port action (NAMES), and its bits to the game over the PS1 ones (runtime/sdl.c A_ZOOM, A_TURBO) */
+    /** the first port action (NAMES), and its bits to the game over the PS1 ones (runtime/sdl.c A_ZOOM, A_TURBO, A_REWIND) */
     static final int ACT = 19;
-    static final int[] ACT_BITS = {0x10000, 0x20000};
+    static final int[] ACT_BITS = {0x10000, 0x20000, 0x40000};
 
     static String[] defaults(int t) {
         switch (NAMES[t]) {
@@ -40,6 +40,7 @@ final class PadMap {
             // the triggers: the port's actions (the game reads no L2 / R2; the player can give them back)
             case "zoom": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_L2, "a" + MotionEvent.AXIS_LTRIGGER + "+", "a" + MotionEvent.AXIS_BRAKE + "+"};
             case "turbo": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_R2, "a" + MotionEvent.AXIS_RTRIGGER + "+", "a" + MotionEvent.AXIS_GAS + "+"};
+            // rewind: unbound until the player binds it (the user, 2026-12-18), as on the PC (runtime/sdl.c)
             case "l1": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_L1};
             case "r1": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_R1};
             case "triangle": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_Y};

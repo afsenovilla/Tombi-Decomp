@@ -101,6 +101,8 @@ TEXT = {   # English; the other languages in tools/steam_patcher_text.py, shown 
                     "play from the disc with the port's subtitles.\nOriginal with subtitles: the disc's movies, the 100 "
                     "year old man with subtitles in the game's language in Limited Run's font.\nOriginal: the disc's "
                     "movies as they are.",
+    "o.fastload": "Fast loading",
+    "o.fastload.tip": "The port reads the game's files at once, but the game still takes one step a frame to load each file, so a room took two to three seconds behind the NOW LOADING screen. With this on the files load in a frame or two and the next room fades in straight away. Off: the original's loading, NOW LOADING screen included.",
     "o.ach": "Show achievements when you unlock them",
     "o.ach.tip": "Steam draws its achievement pop-up only in Limited Run's window, which stays hidden while the port "
                  "plays, so you would not see it. With this on, the port shows its own instead: the achievement's "
@@ -120,6 +122,10 @@ TEXT = {   # English; the other languages in tools/steam_patcher_text.py, shown 
     "t.bilinear": "Smooth",
     "t.3d": "Smooth, 3D only",
     "o.fx.tip": "How the picture looks. CRT filter: the scan lines of a monitor; aperture grille adds a Trinitron's colour stripes; TV is a home set with a slot mask and a curved screen. Anti-aliasing smooths the edges of the 3D: FXAA is light (it needs an internal resolution of 2x or more), SSAA draws at twice the internal resolution and averages it down (heavier). Texture filtering smooths the textures; 3D only keeps the 2D sprites sharp.",
+    "o.fps": "Frame rate:",
+    "f.auto": "Auto (the screen's rate)",
+    "f.off": "Same as the game",
+    "o.fps.tip": "How many pictures a second the port shows. Auto matches your screen: the European versions run at 50 steps a second (the PAL console's speed), and on a 60 Hz or faster screen the in-between pictures are interpolated, so movement is smooth instead of jerking every few frames. The game keeps its speed. Same as the game shows one picture per step (the original's, which stutters on 60 Hz screens in the European versions).",
     "o.prompts": "Button icons in the texts:",
     "o.prompts.tip": "The buttons the game's texts and tutorials show (\"press ✕\"…). Auto changes them to the "
                      "controller or the keyboard you used last.",
@@ -528,6 +534,9 @@ RES_CHOICES = ("1", "2", "3", "4", "6", "8")
 CRT_CHOICES = ("off", "scanlines", "aperture", "tv")
 AA_CHOICES = ("off", "fxaa", "ssaa")
 TF_CHOICES = ("off", "bilinear", "3d")
+# --fps (docs/PORT.md "High frame rates"): auto = the screen's rate, the in-between pictures interpolated (the PAL
+# game's 50 steps a second jerk on a 60 Hz screen otherwise: the Steam forum's "stuttering"); off = one per step
+FPS_CHOICES = ("auto", "off")
 
 
 def get_options(d):
@@ -540,27 +549,30 @@ def get_options(d):
             "videos": s.get("videos") if s.get("videos") in VIDEOS else "hd",
             "fixvid": s.get("fix_videos", "0") != "0",
             "ach": s.get("achievement_popup", "1") != "0",
+            "fastload": s.get("fast_load", "1") != "0",
             "res": int(res) if res in RES_CHOICES else 4,
             "prompts": s.get("prompts") if s.get("prompts") in PROMPTS else "auto",
             "lang": s.get("language") if s.get("language") in LANG_CODES else "auto",
             "crt": s.get("crt") if s.get("crt") in CRT_CHOICES else "off",
             "aa": s.get("aa") if s.get("aa") in AA_CHOICES else "off",
-            "tf": s.get("texture_filter") if s.get("texture_filter") in TF_CHOICES else "off"}
+            "tf": s.get("texture_filter") if s.get("texture_filter") in TF_CHOICES else "off",
+            "fps": s.get("fps") if s.get("fps") in FPS_CHOICES else "auto"}
 
 
 def set_options(d, wide=True, spanish=True, gfx=True, videos="hd", res=4, prompts=None, lang=None,
-                fixvid=False, ach=True, crt="off", aa="off", tf="off"):
+                fixvid=False, ach=True, fastload=True, crt="off", aa="off", tf="off", fps="auto"):
     """lang None: the language Limited Run's menu last wrote stays."""
     if lang is None:
         lang = get_options(d)["lang"]
     path = os.path.join(d, PORT_DIR, INI)
     text = ("# written by the Steam patcher (tools/steam_patcher.py), read by version.dll (port2/steam/lrg_hook.c)\n"
             "mode=%s\naspect=%s\ninternal_res=%d\nspanish=%d\ngfx=%d\nvideos=%s\nfix_videos=%d\nprompts=%s\n"
-            "language=%s\nachievement_popup=%d\ncrt=%s\naa=%s\ntexture_filter=%s\n"
+            "language=%s\nachievement_popup=%d\nfast_load=%d\ncrt=%s\naa=%s\ntexture_filter=%s\nfps=%s\n"
             % ("port", "auto" if wide else "4:3", res if str(res) in RES_CHOICES else 4, bool(spanish), bool(gfx),
                videos if videos in VIDEOS else "hd", bool(fixvid),
-               prompts if prompts in PROMPTS else "auto", lang if lang in LANG_CODES else "auto", bool(ach),
-               crt if crt in CRT_CHOICES else "off", aa if aa in AA_CHOICES else "off", tf if tf in TF_CHOICES else "off"))
+               prompts if prompts in PROMPTS else "auto", lang if lang in LANG_CODES else "auto", bool(ach), bool(fastload),
+               crt if crt in CRT_CHOICES else "off", aa if aa in AA_CHOICES else "off", tf if tf in TF_CHOICES else "off",
+               fps if fps in FPS_CHOICES else "auto"))
     try:
         with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
@@ -793,6 +805,9 @@ def gui(start_dir=None, pregen_now=False):
     cach = QCheckBox(tr("o.ach"))            # the port's own achievement pop-up, with why it is an option
     cach.setToolTip(rich_tip("o.ach.tip"))
     add_row("game", None, cach, info("o.ach.tip"))
+    cfast = QCheckBox(tr("o.fastload"))      # --fast-load: the loader's steps in one go (the forum's "load times")
+    cfast.setToolTip(rich_tip("o.fastload.tip"))
+    add_row("game", None, cfast, info("o.fastload.tip"))
     finish("game")
 
     cvid = QComboBox()
@@ -830,6 +845,12 @@ def gui(start_dir=None, pregen_now=False):
         cb.setToolTip(rich_tip("o.fx.tip"))
         add_row("picture", label, wide_combo(cb), info("o.fx.tip"))
         fx[key] = cb
+    cfps = QComboBox()                          # --fps: smooth on screens faster than the game (PAL: 50 a second)
+    for k in FPS_CHOICES:
+        cfps.addItem(tr("f." + k), k)
+    cfps.setToolTip(rich_tip("o.fps.tip"))
+    add_row("picture", "o.fps", wide_combo(cfps), info("o.fps.tip"))
+    fx["fps"] = cfps
     finish("picture")
     v.addWidget(tabs)
     note = QLabel(tr("o.note"))
@@ -869,11 +890,12 @@ def gui(start_dir=None, pregen_now=False):
             fix_shown()
             cres.setCurrentIndex(max(cres.findData(o["res"]), 0))
             cach.setChecked(o["ach"])
+            cfast.setChecked(o["fastload"])
             for k, cb in fx.items():
                 cb.setCurrentIndex(max(cb.findData(o[k]), 0))
             i = cprompt.findData(o["prompts"])
             cprompt.setCurrentIndex(max(i, 0))
-        for c in (cw, ces, cgfx, cvid, cfix, cres, cprompt, cach) + tuple(fx.values()):
+        for c in (cw, ces, cgfx, cvid, cfix, cres, cprompt, cach, cfast) + tuple(fx.values()):
             c.setEnabled(ok)
 
     def pick():
@@ -942,8 +964,9 @@ def gui(start_dir=None, pregen_now=False):
         try:
             o = {"wide": cw.isChecked(), "spanish": ces.isChecked(), "gfx": cgfx.isChecked(),
                  "videos": cvid.currentData(), "res": cres.currentData(), "prompts": cprompt.currentData(),
-                 "fixvid": cvid.currentData() == "hd" and cfix.isChecked(), "ach": cach.isChecked(),
-                 "crt": fx["crt"].currentData(), "aa": fx["aa"].currentData(), "tf": fx["tf"].currentData()}
+                 "fixvid": cvid.currentData() == "hd" and cfix.isChecked(), "ach": cach.isChecked(), "fastload": cfast.isChecked(),
+                 "crt": fx["crt"].currentData(), "aa": fx["aa"].currentData(), "tf": fx["tf"].currentData(),
+                 "fps": fx["fps"].currentData()}
             if action == "patch":
                 patch(d, options=o)
             else:
@@ -952,11 +975,11 @@ def gui(start_dir=None, pregen_now=False):
             if str(e) == tr("err.perm") and os.name == "nt" and not is_admin():
                 args = ["--" + action, d]
                 if action == "patch":
-                    args += ["--options", ",".join([k for k in ("wide", "spanish", "gfx", "fixvid", "ach") if o[k]] +
+                    args += ["--options", ",".join([k for k in ("wide", "spanish", "gfx", "fixvid", "ach", "fastload") if o[k]] +
                                                    ["res=%d" % cres.currentData(),
                                                                          "videos=" + cvid.currentData(),
                                                                          "prompts=" + cprompt.currentData()] +
-                                                   ["%s=%s" % (k, o[k]) for k in ("crt", "aa", "tf")])]
+                                                   ["%s=%s" % (k, o[k]) for k in ("crt", "aa", "tf", "fps")])]
                 if relaunch_elevated(args + ["--then-window"]):
                     app.quit()
                     return
@@ -996,7 +1019,7 @@ def main(argv=None):
     if "--options" in a:                  # --options wide,spanish,gfx,res=4,videos=hd,prompts=xbox (the ones named on)
         i = a.index("--options")
         on = set(a[i + 1].split(",")) if i + 1 < len(a) else set()
-        options = {k: k in on for k in ("wide", "spanish", "gfx", "fixvid", "ach")}
+        options = {k: k in on for k in ("wide", "spanish", "gfx", "fixvid", "ach", "fastload")}
         vid = next((x[7:] for x in on if x.startswith("videos=")), "hd")
         options["videos"] = vid if vid in VIDEOS else "hd"
         res = next((x[4:] for x in on if x.startswith("res=")), "4")
@@ -1005,6 +1028,8 @@ def main(argv=None):
         for k, ok in (("crt", CRT_CHOICES), ("aa", AA_CHOICES), ("tf", TF_CHOICES)):
             val = next((x[len(k) + 1:] for x in on if x.startswith(k + "=")), "off")
             options[k] = val if val in ok else "off"
+        fps = next((x[4:] for x in on if x.startswith("fps=")), "auto")
+        options["fps"] = fps if fps in FPS_CHOICES else "auto"
         del a[i:i + 2]
     then_window = "--then-window" in a
     if then_window:

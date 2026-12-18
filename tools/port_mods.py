@@ -34,12 +34,13 @@ DOOR_ROOMS = {(11, 0), (11, 3), (11, 4), (16, 0), (16, 1), (16, 2), (17, 0), (17
 EVENT_COUNT = 0x82     # event ids 0..0x81 (notes/names.md "Event links"); the flag bytes follow each other
 
 BUTTONS = ["up", "down", "left", "right", "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "select"]
-# the port's own actions (runtime/sdl.c A_*, shims/pad.c): toggle the zoom out, fast forward while held.  The game reads
-# no L2 / R2, so their keys (and the controller's triggers) went to these by default (2026-12-17)
-ACTIONS = ["zoom", "turbo"]
+# the port's own actions (runtime/sdl.c A_*, shims/pad.c): toggle the zoom out, fast forward while held, go back in time
+# while held (runtime/rewind.c).  The game reads no L2 / R2, so their keys (and the controller's triggers) went to zoom /
+# turbo by default (2026-12-17); rewind is unbound until the player binds it (the user, 2026-12-18)
+ACTIONS = ["zoom", "turbo", "rewind"]
 DEFAULT_KEYS = {"up": "Up", "down": "Down", "left": "Left", "right": "Right", "cross": "X", "circle": "D", "square": "Z",
                 "triangle": "S", "l1": "Q", "r1": "W", "l2": "", "r2": "", "start": "Return", "select": "Backspace",
-                "zoom": "A", "turbo": "E"}
+                "zoom": "A", "turbo": "E", "rewind": ""}
 
 
 def saved_keys(keys):

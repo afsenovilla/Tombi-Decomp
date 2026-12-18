@@ -44,6 +44,7 @@
     <string name="opt_fps">Images par seconde</string>
     <string name="fps_unlimited">Illimité</string>
     <string name="opt_showfps">Afficher les FPS</string>
+    <string name="opt_fastload">Chargement rapide</string>
     <string name="opt_inflives">Vies infinies</string>
     <string name="opt_infhealth">Force infinie</string>
     <string name="opt_nosaveheal">Sauvegarder ne restaure pas la force</string>
@@ -90,7 +91,7 @@
     <string name="pad_reset_done">Configuration des touches rétablie par défaut</string>
     <string name="pad_bound">%1$s : %2$s</string>
     <string name="pad_cancelled">Inchangé</string>
-    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Haut</item><item>Droite</item><item>Bas</item><item>Gauche</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Triangle</item><item>Rond</item><item>Croix</item><item>Carré</item><item>Panneau : onglet précédent</item><item>Panneau : onglet suivant</item><item>Panneau : zoom arrière</item><item>Panneau : zoom avant</item><item>Panneau : masquer / afficher l\'évènement</item><item>Portage : éloigner la caméra (appui : oui / non)</item><item>Portage : avance rapide (maintenir)</item></string-array>
+    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Haut</item><item>Droite</item><item>Bas</item><item>Gauche</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Triangle</item><item>Rond</item><item>Croix</item><item>Carré</item><item>Panneau : onglet précédent</item><item>Panneau : onglet suivant</item><item>Panneau : zoom arrière</item><item>Panneau : zoom avant</item><item>Panneau : masquer / afficher l\'évènement</item><item>Portage : éloigner la caméra (appui : oui / non)</item><item>Portage : avance rapide (maintenir)</item><item>Portage : rembobiner (maintenir)</item></string-array>
     <string name="disc_phase_extract">Extraction…</string>
     <string name="disc_extract_files">%1$d / %2$d fichiers</string>
     <string name="disc_short">Copie incomplète de %1$s : %2$d octets sur %3$d.</string>

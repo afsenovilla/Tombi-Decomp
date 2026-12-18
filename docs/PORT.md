@@ -6005,11 +6005,58 @@ default (`--keys l2=A` / `--pad-map l2=lefttrigger` give them back).  A launcher
 and the triggers on L2 / R2 as old defaults: they read as unbound (`port_mods.saved_keys`,
 `port_launcher.saved_pad_map`).
 
-How the bits travel: `runtime/sdl.c` binds the targets `zoom` / `turbo` (`--keys`, `--pad-map`, `A_ZOOM` 0x10000 /
-`A_TURBO` 0x20000 over the 16 PS1 bits; Android: `PadMap` targets 19 / 20 and `TouchPad` send them in
+How the bits travel: `runtime/sdl.c` binds the targets `zoom` / `turbo` / `rewind` (`--keys`, `--pad-map`, `A_ZOOM`
+0x10000 / `A_TURBO` 0x20000 / `A_REWIND` 0x40000 over the 16 PS1 bits; Android: `PadMap` targets 19 / 20 / 21 and `TouchPad` send them in
 `nativePadState`'s int); `shims/pad.c` reads them each vblank with `port_window_poll_actions()` (a wasm import for the
 arm64 build) and runs `port_actions_step`.  Headless tests: `--pad-script FRAME:zoom` / `FRAME:turbo:LEN` (`--realtime`
 for the pacing).
+
+### Rewind: the `rewind` action, `--rewind-mb N` (2026-12-18)
+
+A third port action (the user asked for it after seeing it in Limited Run's edition, where the d-pad stops answering
+after a rewind): while `rewind` is held the game goes back in time, one vblank per vblank, silent; let go and it plays
+on from there.  Optional (the user, 2026-12-18: "no lo metas en la R"): unbound by default on the keyboard, the
+controller and Android, no touch button; while nothing is bound to it the launchers pass `--rewind-mb 0`, so no
+history is kept (the command line alone keeps the 64 MB default, for `--pad-script`).  Bound in both launchers' "Port actions" like zoom / turbo
+(`--keys rewind=K`, `--pad-map rewind=SRC`, Android `PadMap` target 21, bit `A_REWIND` 0x40000).  Headless:
+`--pad-script FRAME:rewind:LEN`.
+
+How (`runtime/rewind.c`): the port runs the game natively, so a state is the list of what the game's future depends
+on, each file naming its own part (`port_*_rw` -> `port_rw_add`): RAM, scratchpad and the I/O window; the tasks'
+coroutine stacks and `th[]` (`threads.c`; the wasm2c build also copies the host's native coroutine stacks,
+`port.ctx_save` / `ctx_load` in `wasm/host.c`); VRAM and the GPU's environments / texture state (`gpu.c`); the GTE
+registers; the SPU, voices, banks and libsnd sequences (`sound.c`, under the audio lock; the remastered songs' slots
+are found again after a restore); the CD's position / mode / callbacks and the vblank handlers (`psyq.c`); the BIOS
+events and open card files (`card.c`; the card images are not part of it: saves stay); `rand()`'s seed; the Leftovers
+plaque's steps.  Not part of it: the window, the renderer's textures, the widescreen strips (`ws_heap.c` builds them
+again when the room changes; `port_ws_heap_vblank` is called right after a restore), the panel, the options, the
+achievements.
+
+A state is taken at one point only: `port_vblank` called by the main thread's pacing wait (not from `VSync`, the
+movie spin or the end card: `port_vblank_nested`), with every task parked in `ChangeTh`, and not during a movie
+stream, with a card file open, in the achievements screen or the debug menu, nor before the first area overlay
+(`port_in_game`).  `ref` holds the newest state; each vblank the live state is compared with it in 256-byte blocks
+and the changed ones go to a ring as their XOR, zero runs packed (a record that turns the newest state into the one
+before).  Rewinding copies `ref` over the live state (only the blocks that differ), then each vblank undoes the newest
+record into `ref` and copies again; the frame that runs from the restored state draws the picture.  With OpenGL,
+VRAM in the state is the CPU mirror (what the host wrote); the rows that changed are uploaded again
+(`port_gpu_vram_restored`).  The ring is `--rewind-mb` (default 64 MB; 0 = off, no state taken); the oldest records
+go first.  The state is 6.9 MB (63 regions); measured 2026-12-18 headless in AREA00 s0 / s1 (i386): the software
+renderer keeps about 40 KB a vblank (1545 vblanks, 31 s, in 61 MB), OpenGL about 18 KB (the frame is not in the
+mirror: about 70 s); the comparison costs about 0.6 ms a vblank (3000 frames headless: 2.9 s without, 3.9 s with).
+
+Achievements (`runtime/ach_record.inc`, the user's rule): the first rewind of a game sets flag 16 (`RF_REWOUND`) in
+the save's record, and from then on that game cannot earn the speedruns, Running on Fumes, Ten-Second Bacon, Can't
+Touch This, When Pigs Fly, By the Numbers, Overflowing and Signs? What Signs? (`REWIND_BLOCKS`); Leftovers and For
+Whom the Bell Tolls stay.  What was earned stays earned; the GAME clock going back with a restore is not taken as
+another save loaded (`port_ach_restored`).
+
+Checked headless (2026-12-18, PAL, `--data`): AREA00 s1 walking left into s0 and back 120 / 300 vblanks (software and
+OpenGL, 4:3 and 16:9): the positions retrace, the section changes back, and walking after the rewind works (the
+d-pad answers); back 300 vblanks from just after the debug select's load rewinds into the "Now Loading" screen and
+the room loads again with its widescreen sides.  `build/wasm/tombi2w` (the arm64 code) dumps the same frames as the
+i386 build; the USA build (i386 and `build/wasm-usa/tombi2w`, addresses 0xC98 lower) rewinds the same way, with
+identical frames on both.
 
 ### High frame rates: `--fps N|auto|unlimited` (both renderers, PC and Android)
 
@@ -6120,6 +6167,24 @@ Known limitations:
 
 Recommendation: keep the default at 50 (off) for now and offer Auto as the suggested choice for OpenGL; the PC and
 Android launchers both default to 50.
+
+### Fast loading: `--fast-load` (PC launcher, Android launcher and Steam patcher: on by default)
+
+The port's CD answers every request at once (`CdRead`, `CdSync` and `CdReadSync` return complete), but the game's
+loader task (`cdLoadTask`, every version but the Japanese one, which has its own reader) still moves one state a vblank:
+Setloc, CdSync, CdRead, CdReadSync, unpack, upload, next file. That is 6 to 8 vblanks a file whatever its size, so a
+room of 19 files (AREA03 s0 from the debug select) spent 130 vblanks (2.6 s at 50 Hz) behind the NOW LOADING screen,
+reading 674 sectors (4.5 s of transfer alone on a double-speed PS1 drive, before the seeks). With `--fast-load`
+(`port/fixes.txt`, `shims/psyq.c` `port_cdl_mark` / `port_cdl_wait`) a state that moved on is followed by the next one
+in the same vblank; one that did not move (an empty queue, a retry) waits for the vblank as before (4096 steps in a row
+at most). The same room's files are in after 2 vblanks. `displayLoadingScreen` then draws nothing: the NOW LOADING
+screen would only flash for one vblank between two black ones.
+
+Checked headless (2026-12-18): the 96 debug-select rooms of PAL, USA and Rev 0 (i386) light up 84-166 vblanks
+sooner with the same picture once the shift is taken out (what differs is the phase of animated water, titles and
+idle poses); the PAL arm64 code on the PC (`build/wasm/tombi2w`) gives the same frames as i386; `tools/ws_exit_sweep.py
+--all` leads every edge exit to the same room. The Steam forum's "load times are the same or worse than on the PS1"
+(2026-12-18) is about Limited Run's emulator; this is the port's answer to it.
 
 ### 60 Hz mode: `--hz 60` plays at the NTSC (US/JP) speed
 

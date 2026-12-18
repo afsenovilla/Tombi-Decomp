@@ -750,7 +750,8 @@ src/x008/playerCheckPerchLanding.c | if (GRABBED_OBJECT && GRABBED_OBJECT->type 
 # screen and the dispatcher's state1 (stores only: the game's own state and output are unchanged)
 src/drawHudIfShown.c | if (DAT_800b1418 == 0 && (*p & 1) != 0) | if (DAT_800b1418 == 0 && (*p & 1) != 0 && !port_hud_hide)
 src/drawHudIfShown.c | extern void drawHud(void *); | extern void drawHud(void *); extern int port_hud_hide;
-src/displayLoadingScreen.c | if (LOADING_SCREEN_STATE != 0) { | { extern int port_frame, port_loading_frame; port_loading_frame = port_frame; } if (LOADING_SCREEN_STATE != 0) {
+# (--fast-load: no NOW LOADING screen; the files are in at once and it would flash for one vblank)
+src/displayLoadingScreen.c | if (LOADING_SCREEN_STATE != 0) { | { extern int port_frame, port_loading_frame, port_fast_load; port_loading_frame = port_frame; if (port_fast_load) return; } if (LOADING_SCREEN_STATE != 0) {
 src/gameStateDispatcher.c | switch (TASK_C->state1) { | { extern int port_frame, port_game_state, port_game_state_frame; port_game_state = TASK_C->state1; port_game_state_frame = port_frame; } switch (TASK_C->state1) {
 # --log-events (port2/runtime/panel.c port_event_log): every event start / complete with frame, area, section, player x/y
 src/setEventStarted.c | unsigned char setEventStarted(int p, int b, int c) | static unsigned char setEventStarted_(int p, int b, int c); unsigned char setEventStarted(int p, int b, int c) { extern void port_event_log(const char *, int, int); int o_ = SCRIPT_FLAGS[p]; unsigned char r_ = setEventStarted_(p, b, c); port_event_log("start", p, o_); return r_; } static unsigned char setEventStarted_(int p, int b, int c)
@@ -1750,3 +1751,8 @@ src/d0spsub/func_800E89F8.c | GVARS_USE_ITEM_ID = item; | GVARS_USE_ITEM_ID = it
 # Just As I Started (runtime/ach_record.inc): every item the menu's handler is given, before it acts (equipment changes)
 src/d0spsub/func_800E89F8.c | int func_800E89F8(int item) | static int port_item_handler_(int item); int func_800E89F8(int item) { extern void port_ach_item_chosen(int); port_ach_item_chosen(item); return port_item_handler_(item); } static int port_item_handler_(int item)
 src/d0spsub3/func_800E8950.c | int func_800E8950(int item) | static int port_item_handler_(int item); int func_800E8950(int item) { extern void port_ach_item_chosen(int); port_ach_item_chosen(item); return port_item_handler_(item); } static int port_item_handler_(int item)
+# --fast-load (shims/psyq.c port_cdl_wait): the loader task (PAL / USA / Rev 0 / demos) takes one step a vblank (Setloc,
+# CdSync, CdRead, CdReadSync, unpack, upload, next): six to eight vblanks a file whatever its size, a room of 19 files
+# 130 vblanks.  The port's CD answers at once, so with --fast-load a step that moved on goes straight to the next one.
+src/cdLoadTask.c |         switch ((u16)CURRENT_TASK->state0) { |         { extern void port_cdl_mark(int, int); port_cdl_mark(CURRENT_TASK->state0, CURRENT_TASK->state1); } switch ((u16)CURRENT_TASK->state0) {
+src/cdLoadTask.c |         sleepTask(1); |         { extern int port_cdl_wait(int, int); if (port_cdl_wait(CURRENT_TASK->state0, CURRENT_TASK->state1)) sleepTask(1); }

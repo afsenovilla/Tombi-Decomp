@@ -324,7 +324,7 @@ past; event 160 turning 0xFF without it earns it. Its icon is a scene of the Dwa
 (`ach_scenes.c` 53). Not checked: a game played to the end.
 
 **Just As I Started** (the user's idea "como empecé", name picked 2026-12-18; record bit 19; description "Beat the game
-without changing your equipment."). Record flag 16 is set when the menu's item handler (both `func_800E89F8` and
+without changing your equipment."). Record flag 32 is set when the menu's item handler (both `func_800E89F8` and
 `func_800E8950`, hook `port_ach_item_chosen` before the handler acts) is given a weapon (0x15-0x17 boomerangs, 0x21
 Grapple, 0x22 GrappleJack), pants (0x18 Dashing, 0x1C Flash, 0x1D Jumping) or the umbrella (0x14; the user: not needed
 to finish); the Blackjack (0x1B) and the Normal Pants (0x20) are what a game starts with and do not count; the Sacred

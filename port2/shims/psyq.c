@@ -813,6 +813,7 @@ void port_vblank(void) {
         FUN_800171b8(1, (void *)moviePlayerTask);
         port_printf("[port] frame %d: movie %d started (--movie)\n", port_frame, movie_id);
     }
+    port_rewind_vblank();   /* (runtime/rewind.c: the rewind action, before the pad and the game's handler) */
     port_pad_vblank();
     {
         extern void port_st_vblank(void);
@@ -960,7 +961,9 @@ int VSync(int mode) {
         return r;
     }
     int n = mode == 0 ? 1 : mode;
+    port_vblank_nested++;   /* (not the main loop's pacing wait: runtime/rewind.c) */
     for (int i = 0; i < n; i++) port_vblank();
+    port_vblank_nested--;
     int r = port_frame - last;
     last = port_frame;
     return r;
@@ -1335,6 +1338,21 @@ static const char *cd_image_path = "(none)";
 static long long cd_image_size;
 static int cd_sector_count;
 int port_trace_cd;                     /* --trace-cd: every Setloc and read */
+/* --fast-load (port/fixes.txt, src/cdLoadTask.c): the loader task's step that moved its state on is followed by the next
+   one in the same vblank, not one vblank later (the CD here answers at once: a room's files load in one or two
+   vblanks instead of 6-8 each).  A step that did not move (an empty queue, a retry) waits for the vblank as before;
+   4096 steps in a row at most. */
+int port_fast_load;
+static int cdl_s0 = -1, cdl_s1 = -1, cdl_run;
+void port_cdl_mark(int s0, int s1) {
+    cdl_s0 = s0 & 0xFFFF;
+    cdl_s1 = s1 & 0xFFFF;
+}
+int port_cdl_wait(int s0, int s1) {
+    if (port_fast_load && ((s0 & 0xFFFF) != cdl_s0 || (s1 & 0xFFFF) != cdl_s1) && ++cdl_run < 4096) return 0;
+    cdl_run = 0;
+    return 1;
+}
 
 /* ---- the data/ folder (tools/extract_data.py, docs/PORT.md "Running without the disc image"): every file of the
    disc at its path, plus data/_disc/<lba>.raw for the sectors no file covers.  manifest.txt maps each range of
@@ -1913,9 +1931,10 @@ static int cd_reads, cd_sectors;
    the port's memory instead and SEQ_DATA points there: the area may then grow up to 0x801FB000 (the Select screen's
    StoreImage buffer), 24 KB more.  Without a patch nothing changes. */
 extern char *SEQ_DATA[];
+static u8 cd_seq_keep[16][0x3000];
 static void cd_keep_seq(u8 *buf, int n) {
-    static u8 keep[16][0x3000];
-    if (!port_tpatch_count || n <= 8 || n > (int)sizeof keep[0] || memcmp(buf, "pQES", 4)) return;
+    u8 (*keep)[0x3000] = cd_seq_keep;
+    if (!port_tpatch_count || n <= 8 || n > (int)sizeof cd_seq_keep[0] || memcmp(buf, "pQES", 4)) return;
     for (int k = 0; k < 16; k++)
         if ((u8 *)SEQ_DATA[k] == buf) {
             memcpy(keep[k], buf, (size_t)n);
@@ -2555,7 +2574,9 @@ int StGetNext(void **a, void **b) {
                             st_active ? "stream ended" : "no stream", port_frame);
             return st_end_header(a, b);
         }
+        port_vblank_nested++;
         port_vblank();              /* the drive keeps reading while the game spins here */
+        port_vblank_nested--;
     }
 }
 int StFreeRing(void *base) {
@@ -2585,3 +2606,23 @@ int port_st_frame_dims(const void *bs, int *w, int *h, int *bytes) {
 /* (MDEC: shims/mdec.c) */
 
 /* (sound: shims/sound.c) */
+
+/* the rewind action (runtime/rewind.c): the CD's place, mode and callbacks, the vblank handlers, the sequences kept
+   out of the area's memory, the rebuilt event title's layout */
+void port_psyq_rw(void) {
+    port_rw_add(&cd_pos, sizeof cd_pos, PORT_RW_PLAIN, "cd_pos");
+    port_rw_add(&cd_ready_cb, sizeof cd_ready_cb, PORT_RW_PLAIN, "cd_ready_cb");
+    port_rw_add(&cd_sync_cb, sizeof cd_sync_cb, PORT_RW_PLAIN, "cd_sync_cb");
+    port_rw_add(&cd_read_cb, sizeof cd_read_cb, PORT_RW_PLAIN, "cd_read_cb");
+    port_rw_add(&cd_mode, sizeof cd_mode, PORT_RW_PLAIN, "cd_mode");
+    port_rw_add(&cd_filter_file, sizeof cd_filter_file, PORT_RW_PLAIN, "cd_filter_file");
+    port_rw_add(&cd_filter_chan, sizeof cd_filter_chan, PORT_RW_PLAIN, "cd_filter_chan");
+    port_rw_add(&cd_last_id, sizeof cd_last_id, PORT_RW_PLAIN, "cd_last_id");
+    port_rw_add(&vsync_cb, sizeof vsync_cb, PORT_RW_PLAIN, "vsync_cb");
+    port_rw_add(&port_vsync_event_fn, sizeof port_vsync_event_fn, PORT_RW_PLAIN, "vsync_event");
+    port_rw_add(cd_seq_keep, sizeof cd_seq_keep, PORT_RW_PLAIN, "kept sequences");
+    port_rw_add(civ_title_recs, sizeof civ_title_recs, PORT_RW_PLAIN, "civ title");
+    port_rw_add(&port_civ_title_civ, sizeof port_civ_title_civ, PORT_RW_PLAIN, "civ title flag");
+}
+/* a movie stream is running (no rewind state now) */
+int port_st_busy(void) { return st_active; }
