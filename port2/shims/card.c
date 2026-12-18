@@ -615,3 +615,16 @@ struct DIRENTRY *port_bu_firstfile(const char *path, struct DIRENTRY *d) {
 struct DIRENTRY *port_bu_nextfile(struct DIRENTRY *d) { return dir_fill(d); }
 /* the game calls firstfile by its retail address name */
 struct DIRENTRY *psyq_8005ba74(const char *path, struct DIRENTRY *d) __attribute__((alias("port_bu_firstfile")));
+
+/* the rewind action (runtime/rewind.c): the BIOS events and the card files the game has open (the card images are
+   not part of a state: what was saved stays saved) */
+void port_card_rw(void) {
+    port_rw_add(events, sizeof events, PORT_RW_PLAIN, "events");
+    port_rw_add(fds, sizeof fds, PORT_RW_PLAIN, "card files");
+}
+/* a card file is open (no rewind state now) */
+int port_card_busy(void) {
+    for (int i = 0; i < NFD; i++)
+        if (fds[i].used) return 1;
+    return 0;
+}

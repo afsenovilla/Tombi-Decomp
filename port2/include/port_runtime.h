@@ -124,6 +124,12 @@ void port_host_call(void (*fn)(void *), void *arg);   /* fn(arg) on the thread's
 extern unsigned long port_thread_yield_site[][4];   /* threads.c: where each coroutine last yielded */
 extern unsigned port_thread_switches, port_ot_signature;
 
+/* the rewind action (runtime/rewind.c): each file names its part of the game's state */
+enum { PORT_RW_PLAIN = 0, PORT_RW_VRAM = 1, PORT_RW_LOCKED = 2 };   /* LOCKED: read / written under port_audio_lock */
+void port_rw_add(void *p, unsigned long n, int kind, const char *name);
+void port_rewind_vblank(void);
+extern int port_rewind_mb, port_rewind_held, port_rewind_active, port_rewind_used, port_vblank_nested;
+
 /* frame pacing / vblank */
 void port_vblank(void);
 extern int port_frame;

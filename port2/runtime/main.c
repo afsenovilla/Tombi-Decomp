@@ -456,7 +456,7 @@ static int usage(const char *argv0) {
     port_printf("usage: %s [--data DIR | --disc Tombi.bin|.cue|.iso] [--lang N] [--cut-content] [--crawler-patrol] "
                 "[--no-save-heal] [--memcard-mono] [--memcard-prop [GAP[,SPACE]]] [--log-anim [FILE]] "
                 "[--log-anim-force CAT:TYPE,...] [--noclip] [--frames N] [--headless] [--window [--scale N] [--fit] "
-                "[--aspect 4:3|square|16:9|21:9|32:9|auto] [--widescreen [16:9|21:9|32:9|auto]] [--display-size WxH] [--zoom-out ROWS[:BELOW] [--zoom-start on|off]] "
+                "[--aspect 4:3|square|16:9|21:9|32:9|auto] [--widescreen [16:9|21:9|32:9|auto]] [--display-size WxH] [--zoom-out ROWS[:BELOW] [--zoom-start on|off]] [--rewind-mb N] "
                 "[--fullscreen] [--keys up=Up,cross=X,...] [--pad-map r1=rightshoulder,l2=lefttrigger,...]]\n"
                 "       [--renderer gl|soft] [--internal-res 1..8] [--crt off|scanlines|aperture|tv] [--aa off|fxaa|ssaa] "
                 "[--texture-filter off|bilinear|3d] [--shader PRESET.glslp [--shader-param NAME=VALUE]...] [--dump-window DIR] [--fps N|auto|unlimited] "
@@ -1969,6 +1969,10 @@ int main(int argc, char **argv) {
             /* off: --zoom-out set up but not shown until the zoom action (L2 by default, shims/pad.c) turns it on */
             extern int port_zoom_user_off;
             port_zoom_user_off = !strcmp(argv[++i], "off");
+        } else if (!strcmp(a, "--rewind-mb") && v) {
+            /* the rewind action's history (runtime/rewind.c), in MB; 0 = no rewind (no state is taken) */
+            port_rewind_mb = atoi(argv[++i]);
+            if (port_rewind_mb > 1024) port_rewind_mb = 1024;
         } else if (!strcmp(a, "--display-size") && v) { /* testing --widescreen auto: pretend the display is W x H */
             if (sscanf(argv[++i], "%dx%d", &port_ws_disp_w, &port_ws_disp_h) != 2) return usage(argv[0]);
         } else if (!strcmp(a, "--keys") && v)

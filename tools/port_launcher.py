@@ -1052,24 +1052,24 @@ i18n.add({
 
 # the Controls page: the port's own actions (runtime/sdl.c A_*, shims/pad.c; docs/PORT.md "Port actions")
 i18n.add({
-    "es": {"act.title": "Acciones del port", "act.hint": "Funciones propias del port, que el mando de PlayStation no tiene. El juego no usa L2 ni R2, así que por defecto van en sus teclas y en los gatillos.",
-           "btn.zoom": "Alejar cámara (pulsar: activar / quitar)", "btn.turbo": "Avance rápido (mantener)"},
-    "en": {"act.title": "Port actions", "act.hint": "The port's own functions, which the PlayStation pad does not have. The game does not use L2 or R2, so by default they are on their keys and on the triggers.",
-           "btn.zoom": "Zoom out (press: on / off)", "btn.turbo": "Fast forward (hold)"},
-    "fr": {"act.title": "Actions du portage", "act.hint": "Des fonctions propres au portage, que la manette PlayStation n'a pas. Le jeu n'utilise ni L2 ni R2 : par défaut, elles sont sur leurs touches et sur les gâchettes.",
-           "btn.zoom": "Éloigner la caméra (appui : oui / non)", "btn.turbo": "Avance rapide (maintenir)"},
-    "de": {"act.title": "Aktionen der Portierung", "act.hint": "Eigene Funktionen der Portierung, die das PlayStation-Pad nicht hat. Das Spiel nutzt weder L2 noch R2, daher liegen sie standardmäßig auf deren Tasten und auf den Triggern.",
-           "btn.zoom": "Kamera weiter weg (drücken: an / aus)", "btn.turbo": "Schneller Vorlauf (halten)"},
-    "it": {"act.title": "Azioni del port", "act.hint": "Funzioni proprie del port, che il controller PlayStation non ha. Il gioco non usa L2 né R2, quindi di base sono sui loro tasti e sui grilletti.",
-           "btn.zoom": "Allontana la telecamera (premi: sì / no)", "btn.turbo": "Avanzamento veloce (tieni premuto)"},
-    "nl": {"act.title": "Acties van de port", "act.hint": "Eigen functies van de port, die de PlayStation-controller niet heeft. Het spel gebruikt L2 en R2 niet, dus standaard zitten ze op hun toetsen en op de triggers.",
-           "btn.zoom": "Camera verder weg (drukken: aan / uit)", "btn.turbo": "Snel vooruit (ingedrukt houden)"},
-    "pt": {"act.title": "Ações do port", "act.hint": "Funções próprias do port, que o comando PlayStation não tem. O jogo não usa L2 nem R2, por isso, por omissão, estão nas suas teclas e nos gatilhos.",
-           "btn.zoom": "Afastar a câmara (premir: sim / não)", "btn.turbo": "Avanço rápido (manter premido)"},
-    "sv": {"act.title": "Portens funktioner", "act.hint": "Portens egna funktioner, som PlayStation-handkontrollen saknar. Spelet använder varken L2 eller R2, så som standard ligger de på deras tangenter och på avtryckarna.",
-           "btn.zoom": "Kameran längre bort (tryck: på / av)", "btn.turbo": "Snabbspolning (håll in)"},
-    "da": {"act.title": "Portens funktioner", "act.hint": "Portens egne funktioner, som PlayStation-controlleren ikke har. Spillet bruger hverken L2 eller R2, så som standard ligger de på deres taster og på aftrækkerne.",
-           "btn.zoom": "Kameraet længere væk (tryk: til / fra)", "btn.turbo": "Hurtig fremspoling (hold)"},
+    "es": {"act.title": "Acciones del port", "act.hint": "Funciones propias del port, que el mando de PlayStation no tiene. El juego no usa L2 ni R2, así que por defecto alejar y avanzar van en sus teclas y en los gatillos; rebobinar va en la R y en el clic del stick derecho. Rebobinar cierra en esa partida los logros de speedrun, sin daño y similares.",
+           "btn.zoom": "Alejar cámara (pulsar: activar / quitar)", "btn.turbo": "Avance rápido (mantener)", "btn.rewind": "Rebobinar (mantener)"},
+    "en": {"act.title": "Port actions", "act.hint": "The port's own functions, which the PlayStation pad does not have. The game does not use L2 or R2, so by default zoom and fast forward are on their keys and on the triggers; rewind is on R and the right stick's click. Rewinding closes the speedrun, no-hit and similar achievements for that game.",
+           "btn.zoom": "Zoom out (press: on / off)", "btn.turbo": "Fast forward (hold)", "btn.rewind": "Rewind (hold)"},
+    "fr": {"act.title": "Actions du portage", "act.hint": "Des fonctions propres au portage, que la manette PlayStation n'a pas. Le jeu n'utilise ni L2 ni R2 : par défaut, éloigner et avance rapide sont sur leurs touches et sur les gâchettes ; rembobiner est sur R et le clic du stick droit. Rembobiner ferme pour cette partie les succès de speedrun, sans dégâts et similaires.",
+           "btn.zoom": "Éloigner la caméra (appui : oui / non)", "btn.turbo": "Avance rapide (maintenir)", "btn.rewind": "Rembobiner (maintenir)"},
+    "de": {"act.title": "Aktionen der Portierung", "act.hint": "Eigene Funktionen der Portierung, die das PlayStation-Pad nicht hat. Das Spiel nutzt weder L2 noch R2, daher liegen Kamera und Vorlauf standardmäßig auf deren Tasten und auf den Triggern; Zurückspulen liegt auf R und dem Klick des rechten Sticks. Zurückspulen schließt für dieses Spiel die Speedrun-, Ohne-Treffer- und ähnliche Erfolge.",
+           "btn.zoom": "Kamera weiter weg (drücken: an / aus)", "btn.turbo": "Schneller Vorlauf (halten)", "btn.rewind": "Zurückspulen (halten)"},
+    "it": {"act.title": "Azioni del port", "act.hint": "Funzioni proprie del port, che il controller PlayStation non ha. Il gioco non usa L2 né R2, quindi di base telecamera e avanzamento sono sui loro tasti e sui grilletti; riavvolgi è su R e sul clic della levetta destra. Riavvolgere chiude per quella partita gli obiettivi di speedrun, senza danni e simili.",
+           "btn.zoom": "Allontana la telecamera (premi: sì / no)", "btn.turbo": "Avanzamento veloce (tieni premuto)", "btn.rewind": "Riavvolgi (tieni premuto)"},
+    "nl": {"act.title": "Acties van de port", "act.hint": "Eigen functies van de port, die de PlayStation-controller niet heeft. Het spel gebruikt L2 en R2 niet, dus standaard zitten camera en snel vooruit op hun toetsen en op de triggers; terugspoelen zit op R en de klik van de rechterstick. Terugspoelen sluit voor dat spel de speedrun-, zonder-schade- en vergelijkbare prestaties.",
+           "btn.zoom": "Camera verder weg (drukken: aan / uit)", "btn.turbo": "Snel vooruit (ingedrukt houden)", "btn.rewind": "Terugspoelen (ingedrukt houden)"},
+    "pt": {"act.title": "Ações do port", "act.hint": "Funções próprias do port, que o comando PlayStation não tem. O jogo não usa L2 nem R2, por isso, por omissão, afastar e avançar estão nas suas teclas e nos gatilhos; rebobinar está no R e no clique do manípulo direito. Rebobinar fecha nesse jogo as conquistas de speedrun, sem dano e semelhantes.",
+           "btn.zoom": "Afastar a câmara (premir: sim / não)", "btn.turbo": "Avanço rápido (manter premido)", "btn.rewind": "Rebobinar (manter premido)"},
+    "sv": {"act.title": "Portens funktioner", "act.hint": "Portens egna funktioner, som PlayStation-handkontrollen saknar. Spelet använder varken L2 eller R2, så som standard ligger kamera och snabbspolning på deras tangenter och på avtryckarna; spola tillbaka ligger på R och högra spakens klick. Att spola tillbaka stänger speedrun-, utan-skada- och liknande prestationer för det spelet.",
+           "btn.zoom": "Kameran längre bort (tryck: på / av)", "btn.turbo": "Snabbspolning (håll in)", "btn.rewind": "Spola tillbaka (håll in)"},
+    "da": {"act.title": "Portens funktioner", "act.hint": "Portens egne funktioner, som PlayStation-controlleren ikke har. Spillet bruger hverken L2 eller R2, så som standard ligger kamera og fremspoling på deres taster og på aftrækkerne; spol tilbage ligger på R og højre pinds klik. At spole tilbage lukker speedrun-, uden-skade- og lignende præstationer for det spil.",
+           "btn.zoom": "Kameraet længere væk (tryk: til / fra)", "btn.turbo": "Hurtig fremspoling (hold)", "btn.rewind": "Spol tilbage (hold)"},
 })
 
 # the Controls page: the controller card (--dualshock, --prompts; docs/PORT.md "DualShock" / "Button prompts")
@@ -1122,7 +1122,7 @@ PROMPT_STYLES = [("auto", "p.auto"), ("playstation", "p.ps"), ("xbox", "p.xbox")
 # --pad-map: the defaults of runtime/sdl.c cbind_defaults(), and the SDL GameController sources offered
 PAD_DEFAULTS = {"up": "dpup", "down": "dpdown", "left": "dpleft", "right": "dpright", "cross": "a", "circle": "b", "square": "x",
                 "triangle": "y", "l1": "leftshoulder", "r1": "rightshoulder", "l2": "", "r2": "",
-                "start": "start", "select": "back", "zoom": "lefttrigger", "turbo": "righttrigger"}
+                "start": "start", "select": "back", "zoom": "lefttrigger", "turbo": "righttrigger", "rewind": "rightstick"}
 
 
 def saved_pad_map(pm):

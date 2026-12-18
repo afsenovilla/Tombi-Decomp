@@ -6005,11 +6005,57 @@ default (`--keys l2=A` / `--pad-map l2=lefttrigger` give them back).  A launcher
 and the triggers on L2 / R2 as old defaults: they read as unbound (`port_mods.saved_keys`,
 `port_launcher.saved_pad_map`).
 
-How the bits travel: `runtime/sdl.c` binds the targets `zoom` / `turbo` (`--keys`, `--pad-map`, `A_ZOOM` 0x10000 /
-`A_TURBO` 0x20000 over the 16 PS1 bits; Android: `PadMap` targets 19 / 20 and `TouchPad` send them in
+How the bits travel: `runtime/sdl.c` binds the targets `zoom` / `turbo` / `rewind` (`--keys`, `--pad-map`, `A_ZOOM`
+0x10000 / `A_TURBO` 0x20000 / `A_REWIND` 0x40000 over the 16 PS1 bits; Android: `PadMap` targets 19 / 20 / 21 and `TouchPad` send them in
 `nativePadState`'s int); `shims/pad.c` reads them each vblank with `port_window_poll_actions()` (a wasm import for the
 arm64 build) and runs `port_actions_step`.  Headless tests: `--pad-script FRAME:zoom` / `FRAME:turbo:LEN` (`--realtime`
 for the pacing).
+
+### Rewind: the `rewind` action, `--rewind-mb N` (2026-12-18)
+
+A third port action (the user asked for it after seeing it in Limited Run's edition, where the d-pad stops answering
+after a rewind): while `rewind` is held the game goes back in time, one vblank per vblank, silent; let go and it plays
+on from there.  Defaults: keyboard R, the controller's right stick click (`rightstick`; Android `KEYCODE_BUTTON_THUMBR`;
+the game reads no right stick), no touch button.  Bound in both launchers' "Port actions" like zoom / turbo
+(`--keys rewind=K`, `--pad-map rewind=SRC`, Android `PadMap` target 21, bit `A_REWIND` 0x40000).  Headless:
+`--pad-script FRAME:rewind:LEN`.
+
+How (`runtime/rewind.c`): the port runs the game natively, so a state is the list of what the game's future depends
+on, each file naming its own part (`port_*_rw` -> `port_rw_add`): RAM, scratchpad and the I/O window; the tasks'
+coroutine stacks and `th[]` (`threads.c`; the wasm2c build also copies the host's native coroutine stacks,
+`port.ctx_save` / `ctx_load` in `wasm/host.c`); VRAM and the GPU's environments / texture state (`gpu.c`); the GTE
+registers; the SPU, voices, banks and libsnd sequences (`sound.c`, under the audio lock; the remastered songs' slots
+are found again after a restore); the CD's position / mode / callbacks and the vblank handlers (`psyq.c`); the BIOS
+events and open card files (`card.c`; the card images are not part of it: saves stay); `rand()`'s seed; the Leftovers
+plaque's steps.  Not part of it: the window, the renderer's textures, the widescreen strips (`ws_heap.c` builds them
+again when the room changes; `port_ws_heap_vblank` is called right after a restore), the panel, the options, the
+achievements.
+
+A state is taken at one point only: `port_vblank` called by the main thread's pacing wait (not from `VSync`, the
+movie spin or the end card: `port_vblank_nested`), with every task parked in `ChangeTh`, and not during a movie
+stream, with a card file open, in the achievements screen or the debug menu, nor before the first area overlay
+(`port_in_game`).  `ref` holds the newest state; each vblank the live state is compared with it in 256-byte blocks
+and the changed ones go to a ring as their XOR, zero runs packed (a record that turns the newest state into the one
+before).  Rewinding copies `ref` over the live state (only the blocks that differ), then each vblank undoes the newest
+record into `ref` and copies again; the frame that runs from the restored state draws the picture.  With OpenGL,
+VRAM in the state is the CPU mirror (what the host wrote); the rows that changed are uploaded again
+(`port_gpu_vram_restored`).  The ring is `--rewind-mb` (default 64 MB; 0 = off, no state taken); the oldest records
+go first.  The state is 6.9 MB (63 regions); measured 2026-12-18 headless in AREA00 s0 / s1 (i386): the software
+renderer keeps about 40 KB a vblank (1545 vblanks, 31 s, in 61 MB), OpenGL about 18 KB (the frame is not in the
+mirror: about 70 s); the comparison costs about 0.6 ms a vblank (3000 frames headless: 2.9 s without, 3.9 s with).
+
+Achievements (`runtime/ach_record.inc`, the user's rule): the first rewind of a game sets flag 16 (`RF_REWOUND`) in
+the save's record, and from then on that game cannot earn the speedruns, Running on Fumes, Ten-Second Bacon, Can't
+Touch This, When Pigs Fly, By the Numbers, Overflowing and Signs? What Signs? (`REWIND_BLOCKS`); Leftovers and For
+Whom the Bell Tolls stay.  What was earned stays earned; the GAME clock going back with a restore is not taken as
+another save loaded (`port_ach_restored`).
+
+Checked headless (2026-12-18, PAL, `--data`): AREA00 s1 walking left into s0 and back 120 / 300 vblanks (software and
+OpenGL, 4:3 and 16:9): the positions retrace, the section changes back, and walking after the rewind works (the
+d-pad answers); back 300 vblanks from just after the debug select's load rewinds into the "Now Loading" screen and
+the room loads again with its widescreen sides.  `build/wasm/tombi2w` (the arm64 code) dumps the same frames as the
+i386 build; the USA build (i386 and `build/wasm-usa/tombi2w`, addresses 0xC98 lower) rewinds the same way, with
+identical frames on both.
 
 ### High frame rates: `--fps N|auto|unlimited` (both renderers, PC and Android)
 

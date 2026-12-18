@@ -1374,6 +1374,7 @@ static void render(s16 *dst, int n) {
         mix(dst, k);
         remaster_mix(dst, k);
         fx_mix(dst, k);
+        if (port_rewind_active) memset(dst, 0, (size_t)k * 4);   /* (silent while the game goes back: rewind.c) */
         wav_out(dst, k);
         dst += 2 * k;
         n -= k;
@@ -1501,5 +1502,51 @@ void port_sound_vblank(void) {
         int k = n < 2048 ? n : 2048;
         render(out, k);
         n -= k;
+    }
+}
+
+/* the rewind action (runtime/rewind.c), under the audio lock: the SPU (sound RAM, voices, volumes, reverb settings),
+   the banks and the libsnd sequences.  The reverb's work buffer and the movies' XA queue are not (sound only); nor
+   the remastered songs' cache, which only the sequences' slots point into (port_sound_rw_restored) */
+void port_sound_rw(void) {
+#define RW(v, name) port_rw_add(&(v), sizeof(v), PORT_RW_LOCKED, name)
+    RW(spu_ram, "sound RAM");
+    RW(spu_xfer_addr, "SPU transfer");
+    RW(main_l, "SPU"), RW(main_r, "SPU"), RW(cd_l, "SPU"), RW(cd_r, "SPU"), RW(cd_muted, "SPU");
+    RW(voices, "voices");
+    RW(voice_clock, "voices");
+    RW(rev, "reverb"), RW(rev_mode, "reverb"), RW(rev_bytes, "reverb"), RW(rev_on, "reverb"), RW(rev_vol_l, "reverb");
+    RW(rev_vol_r, "reverb"), RW(rev_voices, "reverb"), RW(rev_delay, "reverb"), RW(rev_feedback, "reverb");
+    RW(vabs, "banks");
+    RW(vab_store, "banks");
+    RW(seqs, "sequences");
+    RW(max_voice, "sequences");
+    RW(tick_left, "sequences");
+#undef RW
+}
+/* after a state was put back: each sequence playing a remastered song points at a cache slot by number; the cache
+   itself went on (another song may sit in that slot now): the slots and their counts are found again */
+void port_sound_rw_restored(void) {
+    if (!port_music_pak) return;
+    LOCK();
+    for (int k = 0; k < NREMASTER_CACHE; k++) remaster_cache[k].refs = 0;
+    int again[NSEQ], n_again = 0;
+    for (int i = 0; i < NSEQ; i++) {
+        Seq *q = &seqs[i];
+        if (!q->used || q->rm < 0) continue;
+        int song = q->data ? remaster_find(q->data) : -1;
+        if (song >= 0 && remaster_cache[q->rm].song == song) remaster_cache[q->rm].refs++;
+        else {
+            again[n_again++] = i;
+            q->rm = -1;   /* (silent until attached again below) */
+        }
+    }
+    UNLOCK();
+    for (int j = 0; j < n_again; j++) {
+        Seq *q = &seqs[again[j]];
+        int rm = q->data ? remaster_attach(q->data) : -1;   /* (takes the lock itself; may read the song) */
+        LOCK();
+        q->rm = rm;
+        UNLOCK();
     }
 }

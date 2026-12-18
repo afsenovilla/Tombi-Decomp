@@ -90,7 +90,7 @@
     <string name="pad_reset_done">Knaptildelingen er gendannet til standard</string>
     <string name="pad_bound">%1$s: %2$s</string>
     <string name="pad_cancelled">Ikke ændret</string>
-    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Op</item><item>Højre</item><item>Ned</item><item>Venstre</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Trekant</item><item>Cirkel</item><item>Kryds</item><item>Firkant</item><item>Panel: forrige fane</item><item>Panel: næste fane</item><item>Panel: zoom ud</item><item>Panel: zoom ind</item><item>Panel: skjul / vis begivenhed</item><item>Port: kameraet længere væk (tryk: til / fra)</item><item>Port: hurtig fremspoling (hold)</item></string-array>
+    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Op</item><item>Højre</item><item>Ned</item><item>Venstre</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Trekant</item><item>Cirkel</item><item>Kryds</item><item>Firkant</item><item>Panel: forrige fane</item><item>Panel: næste fane</item><item>Panel: zoom ud</item><item>Panel: zoom ind</item><item>Panel: skjul / vis begivenhed</item><item>Port: kameraet længere væk (tryk: til / fra)</item><item>Port: hurtig fremspoling (hold)</item><item>Port: spol tilbage (hold)</item></string-array>
     <string name="disc_phase_extract">Pakker ud…</string>
     <string name="disc_extract_files">%1$d / %2$d filer</string>
     <string name="disc_short">Ufuldstændig kopi af %1$s: %2$d af %3$d byte.</string>

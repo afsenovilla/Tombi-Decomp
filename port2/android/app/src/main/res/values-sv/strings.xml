@@ -90,7 +90,7 @@
     <string name="pad_reset_done">Knapptilldelningen har återställts till standard</string>
     <string name="pad_bound">%1$s: %2$s</string>
     <string name="pad_cancelled">Inte ändrad</string>
-    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Upp</item><item>Höger</item><item>Ner</item><item>Vänster</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Triangel</item><item>Cirkel</item><item>Kryss</item><item>Fyrkant</item><item>Panel: föregående flik</item><item>Panel: nästa flik</item><item>Panel: zooma ut</item><item>Panel: zooma in</item><item>Panel: dölj / visa händelse</item><item>Port: kameran längre bort (tryck: på / av)</item><item>Port: snabbspolning (håll in)</item></string-array>
+    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Upp</item><item>Höger</item><item>Ner</item><item>Vänster</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Triangel</item><item>Cirkel</item><item>Kryss</item><item>Fyrkant</item><item>Panel: föregående flik</item><item>Panel: nästa flik</item><item>Panel: zooma ut</item><item>Panel: zooma in</item><item>Panel: dölj / visa händelse</item><item>Port: kameran längre bort (tryck: på / av)</item><item>Port: snabbspolning (håll in)</item><item>Port: spola tillbaka (håll in)</item></string-array>
     <string name="disc_phase_extract">Packar upp…</string>
     <string name="disc_extract_files">%1$d / %2$d filer</string>
     <string name="disc_short">Ofullständig kopia av %1$s: %2$d av %3$d byte.</string>

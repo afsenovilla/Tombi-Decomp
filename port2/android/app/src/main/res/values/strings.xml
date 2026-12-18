@@ -98,7 +98,7 @@
         <item>Triangle</item><item>Circle</item><item>Cross</item><item>Square</item>
         <item>Panel: previous tab</item><item>Panel: next tab</item><item>Panel: zoom out</item><item>Panel: zoom in</item>
         <item>Panel: hide / show event</item>
-    <item>Port: zoom out (press: on / off)</item><item>Port: fast forward (hold)</item></string-array>
+    <item>Port: zoom out (press: on / off)</item><item>Port: fast forward (hold)</item><item>Port: rewind (hold)</item></string-array>
     <string name="disc_phase_extract">Extracting…</string>
     <string name="disc_extract_files">%1$d / %2$d files</string>
     <string name="disc_short">Incomplete copy of %1$s: %2$d of %3$d bytes.</string>

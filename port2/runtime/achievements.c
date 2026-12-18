@@ -344,9 +344,9 @@ static void own_popup(int i) {
 }
 
 /* once per vblank (shims/gpu.c) */
+static unsigned last_time;   /* the GAME clock at the last look (port_ach_restored moves it with a rewind) */
 void port_ach_vblank(void) {
     static int env_seen, steam, settle = SETTLE;
-    static unsigned last_time;
     int changed = 0;
     extern void port_ach_icons_tick(void);
     port_ach_icons_tick();   /* (--ach-icons-dump) */
@@ -392,6 +392,15 @@ void port_ach_vblank(void) {
     }
     if (settle) settle--;
     if (changed && steam) save();
+}
+
+/* the rewind action (runtime/rewind.c): a state was put back; the GAME clock went back with it, which is not another
+   save loaded: what was earned stays earned, the moments start looking again from here */
+void port_ach_restored(void) {
+    if (PORT_VERSION_JP) return;
+    unsigned t = G32(PV_GAME_TIME);
+    last_time = t;
+    rec_restored(t);
 }
 
 /* for whoever shows them */

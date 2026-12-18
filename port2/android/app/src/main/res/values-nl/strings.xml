@@ -90,7 +90,7 @@
     <string name="pad_reset_done">Knoppen teruggezet naar de standaard</string>
     <string name="pad_bound">%1$s: %2$s</string>
     <string name="pad_cancelled">Niet gewijzigd</string>
-    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Omhoog</item><item>Rechts</item><item>Omlaag</item><item>Links</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Driehoek</item><item>Cirkel</item><item>Kruis</item><item>Vierkant</item><item>Paneel: vorig tabblad</item><item>Paneel: volgend tabblad</item><item>Paneel: uitzoomen</item><item>Paneel: inzoomen</item><item>Paneel: gebeurtenis verbergen / tonen</item><item>Port: camera verder weg (drukken: aan / uit)</item><item>Port: snel vooruit (ingedrukt houden)</item></string-array>
+    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Omhoog</item><item>Rechts</item><item>Omlaag</item><item>Links</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Driehoek</item><item>Cirkel</item><item>Kruis</item><item>Vierkant</item><item>Paneel: vorig tabblad</item><item>Paneel: volgend tabblad</item><item>Paneel: uitzoomen</item><item>Paneel: inzoomen</item><item>Paneel: gebeurtenis verbergen / tonen</item><item>Port: camera verder weg (drukken: aan / uit)</item><item>Port: snel vooruit (ingedrukt houden)</item><item>Port: terugspoelen (ingedrukt houden)</item></string-array>
     <string name="disc_phase_extract">Uitpakken…</string>
     <string name="disc_extract_files">%1$d / %2$d bestanden</string>
     <string name="disc_short">Onvolledige kopie van %1$s: %2$d van %3$d bytes.</string>

@@ -90,7 +90,7 @@
     <string name="pad_reset_done">Tastenbelegung auf Standard zurückgesetzt</string>
     <string name="pad_bound">%1$s: %2$s</string>
     <string name="pad_cancelled">Nicht geändert</string>
-    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Oben</item><item>Rechts</item><item>Unten</item><item>Links</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Dreieck</item><item>Kreis</item><item>Kreuz</item><item>Quadrat</item><item>Panel: vorheriger Reiter</item><item>Panel: nächster Reiter</item><item>Panel: verkleinern</item><item>Panel: vergrößern</item><item>Panel: Ereignis aus- / einblenden</item><item>Port: Kamera weiter weg (drücken: an / aus)</item><item>Port: schneller Vorlauf (halten)</item></string-array>
+    <string-array name="pad_names"><item>Select</item><item>Start</item><item>Oben</item><item>Rechts</item><item>Unten</item><item>Links</item><item>L2</item><item>R2</item><item>L1</item><item>R1</item><item>Dreieck</item><item>Kreis</item><item>Kreuz</item><item>Quadrat</item><item>Panel: vorheriger Reiter</item><item>Panel: nächster Reiter</item><item>Panel: verkleinern</item><item>Panel: vergrößern</item><item>Panel: Ereignis aus- / einblenden</item><item>Port: Kamera weiter weg (drücken: an / aus)</item><item>Port: schneller Vorlauf (halten)</item><item>Port: zurückspulen (halten)</item></string-array>
     <string name="disc_phase_extract">Entpacken…</string>
     <string name="disc_extract_files">%1$d / %2$d Dateien</string>
     <string name="disc_short">Unvollständige Kopie von %1$s: %2$d von %3$d Bytes.</string>

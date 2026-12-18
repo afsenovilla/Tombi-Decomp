@@ -4,6 +4,18 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Rewind (2026-12-18, the user: "añade eso como feature igual que pusimos acelerar").**  A third port action,
+  `rewind`: held, the game goes back in time one vblank per vblank (silent), as in Limited Run's edition but without
+  its bug (there the d-pad stops answering after a rewind).  Keyboard R, the controller's right stick click, bindable
+  in both launchers' "Port actions"; `--rewind-mb N` (64 MB default, 0 = off).  The game's state (RAM, task stacks,
+  VRAM, GPU / GTE / SPU / sequencer / CD / BIOS state) is compared each vblank and the changes kept in a ring
+  (`runtime/rewind.c`, docs/PORT.md "Rewind").  The user's rule: once rewound, that game cannot earn the speedruns,
+  no-hit and similar achievements (record flag kept in the save).  Checked headless i386 (software and OpenGL, 4:3 and
+  16:9, across a section change and back into a room load), the arm64 code on the PC and the USA build (i386 and arm64).  Not
+  run: Android device, Windows, the remastered music (`--music-pak`) across a song change.
+- **Android button mapping screen was empty (bad merge 2026-12-16, in 0.9.12).**  A merge left a doubled
+  `else if (screen == PADMAP)` in `LauncherActivity.build()`, so the list of buttons never got its rows; fixed with
+  the rewind work (render test `RenderTest.padmap`).
 - **For Whom the Bell Tolls and Signs? What Signs? (2026-12-17, the user's ideas): two more achievements.**  The four
   old men's bells rung from the menu (hook in both item use handlers), and the game beaten without ever saving (record
   flag set when the game writes the save).  Icons: the bells' item icons; a scene of a save signpost.  The Leftovers
