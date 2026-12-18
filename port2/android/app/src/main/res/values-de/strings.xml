@@ -44,6 +44,7 @@
     <string name="opt_fps">Bildrate</string>
     <string name="fps_unlimited">Unbegrenzt</string>
     <string name="opt_showfps">FPS anzeigen</string>
+    <string name="opt_fastload">Schnelles Laden</string>
     <string name="opt_inflives">Unendlich Leben</string>
     <string name="opt_infhealth">Unendlich Energie</string>
     <string name="opt_nosaveheal">Speichern füllt die Energie nicht auf</string>

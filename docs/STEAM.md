@@ -157,7 +157,7 @@ the paths. When the menu opens `t_start_<lang>.stt`, it:
 2. hides Limited Run's window and pauses its SDL audio;
 3. starts `TombiPort/tombi-pc-usa.exe` on `assets/data/t_data_u.car` (u) or `TombiPort/tombi-pc-rev0.exe` on
    `t_data_e.car` with `--lang` 1 / 2 / 3 / 5 / 6 (fr / de / it / es / po): `--window --fullscreen --renderer gl
-   --skip-intro --internal-res N --aspect auto|4:3 [--prompts S] [--no-gfx-es] [--lrg-videos DIR --lrg-no-fix [--lrg-fixed TombiPort\videos]] [--subtitles] [--text-patch
+   --skip-intro --internal-res N --aspect auto|4:3 [--fps auto] [--prompts S] [--no-gfx-es] [--lrg-videos DIR --lrg-no-fix [--lrg-fixed TombiPort\videos]] [--subtitles] [--text-patch
    patches/es_mejorada.tombipatch.json]` (Rev 0 loads `es_mejorada_rev0.tpatch` beside it), `--save-dir
    <Saved Games>\Limited Run Games\Tomba\TombiPort\{usa,rev0}` (see "Saves and Steam Cloud" below) `--cache-dir
    TombiPort/saves/{usa,rev0}`, `--music-pak assets\ost.pak` when Limited Run's own music switch is on "Remastered"
@@ -232,7 +232,11 @@ vendor as a false positive (Kaspersky: opentip.kaspersky.com).
 **The patcher** (`tools/steam_patcher.py`, CI artifact `tomba-steam-patcher`; its window in the language Windows is in: English, Spanish, French, German, Italian, Portuguese, Dutch, Swedish, Danish or Japanese, texts in `tools/steam_patcher_text.py`, `TOMBA_PATCHER_LANG` to try one): finds the install
 (Steam registry + libraryfolders.vdf), copies the payload's `TombiPort/` (game binaries + SDL2.dll, the improved
 Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, 6 or 8, spanish, gfx, videos
-hd|subs|disc, fix_videos, prompts), then `version.dll` last. With HD movies and "Fix the English typo in the cutscene"
+hd|subs|disc, fix_videos, prompts, crt, aa, texture_filter, fps auto|off), then `version.dll` last. `fps=auto` (the
+default, also when an older patcher's ini has no `fps=` line) passes `--fps auto`: the European games step 50 times a
+second, and shown one picture per step on a 60 Hz screen every fifth picture stays up twice, a jerk five times a
+second (the Steam forum's "stuttering", 2026-12-18); the in-between pictures are interpolated instead (docs/PORT.md
+"High frame rates"; off when the screen is not faster than the game, so the USA game on a 60 Hz screen is as before). With HD movies and "Fix the English typo in the cutscene"
 (a check box shown under the movies option when HD is picked, on by default; the user, 2026-12-11), it then makes
 `TombiPort/videos/new_100_us.ogv` with the port's `--fix-lrg-video` (as `.part`, renamed when whole) and sets
 `fix_videos=1`: the hook's file hooks (`fixed_video`) open that copy whenever Tomba.exe opens

@@ -44,6 +44,7 @@
     <string name="opt_fps">Beeldsnelheid</string>
     <string name="fps_unlimited">Onbeperkt</string>
     <string name="opt_showfps">FPS tonen</string>
+    <string name="opt_fastload">Snel laden</string>
     <string name="opt_inflives">Oneindig levens</string>
     <string name="opt_infhealth">Oneindige vitaliteit</string>
     <string name="opt_nosaveheal">Opslaan herstelt de vitaliteit niet</string>

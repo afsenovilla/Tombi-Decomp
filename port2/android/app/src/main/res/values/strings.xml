@@ -45,6 +45,7 @@
     <string name="opt_fps">Frame rate</string>
     <string name="fps_unlimited">Unlimited</string>
     <string name="opt_showfps">Show FPS</string>
+    <string name="opt_fastload">Fast loading</string>
     <string name="opt_inflives">Infinite lives</string>
     <string name="opt_infhealth">Infinite health</string>
     <string name="opt_nosaveheal">Saving does not refill vitality</string>

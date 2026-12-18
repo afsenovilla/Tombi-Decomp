@@ -59,6 +59,8 @@ for a in --fullscreen --window --skip-intro "--internal-res" 4 "--aspect" 16:9 "
   grep -qx -- "arg $a" "$P" || fail "argument $a"; done
 for a in --crt tv --aa fxaa; do grep -qx -- "arg $a" "$P" || fail "argument $a"; done
 grep -qx -- "arg --texture-filter" "$P" && fail "texture_filter=off passed on"
+grep -A1 -x -- "arg --fps" "$P" | grep -qx "arg auto" || fail "--fps auto by default (an ini without fps=)"
+grep -qx -- "arg --fast-load" "$P" || fail "--fast-load by default (an ini without fast_load=)"
 grep -q 'arg .*assets\\data\\t_data_e.car' "$P" || fail "the European disc"
 grep -q 'arg .*es_mejorada.tombipatch.json' "$P" || fail "the improved Spanish"
 grep -A1 -x 'arg --save-dir' "$P" | grep -q 'Saved Games\\Limited Run Games\\Tomba\\TombiPort\\rev0$' || fail "save folder in Steam Cloud's"

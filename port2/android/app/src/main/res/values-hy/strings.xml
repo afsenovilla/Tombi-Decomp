@@ -44,6 +44,7 @@
     <string name="opt_fps">Կադրերի հաճախություն</string>
     <string name="fps_unlimited">Անսահմանափակ</string>
     <string name="opt_showfps">Ցույց տալ FPS</string>
+    <string name="opt_fastload">Արագ բեռնում</string>
     <string name="opt_inflives">Անվերջ կյանքեր</string>
     <string name="opt_infhealth">Անվերջ առողջություն</string>
     <string name="opt_nosaveheal">Պահպանելիս կենսուժը չի լրացվում</string>

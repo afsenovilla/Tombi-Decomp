@@ -962,6 +962,7 @@ public class LauncherActivity extends Activity {
         if (flag("hz60", false)) { a.add("--hz"); a.add("60"); }
         if (fpsIdx() > 0) { a.add("--fps"); a.add(FPS[fpsIdx()]); }
         if (flag("showfps", false)) a.add("--show-fps");
+        if (flag("fastload", true)) a.add("--fast-load");   // the loader's steps in one go, no NOW LOADING (shims/psyq.c)
         a.add("--fit");   // the game always fills the screen (aspect kept)
         cheatArgs(a);
         return a.toArray(new String[0]);
@@ -1030,6 +1031,7 @@ public class LauncherActivity extends Activity {
         if (usaGame()) achArgs(a, usaLangIdx() > 0 ? INTRO_KEY[usaLangIdx() - 1] : null);
         if (fpsIdx() > 0) { a.add("--fps"); a.add(FPS[fpsIdx()]); }
         if (flag("showfps", false)) a.add("--show-fps");
+        if (flag("fastload", true)) a.add("--fast-load");   // the loader's steps in one go, no NOW LOADING (shims/psyq.c)
         a.add("--fit");
         if (flag("debugmenu", false)) a.add("--debug-menu");
         if (flag("showcoll", false)) a.add("--show-collision");
@@ -1755,10 +1757,11 @@ public class LauncherActivity extends Activity {
             return logos.get(g.id);
         }
 
-        Item toggle(int label, final String key) {
+        Item toggle(int label, final String key) { return toggle(label, key, false); }
+        Item toggle(int label, final String key, final boolean def) {
             final Item it = new Item(getString(label), null);
-            it.check = flag(key, false) ? 1 : 0;
-            it.adj = new Adjust() { public void by(int d) { prefs.edit().putBoolean(key, !flag(key, false)).apply(); } };
+            it.check = flag(key, def) ? 1 : 0;
+            it.adj = new Adjust() { public void by(int d) { prefs.edit().putBoolean(key, !flag(key, def)).apply(); } };
             return it;
         }
 
@@ -2086,6 +2089,7 @@ public class LauncherActivity extends Activity {
                 items.add(valueRow(R.string.opt_fps, fpsName(fpsIdx()), new Adjust() { public void by(int d) {
                     prefs.edit().putInt("fps", (fpsIdx() + d + FPS.length) % FPS.length).apply(); } }));
                 items.add(toggle(R.string.opt_showfps, "showfps"));
+                items.add(toggle(R.string.opt_fastload, "fastload", true));   // --fast-load (shims/psyq.c), on by default
                 if (pal || usaGame()) {   // (the panel: PAL and USA, runtime/panel_addrs.h; docs/USA.md "Second-screen panel")
                     Item ss = new Item(getString(R.string.opt_secondscreen), null);
                     ss.check = secondScreenOn() ? 1 : 0;

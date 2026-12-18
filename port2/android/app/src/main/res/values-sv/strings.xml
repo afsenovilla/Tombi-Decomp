@@ -44,6 +44,7 @@
     <string name="opt_fps">Bildfrekvens</string>
     <string name="fps_unlimited">Obegränsad</string>
     <string name="opt_showfps">Visa FPS</string>
+    <string name="opt_fastload">Snabb laddning</string>
     <string name="opt_inflives">Oändligt med liv</string>
     <string name="opt_infhealth">Oändlig vitalitet</string>
     <string name="opt_nosaveheal">Att spara fyller inte på vitaliteten</string>

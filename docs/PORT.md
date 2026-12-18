@@ -6121,6 +6121,24 @@ Known limitations:
 Recommendation: keep the default at 50 (off) for now and offer Auto as the suggested choice for OpenGL; the PC and
 Android launchers both default to 50.
 
+### Fast loading: `--fast-load` (PC launcher, Android launcher and Steam patcher: on by default)
+
+The port's CD answers every request at once (`CdRead`, `CdSync` and `CdReadSync` return complete), but the game's
+loader task (`cdLoadTask`, every version but the Japanese one, which has its own reader) still moves one state a vblank:
+Setloc, CdSync, CdRead, CdReadSync, unpack, upload, next file. That is 6 to 8 vblanks a file whatever its size, so a
+room of 19 files (AREA03 s0 from the debug select) spent 130 vblanks (2.6 s at 50 Hz) behind the NOW LOADING screen,
+reading 674 sectors (4.5 s of transfer alone on a double-speed PS1 drive, before the seeks). With `--fast-load`
+(`port/fixes.txt`, `shims/psyq.c` `port_cdl_mark` / `port_cdl_wait`) a state that moved on is followed by the next one
+in the same vblank; one that did not move (an empty queue, a retry) waits for the vblank as before (4096 steps in a row
+at most). The same room's files are in after 2 vblanks. `displayLoadingScreen` then draws nothing: the NOW LOADING
+screen would only flash for one vblank between two black ones.
+
+Checked headless (2026-12-18): the 96 debug-select rooms of PAL, USA and Rev 0 (i386) light up 84-166 vblanks
+sooner with the same picture once the shift is taken out (what differs is the phase of animated water, titles and
+idle poses); the PAL arm64 code on the PC (`build/wasm/tombi2w`) gives the same frames as i386; `tools/ws_exit_sweep.py
+--all` leads every edge exit to the same room. The Steam forum's "load times are the same or worse than on the PS1"
+(2026-12-18) is about Limited Run's emulator; this is the port's answer to it.
+
 ### 60 Hz mode: `--hz 60` plays at the NTSC (US/JP) speed
 
 **Result: the PAL build changed nothing in the game logic for 50 Hz.** Speeds, accelerations, gravity, jump tables,

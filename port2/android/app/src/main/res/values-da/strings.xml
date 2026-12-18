@@ -44,6 +44,7 @@
     <string name="opt_fps">Billedfrekvens</string>
     <string name="fps_unlimited">Ubegrænset</string>
     <string name="opt_showfps">Vis FPS</string>
+    <string name="opt_fastload">Hurtig indlæsning</string>
     <string name="opt_inflives">Uendelige liv</string>
     <string name="opt_infhealth">Uendelig energi</string>
     <string name="opt_nosaveheal">At gemme genopfylder ikke energien</string>

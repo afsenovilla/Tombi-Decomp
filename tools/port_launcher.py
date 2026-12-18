@@ -1096,10 +1096,12 @@ i18n.add({
 i18n.add({
     "es": {"c.perf": "Velocidad e imágenes por segundo", "c.fps": "Imágenes por segundo", "fps.off": "Igual que el juego", "fps.auto": "Auto (la frecuencia de la pantalla)", "fps.unl": "Sin límite (sin vsync)",
            "l.speedhint": "La velocidad del juego. 50 Hz es la original PAL; 60 Hz juega como las versiones americana y japonesa (la misma lógica, 60 veces por segundo).",
-           "l.fpshint": "Por encima de la velocidad del juego, las imágenes intermedias se interpolan entre los pasos del juego, que mantiene su velocidad. Con el dibujado por software cada imagen intermedia cuesta lo que dibujar una."},
+           "l.fpshint": "Por encima de la velocidad del juego, las imágenes intermedias se interpolan entre los pasos del juego, que mantiene su velocidad. Con el dibujado por software cada imagen intermedia cuesta lo que dibujar una.",
+           "l.fastload": "Carga rápida", "l.fastloadhint": "Las salas cargan en uno o dos fotogramas, sin la pantalla NOW LOADING (el juego original tardaba dos o tres segundos por sala)."},
     "en": {"c.perf": "Speed and frame rate", "c.fps": "Frame rate", "fps.off": "Same as the game", "fps.auto": "Auto (the display's refresh rate)", "fps.unl": "Unlimited (no vsync)",
            "l.speedhint": "How fast the game runs. 50 Hz is the original PAL speed; 60 Hz plays like the US and Japanese versions (the same game logic, 60 times a second).",
-           "l.fpshint": "Above the game's speed, the in-between frames are interpolated between the game's steps; the game keeps its speed. With the software renderer each in-between frame costs as much as drawing one."},
+           "l.fpshint": "Above the game's speed, the in-between frames are interpolated between the game's steps; the game keeps its speed. With the software renderer each in-between frame costs as much as drawing one.",
+           "l.fastload": "Fast loading", "l.fastloadhint": "Rooms load in a frame or two, without the NOW LOADING screen (the original game took two to three seconds a room)."},
 })
 
 # the Controls page redesign: icons combobox, keyboard table, controller table (docs/PORT.md "Launcher")
@@ -1626,6 +1628,8 @@ def build_command(s, civ_play=None):
     fps = s.get("fps") or ("auto" if s.get("fps60") and s.get("experimental") else "off")
     if fps != "off":                       # --fps: interpolated presents (both renderers; the old OpenGL-only 60 fps switch = auto)
         cmd += ["--fps", str(fps)]
+    if s.get("fast_load", True):           # --fast-load: the loader's steps in one go, no NOW LOADING (shims/psyq.c)
+        cmd += ["--fast-load"]
     lang = has("lang")         # (the USA build is English only: no --lang, no Spanish redraws, no labels)
     if lang and s.get("lang"):
         cmd += ["--lang", str(s["lang"])]
@@ -3816,6 +3820,9 @@ class App(QMainWindow):
         c.addWidget(self.segmented("fps", str, default, [(tr("fps.off"), "off"), ("Auto", "auto"), ("60", "60"), ("90", "90"),
                                                          ("120", "120"), ("144", "144"), (tr("fps.unl").split(" (")[0], "unlimited")]))
         c.addWidget(wrap_label(tr("fps.auto") + " · " + tr("fps.unl") + ". " + tr("l.fpshint"), "muted"))
+        c.addSpacing(10)
+        c.addWidget(self.check("fast_load", tr("l.fastload"), True))   # --fast-load (shims/psyq.c)
+        c.addWidget(wrap_label(tr("l.fastloadhint"), "muted"))
         f.addStretch(1)
 
     def _build_fx(self, f):

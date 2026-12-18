@@ -96,9 +96,10 @@ static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FI
 
 /* ---- the patcher's options: TombiPort\steam_hook.ini, key=value lines ---- */
 static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "auto", opt_language[16] = "auto",
-            opt_videos[16] = "hd", opt_crt[16] = "off", opt_aa[16] = "off", opt_tf[16] = "off";
+            opt_videos[16] = "hd", opt_crt[16] = "off", opt_aa[16] = "off", opt_tf[16] = "off",
+            opt_fps[16] = "auto";
 static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0, opt_overlay = 1, opt_hook_ach = 0,
-           opt_popup = 1;
+           opt_popup = 1, opt_fast = 1;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
     char line[128], k[32], v[32];
@@ -115,6 +116,7 @@ static void read_ini(void) {
         else if (!strcmp(k, "crt")) snprintf(opt_crt, sizeof opt_crt, "%s", v);   /* docs/PORT.md "Graphics options" */
         else if (!strcmp(k, "aa")) snprintf(opt_aa, sizeof opt_aa, "%s", v);
         else if (!strcmp(k, "texture_filter")) snprintf(opt_tf, sizeof opt_tf, "%s", v);
+        else if (!strcmp(k, "fps")) snprintf(opt_fps, sizeof opt_fps, "%s", v);   /* docs/PORT.md "High frame rates" */
         else if (!strcmp(k, "spanish")) opt_spanish = atoi(v);
         else if (!strcmp(k, "gfx")) opt_gfx = atoi(v);
         else if (!strcmp(k, "videos")) snprintf(opt_videos, sizeof opt_videos, "%s", v);
@@ -122,6 +124,7 @@ static void read_ini(void) {
         else if (!strcmp(k, "steam_overlay")) opt_overlay = atoi(v);
         else if (!strcmp(k, "achievement_popup")) opt_popup = atoi(v);   /* the port's own pop-up (runtime/ach_toast.c) */
         else if (!strcmp(k, "hook_achievements")) opt_hook_ach = atoi(v);
+        else if (!strcmp(k, "fast_load")) opt_fast = atoi(v);   /* --fast-load (shims/psyq.c); on without the line */
         else if (!strcmp(k, "subtitles") && !atoi(v)) snprintf(opt_videos, sizeof opt_videos, "disc");   /* older patchers */
     }
     fclose(f);
@@ -462,6 +465,10 @@ static int run_port(const char *code) {
     if (clean(opt_crt) && strcmp(opt_crt, "off")) n += _snwprintf(cmd + n, 8191 - n, L" --crt %hs", opt_crt);
     if (clean(opt_aa) && strcmp(opt_aa, "off")) n += _snwprintf(cmd + n, 8191 - n, L" --aa %hs", opt_aa);
     if (clean(opt_tf) && strcmp(opt_tf, "off")) n += _snwprintf(cmd + n, 8191 - n, L" --texture-filter %hs", opt_tf);
+    /* the screen's rate, the in-between pictures interpolated: the PAL game's 50 steps a second shown on a 60 Hz screen
+       one by one hold every fifth picture twice, a jerk five times a second (the Steam forum's "stuttering"); the
+       default, also for an ini of an older patcher (no fps= line) */
+    if (clean(opt_fps) && strcmp(opt_fps, "off")) n += _snwprintf(cmd + n, 8191 - n, L" --fps %hs", opt_fps);
     if (clean(opt_prompts) && strcmp(opt_prompts, "auto")) n += _snwprintf(cmd + n, 8191 - n, L" --prompts %hs", opt_prompts);
     if (lang >= 0) n += _snwprintf(cmd + n, 8191 - n, L" --lang %d", lang);
     if (lang > 0 && !opt_gfx) n += _snwprintf(cmd + n, 8191 - n, L" --no-gfx-es");
@@ -475,6 +482,7 @@ static int run_port(const char *code) {
     }
     if (strcmp(opt_videos, "disc")) n += _snwprintf(cmd + n, 8191 - n, L" --subtitles");
     if (!opt_popup) n += _snwprintf(cmd + n, 8191 - n, L" --no-achievement-popup");
+    if (opt_fast) n += _snwprintf(cmd + n, 8191 - n, L" --fast-load");
     _snwprintf(p, MAX_PATH, L"%ls\\patches\\es_mejorada.tombipatch.json", port_dir);
     if (lang == 5 && opt_spanish && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --text-patch \"%ls\"", p);
     /* Limited Run's music switch on "Remastered": its soundtrack, read by the port (shims/sound_remaster.inc) */

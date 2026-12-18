@@ -44,6 +44,7 @@
     <string name="opt_fps">Liczba klatek</string>
     <string name="fps_unlimited">Bez limitu</string>
     <string name="opt_showfps">Pokaż FPS</string>
+    <string name="opt_fastload">Szybkie wczytywanie</string>
     <string name="opt_inflives">Nieskończone życia</string>
     <string name="opt_infhealth">Nieskończone zdrowie</string>
     <string name="opt_nosaveheal">Zapis nie odnawia energii</string>

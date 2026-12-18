@@ -1335,6 +1335,21 @@ static const char *cd_image_path = "(none)";
 static long long cd_image_size;
 static int cd_sector_count;
 int port_trace_cd;                     /* --trace-cd: every Setloc and read */
+/* --fast-load (port/fixes.txt, src/cdLoadTask.c): the loader task's step that moved its state on is followed by the next
+   one in the same vblank, not one vblank later (the CD here answers at once: a room's files load in one or two
+   vblanks instead of 6-8 each).  A step that did not move (an empty queue, a retry) waits for the vblank as before;
+   4096 steps in a row at most. */
+int port_fast_load;
+static int cdl_s0 = -1, cdl_s1 = -1, cdl_run;
+void port_cdl_mark(int s0, int s1) {
+    cdl_s0 = s0 & 0xFFFF;
+    cdl_s1 = s1 & 0xFFFF;
+}
+int port_cdl_wait(int s0, int s1) {
+    if (port_fast_load && ((s0 & 0xFFFF) != cdl_s0 || (s1 & 0xFFFF) != cdl_s1) && ++cdl_run < 4096) return 0;
+    cdl_run = 0;
+    return 1;
+}
 
 /* ---- the data/ folder (tools/extract_data.py, docs/PORT.md "Running without the disc image"): every file of the
    disc at its path, plus data/_disc/<lba>.raw for the sectors no file covers.  manifest.txt maps each range of

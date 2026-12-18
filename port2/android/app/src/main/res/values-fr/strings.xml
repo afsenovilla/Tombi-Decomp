@@ -44,6 +44,7 @@
     <string name="opt_fps">Images par seconde</string>
     <string name="fps_unlimited">Illimité</string>
     <string name="opt_showfps">Afficher les FPS</string>
+    <string name="opt_fastload">Chargement rapide</string>
     <string name="opt_inflives">Vies infinies</string>
     <string name="opt_infhealth">Force infinie</string>
     <string name="opt_nosaveheal">Sauvegarder ne restaure pas la force</string>
