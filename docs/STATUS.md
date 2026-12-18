@@ -714,6 +714,8 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
+v0.9.14a (2026-12-18, a quick fix built from master bd618f2; see notes/releases/0.9.14a.md): Android hides the navigation bar in the game (2aea578). Windows exe and Android APK runs of bd618f2 green; Android launcher render OK. Website 0.9.14a. Not run: a device, Windows itself. The Leftovers "5" plaque read point change (icons thread) was not ready and is not in it.
+
 v0.9.14 (2026-12-18, built from master ece9e9f; see notes/releases/0.9.14.md): achievements (translated names of the port's own, Leftovers needs both plaques, seven dwarves picture, scene pictures with DualShock, PC launcher switch), "Check for updates now" + hourly check in both launchers, Android shader previews whole picture + regenerate row, website achievements page. Windows exe and Android APK runs of ece9e9f green; i386 = arm64 frames headless, launcher tests OK. Website version 0.9.14 (gh-pages 49e64d3). Not run: a device, Windows itself.
 
 v0.9.13a (2026-12-18, a quick fix built from master 544bc94; see notes/releases/0.9.13a.md): RetroArch shaders on GL ES at full precision (crt-royale-pal was teal / green on Android), Android shader previews; versions may carry a quick-fix letter (update checks, release.yml, version resources). Windows exe and Android APK runs of 544bc94 green; ES = desktop GL within 0.7 levels on 12 presets, i386 = arm64 = launcher library. Website version 0.9.13a. Not run: a device, Windows itself.
