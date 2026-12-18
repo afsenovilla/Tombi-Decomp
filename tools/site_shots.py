@@ -361,17 +361,17 @@ def ach_shots(out, tmp):
                  "--scale", "3", "--renderer", "gl", "--widescreen", "16:9", "--skip-movies", "--achievements", "--save-dir",
                  saves, "--poke", "900:1F8001B4:1", "--poke", "1250:8009C960:0:2", "--poke", "1250:8009C962:5:2",
                  "--pad-script", STAND + ",1500:right:41", "--toast-test", "1640:%s|%s" % (POP_TEXT[es], os.path.join(d, "frog64.rgba")),
-                 "--dump-window", w, "--dump-every", "2", "--dump-from", "1630", "--frames", "1860"] + (ES if es else []), wenv)
+                 "--dump-window", w, "--dump-every", "1", "--dump-from", "1630", "--frames", "1860"] + (ES if es else []), wenv)
             # the Ol' Pond (0:5, where the frog is set free: the Frog Friend scene of ach_scenes.c), the pop-up dropping
             # in, staying and leaving: an animated WebP
-            fs = sorted(f for f in os.listdir(w) if f.startswith("window_"))
+            fs = sorted(f for f in os.listdir(w) if f.startswith("window_"))[::2]   # 25 pictures a second
             if fs:
                 ims = [Image.open(os.path.join(w, f)).convert("RGB").resize((960, 540), Image.LANCZOS) for f in fs]
                 dst = os.path.join(out, "ach-popup" + ("-es" if es else "") + ".webp")
                 # (the window is dumped on the game's own pictures, fewer than the vblanks: each lasts its share of the
                 # 230 vblanks at 50 a second, so the animation plays at the game's speed)
                 ims[0].save(dst, "WEBP", save_all=True, append_images=ims[1:], duration=round(230 * 20 / len(ims)),
-                            loop=0, quality=80, method=4)
+                            loop=0, quality=95, method=4)
                 done.append(dst)
     return done
 
