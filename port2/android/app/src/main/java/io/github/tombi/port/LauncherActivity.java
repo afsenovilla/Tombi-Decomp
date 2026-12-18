@@ -120,7 +120,6 @@ public class LauncherActivity extends Activity {
         view.setFocusable(true);
         view.setFocusableInTouchMode(true);
         view.requestFocus();
-        if (prefs.getBoolean("checkupdates", true)) checkUpdate();
     }
 
     // ---- the update check at start (one request to GitHub's releases API; silent offline or on any error) ----
@@ -152,17 +151,24 @@ public class LauncherActivity extends Activity {
         }
         return null;
     }
-    void checkUpdate() {
+    long updLast;     // when the last check started
+    String updNote;   // the result of the last "Check for updates now" (the row's status)
+    void updateNote(final String t) {
+        runOnUiThread(new Runnable() { public void run() { updNote = t; if (view != null) { view.build(); view.invalidate(); } } });
+    }
+    void checkUpdate(final boolean manual) {
         final String cur = version().substring(1);
+        updLast = System.currentTimeMillis();
+        if (manual) updateNote(getString(R.string.upd_checking));
         new Thread(new Runnable() { public void run() {
             try {
                 int[] c = verTuple(cur);
-                if (c == null) return;
+                if (c == null) { if (manual) updateNote(getString(R.string.upd_latest, cur)); return; }
                 java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL("https://api.github.com/repos/afsenovilla/Tombi-Decomp/releases/latest").openConnection();
                 h.setConnectTimeout(6000); h.setReadTimeout(6000);
                 h.setRequestProperty("Accept", "application/vnd.github+json");
                 h.setRequestProperty("User-Agent", "tombi-port-launcher");
-                if (h.getResponseCode() != 200) return;
+                if (h.getResponseCode() != 200) { if (manual) updateNote(getString(R.string.upd_failed)); return; }
                 java.io.InputStream in = h.getInputStream();
                 java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
                 byte[] buf = new byte[8192]; int n;
@@ -170,14 +176,17 @@ public class LauncherActivity extends Activity {
                 in.close(); h.disconnect();
                 org.json.JSONObject j = new org.json.JSONObject(bo.toString("UTF-8"));
                 int[] t = verTuple(j.optString("tag_name"));
-                if (t == null || !newer(t, c) || j.optBoolean("draft") || j.optBoolean("prerelease")) return;
+                if (t == null || !newer(t, c) || j.optBoolean("draft") || j.optBoolean("prerelease")) {
+                    if (manual) updateNote(getString(R.string.upd_latest, cur));
+                    return;
+                }
                 final String v = t[0] + "." + t[1] + "." + t[2] + (t[3] != 0 ? String.valueOf((char) t[3]) : ""), url = j.optString("html_url", "https://github.com/afsenovilla/Tombi-Decomp/releases/latest");
                 final String apk = apkAsset(j);
                 runOnUiThread(new Runnable() { public void run() {
-                    updateVer = v; updateUrl = url; updateApk = apk;
+                    updateVer = v; updateUrl = url; updateApk = apk; updNote = getString(R.string.upd_new, v);
                     if (view != null) { view.build(); view.invalidate(); }
                 } });
-            } catch (Throwable ignored) { }
+            } catch (Throwable t) { if (manual) updateNote(getString(R.string.upd_failed)); }
         } }, "tombi-update").start();
     }
     void openUpdatePage() {
@@ -280,6 +289,9 @@ public class LauncherActivity extends Activity {
     protected void onResume() {
         super.onResume();
         immersive();
+        // the automatic update check (the user, 2026-12-18): at start, and again when the launcher comes back (from the
+        // game, from another app) an hour or more after the last one; "Check for updates now" on the App page anytime
+        if (prefs.getBoolean("checkupdates", true) && System.currentTimeMillis() - updLast > 3600 * 1000L) checkUpdate(false);
         // the last game run ended abnormally (CrashLog markers): the crash card with the log, once
         try {
             if (CrashLog.markersStale(this)) CrashLog.clearMarkers(this);   // left by the build before an update
@@ -1145,7 +1157,10 @@ public class LauncherActivity extends Activity {
     }
 
     String version() {
-        try { return "v" + getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+        try {
+            String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return v != null ? "v" + v : "v?";
+        }
         catch (Exception e) { return "v?"; }
     }
 
@@ -2200,6 +2215,10 @@ public class LauncherActivity extends Activity {
                 cu.check = prefs.getBoolean("checkupdates", true) ? 1 : 0;
                 cu.adj = new Adjust() { public void by(int d) { prefs.edit().putBoolean("checkupdates", !prefs.getBoolean("checkupdates", true)).apply(); } };
                 items.add(cu);
+                Item cn = new Item(getString(R.string.upd_check), new Runnable() { public void run() {
+                    if (updateVer != null) openUpdate(); else checkUpdate(true); } });
+                cn.sub = updNote != null ? updNote : version();
+                items.add(cn);
                 items.add(new Item(getString(R.string.opt_viewlog), new Runnable() { public void run() { setScreen(LOG); } }));
                 items.add(new Item(getString(R.string.quit), new Runnable() { public void run() { finish(); } }));
             }

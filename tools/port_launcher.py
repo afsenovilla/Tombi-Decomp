@@ -843,8 +843,8 @@ def _ver_tuple(v):
 
 
 def newer_release(current=None, timeout=6):
-    """(version, page URL) of the latest published release when it is newer than this one, else None (also offline, on
-    any error, or for a checkout without a VERSION). One request to the GitHub API, no data sent but the request."""
+    """(version, page URL) of the latest published release when it is newer than this one, None when it is not (or for
+    a checkout without a VERSION), False when the check failed (offline, any error). One request to the GitHub API, no data sent but the request."""
     cur = _ver_tuple(current if current is not None else APP_VERSION)
     if not cur:
         return None
@@ -858,7 +858,7 @@ def newer_release(current=None, timeout=6):
         if new and new > cur and not j.get("draft") and not j.get("prerelease"):
             return tag.strip().lstrip("v"), j.get("html_url") or "https://github.com/afsenovilla/Tombi-Decomp/releases/latest"
     except Exception:
-        pass
+        return False
     return None
 
 
@@ -1157,6 +1157,19 @@ PAD_SRC_KEYS = [k for k, _, _ in PAD_SOURCES]
 i18n.add({"en": {"src." + k: en for k, en, _es in PAD_SOURCES}, "es": {"src." + k: es for k, _en, es in PAD_SOURCES}})
 # French, German, Italian, Dutch, Portuguese, Swedish and Danish: every key above (and port_mods.py's) in one file
 import port_launcher_lang  # noqa: E402,F401
+i18n.add({   # the update check: automatic (at start and every hour) or on request (2026-12-18)
+    'en': {"l.checkupdates": 'Check for updates automatically', "b.checknow": 'Check for updates now', "l.updchecking": 'Checking…', "l.updlatest": 'You have the latest version ({0})', "l.updfail": 'Could not check (no connection?)'},
+    'es': {"l.checkupdates": 'Buscar actualizaciones automáticamente', "b.checknow": 'Buscar actualizaciones ahora', "l.updchecking": 'Buscando…', "l.updlatest": 'Tienes la última versión ({0})', "l.updfail": 'No se ha podido comprobar (¿sin conexión?)'},
+    'fr': {"l.checkupdates": 'Chercher des mises à jour automatiquement', "b.checknow": 'Chercher des mises à jour maintenant', "l.updchecking": 'Recherche…', "l.updlatest": 'Vous avez la dernière version ({0})', "l.updfail": 'Impossible de vérifier (pas de connexion ?)'},
+    'de': {"l.checkupdates": 'Automatisch nach Updates suchen', "b.checknow": 'Jetzt nach Updates suchen', "l.updchecking": 'Suche…', "l.updlatest": 'Du hast die neueste Version ({0})', "l.updfail": 'Prüfung nicht möglich (keine Verbindung?)'},
+    'it': {"l.checkupdates": 'Cerca aggiornamenti automaticamente', "b.checknow": 'Cerca aggiornamenti ora', "l.updchecking": 'Ricerca…', "l.updlatest": "Hai l'ultima versione ({0})", "l.updfail": 'Impossibile controllare (nessuna connessione?)'},
+    'nl': {"l.checkupdates": 'Automatisch op updates controleren', "b.checknow": 'Nu op updates controleren', "l.updchecking": 'Bezig met zoeken…', "l.updlatest": 'Je hebt de nieuwste versie ({0})', "l.updfail": 'Controleren lukte niet (geen verbinding?)'},
+    'pt': {"l.checkupdates": 'Procurar atualizações automaticamente', "b.checknow": 'Procurar atualizações agora', "l.updchecking": 'A procurar…', "l.updlatest": 'Tens a versão mais recente ({0})', "l.updfail": 'Não foi possível verificar (sem ligação?)'},
+    'sv': {"l.checkupdates": 'Sök efter uppdateringar automatiskt', "b.checknow": 'Sök efter uppdateringar nu', "l.updchecking": 'Söker…', "l.updlatest": 'Du har den senaste versionen ({0})', "l.updfail": 'Kunde inte kontrollera (ingen anslutning?)'},
+    'da': {"l.checkupdates": 'Søg efter opdateringer automatisk', "b.checknow": 'Søg efter opdateringer nu', "l.updchecking": 'Søger…', "l.updlatest": 'Du har den nyeste version ({0})', "l.updfail": 'Kunne ikke kontrollere (ingen forbindelse?)'},
+    'pl': {"l.checkupdates": 'Sprawdzaj aktualizacje automatycznie', "b.checknow": 'Sprawdź aktualizacje teraz', "l.updchecking": 'Sprawdzanie…', "l.updlatest": 'Masz najnowszą wersję ({0})', "l.updfail": 'Nie udało się sprawdzić (brak połączenia?)'},
+    'hy': {"l.checkupdates": 'Ավտոմատ ստուգել թարմացումները', "b.checknow": 'Ստուգել թարմացումները հիմա', "l.updchecking": 'Ստուգվում է…', "l.updlatest": 'Դուք ունեք վերջին տարբերակը ({0})', "l.updfail": 'Չհաջողվեց ստուգել (կապ չկա՞)'},
+})
 PAD_SHORT = {"dpup": "D-pad \u2191", "dpdown": "D-pad \u2193", "dpleft": "D-pad \u2190", "dpright": "D-pad \u2192", "a": "A", "b": "B",
              "x": "X", "y": "Y", "leftshoulder": "LB", "rightshoulder": "RB", "lefttrigger": "LT", "righttrigger": "RT",
              "start": "Start", "back": "Back", "guide": "Guide", "leftstick": "L3", "rightstick": "R3", "misc1": "Share",
@@ -2506,17 +2519,30 @@ class App(QMainWindow):
             QGuiApplication.styleHints().colorSchemeChanged.connect(lambda *_: (self._apply_theme(), self.rebuild()))
         except AttributeError:
             pass
-        self.update_info = None      # (version, url) of a newer release, from the check at start (check_updates setting)
+        self.update_info = None      # (version, url) of a newer release (check_updates setting / "Check now")
+        self.update_note = ""        # the result of the last "Check now"
         self._build()
+        # automatic: at start, then every hour while the launcher is open (the user, 2026-12-18)
+        self.upd_timer = QTimer(self)
+        self.upd_timer.setInterval(3600 * 1000)
+        self.upd_timer.timeout.connect(lambda: self.s.get("check_updates", True) and self._check_updates(False))
+        self.upd_timer.start()
         if self.s.get("check_updates", True):
-            threading.Thread(target=lambda: self._got_update(newer_release()), daemon=True).start()
+            self._check_updates(False)
 
-    def _got_update(self, info):
+    def _check_updates(self, manual):
+        if manual:
+            self.update_note = tr("l.updchecking")
+            self.rebuild()
+        threading.Thread(target=lambda: self.later(self._got_update, newer_release(), manual), daemon=True).start()
+
+    def _got_update(self, info, manual):
         if info:
-            self.later(self._show_update, info)
-
-    def _show_update(self, info):
-        self.update_info = info
+            self.update_info, self.update_note = info, ""
+        elif manual:
+            self.update_note = tr("l.updfail") if info is False else tr("l.updlatest", APP_VERSION or "?")
+        else:
+            return
         self.rebuild()
 
     # ---- helpers
@@ -2525,7 +2551,10 @@ class App(QMainWindow):
 
     def later(self, fn, *args):
         """fn(*args) on the GUI thread (from a worker thread)."""
-        self.bridge.call.emit(lambda: fn(*args))
+        try:
+            self.bridge.call.emit(lambda: fn(*args))
+        except RuntimeError:  # window closed while the worker ran
+            pass
 
     def _apply_theme(self):
         self.theme = theme_name()
@@ -2805,6 +2834,15 @@ class App(QMainWindow):
         uc.setFocusPolicy(Qt.NoFocus)
         uc.toggled.connect(lambda on: self.s.__setitem__("check_updates", on))
         sl.addWidget(uc)
+        cn = QPushButton(tr("b.checknow"))
+        cn.setFocusPolicy(Qt.NoFocus)
+        cn.clicked.connect(lambda: self._check_updates(True))
+        sl.addWidget(cn)
+        if self.update_note:
+            un = QLabel(self.update_note)
+            un.setObjectName("build")
+            un.setWordWrap(True)
+            sl.addWidget(un)
         grid.addWidget(side, 0, 0, 2, 1)
 
         self.stack = QStackedWidget()

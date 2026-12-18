@@ -218,7 +218,11 @@
     <string name="upd_new">New version %1$s: update</string>
     <string name="upd_downloading">Downloading %1$s… %2$d%%</string>
     <string name="upd_installing">Installing %1$s…</string>
-    <string name="opt_checkupd">Check for updates at start</string>
+    <string name="opt_checkupd">Check for updates automatically</string>
+    <string name="upd_check">Check for updates now</string>
+    <string name="upd_checking">Checking…</string>
+    <string name="upd_latest">You have the latest version (%1$s)</string>
+    <string name="upd_failed">Could not check (no connection?)</string>
     <string name="opt_ires">Internal resolution</string>
     <string name="ires_orig">1x (original)</string>
     <string name="opt_crt">CRT filter</string>

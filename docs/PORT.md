@@ -2783,8 +2783,12 @@ render (`render.py --test testLang`). Not run on a device.
 
 ### Android: the update row installs the update (2026-12-04)
 
-`LauncherActivity.checkUpdate()` asks GitHub's releases API once at start (setting `checkupdates`); a newer release
-puts a row under Play. The row used to open the release page in the browser. Now `openUpdate()`:
+`LauncherActivity.checkUpdate()` asks GitHub's releases API (setting `checkupdates`); a newer release
+puts a row under Play. Since 0.9.13b it asks in `onResume` when the last check is over an hour old (so coming back to
+the app checks again, no restart needed), and the App page has a "Check for updates now" row whose status line shows
+"Checking…", "You have the latest version (vX)" or "Could not check". The PC launcher has the same: a "Check for
+updates now" button under the automatic checkbox, a note with the result, and an hourly `QTimer` check while it is
+open. Both compare quick-fix letters (0.9.13a < 0.9.13b < 0.9.14). The row used to open the release page in the browser. Now `openUpdate()`:
 
 - takes the release's APK: the asset whose name ends in `-android.apk` and whose URL starts with this repository's
   `releases/download/` (`apkAsset`, `updatePrefix`); a release without one opens the page as before;

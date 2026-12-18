@@ -205,7 +205,11 @@
     <string name="cut_more_title">Mer bortklippt innehåll</string>
     <string name="page_extras">Extra</string>
     <string name="upd_new">Ny version %1$s: ladda ner</string>
-    <string name="opt_checkupd">Sök efter uppdateringar vid start</string>
+    <string name="opt_checkupd">Sök efter uppdateringar automatiskt</string>
+    <string name="upd_check">Sök efter uppdateringar nu</string>
+    <string name="upd_checking">Söker…</string>
+    <string name="upd_latest">Du har den senaste versionen (%1$s)</string>
+    <string name="upd_failed">Kunde inte kontrollera (ingen anslutning?)</string>
     <string name="opt_ires">Intern upplösning</string>
     <string name="ires_orig">1x (original)</string>
     <string name="opt_crt">CRT-filter</string>

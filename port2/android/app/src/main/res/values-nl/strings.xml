@@ -205,7 +205,11 @@
     <string name="cut_more_title">Meer geschrapte inhoud</string>
     <string name="page_extras">Extra\'s</string>
     <string name="upd_new">Nieuwe versie %1$s: downloaden</string>
-    <string name="opt_checkupd">Bij het starten op updates controleren</string>
+    <string name="opt_checkupd">Automatisch op updates controleren</string>
+    <string name="upd_check">Nu op updates controleren</string>
+    <string name="upd_checking">Bezig met zoeken…</string>
+    <string name="upd_latest">Je hebt de nieuwste versie (%1$s)</string>
+    <string name="upd_failed">Controleren lukte niet (geen verbinding?)</string>
     <string name="opt_ires">Interne resolutie</string>
     <string name="ires_orig">1x (origineel)</string>
     <string name="opt_crt">CRT-filter</string>

@@ -205,7 +205,11 @@
     <string name="cut_more_title">Այլ հանված բովանդակություն</string>
     <string name="page_extras">Հավելյալ</string>
     <string name="upd_new">Նոր տարբերակ %1$s՝ թարմացնել</string>
-    <string name="opt_checkupd">Գործարկելիս ստուգել թարմացումները</string>
+    <string name="opt_checkupd">Ավտոմատ ստուգել թարմացումները</string>
+    <string name="upd_check">Ստուգել թարմացումները հիմա</string>
+    <string name="upd_checking">Ստուգվում է…</string>
+    <string name="upd_latest">Դուք ունեք վերջին տարբերակը (%1$s)</string>
+    <string name="upd_failed">Չհաջողվեց ստուգել (կապ չկա՞)</string>
     <string name="opt_ires">Ներքին լուծաչափ</string>
     <string name="ires_orig">1x (բնօրինակ)</string>
     <string name="opt_crt">CRT ֆիլտր</string>

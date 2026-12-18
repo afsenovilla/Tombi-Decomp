@@ -205,7 +205,11 @@
     <string name="cut_more_title">Altri contenuti tagliati</string>
     <string name="page_extras">Extra</string>
     <string name="upd_new">Nuova versione %1$s: scarica</string>
-    <string name="opt_checkupd">Cerca aggiornamenti all\'avvio</string>
+    <string name="opt_checkupd">Cerca aggiornamenti automaticamente</string>
+    <string name="upd_check">Cerca aggiornamenti ora</string>
+    <string name="upd_checking">Ricerca…</string>
+    <string name="upd_latest">Hai l\'ultima versione (%1$s)</string>
+    <string name="upd_failed">Impossibile controllare (nessuna connessione?)</string>
     <string name="opt_ires">Risoluzione interna</string>
     <string name="ires_orig">1x (originale)</string>
     <string name="opt_crt">Filtro CRT</string>

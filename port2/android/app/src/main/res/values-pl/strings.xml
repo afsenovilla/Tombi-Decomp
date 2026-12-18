@@ -205,7 +205,11 @@
     <string name="cut_more_title">Więcej wyciętej zawartości</string>
     <string name="page_extras">Dodatki</string>
     <string name="upd_new">Nowa wersja %1$s: zaktualizuj</string>
-    <string name="opt_checkupd">Sprawdzaj aktualizacje przy starcie</string>
+    <string name="opt_checkupd">Sprawdzaj aktualizacje automatycznie</string>
+    <string name="upd_check">Sprawdź aktualizacje teraz</string>
+    <string name="upd_checking">Sprawdzanie…</string>
+    <string name="upd_latest">Masz najnowszą wersję (%1$s)</string>
+    <string name="upd_failed">Nie udało się sprawdzić (brak połączenia?)</string>
     <string name="opt_ires">Rozdzielczość wewnętrzna</string>
     <string name="ires_orig">1x (oryginalna)</string>
     <string name="opt_crt">Filtr CRT</string>
