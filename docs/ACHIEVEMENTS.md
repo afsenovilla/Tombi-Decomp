@@ -307,6 +307,7 @@ so what has happened is kept in the save itself (`runtime/ach_record.inc`). Name
 | 52 | Signs? What Signs? | event 160 turns 0xFF and the game never wrote that save (below) |
 | 53 | Just As I Started | event 160 turns 0xFF and no weapon, pants or umbrella was ever chosen in the menu in that save (below) |
 | 54 | Get a Life | the HUD shows 50 lives (GAME.playerLives 51) (below) |
+| 55 | Proof of Friendship | events 1, 7, 14 and 103 completed (0xFF) (below) |
 
 **Leftovers** (the user's idea and name, 2026-12-17; secret; record bit 16). Since 2026-12-18 (the user) both plaques
 are needed, in any order (record flags RF_PLAQUE2 / RF_PLAQUE5 in rec[4], `port_ach_plaque_read`): the "5" plaque of
@@ -361,6 +362,18 @@ lives (`GAME.playerLives` 51: `drawHudLives` shows the value minus one). Most th
 `ITEM_DROP_ENTRIES` / `ITEM_DROP_LISTS`, in AREA01, 03, 09 and 10), and +3 at each of the 9 AP steps of `D_8007C290`
 (30,000 to 10,000,000): 58, i.e. 57 on the HUD; the game caps it at 99. Enemy drops were not checked. Icon: the HUD's
 lives with 50 in it, the HUD's own digits (`SRC_LIVES`).
+
+**Proof of Friendship** (the user, 2026-12-19, from RetroAchievements' "You'll need these for the sequel", with a name
+and description of the port's own; `K_FRIENDS`, a state, not in the record). Earned when the four events Tomba! 2
+reads from a Tomba! 1 save are completed: 1 The 100 Year Old Wise Man, 7 Hide and Go Seek (Yan), 14 A Lost Child and
+103 The Cute Witch (Mizuno). Tomba! 2 reads them in its Mini Temple, after "Nishiki Bird Servants", and opens four
+extra events with those characters (fan sources: GameFAQs Q&A 525169 and Tomba! 2's trivia page; its MAIN.EXE has
+"Proof of friendship" items from the four, docs/wiki/PrePre8-Tomba2-Links.md, hence the name). Description "Make
+friends with Yan, the Cute Witch, the 100 Year Old Wise Man and the lost child." (es "Hazte amigo de Yan, la bruja
+mona, el sabio centenario y el niño perdido.", the improved translation's names). Icon: the four events' pause-menu
+icons (the characters' faces) two by two (`SRC_FRIENDS`). Checked (PAL headless, i386 and arm64 code on the PC): the
+four events poked to 0xFF unlock it, the pop-up in a GL window, the screen; the icon byte-identical on both. Not
+played.
 
 The Sacred Fish (D0SPSUB `func_800E89F8` case 0x84) sets the three exp to 10 and the animal dash bit while it is
 used and puts the real values back after: the Steam ones (exp_red/green/blue, animal_dash) now ignore those values.

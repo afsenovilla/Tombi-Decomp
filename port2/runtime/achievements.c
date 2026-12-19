@@ -38,7 +38,7 @@ static const unsigned char menu_events[130] = {
     82,  170, 178, 104, 121, 133, 134, 36,  103, 150, 24,  62,  87,  88,  23,  113, 40,  114, 19,  182, 120, 33,
     116, 132, 161, 47,  90,  127, 119, 146, 63,  129, 177, 169, 151, 190, 191, 81,  135, 180, 167, 164};
 
-enum { K_EVENT, K_ITEMS, K_BEADS, K_EXP, K_VITALITY, K_ALL_EVENTS, K_ALL, K_GAME_BIT, K_ROOM, K_REC };
+enum { K_EVENT, K_ITEMS, K_BEADS, K_EXP, K_VITALITY, K_ALL_EVENTS, K_ALL, K_GAME_BIT, K_ROOM, K_REC, K_FRIENDS };
 typedef struct {
     const char *id;       /* the name in achievements.txt: never change one */
     unsigned char kind;
@@ -107,6 +107,9 @@ static const Ach list[] = {
     {"no_save", K_REC, 18},          /* Signs? What Signs?: the game beaten and no save of it ever written */
     {"as_started", K_REC, 19},       /* Just As I Started: the game beaten with only the Blackjack and the Normal Pants */
     {"get_a_life", K_REC, 21},       /* Get a Life: 50 lives on the HUD (GAME.playerLives 51; 57 at most can be had) */
+    {"friends", K_FRIENDS},          /* Proof of Friendship (the user, 2026-12-19): the four events Tomba! 2 reads from a
+                                        Tomba! 1 save (its Mini Temple), whose characters it brings back: 1 The 100 Year
+                                        Old Wise Man, 7 Hide and Go Seek (Yan), 14 A Lost Child, 103 The Cute Witch */
 };
 #define N ((int)(sizeof list / sizeof list[0]))
 #define ALL_I 31   /* list[ALL_I] is the platinum: the ones before it are Steam's */
@@ -193,6 +196,7 @@ static int holds(int i) {
     case K_EXP:   /* stored 0..9, shown 1..10 (docs/ACHIEVEMENTS.md); the Sacred Fish lends 10 while it is used */
         return !FISH() && G8(PV_GCD_EXPLEV + a->a) >= 9;
     case K_REC: return rec_ready && (rec_earned() >> a->a & 1);
+    case K_FRIENDS: return DONE(1) && DONE(7) && DONE(14) && DONE(103);
     case K_VITALITY: return G8(PV_GAME_MAXHEALTH) >= 16;
     case K_ALL_EVENTS:
         for (int k = 0; k < 130; k++) if (!DONE(menu_events[k])) return 0;

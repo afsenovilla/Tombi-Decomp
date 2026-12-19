@@ -4,6 +4,11 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Proof of Friendship (2026-12-19, the user, from a RetroAchievements one with its own name and text).**  The 55th
+  achievement: the four events Tomba! 2 reads from a Tomba! 1 save (The 100 Year Old Wise Man, Hide and Go Seek, A
+  Lost Child, The Cute Witch); icon = their four pause-menu icons (docs/ACHIEVEMENTS.md).  Checked headless by pokes,
+  PAL i386 and arm64 code on the PC (icon identical); the pop-up in a GL window.  Not run: the USA disc, a device; the
+  website's achievements page still lists 54 until the site is rebuilt.
 - **RetroArch shaders in the Steam patcher (2026-12-18, the user: "¿por qué el parcheador no tiene los filtros de
   RetroArch?").**  New fourth tab "Shaders", as the PC launcher's (tools/shader_presets.py): download of libretro's
   GLSL pack into `TombiPort/shaders/glsl` (after patching), the recommended picks and the favourites as tiles with

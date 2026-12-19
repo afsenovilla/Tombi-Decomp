@@ -46,10 +46,10 @@ typedef char aip_frames_match[(int)(sizeof AIP_FRAMES / sizeof AIP_FRAMES[0]) ==
 
 /* where the sprite comes from */
 enum { SRC_NONE, SRC_SPR, SRC_WPP, SRC_EVENT, SRC_ITEM, SRC_EXP, SRC_FRUIT, SRC_PLAT, SRC_CLUB, SRC_SPEED,
-       SRC_BACON, SRC_TOUCH, SRC_PIGFLY, SRC_BEADS, SRC_OVERFLOW, SRC_BELLS, SRC_ITEMCELL, SRC_STARTED, SRC_LIVES, SRC_DWARVES };
-#define NART 54   /* Steam's 31, the platinum, Tomba Club, the three speedruns, the user's six ideas (Ten-Second Bacon: one
+       SRC_BACON, SRC_TOUCH, SRC_PIGFLY, SRC_BEADS, SRC_OVERFLOW, SRC_BELLS, SRC_ITEMCELL, SRC_STARTED, SRC_LIVES, SRC_DWARVES, SRC_FRIENDS };
+#define NART 55   /* Steam's 31, the platinum, Tomba Club, the three speedruns, the user's six ideas (Ten-Second Bacon: one
                      per Evil Pig), Leftovers, For Whom the Bell Tolls, Signs? What Signs?,
-                     Just As I Started, Get a Life */
+                     Just As I Started, Get a Life, Proof of Friendship */
 typedef struct {
     unsigned char src;
     short n;          /* SPR: AIP_FRAMES index; WPP: Tomba's frame; EVENT / ITEM: its number; EXP: the colour */
@@ -103,6 +103,7 @@ static const Icon ICON[NART] = {
     {SRC_NONE},                                                    /* Signs? What Signs?: a scene, a save signpost */
     {SRC_STARTED},                                                 /* Just As I Started */
     {SRC_LIVES, 0, 600, 28, 56, 10, 0},                            /* Get a Life: the HUD's lives with 50 in it */
+    {SRC_FRIENDS},                                                 /* Proof of Friendship: its four events' icons */
 };
 
 /* ---- disc files (the USA disc names three of them otherwise) */
@@ -909,6 +910,17 @@ static void dwarves_art(int i) {
         if (spr_frame(F_DWARF)) put_sprite(200, P[k][0], P[k][1], 8, 0, 0);
 }
 
+/* Proof of Friendship: the pause menu's icons of the four events Tomba! 2 reads from a Tomba! 1 save (1 The 100 Year
+   Old Wise Man, 7 Hide and Go Seek, 14 A Lost Child, 103 The Cute Witch), two by two */
+static void friends_art(int i) {
+    static const short E[4] = { 1, 7, 14, 103 };
+    background(i, PINK);
+    for (int k = 0; k < 4; k++) {
+        Icon e = { SRC_EVENT, E[k], 0, 0, 0, 0, 0 };
+        if (load_sprite(&e)) fit_sprite(22 + k % 2 * 116, 22 + k / 2 * 116, 96, 96, 8, 0, 0);
+    }
+}
+
 /* Just As I Started: what a game starts with, the Normal Pants (0x20) and the Blackjack (0x1B), their item icons */
 static void started_art(int i) {
     static const short B[2] = { 0x20, 0x1B };
@@ -968,6 +980,8 @@ const unsigned char *port_ach_art(int i) {
         bells_art(i);
     else if (ic->src == SRC_DWARVES)
         dwarves_art(i);
+    else if (ic->src == SRC_FRIENDS)
+        friends_art(i);
     else if (ic->src == SRC_PLAT) {
         static const Icon cheer = { SRC_WPP, 188, 0, 0, 0, 0, 0 };   /* Tomba showing his muscles */
         if (!load_sprite(&cheer)) return free(art_px), art_px = 0, (const unsigned char *)0;

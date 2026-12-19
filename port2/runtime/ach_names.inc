@@ -66,4 +66,5 @@ static const char *const ACH_NAMES[][6] = {   /* en fr de it es pt */
     /* no_save */ { "Signs? What Signs?", "Des panneaux ? Quels panneaux ?", "Schilder? Welche Schilder?", "Cartelli? Quali cartelli?", "\xC2\xBF" "Carteles? \xC2\xBFQu\xC3\xA9 carteles?", "Placas? Quais placas?" },
     /* as_started */ { "Just As I Started", "Comme au d\xC3\xA9" "but", "Wie am Anfang", "Come all'inizio", "Como empec\xC3\xA9", "Tal como comecei" },
     /* get_a_life */ { "Get a Life", "Trouve-toi une vie", "Hol dir ein Leben", "Fatti una vita", "B\xC3\xBAscate una vida", "Arranja uma vida" },
+    /* friends */ { "Proof of Friendship", "Preuve d'amiti\xC3\xA9", "Freundschaftsbeweis", "Prova d'amicizia", "Prueba de amistad", "Prova de amizade" },
 };
