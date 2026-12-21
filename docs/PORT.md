@@ -2062,6 +2062,10 @@ uses. `--subtitles` draws them separately, over the picture, in the same font (L
 - The cues (`runtime/movie_subs_text.inc`) were written from each disc's own voice track, with the game's names
   (Koma Pigs, cochons Koma, Koma-Schweine, maiali Koma, Koma Varkens, Cerdos Koma, Porcos Koma, Koma-grisarna,
   komagrisene). `100US.STR` uses the English cues. The Japanese disc has no entry (no subtitles there).
+- A movie playing a dubbed voice (`--movie-audio`, the testing languages' `<key>_intro.wav`) takes the cues of
+  `SUB_DUBS` by that key (`port_movie_audio_lang`, shims/psyq.c): Polish and Armenian, written from the dubs; a dub
+  with no entry shows none rather than the disc's. Luckiest Guy has no Armenian letters: a cue with any is drawn in
+  Noto Sans Armenian Black (`third_party/fonts/noto_armenian_black.inc`, OFL) at 1.2 x the size.
 - `shims/psyq.c` tells the module which stream starts (`CdRead2` → `port_subs_stream(lba, skipped)`, matched by LBA
   to the `SUB_MOVIES` file through `port_cd_file_range`), which frame is handed out (`StGetNext` →
   `port_subs_frame`) and when it ends (`port_st_stop`). The cue is picked by `(frame - 1) / 15` seconds.
@@ -3075,6 +3079,8 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   Check: `python3 tools/ws_exit_sweep.py [--rooms A:S,...] [--all] [--ws 4:3,16:9,...]` puts Tomba 70 units inside
   each edge exit after the debug select and walks him out, reading `PORT_CVLOG=1` lines of the collision view
   (`CVLOG area section H Y D` per frame); a moved exit must reach the same room on the floor at every width.
+  USA: `--version usa --exe build/port2-scus94236/tombi2 --data data_usa` (the USA copies of the clamps and of
+  tryStartItemInteraction carry the same fixes since 2026-12-21; i386 only: the wasm2c build has no collision view).
   Walk limits are decided room by room, apart from the exits: a wide frame does not always mean wider limits.  The
   `WALK` table of `ws_exits.c` opens a side without a moved exit, per depth plane (lane), with the lane's scale in
   columns per unit: on a deeper lane the clamps' margin is scaled ((150 + pad) / scale - 150) so Tomba still reaches

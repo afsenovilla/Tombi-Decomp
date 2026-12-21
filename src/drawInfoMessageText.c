@@ -11,10 +11,11 @@ void drawInfoMessageText(int a, int idx)
 
     p = (short *)((char *)base + *(short *)((char *)base + (idx << 1)));
 #ifdef PORT2
-    /* "obtained" split by a line break: one part before the item name, the other after it (runtime/msg_fixes.c) */
-    if (idx == 2) {
-        extern int port_popup_split(int), port_popup_part;
-        if (port_popup_split(WFM3_DATA)) {
+    /* a verb split by a line break: one part before the item name, the other after it (runtime/msg_fixes.c) */
+    {
+        extern int port_popup_split_idx(int, int), port_popup_part, port_popup_last;
+        port_popup_last = idx;
+        if (port_popup_split_idx(WFM3_DATA, idx)) {
             int part = 0;
             while (1) {
                 v = *p++;

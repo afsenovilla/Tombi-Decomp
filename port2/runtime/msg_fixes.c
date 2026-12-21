@@ -217,16 +217,17 @@ int port_popup_space(int bank_addr, int before, int after) {
     return 0;
 }
 
-/* An item popup whose "obtained" text (dialogue 2 of the MFNT bank) has a line break followed by more glyphs
-   ("Zdobyto {NL}!", the Polish testing language): the part before the break goes before the item name and the rest
-   after it ("Zdobyto Niebieski proszek!").  A text with nothing after its break is drawn whole, after the name, as
-   the game does.  port_popup_part says which part drawInfoMessageText(o, 2) draws: 0 before the name, 1 after it. */
-int port_popup_part = 1;
-int port_popup_split(int bank_addr) {
+/* An item popup text (MFNT dialogue 0 "used", 1 "equipped", 2 "obtained") with a line break followed by more glyphs
+   ("Zdobyto {NL}!", "{NL} w użyciu!", the Polish testing language): the part before the break goes before the item
+   name and the rest after it ("Zdobyto Niebieski proszek!", "Kiścień w użyciu!").  A text with nothing after its
+   break is drawn whole where the game draws it.  port_popup_part says which part drawInfoMessageText draws of such a
+   text: 0 before the name, 1 after it; port_popup_last is the dialogue drawn last (the verb printInfoMessage chose). */
+int port_popup_part = 1, port_popup_last = -1;
+int port_popup_split_idx(int bank_addr, int idx) {
     const unsigned char *bank = (const unsigned char *)(uintptr_t)(unsigned)bank_addr;
-    if (!bank || memcmp(bank, "WFM3", 4)) return 0;
+    if (!bank || memcmp(bank, "WFM3", 4) || idx < 0 || idx > 2) return 0;
     const unsigned char *base = bank + (short)rd16(bank + 8);
-    const unsigned char *p = base + (short)rd16(base + 4);
+    const unsigned char *p = base + (short)rd16(base + 2 * idx);
     int brk = 0;
     for (unsigned i = 0; i < 64; i++, p += 2) {
         unsigned v = rd16(p);
@@ -237,3 +238,4 @@ int port_popup_split(int bank_addr) {
     }
     return 0;
 }
+int port_popup_split(int bank_addr) { return port_popup_split_idx(bank_addr, 2); }
