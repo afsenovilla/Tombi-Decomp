@@ -1206,6 +1206,16 @@ src/updateCameraFollow.c | t = x - 0x90; | t = x - 0x90 - PORT_WSL;
 src/updateCameraFollow.c | t = x + 0x90; | t = x + 0x90 + PORT_WSR;
 src/cameraClampAroundTarget.c | t = x - 0x90; | t = x - 0x90 - PORT_WSL;
 src/cameraClampAroundTarget.c | t = x + 0x90; | t = x + 0x90 + PORT_WSR;
+# ... the same clamps in the USA copies (the USA's 0x88 / 0x54 are in the other clamps of these functions): without
+# them (and the USA tryStartItemInteraction, func_80029BD8) the USA build kept Tomba 0x90 from a view-limited camera, so a new game at 32:9 started him 137 units right of
+# the Village's start, unable to walk back (Steam forum, 2026-12-18), and the moved exits were out of his reach
+src/cameraModeHandler6_scus94236.c | (a = b - 0x90) | (a = b - 0x90 - PORT_WSL)
+src/cameraModeHandler6_scus94236.c | (a = b + 0x90) | (a = b + 0x90 + PORT_WSR)
+src/updateCameraFollow_scus94236.c | t = x - 0x90; | t = x - 0x90 - PORT_WSL;
+src/updateCameraFollow_scus94236.c | t = x + 0x90; | t = x + 0x90 + PORT_WSR;
+src/cameraClampAroundTarget_scus94236.c | t = x - 0x90; | t = x - 0x90 - PORT_WSL;
+src/cameraClampAroundTarget_scus94236.c | t = x + 0x90; | t = x + 0x90 + PORT_WSR;
+src/func_80029BD8_scus94236.c | *p = 0; | if (port_ws_exit_hold(x, y)) return 0; *p = 0;
 src/getCollisionPlaneAt.c | if (x < CAMERA_SCROLL.minX - 0xaa || | x = port_ws_whm_x(x, y, CAMERA_SCROLL.minX, CAMERA_SCROLL.maxX); if (x < CAMERA_SCROLL.minX - 0xaa ||
 src/getCollisionPlaneAt.c | return b + *(unsigned short *)(b + (c << 1)); | return port_ws_whm_col(b + *(unsigned short *)(b + (c << 1)), x);
 # View limits (runtime/ws_exits.c VIEW): in a room whose drawing ends short of the wide frame's edge, the view camera
