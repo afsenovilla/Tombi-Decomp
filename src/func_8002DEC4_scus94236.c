@@ -170,6 +170,16 @@ void func_8002DEC4_scus94236(PopupIcon *o)
             o->subState++;
         }
     case 8:
+#ifdef PORT2
+        /* the USA mover stops approaching the banner slot after 16 frames at 1/8 a frame (PAL: 1/4), about 12 % of
+           the way short: unnoticed with the disc's titles, whose letters start near their slot, but the letters of a
+           long free-form title (port_title_layout, bit 0x4000) stop up to 17 px off and cover each other (Polish
+           "ZALICZONE!"); keep them going until they reach it */
+        if (o->unkCC & 0x4000) {
+            o->posX.raw += (((u16)o->homeX << 16) - o->posX.raw) >> 3;
+            o->posY.raw += (((u16)o->homeY << 16) - o->posY.raw) >> 3;
+        }
+#endif
         if (--o->timer == 0) {
             o->stepA = (nextRandom() & 0x7F) - 0x40;
             o->stepB = (nextRandom() & 0x7F) - 0x40;

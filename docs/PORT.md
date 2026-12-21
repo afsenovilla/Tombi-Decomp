@@ -2062,6 +2062,9 @@ uses. `--subtitles` draws them separately, over the picture, in the same font (L
 - The cues (`runtime/movie_subs_text.inc`) were written from each disc's own voice track, with the game's names
   (Koma Pigs, cochons Koma, Koma-Schweine, maiali Koma, Koma Varkens, Cerdos Koma, Porcos Koma, Koma-grisarna,
   komagrisene). `100US.STR` uses the English cues. The Japanese disc has no entry (no subtitles there).
+- A movie playing a dubbed voice (`--movie-audio`, the testing languages' `<key>_intro.wav`) takes the cues of
+  `SUB_DUBS` by that key (`port_movie_audio_lang`, shims/psyq.c): Polish, written from the dub; a dub with no entry
+  (Armenian) shows none rather than the disc's.
 - `shims/psyq.c` tells the module which stream starts (`CdRead2` → `port_subs_stream(lba, skipped)`, matched by LBA
   to the `SUB_MOVIES` file through `port_cd_file_range`), which frame is handed out (`StGetNext` →
   `port_subs_frame`) and when it ends (`port_st_stop`). The cue is picked by `(frame - 1) / 15` seconds.

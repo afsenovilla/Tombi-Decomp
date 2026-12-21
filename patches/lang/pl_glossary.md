@@ -31,7 +31,7 @@
 | Save DATA? Yes⮊✕ No⮊○ | Zapisać grę?{NL} Tak⮊✕ Nie⮊○ | needs a box at least 128 wide (widen 112 boxes to 128) |
 | Try again? Yes / No | Jeszcze raz? Tak / Nie | |
 | Used the + item | Użyto + item | prefix; the item name follows in the nominative; was "W użyciu" until 2026-12-11 (reviewers) |
-| Equipped the + item | W gotowości + item | prefix; nominative |
+| Equipped the + item | item + w użyciu! | "{NL} w użyciu!": the part after the break follows the name (port_popup_split_idx); was "W gotowości" + item until 2026-12-19 (reviewers) |
 | Acquired! + item | Zdobyto + item + ! | "Zdobyto Niebieski proszek!": dialogue 2 is "Zdobyto {NL}!" (the part before the break goes before the name, port_popup_split); nominative; was "Zdobycz!" until 2026-12-10, "Zdobyto!" / "zdobyto!" after the name until 2026-12-12 |
 | Used an item | Użyto przedmiotu | |
 | End Game (pause: quit to the launcher) | Koniec gry / Koniec gry? | was "Zamknij grę" until 2026-12-11 (reviewers) |
