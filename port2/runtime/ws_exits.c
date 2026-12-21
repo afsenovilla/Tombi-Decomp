@@ -111,7 +111,14 @@ void port_ws_view_clamp(void)
     int l = view_delta(0), r = view_delta(1);
     if (!l && !r) return;
     int *x = (int *)PORT_SPAD(0xEC);
-    int lo = *(short *)(CAMERA_SCROLL + 0x2C) + l, hi = *(short *)(CAMERA_SCROLL + 0x2E) - r;
+    int lo0 = *(short *)(CAMERA_SCROLL + 0x2C), hi0 = *(short *)(CAMERA_SCROLL + 0x2E);
+    /* A window this narrow is not a room's (the narrowest of VIEW, the Phoenix Nest, is 590 units: 160..750) but an
+       event's scripted pan, which slides the camera to one end of it and waits until it gets there: held inside the
+       view limit it never got there and the game waited for ever (2026-12-21, a 32:9 tester: in the Village, after
+       the movie of the fog clearing, Tomba could not move; a00IntroEventScroll pans 0x52E -> 0x4C0 in a 0x4C0..0x52E
+       window, and the left limit held the camera at 1378).  Such windows lie inside the room: no undrawn strip shows. */
+    if (hi0 - lo0 < 400) return;
+    int lo = lo0 + l, hi = hi0 - r;
     if (lo > hi) lo = hi = (lo + hi) / 2;
     if ((*x >> 16) < lo) *x = lo << 16;
     else if ((*x >> 16) > hi) *x = hi << 16;

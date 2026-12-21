@@ -4,6 +4,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **32:9: the game stopped after the fog-clearing movie (2026-12-21, a tester's report via the user; Rev 0, 5120x1440).**
+  The widescreen view limit of the Village held the camera's scripted pan short of its end, and the fog event
+  waited for ever (Tomba could not move; fine at 4:3 and 21:9).  The limit is now off in windows under 400 units (event
+  pans; docs/PORT.md "Widescreen view limits").  Checked headless with the event forced by pokes: PAL i386, PAL arm64
+  code on the PC and Rev 0 i386 end the sequence alike at 4:3 / 21:9 / 32:9; the 8 view-limit rooms walked at 32:9 give
+  byte-identical frames before / after.  Not run: USA, a device, Tomba walking after the event (the poke shortcut
+  leaves him frozen at 4:3 too).  The same tester's "sound effects cut out" is not reproduced (first Village stretch:
+  no effect is cut by another at 4:3 or 32:9); asked the user for where.
 - **Proof of Friendship (2026-12-19, the user, from a RetroAchievements one with its own name and text).**  The 55th
   achievement: the four events Tomba! 2 reads from a Tomba! 1 save (The 100 Year Old Wise Man, Hide and Go Seek, A
   Lost Child, The Cute Witch); icon = their four pause-menu icons (docs/ACHIEVEMENTS.md).  Checked headless by pokes,

@@ -3049,6 +3049,14 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   exits.  `port_ws_side_margin` adds the same units to the player clamps, so he walks as far as on 4:3.  A row applies
   only when the frame's pad is wider than `drawn` (what the room draws past the 4:3 edge).  Measured with
   `tools/ws_survey.py` (WS=32:9 rooms + sweep) and the 16:9 frame at the limit above the 32:9 one, edges aligned.
+  Not applied while the camera's window (CAMERA_SCROLL minX..maxX) is under 400 units wide (2026-12-21): such a window
+  is an event's scripted pan, not a room (the narrowest VIEW room, the Phoenix Nest, is 590), and the pan waits until
+  the camera reaches the window's end.  The Village's fog event (a00IntroEventScroll) pans 0x52E -> 0x4C0 in a
+  0x4C0..0x52E window after its movie; at 32:9 the left limit held the camera at 1378 and the game never gave Tomba
+  back.  Repro (PAL; Rev 0 with its addresses): debug select 0:0, Cross taps to close the talks, Tomba and the camera
+  poked onto the roof (`800A6048:049E0000:4`, `800A604C:FEE20000:4`, `1F8000EC:04700000:4` for a few vblanks) so the
+  event starts, then `8009C984:1:1` + `8009C930:3:1` for 5 vblanks (what the item does): CAMERA_SCROLL state goes 2 ->
+  0 by vblank 3300 at 4:3 / 21:9 / 32:9 (it stayed in 2 at 32:9 before).
 - **Widescreen exits** (`runtime/ws_exits.c`, `--ws-exits off` to compare; 2026-11-16): many side-view exits sit at
   the 4:3 screen edge when the camera is at its limit, so on a wide frame Tomba left the room well inside the picture.
   The exit tests are hard-coded in the area overlays; `tools/colview_exits.json` lists them (see "Collision view"),
