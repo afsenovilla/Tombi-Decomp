@@ -11,8 +11,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   banner slot at 1/8 a frame for 16 frames (PAL 1/4), so letters of a long free-form title stopped up to 17 px short;
   banner letters of a port layout (flag 0x4000 from `port_title_layout`) keep flying until they arrive.  English
   titles are untouched (frames identical).  (3) The 100 year old man's movie with a dubbed voice (`--movie-audio`,
-  `<key>_intro.wav`) shows the dub's own cues (`SUB_DUBS` in runtime/movie_subs_text.inc; Polish written from the dub)
-  or none (Armenian), not the disc's English ones.  (4) "Music duplicated in the Dwarf Village save menu": not
+  `<key>_intro.wav`) shows the dub's own cues (`SUB_DUBS` in runtime/movie_subs_text.inc; Polish and Armenian written from
+  the dubs, Armenian in Noto Sans Armenian Black), not the disc's English ones.  (4) "Music duplicated in the Dwarf Village save menu": not
   reproduced (PAL and USA, save screen opened with `--menu`, audio identical to English); details asked.  Checked
   headless on PAL, Rev 0 and USA i386 and the arm64 code on the PC; not on a device.
 - **Proof of Friendship (2026-12-19, the user, from a RetroAchievements one with its own name and text).**  The 55th

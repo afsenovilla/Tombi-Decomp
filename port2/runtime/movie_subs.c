@@ -76,6 +76,7 @@ static double sub_pow(double b, double e) {   /* integer exponents (the cubic so
 #include "../third_party/stb/stb_truetype.h"
 
 #include "../third_party/fonts/luckiest_guy.inc"
+#include "../third_party/fonts/noto_armenian_black.inc"
 
 extern void port_printf(const char *fmt, ...);
 extern int port_verbose;
@@ -149,6 +150,11 @@ void port_subs_stream_end(void) {
 /* ---- the text, rasterized */
 static stbtt_fontinfo font;
 static int font_ok = -1;
+/* Luckiest Guy has no Armenian letters: a cue with any is drawn whole in Noto Sans Armenian Black (render) */
+static stbtt_fontinfo font_hy;
+static int font_hy_ok = -1;
+static stbtt_fontinfo *curf = &font;          /* line_width's and render_cue's font */
+static float cur_mag = 1;                   /* its size against Luckiest Guy's (all capitals) */
 static unsigned char *img;                  /* RGBA */
 static int img_w, img_h, img_cap;
 static const char *shown;                   /* the cue in img (0: none) */
@@ -177,8 +183,8 @@ static float line_width(const char *s, float sc) {
     int prev = 0;
     while (*s && *s != '\n') {
         int c = utf8_next(&s), adv, lsb;
-        if (prev) w += sc * stbtt_GetCodepointKernAdvance(&font, prev, c);
-        stbtt_GetCodepointHMetrics(&font, c, &adv, &lsb);
+        if (prev) w += sc * stbtt_GetCodepointKernAdvance(curf, prev, c);
+        stbtt_GetCodepointHMetrics(curf, c, &adv, &lsb);
         w += sc * adv;
         prev = c;
     }
@@ -186,15 +192,34 @@ static float line_width(const char *s, float sc) {
 }
 
 /* the cue at the picture height px: white letters, a black outline, a soft shadow below right */
+static int render_cue(const char *text, int px);
 static int render(const char *text, int px) {
     if (font_ok < 0) font_ok = stbtt_InitFont(&font, font_luckiest_guy, stbtt_GetFontOffsetForIndex(font_luckiest_guy, 0));
     if (!font_ok) return 0;
+    curf = &font;
+    cur_mag = 1;
+    for (const char *q = text; *q;) {
+        int c = utf8_next(&q);
+        if (c >= 0x530 && c < 0x590) {
+            if (font_hy_ok < 0)
+                font_hy_ok = stbtt_InitFont(&font_hy, font_noto_armenian_black,
+                                            stbtt_GetFontOffsetForIndex(font_noto_armenian_black, 0));
+            if (font_hy_ok) curf = &font_hy, cur_mag = 1.2f;   /* mostly x-height letters: 1.2 x reads as big */
+            break;
+        }
+    }
+    int r = render_cue(text, px);
+    curf = &font;
+    cur_mag = 1;
+    return r;
+}
+static int render_cue(const char *text, int px) {
     /* as Limited Run's: a line 55 % of the picture's width at most, lines 1/19 of its height apart */
-    float size = px / 23.0f;
+    float size = px / 23.0f * cur_mag;
     if (size < 9) size = 9;
-    float sc = stbtt_ScaleForPixelHeight(&font, size);
+    float sc = stbtt_ScaleForPixelHeight(curf, size);
     int asc, desc, gap;
-    stbtt_GetFontVMetrics(&font, &asc, &desc, &gap);
+    stbtt_GetFontVMetrics(curf, &asc, &desc, &gap);
     int line_h = (int)sub_ceil(size * 1.13f),
         ol = (int)(size / 8.0f + 0.5f),               /* the outline's width */
         sh = (int)(size / 14.0f + 0.5f);              /* the shadow's offset */
@@ -228,15 +253,15 @@ static int render(const char *text, int px) {
         const char *s = p;
         while (*s && *s != '\n') {
             int c = utf8_next(&s), adv, lsb, x0, y0, x1, y1;
-            if (prev) x += sc * stbtt_GetCodepointKernAdvance(&font, prev, c);
-            stbtt_GetCodepointHMetrics(&font, c, &adv, &lsb);
+            if (prev) x += sc * stbtt_GetCodepointKernAdvance(curf, prev, c);
+            stbtt_GetCodepointHMetrics(curf, c, &adv, &lsb);
             float fx = x - (float)sub_floor(x);
-            stbtt_GetCodepointBitmapBoxSubpixel(&font, c, sc, sc, fx, 0, &x0, &y0, &x1, &y1);
+            stbtt_GetCodepointBitmapBoxSubpixel(curf, c, sc, sc, fx, 0, &x0, &y0, &x1, &y1);
             int gw = x1 - x0, gh = y1 - y0;
             if (gw > 0 && gh > 0) {
                 unsigned char *g = malloc((size_t)gw * gh);
                 if (g) {
-                    stbtt_MakeCodepointBitmapSubpixel(&font, g, gw, gh, gw, sc, sc, fx, 0, c);
+                    stbtt_MakeCodepointBitmapSubpixel(curf, g, gw, gh, gw, sc, sc, fx, 0, c);
                     int ox = (int)sub_floor(x) + x0, oy = base + y0;
                     for (int yy = 0; yy < gh; yy++)
                         for (int xx = 0; xx < gw; xx++) {

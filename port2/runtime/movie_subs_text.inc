@@ -137,6 +137,21 @@ static const SubCue SUBS_PL[] = {
     {27.44, 30.60, "Pamiętaj tylko,\nbądź bardziej ostrożny."},
 };
 
+/* Armenian (patches/hy_intro.wav): written from the dub, with the names of patches/lang/hy_glossary.md (Չարախոզ,
+   Կոմա խոզեր, ապարանջան: the voice says "թևնոց") */
+static const SubCue SUBS_HY[] = {
+    {0.00, 3.52, "Սա մի ժամանակ գեղեցիկ\nու խաղաղ երկիր էր,"},
+    {3.54, 6.76, "մինչև որ հայտնվեցին\nյոթ Չարախոզեր։"},
+    {6.76, 9.38, "Նրանք անսպասելիորեն հայտնվեցին\nու իրենց ուժով"},
+    {9.38, 12.26, "այս երկիրը տգեղ մի\nաշխարհի վերածեցին։"},
+    {12.26, 16.42, "Չգիտես ինչու, այդ Չարախոզերը\nկարծես ոսկի են հավաքում։"},
+    {16.50, 20.08, "Վստահ եմ՝ պապիկի ապարանջանը,\nոր Կոմա խոզերն են գողացել,"},
+    {20.08, 21.22, "նույնպես ոսկուց է։"},
+    {21.22, 24.50, "Յոթ Չարախոզերը թաքնվում են\nայս աշխարհում ինչ-որ տեղ։"},
+    {24.50, 27.84, "Եթե գտնես նրանց, համոզված եմ,\nապարանջանն էլ կգտնես։"},
+    {27.84, 30.60, "Միայն հիշիր՝\nչափազանց զգույշ եղիր։"},
+};
+
 static const struct {
     const char *iso;                        /* the movie's file on the disc */
     const SubCue *cues;
@@ -157,4 +172,5 @@ static const struct {
     int n;
 } SUB_DUBS[] = {
     {"pl", SUBS_PL, NSUBS(SUBS_PL)},
+    {"hy", SUBS_HY, NSUBS(SUBS_HY)},
 };

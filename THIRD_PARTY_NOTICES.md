@@ -113,6 +113,13 @@ Project Authors) from Google Fonts (https://github.com/google/fonts, `ofl/comicn
 `tools/embed_font.py`, unmodified, under the SIL Open Font License 1.1 (`port2/third_party/fonts/OFL_ComicNeue.txt`).
 The port draws its own end credits card with it (`port2/runtime/movie_subs.c`).
 
+## Noto Sans Armenian — https://github.com/notofonts/armenian
+`port2/third_party/fonts/noto_armenian_black.inc`: NotoSansArmenian[wdth,wght].ttf (Copyright 2022 The Noto Project
+Authors) from Google Fonts (https://github.com/google/fonts, `ofl/notosansarmenian`), instanced at weight 900 (Black),
+width 100 and cut to Basic Latin + Armenian with fontTools, as a C array made by `tools/embed_font.py`, under the SIL
+Open Font License 1.1 (`port2/third_party/fonts/OFL_NotoSansArmenian.txt`). The port draws the Armenian movie subtitles
+with it (`port2/runtime/movie_subs.c`), as Luckiest Guy has no Armenian letters.
+
 ## stb_truetype — https://github.com/nothings/stb
 `port2/third_party/stb/stb_truetype.h` v1.28 (Sean Barrett), public domain / MIT (the licence is at the end of the file),
 unmodified: rasterises the subtitle and end credits fonts.
