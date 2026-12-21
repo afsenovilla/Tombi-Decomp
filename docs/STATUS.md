@@ -4,6 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **USA widescreen clamps and exits (2026-12-21, Steam forum report by dimx: "on 21:9 and 32:9 when you start the
+  game Tomba teleports to the right and can't walk left").**  The USA build has its own copies of the camera clamps
+  (`cameraModeHandler6`, `updateCameraFollow`, `cameraClampAroundTarget` `_scus94236`) and of tryStartItemInteraction
+  (`func_80029BD8_scus94236`), which never got the widescreen exit / view-limit fixes: at a width where the Village's
+  view limit is on (pad > 120, e.g. 32:9) a new game put Tomba at x 201 instead of 64 and he could not walk left, and
+  the moved exits of the 12 `ws` rooms fired at their 4:3 place on every width.  Steam's English is the USA image, so
+  every English Steam player had it.  port/fixes.txt now patches the USA copies; `tools/ws_exit_sweep.py --version usa`.
+  Checked: new game at 32:9 = PAL's positions (USA i386 and wasm2c, last frame identical), USA exit sweep at 32:9 =
+  PAL's (the 16:9 / 21:9 rows differ by the USA's own pad, 240 lines: 39 at 16:9), PAL sweep unchanged.  Not run:
+  Steam on Windows, a device.
 - **Polish testing language, reviewers' batch of 2026-12-19 (reported on Android).**  (1) Equipping says "<item> w
   użyciu!": dialogue 1 of the popup bank may now split at a line break like dialogue 2 (text before the break, the
   name, the rest after; `port_popup_split_idx`, src/printInfoMessage*.c, src/drawInfoMessageText.c).  (2) The "Clear!"

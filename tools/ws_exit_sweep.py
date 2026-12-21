@@ -40,13 +40,18 @@ def jobs(all_exits, rooms):
     return sorted(out.items())
 
 
-def run(exe, data, ws, job, t0, extra):
+# GAME (debug select's area / section) and PLAYER x per version (USA: docs/USA.md "Room sweep", PROVIDE(PLAYER))
+ADDRS = {"pal": (0x8009C960, 0x800A604A), "usa": (0x8009BCC8, 0x800A53AA)}
+
+
+def run(exe, data, ws, job, t0, extra, ver="pal"):
     (a, s, side), (thr, ex) = job
+    game, px = ADDRS[ver]
     start = thr - 70 if side == "R" else thr + 70
     args = [exe, "--data", data, "--headless", "--show-collision", "--skip-movies",
-            "--poke", "900:1F8001B4:1", "--poke", "1250:8009C960:%X:2" % a, "--poke", "1250:8009C962:%X:2" % s]
+            "--poke", "900:1F8001B4:1", "--poke", "1250:%X:%X:2" % (game, a), "--poke", "1250:%X:%X:2" % (game + 2, s)]
     for f in range(t0, t0 + 60, 6):
-        args += ["--poke", "%d:800A604A:%X:2" % (f, start & 0xFFFF)]
+        args += ["--poke", "%d:%X:%X:2" % (f, px, start & 0xFFFF)]
     args += ["--pad-script", "1000:start,1300:circle:3,%d:%s:500" % (t0 + 70, "right" if side == "R" else "left"),
              "--frames", str(t0 + 650)] + extra
     if ws != "4:3":
@@ -73,6 +78,8 @@ def main():
     ap.add_argument("--exe", default=os.path.join(ROOT, "build", "port2", "tombi2"))
     ap.add_argument("--data", default=os.path.join(ROOT, "data"))
     ap.add_argument("--ws", default="4:3,16:9,21:9,32:9")
+    ap.add_argument("--version", choices=sorted(ADDRS), default="pal",
+                    help="usa: with --exe build/port2-scus94236/tombi2 --data data_usa")
     ap.add_argument("--all", action="store_true", help="every edge exit, not only the moved ones")
     ap.add_argument("--rooms", default="", help="area:section,... (decimal)")
     ap.add_argument("--t0", type=int, default=1500, help="frame of the first position poke")
@@ -84,7 +91,7 @@ def main():
     js = jobs(a.all, rooms)
     widths = a.ws.split(",")
     with cf.ThreadPoolExecutor(a.j) as p:
-        res = list(p.map(lambda x: run(a.exe, a.data, x[1], x[0], a.t0, a.extra.split()),
+        res = list(p.map(lambda x: run(a.exe, a.data, x[1], x[0], a.t0, a.extra.split(), a.version),
                          [(j, w) for j in js for w in widths]))
     by = {}
     for r in res:
