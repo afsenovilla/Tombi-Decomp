@@ -121,6 +121,22 @@ static const SubCue SUBS_D[] = {
 };
 
 #define NSUBS(a) (int)(sizeof(a) / sizeof(a[0]))
+/* Polish: the dubbed intro of the Polish testing language (patches/pl_intro.wav, played through --movie-audio over
+   MOVIE/100_B.STR or 100US.STR), transcribed from that file, with the names of the Polish text patch (Złe Świnie,
+   Świnie Koma; patches/lang/pl_glossary.md). */
+static const SubCue SUBS_PL[] = {
+    {0.00, 3.28, "To była kiedyś piękna,\nspokojna kraina,"},
+    {3.30, 6.30, "dopóki nie nadeszło\nsiedem Złych Świń."},
+    {6.50, 9.45, "Pojawiły się znikąd\ni użyły swoich mocy,"},
+    {9.54, 11.90, "by zmienić ten kraj\nw ohydne miejsce."},
+    {12.10, 15.20, "Z jakiegoś powodu\nte Złe Świnie zbierają złoto."},
+    {15.48, 19.75, "Założę się, że bransoletka twojego\ndziadka, którą ukradły Świnie Koma,"},
+    {19.75, 21.00, "też była ze złota."},
+    {21.10, 23.95, "Siedem Złych Świń ukrywa się\ngdzieś w tym świecie."},
+    {24.00, 27.40, "Jeśli je znajdziesz, na pewno\nodzyskasz też swoją bransoletkę."},
+    {27.44, 30.60, "Pamiętaj tylko,\nbądź bardziej ostrożny."},
+};
+
 static const struct {
     const char *iso;                        /* the movie's file on the disc */
     const SubCue *cues;
@@ -131,4 +147,14 @@ static const struct {
     {"MOVIE/100_I.STR", SUBS_I, NSUBS(SUBS_I)}, {"MOVIE/100_H.STR", SUBS_H, NSUBS(SUBS_H)},
     {"MOVIE/100_S.STR", SUBS_S, NSUBS(SUBS_S)}, {"MOVIE/100_P.STR", SUBS_P, NSUBS(SUBS_P)},
     {"MOVIE/100_W.STR", SUBS_W, NSUBS(SUBS_W)}, {"MOVIE/100_D.STR", SUBS_D, NSUBS(SUBS_D)},
+};
+
+/* a dubbed intro (--movie-audio FILE, FILE named <key>_intro.wav) and its subtitles; a dub without an entry here has
+   none (the disc's cues are for the disc's voice) */
+static const struct {
+    const char *key;
+    const SubCue *cues;
+    int n;
+} SUB_DUBS[] = {
+    {"pl", SUBS_PL, NSUBS(SUBS_PL)},
 };

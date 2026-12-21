@@ -473,7 +473,7 @@ int port_title_layout(int completed, const signed char *p, const unsigned char *
     short gap[PORT_TT_MAX], tx[PORT_TT_MAX], ty[PORT_TT_MAX], bx[PORT_TT_MAX], by[PORT_TT_MAX];
     int nt = 0, nb = 0, k;
     const unsigned short *w = (const unsigned short *)src;
-    int ff = 0;
+    int ff = 0, bt = 0;
     if ((nt = tt_tail(w, tg, gap)) > 0) ff = 1, tt_place(nt, gap, tx, ty, TT_MAXCOL);
     else if (p) {
         for (k = 0; p[4 * k] != -1 && k < PORT_TT_MAX; k++) {
@@ -499,6 +499,7 @@ int port_title_layout(int completed, const signed char *p, const unsigned char *
             d0 = (const unsigned short *)(off + *(unsigned short *)off);
         }
         if (d0 && (nb = tt_tail(d0, bg, gap)) > 0) {
+            bt = 1;
             for (k = 1; k < nb; k++) gap[k] &= 0xFF;   /* one line: a break is a space */
             tt_place(nb, gap, bx, by, TT_MAXCOL);
         } else {
@@ -537,6 +538,9 @@ int port_title_layout(int completed, const signed char *p, const unsigned char *
         o[TT_BX] = k < nb ? bx[k] : 0;
         o[TT_BY] = k < nb ? by[k] : 0;
         o[TT_FLAG] = k < nb ? 0x80 | (k & 0x7F) : 2;  /* bit 7: becomes a banner letter (l8Type01MoveStep step 6) */
+        /* bit 14: a port layout (free-form title or banner text); the USA mover keeps the letter flying until it
+           reaches its banner slot (src/func_8002DEC4_scus94236.c case 8) */
+        if (k < nb && (ff || bt)) o[TT_FLAG] |= 0x4000;
     }
     if (port_verbose)
         port_printf("[port] event title: %d letters%s, banner %d letters%s, %d tiles\n", nt, ff ? " (free-form)" : "",
@@ -2265,6 +2269,19 @@ static s16 *wav_load(const char *path, int *frames, int *ch, int *rate, const ch
 out:
     fclose(f);
     return pcm;
+}
+/* the subtitles' language of the stream playing (runtime/movie_subs.c): with a replaced audio, the key its file name
+   starts with ("pl" for patches/pl_intro.wav, the launchers' name), "" when the name has no "_intro"; NULL: the
+   disc's own voice */
+const char *port_movie_audio_lang(void) {
+    static char key[16];
+    if (st_repl < 0) return NULL;
+    const char *b = mov_audio[st_repl].path, *q;
+    for (q = b; *q; q++) if (*q == '/' || *q == '\\') b = q + 1;
+    q = strstr(b, "_intro");
+    key[0] = 0;
+    if (q && q - b < (int)sizeof key) { memcpy(key, b, q - b); key[q - b] = 0; }
+    return key;
 }
 /* the replacement of the stream that starts at lba (CdRead2), -1 for none; resolved and loaded at its first use */
 static int mov_audio_find(int lba) {

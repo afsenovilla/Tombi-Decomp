@@ -90,6 +90,8 @@ typedef struct {
 int port_subtitles;                         /* --subtitles: on */
 
 static int sub_movie = -1;                  /* index in SUB_MOVIES of the stream playing, -1: none */
+static const SubCue *sub_cues;              /* its cues: the disc's voice, or the dub's (SUB_DUBS) */
+static int sub_ncues;
 static int sub_frame;                       /* the stream's frame the game took last (1 = the first) */
 
 /* CdRead2: the stream starting at lba; skipped: the movie is not shown */
@@ -110,8 +112,25 @@ void port_subs_stream(int lba, int skipped) {
             if (!port_cd_file_range(SUB_MOVIES[i].iso, &range[i][1], &range[i][2])) range[i][2] = 0;
         }
         if (range[i][2] && lba >= range[i][1] && lba < range[i][1] + range[i][2]) {
+            /* a dubbed voice (--movie-audio): its own cues, none when it has no entry */
+            extern const char *port_movie_audio_lang(void);
+            const char *dub = port_movie_audio_lang();
+            sub_cues = SUB_MOVIES[i].cues;
+            sub_ncues = SUB_MOVIES[i].n;
+            if (dub) {
+                sub_cues = 0;
+                for (int k = 0; k < (int)(sizeof SUB_DUBS / sizeof SUB_DUBS[0]); k++)
+                    if (!strcmp(SUB_DUBS[k].key, dub)) {
+                        sub_cues = SUB_DUBS[k].cues;
+                        sub_ncues = SUB_DUBS[k].n;
+                    }
+                if (!sub_cues) {
+                    if (port_verbose) port_printf("[port] subtitles: %s plays a dub (%s) without subtitles\n", SUB_MOVIES[i].iso, dub);
+                    return;
+                }
+            }
             sub_movie = i;
-            if (port_verbose) port_printf("[port] subtitles: %s\n", SUB_MOVIES[i].iso);
+            if (port_verbose) port_printf("[port] subtitles: %s%s%s\n", SUB_MOVIES[i].iso, dub ? ", dub " : "", dub ? dub : "");
             return;
         }
     }
@@ -301,9 +320,8 @@ const unsigned char *port_subs_overlay(int pic_w, int pic_h, int *w, int *h, int
     }
     float t = (sub_frame - 1) / 15.0f;
     const char *cue = 0;
-    for (int i = 0; i < SUB_MOVIES[sub_movie].n; i++)
-        if (t >= SUB_MOVIES[sub_movie].cues[i].start && t < SUB_MOVIES[sub_movie].cues[i].end)
-            cue = SUB_MOVIES[sub_movie].cues[i].text;
+    for (int i = 0; i < sub_ncues; i++)
+        if (t >= sub_cues[i].start && t < sub_cues[i].end) cue = sub_cues[i].text;
     if (!cue) {
         shown = 0;
         return 0;

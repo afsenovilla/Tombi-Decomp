@@ -145,7 +145,11 @@ void *printInfoMessage(s32 id, s32 kind)
         }
 #if REGION != REGION_JP
         if (kind == 1) {
+#ifdef PORT2
+            { extern int port_popup_part; port_popup_part = 0; drawInfoMessageTitle(o, id); port_popup_part = 1; }   /* split verb: its first part */
+#else
             drawInfoMessageTitle(o, id);
+#endif
         }
 #endif
 #ifdef PORT2
@@ -164,6 +168,11 @@ void *printInfoMessage(s32 id, s32 kind)
                 if (kind == 0 || kind == 3) {
                     drawInfoMessageText(o, 2);
                 }
+#endif
+#ifdef PORT2
+                /* "used" / "equipped" split by a line break: its second part after the name */
+                { extern int port_popup_split_idx(int, int), port_popup_last;
+                  if (kind == 1 && port_popup_split_idx((int)SPAD->wfm3Data, port_popup_last)) drawInfoMessageText(o, port_popup_last); }
 #endif
                 return o;
             }

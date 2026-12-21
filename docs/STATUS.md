@@ -4,6 +4,17 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Polish testing language, reviewers' batch of 2026-12-19 (reported on Android).**  (1) Equipping says "<item> w
+  użyciu!": dialogue 1 of the popup bank may now split at a line break like dialogue 2 (text before the break, the
+  name, the rest after; `port_popup_split_idx`, src/printInfoMessage*.c, src/drawInfoMessageText.c).  (2) The "Clear!"
+  banner "ZALICZONE!" had a letter covered on the USA disc: its mover (src/func_8002DEC4_scus94236.c) approaches the
+  banner slot at 1/8 a frame for 16 frames (PAL 1/4), so letters of a long free-form title stopped up to 17 px short;
+  banner letters of a port layout (flag 0x4000 from `port_title_layout`) keep flying until they arrive.  English
+  titles are untouched (frames identical).  (3) The 100 year old man's movie with a dubbed voice (`--movie-audio`,
+  `<key>_intro.wav`) shows the dub's own cues (`SUB_DUBS` in runtime/movie_subs_text.inc; Polish written from the dub)
+  or none (Armenian), not the disc's English ones.  (4) "Music duplicated in the Dwarf Village save menu": not
+  reproduced (PAL and USA, save screen opened with `--menu`, audio identical to English); details asked.  Checked
+  headless on PAL, Rev 0 and USA i386 and the arm64 code on the PC; not on a device.
 - **Proof of Friendship (2026-12-19, the user, from a RetroAchievements one with its own name and text).**  The 55th
   achievement: the four events Tomba! 2 reads from a Tomba! 1 save (The 100 Year Old Wise Man, Hide and Go Seek, A
   Lost Child, The Cute Witch); icon = their four pause-menu icons (docs/ACHIEVEMENTS.md).  Checked headless by pokes,

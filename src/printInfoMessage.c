@@ -218,7 +218,11 @@ O *printInfoMessage(int a, int b)
             }
         }
         if (b == 1 || b == 4) {
+#ifdef PORT2
+            { extern int port_popup_part; port_popup_part = 0; callit(o, a); port_popup_part = 1; }   /* split verb: its first part */
+#else
             callit(o, a);
+#endif
         }
 #ifdef PORT2
         /* tools/verb_order.py patch in MAINn: "obtained" draws the verb (dialogue 2) before the name too (port2/runtime/lang.c);
@@ -238,6 +242,9 @@ O *printInfoMessage(int a, int b)
             if ((unsigned short)(k + 2) < 2) {
 #ifdef PORT2
                 { extern int port_popup_verb_first(int, int); if (!port_popup_verb_first((int)WFM3_DATA, -1) && (b == 0 || b == 3)) drawInfoMessageText(o, 2); }
+                /* "used" / "equipped" split by a line break: its second part after the name ("... w użyciu!") */
+                { extern int port_popup_split_idx(int, int), port_popup_last;
+                  if ((b == 1 || b == 4) && port_popup_split_idx((int)WFM3_DATA, port_popup_last)) drawInfoMessageText(o, port_popup_last); }
                 port_fit_box(o);
                 return o;
 #endif
