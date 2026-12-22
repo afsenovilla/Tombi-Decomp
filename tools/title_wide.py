@@ -289,6 +289,9 @@ def vfade(y0=78,y1=93):
 
 # ---- build, check, write ----
 left(); right()
+# the small far mountain shows once, in the picture: where the margins repeat it (near -218 and 536), the horizon beside it
+P(196,280,98,134,-284,force=fbox(196,280,98,134,249,275,103,130))
+P(196,280,98,134,518,flip=True,force=fbox(196,280,98,134,249,275,103,130,True))
 vfade()
 skyfade(-1,clean=True); skyfade(1,4,40,y1=96,ty=6)
 assert (c.sx>=0).all()
