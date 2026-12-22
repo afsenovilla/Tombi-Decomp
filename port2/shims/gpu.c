@@ -1844,12 +1844,13 @@ static void ws_backdrop_patch(int tx, int u, int v, int w) {
             if (hfr_rec) hfr_rect(ws_ov_bx + P + px + i, ws_ov_y + py + j, 1, 1, c, 0, 0, 0, 0, 1);
         }
 }
-/* --title-bg (runtime/titlebg.c): while the title screen's background is in this list, fill the wide copy of the
-   buffer with the user's wide picture first (the game then draws its own 4:3 background, logo and text over it) */
+/* The title's wide background (runtime/titlebg.c): while the title screen's background is in this list, fill the wide
+   copy of the buffer with the landscape's generated margins (or the user's wide picture, --title-bg FILE) first (the
+   game then draws its own 4:3 background, logo and text over it) */
 static void ws_title_bg(u32 *ot) {
     extern void *port_title_bg_take(void);
     extern void port_title_bg_done(void);
-    extern const unsigned short *port_title_bg_pixels(int w, int h, int pad);
+    extern const unsigned short *port_title_bg_pixels(const unsigned short *vr, int w, int h, int pad);
     void *m = port_title_bg_take();
     u32 *p = ot;
     const unsigned short *px;
@@ -1865,7 +1866,7 @@ static void ws_title_bg(u32 *ot) {
     w = 320 + 2 * port_widescreen;
     h = gs.y2 - gs.y1 + 1;
     bx = ws_base(gs.x1);
-    if (gs.y1 + h > 512 || !(px = port_title_bg_pixels(w, h, port_widescreen))) return;
+    if (gs.y1 + h > 512 || !(px = port_title_bg_pixels(&vram[0][0], w, h, port_widescreen))) return;
     for (int j = 0; j < h; j++) memcpy(&wvram[gs.y1 + j][bx], px + (size_t)j * w, (size_t)w * 2);
     if (be->ws_upload) be->ws_upload(bx, gs.y1, w, h, &wvram[gs.y1][bx], WS_STRIDE);
     if (hfr_rec) hfr_upload(bx, gs.y1, w, h, 1);
@@ -1915,7 +1916,8 @@ void (*port_ot_mark_fn)(u32);       /* set by runtime/ws_topdown.c while --wides
 void DrawOTag(u32 *ot) {
     {
         extern const char *port_title_bg_path;
-        if (port_title_bg_path && port_widescreen) ws_title_bg(ot);
+        extern int port_title_bg_auto;
+        if ((port_title_bg_path || port_title_bg_auto) && port_widescreen) ws_title_bg(ot);
     }
     u32 *p = ot;
     int n = 0,

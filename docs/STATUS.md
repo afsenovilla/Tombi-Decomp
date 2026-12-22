@@ -21,6 +21,16 @@ Update this file whenever something lands or a task is decided. Newest first.
   used), USA rooms 0:0, 1:0, 1:3, 3:2 (i386 and arm64 code), PAL data image unchanged.  Not run: a device.  The question's
   answer (no code links the item to the HONOO2 movie, in any version) is row 1c of docs/CIVILIZATION.md.
 
+- **Title screen: the landscape drawn wide (2026-12-22, the user: "widen the press start screen's background picture
+  so it shows on widescreen").**  The margins of the title were black on every wide ratio.  `runtime/title_wide.inc`
+  (made by `tools/title_wide.py`, coordinates only) continues the landscape 267 columns per side from its own pixels;
+  on by default, `--title-bg off` turns it off, `--title-bg FILE` still wins (docs/PORT.md "Title background").
+  Checked headless at frame 1000 of the title: PAL i386 = PAL arm64 code on the PC byte for byte at 16:9, 21:9, 32:9
+  and 5:3; USA i386 at the same four (16:9 and 32:9 looked at) and the USA arm64 code byte for byte the same as USA i386; `--title-bg
+  off` and `--title-bg FILE` at 16:9; the GL renderer at 16:9 (PAL i386).  Not run: a
+  device, Windows, Rev 0 and the other discs (another landscape hash keeps the black margins), `--early-title`.
+  The user: the mountains repeat along the horizon; the two margin copies of the small far mountain are gone (32:9 only; same checks at 32:9).  Still waiting for his verdict on the rest of the drawing.
+
 - **Nintendo Switch build (2026-12-22, the user: "a Switch version").**  `port2/nx/` + `switch.yml`: `tombi.nro`, the
   arm64 wasm2c code with devkitA64 / libnx, a menu of its own (the Android launcher's look and texts, ten languages),
   its own sound output and memory (docs/PORT.md "Nintendo Switch").  Every disc the Android app plays (the user, same day:

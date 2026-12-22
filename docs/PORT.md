@@ -3119,10 +3119,19 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
 - **HUD** (`drawHud`, fixes.txt): lives, vitality and weapon move left by pad, the AP counter right by pad (anchored to
   the wide frame's edges).  Other HUDs (race, item gauges, menus) stay at their 4:3 place, centred.
 
-- **Title background** (`--title-bg FILE`, PNG / JPG, launcher "Wide title background"): a user-supplied wide version
-  of the title picture (not shipped: game art) fills the wide copy behind the title screen (`runtime/titlebg.c`,
-  gated by the ordering-table node titleLogoDraw marks, fixes.txt).  Its full height is the game's 240 background
-  rows, its centred 56.24 % the game's 320 columns (measured on a 2000x848 picture); wider than the picture is black.
+- **Title background** (on by default; `--title-bg off`; `--title-bg FILE`, PNG / JPG): the title screen's landscape
+  is 320 columns, so the margins of a wide frame were black.  They are now drawn from the landscape itself
+  (`runtime/titlebg.c` `gen_pixels`, gated by the ordering-table node titleLogoDraw marks, fixes.txt):
+  `runtime/title_wide.inc` is a run table of picture coordinates (267 columns per side, enough for 32:9; no pixels),
+  and each margin pixel is the palette colour of the landscape pixel it names, read from VRAM (page at (0,0), CLUT at
+  (128,511)), so the game's fades apply.  The table is used only when the FNV-1a hash of the page's 320 x 240 indices
+  is the known one (PAL Rev 1 and USA share it; another picture logs "not the known landscape" and keeps the black
+  margins).  `tools/title_wide.py` makes the table: a hand-made collage (pieces of the landscape shifted or mirrored,
+  joined along graph-cut seams or the outlines of bushes and hills; the sky next to both edges cross-faded, each
+  faded pixel being the sky pixel of the nearest colour); it needs numpy, Pillow and PyMaxflow and `--png` writes the
+  wide picture for review.  `--title-bg FILE` still puts a user-supplied wide picture there instead (not shipped:
+  game art): its full height is the game's 240 background rows, its centred 56.24 % the game's 320 columns (measured
+  on a 2000x848 picture); wider than the picture is black.
 - **Background blocks** (`callAreaModelLinkHook`, fixes.txt -> `port_ws_area_model_link` in
   `runtime/main0_handwritten.c`): the area background is one model in RAM split into 80-unit-wide blocks; a per-area
   hook picks the blocks around the camera X each frame (nothing streams from CD).  The hook is run again with the camera
