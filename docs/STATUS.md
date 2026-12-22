@@ -4,6 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Title screen: the landscape drawn wide (2026-12-22, the user: "widen the press start screen's background picture
+  so it shows on widescreen").**  The margins of the title were black on every wide ratio.  `runtime/title_wide.inc`
+  (made by `tools/title_wide.py`, coordinates only) continues the landscape 267 columns per side from its own pixels;
+  on by default, `--title-bg off` turns it off, `--title-bg FILE` still wins (docs/PORT.md "Title background").
+  Checked headless at frame 1000 of the title: PAL i386 = PAL arm64 code on the PC byte for byte at 16:9, 21:9, 32:9
+  and 5:3; USA i386 at the same four (16:9 and 32:9 looked at) and the USA arm64 code byte for byte the same as USA i386; `--title-bg
+  off` and `--title-bg FILE` at 16:9; the GL renderer at 16:9 (PAL i386).  Not run: a
+  device, Windows, Rev 0 and the other discs (another landscape hash keeps the black margins), `--early-title`.
+  Waiting for the user's verdict on the drawing.
+
 - **Nintendo Switch build (2026-12-22, the user: "a Switch version").**  `port2/nx/` + `switch.yml`: `tombi.nro`, the
   arm64 wasm2c code with devkitA64 / libnx, a menu of its own (the Android launcher's look and texts, ten languages),
   its own sound output and memory (docs/PORT.md "Nintendo Switch").  PAL Rev 1 only.  Checked in the Ryubing emulator:

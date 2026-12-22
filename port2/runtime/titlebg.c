@@ -1,6 +1,14 @@
-/* --title-bg FILE (port only, widescreen): a user-supplied wide version of the title-screen background (PNG / JPG),
-   drawn into the wide plane behind the title screen so the side strips are not black.  The image is not shipped
-   (it is game art); with no file nothing here runs and the frames are unchanged.
+/* The title screen's background on a wide picture (port only, widescreen): the wide plane behind the title screen
+   is filled so the side strips are not black.
+
+   Default: the landscape's own margins, 267 columns a side (32:9), put together at run time out of the disc's
+   landscape as it stands in VRAM (8 bpp page at 0,0, palette at 128,511): title_wide.inc holds picture coordinates
+   only (tools/title_wide.py made them: mirrored and shifted pieces of the landscape joined along graph-cut seams),
+   and every margin pixel is one landscape pixel in the palette of the moment.  A landscape that is not the known one
+   (TW_HASH: another disc's picture, --early-title) gets no margins.  `--title-bg off` turns it off.
+
+   --title-bg FILE: a user-supplied wide version of the picture (PNG / JPG) instead.  The image is not shipped
+   (it is game art).
 
    Gating: titleLogoDraw (O0PTSUB0, called only while loopTitleScreen shows the title: its state 3) marks the
    ordering-table node it links the background / logo sprites into (port/fixes.txt); DrawOTag (shims/gpu.c) fills the
@@ -153,9 +161,10 @@ static void port_early_title_frame(void) {
     if (port_frame - et_frame > 2) et_apply();       /* first title frame (again after the game reloaded A00200) */
     et_frame = port_frame;
 }
+int port_title_bg_auto = 1;          /* --title-bg off: 0 */
 void port_title_bg_mark(void *node) {
     port_early_title_frame();
-    if (port_title_bg_path) {
+    if (port_title_bg_path || port_title_bg_auto) {
         mark = node;
         mark_frame = port_frame;
     }
@@ -179,9 +188,62 @@ static int load(void) {
     }
     return img != 0;
 }
+/* The generated margins (title_wide.inc).  vr = VRAM (1024 words a row): the landscape's palette indices at (0,0),
+   its 256 colours at (128,511).  The indices are checked once per visit of the title (the hash), the picture is
+   built again when the palette changes. */
+#include "title_wide.inc"
+static unsigned short *gen_cache, gen_clut[256];
+static int gen_w, gen_h, gen_pad, gen_ok, gen_frame = -100;
+static const unsigned short *gen_pixels(const unsigned short *vr, int w, int h, int pad) {
+    const unsigned short *clut = vr + 511 * 1024 + 128;
+    const unsigned *run = TW_RUNS;
+    int fresh = port_frame - gen_frame > 2;
+    gen_frame = port_frame;
+    if (fresh) {
+        unsigned hash = 2166136261u;
+        for (int y = 0; y < 240; y++) {
+            const unsigned char *row = (const unsigned char *)(vr + y * 1024);
+            for (int x = 0; x < 320; x++) hash = (hash ^ row[x]) * 16777619u;
+        }
+        gen_ok = hash == TW_HASH;
+        if (!gen_ok) port_printf("[port2] title background: not the known landscape (%08x), no wide margins\n", hash);
+    }
+    if (!gen_ok) return 0;
+    if (!fresh && gen_cache && gen_w == w && gen_h == h && gen_pad == pad && !memcmp(gen_clut, clut, sizeof gen_clut))
+        return gen_cache;
+    free(gen_cache);
+    gen_cache = calloc((size_t)w * h, 2);
+    gen_w = w;
+    gen_h = h;
+    gen_pad = pad;
+    if (!gen_cache) return 0;
+    memcpy(gen_clut, clut, sizeof gen_clut);
+    for (int y = 0; y < 240; y++) {
+        unsigned short *out = TB_Y0 + y < h ? gen_cache + (size_t)(TB_Y0 + y) * w : 0;
+        /* column of the row in margin units: 0..TW_M-1 the left margin, TW_M..2*TW_M-1 the right one */
+        for (int col = 0; col < 2 * TW_M;) {
+            unsigned word = *run++;
+            int len = (int)(word >> 18),
+                step = word >> 17 & 1 ? -1 : 1,
+                sx = (int)(word >> 8 & 511),
+                sy = (int)(word & 255);
+            const unsigned char *row = (const unsigned char *)(vr + sy * 1024);
+            for (; len--; col++, sx += step) {
+                /* buffer column: the left margin ends at pad, the right one starts at pad + 320 */
+                int x = col < TW_M ? pad - TW_M + col : pad + 320 + col - TW_M;
+                if (out && x >= 0 && x < w) out[x] = clut[row[sx]] & 0x7FFF;
+            }
+        }
+        if (out)
+            for (int x = 0; x < 320 && pad + x < w; x++)
+                out[pad + x] = clut[((const unsigned char *)(vr + y * 1024))[x]] & 0x7FFF;
+    }
+    return gen_cache;
+}
 /* the wide buffer's picture (w = 320 + 2 pad columns, h rows, 15-bit PS1 colour), built once per size */
-const unsigned short *port_title_bg_pixels(int w, int h, int pad) {
-    if (!port_title_bg_path || !load()) return 0;
+const unsigned short *port_title_bg_pixels(const unsigned short *vr, int w, int h, int pad) {
+    if (!port_title_bg_path) return port_title_bg_auto ? gen_pixels(vr, w, h, pad) : 0;
+    if (!load()) return 0;
     if (cache && cache_w == w && cache_h == h && cache_pad == pad) return cache;
     free(cache);
     cache = calloc((size_t)w * h, 2);

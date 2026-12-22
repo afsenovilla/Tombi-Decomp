@@ -464,7 +464,7 @@ static int usage(const char *argv0) {
                 "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--movie-audio NAME=FILE.wav]... [--music-pak ost.pak] [--subtitles] [--lrg-videos DIR] [--lrg-fixed DIR] [--lrg-no-fix] [--fix-lrg-video IN.ogv OUT.ogv] [--subscreen-labels "
                 "item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..] "
                 "[--text-patch FILE.tpatch|.tombipatch.json]... [--no-translation-file] [--patch-dir DIR] "
-                "[--title-bg FILE] [--early-title PREPRE8_DIR] [--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR]\n"
+                "[--title-bg FILE|off] [--early-title PREPRE8_DIR] [--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR]\n"
                 "       [--dump-frames DIR [--dump-every N] [--dump-from N] [--dump-vram]] [--dump-draws FILE] "
                 "[--dump-textures DIR] [--texture-pack DIR] [--pad-script FRAME:BUTTONS[:LEN[xCOUNT/PERIOD]],...]\n"
                 "       [--poke FRAME:ADDR:VALUE[:SIZE[xCOUNT]]] [--poke-every INTERVAL:ADDR:VALUE[:SIZE]] "
@@ -2010,7 +2010,9 @@ int main(int argc, char **argv) {
         /* widescreen: wide title background (runtime/titlebg.c) */
         else if (!strcmp(a, "--title-bg") && v) {
             extern const char *port_title_bg_path;
-            port_title_bg_path = argv[++i];
+            extern int port_title_bg_auto;
+            if (!strcmp(v, "off")) port_title_bg_auto = 0, i++;      /* no generated margins either */
+            else port_title_bg_path = argv[++i];
         } else if (!strcmp(a, "--test-null"))
             test_null = 1;
         else if (!strcmp(a, "--hz") && v) {
