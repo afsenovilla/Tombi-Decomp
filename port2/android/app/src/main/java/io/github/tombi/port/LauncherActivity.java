@@ -2824,7 +2824,7 @@ public class LauncherActivity extends Activity {
         /** a flat page: its title and rows (switches, segments, values, actions), one column */
         void drawPage() {
             // the Filters page with the shader pack: the rows on the left, the preview of the focused / chosen preset on the right
-            boolean prev = page == PG_FX && shPrevOn();
+            boolean prev = page == PG_FX && shPrevOn() && shaderOn() && !prefs.getString("shader", "").isEmpty();   // (switch off: no panel)
             float left = RAIL_W + 40, right = prev ? 790 : 1240;
             text(lilita, 44, ACCENT_SH); p.setTextAlign(Paint.Align.LEFT);
             String t = page == PG_FX && fxSub == 2 ? shFolder : page == PG_FX && fxSub == 3 ? shaderName(shaderSel())
