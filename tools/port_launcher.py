@@ -2851,11 +2851,18 @@ class App(QMainWindow):
         bl = QLabel(VERSION_TAG)
         bl.setObjectName("build")
         sl.addWidget(bl)
-        uc = QCheckBox(tr("l.checkupdates"))
+        uc = QCheckBox()      # (its text in a label beside it that wraps: the sidebar is narrow, never cut a text)
         uc.setChecked(bool(self.s.get("check_updates", True)))
         uc.setFocusPolicy(Qt.NoFocus)
         uc.toggled.connect(lambda on: self.s.__setitem__("check_updates", on))
-        sl.addWidget(uc)
+        ul = wrap_label(tr("l.checkupdates"))
+        ul.setCursor(Qt.PointingHandCursor)
+        ul.mousePressEvent = lambda e: uc.toggle()
+        row, lay = hbox(uc, ul, spacing=0)
+        lay.setStretch(1, 1)
+        lay.setAlignment(uc, Qt.AlignTop)
+        self.upd_box = uc
+        sl.addWidget(row)
         cn = QPushButton(tr("b.checknow"))
         cn.setFocusPolicy(Qt.NoFocus)
         cn.clicked.connect(lambda: self._check_updates(True))
@@ -3918,7 +3925,14 @@ class App(QMainWindow):
     def _build_shaders(self, f):
         c = self.card(f, tr("c.shaders"))
         self.sh_frame = c.frame
-        c.addWidget(wrap_label(tr("l.shhint"), "muted"))
+        # the switch first, on its own (the user, 2026-12-22): off hides everything else of the shaders and keeps
+        # the chosen preset
+        self.sh_on = QCheckBox(tr("l.shon"))
+        self.sh_on.setFocusPolicy(Qt.NoFocus)
+        self.sh_on.toggled.connect(self._sh_switch)
+        c.addWidget(self.sh_on)
+        self.sh_hint = wrap_label(tr("l.shhint"), "muted")
+        c.addWidget(self.sh_hint)
         self.sh_dl_btn = QPushButton()
         self.sh_dl_btn.clicked.connect(self._sh_download)
         self.sh_dl_bar = QProgressBar()
@@ -3926,17 +3940,13 @@ class App(QMainWindow):
         self.sh_dl_lbl = QLabel("")
         self.sh_dl_lbl.setObjectName("muted")
         row, _ = hbox(self.sh_dl_btn, self.sh_dl_lbl, None)
+        self.sh_dl_row = row
         c.addWidget(row)
         c.addWidget(self.sh_dl_bar)
         self.sh_body = QWidget()
         b = QVBoxLayout(self.sh_body)
         b.setContentsMargins(0, 6, 0, 0)
         b.setSpacing(10)
-        # the switch on its own, apart from the picker (the user, 2026-12-22): off keeps the chosen preset
-        self.sh_on = QCheckBox(tr("l.shon"))
-        self.sh_on.setFocusPolicy(Qt.NoFocus)
-        self.sh_on.toggled.connect(self._sh_switch)
-        b.addWidget(self.sh_on)
         t = QLabel(tr("l.shcur")); t.setObjectName("cellTitle"); b.addWidget(t)
         g = QGridLayout()
         g.setHorizontalSpacing(10)
@@ -4006,9 +4016,15 @@ class App(QMainWindow):
     def _sh_sync(self):
         """The card after a download or a pick: the download button, the tiles, the list, the parameters, previews."""
         ready = SHP.pack_ready(app_dir())
+        on = shader_on(self.s) and self.v("shader", str, "off") != "off"
+        self.sh_on.blockSignals(True)
+        self.sh_on.setChecked(on)
+        self.sh_on.blockSignals(False)
         self.sh_dl_btn.setText(tr("b.shredl" if ready else "b.shdl"))
-        self.sh_body.setVisible(ready)
-        if not ready:
+        self.sh_dl_row.setVisible(on)   # (the hint stays: it says what the switch is for)
+        self.sh_dl_bar.setVisible(on and not self.sh_dl_btn.isEnabled())
+        self.sh_body.setVisible(ready and on)
+        if not (ready and on):
             return
         presets = SHP.list_presets(app_dir())
         cur = self.v("shader", str, "off")
@@ -4022,9 +4038,6 @@ class App(QMainWindow):
         i = self.sh_all.findData(cur)
         self.sh_all.setCurrentIndex(max(i, 0))
         self.sh_all.blockSignals(False)
-        self.sh_on.blockSignals(True)
-        self.sh_on.setChecked(cur != "off" and shader_on(self.s))
-        self.sh_on.blockSignals(False)
         for ch, tb in self.sh_tiles.items():
             tb.setChecked(ch == cur)
         self._sh_fav_build(cur)

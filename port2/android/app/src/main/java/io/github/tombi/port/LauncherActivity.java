@@ -1973,24 +1973,30 @@ public class LauncherActivity extends Activity {
         /** the Filters page's RetroArch rows: the download, or the preset (none + the curated picks; left / right),
          *  "All shaders" and the chosen preset's settings */
         void fxShaderRows() {
+            // the switch first, a row of its own (the user, 2026-12-22): off hides every other shader row and keeps
+            // the chosen preset
+            final String sel = shaderSel();
+            final String kept = prefs.getString("shader", "");
+            final boolean on = shaderOn() && !(shaders().ready() ? sel : kept).isEmpty();
+            final String cur = sel.isEmpty() ? "cur:" + Shaders.CURATED.get(0).id : sel;
+            Item sw = new Item(getString(R.string.sh_on), null);
+            sw.check = on ? 1 : 0;
+            sw.adj = new Adjust() { public void by(int d) {
+                if (on) prefs.edit().putBoolean("shader_on", false).apply();
+                else if (!shaders().ready() && !kept.isEmpty()) prefs.edit().putBoolean("shader_on", true).apply();
+                else shaderSet(cur); } };
+            sw.gap = 22; sw.shader = on ? cur : "";
+            items.add(sw);
+            if (!on) return;
             if (!shaders().ready()) {
                 Item d = new Item(getString(R.string.sh_dl), new Runnable() { public void run() { downloadShaders(); } });
                 d.sub = shBusy != null ? shBusy : shErr != null ? shErr : getString(R.string.sh_dl_size);
-                d.gap = 22; d.shader = "";
+                d.shader = "";
                 items.add(d);
                 return;
             }
-            final String sel = shaderSel();
-            final boolean on = shaderOn() && !sel.isEmpty();
-            final String cur = sel.isEmpty() ? "cur:" + Shaders.CURATED.get(0).id : sel;
             final List<String> cyc = new ArrayList<>();
             final List<String> favs = shaderFavs();
-            Item sw = new Item(getString(R.string.sh_on), null);   // the switch, a row of its own (2026-12-22)
-            sw.check = on ? 1 : 0;
-            sw.adj = new Adjust() { public void by(int d) {
-                if (on) prefs.edit().putBoolean("shader_on", false).apply(); else shaderSet(cur); } };
-            sw.gap = 22; sw.shader = on ? cur : "";
-            items.add(sw);
             cyc.addAll(favs);
             for (Shaders.Pick c : Shaders.CURATED) if (!cyc.contains("cur:" + c.id)) cyc.add("cur:" + c.id);
             if (!cyc.contains(cur)) cyc.add(cur);   // (a preset from "All shaders": in the cycle until another is chosen)

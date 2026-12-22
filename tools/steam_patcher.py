@@ -837,10 +837,19 @@ class ShadersTab:
         v = QVBoxLayout(inner)
         v.setContentsMargins(14, 12, 14, 12)
         v.setSpacing(8)
+        # the switch first, on its own (the user, 2026-12-22): off hides everything else of the shaders and keeps
+        # the chosen preset
+        from PySide6.QtWidgets import QCheckBox
+        self.on_box = QCheckBox(tr("sh.on"))
+        self.on_box.setEnabled(False)
+        self.on_box.toggled.connect(self.switch)
+        v.addWidget(self.on_box)
         self.hint = QLabel(tr("sh.hint", tr("patch")))
         self.hint.setWordWrap(True)
         v.addWidget(self.hint)
-        row = QHBoxLayout()
+        self.dl_row = QWidget()
+        row = QHBoxLayout(self.dl_row)
+        row.setContentsMargins(0, 0, 0, 0)
         self.dl = QPushButton()
         self.dl.clicked.connect(self.download)
         self.dl_lbl = QLabel("")
@@ -848,7 +857,7 @@ class ShadersTab:
         self.dl_lbl.setWordWrap(True)
         row.addWidget(self.dl)
         row.addWidget(self.dl_lbl, 1)
-        v.addLayout(row)
+        v.addWidget(self.dl_row)
         self.bar = QProgressBar()
         self.bar.setVisible(False)
         v.addWidget(self.bar)
@@ -894,11 +903,6 @@ class ShadersTab:
         from PySide6.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QLabel, QPushButton
         b.setContentsMargins(0, 0, 0, 0)
         b.setSpacing(8)
-        # the switch on its own, apart from the picker (the user, 2026-12-22): off keeps the chosen preset
-        from PySide6.QtWidgets import QCheckBox
-        self.on_box = QCheckBox(tr("sh.on"))
-        self.on_box.toggled.connect(self.switch)
-        b.addWidget(self.on_box)
         b.addWidget(self._title(tr("sh.cur")))
         g = QGridLayout()
         g.setHorizontalSpacing(8)
@@ -977,6 +981,7 @@ class ShadersTab:
     def enable(self, ok):
         self.enabled = ok
         self.body.setEnabled(ok)
+        self.on_box.setEnabled(ok)
         self.sync()
 
     def shown(self, on=True):
@@ -1006,6 +1011,11 @@ class ShadersTab:
 
     def sync(self):
         ready = self.ready()
+        on = self.on and self.cur != "off"
+        self.on_box.blockSignals(True)
+        self.on_box.setChecked(on)
+        self.on_box.blockSignals(False)
+        self.dl_row.setVisible(on)
         self.dl.setText(tr("sh.redl" if ready else "sh.dl"))
         patched = bool(self.d()) and shader_preview_game(self.d()) is not None
         self.hint.setText(tr("sh.hint", tr("repatch" if patched else "patch")))
@@ -1014,9 +1024,9 @@ class ShadersTab:
             self.dl_lbl.setText(tr("sh.needpatch") if self.d() else "")
         elif self.dl_lbl.text() == tr("sh.needpatch"):
             self.dl_lbl.setText("")
-        self.body.setVisible(ready and patched)
+        self.body.setVisible(ready and patched and on)
         self._fit()
-        if not (ready and patched):
+        if not (ready and patched and on):
             return
         port = self.port()
         if self.cur != "off" and not all(os.path.isfile(p) for p in SHP.resolve(port, self.cur)[0] or [""]):
@@ -1029,9 +1039,6 @@ class ShadersTab:
             self.all.addItem(p[:-6], p)
         self.all.setCurrentIndex(max(self.all.findData(self.cur), 0))
         self.all.blockSignals(False)
-        self.on_box.blockSignals(True)
-        self.on_box.setChecked(self.on and self.cur != "off")
-        self.on_box.blockSignals(False)
         for ch, tb in self.tiles.items():
             tb.setChecked(ch == self.cur)
         self._favs_build()
