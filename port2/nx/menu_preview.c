@@ -2,6 +2,11 @@
 #include <stdio.h>
 #include <string.h>
 #include "menu.h"
+/* (the preview's images are empty files: the release by the name) */
+int nx_disc_version(const char *p, char *why, size_t cap) {
+    snprintf(why, cap, "-");
+    return strstr(p, "USA") ? NX_USA : strstr(p, "Japan") ? NX_JP : strstr(p, "Rev 0") ? NX_REV0 : NX_PAL;
+}
 int main(int argc, char **argv) {     /* SD_FOLDER FONT_DIR LANG HEIGHT OUT.bmp KEYS (u d l r a b L R +) */
     if (argc < 7) return 2;
     int h = 0;

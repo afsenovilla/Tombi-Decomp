@@ -1,7 +1,7 @@
 /* libtombidisc.so: the Android launcher's disc check (LauncherActivity.main0Sha1), in C so that every image format the
    game reads (.bin raw 2352, .iso cooked 2048, .chd through shims/cd_chd.c + libchdr) is verified by the same code
    path: sector 16 (PVD) -> root directory -> EXE -> MAIN0.EXE -> SHA-1.  Small on purpose: no game code, no SDL. */
-#ifndef PORT_DISCCHECK_ONLY   /* (port2/nx: only check(), for the Switch menu; no Java) */
+#ifndef PORT_DISCCHECK_ONLY   /* (port2/nx: only identify_image(), for the Switch menu; no Java) */
 #include <jni.h>
 #endif
 #include <errno.h>
@@ -150,9 +150,7 @@ static const char *check(const char *path, char *res, int rlen) {
     return res;
 }
 
-#ifdef PORT_DISCCHECK_ONLY
-const char *port_disc_main0_sha1(const char *path, char *res, int rlen) { return check(path, res, rlen); }
-#else
+#ifndef PORT_DISCCHECK_ONLY
 /* ---- the whole image: the volume size against the file size (a truncated copy), then every sector of every file
    of the ISO9660 tree read (a .chd decompressed), hashed in tree order.  "ok:<files> files, <sectors> sectors read,
    volume <n> sectors, image <bytes> bytes, content sha1 <hex>" or "err:<reason>" */
@@ -213,6 +211,8 @@ JNIEXPORT jstring JNICALL Java_io_github_tombi_port_LauncherActivity_nativeVerif
     (*env)->ReleaseStringUTFChars(env, jpath, path);
     return (*env)->NewStringUTF(env, res);
 }
+
+#endif
 
 /* ---- which game the image is (the game library, LauncherActivity GameVersion): the boot executable SYSTEM.CNF names
    (`BOOT = cdrom:\SCUS_942.36;1`) and its SHA-1, as tools/extract_data.py boot_exe.  On the PAL discs the boot exe
@@ -299,6 +299,9 @@ static const char *identify_image(const char *path, char *res, int rlen) {
     progress = 1000;
     return res;
 }
+#ifdef PORT_DISCCHECK_ONLY
+const char *port_disc_identify(const char *path, char *res, int rlen) { return identify_image(path, res, rlen); }
+#else
 JNIEXPORT jstring JNICALL Java_io_github_tombi_port_LauncherActivity_nativeIdentify(JNIEnv *env, jclass cls, jstring jpath) {
     (void)cls;
     const char *path = (*env)->GetStringUTFChars(env, jpath, NULL);

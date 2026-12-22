@@ -7521,12 +7521,20 @@ libnx, with the same native host (`port2/wasm/host*.c`, `port2/runtime/sdl.c`) o
 
     python3 port2/wasm/build.py --until w2c        # build/wasm/w2c
     python3 port2/nx/build.py -j 4                 # build/nx/tombi.nro (+ tombi.elf, for the addresses of a crash log)
+    python3 port2/wasm/build.py --version usa --out build/wasm-usa --until w2c && python3 port2/nx/build.py --version usa
+                                                   # build/nx/games/tombi_usa.nro (also jp, rev0)
     python3 port2/nx/build.py --menu-preview DIR   # the menu's pages as PNG files, on the PC (SDL2_ttf, Pillow)
 
 It needs devkitPro at `/opt/devkitpro` (`DEVKITPRO`); the docker image `devkitpro/devkita64` has every package it uses.
 `.github/workflows/switch.yml` builds it in that image (artifact `tombi-switch`: the SD card's `switch/tombi/` folder
 and `port2/nx/README.txt`). The `.nro` holds the text patches and the menu's fonts in its romfs, no game data.
 
+- **Discs.** The four games of the Android app: PAL Rev 1 (`tombi.nro`, with the menu), USA, Japanese and PAL Rev 0
+  (`games/tombi_usa.nro`, `tombi_jp.nro`, `tombi_rev0.nro`: the same program around that release's module). The menu knows the disc by
+  its game executable's SHA-1 (`android/disccheck.c` `identify_image`, the table of `Library.java`), shows the options that release has
+  and has the homebrew loader start its `.nro` next (`envSetNextLoad`, `--nx-home MENU.nro --nx-play`); "back to the launcher" returns the same way. One
+  program each, not one with four modules, because over the album there is no memory for them. Saves: `saves`, `saves_usa`,
+  `saves_jp`, `saves_rev0`. The emulator has no next program: there each `.nro` is started by itself, with its disc in `settings.txt`.
 - **Files.** `main_nx.c` (entry point: folder, log, menu loop, disc check, command line, crash log), `menu.c` (the menu
   with the Android launcher's look and texts, `gen_strings.py` takes them from its `strings.xml`), `nx_mem.c` (memory),
   `nx_audio.c` (sound), `nx_posix.h` (the POSIX calls newlib lacks; "/" is the SD card, "/romfs" the files in the .nro).

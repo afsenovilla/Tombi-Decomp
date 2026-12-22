@@ -7,7 +7,7 @@ KEYS = """play on off opt_lang lang_testing opt_textpatch opt_aspect aspect_auto
 cat_image opt_ires ires_orig opt_crt fx_off crt_scanlines crt_aperture crt_tv opt_aa opt_tf tf_bilinear tf_3d opt_hz60
 opt_zoom opt_showfps cat_pad opt_dualshock opt_rumble rumble_off opt_prompts page_extras opt_cut opt_fastload opt_debug
 opt_showcoll opt_inflives opt_infhealth opt_nosaveheal opt_uilang uilang_auto rail_play rail_image rail_pad rail_extras
-rail_disc disc_missing disc_badsha disc_pick quit ach_scenes_make""".split()
+rail_disc disc_missing disc_pick quit ach_scenes_make""".split()
 OWN = {
     "hint": dict(en="D-pad: move · A: choose · Left / Right: change · B: back · L / R: page · +: play",
                  es="Cruceta: mover · A: elegir · Izq. / Der.: cambiar · B: volver · L / R: página · +: jugar",
@@ -39,6 +39,26 @@ OWN = {
                       sv="Kopiera avbilden av din egen skiva (.bin, .iso eller .chd) till /switch/tombi/ på SD-kortet, eller välj den här:",
                       da="Kopiér billedet af din egen disk (.bin, .iso eller .chd) til /switch/tombi/ på SD-kortet, eller vælg det her:",
                       pl="Skopiuj obraz własnej płyty (.bin, .iso lub .chd) do /switch/tombi/ na karcie SD albo wybierz go tutaj:"),
+    "not_game": dict(en="Not a disc the port can play (%s)", es="No es un disco que el port pueda ejecutar (%s)",
+                     fr="Ce n'est pas un disque que le port peut lancer (%s)", de="Keine Disc, die der Port starten kann (%s)",
+                     it="Non è un disco che il port può avviare (%s)", nl="Geen schijf die de port kan starten (%s)",
+                     pt="Não é um disco que o port possa executar (%s)", sv="Inte en skiva som porten kan köra (%s)",
+                     da="Ikke en disk, som porten kan køre (%s)", pl="To nie jest płyta, którą port może uruchomić (%s)"),
+    "open_nro": dict(en="To play this disc, open %s (an emulator does not start it from here)",
+                     es="Para jugar con este disco, abre %s (un emulador no lo inicia desde aquí)",
+                     fr="Pour jouer avec ce disque, ouvrez %s (un émulateur ne le lance pas d'ici)",
+                     de="Öffne %s, um diese Disc zu spielen (ein Emulator startet es nicht von hier)",
+                     it="Per giocare con questo disco, apri %s (un emulatore non lo avvia da qui)",
+                     nl="Open %s om deze schijf te spelen (een emulator start het niet vanaf hier)",
+                     pt="Para jogar com este disco, abra %s (um emulador não o inicia daqui)",
+                     sv="Öppna %s för att spela skivan (en emulator startar den inte härifrån)",
+                     da="Åbn %s for at spille disken (en emulator starter den ikke herfra)",
+                     pl="Aby zagrać z tej płyty, otwórz %s (emulator nie uruchomi go stąd)"),
+    "missing_nro": dict(en="This disc needs %s from the zip, next to tombi.nro", es="Este disco necesita %s del zip, junto a tombi.nro",
+                        fr="Ce disque a besoin de %s (dans le zip), à côté de tombi.nro", de="Diese Disc braucht %s aus dem Zip neben tombi.nro",
+                        it="Questo disco richiede %s dallo zip, accanto a tombi.nro", nl="Deze schijf heeft %s uit de zip nodig, naast tombi.nro",
+                        pt="Este disco precisa de %s do zip, ao lado de tombi.nro", sv="Skivan behöver %s från zip-filen, bredvid tombi.nro",
+                        da="Disken kræver %s fra zip-filen ved siden af tombi.nro", pl="Ta płyta wymaga %s z pliku zip, obok tombi.nro"),
     "empty": dict(en="No folders or disc images here", es="Aquí no hay carpetas ni imágenes de disco",
                   fr="Aucun dossier ni image de disque ici", de="Hier sind keine Ordner oder Disc-Images",
                   it="Qui non ci sono cartelle né immagini disco", nl="Hier zijn geen mappen of schijf-images",

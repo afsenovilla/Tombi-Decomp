@@ -21,6 +21,9 @@ static const char *const opt_name[O_COUNT] = {
     NX_OPTS(NX_OPT_NAME)
 };
 char nx_disc[1024];
+const char *const nx_ver_key[NX_VERS] = {"pal", "usa", "jp", "rev0"};
+int nx_ver = NX_NONE;
+static const char *const ver_title[NX_VERS] = {"Tombi!", "Tomba! (USA)", "Tomba! (Japan)", "Tombi! (Rev 0)"};
 const int nx_lang_n[NX_LANGS] = {0, 5, 6, 7, 8, 1, 2, 3, 4, -1, -2};
 static const char *const lang_name[NX_LANGS] = {"English", "Español", "Português", "Svenska", "Dansk", "Français",
                                                 "Deutsch", "Italiano", "Nederlands", "Polski", "Armenian"};
@@ -39,6 +42,7 @@ typedef struct {
 static const Row play_rows[] = {{K_PLAY, S_play, 0, 0},
                                 {K_DISC, S_rail_disc, 0, 0},
                                 {O_lang, S_opt_lang, NX_LANGS, 0},
+                                {O_lang_usa, S_opt_lang, 3, 0},
                                 {O_textpatch, S_opt_textpatch, 2, 2},
                                 {O_aspect, S_opt_aspect, 2, 1},
                                 {O_skipintro, S_opt_skipintro, 2, 2},
@@ -74,8 +78,19 @@ static int ui(void) { return nx_opt[O_uilang] > 0 ? nx_opt[O_uilang] - 1 : sys_l
 const char *nx_menu_str(int s) { return nx_str[ui()][s]; }
 #define T nx_menu_str
 
-/* the improved translation is a row only when the game is in Spanish */
-static int row_shown(const Row *r) { return r->opt != O_textpatch || nx_lang_n[nx_opt[O_lang]] == 5; }
+/* the rows of the disc's release only, as in the Android launcher: PAL has everything, the USA game its own language list
+   and always 60 Hz, the Japanese one no achievements, button pictures, cut content or cheats either */
+static int row_shown(const Row *r) {
+    const int pal = nx_pal_family(nx_ver);
+    switch (r->opt) {
+    case O_lang: case O_hz60: return pal;
+    case O_lang_usa: return nx_ver == NX_USA;
+    case O_textpatch: return pal && nx_lang_n[nx_opt[O_lang]] == 5;     /* (the improved translation is Spanish) */
+    case O_achievements: case O_prompts: case O_cut: case O_inflives: case O_infhealth: case O_nosaveheal:
+        return nx_ver != NX_JP;
+    }
+    return 1;
+}
 static int rows_of(int p, const Row **out) {
     int n = 0;
     for (int i = 0; i < pages[p].n; i++) if (row_shown(&pages[p].rows[i])) out[n++] = &pages[p].rows[i];
@@ -87,7 +102,8 @@ void nx_opts_load(const char *path) {
     FILE *f = fopen(path, "r");
     char line[1200];
     static const int max[O_COUNT] = {[O_lang] = NX_LANGS, [O_ires] = 4, [O_crt] = 4, [O_aa] = 3, [O_tf] = 3,
-                                     [O_zoom] = 5, [O_rumble] = 8, [O_prompts] = 3, [O_uilang] = NX_UILANGS + 1};
+                                     [O_zoom] = 5, [O_rumble] = 8, [O_prompts] = 3, [O_uilang] = NX_UILANGS + 1,
+                                     [O_lang_usa] = 3};
     if (!f) return;
     while (fgets(line, sizeof line, f)) {
         line[strcspn(line, "\r\n")] = 0;
@@ -139,7 +155,7 @@ static void list_dir(void) {
     for (struct dirent *e; (e = readdir(d));) {
         if (e->d_name[0] == '.' || strlen(e->d_name) >= sizeof ent[0].name) continue;
         int dir = e->d_type == DT_DIR;
-        if (dir ? !strcmp(cur, NX_FOLDER) && !strcmp(e->d_name, "saves") : !is_image(e->d_name)) continue;
+        if (dir ? !strcmp(cur, NX_FOLDER) && (!strncmp(e->d_name, "saves", 5) || !strcmp(e->d_name, "games")) : !is_image(e->d_name)) continue;
         if (nent % 64 == 0) {
             Ent *n = realloc(ent, (size_t)(nent + 64) * sizeof *ent);
             if (!n) break;
@@ -150,6 +166,11 @@ static void list_dir(void) {
     }
     closedir(d);
     if (nent) qsort(ent, (size_t)nent, sizeof *ent, ent_cmp);
+}
+/* which release the chosen image is, for the rows; an image it is not is said when it is played */
+static void disc_changed(void) {
+    char why[200];
+    nx_ver = nx_disc[0] ? nx_disc_version(nx_disc, why, sizeof why) : NX_NONE;
 }
 /* the image chosen before if it is still there, else the first one in the port's folder */
 static void find_disc(void) {
@@ -340,6 +361,10 @@ static const char *value(const Row *r, int v, char *b, size_t cap) {
         if (nx_lang_n[v] >= 0) return lang_name[v];
         snprintf(b, cap, T(S_lang_testing), lang_name[v]);
         return b;
+    case O_lang_usa:
+        if (!v) return lang_name[0];
+        snprintf(b, cap, T(S_lang_testing), lang_name[NX_LANGS - 3 + v]);
+        return b;
     case O_aspect: return v ? "4:3" : "16:9";
     case O_ires:
         if (!v) return T(S_ires_orig);
@@ -462,7 +487,7 @@ void nx_menu_draw(SDL_Surface *s) {
         text(2, T(pages[p].rail), cx, y + 48, 1, C_CREAM, RAIL_W - 8);
     }
     text(2, "L / R", RAIL_W / 2, 690, 1, C_HINT, 0);
-    const char *title = picking ? T(S_rail_disc) : pages[page].title ? T(pages[page].title) : "Tombi!";
+    const char *title = picking ? T(S_rail_disc) : pages[page].title ? T(pages[page].title) : ver_title[nx_ver < 0 ? 0 : nx_ver];
     text(0, title, X0 + 6, 52, 0, C_PINK_SH, X1 - X0);
     text(0, title, X0 + 6, 48, 0, C_PINK, X1 - X0);
     if (picking) text_wrap(2, T(S_copy_here), X0 + 8, 86, X1 - X0 - 16, 24, C_CREAM, 1);
@@ -539,6 +564,7 @@ static int activate(int dir) {   /* dir 0: A */
             }
         } else {
             snprintf(nx_disc, sizeof nx_disc, "%.700s%.300s", cur, ent[sel].name);
+            disc_changed();
             close_picker();
         }
         return NM_REDRAW;
@@ -647,6 +673,7 @@ int nx_menu_open(const char *sd, const char *fdir, const char *lang, int low_mem
     for (int i = 0; i < NX_UILANGS; i++) if (!strncmp(lang, nx_uilang[i], 2)) sys_lang = i;
     if (TTF_Init() < 0) return -1;
     find_disc();
+    disc_changed();
     close_picker();
     return 0;
 }
