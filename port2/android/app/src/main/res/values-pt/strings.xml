@@ -233,6 +233,7 @@
     <string name="sh_prev_pal">As pré-visualizações precisam da versão PAL do jogo (Tombi!).</string>
     <string name="sh_prev">Pré-visualização</string>
     <string name="sh_row">Shader do RetroArch</string>
+    <string name="sh_on">Usar um shader</string>
     <string name="sh_none">Nenhum</string>
     <string name="sh_dl">Transferir shaders do RetroArch</string>
     <string name="sh_dl_size">cerca de 27 MB</string>

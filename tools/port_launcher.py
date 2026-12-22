@@ -1170,6 +1170,26 @@ i18n.add({   # the update check: automatic (at start and every hour) or on reque
     'pl': {"l.checkupdates": 'Sprawdzaj aktualizacje automatycznie', "b.checknow": 'Sprawdź aktualizacje teraz', "l.updchecking": 'Sprawdzanie…', "l.updlatest": 'Masz najnowszą wersję ({0})', "l.updfail": 'Nie udało się sprawdzić (brak połączenia?)'},
     'hy': {"l.checkupdates": 'Ավտոմատ ստուգել թարմացումները', "b.checknow": 'Ստուգել թարմացումները հիմա', "l.updchecking": 'Ստուգվում է…', "l.updlatest": 'Դուք ունեք վերջին տարբերակը ({0})', "l.updfail": 'Չհաջողվեց ստուգել (կապ չկա՞)'},
 })
+i18n.add({   # the shader on / off switch, apart from the shader picker (the user, 2026-12-22)
+    'en': {"l.shon": 'Use a shader'},
+    'es': {"l.shon": 'Usar un shader'},
+    'fr': {"l.shon": 'Utiliser un shader'},
+    'de': {"l.shon": 'Shader verwenden'},
+    'it': {"l.shon": 'Usa uno shader'},
+    'nl': {"l.shon": 'Shader gebruiken'},
+    'pt': {"l.shon": 'Usar um shader'},
+    'sv': {"l.shon": 'Använd en shader'},
+    'da': {"l.shon": 'Brug en shader'},
+    'pl': {"l.shon": 'Użyj shadera'},
+    'hy': {"l.shon": 'Օգտագործել շեյդեր'},
+})
+
+
+def shader_on(s):
+    """the RetroArch shader switch (setting shader_on; before 2026-12-22 a shader other than "off" meant on)"""
+    return bool(s.get("shader_on", s.get("shader") not in (None, "", "off")))
+
+
 PAD_SHORT = {"dpup": "D-pad \u2191", "dpdown": "D-pad \u2193", "dpleft": "D-pad \u2190", "dpright": "D-pad \u2192", "a": "A", "b": "B",
              "x": "X", "y": "Y", "leftshoulder": "LB", "rightshoulder": "RB", "lefttrigger": "LT", "righttrigger": "RT",
              "start": "Start", "back": "Back", "guide": "Guide", "leftstick": "L3", "rightstick": "R3", "misc1": "Share",
@@ -1638,7 +1658,7 @@ def build_command(s, civ_play=None):
             cmd += ["--aa", s["aa"]]
         if s.get("texture_filter") in ("bilinear", "3d"):
             cmd += ["--texture-filter", s["texture_filter"]]
-        if s.get("shader") and s.get("shader") != "off":   # a RetroArch preset (tools/shader_presets.py)
+        if shader_on(s) and s.get("shader") not in (None, "", "off"):   # a RetroArch preset (tools/shader_presets.py)
             preset, pargs = SHP.port_preset(app_dir(), s["shader"], (s.get("shader_params") or {}).get(s["shader"]))
             if preset:
                 cmd += ["--shader", preset] + pargs
@@ -3912,6 +3932,11 @@ class App(QMainWindow):
         b = QVBoxLayout(self.sh_body)
         b.setContentsMargins(0, 6, 0, 0)
         b.setSpacing(10)
+        # the switch on its own, apart from the picker (the user, 2026-12-22): off keeps the chosen preset
+        self.sh_on = QCheckBox(tr("l.shon"))
+        self.sh_on.setFocusPolicy(Qt.NoFocus)
+        self.sh_on.toggled.connect(self._sh_switch)
+        b.addWidget(self.sh_on)
         t = QLabel(tr("l.shcur")); t.setObjectName("cellTitle"); b.addWidget(t)
         g = QGridLayout()
         g.setHorizontalSpacing(10)
@@ -3919,8 +3944,8 @@ class App(QMainWindow):
         self.sh_tiles = {}
         self.sh_tile_grp = QButtonGroup(self.sh_body)
         self.sh_tile_grp.setExclusive(True)
-        for i, cid in enumerate(["off"] + SHP.CURATED_IDS):
-            choice = "off" if cid == "off" else "cur:" + cid
+        for i, cid in enumerate(SHP.CURATED_IDS):
+            choice = "cur:" + cid
             heavy = next((x["heavy"] for x in SHP.CURATED if x["id"] == cid), 0)
             tb = QToolButton()
             tb.setObjectName("shTile")
@@ -3936,7 +3961,7 @@ class App(QMainWindow):
             g.addWidget(tb, i // 3, i % 3)
             self.sh_tiles[choice] = tb
         # the favourites: their title and tiles in the same grid, under the curated ones (rebuilt by _sh_sync)
-        self.sh_grid, self.sh_fav_row0 = g, (len(SHP.CURATED_IDS) + 1 + 2) // 3
+        self.sh_grid, self.sh_fav_row0 = g, (len(SHP.CURATED_IDS) + 2) // 3
         t = QLabel(tr("l.shfav")); t.setObjectName("cellTitle")
         g.addWidget(t, self.sh_fav_row0, 0, 1, 3)
         self.sh_fav_none = wrap_label(tr("l.shfavnone"), "muted")
@@ -3975,7 +4000,7 @@ class App(QMainWindow):
         self.sh_prev_jobs, self.sh_prev_busy, self.sh_src_state = [], False, None
         self.sh_param_timer = QTimer(self)
         self.sh_param_timer.setSingleShot(True)
-        self.sh_param_timer.timeout.connect(lambda: self._sh_preview_want(self.v("shader", str, "off"), big=True))
+        self.sh_param_timer.timeout.connect(lambda: self._sh_preview_want(self._sh_eff(), big=True))
         self._sh_sync()
 
     def _sh_sync(self):
@@ -3997,6 +4022,9 @@ class App(QMainWindow):
         i = self.sh_all.findData(cur)
         self.sh_all.setCurrentIndex(max(i, 0))
         self.sh_all.blockSignals(False)
+        self.sh_on.blockSignals(True)
+        self.sh_on.setChecked(cur != "off" and shader_on(self.s))
+        self.sh_on.blockSignals(False)
         for ch, tb in self.sh_tiles.items():
             tb.setChecked(ch == cur)
         self._sh_fav_build(cur)
@@ -4007,7 +4035,11 @@ class App(QMainWindow):
         self._sh_build_params()
         for ch in list(self.sh_tiles) + list(self.sh_fav_tiles):
             self._sh_preview_want(ch, big=False)
-        self._sh_preview_want(cur, big=True)
+        self._sh_preview_want(self._sh_eff(), big=True)
+
+    def _sh_eff(self):
+        """the preset the game will use: the chosen one with the switch on, else "off" (the big preview shows it)"""
+        return self.v("shader", str, "off") if shader_on(self.s) else "off"
 
     # favourites (the user, 2026-12-16): any preset, curated or from the pack, kept as tiles with previews
     def _sh_favs(self):
@@ -4058,6 +4090,13 @@ class App(QMainWindow):
 
     def _sh_pick(self, choice):
         self.s["shader"] = choice
+        self.s["shader_on"] = True     # (choosing one turns the switch on)
+        self._sh_sync()
+
+    def _sh_switch(self, on):
+        self.s["shader_on"] = bool(on)
+        if on and self.v("shader", str, "off") == "off":   # nothing chosen yet: the first recommended one
+            self.s["shader"] = "cur:" + SHP.CURATED_IDS[0]
         self._sh_sync()
 
     def _sh_all_picked(self, i):
@@ -4120,7 +4159,7 @@ class App(QMainWindow):
         sp = self.s.setdefault("shader_params", {})
         sp.pop(self.v("shader", str, "off"), None)
         self._sh_build_params()
-        self._sh_preview_want(self.v("shader", str, "off"), big=True)
+        self._sh_preview_want(self._sh_eff(), big=True)
 
     def _sh_download(self):
         self.sh_dl_btn.setEnabled(False)
@@ -4218,7 +4257,7 @@ class App(QMainWindow):
                 if tb is not None:
                     tb.setIcon(QIcon(pm.copy(SH_TILE).scaled(SH_TILE.width() // 2, SH_TILE.height() // 2,
                                                              Qt.KeepAspectRatio, Qt.SmoothTransformation)))
-        elif choice == self.v("shader", str, "off"):
+        elif choice == self._sh_eff():
             self.sh_prev.setPixmap(pm.copy(SH_BIG))   # (1:1: the filter as it looks on a screen at 3x)
 
     def _build_controls(self, f):

@@ -233,6 +233,7 @@
     <string name="sh_prev_pal">De voorbeelden hebben de PAL-versie van het spel nodig (Tombi!).</string>
     <string name="sh_prev">Voorbeeld</string>
     <string name="sh_row">RetroArch-shader</string>
+    <string name="sh_on">Shader gebruiken</string>
     <string name="sh_none">Geen</string>
     <string name="sh_dl">RetroArch-shaders downloaden</string>
     <string name="sh_dl_size">ongeveer 27 MB</string>
