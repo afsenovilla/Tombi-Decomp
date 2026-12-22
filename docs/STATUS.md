@@ -4,6 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Go-kart race drew no course in the CI builds (2026-12-22, the user on a Retroid Pocket Nova, 0.9.14a).**  The
+  APK (and the exes, the Switch .nro: every CI build of PAL Rev 1) had a stub for `X006_area6ScriptOp`
+  (src/x006/a06AddModelsBySection.c), the function that adds the course's models: sky and sprites only.  Cause: CI
+  restores build/full from its cache and skips tools/build_full.py, so the git-ignored config/symbol_addrs_*.txt that
+  build_full writes (tools/gen_symbols.py) were missing; the name `area6ScriptOp` is in no csv and the file's
+  `// FUNC` line is past the 300 bytes gen_port's area_syms reads.  Local builds always had the files, so nothing
+  reproduced here.  Fix: port/tools/gen_port.py runs gen_symbols.py when the files are missing (gen sources then
+  identical to a build with them).  Checked headless with the files deleted: i386 and wasm2c 6:0 draw the course, no
+  stub.  Lesson: a device-only bug, look for `stub:` in the device log first and compare with the CI artifact.
+
 - **JP port crashed entering the Lava Caves (2026-12-22, found while answering a Discord question on the Rain
   Essence).**  `port2/tools/gen2.py` took the animation-list pointer of four JP item descriptors (one in the USA game,
   item 5, the 100 Year Old Bell; none in PAL) for a function and wrote a dispatch thunk over it (docs/JP.md, "Native

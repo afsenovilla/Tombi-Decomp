@@ -386,9 +386,31 @@ ASM_ALIASES = {}
 OVL_BASE, OVL_END = PV.OVL_BASE, PV.OVL_END
 
 
+_SYMS_CHECKED = False
+def ensure_symbol_files():
+    """config/symbol_addrs_<prog>.txt (PAL) are generated and git-ignored: tools/build_full.py writes them through
+    tools/gen_symbols.py.  CI restores build/full from its cache and skips build_full, so they were missing there and
+    the names they alone give were lost: src/x006/a06AddModelsBySection.c defines area6ScriptOp, a name no csv has,
+    and its `// FUNC` line sits past the first 300 bytes area_syms reads; the APKs and exes got a stub for it and the
+    go-kart race drew no course.  Missing: made here (gen_symbols.py, about 2 s; the same files without
+    build/base's objects)."""
+    global _SYMS_CHECKED
+    if _SYMS_CHECKED or not PV.PAL: return
+    _SYMS_CHECKED = True
+    import units as UN
+    need = [p for p in UN.BINS if not os.path.exists(os.path.join(ROOT, "config", "symbol_addrs_%s.txt" % p.lower()))]
+    if not need: return
+    print("gen_port: config/symbol_addrs_*.txt missing (%s; build/full from a cache?): running tools/gen_symbols.py"
+          % " ".join(need[:4]), file=sys.stderr)
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gen_symbols.py")], cwd=ROOT, check=True,
+                   stdout=subprocess.DEVNULL)
+
+
 def symbol_addrs(prog):
     """{name: address} of config/symbol_addrs_<prog>.txt (a function the matching build defines from C has no
     PROVIDE line of its own: func_801249E0 of drawObjectPolyFT4Strip.c)."""
+    ensure_symbol_files()
     out = {}
     p = os.path.join(ROOT, "config", "symbol_addrs_%s.txt" % prog.lower())
     for l in (open(p) if os.path.exists(p) else ()):
@@ -411,6 +433,7 @@ def area_syms(prog):
     """{name: address} of an area overlay X0nn, as tools/ncheck.py resolves the names of src/x0nn/*.c: MAIN0's
     symbol files plus the overlay's own (config/symbol_addrs_x0nn.txt, notes/names_x0nn.csv, the names of
     notes/functions_x0nn.csv and notes/data_names_x0nn.csv, and the functions src/x0nn/ defines)."""
+    ensure_symbol_files()
     syms, names = {}, {}
     for f in ("main0", prog.lower()):
         p = os.path.join(ROOT, "config", "symbol_addrs_%s.txt" % f)
