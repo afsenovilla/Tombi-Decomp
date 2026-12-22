@@ -603,6 +603,11 @@ made `gen2.emit_data` take the whole table for data: its X000 handlers were call
 ~30 calls per frame, and trapped on wasm2c (`Invalid call_indirect`). A native X000 function now counts as a function
 start of a run; the PAL data.c is unchanged by that.)
 
+(2026-12-22: the Lava Caves, AREA03 s2, crashed at the room load, `AnimLoadDuration` out of `initItemObject`. Item
+0x8F's descriptor ends with a pointer to its animation list, X003 0x80135D14, which is a function start of X01, so
+`gen2.emit_data` wrote a dispatch thunk there. The descriptors are now recognised by their pointer table (addresses 0x14
+apart) and that word is always data: 4 words of the JP image, 1 of the USA one, none of PAL.)
+
 Open: the 7 `.rodata overlaps` data units of the JP link (`src/data/slps01144/`:
 freeObjectByLayer, bootLogoState, playerEffect4EStepC, weapon0Swing, weapon8to9Swing, the two treasure chest files,
 updateHoodedOldMan, updateCharlesTalkScene, phoenixSpiritHintWalkC, func_80129CE4); `-v` reports (area / player

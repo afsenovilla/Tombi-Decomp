@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **JP port crashed entering the Lava Caves (2026-12-22, found while answering a Discord question on the Rain
+  Essence).**  `port2/tools/gen2.py` took the animation-list pointer of four JP item descriptors (one in the USA game,
+  item 5, the 100 Year Old Bell; none in PAL) for a function and wrote a dispatch thunk over it (docs/JP.md, "Native
+  port").  Now always data.  Checked headless: JP i386 and arm64 code on the PC (Lava Caves: dialogue, item menu, item
+  used), USA rooms 0:0, 1:0, 1:3, 3:2 (i386 and arm64 code), PAL data image unchanged.  Not run: a device.  The question's
+  answer (no code links the item to the HONOO2 movie, in any version) is row 1c of docs/CIVILIZATION.md.
+
 - **Nintendo Switch build (2026-12-22, the user: "a Switch version").**  `port2/nx/` + `switch.yml`: `tombi.nro`, the
   arm64 wasm2c code with devkitA64 / libnx, a menu of its own (the Android launcher's look and texts, ten languages),
   its own sound output and memory (docs/PORT.md "Nintendo Switch").  PAL Rev 1 only.  Checked in the Ryubing emulator:

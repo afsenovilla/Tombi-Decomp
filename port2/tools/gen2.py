@@ -748,6 +748,17 @@ def emit_data(outdir, amap, needed):
                 run.append((a, w)); continue
             if run and any(w not in amap.ovl_starts and not amap.func_name(w) for _, w in run): data_runs.update(a for a, _ in run)
             run = []
+        # The item descriptors of initItemObject (0x14 bytes each; the table of pointers to them holds addresses 0x14
+        # apart) end with a pointer to the item's animation list, in the area overlay for the area's own items.  It
+        # stands alone between numbers, so no run says it is data: where another area starts a function at the same
+        # address it became a thunk (JP: item 0x8F's list, X003 0x80135D14, is a function start of X01, and the Lava
+        # Caves crashed at the room load).
+        i = 0
+        while i < n:
+            j = i
+            while s <= wd(s + 4 * i) < e and wd(s + 4 * j + 4) == wd(s + 4 * j) + 0x14: j += 1
+            if j - i >= 40: data_runs.update(wd(s + 4 * k) + 0x10 for k in range(i, j + 1))
+            i = j + 1
         for i in range(n):
             w = int.from_bytes(data[4 * i:4 * i + 4], "little")
             a = s + 4 * i
