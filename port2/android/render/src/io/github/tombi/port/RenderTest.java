@@ -59,7 +59,7 @@ public class RenderTest {
         try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(text.getBytes("UTF-8")); }
     }
     static void focusShader(LauncherActivity a) {
-        for (int i = 0; i < a.view.items.size(); i++) if (a.view.items.get(i).shader != null) { a.view.focus = i; break; }
+        for (int i = 0; i < a.view.items.size(); i++) if (a.getString(R.string.sh_row).equals(a.view.items.get(i).label)) { a.view.focus = i; break; }
     }
     /** a shot of the Filters page once the focused preset's preview is drawn (by its worker thread, as on the device) */
     static void prevShot(LauncherActivity a, String name) throws Exception {
@@ -309,11 +309,24 @@ public class RenderTest {
             put(pk, "pixel-art-scaling/shaders/pixel_aa.glsl", "\n");
             prefs.edit().putString("shader", "cur:royale_pal").putString("shp:cur:royale_pal", "Gamma=2.2").commit();
             a.view.openPage(LauncherActivity.LauncherView.PG_FX);
-            for (int i = 0; i < a.view.items.size(); i++) if (a.view.items.get(i).shader != null) { a.view.focus = i; break; }
+            focusShader(a);
             shot(a, "page_pal_fx_shader");
             java.util.List<String> args = new java.util.ArrayList<>();
             a.gfxArgs(args);
             System.out.println("shader args: " + args);
+            // the switch, a row of its own (2026-12-22): off keeps the chosen preset, no --shader
+            a.view.focus = a.view.railCount() + 0;
+            for (int i = 0; i < a.view.items.size(); i++) if (a.getString(R.string.sh_on).equals(a.view.items.get(i).label)) a.view.focus = i;
+            a.view.items.get(a.view.focus).adj.by(1);
+            a.view.build();
+            shot(a, "page_pal_fx_shader_off");
+            args.clear(); a.gfxArgs(args);
+            System.out.println("shader switch off: " + args + ", kept " + prefs.getString("shader", "?"));
+            a.view.items.get(a.view.focus).adj.by(1);
+            a.view.build();
+            args.clear(); a.gfxArgs(args);
+            System.out.println("shader switch on: " + args);
+            focusShader(a);
             // the favourites: the chosen one added from its row, one more from the pack; the cycle starts with them
             for (int i = 0; i < a.view.items.size(); i++) if (a.view.items.get(i).label.endsWith(a.getString(R.string.sh_fav_add))) { a.view.items.get(i).act.run(); break; }
             a.shaderFavToggle("crt/crt-1tap.glslp");

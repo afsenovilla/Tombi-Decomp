@@ -6569,6 +6569,14 @@ never ships it.  Slang (`.slangp`) is not supported.
   the arm64 code (build/wasm/tombi2w) gives the same window as i386, GL ES (`PORT_GL_ES=1`) the same within
   precision (mean 0.1 level).  Not run on a device.
 
+**The shader switch (2026-12-22, the user: the off button must not sit in the picker).**  The "None" tile / cycle
+entry is gone; each UI has a "Use a shader" switch of its own above the picks. Off keeps the chosen preset and its
+values; choosing a preset turns the switch on; turning it on with nothing chosen picks the first recommended one.
+PC launcher: setting `shader_on` (missing = the old rule, a preset other than "off" means on; `shader_on()`), the big
+preview shows the picture without a shader while it is off. Android: pref `shader_on` (same default), a toggle row
+over "RetroArch shader"; `shaderSel()` is the kept preset, `shaderChoice()` what the game gets. Steam patcher: the
+ini still says `shader=off` while it is off, and `shader_settings.json` keeps the pick as `sel`.
+
 ### Texture packs: `--dump-textures DIR`, `--texture-pack DIR` (port only, opt-in)
 
 `port2/shims/texpack.c`. Both off by default: nothing runs and the output is byte-identical (checked with 36 frame

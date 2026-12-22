@@ -82,7 +82,7 @@ static const struct {
     /* a name too wide even for the shorter verb is shown alone ("Lettera del vecchio dai 10.000 anni", two lines in
        the bank, one in the popup: the original's "... Presa" ran past the box too) */
 };
-enum { POPUP_TEXT_MAX = 0x130 - 8 };   /* printInfoMessage's port_fit_box: box at most 0x130, text from x 8 */
+enum { POPUP_TEXT_MAX = 0x138 - 16 };   /* printInfoMessage's port_fit_box: box at most 0x138, 8 pixels of margin on each side */
 
 static unsigned rd16(const unsigned char *p) { return p[0] | p[1] << 8; }
 static unsigned rd32(const unsigned char *p) { return rd16(p) | rd16(p + 2) << 16; }

@@ -233,6 +233,7 @@
     <string name="sh_prev_pal">Le anteprime richiedono la versione PAL del gioco (Tombi!).</string>
     <string name="sh_prev">Anteprima</string>
     <string name="sh_row">Shader di RetroArch</string>
+    <string name="sh_on">Usa uno shader</string>
     <string name="sh_none">Nessuno</string>
     <string name="sh_dl">Scarica gli shader di RetroArch</string>
     <string name="sh_dl_size">circa 27 MB</string>
