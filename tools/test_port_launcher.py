@@ -245,7 +245,11 @@ class TestLauncher(unittest.TestCase):
         import test_shader_presets as TSP
         d = self.launcher("shaders", {})
         self.assertFalse(self.w.sh_body.isVisibleTo(self.w.sh_frame))
+        self.assertFalse(self.w.sh_dl_row.isVisibleTo(self.w.sh_frame))   # (off: only the switch and its hint)
         self.assertNotIn("--shader", self.args())
+        self.w.sh_on.setChecked(True)
+        self.assertTrue(self.w.sh_dl_row.isVisibleTo(self.w.sh_frame))
+        self.assertFalse(self.w.sh_body.isVisibleTo(self.w.sh_frame))
         TSP.make_pack(d)
         self.w._sh_sync()
         self.assertTrue(self.w.sh_body.isVisibleTo(self.w.sh_frame))
@@ -264,6 +268,7 @@ class TestLauncher(unittest.TestCase):
         self.assertTrue(self.w.sh_on.isChecked())
         self.w.sh_on.setChecked(False)              # the switch apart from the picker: off keeps the choice
         self.assertNotIn("--shader", self.args())
+        self.assertFalse(self.w.sh_body.isVisibleTo(self.w.sh_frame))
         self.assertEqual(self.w.s["shader"], "cur:zfast")
         self.w.sh_on.setChecked(True)
         self.assertIn("--shader", self.args())

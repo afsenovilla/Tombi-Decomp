@@ -201,9 +201,13 @@ class Patcher(unittest.TestCase):
         sh.load("cur:crt_1tap")
         self.assertTrue(sh.on_box.isChecked() or not sh.body.isVisible())
         self.assertEqual(sh.choice(), "cur:crt_1tap")
+        self.assertTrue(sh.dl_row.isVisibleTo(w))
         sh.switch(False)
         self.assertEqual(sh.choice(), "off")
         self.assertEqual(sh.cur, "cur:crt_1tap")
+        self.assertFalse(sh.dl_row.isVisibleTo(w))            # (off: only the switch and its hint)
+        self.assertFalse(sh.body.isVisibleTo(w))
+        self.assertTrue(sh.on_box.isVisibleTo(w))
         sh.pick("cur:zfast")                                  # choosing one turns it on and is remembered
         self.assertEqual(sh.choice(), "cur:zfast")
         sh.switch(False)

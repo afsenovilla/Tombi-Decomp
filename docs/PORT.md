@@ -6570,7 +6570,8 @@ never ships it.  Slang (`.slangp`) is not supported.
   precision (mean 0.1 level).  Not run on a device.
 
 **The shader switch (2026-12-22, the user: the off button must not sit in the picker).**  The "None" tile / cycle
-entry is gone; each UI has a "Use a shader" switch of its own above the picks. Off keeps the chosen preset and its
+entry is gone; each UI has a "Use a shader" switch of its own, first in the shaders' section, and off hides every
+other shader control (download, picks, list, preview, parameters; the user, same day). Off keeps the chosen preset and its
 values; choosing a preset turns the switch on; turning it on with nothing chosen picks the first recommended one.
 PC launcher: setting `shader_on` (missing = the old rule, a preset other than "off" means on; `shader_on()`), the big
 preview shows the picture without a shader while it is off. Android: pref `shader_on` (same default), a toggle row
