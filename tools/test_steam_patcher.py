@@ -188,6 +188,36 @@ class Patcher(unittest.TestCase):
         self.assertTrue(SP.is_game_dir(self.game))
 
 
+    def test_shader_switch(self):
+        """the Shaders tab's switch, apart from the picker (2026-12-22): off writes "off" and keeps the chosen preset"""
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtWidgets import QApplication, QGridLayout, QLabel, QLineEdit, QWidget
+        app = QApplication.instance() or QApplication([])
+        w = QWidget()
+        g = QGridLayout(w)
+        path = QLineEdit(self.game)
+        sh = SP.ShadersTab(g, path, QLabel(), w)
+        self.assertNotIn("off", sh.tiles)                     # (no "None" tile any more)
+        sh.load("cur:crt_1tap")
+        self.assertTrue(sh.on_box.isChecked() or not sh.body.isVisible())
+        self.assertEqual(sh.choice(), "cur:crt_1tap")
+        sh.switch(False)
+        self.assertEqual(sh.choice(), "off")
+        self.assertEqual(sh.cur, "cur:crt_1tap")
+        sh.pick("cur:zfast")                                  # choosing one turns it on and is remembered
+        self.assertEqual(sh.choice(), "cur:zfast")
+        sh.switch(False)
+        sh.load("off")                                        # (the ini says off: the settings file keeps the pick)
+        self.assertEqual((sh.cur, sh.choice()), ("cur:zfast", "off"))
+        sh.switch(True)
+        self.assertEqual(sh.choice(), "cur:zfast")
+        os.remove(os.path.join(self.game, "TombiPort", SP.SHADER_SETTINGS))
+        sh.load("off")
+        sh.switch(True)                                       # nothing chosen yet: the first recommended one
+        self.assertEqual(sh.choice(), "cur:" + SP.SHP.CURATED_IDS[0])
+        w.deleteLater()
+        app.processEvents()
+
     def test_shader(self):
         """the Shaders tab's choice: the preset relative to TombiPort and its parameters in the ini (for the hook's
         --shader / --shader-param), the favourites and per-preset values in shader_settings.json; bad choices off"""

@@ -233,6 +233,7 @@
     <string name="sh_prev_pal">Forhåndsvisningerne kræver PAL-versionen af spillet (Tombi!).</string>
     <string name="sh_prev">Forhåndsvisning</string>
     <string name="sh_row">RetroArch-shader</string>
+    <string name="sh_on">Brug en shader</string>
     <string name="sh_none">Ingen</string>
     <string name="sh_dl">Hent RetroArch-shaders</string>
     <string name="sh_dl_size">omkring 27 MB</string>

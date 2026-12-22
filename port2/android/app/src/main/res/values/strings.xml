@@ -246,6 +246,7 @@
     <string name="sh_prev_pal">The previews need the PAL version of the game (Tombi!).</string>
     <string name="sh_prev">Preview</string>
     <string name="sh_row">RetroArch shader</string>
+    <string name="sh_on">Use a shader</string>
     <string name="sh_none">None</string>
     <string name="sh_dl">Download RetroArch shaders</string>
     <string name="sh_dl_size">about 27 MB</string>

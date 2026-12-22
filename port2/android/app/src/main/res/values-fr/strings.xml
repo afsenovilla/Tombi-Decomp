@@ -233,6 +233,7 @@
     <string name="sh_prev_pal">Les aperçus nécessitent la version PAL du jeu (Tombi!).</string>
     <string name="sh_prev">Aperçu</string>
     <string name="sh_row">Shader RetroArch</string>
+    <string name="sh_on">Utiliser un shader</string>
     <string name="sh_none">Aucun</string>
     <string name="sh_dl">Télécharger les shaders RetroArch</string>
     <string name="sh_dl_size">environ 27 Mo</string>

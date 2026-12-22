@@ -150,7 +150,7 @@ TEXT = {   # English; the other languages in tools/steam_patcher_text.py, shown 
     "sh.dl": "Download shaders", "sh.redl": "Download again", "sh.dling": "Downloading the shaders… {0}",
     "sh.ok": "{0} shaders ready.", "sh.fail": "Could not download them: {0}",
     "sh.needpatch": "Patch the game first: the shaders go into its TombiPort folder.",
-    "sh.cur": "Recommended", "sh.fav": "Favourites", "sh.all": "All shaders",
+    "sh.on": "Use a shader", "sh.cur": "Recommended", "sh.fav": "Favourites", "sh.all": "All shaders",
     "sh.favnone": "No favourites yet: choose a shader and press “☆ Add to favourites”.",
     "sh.addfav": "☆ Add to favourites", "sh.unfav": "★ Remove from favourites",
     "sh.allpick": "Another of the {0} shaders…", "sh.prev": "Preview with your game", "sh.params": "Shader settings",
@@ -645,7 +645,7 @@ def shader_valid(choice):
 
 
 def shader_settings(d):
-    """{'favs': [choice...], 'params': {choice: {name: value}}}"""
+    """{'favs': [choice...], 'params': {choice: {name: value}}, 'sel': the preset kept while the switch is off}"""
     try:
         with open(os.path.join(d, PORT_DIR, SHADER_SETTINGS), encoding="utf-8") as f:
             s = json.load(f)
@@ -654,14 +654,15 @@ def shader_settings(d):
     favs = [x for x in s.get("favs") or [] if isinstance(x, str) and x != "off" and shader_valid(x)]
     params = {k: {n: float(v) for n, v in (p or {}).items() if re.fullmatch(r"\w+", n) and isinstance(v, (int, float))}
               for k, p in (s.get("params") or {}).items() if isinstance(k, str) and isinstance(p, dict)}
-    return {"favs": favs, "params": params}
+    sel = s.get("sel") if isinstance(s.get("sel"), str) and s.get("sel") != "off" and shader_valid(s.get("sel")) else ""
+    return {"favs": favs, "params": params, "sel": sel}
 
 
 def save_shader_settings(d, s):
     path = os.path.join(d, PORT_DIR, SHADER_SETTINGS)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"favs": s.get("favs") or [], "params": s.get("params") or {}}, f, indent=1)
+        json.dump({"favs": s.get("favs") or [], "params": s.get("params") or {}, "sel": s.get("sel") or ""}, f, indent=1)
     os.replace(path + ".new", path)
 
 
@@ -816,6 +817,7 @@ class ShadersTab:
         from PySide6.QtCore import Qt, QTimer
         from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QScrollArea, QVBoxLayout, QWidget
         self.path, self.window = path_edit, window
+        self.on = False
         self.cur, self.settings, self.enabled, self.base_h, self.on_tab = "off", {"favs": [], "params": {}}, False, None, False
         self.jobs, self.busy, self.tiles, self.fav_tiles, self.loaded_for = [], False, {}, {}, None
         outer = QWidget()
@@ -860,7 +862,7 @@ class ShadersTab:
         self.inbox = []
         self.param_timer = QTimer(window)
         self.param_timer.setSingleShot(True)
-        self.param_timer.timeout.connect(lambda: self.want(self.cur, True))
+        self.param_timer.timeout.connect(lambda: self.want(self.eff(), True))
 
     def _title(self, text):
         from PySide6.QtWidgets import QLabel
@@ -892,12 +894,17 @@ class ShadersTab:
         from PySide6.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QLabel, QPushButton
         b.setContentsMargins(0, 0, 0, 0)
         b.setSpacing(8)
+        # the switch on its own, apart from the picker (the user, 2026-12-22): off keeps the chosen preset
+        from PySide6.QtWidgets import QCheckBox
+        self.on_box = QCheckBox(tr("sh.on"))
+        self.on_box.toggled.connect(self.switch)
+        b.addWidget(self.on_box)
         b.addWidget(self._title(tr("sh.cur")))
         g = QGridLayout()
         g.setHorizontalSpacing(8)
         g.setVerticalSpacing(8)
-        for i, cid in enumerate(["off"] + SHP.CURATED_IDS):
-            choice = "off" if cid == "off" else "cur:" + cid
+        for i, cid in enumerate(SHP.CURATED_IDS):
+            choice = "cur:" + cid
             heavy = next((x["heavy"] for x in SHP.CURATED if x["id"] == cid), 0)
             tb = self._tile(choice, tr("sh." + cid) + "\n" + (tr("heavy.%d" % heavy) if heavy else " "), tr("shd." + cid))
             g.addWidget(tb, i // 3, i % 3, Qt.AlignLeft)
@@ -956,12 +963,15 @@ class ShadersTab:
         return os.path.join(self.d(), PORT_DIR)
 
     def choice(self):
-        return self.cur if shader_valid(self.cur) else "off"
+        """what Patch writes in the ini: the chosen preset with the switch on, else off."""
+        return self.cur if self.on and self.cur != "off" and shader_valid(self.cur) else "off"
 
     def load(self, choice):
-        """the ini's choice and the settings file of the folder shown (refresh())"""
-        self.cur = choice if shader_valid(choice) else "off"
+        """the ini's choice and the settings file of the folder shown (refresh()); with the switch off the ini says
+        "off" and the settings file keeps the chosen preset ("sel")"""
         self.settings = shader_settings(self.d())
+        self.on = choice != "off" and shader_valid(choice)
+        self.cur = choice if self.on else (self.settings.get("sel") or "off")
         self.loaded_for = self.d()
 
     def enable(self, ok):
@@ -1019,6 +1029,9 @@ class ShadersTab:
             self.all.addItem(p[:-6], p)
         self.all.setCurrentIndex(max(self.all.findData(self.cur), 0))
         self.all.blockSignals(False)
+        self.on_box.blockSignals(True)
+        self.on_box.setChecked(self.on and self.cur != "off")
+        self.on_box.blockSignals(False)
         for ch, tb in self.tiles.items():
             tb.setChecked(ch == self.cur)
         self._favs_build()
@@ -1027,7 +1040,7 @@ class ShadersTab:
         self._params_build()
         for ch in list(self.tiles) + list(self.fav_tiles):
             self.want(ch, False)
-        self.want(self.cur, True)
+        self.want(self.eff(), True)
 
     def name(self, choice):
         if choice.startswith("cur:"):
@@ -1062,7 +1075,20 @@ class ShadersTab:
         self.sync()
 
     def pick(self, choice):
-        self.cur = choice
+        self.cur, self.on = choice, True       # (choosing one turns the switch on)
+        self.settings["sel"] = choice
+        self.save()
+        self.sync()
+
+    def eff(self):
+        """the preset the game will use (the big preview shows it): the chosen one with the switch on, else off."""
+        return self.cur if self.on else "off"
+
+    def switch(self, on):
+        self.on = bool(on)
+        if on and self.cur == "off":              # nothing chosen yet: the first recommended one
+            self.cur = self.settings["sel"] = "cur:" + SHP.CURATED_IDS[0]
+            self.save()
         self.sync()
 
     def _all_picked(self, i):
@@ -1126,7 +1152,7 @@ class ShadersTab:
         self.settings["params"].pop(self.cur, None)
         self.save()
         self._params_build()
-        self.want(self.cur, True)
+        self.want(self.eff(), True)
 
     # ---- the download (a worker thread; its news through self.inbox)
     def download(self):
@@ -1171,7 +1197,7 @@ class ShadersTab:
                 _, choice, big, out = m
                 if out:
                     self.show_preview(choice, big, out)
-                elif big and choice == self.cur:
+                elif big and choice == self.eff():
                     self.prev.setText(tr("sh.prevfail"))
                 self._next()
 
@@ -1219,7 +1245,7 @@ class ShadersTab:
             for tb in (self.tiles.get(choice), self.fav_tiles.get(choice)):
                 if tb is not None:
                     tb.setIcon(QIcon(tile))
-        elif choice == self.cur:
+        elif choice == self.eff():
             self.prev.setPixmap(pm.copy(QRect(*SH_BIG)))   # (1:1: the filter as it looks on a screen at 3x)
 
 
