@@ -14,10 +14,14 @@ on:
       - port2/nx/**
       - port2/runtime/**
       - port2/shims/**
+      - port2/include/**
+      - port2/tools/**
       - port2/android/disccheck.c
       - port2/android/app/src/main/res/values*/strings.xml
       - port/tools/**
       - port/fixes.txt
+      - config/**
+      - src/**
       - VERSION
       - .github/workflows/switch.yml
   workflow_dispatch:
