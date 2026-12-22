@@ -135,9 +135,11 @@ static int disc_ok(void) {       /* 1: there is a game for the disc: this progra
         const char *e = strrchr(self_path, '/');
         snprintf(game_nro, sizeof game_nro, "%.*s/games/tombi_%s.nro", e ? (int)(e - self_path) : (int)strlen(DIR_SD),
                  e ? self_path : DIR_SD, nx_ver_key[nx_ver]);
-        if (!stat(game_nro, &st) && envHasNextLoad()) return 1;
-        fprintf(stderr, "[nx] %s: %s\n", game_nro, stat(game_nro, &st) ? "missing" : "this loader starts no other program");
-        snprintf(msg, sizeof msg, nx_menu_str(S_missing_nro), strstr(game_nro, "games/"));
+        const int there = !stat(game_nro, &st);
+        if (there && envHasNextLoad()) return 1;
+        fprintf(stderr, "[nx] %s: %s\n", game_nro, there ? "this loader starts no other program" : "missing");
+        snprintf(msg, sizeof msg, nx_menu_str(there ? S_open_nro : S_missing_nro), strstr(game_nro, "games/"));
+        if (there) nx_opts_save(DIR_SD "/settings.txt");     /* (opened by hand, it plays the disc chosen here) */
         game_nro[0] = 0;
     }
     nx_menu_error(msg);
