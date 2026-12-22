@@ -7549,3 +7549,7 @@ and `port2/nx/README.txt`). The `.nro` holds the text patches and the menu's fon
   `.nro`; it refuses to run as root, wants write access to the `.nro`, and homebrew needs no keys or firmware (an empty `prod.keys`
   avoids its first dialog). Its GDB stub (`enable_gdb_stub`) with `add-symbol-file tombi.elf -o 0x8500000` gives real
   backtraces. Speed there says nothing about the console's.
+  One picture fault seen there and not on the PC: during the moving Whoopee Camp logo the 16 lines above and below the movie
+  are black instead of white with `--renderer gl` (right with `--renderer soft`, and with OpenGL ES on the PC, which gets the
+  same GL calls: a scissored white clear, then 64x896 uploads beside it). The wrong parts are 16 texels wide steps, as 4 KB pages
+  of a tiled texture are, so it is taken for the emulator's texture tracking; not confirmed on a console.
