@@ -7532,7 +7532,9 @@ and `port2/nx/README.txt`). The `.nro` holds the text patches and the menu's fon
 - **On the SD card**, all in `/switch/tombi/`: the disc image, `settings.txt`, `saves/`, `log.txt` (`log_prev.txt`: the
   start before) and an optional `args.txt`, extra command-line flags added after the menu's.
 - **Memory.** Started over a game (R held) a program has about 3 GB, over the album some 400 MB. `nx_mem.c` gives the
-  module the end of the heap (768 MB, or 224 MB over the album, where the internal resolution is limited to 2x too).
+  module the end of the heap (768 MB, or 144 MB over the album; there the picture is 1280x720 at 1x). With 380 MB in all, SDL,
+  Mesa and the stacks took up to 221 of the 236 MB left (measured in the emulator with the heap cut to that size): tight,
+  so the menu asks to start over a game.
   What follows is not mapped, which stands in for the guard pages: a check on every access is not needed.
 - **Sound.** Not SDL's driver: that one waits until it sees each buffer "playing", and when the game keeps the core for
   longer than a buffer lasts it waits for ever (seen in the emulator: silence from the first movie on, then the

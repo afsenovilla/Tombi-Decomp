@@ -41,7 +41,8 @@ static void restart(const char *args) {
     envSetNextLoad(self_path, a);
 }
 void port_nx_restart(void) { restart(""); }
-int port_nx_docked(void) { return appletGetOperationMode() == AppletOperationMode_Console; }
+/* (over the album there is no memory for a 1920x1080 picture) */
+int port_nx_docked(void) { return appletGetOperationMode() == AppletOperationMode_Console && port_nx_heap_mb >= 1024; }
 
 /* a crash: where, into the log, for aarch64-none-elf-addr2line -e tombi.elf (addresses less the program's base) */
 alignas(16) u8 __nx_exception_stack[0x8000];
@@ -196,7 +197,7 @@ static void game_args(int low) {   /* as the Android launcher's buildArgs / gfxA
     arg2("--renderer", "gl");
     arg("--fit");
     int ires = nx_opt[O_ires] + 1;
-    if (low && ires > 2) ires = 2;
+    if (low) ires = 1;
     if (ires > 1) argn("--internal-res", ires);
     if (nx_opt[O_zoom]) argn("--zoom-out", nx_zoom[nx_opt[O_zoom]]);
     else {            /* (ready for the zoom button, ZL) */
@@ -254,7 +255,7 @@ int main(int argc, char **argv) {
     const int low = port_nx_heap_mb < 1024;
     fprintf(stderr, "[nx] Tombi! port " PORT_NX_VERSION ", %s, heap %u MB (%s), %s\n", self_path, port_nx_heap_mb,
             low ? "applet" : "application",
-            port_nx_docked() ? "docked" : "handheld");
+            appletGetOperationMode() == AppletOperationMode_Console ? "docked" : "handheld");
 
     char lang[9] = "en";
     if (R_SUCCEEDED(setInitialize())) {

@@ -35,7 +35,7 @@ void __libnx_initheap(void) {
         if (R_FAILED(r)) diagAbortWithResult(MAKERESULT(Module_Libnx, LibnxError_HeapAllocFailed));
     }
     port_nx_heap_mb = (unsigned)(size / MB);
-    block_size = size >= 1536 * MB ? 768 * MB : size >= 288 * MB ? 224 * MB : size / 2;
+    block_size = size >= 1536 * MB ? 768 * MB : 144 * MB;   /* (it starts with 128) */
     block = (u8 *)(((u64)addr + size - block_size) & ~(PAGE - 1));
     fake_heap_start = (char *)addr;
     fake_heap_end = (char *)block;

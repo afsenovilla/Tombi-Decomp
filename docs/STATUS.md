@@ -4,6 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Nintendo Switch build (2026-12-22, the user: "a Switch version").**  `port2/nx/` + `switch.yml`: `tombi.nro`, the
+  arm64 wasm2c code with devkitA64 / libnx, a menu of its own (the Android launcher's look and texts, ten languages),
+  its own sound output and memory (docs/PORT.md "Nintendo Switch").  PAL Rev 1 only.  Checked in the Ryubing emulator:
+  menu by buttons and touch, title, opening movie, first Village (talking, walking, attacking) at 16:9 in improved
+  Spanish, sound recorded from the emulator's output, save, load, items menu, closing the game, docked <-> handheld
+  while playing, the achievement pictures' run (its first four), a start with 380 MB of heap.  **Not run on a
+  console**: speed, vibration, the program starting itself again (after the achievement pictures, "Close game") and a
+  real start over the album.  Open: his test on a console; then a file of its own in release.yml (only when he asks).
+  Common code touched: host.c opens a file for reading only when only reading is asked.
+
 - **Item pop-up "Obtienes Campana de un millón de años" ran out of its box (2026-12-22, the user; improved Spanish).**
   Verb + name is 296 px, so the box needs 312, but `port_fit_box` (src/printInfoMessage.c) refused anything over 304
   and left the narrow table width.  The limit is now 312, the widest dialogue box (4 px from each edge of the 4:3
