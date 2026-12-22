@@ -4,6 +4,15 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Item pop-up "Obtienes Campana de un millón de años" ran out of its box (2026-12-22, the user; improved Spanish).**
+  Verb + name is 296 px, so the box needs 312, but `port_fit_box` (src/printInfoMessage.c) refused anything over 304
+  and left the narrow table width.  The limit is now 312, the widest dialogue box (4 px from each edge of the 4:3
+  picture), and agrees with `POPUP_TEXT_MAX` (runtime/msg_fixes.c), which already let 296 px of text through.  The
+  text is unchanged.  Every item name of the improved Spanish, Polish and Armenian patches measured: "obtained" pop-ups
+  of exactly 296 px (the Armenian "10,000 year old man's letter" too) are the ones the old limit missed.  The USA
+  copy (`port_fit_box_usa`, port/fixes.txt) had the same limit: same change.  Checked headless at 4:3 in the Million
+  Year Old Man's room: PAL (Spanish, before / after) and USA (that Armenian letter), i386 and arm64 code on the PC.
+  Not run: a device.
 - **32:9: the game stopped after the fog-clearing movie (2026-12-21, a tester's report via the user; Rev 0, 5120x1440).**
   The widescreen view limit of the Village held the camera's scripted pan short of its end, and the fog event
   waited for ever (Tomba could not move; fine at 4:3 and 21:9).  The limit is now off in windows under 400 units (event
