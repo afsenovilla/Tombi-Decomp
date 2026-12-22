@@ -452,7 +452,9 @@ typedef struct {
     unsigned bit;
 } CtrlBind;
 static CtrlBind cbind[64];
+#ifdef __SWITCH__
 extern int port_dualshock;
+#endif
 static int ncbind;
 static void cbind_add(int kind, int idx, int dir, unsigned bit) {
     if (ncbind < 64) {
@@ -469,11 +471,6 @@ static void cbind_defaults(void) {
     ncbind = 0;
     for (unsigned i = 0; i < sizeof d / sizeof d[0]; i++) {
         unsigned short m = d[i].m;
-#ifdef __SWITCH__
-        /* the face buttons by place, as a PlayStation pad's: SDL names the Switch's by their letters, and Nintendo's A
-           is the right one: B (the lower one) cross, A circle, Y (the left one) square, X triangle */
-        m = m == P_CROSS ? P_CIRCLE : m == P_CIRCLE ? P_CROSS : m == P_SQUARE ? P_TRI : m == P_TRI ? P_SQUARE : m;
-#endif
 #ifdef __3DS__
         /* (the four face buttons are read from the console itself, ctrl_state: SDL's names for them were one way in
            an emulator on a handheld and the other on a console) */
@@ -485,11 +482,13 @@ static void cbind_defaults(void) {
     cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_TRIGGERLEFT, 1, A_ZOOM);
     cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_TRIGGERRIGHT, 1, A_TURBO);
     /* (rewind is unbound by default: the player gives it a key or button, the user 2026-12-18) */
-#ifdef __3DS__
-    /* the Circle Pad moves as the d-pad does (the console's main stick; the game is digital) */
+#if defined(__3DS__) || defined(__SWITCH__)
+    /* the Circle Pad / left stick moves as the d-pad does (the console's main stick; the game is digital).  (The
+       Switch's face buttons need nothing here: SDL's A is its lower button, the one with Nintendo's B on it) */
+#ifdef __SWITCH__
+    if (!port_dualshock)   /* (--dualshock gives it to the game as a stick) */
 #endif
-#if defined(__3DS__) || defined(__SWITCH__)   /* (the Switch: the left stick; --dualshock gives it to the game as a stick) */
-    if (!port_dualshock) {
+    {
         cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTX, 2, P_LEFT);
         cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTX, 1, P_RIGHT);
         cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTY, 2, P_UP);
@@ -623,20 +622,6 @@ static void prompts_update(void) {
                 const CtrlBind *b = &cbind[k];
                 if (b->bit != face[f]) continue;
                 if (b->kind == CB_BUTTON) switch (b->idx) {
-#ifdef __SWITCH__   /* (by place: SDL's names are the letters there, cbind_defaults) */
-                    case SDL_CONTROLLER_BUTTON_B:
-                        src = 0;
-                        break;
-                    case SDL_CONTROLLER_BUTTON_A:
-                        src = 1;
-                        break;
-                    case SDL_CONTROLLER_BUTTON_Y:
-                        src = 2;
-                        break;
-                    case SDL_CONTROLLER_BUTTON_X:
-                        src = 3;
-                        break;
-#else
                     case SDL_CONTROLLER_BUTTON_A:
                         src = 0;
                         break;
@@ -649,7 +634,6 @@ static void prompts_update(void) {
                     case SDL_CONTROLLER_BUTTON_Y:
                         src = 3;
                         break;
-#endif
                     case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:
                         src = 4;
                         break;

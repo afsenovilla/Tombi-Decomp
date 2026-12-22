@@ -289,6 +289,7 @@ int main(int argc, char **argv) {
         nx_menu_notice(canvas, S_ach_scenes_make);
         screen_show();
         screen_show();
+        appletSetCpuBoostMode(ApmCpuBoostMode_FastLoad);   /* (no drawing on the GPU: the faster CPU clock) */
         arg("--headless");
         arg("--ach-scenes-make");
         restart("--nx-play");
