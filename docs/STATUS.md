@@ -6,7 +6,8 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 - **Nintendo Switch build (2026-12-22, the user: "a Switch version").**  `port2/nx/` + `switch.yml`: `tombi.nro`, the
   arm64 wasm2c code with devkitA64 / libnx, a menu of its own (the Android launcher's look and texts, ten languages),
-  its own sound output and memory (docs/PORT.md "Nintendo Switch").  PAL Rev 1 only.  Checked in the Ryubing emulator:
+  its own sound output and memory (docs/PORT.md "Nintendo Switch").  Every disc the Android app plays (the user, same day:
+  "part of the MVP"): PAL Rev 1 and Rev 0, USA, Japanese, one `.nro` each, chosen by the disc.  Checked in the Ryubing emulator:
   menu by buttons and touch, title, opening movie, first Village (talking, walking, attacking) at 16:9 in improved
   Spanish, sound recorded from the emulator's output, save, load, items menu, closing the game, docked <-> handheld
   while playing, the achievement pictures' run (its first four), a start with 380 MB of heap.  **Not run on a

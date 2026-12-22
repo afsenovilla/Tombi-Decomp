@@ -1,6 +1,7 @@
 name: Native port (Nintendo Switch)
 
-# Builds the port as a Nintendo Switch homebrew program, tombi.nro (docs/PORT.md "Nintendo Switch"): the same portable
+# Builds the port as Nintendo Switch homebrew: tombi.nro (PAL Rev 1, with the menu) and games/tombi_{usa,jp,rev0}.nro, one job per
+# release, packed together at the end (docs/PORT.md "Nintendo Switch"): the same portable
 # C as the Android arm64-v8a build (port2/wasm/build.py --until w2c), compiled with devkitA64 and libnx inside
 # devkitPro's own devkita64 container image (port2/nx/build.py).  As in android-apk.yml the generator takes the retail
 # addresses and the MAIN0/X000 image from the owner's own disc (GAME_FILES_URL secret); the .nro carries NO game data
@@ -29,10 +30,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  switch:
+  game:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { version: pal, disc: "", full: build/full }
+          - { version: usa, disc: USA, full: build/scus94236/full, sha1: "81cbc79f0230aeb4252e058039f47ac95a777f5a  game_usa/fs/SCUS_942.36" }
+          - { version: jp, disc: JP, full: build/slps01144/full, sha1: "07d577698ad31ec1a69b9d7b80a7c3f90b650888  game_jp/fs/SLPS_011.44" }
+          - { version: rev0, disc: REV0, full: build/sces01331r0/full, sha1: "118459cef9b3747f57b13a498c475ffb8ab512ec  game_rev0/fs/EXE/MAIN0.EXE" }
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/disc-cache   # the USA / JP / Rev 0 disc stays in the Actions cache (tools/disc_fetch.sh)
+        if: matrix.version != 'pal'
+        with:
+          urls: ${{ secrets[format('GAME_FILES_URL_{0}', matrix.disc)] }}
+          scope: ${{ matrix.version }}
 
       - uses: actions/setup-python@v5
         with:
@@ -52,6 +66,7 @@ jobs:
 
       - name: Restore disc image
         id: disccache
+        if: matrix.version == 'pal'
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/disccache
@@ -60,8 +75,23 @@ jobs:
       - name: Fetch game files
         id: fetch
         env:
+          DISC: ${{ matrix.disc }}
+          GAME_URL: ${{ matrix.disc && secrets[format('GAME_FILES_URL_{0}', matrix.disc)] || '' }}
           GAME_FILES_URL: ${{ secrets.GAME_FILES_URL2 || secrets.GAME_FILES_URL }}
         run: |
+          if [ -n "$DISC" ]; then
+            if [ -z "$GAME_URL" ]; then
+              echo "::notice::GAME_FILES_URL_$DISC secret not set; no game for that disc."
+              echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            export "GAME_FILES_URL_$DISC=$GAME_URL"
+            bash tools/disc_fetch.sh "$DISC"
+            echo "${{ matrix.sha1 }}" | sha1sum -c -
+            if [ "$DISC" = JP ]; then   # the flat tree of tools/versions.py
+              mkdir -p game_jp/SYSTEM; cp game_jp/fs/SLPS_011.44 game_jp/; cp game_jp/fs/SYSTEM/*.BIN game_jp/SYSTEM/
+            fi
+            echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           if [ -z "$GAME_FILES_URL" ]; then
             echo "::notice::GAME_FILES_URL secret not set; skipping the Switch build."
             echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
@@ -93,7 +123,7 @@ jobs:
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - name: Save disc image
-        if: steps.fetch.outputs.ok == 'true' && steps.disccache.outputs.cache-hit != 'true'
+        if: matrix.version == 'pal' && steps.fetch.outputs.ok == 'true' && steps.disccache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -103,7 +133,9 @@ jobs:
       # build/full: the same exact-key cache as port2-exe.yml / android-apk.yml
       - name: Cache key
         id: key
-        run: echo "full=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
+        env:
+          EXTRA: ${{ matrix.version != 'pal' && hashFiles('tools/units.py', 'tools/versions.py', 'tools/version_data.py') || '' }}
+        run: echo "full=v1-$EXTRA${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
 
       - name: Restore matching build
         id: full
@@ -111,19 +143,19 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            build/full
+            ${{ matrix.full }}
             build/*.EXE
             build/*.BIN
-            !build/full/tmp
-          key: full-${{ steps.key.outputs.full }}
+            !${{ matrix.full }}/tmp
+          key: full${{ matrix.version != 'pal' && format('-switch-{0}', matrix.version) || '' }}-${{ steps.key.outputs.full }}
 
       - name: Matching build (retail addresses for the generator)
         if: steps.fetch.outputs.ok == 'true' && steps.full.outputs.cache-hit != 'true'
-        run: python3 tools/build_full.py -j "$(nproc)"
+        run: python3 tools/build_full.py ${{ matrix.version != 'pal' && format('--version {0}', matrix.version) || '' }} -j "$(nproc)"
 
       - name: Touch restored matching build
         if: steps.full.outputs.cache-hit == 'true'
-        run: find build/full -type f -exec touch {} +; touch build/*.EXE build/*.BIN 2>/dev/null || true
+        run: find ${{ matrix.full }} -type f -exec touch {} +; touch build/*.EXE build/*.BIN 2>/dev/null || true
 
       - name: Save matching build
         if: steps.fetch.outputs.ok == 'true' && steps.full.outputs.cache-hit != 'true'
@@ -131,11 +163,11 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: |
-            build/full
+            ${{ matrix.full }}
             build/*.EXE
             build/*.BIN
-            !build/full/tmp
-          key: full-${{ steps.key.outputs.full }}
+            !${{ matrix.full }}/tmp
+          key: full${{ matrix.version != 'pal' && format('-switch-{0}', matrix.version) || '' }}-${{ steps.key.outputs.full }}
 
       # WABT's wasm2c: the same cache as android-apk.yml
       - name: Restore wasm2c (WABT)
@@ -150,10 +182,17 @@ jobs:
 
       - name: The game as portable C (wasm2c)
         if: steps.fetch.outputs.ok == 'true'
-        run: python3 port2/wasm/build.py -j "$(nproc)" --until w2c
+        run: |
+          if [ "${{ matrix.version }}" = pal ]; then python3 port2/wasm/build.py -j "$(nproc)" --until w2c; exit 0; fi
+          v=${{ matrix.version }}
+          if [ -x build/wasm/wabt-build/wasm2c ]; then   # (build.py makes its own in each --out otherwise)
+            mkdir -p "build/wasm-$v/wabt-build" "build/wasm-$v/wabt-src"
+            cp build/wasm/wabt-build/wasm2c "build/wasm-$v/wabt-build/"; cp -r build/wasm/wabt-src/wasm2c "build/wasm-$v/wabt-src/"
+          fi
+          python3 port2/wasm/build.py --version "$v" --out "build/wasm-$v" -j "$(nproc)" --until w2c
 
       - name: Save wasm2c (WABT)
-        if: steps.fetch.outputs.ok == 'true' && steps.wabt.outputs.cache-hit != 'true'
+        if: matrix.version == 'pal' && steps.fetch.outputs.ok == 'true' && steps.wabt.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -162,29 +201,59 @@ jobs:
             build/wasm/wabt-src/wasm2c
           key: wabt-1.0.36-ubuntu-24.04-v1
 
-      - name: Build tombi.nro (devkitA64 container)
+      - name: Build the .nro (devkitA64 container)
         if: steps.fetch.outputs.ok == 'true'
         run: |
           docker run --rm -v "$PWD:/w" -w /w devkitpro/devkita64:latest bash -ec '
             dkp-pacman -Q | grep -E "libnx|devkitA64|switch-sdl2|switch-mesa" || true
             apt-get update -qq && apt-get install -y -qq python3 python3-pil pkg-config >/dev/null
-            python3 port2/nx/build.py -j "$(nproc)"
+            python3 port2/nx/build.py ${{ matrix.version != 'pal' && format('--version {0}', matrix.version) || '' }} -j "$(nproc)"
           '
           sudo chown -R "$(id -u):$(id -g)" build
-          mkdir -p out/switch/tombi && cp build/nx/tombi.nro out/switch/tombi/ && cp port2/nx/README.txt out/
+          mkdir -p out/nro/games out/elf
+          if [ "${{ matrix.version }}" = pal ]; then cp build/nx/tombi.nro out/nro/; else cp build/nx/games/*.nro out/nro/games/; fi
+          cp build/nx/*.elf out/elf/
+
+      - name: Upload the .nro and its .elf (for the pack job)
+        if: steps.fetch.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.version }}
+          path: out
+          retention-days: 1
+          if-no-files-found: error
+
+  # the SD card's folder with every game, as Android's one APK has every library
+  pack:
+    needs: game
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - name: Lay out the SD card
+        id: lay
+        run: |
+          if [ ! -s parts/nro/tombi.nro ]; then echo "::notice::no tombi.nro (no disc secret)"; exit 0; fi
+          mkdir -p out/switch/tombi && cp -r parts/nro/. out/switch/tombi/ && cp port2/nx/README.txt out/
+          find out -type f -exec ls -l {} +
+          echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - name: Upload tombi-switch
-        if: steps.fetch.outputs.ok == 'true'
+        if: steps.lay.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: tombi-switch
           path: out
           if-no-files-found: error
 
-      - name: Upload tombi.elf (for the addresses in a crash log)
-        if: steps.fetch.outputs.ok == 'true'
+      - name: Upload the .elf files (for the addresses in a crash log)
+        if: steps.lay.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: tombi-switch-elf
-          path: build/nx/tombi.elf
+          path: parts/elf
           if-no-files-found: error
