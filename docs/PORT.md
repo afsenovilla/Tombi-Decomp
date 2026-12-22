@@ -7503,3 +7503,39 @@ changes, both giving the same strips byte for byte:
   - On a hit no generator table is asked for: the green tower's room needs 0.4 MB instead of 10.8, the mermaid's
     1.1 MB instead of 7.6, the lake's nothing instead of 6.6 MB.
 
+
+## Nintendo Switch (`port2/nx/`, 2026-12-22)
+
+A homebrew program, `tombi.nro`, for consoles that run homebrew (Atmosphere). The Switch is a 64-bit ARM machine, so
+it uses the same portable C as the Android arm64-v8a build ("64-bit builds: wasm2c" above), compiled with devkitA64 and
+libnx, with the same native host (`port2/wasm/host*.c`, `port2/runtime/sdl.c`) over devkitPro's SDL2 and Mesa (OpenGL ES 3).
+
+    python3 port2/wasm/build.py --until w2c        # build/wasm/w2c
+    python3 port2/nx/build.py -j 4                 # build/nx/tombi.nro (+ tombi.elf, for the addresses of a crash log)
+    python3 port2/nx/build.py --menu-preview DIR   # the menu's pages as PNG files, on the PC (SDL2_ttf, Pillow)
+
+It needs devkitPro at `/opt/devkitpro` (`DEVKITPRO`); the docker image `devkitpro/devkita64` has every package it uses.
+`.github/workflows/switch.yml` builds it in that image (artifact `tombi-switch`: the SD card's `switch/tombi/` folder
+and `port2/nx/README.txt`). The `.nro` holds the text patches and the menu's fonts in its romfs, no game data.
+
+- **Files.** `main_nx.c` (entry point: folder, log, menu loop, disc check, command line, crash log), `menu.c` (the menu
+  with the Android launcher's look and texts, `gen_strings.py` takes them from its `strings.xml`), `nx_mem.c` (memory),
+  `nx_audio.c` (sound), `nx_posix.h` (the POSIX calls newlib lacks; "/" is the SD card, "/romfs" the files in the .nro).
+- **On the SD card**, all in `/switch/tombi/`: the disc image, `settings.txt`, `saves/`, `log.txt` (`log_prev.txt`: the
+  start before) and an optional `args.txt`, extra command-line flags added after the menu's.
+- **Memory.** Started over a game (R held) a program has about 3 GB, over the album some 400 MB. `nx_mem.c` gives the
+  module the end of the heap (768 MB, or 224 MB over the album, where the internal resolution is limited to 2x too).
+  What follows is not mapped, which stands in for the guard pages: a check on every access is not needed.
+- **Sound.** Not SDL's driver: that one waits until it sees each buffer "playing", and when the game keeps the core for
+  longer than a buffer lasts it waits for ever (seen in the emulator: silence from the first movie on, then the
+  game waiting for the sound). `nx_audio.c` has its own thread on the second core, above the game's priority.
+- **Pad.** By place: B cross, A circle, Y square, X triangle, + Start, - Select, L / R, ZL / ZR; the left stick moves as the
+  d-pad does unless "DualShock" is on. The button pictures in the game are the Switch's letters.
+- **Screen.** 1280x720 in the hand, 1920x1080 docked, changed on the fly.
+- **Achievement scene pictures**: made once before the first game, by a run without a screen, then the program starts
+  itself again (`--nx-play`).
+- **Crash log**: `[nx] CRASH ... pc 0x...`: `aarch64-none-elf-addr2line -fe tombi.elf 0x...` with the elf of that build.
+- **Testing without a console**: Ryubing (a Ryujinx fork, Linux) under Xvfb with Mesa's lavapipe as Vulkan runs the
+  `.nro`; it refuses to run as root, wants write access to the `.nro`, and homebrew needs no keys or firmware (an empty `prod.keys`
+  avoids its first dialog). Its GDB stub (`enable_gdb_stub`) with `add-symbol-file tombi.elf -o 0x8500000` gives real
+  backtraces. Speed there says nothing about the console's.

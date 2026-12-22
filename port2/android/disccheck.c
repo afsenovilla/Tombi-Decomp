@@ -1,7 +1,9 @@
 /* libtombidisc.so: the Android launcher's disc check (LauncherActivity.main0Sha1), in C so that every image format the
    game reads (.bin raw 2352, .iso cooked 2048, .chd through shims/cd_chd.c + libchdr) is verified by the same code
    path: sector 16 (PVD) -> root directory -> EXE -> MAIN0.EXE -> SHA-1.  Small on purpose: no game code, no SDL. */
+#ifndef PORT_DISCCHECK_ONLY   /* (port2/nx: only check(), for the Switch menu; no Java) */
 #include <jni.h>
+#endif
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -148,6 +150,9 @@ static const char *check(const char *path, char *res, int rlen) {
     return res;
 }
 
+#ifdef PORT_DISCCHECK_ONLY
+const char *port_disc_main0_sha1(const char *path, char *res, int rlen) { return check(path, res, rlen); }
+#else
 /* ---- the whole image: the volume size against the file size (a truncated copy), then every sector of every file
    of the ISO9660 tree read (a .chd decompressed), hashed in tree order.  "ok:<files> files, <sectors> sectors read,
    volume <n> sectors, image <bytes> bytes, content sha1 <hex>" or "err:<reason>" */
@@ -534,3 +539,4 @@ JNIEXPORT void JNICALL Java_io_github_tombi_port_LauncherActivity_nativeCancel(J
 
 /* .7z: the disc image inside an archive (LauncherActivity.importDisc) */
 #include "un7z.c"
+#endif   /* PORT_DISCCHECK_ONLY */

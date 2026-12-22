@@ -63,6 +63,11 @@ w2c_tombi *port_host_audio_instance(void);
 int port_sound_pull(short *out, int frames) {
     static u32 buf;
     w2c_tombi *a = port_host_audio_instance();
+#ifdef __SWITCH__
+    /* (this instance's copy of the memory's size follows the game's) */
+    a->w2c_memory.pages = inst.w2c_memory.pages;
+    a->w2c_memory.size = inst.w2c_memory.size;
+#endif
     if (!buf) buf = w2c_tombi_port_wasm_audio_buf(a);
     int done = 0;
     while (frames > 0) {
@@ -234,7 +239,11 @@ void w2c_port_port_panel_window_frame(PW, u32 rgba, u32 w, u32 h) {
     }
 }
 #else
+#ifdef __SWITCH__   /* nx/main_nx.c: the program starts again after this one ends, with its menu */
+u32 w2c_port_port_host_launcher_quit(PW) { (void)u_; extern void port_nx_restart(void); port_nx_restart(); return 0; }
+#else
 u32 w2c_port_port_host_launcher_quit(PW) { (void)u_; return 0; }
+#endif
 void w2c_port_port_panel_window_frame(PW, u32 rgba, u32 w, u32 h) { (void)u_; port_panel_window_frame((const unsigned char *)wptr(rgba), (int)w, (int)h); }
 #endif
 #endif   /* PORT2_WASM_HEADLESS */

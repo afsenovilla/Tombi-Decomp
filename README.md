@@ -12,7 +12,7 @@ the original PlayStation.
 
 - **Decompilation:** the game's code rewritten as C that compiles, with the original compiler, into the same machine
   code as the disc. One source tree builds every release: PAL, USA, Japan and the demos.
-- **Native port:** the same C built as a Windows, Linux, Android and Nintendo 3DS program (`port2/`), with OpenGL or software
+- **Native port:** the same C built as a Windows, Linux, Android and Nintendo 3DS program (`port2/`; Nintendo Switch in testing), with OpenGL or software
   rendering, controllers, the original music, voices and movies, saves, all nine PAL languages and a launcher with
   mods. You supply your own disc image.
 

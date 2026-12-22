@@ -16,6 +16,10 @@
 #include <SDL2/SDL.h>
 #include "port_runtime.h"
 #include "../shims/gpu_backend.h"
+#ifdef __SWITCH__
+#define PORT_NX_AUDIO_AS_SDL       /* the sound goes out through nx/nx_audio.c, not SDL's driver */
+#include "../nx/nx_audio.h"
+#endif
 
 #ifndef PORT2_WASM_HOST   /* (port2/wasm: these live in the wasm module, port2/wasm/sdl_bridge.h) */
 int port_window;
@@ -149,15 +153,24 @@ void port_window_start(void) {
     tvh = 240;
     port_window_scale = 1;
 #endif
+#ifdef __SWITCH__
+    /* the whole screen: 1280x720 in the hand, 1920x1080 docked (SDL resizes a resizable window when that changes) */
+    port_window_fullscreen = 0;
+    ww = port_nx_docked() ? 1920 : 1280;
+    tvh = port_nx_docked() ? 1080 : 720;
+    port_window_scale = 1;
+#endif
     /* (--zoom-out: the rows above and below the frame make the window taller by as many lines) */
     extern int port_zoom_top, port_zoom_bot;
+#ifndef __SWITCH__
     tvh += port_widescreen && !port_zoom_user_off ? port_zoom_top + port_zoom_bot : 0;
+#endif
     if (want_gl) gl_es_attributes();
     /* the window on the screen: as big as the scale asks times the display's scaling (Windows 150 %: 1.5; the same size
        on the desk as before it was DPI aware, now sharp), never bigger than the desktop's usable area less a title bar
        (then the largest that fits, same shape); the picture fits whatever size the window has (port_window_fit) */
     int wh = tvh * port_window_scale;
-#if !defined(__3DS__) && !defined(__ANDROID__)
+#if !defined(__3DS__) && !defined(__ANDROID__) && !defined(__SWITCH__)
     if (!port_window_fullscreen) {
         float f = 1.0f, ddpi = 0;
 #ifdef _WIN32
@@ -289,10 +302,11 @@ static void window_stop_h(void *u) {
 void port_window_stop(void) { port_host_call(window_stop_h, 0); }
 
 /* the OpenGL backend (shims/gpu_gl.c): a context on the window, or on a hidden one in headless mode */
-/* OpenGL ES 3.0 (shims/gpu_gl.c needs it: RGBA8 render targets): always on Android, where SDL would ask for ES 2.0;
+/* OpenGL ES 3.0 (shims/gpu_gl.c needs it: RGBA8 render targets): always on Android and the Switch, where SDL would ask
+   for ES 2.0;
    on a PC with PORT_GL_ES=1, to test the Android path (docs/PORT.md "Graphics options") */
 static void gl_es_attributes(void) {
-#ifndef __ANDROID__
+#if !defined(__ANDROID__) && !defined(__SWITCH__)
     if (!getenv("PORT_GL_ES")) return;
 #endif
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
@@ -438,6 +452,7 @@ typedef struct {
     unsigned bit;
 } CtrlBind;
 static CtrlBind cbind[64];
+extern int port_dualshock;
 static int ncbind;
 static void cbind_add(int kind, int idx, int dir, unsigned bit) {
     if (ncbind < 64) {
@@ -454,6 +469,11 @@ static void cbind_defaults(void) {
     ncbind = 0;
     for (unsigned i = 0; i < sizeof d / sizeof d[0]; i++) {
         unsigned short m = d[i].m;
+#ifdef __SWITCH__
+        /* the face buttons by place, as a PlayStation pad's: SDL names the Switch's by their letters, and Nintendo's A
+           is the right one: B (the lower one) cross, A circle, Y (the left one) square, X triangle */
+        m = m == P_CROSS ? P_CIRCLE : m == P_CIRCLE ? P_CROSS : m == P_SQUARE ? P_TRI : m == P_TRI ? P_SQUARE : m;
+#endif
 #ifdef __3DS__
         /* (the four face buttons are read from the console itself, ctrl_state: SDL's names for them were one way in
            an emulator on a handheld and the other on a console) */
@@ -467,10 +487,14 @@ static void cbind_defaults(void) {
     /* (rewind is unbound by default: the player gives it a key or button, the user 2026-12-18) */
 #ifdef __3DS__
     /* the Circle Pad moves as the d-pad does (the console's main stick; the game is digital) */
-    cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTX, 2, P_LEFT);
-    cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTX, 1, P_RIGHT);
-    cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTY, 2, P_UP);
-    cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTY, 1, P_DOWN);
+#endif
+#if defined(__3DS__) || defined(__SWITCH__)   /* (the Switch: the left stick; --dualshock gives it to the game as a stick) */
+    if (!port_dualshock) {
+        cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTX, 2, P_LEFT);
+        cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTX, 1, P_RIGHT);
+        cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTY, 2, P_UP);
+        cbind_add(CB_AXIS, SDL_CONTROLLER_AXIS_LEFTY, 1, P_DOWN);
+    }
 #endif
 }
 /* --pad-map ps1=src[+src],...: src = an SDL controller button or axis name ("rightshoulder", "lefttrigger", "leftx-"),
@@ -599,6 +623,20 @@ static void prompts_update(void) {
                 const CtrlBind *b = &cbind[k];
                 if (b->bit != face[f]) continue;
                 if (b->kind == CB_BUTTON) switch (b->idx) {
+#ifdef __SWITCH__   /* (by place: SDL's names are the letters there, cbind_defaults) */
+                    case SDL_CONTROLLER_BUTTON_B:
+                        src = 0;
+                        break;
+                    case SDL_CONTROLLER_BUTTON_A:
+                        src = 1;
+                        break;
+                    case SDL_CONTROLLER_BUTTON_Y:
+                        src = 2;
+                        break;
+                    case SDL_CONTROLLER_BUTTON_X:
+                        src = 3;
+                        break;
+#else
                     case SDL_CONTROLLER_BUTTON_A:
                         src = 0;
                         break;
@@ -611,6 +649,7 @@ static void prompts_update(void) {
                     case SDL_CONTROLLER_BUTTON_Y:
                         src = 3;
                         break;
+#endif
                     case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:
                         src = 4;
                         break;
@@ -641,7 +680,9 @@ static void prompts_update(void) {
                 st = 3;
                 break;
         }
-#ifndef __ANDROID__
+#ifdef __SWITCH__
+        st = 2;                         /* the console's own letters */
+#elif !defined(__ANDROID__)
         if (!ctrl || kb_last) st = 8;   /* the keyboard */
 #endif
         port_prompt_style = st;

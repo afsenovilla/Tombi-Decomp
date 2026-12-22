@@ -19,11 +19,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/mman.h>
 #include <sys/stat.h>
-#include <sys/uio.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef __SWITCH__
+#include "../nx/nx_posix.h"          /* Nintendo Switch (port2/nx): what newlib does not have */
+#else
+#include <sys/mman.h>
+#include <sys/uio.h>
+#endif
 #include "host.h"
 
 uint64_t port_w2c_low_base;          /* patch_w2c.py: the null-page window maps here (port_ram) */
@@ -75,7 +79,22 @@ __asm__(".text\n.globl port_w2c_switch\n.type port_w2c_switch,%function\nport_w2
 #endif
 
 #define NCTX 16
+#ifdef __SWITCH__            /* (memory of the heap, all of it real) */
+#define NATIVE_STACK (2 << 20)
+#define MAIN_STACK (16u << 20)
+#else
 #define NATIVE_STACK (8 << 20)
+#define MAIN_STACK (64u << 20)
+#endif
+/* memory for a native stack, NULL when there is none */
+static void *stack_pages(size_t size) {
+#ifdef __SWITCH__
+    return port_nx_pages(size);
+#else
+    void *p = mmap(0, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+    return p == MAP_FAILED ? NULL : p;
+#endif
+}
 static struct { void *sp; u32 key, ssp; void *stack; } ctx[NCTX];
 static int cur_ctx, nctx = 1;            /* [0] = the main thread */
 static int on_host;                      /* port_host_call is running a function on the main stack */
@@ -93,8 +112,8 @@ void w2c_port_ctx_switch(struct w2c_port *unused, u32 save, u32 to) {
         if (n == nctx) {
             if (nctx == NCTX) { fprintf(stderr, "[wasm] out of contexts\n"); exit(3); }
             nctx++; ctx[n].key = to;
-            ctx[n].stack = mmap(0, NATIVE_STACK, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-            if (ctx[n].stack == MAP_FAILED) { fprintf(stderr, "[wasm] no memory for a coroutine stack\n"); exit(3); }
+            ctx[n].stack = stack_pages(NATIVE_STACK);
+            if (!ctx[n].stack) { fprintf(stderr, "[wasm] no memory for a coroutine stack\n"); exit(3); }
         }
         uintptr_t *top = (uintptr_t *)(((uintptr_t)ctx[n].stack + NATIVE_STACK) & ~(uintptr_t)15);
         uintptr_t *s = top - CTX_WORDS;
@@ -182,7 +201,11 @@ WASI(environ_get), u32 env, u32 buf) { memcpy(P(buf), pwd_env, strlen(pwd_env) +
 WASI(clock_time_get), u32 id, u64 prec, u32 out) { struct timespec ts; (void)prec;
     clock_gettime(id == 0 ? CLOCK_REALTIME : CLOCK_MONOTONIC, &ts); W64(out, (u64)ts.tv_sec * 1000000000ull + ts.tv_nsec); return 0; }
 WASI(fd_close), u32 fd) { int h = hfd(fd); if (h < 0 || fd <= 3) return 8; close(h); fdmap[fd] = -1; return 0; }
-WASI(fd_fdstat_get), u32 fd, u32 buf) { int h = hfd(fd); struct stat st; if (h < 0 || fstat(h, &st)) return 8;
+WASI(fd_fdstat_get), u32 fd, u32 buf) { int h = hfd(fd); struct stat st; if (h < 0) return 8;
+#ifdef __SWITCH__
+    if (h == NX_ROOT_FD) st.st_mode = S_IFDIR; else
+#endif
+    if (fstat(h, &st)) return 8;
     memset(P(buf), 0, 24); P(buf)[0] = S_ISDIR(st.st_mode) ? 3 : S_ISREG(st.st_mode) ? 4 : 2; W64(buf + 8, ~0ull); W64(buf + 16, ~0ull); return 0; }
 WASI(fd_fdstat_set_flags), u32 fd, u32 fl) { (void)fd; (void)fl; return 0; }
 WASI(fd_prestat_get), u32 fd, u32 buf) { if (fd != 3) return 8; W32(buf, 0); W32(buf + 4, 1); return 0; }
@@ -220,12 +243,12 @@ WASI(path_rename), u32 fd, u32 p, u32 len, u32 fd2, u32 p2, u32 len2) { int h = 
 WASI(path_open), u32 fd, u32 dirflags, u32 p, u32 len, u32 oflags, u64 rights, u64 rinh, u32 fdflags, u32 out) {
     (void)dirflags; (void)rinh;
     int h = hfd(fd); if (h < 0) return 8;
-    int rd = (rights & ((1 << 1) | (1 << 14))) != 0, wr = (rights & ((1 << 6) | (1 << 0) | (1 << 3) | (1 << 22))) != 0;  /* FD_READ|READDIR, FD_WRITE|DATASYNC|ALLOCATE|FILESTAT_SET_SIZE */
+    int rd = (rights & ((1 << 1) | (1 << 14))) != 0, wr = (rights & ((1 << 6) | (1 << 0) | (1 << 8) | (1 << 22))) != 0;  /* FD_READ|READDIR, FD_WRITE|DATASYNC|ALLOCATE|FILESTAT_SET_SIZE */
     int fl = (rd && wr) ? O_RDWR : wr ? O_WRONLY : O_RDONLY;
     if (oflags & 1) fl |= O_CREAT; if (oflags & 2) fl |= O_DIRECTORY; if (oflags & 4) fl |= O_EXCL; if (oflags & 8) fl |= O_TRUNC;
     if (fdflags & 1) fl |= O_APPEND;
     int nh = openat(h, path_of(p, len), fl | O_CLOEXEC, 0666);
-    if (nh < 0 && errno == EISDIR && fl != O_RDONLY) nh = openat(h, path_of(p, len), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (nh < 0 && errno == EISDIR && fl != O_RDONLY) nh = openat(h, path_of(p, len), O_RDONLY | O_DIRECTORY | O_CLOEXEC, 0);
     if (nh < 0) return werr(errno);
     for (u32 i = 4; i < 256; i++) if (fdmap[i] < 0) { fdmap[i] = nh; W32(out, i); return 0; }
     close(nh); return 76;   /* ENFILE */
@@ -268,10 +291,19 @@ static void start_h(void *u) { (void)u; w2c_tombi_0x5Fstart(&inst); }
 __attribute__((visibility("default"))) int port_main(int argc, char **argv) {
     g_argc = argc; g_argv = argv;
     game_thread = pthread_self();
+#ifdef __SWITCH__
+    const char *cwd = "/switch/tombi";   /* (nx/main_nx.c made it: "sdmc:/switch/tombi") */
+#else
     char cwd[4096]; if (!getcwd(cwd, sizeof cwd)) strcpy(cwd, "/");
+#endif
     snprintf(pwd_env, sizeof pwd_env, "PWD=%s", cwd);
     for (int i = 0; i < 256; i++) fdmap[i] = -1;
-    fdmap[0] = 0; fdmap[1] = 1; fdmap[2] = 2; fdmap[3] = getenv("PORT_W2C_ROOT_OPATH") ? -1 : open("/", O_RDONLY | O_DIRECTORY);
+    fdmap[0] = 0; fdmap[1] = 1; fdmap[2] = 2;
+#ifdef __SWITCH__
+    fdmap[1] = fdmap[2] = fileno(stderr);   /* (log.txt) */
+    fdmap[3] = NX_ROOT_FD;
+#else
+    fdmap[3] = getenv("PORT_W2C_ROOT_OPATH") ? -1 : open("/", O_RDONLY | O_DIRECTORY);
     if (fdmap[3] < 0) {
         /* some Android devices do not let an app open "/" for reading (SELinux: rootfs:dir read); every file the game
            opens goes through this preopen, so the start then failed with "no data/manifest.txt" although the file was
@@ -282,21 +314,22 @@ __attribute__((visibility("default"))) int port_main(int argc, char **argv) {
         fprintf(stderr, "[port2] wasm host: \"/\" does not open for reading (%s): path-only handle %s\n", strerror(e),
                 fdmap[3] >= 0 ? "ok" : strerror(errno));
     }
+#endif
     wasm_rt_init();
     wasm2c_tombi_instantiate(&inst, 0, 0);
     port_w2c_low_base = *w2c_tombi_port_ram(&inst);
     ainst = inst;
     *w2c_tombi_0x5F_stack_pointer(&ainst) = w2c_tombi_port_wasm_audio_stack_top(&inst) & ~15u;
     port_host_bridge_init();
-    {   /* _start on a 64 MB stack (reserved, committed as it is touched); host calls go back to this thread's own */
-        size_t sz = 64u << 20;
-        void *st = mmap(0, sz, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
-        if (st == MAP_FAILED) { w2c_tombi_0x5Fstart(&inst); return 0; }
+    {   /* _start on a 64 MB stack (the Switch: 16) (reserved, committed as it is touched); host calls go back to this thread's own */
+        size_t sz = MAIN_STACK;
+        void *st = stack_pages(sz);
+        if (!st) { w2c_tombi_0x5Fstart(&inst); return 0; }
         thread_sp = (below_sp() - 1024) & ~(uintptr_t)15;   /* (below port_w2c_call_on_stack's own frame too) */
         port_w2c_call_on_stack(start_h, 0, (void *)(((uintptr_t)st + sz) & ~(uintptr_t)15));
     }
     return 0;
 }
-#ifndef __ANDROID__
+#if !defined(__ANDROID__) && !defined(__SWITCH__)   /* (the Switch: nx/main_nx.c) */
 int main(int argc, char **argv) { return port_main(argc, argv); }
 #endif
