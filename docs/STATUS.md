@@ -833,6 +833,8 @@ docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without
 
 ## Last release
 
+v0.9.15a (2026-12-23, a quick fix built from master 0037339; see notes/releases/0.9.15a.md): Tombi hangs from the stacked rocks of the start again on the 64-bit code (Android arm64, Switch): port2/wasm/apply_aliases.py keeps the sign / zero extension of call arguments. Windows exe, Android APK, Switch and 3DS runs of 0037339 green; the hang is the same on i386, the 64-bit code (PAL and USA) and the original in psxemu; 3DS zip is 0.9.5's build. Website 0.9.15a (gh-pages f1ff6bb). Not run: a device, a Switch console, Windows itself, the 64-bit code with the Japanese and Rev 0 discs.
+
 v0.9.15 (2026-12-23, built from master a95ffc7, binaries of 507a282 (docs only since); see notes/releases/0.9.15.md): go-kart course fix, first Nintendo Switch zip (experimental), wide title, ultrawide fixes, shaders in the Steam patcher, "Use a shader" switch, Proof of Friendship. Windows exe, Android APK and Switch runs of 507a282 green; i386 = arm64 code headless on PAL and USA; 3DS zip is 0.9.5's build (`n3ds_run` 47561941365). Website 0.9.15 (gh-pages 6de4c8b). Not run: a device, a Switch console, Windows itself.
 
 v0.9.14a (2026-12-18, a quick fix built from master bd618f2; see notes/releases/0.9.14a.md): Android hides the navigation bar in the game (2aea578). Windows exe and Android APK runs of bd618f2 green; Android launcher render OK. Website 0.9.14a. Not run: a device, Windows itself. The Leftovers "5" plaque read point change (icons thread) was not ready and is not in it.
