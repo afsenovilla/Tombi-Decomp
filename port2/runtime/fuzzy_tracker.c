@@ -15,6 +15,8 @@
  *                              small text)
  * Mouse: a click on an area opens or closes it, a click on a row shows what it needs (again: hides it), the wheel
  * scrolls, and the words at the bottom do what their keys do.
+ * Its left and bottom edges (and the corner between them) drag to resize it over the picture; its own window resizes
+ * as any window. The sizes are kept in tomba_tracker.ini in the game folder.
  * Keys: F2 show / hide; with it shown: Page Up / Page Down move the selection, Home goes back to the area Tomba is
  * in, F3 shows what the selected row needs, F4 cycles all / hide done / only this area.
  * Without --check-tracker nothing here runs. */
@@ -36,10 +38,12 @@ static unsigned flags = TT_EVENTS | TT_CHESTS | TT_ITEMS | TT_NO_ACCESS;
 static int size_opt = 2;         /* 1 big, 2 medium, 3 small text */
 static int want_window;          /* in its own window */
 
+static void size_load(void);
 void port_tracker_options(const char *o)
 {
     unsigned kinds = 0;
     on = 1;
+    size_load();
     flags = TT_NO_ACCESS;
     for (const char *p = o; p && *p;) {
         const char *e = strchr(p, ',');
@@ -109,6 +113,89 @@ static void click_at(int x, int y)
 }
 
 static int window_click(unsigned window_id, int x, int y);
+static SDL_Window *twin;         /* its own window */
+
+/* ---- its size: over the picture in 1/1000 of the picture (0: as size= has it), in its own window in window pixels */
+static volatile int fw, fh, win_w, win_h, size_dirty;
+static volatile int pic_w_now, pic_h_now, drag;   /* drag: 1 the left edge, 2 the bottom edge, 3 both */
+#define SIZE_FILE "tomba_tracker.ini"
+#define EDGE 5
+
+static int in(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+static FILE *size_file(const char *mode)
+{
+    const char *d = getenv("TOMBI_DATA_DIR");   /* the launcher's: the game folder */
+    char path[1024];
+    snprintf(path, sizeof path, "%s%s" SIZE_FILE, d && *d ? d : "", d && *d ? "/" : "");
+    return fopen(path, mode);
+}
+
+static void size_load(void)
+{
+    FILE *f = size_file("r");
+    char ln[80];
+    int v;
+    if (!f) return;
+    while (fgets(ln, sizeof ln, f)) {
+        if (sscanf(ln, "panel_width=%d", &v) == 1 && v) fw = in(v, 150, 1000);
+        else if (sscanf(ln, "panel_height=%d", &v) == 1 && v) fh = in(v, 200, 1000);
+        else if (sscanf(ln, "window_width=%d", &v) == 1 && v) win_w = in(v, 300, 4096);
+        else if (sscanf(ln, "window_height=%d", &v) == 1 && v) win_h = in(v, 240, 4096);
+    }
+    fclose(f);
+}
+
+static void size_save(void)
+{
+    FILE *f = size_file("w");
+    if (!f) return;
+    fprintf(f, "panel_width=%d\npanel_height=%d\nwindow_width=%d\nwindow_height=%d\n", fw, fh, win_w, win_h);
+    fclose(f);
+}
+
+static int edge_at(int x, int y)
+{
+    if (!visible || want_window || at_w <= 0 || at_h <= 0) return 0;
+    x -= at_x, y -= at_y;
+    if (x < -EDGE || x > at_w || y < 0 || y > at_h + EDGE) return 0;
+    int e = (x <= EDGE ? 1 : 0) | (y >= at_h - EDGE ? 2 : 0);
+    if (e == 2 && x <= 3 * EDGE) e = 3;   /* (the corner is easier to catch) */
+    if (e == 1 && y >= at_h - 3 * EDGE) e = 3;
+    return e;
+}
+
+static void cursor(int e)
+{
+    static SDL_Cursor *c[4];
+    static int now;
+    if (e == now) return;
+    if (!c[e]) c[e] = SDL_CreateSystemCursor(e == 1 ? SDL_SYSTEM_CURSOR_SIZEWE : e == 2 ? SDL_SYSTEM_CURSOR_SIZENS
+                                             : e == 3 ? SDL_SYSTEM_CURSOR_SIZENESW : SDL_SYSTEM_CURSOR_ARROW);
+    if (c[e]) SDL_SetCursor(c[e]);
+    now = e;
+}
+
+/* the mouse moved over the game's window (held: with the left button) or let the button go: 1 while it resizes */
+int port_tracker_drag(int x, int y, int held)
+{
+    if (!on) return 0;
+    if (!drag) {
+        cursor(edge_at(x, y));
+        return 0;
+    }
+    if (pic_w_now > 0 && pic_h_now > 0) {
+        if (drag & 1) fw = in((at_x + at_w - x) * 1000 / pic_w_now, 150, 1000);
+        if (drag & 2) fh = in((y - at_y) * 1000 / pic_h_now, 200, 1000);
+        in_dirty = 1;
+    }
+    if (!held) {
+        drag = 0;
+        size_dirty = 1;
+        cursor(edge_at(x, y));
+    }
+    return 1;
+}
 
 /* a left click in a window (main: the game's): 1 when it was on the panel */
 int port_tracker_click(unsigned window_id, int main, int x, int y)
@@ -116,6 +203,7 @@ int port_tracker_click(unsigned window_id, int main, int x, int y)
     if (!on || !visible) return 0;
     if (!main) return window_click(window_id, x, y);
     if (want_window || at_w <= 0 || at_h <= 0 || at_cw <= 0) return 0;
+    if ((drag = edge_at(x, y))) return 1;
     x -= at_x, y -= at_y;
     if (x < 0 || y < 0 || x >= at_w || y >= at_h) return 0;
     click_at(x * at_cw / at_w, y * at_ch / at_h);
@@ -423,16 +511,26 @@ static volatile int lock_;
 static void lk(void) { while (__sync_lock_test_and_set(&lock_, 1)); }
 static void ulk(void) { __sync_lock_release(&lock_); }
 static uint32_t *ready;
-static int ready_w, ready_h, seq, shown;
-static int want_ch = 360, want_aspect_x1000 = 1333;
+static int ready_w, ready_h, ready_base, seq, shown;   /* base: the panel's pixels in the picture's height */
+static int want_aspect_x1000 = 1333;
+
+static int base_h(void) { return size_opt == 1 ? 270 : size_opt == 3 ? 480 : 360; }
 
 static void sizes(int *w, int *h)
 {
-    int H = size_opt == 1 ? 270 : size_opt == 3 ? 480 : 360;
+    int H = base_h();
     if (want_window) H = size_opt == 1 ? 300 : size_opt == 3 ? 480 : 400;
     int W = want_window ? H * 55 / 100 : H * want_aspect_x1000 / 1000 * 47 / 100;
     if (W < 150) W = 150;
     if (W > 600) W = 600;
+    if (want_window) {
+        if (win_w) W = win_w / 2;
+        if (win_h) H = win_h / 2;
+    } else {
+        if (fw) W = in(base_h() * want_aspect_x1000 / 1000 * fw / 1000, 110, 2000);
+        if (fh) H = H * fh / 1000;
+        if (H < 90) H = 90;
+    }
     *w = W, *h = H;
 }
 
@@ -456,7 +554,7 @@ static void dump(void)
 
 static void window_vblank(void);
 
-static void test_clicks(void)   /* tests: TOMBI_TRACKER_CLICK=frame:x:y,... clicks (x -1: the wheel, y notches) */
+static void test_clicks(void)   /* tests: TOMBI_TRACKER_CLICK=frame:x:y,... clicks (more kinds below) */
 {
     static const char *p;
     static int got;
@@ -470,6 +568,17 @@ static void test_clicks(void)   /* tests: TOMBI_TRACKER_CLICK=frame:x:y,... clic
     e.button.button = SDL_BUTTON_LEFT;
     e.button.windowID = w ? SDL_GetWindowID(w) : 0;
     e.button.x = x, e.button.y = y;
+    if (x <= -100) {   /* its own window resized: -x by y */
+        if (twin) SDL_SetWindowSize(twin, -x, y);
+        return (void)((p = strchr(p, ',')) && p++);
+    }
+    int kind = f % 10;   /* frames ending in 1: the mouse moves there with the button held, in 2: lets it go */
+    if (kind == 1 || kind == 2) {
+        memset(&e, 0, sizeof e);
+        e.type = kind == 1 ? SDL_MOUSEMOTION : SDL_MOUSEBUTTONUP;
+        if (kind == 1) e.motion.windowID = SDL_GetWindowID(w), e.motion.x = x, e.motion.y = y, e.motion.state = SDL_BUTTON_LMASK;
+        else e.button.button = SDL_BUTTON_LEFT, e.button.windowID = SDL_GetWindowID(w), e.button.x = x, e.button.y = y;
+    }
     if (x < 0) {   /* the wheel, y notches */
         memset(&e, 0, sizeof e);
         e.type = SDL_MOUSEWHEEL;
@@ -486,6 +595,10 @@ void port_tracker_vblank(void)
     static int tick;
     if (!on) return;
     test_clicks();
+    if (size_dirty) {
+        size_dirty = 0;
+        size_save();
+    }
     const tombi_ap_api *api = port_ap_api();
     int vis_now = visible && api && api->version >= 2;
     if (!vis_now) {
@@ -529,7 +642,7 @@ void port_tracker_vblank(void)
     ready = malloc((size_t)cw * ch * 4);
     if (ready) {
         memcpy(ready, cv, (size_t)cw * ch * 4);
-        ready_w = cw, ready_h = ch;
+        ready_w = cw, ready_h = ch, ready_base = base_h();
         shown = 1;
     }
     seq++;
@@ -553,7 +666,7 @@ const unsigned char *port_tracker_overlay(int pic_w, int pic_h, int *w, int *h, 
         return 0;
     }
     if (img_seq != seq || last_ph != pic_h) {
-        k = (pic_h + ready_h - 1) / ready_h;   /* whole multiples, then the presenter's own scale */
+        k = (pic_h + ready_base - 1) / ready_base;   /* whole multiples, then the presenter's own scale */
         if (k < 1) k = 1;
         if (k > 4) k = 4;
         int nw = ready_w * k, nh = ready_h * k;
@@ -573,20 +686,21 @@ const unsigned char *port_tracker_overlay(int pic_w, int pic_h, int *w, int *h, 
         last_ph = pic_h;
         *changed = 1;
     }
-    int rw = ready_w, rh = ready_h;
+    int rw = ready_w, rh = ready_h, rb = ready_base;
     at_cw = rw, at_ch = rh;
     ulk();
     if (!img) return 0;
     *w = iw, *h = ih;
-    *dh = pic_h;
-    *dw = (int)((long long)rw * pic_h / rh);
+    *dh = (int)((long long)rh * pic_h / rb);
+    *dw = (int)((long long)rw * pic_h / rb);
+    if (*dw > pic_w) *dw = pic_w;
+    pic_w_now = pic_w, pic_h_now = pic_h;
     *x = pic_w - *dw;
     *y = 0;
     return img;
 }
 
 /* ---- its own window (window option): the panel through the window surface, as the second screen does ---- */
-static SDL_Window *twin;
 static int twin_closed;
 
 static int window_click(unsigned window_id, int x, int y)
@@ -610,7 +724,8 @@ static void window_frame_h(void *a)
     }
     int w = ready_w * 2, h = ready_h * 2;
     if (!twin) {
-        twin = SDL_CreateWindow("Tomba! - Check Tracker", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w, h, 0);
+        twin = SDL_CreateWindow("Tomba! - Check Tracker", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w, h,
+                                SDL_WINDOW_RESIZABLE);
         if (!twin) {
             ulk();
             twin_closed = 1;
@@ -618,13 +733,10 @@ static void window_frame_h(void *a)
             return;
         }
     }
+    SDL_SetWindowMinimumSize(twin, 300, 240);
     SDL_ShowWindow(twin);
-    {
-        int cw2, ch2;
-        SDL_GetWindowSize(twin, &cw2, &ch2);
-        if (cw2 != w || ch2 != h) SDL_SetWindowSize(twin, w, h);
-    }
     SDL_Surface *sf = SDL_GetWindowSurface(twin);
+    if (sf) SDL_FillRect(sf, 0, SDL_MapRGB(sf->format, 12, 14, 22));
     if (sf && !SDL_LockSurface(sf)) {
         static uint32_t *big;
         static int big_n;
@@ -647,8 +759,18 @@ static void window_frame_h(void *a)
 
 static void window_vblank(void)
 {
-    static int last_seq = -1, last_visible = -1;
+    static int last_seq = -1, last_visible = -1, still;
     if (!SDL_WasInit(SDL_INIT_VIDEO)) return;   /* (no video: headless runs) */
+    if (twin && visible) {   /* resized by the player: the panel takes its size, kept once it has stood still */
+        int w = 0, h = 0;
+        SDL_GetWindowSize(twin, &w, &h);
+        if (w > 0 && h > 0 && (w / 2 != ready_w || h / 2 != ready_h || (win_w && (w != win_w || h != win_h)))) {
+            win_w = w, win_h = h;
+            in_dirty = 1;
+            still = 30;
+        } else if (still && !--still)
+            size_dirty = 1;
+    }
     if (last_seq == seq && last_visible == visible) return;
     last_seq = seq, last_visible = visible;
     port_host_call(window_frame_h, 0);

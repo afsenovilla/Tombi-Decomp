@@ -790,6 +790,11 @@ static void pump(void) {
             if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT) {   /* runtime/fuzzy_tracker.c */
                 extern int port_tracker_click(unsigned, int, int, int);
                 if (port_tracker_click(id, win && id == SDL_GetWindowID(win), e.button.x, e.button.y)) break;
+            } else if (win && id == SDL_GetWindowID(win)) {   /* (its edges drag) */
+                extern int port_tracker_drag(int, int, int);
+                int move = e.type == SDL_MOUSEMOTION;
+                if (port_tracker_drag(move ? e.motion.x : e.button.x, move ? e.motion.y : e.button.y,
+                                      move && (e.motion.state & SDL_BUTTON_LMASK))) break;
             }
             if (!pwin || id != SDL_GetWindowID(pwin)) break;
             if (e.type == SDL_MOUSEMOTION) {
