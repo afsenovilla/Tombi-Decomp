@@ -19,6 +19,7 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 enum { W = 60, H = 64, BYTES = W * H / 2, HEAD = 8 + 32, CELL = 64 * 64 };
 #include "guise_old.inc"
+#include "guise_icon.inc"
 
 int port_guise;                 /* this player's character: 0 Tomba, 1 the 100 Year Old Man */
 static u8 *art;
@@ -112,21 +113,40 @@ end:
     free(clut);
 }
 
-/* his white hair and beard in the player's colour (link.c): 1 blue, 2 green, 3 yellow */
-static u16 tint(u16 c, int slot) {
-    int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
-    if (!slot || !c || r != g || g != b) return c;
-    switch (slot) {
-    case 1: r = r / 3, g = g * 2 / 3; break;
-    case 2: r = r / 3, b = b / 3; break;
-    default: g = g * 7 / 8, b = b / 5; break;
-    }
-    return (u16)((c & 0x8000) | r | g << 5 | b << 10);
+/* his pictures on the HUD and the map, in the place of Tomba's (link.c).  `u`, `v`, `tpage`: the texture of the primitive
+   they go on; they stand on the last row of `b`, with their palette below.  0: not here; else the CLUT word. */
+static int glyph(Block *b, int u, int v, int tpage, int w, int h, const u8 *d) {
+    int x = (tpage & 15) * 64 + u / 4;
+    b->op.x = x & ~15, b->op.y = (tpage >> 4 & 1) * 256 + v, b->op.w = BW, b->op.h = h + 1, b->op.data = &b->px[0][0];
+    if ((x & 15) + w / 4 > BW) return 0;
+    memset(b->px, 0, sizeof b->px);
+    for (int y = 0; y < h; y++) for (int i = 0; i < w; i++)
+        b->px[y][(x & 15) + i / 4] |= (d[(y * w + i) / 2] >> 4 * (i & 1) & 15) << 4 * (i & 3);
+    memcpy(b->px[h], art + 8, 32);
+    return (b->op.y + h) << 6 | x >> 4;
+}
+static int ready(int who) {
+    if (who && !tried) build();
+    return who && art;
+}
+/* the lives icon, 32 x 24: the outline of his head */
+int port_guise_icon(int who, Block *b, int u, int v, int tpage) {
+    return ready(who) ? glyph(b, u, v, tpage, 32, 24, GI_ICON) : 0;
+}
+/* the same as RGB555 (the notices); 0: not here */
+int port_guise_icon_at(int who, int x, int y, u16 *c) {
+    if (!ready(who)) return 0;
+    *c = ((const u16 *)(art + 8))[GI_ICON[(y * 32 + x) / 2] >> 4 * (x & 1) & 15];
+    return 1;
+}
+/* the map's marker, 32 x 40 */
+int port_guise_marker(int who, Block *b, int u, int v, int tpage) {
+    return ready(who) ? glyph(b, u, v, tpage, 32, 40, GI_MARKER) : 0;
 }
 
 /* `o` (the player, or a copy with another's pose) on Tomba's frame `frame`, drawn with `draw` as the character `who`;
    0: not this one, or not here.  `b` lives until the ordering table has been drawn. */
-int port_guise_draw(int who, int slot, void *o, int frame, void (*draw)(void *), Block *b) {
+int port_guise_draw(int who, void *o, int frame, void (*draw)(void *), Block *b) {
     extern u8 *PLAYER_EXT;
     /* one part: u0 v0 clut, u1 v1 tpage, u2 v2 w h, u3 v3 x y (drawPlayerSpriteDefault reads u0 v0 w h x y).
        A mirrored or turned quad also samples the texel at its far edge, so the last column and row are left out. */
@@ -143,7 +163,7 @@ int port_guise_draw(int who, int slot, void *o, int frame, void (*draw)(void *),
     pic = ((const u16 *)(art + HEAD))[frame];
     if (pic >= pictures) return 0;
     memset(b->px, 0, sizeof b->px);
-    for (int i = 0; i < 16; i++) b->px[0][i] = tint(((const u16 *)(art + 8))[i], slot);
+    memcpy(b->px[0], art + 8, 32);
     for (int y = 0; y < H; y++)
         memcpy(&b->px[4 + y][1], art + HEAD + frames * 2 + pic * BYTES + y * (W / 2), W / 2);
     b->op.x = cell * BW, b->op.y = 0, b->op.w = BW, b->op.h = H + 4, b->op.data = &b->px[0][0];
