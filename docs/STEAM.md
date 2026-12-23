@@ -40,6 +40,13 @@ different letters for the same retail glyph:
 By position this is the Nintendo layout on the USA and Japanese images and the Xbox layout on the PAL image. How the
 emulator maps a pad's real buttons was not checked.
 
+The port recognises these letters (`port2/shims/prompts.c` `steam_letter`: the round frame and the letter's own font
+colour, A 10, B 8, X 7, Y 9) and draws the `--prompts` style over them, as over the PlayStation glyphs. Before
+2026-12-23 it did not, so with the Steam patcher the dialogues kept Limited Run's letters whatever the patcher's
+"Button icons" said. Checked on the PAL Rev 0 image only; the USA letters are assumed to be the same bitmaps in the
+Nintendo layout (not checked: the USA Steam image is not in the cloud). With the PlayStation style the square is
+orange on Steam (Limited Run's font palette, section 3).
+
 - USA: 22 files, every dialogue bank that holds a button glyph (`AREA00/D003 D103 D203 D403 D505`, `AREA01/A008`,
   `AREA02/A003`, `AREA03/A005`, `AREA04/A007`, `AREA05/A003`, `AREA06/A002`, `AREA07/A008`, `AREA08/A003`,
   `AREA09/A003`, `AREA10/A003`, `AREA12/A007`, `AREA16/A003`, `AREA17/A003`, `AREA18/A003`, `AREA19/D008 D109 D208`).
