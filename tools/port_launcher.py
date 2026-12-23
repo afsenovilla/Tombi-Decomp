@@ -1075,7 +1075,7 @@ i18n.add({
 
 # the Controls page: the controller card (--dualshock, --prompts; docs/PORT.md "DualShock" / "Button prompts")
 i18n.add({
-    "es": {"l.rumble": "Intensidad de vibración:", "rumble.off": "Apagada",
+    "es": {"l.rumble": "Intensidad de vibración:", "rumble.off": "Apagada", "l.norumble": "Desactivar la vibración",
            "c.pad": "Mando", "l.dualshock": "Mando DualShock (analógico): stick izquierdo con velocidad y vibración",
            "l.prompts": "Iconos de botones en los textos:", "p.auto": "Auto (el mando o el teclado, lo último que uses)", "p.ps": "PlayStation",
            "p.xbox": "Xbox", "p.nin": "Nintendo", "pi.custom": "Personalizado", "b.custom": "Personalizar botones…",
@@ -1083,7 +1083,7 @@ i18n.add({
            "pc.sym.xbox": "Letras Xbox", "pc.sym.nintendo": "Letras Nintendo", "pc.sym.ps": "Formas PlayStation",
            "pc.pos": "Abajo (A Xbox)|Derecha (B Xbox)|Izquierda (X Xbox)|Arriba (Y Xbox)", "pc.ok": "Usar", "pc.cancel": "Cancelar", "p.gen": "Genérico",
            "p.kb": "Teclado (las teclas asignadas)"},
-    "en": {"l.rumble": "Vibration intensity:", "rumble.off": "Off",
+    "en": {"l.rumble": "Vibration intensity:", "rumble.off": "Off", "l.norumble": "Disable rumble",
            "c.pad": "Controller", "l.dualshock": "DualShock controller (analog): left stick with speed, and rumble",
            "l.prompts": "Button icons in the texts:", "p.auto": "Auto (the controller or the keyboard, whichever you used last)", "p.ps": "PlayStation",
            "p.xbox": "Xbox", "p.nin": "Nintendo", "pi.custom": "Custom", "b.custom": "Customise buttons…",
@@ -1741,6 +1741,8 @@ def build_command(s, civ_play=None):
         rumble = max(0, min(200, int(s.get("rumble", 100))))
     except (TypeError, ValueError):
         rumble = 100
+    if s.get("no_rumble"):
+        rumble = 0
     if rumble != 100:
         cmd += ["--rumble", str(rumble)]
     pm = pad_map_arg(s.get("pad_map"))
@@ -4386,6 +4388,10 @@ class App(QMainWindow):
         rcb.activated.connect(lambda i: self.s.__setitem__("rumble", RUMBLE_STEPS[i]))
         row, _ = hbox(QLabel(tr("l.rumble")), rcb, None)
         c.addWidget(row)
+        nrb = self.check("no_rumble", tr("l.norumble"), False)
+        nrb.toggled.connect(lambda on: rcb.setEnabled(not on))
+        rcb.setEnabled(not nrb.isChecked())
+        c.addWidget(nrb)
         self._padmap_sync()
         f.addStretch(1)
 

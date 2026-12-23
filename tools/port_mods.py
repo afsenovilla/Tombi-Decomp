@@ -126,16 +126,6 @@ i18n.add({
         "mod.lives": "Start with lives", "mod.lives.d": "Lives at the start of the game (1..99).",
         "mod.inflives": "Infinite lives", "mod.inflives.d": "Keeps the lives at 99 every second.",
         "mod.infhealth": "Infinite vitality", "mod.infhealth.d": "Keeps the vitality at the maximum (4) every vblank.",
-        "mod.holdskip": 'Hold X to skip text',
-        "mod.holdskip.d": 'While Cross is held, text boxes turn their pages by themselves. Only the text boxes see the held button: Tomba and the menus do not. Tomba! (USA) only for now (--hold-skip-text).',
-        "mod.instanttext": 'Instant text',
-        "mod.instanttext.d": 'Every page of a text box appears in full at once instead of letter by letter; Cross still turns the page. Tomba! (USA) only for now (--instant-text).',
-        "mod.warpanywhere": 'Warp anywhere',
-        "mod.warpanywhere.d": "Charity Wings and Baron also work inside buildings (the Underground Prison and the Haunted Mansion's rooms); the evil pig rooms stay closed. Tomba! (USA) only for now (--warp-anywhere).",
-        "mod.fasttomba": 'Fast Tomba',
-        "mod.fasttomba.d": 'Shorter story: event scenes are skipped or cut short (the old men, the dwarves, the pig bags, doors, banners...), waits after events end at once and the story movies are skipped. Events, items and AP are given as the game would. Tomba! (USA) only for now (--fast-tomba).',
-        "mod.fasttombacut": 'Fast Tomba: faster cutscene waits',
-        "mod.fasttombacut.d": 'With Fast Tomba, the pauses inside the remaining cutscenes count down four times as fast while Tomba is held (experimental) (--fast-tomba-cutscenes).',
         "mod.nosaveheal": "Saving does not refill vitality",
         "mod.nosaveheal.d": "When a saved game is loaded, Tombi keeps the vitality he had when saving (the original game refills it to the maximum on every load) (--no-save-heal).",
         "mod.showcoll": "Show collision",
@@ -220,31 +210,6 @@ def args_nosaveheal(s):
     return ["--no-save-heal"] if s.get("nosaveheal") else []
 
 
-def args_holdskip(s):
-    """--hold-skip-text (runtime/fuzzy_mods.c, port/fixes.txt (the USA message box): holding Cross turns the pages.)"""
-    return ["--hold-skip-text"] if s.get("holdskip") else []
-
-
-def args_instanttext(s):
-    """--instant-text (runtime/fuzzy_mods.c: every page of a message box is drawn in full on the frame it opens.)"""
-    return ["--instant-text"] if s.get("instanttext") else []
-
-
-def args_warpanywhere(s):
-    """--warp-anywhere (runtime/fuzzy_mods.c: the item menu's Charity Wings / Baron rules allow the prison and the mansion rooms and refuse the evil pig rooms (area 14) instead.)"""
-    return ["--warp-anywhere"] if s.get("warpanywhere") else []
-
-
-def args_fasttomba(s):
-    """--fast-tomba (runtime/fast_tomba.c: the Tomba Recomp's Fast Tomba (scene skips, shorter event waits, no FMVs).)"""
-    return ["--fast-tomba"] if s.get("fasttomba") else []
-
-
-def args_fasttombacut(s):
-    """--fast-tomba-cutscenes (runtime/fast_tomba.c: event-script sleeps run 4x while a cutscene holds Tomba.)"""
-    return ["--fast-tomba-cutscenes"] if s.get("fasttombacut") else []
-
-
 def args_debugmenu(s):
     return ["--debug-menu"] if s.get("debugmenu") else []
 
@@ -298,11 +263,6 @@ MODS = [
     ("infhealth", "mod.infhealth", "mod.infhealth.d", "check", args_infhealth),
     ("nosaveheal", "mod.nosaveheal", "mod.nosaveheal.d", "check", args_nosaveheal),
     ("events", "mod.events", "mod.events.d", "check", args_events),
-    ("holdskip", "mod.holdskip", "mod.holdskip.d", "check", args_holdskip),
-    ("instanttext", "mod.instanttext", "mod.instanttext.d", "check", args_instanttext),
-    ("warpanywhere", "mod.warpanywhere", "mod.warpanywhere.d", "check", args_warpanywhere),
-    ("fasttomba", "mod.fasttomba", "mod.fasttomba.d", "check", args_fasttomba),
-    ("fasttombacut", "mod.fasttombacut", "mod.fasttombacut.d", "check", args_fasttombacut),
     ("debugmenu", "mod.debugmenu", "mod.debugmenu.d", "check", args_debugmenu),
     ("showcoll", "mod.showcoll", "mod.showcoll.d", "check", args_showcoll),
     ("keys_on", "mod.keys", "mod.keys.d", "check+keys", args_keys),
@@ -314,7 +274,7 @@ MODS = [
 # the same names (port_version.h).  Not portable: --title-debug (its title-carousel hook, port/fixes.txt
 # titleDrawMenuCarousel, is PAL-only: the USA carousel is its own file) and the 50 / 60 Hz switch (NTSC: always 60).
 PORTABLE_MODS = frozenset(("skipintro", "keys_on", "areasel", "ap_on", "lives_on", "inflives", "infhealth", "events",
-                           "debugmenu", "nosaveheal", "showcoll", "fasttombacut", "fasttomba", "warpanywhere", "instanttext", "holdskip"))
+                           "debugmenu", "nosaveheal", "showcoll"))
 
 
 def mod_args(settings, out_dir=None, allowed=None):
@@ -331,5 +291,5 @@ def mod_args(settings, out_dir=None, allowed=None):
 
 def default_settings():
     return {"skipintro": True, "hz60": True, "areasel": False, "titledebug": False, "area": 0, "section": 0, "ap_on": False, "ap": 10000,
-            "lives_on": False, "lives": 5, "inflives": False, "infhealth": False, "nosaveheal": False, "fasttombacut": False, "fasttomba": False, "warpanywhere": False, "instanttext": False, "holdskip": False, "events": False, "debugmenu": False, "showcoll": False, "keys_on": False,
+            "lives_on": False, "lives": 5, "inflives": False, "infhealth": False, "nosaveheal": False, "events": False, "debugmenu": False, "showcoll": False, "keys_on": False,
             "keys": dict(DEFAULT_KEYS), "autostart": False, "prompts": "playstation", "civ_collision": False, "civ_route": False}

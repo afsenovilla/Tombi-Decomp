@@ -1769,25 +1769,3 @@ src/d0spsub3/func_800E8950.c | int func_800E8950(int item) | static int port_ite
 # 130 vblanks.  The port's CD answers at once, so with --fast-load a step that moved on goes straight to the next one.
 src/cdLoadTask.c |         switch ((u16)CURRENT_TASK->state0) { |         { extern void port_cdl_mark(int, int); port_cdl_mark(CURRENT_TASK->state0, CURRENT_TASK->state1); } switch ((u16)CURRENT_TASK->state0) {
 src/cdLoadTask.c |         sleepTask(1); |         { extern int port_cdl_wait(int, int); if (port_cdl_wait(CURRENT_TASK->state0, CURRENT_TASK->state1)) sleepTask(1); }
-#
-# FuzzynessUK mods (runtime/fuzzy_mods.c): Hold X to Skip Text (--hold-skip-text) and Instant text (--instant-text).
-# The message box's button tests ask port_text_press (typing = subState 0) and the save prompt's Cross test asks
-# port_text_cross; with neither switch they return exactly the retail test.
-@version usa
-src/func_8002FA24_scus94236.c | extern u8 TALK_POSE; | extern u8 TALK_POSE; extern volatile unsigned short PAD_PRESSED[]; extern int port_text_press(unsigned, unsigned, int, unsigned); extern int port_text_cross(unsigned, unsigned);
-src/func_8002FA24_scus94236.c | SPAD->joypad_state & SPAD->buttonJump | port_text_press(SPAD->joypad_state, SPAD->buttonJump, o->subState == 0, PAD_PRESSED[0])
-src/func_8002FA24_scus94236.c | (SPAD->joypad_state & 0x4000) | port_text_cross(SPAD->joypad_state, PAD_PRESSED[0])
-@version all
-#
-# Fast Tomba (runtime/fast_tomba.c, --fast-tomba): the Tomba Recomp mod's instruction hooks, as calls with the values
-# the recomp read from registers. Without --fast-tomba each helper returns its argument unchanged.
-@version usa
-src/execCoreOpcode.c | static inline void opLoop(void) | extern int port_ft_dec_loop(int, const void *, const void *); static inline void opLoop(void)
-src/execCoreOpcode.c | s32 n = *v - 1; | s32 n = port_ft_dec_loop(*v, script, p) - 1;
-src/tickAreaScript.c | extern int AREA_SCRIPT_RESULT; | extern int AREA_SCRIPT_RESULT; extern void port_ft_sleep_tick(void);
-src/tickAreaScript.c | if (AREA_SCRIPT_CTX.state == 2 && ++D_800A0A10 >= D_800A0A14) { | if (AREA_SCRIPT_CTX.state == 2 && (port_ft_sleep_tick(), ++D_800A0A10 >= D_800A0A14)) {
-src/spawnEventTitle_scus94236.c | int spawnEventTitle(int event_id, int completed, int duration, int state) | extern int port_ft_banner_lock(int); int spawnEventTitle(int event_id, int completed, int duration, int state)
-src/spawnEventTitle_scus94236.c | if (state != 0) { | if ((state = port_ft_banner_lock(state)) != 0) {
-src/x004/stepMermaidTalk.c | extern void FUN_8001fec0(TObj *); | extern void FUN_8001fec0(TObj *); extern int port_ft_dive_lesson(int);
-src/x004/stepMermaidTalk.c | GCD.bce3d != 0 && GCD.bce3d != 0xff | GCD.bce3d != 0 && port_ft_dive_lesson(GCD.bce3d) != 0xff
-@version all
