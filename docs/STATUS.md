@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **"La Torre de flores" was drawn `LaT orrede flore` (2026-12-23, the user's photo).**  Not the text nor the patch:
+  `--lang` kept the English title's letter places when the English and the language's overlay hold the same pointer
+  word for two different lists (`same_word_moved` in `port2/runtime/lang.c`; docs/PORT.md "Languages").  Compared
+  over every overlay of the nine languages: 14 titles of Spanish (164, 173, 189), Portuguese (178, 179), Swedish (15,
+  21, 124, 159, 161) and Danish (87, 145, 172, 187), and two pointers of Danish D8SPSUB2.  Swedish 15 and 161 crashed
+  the game.  Checked headless, before / after of the 14 titles: i386 and the arm64 code on the PC (same pictures); after only on Rev 0 (i386).  Not run: a device.
+
 - **Tombi hung too low from the stacked rocks at the start (2026-12-23, the user on Android; "the translation patch
   breaks it?").**  Not the patch: the 64-bit code only (Android arm64, Switch), in every language.  A call through an
   `unsigned char` prototype to a function that takes an int passed the unextended value (docs/PORT.md, "64-bit builds:

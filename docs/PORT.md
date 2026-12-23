@@ -2364,9 +2364,8 @@ the original's, the original loops are not reached):
   at the origin), one with no banner letter leaves the screen. Fixed by this: MAIN0's code padded the banner to only 6
   tiles (`cnt < 6`, K of English), so with the Spanish table (K 11) `¡SUPERADO!` lost its last letters after every
   short title (`¡SUPERAD` after *¡Sonríe!*, `¡SUPERADO` after *Llorica*), and the tiles that came from the hidden row
-  40 had not settled when their glide ended (`D`/`O` a few px low). Also fixed: AREA04's own copy of the list of
-  *Pantalón de Charles* has the 13 records of the English one-line title (retail data), which drew `Pantalon deCha`;
-  with the tail the text decides.
+  40 had not settled when their glide ended (`D`/`O` a few px low). *Pantalón de Charles* drew `Pantalon deCha`: not
+  retail data, as this said until 2026-12-23, but `--lang` taking the English list ("Languages" below, step 2).
 * Widescreen: the tiles still start past the wide frame's edge (`port_ws_cull + 160`), as before.
 * `--title FRAME:ID:done` (debug) spawns the title as `setEventComplete` does (title, then the banner);
   `-v` logs `event title: N letters (free-form), banner K letters, T tiles`.
@@ -2446,7 +2445,10 @@ data (`port_lang_init`, `port_lang_overlay_loaded`):
 2. Every overlay read into the overlay region is composed over its MAIN0 twin (read with MAIN0's table entry of
    the same file id: the twin's code, needed by the dispatch signatures and the relocator's code ranges, and its
    data layout) with the language's data words copied in at the aligned offsets, the same gap rules, a spill per
-   load (ring of 4). Load lists (`LDn*`) are relocated with the same translation.
+   load (ring of 4). Load lists (`LDn*`) are relocated with the same translation. A word that is the same in
+   both images is left alone, except a pointer into a gap that changed size (`same_word_moved`): the two are linked
+   at different bases, so equal pointers can name different items (`La Torre de flores` took the places of `The
+   Flower Tower`'s letters).
 3. Two things the C reads at fixed addresses changed size or value per language and get explicit handling under
    `#ifdef PORT2`: `printInfoMessage`'s box width constants (`port_lang_box_pad`, the `addiu` constants of each
    MAINn: 0x60/0x58/0x78 in MAIN0, 0x48/0x58/0x58 in MAIN5) and `spawnEventTitle`'s tile tables
