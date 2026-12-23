@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Ten-Second Bacon came however long the fight was (the user, 2026-12-23); fixed.** The clock was on `GVARS.b3f`, which
+  every throw of the pig sets and Tomba's landing clears, so it began again at each throw, the last one included. It now
+  reads the pig object: from the end of the intro talk to the bag taking the pig. When Pigs Fly read the wrong player
+  byte and could never be earned; fixed too (`runtime/ach_record.inc`, docs/ACHIEVEMENTS.md). Checked by pokes, not played.
 - **"La Torre de flores" was drawn `LaT orrede flore` (2026-12-23, the user's photo).**  Not the text nor the patch:
   `--lang` kept the English title's letter places when the English and the language's overlay hold the same pointer
   word for two different lists (`same_word_moved` in `port2/runtime/lang.c`; docs/PORT.md "Languages").  Compared
