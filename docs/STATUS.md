@@ -4,6 +4,15 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The game closed in the 100 year old man's movie with the fast forward held (2026-12-23, the user's Windows log:
+  `FATAL: --fps: out of memory`); fixed.**  Any movie, and long stretches of play, with `--fps` above the game's rate:
+  the turbo presents plainly and never called `hfr_vblank`, but the recording for the interpolated presents stayed on, so
+  one record took every picture (215 KB each) until a 32-bit process had no room.  `hfr_pause` (`port2/shims/hfr.inc`)
+  now stops it while the action is held.  Checked headless with the action held: the crash with the memory limited, before /
+  after, i386; the 16 movie ids on PAL i386 (133 to 192 MB before, 100 MB at most after, as in play); movie 3 with the arm64
+  code on the PC (342 MB before, 90 after), USA (i386 and arm64 code) and an OpenGL window (Xvfb); the presents after
+  letting go are those of a run without it, i386 = arm64 code.  Not run: Windows, a device, Rev 0, `--lrg-videos`.
+
 - **Ten-Second Bacon came however long the fight was (the user, 2026-12-23); fixed.** The clock was on `GVARS.b3f`, which
   every throw of the pig sets and Tomba's landing clears, so it began again at each throw, the last one included. It now
   reads the pig object: from the end of the intro talk to the bag taking the pig. When Pigs Fly read the wrong player
