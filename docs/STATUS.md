@@ -12,6 +12,14 @@ Update this file whenever something lands or a task is decided. Newest first.
   Checked headless: the whole trade in the 10000 Year Old Man's house, i386 and the arm64 code on the PC (same
   pictures), and the item in the panel; `tpatch_check` 0 mismatches.  Not run: Rev 0, a device.
 
+- **Steam patcher: button icons in the dialogues stayed Limited Run's letters (2026-12-23, Steam forum, dimx).**  Steam's
+  images draw A B X Y letters in place of the PS glyphs of the dialogue fonts (docs/STEAM.md section 1), so the
+  port's prompts.c, which finds the PS glyphs by hash, never replaced them and `--prompts` did nothing in the
+  dialogues.  `steam_letter` recognises the letters (frame + letter colour; Xbox layout on PAL Rev 0, Nintendo on
+  USA / JPN).  Checked headless on the Rev 0 Steam image (French, AREA00 hints 4:5 / 4:4): PlayStation, Xbox,
+  Nintendo styles drawn; i386 = wasm2c frame for frame; retail PAL unchanged.  Not checked: the USA Steam image (not
+  in the cloud), Windows / real Steam.
+
 - **Tombi hung too low from the stacked rocks at the start (2026-12-23, the user on Android; "the translation patch
   breaks it?").**  Not the patch: the 64-bit code only (Android arm64, Switch), in every language.  A call through an
   `unsigned char` prototype to a function that takes an int passed the unextended value (docs/PORT.md, "64-bit builds:

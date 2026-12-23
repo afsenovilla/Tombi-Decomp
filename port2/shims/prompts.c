@@ -1567,6 +1567,30 @@ static void pack(void) {
     }
 }
 
+/* Limited Run's Steam images (docs/STEAM.md section 1) replace the four PS glyphs of the dialogue fonts, in place, with
+   letters in a round frame: A B X Y, each in its own font colour (A 10, B 8, X 7, Y 9), the Xbox layout on the PAL
+   (Rev 0) image, the Nintendo layout on the USA / JPN ones.  Without this they matched no ps_hash, so the dialogues
+   kept Limited Run's letters whatever --prompts said (Steam forum, 2026-12-21).  Recognised by their frame (rows 0, 1,
+   14, 15 empty, row 2 "....cddc....", only the disc 6, rim 12 / 13 and one letter colour); measured on the PAL Rev 0
+   image (AREAnn/MFNT*F/G/I/P/S.WFM).  Returns the PS glyph (PS_CROSS..) or -1. */
+static int steam_letter(const u16 *src) {
+    static const signed char letter_of_colour[16] = { -1, -1, -1, -1, -1, -1, -1, 2, 1, 3, 0, -1, -1, -1, -1, -1 };
+    static const signed char ps_pal[4] = { PS_CROSS, PS_CIRCLE, PS_SQUARE, PS_TRIANGLE },   /* A B X Y */
+                             ps_usa[4] = { PS_CIRCLE, PS_CROSS, PS_TRIANGLE, PS_SQUARE };
+    static const u8 row2[GW] = { 0, 0, 0, 0, 12, 13, 13, 12, 0, 0, 0, 0 };
+    int colour = -1;
+    for (int y = 0; y < GH; y++) for (int x = 0; x < GW; x++) {
+        int v = src[y * (GW / 4) + x / 4] >> (4 * (x & 3)) & 15;
+        if (y < 2 || y >= GH - 2) { if (v) return -1; continue; }
+        if (y == 2 && v != row2[x]) return -1;
+        if (v == 0 || v == 6 || v == 12 || v == 13) continue;
+        if (letter_of_colour[v] < 0 || (colour >= 0 && colour != v)) return -1;
+        colour = v;
+    }
+    if (colour < 0) return -1;
+    return (PORT_VERSION_USA ? ps_usa : ps_pal)[(int)letter_of_colour[colour]];
+}
+
 /* loadMessageGlyph's PORT2 hook: src = the glyph's pixels (after its 8-byte header), w in VRAM words, h rows; returns
    the pixels to load (ours for a button glyph, src otherwise); slot = the glyph cache slot it is loaded into */
 const u16 *port_prompt_glyph(const u16 *src, int w, int h, int slot) {
@@ -1585,6 +1609,18 @@ const u16 *port_prompt_glyph(const u16 *src, int w, int h, int slot) {
     u32 fnv = 2166136261u;
     const u8 *pix_bytes = (const u8 *)src;
     for (int i = 0; i < GW * GH / 2; i++) fnv = (fnv ^ pix_bytes[i]) * 16777619u;
+    int steam = -1;
+    for (int ps = 0; ps < 4; ps++) if (fnv == ps_hash[ps]) steam = -2;
+    if (steam == -1) steam = steam_letter(src);
+    if (steam >= 0) {   /* Steam's letter in place of the PS glyph steam: drawn in the style in use (no original art) */
+        int phys = port_prompt_src[steam];
+        int clut_row = draw(steam, phys, port_prompt_style);
+        lower1();
+        pack();
+        if (slot >= 0 && slot < NSLOTS)
+            slot_port_clut[slot] = (unsigned char)clut_row;
+        return out;
+    }
     for (int ps = 0; ps < 4; ps++) if (fnv == ps_hash[ps]) {
         /* keep the game's own glyph: PlayStation style shows the original art (only lowered), read here at run time */
         for (int y = 0; y < GH; y++) for (int x = 0; x < GW; x++)
