@@ -199,10 +199,11 @@ int port_fuzzy_arg(const char *a)
     if (!strcmp(a, "--hold-skip-text")) { port_hold_skip_text = 1; return 1; }
     if (!strcmp(a, "--instant-text")) { port_instant_text = 1; return 1; }
     if (!strcmp(a, "--fast-tomba")) {
-        extern int port_skip_movies;
+        extern int port_skip_all;
         ft_on = 1;
         ft_cut = 1;   /* one tick in the launcher: the faster cutscene waits come with it (user, 2026-12-23) */
-        if (!port_skip_movies) port_skip_movies = 1;   /* the recomp option skip-fmvs (default on) */
+        port_skip_all = 1;   /* every movie, the logos and intro too (the recomp option skip-fmvs), with or without
+                                --skip-intro, which by itself skips only those before the game starts */
         port_ft_configure(ft_on, ft_cut, ft_speed);
         return 1;
     }
