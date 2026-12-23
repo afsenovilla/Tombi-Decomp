@@ -14,7 +14,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **The Psychic Fish talk rewritten, and its name back to "Pez potencia" (2026-12-23, the user: the text after getting
   the fish "is written very oddly"; "better go back to the earlier name").**  Improved Spanish only: MFNT100S #272
   (the 10,000 Year Old Man's advice) has new wording after the English and Japanese texts, same eight pages; #273 says
-  "algún otro pez raro".  The name is the disc's again in the item list, the "Guardas el" message, the talks and the panel
+  "¿Habrá algún otro pez raro por ahí...?" (the user: "por ahí", not "aquí").  The name is the disc's again in the item list, the "Guardas el" message, the talks and the panel
   (`panel_givers_mej` row removed); glossary updated, `es_mejorada.tpatch` and `_rev0.tpatch` rebuilt.
   Checked headless: the whole trade in the 10000 Year Old Man's house, i386 and the arm64 code on the PC (same
   pictures), and the item in the panel; `tpatch_check` 0 mismatches.  Not run: Rev 0, a device.

@@ -2753,7 +2753,7 @@
    "270": "{BOX 240 55}\n{VOICE 6 0}{MOVE 0 0}Qué pez tan impresionante,{NL}\npor muchas veces{NL}\nque lo mire...{WAIT}{CLEAR}\n",
    "271": "{BOX 272 55}\n{VOICE 6 0}{MOVE 0 0}¡Hala! ¡Qué brillo, qué fulgor!{NL}\n¡Tienen que ser los cinco{NL}\nObjetos dorados!{C050}{WAIT}{CLEAR}\n¡No me puedo creer que de verdad{NL}\nlos hayas encontrado!{C050}{WAIT}{CLEAR}\nMuy bien. Te los cambio por mi{NL}\nPez potencia, como prometí.{WAIT}{CLEAR}\n",
    "272": "{BOX 264 55}\n{VOICE 6 0}{MOVE 0 0}El Pez potencia da unos poderes{NL}\nincreíbles, pero el más pequeño{NL}\nerror puede costarte la vida.{C050}{WAIT}{CLEAR}\nAsí que escúchame bien.{C050}{WAIT}{CLEAR}\nSi lo usas, correrás más{NL}\ndeprisa y saltarás más alto{NL}\nque nunca.{C050}{WAIT}{CLEAR}\nPero si te confías demasiado,{NL}\nacabarás cayendo al fondo{NL}\ndel valle.{C050}{WAIT}{CLEAR}\nCuando ya no necesites{NL}\nsus poderes, vuelve a{NL}\nusar el pez.{C050}{WAIT}{CLEAR}\nAsí volverás a la normalidad.{C050}{WAIT}{CLEAR}\nLo importante es saber{NL}\ncuándo usarlo.{C050}{WAIT}{CLEAR}\nNo malgastes sus poderes.{NL}\n¿Entendido?{WAIT}{CLEAR}\n",
-   "273": "{BOX 184 42}\n{VOICE 6 0}{MOVE 0 0}¿Habrá algún otro{NL}\npez raro por aquí...?{WAIT}{CLEAR}\n",
+   "273": "{BOX 176 42}\n{VOICE 6 0}{MOVE 0 0}¿Habrá algún otro{NL}\npez raro por ahí...?{WAIT}{CLEAR}\n",
    "274": "{BOX 288 42}\n{VOICE 6 0}{MOVE 0 0}¿Y esa cara de cansado?{NL}\n¡Parece que te hace falta energía!{WAIT}{CLEAR}\n",
    "208": "{BOX 192 42}\n{MOVE 0 0}Jungla Masakari{C050}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "210": "{BOX 176 42}\n{MOVE 0 0}Ciudad de los trucos{C050}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
