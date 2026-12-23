@@ -10,8 +10,10 @@ of the game binary, and the launcher shows it as a tick on *Patches and mods* (`
 | Hold X to skip text | `--hold-skip-text` | While Cross is held, text boxes turn their pages by themselves. Only the message box sees the held button; Tomba and the menus read the untouched pad words. |
 | Instant text | `--instant-text` | Every page of a message box is drawn in full on the frame it opens; Cross still turns the page. |
 | Warp anywhere | `--warp-anywhere` | Charity Wings and Baron also work in the Underground Prison and the Haunted Mansion's rooms; the evil pig rooms (area 14) refuse instead. |
-| Fast Tomba | `--fast-tomba` | Story scenes skip their scripted pauses and loops, area-title banners don't lock Tomba, the mermaid dive lesson is skipped, and movies are skipped. |
-| Fast Tomba: faster cutscene waits | `--fast-tomba-cutscenes[=4\|8\|max]` | Script sleeps (`SLEEP` waits) count down 4x / 8x faster or finish at once. |
+| Fast Tomba | `--fast-tomba` | Story scenes skip their scripted pauses and loops, area-title banners don't lock Tomba, the mermaid dive lesson is skipped, movies are skipped, the cutscene pauses count down 4x faster, and the five tested NPC event holds (Red Fortune Teller, Flower Tower, AP Box, Troubled Thief, Broken Fountain) are cut to 20 frames. One tick in the launcher. |
+| Archipelago | `--archipelago` | The Tomba! Recomp's Archipelago client, native in the game (APCpp in `libAPCpp.dll`, the client in `tombi_ap.dll`, loaded only with this switch). Server, slot and password come from `TOMBA_AP_SERVER` / `TOMBA_AP_SLOT` / `TOMBA_AP_PASSWORD` in the environment (never the command line). Pickups show the item they hold (Archipelago sprites). |
+| Solo Randomizer | `--solo-randomizer` | An offline seed with the apworld's logic; the launcher's *Randomizer* page generates it (`tools/tomba_rando.py`, the same fill as the library, seed for seed) and shows its spoiler log. |
+| Check Tracker | `--check-tracker[=OPTIONS]` | Every event, chest and item by area, coloured by progress, in the game's font over the picture or in its own window (F2, F3 details, F4 filter). Works with or without a randomizer. |
 
 ## Where the changes are
 
@@ -41,7 +43,30 @@ Headless USA build (`--headless --skip-movies`, scripted pad):
   the 100 Year Old Man's hut scene ends with Tomba outside by vblank 1600.
 - `tools/test_port_launcher.py`: 24 tests OK.
 
+The randomizer pieces (`port2/ap/`: the library's CMake project and sources, `runtime/fuzzy_ap.c`,
+`fuzzy_ap_sprites.c`, `fuzzy_tracker.c`) only run with their switches: every hook in `port/fixes.txt` gives the
+retail value unless the library has switched it on. `runtime/sdl.c` and `shims/gpu_gl.c` get the tracker's keys
+and overlay. Tested: a local Archipelago server end to end, the Solo Randomizer playing a launcher seed (identical
+spoiler log), the tracker's list and details, and 66 frames of a new game byte-identical to the build before them
+with no switch given.
+
+## Building the Archipelago library
+
+`port2/ap/` is its own CMake project for `tombi_ap.dll`, built with MinGW i686 (the same toolchain as the Windows
+build, `port2/ap/mingw-i686-posix.cmake`). It needs [APCpp](https://github.com/N00byKing/APCpp) (LGPL-2.1, commit
+`26545e3`, with its submodules), which is not vendored here:
+
+```
+git clone --recursive https://github.com/N00byKing/APCpp && git -C APCpp checkout 26545e3
+cmake -S port2/ap -B build-ap -G Ninja -DCMAKE_TOOLCHAIN_FILE=port2/ap/mingw-i686-posix.cmake \
+      -DCMAKE_BUILD_TYPE=Release -DAPCPP_DIR=$PWD/APCpp
+ninja -C build-ap tombi_ap
+```
+
+Ship `build-ap/tombi_ap.dll` and `build-ap/apcpp/libAPCpp.dll` beside the game exe. Without them the game runs as
+before: the randomizer switches log that the library could not be loaded and stay off. `port2/ap/port_ap.py` regenerates
+`port2/ap/src` from the recomp's sources if they change.
+
 ## Planned
 
-Fast Tomba's per-event holds (five scenes in the recomp) are not hooked yet. Next: the Archipelago client (native, APCpp) with the check tracker,
-and the solo randomizer (a Randomizer / Archipelago page in the launcher).
+The Green Evil Pig Bag requirement fix; a Linux build of the library (`libtombi_ap.so`).

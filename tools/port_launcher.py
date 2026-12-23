@@ -945,7 +945,7 @@ i18n.add({
 
 # the strings of the sidebar layout (the older keys above stay: status messages, options, mods)
 i18n.add({
-    "es": {"l.experimental": "Funciones experimentales", "l.fps60": "60 fps (experimental)", "nav.play": "Jugar", "nav.gfx": "Gráficos y rendimiento", "nav.fx": "Filtros", "nav.controls": "Controles", "nav.mods": "Parches y mods", "nav.cut": "Contenido recortado", "nav.log": "Registro",
+    "es": {"l.experimental": "Funciones experimentales", "l.fps60": "60 fps (experimental)", "nav.play": "Jugar", "nav.gfx": "Gráficos y rendimiento", "nav.fx": "Filtros", "nav.controls": "Controles", "nav.mods": "Parches y mods", "nav.cut": "Contenido recortado", "nav.log": "Registro", "nav.rando": "Aleatorizador", "rd.c.mode": "Aleatorizador", "rd.mode.d": "Por ahora solo Tomba! (USA). Una partida aleatoria empieza desde Nueva partida; cada partida guardada sigue con su semilla.", "rd.off": "Apagado", "rd.solo": "Aleatorizador en solitario", "rd.ap": "Archipelago", "rd.notusa": "El aleatorizador necesita Tomba! (USA): elige ese disco en la página Jugar.", "rd.c.solo": "Aleatorizador en solitario", "rd.solo.d": "Todos los objetos y recompensas se mezclan con la lógica del mundo de Archipelago, así que la semilla siempre se puede terminar. No hace falta servidor.", "rd.o.open": "Mundo abierto (las puertas y eventos que cierran el paso empiezan abiertos)", "rd.o.baron": "Empezar con Barón", "rd.o.parasol": "Empezar con la Sombrilla Funky", "rd.seed": "Semilla:", "rd.seedph": "vacío = una semilla aleatoria nueva", "rd.gen": "Generar", "rd.rand": "Semilla aleatoria", "rd.clear": "Borrar", "rd.folder": "Abrir carpeta", "rd.none": "Sin semilla: cada partida nueva crea la suya (su registro de spoilers se escribe al empezar).", "rd.set": "La próxima partida nueva usa la semilla {0} ({1}).", "rd.noopts": "sin opciones", "rd.bad": "La semilla es un número de 1 a 999999999.", "rd.fail": "La semilla {0} no se puede completar con estas opciones: prueba otra.", "rd.c.spoiler": "Registro de spoilers", "rd.c.ap": "Archipelago", "rd.ap.d": "Se conecta a un multimundo desde el propio juego. Genéralo con el mundo de Tomba! Recomp (tomba_recomp.apworld).", "rd.server": "Servidor:", "rd.slot": "Nombre del jugador:", "rd.pw": "Contraseña:", "rd.pwkeep": "Recordar la contraseña (se guarda en el archivo de ajustes del lanzador; si no, solo hasta cerrarlo)", "rd.pwnote": "La contraseña se pasa al juego en privado, nunca en su línea de comandos.", "rd.c.tracker": "Rastreador de objetivos", "rd.tracker.d": "Todos los eventos, cofres y objetos del juego, por zonas, con colores según el progreso: gris sin encontrar o inalcanzable, blanco encontrado pero falta algo, amarillo se puede hacer ya, verde hecho. Sigue la zona en la que está Tomba. Funciona con o sin aleatorizador (Tomba! USA).", "rd.t.on": "Rastreador de objetivos (F2 en el juego)", "rd.t.show": "Visible al empezar el juego", "rd.t.events": "Eventos", "rd.t.chests": "Cofres", "rd.t.items": "Objetos (recogibles, vidas, recompensas)", "rd.t.hidedone": "Ocultar lo hecho", "rd.t.window": "En su propia ventana (otro monitor, captura para directo)", "rd.t.size": "Tamaño del texto:", "rd.t.big": "Grande", "rd.t.medium": "Mediano", "rd.t.small": "Pequeño", "rd.tracker.keys": "En el juego: F2 lo muestra u oculta, Re Pág / Av Pág o la rueda del ratón mueven la selección, Inicio vuelve a la zona de Tomba, F3 muestra lo que necesita lo seleccionado, F4 cambia entre todo, ocultar lo hecho y solo esta zona.",
            "l.uilang": "Idioma del launcher", "l.starting": "Iniciando el juego...", "c.disc": "Disco", "c.saves": "Partidas", "c.game": "Idioma del juego",
            "c.patch": "Parche de texto", "c.speed": "Velocidad", "c.quick": "Opciones rápidas", "l.skipintro": "Saltar logos e intro",
            "l.remastered": "Música remasterizada (Steam)", "l.subtitles": "Subtítulos en los vídeos", "l.achievements": "Logros", "l.achmake": "Generando los logros, espera…", "l.achhint": "Cada logro desbloqueado sale en un aviso, y el menú de Select gana una pantalla con todos. Son de la partida que juegas: una partida nueva los gana otra vez.",
@@ -989,7 +989,7 @@ i18n.add({
            "heavy.1": "Ligero", "heavy.2": "Medio", "heavy.3": "Pesado",
            "c.keys": "Teclado", "c.pad": "Mando", "c.mods": "Mods", 
            "c.cmd": "Línea de comandos", "c.log": "Últimas líneas del registro", "c.status": "Estado"},
-    "en": {"l.experimental": "Experimental features", "l.fps60": "60 fps (experimental)", "nav.play": "Play", "nav.gfx": "Graphics & performance", "nav.fx": "Filters", "nav.controls": "Controls", "nav.mods": "Patches and mods", "nav.cut": "Cut content", "nav.log": "Log",
+    "en": {"l.experimental": "Experimental features", "l.fps60": "60 fps (experimental)", "nav.play": "Play", "nav.gfx": "Graphics & performance", "nav.fx": "Filters", "nav.controls": "Controls", "nav.mods": "Patches and mods", "nav.cut": "Cut content", "nav.log": "Log", "nav.rando": "Randomizer", "rd.c.mode": "Randomizer", "rd.mode.d": "Tomba! (USA) only for now. A randomized game starts from New Game; a save keeps playing the seed it was started with.", "rd.off": "Off", "rd.solo": "Solo Randomizer", "rd.ap": "Archipelago", "rd.notusa": "The randomizer needs Tomba! (USA): pick that disc on the Play page.", "rd.c.solo": "Solo Randomizer", "rd.solo.d": "Every item and event reward is shuffled using the Archipelago world's logic, so a seed can always be finished. No server needed.", "rd.o.open": "Open world (the gates and events that block the way start open)", "rd.o.baron": "Start with Baron", "rd.o.parasol": "Start with Funky Parasol", "rd.seed": "Seed:", "rd.seedph": "empty = a new random seed", "rd.gen": "Generate", "rd.rand": "Random seed", "rd.clear": "Clear", "rd.folder": "Open folder", "rd.none": "No seed set: each new game rolls its own (its spoiler log is written when it starts).", "rd.set": "The next new game plays seed {0} ({1}).", "rd.noopts": "no options", "rd.bad": "The seed is a number from 1 to 999999999.", "rd.fail": "Seed {0} could not be filled with these options: try another.", "rd.c.spoiler": "Spoiler log", "rd.c.ap": "Archipelago", "rd.ap.d": "Connects to a multiworld from inside the game. Generate it with the Tomba! Recomp world (tomba_recomp.apworld).", "rd.server": "Server:", "rd.slot": "Slot name:", "rd.pw": "Password:", "rd.pwkeep": "Remember the password (kept in the launcher's settings file; otherwise only until the launcher closes)", "rd.pwnote": "The password is handed to the game privately, never on its command line.", "rd.c.tracker": "Check Tracker", "rd.tracker.d": "Every event, chest and item of the game, area by area, coloured by progress: grey not found or not reachable yet, white found but something is missing, yellow can be done now, green done. It follows the area Tomba is in. Works with or without a randomizer (Tomba! USA).", "rd.t.on": "Check Tracker (F2 in game)", "rd.t.show": "Shown when the game starts", "rd.t.events": "Events", "rd.t.chests": "Chests", "rd.t.items": "Items (pickups, 1Ups, rewards)", "rd.t.hidedone": "Hide what is done", "rd.t.window": "In a window of its own (another monitor, a stream capture)", "rd.t.size": "Text size:", "rd.t.big": "Big", "rd.t.medium": "Medium", "rd.t.small": "Small", "rd.tracker.keys": "In game: F2 shows or hides it, Page Up / Page Down or the mouse wheel move the selection, Home goes back to Tomba's area, F3 shows what the selected one needs, F4 switches between all, hide done and only this area.",
            "l.uilang": "Launcher language", "l.starting": "Starting the game...", "c.disc": "Disc", "c.saves": "Saves", "c.game": "Game language",
            "c.patch": "Text patch", "c.speed": "Speed", "c.quick": "Quick options", "l.skipintro": "Skip logos and intro",
            "l.remastered": "Remastered music (Steam)", "l.subtitles": "Subtitles in movies", "l.achievements": "Achievements", "l.achmake": "Generating the achievements, please wait…", "l.achhint": "Each unlock pops up over the game, and the Select menu gets a screen with all of them. They belong to the game being played: a new game earns them again.",
@@ -1296,12 +1296,12 @@ THEMES = {
                  chip="#2a2e35", chip_line="#4a505a"),
 }
 DOT = {"ok": "#1e9e4a", "bad": "#d13438", "busy": "#e08a00", "info": "#8a8f98"}
-PAGES = ["play", "gfx", "fx", "controls", "mods", "cut", "log"]
+PAGES = ["play", "gfx", "fx", "controls", "mods", "rando", "cut", "log"]
 # the shader previews: the still drawn at 3x (960 x 768, PAL 320 x 256), the tiles show a part of it at half size, the
 # big preview another part at 1:1 (the text box and Tombi)
 SH_PREVIEW_SIZE = (960, 768)
 SH_TILE, SH_BIG = QRect(40, 420, 400, 320), QRect(0, 190, 640, 512)
-NAV_GLYPHS = {"play": "▶", "gfx": "▣", "fx": "◐", "controls": "✛", "mods": "✦", "cut": "✂", "log": "☰"}
+NAV_GLYPHS = {"play": "▶", "gfx": "▣", "fx": "◐", "controls": "✛", "mods": "✦", "rando": "⚄", "cut": "✂", "log": "☰"}
 
 
 def theme_name():
@@ -1629,6 +1629,22 @@ def cut_args(s, offered=None):
     return ["--cut-content"] if len(items) == len(CUT_ITEMS) else ["--cut-content=" + ",".join(items)]
 
 
+def rando_usa():
+    """The randomizer modes are in tombi-pc-usa only (runtime/fuzzy_ap.c and its hooks in port/fixes.txt)."""
+    return (GL.version_of(current_sha1()) or {}).get("key") == "usa"
+
+
+def tracker_options(s):
+    """--check-tracker's options (runtime/fuzzy_tracker.c) from the Randomizer page."""
+    o = [k for k, key, d in (("show", "tracker_show", True), ("events", "tracker_events", True), ("chests", "tracker_chests", True),
+                             ("items", "tracker_items", True), ("hidedone", "tracker_hidedone", False), ("window", "tracker_window", False))
+         if s.get(key, d)]
+    if not any(k in o for k in ("events", "chests", "items")):
+        o += ["events", "chests", "items"]
+    o.append("size=%d" % (s.get("tracker_size") if s.get("tracker_size") in (1, 2, 3) else 2))
+    return ",".join(o)
+
+
 def build_command(s, civ_play=None):
     """The tombi-pc command line for the settings s (and a rebuilt town button's civ_play, never saved); returns
     (cmd, gfx_note), gfx_note telling the log why the Spanish redraws (--patch-tex) are or are not passed."""
@@ -1755,6 +1771,10 @@ def build_command(s, civ_play=None):
     # no --launcher-exit on PC: the Quit Game entries are for handhelds; here the window is simply closed
     # a version without the PAL-address mods gets the portable ones only (no --hz: an NTSC build runs at 60 by itself)
     cmd += M.mod_args(s, app_dir(), allowed=None if has("pokes") else M.PORTABLE_MODS)
+    if rando_usa() and s.get("rando_mode") in ("solo", "ap"):
+        cmd += ["--solo-randomizer" if s["rando_mode"] == "solo" else "--archipelago"]
+    if rando_usa() and s.get("tracker_on"):
+        cmd += ["--check-tracker=" + tracker_options(s)]
     if has("cut"):
         cmd += M.civ_args(s, os.path.join(civ_dir(), "maps"), os.path.join(civ_dir(), "wfm"))
     return cmd, note
@@ -2887,6 +2907,7 @@ class App(QMainWindow):
         self._build_fx(self.page_frame("fx", tr("nav.fx")))
         self._build_controls(self.page_frame("controls", tr("nav.controls")))
         self._build_mods(self.page_frame("mods", tr("nav.mods")))
+        self._build_rando(self.page_frame("rando", tr("nav.rando")))
         self._build_cut(self.page_frame("cut", tr("nav.cut")))
         self._build_log(self.page_frame("log", tr("nav.log")))
         grid.addWidget(self._build_bar(), 1, 1)
@@ -4632,6 +4653,193 @@ class App(QMainWindow):
             c.addWidget(box)
         f.addStretch(1)
 
+    # ---- the Randomizer page: Solo Randomizer (seed generator: tools/tomba_rando.py, the game library's own fill in
+    # Python) and Archipelago (the connection goes to the game in its environment: TOMBA_AP_*, never the command line)
+    def _build_rando(self, f):
+        import tomba_rando as TR
+        self.TR = TR
+        c = self.card(f, tr("rd.c.mode"))
+        c.addWidget(wrap_label(tr("rd.mode.d"), "muted"))
+        c.addWidget(self.segmented("rando_mode", str, "off", [(tr("rd.off"), "off"), (tr("rd.solo"), "solo"), (tr("rd.ap"), "ap")], min_w=130))
+        if not rando_usa():
+            c.addWidget(wrap_label(tr("rd.notusa"), "warn"))
+
+        st = TR.read_settings(app_dir())
+        c = self.card(f, tr("rd.c.solo"))
+        c.addWidget(wrap_label(tr("rd.solo.d"), "muted"))
+        self.rd_opts = []
+        for bit, text in ((TR.OPEN_WORLD, "rd.o.open"), (TR.START_BARON, "rd.o.baron"), (TR.START_PARASOL, "rd.o.parasol")):
+            cb = QCheckBox(tr(text))
+            cb.setChecked(bool(st["options"] & bit))
+            cb.toggled.connect(self.rando_opts_changed)
+            c.addWidget(cb)
+            self.rd_opts.append((bit, cb))
+        self.rd_seed = QLineEdit(str(st["seed"]) if st["seed"] else "")
+        self.rd_seed.setPlaceholderText(tr("rd.seedph"))
+        self.rd_seed.setMaxLength(9)
+        gen, rnd, clr, fold = (QPushButton(tr(k)) for k in ("rd.gen", "rd.rand", "rd.clear", "rd.folder"))
+        gen.clicked.connect(lambda: self.rando_generate())
+        rnd.clicked.connect(lambda: self.rando_generate(TR.random_seed()))
+        clr.clicked.connect(self.rando_clear)
+        fold.clicked.connect(self.rando_open_folder)
+        row, rl = hbox(QLabel(tr("rd.seed")), self.rd_seed, gen, rnd, clr, fold)
+        rl.setStretch(1, 1)
+        c.addWidget(row)
+        self.rd_state = wrap_label("", "muted")
+        c.addWidget(self.rd_state)
+        sc = self.card(f, tr("rd.c.spoiler"))
+        mono = QFontDatabase.systemFont(QFontDatabase.FixedFont)
+        self.rd_spoiler = QPlainTextEdit()
+        self.rd_spoiler.setObjectName("code")
+        self.rd_spoiler.setFont(mono)
+        self.rd_spoiler.setReadOnly(True)
+        self.rd_spoiler.setLineWrapMode(QPlainTextEdit.NoWrap)
+        self.rd_spoiler.setMinimumHeight(QFontMetricsF(mono).lineSpacing() * 18 + 22)
+        sc.addWidget(self.rd_spoiler)
+        self.rd_spoiler_card = sc.frame
+        self.rando_show(st)
+
+        c = self.card(f, tr("rd.c.ap"))
+        c.addWidget(wrap_label(tr("rd.ap.d"), "muted"))
+        g = QGridLayout()
+        g.setHorizontalSpacing(10)
+        for i, (key, text, default) in enumerate((("ap_server", "rd.server", "archipelago.gg:38281"), ("ap_slot", "rd.slot", ""))):
+            e = QLineEdit(self.v(key, str, default))
+            e.textChanged.connect(lambda t, key=key: self.setv(key, t.strip()))
+            g.addWidget(QLabel(tr(text)), i, 0)
+            g.addWidget(e, i, 1)
+        if not hasattr(self, "ap_pw"):
+            self.ap_pw = self.s.get("ap_password", "") if self.s.get("ap_pw_keep") else ""
+        pw = QLineEdit(self.ap_pw)
+        pw.setEchoMode(QLineEdit.Password)
+        pw.textChanged.connect(self.rando_pw_changed)
+        g.addWidget(QLabel(tr("rd.pw")), 2, 0)
+        g.addWidget(pw, 2, 1)
+        g.setColumnStretch(1, 1)
+        c.addLayout(g)
+        keep = self.check("ap_pw_keep", tr("rd.pwkeep"), False)
+        keep.toggled.connect(lambda on: self.rando_pw_changed(self.ap_pw))
+        c.addWidget(keep)
+        c.addWidget(wrap_label(tr("rd.pwnote"), "muted"))
+
+        c = self.card(f, tr("rd.c.tracker"))                  # --check-tracker (runtime/fuzzy_tracker.c)
+        c.addWidget(wrap_label(tr("rd.tracker.d"), "muted"))
+        on = self.check("tracker_on", tr("rd.t.on"), False)
+        c.addWidget(on)
+        sub = []
+        for key, text, default in (("tracker_show", "rd.t.show", True), ("tracker_events", "rd.t.events", True),
+                                   ("tracker_chests", "rd.t.chests", True), ("tracker_items", "rd.t.items", True),
+                                   ("tracker_hidedone", "rd.t.hidedone", False), ("tracker_window", "rd.t.window", False)):
+            cb = self.check(key, tr(text), default)
+            cb.setContentsMargins(24, 0, 0, 0)
+            c.addWidget(cb)
+            sub.append(cb)
+        size = QComboBox()
+        for text, val in ((tr("rd.t.big"), 1), (tr("rd.t.medium"), 2), (tr("rd.t.small"), 3)):
+            size.addItem(text, val)
+        size.setCurrentIndex(max(0, size.findData(self.v("tracker_size", int, 2))))
+        size.currentIndexChanged.connect(lambda i: self.setv("tracker_size", size.itemData(i)))
+        row, _ = hbox(QLabel(tr("rd.t.size")), size, None)
+        row.setContentsMargins(24, 0, 0, 0)
+        c.addWidget(row)
+        sub.append(row)
+        def sync(_=False):
+            for w in sub:
+                w.setEnabled(on.isChecked())
+        on.toggled.connect(sync)
+        sync()
+        c.addWidget(wrap_label(tr("rd.tracker.keys"), "muted"))
+        f.addStretch(1)
+
+    def rando_options(self):
+        return sum(bit for bit, cb in self.rd_opts if cb.isChecked())
+
+    def rando_opts_changed(self, _=False):
+        st = self.TR.read_settings(app_dir())
+        self.TR.write_settings(app_dir(), self.rando_options(), st["seed"], st["seed_options"])
+
+    def rando_generate(self, seed=None):
+        TR = self.TR
+        if seed is None:
+            t = self.rd_seed.text().strip()
+            if not t:
+                seed = TR.random_seed()
+            elif t.isdigit() and 1 <= int(t) <= 999999999:
+                seed = int(t)
+            else:
+                self.rd_state.setText(tr("rd.bad"))
+                return
+        opts = self.rando_options()
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            sd = TR.generate(seed, opts)
+            if sd:
+                TR.write_spoiler(app_dir(), sd)
+        finally:
+            QApplication.restoreOverrideCursor()
+        if not sd:
+            self.rd_state.setText(tr("rd.fail", seed))
+            return
+        self.rd_seed.setText(str(seed))
+        TR.write_settings(app_dir(), opts, seed, opts)
+        self.rando_show(TR.read_settings(app_dir()))
+
+    def rando_clear(self):
+        self.rd_seed.setText("")
+        self.TR.write_settings(app_dir(), self.rando_options(), 0, 0)
+        self.rando_show(self.TR.read_settings(app_dir()))
+
+    def rando_open_folder(self):
+        p = os.path.join(app_dir(), self.TR.SPOILER_FOLDER)
+        if not os.path.isdir(p):
+            p = app_dir()
+        if os.name == "nt":
+            os.startfile(p)
+        else:
+            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", p])
+
+    def rando_show(self, st):
+        TR = self.TR
+        if st["seed"]:
+            names = [tr(k).split(" (")[0] for bit, k in ((1, "rd.o.open"), (2, "rd.o.baron"), (4, "rd.o.parasol"))
+                     if st["seed_options"] & bit]
+            self.rd_state.setText(tr("rd.set", st["seed"], ", ".join(names) or tr("rd.noopts")))
+        else:
+            self.rd_state.setText(tr("rd.none"))
+        text = ""
+        path = TR.spoiler_path(app_dir(), st["seed"], st["seed_options"]) if st["seed"] else ""
+        if path and os.path.isfile(path):
+            try:
+                text = open(path, encoding="utf-8").read()
+            except OSError:
+                pass
+        self.rd_spoiler.setPlainText(text)
+        self.rd_spoiler_card.setVisible(bool(text))
+
+    def rando_pw_changed(self, t):
+        self.ap_pw = t
+        if self.s.get("ap_pw_keep"):
+            self.s["ap_password"] = t
+        else:
+            self.s.pop("ap_password", None)
+
+    def rando_env(self):
+        """The game's environment: the Archipelago connection (the password never goes on the command line, which
+        the log page shows) and the folder the randomizer keeps its files in (the game runs from the bundle)."""
+        env = dict(os.environ)
+        env["TOMBI_DATA_DIR"] = app_dir()
+        for k in ("TOMBA_AP_SERVER", "TOMBA_AP_SLOT", "TOMBA_AP_PASSWORD"):
+            env.pop(k, None)
+        if self.s.get("rando_mode") == "ap":
+            if self.s.get("ap_server"):
+                env["TOMBA_AP_SERVER"] = self.s["ap_server"]
+            if self.s.get("ap_slot"):
+                env["TOMBA_AP_SLOT"] = self.s["ap_slot"]
+            pw = getattr(self, "ap_pw", "") or (self.s.get("ap_password", "") if self.s.get("ap_pw_keep") else "")
+            if pw:
+                env["TOMBA_AP_PASSWORD"] = pw
+        return env
+
     def _build_cut(self, f):
         """The "Cut content" page: the --cut-content switch, the wings glide and the rebuilt towns (one button each)."""
         c = self.card(f, tr("cut.c.text"))
@@ -5267,7 +5475,8 @@ class App(QMainWindow):
         log.flush()
         flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
         self.civ_play = None
-        self.proc = subprocess.Popen(cmd, cwd=app_dir(), stdout=log, stderr=subprocess.STDOUT, creationflags=flags)
+        self.proc = subprocess.Popen(cmd, cwd=app_dir(), stdout=log, stderr=subprocess.STDOUT, creationflags=flags,
+                                     env=self.rando_env())
         self.say(tr("s.running"), "ok")
         self.play_btn.setEnabled(False)
         self._starting(True)

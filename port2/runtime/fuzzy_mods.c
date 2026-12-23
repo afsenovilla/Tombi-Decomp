@@ -181,8 +181,13 @@ static int ft_on, ft_cut, ft_speed = 4;
 int port_ap_active;   /* the Archipelago client is connected (Fast Tomba stands some skips down then) */
 int tomba_ap_active(void) { return port_ap_active; }
 
+extern void port_ap_vblank(void), port_tracker_vblank(void);
+extern int port_ap_arg(const char *a);
+
 void port_fuzzy_vblank(void)
 {
+    port_ap_vblank();   /* runtime/fuzzy_ap.c: nothing unless --archipelago / --solo-randomizer / --check-tracker */
+    port_tracker_vblank();   /* runtime/fuzzy_tracker.c: nothing unless --check-tracker */
     port_ft_vblank();
     if (port_warp_anywhere)
         port_warp_rules_apply(port_warp_anywhere);
@@ -196,6 +201,7 @@ int port_fuzzy_arg(const char *a)
     if (!strcmp(a, "--fast-tomba")) {
         extern int port_skip_movies;
         ft_on = 1;
+        ft_cut = 1;   /* one tick in the launcher: the faster cutscene waits come with it (user, 2026-12-23) */
         if (!port_skip_movies) port_skip_movies = 1;   /* the recomp option skip-fmvs (default on) */
         port_ft_configure(ft_on, ft_cut, ft_speed);
         return 1;
@@ -207,5 +213,5 @@ int port_fuzzy_arg(const char *a)
         return 1;
     }
     if (!strcmp(a, "--warp-anywhere")) { port_warp_anywhere |= WARP_INDOORS; return 1; }
-    return 0;
+    return port_ap_arg(a);
 }

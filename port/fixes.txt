@@ -1769,3 +1769,105 @@ src/d0spsub3/func_800E8950.c | int func_800E8950(int item) | static int port_ite
 # 130 vblanks.  The port's CD answers at once, so with --fast-load a step that moved on goes straight to the next one.
 src/cdLoadTask.c |         switch ((u16)CURRENT_TASK->state0) { |         { extern void port_cdl_mark(int, int); port_cdl_mark(CURRENT_TASK->state0, CURRENT_TASK->state1); } switch ((u16)CURRENT_TASK->state0) {
 src/cdLoadTask.c |         sleepTask(1); |         { extern int port_cdl_wait(int, int); if (port_cdl_wait(CURRENT_TASK->state0, CURRENT_TASK->state1)) sleepTask(1); }
+#
+# FuzzynessUK mods (runtime/fuzzy_mods.c): Hold X to Skip Text (--hold-skip-text) and Instant text (--instant-text).
+# The message box's button tests ask port_text_press (typing = subState 0) and the save prompt's Cross test asks
+# port_text_cross; with neither switch they return exactly the retail test.
+@version usa
+src/func_8002FA24_scus94236.c | extern u8 TALK_POSE; | extern u8 TALK_POSE; extern volatile unsigned short PAD_PRESSED[]; extern int port_text_press(unsigned, unsigned, int, unsigned); extern int port_text_cross(unsigned, unsigned);
+src/func_8002FA24_scus94236.c | SPAD->joypad_state & SPAD->buttonJump | port_text_press(SPAD->joypad_state, SPAD->buttonJump, o->subState == 0, PAD_PRESSED[0])
+src/func_8002FA24_scus94236.c | (SPAD->joypad_state & 0x4000) | port_text_cross(SPAD->joypad_state, PAD_PRESSED[0])
+@version all
+#
+# Fast Tomba (runtime/fast_tomba.c, --fast-tomba): the Tomba Recomp mod's instruction hooks, as calls with the values
+# the recomp read from registers. Without --fast-tomba each helper returns its argument unchanged.
+@version usa
+src/execCoreOpcode.c | static inline void opLoop(void) | extern int port_ft_dec_loop(int, const void *, const void *); static inline void opLoop(void)
+src/execCoreOpcode.c | s32 n = *v - 1; | s32 n = port_ft_dec_loop(*v, script, p) - 1;
+src/tickAreaScript.c | extern int AREA_SCRIPT_RESULT; | extern int AREA_SCRIPT_RESULT; extern void port_ft_sleep_tick(void);
+src/tickAreaScript.c | if (AREA_SCRIPT_CTX.state == 2 && ++D_800A0A10 >= D_800A0A14) { | if (AREA_SCRIPT_CTX.state == 2 && (port_ft_sleep_tick(), ++D_800A0A10 >= D_800A0A14)) {
+src/spawnEventTitle_scus94236.c | int spawnEventTitle(int event_id, int completed, int duration, int state) | extern int port_ft_banner_lock(int); int spawnEventTitle(int event_id, int completed, int duration, int state)
+src/spawnEventTitle_scus94236.c | if (state != 0) { | if ((state = port_ft_banner_lock(state)) != 0) {
+src/x004/stepMermaidTalk.c | extern void FUN_8001fec0(TObj *); | extern void FUN_8001fec0(TObj *); extern int port_ft_dive_lesson(int);
+src/x004/stepMermaidTalk.c | GCD.bce3d != 0 && GCD.bce3d != 0xff | GCD.bce3d != 0 && port_ft_dive_lesson(GCD.bce3d) != 0xff
+# Fast Tomba event holds (the recomp's tested k_event_holds rows): an NPC or scene object finds or clears an event, then
+# holds Tomba on a countdown; port_ft_event_hold cuts it to 20 frames while he is held (hook pc = the recomp's row)
+src/i0nfo2/topdownActorTalkStep.c | setEventStarted(0x2C, 1, 1); | setEventStarted(0x2C, 1, 1); S16(o, 0x20) = ({ extern int port_ft_event_hold(unsigned, int); port_ft_event_hold(0x800EF16C, 0xC8); }); break;
+src/i0nfo2/topdownActorTalkStep.c | setEventComplete(0x2C, 1); | setEventComplete(0x2C, 1); S16(o, 0x20) = ({ extern int port_ft_event_hold(unsigned, int); port_ft_event_hold(0x800EF16C, 0xC8); }); break;
+src/x001/updateFlowerTowerSprout.c | o->timer = 0x1e0; | o->timer = ({ extern int port_ft_event_hold(unsigned, int); port_ft_event_hold(0x80118DCC, 0x1e0); });
+src/a00ApBox100kCheckAp.c | o->timer = 300; | o->timer = ({ extern int port_ft_event_hold(unsigned, int); port_ft_event_hold(0x801212C4, 300); });
+src/x003/lostBossItemNpcTalk.c | setEventComplete(0xbe, 0); | setEventComplete(0xbe, 0); o->timer = ({ extern int port_ft_event_hold(unsigned, int); port_ft_event_hold(0x8012F290, 300); }); break;
+src/x001/brokenFountainScene.c | o->timer = 0xb4; | o->timer = ({ extern int port_ft_event_hold(unsigned, int); port_ft_event_hold(0x80138944, 0xb4); });
+# Archipelago sprites (runtime/fuzzy_ap_sprites.c): a pickup whose flag the seed lists gets our descriptor and bank
+src/initItemObject.c | d = DAT_8007b14c[ITEM_INIT_INDEX[o->subtype]]; | d = (Desc *)({ extern void *port_ap_item_desc(void *, void *); port_ap_item_desc(o, DAT_8007b14c[ITEM_INIT_INDEX[o->subtype]]); });
+src/initItemObject.c | o->d3c = SPR_DATA[d->b4]; | o->d3c = SPR_DATA[d->b4]; { extern int port_ap_item_bank(void *); int b_ = port_ap_item_bank(o); if (b_) o->d3c = b_; }
+# ---- Archipelago / Solo Randomizer (runtime/fuzzy_ap.c): the TombaAP client's MIPS patches as C hooks. port_ap_patched
+# and port_ap_fog are only ever set by tombi_ap.dll (--archipelago / --solo-randomizer): 0 = the vanilla path.
+src/addItemToInventory.c |     int i; |     int i; extern int port_ap_patched, port_ap_add_item(unsigned, unsigned); if (port_ap_patched) return (u_char)port_ap_add_item(item_id, qty);
+src/updateMainObjects.c |     } while (++(*(s32*)&UPDATE_OBJECT_INDEX) < 0xC8); |     } while (++(*(s32*)&UPDATE_OBJECT_INDEX) < 0xC8); { extern int port_ap_patched, port_ap_cmd(int *); extern void MusicMute(void); int c, p; if (port_ap_patched) while ((c = port_ap_cmd(&p)) != 0) { if (c == 1) playSFX(p); else if (c == 2) printInfoMessage(0, 0); else if (c == 3) { playJingle(p); MusicMute(); } } }
+src/rewardPants.c | void rewardPants(GameObject* arg0) | extern int port_ap_patched; void rewardPants(GameObject* arg0)
+src/rewardPants.c |     } else if (GAME.item[ITEM_FLASHPANTS] == 0) { |     } else if (port_ap_patched || GAME.item[ITEM_FLASHPANTS] == 0) {
+src/rewardVitalityMaxUp.c |     if (GVARS_PLAYER_HURT_STATE == 0) { |     { extern int port_ap_patched; if (port_ap_patched) { arg0->state++; if (!(arg0->unkC & 0x80)) func_8002367C(arg0->objectIndex); addItemToInventory(0xFF, 1, false); return; } } if (GVARS_PLAYER_HURT_STATE == 0) {
+src/rewardOneUp.c |     u_char lives = GAME.playerLives; |     u_char lives = GAME.playerLives; { extern int port_ap_patched; if (port_ap_patched) { arg0->state++; if (!(arg0->unkC & 0x80)) setAreaFlagBit(arg0->objectIndex); addItemToInventory(0xFE, 1, false); return; } }
+src/printInfoMessage_scus94236.c |                 if (kind == 0 || kind == 3) { |                 if ((kind == 0 && !({ extern int port_ap_patched; port_ap_patched; })) || kind == 3) {
+src/printInfoMessage_scus94236.c | if ((kind == 0 || kind == 3) && port_popup_split | if (((kind == 0 && !({ extern int port_ap_patched; port_ap_patched; })) || kind == 3) && port_popup_split
+src/initGameConfig_scus94236.c |     GCD.scfd4 = 1681; |     GCD.scfd4 = 1681; { extern void port_ap_new_game(void); port_ap_new_game(); }
+@version all
+@version usa
+# ---- Archipelago option hooks (mods/gen_ap_fixes.py; runtime/fuzzy_ap.c): vanilla unless port_ap_patched
+src/x004/updateEvilPigBagPortal.c | if (!GCD.bd0cc || (GV2.bc3 & 4)) { | if (!GCD.bd0cc || (GV2.bc3 & ({ extern int port_ap_fire_mask(void); port_ap_fire_mask(); }))) {
+src/updateHoodedOldMan.c | switch (GCD.bd0a4) { | switch (({ extern int port_ap_chicks_count(int); port_ap_chicks_count(GCD.bd0a4); })) {
+src/x004/spawnNpcSet1F.c | if (!GCD.bcdab || GCD.bcfcb) { | if (!({ extern int port_ap_yan_waits(void); port_ap_yan_waits(); }) && (!GCD.bcdab || GCD.bcfcb)) {
+src/x004/stepHidingSonTalk.c | if (GCD.bcdab == 1 && GCD.bcfcb == 0) { | if (({ extern int port_ap_yan_waits(void); port_ap_yan_waits(); }) || (GCD.bcdab == 1 && GCD.bcfcb == 0)) {
+src/x004/updateHidingSon.c | if (GCD.bcdab == 1 && GCD.bcfcb == 0) { | if (({ extern int port_ap_yan_waits(void); port_ap_yan_waits(); }) || (GCD.bcdab == 1 && GCD.bcfcb == 0)) {
+src/x003/checkPhoenixFavoriteTrigger.c | GCD.bd0e6 >= 5 | GCD.bd0e6 >= ({ extern int port_ap_bunk_needed(void); port_ap_bunk_needed(); })
+src/x003/stepPhoenixFavoriteEvent.c | if (GCD.bd0e6 < 5) break; | if (GCD.bd0e6 < ({ extern int port_ap_bunk_needed(void); port_ap_bunk_needed(); })) break;
+src/d0spsub/func_800EC284_scus94236.c | if (D_8009C44E < 5) w = 3; | if (D_8009C44E < ({ extern int port_ap_bunk_needed(void); port_ap_bunk_needed(); })) w = 3;
+src/d0spsub3/func_800EBAD4_scus94236.c | if (D_8009C44E < 5) w = 3; | if (D_8009C44E < ({ extern int port_ap_bunk_needed(void); port_ap_bunk_needed(); })) w = 3;
+src/x003/updateMasterOfTheSkiesEvent.c | || chk()) { | || ({ extern int port_ap_bird_used(int, void *); port_ap_bird_used(chk(), o); })) {
+src/x003/updateMasterOfTheSkiesEvent.c | if (GCD.bcdc7 != 0xff) removeItemFromInventory(0x42, 5); | if (GCD.bcdc7 != 0xff && !({ extern int port_ap_bird_keeps(void); port_ap_bird_keeps(); })) removeItemFromInventory(0x42, 5);
+src/x001/updateFlowerTowerGrowthFlag.c | if (!(GV2.bc3 & 1)) { | if (!(GV2.bc3 & 1) && !({ extern int port_ap_keep_tower_dwarf(void); port_ap_keep_tower_dwarf(); })) {
+src/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x001/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x002/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x003/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x004/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x005/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x006/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x008/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x009/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x010/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x011/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x013/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x014/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x016/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x017/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x018/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x019/spawnGroundDebris.c | (FUN_8001f9e0() & 0xf) == 0) | (FUN_8001f9e0() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
+src/x010/updateRandomEnemySpawner.c | (Rand() & 3) == 0) | (Rand() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(3); })) == 0)
+src/cameraModeHandler5.c | if (GAME_AREA00_INTRO_PHASE == 3 || GCD.bcda6 == 0xff) o->b3 = 0; | if (GAME_AREA00_INTRO_PHASE == 3 || GCD.bcda6 == 0xff || ({ extern int port_ap_fog_scene(void); port_ap_fog_scene(); })) o->b3 = 0;
+src/updateItemObject.c | (D_8009CE0D == 0 || D_8009CE0D == 0xff) | (D_8009CE0D == 0 || (D_8009CE0D == 0xff && !({ extern int port_ap_coconut_keep(void); port_ap_coconut_keep(); })))
+src/charlesTalkCheck.c | (GAME.area00_eventControl & 0x40) | (GAME.area00_eventControl & ({ extern int port_ap_monkey_dash_mask(void); port_ap_monkey_dash_mask(); }))
+src/x010/updateSwimTeacher.c | if (GCD.bcdac == 0xff || GCD.bd078 == 4) { | if ((GCD.bcdac == 0xff && !({ extern int port_ap_charles_stays(void); port_ap_charles_stays(); })) || GCD.bd078 == 4) {
+src/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x001/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x002/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x003/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x004/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x005/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x006/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x008/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x009/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x010/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x011/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x013/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x014/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x016/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x017/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x018/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x019/playerUpdateWaterLevel.c | ((unsigned char*)&GCD.bd078)[0] == 4 | ({ extern int port_ap_river_stage(int); port_ap_river_stage(((unsigned char*)&GCD.bd078)[0]); }) == 4
+src/x010/updateAreaScroll.c | if (GCD.bd078 < 2) break; | if (GCD.bd078 < 2 && !({ extern int port_ap_swim_first(void); port_ap_swim_first(); })) break;
+src/x010/swimTeacherNoBananasTalk.c | if (PLAYER_H_WHOLE >= 0xc8b) PLAYER.obj.a.p.whole = 0xc8a; | if (!({ extern int port_ap_swim_first(void); port_ap_swim_first(); }) && PLAYER_H_WHOLE >= 0xc8b) PLAYER.obj.a.p.whole = 0xc8a;
+src/eventTakePlayerControlA.c |         pl->h->p.whole++; |         pl->h->p.whole = ({ extern int port_ap_baron_walk(void *, int); port_ap_baron_walk(pl->h, pl->h->p.whole + 1); });
+src/x004/updateSceneSequence.c |         switch (e[0]) { |         switch (({ extern int port_ap_yom_op(int, int, int); port_ap_yom_op(e[0], e[1], o->wb4); })) {
+@version all

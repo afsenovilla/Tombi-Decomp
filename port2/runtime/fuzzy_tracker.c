@@ -1,0 +1,533 @@
+/* The Check Tracker (Tomba! USA), from the Tomba! Recomp edition's tracker: every event and every item location
+ * (chests; pickups, 1Ups and rewards), grouped by area, coloured by progress:
+ *   grey   not found yet / not reachable yet
+ *   white  found or reachable, but something it needs is missing
+ *   yellow it can be done now
+ *   green  done
+ * The area Tomba is in is pink and opens by itself; the others show their header with done/total ("no access" when
+ * none of it can be reached yet). The logic lives in tombi_ap.dll (tombi_tracker.cpp: the apworld's rules against
+ * the game's memory); this file draws it in the game's own font, over the right side of the picture or in a window
+ * of its own.
+ *
+ *   --check-tracker[=OPTIONS]  OPTIONS, comma separated: show (shown at start), events, chests, items (none of the
+ *                              three: all), hidedone, hideunfound, here (only the area Tomba is in), noaccess (mark
+ *                              the areas that can't be reached yet), window (its own window), size=1|2|3 (big ..
+ *                              small text)
+ * Keys: F2 show / hide; with it shown: Page Up / Page Down (or the mouse wheel) move the selection, Home goes back
+ * to the area Tomba is in, F3 shows what the selected row needs, F4 cycles all / hide done / only this area.
+ * Without --check-tracker nothing here runs. */
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <SDL2/SDL.h>
+#include "fuzzy_shim.h"
+#include "panel_assets.h"
+#include "../ap/src/tombi_ap.h"
+
+extern const tombi_ap_api *port_ap_api(void);
+
+static int on;                   /* --check-tracker */
+static int show_details, test_move;
+static volatile int visible;
+static unsigned flags = TT_EVENTS | TT_CHESTS | TT_ITEMS | TT_NO_ACCESS;
+static int size_opt = 2;         /* 1 big, 2 medium, 3 small text */
+static int want_window;          /* in its own window */
+
+void port_tracker_options(const char *o)
+{
+    unsigned kinds = 0;
+    on = 1;
+    flags = TT_NO_ACCESS;
+    for (const char *p = o; p && *p;) {
+        const char *e = strchr(p, ',');
+        size_t n = e ? (size_t)(e - p) : strlen(p);
+#define IS(w) (n == sizeof(w) - 1 && !strncmp(p, w, n))
+        if (IS("show")) visible = 1;
+        else if (IS("events")) kinds |= TT_EVENTS;
+        else if (IS("chests")) kinds |= TT_CHESTS;
+        else if (IS("items")) kinds |= TT_ITEMS;
+        else if (IS("hidedone")) flags |= TT_HIDE_DONE;
+        else if (IS("hideunfound")) flags |= TT_HIDE_UNFOUND;
+        else if (IS("here")) flags |= TT_ONLY_HERE;
+        else if (IS("access")) flags |= TT_NO_ACCESS;
+        else if (IS("noaccess")) flags |= TT_NO_ACCESS;
+        else if (IS("nomark")) flags &= ~TT_NO_ACCESS;
+        else if (IS("window")) want_window = 1;
+        else if (IS("details")) show_details = 1;
+        else if (n > 5 && !strncmp(p, "move=", 5)) test_move = atoi(p + 5);   /* tests: the selection moved once in game */
+        else if (n == 6 && !strncmp(p, "size=", 5) && p[5] >= '1' && p[5] <= '3') size_opt = p[5] - '0';
+#undef IS
+        p = e ? e + 1 : 0;
+    }
+    flags |= kinds ? kinds : TT_EVENTS | TT_CHESTS | TT_ITEMS;
+}
+
+/* ---- input (the SDL event loop, runtime/sdl.c) ---- */
+static volatile int in_move, in_home, in_details, in_filter, in_dirty;
+
+int port_tracker_key(int scancode, int repeat)
+{
+    if (!on) return 0;
+    if (scancode == SDL_SCANCODE_F2) {
+        if (!repeat) visible = !visible, in_dirty = 1;
+        return 1;
+    }
+    if (!visible) return 0;
+    switch (scancode) {
+    case SDL_SCANCODE_PAGEUP: in_move--; break;
+    case SDL_SCANCODE_PAGEDOWN: in_move++; break;
+    case SDL_SCANCODE_HOME: in_home = 1; break;
+    case SDL_SCANCODE_F3: if (!repeat) in_details = 1; break;
+    case SDL_SCANCODE_F4: if (!repeat) in_filter = 1; break;
+    default: return 0;
+    }
+    in_dirty = 1;
+    return 1;
+}
+
+int port_tracker_wheel(int y)
+{
+    if (!on || !visible) return 0;
+    in_move -= 3 * y;
+    in_dirty = 1;
+    return 1;
+}
+
+/* ---- the list ---- */
+#define MAX_LINES 700
+#define MAX_DETAIL 90
+static tombi_tracker_line lines[MAX_LINES], detail[MAX_DETAIL];
+static int n_lines, n_detail, done_all, total_all;
+static int vis[MAX_LINES], n_vis;           /* the lines shown: headers, and the rows of the open areas */
+static int32_t sel_id = -1;                 /* the selected line (its id; headers: area id | 0x40000000) */
+static int follow = 1;                      /* the selection goes with Tomba's area */
+static int filter_mode;                     /* F4: 0 as set, 1 hide done, 2 only this area */
+static int here = 0xFF, last_here = -1;
+
+static int32_t line_key(const tombi_tracker_line *l) { return l->kind == TT_K_HEADER ? (l->id | 0x40000000) : l->id; }
+
+static int open_area(int area, int sel_area) { return area == here || area == sel_area; }
+
+static void build_visible(void)
+{
+    int sel_area = -1;
+    for (int i = 0; i < n_lines; i++)
+        if (line_key(&lines[i]) == sel_id) { sel_area = lines[i].area; break; }
+    n_vis = 0;
+    for (int i = 0; i < n_lines; i++) {
+        const tombi_tracker_line *l = &lines[i];
+        if (l->kind == TT_K_HEADER || l->kind == TT_K_NOTE || open_area(l->area, sel_area)) vis[n_vis++] = i;
+    }
+}
+
+static int sel_index(void)
+{
+    for (int i = 0; i < n_vis; i++)
+        if (line_key(&lines[vis[i]]) == sel_id) return i;
+    return -1;
+}
+
+static void select_here(void)
+{
+    for (int i = 0; i < n_lines; i++)
+        if (lines[i].kind == TT_K_HEADER && lines[i].area == here) {
+            sel_id = line_key(&lines[i]);
+            return;
+        }
+    sel_id = n_lines ? line_key(&lines[0]) : -1;
+}
+
+static void apply_input(void);
+
+static void refresh_list(const tombi_ap_api *api)
+{
+    unsigned f = flags;
+    if (filter_mode == 1) f |= TT_HIDE_DONE;
+    if (filter_mode == 2) f |= TT_ONLY_HERE;
+    n_lines = api->tracker_list(f, lines, MAX_LINES, &done_all, &total_all);
+    here = api->tracker_here();
+    if (here != last_here) {    /* Tomba went somewhere else: his area again */
+        last_here = here;
+        follow = 1;
+    }
+    if (follow) select_here();
+    build_visible();
+    if (test_move && here != 0xFF) {
+        in_move = test_move;
+        test_move = 0;
+        apply_input();
+    }
+    if (sel_index() < 0) {      /* the selected line went away (filtered, done ...) */
+        select_here();
+        build_visible();
+    }
+    n_detail = 0;
+    if (show_details && sel_id >= 0 && !(sel_id & 0x40000000))
+        n_detail = api->tracker_details(sel_id, detail, MAX_DETAIL);
+}
+
+static void apply_input(void)
+{
+    if (in_filter) {
+        in_filter = 0;
+        filter_mode = (filter_mode + 1) % 3;
+    }
+    if (in_details) {
+        in_details = 0;
+        show_details = !show_details;
+    }
+    if (in_home) {
+        in_home = 0;
+        follow = 1;
+        select_here();
+    }
+    int m = in_move;
+    in_move = 0;
+    if (m) follow = 0;
+    /* one line at a time: entering an area opens it, so the lines shown change as the selection moves */
+    for (; m && n_vis; m += m > 0 ? -1 : 1) {
+        int i = sel_index() + (m > 0 ? 1 : -1);
+        if (i < 0 || i >= n_vis) break;
+        sel_id = line_key(&lines[vis[i]]);
+        build_visible();
+    }
+}
+
+/* ---- drawing (game pixels, 0xAABBGGRR) ---- */
+#define RGBA(r, g, b, a) ((uint32_t)(r) | (uint32_t)(g) << 8 | (uint32_t)(b) << 16 | (uint32_t)(a) << 24)
+static const uint32_t C_BG = RGBA(12, 14, 22, 205), C_SEL = RGBA(70, 80, 120, 230), C_EDGE = RGBA(0, 0, 0, 255),
+                      C_RULE = RGBA(90, 100, 140, 255), C_MUTED = RGBA(150, 150, 165, 255);
+static const uint32_t C_STATUS[] = {
+    RGBA(110, 110, 118, 255),   /* not found / not reachable */
+    RGBA(250, 250, 250, 255),   /* found / reachable */
+    RGBA(255, 220, 64, 255),    /* can be done now */
+    RGBA(90, 230, 100, 255),    /* done */
+    RGBA(255, 140, 215, 255),   /* header: Tomba is here */
+    RGBA(110, 110, 118, 255),   /* header: no access */
+    RGBA(255, 220, 64, 255),    /* header: something can be done */
+    RGBA(165, 190, 255, 255),   /* header */
+    RGBA(90, 230, 100, 255),    /* met */
+    RGBA(255, 100, 100, 255),   /* not met */
+    RGBA(220, 220, 228, 255),   /* plain */
+};
+
+static uint32_t *cv;
+static int cw, ch;
+#define FONT 8
+#define LH 10
+
+static void text(int x, int y, int w, const char *s, uint32_t c)
+{
+    if (w <= 4) return;
+    pa_text_fit(x, y, FONT, w, s, c, C_EDGE);
+}
+
+/* s word-wrapped into width w from (x, y): returns the lines used (draw 0: only counts) */
+static int wrapped(int x, int y, int w, const char *s, uint32_t c, int draw, int max_lines)
+{
+    char ln[160];
+    int n = 0;
+    while (*s && n < max_lines) {
+        int len = 0, last_space = -1;
+        while (s[len] && len < (int)sizeof ln - 1) {
+            ln[len] = s[len];
+            ln[len + 1] = 0;
+            if (pa_text_w(FONT, ln) > w) break;
+            if (s[len] == ' ') last_space = len;
+            len++;
+        }
+        if (s[len] && last_space > 0) len = last_space;
+        if (len == 0) len = 1;
+        memcpy(ln, s, (size_t)len);
+        ln[len] = 0;
+        if (draw) text(x, y + n * LH, w, ln, c);
+        n++;
+        s += len;
+        while (*s == ' ') s++;
+    }
+    return n;
+}
+
+static void render(void)
+{
+    char buf[200];
+    for (int i = 0; i < cw * ch; i++) cv[i] = C_BG;
+    for (int y = 0; y < ch; y++) cv[y * cw] = cv[y * cw + cw - 1] = C_RULE;
+    for (int x = 0; x < cw; x++) cv[x] = cv[(ch - 1) * cw + x] = C_RULE;
+    static const char *fname[3] = { "", "  (hiding done)", "  (this area)" };
+    snprintf(buf, sizeof buf, "Check Tracker  %d/%d%s", done_all, total_all, fname[filter_mode]);
+    text(6, 4, cw - 12, buf, C_STATUS[7]);
+    int top = 4 + LH + 3, bottom = ch - LH - 4;
+    for (int x = 4; x < cw - 4; x++) cv[(top - 2) * cw + x] = C_RULE;
+    text(6, bottom + 1, cw - 12, "F2 hide  F3 info  F4 filter", C_MUTED);
+    for (int x = 4; x < cw - 4; x++) cv[(bottom - 2) * cw + x] = C_RULE;
+    /* the details take the lower part of the panel when shown */
+    int list_bottom = bottom - 3;
+    if (n_detail > 0) {
+        int need = 0;
+        for (int i = 0; i < n_detail; i++)
+            need += wrapped(0, 0, cw - 20 - detail[i].indent * 8, detail[i].text, 0, 0, 6);
+        int h = (need + 1) * LH;
+        if (h > (bottom - top) * 55 / 100) h = (bottom - top) * 55 / 100;
+        int dy = bottom - 3 - h;
+        list_bottom = dy - 4;
+        for (int x = 4; x < cw - 4; x++) cv[(dy - 2) * cw + x] = C_RULE;
+        int y = dy + 2;
+        for (int i = 0; i < n_detail && y + LH <= bottom - 3; i++) {
+            const tombi_tracker_line *d = &detail[i];
+            int x = 6 + d->indent * 8;
+            uint32_t c = C_STATUS[d->status < 11 ? d->status : 10];
+            if (d->kind == TT_K_HEADING) c = C_STATUS[7];
+            if (d->kind == TT_K_LINE) {
+                text(x, y, 8, d->status == TT_S_MET ? "+" : d->status == TT_S_UNMET ? "-" : "", c);
+                x += 8;
+            }
+            int max = (bottom - 3 - y) / LH;
+            y += LH * wrapped(x, y, cw - 6 - x, d->text, d->kind == TT_K_LINE ? C_STATUS[10] : c, 1, max < 6 ? max : 6);
+        }
+    }
+    /* the list, scrolled so the selection shows (a few lines above it) */
+    int rows = (list_bottom - top) / LH;
+    if (rows < 1) return;
+    int s = sel_index();
+    static int first;
+    if (s >= 0) {
+        if (follow) first = s;
+        if (s < first + 1) first = s - 1;
+        if (s > first + rows - 3) first = s - rows + 3;
+    }
+    if (first > n_vis - rows) first = n_vis - rows;
+    if (first < 0) first = 0;
+    for (int r = 0; r < rows && first + r < n_vis; r++) {
+        const tombi_tracker_line *l = &lines[vis[first + r]];
+        int y = top + r * LH;
+        if (first + r == s)
+            for (int yy = y - 1; yy < y + LH - 1 && yy < ch; yy++)
+                for (int x = 3; x < cw - 3; x++) cv[yy * cw + x] = C_SEL;
+        int x = 6 + (l->kind == TT_K_HEADER || l->kind == TT_K_NOTE ? 0 : 8);
+        uint32_t c = C_STATUS[l->status < 11 ? l->status : 10];
+        const char *tab = strchr(l->text, '\t');
+        if (tab) {   /* a header: the name, and its count at the right */
+            int rw = pa_text_w(FONT, tab + 1);
+            snprintf(buf, sizeof buf, "%.*s", (int)(tab - l->text), l->text);
+            text(x, y, cw - 14 - x - rw, buf, c);
+            text(cw - 6 - rw, y, rw + 1, tab + 1, c);
+        } else if (l->kind == TT_K_CHEST) {
+            snprintf(buf, sizeof buf, "Chest - %s", l->text);   /* (the game's font has no colon) */
+            text(x, y, cw - 6 - x, buf, c);
+        } else
+            text(x, y, cw - 6 - x, l->text, c);
+    }
+}
+
+/* ---- handing the frame to the presenter (spin lock: the presenters may run elsewhere) ---- */
+static volatile int lock_;
+static void lk(void) { while (__sync_lock_test_and_set(&lock_, 1)); }
+static void ulk(void) { __sync_lock_release(&lock_); }
+static uint32_t *ready;
+static int ready_w, ready_h, seq, shown;
+static int want_ch = 360, want_aspect_x1000 = 1333;
+
+static void sizes(int *w, int *h)
+{
+    int H = size_opt == 1 ? 270 : size_opt == 3 ? 480 : 360;
+    if (want_window) H = size_opt == 1 ? 300 : size_opt == 3 ? 480 : 400;
+    int W = want_window ? H * 55 / 100 : H * want_aspect_x1000 / 1000 * 47 / 100;
+    if (W < 150) W = 150;
+    if (W > 600) W = 600;
+    *w = W, *h = H;
+}
+
+static void dump(void)
+{
+    const char *p = getenv("TOMBI_TRACKER_DUMP");   /* tests: the panel as a PPM over grey, every 60 vblanks */
+    static int last = -1000;
+    if (!p || !*p || port_frame - last < 60) return;
+    last = port_frame;
+    FILE *f = fopen(p, "wb");
+    if (!f) return;
+    fprintf(f, "P6\n%d %d\n255\n", cw, ch);
+    for (int i = 0; i < cw * ch; i++) {
+        uint32_t c = cv[i], a = c >> 24;
+        unsigned char rgb[3];
+        for (int k = 0; k < 3; k++) rgb[k] = (unsigned char)((((c >> (8 * k)) & 255) * a + 96 * (255 - a)) / 255);
+        fwrite(rgb, 1, 3, f);
+    }
+    fclose(f);
+}
+
+static void window_vblank(void);
+
+void port_tracker_vblank(void)
+{
+    static int tick;
+    if (!on) return;
+    const tombi_ap_api *api = port_ap_api();
+    int vis_now = visible && api && api->version >= 2;
+    if (!vis_now) {
+        if (shown) {
+            lk();
+            shown = 0;
+            seq++;
+            ulk();
+        }
+        if (want_window) window_vblank();
+        return;
+    }
+    int dirty = in_dirty;
+    in_dirty = 0;
+    if (++tick < 6 && !dirty && shown) {
+        if (want_window) window_vblank();
+        return;
+    }
+    tick = 0;
+    pa_init();
+    if (!pa_font_ok) return;
+    apply_input();
+    refresh_list(api);
+    int W, H;
+    sizes(&W, &H);
+    if (!cv || W != cw || H != ch) {
+        free(cv);
+        cv = malloc((size_t)W * H * 4);
+        if (!cv) return;
+        cw = W, ch = H;
+    }
+    uint32_t *saved = pa_cv;
+    int sv[6] = { pa_cw, pa_ch, pa_clip_x0, pa_clip_y0, pa_clip_x1, pa_clip_y1 };
+    pa_cv = cv, pa_cw = cw, pa_ch = ch, pa_clip_x0 = pa_clip_y0 = 0, pa_clip_x1 = cw, pa_clip_y1 = ch;
+    render();
+    pa_cv = saved, pa_cw = sv[0], pa_ch = sv[1], pa_clip_x0 = sv[2], pa_clip_y0 = sv[3], pa_clip_x1 = sv[4],
+    pa_clip_y1 = sv[5];
+    dump();
+    lk();
+    free(ready);
+    ready = malloc((size_t)cw * ch * 4);
+    if (ready) {
+        memcpy(ready, cv, (size_t)cw * ch * 4);
+        ready_w = cw, ready_h = ch;
+        shown = 1;
+    }
+    seq++;
+    ulk();
+    if (want_window) window_vblank();
+}
+
+/* the presenters, once a presented frame: the panel as RGBA8 (w x h) to draw at (x, y) of the picture, dw x dh;
+   NULL while it is hidden (or shown in its own window) */
+const unsigned char *port_tracker_overlay(int pic_w, int pic_h, int *w, int *h, int *changed, int *x, int *y, int *dw,
+                                          int *dh)
+{
+    static unsigned char *img;
+    static int img_seq = -1, iw, ih, k, last_ph;
+    *changed = 0;
+    if (!on || want_window || pic_w <= 0 || pic_h <= 0) return 0;
+    want_aspect_x1000 = pic_w * 1000 / pic_h;
+    lk();
+    if (!shown || !ready) {
+        ulk();
+        return 0;
+    }
+    if (img_seq != seq || last_ph != pic_h) {
+        k = (pic_h + ready_h - 1) / ready_h;   /* whole multiples, then the presenter's own scale */
+        if (k < 1) k = 1;
+        if (k > 4) k = 4;
+        int nw = ready_w * k, nh = ready_h * k;
+        if (nw != iw || nh != ih || !img) {
+            free(img);
+            img = malloc((size_t)nw * nh * 4);
+            iw = nw, ih = nh;
+        }
+        if (img)
+            for (int yy = 0; yy < ready_h; yy++) {
+                unsigned char *row = img + (size_t)yy * k * iw * 4;
+                for (int xx = 0; xx < ready_w; xx++)
+                    for (int i = 0; i < k; i++) memcpy(row + ((size_t)xx * k + i) * 4, &ready[yy * ready_w + xx], 4);
+                for (int j = 1; j < k; j++) memcpy(row + (size_t)j * iw * 4, row, (size_t)iw * 4);
+            }
+        img_seq = seq;
+        last_ph = pic_h;
+        *changed = 1;
+    }
+    int rw = ready_w, rh = ready_h;
+    ulk();
+    if (!img) return 0;
+    *w = iw, *h = ih;
+    *dh = pic_h;
+    *dw = (int)((long long)rw * pic_h / rh);
+    *x = pic_w - *dw;
+    *y = 0;
+    return img;
+}
+
+/* ---- its own window (window option): the panel through the window surface, as the second screen does ---- */
+static SDL_Window *twin;
+static int twin_closed;
+
+static void window_frame_h(void *a)
+{
+    (void)a;
+    if (!visible || twin_closed) {
+        if (twin) SDL_HideWindow(twin);
+        return;
+    }
+    lk();
+    if (!shown || !ready) {
+        ulk();
+        return;
+    }
+    int w = ready_w * 2, h = ready_h * 2;
+    if (!twin) {
+        twin = SDL_CreateWindow("Tomba! - Check Tracker", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w, h, 0);
+        if (!twin) {
+            ulk();
+            twin_closed = 1;
+            port_printf("[tracker] window: %s\n", SDL_GetError());
+            return;
+        }
+    }
+    SDL_ShowWindow(twin);
+    {
+        int cw2, ch2;
+        SDL_GetWindowSize(twin, &cw2, &ch2);
+        if (cw2 != w || ch2 != h) SDL_SetWindowSize(twin, w, h);
+    }
+    SDL_Surface *sf = SDL_GetWindowSurface(twin);
+    if (sf && !SDL_LockSurface(sf)) {
+        static uint32_t *big;
+        static int big_n;
+        if (big_n < w * h) {
+            free(big);
+            big = malloc((size_t)w * h * 4);
+            big_n = big ? w * h : 0;
+        }
+        if (big) {
+            for (int yy = 0; yy < h; yy++)
+                for (int xx = 0; xx < w; xx++) big[yy * w + xx] = ready[(yy / 2) * ready_w + xx / 2] | 0xFF000000u;
+            SDL_ConvertPixels(w < sf->w ? w : sf->w, h < sf->h ? h : sf->h, SDL_PIXELFORMAT_ABGR8888, big, w * 4,
+                              sf->format->format, sf->pixels, sf->pitch);
+        }
+        SDL_UnlockSurface(sf);
+        SDL_UpdateWindowSurface(twin);
+    }
+    ulk();
+}
+
+static void window_vblank(void)
+{
+    static int last_seq = -1, last_visible = -1;
+    if (!SDL_WasInit(SDL_INIT_VIDEO)) return;   /* (no video: headless runs) */
+    if (last_seq == seq && last_visible == visible) return;
+    last_seq = seq, last_visible = visible;
+    port_host_call(window_frame_h, 0);
+}
+
+/* the window's close button: hide it (F2 brings it back) */
+int port_tracker_window_closed(unsigned window_id)
+{
+    if (!twin || window_id != SDL_GetWindowID(twin)) return 0;
+    SDL_HideWindow(twin);
+    visible = 0;
+    return 1;
+}
