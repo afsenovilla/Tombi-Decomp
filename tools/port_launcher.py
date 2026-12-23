@@ -1885,6 +1885,96 @@ class GlyphPreview(QWidget):
         p.end()
 
 
+i18n.add({   # the controller photo: click a button, then press the controller button for it
+    'en': {"pad.pressbtn": "Press a button", "gp.hint": "Any SDL2-compatible controller (Xbox, PS4/PS5, Switch Pro). Click a button on the photo and press the controller button you want for it (Esc or a click elsewhere cancels), or pick it in the list."},
+    'es': {"pad.pressbtn": "Pulsa un botón", "gp.hint": "Cualquier mando compatible con SDL2 (Xbox, PS4/PS5, Switch Pro). Haz clic en un botón de la foto y pulsa el botón del mando que quieras para él (Esc o un clic fuera cancela), o elígelo en la lista."},
+    'fr': {"pad.pressbtn": "Appuyez sur un bouton"}, 'de': {"pad.pressbtn": "Taste drücken"}, 'it': {"pad.pressbtn": "Premi un tasto"},
+    'nl': {"pad.pressbtn": "Druk op een knop"}, 'pt': {"pad.pressbtn": "Carrega num botão"}, 'sv': {"pad.pressbtn": "Tryck på en knapp"},
+    'da': {"pad.pressbtn": "Tryk på en knap"}, 'pl': {"pad.pressbtn": "Naciśnij przycisk"},
+})
+
+
+class PadListener:
+    """The controllers, read through SDL2's GameController API (the names --pad-map takes) while a PS1 button on the
+    Controls page waits for one.  SDL is loaded on first use; without it the page works as before (the list)."""
+    BUTTONS, AXES = 21, 6
+
+    def __init__(self):
+        self.sdl, self.failed, self.pads = None, False, {}
+
+    def _load(self):
+        if self.sdl or self.failed:
+            return self.sdl
+        import ctypes, ctypes.util
+        try:
+            if os.name == "nt":
+                lib = ctypes.CDLL(os.path.join(bin_dir(), "sdl64", "SDL2.dll"))
+            else:
+                lib = ctypes.CDLL(ctypes.util.find_library("SDL2") or "libSDL2-2.0.so.0")
+            vp, i = ctypes.c_void_p, ctypes.c_int
+            lib.SDL_GameControllerOpen.restype = vp
+            lib.SDL_GameControllerOpen.argtypes = [i]
+            for f in ("SDL_GameControllerGetAttached", "SDL_GameControllerClose"):
+                getattr(lib, f).argtypes = [vp]
+            lib.SDL_GameControllerGetButton.argtypes = [vp, i]
+            lib.SDL_GameControllerGetAxis.argtypes = [vp, i]
+            lib.SDL_GameControllerGetAxis.restype = ctypes.c_int16
+            lib.SDL_GameControllerGetStringForButton.restype = ctypes.c_char_p
+            lib.SDL_GameControllerGetStringForAxis.restype = ctypes.c_char_p
+            lib.SDL_FlushEvents.argtypes = [ctypes.c_uint32, ctypes.c_uint32]
+            lib.SDL_SetHint(b"SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", b"1")   # no SDL window: the launcher checks its own focus
+            lib.SDL_SetHint(b"SDL_GAMECONTROLLER_USE_BUTTON_LABELS", b"0")   # positions, as the game (runtime/sdl.c)
+            if lib.SDL_Init(0x2000) != 0:                                    # SDL_INIT_GAMECONTROLLER
+                raise OSError("SDL_Init")
+            self.sdl = lib
+        except (OSError, AttributeError):
+            self.failed = True
+        return self.sdl
+
+    def available(self):
+        return self._load() is not None
+
+    def held(self):
+        """The --pad-map sources held now on any controller: buttons, sticks pushed past 60 % (name + "-" / "+") and
+        triggers past half."""
+        lib = self._load()
+        if not lib:
+            return set()
+        lib.SDL_GameControllerUpdate()
+        lib.SDL_FlushEvents(0, 0xFFFFFFFF)
+        for d in range(lib.SDL_NumJoysticks()):
+            iid = lib.SDL_JoystickGetDeviceInstanceID(d)
+            if iid not in self.pads and lib.SDL_IsGameController(d):
+                gc = lib.SDL_GameControllerOpen(d)
+                if gc:
+                    self.pads[iid] = gc
+        out = set()
+        for iid, gc in list(self.pads.items()):
+            if not lib.SDL_GameControllerGetAttached(gc):
+                lib.SDL_GameControllerClose(gc)
+                del self.pads[iid]
+                continue
+            for b in range(self.BUTTONS):
+                if lib.SDL_GameControllerGetButton(gc, b):
+                    n = lib.SDL_GameControllerGetStringForButton(b)
+                    if n:
+                        out.add(n.decode())
+            for a in range(self.AXES):
+                v = lib.SDL_GameControllerGetAxis(gc, a)
+                n = (lib.SDL_GameControllerGetStringForAxis(a) or b"").decode()
+                if not n:
+                    continue
+                if n.endswith("trigger"):
+                    if v > 16000:
+                        out.add(n)
+                elif v > 20000 or v < -20000:
+                    out.add(n + ("+" if v > 0 else "-"))
+        return out
+
+
+PAD_LISTEN = PadListener()
+
+
 class PadView(QWidget):
     """The PS1 pad photo (tools/icons/ps1_pad.png) with a leader line from each button to a chip showing the
     controller button bound to it; hovering highlights a button, clicking selects its row in the table below.
@@ -1996,7 +2086,7 @@ class PadView(QWidget):
             left = b in ("l2", "l1", "up", "left", "down", "right", "select")
             edge_x = (cx - 38 if left else cx + 38) if b in ("select", "start") else (lx_in if left else rx_in)
             name = tr("btn." + b)
-            key = self.app._pad_key_text(b)
+            key = tr("pad.pressbtn") + "…" if b == getattr(self.app, "pad_listen", None) else self.app._pad_key_text(b)
             room = (edge_x if left else self.PAD_W - edge_x) - 6 - (nfm.horizontalAdvance(name) / s + 8 if name else 0)
             maxw = max(40, room) * s - 2 * pad_x * s
             if kfm.horizontalAdvance(key) > maxw:
@@ -2090,7 +2180,9 @@ class PadView(QWidget):
         b = self._button_at(e.position())
         if b:
             self.app._pad_select(b)
+            self.app._pad_listen_begin(b)
         elif self.app.pad_capture:
+            self.app._pad_listen_end()
             self.app.pad_capture = None
             self.app._padmap_sync()
 
@@ -4434,7 +4526,13 @@ class App(QMainWindow):
         return g
 
     def eventFilter(self, obj, e):
+        if e.type() == QEvent.KeyPress and e.key() == Qt.Key_Escape and getattr(obj, "_pad_button", None) \
+                and getattr(self, "pad_listen", None):
+            self._pad_listen_end()
+            return True
         if e.type() == QEvent.FocusIn and getattr(obj, "_pad_button", None):
+            if getattr(self, "pad_listen", None) not in (None, obj._pad_button):
+                self._pad_listen_end()
             if self.pad_capture != obj._pad_button:
                 self._pad_select(obj._pad_button, focus=False)
         return False
@@ -4514,6 +4612,7 @@ class App(QMainWindow):
         return tr("src." + k) if k in PAD_SRC_KEYS else k
 
     def _padmap_chosen(self, b, cb):
+        self._pad_listen_end()
         lab = cb.currentText()
         self.pad_vals[b] = next((k for k in PAD_SRC_KEYS if lab == tr("src." + k)), lab)
         self._padmap_sync()
@@ -4541,6 +4640,7 @@ class App(QMainWindow):
         self.pad_view.update()
 
     def _padmap_restore(self):
+        self._pad_listen_end()
         for b in self.pad_vals:
             self.pad_vals[b] = PAD_DEFAULTS[b]
         self._padmap_sync()
@@ -4549,6 +4649,44 @@ class App(QMainWindow):
         self.pad_capture = b
         if focus:
             self.pad_cbs[b].setFocus()
+        self._padmap_sync()
+
+    def _pad_listen_begin(self, b):
+        """Wait for a controller button for PS1 button b (what is already held counts only once released)."""
+        if not PAD_LISTEN.available():
+            return
+        self.pad_listen, self._pad_block = b, PAD_LISTEN.held()
+        if not getattr(self, "_pad_timer", None):
+            self._pad_timer = QTimer(self)
+            self._pad_timer.timeout.connect(self._pad_listen_tick)
+        self._pad_timer.start(16)
+        self.pad_view.update()
+
+    def _pad_listen_end(self):
+        if getattr(self, "pad_listen", None):
+            self.pad_listen = None
+            self._pad_timer.stop()
+            self.pad_view.update()
+
+    def _pad_listen_tick(self):
+        b = getattr(self, "pad_listen", None)
+        try:
+            if not b or not self.pad_view.isVisible():
+                return self._pad_listen_end()
+        except RuntimeError:                 # the page was rebuilt (language change)
+            self.pad_listen = None
+            return self._pad_timer.stop()
+        held = PAD_LISTEN.held()
+        if not self.isActiveWindow():        # the controller belongs to whichever window has the focus
+            self._pad_block = held
+            return
+        self._pad_block &= held
+        new = held - self._pad_block
+        if not new:
+            return
+        order = {k: i for i, k in enumerate(PAD_SRC_KEYS)}
+        self.pad_vals[b] = min(new, key=lambda k: order.get(k, 99))
+        self._pad_listen_end()
         self._padmap_sync()
 
     def _pad_key_text(self, b):

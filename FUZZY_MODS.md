@@ -50,6 +50,14 @@ and overlay. Tested: a local Archipelago server end to end, the Solo Randomizer 
 spoiler log), the tracker's list and details, and 66 frames of a new game byte-identical to the build before them
 with no switch given.
 
+## Launcher: binding a controller button by pressing it
+
+On the Controls page, clicking a button on the pad photo now waits for a controller button and binds it (Esc or a
+click beside the buttons cancels; the list works as before). The launcher reads the pad through SDL2's GameController
+API with ctypes, the same names `--pad-map` takes. The Windows launcher is 64-bit and the game's `SDL2.dll` 32-bit, so
+the bundle carries the official 64-bit SDL2 release DLL as `sdl64/SDL2.dll` (PyInstaller:
+`--add-binary "SDL2-x64/SDL2.dll;sdl64"`); on Linux it uses the system `libSDL2`. Without it nothing changes.
+
 ## Building the Archipelago library
 
 `port2/ap/` is its own CMake project for `tombi_ap.dll`, built with MinGW i686 (the same toolchain as the Windows
