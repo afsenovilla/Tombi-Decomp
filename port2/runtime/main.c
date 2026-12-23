@@ -515,6 +515,7 @@ static int usage(const char *argv0) {
    AREA11 would read slot 5, never loaded here */
 int port_civ_test;
 int port_crawler_patrol; /* --crawler-patrol (dev): the segmented crawler (AREA01) runs its unreferenced patrol route */
+extern int port_fuzzy_arg(const char *a); /* runtime/fuzzy_mods.c */
 int port_no_save_heal; /* --no-save-heal (mod): loading a save keeps the vitality it was saved with (port/fixes.txt
                           memCardFileListStep: retail PAL/USA set GAME.playerHealth = playerMaxHealth after the load) */
 static const struct { short id; unsigned char slot, kind; unsigned addr, size; short w, h; unsigned type; } port_civ_recs[] = {
@@ -1669,6 +1670,8 @@ int main(int argc, char **argv) {
             port_log_anim_force(argv[++i]);
         } else if (!strcmp(a, "--crawler-patrol"))
             port_crawler_patrol = 1; /* port/fixes.txt: the unused segmentedCrawlerWander route */
+        else if (port_fuzzy_arg(a))
+            ; /* runtime/fuzzy_mods.c: --hold-skip-text, --instant-text */
         else if (!strcmp(a, "--no-save-heal"))
             port_no_save_heal = 1; /* port/fixes.txt: no vitality refill when a save is loaded */
         /* runtime/mcprop.c: retail 8-px place names */

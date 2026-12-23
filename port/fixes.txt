@@ -1769,3 +1769,12 @@ src/d0spsub3/func_800E8950.c | int func_800E8950(int item) | static int port_ite
 # 130 vblanks.  The port's CD answers at once, so with --fast-load a step that moved on goes straight to the next one.
 src/cdLoadTask.c |         switch ((u16)CURRENT_TASK->state0) { |         { extern void port_cdl_mark(int, int); port_cdl_mark(CURRENT_TASK->state0, CURRENT_TASK->state1); } switch ((u16)CURRENT_TASK->state0) {
 src/cdLoadTask.c |         sleepTask(1); |         { extern int port_cdl_wait(int, int); if (port_cdl_wait(CURRENT_TASK->state0, CURRENT_TASK->state1)) sleepTask(1); }
+#
+# FuzzynessUK mods (runtime/fuzzy_mods.c): Hold X to Skip Text (--hold-skip-text) and Instant text (--instant-text).
+# The message box's button tests ask port_text_press (typing = subState 0) and the save prompt's Cross test asks
+# port_text_cross; with neither switch they return exactly the retail test.
+@version usa
+src/func_8002FA24_scus94236.c | extern u8 TALK_POSE; | extern u8 TALK_POSE; extern volatile unsigned short PAD_PRESSED[]; extern int port_text_press(unsigned, unsigned, int, unsigned); extern int port_text_cross(unsigned, unsigned);
+src/func_8002FA24_scus94236.c | SPAD->joypad_state & SPAD->buttonJump | port_text_press(SPAD->joypad_state, SPAD->buttonJump, o->subState == 0, PAD_PRESSED[0])
+src/func_8002FA24_scus94236.c | (SPAD->joypad_state & 0x4000) | port_text_cross(SPAD->joypad_state, PAD_PRESSED[0])
+@version all
