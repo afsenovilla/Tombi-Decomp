@@ -1886,7 +1886,7 @@ static void ws_title_bg(u32 *ot) {
     u32 *p = ot;
     const unsigned short *px;
     int n = 0,
-        w, h, bx;
+        w, h, bx, by;
     if (!m || !ws_area()) return;
     for (;;) {
         if (p == m) break;
@@ -1897,10 +1897,11 @@ static void ws_title_bg(u32 *ot) {
     w = 320 + 2 * port_widescreen;
     h = gs.y2 - gs.y1 + 1;
     bx = ws_base(gs.x1);
-    if (gs.y1 + h > 512 || !(px = port_title_bg_pixels(&vram[0][0], w, h, port_widescreen))) return;
-    for (int j = 0; j < h; j++) memcpy(&wvram[gs.y1 + j][bx], px + (size_t)j * w, (size_t)w * 2);
-    if (be->ws_upload) be->ws_upload(bx, gs.y1, w, h, &wvram[gs.y1][bx], WS_STRIDE);
-    if (hfr_rec) hfr_upload(bx, gs.y1, w, h, 1);
+    by = gs.y1 - WSS;   /* (--zoom-out: the wide plane's rows, also while the zoom is off) */
+    if (by < 0 || by + h > 512 || !(px = port_title_bg_pixels(&vram[0][0], w, h, port_widescreen))) return;
+    for (int j = 0; j < h; j++) memcpy(&wvram[by + j][bx], px + (size_t)j * w, (size_t)w * 2);
+    if (be->ws_upload) be->ws_upload(bx, by, w, h, &wvram[by][bx], WS_STRIDE);
+    if (hfr_rec) hfr_upload(bx, by, w, h, 1);
 }
 /* --second-screen side map (runtime/panel_side.inc): when the panel asks, the frame as it stands once the far
    background (ordering table slots 0..99, drawn first: the area overlay's sky / scenery) is done, before the room;

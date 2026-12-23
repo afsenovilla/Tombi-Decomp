@@ -4,6 +4,18 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The title screen's sides broken in widescreen (2026-12-23); fixed.**  With the arguments both launchers always pass
+  (`--zoom-out 64 --zoom-start off`) the landscape's generated margins were black above and showed the sky below, on
+  the i386 PAL and USA builds; in v0.9.15, v0.9.15a and v0.9.15b.  `ws_title_bg` (`port2/shims/gpu.c`) wrote them at the
+  frame's VRAM rows, not at the wide plane's (`WSS`, 128 rows up once `--zoom-out` is given).  Every check until then had used `--aspect` alone.
+  Checked headless, title at 16:9 and 21:9 (PAL also 32:9): the same picture with those arguments as with `--aspect`
+  alone, PAL and USA i386 and the arm64 code on the PC (PAL 16:9 / 32:9, USA 16:9); PAL play at 4:3 and 32:9 unchanged.
+  Not run: a device, Windows, OpenGL, Rev 0.
+- **"Widescreen stretches the game a bit" (2026-12-23, a Discord player): measured, it does not.**  Same frame at 4:3
+  and 16:9, zoom out off and on: the 4:3 picture is inside the wide one texel for texel (under 0.5 % of its pixels differ,
+  what moves at the edges), the HUD and the menus keep their size, and `port_window_fit` gives the same pixel shape at every
+  aspect (1.000 for the 224-line USA picture, 1.066 for PAL's 256 lines).
+
 - **Music noise after leaving the Dwarf Village, the village song twice on the way back (2026-12-23, a Discord player);
   fixed.**  Widescreen only: the extra NOW LOADING tiles did not fit in the game's packet list and wrote over the sound
   variables behind it (docs/PORT.md, "NOW LOADING's packets").  Every loading at 32:9; at 16:9 the ones that leave a

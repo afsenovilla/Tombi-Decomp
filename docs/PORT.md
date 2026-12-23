@@ -3137,6 +3137,7 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   wide picture for review.  `--title-bg FILE` still puts a user-supplied wide picture there instead (not shipped:
   game art): its full height is the game's 240 background rows, its centred 56.24 % the game's 320 columns (measured
   on a 2000x848 picture); wider than the picture is black.
+  Either is written at the wide plane's rows (`WSS`: 128 up once `--zoom-out` is given, as both launchers always do).
 - **Background blocks** (`callAreaModelLinkHook`, fixes.txt -> `port_ws_area_model_link` in
   `runtime/main0_handwritten.c`): the area background is one model in RAM split into 80-unit-wide blocks; a per-area
   hook picks the blocks around the camera X each frame (nothing streams from CD).  The hook is run again with the camera
