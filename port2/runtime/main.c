@@ -1671,7 +1671,7 @@ int main(int argc, char **argv) {
         } else if (!strcmp(a, "--crawler-patrol"))
             port_crawler_patrol = 1; /* port/fixes.txt: the unused segmentedCrawlerWander route */
         else if (port_fuzzy_arg(a))
-            ; /* runtime/fuzzy_mods.c: --hold-skip-text, --instant-text */
+            ; /* runtime/fuzzy_mods.c: the FuzzynessUK mods' switches */
         else if (!strcmp(a, "--no-save-heal"))
             port_no_save_heal = 1; /* port/fixes.txt: no vitality refill when a save is loaded */
         /* runtime/mcprop.c: retail 8-px place names */

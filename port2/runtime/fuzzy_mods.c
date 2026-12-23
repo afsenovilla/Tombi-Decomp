@@ -175,8 +175,15 @@ void port_warp_rules_apply(unsigned flags)
 
 /* ------------------------------------------------------------------------------------------------ every vblank
    (shims/psyq.c port_vblank, after the --poke writes) */
+extern void port_ft_vblank(void);
+extern void port_ft_configure(int on, int cutscenes, int speed);
+static int ft_on, ft_cut, ft_speed = 4;
+int port_ap_active;   /* the Archipelago client is connected (Fast Tomba stands some skips down then) */
+int tomba_ap_active(void) { return port_ap_active; }
+
 void port_fuzzy_vblank(void)
 {
+    port_ft_vblank();
     if (port_warp_anywhere)
         port_warp_rules_apply(port_warp_anywhere);
 }
@@ -186,6 +193,19 @@ int port_fuzzy_arg(const char *a)
 {
     if (!strcmp(a, "--hold-skip-text")) { port_hold_skip_text = 1; return 1; }
     if (!strcmp(a, "--instant-text")) { port_instant_text = 1; return 1; }
+    if (!strcmp(a, "--fast-tomba")) {
+        extern int port_skip_movies;
+        ft_on = 1;
+        if (!port_skip_movies) port_skip_movies = 1;   /* the recomp option skip-fmvs (default on) */
+        port_ft_configure(ft_on, ft_cut, ft_speed);
+        return 1;
+    }
+    if (!strncmp(a, "--fast-tomba-cutscenes", 22)) {   /* --fast-tomba-cutscenes[=4|8|max] */
+        ft_cut = 1;
+        ft_speed = !strcmp(a + 22, "=max") ? 0 : !strcmp(a + 22, "=8") ? 8 : 4;
+        port_ft_configure(ft_on, ft_cut, ft_speed);
+        return 1;
+    }
     if (!strcmp(a, "--warp-anywhere")) { port_warp_anywhere |= WARP_INDOORS; return 1; }
     return 0;
 }

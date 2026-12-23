@@ -780,7 +780,7 @@ void port_vblank(void) {
                 else *(u8 *)p = v;
             }
         }
-    /* runtime/fuzzy_mods.c: the FuzzynessUK mods' per-vblank work (Warp Anywhere ...) */
+    /* runtime/fuzzy_mods.c: the FuzzynessUK mods' per-vblank work (Fast Tomba, Warp Anywhere ...) */
     {
         extern void port_fuzzy_vblank(void);
         port_fuzzy_vblank();
