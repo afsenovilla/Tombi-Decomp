@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Ten-Second Bacon came however long the fight was (the user, 2026-12-23); fixed.** The clock was on `GVARS.b3f`, which
+  every throw of the pig sets and Tomba's landing clears, so it began again at each throw, the last one included. It now
+  reads the pig object: from the end of the intro talk to the bag taking the pig. When Pigs Fly read the wrong player
+  byte and could never be earned; fixed too (`runtime/ach_record.inc`, docs/ACHIEVEMENTS.md). Checked by pokes, not played.
 - **Tombi hung too low from the stacked rocks at the start (2026-12-23, the user on Android; "the translation patch
   breaks it?").**  Not the patch: the 64-bit code only (Android arm64, Switch), in every language.  A call through an
   `unsigned char` prototype to a function that takes an int passed the unextended value (docs/PORT.md, "64-bit builds:

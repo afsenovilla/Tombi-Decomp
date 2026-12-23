@@ -89,14 +89,14 @@ static const unsigned char PIG_EV[8] = { 30, 111, 124, 34, 80, 85, 54, 160 };   
 static const unsigned char PIG_BIT[8] = { 7, 6, 8, 4, 9, 10, 5, 11 };            /* storm mouse water fire forest jungle ghost real */
 static struct {
     unsigned last_t;
-    unsigned char health, hurt, step, done160, pigdone, b3f, qty[10], over, fish;
+    unsigned char health, hurt, step, done160, pigdone, talk, qty[10], over, fish;
     unsigned short bike_at;
-    unsigned bacon_start, bacon_stop;   /* the GAME clock when Tomba could move / when the pig fell (0: none) */
+    unsigned bacon_start, bacon_stop;   /* the GAME clock when Tomba could move / when the bag took the pig (0: none) */
     int bacon_hit, chain;
 } m;
 static void rec_look(unsigned t, int fresh) {
     unsigned area = G8(PV_GAME_AREA), sec = G8(PV_GAME_SECTION);
-    unsigned char health = G8(PV_GAME_HEALTH), hurt = GV8(0x08), step = G8(PV_PLAYER_STEP), b3f = GV8(0x0F);
+    unsigned char health = G8(PV_GAME_HEALTH), hurt = GV8(0x08), step = G8(PV_PLAYER_SUBSTATE);   /* (+5, the game's TObj.step; PV_PLAYER_STEP is +6, its state) */
     const unsigned short *task = (const unsigned short *)((const unsigned char *)port_hiram + 0x48);
     int hit = !fresh && (health < m.health || (hurt && !m.hurt));
     if (!fresh) {
@@ -132,17 +132,33 @@ static void rec_look(unsigned t, int fresh) {
         if (!(rec[4] & RF_FISH) && !FISH() && G8(PV_GCD_EXPLEV) >= 9 && G8(PV_GCD_EXPLEV + 1) >= 9 && G8(PV_GCD_EXPLEV + 2) >= 9)
             rec_earn(15);
     }
-    /* Ten-Second Bacon: the Evil Pigs' rooms (area 0x0E).  evilPigBossIntroTalk holds GVARS.b3f at 1 through the
-       talk and lets it go 60 frames after it: Tomba can move, the clock starts; evilPigBossDefeated sets it again,
-       the clock stops; the section's event then becomes done (updateSectionClearController step 4) */
+    /* Ten-Second Bacon: the Evil Pigs' rooms (area 0x0E), read from the pig itself (GVARS.p48; TObj +4 b04, +5 step).
+       b04 0 / step 1 is evilPigBossIntroTalk: when it ends (b04 1) it also lets Tomba go, the clock starts.  b04 2 /
+       step 4 is the pig taken by the bag (bossRoomPlatformCaptureBoss): the clock stops; the section's event turns
+       done later (updateSectionClearController step 4).  Not GVARS.b3f: every throw sets it and Tomba's landing clears
+       it (playerStepVerticalJump), so a clock on it began again at each throw, the last one too, and the
+       achievement came however long the fight was (Alberto, 2026-12-23). */
+    unsigned char talk = 0;
     if (area == 0x0E && sec < 8 && !fresh) {
-        if (!b3f && m.b3f) m.bacon_start = t ? t : 1, m.bacon_stop = 0, m.bacon_hit = 0;
-        if (b3f && !m.b3f && m.bacon_start && !m.bacon_stop) m.bacon_stop = t;
-        if (hit) m.bacon_hit = 1;
-        if (DONE(PIG_EV[sec]) && !m.pigdone && m.bacon_start && !m.bacon_hit &&
-            (m.bacon_stop ? m.bacon_stop : t) - m.bacon_start <= 10 * RATE)
+        const unsigned char *pig = *(unsigned char **)PORT_M0(PV_GVARS_LANDED - 0xA + 0x18);
+        if (pig && port_is_ram_ptr(pig)) {
+            talk = pig[4] == 0 && pig[5] == 1;
+            if (talk) m.bacon_start = m.bacon_stop = 0;   /* (the room again: TRY AGAIN) */
+            if (m.talk && pig[4] == 1) {
+                m.bacon_start = t, m.bacon_stop = 0, m.bacon_hit = 0;
+                port_printf("[achievements] Evil Pig %u: the fight starts (clock %u)\n", sec, t);
+            }
+            if (m.bacon_start && !m.bacon_stop && pig[4] == 2 && pig[5] == 4) {
+                m.bacon_stop = t;
+                port_printf("[achievements] Evil Pig %u: caught after %u.%02u s%s\n", sec, (t - m.bacon_start) / RATE,
+                            (t - m.bacon_start) % RATE * 100 / RATE, m.bacon_hit || hit ? ", hit" : "");
+            }
+        }
+        if (hit && !m.bacon_stop) m.bacon_hit = 1;
+        if (DONE(PIG_EV[sec]) && !m.pigdone && m.bacon_start && m.bacon_stop && !m.bacon_hit &&
+            m.bacon_stop - m.bacon_start <= 10 * RATE)
             rec_earn(PIG_BIT[sec]);
-    } else m.bacon_start = 0;
+    } else m.bacon_start = m.bacon_stop = 0;
     m.pigdone = area == 0x0E && sec < 8 && DONE(PIG_EV[sec]);
     /* When Pigs Fly: the Lava Caves (3:2); a bite on a pig in the air is player step 0xE (playerStepBitten); any
        step on the ground or a hit ends the chain */
@@ -164,7 +180,7 @@ static void rec_look(unsigned t, int fresh) {
         }
         m.bike_at = at;
     }
-    m.health = health, m.hurt = hurt, m.step = step, m.b3f = b3f, m.done160 = DONE(160), m.over = task[1] == 3;
+    m.health = health, m.hurt = hurt, m.step = step, m.talk = talk, m.done160 = DONE(160), m.over = task[1] == 3;
     for (int k = 0; k < 10; k++) m.qty[k] = QTY(67 + k);
 }
 static void rec_tick(unsigned t) {

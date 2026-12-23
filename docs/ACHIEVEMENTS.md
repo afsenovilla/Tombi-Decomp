@@ -297,9 +297,9 @@ so what has happened is kept in the save itself (`runtime/ach_record.inc`). Name
 |---|---|---|
 | 34-36 | speedruns | the Real Evil Pig captured (event 160 turns 0xFF) with the GAME clock under 3 h / 2 h / 1 h 15 (clock = vblanks: PAL 50, USA 60 a second); 36 is meant to be secret |
 | 37 | Running on Fumes | Motocross Course (area 6): the gogocar (`GVARS.p4c`) passes the end of its path (`animTimer` from <= 0xC0 to > 0xC0, `updateMotocrossRaceStarter`'s win, `GVARS.b42` != 1) with fuel (+0xD0, 0x80 at the start, the HUD gauge) 1..6 |
-| 38-45 | Ten-Second Bacon: Lava Caves, Haunted Mansion, Baccus Village, Phoenix Mountain, Trick Village, 100 Flower Forest, Deep Jungle, Real Evil Pig | in the pigs' area 0x0E: the clock starts when `GVARS.b3f` falls (evilPigBossIntroTalk lets it go 60 frames after the talk: seen in a run of 0E:3, Tomba moves then), stops when it rises again (evilPigBossDefeated); unlocked when the section's event turns 0xFF if that took <= 10 s and the vitality never dropped (nor `hurtState` set) since the start |
+| 38-45 | Ten-Second Bacon: Lava Caves, Haunted Mansion, Baccus Village, Phoenix Mountain, Trick Village, 100 Flower Forest, Deep Jungle, Real Evil Pig | in the pigs' area 0x0E, read from the pig object (`GVARS.p48`): the clock starts when evilPigBossIntroTalk ends (`b04` 0 / `step` 1 to `b04` 1, the frame Tomba can move) and stops when the bag takes the pig (`b04` 2 / `step` 4, bossRoomPlatformCaptureBoss); missed throws do not restart it, a new try of the room does; unlocked when the section's event turns 0xFF if that took <= 10 s and the vitality never dropped (nor `hurtState` set) in between. Up to 0.9.15a it was timed on `GVARS.b3f`, which every throw sets and Tomba's landing clears: it came however long the fight was |
 | 46 | Can't Touch This | event 160 turns 0xFF and the save never lost vitality (any drop, a pit too, or `hurtState`) |
-| 47 | When Pigs Fly | Lava Caves (3:2): 10 entries into player step 0xE (a bite) in a row; any ground step (0, 1, 3, 0x10, 0x13, 0x1C, 0x3D) or a hit ends the chain; the user: "probemos con 10" |
+| 47 | When Pigs Fly | Lava Caves (3:2): 10 entries into player step 0xE (a bite; PLAYER + 5, `TObj.step`: until 0.9.15a the byte read was + 6, the state, so it could never come) in a row; any ground step (0, 1, 3, 0x10, 0x13, 0x1C, 0x3D) or a hit ends the chain; the user: "probemos con 10" |
 | 48 | By the Numbers | the Math Beads (items 67..76) got in their order 1..10 |
 | 49 | Overflowing | the three exp levels at 10 while the Sacred Fish (item 0x84) has never been in use in that save (`GCD.bcffb`, + 0x2FB) |
 | 50 | Leftovers (secret) | both unused plaques looked at, in any order: the "2" of the Dwarf Forest and the "5" of the Haunted Mansion (below) |
@@ -390,6 +390,13 @@ event 160 with a clean save, a hit, 2.5 h on the clock; a card with a record loa
 ("the save's"); the write and read back in a small harness (checksum right). The Bacon timer's start seen in 0E:3.
 Not checked by playing: the race, the bites in the Lava Caves, a Bacon fight to the end, a real save written by the
 game, a game over (a forced death gives TRY AGAIN, not GAME OVER).
+
+Ten-Second Bacon and When Pigs Fly put right (2026-12-23, the user got a Bacon in a longer fight). Fights in 0E:3 driven
+by pokes: the pig and Tomba put in the states playerStep48Area14 leaves them in at a throw, the bag's own code does the
+catch. One missed throw, caught at 14.54 s: the old build unlocked it, the new one does not; caught at 8.14 s: unlocked;
+at 8.14 s with a hit: not. The fight's start seen in the eight rooms, and again after TRY AGAIN. The log says
+"Evil Pig N: the fight starts" / "caught after S s". Not checked by playing with a pad, nor on a device. A Bacon earned
+wrongly before stays in its save (the record cannot tell it apart).
 
 ## Decided with the user (2026-12-05)
 
