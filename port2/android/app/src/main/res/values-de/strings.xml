@@ -259,6 +259,8 @@
     <string name="link_title">Zusammen spielen</string>
     <string name="link_intro">Bis zu vier Spieler teilen sich ein Abenteuer über das Internet, jeder mit eigener Haarfarbe. Ein Ereignis, das einer abschließt, ist für alle abgeschlossen, ebenso Gegenstände und AP. Beginne ein neues Spiel oder lade deines: Der Raum behält den Fortschritt. Diese Spielstände sind von deinen eigenen getrennt.</string>
     <string name="link_name">Dein Name</string>
+    <string name="link_who">Figur</string>
+    <string name="link_old">100-jähriger Mann</string>
     <string name="link_create">Raum erstellen</string>
     <string name="link_code">Raumcode</string>
     <string name="link_join">Beitreten</string>

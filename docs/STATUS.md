@@ -8,9 +8,13 @@ Update this file whenever something lands or a task is decided. Newest first.
   walks; the way he faces is PLAYER +0x2E (bit 0 = left; from above 0 right, 2 up, 4 left, 6 down).  Checked headless
   on PAL, side view.
 
-- **`--player-art FILE` (2026-12-23, in progress; not for the changelog).**  runtime/guise.c, tools/player_art.py: other
-  pictures in the place of Tomba's side-view ones.  Pictures and their map stay out of the repository.  Checked headless
-  on PAL i386 only; the views from above keep Tomba.
+- **`--character 1` (2026-12-23, in progress; not for the changelog, the release notes or the website).**  The player as
+  the 100 Year Old Man: runtime/guise.c puts his pictures together from his own sprites on the player's disc and
+  guise_old.inc, which `tools/player_art.py MAP.json port2/runtime/guise_old.inc --disc-frames 253-282` makes from the
+  drawings (the drawings and their map stay out of the repository; the tool's .part must equal what the game builds:
+  `PORT_GUISE_DUMP=FILE`).  Chosen on the page of `--link`; the others see him, his beard in the player's colour.  He
+  jumps upright: frames 68 to 85 take no turn.  `--player-art FILE` tries a .part without a build.  The views from above,
+  the lives icon and the map's head are still Tomba's.  A disc whose files differ (the Japanese ones) keeps Tomba.
 
 - **`--link PORT:TOKEN` (2026-12-23, in progress; not for the changelog, the release notes or the website).**
   runtime/link.c, link_net.c and their rules at the end of port/fixes.txt; tools/port_link.py, port_link_ui.py;

@@ -259,6 +259,8 @@
     <string name="link_title">Spil sammen</string>
     <string name="link_intro">Op til fire spillere deler ét eventyr over internettet, hver med sin egen hårfarve. En begivenhed, som én fuldfører, er fuldført for alle, og det samme gælder genstande og AP. Start et nyt spil eller indlæs dit: rummet gemmer fremskridtet. Disse gemte spil holdes adskilt fra dine egne.</string>
     <string name="link_name">Dit navn</string>
+    <string name="link_who">Figur</string>
+    <string name="link_old">100-årig mand</string>
     <string name="link_create">Opret et rum</string>
     <string name="link_code">Rumkode</string>
     <string name="link_join">Deltag</string>

@@ -5,7 +5,7 @@ import threading
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QComboBox, QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout
 
 import i18n
 import port_link as L
@@ -124,6 +124,21 @@ TEXTS = {
            "Քո տարբերակը շատ հին է այս սենյակի համար. թարմացրու պորտը։",
            "Սերվերին հնարավոր չէ միանալ։ Ստուգիր կապը։", "Սերվերը դեռ բաց չէ։", "Կոդը վեց տառ կամ թիվ է։"),
 }
+# the character of the games played from this launcher, alone too (runtime/guise.c, --character)
+WHO = {
+    "en": ("Character", "100 Year Old Man"),
+    "es": ("Personaje", "Anciano de 100 años"),
+    "fr": ("Personnage", "Vieil homme de 100 ans"),
+    "de": ("Figur", "100-jähriger Mann"),
+    "it": ("Personaggio", "Vecchio di 100 anni"),
+    "nl": ("Personage", "Man van 100 jaar"),
+    "pt": ("Personagem", "Ancião de 100 anos"),
+    "sv": ("Figur", "100-årig gubbe"),
+    "da": ("Figur", "100-årig mand"),
+    "pl": ("Postać", "Stuletni starzec"),
+    "hy": ("Կերպար", "100-ամյա ծերունի"),
+}
+i18n.add({l: {"lk.who": a, "lk.old": b} for l, (a, b) in WHO.items()})
 i18n.add({l: {"lk." + k: t for k, t in zip(KEYS, v)} for l, v in TEXTS.items()})
 
 
@@ -147,6 +162,12 @@ class LinkDialog(QDialog):
         self.name.setMaxLength(16)
         self.name.setPlaceholderText("Tombi")
         v.addWidget(self.name)
+        v.addWidget(QLabel(tr("lk.who")))
+        self.who = QComboBox()
+        self.who.addItems(["Tombi", tr("lk.old")])
+        self.who.setCurrentIndex(1 if settings.get("character") == 1 else 0)
+        self.who.currentIndexChanged.connect(lambda i: settings.__setitem__("character", i))
+        v.addWidget(self.who)
 
         self.choose = QFrame()              # before a room
         c = QVBoxLayout(self.choose)

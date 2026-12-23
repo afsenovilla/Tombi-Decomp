@@ -259,6 +259,8 @@
     <string name="link_title">Grajcie razem</string>
     <string name="link_intro">Do czterech graczy dzieli jedną przygodę przez internet, każdy z własnym kolorem włosów. Wydarzenie ukończone przez jednego jest ukończone dla wszystkich, tak samo przedmioty i AP. Zacznij nową grę lub wczytaj swoją: pokój pamięta postępy. Te zapisy są osobno od twoich własnych.</string>
     <string name="link_name">Twoje imię</string>
+    <string name="link_who">Postać</string>
+    <string name="link_old">Stuletni starzec</string>
     <string name="link_create">Utwórz pokój</string>
     <string name="link_code">Kod pokoju</string>
     <string name="link_join">Dołącz</string>

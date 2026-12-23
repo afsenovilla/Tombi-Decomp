@@ -259,6 +259,8 @@
     <string name="link_title">Spela tillsammans</string>
     <string name="link_intro">Upp till fyra spelare delar ett äventyr över internet, var och en med sin egen hårfärg. En händelse som en spelare klarar är klar för alla, och detsamma gäller föremål och AP. Börja ett nytt spel eller ladda ditt: rummet behåller framstegen. De här sparfilerna hålls åtskilda från dina egna.</string>
     <string name="link_name">Ditt namn</string>
+    <string name="link_who">Figur</string>
+    <string name="link_old">100-årig gubbe</string>
     <string name="link_create">Skapa ett rum</string>
     <string name="link_code">Rumskod</string>
     <string name="link_join">Gå med</string>

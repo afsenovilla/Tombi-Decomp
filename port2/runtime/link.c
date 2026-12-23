@@ -23,6 +23,8 @@
 #include "port_runtime.h"
 #include "panel_addrs.h"
 #include "vram_block.h"
+extern int port_guise;
+int port_guise_draw(int who, int slot, void *o, int frame, void (*draw)(void *), Block *b);
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -82,6 +84,7 @@ typedef struct {
     s16 x, y, z;
     u16 frame, body, pants;     /* sprite frame, the two CLUTs */
     u8 area, section, type, facing, angle, visible, lives;
+    u8 who;                     /* the character (guise.c), sent above `visible` */
     signed char depth;
 } Pose;
 #define POSE_BYTES 20
@@ -285,13 +288,14 @@ static int may_apply(const u16 *t) {
 
 /* ------------------------------------------------------------------ messages */
 static void pose_read(const u8 *p, Pose *o) {
-    o->area = p[0], o->section = p[1], o->type = p[2], o->facing = p[3], o->angle = p[4], o->visible = p[5];
+    o->area = p[0], o->section = p[1], o->type = p[2], o->facing = p[3], o->angle = p[4];
+    o->visible = p[5] & 1, o->who = p[5] >> 4;
     o->depth = (signed char)p[6], o->lives = p[7];
     o->x = (s16)(p[8] | p[9] << 8), o->y = (s16)(p[10] | p[11] << 8), o->z = (s16)(p[12] | p[13] << 8);
     o->frame = (u16)(p[14] | p[15] << 8), o->body = (u16)(p[16] | p[17] << 8), o->pants = (u16)(p[18] | p[19] << 8);
 }
 static void pose_write(u8 *p, const Pose *o) {
-    p[0] = o->area, p[1] = o->section, p[2] = o->type, p[3] = o->facing, p[4] = o->angle, p[5] = o->visible;
+    p[0] = o->area, p[1] = o->section, p[2] = o->type, p[3] = o->facing, p[4] = o->angle, p[5] = (u8)((o->visible != 0) | o->who << 4);
     p[6] = (u8)o->depth, p[7] = o->lives;
     p[8] = o->x, p[9] = o->x >> 8, p[10] = o->y, p[11] = o->y >> 8, p[12] = o->z, p[13] = o->z >> 8;
     p[14] = o->frame, p[15] = o->frame >> 8, p[16] = o->body, p[17] = o->body >> 8, p[18] = o->pants, p[19] = o->pants >> 8;
@@ -415,7 +419,7 @@ static void send_pose(void) {
     memset(&p, 0, sizeof p);
     p.area = GAME_P[0], p.section = GAME_P[2], p.lives = GAME_P[0x20];
     p.x = *(s16 *)(o + 0x12), p.y = *(s16 *)(o + 0x16), p.z = *(s16 *)(o + 0x1A);
-    p.type = o[2], p.visible = o[1];
+    p.type = o[2], p.visible = o[1] != 0, p.who = (u8)port_guise;
     p.frame = *(const u16 *)anim;
     p.body = *(u16 *)(o + 0x08), p.pants = *(u16 *)(o + 0xC4);
     p.angle = o[0x8C];
@@ -563,6 +567,16 @@ static void draw_mate(int slot, const Pose *p, void (*draw)(void *)) {
     Block *b = &blocks[slot][port_frame & 1];
     int n, w, h;
     char *first = NEXT_PRIM;
+    memcpy(obj, PLAYER_P, sizeof obj);
+    anim[0] = p->frame;
+    *(void **)(obj + 0x24) = anim;
+    *(s16 *)(obj + 0x12) = p->x, *(s16 *)(obj + 0x16) = p->y, *(s16 *)(obj + 0x1A) = p->z;
+    *(u16 *)(obj + 0x2E) = p->facing;
+    obj[0x9D] = 0, obj[0x8C] = p->angle, obj[0x0F] = (u8)p->depth;
+    if (port_guise_draw(p->who, slot, obj, p->frame, draw, b)) {
+        *(u32 *)(PLAYER_EXT + 0x18) = at;
+        return;
+    }
     if (!port_is_ram_ptr(frames) || !port_is_ram_ptr(spr) || p->frame >= rd32(frames)) return;
     n = *(u16 *)(spr + 4 * p->frame);
     if (n < 1 || n > 8) return;
@@ -574,14 +588,8 @@ static void draw_mate(int slot, const Pose *p, void (*draw)(void *)) {
     clut_row(b->px[1], p->pants, 0);
     for (int i = 0; i < h; i++) memcpy(&b->px[4 + i][1], tim + 0x14 + i * w * 2, w * 2);
     b->op.x = SPAD16(0x1F4) * BW, b->op.y = 0, b->op.w = BW, b->op.h = BH, b->op.data = &b->px[0][0];
-    memcpy(obj, PLAYER_P, sizeof obj);
-    anim[0] = p->frame;
-    *(void **)(obj + 0x24) = anim;
-    *(s16 *)(obj + 0x12) = p->x, *(s16 *)(obj + 0x16) = p->y, *(s16 *)(obj + 0x1A) = p->z;
     *(u16 *)(obj + 0x08) = (u16)SPAD16(0x1F4);           /* CLUT rows 0 and 1 of the block */
     *(u16 *)(obj + 0xC4) = (u16)(SPAD16(0x1F4) | 0x40);
-    *(u16 *)(obj + 0x2E) = p->facing;
-    obj[0x9D] = 0, obj[0x8C] = p->angle, obj[0x0F] = (u8)p->depth;
     *resident = p->frame;
     draw(obj);
     *resident = was;
@@ -593,8 +601,9 @@ void port_link_draw(void *o, void (*draw)(void *)) {
     char *first = NEXT_PRIM;
     static Block mine[2];                                /* (the CLUT rows only: the frame is in the slot already) */
     static Block other[2];
-    extern int port_guise_draw(void *, void (*)(void *), Block *);
-    if (port_guise_draw(o, draw, &other[port_frame & 1])) ;
+    const u16 *now = *(const u16 **)((u8 *)o + 0x24);
+    if (port_guise && port_is_ram_ptr(now) &&
+        port_guise_draw(port_guise, port_link_on ? port_link_slot : 0, o, *now, draw, &other[port_frame & 1])) ;
     else if (!port_link_on || !port_link_slot) draw(o);
     else {
         u16 *w08 = (u16 *)((u8 *)o + 0x08), was = *w08;
