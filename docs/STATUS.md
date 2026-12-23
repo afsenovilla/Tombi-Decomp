@@ -11,7 +11,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   7.3 MB against 5.4 MB; the `n3ds_run` input had been left empty).  Its default is now 0.9.5's run (47561941365).
   Checked on the CI artifacts of 507a282 (code of 17ac1b3): the Linux programs of the four discs run headless (go-kart course drawn on
   Rev 1, Rev 0 and USA), the APK is 0.9.15 with the real `area6ScriptOp` in every library, the Switch zip holds its
-  four .nro and README; PAL i386 = arm64 code on the PC in 14 runs.  The website for it is built with
+  four .nro and README; i386 = arm64 code on the PC in 14 runs each of PAL and USA.  The website for it is built with
   `site_shots.py --only ach,patcher` and the launcher pages; push it to gh-pages only once the release exists.
 
 - **Show collision only appeared while fast forward (R2) was held (2026-12-22, the user).**  With `--fps` above 50 the
