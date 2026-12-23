@@ -787,6 +787,10 @@ static void pump(void) {
         case SDL_MOUSEMOTION: { /* the panel window (runtime/panel.c) */
             extern void port_panel_touch(int, int, int);
             Uint32 id = e.type == SDL_MOUSEMOTION ? e.motion.windowID : e.button.windowID;
+            if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT) {   /* runtime/fuzzy_tracker.c */
+                extern int port_tracker_click(unsigned, int, int, int);
+                if (port_tracker_click(id, win && id == SDL_GetWindowID(win), e.button.x, e.button.y)) break;
+            }
             if (!pwin || id != SDL_GetWindowID(pwin)) break;
             if (e.type == SDL_MOUSEMOTION) {
                 if (e.motion.state & SDL_BUTTON_LMASK) port_panel_touch(e.motion.x, e.motion.y, 2);
@@ -795,7 +799,7 @@ static void pump(void) {
             break;
         }
         case SDL_MOUSEWHEEL:   /* the panel window: continuous zoom of the map tab at the cursor (as a touch pinch) */
-            {   /* runtime/fuzzy_tracker.c: the wheel moves its selection while it shows */
+            {   /* runtime/fuzzy_tracker.c: the wheel scrolls it while it shows */
                 extern int port_tracker_wheel(int);
                 if (e.wheel.y && (!pwin || e.wheel.windowID != SDL_GetWindowID(pwin)) && port_tracker_wheel(e.wheel.y)) break;
             }
@@ -952,7 +956,11 @@ static void overlays_soft(int ix, int iy, int iw, int ih) {
         static SoftOverlay tracker;
         int x, y, dw, dh;
         px = port_tracker_overlay(iw, ih, &w, &h, &changed, &x, &y, &dw, &dh);
-        if (px) overlay_soft_sized(&tracker, px, w, h, changed, ix + x, iy + y, dw, dh);
+        if (px) {
+            extern void port_tracker_placed(int, int, int, int);
+            overlay_soft_sized(&tracker, px, w, h, changed, ix + x, iy + y, dw, dh);
+            port_tracker_placed(ix + x, iy + y, dw, dh);
+        }
     }
     {   /* the achievement pop-up (runtime/ach_toast.c; the wasm2c builds: port2/wasm/host_sdl.c bridges it) */
         extern const unsigned char *port_toast_overlay(int, int, int *, int *, int *, int *, int *, int *, int *);

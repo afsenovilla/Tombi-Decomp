@@ -13,8 +13,10 @@
  *                              three: all), hidedone, hideunfound, here (only the area Tomba is in), noaccess (mark
  *                              the areas that can't be reached yet), window (its own window), size=1|2|3 (big ..
  *                              small text)
- * Keys: F2 show / hide; with it shown: Page Up / Page Down (or the mouse wheel) move the selection, Home goes back
- * to the area Tomba is in, F3 shows what the selected row needs, F4 cycles all / hide done / only this area.
+ * Mouse: a click on an area opens or closes it, a click on a row shows what it needs (again: hides it), the wheel
+ * scrolls, and the words at the bottom do what their keys do.
+ * Keys: F2 show / hide; with it shown: Page Up / Page Down move the selection, Home goes back to the area Tomba is
+ * in, F3 shows what the selected row needs, F4 cycles all / hide done / only this area.
  * Without --check-tracker nothing here runs. */
 #include <stdint.h>
 #include <stdlib.h>
@@ -64,7 +66,8 @@ void port_tracker_options(const char *o)
 }
 
 /* ---- input (the SDL event loop, runtime/sdl.c) ---- */
-static volatile int in_move, in_home, in_details, in_filter, in_dirty;
+static volatile int in_move, in_home, in_details, in_filter, in_scroll, in_dirty;
+static volatile int in_click, click_x, click_y;   /* a click, on the panel (its own pixels) */
 
 int port_tracker_key(int scancode, int repeat)
 {
@@ -89,12 +92,39 @@ int port_tracker_key(int scancode, int repeat)
 int port_tracker_wheel(int y)
 {
     if (!on || !visible) return 0;
-    in_move -= 3 * y;
+    in_scroll -= 3 * y;
     in_dirty = 1;
     return 1;
 }
 
+/* where the presenter drew the panel (window pixels), and its size in its own pixels then */
+static volatile int at_x, at_y, at_w, at_h, at_cw, at_ch;
+void port_tracker_placed(int x, int y, int w, int h) { at_x = x, at_y = y, at_w = w, at_h = h; }
+
+static void click_at(int x, int y)
+{
+    click_x = x, click_y = y;
+    in_click = 1;
+    in_dirty = 1;
+}
+
+static int window_click(unsigned window_id, int x, int y);
+
+/* a left click in a window (main: the game's): 1 when it was on the panel */
+int port_tracker_click(unsigned window_id, int main, int x, int y)
+{
+    if (!on || !visible) return 0;
+    if (!main) return window_click(window_id, x, y);
+    if (want_window || at_w <= 0 || at_h <= 0 || at_cw <= 0) return 0;
+    x -= at_x, y -= at_y;
+    if (x < 0 || y < 0 || x >= at_w || y >= at_h) return 0;
+    click_at(x * at_cw / at_w, y * at_ch / at_h);
+    return 1;
+}
+
 /* ---- the list ---- */
+#define FONT 8
+#define LH 10
 #define MAX_LINES 700
 #define MAX_DETAIL 90
 static tombi_tracker_line lines[MAX_LINES], detail[MAX_DETAIL];
@@ -104,10 +134,18 @@ static int32_t sel_id = -1;                 /* the selected line (its id; header
 static int follow = 1;                      /* the selection goes with Tomba's area */
 static int filter_mode;                     /* F4: 0 as set, 1 hide done, 2 only this area */
 static int here = 0xFF, last_here = -1;
+static signed char pinned[256];             /* the areas clicked: 1 open, 2 closed, 0 as the selection has it */
+static int first;                           /* the first line shown */
+static int free_view;                       /* scrolled with the mouse: the view stays, wherever the selection is */
+static int show_sel;                        /* once: the view moves so that the selection shows */
 
 static int32_t line_key(const tombi_tracker_line *l) { return l->kind == TT_K_HEADER ? (l->id | 0x40000000) : l->id; }
 
-static int open_area(int area, int sel_area) { return area == here || area == sel_area; }
+static int open_area(int area, int sel_area)
+{
+    int p = pinned[area & 255];
+    return p ? p == 1 : area == here || area == sel_area;
+}
 
 static void build_visible(void)
 {
@@ -150,6 +188,8 @@ static void refresh_list(const tombi_ap_api *api)
     if (here != last_here) {    /* Tomba went somewhere else: his area again */
         last_here = here;
         follow = 1;
+        free_view = 0;
+        pinned[here & 255] = 0;
     }
     if (follow) select_here();
     build_visible();
@@ -167,8 +207,52 @@ static void refresh_list(const tombi_ap_api *api)
         n_detail = api->tracker_details(sel_id, detail, MAX_DETAIL);
 }
 
+/* what the panel showed where, when it was drawn last (render) */
+#define MAX_HITS 64
+static int32_t hit_key[MAX_HITS];
+static int hit_n, hit_top, hit_foot, hit_foot_x[4];
+
+static void apply_click(int x, int y)
+{
+    if (y >= hit_foot) {
+        if (x >= hit_foot_x[0] && x < hit_foot_x[1]) visible = 0;
+        else if (x >= hit_foot_x[1] && x < hit_foot_x[2]) in_details = 1;
+        else if (x >= hit_foot_x[2] && x < hit_foot_x[3]) in_filter = 1;
+        return;
+    }
+    int row = y >= hit_top - 1 ? (y - hit_top + 1) / LH : -1;
+    if (row < 0 || row >= hit_n) return;
+    int32_t key = hit_key[row];
+    int sel_area = -1;
+    const tombi_tracker_line *l = 0;
+    for (int i = 0; i < n_lines; i++) {
+        if (line_key(&lines[i]) == sel_id) sel_area = lines[i].area;
+        if (line_key(&lines[i]) == key) l = &lines[i];
+    }
+    if (!l || l->kind == TT_K_NOTE) return;
+    follow = 0;
+    free_view = 1;
+    if (l->kind == TT_K_HEADER)
+        pinned[l->area & 255] = open_area(l->area, sel_area) ? 2 : 1;
+    else {
+        show_details = !(show_details && key == sel_id);
+        pinned[l->area & 255] = 1;
+        show_sel = 1;
+    }
+    sel_id = key;
+}
+
 static void apply_input(void)
 {
+    if (in_click) {
+        in_click = 0;
+        apply_click(click_x, click_y);
+    }
+    if (in_scroll) {
+        first += in_scroll;
+        in_scroll = 0;
+        free_view = 1;
+    }
     if (in_filter) {
         in_filter = 0;
         filter_mode = (filter_mode + 1) % 3;
@@ -180,16 +264,19 @@ static void apply_input(void)
     if (in_home) {
         in_home = 0;
         follow = 1;
+        free_view = 0;
+        pinned[here & 255] = 0;
         select_here();
     }
     int m = in_move;
     in_move = 0;
-    if (m) follow = 0;
+    if (m) follow = free_view = 0;
     /* one line at a time: entering an area opens it, so the lines shown change as the selection moves */
     for (; m && n_vis; m += m > 0 ? -1 : 1) {
         int i = sel_index() + (m > 0 ? 1 : -1);
         if (i < 0 || i >= n_vis) break;
         sel_id = line_key(&lines[vis[i]]);
+        if (pinned[lines[vis[i]].area & 255] == 2) pinned[lines[vis[i]].area & 255] = 0;
         build_visible();
     }
 }
@@ -214,8 +301,6 @@ static const uint32_t C_STATUS[] = {
 
 static uint32_t *cv;
 static int cw, ch;
-#define FONT 8
-#define LH 10
 
 static void text(int x, int y, int w, const char *s, uint32_t c)
 {
@@ -260,7 +345,15 @@ static void render(void)
     text(6, 4, cw - 12, buf, C_STATUS[7]);
     int top = 4 + LH + 3, bottom = ch - LH - 4;
     for (int x = 4; x < cw - 4; x++) cv[(top - 2) * cw + x] = C_RULE;
-    text(6, bottom + 1, cw - 12, "F2 hide  F3 info  F4 filter", C_MUTED);
+    static const char *foot[3] = { "F2 hide", "F3 info", "F4 filter" };
+    for (int i = 0, x = 6; i < 3; i++) {
+        hit_foot_x[i] = x;
+        text(x, bottom + 1, cw - 6 - x, foot[i], C_MUTED);
+        hit_foot_x[i + 1] = x += pa_text_w(FONT, foot[i]) + 10;
+    }
+    hit_foot = bottom - 2;
+    hit_top = top;
+    hit_n = 0;
     for (int x = 4; x < cw - 4; x++) cv[(bottom - 2) * cw + x] = C_RULE;
     /* the details take the lower part of the panel when shown */
     int list_bottom = bottom - 3;
@@ -291,17 +384,21 @@ static void render(void)
     int rows = (list_bottom - top) / LH;
     if (rows < 1) return;
     int s = sel_index();
-    static int first;
-    if (s >= 0) {
+    if (free_view) {
+        if (show_sel && s >= 0 && s < first) first = s;
+        if (show_sel && s > first + rows - 1) first = s - rows + 1;
+    } else if (s >= 0) {
         if (follow) first = s;
         if (s < first + 1) first = s - 1;
         if (s > first + rows - 3) first = s - rows + 3;
     }
     if (first > n_vis - rows) first = n_vis - rows;
     if (first < 0) first = 0;
+    show_sel = 0;
     for (int r = 0; r < rows && first + r < n_vis; r++) {
         const tombi_tracker_line *l = &lines[vis[first + r]];
         int y = top + r * LH;
+        if (r < MAX_HITS) hit_key[r] = line_key(l), hit_n = r + 1;
         if (first + r == s)
             for (int yy = y - 1; yy < y + LH - 1 && yy < ch; yy++)
                 for (int x = 3; x < cw - 3; x++) cv[yy * cw + x] = C_SEL;
@@ -359,10 +456,36 @@ static void dump(void)
 
 static void window_vblank(void);
 
+static void test_clicks(void)   /* tests: TOMBI_TRACKER_CLICK=frame:x:y,... clicks (x -1: the wheel, y notches) */
+{
+    static const char *p;
+    static int got;
+    if (!got) got = 1, p = getenv("TOMBI_TRACKER_CLICK");
+    int f, x, y;
+    if (!p || sscanf(p, "%d:%d:%d", &f, &x, &y) != 3 || port_frame < f) return;
+    SDL_Window *w = SDL_GetWindowFromID(want_window ? 2 : 1);
+    SDL_Event e;
+    memset(&e, 0, sizeof e);
+    e.type = SDL_MOUSEBUTTONDOWN;
+    e.button.button = SDL_BUTTON_LEFT;
+    e.button.windowID = w ? SDL_GetWindowID(w) : 0;
+    e.button.x = x, e.button.y = y;
+    if (x < 0) {   /* the wheel, y notches */
+        memset(&e, 0, sizeof e);
+        e.type = SDL_MOUSEWHEEL;
+        e.wheel.y = y;
+    }
+    SDL_PushEvent(&e);
+    port_printf("[tracker] test click %d,%d (panel at %d,%d %dx%d)\n", x, y, at_x, at_y, at_w, at_h);
+    p = strchr(p, ',');
+    if (p) p++;
+}
+
 void port_tracker_vblank(void)
 {
     static int tick;
     if (!on) return;
+    test_clicks();
     const tombi_ap_api *api = port_ap_api();
     int vis_now = visible && api && api->version >= 2;
     if (!vis_now) {
@@ -451,6 +574,7 @@ const unsigned char *port_tracker_overlay(int pic_w, int pic_h, int *w, int *h, 
         *changed = 1;
     }
     int rw = ready_w, rh = ready_h;
+    at_cw = rw, at_ch = rh;
     ulk();
     if (!img) return 0;
     *w = iw, *h = ih;
@@ -464,6 +588,13 @@ const unsigned char *port_tracker_overlay(int pic_w, int pic_h, int *w, int *h, 
 /* ---- its own window (window option): the panel through the window surface, as the second screen does ---- */
 static SDL_Window *twin;
 static int twin_closed;
+
+static int window_click(unsigned window_id, int x, int y)
+{
+    if (!twin || window_id != SDL_GetWindowID(twin)) return 0;
+    click_at(x / 2, y / 2);   /* (drawn at twice its size) */
+    return 1;
+}
 
 static void window_frame_h(void *a)
 {

@@ -1312,7 +1312,11 @@ static void overlay_swap(int W, int H) {
         static OverlayTex tracker_tex;
         int x, y, dw, dh;
         px = W > 0 && H > 0 ? port_tracker_overlay(img_w, img_h, &w, &h, &changed, &x, &y, &dw, &dh) : 0;
-        if (px && oprog) overlay_draw_sized(&tracker_tex, px, w, h, changed, img_x + x, img_y + y, dw, dh, W, H);
+        if (px && oprog) {
+            extern void port_tracker_placed(int, int, int, int);
+            overlay_draw_sized(&tracker_tex, px, w, h, changed, img_x + x, img_y + y, dw, dh, W, H);
+            port_tracker_placed(img_x + x, img_y + y, dw, dh);
+        }
     }
     {   /* the Steam achievement pop-up (runtime/ach_toast.c) */
         extern const unsigned char *port_toast_overlay(int, int, int *, int *, int *, int *, int *, int *, int *);
