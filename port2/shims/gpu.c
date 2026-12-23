@@ -407,8 +407,7 @@ const GpuBackend port_gpu_soft = { "software", soft_start, soft_nop, soft_tri, s
 
 /* ================================================================== the decoder (shared by the backends) */
 /* --fps (hfr.inc): while hfr_rec is set, every drawing operation is also recorded for the interpolated presents */
-static int hfr_rec,
-           hfr_overlay_frame = -1;
+static int hfr_rec;
 /* PORT_HFR_TEST_CUT=FRAME:DX (test hook, --fps only): every polygon from FRAME on moved by DX, a camera cut */
 static int hfr_test_cut_frame, hfr_test_cut_dx;
 static void hfr_poly(const Vtx *v, int nv, int shade, const GpuTex *t, int semi, int raw);
@@ -2338,7 +2337,6 @@ int port_gpu_overlay_fill(int x, int y, int w, int h, u16 c) {
     int W = d->w > 0 ? d->w : 320;
     if (cur_dispenv[0x11] || !disp_mask) return 0;
     if (w <= 0 || h <= 0) return 1;
-    hfr_overlay_frame = port_frame;
     if (ws_frame(d, W > 1024 ? 1024 : W, 0)) {
         int bx = ws_base(d->x & 1023) + port_widescreen + x,
             by = (d->y + y - WSS - port_zoom_top) & 511;   /* (--zoom-out: y from the taller frame's top) */
@@ -2351,10 +2349,21 @@ int port_gpu_overlay_fill(int x, int y, int w, int h, u16 c) {
 void port_gpu_overlay_end(void) {
     if (be->list_end) be->list_end();
 }
-/* the displayed picture's height (runtime/colview.c clips its fills to it): 240 NTSC, 256 PAL */
+/* the displayed picture's height: 240 NTSC, 256 PAL */
 int port_gpu_display_h(void) {
     RECT *d = (RECT *)cur_dispenv;
     int h = d->h > 0 ? d->h : 240;
+    return h > 512 ? 512 : h;
+}
+/* the rows an overlay fill can use (runtime/colview.c clips to them): the displayed picture's height, 240 NTSC, 256 PAL,
+   and with --zoom-out the rows above and below it; *top: the row of the game's own y 0 */
+int port_gpu_overlay_rows(int *top) {
+    RECT *d = (RECT *)cur_dispenv;
+    int W = d->w > 0 ? d->w : 320,
+        h = d->h > 0 ? d->h : 240,
+        wide = ws_frame(d, W > 1024 ? 1024 : W, 0);
+    *top = wide ? port_zoom_top : 0;
+    if (wide) h += WSZ;
     return h > 512 ? 512 : h;
 }
 static void path_for(char *buf, const char *kind) {
@@ -2420,6 +2429,18 @@ void port_mkdir(const char *dir) {
 #endif
 }
 
+/* --show-collision (runtime/colview.c) and --debug-menu (runtime/debugmenu.c), filled into the displayed frame: at the
+   vblank, or with --fps in every present (hfr.inc: the game flips right after the vblank, so what the vblank drew into
+   was never presented).  back: how far an interpolated picture is behind the displayed frame, 0..1 */
+extern int port_show_collision, port_debug_menu;
+static int overlays_on(void) { return port_show_collision || port_debug_menu; }
+static void draw_overlays(float back) {
+    extern void port_colview_draw(float back);
+    extern void port_debug_draw(void);
+    if (port_show_collision) port_colview_draw(back);
+    if (port_debug_menu) port_debug_draw();
+}
+
 extern int port_hz;
 #include "hfr.inc"
 
@@ -2482,16 +2503,9 @@ static void zoom_room(void) {
 void port_zoom_update(void) { zoom_room(); }
 void port_gpu_vblank(void) {
     zoom_room();
-    {
-        extern int port_show_collision;
-        extern void port_colview_draw(void);
-        if (port_show_collision) port_colview_draw();
-    }
-    {
-        extern int port_debug_menu;
-        extern void port_debug_draw(void);
-        if (port_debug_menu) port_debug_draw();
-    }
+    extern int port_turbo;
+    /* (--fps: the presents draw them; here only for --dump-frames, which reads the frame below) */
+    if (!(port_hfr_fps && h_init && !port_turbo) || port_dump_dir) draw_overlays(0);
     {
         extern void port_ach_vblank(void);   /* runtime/achievements.c */
         port_ach_vblank();
@@ -2518,7 +2532,7 @@ void port_gpu_vblank(void) {
             hfr_rate(), port_hz);
         port_hfr_fps = 0;
     }
-    extern int port_turbo;                   /* (the turbo action, shims/pad.c: plain presents, no interpolation) */
+    /* (the turbo action, shims/pad.c: plain presents, no interpolation) */
     if (port_hfr_fps && !port_turbo) hfr_vblank();   /* --fps: the presents happen in port_hfr_wait */
     else if (port_window) present_window();
     if (!port_dump_dir || port_dump_every <= 0 || port_frame % port_dump_every || port_frame < port_dump_from) return;
