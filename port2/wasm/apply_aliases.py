@@ -69,10 +69,15 @@ res = pat.sub(lambda m: m.group(0) if m.group(1) or m.group(2) not in rename els
 # the raw 32-bit lane: getScrollOffsetX (s16) computes `r - 0x14` as r + 0xFFEC, and a00LinkAreaModelBlocks
 # (`extern int getScrollOffsetX(void)`) took that for a scroll of +65516: AREA00 lost its scenery models whenever the
 # camera turned (Tombi grabbing the bending branch).  Callers still re-extend (the call sites lose the attribute).
+# The arguments of a *call* keep theirs too: the caller extends (R3000 and i386 gcc both do), and a callee that declares
+# the parameter as int does not.  Without it MulNegSin(int, short), called through an `unsigned char` prototype
+# (playerStepFlipOntoObject's angle), got 0x110 for 0x10: Tombi hung 26 units under the top of AREA00's stacked rocks.
 lines = res.split("\n")
-n_ext = 0
+n_ext = n_arg = 0
 str_pat = re.compile(r'(?<= )c"[^"]*"')
 attr_pat = re.compile(r'(?<= )(c"[^"]*")|\b(?:signext|zeroext|noundef) ')   # (string constants kept as they are)
+# (up to the argument list of a call: `call signext i16 @f(`, `call i32 (ptr, ...) @f(`, `call void %5(`)
+call_pat = re.compile(r'(\s+(?:%[\w.]+ = )?(?:tail |musttail |notail )?call .*?[@%][\w.$]+\()')
 for i, l in enumerate(lines):
     if l.startswith("define "):
         at = l.find("@")
@@ -80,6 +85,10 @@ for i, l in enumerate(lines):
         tail, k = re.subn(r"\b(?:signext|zeroext|noundef) ", "", tail)
         head, k2 = re.subn(r"\bnoundef ", "", head)
         lines[i] = head + tail; n_ext += k + k2
+    elif (c := call_pat.match(l)):
+        head, k = re.subn(r"\b(?:signext|zeroext|noundef) ", "", c.group(1))
+        tail, k2 = re.subn(r"\bnoundef ", "", l[c.end():])
+        lines[i] = head + tail; n_ext += k + k2; n_arg += len(re.findall(r"\b(?:signext|zeroext) ", tail))
     else:
         lines[i], k = attr_pat.subn(lambda m: m.group(1) or "", l); n_ext += k - len(str_pat.findall(l))
 res = "\n".join(lines)
@@ -93,5 +102,6 @@ for body in re.split(r"\n(?=define )", res):
         if m.group(2) in voids and re.search(re.escape(m.group(1)) + r"\b(?! =)", body[m.end():]): used.add(m.group(2))
 if used: print("apply_aliases: WARNING: the value of void functions is used (port/fixes.txt them): " + " ".join(sorted(used)))
 open(out_path, "w").write(res)
-print("apply_aliases: %d signext / zeroext / noundef attributes dropped, %d definitions keep their return extension" % (n_ext, n_ret))
+print("apply_aliases: %d signext / zeroext / noundef attributes dropped, %d definitions keep their return extension, "
+      "%d call arguments theirs" % (n_ext, n_ret, n_arg))
 print("apply_aliases: %d renames, %d data aliases, %d new declarations" % (len(rename), len(aliases), len(need)))

@@ -4,6 +4,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Tombi hung too low from the stacked rocks at the start (2026-12-23, the user on Android; "the translation patch
+  breaks it?").**  Not the patch: the 64-bit code only (Android arm64, Switch), in every language.  A call through an
+  `unsigned char` prototype to a function that takes an int passed the unextended value (docs/PORT.md, "64-bit builds:
+  wasm2c", point 5).  Fix in `port2/wasm/apply_aliases.py`: call arguments keep `signext` / `zeroext` (316 of direct
+  calls reach a wider parameter).  Checked headless: Village stack, PAL, English and improved Spanish: arm64 code on
+  the PC = i386 = the original in tools/psxemu (20 units under the top stone's y, 46 before); Tombi's state after a
+  scripted run equal to i386 in 15 rooms; USA: the same stack, arm64 code = i386, same pictures.  Not run: a device, a Switch.
+
 - **Release 0.9.15 (2026-12-23, the user: "toca actualización"; published on his go).**  VERSION,
   notes/releases/0.9.15.md, and the Nintendo Switch build in release.yml as `tombi-port-<ver>-switch-experimental.zip`
   (the user: "marked as experimental, a zip, with a readme with instructions"; `port2/nx/README.txt`).  Found then: the

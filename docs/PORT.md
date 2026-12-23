@@ -7201,7 +7201,7 @@ translation itself:
    returns it, as for showMessageBox; `apply_aliases.py` lists any other such function: none left).
 3. Defensive, no visible effect in the runs: game C with `-ftrivial-auto-var-init=zero` (an uninitialised local is 0,
    not LLVM undef: `scriptOpShowMessageBox`'s case 8 reads half of an uninitialised V6), and no `signext` / `zeroext` /
-   `noundef` (the callee re-extends short / char arguments as gcc does).
+   `noundef` (the callee re-extends short / char arguments as gcc does; point 5: the calls' arguments keep theirs).
 4. *A short return read as int* (found on the AYN Thor, fixed 2026-11-03): with every `signext` dropped, a function
    defined as returning `s16` handed back its raw 32-bit lane, and a caller whose prototype says `int` used it as is.
    `getScrollOffsetX` computes `r - 0x14` as `r + 0xFFEC`; `a00LinkAreaModelBlocks` (`extern int`) added that to the
@@ -7210,6 +7210,13 @@ translation itself:
    frames at a time. `apply_aliases.py` now keeps the return `signext` / `zeroext` of each *definition* (74): the
    callee extends as the R3000, gcc and ARM do; call sites still lose theirs. The i386 / armeabi-v7a builds never
    had it.
+5. *A char / short argument read as int* (found by the user on Android, fixed 2026-12-23): the calls had lost their
+   arguments' `signext` / `zeroext` too, so a call through a narrower prototype than the definition's passed the raw
+   32-bit value. `playerStepFlipOntoObject` calls `MulNegSin(int, short)` as `(unsigned char, int)` with 0x110: the
+   table was read at 0x110 instead of 0x10 and Tombi hung 26 units too low from AREA00's stacked rocks (46 under the
+   top stone's y, 20 in the i386 build and in tools/psxemu). `apply_aliases.py` now keeps them on every call's
+   arguments (the caller extends, as the R3000 code and gcc do); 316 arguments of direct calls reach a wider parameter
+   (probeWallAt, probeCollisionAtDepthA / B, MulCos, spawnImpactEffect, ...).
 
 **Checked** (2026-11-03): x86-64 wasm2c build vs i386 build, byte-identical dumped frames: the standard 6000-frame run
 `1000:start,1300:start,1600:cross` into AREA00 gameplay 240/240 (every 25th frame); the room sweep's pad script from the
