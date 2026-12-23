@@ -2523,6 +2523,7 @@ class App(QMainWindow):
         self._level = "info"
         self.status_msg = ""
         self.civ_play = None
+        self.link, self.pressed = None, []     # tools/port_link_ui.py
         self.bridge = Bridge()
         self.wheel_guard = WheelGuard(self)
         QApplication.instance().installEventFilter(self.wheel_guard)
@@ -2850,6 +2851,7 @@ class App(QMainWindow):
             sl.addSpacing(4)
         bl = QLabel(VERSION_TAG)
         bl.setObjectName("build")
+        bl.mousePressEvent = lambda e: self._build_pressed()
         sl.addWidget(bl)
         uc = QCheckBox()      # (its text in a label beside it that wraps: the sidebar is narrow, never cut a text)
         uc.setChecked(bool(self.s.get("check_updates", True)))
@@ -5204,7 +5206,32 @@ class App(QMainWindow):
         self.collect()
         self.cmd_s = dict(self.s, civ_play=self.civ_play)     # civ_play: transient, never saved
         cmd, self.gfx_note = build_command(self.s, self.civ_play)
+        if self.link:            # its saves apart; no rewind, no achievements for the others' work
+            d = os.path.join(os.path.dirname(self.card_file()), "online")
+            os.makedirs(d, exist_ok=True)
+            cmd += ["--save-dir", d, "--rewind-mb", "0", "--no-achievements", "--link", self.link.arg()]
         return cmd
+
+    def _build_pressed(self):
+        import time
+        now = time.monotonic()
+        self.pressed = [t for t in self.pressed if now - t < 4] + [now]
+        if len(self.pressed) < 5 or (self.proc and self.proc.poll() is None):
+            return
+        self.pressed = []
+        import port_link_ui
+        d = port_link_ui.LinkDialog(self, self.s)
+        if d.exec():
+            self.link = d.link
+            self.play()
+            if not self.proc:            # the game did not start (its own message says why)
+                self.end_link()
+        save_settings(self.s)
+
+    def end_link(self):
+        if self.link:
+            self.link.close()
+            self.link = None
 
     def _show_cmd(self, cmd):
         self.cmd_text.setPlainText(subprocess.list2cmdline(cmd))
@@ -5300,6 +5327,7 @@ class App(QMainWindow):
         self.play_btn.setEnabled(True)
         self.stop_btn.hide()
         self.proc = None
+        self.end_link()
 
     def generate_civ(self):
         """First use of --civ-town / --civ-route: the maps and texts, built in a thread (about a minute), the output on
@@ -5369,6 +5397,7 @@ class App(QMainWindow):
                 return
         self.collect()
         self.stop()
+        self.end_link()
         e.accept()
 
 

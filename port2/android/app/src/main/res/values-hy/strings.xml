@@ -256,4 +256,21 @@
     <string name="sh_d_blurpi">Փափուկ CRT՝ համեստ սարքերի համար։ Թեթև։</string>
     <string name="sh_d_consumer">Տնային հեռուստացույց՝ դիմակով և կորությամբ։ Միջին։</string>
     <string name="sh_d_royale">Ամենաամբողջական CRT-ն։ Շատ ծանր՝ կարող է դանդաղեցնել խաղը շատ սարքերում։</string>
+    <string name="link_title">Խաղալ միասին</string>
+    <string name="link_intro">Մինչև չորս խաղացող ինտերնետով կիսում են մեկ արկած, ամեն մեկն իր մազերի գույնով։ Մեկի ավարտած իրադարձությունն ավարտված է բոլորի համար, նույնը՝ իրերն ու AP-ն։ Սկսիր նոր խաղ կամ բեռնիր քոնը. սենյակը պահում է առաջընթացը։ Այս պահումներն առանձին են քո սեփականներից։</string>
+    <string name="link_name">Քո անունը</string>
+    <string name="link_create">Ստեղծել սենյակ</string>
+    <string name="link_code">Սենյակի կոդը</string>
+    <string name="link_join">Միանալ</string>
+    <string name="link_copy">Պատճենել կոդը</string>
+    <string name="link_room">Դու սենյակում ես</string>
+    <string name="link_share">Ուղարկիր այս կոդը ընկերներիդ, որ կարողանան միանալ։</string>
+    <string name="link_play">Խաղալ</string>
+    <string name="link_wait">Միացում…</string>
+    <string name="link_noroom">Այդ կոդով սենյակ չկա։</string>
+    <string name="link_full">Սենյակը լի է. արդեն չորս խաղացող կա։</string>
+    <string name="link_version">Քո տարբերակը շատ հին է այս սենյակի համար. թարմացրու պորտը։</string>
+    <string name="link_net">Սերվերին հնարավոր չէ միանալ։ Ստուգիր կապը։</string>
+    <string name="link_soon">Սերվերը դեռ բաց չէ։</string>
+    <string name="link_badcode">Կոդը վեց տառ կամ թիվ է։</string>
 </resources>

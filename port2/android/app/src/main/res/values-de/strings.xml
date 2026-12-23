@@ -256,4 +256,21 @@
     <string name="sh_d_blurpi">Weicher CRT für schwächere Geräte. Leicht.</string>
     <string name="sh_d_consumer">Heimfernseher mit Maske und Wölbung. Mittel.</string>
     <string name="sh_d_royale">Der vollständigste CRT. Sehr schwer: kann das Spiel auf vielen Geräten verlangsamen.</string>
+    <string name="link_title">Zusammen spielen</string>
+    <string name="link_intro">Bis zu vier Spieler teilen sich ein Abenteuer über das Internet, jeder mit eigener Haarfarbe. Ein Ereignis, das einer abschließt, ist für alle abgeschlossen, ebenso Gegenstände und AP. Beginne ein neues Spiel oder lade deines: Der Raum behält den Fortschritt. Diese Spielstände sind von deinen eigenen getrennt.</string>
+    <string name="link_name">Dein Name</string>
+    <string name="link_create">Raum erstellen</string>
+    <string name="link_code">Raumcode</string>
+    <string name="link_join">Beitreten</string>
+    <string name="link_copy">Code kopieren</string>
+    <string name="link_room">Du bist im Raum</string>
+    <string name="link_share">Schick diesen Code deinen Freunden, damit sie beitreten können.</string>
+    <string name="link_play">Spielen</string>
+    <string name="link_wait">Verbinden…</string>
+    <string name="link_noroom">Es gibt keinen Raum mit diesem Code.</string>
+    <string name="link_full">Der Raum ist voll: Es sind schon vier Spieler darin.</string>
+    <string name="link_version">Deine Version ist zu alt für diesen Raum: Aktualisiere den Port.</string>
+    <string name="link_net">Der Server ist nicht erreichbar. Prüfe deine Verbindung.</string>
+    <string name="link_soon">Der Server ist noch nicht offen.</string>
+    <string name="link_badcode">Der Code hat sechs Buchstaben oder Ziffern.</string>
 </resources>

@@ -38,5 +38,9 @@ PORT_SDL_IMPORT(int, port_window_refresh, (void))
 PORT_SDL_IMPORT(void, port_panel_window_frame, (const unsigned char *rgba, int w, int h))
 /* runtime/launcher_exit.c: 1 when the host ended the game its own way (Android: TombiActivity.quitToLauncher) */
 PORT_SDL_IMPORT(int, port_host_launcher_quit, (void))
+/* runtime/link_net.c, in the host (host.c) */
+PORT_SDL_IMPORT(int, port_link_net_open, (int port))
+PORT_SDL_IMPORT(int, port_link_net_send, (const void *p, int n))
+PORT_SDL_IMPORT(int, port_link_net_recv, (void *p, int cap))
 #undef PORT_SDL_IMPORT
 #endif

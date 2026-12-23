@@ -180,6 +180,12 @@ void port_host_call(void (*fn)(void *), void *arg) {
     on_host = 0;
 }
 
+/* ------------------------------------------------------------------------------------------- the link option's socket */
+#include "../runtime/link_net.c"
+u32 w2c_port_port_link_net_open(struct w2c_port *u_, u32 port) { (void)u_; return (u32)port_link_net_open((int)port); }
+u32 w2c_port_port_link_net_send(struct w2c_port *u_, u32 p, u32 n) { (void)u_; return (u32)port_link_net_send(P(p), (int)n); }
+u32 w2c_port_port_link_net_recv(struct w2c_port *u_, u32 p, u32 cap) { (void)u_; return (u32)port_link_net_recv(P(p), (int)cap); }
+
 /* ------------------------------------------------------------------------------------------- WASI */
 static int g_argc; static char **g_argv; static char pwd_env[4200];
 static int fdmap[256];                   /* wasm fd -> host fd (-1: closed); 3 = the "/" preopen */

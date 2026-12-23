@@ -256,4 +256,21 @@
     <string name="sh_d_blurpi">Blød CRT, lavet til beskeden hardware. Let.</string>
     <string name="sh_d_consumer">Hjemme-tv med maske og krumning. Mellem.</string>
     <string name="sh_d_royale">Den mest komplette CRT. Meget tung: kan gøre spillet langsomt på mange enheder.</string>
+    <string name="link_title">Spil sammen</string>
+    <string name="link_intro">Op til fire spillere deler ét eventyr over internettet, hver med sin egen hårfarve. En begivenhed, som én fuldfører, er fuldført for alle, og det samme gælder genstande og AP. Start et nyt spil eller indlæs dit: rummet gemmer fremskridtet. Disse gemte spil holdes adskilt fra dine egne.</string>
+    <string name="link_name">Dit navn</string>
+    <string name="link_create">Opret et rum</string>
+    <string name="link_code">Rumkode</string>
+    <string name="link_join">Deltag</string>
+    <string name="link_copy">Kopiér kode</string>
+    <string name="link_room">Du er i rummet</string>
+    <string name="link_share">Send koden til dine venner, så de kan deltage.</string>
+    <string name="link_play">Spil</string>
+    <string name="link_wait">Forbinder…</string>
+    <string name="link_noroom">Der er ikke noget rum med den kode.</string>
+    <string name="link_full">Rummet er fuldt: der er allerede fire spillere i det.</string>
+    <string name="link_version">Din version er for gammel til dette rum: opdater porten.</string>
+    <string name="link_net">Serveren kan ikke nås. Tjek din forbindelse.</string>
+    <string name="link_soon">Serveren er ikke åben endnu.</string>
+    <string name="link_badcode">Koden har seks bogstaver eller tal.</string>
 </resources>

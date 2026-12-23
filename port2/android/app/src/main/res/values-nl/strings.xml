@@ -256,4 +256,21 @@
     <string name="sh_d_blurpi">Zachte CRT, gemaakt voor eenvoudige hardware. Licht.</string>
     <string name="sh_d_consumer">Huiskamertelevisie, met masker en kromming. Gemiddeld.</string>
     <string name="sh_d_royale">De meest complete CRT. Zeer zwaar: kan het spel op veel apparaten vertragen.</string>
+    <string name="link_title">Samen spelen</string>
+    <string name="link_intro">Tot vier spelers delen één avontuur via internet, elk met een eigen haarkleur. Een gebeurtenis die één speler voltooit, is voor iedereen voltooid, en dat geldt ook voor voorwerpen en AP. Begin een nieuw spel of laad het jouwe: de kamer bewaart de voortgang. Deze saves staan los van je eigen saves.</string>
+    <string name="link_name">Je naam</string>
+    <string name="link_create">Kamer maken</string>
+    <string name="link_code">Kamercode</string>
+    <string name="link_join">Meedoen</string>
+    <string name="link_copy">Code kopiëren</string>
+    <string name="link_room">Je bent in kamer</string>
+    <string name="link_share">Stuur deze code naar je vrienden zodat ze mee kunnen doen.</string>
+    <string name="link_play">Spelen</string>
+    <string name="link_wait">Verbinden…</string>
+    <string name="link_noroom">Er is geen kamer met die code.</string>
+    <string name="link_full">De kamer is vol: er zijn al vier spelers.</string>
+    <string name="link_version">Je versie is te oud voor deze kamer: werk de port bij.</string>
+    <string name="link_net">De server is niet bereikbaar. Controleer je verbinding.</string>
+    <string name="link_soon">De server is nog niet open.</string>
+    <string name="link_badcode">De code heeft zes letters of cijfers.</string>
 </resources>

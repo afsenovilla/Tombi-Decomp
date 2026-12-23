@@ -1969,6 +1969,12 @@ int main(int argc, char **argv) {
             /* off: --zoom-out set up but not shown until the zoom action (L2 by default, shims/pad.c) turns it on */
             extern int port_zoom_user_off;
             port_zoom_user_off = !strcmp(argv[++i], "off");
+        } else if (!strcmp(a, "--link") && v) {
+            /* PORT:TOKEN of the launcher's socket (runtime/link.c) */
+            extern int port_link_on;
+            extern const char *port_link_arg;
+            port_link_on = 1;
+            port_link_arg = argv[++i];
         } else if (!strcmp(a, "--rewind-mb") && v) {
             /* the rewind action's history (runtime/rewind.c), in MB; 0 = no rewind (no state is taken) */
             port_rewind_mb = atoi(argv[++i]);

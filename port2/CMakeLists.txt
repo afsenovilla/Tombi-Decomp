@@ -410,7 +410,7 @@ if(WIN32)
   # ASLR off so the data image stays below 16 MB (the 24-bit OT links); 16 MB main stack; no libgcc DLL
   target_link_options(tombi2 PRIVATE -m32 -mconsole -static-libgcc -Wl,--image-base,0x400000 -Wl,--disable-dynamicbase
                       -Wl,--stack,16777216 ${GEN}/syms.ld)
-  target_link_libraries(tombi2 PRIVATE ${PORT2_SDL2})
+  target_link_libraries(tombi2 PRIVATE ${PORT2_SDL2} ws2_32)
 elseif(NINTENDO_3DS)
   target_sources(tombi2 PRIVATE $<TARGET_OBJECTS:pica_vsh_bin>)
   # 3dsx.specs (3DS.cmake) links the program at 0x00100000, the same base as the i386 build: the image is below 16 MB

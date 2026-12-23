@@ -20,7 +20,7 @@
  * the game's L1 / R1 glyphs), keys PageDown/PageUp or - / + in the PC panel window, --panel-input zoomout / zoomin.
  * Continuous zoom (map_zf) by a two-finger pinch (Android), the mouse wheel (PC) or --panel-input pinch@PERCENT@X@Y.
  * Markers: the events placed in the section (panel_eventmap.h, their icons at 2x, outlined) and Tomba's face (2x)
- * at his live position (PLAYER x / y), flipped to the side he faces (PLAYER +0xA6: 0 left, 2 right). */
+ * at his live position (PLAYER x / y), flipped to the side he faces (PLAYER +0x2E). */
 #include <stdint.h>
 extern const unsigned short *port_gpu_vram(int x, int y, int w, int h);   /* shims/gpu.c */
 extern int port_panel_sky_req;                                            /* shims/gpu.c */
@@ -30,7 +30,9 @@ extern unsigned long long port_time_us(void);
 #endif
 #define P_X ((s16)G16(PV_PLAYER_X))
 #define P_Y ((s16)G16(PV_PLAYER_Y))
-#define P_LEFT (G8(PV_PLAYER_FACING) == 0)  /* PLAYER +0xA6: the side he faces, 0 left, 2 right (measured) */
+/* PLAYER +0x2E, the way he faces (measured): bit 0 = left; from above (PLAYER +2, not 0) 0 right, 2 up, 4 left, 6 down */
+static int faces_left(int above, int way) { return above ? (way & 7) >= 3 && (way & 7) <= 5 : way & 1; }
+#define P_LEFT faces_left(G8(PV_PLAYER_X - 0x10), G8(PV_PLAYER_FACING))
 #define FACE_LEFT_FLIP 0               /* the sub-screen face sprite looks left */
 #define FACE_RIGHT_FLIP PA_FLIPX
 #define SIDE_GAME_W 440               /* world units across the game screen at Tomba's depth (zoom's last level) */
@@ -1169,7 +1171,15 @@ static void map_marks(int vx, int vy, int vh, float wx0, float wy0, float upp, i
         int tx = WX(P_X),
             ty = WY(P_Y),
             bob = ((port_frame / 10) & 1) * sc;
+        for (int i = 0; port_link_on && i < 4; i++) {   /* the others in this room, their hair in their colour */
+            int x, y, above, way;
+            if (!port_link_mate(i, &x, &y, &above, &way)) continue;
+            pa_hair = i;
+            face_mark(WX(x), WY(y) - 6 - bob, sc, faces_left(above, way) ? FACE_LEFT_FLIP : FACE_RIGHT_FLIP);
+        }
+        pa_hair = port_link_on ? port_link_slot : 0;
         face_mark(tx, ty - 6 - bob, sc, P_LEFT ? FACE_LEFT_FLIP : FACE_RIGHT_FLIP);
+        pa_hair = 0;
     }
 #undef WX
 #undef WY

@@ -4,6 +4,17 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Second screen map: Tomba's marker always looked left (2026-12-23).**  It read PLAYER +0xA6, which stays 0 while he
+  walks; the way he faces is PLAYER +0x2E (bit 0 = left; from above 0 right, 2 up, 4 left, 6 down).  Checked headless
+  on PAL, side view.
+
+- **`--link PORT:TOKEN` (2026-12-23, in progress; not for the changelog, the release notes or the website).**
+  runtime/link.c, link_net.c and their rules at the end of port/fixes.txt; tools/port_link.py, port_link_ui.py;
+  LinkBridge.java; port2/link/ (the relay).  Off without the option.  To try it on a PC: `npx wrangler dev` on a copy of
+  port2/link outside the repo (it writes `.wrangler/` next to its config: never commit that) and
+  `TOMBI_LINK_URL=ws://127.0.0.1:PORT` for the launcher.  `RELAY` (port_link.py, LinkBridge.java) is empty until the
+  relay has its address.  Not run: a device, Windows, the relay outside this machine.
+
 - **Release 0.9.15 (2026-12-23, the user: "toca actualización"; published on his go).**  VERSION,
   notes/releases/0.9.15.md, and the Nintendo Switch build in release.yml as `tombi-port-<ver>-switch-experimental.zip`
   (the user: "marked as experimental, a zip, with a readme with instructions"; `port2/nx/README.txt`).  Found then: the

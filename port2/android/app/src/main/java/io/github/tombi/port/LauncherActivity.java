@@ -1101,7 +1101,16 @@ public class LauncherActivity extends Activity {
         String[] args;
         try { args = buildArgs(); }
         catch (Throwable t) { Toast.makeText(this, String.valueOf(t), Toast.LENGTH_LONG).show(); return; }
-        if (makeAchScenes(g, args)) return;   // (the game starts once they are made: onResume)
+        final String[] link = linkRoom;
+        linkRoom = null;
+        if (link != null) {   // its saves apart from the player's own; no rewind, no achievements for the others' work
+            List<String> a = new ArrayList<>(java.util.Arrays.asList(args));
+            String sub = g != null && g.ver != null && g.ver.saveSub != null ? g.ver.saveSub : "saves";
+            a.add("--save-sub"); a.add(sub.replace("saves", "online"));
+            a.add("--rewind-mb"); a.add("0"); a.add("--no-achievements");
+            args = a.toArray(new String[0]);
+        }
+        if (link == null && makeAchScenes(g, args)) return;   // (the game starts once they are made: onResume)
         // markers (CrashLog): "running" until TombiActivity finishes cleanly; a stale "crashed" is cleared
         CrashLog.clearMarkers(this);
         CrashLog.writeMarker(this, CrashLog.RUNNING, "launcher " + version() + " " + System.currentTimeMillis() + "\n");
@@ -1113,6 +1122,7 @@ public class LauncherActivity extends Activity {
             String pm = "";
             try { pm = prefs.getString("padmap", ""); } catch (Throwable t) { CrashLog.append(this, "launcher: padmap pref: " + t); }
             i.putExtra(TombiActivity.EXTRA_PADMAP, pm);
+            if (link != null) i.putExtra(TombiActivity.EXTRA_LINK, link);
             i.putExtra(TombiActivity.EXTRA_TOUCH, TOUCH[touchIdx()]);
             i.putExtra(TombiActivity.EXTRA_TOUCH_STYLE, prefs.getInt("touch_style", 0));
             i.putExtra(TombiActivity.EXTRA_TOUCH_ALPHA, TOUCH_ALPHA[touchAlphaIdx()]);
@@ -1125,6 +1135,74 @@ public class LauncherActivity extends Activity {
             CrashLog.writeMarker(this, CrashLog.CRASHED, "startActivity failed: " + t + "\n");
             view.setScreen(LauncherView.CRASH);
         }
+    }
+
+    // ---- the link option (runtime/link.c, LinkBridge): the App entry of the rail pressed five times in a row ----
+    String[] linkRoom;                 // {code, name, id} of the next play(), null: a game of one's own
+    private int railPresses; private long railLast;
+    void railPressed(int pg) {
+        long now = android.os.SystemClock.uptimeMillis();
+        railPresses = pg == LauncherView.PG_APP ? (now - railLast < 1200 ? railPresses + 1 : 1) : 0;
+        railLast = now;
+        if (railPresses >= 5) { railPresses = 0; linkMenu(null); }
+    }
+    String linkName() { String n = prefs.getString("link_name", ""); return n.isEmpty() ? "Tombi" : n; }
+    void linkMenu(String note) {
+        final boolean open = !LinkBridge.RELAY.isEmpty();
+        dialog(getString(R.string.link_title), note != null ? note : open ? getString(R.string.link_intro) : getString(R.string.link_soon),
+                new String[]{getString(R.string.link_create), getString(R.string.link_code), getString(R.string.link_name) + ": " + linkName(), getString(R.string.cancel)},
+                new Runnable[]{
+                    new Runnable() { public void run() { if (open) linkConnect(LinkBridge.newCode(), false); else linkMenu(null); } },
+                    new Runnable() { public void run() { if (open) linkAskCode(); else linkMenu(null); } },
+                    new Runnable() { public void run() { linkAskName(); } }, null}, 3);
+    }
+    void linkAskName() {
+        dlg.ask(getString(R.string.link_name), prefs.getString("link_name", ""), 16, false, new String[]{"OK", getString(R.string.cancel)},
+                new Runnable[]{new Runnable() { public void run() { prefs.edit().putString("link_name", dlg.inputText()).apply(); linkMenu(null); } },
+                    new Runnable() { public void run() { linkMenu(null); } }}, 1);
+    }
+    void linkAskCode() {
+        dlg.ask(getString(R.string.link_code), prefs.getString("link_room", ""), 8, true, new String[]{getString(R.string.link_join), getString(R.string.cancel)},
+                new Runnable[]{new Runnable() { public void run() {
+                        String c = LinkBridge.cleanCode(dlg.inputText());
+                        if (c == null) linkMenu(getString(R.string.link_badcode)); else linkConnect(c, true);
+                    } }, new Runnable() { public void run() { linkMenu(null); } }}, 1);
+    }
+    /** the room made or looked at from here, so that what is wrong is said before the game starts; the game's own
+     *  process holds the connection (TombiActivity) */
+    void linkConnect(final String code, final boolean join) {
+        String id = prefs.getString("link_id", "");      // who the room's colour belongs to: random, only for this
+        if (id.isEmpty()) prefs.edit().putString("link_id", id = LinkBridge.hex(12)).apply();
+        final String who = id, name = linkName();
+        final boolean[] left = {false};
+        dialog(getString(R.string.link_title), getString(R.string.link_wait), new String[]{getString(R.string.cancel)},
+                new Runnable[]{new Runnable() { public void run() { left[0] = true; linkMenu(null); } }}, 0);
+        LinkBridge.run("link-check", new Runnable() { public void run() {
+            int e = 0;
+            try { LinkBridge.check(code, name, who, join); }
+            catch (LinkBridge.Refused r) {
+                e = "noroom".equals(r.getMessage()) ? R.string.link_noroom : "full".equals(r.getMessage()) ? R.string.link_full : R.string.link_version;
+            } catch (Exception x) {
+                CrashLog.append(LauncherActivity.this, "launcher: link: " + x);
+                e = R.string.link_net;
+            }
+            final int err = e;
+            runOnUiThread(new Runnable() { public void run() {
+                if (left[0] || isFinishing()) return;
+                if (err != 0) linkMenu(getString(err)); else linkReady(code, name, who);
+            } });
+        } });
+    }
+    void linkReady(final String code, final String name, final String id) {
+        prefs.edit().putString("link_room", code).apply();
+        dialog(code, getString(R.string.link_room) + " " + code + ".\n" + getString(R.string.link_share),
+                new String[]{getString(R.string.link_play), getString(R.string.link_copy), getString(R.string.cancel)},
+                new Runnable[]{new Runnable() { public void run() { linkRoom = new String[]{code, name, id}; play(); linkRoom = null; } },
+                    new Runnable() { public void run() {
+                        android.content.ClipboardManager c = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                        if (c != null) c.setPrimaryClip(android.content.ClipData.newPlainText(code, code));
+                        linkReady(code, name, id);
+                    } }, null}, 2);
     }
 
     /** the pictures of the achievements that are scenes of the game (runtime/ach_scenes.c): made once by the game
@@ -1458,7 +1536,10 @@ public class LauncherActivity extends Activity {
         File[] cache = getCacheDir().listFiles();
         if (cache != null) for (File c : cache) deleteTree(c);
         if (getExternalCacheDir() != null) { File[] ec = getExternalCacheDir().listFiles(); if (ec != null) for (File c : ec) deleteTree(c); }
-        if (saves) for (Library.Version v : Library.VERSIONS) if (v.saveSub != null) deleteTree(new File(fd, v.saveSub));
+        if (saves) for (Library.Version v : Library.VERSIONS) if (v.saveSub != null) {
+            deleteTree(new File(fd, v.saveSub));
+            deleteTree(new File(fd, v.saveSub.replace("saves", "online")));
+        }
         CrashLog.clearMarkers(this);
         prefs.edit().remove("disc").remove("disc_ok").remove("disc_info").remove("disc_name").apply();
         CrashLog.append(this, "launcher: data deleted (saves " + (saves ? "deleted" : "kept") + ")");
@@ -1818,7 +1899,7 @@ public class LauncherActivity extends Activity {
                 for (int pg : pages) have |= pg == page;
                 if (!have) page = PG_PLAY;
                 for (final int pg : pages) {
-                    Item it = new Item(getString(railName(pg)), new Runnable() { public void run() { openPage(pg); } });
+                    Item it = new Item(getString(railName(pg)), new Runnable() { public void run() { openPage(pg); railPressed(pg); } });
                     it.rail = pg;
                     items.add(it);
                 }

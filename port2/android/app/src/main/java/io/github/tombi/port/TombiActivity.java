@@ -36,6 +36,7 @@ public class TombiActivity extends SDLActivity {
     public static final String EXTRA_TOUCH_STYLE = "io.github.tombi.port.TOUCH_STYLE";
     public static final String EXTRA_TOUCH_ALPHA = "io.github.tombi.port.TOUCH_ALPHA";
     public static final String EXTRA_TOUCH_SIZE = "io.github.tombi.port.TOUCH_SIZE";
+    public static final String EXTRA_LINK = "io.github.tombi.port.LINK";     // {code, name, id} (LinkBridge)
     public static final String EXTRA_TOUCH_LAYOUT = "io.github.tombi.port.TOUCH_LAYOUT";
 
     /* registered by libtombi.so at start (runtime/sdl.c): the PS1 buttons held (shims/pad.c bits) */
@@ -92,8 +93,18 @@ public class TombiActivity extends SDLActivity {
                     || ("custom".equals(style) && (dev.startsWith("thor") || "nintendo".equals(dev)));
             out.add("--prompt-map"); out.add(promptMap(pm, labels));
         }
+        if (link != null) { out.add("--link"); out.add(link.arg()); }
         out.add("--launcher-exit");   // the pause menu / title QUIT entries: back here (quitToLauncher)
         return out.toArray(new String[0]);
+    }
+    private LinkBridge link;
+    private void openLink(final Context app) {
+        String[] l = getIntent() != null ? getIntent().getStringArrayExtra(EXTRA_LINK) : null;
+        if (l == null || l.length < 3) return;
+        try {
+            link = new LinkBridge(l[0], l[1], l[2], new LinkBridge.Log() { public void line(String s) { CrashLog.append(app, "link: " + s); } });
+            link.start();
+        } catch (Throwable t) { CrashLog.append(app, "link: " + t); }
     }
     private boolean dualshock() {
         String[] a = getIntent() != null ? getIntent().getStringArrayExtra(EXTRA_ARGS) : null;
@@ -196,6 +207,7 @@ public class TombiActivity extends SDLActivity {
         CrashLog.rotate(app);
         CrashLog.append(app, "TombiActivity.onCreate, pid " + android.os.Process.myPid() + (b != null ? " (restored state)" : ""));
         CrashLog.append(app, CrashLog.deviceInfo(app).replace("\n", "; "));
+        openLink(app);
         StringBuilder a = new StringBuilder("arguments:");
         for (String s : getArguments()) a.append(' ').append(s);
         CrashLog.append(app, a.toString());
@@ -553,6 +565,7 @@ public class TombiActivity extends SDLActivity {
         try { if (touchAuto) ((android.hardware.input.InputManager) getSystemService(Context.INPUT_SERVICE)).unregisterInputDeviceListener(devices); } catch (Throwable ignored) { }
         try { if (panel != null) panel.dismiss(); } catch (Throwable ignored) { }
         panel = null;
+        if (link != null) link.close();
         if (finishing) { CrashLog.file(getApplicationContext(), CrashLog.RUNNING).delete(); markClean(); }   // a clean end ("crashed" stays if loader.c wrote it)
         super.onDestroy();
         // the ":game" process cannot start the game twice (the low range is reserved once, in JNI_OnLoad)

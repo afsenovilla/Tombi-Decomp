@@ -256,4 +256,21 @@
     <string name="sh_d_blurpi">Miękki CRT dla skromniejszego sprzętu. Lekki.</string>
     <string name="sh_d_consumer">Domowy telewizor, z maską i krzywizną. Średni.</string>
     <string name="sh_d_royale">Najpełniejszy CRT. Bardzo ciężki: może spowolnić grę na wielu urządzeniach.</string>
+    <string name="link_title">Grajcie razem</string>
+    <string name="link_intro">Do czterech graczy dzieli jedną przygodę przez internet, każdy z własnym kolorem włosów. Wydarzenie ukończone przez jednego jest ukończone dla wszystkich, tak samo przedmioty i AP. Zacznij nową grę lub wczytaj swoją: pokój pamięta postępy. Te zapisy są osobno od twoich własnych.</string>
+    <string name="link_name">Twoje imię</string>
+    <string name="link_create">Utwórz pokój</string>
+    <string name="link_code">Kod pokoju</string>
+    <string name="link_join">Dołącz</string>
+    <string name="link_copy">Kopiuj kod</string>
+    <string name="link_room">Jesteś w pokoju</string>
+    <string name="link_share">Wyślij ten kod znajomym, aby mogli dołączyć.</string>
+    <string name="link_play">Graj</string>
+    <string name="link_wait">Łączenie…</string>
+    <string name="link_noroom">Nie ma pokoju z tym kodem.</string>
+    <string name="link_full">Pokój jest pełny: jest w nim już czterech graczy.</string>
+    <string name="link_version">Twoja wersja jest za stara dla tego pokoju: zaktualizuj port.</string>
+    <string name="link_net">Nie można połączyć się z serwerem. Sprawdź połączenie.</string>
+    <string name="link_soon">Serwer nie jest jeszcze otwarty.</string>
+    <string name="link_badcode">Kod ma sześć liter lub cyfr.</string>
 </resources>

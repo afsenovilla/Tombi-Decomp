@@ -256,4 +256,21 @@
     <string name="sh_d_blurpi">CRT doux, pensé pour le matériel modeste. Léger.</string>
     <string name="sh_d_consumer">Téléviseur domestique, avec masque et courbure. Moyen.</string>
     <string name="sh_d_royale">Le CRT le plus complet. Très lourd : peut ralentir le jeu sur de nombreux appareils.</string>
+    <string name="link_title">Jouer ensemble</string>
+    <string name="link_intro">Jusqu\'à quatre joueurs partagent une aventure par Internet, chacun avec sa couleur de cheveux. Un événement terminé par l\'un l\'est pour tous, de même que les objets et les AP. Commencez une nouvelle partie ou chargez la vôtre : le salon garde la progression. Ces sauvegardes sont séparées des vôtres.</string>
+    <string name="link_name">Votre nom</string>
+    <string name="link_create">Créer un salon</string>
+    <string name="link_code">Code du salon</string>
+    <string name="link_join">Rejoindre</string>
+    <string name="link_copy">Copier le code</string>
+    <string name="link_room">Vous êtes dans le salon</string>
+    <string name="link_share">Envoyez ce code à vos amis pour qu\'ils vous rejoignent.</string>
+    <string name="link_play">Jouer</string>
+    <string name="link_wait">Connexion…</string>
+    <string name="link_noroom">Aucun salon n\'a ce code.</string>
+    <string name="link_full">Le salon est plein : quatre joueurs y sont déjà.</string>
+    <string name="link_version">Votre version est trop ancienne pour ce salon : mettez le port à jour.</string>
+    <string name="link_net">Le serveur est injoignable. Vérifiez votre connexion.</string>
+    <string name="link_soon">Le serveur n\'est pas encore ouvert.</string>
+    <string name="link_badcode">Le code a six lettres ou chiffres.</string>
 </resources>

@@ -256,4 +256,21 @@
     <string name="sh_d_blurpi">CRT suave, pensado para hardware modesto. Leve.</string>
     <string name="sh_d_consumer">Televisor doméstico, com máscara e curvatura. Médio.</string>
     <string name="sh_d_royale">O CRT mais completo. Muito pesado: pode tornar o jogo lento em muitos dispositivos.</string>
+    <string name="link_title">Jogar em conjunto</string>
+    <string name="link_intro">Até quatro jogadores partilham uma aventura pela Internet, cada um com a sua cor de cabelo. Um evento concluído por um fica concluído para todos, tal como os objetos e os AP. Começa um jogo novo ou carrega o teu: a sala guarda o progresso. Estas gravações ficam separadas das tuas.</string>
+    <string name="link_name">O teu nome</string>
+    <string name="link_create">Criar uma sala</string>
+    <string name="link_code">Código da sala</string>
+    <string name="link_join">Entrar</string>
+    <string name="link_copy">Copiar código</string>
+    <string name="link_room">Estás na sala</string>
+    <string name="link_share">Envia este código aos teus amigos para que possam entrar.</string>
+    <string name="link_play">Jogar</string>
+    <string name="link_wait">A ligar…</string>
+    <string name="link_noroom">Não há nenhuma sala com esse código.</string>
+    <string name="link_full">A sala está cheia: já tem quatro jogadores.</string>
+    <string name="link_version">A tua versão é demasiado antiga para esta sala: atualiza o port.</string>
+    <string name="link_net">Não é possível contactar o servidor. Verifica a tua ligação.</string>
+    <string name="link_soon">O servidor ainda não está aberto.</string>
+    <string name="link_badcode">O código tem seis letras ou números.</string>
 </resources>

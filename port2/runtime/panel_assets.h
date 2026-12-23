@@ -10,6 +10,10 @@
 #define PA_X3 256      /* drawn at 3x */
 #define PA_X4 512      /* drawn at 4x */
 #define PA_CUTBOX 32   /* drop the texels of CLUT indices pa_cut_mask reachable from the rect border (a boxed icon) */
+extern int port_link_on, port_link_slot;
+unsigned short port_link_hair(unsigned short c, int slot);
+int port_link_mate(int slot, int *x, int *y, int *above, int *way);
+extern int pa_hair;   /* PA_* sprites with flags: Tomba's hair in the colour of this place in the room (runtime/link.c) */
 extern unsigned pa_cut_mask, pa_drop_mask, pa_outline;
 extern int pa_ok, pa_font_ok;
 /* the canvas, in game pixels (0xAABBGGRR) */

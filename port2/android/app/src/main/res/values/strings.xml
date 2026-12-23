@@ -269,4 +269,21 @@
     <string name="sh_d_blurpi">Soft CRT, made for modest hardware. Light.</string>
     <string name="sh_d_consumer">Home TV, with mask and curvature. Medium.</string>
     <string name="sh_d_royale">The most complete CRT. Very heavy: it can slow the game down on many devices.</string>
+    <string name="link_title">Play together</string>
+    <string name="link_intro">Up to four players share one adventure over the internet, each with their own hair colour. An event finished by one is finished for everybody, and so are the items and AP. Start a new game or load your save: the room keeps the progress. These saves are kept apart from your own.</string>
+    <string name="link_name">Your name</string>
+    <string name="link_create">Create a room</string>
+    <string name="link_code">Room code</string>
+    <string name="link_join">Join</string>
+    <string name="link_copy">Copy code</string>
+    <string name="link_room">You are in room</string>
+    <string name="link_share">Send this code to your friends so that they can join.</string>
+    <string name="link_play">Play</string>
+    <string name="link_wait">Connecting…</string>
+    <string name="link_noroom">There is no room with that code.</string>
+    <string name="link_full">The room is full: four players are already in it.</string>
+    <string name="link_version">Your version is too old for this room: update the port.</string>
+    <string name="link_net">The server cannot be reached. Check your connection.</string>
+    <string name="link_soon">The server is not open yet.</string>
+    <string name="link_badcode">The code has six letters or numbers.</string>
 </resources>

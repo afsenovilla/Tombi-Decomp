@@ -256,4 +256,21 @@
     <string name="sh_d_blurpi">CRT morbido, pensato per hardware modesto. Leggero.</string>
     <string name="sh_d_consumer">Televisore di casa, con maschera e curvatura. Medio.</string>
     <string name="sh_d_royale">Il CRT più completo. Molto pesante: può rallentare il gioco su molti dispositivi.</string>
+    <string name="link_title">Giocare insieme</string>
+    <string name="link_intro">Fino a quattro giocatori condividono un\'avventura via Internet, ognuno con il suo colore di capelli. Un evento completato da uno è completato per tutti, e così gli oggetti e gli AP. Inizia una nuova partita o carica la tua: la stanza conserva i progressi. Questi salvataggi sono separati dai tuoi.</string>
+    <string name="link_name">Il tuo nome</string>
+    <string name="link_create">Crea una stanza</string>
+    <string name="link_code">Codice della stanza</string>
+    <string name="link_join">Entra</string>
+    <string name="link_copy">Copia codice</string>
+    <string name="link_room">Sei nella stanza</string>
+    <string name="link_share">Invia questo codice ai tuoi amici perché possano entrare.</string>
+    <string name="link_play">Gioca</string>
+    <string name="link_wait">Connessione…</string>
+    <string name="link_noroom">Non c\'è nessuna stanza con quel codice.</string>
+    <string name="link_full">La stanza è piena: ci sono già quattro giocatori.</string>
+    <string name="link_version">La tua versione è troppo vecchia per questa stanza: aggiorna il port.</string>
+    <string name="link_net">Il server non è raggiungibile. Controlla la connessione.</string>
+    <string name="link_soon">Il server non è ancora aperto.</string>
+    <string name="link_badcode">Il codice ha sei lettere o numeri.</string>
 </resources>

@@ -256,4 +256,21 @@
     <string name="sh_d_blurpi">Mjuk CRT, gjord för enklare hårdvara. Lätt.</string>
     <string name="sh_d_consumer">Hem-tv, med mask och krökning. Medel.</string>
     <string name="sh_d_royale">Den mest kompletta CRT:n. Mycket tung: kan göra spelet långsamt på många enheter.</string>
+    <string name="link_title">Spela tillsammans</string>
+    <string name="link_intro">Upp till fyra spelare delar ett äventyr över internet, var och en med sin egen hårfärg. En händelse som en spelare klarar är klar för alla, och detsamma gäller föremål och AP. Börja ett nytt spel eller ladda ditt: rummet behåller framstegen. De här sparfilerna hålls åtskilda från dina egna.</string>
+    <string name="link_name">Ditt namn</string>
+    <string name="link_create">Skapa ett rum</string>
+    <string name="link_code">Rumskod</string>
+    <string name="link_join">Gå med</string>
+    <string name="link_copy">Kopiera kod</string>
+    <string name="link_room">Du är i rummet</string>
+    <string name="link_share">Skicka koden till dina vänner så att de kan gå med.</string>
+    <string name="link_play">Spela</string>
+    <string name="link_wait">Ansluter…</string>
+    <string name="link_noroom">Det finns inget rum med den koden.</string>
+    <string name="link_full">Rummet är fullt: det är redan fyra spelare i det.</string>
+    <string name="link_version">Din version är för gammal för det här rummet: uppdatera porten.</string>
+    <string name="link_net">Servern kan inte nås. Kontrollera din anslutning.</string>
+    <string name="link_soon">Servern är inte öppen än.</string>
+    <string name="link_badcode">Koden har sex bokstäver eller siffror.</string>
 </resources>

@@ -711,7 +711,7 @@ src/d0spsub3/subScreenDrawItemIcon.c | extern unsigned char ITEM_ICON_CLUTS[]; |
 src/d0spsub3/subScreenDrawItemIcon.c | S->clut = ((ITEM_ICON_CLUTS[n] + 0x1E0) << 6) | S->clut = n == 64 ? port_valve_clut() : ((ITEM_ICON_CLUTS[n] + 0x1E0) << 6)
 # --title FRAME:ID[:start] (debug, port2/shims/psyq.c): the banner / event start runs here, between two frames of
 # the game loop, instead of inside the vblank; the second-screen item tab's actions too (port2/runtime/panel_items.inc)
-src/gameMainTask.c | ThreadWaitFrames(1); | ThreadWaitFrames(1); { extern void port_title_tick(void); port_title_tick(); { extern void port_debug_tick(void); port_debug_tick(); } { extern void port_panel_tick(void); port_panel_tick(); } }
+src/gameMainTask.c | ThreadWaitFrames(1); | ThreadWaitFrames(1); { extern void port_title_tick(void); port_title_tick(); { extern void port_debug_tick(void); port_debug_tick(); } { extern void port_panel_tick(void); port_panel_tick(); } { extern void port_link_tick(void); port_link_tick(); } }
 # --debug-menu (port2/runtime/debugmenu.c): noclip skips the player's wall push; the overlay shows the player's wall hits
 src/pushOutOfWallSegments.c | int pushOutOfWallSegments(TObj *o, int x_, int y_, int fl_) | static int pushOutOfWallSegments_(TObj *o, int x_, int y_, int fl_); int pushOutOfWallSegments(TObj *o, int x_, int y_, int fl_) { extern int port_debug_noclip_obj(const void *), port_debug_wall(const void *, int); return port_debug_noclip_obj(o) ? 0 : port_debug_wall(o, pushOutOfWallSegments_(o, x_, y_, fl_)); } static int pushOutOfWallSegments_(TObj *o, int x_, int y_, int fl_)
 # warp lists (bell "Usar" -> area popup -> place popup): names broken in two 8 px lines filled the whole 16 px row, so the entries touched;
@@ -1769,3 +1769,18 @@ src/d0spsub3/func_800E8950.c | int func_800E8950(int item) | static int port_ite
 # 130 vblanks.  The port's CD answers at once, so with --fast-load a step that moved on goes straight to the next one.
 src/cdLoadTask.c |         switch ((u16)CURRENT_TASK->state0) { |         { extern void port_cdl_mark(int, int); port_cdl_mark(CURRENT_TASK->state0, CURRENT_TASK->state1); } switch ((u16)CURRENT_TASK->state0) {
 src/cdLoadTask.c |         sleepTask(1); |         { extern int port_cdl_wait(int, int); if (port_cdl_wait(CURRENT_TASK->state0, CURRENT_TASK->state1)) sleepTask(1); }
+# --link (runtime/link.c): the player through port_link_draw (their colour, the other players), and the others' markers
+# on the map screen, before the player's own
+src/drawPlayer.c | void drawPlayer(void) | extern void port_link_draw(void *, void (*)(void *)); void drawPlayer(void)
+src/drawPlayer.c | drawPlayerSpriteDefault(p); | port_link_draw(p, drawPlayerSpriteDefault);
+src/drawPlayer.c | FUN_800ea124(p); | port_link_draw(p, FUN_800ea124);
+src/drawPlayer.c | FUN_800eb714(p); | port_link_draw(p, FUN_800eb714);
+src/drawPlayer.c | FUN_800ead48(p); | port_link_draw(p, FUN_800ead48);
+src/d0spsub/func_800EFD6C.c | drawObjectSprite(D_8010A47C); | { extern void port_link_map(void *, void *, void (*)(void *)); extern int MAP_ROOM_POSITIONS[]; port_link_map(D_8010A47C, MAP_ROOM_POSITIONS, drawObjectSprite); }
+# an item the others picked up goes from this player's room too
+src/updateItemObject.c |         k = 8; |         k = 8; { extern int port_link_taken(const void *); if (port_link_taken(o)) { o->b04 = 3; break; } }
+# everybody's lives, each icon in the player's hair colour (the last word on the call the HUD fixes above wrote)
+src/drawHud.c | drawHudLives(o, 0x18 - PORT_WS_HUD, PORT_NTSC(0xf0, 0xd0) + port_zoom_bot); | { extern void port_link_lives(void *, int, int, void (*)(char *, int, int)); port_link_lives(o, 0x18 - PORT_WS_HUD, PORT_NTSC(0xf0, 0xd0) + port_zoom_bot, drawHudLives); }
+@version usa
+src/drawHud.c | drawHudLives(o, 0x18 - PORT_WS_HUD, 0xd0); | { extern void port_link_lives(void *, int, int, void (*)(char *, int, int)); port_link_lives(o, 0x18 - PORT_WS_HUD, 0xd0, drawHudLives); }
+@version all

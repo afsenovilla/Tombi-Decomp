@@ -222,12 +222,14 @@ static inline int texel(int tx, int ty, int u, int v) {
 
 /* draw rect (u, v, w, h) of the 4 bpp page at (tx, ty) words with the CLUT at (cx, cy) at canvas (x, y).
    flags: PA_FLIPX, PA_DIM (silhouette), PA_SHADE (darker), PA_OPAQUE (index 0 drawn) */
+int pa_hair;
 unsigned pa_cut_mask, pa_drop_mask;   /* PA_CUTBOX: indices flooded from the border / dropped anywhere */
 void pa_spr(int x, int y, int tx, int ty, int u, int v, int w, int h, int cx, int cy, int flags) {
     if (!pa_ok || w <= 0 || h <= 0 || w > 256 || h > 256) return;
     u16 pal[16];
     static u8 idx[258 * 258], vis[258 * 258];
     for (int i = 0; i < 16; i++) pal[i] = vram[(cy & 511) * 1024 + ((cx + i) & 1023)];
+    if (pa_hair) for (int i = 0; i < 16; i++) pal[i] = port_link_hair(pal[i], pa_hair);
     if (!(flags & ~PA_OPAQUE)) {
         /* the plain sprite (and every tile of a background): straight to the canvas, a row at a time inside the
            clip, the colours converted once (the same pixels as the general way below, which is a fifth as fast:

@@ -91,6 +91,14 @@ public class RenderTest {
             a.dlg.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
             a.dlg.layout(0, 0, W, H);
             a.dlg.draw(c);
+            View in = a.dlg.input;
+            if (in != null) {         // the text field, where the dialog has put it
+                org.robolectric.shadows.ShadowLooper.idleMainLooper();
+                android.widget.FrameLayout.LayoutParams l = (android.widget.FrameLayout.LayoutParams) in.getLayoutParams();
+                in.measure(View.MeasureSpec.makeMeasureSpec(l.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(l.height, View.MeasureSpec.EXACTLY));
+                in.layout(l.leftMargin, l.topMargin, l.leftMargin + l.width, l.topMargin + l.height);
+                c.save(); c.translate(l.leftMargin - in.getScrollX(), l.topMargin - in.getScrollY()); in.draw(c); c.restore();
+            }
         }
         return b;
     }
@@ -623,6 +631,42 @@ public class RenderTest {
     /** the on-screen touch controls (TouchPad) over a game frame: -Dbg=PNG (a 4:3 frame of the game, drawn fitted as
      *  --fit does), -Dtouchstyles=0,1,2,3, -Dtouchalpha=60; each style idle and with fingers on the d-pad (up-right),
      *  between cross and square, and on R1.  The fingers go through onTouchEvent as on the device. */
+    /** the hidden page: the App entry five times, its dialogs, and with -Dlink=ws://HOST:PORT (a relay run on the PC) a
+     *  room made and the game started with it */
+    @Test
+    public void link() throws Exception {
+        Application app = RuntimeEnvironment.getApplication();
+        SharedPreferences prefs = app.getSharedPreferences("launcher", 0);
+        prefs.edit().putInt("uilang", Integer.parseInt(System.getProperty("uilang", "2"))).commit();
+        game(app, "sces01331", System.getProperty("pal"), "pal");
+        prefs.edit().putString("games", "sces01331").putString("game", "sces01331").putString("g.sces01331.ver", "pal")
+                .putString("g.sces01331.serial", "SCES-01331").putString("g.sces01331.data", "games/sces01331/data").commit();
+        String relay = System.getProperty("link");
+        if (relay != null) LinkBridge.RELAY = relay;
+        LauncherActivity a = Robolectric.buildActivity(LauncherActivity.class).setup().get();
+        draw(a);
+        for (int k = 0; k < 5; k++) {
+            if (a.dlg.showing()) throw new AssertionError("the page opened after " + k + " presses");
+            for (LauncherActivity.Item it : new java.util.ArrayList<>(a.view.items)) if (it.rail == LauncherActivity.LauncherView.PG_APP) { it.act.run(); break; }
+        }
+        if (!a.dlg.showing()) throw new AssertionError("the page did not open");
+        shot(a, "link_1");
+        a.dlg.choose(2);
+        draw(a); org.robolectric.shadows.ShadowLooper.idleMainLooper(); a.dlg.input.setText("Alberto"); shot(a, "link_2");
+        a.dlg.choose(0);
+        if (relay == null) return;
+        a.dlg.choose(1);
+        a.dlg.input.setText("zzzzz2");
+        System.out.println("code field: " + a.dlg.inputText());
+        a.dlg.choose(0);
+        Thread.sleep(1500); org.robolectric.shadows.ShadowLooper.idleMainLooper(); shot(a, "link_3");
+        a.dlg.choose(0);
+        Thread.sleep(1500); org.robolectric.shadows.ShadowLooper.idleMainLooper(); shot(a, "link_4");
+        a.dlg.choose(0);
+        Intent i = org.robolectric.Shadows.shadowOf(a).getNextStartedActivity();
+        System.out.println("started: " + (i == null ? null : java.util.Arrays.toString(i.getStringArrayExtra(TombiActivity.EXTRA_LINK)) + " " + java.util.Arrays.toString(i.getStringArrayExtra(TombiActivity.EXTRA_ARGS))));
+    }
+
     @Test
     public void touch() throws Exception {
         String bgPath = System.getProperty("bg");

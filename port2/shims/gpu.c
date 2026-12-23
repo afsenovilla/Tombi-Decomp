@@ -956,6 +956,17 @@ static int poly_fast(const u32 *p, int n, u32 cmd) {
     if (quad) be->tri(&v[1], &v[2], &v[3], sh, tex ? &t : 0, semi, raw);
     return need;
 }
+/* runtime/link.c: a block of the port's own pixels in the VRAM while the primitives between its two words are drawn.
+   Never nested, so one copy of what was there is enough */
+typedef struct { short x, y, w, h; const u16 *data; } LinkBlock;
+static void link_block(int in, const LinkBlock *b) {
+    static u16 under[16 * 96];
+    if (b->w * b->h > (int)(sizeof under / 2)) return;
+    if (in)
+        for (int j = 0; j < b->h; j++) memcpy(under + j * b->w, &vram[b->y + j][b->x], b->w * 2);
+    vram_write_rect(b->x, b->y, b->w, b->h, in ? b->data : under);
+}
+
 /* executes one command; returns the number of words it used (0 = ignore the rest of the packet) */
 static int gp0(const u32 *p, int n) {
     u32 cmd = p[0] >> 24;
@@ -1366,6 +1377,10 @@ static int gp0(const u32 *p, int n) {
         return n;
     }
     if (cmd >= 0xC0 && cmd < 0xE0) return n;                 /* VRAM -> CPU: nothing to do */
+    if ((cmd == 0x1D || cmd == 0x1C) && n >= 2 && (p[0] & 0xFFFFFF) == 0x4C4B) {   /* the port's own (runtime/link.c) */
+        link_block(cmd == 0x1D, (const LinkBlock *)(unsigned long)p[1]);
+        return 2;
+    }
     if (cmd >= 0xE7 || (cmd >= 0x03 && cmd < 0x1F)) return 1; /* E7-FF, 03-1E: the GPU ignores them (one word) */
     if (unknown_cmds++ < 20) port_printf("[gpu] unknown GP0 command %02x (frame %d)\n", cmd, port_frame);
     /* the rest of the packet is dropped, no state is touched */

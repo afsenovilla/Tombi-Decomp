@@ -45,7 +45,7 @@
 #define PV_PLAYER_STEP          0x800A539Eu   /* MAIN0 PLAYER + 0x6: u8 step */
 #define PV_PLAYER_X             0x800A53AAu   /* MAIN0 PLAYER + 0x12: s16 x */
 #define PV_PLAYER_Y             0x800A53AEu   /* MAIN0 PLAYER + 0x16: s16 y */
-#define PV_PLAYER_FACING        0x800A543Eu   /* MAIN0 PLAYER + 0xA6: u8 side he faces */
+#define PV_PLAYER_FACING        0x800A53C6u   /* MAIN0 PLAYER + 0x2E: u8 the way he faces (panel_side.inc P_LEFT) */
 #define PV_OBJ_5462             0x800A47C2u   /* MAIN0 PLAYER - 0xBD6: u8 (updatePauseMenu's check) */
 #define PV_UI_SPRITES           0x8007B2F4u   /* MAIN0 BUTTON_CONFIGS + 0x30: {u16 u v w h; s16 clut} NOW LOADING sprites */
 #define PV_NEG_SIN_TABLE        0x8007D988u   /* MAIN0 NEG_SIN_TABLE: s16[] */
@@ -125,7 +125,7 @@
 #define PV_PLAYER_STEP          0x800A5B3Eu
 #define PV_PLAYER_X             0x800A5B4Au
 #define PV_PLAYER_Y             0x800A5B4Eu
-#define PV_PLAYER_FACING        0x800A5BDEu
+#define PV_PLAYER_FACING        0x800A5B66u
 #define PV_OBJ_5462             0x800A4F62u
 #define PV_UI_SPRITES           0x800782DCu
 #define PV_NEG_SIN_TABLE        0x80079EDCu
@@ -205,7 +205,7 @@
 #define PV_PLAYER_STEP          0x800A603Eu
 #define PV_PLAYER_X             0x800A604Au
 #define PV_PLAYER_Y             0x800A604Eu
-#define PV_PLAYER_FACING        0x800A60DEu
+#define PV_PLAYER_FACING        0x800A6066u
 #define PV_OBJ_5462             0x800A5462u
 #define PV_UI_SPRITES           0x800787F0u
 #define PV_NEG_SIN_TABLE        0x8007A3F0u

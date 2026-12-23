@@ -36,6 +36,7 @@ final class SelvaDialog extends View {
     float s = 1, ox, oy;
     StaticLayout body;
     boolean stacked;
+    android.widget.EditText input;              // a text field where the message goes (ask()), null: none
 
     SelvaDialog(Context c) {
         super(c);
@@ -60,6 +61,7 @@ final class SelvaDialog extends View {
     }
     /** ... with the focus starting on button `focus` */
     void show(String title, String msg, String[] btns, Runnable[] acts, int cancel, int focus) {
+        dropInput();
         this.title = title; this.msg = msg == null ? "" : msg; this.btns = btns; this.acts = acts;
         this.cancel = Math.max(0, Math.min(cancel, btns.length - 1));
         r = new RectF[btns.length];
@@ -70,6 +72,57 @@ final class SelvaDialog extends View {
         invalidate();
     }
 
+    /** a dialog with a text field: Done on the keyboard is the first button */
+    void ask(String title, String value, int max, boolean code, String[] btns, Runnable[] acts, int cancel) {
+        dropInput();
+        android.widget.EditText e = new android.widget.EditText(getContext());
+        e.setSingleLine(true);
+        e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | (code ? android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+                | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS : android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS));
+        e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        e.setFilters(code ? new android.text.InputFilter[]{new android.text.InputFilter.AllCaps(), new android.text.InputFilter.LengthFilter(max)}
+                : new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});
+        e.setText(value);
+        e.setSelection(e.length());
+        e.setTypeface(nunito);
+        e.setTextColor(LauncherActivity.BG);
+        e.setGravity(android.view.Gravity.CENTER);
+        e.setPadding(0, 0, 0, 0);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(LauncherActivity.CREAM);
+        bg.setCornerRadius(1000);
+        e.setBackground(bg);
+        e.setOnEditorActionListener(new android.widget.TextView.OnEditorActionListener() {
+            @Override public boolean onEditorAction(android.widget.TextView v, int id, KeyEvent k) {
+                if (k == null || k.getAction() == KeyEvent.ACTION_DOWN) choose(0);
+                return true;
+            }
+        });
+        show(title, "", btns, acts, cancel);
+        input = e;
+        ((android.view.ViewGroup) getParent()).addView(e, new android.widget.FrameLayout.LayoutParams(1, 1));
+        e.requestFocus();
+    }
+    String inputText() { return input == null ? "" : input.getText().toString().trim(); }
+    private void dropInput() {
+        if (input == null) return;
+        android.view.inputmethod.InputMethodManager m = (android.view.inputmethod.InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (m != null) m.hideSoftInputFromWindow(input.getWindowToken(), 0);
+        ((android.view.ViewGroup) input.getParent()).removeView(input);
+        input = null;
+    }
+    /** the field over its place in the panel, in the view's pixels */
+    private void placeInput(float x, float y, float w, float h) {
+        final android.widget.FrameLayout.LayoutParams l = (android.widget.FrameLayout.LayoutParams) input.getLayoutParams();
+        int left = Math.round(ox + x * s), top = Math.round(oy + y * s), iw = Math.round(w * s), ih = Math.round(h * s);
+        if (l.leftMargin == left && l.topMargin == top && l.width == iw && l.height == ih) return;
+        l.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
+        l.leftMargin = left; l.topMargin = top; l.width = iw; l.height = ih;
+        input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 30 * s);
+        final View v = input;
+        post(new Runnable() { public void run() { v.setLayoutParams(l); } });
+    }
+
     boolean showing() { return getVisibility() == VISIBLE; }
 
     /** closes the dialog and runs button i's action (which may show another dialog) */
@@ -77,6 +130,7 @@ final class SelvaDialog extends View {
         setVisibility(GONE);
         Runnable a = i >= 0 && i < acts.length ? acts[i] : null;
         if (a != null) a.run();
+        if (!showing()) dropInput();                    // (the action reads the field first)
     }
     void cancel() { choose(cancel); }
 
@@ -184,7 +238,7 @@ final class SelvaDialog extends View {
             body = layoutBody(size);
             while (body.getHeight() > maxH && size > 13) { size -= 1.5f; body = layoutBody(size); }
         }
-        float bodyH = msg.isEmpty() ? 0 : body.getHeight();
+        float bodyH = input != null ? 70 : msg.isEmpty() ? 0 : body.getHeight();
         float ph = PAD + titleH + bodyH + (n > 0 ? 34 : 0) + btnsH + PAD;
         float top = Math.max(12, 360 - ph / 2);
         panel.set(640 - W / 2, top, 640 + W / 2, top + ph);
@@ -218,6 +272,7 @@ final class SelvaDialog extends View {
             c.restore();
             y += bodyH;
         }
+        if (input != null) { placeInput(640 - 240, y, 480, 66); y += bodyH; }
         y += 34;
         float x = 640 - rowW / 2;
         for (int i = 0; i < n; i++) {

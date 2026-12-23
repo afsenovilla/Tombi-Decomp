@@ -2,7 +2,7 @@
 """Writes port2/runtime/panel_addrs.h: the retail addresses the second-screen panel reads (port2/runtime/panel*.c/.inc),
 for each game version the port builds (docs/PORT_VERSIONS_PLAN.md stage U3, "Second-screen panel").
 
-Each address is a symbol of the version's full link plus an offset (the field of a struct: GAME + 0x13, PLAYER + 0xA6;
+Each address is a symbol of the version's full link plus an offset (the field of a struct: GAME + 0x13, PLAYER + 0x2E;
 the table after a named one: SUBSCREEN_COND_OPS + 0xB4), taken from the PROVIDE tables of build/full/<prog>.full.ld
 (PAL) and build/scus94236/full/<prog>.full.ld (USA, tools/build_full.py --version usa).  The PAL column must give the
 address the panel was written against (checked here: a PAL value that moved stops the script); the USA column is the
@@ -73,7 +73,7 @@ ADDRS = [
     ("PV_PLAYER_STEP", "main0", "PLAYER", 0x06, 0x800A603E, 0, "u8 step"),
     ("PV_PLAYER_X", "main0", "PLAYER", 0x12, 0x800A604A, 0, "s16 x"),
     ("PV_PLAYER_Y", "main0", "PLAYER", 0x16, 0x800A604E, 0, "s16 y"),
-    ("PV_PLAYER_FACING", "main0", "PLAYER", 0xA6, 0x800A60DE, 0, "u8 side he faces"),
+    ("PV_PLAYER_FACING", "main0", "PLAYER", 0x2E, 0x800A6066, 0, "u8 the way he faces (panel_side.inc P_LEFT)"),
     ("PV_OBJ_5462", "main0", "PLAYER", -0xBD6, 0x800A5462, 0, "u8 (updatePauseMenu's check)"),
     # MAIN0 data
     ("PV_UI_SPRITES", "main0", "BUTTON_CONFIGS", 0x30, 0x800787F0, 36, "{u16 u v w h; s16 clut} NOW LOADING sprites"),
