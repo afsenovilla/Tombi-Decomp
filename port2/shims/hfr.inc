@@ -802,6 +802,11 @@ static void hfr_vblank(void) {
         }
         return;
     }
+    if (!hfr_rec) {                                         /* (after hfr_pause) */
+        h_start(hcur);
+        hfr_rec = 1;
+        return;
+    }
     HRec *r = &hrec[hcur];
     if (r->nops && !r->bad) r->id = ++hseq;
     int next = -1;
@@ -812,6 +817,17 @@ static void hfr_vblank(void) {
     if (next < 0) next = (hcur + 1) % HNREC;
     if (!r->id) next = hcur;                                /* (nothing recorded: the slot is reused) */
     h_start(next);
+}
+/* every vblank without interpolated presents (the turbo action): nothing is recorded and the records so far are
+   dropped; the next hfr_vblank starts again.  Left recording, the open record grew for as long as the action was held:
+   a movie's pictures (two to three hundred KB each) ran a 32-bit process out of memory */
+static void hfr_pause(void) {
+    if (!hfr_rec) return;
+    hfr_rec = 0;
+    for (int i = 0; i < HNREC; i++) hrec[i].id = 0;
+    h_disp = h_prev = 0;
+    h_pair_ok = h_since = 0;
+    h_span = 1;
 }
 /* at the first present after a vblank (the game has flipped its buffers by then): the record that drew the frame now on
    display and, when that changed, its pairing with the one displayed before */
