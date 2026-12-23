@@ -7541,7 +7541,7 @@ libnx, with the same native host (`port2/wasm/host*.c`, `port2/runtime/sdl.c`) o
 
 It needs devkitPro at `/opt/devkitpro` (`DEVKITPRO`); the docker image `devkitpro/devkita64` has every package it uses.
 `.github/workflows/switch.yml` builds it in that image (artifact `tombi-switch`: the SD card's `switch/tombi/` folder
-and `port2/nx/README.txt`). The `.nro` holds the text patches and the menu's fonts in its romfs, no game data.
+and `port2/nx/README.txt`); a release carries it as `tombi-port-<ver>-switch-experimental.zip` (since 0.9.15, marked experimental). The `.nro` holds the text patches and the menu's fonts in its romfs, no game data.
 
 - **Discs.** The four games of the Android app: PAL Rev 1 (`tombi.nro`, with the menu), USA, Japanese and PAL Rev 0
   (`games/tombi_usa.nro`, `tombi_jp.nro`, `tombi_rev0.nro`: the same program around that release's module). The menu knows the disc by

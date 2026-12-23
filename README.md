@@ -12,7 +12,7 @@ the original PlayStation.
 
 - **Decompilation:** the game's code rewritten as C that compiles, with the original compiler, into the same machine
   code as the disc. One source tree builds every release: PAL, USA, Japan and the demos.
-- **Native port:** the same C built as a Windows, Linux, Android and Nintendo 3DS program (`port2/`; Nintendo Switch in testing), with OpenGL or software
+- **Native port:** the same C built as a Windows, Linux, Android and Nintendo 3DS program (`port2/`; Nintendo Switch, experimental), with OpenGL or software
   rendering, controllers, the original music, voices and movies, saves, all nine PAL languages and a launcher with
   mods. You supply your own disc image.
 
@@ -36,6 +36,7 @@ guide, every feature with where to find it, controls and the FAQ.
 | Linux | `tombi-port-<ver>-linux-x64.tar.gz` | the game is a 32-bit program: `libc6:i386 libsdl2-2.0-0:i386` ([details](https://afsenovilla.github.io/Tombi-Decomp/getting-started.html)) |
 | Android | `tombi-port-<ver>-android.apk` | Android 6.0 or newer, arm64 and 32-bit ARM in one APK |
 | Nintendo 3DS | `tombi-port-<ver>-3ds.zip` (the `.cia` and the `.3dsx`) | New 3DS recommended; see below |
+| Nintendo Switch (**experimental**) | `tombi-port-<ver>-switch-experimental.zip` | homebrew (Atmosphere); not tried on a real console yet; instructions in its `README.txt` |
 | Steam (*Tomba! Special Edition*) | `tombi-port-<ver>-steam-patcher.zip` | Windows; plays the Steam game in the port, see below |
 
 Open the launcher and add your own disc image: Tombi! PAL Rev 1 (`SCES-01331` or `SCES-01330`; both hold all nine

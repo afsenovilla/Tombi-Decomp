@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Release 0.9.15 prepared (2026-12-23, the user: "toca actualización"; not published until he says so).**  VERSION,
+  notes/releases/0.9.15.md, and the Nintendo Switch build in release.yml as `tombi-port-<ver>-switch-experimental.zip`
+  (the user: "marked as experimental, a zip, with a readme with instructions"; `port2/nx/README.txt`).  Found then: the
+  3DS zips of 0.9.11 to 0.9.14a were the newest green 3ds.yml build and not 0.9.5's, as their notes say (sizes 7.0 to
+  7.3 MB against 5.4 MB; the `n3ds_run` input had been left empty).  Its default is now 0.9.5's run (47561941365).
+
 - **Show collision only appeared while fast forward (R2) was held (2026-12-22, the user).**  With `--fps` above 50 the
   overlay was drawn at the vblank into the frame the game was about to flip away from, and it also turned the
   interpolation off; the fast forward uses plain presents, so it showed there.  Now every present draws it, moved back
@@ -49,7 +55,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   Spanish, sound recorded from the emulator's output, save, load, items menu, closing the game, docked <-> handheld
   while playing, the achievement pictures' run (its first four), a start with 380 MB of heap.  **Not run on a
   console**: speed, vibration, the program starting itself again (after the achievement pictures, "Close game") and a
-  real start over the album.  Open: his test on a console; then a file of its own in release.yml (only when he asks).
+  real start over the album.  Open: his test on a console.  In release.yml since 0.9.15, as experimental.
   Common code touched: host.c opens a file for reading only when only reading is asked.
 
 - **Item pop-up "Obtienes Campana de un millón de años" ran out of its box (2026-12-22, the user; improved Spanish).**

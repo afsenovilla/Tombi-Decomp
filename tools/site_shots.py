@@ -408,8 +408,8 @@ SP.gui(start_dir=d)
         subprocess.run([sys.executable, "-c", code, os.path.join(ROOT, "tools"), png,
                         os.path.join(tmp, "patcher-" + lang, "Tomba! Special Edition")], env=env, timeout=120,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        # one picture per tab: Game (steam-patcher), Movies (-videos), Picture (-picture)
-        for i, tab in enumerate(("", "-videos", "-picture")):
+        # one picture per tab: Game (steam-patcher), Movies (-videos), Picture (-picture), Shaders (-shaders)
+        for i, tab in enumerate(("", "-videos", "-picture", "-shaders")):
             if os.path.exists(png % i):
                 dst = os.path.join(out, "steam-patcher" + tab + ("-es" if lang == "es" else "") + ".webp")
                 Image.open(png % i).convert("RGB").save(dst, "WEBP", quality=92, method=6)

@@ -3,7 +3,9 @@ name: Publish release
 # Publishes the newest green build of the native port (artifacts bin-<platform>-port of port2-exe, tombi-port-android of
 # android-apk, tombi-3ds of 3ds) as ONE GitHub Release with tombi-port-<ver>-windows-x64.exe, tombi-port-<ver>-linux-x64.tar.gz
 # (tar keeps the executable bit), tombi-port-<ver>-android.apk (arm64-v8a + armeabi-v7a) and tombi-port-<ver>-3ds.zip
-# (Nintendo 3DS: the .3dsx and the .cia; one file per platform) and tombi-port-<ver>-steam-patcher.zip (the Steam
+# (Nintendo 3DS: the .3dsx and the .cia; one file per platform), tombi-port-<ver>-switch-experimental.zip (Nintendo Switch
+# homebrew, tombi-switch of switch.yml: the SD card's switch/ folder and README.txt; experimental, the owner's decision
+# 2026-12-23) and tombi-port-<ver>-steam-patcher.zip (the Steam
 # patcher, tomba-steam-patcher of the same port2-exe run; the owner's decision 2026-12-10), nothing else; the PC launchers bundle the PAL game
 # (tombi-pc) and, when port2-exe had the GAME_FILES_URL_USA / GAME_FILES_URL_JP discs, the USA / JP ones (tombi-pc-usa,
 # tombi-pc-jp; versions.txt says which);
@@ -27,9 +29,9 @@ on:
         type: string
         default: ""
       n3ds_run:
-        description: "Nintendo 3DS: the 3ds.yml run (id) whose tombi-3ds artifact to publish (optional; default: the newest green run on master)"
+        description: "Nintendo 3DS: the 3ds.yml run (id) whose tombi-3ds artifact to publish (default: the build of 0.9.5, no new 3DS version until the owner asks; empty: the newest green run on master)"
         type: string
-        default: ""
+        default: "47561941365"
       migrate_dev:
         description: "only mark old build-* releases as pre-release 'dev build ...' (no new release)"
         type: boolean
@@ -128,6 +130,14 @@ jobs:
           [ -n "$run" ] || { echo "::error::no artifact tombi-3ds"; exit 1; }
           gh run download "$run" -R "$R" -n tombi-3ds -D art/3ds
           echo "tombi-3ds <- run $run"
+          # the Nintendo Switch folder (four .nro and README.txt) of the newest green switch run
+          run=""
+          for id in $(gh api "repos/$R/actions/workflows/switch.yml/runs?branch=master&status=success&per_page=20" --jq '.workflow_runs[].id'); do
+            if gh api "repos/$R/actions/runs/$id/artifacts" --jq '.artifacts[] | select(.expired | not) | .name' | grep -qx "tombi-switch"; then run=$id; break; fi
+          done
+          [ -n "$run" ] || { echo "::error::no artifact tombi-switch"; exit 1; }
+          gh run download "$run" -R "$R" -n tombi-switch -D art/switch
+          echo "tombi-switch <- run $run"
           find art -type f -print0 | xargs -0 ls -l
 
       - name: Package and publish
@@ -148,6 +158,11 @@ jobs:
           mkdir n3ds; cp "$X" "n3ds/tombi-port-$VER-3ds.3dsx"
           C=$(find art/3ds -name '*.cia' | head -n1); [ -z "$C" ] || cp "$C" "n3ds/tombi-port-$VER-3ds.cia"
           (cd n3ds && zip -9 -q "../out/tombi-port-$VER-3ds.zip" *)
+          # Nintendo Switch (experimental): README.txt and the SD card's switch/ folder at the top of the zip
+          for f in README.txt switch/tombi/tombi.nro switch/tombi/games/tombi_usa.nro switch/tombi/games/tombi_jp.nro switch/tombi/games/tombi_rev0.nro; do
+            [ -s "art/switch/$f" ] || { echo "::error::no $f in tombi-switch"; exit 1; }
+          done
+          (cd art/switch && zip -9 -q -r "$GITHUB_WORKSPACE/out/tombi-port-$VER-switch-experimental.zip" README.txt switch)
           # Steam "Tomba! Special Edition": the patcher in a zip (the owner cannot download a bare .exe from some
           # places). Since 0.9.11 a PyInstaller folder (the exe + _internal/, not a one-file exe: antivirus false
           # positives): the zip holds the exe and _internal/ at its top
@@ -162,7 +177,7 @@ jobs:
             tar -C tl -czf "out/Tombi-Tools-$VER-linux-x64.tar.gz" .
           fi
           {
-            echo "Tombi port $VER (build of ${SHA::7}): PC (Windows, Linux), Android and Nintendo 3DS."; echo
+            echo "Tombi port $VER (build of ${SHA::7}): PC (Windows, Linux), Android, Nintendo 3DS and Nintendo Switch (experimental)."; echo
             # hand-written notes of this version (notes/releases/X.Y.Z.md: what matters to a player, the rest in one
             # generic line) win over the list made from the commits
             if [ -f "notes/releases/$VER.md" ]; then cat "notes/releases/$VER.md"
@@ -177,6 +192,7 @@ jobs:
             echo "- \`tombi-port-$VER-linux-x64.tar.gz\`: \`tombi-port\` (Linux; the game is i386, see README): $(games linux)"
             echo "- \`tombi-port-$VER-android.apk\`: Android, one APK for 64-bit ARM (arm64-v8a, including 64-bit-only devices such as Snapdragon 8 Gen 3 and newer) and 32-bit ARM (armeabi-v7a). No game data: pick your own PAL disc image (SCES-01331) in the app."
             echo "- \`tombi-port-$VER-3ds.zip\`: Nintendo 3DS homebrew (New 3DS recommended, Old 3DS supported), the .3dsx and the .cia in one zip: the .3dsx in sdmc:/3ds/ (Homebrew Launcher) or the .cia installed with FBI; your own PAL disc image (SCES-01331) in sdmc:/3ds/tombi/."
+            echo "- \`tombi-port-$VER-switch-experimental.zip\`: **experimental**, not tried on a real console yet. Nintendo Switch homebrew (a console with Atmosphere): copy the \`switch\` folder to the SD card and your own disc image to \`/switch/tombi/\`; README.txt inside has the steps."
             echo "- \`tombi-port-$VER-steam-patcher.zip\`: Tomba! Special Edition Patcher (Windows) for the Steam release of Limited Run Games: Steam's Play opens Limited Run's menu as usual and the game then runs in this native port (widescreen, higher internal resolution, improved Spanish, nine languages), with the Steam achievements. Tomba.exe and the game's images are not changed; \"Restore the original\" undoes it."
             [ -d tw ] && echo "- \`Tombi-Tools-$VER-windows-x64.zip\` / \`-linux-x64.tar.gz\`: $(cd tw && ls | tr '\n' ' ')"
             true

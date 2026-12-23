@@ -29,9 +29,9 @@ def shot(name, caption, both=False, cls=""):
 
 
 def patcher_tabs():
-    """The Steam patcher's picture with its three tabs as buttons (site.js swaps the picture; without it, the Game tab)."""
+    """The Steam patcher's picture with its tabs as buttons (site.js swaps the picture; without it, the Game tab)."""
     sfx = "-es" if LANG == "es" else ""
-    tabs = [("", T("Game", "Juego")), ("-videos", T("Movies", "Vídeos")), ("-picture", T("Picture", "Imagen"))]
+    tabs = [("", T("Game", "Juego")), ("-videos", T("Movies", "Vídeos")), ("-picture", T("Picture", "Imagen")), ("-shaders", "Shaders")]
     cap = T("The patcher (in your Windows language)", "El parcheador (en el idioma de tu Windows)")
     btn = "".join(f'<button type="button" data-src="{PRE}media/steam-patcher{k}{sfx}.webp"{" class=on" if not k else ""}>{n}</button>'
                   for k, n in tabs)
@@ -65,7 +65,8 @@ def buttons():
     b = [("-windows-x64.exe", "Windows", T(".exe · 64-bit", ".exe · 64 bits")),
          ("-linux-x64.tar.gz", "Linux", ".tar.gz · x64"),
          ("-android.apk", "Android", T(".apk · Android 6.0 or newer", ".apk · Android 6.0 o posterior")),
-         ("-3ds.zip", "Nintendo 3DS", T(".zip · the .cia and the .3dsx", ".zip · el .cia y el .3dsx"))]
+         ("-3ds.zip", "Nintendo 3DS", T(".zip · the .cia and the .3dsx", ".zip · el .cia y el .3dsx")),
+         ("-switch-experimental.zip", "Nintendo Switch", T(".zip · experimental", ".zip · experimental"))]
     return '<div class="btns">' + "".join(
         f'<a class="btn" data-asset="{a}" href="{dl(a)}">{n}<small>{s}</small></a>' for a, n, s in b) + "</div>"
 
@@ -111,8 +112,8 @@ def page_home():
            "Los iconos de botones del juego como PlayStation, Xbox o Nintendo, o con los colores que tú elijas."),
          T("Controls → Button icons · <a href='controls.html#buttons'>see them</a>", "Controles → Iconos de botones · <a href='controls.html#buttons'>míralos</a>")),
         (T("Achievements", "Logros"),
-         T("Steam's 31, also without Steam (PC and Android), eleven against the clock and twelve new ones to discover, with a trophy case in the Select menu.",
-           "Los 31 de Steam, también sin Steam (PC y Android), once contra el reloj y doce nuevos por descubrir, con una vitrina en el menú de Select."),
+         T("Steam's 31, also without Steam (PC and Android), eleven against the clock and thirteen new ones to discover, with a trophy case in the Select menu.",
+           "Los 31 de Steam, también sin Steam (PC y Android), once contra el reloj y trece nuevos por descubrir, con una vitrina en el menú de Select."),
          T("Play → Achievements · <a href='achievements.html'>see them all</a>", "Jugar → Logros · <a href='achievements.html'>míralos todos</a>")),
         (T("CRT looks and shaders", "Aspecto CRT y shaders"),
          T("Scanlines, aperture grille or a curved TV, anti-aliasing, texture smoothing, and any RetroArch shader with its settings.",
@@ -231,6 +232,23 @@ def page_start():
 <section><h2>Nintendo 3DS</h2><p>{T("The 3DS has a page of its own:", "La 3DS tiene su propia página:")}
 <a href="3ds.html">{T("install with FBI or the Homebrew Launcher", "instalación con FBI o con el Homebrew Launcher")}</a>.</p></section>
 
+<section id="switch"><h2>Nintendo Switch ({T("experimental", "experimental")})</h2>
+<p class="lead">{T("Homebrew, for consoles that run Atmosphere. It has only been run in an emulator so far, not on a real console, so expect problems.",
+                   "Homebrew, para consolas con Atmosphere. De momento solo ha funcionado en un emulador, no en una consola real, así que puede dar problemas.")}</p>
+{steps([
+ (T("Copy the port", "Copia el port"),
+  T(f'Extract <a data-asset="-switch-experimental.zip" href="{dl("-switch-experimental.zip")}">the .zip</a> and copy its <code>switch</code> folder to the root of the SD card.',
+    f'Extrae <a data-asset="-switch-experimental.zip" href="{dl("-switch-experimental.zip")}">el .zip</a> y copia su carpeta <code>switch</code> a la raíz de la tarjeta SD.')),
+ (T("Copy your disc image", "Copia tu imagen de disco"),
+  T("Put your own disc image (.chd, .bin or .iso; European, American or Japanese) in <code>/switch/tombi/</code> on the SD card.",
+    "Pon tu propia imagen de disco (.chd, .bin o .iso; europea, americana o japonesa) en <code>/switch/tombi/</code> de la tarjeta SD.")),
+ (T("Open the homebrew menu over a game", "Abre el menú homebrew sobre un juego"),
+  T("Hold R while you start any installed game. From the Album the port has much less memory.",
+    "Mantén R mientras arrancas cualquier juego instalado. Desde el Álbum el port tiene mucha menos memoria.")),
+ (T("Choose Tombi! port, then Play", "Elige Tombi! port y pulsa Jugar"),
+  T("If something fails, the log is <code>/switch/tombi/log.txt</code>.",
+    "Si algo falla, el registro está en <code>/switch/tombi/log.txt</code>."))])}</section>
+
 <section><h2>{T("Your saves", "Tus partidas")}</h2>
 <p>{T("The game saves to a memory card file, <code>tombi_mc0.mcd</code>, the same on every platform. Keep a copy of it before you change anything; the launcher also keeps the last five as backups.",
       "El juego guarda en un archivo de tarjeta de memoria, <code>tombi_mc0.mcd</code>, el mismo en todas las plataformas. Haz una copia antes de cambiar nada; el launcher también conserva las cinco últimas como copia de seguridad.")}</p>
@@ -242,8 +260,8 @@ def page_features():
     secs = [
         ("picture", T("Picture", "Imagen"), [
             (T("Widescreen", "Panorámico"),
-             T("16:9, 21:9, 32:9 or Auto (fills your display). Pre-rendered rooms get new side strips, 3D rooms get more scenery, and room exits move to the new edge where it makes sense.",
-               "16:9, 21:9, 32:9 o Auto (llena tu pantalla). Las salas prerrenderizadas reciben franjas laterales nuevas, las salas 3D más escenario, y las salidas se mueven al nuevo borde donde tiene sentido."),
+             T("16:9, 21:9, 32:9 or Auto (fills your display). The title screen's landscape and the pre-rendered rooms get new side strips, 3D rooms get more scenery, and room exits move to the new edge where it makes sense.",
+               "16:9, 21:9, 32:9 o Auto (llena tu pantalla). El paisaje del título y las salas prerrenderizadas reciben franjas laterales nuevas, las salas 3D más escenario, y las salidas se mueven al nuevo borde donde tiene sentido."),
              T("PC: Graphics & performance → Picture · Android: Picture → Aspect", "PC: Gráficos y rendimiento → Imagen · Android: Imagen → Aspecto")),
             (T("Internal resolution", "Resolución interna"),
              T("Draw the 3D scene at 2x, 3x, 4x, 6x or 8x the original resolution (OpenGL renderer; 6x suits 1440p, 8x 4K).",
@@ -351,9 +369,9 @@ def page_features():
              T("Android: Controls → Touch controls", "Android: Mando → Controles táctiles")),
         ]),
         ("achievements", T("Achievements", "Logros"), [
-            (T("54 achievements", "54 logros"),
-             T("Steam's 31, eleven against the clock and twelve new ones of the port's own, some of them secret. Each pops up over the game when you earn it.",
-               "Los 31 de Steam, once contra el reloj y doce nuevos propios del port, algunos secretos. Cada uno sale en un aviso sobre el juego al conseguirlo."),
+            (T("55 achievements", "55 logros"),
+             T("Steam's 31, eleven against the clock and thirteen new ones of the port's own, some of them secret. Each pops up over the game when you earn it.",
+               "Los 31 de Steam, once contra el reloj y trece nuevos propios del port, algunos secretos. Cada uno sale en un aviso sobre el juego al conseguirlo."),
              T("PC: Play → Quick options → Achievements · Android: Play → Achievements · <a href='achievements.html'>the list</a>",
                "PC: Jugar → Opciones rápidas → Logros · Android: Jugar → Logros · <a href='achievements.html'>la lista</a>")),
             (T("A trophy case in the game", "Una vitrina en el juego"),
@@ -480,8 +498,8 @@ def page_achievements():
          "")], "three")
     total = len(items)
     return f"""<h1 class="title">{T("Achievements", "Logros")}</h1>
-<p class="subtitle">{T(f"{total} achievements: Steam's 31, eleven against the clock and twelve new ones of the port's own.",
-                       f"{total} logros: los 31 de Steam, once contra el reloj y doce nuevos, propios del port.")}</p>
+<p class="subtitle">{T(f"{total} achievements: Steam's 31, eleven against the clock and thirteen new ones of the port's own.",
+                       f"{total} logros: los 31 de Steam, once contra el reloj y trece nuevos, propios del port.")}</p>
 <section class="first">{where}
 <div class="pair" style="max-width:none">{shot("ach-screen", T("The achievements screen (Select menu)", "La pantalla de logros (menú de Select)"), both=True)}{shot("ach-popup", T("An unlock", "Un logro desbloqueado"), both=True)}</div></section>
 <section id="list"><h2>{T("All the achievements", "Todos los logros")}</h2>
@@ -680,6 +698,10 @@ def page_steam():
   T("Scanlines, aperture grille or a curved TV, anti-aliasing and texture filtering, as in the launchers.",
     "Líneas de barrido, rejilla de apertura o tele curva, suavizado de bordes y filtrado de texturas, como en los launchers."),
   T("Patcher: Picture → CRT filter, Anti-aliasing, Texture filtering", "Parcheador: Imagen → Filtro CRT, Antialiasing, Filtrado de texturas")),
+ (T("RetroArch shaders", "Shaders de RetroArch"),
+  T("The patcher downloads RetroArch's shader pack: recommended picks, your favourites, previews made from your own game and every setting.",
+    "El parcheador descarga el paquete de shaders de RetroArch: recomendados, tus favoritos, vistas previas hechas con tu propio juego y todos los ajustes."),
+  T("Patcher: Shaders", "Parcheador: Shaders")),
  (T("HD movies and remastered music", "Vídeos HD y música remasterizada"),
   T("Limited Run's HD movies (with the English typo of the 100 Year Old Man's movie fixed) or the original ones with subtitles. The remastered music is switched in Limited Run's own menu, as always.",
     "Los vídeos HD de Limited Run (con la errata del vídeo inglés del anciano de 100 años corregida) o los originales con subtítulos. La música remasterizada se elige en el propio menú de Limited Run, como siempre."),
@@ -856,8 +878,8 @@ def page_graphics():
 def page_faq():
     q = [
         (T("Which discs work?", "¿Qué discos sirven?"),
-         T("<p>The European Tombi! (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1), the American Tomba! (<code>SCUS-94236</code>) and the Japanese Ore! Tomba (<code>SLPS-01144</code>) on PC and Android; the 3DS takes the European disc. The European Rev 0 disc is recognised but not supported, and Tombi! 2 is another game.</p>",
-           "<p>El Tombi! europeo (<code>SCES-01331</code> o <code>SCES-01330</code>, Rev 1), el Tomba! americano (<code>SCUS-94236</code>) y el Ore! Tomba japonés (<code>SLPS-01144</code>) en PC y Android; la 3DS usa el disco europeo. El disco europeo Rev 0 se reconoce pero no está soportado, y Tombi! 2 es otro juego.</p>")),
+         T("<p>The European Tombi! (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1 and Rev 0), the American Tomba! (<code>SCUS-94236</code>) and the Japanese Ore! Tomba (<code>SLPS-01144</code>) on PC, Android and the experimental Switch version; the 3DS takes the European Rev 1 disc. Tombi! 2 is another game.</p>",
+           "<p>El Tombi! europeo (<code>SCES-01331</code> o <code>SCES-01330</code>, Rev 1 y Rev 0), el Tomba! americano (<code>SCUS-94236</code>) y el Ore! Tomba japonés (<code>SLPS-01144</code>) en PC, Android y la versión experimental de Switch; la 3DS usa el disco europeo Rev 1. Tombi! 2 es otro juego.</p>")),
         (T("Do you provide the game?", "¿Dais el juego?"),
          T("<p>No. Nothing of the game is in the downloads or in the repository: the port reads everything from the image of your own disc.</p>",
            "<p>No. No hay nada del juego en las descargas ni en el repositorio: el port lo lee todo de la imagen de tu propio disco.</p>")),
