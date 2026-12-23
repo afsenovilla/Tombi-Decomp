@@ -259,8 +259,6 @@
     <string name="link_title">Խաղալ միասին</string>
     <string name="link_intro">Մինչև չորս խաղացող ինտերնետով կիսում են մեկ արկած, ամեն մեկն իր մազերի գույնով։ Մեկի ավարտած իրադարձությունն ավարտված է բոլորի համար, նույնը՝ իրերն ու AP-ն։ Սկսիր նոր խաղ կամ բեռնիր քոնը. սենյակը պահում է առաջընթացը։ Այս պահումներն առանձին են քո սեփականներից։</string>
     <string name="link_name">Քո անունը</string>
-    <string name="link_who">Կերպար</string>
-    <string name="link_old">100-ամյա ծերունի</string>
     <string name="link_create">Ստեղծել սենյակ</string>
     <string name="link_code">Սենյակի կոդը</string>
     <string name="link_join">Միանալ</string>

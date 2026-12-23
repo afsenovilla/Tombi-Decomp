@@ -259,8 +259,6 @@
     <string name="link_title">Samen spelen</string>
     <string name="link_intro">Tot vier spelers delen één avontuur via internet, elk met een eigen haarkleur. Een gebeurtenis die één speler voltooit, is voor iedereen voltooid, en dat geldt ook voor voorwerpen en AP. Begin een nieuw spel of laad het jouwe: de kamer bewaart de voortgang. Deze saves staan los van je eigen saves.</string>
     <string name="link_name">Je naam</string>
-    <string name="link_who">Personage</string>
-    <string name="link_old">Man van 100 jaar</string>
     <string name="link_create">Kamer maken</string>
     <string name="link_code">Kamercode</string>
     <string name="link_join">Meedoen</string>

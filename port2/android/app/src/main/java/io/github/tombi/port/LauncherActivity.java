@@ -1101,10 +1101,6 @@ public class LauncherActivity extends Activity {
         String[] args;
         try { args = buildArgs(); }
         catch (Throwable t) { Toast.makeText(this, String.valueOf(t), Toast.LENGTH_LONG).show(); return; }
-        if (prefs.getInt("character", 0) == 1) {       // chosen in linkMenu (runtime/guise.c)
-            args = java.util.Arrays.copyOf(args, args.length + 2);
-            args[args.length - 2] = "--character"; args[args.length - 1] = "1";
-        }
         final String[] link = linkRoom;
         linkRoom = null;
         if (link != null) {   // its saves apart from the player's own; no rewind, no achievements for the others' work
@@ -1152,15 +1148,13 @@ public class LauncherActivity extends Activity {
     }
     String linkName() { String n = prefs.getString("link_name", ""); return n.isEmpty() ? "Tombi" : n; }
     void linkMenu(String note) {
-        final boolean open = !LinkBridge.RELAY.isEmpty(), old = prefs.getInt("character", 0) == 1;
+        final boolean open = !LinkBridge.RELAY.isEmpty();
         dialog(getString(R.string.link_title), note != null ? note : open ? getString(R.string.link_intro) : getString(R.string.link_soon),
-                new String[]{getString(R.string.link_create), getString(R.string.link_code), getString(R.string.link_name) + ": " + linkName(),
-                    getString(R.string.link_who) + ": " + (old ? getString(R.string.link_old) : "Tombi"), getString(R.string.cancel)},
+                new String[]{getString(R.string.link_create), getString(R.string.link_code), getString(R.string.link_name) + ": " + linkName(), getString(R.string.cancel)},
                 new Runnable[]{
                     new Runnable() { public void run() { if (open) linkConnect(LinkBridge.newCode(), false); else linkMenu(null); } },
                     new Runnable() { public void run() { if (open) linkAskCode(); else linkMenu(null); } },
-                    new Runnable() { public void run() { linkAskName(); } },
-                    new Runnable() { public void run() { prefs.edit().putInt("character", old ? 0 : 1).apply(); linkMenu(null); } }, null}, 4);
+                    new Runnable() { public void run() { linkAskName(); } }, null}, 3);
     }
     void linkAskName() {
         dlg.ask(getString(R.string.link_name), prefs.getString("link_name", ""), 16, false, new String[]{"OK", getString(R.string.cancel)},

@@ -654,8 +654,6 @@ public class RenderTest {
         a.dlg.choose(2);
         draw(a); org.robolectric.shadows.ShadowLooper.idleMainLooper(); a.dlg.input.setText("Alberto"); shot(a, "link_2");
         a.dlg.choose(0);
-        a.dlg.choose(3);
-        shot(a, "link_5");
         if (relay == null) return;
         a.dlg.choose(1);
         a.dlg.input.setText("zzzzz2");

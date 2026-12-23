@@ -268,8 +268,6 @@
     <string name="link_title">Jugar juntos</string>
     <string name="link_intro">Hasta cuatro jugadores comparten una aventura por internet, cada uno con su color de pelo. Si uno completa un evento queda completado para todos, y lo mismo con los objetos y los AP. Empieza una partida nueva o carga la tuya: la sala guarda el progreso. Estas partidas se guardan aparte de las tuyas.</string>
     <string name="link_name">Tu nombre</string>
-    <string name="link_who">Personaje</string>
-    <string name="link_old">Anciano de 100 años</string>
     <string name="link_create">Crear una sala</string>
     <string name="link_code">Código de la sala</string>
     <string name="link_join">Entrar</string>

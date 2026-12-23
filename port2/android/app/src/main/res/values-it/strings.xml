@@ -259,8 +259,6 @@
     <string name="link_title">Giocare insieme</string>
     <string name="link_intro">Fino a quattro giocatori condividono un\'avventura via Internet, ognuno con il suo colore di capelli. Un evento completato da uno è completato per tutti, e così gli oggetti e gli AP. Inizia una nuova partita o carica la tua: la stanza conserva i progressi. Questi salvataggi sono separati dai tuoi.</string>
     <string name="link_name">Il tuo nome</string>
-    <string name="link_who">Personaggio</string>
-    <string name="link_old">Vecchio di 100 anni</string>
     <string name="link_create">Crea una stanza</string>
     <string name="link_code">Codice della stanza</string>
     <string name="link_join">Entra</string>

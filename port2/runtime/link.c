@@ -22,12 +22,6 @@
 #include <string.h>
 #include "port_runtime.h"
 #include "panel_addrs.h"
-#include "vram_block.h"
-extern int port_guise;
-int port_guise_draw(int who, void *o, int frame, void (*draw)(void *), Block *b);
-int port_guise_icon(int who, Block *b, int u, int v, int tpage);
-int port_guise_marker(int who, Block *b, int u, int v, int tpage);
-int port_guise_icon_at(int who, int x, int y, unsigned short *c);
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -87,7 +81,6 @@ typedef struct {
     s16 x, y, z;
     u16 frame, body, pants;     /* sprite frame, the two CLUTs */
     u8 area, section, type, facing, angle, visible, lives;
-    u8 who;                     /* the character (guise.c), sent above `visible` */
     signed char depth;
 } Pose;
 #define POSE_BYTES 20
@@ -104,7 +97,6 @@ typedef struct {
     int head, n;
 } Mate;
 static Mate mates[SLOTS];
-static int who_is(int slot) { return slot == port_link_slot ? port_guise : mates[slot].to.who; }
 
 /* ------------------------------------------------------------------ the socket */
 static u8 in[1 << 15], out[1 << 15];
@@ -142,12 +134,9 @@ static const u8 *notice_icon(int slot) {
         int u = x / 3, w = y / 3 - 4;
         u16 c = 0;
         if (hud && w >= 0 && w < 24) c = pal[v[(256 + 56 + w) * 1024 + 320 + (128 + u) / 4] >> (u & 3) * 4 & 15];
-        if (w >= 0 && w < 24 && port_guise_icon_at(who_is(slot), u, w, &c)) goto put;
         if (!hud && x > 11 && x < NI - 12 && y > 11 && y < NI - 12) c = 0x7D9F;
         if (!c) continue;
         c = port_link_hair(c, slot);
-    put:
-        if (!c) continue;
         u8 *p = px + (y * NI + x) * 4;
         p[0] = (c & 31) << 3, p[1] = (c >> 5 & 31) << 3, p[2] = (c >> 10 & 31) << 3, p[3] = 255;
     }
@@ -295,14 +284,13 @@ static int may_apply(const u16 *t) {
 
 /* ------------------------------------------------------------------ messages */
 static void pose_read(const u8 *p, Pose *o) {
-    o->area = p[0], o->section = p[1], o->type = p[2], o->facing = p[3], o->angle = p[4];
-    o->visible = p[5] & 1, o->who = p[5] >> 4;
+    o->area = p[0], o->section = p[1], o->type = p[2], o->facing = p[3], o->angle = p[4], o->visible = p[5];
     o->depth = (signed char)p[6], o->lives = p[7];
     o->x = (s16)(p[8] | p[9] << 8), o->y = (s16)(p[10] | p[11] << 8), o->z = (s16)(p[12] | p[13] << 8);
     o->frame = (u16)(p[14] | p[15] << 8), o->body = (u16)(p[16] | p[17] << 8), o->pants = (u16)(p[18] | p[19] << 8);
 }
 static void pose_write(u8 *p, const Pose *o) {
-    p[0] = o->area, p[1] = o->section, p[2] = o->type, p[3] = o->facing, p[4] = o->angle, p[5] = (u8)((o->visible != 0) | o->who << 4);
+    p[0] = o->area, p[1] = o->section, p[2] = o->type, p[3] = o->facing, p[4] = o->angle, p[5] = o->visible;
     p[6] = (u8)o->depth, p[7] = o->lives;
     p[8] = o->x, p[9] = o->x >> 8, p[10] = o->y, p[11] = o->y >> 8, p[12] = o->z, p[13] = o->z >> 8;
     p[14] = o->frame, p[15] = o->frame >> 8, p[16] = o->body, p[17] = o->body >> 8, p[18] = o->pants, p[19] = o->pants >> 8;
@@ -426,7 +414,7 @@ static void send_pose(void) {
     memset(&p, 0, sizeof p);
     p.area = GAME_P[0], p.section = GAME_P[2], p.lives = GAME_P[0x20];
     p.x = *(s16 *)(o + 0x12), p.y = *(s16 *)(o + 0x16), p.z = *(s16 *)(o + 0x1A);
-    p.type = o[2], p.visible = o[1] != 0, p.who = (u8)port_guise;
+    p.type = o[2], p.visible = o[1];
     p.frame = *(const u16 *)anim;
     p.body = *(u16 *)(o + 0x08), p.pants = *(u16 *)(o + 0xC4);
     p.angle = o[0x8C];
@@ -516,11 +504,9 @@ void port_link_tick(void) {
 }
 
 /* ------------------------------------------------------------------ hair */
-/* the hair's pink of a CLUT turned to the player's colour: 1 blue, 2 green, 3 yellow (0: as it is).  Only Tombas take
-   one: the 100 Year Old Man keeps his white hair, and the Tomba after him has the colour he leaves free */
+/* the hair's pink of a CLUT turned to the player's colour: 1 blue, 2 green, 3 yellow (0: as it is) */
 unsigned short port_link_hair(unsigned short c, int slot) {
     int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31, t;
-    for (int i = slot - 1; i >= 0; i--) if (who_is(i)) slot--;
     if (!slot || r <= g + 5 || b <= g + 1 || r < b) return c;
     switch (slot) {
     case 1: t = r, r = g, g = (g + b) / 2, b = t; break;
@@ -531,10 +517,14 @@ unsigned short port_link_hair(unsigned short c, int slot) {
 }
 
 /* ------------------------------------------------------------------ drawing */
+typedef struct { short x, y, w, h; const u16 *data; } VramOp;
+#define BW 16
+#define BH 92
+typedef struct { VramOp op; u16 px[BH][BW]; } Block;
 static Block blocks[SLOTS][2];             /* two: the ordering table of the last frame may still be drawn */
 #define MAP_BESIDE 24                      /* two in one room: their heads side by side on the map */
 extern u16 *port_vram(void);
-extern char *CURRENT_OT;
+extern char *NEXT_PRIM, *CURRENT_OT;
 
 /* the primitives a draw function just added (NEXT_PRIM from `first` on, all in one place of the ordering table) drawn
    with `op`'s block in the VRAM: put in before them, taken out after (shims/gpu.c, the private words 1D and 1C) */
@@ -546,7 +536,7 @@ static u32 *op_prim(u32 cmd, const VramOp *op) {
     return p;
 }
 #define A24(p) ((u32)(unsigned long)(p) & 0xFFFFFF)
-void port_vram_wrap(char *first, const VramOp *op) {
+static void wrap(char *first, const VramOp *op) {
     u32 *ot = (u32 *)CURRENT_OT, *in_, *out_, last = 0, from = A24(first), to = A24(NEXT_PRIM);
     int i;
     for (i = 0; i < 0xCA0 / 4 && !last; i++)
@@ -576,16 +566,6 @@ static void draw_mate(int slot, const Pose *p, void (*draw)(void *)) {
     Block *b = &blocks[slot][port_frame & 1];
     int n, w, h;
     char *first = NEXT_PRIM;
-    memcpy(obj, PLAYER_P, sizeof obj);
-    anim[0] = p->frame;
-    *(void **)(obj + 0x24) = anim;
-    *(s16 *)(obj + 0x12) = p->x, *(s16 *)(obj + 0x16) = p->y, *(s16 *)(obj + 0x1A) = p->z;
-    *(u16 *)(obj + 0x2E) = p->facing;
-    obj[0x9D] = 0, obj[0x8C] = p->angle, obj[0x0F] = (u8)p->depth;
-    if (port_guise_draw(p->who, obj, p->frame, draw, b)) {
-        *(u32 *)(PLAYER_EXT + 0x18) = at;
-        return;
-    }
     if (!port_is_ram_ptr(frames) || !port_is_ram_ptr(spr) || p->frame >= rd32(frames)) return;
     n = *(u16 *)(spr + 4 * p->frame);
     if (n < 1 || n > 8) return;
@@ -597,23 +577,25 @@ static void draw_mate(int slot, const Pose *p, void (*draw)(void *)) {
     clut_row(b->px[1], p->pants, 0);
     for (int i = 0; i < h; i++) memcpy(&b->px[4 + i][1], tim + 0x14 + i * w * 2, w * 2);
     b->op.x = SPAD16(0x1F4) * BW, b->op.y = 0, b->op.w = BW, b->op.h = BH, b->op.data = &b->px[0][0];
+    memcpy(obj, PLAYER_P, sizeof obj);
+    anim[0] = p->frame;
+    *(void **)(obj + 0x24) = anim;
+    *(s16 *)(obj + 0x12) = p->x, *(s16 *)(obj + 0x16) = p->y, *(s16 *)(obj + 0x1A) = p->z;
     *(u16 *)(obj + 0x08) = (u16)SPAD16(0x1F4);           /* CLUT rows 0 and 1 of the block */
     *(u16 *)(obj + 0xC4) = (u16)(SPAD16(0x1F4) | 0x40);
+    *(u16 *)(obj + 0x2E) = p->facing;
+    obj[0x9D] = 0, obj[0x8C] = p->angle, obj[0x0F] = (u8)p->depth;
     *resident = p->frame;
     draw(obj);
     *resident = was;
     *(u32 *)(PLAYER_EXT + 0x18) = at;
-    port_vram_wrap(first, &b->op);
+    wrap(first, &b->op);
 }
 /* drawPlayer (port/fixes.txt): the player with their own hair colour, then the others */
 void port_link_draw(void *o, void (*draw)(void *)) {
     char *first = NEXT_PRIM;
     static Block mine[2];                                /* (the CLUT rows only: the frame is in the slot already) */
-    static Block other[2];
-    const u16 *now = *(const u16 **)((u8 *)o + 0x24);
-    if (port_guise && port_is_ram_ptr(now) &&
-        port_guise_draw(port_guise, o, *now, draw, &other[port_frame & 1])) ;
-    else if (!port_link_on || !port_link_slot) draw(o);
+    if (!port_link_on || !port_link_slot) draw(o);
     else {
         u16 *w08 = (u16 *)((u8 *)o + 0x08), was = *w08;
         Block *b = &mine[port_frame & 1];
@@ -622,7 +604,7 @@ void port_link_draw(void *o, void (*draw)(void *)) {
         *w08 = (u16)SPAD16(0x1F4);
         draw(o);
         *w08 = was;
-        port_vram_wrap(first, &b->op);
+        wrap(first, &b->op);
     }
     if (!port_link_on || o != (void *)PLAYER_P) return;
     for (int i = 0; i < SLOTS; i++) {
@@ -633,30 +615,17 @@ void port_link_draw(void *o, void (*draw)(void *)) {
     }
 }
 /* the map screen (port/fixes.txt, func_800EFD6C): `head` the marker of the player's place, `rooms` [area][section] */
-static void map_marker(void *obj, int slot, void (*draw)(void *), Block *b) {
-    char *first = NEXT_PRIM;
-    unsigned clut = *(u16 *)((u8 *)obj + 0x08);
-    int his;
-    draw(obj);
-    if (NEXT_PRIM == first) return;
-    /* (a POLY_FT4: u0 v0 clut at 0C, tpage at 16) */
-    his = port_guise_marker(who_is(slot), b, (u8)first[0x0C], (u8)first[0x0D], *(u16 *)(first + 0x16));
-    if (his) *(u16 *)(first + 0x0E) = (u16)his;
-    else {
-        if (!port_link_on || !slot) return;
-        clut_row(b->px[0], clut, slot);
-        b->op.x = (clut & 63) * 16, b->op.y = clut >> 6 & 511, b->op.w = 16, b->op.h = 1, b->op.data = &b->px[0][0];
-    }
-    port_vram_wrap(first, &b->op);
-}
 void port_link_map(void *head, void *rooms, void (*draw)(void *)) {
     static u8 obj[0x100] __attribute__((aligned(4)));
     static Block rows[SLOTS][2];
-    if (!port_link_on) { map_marker(head, port_link_slot, draw, &rows[0][port_frame & 1]); return; }
+    if (!port_link_on) { draw(head); return; }
     for (int i = -1; i < SLOTS; i++) {
         /* the player's own last: the first drawn is the nearest in one place of the ordering table */
         int slot = i < 0 ? port_link_slot : i, beside = 0;
         const Pose *p = &mates[slot].to;
+        Block *b = &rows[slot][port_frame & 1];
+        char *first = NEXT_PRIM;
+        unsigned clut;
         if (i == port_link_slot) continue;
         memcpy(obj, head, sizeof obj);
         if (i >= 0) {
@@ -673,7 +642,11 @@ void port_link_map(void *head, void *rooms, void (*draw)(void *)) {
             *(int *)(obj + 0x14) = (at[1] - 0x14) << 16;
             *(int *)(obj + 0x18) = (at[2] - 0x14) << 16;
         }
-        map_marker(obj, slot, draw, &rows[slot][port_frame & 1]);
+        clut = *(u16 *)(obj + 0x08);
+        clut_row(b->px[0], clut, slot);
+        b->op.x = (clut & 63) * 16, b->op.y = clut >> 6 & 511, b->op.w = 16, b->op.h = 1, b->op.data = &b->px[0][0];
+        draw(obj);
+        wrap(first, &b->op);
     }
 }
 /* the second screen's map (runtime/panel_side.inc): where the player of a place is, if it is another one in this room */
@@ -688,26 +661,19 @@ int port_link_mate(int slot, int *x, int *y, int *above, int *way) {
 void port_link_lives(void *o, int x, int y, void (*draw)(void *, int, int)) {
     static Block rows[SLOTS][2];
     u8 *lives = GAME_P + 0x20, was = *lives;
+    if (!port_link_on) { draw(o, x, y); return; }
     for (int i = -1; i < SLOTS; i++) {
         int slot = i < 0 ? port_link_slot : i;
         Block *b = &rows[slot][port_frame & 1];
         char *first = NEXT_PRIM;
         unsigned clut;
-        char *icon;
-        int his;
-        if (i >= 0 && !port_link_on) break;
         if (i == port_link_slot || (i >= 0 && (!mates[i].here || !mates[i].known))) continue;
         if (i >= 0) *lives = mates[i].to.lives ? mates[i].to.lives : 1;
         draw(o, x, y);
-        icon = first + (*lives > 10 ? 2 : 1) * 0x14;     /* one or two digits, then the icon (SPRT) and its DR_TPAGE */
-        clut = *(u16 *)(icon + 0x0E);
-        his = port_guise_icon(who_is(slot), b, (u8)icon[0x0C], (u8)icon[0x0D], *(u16 *)(icon + 0x18));
-        if (his) *(u16 *)(icon + 0x0E) = (u16)his;
-        else {
-            clut_row(b->px[0], clut, slot);
-            b->op.x = (clut & 63) * 16, b->op.y = clut >> 6 & 511, b->op.w = 16, b->op.h = 1, b->op.data = &b->px[0][0];
-        }
-        if (slot || his) port_vram_wrap(first, &b->op);
+        clut = *(u16 *)(first + (*lives > 10 ? 2 : 1) * 0x14 + 0x0E);    /* one or two digits, then the icon (SPRT) */
+        clut_row(b->px[0], clut, slot);
+        b->op.x = (clut & 63) * 16, b->op.y = clut >> 6 & 511, b->op.w = 16, b->op.h = 1, b->op.data = &b->px[0][0];
+        if (slot) wrap(first, &b->op);
         *lives = was;
         x += 0x24;
     }

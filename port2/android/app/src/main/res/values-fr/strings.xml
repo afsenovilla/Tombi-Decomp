@@ -259,8 +259,6 @@
     <string name="link_title">Jouer ensemble</string>
     <string name="link_intro">Jusqu\'à quatre joueurs partagent une aventure par Internet, chacun avec sa couleur de cheveux. Un événement terminé par l\'un l\'est pour tous, de même que les objets et les AP. Commencez une nouvelle partie ou chargez la vôtre : le salon garde la progression. Ces sauvegardes sont séparées des vôtres.</string>
     <string name="link_name">Votre nom</string>
-    <string name="link_who">Personnage</string>
-    <string name="link_old">Vieil homme de 100 ans</string>
     <string name="link_create">Créer un salon</string>
     <string name="link_code">Code du salon</string>
     <string name="link_join">Rejoindre</string>
