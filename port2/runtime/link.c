@@ -22,6 +22,7 @@
 #include <string.h>
 #include "port_runtime.h"
 #include "panel_addrs.h"
+#include "vram_block.h"
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -517,14 +518,10 @@ unsigned short port_link_hair(unsigned short c, int slot) {
 }
 
 /* ------------------------------------------------------------------ drawing */
-typedef struct { short x, y, w, h; const u16 *data; } VramOp;
-#define BW 16
-#define BH 92
-typedef struct { VramOp op; u16 px[BH][BW]; } Block;
 static Block blocks[SLOTS][2];             /* two: the ordering table of the last frame may still be drawn */
 #define MAP_BESIDE 24                      /* two in one room: their heads side by side on the map */
 extern u16 *port_vram(void);
-extern char *NEXT_PRIM, *CURRENT_OT;
+extern char *CURRENT_OT;
 
 /* the primitives a draw function just added (NEXT_PRIM from `first` on, all in one place of the ordering table) drawn
    with `op`'s block in the VRAM: put in before them, taken out after (shims/gpu.c, the private words 1D and 1C) */
@@ -536,7 +533,7 @@ static u32 *op_prim(u32 cmd, const VramOp *op) {
     return p;
 }
 #define A24(p) ((u32)(unsigned long)(p) & 0xFFFFFF)
-static void wrap(char *first, const VramOp *op) {
+void port_vram_wrap(char *first, const VramOp *op) {
     u32 *ot = (u32 *)CURRENT_OT, *in_, *out_, last = 0, from = A24(first), to = A24(NEXT_PRIM);
     int i;
     for (i = 0; i < 0xCA0 / 4 && !last; i++)
@@ -589,13 +586,16 @@ static void draw_mate(int slot, const Pose *p, void (*draw)(void *)) {
     draw(obj);
     *resident = was;
     *(u32 *)(PLAYER_EXT + 0x18) = at;
-    wrap(first, &b->op);
+    port_vram_wrap(first, &b->op);
 }
 /* drawPlayer (port/fixes.txt): the player with their own hair colour, then the others */
 void port_link_draw(void *o, void (*draw)(void *)) {
     char *first = NEXT_PRIM;
     static Block mine[2];                                /* (the CLUT rows only: the frame is in the slot already) */
-    if (!port_link_on || !port_link_slot) draw(o);
+    static Block other[2];
+    extern int port_guise_draw(void *, void (*)(void *), Block *);
+    if (port_guise_draw(o, draw, &other[port_frame & 1])) ;
+    else if (!port_link_on || !port_link_slot) draw(o);
     else {
         u16 *w08 = (u16 *)((u8 *)o + 0x08), was = *w08;
         Block *b = &mine[port_frame & 1];
@@ -604,7 +604,7 @@ void port_link_draw(void *o, void (*draw)(void *)) {
         *w08 = (u16)SPAD16(0x1F4);
         draw(o);
         *w08 = was;
-        wrap(first, &b->op);
+        port_vram_wrap(first, &b->op);
     }
     if (!port_link_on || o != (void *)PLAYER_P) return;
     for (int i = 0; i < SLOTS; i++) {
@@ -646,7 +646,7 @@ void port_link_map(void *head, void *rooms, void (*draw)(void *)) {
         clut_row(b->px[0], clut, slot);
         b->op.x = (clut & 63) * 16, b->op.y = clut >> 6 & 511, b->op.w = 16, b->op.h = 1, b->op.data = &b->px[0][0];
         draw(obj);
-        wrap(first, &b->op);
+        port_vram_wrap(first, &b->op);
     }
 }
 /* the second screen's map (runtime/panel_side.inc): where the player of a place is, if it is another one in this room */
@@ -673,7 +673,7 @@ void port_link_lives(void *o, int x, int y, void (*draw)(void *, int, int)) {
         clut = *(u16 *)(first + (*lives > 10 ? 2 : 1) * 0x14 + 0x0E);    /* one or two digits, then the icon (SPRT) */
         clut_row(b->px[0], clut, slot);
         b->op.x = (clut & 63) * 16, b->op.y = clut >> 6 & 511, b->op.w = 16, b->op.h = 1, b->op.data = &b->px[0][0];
-        if (slot) wrap(first, &b->op);
+        if (slot) port_vram_wrap(first, &b->op);
         *lives = was;
         x += 0x24;
     }

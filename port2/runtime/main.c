@@ -1975,6 +1975,10 @@ int main(int argc, char **argv) {
             extern const char *port_link_arg;
             port_link_on = 1;
             port_link_arg = argv[++i];
+        } else if (!strcmp(a, "--player-art") && v) {
+            /* the player drawn as somebody else (runtime/guise.c, tools/player_art.py) */
+            extern int port_guise_load(const char *);
+            if (!port_guise_load(argv[++i])) port_printf("[port] --player-art: cannot use %s\n", argv[i]);
         } else if (!strcmp(a, "--rewind-mb") && v) {
             /* the rewind action's history (runtime/rewind.c), in MB; 0 = no rewind (no state is taken) */
             port_rewind_mb = atoi(argv[++i]);

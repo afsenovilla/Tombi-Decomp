@@ -8,6 +8,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   walks; the way he faces is PLAYER +0x2E (bit 0 = left; from above 0 right, 2 up, 4 left, 6 down).  Checked headless
   on PAL, side view.
 
+- **`--player-art FILE` (2026-12-23, in progress; not for the changelog).**  runtime/guise.c, tools/player_art.py: other
+  pictures in the place of Tomba's side-view ones.  Pictures and their map stay out of the repository.  Checked headless
+  on PAL i386 only; the views from above keep Tomba.
+
 - **`--link PORT:TOKEN` (2026-12-23, in progress; not for the changelog, the release notes or the website).**
   runtime/link.c, link_net.c and their rules at the end of port/fixes.txt; tools/port_link.py, port_link_ui.py;
   LinkBridge.java; port2/link/ (the relay).  Off without the option.  To try it on a PC: `npx wrangler dev` on a copy of
