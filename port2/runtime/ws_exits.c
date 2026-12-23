@@ -14,7 +14,11 @@ const Exit port_exits[] = {
 };
 const int port_exit_count = sizeof port_exits / sizeof port_exits[0];
 
-extern int port_ws_cull;
+extern int port_ws_cull, port_widescreen, port_zoom_user_off;
+/* the pad of the frame on the screen.  With the zoom action off (the launchers' default: --zoom-out 64 --zoom-start
+   off) port_ws_cull keeps the zoom's wider pad so the sides are ready out of sight; where Tomba, the camera and the
+   balloons may go counts from what is shown */
+static int screen_pad(void) { return port_zoom_user_off ? port_widescreen : port_ws_cull; }
 /* the most the exits move: 21:9's pad.  Wider (32:9, pad 267) took AREA00 s5 and AREA09 s0 past what Tomba can reach
    (found by the headless sweep), so there the exits stop 147 columns short of the edge */
 #define WS_EXIT_MAX 120
@@ -65,12 +69,12 @@ static const struct { unsigned char area; unsigned int secs; unsigned char side;
 /* units the view's limit on that side moves in for this frame width (0: none) */
 static int view_delta(int right)
 {
-    int area, sec;
-    if (!port_ws_cull || !room(&area, &sec)) return 0;
+    int area, sec, pad = screen_pad();
+    if (!pad || !room(&area, &sec)) return 0;
     for (unsigned i = 0; i < sizeof VIEW / sizeof VIEW[0]; i++)
         if (VIEW[i].area == area && (VIEW[i].secs >> sec & 1) && VIEW[i].side == (right ? 2 : 1)
-            && port_ws_cull > VIEW[i].drawn)
-            return port_ws_cull - VIEW[i].edge;
+            && pad > VIEW[i].drawn)
+            return pad - VIEW[i].edge;
     return 0;
 }
 
@@ -79,7 +83,7 @@ static int view_delta(int right)
    picture's edge, which left it floating away from him; the extra columns allowed on that side (0 elsewhere) */
 int port_ws_view_box(int right)
 {
-    return view_delta(right) ? port_ws_cull : 0;
+    return view_delta(right) ? screen_pad() : 0;
 }
 
 /* ... and there such a balloon is placed so its tail points at the speaker (the user, 2026-12-14: in the Village the
@@ -103,13 +107,34 @@ int port_ws_balloon_left(int left, int w, int sx, int m)
     return sx - c;
 }
 
+/* The view limit the camera still stands at, left / right (units), in room held_room.  The zoom action changes the
+   limit from one frame to the next but the camera takes some frames to get to its new place; the clamps that keep
+   Tomba near the camera count from this one until then, or they would drag him along (about 130 units to the right in
+   the Village at 21:9 when the zoom was turned off) */
+static int held[2], held_room = -1;
+static int room_key(void)
+{
+    int area, sec;
+    return room(&area, &sec) ? area << 8 | sec : -1;
+}
+/* cam_in: how far inside the room's own limit on that side the camera is */
+static void hold(int side, int delta, int cam_in)
+{
+    if (held[side] <= delta || cam_in <= delta || cam_in > held[side]) held[side] = delta;
+}
+
 /* updateCameraScroll (port/fixes.txt), after the room's own clamps: the view camera's X (VIEW_CAMERA.pos[0], the
    scratchpad's 0xEC, 16.16) kept inside the view limits */
 void port_ws_view_clamp(void)
 {
     extern unsigned char CAMERA_SCROLL[];
-    int l = view_delta(0), r = view_delta(1);
-    if (!l && !r) return;
+    int l = view_delta(0), r = view_delta(1), key = room_key();
+    if (key != held_room) {
+        held_room = key;
+        held[0] = l;
+        held[1] = r;
+    }
+    if (!l && !r && !held[0] && !held[1]) return;
     int *x = (int *)PORT_SPAD(0xEC);
     int lo0 = *(short *)(CAMERA_SCROLL + 0x2C), hi0 = *(short *)(CAMERA_SCROLL + 0x2E);
     /* A window this narrow is not a room's (the narrowest of VIEW, the Phoenix Nest, is 590 units: 160..750) but an
@@ -118,6 +143,8 @@ void port_ws_view_clamp(void)
        the movie of the fog clearing, Tomba could not move; a00IntroEventScroll pans 0x52E -> 0x4C0 in a 0x4C0..0x52E
        window, and the left limit held the camera at 1378).  Such windows lie inside the room: no undrawn strip shows. */
     if (hi0 - lo0 < 400) return;
+    hold(0, l, (*x >> 16) - lo0);
+    hold(1, r, hi0 - (*x >> 16));
     int lo = lo0 + l, hi = hi0 - r;
     if (lo > hi) lo = hi = (lo + hi) / 2;
     if ((*x >> 16) < lo) *x = lo << 16;
@@ -130,15 +157,17 @@ static int side_margin(int right);
 int port_ws_side_margin(int right)
 {
     int m = side_margin(right);
-    return right >= 0 ? m + view_delta(right) : m;
+    if (right < 0) return m;
+    int d = view_delta(right);
+    return m + (held_room == room_key() && held[right] > d ? held[right] : d);
 }
 
 static int sides;          /* this room's opened sides: 1 / 2 = left / right exit moved, 4 / 8 = left / right WALK */
 static int side_margin(int right)
 {
     static int last_area = -1, last_sec = -1;
-    int area, sec;
-    if (!port_ws_cull || !port_ws_exits || !room(&area, &sec)) return 0;
+    int area, sec, pad = screen_pad();
+    if (!pad || !port_ws_exits || !room(&area, &sec)) return 0;
     if (area != last_area || sec != last_sec) {
         last_area = area;
         last_sec = sec;
@@ -153,7 +182,7 @@ static int side_margin(int right)
             if (WALK[i].area == area && (WALK[i].secs >> sec & 1)) sides |= WALK[i].sides << 2;
     }
     if (!(sides & (right < 0 ? 15 : right ? 10 : 5))) return 0;
-    int pad = port_ws_cull < WS_EXIT_MAX ? port_ws_cull : WS_EXIT_MAX;
+    if (pad > WS_EXIT_MAX) pad = WS_EXIT_MAX;
     if (right >= 0 && !(sides & (right ? 2 : 1))) {          /* a WALK side: the lane Tomba is on, at its scale */
         int lane = *(short *)PORT_SPAD(0x172);
         for (unsigned i = 0; i < sizeof WALK / sizeof WALK[0]; i++)

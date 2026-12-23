@@ -97,6 +97,18 @@ Update this file whenever something lands or a task is decided. Newest first.
   real start over the album.  Open: his test on a console.  In release.yml since 0.9.15, as experimental.
   Common code touched: host.c opens a file for reading only when only reading is asked.
 
+- **First dialogue cut at the left edge on 21:9 (2026-12-23, a player's Android screenshot via the user; Polish).**
+  Not the translation: every language had it.  With the *Zoom out* option off, both launchers pass `--zoom-out 64
+  --zoom-start off`, and `port_ws_cull` then keeps the zoom's pad (190 at 21:9, the screen shows 120).
+  `runtime/ws_exits.c` took that pad for the view limits, the balloons and the moved exits: in the view-limit rooms the
+  camera stopped too far in (Tomba could stand half outside the picture), balloons went past the screen's edge, on
+  either side, and at 16:9 the moved exits fired 53 columns past the visible edge.  It now counts from the pad on the
+  screen (`screen_pad`), and `held` keeps Tomba in place while the camera moves to its new limit when the zoom action
+  is pressed.  Checked headless: a new game (talk, walk left and right) at 16:9 / 21:9 / 32:9 with the
+  zoom off = the frames without `--zoom-out`, and with the zoom on = the frames before the fix; Polish, Armenian,
+  Spanish and English; the moved-exit sweep with the zoom off = without it; a balloon pushed to the right edge by pokes;
+  the zoom pressed at the Village's left end.  PAL i386 = arm64 code on the PC, USA i386 and arm64 code (new game).
+  Not run: a device, OpenGL, Rev 0.
 - **Item pop-up "Obtienes Campana de un millón de años" ran out of its box (2026-12-22, the user; improved Spanish).**
   Verb + name is 296 px, so the box needs 312, but `port_fit_box` (src/printInfoMessage.c) refused anything over 304
   and left the narrow table width.  The limit is now 312, the widest dialogue box (4 px from each edge of the 4:3

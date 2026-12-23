@@ -3063,6 +3063,9 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   poked onto the roof (`800A6048:049E0000:4`, `800A604C:FEE20000:4`, `1F8000EC:04700000:4` for a few vblanks) so the
   event starts, then `8009C984:1:1` + `8009C930:3:1` for 5 vblanks (what the item does): CAMERA_SCROLL state goes 2 ->
   0 by vblank 3300 at 4:3 / 21:9 / 32:9 (it stayed in 2 at 32:9 before).
+  The view limits, the balloons and the exits below count from the pad on the screen (`screen_pad`, 2026-12-23), not from
+  `port_ws_cull`, which with the zoom action off (the launchers' default) is the zoom's wider one.  When the action
+  changes the limit, the player clamps keep the old one until the camera gets to its new place (`held`).
 - **Widescreen exits** (`runtime/ws_exits.c`, `--ws-exits off` to compare; 2026-11-16): many side-view exits sit at
   the 4:3 screen edge when the camera is at its limit, so on a wide frame Tomba left the room well inside the picture.
   The exit tests are hard-coded in the area overlays; `tools/colview_exits.json` lists them (see "Collision view"),
