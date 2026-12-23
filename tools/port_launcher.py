@@ -945,7 +945,7 @@ i18n.add({
 
 # the strings of the sidebar layout (the older keys above stay: status messages, options, mods)
 i18n.add({
-    "es": {"l.experimental": "Funciones experimentales", "l.fps60": "60 fps (experimental)", "nav.play": "Jugar", "nav.gfx": "Gráficos y rendimiento", "nav.fx": "Filtros", "nav.controls": "Controles", "nav.mods": "Parches y mods", "nav.cut": "Contenido recortado", "nav.log": "Registro", "nav.rando": "Aleatorizador", "rd.c.mode": "Aleatorizador", "rd.mode.d": "Por ahora solo Tomba! (USA). Una partida aleatoria empieza desde Nueva partida; cada partida guardada sigue con su semilla.", "rd.off": "Apagado", "rd.solo": "Aleatorizador en solitario", "rd.ap": "Archipelago", "rd.notusa": "El aleatorizador necesita Tomba! (USA): elige ese disco en la página Jugar.", "rd.c.solo": "Aleatorizador en solitario", "rd.solo.d": "Todos los objetos y recompensas se mezclan con la lógica del mundo de Archipelago, así que la semilla siempre se puede terminar. No hace falta servidor.", "rd.o.open": "Mundo abierto (las puertas y eventos que cierran el paso empiezan abiertos)", "rd.o.baron": "Empezar con Barón", "rd.o.parasol": "Empezar con la Sombrilla Funky", "rd.seed": "Semilla:", "rd.seedph": "vacío = una semilla aleatoria nueva", "rd.gen": "Generar", "rd.rand": "Semilla aleatoria", "rd.clear": "Borrar", "rd.folder": "Abrir carpeta", "rd.none": "Sin semilla: cada partida nueva crea la suya (su registro de spoilers se escribe al empezar).", "rd.set": "La próxima partida nueva usa la semilla {0} ({1}).", "rd.noopts": "sin opciones", "rd.bad": "La semilla es un número de 1 a 999999999.", "rd.fail": "La semilla {0} no se puede completar con estas opciones: prueba otra.", "rd.c.spoiler": "Registro de spoilers", "rd.c.ap": "Archipelago", "rd.ap.d": "Se conecta a un multimundo desde el propio juego. Genéralo con el mundo de Tomba! Recomp (tomba_recomp.apworld).", "rd.server": "Servidor:", "rd.slot": "Nombre del jugador:", "rd.pw": "Contraseña:", "rd.pwkeep": "Recordar la contraseña (se guarda en el archivo de ajustes del lanzador; si no, solo hasta cerrarlo)", "rd.pwnote": "La contraseña se pasa al juego en privado, nunca en su línea de comandos.", "rd.c.tracker": "Rastreador de objetivos", "rd.tracker.d": "Todos los eventos, cofres y objetos del juego, por zonas, con colores según el progreso: gris sin encontrar o inalcanzable, blanco encontrado pero falta algo, amarillo se puede hacer ya, verde hecho. Sigue la zona en la que está Tomba. Funciona con o sin aleatorizador (Tomba! USA).", "rd.t.on": "Rastreador de objetivos (F2 en el juego)", "rd.t.show": "Visible al empezar el juego", "rd.t.events": "Eventos", "rd.t.chests": "Cofres", "rd.t.items": "Objetos (recogibles, vidas, recompensas)", "rd.t.hidedone": "Ocultar lo hecho", "rd.t.window": "En su propia ventana (otro monitor, captura para directo)", "rd.t.size": "Tamaño del texto:", "rd.t.big": "Grande", "rd.t.medium": "Mediano", "rd.t.small": "Pequeño", "rd.tracker.keys": "En el juego: F2 lo muestra u oculta, Re Pág / Av Pág o la rueda del ratón mueven la selección, Inicio vuelve a la zona de Tomba, F3 muestra lo que necesita lo seleccionado, F4 cambia entre todo, ocultar lo hecho y solo esta zona.",
+    "es": {"l.experimental": "Funciones experimentales", "l.fps60": "60 fps (experimental)", "nav.play": "Jugar", "nav.gfx": "Gráficos y rendimiento", "nav.fx": "Filtros", "nav.controls": "Controles", "nav.mods": "Parches y mods", "nav.cut": "Contenido recortado", "nav.log": "Registro", "nav.rando": "Aleatorizador", "rd.c.mode": "Aleatorizador", "rd.mode.d": "Por ahora solo Tomba! (USA). Una partida aleatoria empieza desde Nueva partida; cada partida guardada sigue con su semilla.", "rd.off": "Apagado", "rd.solo": "Aleatorizador en solitario", "rd.ap": "Archipelago", "rd.notusa": "El aleatorizador necesita Tomba! (USA): elige ese disco en la página Jugar.", "rd.c.solo": "Aleatorizador en solitario", "rd.solo.d": "Todos los objetos y recompensas se mezclan con la lógica del mundo de Archipelago, así que la semilla siempre se puede terminar. No hace falta servidor.", "rd.o.open": "Mundo abierto (las puertas y eventos que cierran el paso empiezan abiertos)", "rd.o.baron": "Empezar con Barón", "rd.o.parasol": "Empezar con la Sombrilla Funky", "rd.seed": "Semilla:", "rd.seedph": "vacío = una semilla aleatoria nueva", "rd.gen": "Generar", "rd.rand": "Semilla aleatoria", "rd.clear": "Borrar", "rd.folder": "Abrir carpeta", "rd.none": "Sin semilla: cada partida nueva crea la suya (su registro de spoilers se escribe al empezar).", "rd.set": "La próxima partida nueva usa la semilla {0} ({1}).", "rd.noopts": "sin opciones", "rd.bad": "La semilla es un número de 1 a 999999999.", "rd.fail": "La semilla {0} no se puede completar con estas opciones: prueba otra.", "rd.c.spoiler": "Registro de spoilers", "rd.c.ap": "Archipelago", "rd.ap.d": "Se conecta a un multimundo desde el propio juego. Genéralo con el mundo de Tomba! Recomp (tomba_recomp.apworld).", "rd.server": "Servidor:", "rd.slot": "Nombre del jugador:", "rd.pw": "Contraseña:", "rd.pwkeep": "Recordar la contraseña (se guarda en el archivo de ajustes del lanzador; si no, solo hasta cerrarlo)", "rd.pwnote": "La contraseña se pasa al juego en privado, nunca en su línea de comandos.", "rd.c.tracker": "Rastreador de objetivos", "rd.tracker.d": "Todos los eventos, cofres y objetos del juego, por zonas, con colores según el progreso: gris sin encontrar o inalcanzable, blanco encontrado pero falta algo, amarillo se puede hacer ya, verde hecho. Sigue la zona en la que está Tomba. Funciona con o sin aleatorizador (Tomba! USA).", "rd.t.on": "Rastreador de objetivos (F2 en el juego)", "rd.t.show": "Visible al empezar el juego", "rd.t.events": "Eventos", "rd.t.chests": "Cofres", "rd.t.items": "Objetos (recogibles, vidas, recompensas)", "rd.t.hidedone": "Ocultar lo hecho", "rd.t.window": "En su propia ventana (otro monitor, captura para directo)", "rd.t.size": "Tamaño del texto:", "rd.t.big": "Grande", "rd.t.medium": "Mediano", "rd.t.small": "Pequeño", "rd.tracker.keys": "En el juego: F2 lo muestra u oculta, Re Pág / Av Pág o la rueda del ratón mueven la selección, Inicio vuelve a la zona de Tomba, F3 muestra lo que necesita lo seleccionado, F4 cambia entre todo, ocultar lo hecho y solo esta zona.", "rd.sp.show": "Mostrar registro de spoilers", "rd.sp.hide": "Ocultar registro de spoilers", "rd.sp.open": "Abrir archivo de spoilers",
            "l.uilang": "Idioma del launcher", "l.starting": "Iniciando el juego...", "c.disc": "Disco", "c.saves": "Partidas", "c.game": "Idioma del juego",
            "c.patch": "Parche de texto", "c.speed": "Velocidad", "c.quick": "Opciones rápidas", "l.skipintro": "Saltar logos e intro",
            "l.remastered": "Música remasterizada (Steam)", "l.subtitles": "Subtítulos en los vídeos", "l.achievements": "Logros", "l.achmake": "Generando los logros, espera…", "l.achhint": "Cada logro desbloqueado sale en un aviso, y el menú de Select gana una pantalla con todos. Son de la partida que juegas: una partida nueva los gana otra vez.",
@@ -989,7 +989,7 @@ i18n.add({
            "heavy.1": "Ligero", "heavy.2": "Medio", "heavy.3": "Pesado",
            "c.keys": "Teclado", "c.pad": "Mando", "c.mods": "Mods", 
            "c.cmd": "Línea de comandos", "c.log": "Últimas líneas del registro", "c.status": "Estado"},
-    "en": {"l.experimental": "Experimental features", "l.fps60": "60 fps (experimental)", "nav.play": "Play", "nav.gfx": "Graphics & performance", "nav.fx": "Filters", "nav.controls": "Controls", "nav.mods": "Patches and mods", "nav.cut": "Cut content", "nav.log": "Log", "nav.rando": "Randomizer", "rd.c.mode": "Randomizer", "rd.mode.d": "Tomba! (USA) only for now. A randomized game starts from New Game; a save keeps playing the seed it was started with.", "rd.off": "Off", "rd.solo": "Solo Randomizer", "rd.ap": "Archipelago", "rd.notusa": "The randomizer needs Tomba! (USA): pick that disc on the Play page.", "rd.c.solo": "Solo Randomizer", "rd.solo.d": "Every item and event reward is shuffled using the Archipelago world's logic, so a seed can always be finished. No server needed.", "rd.o.open": "Open world (the gates and events that block the way start open)", "rd.o.baron": "Start with Baron", "rd.o.parasol": "Start with Funky Parasol", "rd.seed": "Seed:", "rd.seedph": "empty = a new random seed", "rd.gen": "Generate", "rd.rand": "Random seed", "rd.clear": "Clear", "rd.folder": "Open folder", "rd.none": "No seed set: each new game rolls its own (its spoiler log is written when it starts).", "rd.set": "The next new game plays seed {0} ({1}).", "rd.noopts": "no options", "rd.bad": "The seed is a number from 1 to 999999999.", "rd.fail": "Seed {0} could not be filled with these options: try another.", "rd.c.spoiler": "Spoiler log", "rd.c.ap": "Archipelago", "rd.ap.d": "Connects to a multiworld from inside the game. Generate it with the Tomba! Recomp world (tomba_recomp.apworld).", "rd.server": "Server:", "rd.slot": "Slot name:", "rd.pw": "Password:", "rd.pwkeep": "Remember the password (kept in the launcher's settings file; otherwise only until the launcher closes)", "rd.pwnote": "The password is handed to the game privately, never on its command line.", "rd.c.tracker": "Check Tracker", "rd.tracker.d": "Every event, chest and item of the game, area by area, coloured by progress: grey not found or not reachable yet, white found but something is missing, yellow can be done now, green done. It follows the area Tomba is in. Works with or without a randomizer (Tomba! USA).", "rd.t.on": "Check Tracker (F2 in game)", "rd.t.show": "Shown when the game starts", "rd.t.events": "Events", "rd.t.chests": "Chests", "rd.t.items": "Items (pickups, 1Ups, rewards)", "rd.t.hidedone": "Hide what is done", "rd.t.window": "In a window of its own (another monitor, a stream capture)", "rd.t.size": "Text size:", "rd.t.big": "Big", "rd.t.medium": "Medium", "rd.t.small": "Small", "rd.tracker.keys": "In game: F2 shows or hides it, Page Up / Page Down or the mouse wheel move the selection, Home goes back to Tomba's area, F3 shows what the selected one needs, F4 switches between all, hide done and only this area.",
+    "en": {"l.experimental": "Experimental features", "l.fps60": "60 fps (experimental)", "nav.play": "Play", "nav.gfx": "Graphics & performance", "nav.fx": "Filters", "nav.controls": "Controls", "nav.mods": "Patches and mods", "nav.cut": "Cut content", "nav.log": "Log", "nav.rando": "Randomizer", "rd.c.mode": "Randomizer", "rd.mode.d": "Tomba! (USA) only for now. A randomized game starts from New Game; a save keeps playing the seed it was started with.", "rd.off": "Off", "rd.solo": "Solo Randomizer", "rd.ap": "Archipelago", "rd.notusa": "The randomizer needs Tomba! (USA): pick that disc on the Play page.", "rd.c.solo": "Solo Randomizer", "rd.solo.d": "Every item and event reward is shuffled using the Archipelago world's logic, so a seed can always be finished. No server needed.", "rd.o.open": "Open world (the gates and events that block the way start open)", "rd.o.baron": "Start with Baron", "rd.o.parasol": "Start with Funky Parasol", "rd.seed": "Seed:", "rd.seedph": "empty = a new random seed", "rd.gen": "Generate", "rd.rand": "Random seed", "rd.clear": "Clear", "rd.folder": "Open folder", "rd.none": "No seed set: each new game rolls its own (its spoiler log is written when it starts).", "rd.set": "The next new game plays seed {0} ({1}).", "rd.noopts": "no options", "rd.bad": "The seed is a number from 1 to 999999999.", "rd.fail": "Seed {0} could not be filled with these options: try another.", "rd.c.spoiler": "Spoiler log", "rd.c.ap": "Archipelago", "rd.ap.d": "Connects to a multiworld from inside the game. Generate it with the Tomba! Recomp world (tomba_recomp.apworld).", "rd.server": "Server:", "rd.slot": "Slot name:", "rd.pw": "Password:", "rd.pwkeep": "Remember the password (kept in the launcher's settings file; otherwise only until the launcher closes)", "rd.pwnote": "The password is handed to the game privately, never on its command line.", "rd.c.tracker": "Check Tracker", "rd.tracker.d": "Every event, chest and item of the game, area by area, coloured by progress: grey not found or not reachable yet, white found but something is missing, yellow can be done now, green done. It follows the area Tomba is in. Works with or without a randomizer (Tomba! USA).", "rd.t.on": "Check Tracker (F2 in game)", "rd.t.show": "Shown when the game starts", "rd.t.events": "Events", "rd.t.chests": "Chests", "rd.t.items": "Items (pickups, 1Ups, rewards)", "rd.t.hidedone": "Hide what is done", "rd.t.window": "In a window of its own (another monitor, a stream capture)", "rd.t.size": "Text size:", "rd.t.big": "Big", "rd.t.medium": "Medium", "rd.t.small": "Small", "rd.tracker.keys": "In game: F2 shows or hides it, Page Up / Page Down or the mouse wheel move the selection, Home goes back to Tomba's area, F3 shows what the selected one needs, F4 switches between all, hide done and only this area.", "rd.sp.show": "Show spoiler log", "rd.sp.hide": "Hide spoiler log", "rd.sp.open": "Open spoiler file",
            "l.uilang": "Launcher language", "l.starting": "Starting the game...", "c.disc": "Disc", "c.saves": "Saves", "c.game": "Game language",
            "c.patch": "Text patch", "c.speed": "Speed", "c.quick": "Quick options", "l.skipintro": "Skip logos and intro",
            "l.remastered": "Remastered music (Steam)", "l.subtitles": "Subtitles in movies", "l.achievements": "Achievements", "l.achmake": "Generating the achievements, please wait…", "l.achhint": "Each unlock pops up over the game, and the Select menu gets a screen with all of them. They belong to the game being played: a new game earns them again.",
@@ -1933,6 +1933,17 @@ class PadListener:
 
     def available(self):
         return self._load() is not None
+
+    def close(self):
+        """Let the controllers go (and SDL with them) once a binding is done, so the game finds them untouched."""
+        lib = self.sdl
+        if not lib:
+            return
+        for gc in self.pads.values():
+            lib.SDL_GameControllerClose(gc)
+        self.pads = {}
+        lib.SDL_Quit()
+        self.sdl = None
 
     def held(self):
         """The --pad-map sources held now on any controller: buttons, sticks pushed past 60 % (name + "-" / "+") and
@@ -4667,6 +4678,7 @@ class App(QMainWindow):
             self.pad_listen = None
             self._pad_timer.stop()
             self.pad_view.update()
+        PAD_LISTEN.close()
 
     def _pad_listen_tick(self):
         b = getattr(self, "pad_listen", None)
@@ -4675,6 +4687,7 @@ class App(QMainWindow):
                 return self._pad_listen_end()
         except RuntimeError:                 # the page was rebuilt (language change)
             self.pad_listen = None
+            PAD_LISTEN.close()
             return self._pad_timer.stop()
         held = PAD_LISTEN.held()
         if not self.isActiveWindow():        # the controller belongs to whichever window has the focus
@@ -4686,6 +4699,11 @@ class App(QMainWindow):
             return
         order = {k: i for i, k in enumerate(PAD_SRC_KEYS)}
         self.pad_vals[b] = min(new, key=lambda k: order.get(k, 99))
+        try:                                 # what the controller said, for a wrong binding report
+            with open(os.path.join(app_dir(), "tombi-port.log"), "a", encoding="utf-8") as lf:
+                lf.write("[launcher] controller: %s for %s (held: %s)\n" % (self.pad_vals[b], b, ", ".join(sorted(held))))
+        except OSError:
+            pass
         self._pad_listen_end()
         self._padmap_sync()
 
@@ -4833,8 +4851,16 @@ class App(QMainWindow):
         self.rd_spoiler.setReadOnly(True)
         self.rd_spoiler.setLineWrapMode(QPlainTextEdit.NoWrap)
         self.rd_spoiler.setMinimumHeight(QFontMetricsF(mono).lineSpacing() * 18 + 22)
+        self.rd_spoiler.setVisible(False)          # hidden until "Show spoiler log" (no spoilers by accident)
+        self.rd_spoiler_btn = QPushButton(tr("rd.sp.show"))
+        self.rd_spoiler_btn.clicked.connect(self.rando_toggle_spoiler)
+        self.rd_spoiler_open = QPushButton(tr("rd.sp.open"))
+        self.rd_spoiler_open.clicked.connect(self.rando_open_spoiler)
+        row, _ = hbox(self.rd_spoiler_btn, self.rd_spoiler_open, None)
+        sc.addWidget(row)
         sc.addWidget(self.rd_spoiler)
         self.rd_spoiler_card = sc.frame
+        self.rd_spoiler_path = ""
         self.rando_show(st)
 
         c = self.card(f, tr("rd.c.ap"))
@@ -4952,7 +4978,25 @@ class App(QMainWindow):
             except OSError:
                 pass
         self.rd_spoiler.setPlainText(text)
+        self.rd_spoiler_path = path if text else ""
         self.rd_spoiler_card.setVisible(bool(text))
+        if not text:
+            self.rd_spoiler.setVisible(False)
+            self.rd_spoiler_btn.setText(tr("rd.sp.show"))
+
+    def rando_toggle_spoiler(self):
+        show = not self.rd_spoiler.isVisible()
+        self.rd_spoiler.setVisible(show)
+        self.rd_spoiler_btn.setText(tr("rd.sp.hide" if show else "rd.sp.show"))
+
+    def rando_open_spoiler(self):
+        p = self.rd_spoiler_path
+        if not p or not os.path.isfile(p):
+            return
+        if os.name == "nt":
+            os.startfile(p)
+        else:
+            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", p])
 
     def rando_pw_changed(self, t):
         self.ap_pw = t
