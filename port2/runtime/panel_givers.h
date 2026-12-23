@@ -137,7 +137,6 @@ static const PanelGiver panel_givers[] = {
 static const struct { const char *disc, *mej; } panel_givers_mej[] = {
     {"Anciano sabio centenario", "Sabio Anciano centenario"},   /* MFNT001 #85 'el sabio Anciano centenario' */
     {"Caja PA", "Caja AP"},                                     /* AP, as the HUD and the title "La caja AP" */
-    {"Pez potencia", "Pez ps\xEDquico"},                        /* item and dialogues */
     {"Tobog\xE1n de hoja", "Tobog\xE1n de hojas"},              /* item and title */
     {"Fuente de caridad", "Fuente de la caridad"},              /* MFNT010 dialogues */
     {"El minero famoso", "El gran minero"},                     /* title 33 */

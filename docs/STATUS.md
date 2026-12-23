@@ -8,6 +8,29 @@ Update this file whenever something lands or a task is decided. Newest first.
   every throw of the pig sets and Tomba's landing clears, so it began again at each throw, the last one included. It now
   reads the pig object: from the end of the intro talk to the bag taking the pig. When Pigs Fly read the wrong player
   byte and could never be earned; fixed too (`runtime/ach_record.inc`, docs/ACHIEVEMENTS.md). Checked by pokes, not played.
+- **"La Torre de flores" was drawn `LaT orrede flore` (2026-12-23, the user's photo).**  Not the text nor the patch:
+  `--lang` kept the English title's letter places when the English and the language's overlay hold the same pointer
+  word for two different lists (`same_word_moved` in `port2/runtime/lang.c`; docs/PORT.md "Languages").  Compared
+  over every overlay of the nine languages: 14 titles of Spanish (164, 173, 189), Portuguese (178, 179), Swedish (15,
+  21, 124, 159, 161) and Danish (87, 145, 172, 187), and two pointers of Danish D8SPSUB2.  Swedish 15 and 161 crashed
+  the game.  Checked headless, before / after of the 14 titles: i386 and the arm64 code on the PC (same pictures); after only on Rev 0 (i386).  Not run: a device.
+
+- **The Psychic Fish talk rewritten, and its name back to "Pez potencia" (2026-12-23, the user: the text after getting
+  the fish "is written very oddly"; "better go back to the earlier name").**  Improved Spanish only: MFNT100S #272
+  (the 10,000 Year Old Man's advice) has new wording after the English and Japanese texts, same eight pages; #273 says
+  "algún otro pez raro".  The name is the disc's again in the item list, the "Guardas el" message, the talks and the panel
+  (`panel_givers_mej` row removed); glossary updated, `es_mejorada.tpatch` and `_rev0.tpatch` rebuilt.
+  Checked headless: the whole trade in the 10000 Year Old Man's house, i386 and the arm64 code on the PC (same
+  pictures), and the item in the panel; `tpatch_check` 0 mismatches.  Not run: Rev 0, a device.
+
+- **Steam patcher: button icons in the dialogues stayed Limited Run's letters (2026-12-23, Steam forum, dimx).**  Steam's
+  images draw A B X Y letters in place of the PS glyphs of the dialogue fonts (docs/STEAM.md section 1), so the
+  port's prompts.c, which finds the PS glyphs by hash, never replaced them and `--prompts` did nothing in the
+  dialogues.  `steam_letter` recognises the letters (frame + letter colour; Xbox layout on PAL Rev 0, Nintendo on
+  USA / JPN).  Checked headless on the Rev 0 Steam image (French, AREA00 hints 4:5 / 4:4): PlayStation, Xbox,
+  Nintendo styles drawn; i386 = wasm2c frame for frame; retail PAL unchanged.  Not checked: the USA Steam image (not
+  in the cloud), Windows / real Steam.
+
 - **Tombi hung too low from the stacked rocks at the start (2026-12-23, the user on Android; "the translation patch
   breaks it?").**  Not the patch: the 64-bit code only (Android arm64, Switch), in every language.  A call through an
   `unsigned char` prototype to a function that takes an int passed the unextended value (docs/PORT.md, "64-bit builds:

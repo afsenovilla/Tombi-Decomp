@@ -564,6 +564,12 @@ static Xlat xlate(u32p v) {
     }
     return x;
 }
+/* The same word in both images is not always the same thing: they are linked at different bases, so two equal pointers
+   can name different items.  X501's title list of event 0xA4 ("La Torre de flores") sits at 0x8013D548, where X001 has
+   "The Flower Tower"'s: the word was skipped as unchanged and the title was drawn at the English letters' places, its
+   last letter lost (14 titles of --lang 5..8; two of the Swedish ones crashed).  Only a pointer into a gap that changed size counts: a pair of
+   shorts that reads as an address (0x80100000, the overlays are full of them) resolves into a chunk and is left alone. */
+static int same_word_moved(u32p v) { return is_ram_word(v) && xlate(v).native != 0; }
 /* what port_relocate_overlay would make of a MAIN0-layout address */
 static unsigned char *native_of(u32p a) {
     const PortAddr *t = port_addrmap;
@@ -921,7 +927,7 @@ void port_lang_init(void) {
         if (ob < 0 || (unsigned)ob + 4 > main_map.nb) continue;
         unsigned wa = W(main_map.A, oa),
                  wb = W(main_map.B, ob);
-        if (wa == wb) continue;
+        if (wa == wb && !same_word_moved(wb)) continue;
         if (only_links && !(oa >= LINKS_OFF && oa < LINKS_OFF + LINKS_N * 8)) continue;
         unsigned *dst = (unsigned *)(img + oa);
         /* an unaligned or partial reference moved by the relink: a word with a high half only.  Two small numbers
@@ -1082,7 +1088,7 @@ int port_lang_overlay_loaded(void *dst, int bytes, int id) {
         if (ob < 0 || (unsigned)ob + 4 > sizen) continue;
         unsigned wa = W(twin, oa),
                  wb = W(lang, ob);
-        if (wa == wb) continue;
+        if (wa == wb && !same_word_moved(wb)) continue;
         unsigned *w = (unsigned *)(img + oa);
         /* relinked, not a whole pointer (a word with a high half; see port_lang_init) */
         if (!is_ram_addr(wb) && ((wa | wb) >> 16) &&

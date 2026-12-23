@@ -25,7 +25,7 @@ game/disc/Tombi.bin patches/es_mejorada.tombipatch.json`.
 | Yan of the Hidden Village | Yan, el de la Ciudad oculta | |
 | Village | Ciudad (nombres propios: Ciudad Baco, La ciudad de los Enanos...) | oficial |
 | Mr. Turtle | el Sr. Tortuga | antes "la Sra. Tortuga" |
-| Psychic Fish | Pez psíquico | antes "Pez potencia" |
+| Psychic Fish | Pez potencia | nombre del disco español (decisión del usuario, 2026-12-23; el parche decía "Pez psíquico") |
 | Blackjack | Mangual | antes "Bola"; bola de pinchos con cadena (como el francés *Fléau d'armes*) |
 | chest (100 year old chests) | cofre (cofres centenarios) | antes "arcón" |
 | Directional button | botón de dirección | |
