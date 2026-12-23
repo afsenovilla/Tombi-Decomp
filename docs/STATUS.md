@@ -14,8 +14,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   drawings (the drawings and their map stay out of the repository; the tool's .part must equal what the game builds:
   `PORT_GUISE_DUMP=FILE`).  Chosen on the page of `--link`; the others see him.  He keeps his white hair: the
   players' colours are the Tombas' only.  Lives icon and map figure: guise_icon.inc (the port's own drawings).  He
-  jumps upright: frames 68 to 85 take no turn.  `--player-art FILE` tries a .part without a build.  Arms are the disc's
-  own drawings only; hanging and climbing are plain poses for now.  The views from above are still Tomba's.  A disc whose files differ (the Japanese ones) keeps Tomba.
+  jumps upright: frames 68 to 85 take no turn.  `--player-art FILE` tries a .part without a build.  Clinging,
+  hanging and climbing are Tomba's own postures dressed with the toga; he always wears brown slippers.  The views from
+  above are the map's frames 358 to 484 (the game's own list there has 127).  A disc whose files differ (the Japanese
+  ones) keeps Tomba.
 
 - **`--link PORT:TOKEN` (2026-12-23, in progress; not for the changelog, the release notes or the website).**
   runtime/link.c, link_net.c and their rules at the end of port/fixes.txt; tools/port_link.py, port_link_ui.py;

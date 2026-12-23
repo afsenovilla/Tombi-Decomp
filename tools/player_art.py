@@ -5,7 +5,7 @@
   tools/player_art.py MAP.json OUT.inc --disc-frames 253-282      (needs data/)
 
 MAP.json: {"pictures": {name: PNG path relative to the map}, "frames": {"25": name, "9-24": [name, ...]}, "default": name}.
-The PNGs are 64 x 64 RGBA facing right, at most 15 colours among them all, the feet on row 56, the body centred on column 32
+The PNGs are 64 x 64 RGBA facing right, at most 15 colours among them all, the feet on row 56 (from above: 53), the body centred on column 32
 (column 61 and row 63 are not drawn).  A range takes the names of its list in turn, stretched over the range.
 
 The .part file holds the pixels themselves and stays out of the repository.  The .inc is what goes in: where on the disc the
@@ -14,7 +14,8 @@ guise.c rebuilds the .part from it and the player's disc."""
 import json, os, struct, sys
 from PIL import Image
 
-FRAMES, W, H = 358, 60, 64
+SIDE = 358                      # the views from above have their own 127 frames, after the side view's: "358" is the first
+FRAMES, W, H = SIDE + 127, 60, 64
 CELL = 64 * 64
 SPR_LIST, SPR_FILE, SPR_X, SPR_Y, SPR_STRIDE = 4, "AREA00/B300.GAM", 64, 0, 128       # the 100 Year Old Man's sprites
 CLUT_FILE, CLUT_WORD = "AREA00/CLUT04.GAM", 64

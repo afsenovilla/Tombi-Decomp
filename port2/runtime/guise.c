@@ -5,7 +5,8 @@
  * frames and palettes stay as they are.
  *
  * The pictures in memory and in a .part file: "PART", u16 frames, u16 pictures, 16 x u16 palette, frames x u16 picture
- * (0xFFFF: Tomba's own), then the pictures, 60 x 64 at 4 bpp, facing right, the player's place at (30, 35). */
+ * (0xFFFF: Tomba's own), then the pictures, 60 x 64 at 4 bpp, facing right, the player's place at (30, 35).
+ * Frames from SIDE on are those of the views from above (their own list in the game), the place at (30, 50). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +18,7 @@
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
-enum { W = 60, H = 64, BYTES = W * H / 2, HEAD = 8 + 32, CELL = 64 * 64 };
+enum { W = 60, H = 64, BYTES = W * H / 2, HEAD = 8 + 32, CELL = 64 * 64, SIDE = 358 };
 #include "guise_old.inc"
 #include "guise_icon.inc"
 
@@ -156,7 +157,10 @@ int port_guise_draw(int who, void *o, int frame, void (*draw)(void *), Block *b)
     int cell = *(u16 *)PORT_SPAD(0x1F4), pic;
     u16 *resident = (u16 *)(PLAYER_EXT + 0x28) + cell, was = *resident;
     char *first = NEXT_PRIM;
-    if (!who || ((u8 *)o)[2]) return 0;
+    int above = ((u8 *)o)[2] != 0;
+    if (!who) return 0;
+    parts[19] = (u8)(above ? -50 : -35);
+    if (above && frame >= 0) frame += SIDE;
     if (!tried) build();
     if (!art || frame < 0 || frame >= frames) return 0;
     if (frame == 71 && port_frame / 5 & 1) frame = 70;   /* falling: the toga flutters */
