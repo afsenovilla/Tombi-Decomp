@@ -4,6 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Show collision only appeared while fast forward (R2) was held (2026-12-22, the user).**  With `--fps` above 50 the
+  overlay was drawn at the vblank into the frame the game was about to flip away from, and it also turned the
+  interpolation off; the fast forward uses plain presents, so it showed there.  Now every present draws it, moved back
+  with the interpolated picture (docs/PORT.md "Collision view"); the debug menu goes the same way.
+  Found then: with `--zoom-out` the lines sat 64 rows too high.  He would take R3 if it needed a button: it does not.
+  Checked headless at `--fps 120`, Village, walking
+  and scrolling: software and OpenGL (2x), 16:9, zoom out on and off, PAL and USA, i386 and the arm64 code on the PC
+  (same pictures in both); without the option the presents are unchanged.  Not run: a device, nor the debug menu open
+  with `--fps`.
+
 - **Go-kart race drew no course in the CI builds (2026-12-22, the user on a Retroid Pocket Nova, 0.9.14a).**  The
   APK (and the exes, the Switch .nro: every CI build of PAL Rev 1) had a stub for `X006_area6ScriptOp`
   (src/x006/a06AddModelsBySection.c), the function that adds the course's models: sky and sprites only.  Cause: CI

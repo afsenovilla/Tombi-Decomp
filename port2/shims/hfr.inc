@@ -33,8 +33,10 @@
  *  - Replay: the displayed record on its snapshot (software: a work copy of vram / wvram the arrays are pointed at;
  *    OpenGL: work targets standing in for the real ones), each vertex at C + (P - C) * (1 - alpha), then the normal
  *    present path shows it.  OpenGL above 1x internal resolution also gets the sub-pixel rest (port_gpu_subpx).
- *  - Not blended (shown as the game drew them): 24-bit frames (the movies), a blank display, frames where the
- *    --debug-menu overlay is up, the first frame after a scene change or cut.  The second-screen panel is its own
+ *  - The --show-collision and --debug-menu overlays are filled into every present, over the replayed picture (gpu.c
+ *    draw_overlays; the collision lines move back with it).
+ *  - Not blended (shown as the game drew them): 24-bit frames (the movies), a blank display, the first frame after a
+ *    scene change or cut.  The second-screen panel is its own
  *    window, untouched.
  *
  * Off (the default): hfr_rec stays 0 and nothing below runs; presents happen once per vblank as before. */
@@ -43,7 +45,6 @@ int port_hfr_fps;
 /* --dump-presents DIR[:FROM:TO]: every present of vblanks FROM..TO as present_N.png */
 const char *port_hfr_dump_dir;
 int port_hfr_dump_from, port_hfr_dump_to = 0x7FFFFFFF;
-/* (hfr_overlay_frame, gpu.c: the vblank the --debug-menu overlay last drew into the displayed frame) */
 
 enum { H_POLY, H_RECT, H_LINE, H_FILL, H_COPY, H_UP, H_WSDOWN };
 enum { HF_SHADE = 1, HF_SEMI = 2, HF_RAW = 4, HF_TEX = 8 };
@@ -87,7 +88,7 @@ typedef struct {
 #define HNREC 4
 #define HFR_MAX_OPS 400000
 static HRec hrec[HNREC];
-static int hcur, h_init, h_pair_ok, h_since, h_span = 1, h_block, h_gl;
+static int hcur, h_init, h_pair_ok, h_since, h_span = 1, h_gl;
 static unsigned hseq, h_disp, h_prev;
 static int hd_x, hd_y, hd_w, hd_h, hd_wide;
 static u16 *h_workV, *h_workW;
@@ -650,6 +651,16 @@ static void h_wrects(HRec *r) {
         }
     }
 }
+/* the displayed picture too, for the overlays filled over a replay (they may be where the record draws nothing) */
+static void h_woverlay(HRec *r) {
+    int y = hd_wide ? (hd_y - WSS - port_zoom_top) & 511 : hd_y,
+        h = hd_wide ? hd_h + WSZ : hd_h,
+        x2 = hd_x + hd_w - 1;
+    if (r->nwr < 0) return;
+    if (!hd_wide && x2 > 1023) x2 = 1023;
+    h_wadd(r, hd_x, y, x2, y + h > 512 ? 511 : y + h - 1, hd_wide);
+    if (y + h > 512) h_wadd(r, hd_x, 0, x2, y + h - 513, hd_wide);
+}
 static int h_replay_begin(int slot) {
     if (!h_workV && !(h_workV = (u16 *)malloc(sizeof vram_store))) return 0;
     if (port_widescreen && !h_workW && !(h_workW = (u16 *)malloc(sizeof wvram_store))) return 0;
@@ -657,6 +668,7 @@ static int h_replay_begin(int slot) {
         extern int port_gl_hfr_begin(int, const short (*)[5], int);
         HRec *r = &hrec[slot];
         h_wrects(r);
+        if (overlays_on()) h_woverlay(r);
         if (!port_gl_hfr_begin(slot, (const short (*)[5])r->wr, r->nwr < 0 ? -1 : r->nwr)) return 0;
     }
     else {
@@ -858,7 +870,6 @@ static void hfr_sync(void) {
         h_prev = h_disp;
         h_disp = nd;
     } else if (h_since < 1000) h_since++;
-    h_block = hfr_overlay_frame >= port_frame - 1;
     hd_x = x;
     hd_y = y;
     hd_w = w;
@@ -872,7 +883,7 @@ static int hfr_can_blend(double alpha) {
     if (noblend < 0) noblend = getenv("PORT_HFR_NOBLEND") != 0;
     int seen = !noblend && (port_window || (port_hfr_dump_dir && port_frame >= port_hfr_dump_from
                                             && port_frame <= port_hfr_dump_to));
-    return h_pair_ok && !h_block && h_by_id(h_disp) && alpha < 0.999 && seen;
+    return h_pair_ok && h_by_id(h_disp) && alpha < 0.999 && seen;
 }
 /* what a swap took: with vsync it also waits for the display's refresh, which is not work, so then the least of about
    the last second counts; without (unlimited) every one, rising at once and falling slowly */
@@ -901,7 +912,9 @@ static int hfr_present(double alpha, int blend, unsigned long long deadline) {
     if (blend && C) {
         unsigned long long t0 = port_time_us();
         if (h_replay_begin((int)(C - hrec))) {
-            h_replay(C, (float)(1.0 - (alpha < 0 ? 0 : alpha)));
+            float back = (float)(1.0 - (alpha < 0 ? 0 : alpha));
+            h_replay(C, back);
+            if (overlays_on()) draw_overlays(back);
             interp = 1;
             if (h_gl && deadline) {
                 extern int port_gl_hfr_fence(unsigned long long);
@@ -918,6 +931,7 @@ static int hfr_present(double alpha, int blend, unsigned long long deadline) {
             return 0;
         }
     }
+    if (!interp && overlays_on()) draw_overlays(0);
     hs_presents++;
     hs_interp += interp;
     if (port_window) {
@@ -935,7 +949,8 @@ static int hfr_present(double alpha, int blend, unsigned long long deadline) {
         snprintf(path, sizeof path, "%s/present_%06d.png", port_hfr_dump_dir, dump_n++);
         if (h_gl && port_internal_res > 1 && disp_mask && !cur_dispenv[0x11]
             && (hd || (hd = (u8 *)malloc((size_t)2048 * 512 * 3 * port_internal_res * port_internal_res)))
-            && !port_gl_frame_hd(hd, hd_x, hd_y, hd_w, hd_h, hd_wide, &w, &h))
+            && !port_gl_frame_hd(hd, hd_x, hd_wide ? (hd_y - WSS - port_zoom_top) & 511 : hd_y, hd_w,
+                                 hd_wide ? hd_h + WSZ : hd_h, hd_wide, &w, &h))
             /* (at the internal resolution: the sub-pixel positions show) */
             write_png(path, hd, w, h);
         else {

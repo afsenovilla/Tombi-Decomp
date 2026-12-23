@@ -6784,7 +6784,12 @@ layers 2-5 (`OBJECT_POOL`, `PORT_A_OBJECT_POOL` of `port_version.h`) and of Tomb
 `drawObjectSprite` projects a sprite: the camera matrix at scratchpad 0xC0 (`VIEW_CAMERA`), the GTE's screen distance
 and offset (control registers 26, 24, 25), path / depth mapped to x / z through the object's `+0x40` pointer (swapped
 sections included). The vblank (`port_colview_draw`, shims/gpu.c) draws the segments with the debug overlay's fills,
-clipped to the displayed picture (the fills go straight into VRAM: an unclipped one wrote into texture pages).
+clipped to the displayed picture (the fills go straight into VRAM: an unclipped one wrote into texture pages), the rows
+`--zoom-out` adds included. With `--fps` every present draws them instead (`draw_overlays`, over the replayed picture
+of an interpolated one; the debug menu too): the game flips right after the vblank, so a frame drawn into at the vblank
+was never shown and the view only appeared while the fast forward (plain presents) was held. Each line also keeps where
+it was on the previous tick's screen and goes back with the picture by the same fraction. There is no button: it is on
+while the option is.
 
 Colours: floors green, ceilings blue, walls pushing left red / right magenta, filled blocks yellow (their top edge),
 other boundaries grey; boxes: Tomba white, layer 2 (enemies, NPCs) red, 3 orange, 4 (mechanisms, platforms) cyan,
