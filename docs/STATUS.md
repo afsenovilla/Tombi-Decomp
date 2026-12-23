@@ -4,7 +4,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
-- **Release 0.9.15 prepared (2026-12-23, the user: "toca actualización"; not published until he says so).**  VERSION,
+- **Release 0.9.15 (2026-12-23, the user: "toca actualización"; published on his go).**  VERSION,
   notes/releases/0.9.15.md, and the Nintendo Switch build in release.yml as `tombi-port-<ver>-switch-experimental.zip`
   (the user: "marked as experimental, a zip, with a readme with instructions"; `port2/nx/README.txt`).  Found then: the
   3DS zips of 0.9.11 to 0.9.14a were the newest green 3ds.yml build and not 0.9.5's, as their notes say (sizes 7.0 to
@@ -12,7 +12,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   Checked on the CI artifacts of 507a282 (code of 17ac1b3): the Linux programs of the four discs run headless (go-kart course drawn on
   Rev 1, Rev 0 and USA), the APK is 0.9.15 with the real `area6ScriptOp` in every library, the Switch zip holds its
   four .nro and README; i386 = arm64 code on the PC in 14 runs each of PAL and USA.  The website for it is built with
-  `site_shots.py --only ach,patcher` and the launcher pages; push it to gh-pages only once the release exists.
+  `site_shots.py --only ach,patcher` and the launcher pages; pushed to gh-pages after the release.
 
 - **Show collision only appeared while fast forward (R2) was held (2026-12-22, the user).**  With `--fps` above 50 the
   overlay was drawn at the vblank into the frame the game was about to flip away from, and it also turned the
@@ -824,6 +824,8 @@ rejected and the user said to leave it for now. Nothing changed in the generator
 docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without the user asking.
 
 ## Last release
+
+v0.9.15 (2026-12-23, built from master a95ffc7, binaries of 507a282 (docs only since); see notes/releases/0.9.15.md): go-kart course fix, first Nintendo Switch zip (experimental), wide title, ultrawide fixes, shaders in the Steam patcher, "Use a shader" switch, Proof of Friendship. Windows exe, Android APK and Switch runs of 507a282 green; i386 = arm64 code headless on PAL and USA; 3DS zip is 0.9.5's build (`n3ds_run` 47561941365). Website 0.9.15 (gh-pages 6de4c8b). Not run: a device, a Switch console, Windows itself.
 
 v0.9.14a (2026-12-18, a quick fix built from master bd618f2; see notes/releases/0.9.14a.md): Android hides the navigation bar in the game (2aea578). Windows exe and Android APK runs of bd618f2 green; Android launcher render OK. Website 0.9.14a. Not run: a device, Windows itself. The Leftovers "5" plaque read point change (icons thread) was not ready and is not in it.
 
