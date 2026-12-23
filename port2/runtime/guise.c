@@ -42,8 +42,9 @@ bad:
    ordering table has been drawn. */
 int port_guise_draw(void *o, void (*draw)(void *), Block *b) {
     extern u8 *PLAYER_EXT;
-    /* one part: u0 v0 clut, u1 v1 tpage, u2 v2 w h, u3 v3 x y (drawPlayerSpriteDefault reads u0 v0 w h x y) */
-    static u8 parts[4 + 16] __attribute__((aligned(4))) = { 1, 0, 4, 0, 0, 0, 0, 0, W - 1, 0, 0, 0, 0, H - 1, W, H, W - 1, H - 1, (u8)-30, (u8)-35 };
+    /* one part: u0 v0 clut, u1 v1 tpage, u2 v2 w h, u3 v3 x y (drawPlayerSpriteDefault reads u0 v0 w h x y).
+       A mirrored or turned quad also samples the texel at its far edge, so the last column and row are left out. */
+    static u8 parts[4 + 16] __attribute__((aligned(4))) = { 1, 0, 4, 0, 0, 0, 0, 0, W - 1, 0, 0, 0, 0, H - 1, W - 1, H - 1, W - 1, H - 1, (u8)-30, (u8)-35 };
     static u8 obj[0x100] __attribute__((aligned(4)));
     static u16 anim[4];
     const u16 *now = *(const u16 **)((u8 *)o + 0x24);
