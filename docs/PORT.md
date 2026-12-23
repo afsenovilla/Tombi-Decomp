@@ -5739,6 +5739,15 @@ quads (page 0x29) recycled five at a time, small pickups appearing.  Headless on
 Launcher: Play tab, "Imagen" 16:9 / 21:9 / 32:9.  Remaining: some far backdrop layers still end near the 4:3 edges (sky
 colour in the top corners in AREA00), and any screen-space cull not matching the patterns above is untouched.
 
+**NOW LOADING's packets (2026-12-23).** The loading screen and the debug text write their packets in a list of their own,
+`D_800A2528`, 0x780 bytes a frame buffer; the sound driver's variables follow it (`BGM_SEQ_ID` is its first byte past the
+end). 7 columns of pig tiles, drawn twice in the screen's first frame, just fit; the extra columns of the wide frame did
+not and ran over them. 32:9 did it in every loading; 16:9 when leaving a top-down map, whose cull margin is wider. With
+`BGM_SEQ_ID` lost the area's song is never closed: it plays on over the next area's sounds (noise) and doubles the
+song on the way back. The side columns now have packets of their own (`port_loading_prim`, `port2/shims/gpu.c`). Anything
+else drawn on that screen must keep to the 0x780 bytes. To check: `--dump-ram` after a few area changes, `BGM_SEQ_ID`
+(PAL 0x800A3428) must be 0 or -1.
+
 ### Zoom out (experimental): `--zoom-out ROWS[:BELOW]`
 
 Added 2026-12-16 at the user's request (study: project files `vertical_extend/`).  ROWS more lines of picture above the

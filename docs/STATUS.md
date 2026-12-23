@@ -4,6 +4,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Music noise after leaving the Dwarf Village, the village song twice on the way back (2026-12-23, a Discord player);
+  fixed.**  Widescreen only: the extra NOW LOADING tiles did not fit in the game's packet list and wrote over the sound
+  variables behind it (docs/PORT.md, "NOW LOADING's packets").  Every loading at 32:9; at 16:9 the ones that leave a
+  top-down map.  Reproduced before the fix on i386 PAL, Rev 0 and the arm64 code on the PC (Dwarf Elder's Hut, event 17,
+  village exit, back).  After: the song's number stays valid and no old copy is
+  left open at 16:9 and 32:9 on i386 (PAL, Rev 0, USA) and the arm64 code on the PC (PAL, USA; same pictures as i386).
+  Not run: a device, the JP build (its loading screen has no wide tiles).
+
 - **Ten-Second Bacon came however long the fight was (the user, 2026-12-23); fixed.** The clock was on `GVARS.b3f`, which
   every throw of the pig sets and Tomba's landing clears, so it began again at each throw, the last one included. It now
   reads the pig object: from the end of the intro talk to the bag taking the pig. When Pigs Fly read the wrong player

@@ -138,6 +138,38 @@ static inline u16 blend(u16 bg, u16 fg, int mode) {
    whatever the game draws past the 4:3 edges is kept.  plot() writes through tgt/tgt_stride: vram when off. */
 /* the game's screen-X culls widened by this (port_prelude.h PORT_WSX), = port_widescreen */
 int port_ws_cull;
+
+/* NOW LOADING's extra pig tiles (--widescreen: fixes.txt drawLoadingSprites).  The game's packet list for that screen is
+ * 0x780 bytes a frame buffer with the sound driver's variables (BGM_SEQ_ID...) right behind it, sized for 7 columns
+ * drawn twice in the screen's first frame: the wide columns written there ran over them, the area's song lost its
+ * sequence number and was never closed.  They get their own packets: one slot a call, 4 calls (2 frames, 2 calls each).
+ * Initialised, so it sits in .data, below 16 MB like every packet (port_prelude.h port_otaddr). */
+#define LOADING_SIDE_COLS 16   /* a side: 768 px, wider than any aspect + zoom */
+#define LOADING_SLOT_WORDS (2 * LOADING_SIDE_COLS * 6 * 5)   /* 6 rows of SPRT (5 words) */
+static u32 loading_pool[4][LOADING_SLOT_WORDS] = {{1}};
+static int loading_slot, loading_in_side;
+static void *loading_side_next, *loading_game_next;
+
+/* a call starts: the columns to draw on each side */
+int port_loading_cols(void) {
+    int n = (port_ws_cull + 47) / 48;
+    loading_slot = (loading_slot + 1) & 3;
+    loading_side_next = loading_pool[loading_slot];
+    loading_in_side = 0;
+    return n < 0 ? 0 : n > LOADING_SIDE_COLS ? LOADING_SIDE_COLS : n;
+}
+
+/* the packet pointer for the next tile: side = 1 a wide column, 0 the game's own (next: DEBUG_NEXT_PRIM now) */
+void *port_loading_prim(void *next, int side) {
+    if (side == loading_in_side) return next;
+    loading_in_side = side;
+    if (side) {
+        loading_game_next = next;
+        return loading_side_next;
+    }
+    loading_side_next = next;
+    return loading_game_next;
+}
 /* research (docs/PORT.md "Pop-in check"), environment variables read at start-up with --widescreen:
  * PORT_WSXTRA=N   the culls keep N more columns each side (port_prelude.h PORT_WSX): a reference that draws more
  * PORT_PRIMLOG=F0:F1:FILE   every primitive of vblanks F0..F1: kind, tpage, CLUT, UV box, screen box (frame coords) */
