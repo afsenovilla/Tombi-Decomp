@@ -2538,6 +2538,7 @@ void port_zoom_update(void) { zoom_room(); }
 void port_gpu_vblank(void) {
     zoom_room();
     extern int port_turbo;
+    if (port_turbo) hfr_pause();
     /* (--fps: the presents draw them; here only for --dump-frames, which reads the frame below) */
     if (!(port_hfr_fps && h_init && !port_turbo) || port_dump_dir) draw_overlays(0);
     {

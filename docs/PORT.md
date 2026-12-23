@@ -6036,6 +6036,8 @@ in the launchers' button mapping like the PS1 buttons:
   fence left of the sign), out of the original's culls.
 - **`turbo`**: fast forward while held (`shims/psyq.c` paces at 3 x `--hz`; the schedule restarts on each change).
   The music sequencer runs with the game, so the music speeds up too, as in an emulator's fast forward.
+  Presents are plain while held, so `--fps`'s recording is off too (`hfr_pause`, `shims/hfr.inc`): left on, it grew
+  until memory ran out (a movie, 2026-12-23).
 
 Defaults: keyboard A / E (L2 / R2's keys before), controller triggers (`lefttrigger` / `righttrigger`; on Android
 the L2 / R2 key codes and the trigger axes), the touch controls' L2 / R2 buttons.  L2 / R2 themselves are unbound by
