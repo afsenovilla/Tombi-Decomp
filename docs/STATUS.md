@@ -29,7 +29,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   and 5:3; USA i386 at the same four (16:9 and 32:9 looked at) and the USA arm64 code byte for byte the same as USA i386; `--title-bg
   off` and `--title-bg FILE` at 16:9; the GL renderer at 16:9 (PAL i386).  Not run: a
   device, Windows, Rev 0 and the other discs (another landscape hash keeps the black margins), `--early-title`.
-  The user: the mountains repeat along the horizon; the two margin copies of the small far mountain are gone (32:9 only; same checks at 32:9).  Still waiting for his verdict on the rest of the drawing.
+  The user: the mountains repeat along the horizon; the two margin copies of the small far mountain are gone (32:9 only; same checks at 32:9).  The user accepted it ("así se queda, a master").
 
 - **Nintendo Switch build (2026-12-22, the user: "a Switch version").**  `port2/nx/` + `switch.yml`: `tombi.nro`, the
   arm64 wasm2c code with devkitA64 / libnx, a menu of its own (the Android launcher's look and texts, ten languages),
