@@ -1137,12 +1137,7 @@ def saved_pad_map(pm):
             pm["l2"] = ""
         if pm.get("r2") == "righttrigger":
             pm["r2"] = ""
-    pm = dict(PAD_DEFAULTS, **pm)
-    used = {pm[b] for b in M.BUTTONS if pm.get(b)}
-    for a in M.ACTIONS:
-        if pm.get(a) in used:
-            pm[a] = ""
-    return pm
+    return dict(PAD_DEFAULTS, **pm)
 PAD_SOURCES = [   # SDL name, English label, Spanish label
     ("dpup", "D-pad up", "Cruceta arriba"), ("dpdown", "D-pad down", "Cruceta abajo"), ("dpleft", "D-pad left", "Cruceta izquierda"),
     ("dpright", "D-pad right", "Cruceta derecha"), ("a", "A (bottom)", "A (abajo)"), ("b", "B (right)", "B (derecha)"),
@@ -4703,11 +4698,7 @@ class App(QMainWindow):
         if not new:
             return
         order = {k: i for i, k in enumerate(PAD_SRC_KEYS)}
-        src = min(new, key=lambda k: order.get(k, 99))
-        for other in self.pad_vals:          # one job a button: it leaves what it did before (turbo on the jump button...)
-            if other != b and self.pad_vals[other] == src:
-                self.pad_vals[other] = ""
-        self.pad_vals[b] = src
+        self.pad_vals[b] = min(new, key=lambda k: order.get(k, 99))
         try:                                 # what the controller said, for a wrong binding report
             with open(os.path.join(app_dir(), "tombi-port.log"), "a", encoding="utf-8") as lf:
                 lf.write("[launcher] controller: %s for %s (held: %s)\n" % (self.pad_vals[b], b, ", ".join(sorted(held))))
