@@ -1238,6 +1238,11 @@ src/getCollisionPlaneAt.c | return b + *(unsigned short *)(b + (c << 1)); | retu
 # View limits (runtime/ws_exits.c VIEW): in a room whose drawing ends short of the wide frame's edge, the view camera
 # stops where the drawing ends (the clamps above give Tomba the same units more on that side)
 src/updateCameraScroll.c | if (VIEW_CAMERA.pos[1].p.hi > o->w32) VIEW_CAMERA.pos[1].raw = o->w32 << 16; | if (VIEW_CAMERA.pos[1].p.hi > o->w32) VIEW_CAMERA.pos[1].raw = o->w32 << 16; { extern void port_ws_view_clamp(void); port_ws_view_clamp(); }
+# A scripted actor that jumps out of the picture (Baron on the Wobbly Wharf's bridge, AREA01 s2) has to go further on a
+# wide frame and could jump off the room's ground, fall for ever and leave its script, and Tomba, waiting: past the
+# end of the ground such a fall ends once it is under the picture (port_ws_actor_fell, runtime/ws_exits.c)
+src/scriptActorJump.c | void scriptActorJump(TObj *o) | extern int port_ws_actor_fell(int, int); void scriptActorJump(TObj *o)
+src/scriptActorJump.c |             return; |             { if (!port_ws_actor_fell(o->h->p.whole, o->y.p.whole)) return; }
 # ... and a speech balloon that follows its speaker may go out into the strip on that side (the PAL Rev 1 copy is in
 # runtime/main0_handwritten.c)
 src/func_8002CEF4_sces01331r0.c | void updateMessageBox(MessageBox *o) | extern int port_ws_view_box(int), port_ws_balloon_left(int, int, int, int); void updateMessageBox(MessageBox *o)

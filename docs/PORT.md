@@ -3091,6 +3091,15 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   The view limits, the balloons and the exits below count from the pad on the screen (`screen_pad`, 2026-12-23), not from
   `port_ws_cull`, which with the zoom action off (the launchers' default) is the zoom's wider one.  When the action
   changes the limit, the player clamps keep the old one until the camera gets to its new place (`held`).
+- **A scripted actor that jumps out of the wide picture** (`port_ws_actor_fell`, `runtime/ws_exits.c`, called from
+  `scriptActorJump` through port/fixes.txt; 2026-12-24).  A script can make an actor hop until `GetObjVisible` says it
+  is gone, and asks only after a landing.  The object window is `PORT_WSO` wider on a wide frame, so Baron, crossing the
+  Wobbly Wharf's bridge (AREA01 s2, script 0120.WSS), was still "visible" at his last landing, jumped past the end of the
+  room's ground (x < 0), fell for ever, and the script never gave Tomba back.  Now, on a wide frame only, a jump is over
+  once the actor is where `getCollisionPlaneAt` has no ground and 0x40 below the picture.  Control comes back about 3 s
+  later than on 4:3 (180 of 60 Hz's frames: Baron is already out of the picture).  Repro (PAL): debug select 1:2 on a
+  new game, then hold Right from the entrance; before the fix Tomba stayed locked at every width
+  from 16:9 up, with the zoom action on or off, and never at 4:3.
 - **Widescreen exits** (`runtime/ws_exits.c`, `--ws-exits off` to compare; 2026-11-16): many side-view exits sit at
   the 4:3 screen edge when the camera is at its limit, so on a wide frame Tomba left the room well inside the picture.
   The exit tests are hard-coded in the area overlays; `tools/colview_exits.json` lists them (see "Collision view"),

@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Hang when Baron appears on the Wobbly Wharf's bridge, widescreen only (2026-12-24, the user, reported before and
+  never reproduced); fixed, not released.**  On any frame wider than 4:3 Baron jumped past the end of the room's ground,
+  fell for ever, and the script never gave Tomba back.  `port_ws_actor_fell` (docs/PORT.md "A scripted actor that jumps
+  out of the wide picture").  The scene was run headless at 4:3 and on wide frames,
+  zoom action on and off: PAL, Rev 0 (the user's save and options) and USA, each in the i386 build and the arm64 code on
+  the PC; ten other rooms (PAL i386, 21:9) end with the same RAM as before.  Not run: a device, Windows, the Japanese disc
+  (its port build was not made here).
 - **Japanese Steam image: a stale load list size, corrected by the hook (2026-12-24, the Steam forum's "Japanese
   unbeatable" report); not released.**  In `t_data_j.car` the Map page's list in `SYS/LDSYS.BIN` keeps DSPSUB's USA
   size, so the map model is placed on the Japanese font Limited Run appended to DSPSUB.  The hook fixes the size in what

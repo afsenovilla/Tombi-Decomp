@@ -151,6 +151,21 @@ void port_ws_view_clamp(void)
     else if ((*x >> 16) > hi) *x = hi << 16;
 }
 
+/* scriptActorJump (port/fixes.txt), an actor falling with no ground under it: 1 = end its jump.  A script that makes an
+   actor jump out of the picture (GetObjVisible after a landing) keeps it jumping until it is past the wide frame's
+   object window (PORT_WSO).  Baron, crossing the Wobbly Wharf's bridge (AREA01 s2, 0120.WSS), then jumped past the end
+   of the room's ground (x < 0): he fell for ever, the script never got its landing and Tomba could not move again (the
+   user, 2026-12-24; every width from 16:9 up).  Where getCollisionPlaneAt has no data no ground will come: once the
+   actor is under the picture, where ObjCullRegister counts it as gone, its jump is over and the script goes on as on
+   4:3.  x: along the path, y: down */
+int port_ws_actor_fell(int x, int y)
+{
+    extern unsigned char CAMERA_SCROLL[];
+    if (!port_ws_cull || y <= *(short *)PORT_SPAD(0x186) + 0x40) return 0;
+    return (x < 0 && *(unsigned short *)PORT_M0(PORT_A_GAME) != 0xe) || x < *(short *)(CAMERA_SCROLL + 0x2C) - 0xAA
+        || x > *(short *)(CAMERA_SCROLL + 0x2E) + 0xAA;
+}
+
 /* the pad when Tomba may walk past the 4:3 limit on that side (right: 1 / left: 0; -1: either): a moved exit there, or
    WALK; else 0.  Plus, on one side, the units a view limit holds the camera in (Tomba walks as far as on 4:3) */
 static int side_margin(int right);
