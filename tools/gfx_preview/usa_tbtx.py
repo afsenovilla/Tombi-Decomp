@@ -31,7 +31,7 @@ HUD = "SYSTEM/A00003"
 def build(out, LANG, data=None, patch=None):
     """Writes the pack of the language LANG ("pl" / "hy") to out, from the extracted USA disc in data (default: the
     checkout's data_usa/) and the language's text patch JSON; returns the number of rects."""
-    import gfx_es, port_fonts, area000 as A
+    import gfx_es, port_fonts, area000 as A, cyrillic as CY
     from gfx_es import tryagain as TA
     data = data or os.path.join(ROOT, "data_usa")
     patch = patch or os.path.join(ROOT, "patches", "%s_test.tombipatch.json" % LANG)
@@ -62,6 +62,9 @@ def build(out, LANG, data=None, patch=None):
             return o
         raise ValueError("pause strip: no way to draw %r" % ch)
 
+    def cyr(ch, font):                        # Russian: the font's Latin twin, else tools/cyrillic.py's letter
+        return font(CY.LATIN[ch]) if ch in CY.LATIN else CY.big(ch, font("e" if ch == "\u0451" else "E"))
+
     def drawn(ch):                            # Armenian: the font at 13 px, baseline on row 13, the strip's greys
         from PIL import Image, ImageDraw, ImageFont
         ft = ImageFont.truetype(port_fonts.dejavu("DejaVuSansMono.ttf"), 13)
@@ -71,7 +74,7 @@ def build(out, LANG, data=None, patch=None):
 
     strip = json.load(open(patch, encoding="utf-8")).get("menus", {}).get("EXE/MAIN0.EXE", {}).get("pauseStrip")
     if strip:
-        cells = [(drawn(c) if 0x0531 <= ord(c) <= 0x058F else letter(c)) for c in strip]
+        cells = [(drawn(c) if 0x0531 <= ord(c) <= 0x058F else cyr(c, letter) if CY.is_cyrillic(c) else letter(c)) for c in strip]
         cells += [[[0] * 8 for _ in range(16)]] * (32 - len(cells))
         grid = [sum((c[r] for c in cells), []) for r in range(16)]
         rects.append((256, 400, grid, TA.key(A.read_resource(HUD, data))))
@@ -143,6 +146,7 @@ def build(out, LANG, data=None, patch=None):
         cells = []
         for ch, g in new:
             if ch in BUILT: cells.append(BUILT[ch]())
+            elif CY.is_cyrillic(ch): cells.append(cyr(ch, base))
             elif 0x0531 <= ord(ch) <= 0x058F: cells.append(drawn(ch))
             else: raise ValueError("list font: no way to draw %r" % ch)
         nrows = (len(cells) + 31) // 32
@@ -215,6 +219,8 @@ def build(out, LANG, data=None, patch=None):
                     v = sm[x, y] / 255.0
                     o[(2 if letter else 6) + y][x] = 1 if v >= .36 else 2 if v >= .2 else 0
             return o
+        for c in CY.LATIN: SB[c] = lambda c=c: scell(CY.LATIN[c])
+        for c in CY.CAPS + CY.LOWS: SB[c] = lambda c=c: CY.small(c)
         ch_h = 16 if tall else 8
         scells = [(s_drawn(c) if tall else SB[c]()) for g, c in small]
         srows = (len(scells) + 15) // 16
@@ -246,6 +252,8 @@ def build(out, LANG, data=None, patch=None):
               "ł": lambda: stroke(ocell("l"), 1), "ż": lambda: marked(ocell("z"), DOT, 1)}
         for cap, low, a, z in zip("ĆŃŚŹÓ", "ćńśźó", "CNSZO", "cnszo"):
             OB[cap] = (lambda a=a: marked(ocell(a), ACUTE, 0)); OB[low] = (lambda z=z: marked(ocell(z), ACUTE, 1))
+
+        for c in CY.CAPS + CY.LOWS: OB[c] = lambda c=c: cyr(c, ocell)
 
         def cap_drawn(ch):                       # an Armenian capital 7x12 in the cell, as the PAL pack draws the labels' ones
             from PIL import Image, ImageDraw, ImageFont
@@ -363,6 +371,7 @@ def build(out, LANG, data=None, patch=None):
               "Z": lambda: hand(("111111", "....14", "....14", "...14.", "...14.", "..14..", "..14..", ".14...", ".14...", "14....", "111111")),
               "Y": lambda: hand(("14..14", "14..14", "14..14", "41..14", ".1414.", ".4114.", "..14..", "..14..", "..14..", "..14..", "..14..")),
               "b": t_b, "l": t_l, "u": t_u, "Ł": t_stroke}
+        for c in CY.TITLE_OWN + "K": TB[c] = lambda c=c: CY.title(c)
         Zc = TB["Z"]
         for cap, a in zip("ĆŃŚÓ", "CNSO"):
             TB[cap] = (lambda a=a: t_acute(a))
@@ -421,10 +430,17 @@ def build(out, LANG, data=None, patch=None):
         rects.append((C.VRAM_X, C.VRAM_Y, [[r[x0 + x] if x0 + x < len(r) else 0 for x in range(w)] for r in g[y0:y0 + h]], C.key(N.raw)))
         for _r in N.bands(LANG, *N.LANGS[LANG]["bands"]):
             rects.append((_r[0], _r[1], N.rect_grid(_r), CG.key(N.p4)))
-        _g = N.painted(N.LANGS[LANG]["painted"], 200 if LANG == "pl" else 300)
+        _g = N.painted(N.LANGS[LANG]["painted"], {"pl": 200, "ru": 400}.get(LANG, 300))
         _w = len(_g[0]); assert _w <= 116 and not any(any(r) for r in _g[32:])
         _pad = (116 - _w) // 2
         rects.append((TA.VRAM_X, TA.VRAM_Y, [[0] * _pad + r + [0] * (116 - _w - _pad) for r in _g[:32]], TA.key(N.gam)))
+
+    if LANG == "ru":                     # the title's logo, with the Russian letters
+        import logo_ru
+        rects += logo_ru.rects(rd("SYSTEM/A00012.000"), rd("SYSTEM/A00013.000"), False)
+        rects += logo_ru.card_rects([(rd("SYSTEM/A00017.000"), rd("SYSTEM/A00018.000"), 512),
+                                     (rd("SYSTEM/A00019.000"), rd("SYSTEM/A00020.000"), 512)],
+                                    rd("SYSTEM/A00012.000"), rd("SYSTEM/A00013.000"), False)
 
     b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
     for x, y, g, (kx, ky, kw, kh, kwords) in rects:

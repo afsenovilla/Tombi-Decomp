@@ -281,6 +281,7 @@ def main():
     ap.add_argument("--strict-glyphs", action="store_true", help="do not accept glyphs borrowed from other files")
     a = ap.parse_args()
     patch = TP.load(a.patch)
+    W.set_font(patch)
     global VERB_FIRST, STRICT_GLYPHS
     STRICT_GLYPHS = a.strict_glyphs
     VERB_FIRST = bool(patch.get("verbFirst"))

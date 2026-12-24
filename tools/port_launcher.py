@@ -52,7 +52,7 @@ GAME_LANGS = [(0, "English"), (5, "Español"), (1, "Français"), (2, "Deutsch"),
 # intro movie (--movie-audio 100_B=FILE on PAL Rev 1 / Rev 0, 100US=FILE on USA: the same English audio on the three
 # discs, docs/PORT.md "Testing languages").
 # (key of the "test_lang" setting, name shown, patch name)
-TEST_LANGS = [("pl", "Polski", "pl_test"), ("hy", "Հայերեն", "hy_test")]
+TEST_LANGS = [("pl", "Polski", "pl_test"), ("hy", "Հայերեն", "hy_test"), ("ru", "Русский", "ru_test")]
 
 UI_TO_GAME_LANG = {"en": 0, "fr": 1, "de": 2, "it": 3, "nl": 4, "es": 5, "pt": 6, "sv": 7, "da": 8}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1577,6 +1577,10 @@ def flag_pixmap(n, w=24, h=16):
         fill(0, 0, w, h / 3, "#D90012")
         fill(0, h / 3, w, h * 2 / 3, "#0033A0")
         fill(0, h * 2 / 3, w, h, "#F2A800")
+    elif n == "ru":   # Russia
+        fill(0, 0, w, h / 3, "white")
+        fill(0, h / 3, w, h * 2 / 3, "#0039A6")
+        fill(0, h * 2 / 3, w, h, "#D52B1E")
     elif n == 10:     # Japan (the Japanese disc)
         fill(0, 0, w, h, "white")
         p.setPen(Qt.NoPen)

@@ -24,6 +24,9 @@ Edits (the "menus" section of a *.tombipatch.json, keyed by file):
   "buttonSprites":  {"<i>": [x, y]}         BUTTON_CONFIG_SPRITES (same first two entries on the controls screen)
   "adjustSprites":  {"<i>": [x, y]}         SCREEN_ADJUST_SPRITES (the two icons of the screen adjust help lines)
   "optionsFont":    {"<glyph>": [u, v, w, h]} an OPTIONS_FONT record, the same way (a small 8x8 glyph may become 8x16)
+  "letters":        "ru": the alphabet (tools/cyrillic.py) its {96 + k} / {264 + k} / title glyphs stand for on the USA disc
+  "logo":           [[x, y, u, v, w, h], ...] the sprites the title draws the logo with (all of them, in their order), for
+                    a pack that draws another logo on its page (tools/gfx_preview/logo_ru.py)
   "titleFont":      {"<glyph>": [u, v, w, h]} a TITLE_FONT record: where the glyph is on the font's page and its size (the
                                             native port's new languages draw their letters on free space of the page)
   "optionsAfter":   {"<i>": "TEXT"}         an extra string stored right behind options string i, in no
@@ -33,6 +36,8 @@ Positions given in the code (x of each label) are not data: the native port move
   menu_text.py dump FILE.BIN          prints the tables
 """
 import re, struct, sys
+
+import cyrillic as CY
 
 TS_TO_RECTS = -0x6C        # OPTIONS_CURSOR_RECTS relative to TITLE_STRINGS (the same in every language)
 TS_TO_OPTIONS = 0x30
@@ -223,6 +228,14 @@ def apply(data, spec):
             if len(v) != 4 or not 0 <= int(k, 0) < 179:
                 raise MenuError("titleFont %s: [u, v, w, h] of a glyph 0..178 expected" % k)
             d[at + 5 * int(k, 0):at + 5 * int(k, 0) + 4] = bytes(v)
+    logo = spec.get("logo")
+    if logo:                                # the logo's sprite records {x y, u v, w h, ...}: found by their CLUT (128, 510)
+        at = next((o for o in range(0, len(d) - 16 * len(logo), 2) if all(
+            struct.unpack_from("<2h", d, o + 16 * i + 12) == (128, 510) for i in range(len(logo)))), -1)
+        if at < 0:
+            raise MenuError("logo: the title logo's sprite list not found")
+        for i, (x, y, u, v, w, h) in enumerate(logo):
+            struct.pack_into("<hhBBhh", d, at + 16 * i, x, y, u, v, w, h)
     for key, at, n in (("cursorRects", L.ts + TS_TO_RECTS, 4), ("optionsSprites", L.ts + TS_TO_OPT_SPRITES, 2),
                        ("buttonSprites", L.ts + TS_TO_BTN_SPRITES, 2), ("adjustSprites", L.ts + TS_TO_ADJ_SPRITES, 2)):
         size = 8 if n == 4 else 16
@@ -241,7 +254,8 @@ def apply(data, spec):
 # k at (136 + 8 * (k % 15), 104 + h * (k / 15)), h 8, or 16 for a language with "optionsFont" (tall letters).  No
 # record byte may be 0x80: the port takes an aligned word 0x80xxxxxx of the overlay's data for a pointer (v 128, u 128).
 # A patch's PAL texts name its own letters by PAL glyph: {96 + k} the k-th of USA_TOKENS' big list, {264 + k} of the small.
-USA_TOKENS = {"pl": ("ĄĆĘŁŃŚŹŻ", ""), "hy": ("ԸՆՏՐԱՔԵՍՁՅԹՌՈՒՄԷԿԻԴՎՂԳՋՑԼ", "ԿՈՃԱՓԽԵԼՉՂՐՔՏԻՊՀՄՆՅՒՎԾՑ")}
+USA_TOKENS = {"pl": ("ĄĆĘŁŃŚŹŻ", ""), "hy": ("ԸՆՏՐԱՔԵՍՁՅԹՌՈՒՄԷԿԻԴՎՂԳՋՑԼ", "ԿՈՃԱՓԽԵԼՉՂՐՔՏԻՊՀՄՆՅՒՎԾՑ"),
+              "ru": (CY.CAPS, CY.CAPS + "\0" * (32 - len(CY.CAPS)) + CY.LOWS)}       # small letters: the next row of the page
 # letters a language's small font gets although no options text of the USA disc uses them: the port writes them itself
 # (shims/prompts.c TW_B, the keyboard's "key" in the footers: Armenian Ստեղն needs Ս and Ղ; the user, 2026-12-13).
 # Appended after the used ones, so those keep their records
@@ -250,8 +264,9 @@ USA_RECTS_Y = -16          # the cursor boxes sit 16 px higher on the NTSC scree
 
 
 def usa_lang(spec):
-    """Which of USA_TOKENS a patch's spec uses (a language with tall small letters carries "optionsFont")."""
-    return "hy" if spec.get("optionsFont") else "pl"
+    """Which of USA_TOKENS a patch's spec uses (a language with tall small letters carries "optionsFont",
+    one with letters of its own alphabet names them: "letters")."""
+    return spec.get("letters") or ("hy" if spec.get("optionsFont") else "pl")
 
 
 def _usa_text(text, lang):
@@ -368,9 +383,9 @@ def apply_usa(data, spec, lang):
 # letters of the English texts only (USA_TITLE_RIMMED); the others are the thin font.  A patch's own letters, and the
 # plain ones the pack can draw with a rim (USA_TITLE_DRAWN), take records of marks no title text uses, repointed to
 # cells from v 216 of the page (free): 8 px wide, or 12 for a language with "titleFont" (PAL's wide capitals).
-TITLE_TOKENS = {"pl": "ĄĆĘŁŃŚŹŻ", "hy": "ՍԵՂՄՔԿԱՆՈՐԽԲՌԼԸՏ"}          # {96 + k} of a patch's PAL title strings
+TITLE_TOKENS = {"pl": "ĄĆĘŁŃŚŹŻ", "hy": "ՍԵՂՄՔԿԱՆՈՐԽԲՌԼԸՏ", "ru": CY.TITLE_OWN}          # {96 + k} of a patch's PAL title strings
 USA_TITLE_RIMMED = ",.1789ABCDEGHILMNOPRSTUW[]dort"
-USA_TITLE_DRAWN = "JZYlub"
+USA_TITLE_DRAWN = "JZYlubK"
 USA_TITLE_FREE = list(range(2, 11)) + [27, 28, 29, 30, 59, 61, 62, 63]
 USA_TITLE_V = 216
 

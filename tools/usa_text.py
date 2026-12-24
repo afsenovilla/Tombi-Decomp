@@ -246,6 +246,7 @@ def rebuild(fs, patch):
     for path, e in patch.get("edits", {}).items():
         edits.setdefault(os.path.splitext(os.path.basename(path))[0], {}).update({int(k): v for k, v in e.items()})
     bs, cont = banks(fs)
+    W.set_font(patch)
     pool = W.GlyphPool()
     for b in bs:
         pool.add(b.w)

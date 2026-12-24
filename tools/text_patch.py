@@ -196,6 +196,7 @@ def apply_to_project(proj, patch):
     proj.langs |= langs
     proj.verb_first = proj.verb_first or bool(patch.get("verbFirst"))
     proj.free_titles = proj.free_titles or bool(patch.get("freeTitles"))
+    C.W.set_font(patch)
     for path, spec in (patch.get("menus") or {}).items():
         proj.menus[path] = spec
     if isinstance(patch.get("glyphShift"), dict):

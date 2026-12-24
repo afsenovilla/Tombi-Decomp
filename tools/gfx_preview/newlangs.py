@@ -174,12 +174,17 @@ LANGS = {
     bands=("ԲԵՌՆԵԼ", "ՊԱՀՊԱՆԵԼ", {'Ա': ['##....##.']*6 + ['##...###.', '###.####.', '.########', '..####.##']}),
     painted=[[('Փ', 'pink', -5), ('Ո', 'green', 4), ('Ր', 'red', -4), ('Ձ', 'yellow', 5), ('Ե', 'blue', -5), (d('Լ'), 'orange', 4)],
              [('Կ', 'yellow', 4), ('Ր', 'blue', -5), ('Կ', 'red', 5), ('Ի', 'green', -4), ('Ն', 'pink', 5)]]),
+ 'ru': dict(name="Русский", words=["ЗАГРУЗКА", "ЗАГРУЗКА", "СОХРАНЕНИЕ", "ЕЩЕ РАЗОК!"],
+    loading=[('З', 'pink', -6), (c('A'), None, 0), ('Г', 'yellow', 6), ('Р', 'blue', -5), ('У', 'orange', 6), ('З', 'green', -5), ('К', 'pink', 6), (c('A'), 'red', 0)],
+    bands=("ЗАГРУЗКА", "СОХРАНЕНИЕ", {}),
+    painted=[[(d('E'), 'pink', -4), ('Щ', 'green', 4), (d('E'), 'blue', 4)],
+             [('Р', 'yellow', -4), (c('A1'), 'red', 0), ('З', 'green', 4), (d('O'), 'orange', -5), ('К', 'blue', 5), ('!', 'pink', 4)]]),
 }
 def build(key):
     sp = LANGS[key]
     l, s = bands(key, *sp['bands'])
     return dict(loading=png(loading(sp['loading']), P_LOAD), load=png(rect_grid(l), P_CG), save=png(rect_grid(s), P_CG),
-                tryagain=png(painted(sp['painted'], 200 if key == 'pl' else 300), P_TA))
+                tryagain=png(painted(sp['painted'], {'pl': 200, 'ru': 400}.get(key, 300)), P_TA))
 if __name__ == "__main__":
     S = sys.argv[1]
     init(); palettes(S)

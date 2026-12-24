@@ -4,7 +4,7 @@ import sys, os, json, io, base64
 HERE = os.path.dirname(os.path.abspath(__file__))
 if os.path.dirname(HERE) not in sys.path:
     sys.path.insert(0, os.path.dirname(HERE))
-import subscreen_glyphs as G, subscreen_extra_glyphs as E, port_fonts
+import subscreen_glyphs as G, subscreen_extra_glyphs as E, port_fonts, cyrillic
 from PIL import Image
 pages = table = cleans = None
 
@@ -22,6 +22,7 @@ OWN_FIRST = set()     # (font, letter): ours even when the disc has one (a disc 
 
 def glyph(font, ch):
     """({(dx, dy): index} relative to the pen and the baseline, advance) of a letter: the disc's, else ours"""
+    if cyrillic.is_cyrillic(ch): return font_glyph(font, ch, True)      # all of one hand: not the disc's for some
     f = table["fonts"][font]; g = f["glyphs"].get(ch)
     if ch in MARKED:                       # a letter with a mark over it: the letter, then the mark in the text colour
         base, rows = MARKED[ch]; tx, adv = glyph(font, base); ti = f["text_indices"][0]
@@ -45,16 +46,16 @@ def glyph(font, ch):
             if (x + 1, y + 1) not in ink: out.setdefault((x + 1, y + 1), f["edge"])
     return out, len(rows[0]) + f["gap"]
 
-def font_glyph(font, ch):
+def font_glyph(font, ch, bold=False):
     """a letter neither the disc nor our hand-drawn set has (Armenian): its shape from a system font, at the lettering's
-    size, as ink in the text colour (+ the tab's shaded edge)"""
+    size, as ink in the text colour (+ the tab's shaded edge); bold (Russian): the font's bold face, narrower"""
     from PIL import ImageFont, ImageDraw
     f = table["fonts"][font]; k = 8; cap = 11
-    ft = ImageFont.truetype(port_fonts.dejavu("DejaVuSans.ttf"), int(cap * k / 0.729))
+    ft = ImageFont.truetype(port_fonts.dejavu("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"), int(cap * k / 0.729))
     x0, y0, x1, y1 = ft.getbbox(ch); asc = ft.getmetrics()[0]
-    im = Image.new('L', (x1 - x0 + 2 * k, asc + 6 * k)); ImageDraw.Draw(im).text((k - x0, 0), ch, font=ft, fill=255, stroke_width=1, stroke_fill=255)
+    im = Image.new('L', (x1 - x0 + 2 * k, asc + 6 * k)); ImageDraw.Draw(im).text((k - x0, 0), ch, font=ft, fill=255, stroke_width=0 if bold else 1, stroke_fill=255)
     # narrowed to 4/5: six-letter words fit their plank without pushing the letters into each other
-    im = im.resize((max(k, im.width * 4 // 5), im.height), Image.LANCZOS)
+    im = im.resize((max(k, int(im.width * 0.74) if bold else im.width * 4 // 5), im.height), Image.LANCZOS)
     sm = im.resize((im.width // k, im.height // k), Image.BOX); base = asc // k
     ink = {(x, y - base) for y in range(sm.height) for x in range(sm.width) if sm.getpixel((x, y)) >= 120}
     mx = min(p[0] for p in ink); ink = {(x - mx, y) for x, y in ink}
@@ -62,7 +63,7 @@ def font_glyph(font, ch):
     if font == "tab":
         for (x, y) in ink:
             if (x + 1, y + 1) not in ink: out.setdefault((x + 1, y + 1), f["edge"])
-    return out, max(p[0] for p in ink) + 2 + f["gap"] + (1 if font == "leaf" else 0)      # a texel more between letters: an OCR pass reads them better
+    return out, max(p[0] for p in ink) + 2 + f["gap"] + (1 if font == "leaf" else 0) - bold      # a texel more between letters: an OCR pass reads them better
 
 def original(font, slot, n):
     r = G.FONTS[font]["slots"][slot]
@@ -124,6 +125,8 @@ NEW = {
            ("leaf", "use"): "Użyj|rzeczy", ("leaf", "view"): "Zobacz", ("leaf", "sort"): "Sortuj"},
     "hy": {("tab", "item"): "Իրեր", ("tab", "event"): "Դեպքեր", ("tab", "status"): "Վիճակ", ("tab", "map"): "Քարտեզ", ("tab", "exit"): "Ելք",
            ("leaf", "use"): "Օգտվել", ("leaf", "view"): "Դիտել", ("leaf", "sort"): "Շարել"},
+    "ru": {("tab", "item"): "Вещи", ("tab", "event"): "События", ("tab", "status"): "Статус", ("tab", "map"): "Карта", ("tab", "exit"): "Выход",
+           ("leaf", "use"): "Приме-|нить", ("leaf", "view"): "Изучить", ("leaf", "sort"): "Сорти-|ровать"},
 }
 if __name__ == "__main__":
     S = sys.argv[1]

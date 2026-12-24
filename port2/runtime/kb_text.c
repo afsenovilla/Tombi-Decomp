@@ -74,6 +74,14 @@ static const Rule RULES_B[] = {
     {"կոճակը", "ստեղնը"},
     {"կոճակի", "ստեղնի"},
     {"կոճակ", "ստեղն"},
+    /* Russian: кнопка (button, f) -> клавиша (key, f); стрелка направления (the cross's arrow) -> стрелка */
+    {"стрелку направления", "стрелку"},
+    {"стрелкой направления", "стрелкой"},
+    {"стрелка направления", "стрелка"},
+    {"стрелки направления", "стрелки"},
+    {"кнопку", "клавишу"},
+    {"кнопка", "клавиша"},
+    {"кнопки", "клавиши"},
     {0, 0}};
 static const Rule RULES_S[] = {
     {"~@ en el botón de dirección ", "@|"},
@@ -207,6 +215,7 @@ enum { MAX_GLYPHS = 512 };
 static const unsigned char *cache_bank;
 static unsigned cache_sum;
 static unsigned short glyph_ch[MAX_GLYPHS];
+static unsigned char glyph_used[MAX_GLYPHS];   /* by the dialogue being rewritten */
 
 static int bank_chars(const unsigned char *bank) {
     unsigned ng = rd16(bank + 14), sum = ng;
@@ -259,7 +268,7 @@ static int key_of(unsigned c) {
 }
 static int is_sep(unsigned c) { return c == ' ' || c == NL; }
 /* Latin-1, the Polish letters of Latin Extended-A (capital first in a pair, but Ł Ń Ź Ż: 0x141 0x143 0x179 0x17B are
-   capitals at odd codes) and Armenian (capitals 0x531..0x556, small + 0x30) */
+   capitals at odd codes), Armenian (capitals 0x531..0x556, small + 0x30) and Russian */
 static int ext_upper(unsigned c) {
     if (c >= 0x100 && c <= 0x137) return !(c & 1);
     if ((c >= 0x139 && c <= 0x148) || (c >= 0x179 && c <= 0x17E)) return c & 1;
@@ -270,17 +279,22 @@ static unsigned fold(unsigned c) {
     if ((c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xDE && c != 0xD7)) return c + 32;
     if (ext_upper(c)) return c + 1;
     if (c >= 0x531 && c <= 0x556) return c + 0x30;
+    if (c >= 0x410 && c <= 0x42F) return c + 0x20;
+    if (c == 0x401) return 0x451;
     return c;
 }
 static int is_upper(unsigned c) { return fold(c) != c; }
 static int is_letter(unsigned c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xFF && c != 0xD7 && c != 0xF7)
-           || (c >= 0x100 && c <= 0x17F) || (c >= 0x531 && c <= 0x556) || (c >= 0x561 && c <= 0x587);
+           || (c >= 0x100 && c <= 0x17F) || (c >= 0x531 && c <= 0x556) || (c >= 0x561 && c <= 0x587)
+           || (c >= 0x410 && c <= 0x44F) || c == 0x401 || c == 0x451;
 }
 static unsigned upper(unsigned c) {
     if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xFE && c != 0xF7)) return c - 32;
     if (c >= 0x101 && c <= 0x17E && ext_upper(c - 1)) return c - 1;
     if (c >= 0x561 && c <= 0x586) return c - 0x30;
+    if (c >= 0x430 && c <= 0x44F) return c - 0x20;
+    if (c == 0x451) return 0x401;
     return c;
 }
 
@@ -409,11 +423,15 @@ static int rewrite(const unsigned char *p, const unsigned char *bank, unsigned n
             w[o++] = (unsigned short)(0x8000 | (0xF80 + key_of(c) * 8));
             changed = 1;
         } else {
+            /* the glyph the dialogue itself writes the character with (a bank can have two: a text patch with a font of
+               its own, and the disc's comma), else one of its font */
             unsigned g = 0, best = ng;
-            for (; g < ng; g++) {
+            for (; g < ng; g++)
+                if (glyph_ch[g] == c && glyph_used[g]) break;
+            for (g = g < ng ? g : 0; g < ng; g++) {
                 if (glyph_ch[g] != c) continue;
                 const unsigned char *h = bank + rd16(bank + 144 + 2 * g);
-                if (rd16(h + 2) == fh && rd16(h) == fc) break;
+                if (glyph_used[g] || (rd16(h + 2) == fh && rd16(h) == fc)) break;
                 if (best == ng) best = g;
             }
             if (g == ng) g = best;
@@ -467,6 +485,7 @@ int port_kb_text(int words) {
     /* the words -> text */
     int n = 0, nops = 0, nw = 0;
     unsigned fh = 0, fc = 0, font_votes = 0;
+    memset(glyph_used, 0, sizeof glyph_used);
     while (nw < MAX_WORDS) {
         unsigned v = rd16(p + 2 * nw);
         if (v == 0xFFFE || v == 0xFFFF) break;
@@ -476,6 +495,7 @@ int port_kb_text(int words) {
         else if ((v & 0xF000) == 0x8000 && (v & 0xFFF) < ng && glyph_ch[v & 0xFFF]) {
             const unsigned char *h = bank + rd16(bank + 144 + 2 * (v & 0xFFF));
             text[n++] = glyph_ch[v & 0xFFF];
+            glyph_used[v & 0xFFF] = 1;
             if (!font_votes++) fh = rd16(h + 2), fc = rd16(h);
         } else {
             if (nops >= MAX_OPS) return words;

@@ -2,11 +2,12 @@
 """Writes port2/runtime/kb_charmap.inc: the dialogue font's glyph hashes -> character, for runtime/kb_text.c (the message
 texts said for the keyboard: "the X button" -> "the X key").  Hashes only, from tools/wfm_charmap.json (PAL),
 tools/wfm_charmap_usa.json (USA), the glyphs the improved Spanish translation adds (EXTRA, found in its rebuilt files) and
-the testing languages' letters (tools/kb_charmap_testlangs.json, made by tools/kb_charmap_learn.py).
+the testing languages' letters (tools/kb_charmap_testlangs.json, made by tools/kb_charmap_learn.py; the ones of a patch
+with a font of its own from patches/lang/*_font.json).
 
   python3 tools/kb_charmap_gen.py
 """
-import json, os
+import glob, hashlib, json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # glyphs of patches/es_mejorada (not in the disc fonts): the improved text adds them from other files' rows
 EXTRA = {"16:8:5bbc493da5f2": ",", "16:8:2860d21b1678": "ú", "16:8:38db49f3a561": ":"}
@@ -20,6 +21,14 @@ def main():
     table.update(EXTRA)
     for k, v in json.load(open(os.path.join(ROOT, "tools", "kb_charmap_testlangs.json"), encoding="utf-8")).items():
         table.setdefault(k, v)
+    for name in sorted(glob.glob(os.path.join(ROOT, "patches", "lang", "*_font.json"))):
+        # a font of a patch's own ("glyphFont"): kb_text.c hashes the first advance * 16 texels
+        for ch, (_cells, advance, lines) in json.load(open(name, encoding="utf-8"))["glyphs"]["16"].items():
+            px = [int(v, 16) for line in lines for v in line]
+            image = bytes(px[i] | px[i + 1] << 4 for i in range(0, len(px), 2))[:(advance * 16 + 1) // 2]
+            key = "16:%d:%s" % (advance, hashlib.sha1(image).hexdigest()[:12])
+            if table.setdefault(key, ch) != ch:
+                print("%s: %s has the pixels of %s" % (os.path.basename(name), ch, table[key]))
     rows = []
     for k, v in sorted(table.items()):
         h, w, sha = k.split(":")

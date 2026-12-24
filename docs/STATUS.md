@@ -4,6 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Russian, a testing language in both launchers (2026-12-24, the user; a Steam forum player asked for it).**  The 2011
+  fan translation by ExclusivE, with its own dialogue letters and the ТОМБА! logo on the title and behind the load / save
+  screens (docs/PORT.md "Testing languages", credits in THIRD_PARTY_NOTICES.md).  `patches/ru_test*` for PAL, Rev 0 and
+  USA.  Seen headless on the PC: title, options, load / save, the opening talk with pad and keyboard icons, event titles,
+  Select screens, pause, item pop-ups, one room of most areas (PAL i386); the arm64 code on the PC gives the same frames
+  as i386 (PAL, USA); Rev 0 i386.  Also: with keyboard icons a dialogue keeps its own glyph of a character its bank
+  has twice (`kb_text.c`; Polish and Armenian frames unchanged), and `tools/tpatch_build.py` is much faster (`pl_test.tpatch`
+  rebuilt byte for byte the same).
+  Not run: a device, Windows, the whole game; the Switch menu does not offer it (`port2/nx/build.py` TEXT, `menu.c`).
+  The wording was not reviewed by a Russian speaker after some names were shortened to fit the game's lists.
 - **The title screen's sides broken in widescreen (2026-12-23); fixed.**  With the arguments both launchers always pass
   (`--zoom-out 64 --zoom-start off`) the landscape's generated margins were black above and showed the sky below, on
   the i386 PAL and USA builds; in v0.9.15, v0.9.15a and v0.9.15b.  `ws_title_bg` (`port2/shims/gpu.c`) wrote them at the

@@ -152,7 +152,8 @@ def decode(data):
     return w
 
 
-def encode(w):
+def encode(w, share=False):
+    """The file's bytes.  share: dialogues with the same words are stored once (their pointers name the same place)."""
     ng, nd = len(w.glyphs), len(w.dialogues)
     base = 144 + 2 * ng
     ptrs = list(w.glyph_ptrs)
@@ -166,11 +167,16 @@ def encode(w):
     if any(p > 0xFFFF for p in ptrs) or base + len(blob) > 0xFFFF:
         raise WfmError("glyph table does not fit in 64 KB")
     dpt = base + len(blob)
-    body, dptrs = b"", []
+    body, dptrs, seen = b"", [], {}
     for d in w.dialogues:
-        dptrs.append(2 * nd + len(body))
         ws = d.words + ([d.term] if d.term is not None else [])
-        body += struct.pack("<%dH" % len(ws), *ws)
+        raw = struct.pack("<%dH" % len(ws), *ws)
+        if share and raw in seen:
+            dptrs.append(seen[raw])
+            continue
+        seen[raw] = 2 * nd + len(body)
+        dptrs.append(seen[raw])
+        body += raw
     if 2 * nd + len(body) > 0xFFFF + 2:
         raise WfmError("dialogue data does not fit in 64 KB")
     return (MAGIC + struct.pack("<IIHH", w.padding, dpt, nd, ng) + w.reserved + struct.pack("<%dH" % ng, *ptrs)
@@ -322,7 +328,9 @@ def text_to_words(w, text, font, pool=None):
         if c == " " and font[0] == TITLE_HEIGHT:
             pos += 1                # event titles (24 px): word gaps are not in the WFM but in the overlays (title_layout.py)
             continue
-        gi = resolve(w, c, font, True)
+        gi = font_glyph(w, c, font) if FONT else None
+        if gi is None:
+            gi = resolve(w, c, font, True)
         if gi is None:
             # a glyph of the right height from another file beats one of the wrong height from this file
             # (an 8 px 'Z' in a 16 px message looked like a small raised z)
@@ -356,6 +364,41 @@ POLISH = {"\u0105": ("a", "ogonek"), "\u0119": ("e", "ogonek"), "\u0104": ("A", 
           "\u0106": ("C", "acute"), "\u0143": ("N", "acute"), "\u015a": ("S", "acute"), "\u0179": ("Z", "acute"),
           "\u017c": ("z", "dot"), "\u017b": ("Z", "dot"), "\u0142": ("l", "stroke"), "\u0141": ("L", "stroke"),
           "\u00d3": ("O", "acute")}      # O-acute: on the disc in the 8 and 16 px fonts, not in the 24 px one
+
+
+# A patch's own dialogue font ("glyphFont" of the *.tombipatch.json: a JSON beside it, {height: {character: [w, advance,
+# [a row of 4 * w hex digits, ...]]}}): its characters are always written with its glyphs, never with the disc's (letters
+# of one hand and their own widths; the Russian text, patches/lang/ru_font.json).  Set by set_font while a patch is applied.
+FONT = {}
+
+
+def set_font(patch, folder=None):
+    """Installs the "glyphFont" of a patch dict (its path is relative to folder, default patches/); no key: none."""
+    FONT.clear()
+    name = (patch or {}).get("glyphFont")
+    if name:
+        folder = folder or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "patches")
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            for h, chars in json.load(f)["glyphs"].items():
+                FONT[int(h)] = {c: _font_glyph(int(h), c, *rec) for c, rec in chars.items()}
+
+
+def _font_glyph(h, ch, cells, advance, rows):
+    g = _glyph_from_pixels(cells, h, 4 * cells, 0, [int(v, 16) for r in rows for v in r], ch)
+    g.width = advance            # the bitmap keeps its rows of whole VRAM words; only the advance is the letter's
+    return g
+
+
+def font_glyph(w, ch, font):
+    """Glyph index in w of the own font's ch at the dialogue's height (appended once per file), or None."""
+    g = FONT.get(font[0], {}).get(ch)
+    if g is None:
+        return None
+    for i, o in enumerate(w.glyphs):
+        if o is g:
+            return i
+    w.glyphs.append(g)
+    return len(w.glyphs) - 1
 
 
 class GlyphPool:

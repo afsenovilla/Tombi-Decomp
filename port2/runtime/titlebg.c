@@ -164,6 +164,11 @@ static void port_early_title_frame(void) {
 int port_title_bg_auto = 1;          /* --title-bg off: 0 */
 void port_title_bg_mark(void *node) {
     port_early_title_frame();
+    {   /* a translation's own logo (tools/gfx_preview/logo_ru.py), over the disc's on its page at VRAM (256,0) */
+        extern int port_gfx_loc;
+        extern int port_tex_patch_has(int x, int y);
+        if (port_gfx_loc) port_tex_patch_has(256, 0);
+    }
     if (port_title_bg_path || port_title_bg_auto) {
         mark = node;
         mark_frame = port_frame;

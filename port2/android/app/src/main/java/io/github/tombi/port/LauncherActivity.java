@@ -49,10 +49,10 @@ public class LauncherActivity extends Activity {
             SUB = 0xffffe8a8, CHIP = 0x40000000;
     // --lang; appended, stored indices keep their meaning.  Negative: a language in testing the disc does not have
     // (TEST_PATCH[-n - 1]; docs/PORT.md "Testing languages"), played over the English game
-    static final int[] LANG_N = {0, 5, 6, 7, 8, 1, 2, 3, 4, -1, -2};
-    static final String[] LANG_NAME = {"English", "Español", "Português", "Svenska", "Dansk", "Français", "Deutsch", "Italiano", "Nederlands", "Polski", "Հայերեն"};
-    static final String[] TEST_PATCH = {"pl_test", "hy_test"};   // assets/patches/<name>.tpatch (text), .tbtr (graphics recipe)
-    static final String[] INTRO_KEY = {"pl", "hy"};   // assets/patches/<key>_intro.wav: the language's dubbed intro (optional)
+    static final int[] LANG_N = {0, 5, 6, 7, 8, 1, 2, 3, 4, -1, -2, -3};
+    static final String[] LANG_NAME = {"English", "Español", "Português", "Svenska", "Dansk", "Français", "Deutsch", "Italiano", "Nederlands", "Polski", "Հայերեն", "Русский"};
+    static final String[] TEST_PATCH = {"pl_test", "hy_test", "ru_test"};   // assets/patches/<name>.tpatch (text), .tbtr (graphics recipe)
+    static final String[] INTRO_KEY = {"pl", "hy", "ru"};   // assets/patches/<key>_intro.wav: the language's dubbed intro (optional)
     static final String[] ASPECTS = {"auto", "4:3", "16:9", "21:9"};
     static final String[] PROMPTS = {"auto", "playstation", "xbox", "nintendo", "generic", "thor", "thor-black", "thor-white", "custom"};   // button icons (--prompts); new ones appended: stored indices keep their meaning; custom last (pcSet)
     static final int REQ_DISC = 2, REQ_EXPORT = 3, REQ_SAVE_IMPORT = 4, REQ_SAVE_EXPORT = 5, REQ_TRANSLATION = 6, REQ_WINGS_JP = 7, REQ_WINGS_P9 = 8;

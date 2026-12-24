@@ -1354,7 +1354,7 @@ memory card "Knop / Knapp / Knap". Portuguese "botão" -> "tecla" with the femin
 title word can start right after the X icon (Swedish "×KNAPPEN"). The disc's own Spanish title ("PULSA [START]
 o  BOTÓN", Ó = code 115) now reads "o LA TECLA" too (it stayed "BOTÓN" in 0.9.9; the improved translation was fine). The dialogue rules were checked on every dialogue
 with a glyph of each language (a harness over the disc's text, not committed) and in real runs (sign, title,
-options, memory card). The testing languages (Polish, Armenian: English game + text patch) too: their
+options, memory card). The testing languages (Polish, Armenian, Russian: English game + text patch) too: their
 dialogue letters are in `kb_charmap.inc` (hashes learned by `tools/kb_charmap_learn.py` from the text patch
 pipelines into `tools/kb_charmap_testlangs.json`), their rules follow the English ones in `RULES_B` (Polish przycisk
 -> klawisz, "na krzyżaku" dropped after an arrow, krzyżak -> strzałka; Armenian կոճակ -> ստեղն, խաչաձև կոճակ ->
@@ -2724,11 +2724,11 @@ Items / Events / Status / Map, the Triangle item screen with a message, AREA02/0
 Triangle): no `not composed`, no fault, no new stub (AREA06's `X006_area6ScriptOp` stub is there in English too;
 AREA17 section 0 crashes in every language, see above). English, Spanish and Portuguese frames are unchanged.
 
-### Testing languages (Polski, Հայերեն) in the launchers
+### Testing languages (Polski, Հայերեն, Русский) in the launchers
 
 Languages the disc does not have run as the English game plus three things (four with a dubbed intro). Both launchers offer them in the game
 language list after the disc's nine, marked "(testing)": the PC launcher (`tools/port_launcher.py`, `TEST_LANGS`,
-setting `test_lang`: `"pl"` / `"hy"`, with `lang` 0) and the Android launcher (`LauncherActivity`, `LANG_N` -1 / -2,
+setting `test_lang`: `"pl"` / `"hy"` / `"ru"`, with `lang` 0) and the Android launcher (`LauncherActivity`, `LANG_N` -1 / -2 / -3,
 `TEST_PATCH`, string `lang_testing`).
 
 - the language's text patch, bundled with the launcher (`patches/<name>_test.tpatch`: next to the exe on PC, in the
@@ -2749,6 +2749,23 @@ setting `test_lang`: `"pl"` / `"hy"`, with `lang` 0) and the Android launcher (`
 
 The saves are the English game's.
 
+**Russian** (`patches/ru_test.*`, 2026-12-24) is not our wording: it is the 2011 fan translation by ExclusivE, made for the
+USA disc (credits in THIRD_PARTY_NOTICES.md), put on the port's text slots. What it has of its own:
+
+- `"glyphFont": "lang/ru_font.json"` in the translation JSON: the team's proportional dialogue letters (8, 16 and 24 px),
+  used in place of the disc's for every character the file has (`wfm_py.py` `set_font` / `font_glyph`). A glyph's bitmap
+  keeps rows of whole VRAM words and its header's width is only the advance. `tools/kb_charmap_gen.py` puts the 16 px ones
+  in `kb_charmap.inc`, so the keyboard wording works (кнопка -> клавиша, `kb_text.c`);
+- the menus' letters are ours, drawn by hand in the size of the disc's (`tools/cyrillic.py`): list, pop-up, options, title
+  and memory card fonts. А, В, Е, К, М, Н, О, Р, С, Т, Х use the disc's Latin letters of the same shape;
+- the title logo says ТОМБА!: `tools/gfx_preview/logo_ru.py` draws the changed letters over the disc's logo (USA: the Б; PAL,
+  whose logo says TOMBI!: Б, А and the "!" moved, with the sprite list of the menus key `"logo"`). The page is 8bpp at VRAM
+  (256,0); nobody asked for its rect before, so `port_title_bg_mark` (`titlebg.c`) does with `--gfx-loc`. The small pale logos
+  behind the load / save screens change the same way (`card_rects`: rects at VRAM (128,0) and (128,1), one per screen,
+  asked for by the rules of the memory card screen's strings in `port/fixes.txt`).
+
+There is no dubbed intro, and the achievement pop-up's heading stays in English (its font has no Cyrillic).
+
 **`--movie-audio NAME=FILE.wav`** (`port2/shims/psyq.c`, repeatable, up to 8): the movie `MOVIE/NAME.STR` (or a whole
 ISO path) plays FILE in place of its XA audio. FILE is a WAV, mono or stereo at any rate, 16-bit PCM or IMA ADPCM
 (format 0x11: a quarter of the size, the quality class of the disc's own 4-bit XA; `ffmpeg -i in.wav -ar 37800 -c:a
@@ -2763,7 +2780,7 @@ as without the option, no underrun, the dumped audio matches the file (correlati
 constant 0.1 s after the stream start, no drift), the audio outside the movie is byte-identical; the IMA file against
 the PCM one: 32 dB. Not listened to on a device.
 
-**On the USA disc (Tomba!, SCUS-94236)** the same two languages run over its one English game: the launchers offer
+**On the USA disc (Tomba!, SCUS-94236)** the same languages run over its one English game: the launchers offer
 "English" and the testing languages for a USA game (PC: the language box of a USA game, the same `test_lang`
 setting; Android: the row of a USA game, preference `lang_usa`) and pass the USA twins of the files,
 `patches/<name>_test_usa.tpatch` and `.tbtr`, with `--gfx-loc`. They are made from the same translation JSON:

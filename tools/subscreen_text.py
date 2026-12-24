@@ -673,6 +673,8 @@ def apply_descriptions(data, edits, n_dialogues, pool=None):
         if len(new) > b - a:
             new = W.encode(_prune_glyphs(w))       # glyphs no text uses any more (the edited texts dropped them)
         if len(new) > b - a:
+            new = W.encode(w, share=True)             # texts the bank repeats, stored once
+        if len(new) > b - a:
             raise SubscreenError("the description bank needs %d bytes, its room is %d" % (len(new), b - a))
         d[a:b] = new + b"\0" * (b - a - len(new))
         return bytes(d)

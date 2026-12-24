@@ -52,6 +52,22 @@ def manifest_files(d):
     return out
 
 
+def common(a, i, b, j):
+    """how many bytes from a[i] and b[j] on are the same"""
+    n, end = 0, min(len(a) - i, len(b) - j)
+    step = 32
+    while n < end:
+        step = min(step, end - n)
+        if a[i + n:i + n + step] == b[j + n:j + n + step]:
+            n += step
+            step *= 2
+        elif step == 1:
+            break
+        else:
+            step = max(1, step // 4)
+    return n
+
+
 class Index:
     def __init__(self, files):
         self.files = files            # [(path, bytes)]
@@ -76,10 +92,8 @@ class Index:
                             s -= 1; t -= 1
                         if t != i:
                             continue
-                        e = o + K
-                        while e < len(src) and t + (e - s) < len(new) and src[e] == new[t + (e - s)]:
-                            e += 1
-                        n = e - s
+                        n = o + K - s
+                        n += common(src, s + n, new, t + n)
                         if not best or n > best[2] or (n == best[2] and si == prefer):
                             best = (si, s, n)
                     if best:
@@ -144,6 +158,7 @@ class Glyphs:
 
     def __init__(self, sources):
         self.sources, self.img, self.byfile, self.rowidx = sources, {}, {}, {}
+        self.unmade = set()          # bitmaps no disc rows make (a patch's own font repeats them in every file)
         for si, (p, b) in enumerate(sources):
             if p.upper().endswith(".WFM"):
                 for o, w, h in wfm_glyphs(b):
@@ -165,6 +180,15 @@ class Glyphs:
 
     def explain(self, new, o, w, h, prefer):
         """a GLYPH op that rebuilds the bitmap new[o:...] from rows of the disc's glyphs, or None"""
+        key = (w, h, bytes(new[o:o + (w * h + 1) // 2]))
+        if key in self.unmade:
+            return None
+        op = self._explain(new, o, w, h, prefer)
+        if op is None:
+            self.unmade.add(key)
+        return op
+
+    def _explain(self, new, o, w, h, prefer):
         spec = []
         for R in glyph_rows(new, o, w, h):
             nz = [c for c, x in enumerate(R) if x]
@@ -199,6 +223,8 @@ def disc_grams(entries, sources):
     if not grams:
         return found
     keys = np.array(sorted(grams), dtype=np.uint64)
+    MIX, seen = np.uint64(0x9E3779B97F4A7C15), np.zeros(1 << 24, dtype=bool)
+    seen[(keys * MIX) >> np.uint64(40)] = True
     for si, (_, b) in enumerate(sources):
         n = len(b) - CHECK + 1
         if n <= 0:
@@ -207,8 +233,12 @@ def disc_grams(entries, sources):
         v = np.zeros(n, dtype=np.uint64)
         for k in range(CHECK):
             v |= a[k:k + n].astype(np.uint64) << np.uint64(8 * k)
-        for i in np.nonzero(np.isin(v, keys, assume_unique=False))[0]:
-            found.setdefault(int(v[i]), (si, int(i)))
+        maybe = np.nonzero(seen[(v * MIX) >> np.uint64(40)])[0]      # few windows pass: only those are looked up
+        at = np.minimum(np.searchsorted(keys, v[maybe]), len(keys) - 1)
+        maybe = maybe[keys[at] == v[maybe]]
+        vals, first = np.unique(v[maybe], return_index=True)         # a value's first place in the file
+        for g, i in zip(vals.tolist(), maybe[first].tolist()):
+            found.setdefault(g, (si, i))
     return found
 
 

@@ -120,6 +120,15 @@ width 100 and cut to Basic Latin + Armenian with fontTools, as a C array made by
 Open Font License 1.1 (`port2/third_party/fonts/OFL_NotoSansArmenian.txt`). The port draws the Armenian movie subtitles
 with it (`port2/runtime/movie_subs.c`), as Luckiest Guy has no Armenian letters.
 
+## Russian translation of Tomba! — ExclusivE, 2011
+`patches/ru_test.*` (texts) and `patches/lang/ru_font.json` (the lettering of its dialogues) come from the Russian fan
+translation of Tomba! (PlayStation, SCUS-94236) by ExclusivE, 2011, with some names and menu texts shortened or reworded
+to fit the port. The logo that `tools/gfx_preview/logo_ru.py` draws follows theirs. Their credits: programming, Сергей
+«bsv798» Бизин; translation, Тимур «SonyLover» Фасхутдинов; editing, Леонид «DarkSquall» Алексеев; graphics, Владимир
+«Dangaard» Лымарев and Станислав «JumpErr» Козлов; testing, Леонид «DarkSquall» Алексеев and Никита «nikita600»
+Ксенафонтов. Adapted for Tomba! Special Edition on Steam by PixelFinch, whose files were the source here. The menus'
+letters (`tools/cyrillic.py`) are this project's own.
+
 ## stb_truetype — https://github.com/nothings/stb
 `port2/third_party/stb/stb_truetype.h` v1.28 (Sean Barrett), public domain / MIT (the licence is at the end of the file),
 unmodified: rasterises the subtitle and end credits fonts.

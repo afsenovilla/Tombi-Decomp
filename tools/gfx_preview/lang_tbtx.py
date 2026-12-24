@@ -24,7 +24,7 @@ def pack_id(lang, patch):
     import hashlib, importlib.util, marshal
     import gfx_es
     h = hashlib.sha1((lang + "\0" + gfx_es.generator_id()).encode())
-    for name in ("lang_tbtx", "newlangs", "menu", "subscreen_glyphs", "subscreen_extra_glyphs"):
+    for name in ("lang_tbtx", "newlangs", "menu", "cyrillic", "logo_ru", "subscreen_glyphs", "subscreen_extra_glyphs"):
         spec = importlib.util.find_spec(name)
         code = spec.loader.get_code(name) if spec and spec.loader else None
         h.update(name.encode() + b"\0" + (marshal.dumps(code) if code else b""))
@@ -48,7 +48,7 @@ def build(out, LANG, data=None, patch=None):
     """Writes the pack of the language LANG ("pl" / "hy") to out, from the extracted disc in data (default: the
     checkout's data/) and the language's text patch JSON (default: patches/<LANG>_test.tombipatch.json: its pauseStrip
     gives the pause menu's letters); returns the number of rects."""
-    import newlangs as N, gfx_es, port_fonts
+    import newlangs as N, gfx_es, port_fonts, cyrillic as CY
     from gfx_es import cargando as C
     data = data or os.path.join(ROOT, "data")
     patch = patch or os.path.join(ROOT, "patches", "%s_test.tombipatch.json" % LANG)
@@ -136,9 +136,12 @@ def build(out, LANG, data=None, patch=None):
     if LANG == 'pl':
         LETTERS = [tail('A'), with_mark('C', acute), tail('E'), stroke(), with_mark('N', acute), with_mark('S', acute),
                    with_mark('Z', acute), with_mark('Z', dot)]
+    elif LANG == 'ru':
+        LETTERS = [CY.title(c) for c in CY.TITLE_OWN]
     else:
         LETTERS = [drawn(c) for c in HY_CAPS]
     tg = [sum((L[r] for L in LETTERS), []) for r in range(16)]
+    while len(tg[0]) % 4: tg = [r + [0] for r in tg]
     if LANG == 'hy' and CELL == 12:      # wide letters: free space of the page (u 48.., v 128), their records in the patch (titleFont)
         rects.append((TITLE_X + 12, 128, tg, gfx_es.page_key(page, 128, TITLE_X, 0, 0, 48, 256, 16)))
     else:
@@ -181,6 +184,18 @@ def build(out, LANG, data=None, patch=None):
         OL = [o_tail('A'), o_mark('C', o_acute), o_tail('E'), o_stroke(), o_mark('N', o_acute), o_mark('S', o_acute),
               o_mark('Z', o_acute), o_mark('Z', o_dot)]
         og = [sum((L[r] for L in OL), []) for r in range(16)]
+        rects.append((576, 48, og, gfx_es.page_key(op, 128, 576, 0, 0, 16, 256, 16)))
+        if SHOW:
+            for r in og: print("".join(".123456789abcdef"[v] for v in r))
+
+    # ---- Russian: the letters the disc has no Latin twin of (cyrillic.py), as 8x16 cells over the accented rows of the
+    # labels' font: capitals from u 0, v 48 (glyphs 96.. of OPTIONS_FONT).
+    if LANG == 'ru':
+        op = rd("SYSTEM/A00804.000")
+        oi = lambda u, v: (op[v * 128 + (u >> 1)] >> (4 * (u & 1))) & 15
+        ocell = lambda u, v: [[oi(u + c, v + r) for c in range(8)] for r in range(16)]
+        cells = [CY.big(ch, ocell(5 * 8, 16)) for ch in CY.CAPS]
+        og = [sum((L[r] for L in cells), []) for r in range(16)]
         rects.append((576, 48, og, gfx_es.page_key(op, 128, 576, 0, 0, 16, 256, 16)))
         if SHOW:
             for r in og: print("".join(".123456789abcdef"[v] for v in r))
@@ -291,7 +306,9 @@ def build(out, LANG, data=None, patch=None):
             im = Image.new("L", (8, 18), 0); ImageDraw.Draw(im).text((0, -1), ch, font=ft, fill=255)
             G = ((.45, 1), (.34, 3), (.26, 4), (.19, 5), (.12, 2))
             return [[next((v for t, v in G if im.getpixel((x, y)) / 255.0 >= t), 0) for x in range(8)] for y in range(16)]
-        cells = [(p_drawn(c) if 0x0531 <= ord(c) <= 0x058F else p_letter(c)) for c in _pstrip]
+        def p_cyr(ch):                        # Russian: the Latin twin, else cyrillic.py's
+            return p_letter(CY.LATIN[ch]) if ch in CY.LATIN else CY.big(ch, pick("e" if ch == "\u0451" else "E"))
+        cells = [(p_drawn(c) if 0x0531 <= ord(c) <= 0x058F else p_cyr(c) if CY.is_cyrillic(c) else p_letter(c)) for c in _pstrip]
         cells += [[[0] * 8 for _ in range(16)]] * (32 - len(cells))
         pgrid = [sum((c[r] for c in cells), []) for r in range(16)]
         hud = _A.read_resource("SYSTEM/A10003", data)
@@ -352,6 +369,13 @@ def build(out, LANG, data=None, patch=None):
         rects.append((128, 96, lg, gfx_es.page_key(lp, 128, 128, 0, 0, 64, 256, 16)))
         for k, ch in enumerate("ĄĆĘŁŃŚŹŻ"): LIST_CHARS[ch] = 266 + k
         for k, ch in enumerate("ąćęłńśźż"): LIST_CHARS[ch] = 298 + k
+    elif LANG == 'ru':                 # capitals over the capital accented letters, small ones over the small
+        lg = []
+        for row, chars in enumerate((CY.CAPS, CY.LOWS)):
+            cells = [CY.big(ch, lcell(5 * 8, 80 if row else 64)) for ch in chars] + [lcell(8 * k, 96 + 16 * row) for k in range(len(chars), 32)]
+            lg += [sum((c[r] for c in cells), []) for r in range(16)]
+            for k, ch in enumerate(chars): LIST_CHARS[ch] = (266, 298)[row] + k
+        rects.append((128, 96, lg, gfx_es.page_key(lp, 128, 128, 0, 0, 64, 256, 16)))
     elif LANG == 'hy':
         HY_ALL = [chr(c) for c in range(0x0531, 0x0557)] + [chr(c) for c in range(0x0561, 0x0587)] + ["\u0587", "\u0589", "\u055d", "\u055e", "\u055c"]
         lcells = [p_drawn(c) for c in HY_ALL] + [[[0] * 8 for _ in range(16)]] * (96 - len(HY_ALL))
@@ -430,6 +454,20 @@ def build(out, LANG, data=None, patch=None):
         if os.environ.get("CARD"):
             if SHOW:
                 for r in sgrid: print("".join(".123456789abcdef"[v] for v in r).replace("e", "."))
+    if LANG == 'ru':
+        # Russian: 8x8 letters over the same two rows, in both places the page is loaded at
+        W = max(len(CY.CAPS), len(CY.LOWS))
+        W += W % 2
+        sgrid = []
+        for row, chars in enumerate((CY.CAPS, CY.LOWS)):
+            cells = [CY.small(ch, 14) for ch in chars]
+            cells += [[[li(8 * k + c, 24 + 8 * row + r) for c in range(8)] for r in range(8)] for k in range(len(chars), W)]
+            sgrid += [sum((c[r] for c in cells), []) for r in range(8)]
+            for k, ch in enumerate(chars): CARD_CHARS[ch] = (0x60, 0x80)[row] + k
+        rects.append((256, 24, sgrid, gfx_es.page_key(lp, 128, 256, 0, 0, 8, 256, 8)))
+        rects.append((128, 24, [list(r) for r in sgrid], gfx_es.page_key(lp, 128, 128, 0, 0, 8, 256, 8)))
+        if SHOW:
+            for r in sgrid: print("".join(".123456789abcdef"[v] for v in r).replace("e", "."))
     if LANG == 'hy':
         # Armenian: 8x8 cells cannot hold these letters legibly, so each of the 38 capitals (a small letter is written
         # with its capital) and the marks gets a cell two rows tall (8x16, the letter 7x11 like on the options screens)
@@ -477,10 +515,16 @@ def build(out, LANG, data=None, patch=None):
     from gfx_es import cargar_guardar as _CG
     for _r in N.bands(LANG, *N.LANGS[LANG]['bands']):
         rects.append((_r[0], _r[1], N.rect_grid(_r), _CG.key(N.p4)))
-    _g = N.painted(N.LANGS[LANG]['painted'], 200 if LANG == 'pl' else 300)
+    _g = N.painted(N.LANGS[LANG]['painted'], {'pl': 200, 'ru': 400}.get(LANG, 300))
     _w = len(_g[0]); assert _w <= 116 and not any(any(r) for r in _g[32:])
     _pad = (116 - _w) // 2
     rects.append((_TA.VRAM_X, _TA.VRAM_Y, [[0] * _pad + r + [0] * (116 - _w - _pad) for r in _g[:32]], _TA.key(N.gam)))
+
+    if LANG == 'ru':                     # the title's logo, with the Russian letters
+        import logo_ru
+        rects += logo_ru.rects(rd("SYSTEM/A00202.000"), rd("SYSTEM/A00203.000"), True)
+        rects += logo_ru.card_rects([(rd("SYSTEM/A00%s00.000" % n), rd("SYSTEM/A00%s02.000" % n), 384) for n in "45"],
+                                    rd("SYSTEM/A00202.000"), rd("SYSTEM/A00203.000"), True)
 
     b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
     for x, y, g, (kx, ky, kw, kh, kwords) in rects:
