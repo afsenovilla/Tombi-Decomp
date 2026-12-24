@@ -3640,9 +3640,12 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   are `len << 19 | sy << 9 | sx`, flag `yx`).  The drawing closes both sides with a wall of balloon trees like the
   map's own corners (three whole spheres of the map, recoloured by brightness rank and resized, piled up), finishes
   every balloon the edge cuts as one sphere (a hand-placed circle each; the hidden part is the sphere's own pixels
-  mirrored), ends the right fence at a post (one more step of its own pattern), carries the hut's shadow on and
+  mirrored), ends the right fence at a post (one more step of its own pattern, behind the balloons that touch it), carries the hut's shadow on and
   fills the rest with quilted leaf ground.  Scripts: project files `widescreen_32x9/dwarf_village/proto/`
-  (`build5.py`, `CIRC.py`, `enc.py`; `E_v7.npy` is the drawing), not in the repository.
+  (`build7.py`, `CIRC.py`, `enc.py`; `E_v9.npy` is the drawing, `patch.py` re-encodes only the rows that changed), not in
+  the repository.  The game draws the foreground balloons a second time as cut-outs (category 3 sprites), 2 columns
+  right of and 4 rows above the picture's own ones: at the bottom right the margin continues what is on screen
+  (`truth.py` takes it from a frame), not the picture.
   *The purified Dwarf Village* (`ws_topdown_dwarf_purified.inc`, the user approved the drawing 2026-12-15) is the
   same room and size with another picture (grass and cherry trees), so `tgl_extend` picks the table by the
   picture's hash among the tables of that size.  The drawing: cherry crowns with a scalloped edge closing the

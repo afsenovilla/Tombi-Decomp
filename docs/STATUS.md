@@ -427,6 +427,13 @@ Update this file whenever something lands or a task is decided. Newest first.
   run: USA (another picture hash would keep the old strips), GL, a device.  The sketches and the scripts that
   composed and encoded the drawing are in the project files (widescreen_32x9/civilization/room11_proto/), not in
   the repository.
+- **Dwarf Village top-down map, right side: the balloons in front of the fence (2026-12-24, the user's screenshot).**
+  The last post of the right fence (drawn for the wide margin) covered two blue balloons; now they stand in front of
+  it.  The balloons the right edge cuts (blue by the post, white at the bottom) had a 4-row step on screen, because the
+  game draws them again as cut-outs moved (2, -4): the margin now follows the cut-outs.  Only the right margin from
+  picture row 363 down changed.  Checked headless on PAL at 21:9 and 32:9 with the launchers' zoom arguments, i386 and the
+  arm64 code on the PC (same frames); 4:3 unchanged.  Not run: USA, GL, a device.  Known: with Tombi pushed into the corner by that
+  fence, three pixels of his shadow show on the blue balloon (they did before too: the cut-out ends at the picture's edge).
 - **Purified Dwarf Village top-down map at 21:9 / 32:9 (the user approved the drawing, 2026-12-15).**
   `ws_topdown_dwarf_purified.inc` (212 columns per side, fourth table of `TGL_TABS`, picked by the picture's hash:
   same size as the autumn picture): cherry crowns closing the clearing; the picture's two stretched leftmost
