@@ -131,10 +131,11 @@ FIELD_HINTS = {
     "es": {"max_health": "8 normalmente, hasta 16 con el cuenco dorado", "golden_bowl": "distinto de 0: vida "
            "máxima hasta 16", "level": "el Nivel del título de la partida", "health": "se rellena al cargar"},
 }
-# the seven other languages of the PC launcher (tools/i18n.py) live in tombi_save_editor_lang.py; a missing key = English
+# the other languages of the PC launcher (tools/i18n.py) live in tombi_save_editor_lang.py; a missing key = English
 import tombi_save_editor_lang as _LANG  # noqa: E402
 LANG_NAMES = {"en": "English", "es": "Español", "fr": "Français", "de": "Deutsch", "it": "Italiano", "nl": "Nederlands",
-              "pt": "Português", "sv": "Svenska", "da": "Dansk", "pl": "Polski", "hy": "Հայերեն"}
+              "pt": "Português", "sv": "Svenska", "da": "Dansk", "pl": "Polski", "hy": "Հայերեն",
+              "ru": "Русский"}
 NAMES_LANG = {"en": "B", "es": "S", "fr": "F", "de": "G", "it": "I", "nl": "H", "pt": "P", "sv": "W", "da": "D"}
 for _tab, _extra in ((UI, _LANG.UI), (FIELD_LABELS, _LANG.FIELD_LABELS), (FIELD_HINTS, _LANG.FIELD_HINTS)):
     for _code in LANG_NAMES:
@@ -471,7 +472,7 @@ class FieldRow(QWidget):
         g.setContentsMargins(0, 0, 0, 0)
         g.setHorizontalSpacing(12)
         g.setVerticalSpacing(2)
-        lab = label(title, "fieldLabel")
+        lab = label(title, "fieldLabel", wrap=True)           # a long one takes two lines
         lab.setFixedWidth(118)
         g.addWidget(lab, 0, 0)
         self.spin = QSpinBox()
@@ -485,7 +486,7 @@ class FieldRow(QWidget):
         if slider and hi - lo <= 255:
             self.slider = QSlider(Qt.Horizontal)
             self.slider.setRange(lo, hi)
-            self.slider.setMinimumWidth(120)
+            self.slider.setMinimumWidth(70)
             if tone:
                 self.slider.setProperty("tone", tone)
             self.slider.valueChanged.connect(self.spin.setValue)
@@ -493,8 +494,8 @@ class FieldRow(QWidget):
         else:
             g.addItem(QHBoxLayout(), 0, 1)
         g.addWidget(self.spin, 0, 2)
-        sub = hint + ("  ·  " if hint else "") + "%s – %s" % (format(lo, ","), format(hi, ","))
-        self.hint = label(sub, "hint")
+        sub = hint + ("  ·  " if hint else "") + "%s\u00a0–\u00a0%s" % (format(lo, ","), format(hi, ","))
+        self.hint = label(sub, "hint", wrap=True)
         g.addWidget(self.hint, 1, 0, 1, 3)
         self.err = label("", "err")
         self.err.hide()
@@ -695,7 +696,7 @@ class Editor(QMainWindow):
         self.status_msg = ("", "info")
         self.setAcceptDrops(True)
         self.resize(1320, 840)
-        self.setMinimumSize(1060, 680)
+        self.setMinimumSize(1160, 680)
         self.apply_theme()
         self.build()
         if self.cfg.get("data"):
@@ -813,13 +814,16 @@ class Editor(QMainWindow):
         h = QHBoxLayout(bar)
         h.setContentsMargins(18, 10, 18, 10)
         h.setSpacing(8)
-        title = label("Tombi! Save Editor", "appTitle")
+        self.topbar = bar
+        title = self.app_title = label("Tombi! Save Editor", "appTitle")
         title.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         h.addWidget(title)
         h.addSpacing(10)
         self.file_chip = label("", "fileChip")
         self.dirty_chip = label("●  " + L["unsaved"], "dirtyChip")
         h.addWidget(self.file_chip)
+        self.dirty_chip.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
+        self.dirty_chip.setToolTip(L["unsaved"])
         h.addWidget(self.dirty_chip)
         h.addStretch(1)
 
@@ -864,6 +868,23 @@ class Editor(QMainWindow):
         h.addWidget(self.saveas_btn)
         h.addWidget(self.save_btn)
         return bar
+
+    def fit_topbar(self):
+        """A long language in a narrow window: the title goes first (the window's own title bar has it), then the words
+        of the "unsaved" chip (its dot and tooltip stay), so that no text is cut."""
+        lay = self.topbar.layout()
+        chip = "●  " + self.L["unsaved"]
+        for title, text in ((True, chip), (False, chip), (False, "●")):
+            self.app_title.setVisible(title)
+            self.dirty_chip.setText(text)
+            lay.invalidate()
+            if lay.sizeHint().width() <= self.width():
+                break
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if getattr(self, "topbar", None):
+            self.fit_topbar()
 
     def logo_pixmap(self, size):
         """A pink-haired round badge in the launcher's palette (own drawing, no game art)."""
@@ -1113,6 +1134,8 @@ class Editor(QMainWindow):
         al.setFixedWidth(118)
         r.addWidget(al, 0, 0)
         self.area_cb = QComboBox()
+        self.area_cb.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)   # the longest name does not
+        self.area_cb.setMinimumContentsLength(12)                                           # widen the column
         for a, n in areas(self.lang == "es").items():
             self.area_cb.addItem("%02d  %s" % (a, n), a)
         self.area_cb.currentIndexChanged.connect(self.commit_area)
@@ -1150,7 +1173,7 @@ class Editor(QMainWindow):
         self.item_search.setPlaceholderText(L["search_items"])
         self.item_search.addAction(self.icon("search", 16, t["muted"]), QLineEdit.LeadingPosition)
         self.item_search.setClearButtonEnabled(True)
-        self.item_search.setMinimumWidth(320)
+        self.item_search.setMinimumWidth(240)
         self.item_search.textChanged.connect(self.filter_items)
         self.item_owned = QPushButton(L["owned"])
         self.item_owned.setObjectName("chip")
@@ -1257,7 +1280,7 @@ class Editor(QMainWindow):
         if not self.item_cards:
             return
         width = max(self.item_scroll.viewport().width(), self.pages.width() - 14) - 8
-        cols = max(1, min(6, (width + 10) // 236))
+        cols = max(1, min(6, (width + 10) // 268))    # (room for the longest "CUT" badge)
         vis = self.visible_items()
         key = (cols, tuple(vis))
         if key == getattr(self, "_item_key", None) and not force:
@@ -1292,7 +1315,7 @@ class Editor(QMainWindow):
         self.ev_search.setPlaceholderText(L["search_events"])
         self.ev_search.addAction(self.icon("search", 16, t["muted"]), QLineEdit.LeadingPosition)
         self.ev_search.setClearButtonEnabled(True)
-        self.ev_search.setMinimumWidth(300)
+        self.ev_search.setMinimumWidth(180)
         grp = QButtonGroup(w)
         chips = []
         for k, key in enumerate(("all", "ns", "st", "done")):
@@ -1309,7 +1332,8 @@ class Editor(QMainWindow):
         self.ev_cut.setCheckable(True)
         self.ev_cut.setChecked(True)
         self.ev_count = label("", "small")
-        v.addLayout(hbox(self.ev_search, 8, *chips, 8, self.ev_cut, None, self.ev_count))
+        v.addLayout(hbox(self.ev_search, 8, self.ev_count))
+        v.addLayout(hbox(*chips, 8, self.ev_cut, None))
         self.ev_model = EventModel(self)
         self.ev_proxy = EventFilter()
         self.ev_proxy.setSourceModel(self.ev_model)
@@ -1348,12 +1372,12 @@ class Editor(QMainWindow):
         self.ev_raw = QSpinBox()
         self.ev_raw.setRange(0, 255)
         self.ev_raw.setFixedWidth(72)
-        sel = label(L["sel"] + ":", "fieldLabel")
+        sel = label(L["sel"] + ":", "fieldLabel")            # two rows: in one, most languages' buttons were cut
         v.addLayout(hbox(sel, b(L["ns"], "reset", lambda: self.set_events(0)),
                          b(L["st"], "flag", lambda: self.set_events(1)),
-                         b(L["done"], "check", lambda: self.set_events(255)), 10,
-                         label(L["raw"], "muted"), self.ev_raw, b(L["set"], "check", lambda: self.set_events(
-                             self.ev_raw.value())), None,
+                         b(L["done"], "check", lambda: self.set_events(255)), None))
+        v.addLayout(hbox(label(L["raw"], "muted"), self.ev_raw,
+                         b(L["set"], "check", lambda: self.set_events(self.ev_raw.value())), None,
                          b(L["reset_all"], "reset", lambda: self.set_events(0, True)),
                          b(L["complete_all"], "check", lambda: self.set_events(255, True), "primary")))
         return w
@@ -1578,6 +1602,7 @@ class Editor(QMainWindow):
         d = self.dirty()
         self.dirty_chip.setVisible(d)
         self.file_chip.setText(os.path.basename(self.card.path) if self.card else L["nocard"])
+        self.fit_topbar()
         self.save_btn.setEnabled(bool(self.save) and d)
         self.saveas_btn.setEnabled(bool(self.save))
         self.undo_btn.setEnabled(bool(self.history))

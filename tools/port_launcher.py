@@ -1160,6 +1160,7 @@ i18n.add({"en": {"src." + k: en for k, en, _es in PAD_SOURCES}, "es": {"src." + 
 # French, German, Italian, Dutch, Portuguese, Swedish and Danish: every key above (and port_mods.py's) in one file
 import port_launcher_lang  # noqa: E402,F401
 import port_launcher_rando_lang  # noqa: E402,F401
+import port_launcher_fx_lang  # noqa: E402,F401  (the newer texts in the other nine languages)
 import port_launcher_ru_lang  # noqa: E402,F401  (Russian: every text of the launcher)
 i18n.add({   # the short names on the tabs, where the page's own name (nav.*) is long
     "en": {"c.launcher": "Launcher", "a.autos": "Auto", "nt.gfx": "Graphics", "nt.mods": "Mods", "nt.cut": "Cut content"},

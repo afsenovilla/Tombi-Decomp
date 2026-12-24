@@ -260,4 +260,7 @@
     <string name="quit_text">Խաղը չի պահպանվում։</string>
     <string name="quit_yes">Այո</string>
     <string name="quit_no">Ոչ</string>
+    <string name="lang_testing">%1$s (փորձարկվում է)</string>
+    <string name="upd_downloading">%1$s ներբեռնվում է… %2$d%%</string>
+    <string name="upd_installing">%1$s տեղադրվում է…</string>
 </resources>
