@@ -32,9 +32,12 @@ final class Library {
     /** a release the launcher knows: its boot executable's SHA-1, names, game library (null: no port yet) */
     static final class Version {
         final String key, sha1, title, logoText, lib, saveSub, logoPage, logoClut, logoOvl;
+        final String landPage, landClut; final int landY;   // the title screen's landscape (Skin.title): its files, the screen line it starts at
         final int region;          // 0 Europe, 1 USA, 2 Japan (R.array.lib_regions)
         Version(String key, String sha1, String title, String logoText, int region, String lib, String saveSub, String logoPage, String logoClut, String logoOvl) {
             this.key = key; this.sha1 = sha1; this.title = title; this.logoText = logoText; this.region = region; this.lib = lib;
+            boolean pal = region == 0;
+            landPage = pal ? "SYSTEM/A00200.GAM" : "SYSTEM/A00010.GAM"; landClut = pal ? "SYSTEM/A00201.000" : "SYSTEM/A00011.000"; landY = pal ? 8 : 0;
             this.saveSub = saveSub; this.logoPage = logoPage; this.logoClut = logoClut; this.logoOvl = logoOvl;
         }
         boolean pal() { return "pal".equals(key); }

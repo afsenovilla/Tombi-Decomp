@@ -45,13 +45,16 @@ public class RenderTest {
             while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
         }
     }
-    /** an extracted game: its manifest and, from fs, the files of its logo (Library.Version logoPage / logoClut / logoOvl) */
+    /** an extracted game: its manifest and, from fs, the files of its logo, title screen and menu pictures */
     static void game(Application app, String id, String fs, String ver) throws Exception {
         File d = new File(new File(new File(app.getFilesDir(), "games"), id), "data");
         d.mkdirs();
         try (OutputStream o = new FileOutputStream(new File(d, "manifest.txt"))) { o.write("tombi-data 1\n".getBytes()); }
         Library.Version v = Library.byKey(ver);
-        if (fs != null) for (String f : new String[]{v.logoPage, v.logoClut, v.logoOvl}) copy(new File(fs, f), new File(d, f));
+        if (fs == null) return;
+        java.util.List<String> l = new java.util.ArrayList<>(java.util.Arrays.asList(v.logoPage, v.logoClut, v.logoOvl, v.landPage, v.landClut, Skin.source(v).clut));
+        l.addAll(java.util.Arrays.asList(Skin.source(v).pages));
+        for (String f : l) if (new File(fs, f).isFile()) copy(new File(fs, f), new File(d, f));
     }
     static void put(java.io.File root, String rel, String text) throws Exception {
         java.io.File f = new java.io.File(root, rel);
@@ -100,6 +103,70 @@ public class RenderTest {
         return 0;
     }
 
+    /** the screens outside the tabs: button mapping (waiting for a button too), custom buttons, a colour, the log, a
+     *  dialog, an import running / failed, "Delete data", the touch controls' editor */
+    @Test
+    public void screens() throws Exception {
+        Application app = RuntimeEnvironment.getApplication();
+        SharedPreferences prefs = app.getSharedPreferences("launcher", 0);
+        prefs.edit().putInt("uilang", Integer.parseInt(System.getProperty("uilang", "2"))).putString("games", "sces01331").putString("game", "sces01331")
+            .putString("g.sces01331.ver", "pal").putString("g.sces01331.serial", "SCES-01331").putString("g.sces01331.name", "Tombi! (Europe) (En,Es,Pt,Sv,Da).bin")
+            .putString("g.sces01331.info", "1108 files, 209358 sectors (2352-byte source sectors), main0 bec8dc5f").commit();
+        game(app, "sces01331", System.getProperty("pal"), "pal");
+        for (int i = 0; i < 60; i++) CrashLog.append(app, "launcher: line " + i + (i % 9 == 0 ? " FAILED: an example of a line that is marked" : " of the log, as long as they usually are: --lang 5 --zoom-out 64"));
+        ActivityController<LauncherActivity> c = Robolectric.buildActivity(LauncherActivity.class).setup();
+        LauncherActivity a = c.get();
+        a.view.setScreen(LauncherActivity.LauncherView.PADMAP); a.view.focus = 2;
+        shot(a, "scr_padmap");
+        a.view.startCapture(11);
+        shot(a, "scr_padmap_wait");
+        a.view.endCapture(null);
+        a.view.setScreen(LauncherActivity.LauncherView.CUSTOM); a.view.focus = 3;
+        shot(a, "scr_custom");
+        a.view.pcEdit = 3; a.view.setScreen(LauncherActivity.LauncherView.COLOR); a.view.focus = 1;
+        shot(a, "scr_color");
+        a.view.setScreen(LauncherActivity.LauncherView.LOG);
+        shot(a, "scr_log");
+        a.view.setScreen(LauncherActivity.LauncherView.CRASH);
+        shot(a, "scr_crash");
+        a.view.setScreen(LauncherActivity.LauncherView.DISC); a.view.confirmWipe = true;
+        shot(a, "scr_wipe");
+        a.view.confirmWipe = false; a.adding = true; a.addName = "Tomba! (USA).zip"; a.phase = LauncherActivity.COPYING; a.copied = 120L << 20; a.copyTotal = 190L << 20;
+        shot(a, "scr_import");
+        a.phase = LauncherActivity.IDLE; a.result = -1; a.importStatus = a.getString(R.string.disc_zip_files, "Tomba! (USA).zip", "SYSTEM.CNF, SCUS_942.36, SYSTEM/...");
+        shot(a, "scr_import_failed");
+        a.adding = false; a.result = 0; a.importStatus = null;
+        a.view.setScreen(LauncherActivity.LauncherView.MAIN);
+        a.dialog(a.getString(R.string.save_import), a.getString(R.string.save_import_confirm), new String[]{a.getString(R.string.save_import_go), a.getString(R.string.cancel)}, new Runnable[]{null, null}, 1);
+        shot(a, "scr_dialog");
+        a.dialog(a.getString(R.string.save_import), a.getString(R.string.save_import_confirm), new String[]{a.getString(R.string.save_replace), a.getString(R.string.save_new_slot), a.getString(R.string.cancel)}, new Runnable[]{null, null, null}, 1);
+        shot(a, "scr_dialog3");
+        c.pause().stop().destroy();
+        prefs.edit().putInt("touch", 1).commit();
+        TouchEditActivity e = Robolectric.buildActivity(TouchEditActivity.class).setup().get();
+        View v = ((android.view.ViewGroup) e.findViewById(android.R.id.content)).getChildAt(0);
+        v.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+        v.layout(0, 0, W, H);
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        v.draw(new Canvas(b));
+        try (OutputStream o = new FileOutputStream(new File(System.getProperty("out"), "scr_touchedit.png"))) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+    }
+
+    /** the launcher's pictures (Skin.java): the checksum of the drawn set, the same as tools/launcher_skin.py's
+     *  (tools/test_launcher_skin.py DRAWN), and of the sets cut from the discs given (python3 tools/launcher_skin.py) */
+    @Test
+    public void skin() throws Exception {
+        String drawn = Skin.checksum(Skin.fallback(true));
+        System.out.println("skin drawn " + drawn);
+        for (String k : new String[]{"pal", "usa"}) {
+            final String fs = System.getProperty(k);
+            if (fs == null) continue;
+            java.util.Map<String, Skin.Pic> m = Skin.cut(new Skin.Files() { public byte[] read(String n) { return Library.readAll(new File(fs, n), 4 << 20); } }, Library.byKey(k));
+            System.out.println("skin " + k + " " + (m == null ? "none" : Skin.checksum(m)));
+        }
+        org.junit.Assert.assertEquals("01570e8c6f80e0feac65746492e8271ba44408b8", drawn);
+    }
+
     /** an install from before the library (files/data of the PAL disc) becomes the PAL entry; the keys move between
      *  the cards and the selection follows; the arguments name the version's library */
     @Test
@@ -126,14 +193,40 @@ public class RenderTest {
         a.view.setScreen(LauncherActivity.LauncherView.MAIN);
         draw(a);
         System.out.println("focus " + a.view.focus + " (" + a.view.items.get(a.view.focus).label + ")");
-        int[] keys = {android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_DPAD_RIGHT, android.view.KeyEvent.KEYCODE_DPAD_RIGHT,
-                      android.view.KeyEvent.KEYCODE_DPAD_LEFT, android.view.KeyEvent.KEYCODE_DPAD_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT};
+        int[] keys = {android.view.KeyEvent.KEYCODE_DPAD_LEFT, android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_DPAD_UP,
+                      android.view.KeyEvent.KEYCODE_DPAD_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT, android.view.KeyEvent.KEYCODE_DPAD_UP,
+                      android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_DPAD_DOWN};
         for (int k : keys) {
             a.view.key(k);
             draw(a);
             System.out.println("key " + android.view.KeyEvent.keyCodeToString(k) + " -> focus " + a.view.focus + " (" + a.view.items.get(a.view.focus).label
                 + "), selected " + a.game().id);
         }
+        // a page: down through its rows (past the ones scrolled out), the last one and the first one lead to the open tab;
+        // R1 and a touch on the L1 / R1 signs change the page
+        a.view.openPage(LauncherActivity.LauncherView.PG_IMAGE);
+        draw(a);
+        StringBuilder path = new StringBuilder();
+        for (int k = 0; k < a.view.items.size() - a.view.railCount() + 1; k++) {
+            path.append(' ').append(a.view.focus);
+            a.view.key(android.view.KeyEvent.KEYCODE_DPAD_DOWN); draw(a);
+        }
+        System.out.println("page rows down:" + path + ", scroll " + a.view.listScroll + "; up from the first: ");
+        a.view.openPage(LauncherActivity.LauncherView.PG_IMAGE); draw(a);
+        a.view.key(android.view.KeyEvent.KEYCODE_DPAD_UP); draw(a);
+        System.out.println("  tab " + a.view.items.get(a.view.focus).label);
+        a.view.key(android.view.KeyEvent.KEYCODE_DPAD_RIGHT); draw(a);
+        System.out.println("  right: tab " + a.view.items.get(a.view.focus).label);
+        a.view.key(android.view.KeyEvent.KEYCODE_BUTTON_R1); draw(a);
+        System.out.println("  R1: page " + a.view.page);
+        for (android.graphics.RectF sg : new android.graphics.RectF[]{a.view.signL, a.view.signL, a.view.signR}) {
+            float x = a.view.ox + sg.centerX() * a.view.s, y = a.view.oy + sg.centerY() * a.view.s;
+            a.view.onTouchEvent(android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, x, y, 0));
+            a.view.onTouchEvent(android.view.MotionEvent.obtain(0, 10, android.view.MotionEvent.ACTION_UP, x, y, 0));
+            draw(a);
+            System.out.println("  sign: page " + a.view.page);
+        }
+        a.view.openPage(LauncherActivity.LauncherView.PG_PLAY);
         // touch: a tap on the other card selects it only; a second tap starts the game with its library
         prefs.edit().putString("game", "sces01331").commit();
         a.view.setScreen(LauncherActivity.LauncherView.MAIN);
@@ -239,6 +332,7 @@ public class RenderTest {
         String jp = System.getProperty("jp");
         if (jp != null) {
             Library lb = new Library(app, prefs);
+            System.out.println("menu pictures from the JP image: " + Skin.makeFromImage(lb.get("slps01144"), jp));
             System.out.println("logo from the JP image: " + (Library.logoFromImage(lb.get("slps01144"), jp) != null)
                 + " (native " + LauncherActivity.nativeOk + ")");
         }

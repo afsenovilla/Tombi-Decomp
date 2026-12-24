@@ -93,16 +93,16 @@ public class TouchEditActivity extends Activity {
         protected void onDraw(Canvas c) {
             int W = getWidth(), H = getHeight();
             float u = Math.min(W, H) / 100f;
-            c.drawColor(LauncherActivity.BG);
+            c.drawColor(0xff4a3a32);
             // where the game's picture goes (4:3, fitted)
             float gw = Math.min(W, H * 4f / 3f), gh = gw * 3 / 4;
             RectF g = new RectF((W - gw) / 2, (H - gh) / 2, (W + gw) / 2, (H + gh) / 2);
             p.setStyle(Paint.Style.FILL);
-            p.setColor(LauncherActivity.CIRCLE_BL);
+            p.setColor(0xff2e2420);
             c.drawRect(g, p);
             p.setTypeface(nunito);
             p.setTextAlign(Paint.Align.CENTER);
-            p.setColor(LauncherActivity.CREAM);
+            p.setColor(Skin.PAPER);
             p.setTextSize(4.2f * u);
             String hint = getContext().getString(R.string.touch_edit_hint);
             c.drawText(hint, W / 2f, H * 0.36f, p);
@@ -118,13 +118,12 @@ public class TouchEditActivity extends Activity {
             float x0 = W / 2f - (rw + dw + gap) / 2;
             reset.set(x0, y0, x0 + rw, y0 + bh);
             done.set(x0 + rw + gap, y0, x0 + rw + gap + dw, y0 + bh);
-            pill(c, reset, rs, pressed == 0 ? 0xffffffff : LauncherActivity.CREAM, LauncherActivity.BG);
-            pill(c, done, ds, pressed == 1 ? 0xffffffff : LauncherActivity.ACCENT, LauncherActivity.ACCENT_TEXT);
+            button(c, reset, rs, false, pressed == 0);
+            button(c, done, ds, true, pressed == 1);
         }
-        private void pill(Canvas c, RectF r, String s, int fill, int txt) {
-            p.setColor(fill);
-            c.drawRoundRect(r, r.height() / 2, r.height() / 2, p);
-            p.setColor(txt);
+        private void button(Canvas c, RectF r, String s, boolean green, boolean down) {
+            Skin.button(c, p, r, green, down, false);
+            p.setColor(Skin.PAPER);
             c.drawText(s, r.centerX(), r.centerY() - (p.descent() + p.ascent()) / 2, p);
         }
     }

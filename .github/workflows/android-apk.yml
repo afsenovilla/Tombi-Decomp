@@ -347,14 +347,14 @@ jobs:
         with:
           gradle-version: "8.5"
 
-      # The launcher's fonts (SIL OFL 1.1), from google/fonts at a pinned commit; never committed (.gitignore)
-      - name: Launcher fonts (Lilita One, Nunito; OFL)
+      # The launcher's fonts: Luckiest Guy (Apache 2.0, in the repo for the PC launcher) and Nunito (SIL OFL 1.1, the variable
+      # font from google/fonts at a pinned commit; never committed, .gitignore)
+      - name: Launcher fonts (Luckiest Guy, Nunito)
         if: steps.fetch.outputs.ok == 'true'
         run: |
           GF=https://raw.githubusercontent.com/google/fonts/6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec
           D=port2/android/app/src/main/assets/fonts; mkdir -p "$D"
-          curl -fsSL -o "$D/LilitaOne-Regular.ttf" "$GF/ofl/lilitaone/LilitaOne-Regular.ttf"
-          curl -fsSL -o "$D/LilitaOne-OFL.txt" "$GF/ofl/lilitaone/OFL.txt"
+          cp tools/save_editor_assets/fonts/LuckiestGuy-Regular.ttf tools/save_editor_assets/fonts/LICENSE-LuckiestGuy.txt "$D/"
           curl -fsSL -o "$D/Nunito.ttf" "$GF/ofl/nunito/Nunito%5Bwght%5D.ttf"
           curl -fsSL -o "$D/Nunito-OFL.txt" "$GF/ofl/nunito/OFL.txt"
           ls -l "$D"

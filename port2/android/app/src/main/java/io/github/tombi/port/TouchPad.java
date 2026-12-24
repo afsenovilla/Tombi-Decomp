@@ -22,6 +22,7 @@ import android.view.View;
  * 3 as 0 with a round d-pad.
  */
 final class TouchPad extends View {
+    static final int ACCENT = 0xffff6aa8, ACCENT_TEXT = 0xff4a1530, CREAM = 0xfffff8e6;   // the third style's pink, dark and cream
     static final int SELECT = 0x1, START = 0x8, UP = 0x10, RIGHT = 0x20, DOWN = 0x40, LEFT = 0x80,
             L2 = 0x100, R2 = 0x200, L1 = 0x400, R1 = 0x800, TRIANGLE = 0x1000, CIRCLE = 0x2000, CROSS = 0x4000, SQUARE = 0x8000;
     static final int DPAD_BITS = UP | RIGHT | DOWN | LEFT;
@@ -348,7 +349,7 @@ final class TouchPad extends View {
         fade = 1f;
         if (edit && dragGroup >= 0) {   // the group being moved: a frame around it
             RectF r = groupBox(dragGroup);
-            line.setStrokeWidth(Math.max(2f, 0.6f * u)); line.setColor(LauncherActivity.ACCENT);
+            line.setStrokeWidth(Math.max(2f, 0.6f * u)); line.setColor(ACCENT);
             c.drawRoundRect(r, 2 * u, 2 * u, line);
         }
     }
@@ -356,21 +357,21 @@ final class TouchPad extends View {
     private int baseFill(boolean on) {
         switch (style) {
             case 1: return on ? a(0xffffffff, 0.55f) : 0;
-            case 2: return on ? a(LauncherActivity.ACCENT, 1.1f) : a(0xff1d4424, 0.85f);
+            case 2: return on ? a(ACCENT, 1.1f) : a(0xff1d4424, 0.85f);
             default: return on ? a(0xffbfbfbf, 0.9f) : a(0xff1a1a1a, 0.75f);
         }
     }
     private int rim(boolean on) {
         switch (style) {
             case 1: return a(0xffffffff, on ? 1.2f : 1f);
-            case 2: return a(LauncherActivity.CREAM, on ? 1.2f : 0.9f);
+            case 2: return a(CREAM, on ? 1.2f : 0.9f);
             default: return a(0xffffffff, on ? 1.1f : 0.55f);
         }
     }
     private int glyph(int i, boolean on) {
         switch (style) {
             case 1: return a(0xffffffff, on ? 1.3f : 1f);
-            case 2: return a(on ? LauncherActivity.ACCENT_TEXT : LauncherActivity.CREAM, 1.3f);
+            case 2: return a(on ? ACCENT_TEXT : CREAM, 1.3f);
             default: return a(on ? 0xffffffff : SYMBOL[i], 1.3f);
         }
     }
@@ -421,7 +422,7 @@ final class TouchPad extends View {
         }
         line.setStrokeWidth(rimW); line.setColor(rim(false));
         c.drawPath(path, line);
-        for (int d = 0; d < 4; d++) arrow(c, d, dR * 0.68f, 2.4f * u, (bits & dirBit[d]) != 0 && style != 1 ? a(0xff1a1a1a, 1.3f) : a(style == 2 ? LauncherActivity.CREAM : 0xffffffff, 1.1f));
+        for (int d = 0; d < 4; d++) arrow(c, d, dR * 0.68f, 2.4f * u, (bits & dirBit[d]) != 0 && style != 1 ? a(0xff1a1a1a, 1.3f) : a(style == 2 ? CREAM : 0xffffffff, 1.1f));
     }
 
     /* a small triangle pointing d (0 up, 1 right, 2 down, 3 left) at distance r from the d-pad's centre */
@@ -475,7 +476,7 @@ final class TouchPad extends View {
         c.drawRoundRect(r, rad, rad, line);
         boolean small = i >= 4;
         text.setTextSize(small ? 2.9f * u : 3.8f * u);
-        text.setColor(style == 2 ? a(on ? LauncherActivity.ACCENT_TEXT : LauncherActivity.CREAM, 1.3f)
+        text.setColor(style == 2 ? a(on ? ACCENT_TEXT : CREAM, 1.3f)
                 : a(on && style != 1 ? 0xff1a1a1a : 0xffffffff, 1.2f));
         Paint.FontMetrics fm = text.getFontMetrics();
         c.drawText(RECT_LABELS[i], r.centerX(), r.centerY() - (fm.ascent + fm.descent) / 2, text);

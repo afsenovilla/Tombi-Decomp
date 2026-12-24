@@ -12,6 +12,12 @@ Update this file whenever something lands or a task is decided. Newest first.
   dark are gone); the launcher's language is in the bar, updates and experimental in the Launcher card of the Play page;
   a new page only needs `PAGES`, `nav.<name>` (and `nt.<name>` when that is long for a tab).  Seen offscreen: every page in
   the 11 languages at 860x600, Spanish at 1010x720 and at 150 %.  Not run: Windows, a real screen.
+  Android: `Skin.java` (the same pieces: `RenderTest.skin` prints the PC's checksums; into the game's folder `skin/`,
+  with the title screen for the selected game's gold frame) and `LauncherActivity.LauncherView`: the tabs (`drawTabs`,
+  L1 / R1 or a touch) replace the icon rail, the focus is a wooden slat with gold letters or a gold line; dialogs and the
+  touch controls' editor too.  A new page needs `pages` in `build()`, `railName`, `pageTitle` and `buildPage`; the tabs
+  shrink to fit.  Seen in `port2/android/render/render.py` renders (the app's own code): every page in the 11 languages
+  at 1920x1080, Spanish and Armenian at 1240x1080, Spanish at 2400x1080, keys and touch.  Not run: a device.
 - **Russian, a testing language in both launchers (2026-12-24, the user; a Steam forum player asked for it).**  The 2011
   fan translation by ExclusivE, with its own dialogue letters and the ТОМБА! logo on the title and behind the load / save
   screens (docs/PORT.md "Testing languages", credits in THIRD_PARTY_NOTICES.md).  `patches/ru_test*` for PAL, Rev 0 and

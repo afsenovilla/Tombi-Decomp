@@ -539,7 +539,7 @@ from the owner's disc (`GAME_FILES_URL`); the APK holds no game data files.
   *Exportar registro* (SAF `ACTION_CREATE_DOCUMENT`); *Opciones > Ver último registro* shows it any time.
   *Traducción mejorada* (default on in Spanish) passes `--text-patch files/patches/es_mejorada.tombipatch.json`
   (extracted from `assets/patches` when the APK carries it). Gamepad
-  (D-pad, A, B/Back, Start) and touch; English + Spanish strings. Fonts Lilita One and Nunito (OFL) are fetched by CI
+  (D-pad, A, B/Back, Start) and touch; English + Spanish strings. Fonts Luckiest Guy (Apache 2.0, from the repo) and Nunito (OFL) are put in the APK by CI
   from google/fonts at a pinned commit into `assets/fonts` (not committed; OFL texts shipped with the APK artifact).
 - **Beta releases / signing.** `gh workflow run android-apk.yml -f publish=true` creates the pre-release
   `android-beta-<run_number>` (not "Latest"; the APK renamed `tombi-port-android-beta-<n>.apk`). Optional release
@@ -1187,7 +1187,7 @@ Export writes the whole card (default `tombi.mcd`); the PC launcher can also exp
 `tools/save_import.py` (PC, also a CLI: `import FILE CARD [--overwrite | --new-slot]`; tests `tools/test_save_import.py`) and
 `SaveImport.java` (Android); the launchers only, never while the game runs. The Android launcher's dialogs (this one,
 the results, the translation import) and the game's "back to the launcher?" question are `SelvaDialog.java`, drawn
-in the launcher's style (Lilita One / Nunito, pill buttons; D-pad + A, B = cancel, touch) instead of AlertDialogs.
+in the launcher's style (`Skin.java`: a cream window, wooden buttons; D-pad + A, B = cancel, touch) instead of AlertDialogs.
 
 **Edit save (PC launcher only).** *Editar partida… / Edit save…*, next to Import / Export, opens the save editor
 ([SAVE_EDITOR.md](SAVE_EDITOR.md), `tools/tombi_save_editor.py`) as a window of the launcher's own process on that same
@@ -6526,7 +6526,7 @@ All three are off by default and then nothing changes (GL frame dumps at 1x and 
   give identical window dumps on ES, and ES matches desktop GL within 8 levels per channel.  Not run on a device.
 - Where they are chosen: the PC launcher's own *Filters* page (`_build_fx`, OpenGL only); the Steam patcher's
   three rows (`steam_hook.ini` keys `crt`, `aa`, `texture_filter`, passed on by `port2/steam/lrg_hook.c`); the Android
-  launcher's own *Filters* page (`PG_FX`, the rail's third icon; with the software renderer it shows only the renderer
+  launcher's own *Filters* page (`PG_FX`, the third tab; with the software renderer it shows only the renderer
   switch). The internal resolution (1-4x on Android) stays on the Picture / Graphics page.
 - `--dump-window DIR` writes what the window shows (window_NNNNNN.png, with `--dump-every` / `--dump-from`);
   `PORT_DUMP_POST_VARIANTS=1` also writes the same frame through every `--crt` / FXAA combination (i386 build only:

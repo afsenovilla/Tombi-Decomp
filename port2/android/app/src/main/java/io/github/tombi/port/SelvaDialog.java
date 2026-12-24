@@ -15,9 +15,9 @@ import android.view.MotionEvent;
 import android.view.View;
 
 /**
- * A dialog drawn in the launcher's own "Selva" style instead of the system AlertDialog: a dark-green rounded panel
- * over the dimmed screen, the title in Lilita One (pink with its shadow, as the launcher's titles), the message in
- * Nunito, and the choices as the launcher's pill buttons (the focused one pink with the white ring, the others cream).
+ * A dialog drawn in the launcher's own look (Skin.java) instead of the system AlertDialog: a cream window of the game's
+ * menu over the dimmed screen, the title in Luckiest Guy, the message in Nunito, and the choices as the launcher's wooden
+ * buttons (the focused one with the gold line around it).
  * An overlay View laid over the activity's content (the launcher's LauncherView, the game's SDL surface), GONE until
  * show(); it eats every touch while shown.  Keys come from the activity (key()): D-pad moves between the buttons,
  * A / Enter chooses, B / Back / Esc is the cancel choice.  Same 1280x720 virtual space scaled to the view as the
@@ -32,15 +32,16 @@ final class SelvaDialog extends View {
     final RectF panel = new RectF(), tmp = new RectF();
     final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     final TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    final Typeface lilita, nunito;
+    final Typeface titleFont, nunito;
+    Skin sk;
     float s = 1, ox, oy;
     StaticLayout body;
     boolean stacked;
 
     SelvaDialog(Context c) {
         super(c);
-        Typeface l = font(c, "fonts/LilitaOne-Regular.ttf", 0), n = font(c, "fonts/Nunito.ttf", 800);
-        lilita = l != null ? l : Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD);
+        Typeface n = font(c, "fonts/Nunito.ttf", 800);
+        titleFont = Skin.titleFont(c);
         nunito = n != null ? n : Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD);
         setVisibility(GONE);
     }
@@ -65,6 +66,7 @@ final class SelvaDialog extends View {
         r = new RectF[btns.length];
         for (int i = 0; i < r.length; i++) r[i] = new RectF();
         this.focus = Math.max(0, Math.min(focus, btns.length - 1)); pressed = -1; body = null;
+        sk = Skin.of(getContext());
         setVisibility(VISIBLE);
         bringToFront();
         invalidate();
@@ -109,7 +111,7 @@ final class SelvaDialog extends View {
         float x = (e.getX() - ox) / s, y = (e.getY() - oy) / s;
         int hit = -1;
         for (int i = 0; i < r.length; i++) {
-            tmp.set(r[i]); tmp.inset(-6, -8);   // a little slack around the pills
+            tmp.set(r[i]); tmp.inset(-6, -8);   // a little slack around the buttons
             if (tmp.contains(x, y)) hit = i;
         }
         switch (e.getActionMasked()) {
@@ -129,7 +131,7 @@ final class SelvaDialog extends View {
         return true;
     }
 
-    // ---- drawing (LauncherActivity's colours) ----
+    // ---- drawing ----
     static final float W = 840, PAD = 44, BTN_H = 62, BTN_GAP = 22;
 
     void text(Typeface tf, float size, int color) {
@@ -139,39 +141,23 @@ final class SelvaDialog extends View {
 
     @SuppressWarnings("deprecation")
     StaticLayout layoutBody(float size) {
-        tp.setTypeface(nunito); tp.setTextSize(size); tp.setColor(LauncherActivity.CREAM);
+        tp.setTypeface(nunito); tp.setTextSize(size); tp.setColor(Skin.INK);
         tp.setTextAlign(Paint.Align.LEFT);
         return new StaticLayout(msg, tp, (int) (W - 2 * PAD), Layout.Alignment.ALIGN_CENTER, 1.15f, 0, false);
-    }
-
-    /** pill with its shadow, as LauncherView.pill */
-    void pill(Canvas c, RectF b, int bg, int shadow, float sh, boolean focused) {
-        float rad = b.height() / 2;
-        if (focused) {
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5); p.setColor(Color.WHITE);
-            tmp.set(b.left - 7, b.top - 7, b.right + 7, b.bottom + sh + 7);
-            c.drawRoundRect(tmp, tmp.height() / 2, tmp.height() / 2, p);
-            p.setStyle(Paint.Style.FILL);
-        }
-        p.setColor(shadow);
-        tmp.set(b.left, b.top + sh, b.right, b.bottom + sh);
-        c.drawRoundRect(tmp, rad, rad, p);
-        p.setColor(bg);
-        c.drawRoundRect(b, rad, rad, p);
     }
 
     @Override
     protected void onDraw(Canvas c) {
         int w = getWidth(), h = getHeight();
         s = Math.min(w / 1280f, h / 720f);
-        ox = (w - 1280 * s) / 2; oy = (h - 720 * s) / 2;
+        ox = Math.round((w - 1280 * s) / 2); oy = Math.round((h - 720 * s) / 2);
         c.drawColor(0xb0000000);
         c.save();
         c.translate(ox, oy);
         c.scale(s, s);
         int n = btns.length;
         // buttons: one row when they fit, else one under the other
-        text(nunito, 24, LauncherActivity.BG);
+        text(nunito, 24, Skin.PAPER);
         float rowW = -BTN_GAP;
         float[] bw = new float[n];
         for (int i = 0; i < n; i++) { bw[i] = Math.max(190, p.measureText(btns[i]) + 70); rowW += bw[i] + BTN_GAP; }
@@ -188,27 +174,14 @@ final class SelvaDialog extends View {
         float ph = PAD + titleH + bodyH + (n > 0 ? 34 : 0) + btnsH + PAD;
         float top = Math.max(12, 360 - ph / 2);
         panel.set(640 - W / 2, top, 640 + W / 2, top + ph);
-        // panel: shadow, fill, light rim
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(LauncherActivity.CREAM_SH);
-        tmp.set(panel.left, panel.top + 10, panel.right, panel.bottom + 10);
-        c.drawRoundRect(tmp, 36, 36, p);
-        p.setColor(LauncherActivity.BG);
-        c.drawRoundRect(panel, 36, 36, p);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4); p.setColor(LauncherActivity.CIRCLE_TR);
-        tmp.set(panel); tmp.inset(2, 2);
-        c.drawRoundRect(tmp, 34, 34, p);
-        p.setStyle(Paint.Style.FILL);
+        if (sk == null) sk = Skin.of(getContext());
+        sk.window(c, s, panel);
         float y = panel.top + PAD;
-        if (title != null) {   // as LauncherView.bigTitle: pink over its brown shadow, shrunk to the panel
-            float ts = 46;
-            text(lilita, ts, LauncherActivity.ACCENT_SH);
-            float tw = p.measureText(title);
-            if (tw > W - 2 * PAD) { ts = ts * (W - 2 * PAD) / tw; p.setTextSize(ts); }
-            float base = y + ts * 0.9f;
-            c.drawText(title, 640, base + ts * 6 / 108, p);
-            p.setColor(LauncherActivity.ACCENT);
-            c.drawText(title, 640, base, p);
+        if (title != null) {   // shrunk to the panel
+            Skin.titlePaint(p, titleFont, title, 42); p.setColor(Skin.TITLE); p.setTextAlign(Paint.Align.CENTER);
+            float tw = p.measureText(title), mw = W - 2 * PAD;
+            if (tw > mw) p.setTextSize(p.getTextSize() * mw / tw);
+            c.drawText(title, 640, y + 38, p);
             y += titleH;
         }
         if (!msg.isEmpty()) {
@@ -224,9 +197,8 @@ final class SelvaDialog extends View {
             if (stacked) r[i].set(640 - 300, y, 640 + 300, y + BTN_H);
             else { r[i].set(x, y, x + bw[i], y + BTN_H); x += bw[i] + BTN_GAP; }
             boolean f = i == focus;
-            pill(c, r[i], f ? LauncherActivity.ACCENT : i == pressed ? Color.WHITE : LauncherActivity.CREAM,
-                    f ? LauncherActivity.ACCENT_SH : LauncherActivity.CREAM_SH, 5, f);
-            text(nunito, 24, f ? LauncherActivity.ACCENT_TEXT : LauncherActivity.BG);
+            Skin.button(c, p, r[i], false, i == pressed, f);
+            text(nunito, 24, f ? Skin.GOLD : Skin.PAPER);
             float tw = p.measureText(btns[i]), mw = r[i].width() - 40;
             if (tw > mw) p.setTextSize(24 * mw / tw);
             c.drawText(btns[i], r[i].centerX(), r[i].centerY() - (p.descent() + p.ascent()) / 2, p);

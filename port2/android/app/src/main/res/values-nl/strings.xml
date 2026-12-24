@@ -136,10 +136,10 @@
     <string name="cat_data">Opgeslagen spellen en data</string>
     <string name="cat_debug">Cheats en debug</string>
     <string name="cat_launcher">Launcher</string>
-    <string name="cat_image">Picture and screen</string>
+    <string name="cat_image">Beeld en scherm</string>
     <string name="cat_fx">Beeldfilters</string>
-    <string name="cat_launchdbg">Launcher and debug</string>
-    <string name="cat_disc">Disc and saves</string>
+    <string name="cat_launchdbg">Launcher en debug</string>
+    <string name="cat_disc">Schijf en saves</string>
     <string name="pc_open">Knoppen aanpassen…</string>
     <string name="pc_title">Knoppen aanpassen</string>
     <string name="pc_preset">Uitgaan van</string>

@@ -12,7 +12,7 @@ drawn by Robolectric's native graphics (Android's Skia, the same Canvas the devi
   images, .zip files ...: RenderTest.addFlow, in name order), with the real disc check: port2/android/disccheck.c built
   for the PC (gcc + the JDK's jni.h, no .chd) and loaded by the launcher as on the device.  --bg PNG --touch-styles 0,1,2,3
   --touch-alpha 60: the on-screen touch controls over a game frame (--test touch).  --test: one test method
-  (render, migrateAndKeys, addFlow, testLang, testUpdate, touch).  The PNGs and what RenderTest prints (migration, key / touch navigation,
+  (render, skin, migrateAndKeys, addFlow, testLang, testUpdate, touch).  The PNGs and what RenderTest prints (migration, key / touch navigation,
   the arguments per version) are the result.
 
 Needs java + javac (17+), mvn and network access to Maven Central (its Google mirror) and Google's Maven: aapt2
@@ -42,7 +42,7 @@ ALL_PLAIN = "org/robolectric/android-all/14-robolectric-10818077/android-all-14-
 ALL_INSTR = ["org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.jar",
              "org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.jar"]
 GF = "https://raw.githubusercontent.com/google/fonts/6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec/ofl/"
-FONTS = {"LilitaOne-Regular.ttf": GF + "lilitaone/LilitaOne-Regular.ttf", "Nunito.ttf": GF + "nunito/Nunito%5Bwght%5D.ttf"}
+FONTS = {"Nunito.ttf": GF + "nunito/Nunito%5Bwght%5D.ttf"}
 
 
 def fetch(url, dst):
@@ -68,6 +68,7 @@ plain = fetch(CENTRAL + "/" + ALL_PLAIN, os.path.join(W, os.path.basename(ALL_PL
 deps = os.path.join(W, "deps")
 for p in ALL_INSTR: fetch(CENTRAL + "/" + p, os.path.join(deps, os.path.basename(p)))
 for n, u in FONTS.items(): fetch(u, os.path.join(W, "assets", "fonts", n))
+shutil.copy(os.path.join(ROOT, "tools", "save_editor_assets", "fonts", "LuckiestGuy-Regular.ttf"), os.path.join(W, "assets", "fonts"))
 # the text patches and graphics recipes the APK carries in assets/patches (android-apk.yml copies them from patches/)
 os.makedirs(os.path.join(W, "assets", "patches"), exist_ok=True)
 for f in glob.glob(os.path.join(ROOT, "patches", "*.tpatch")) + glob.glob(os.path.join(ROOT, "patches", "*.tbtr")):
