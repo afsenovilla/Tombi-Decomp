@@ -9,8 +9,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   fell for ever, and the script never gave Tomba back.  `port_ws_actor_fell` (docs/PORT.md "A scripted actor that jumps
   out of the wide picture").  The scene was run headless at 4:3 and on wide frames,
   zoom action on and off: PAL, Rev 0 (the user's save and options) and USA, each in the i386 build and the arm64 code on
-  the PC; ten other rooms (PAL i386, 21:9) end with the same RAM as before.  Not run: a device, Windows, the Japanese disc
-  (its port build was not made here).
+  the PC; the Japanese i386 build at 4:3 and 21:9; ten other rooms (PAL i386, 21:9) end with the same RAM as before.  Not
+  run: a device, Windows, the Japanese arm64 code.
 - **Zoom out: what the rooms lacked above and at the sides (2026-12-24, the user's three screenshots: the hut entrance and
   the Forest of 100 Flowers); not released.**  The game's Y culls and model block choice follow the zoomed frame; extra
   holly at the hut entrance's right end and round balloon clumps over the canopies' flat tops (docs/PORT.md "Scenery past
