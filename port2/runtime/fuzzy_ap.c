@@ -254,7 +254,8 @@ static const tombi_ap_host k_host = {
 };
 
 /* --------------------------------------------------------------------------------------------------- loading */
-#ifdef __wasm__   /* Android / Switch: no library there, the modes stay off (the mods of fuzzy_mods.c work) */
+#if defined(__wasm__) || defined(__3DS__)   /* Android / Switch / 3DS: no library there, the modes stay off (the mods
+                                                of fuzzy_mods.c work) */
 #define AP_LIB "tombi_ap"
 #elif defined(_WIN32)
 __declspec(dllimport) void *__stdcall LoadLibraryA(const char *);
@@ -269,7 +270,7 @@ __declspec(dllimport) unsigned long __stdcall GetModuleFileNameA(void *, char *,
 
 static void *ap_open(void)
 {
-#ifdef __wasm__
+#if defined(__wasm__) || defined(__3DS__)
     return 0;
 #else
     char path[1024];
@@ -292,6 +293,15 @@ static void *ap_open(void)
 #endif
 }
 
+/* at exit, before the libraries unload: Windows ends the client's network thread first, and the library's own
+   clean-up then waited for it for ever (seen with no server to reach: the closed game's process stayed) */
+#if !defined(__wasm__) && !defined(__3DS__)
+static void ap_stop(void)
+{
+    ap_api->stop();
+}
+#endif
+
 void port_ap_vblank(void)
 {
     if (!ap_mode || ap_failed) return;
@@ -304,6 +314,9 @@ void port_ap_vblank(void)
                     ap_mode == 1 ? "Archipelago" : ap_mode == 2 ? "Solo Randomizer" : "the Check Tracker");
             return;
         }
+#if !defined(__wasm__) && !defined(__3DS__)
+        atexit(ap_stop);
+#endif
     }
     ap_api->vblank();
     port_ap_active = ap_api->active();

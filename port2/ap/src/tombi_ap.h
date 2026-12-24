@@ -9,7 +9,7 @@
 #define TOMBI_AP_H
 #include <stdint.h>
 
-#define TOMBI_AP_VERSION 2
+#define TOMBI_AP_VERSION 3
 
 typedef struct tombi_ap_host {
     int version;
@@ -77,6 +77,7 @@ typedef struct tombi_ap_api {
     int (*tracker_list)(unsigned flags, tombi_tracker_line *out, int cap, int *done, int *total);
     int (*tracker_details)(int32_t id, tombi_tracker_line *out, int cap);
     int (*tracker_here)(void);            /* the listed area Tomba is in, 0xFF none */
+    void (*stop)(void);                   /* at exit: ends the connection and its thread */
 } tombi_ap_api;
 
 /* The library's one export. mode: "archipelago" (server, slot and password from TOMBA_AP_SERVER / TOMBA_AP_SLOT /

@@ -13,6 +13,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   Run headless: two games exchanging items on a local MultiServer; a solo seed whose spoiler log is the launcher's; the
   four mods; the Windows exe under Wine, solo and online; the tracker in a window (GL and software); 150 frames of PAL
   and 150 of USA with everything off, the same as before the merge, in the i386 build and in the arm64 code on the PC.
+  Later the same day: the closed game's process stayed on Windows when no server answered (`stop` in `tombi_ap.h`, called
+  at exit; Wine: 15 s runs end after 15 s); the 3DS build is without the library too (`__3DS__`).
   Not run: a real controller for press-to-bind, Windows itself, a server on the internet, a whole seed.
 - **The launchers' new look: the game's Select menu (2026-12-24, the user picked it among three, with Luckiest Guy).**
   Plank tabs, cream windows on pink, stone behind, a plank bar with Tombi's face (laughs when ready, angry on an error)

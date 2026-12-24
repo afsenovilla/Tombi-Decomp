@@ -20,7 +20,7 @@
  * Keys: F2 show / hide; with it shown: Page Up / Page Down move the selection, Home goes back to the area Tomba is
  * in, F3 shows what the selected row needs, F4 cycles all / hide done / only this area.
  * Without --check-tracker nothing here runs. */
-#ifdef __wasm__   /* Android / Switch: no randomizer library, no tracker */
+#if defined(__wasm__) || defined(__3DS__)   /* Android / Switch / 3DS: no randomizer library, no tracker */
 void port_tracker_options(const char *o) { (void)o; }
 void port_tracker_vblank(void) {}
 void port_tracker_placed(int x, int y, int w, int h) { (void)x, (void)y, (void)w, (void)h; }
@@ -29,6 +29,13 @@ const unsigned char *port_tracker_overlay(int pic_w, int pic_h, int *w, int *h, 
     (void)pic_w, (void)pic_h, (void)w, (void)h, (void)changed, (void)x, (void)y, (void)dw, (void)dh;
     return 0;
 }
+#ifdef __3DS__   /* runtime/sdl.c's calls (the wasm2c build has them in wasm/host_sdl.c) */
+int port_tracker_key(int sc, int rep) { (void)sc, (void)rep; return 0; }
+int port_tracker_wheel(int y) { (void)y; return 0; }
+int port_tracker_click(unsigned id, int main, int x, int y) { (void)id, (void)main, (void)x, (void)y; return 0; }
+int port_tracker_drag(int x, int y, int held) { (void)x, (void)y, (void)held; return 0; }
+int port_tracker_window_closed(unsigned id) { (void)id; return 0; }
+#endif
 #else
 #include <stdint.h>
 #include <stdlib.h>
@@ -847,4 +854,4 @@ int port_tracker_window_closed(unsigned window_id)
     visible = 0;
     return 1;
 }
-#endif /* __wasm__ */
+#endif /* __wasm__ || __3DS__ */

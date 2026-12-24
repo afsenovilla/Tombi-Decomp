@@ -144,12 +144,17 @@ const char* api_status(void) {
     return line.c_str();
 }
 
+void api_stop(void) {
+    try { tombaap::disconnect(); } catch (const std::exception&) {}
+}
+
 const tombi_ap_api kApi = {
     TOMBI_AP_VERSION, api_vblank, api_active, api_status,
     tomba_ap_door_pairings, tomba_ap_bunk_flowers_required, tomba_ap_chicks_required, tomba_ap_forced_events,
     tomba_ap_checked_locations, tomba_ap_bonus_chests_randomized, tomba_ap_butterflies_randomized,
     tomba_ap_butterflies_required, tomba_ap_butterfly_spawn_chance,
     tombi_tracker_list, tombi_tracker_details, tombi_tracker_here,
+    api_stop,
 };
 }   // namespace
 
