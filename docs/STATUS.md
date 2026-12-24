@@ -4,8 +4,8 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
-- **Fuzzyness's mods, randomizer, check tracker and Archipelago client (2026-12-24, the user: everything in; PC only, no
-  release until Fuzzyness has tried a build).**  Tomba! (USA) only.  `FUZZY_MODS.md` has the pieces, the build and the fixes made
+- **Fuzzyness's mods, randomizer, check tracker and Archipelago client (2026-12-24, the user: everything in; PC only;
+  released in v0.9.16 on the user's order).**  Tomba! (USA) only.  `FUZZY_MODS.md` has the pieces, the build and the fixes made
   while merging; credits in the Randomizer page and THIRD_PARTY_NOTICES.md.  The library (`port2/ap/build.sh win|linux`)
   goes into the Windows and Linux bundles; the arm64 / Switch code is built without it (`__wasm__`), and
   `--solo-randomizer` only prints that it is off there.  Fixed: the Pig Gate opened with a seventh flag the randomizer had
@@ -948,6 +948,8 @@ rejected and the user said to leave it for now. Nothing changed in the generator
 docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without the user asking.
 
 ## Last release
+
+v0.9.16 (2026-12-24, on the user's order, built from master c595dcd; see notes/releases/0.9.16.md): the launchers' new look and languages, Russian, Fuzzyness's Randomizer, Archipelago client, Check Tracker and four mods, press-to-bind. Windows / Linux exe, Android APK and Switch runs of c595dcd green. The opening of a new game, same 20 frames in the i386 build, the CI's Linux programs and the arm64 code on the PC: PAL English, improved Spanish 16:9 and Russian 16:9; USA plain and with the four mods 16:9. CI Linux programs also: JP, and a solo seed on USA. Launcher tests pass; the Linux bundle opens. Not run: Windows itself, a device, a Switch, real Steam, an online Archipelago server, a whole seed, Rev 0. The website (gh-pages) covers it; `site_shots.py --only launcher` grabs the PC launcher alone, the Randomizer page with data_usa/.
 
 v0.9.15c (2026-12-24, a quick fix built from master 4d65796; see notes/releases/0.9.15c.md): the title screen's sides in widescreen with zoom out off. Windows exe, Android APK (second attempt: a font download answered 429) and Switch runs of 4d65796 green; title and start of a new game at 16:9, i386 = arm64 code on the PC frame for frame on PAL, USA i386 at 21:9; 3DS zip is 0.9.5's build. Website 0.9.15c (gh-pages c2cea10). Not run: a device, a Switch console, Windows itself, real Steam.
 

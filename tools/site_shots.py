@@ -418,15 +418,19 @@ SP.gui(start_dir=d)
 
 
 def grab_launcher(out, tmp):
-    """The PC launcher's pages with the PAL game in its library, English and Spanish (a child process per language)."""
+    """The PC launcher's pages with the PAL game in its library (the Randomizer's with the USA one, data_usa/), English and
+    Spanish (a child process per language and game)."""
     code = r'''
 import sys, os
 sys.path.insert(0, os.path.join(sys.argv[1], "tools"))
 import port_launcher as L, i18n
 root, out, d, lang = sys.argv[1:5]
 import json
-json.dump({"lang": 5 if lang == "es" else 0, "patch_on": lang == "es", "check_updates": False},
-          open(os.path.join(d, "tombi-port.json"), "w"))
+cfg = {"lang": 5 if lang == "es" else 0, "patch_on": lang == "es", "check_updates": False}
+if "rando" in sys.argv[5:]:                      # the American game, the only one with the randomizer
+    cfg.update(games=[dict(serial="SCUS-94236", sha1=L.GL.USA_SHA1, image="", data="data-scus94236")], game="SCUS-94236",
+               rando_mode="solo")
+json.dump(cfg, open(os.path.join(d, "tombi-port.json"), "w"))
 L.app_dir = lambda: d
 L.newer_release = lambda *a, **k: None
 i18n.set_language(lang, save=False)
@@ -447,12 +451,17 @@ for page in sys.argv[5:]:
 '''
     from PIL import Image
     done = []
-    for lang in ("en", "es"):
-        d = os.path.join(tmp, "launcher-" + lang)
+    sets = [("data", "data", LAUNCHER_PAGES)]
+    if os.path.isdir(os.path.join(ROOT, "data_usa")):
+        sets.append(("data_usa", "data-scus94236", ["rando"]))
+    else:
+        print("no data_usa/: the launcher's Randomizer page is not grabbed", file=sys.stderr)
+    for lang, (src, name, pages) in ((g, s) for g in ("en", "es") for s in sets):
+        d = os.path.join(tmp, "launcher-%s-%s" % (lang, src))
         os.makedirs(d)
-        os.symlink(os.path.join(ROOT, "data"), os.path.join(d, "data"))
+        os.symlink(os.path.join(ROOT, src), os.path.join(d, name))
         env = dict(os.environ, QT_QPA_PLATFORM="offscreen", HOME=d, XDG_CONFIG_HOME=d)
-        r = subprocess.run([sys.executable, "-c", code, ROOT, d, d, lang] + LAUNCHER_PAGES, env=env, timeout=300,
+        r = subprocess.run([sys.executable, "-c", code, ROOT, d, d, lang] + pages, env=env, timeout=300,
                            capture_output=True, text=True)
         if r.returncode:
             print("launcher grab failed:\n" + r.stderr[-800:], file=sys.stderr)
@@ -515,7 +524,7 @@ def key_shots(out, tmp, jobs=4):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "site", "media"))
-    ap.add_argument("--only", help="comma-separated run keys (%s, keys, assets, fonts, 3ds, ach, patcher)" % ", ".join(r[0] for r in RUNS))
+    ap.add_argument("--only", help="comma-separated run keys (%s, keys, assets, fonts, 3ds, ach, patcher, launcher)" % ", ".join(r[0] for r in RUNS))
     ap.add_argument("--no-launcher", action="store_true")
     ap.add_argument("--android", action="store_true", help="also the Android launcher's pages (slow, needs Java + Maven)")
     ap.add_argument("-j", type=int, default=4)
@@ -553,7 +562,7 @@ def main():
         if a.android:
             for f in grab_android(a.out):
                 print(os.path.relpath(f, ROOT))
-        if not a.no_launcher and not only:
+        if (not a.no_launcher and not only) or (only and "launcher" in only):
             for f in grab_launcher(a.out, tmp):
                 print(os.path.relpath(f, ROOT))
     finally:
