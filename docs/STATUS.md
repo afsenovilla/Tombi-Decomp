@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Japanese Steam image: a stale load list size, corrected by the hook (2026-12-24, the Steam forum's "Japanese
+  unbeatable" report); not released.**  In `t_data_j.car` the Map page's list in `SYS/LDSYS.BIN` keeps DSPSUB's USA
+  size, so the map model is placed on the Japanese font Limited Run appended to DSPSUB.  The hook fixes the size in what
+  Limited Run's emulator reads (`fix_jp_lists`, default on; docs/STEAM.md "The Japanese image's load list").  Not
+  shown to be the forum's bug (the event 73 scene runs clean in `tools/psxemu` with the real Japanese executable);
+  checked with `test_hook.sh` only, not in the real Tomba.exe or on Steam.
 - **Russian on Steam (2026-12-24, the user: "is Russian missing from the Steam patcher?"); not released.**  Limited Run's
   language menu has a fifth extra entry, Russian (`language=ru`: the European disc + `patches/ru_test_rev0.*`), and the
   patcher's window has Russian texts (docs/STEAM.md section 7 "Language").  Checked: the real Tomba.exe in Wine (the

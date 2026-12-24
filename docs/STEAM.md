@@ -138,6 +138,25 @@ with the Japanese script put in. Against the retail USA disc 207 files differ: t
 - the message box reader (`clearTalkPose`, the routine before `showMessageBox`): one text step reads 4 bytes instead of 2
   (0x8002FEB8) and the box's margins 8 / 6 become 7 / 10 (0x8002FF88, 0x8002FF90), for the taller Japanese lines.
 
+### The Japanese image's load list (2026-12-24)
+
+Limited Run updated the size of a grown file in `FILE_LINKS` and in the first load list record that names it, not in
+the others. The reads use `FILE_LINKS` (cdLoadTask), so most stale records are harmless: the area overlays' (X11, X16,
+X17 in `LDAR11/16/17`, the X files in `LDSYS`) are the last record of their list. One is not: the Map page's list in
+`SYS/LDSYS.BIN` (words 191..226: `A00023-25.000`, `DSPCLUT.TIM`, `DSPSUB.BIN`, `SUBMAP.WMD`) gives DSPSUB the USA size
+0x28F9C instead of 0x3C8C0, and `queueLoadList` places the next record at the overlay base + that size, so the map
+model (`SUBMAP.WMD`, 43064 bytes) lands at DSPSUB + 0x28F9C, on the Japanese WFM2 bank Limited Run appended there.
+Steam forum (2026-04): in Japanese, "the whole UI bugs out" for good after the quest that restores power (event 73,
+Iron Castle engine room, 17:5). That this record is that bug is NOT shown: the real Japanese executable in
+`tools/psxemu` plays the event 73 scene, its movie (skipped there) and the dialogue that follows without a fault, and
+the Map page could not be opened in that test save.
+
+The hook corrects it in Limited Run's emulator, which reads the image with `fopen` + `fread` (`cdriso.c`; Tomba.exe
+imports both): `fread` on `t_data_j.car` is watched, and where a read holds the record's 16 bytes as Limited Run made
+them (file offset 0xD79EB78: LBA 96128 + 24 + word 216), the size becomes 0x3C8C0. The `.car` is not changed.
+`fix_jp_lists=0` in `steam_hook.ini` turns it off. `test_hook.sh` checks it on a stand-in image; not run in the real
+Tomba.exe (its Play does not run in Wine) nor on Steam.
+
 So the Steam "Japanese" version plays the USA game (its content and fixes) with the JP retail script and new button
 glyphs; the port's USA build reads its executable as an unknown version (docs/USA.md).
 

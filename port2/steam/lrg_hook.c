@@ -14,6 +14,8 @@
  * passes them too, through the steam_api64.dll Limited Run already opened (the only way before 2026-12-12; their
  * pop-up then shows nowhere).  Only ever sets one, never clears one.
  *
+ * Japanese image: one load list size is corrected in what Limited Run's emulator reads (jp_opened / k_fread).
+ *
  * Shift held when the game starts, TombiPort\use_original, "mode=log" in the ini, the Japanese start state or a
  * missing port binary: Limited Run's emulator runs as usual.  Log: TombiPort\steam_hook.log (every file the exe
  * opens, so a new Limited Run build can be read from it).
@@ -102,7 +104,7 @@ static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "a
    its parameter values, NAME=VALUE;... (docs/PORT.md "RetroArch shaders") */
 static char opt_shader[512], opt_shparams[2048];
 static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0, opt_overlay = 1, opt_hook_ach = 0,
-           opt_popup = 1, opt_fast = 0;
+           opt_popup = 1, opt_fast = 0, opt_jp_list = 1;
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
     char line[2560], k[32], v[32];
@@ -137,7 +139,8 @@ static void read_ini(void) {
         else if (!strcmp(k, "steam_overlay")) opt_overlay = atoi(v);
         else if (!strcmp(k, "achievement_popup")) opt_popup = atoi(v);   /* the port's own pop-up (runtime/ach_toast.c) */
         else if (!strcmp(k, "hook_achievements")) opt_hook_ach = atoi(v);
-        else if (!strcmp(k, "fast_load")) opt_fast = atoi(v);   /* --fast-load (shims/psyq.c); off by default (the user, 2026-12-18) */
+        else if (!strcmp(k, "fast_load")) opt_fast = atoi(v);
+        else if (!strcmp(k, "fix_jp_lists")) opt_jp_list = atoi(v);   /* Limited Run's emulator, Japanese image (below) */   /* --fast-load (shims/psyq.c); off by default (the user, 2026-12-18) */
         else if (!strcmp(k, "subtitles") && !atoi(v)) snprintf(opt_videos, sizeof opt_videos, "disc");   /* older patchers */
     }
     fclose(f);
@@ -634,12 +637,73 @@ typedef errno_t(__cdecl *FnWfopenS)(FILE **, const wchar_t *, const wchar_t *);
 typedef errno_t(__cdecl *FnFopenS)(FILE **, const char *, const char *);
 typedef HANDLE(WINAPI *FnCreateFileW)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
 typedef void *(__cdecl *FnRWFromFile)(const char *, const char *);
+typedef size_t(__cdecl *FnFread)(void *, size_t, size_t, FILE *);
+typedef __int64(__cdecl *FnFtelli64)(FILE *);
 static FnWfopen o_wfopen;
 static FnFopen o_fopen;
 static FnWfopenS o_wfopen_s;
 static FnFopenS o_fopen_s;
 static FnCreateFileW o_CreateFileW;
 static FnRWFromFile o_RWFromFile;
+static FnFread o_fread;
+static FnFtelli64 o_ftelli64;   /* Tomba.exe's own (its FILEs are the UCRT's, not this DLL's CRT) */
+
+/* Limited Run's Japanese image (t_data_j.car, played by their emulator; docs/STEAM.md "The Japanese image's load
+   list"): its subscreen overlay SYSTEM/DSPSUB.BIN grew from 167836 to 248000 bytes (a Japanese font at its end), and
+   the disc's file table and the first list that loads it say so, but the Map page's list in SYS/LDSYS.BIN (word 216:
+   DSPSUB, then SUBMAP.WMD) kept the old size, and queueLoadList places the next file at the overlay base + that size:
+   the map model lands on the Japanese font.  The emulator reads the image with fread (cdriso.c): the size is
+   corrected in what it reads, the file is not changed.  Only these 16 bytes at that place, as Limited Run made them. */
+#define JP_LIST_AT 0xD79EB78LL   /* LDSYS.BIN (LBA 96128) + 24 + word 216 */
+static const BYTE jp_list_old[16] = {0x27, 0x00, 0xff, 0xf0, 0, 0, 0, 0, 0x9c, 0x8f, 0x02, 0x00, 0, 0, 0, 0};
+static const BYTE jp_list_size[4] = {0xc0, 0xc8, 0x03, 0x00};   /* 248000 */
+static FILE *volatile jp_car[4];
+static volatile LONG jp_fixed;
+static void jp_opened(const wchar_t *wp, const char *ap, FILE *f) {
+    static const char want[] = "t_data_j.car";
+    char name[MAX_PATH];
+    size_t n;
+    if (!f || !opt_jp_list || !o_fread) return;
+    if (!o_ftelli64) {   /* not imported: the one of the CRT whose fread it is */
+        HMODULE crt;
+        if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                               (LPCWSTR)(void *)o_fread, &crt))
+            o_ftelli64 = (FnFtelli64)(void *)GetProcAddress(crt, "_ftelli64");
+        if (!o_ftelli64) return;
+    }
+    if (wp) WideCharToMultiByte(CP_UTF8, 0, wp, -1, name, sizeof name, NULL, NULL);
+    else snprintf(name, sizeof name, "%s", ap ? ap : "");
+    name[sizeof name - 1] = 0;
+    n = strlen(name);
+    if (n < sizeof want - 1 || _stricmp(name + n - (sizeof want - 1), want)) return;
+    if (n > sizeof want - 1 && name[n - sizeof want] != '\\' && name[n - sizeof want] != '/') return;
+    for (int i = 0; i < 4; i++)
+        if (!jp_car[i]) {
+            jp_car[i] = f;
+            logmsg("Japanese image open: the Map page's load list will be corrected in what is read");
+            return;
+        }
+}
+static size_t __cdecl k_fread(void *buf, size_t size, size_t count, FILE *f) {
+    __int64 at = -1;
+    size_t got;
+    int ours = 0;
+    for (int i = 0; i < 4; i++)
+        if (f && jp_car[i] == f) ours = 1;
+    if (ours) at = o_ftelli64(f);
+    got = o_fread(buf, size, count, f);
+    if (ours && at >= 0 && size && got) {
+        __int64 end = at + (__int64)(got * size);
+        if (at <= JP_LIST_AT && end >= JP_LIST_AT + 16) {
+            BYTE *p = (BYTE *)buf + (JP_LIST_AT - at);
+            if (!memcmp(p, jp_list_old, 16)) {
+                memcpy(p + 8, jp_list_size, 4);
+                if (InterlockedIncrement(&jp_fixed) <= 3) logmsg("Japanese image: Map page load list size corrected");
+            }
+        }
+    }
+    return got;
+}
 /* the patcher's fixed copies of Limited Run's movies (fix_videos=1: TombiPort\videos\<name>.ogv, made by the port's
    --fix-lrg-video): Limited Run's player opens them in place of assets\videos\<name>.ogv, which stays as it is */
 static int fixed_video(const wchar_t *wp, const char *ap, wchar_t *out) {
@@ -666,23 +730,35 @@ static int fixed_video_a(const char *ap, char *out, UINT cp) {
 }
 static FILE *__cdecl k_wfopen(const wchar_t *p, const wchar_t *m) {
     wchar_t f[MAX_PATH];
+    FILE *r;
     seen(p, NULL);
-    return o_wfopen(fixed_video(p, NULL, f) ? f : p, m);
+    r = o_wfopen(fixed_video(p, NULL, f) ? f : p, m);
+    jp_opened(p, NULL, r);
+    return r;
 }
 static FILE *__cdecl k_fopen(const char *p, const char *m) {
     char f[MAX_PATH];
+    FILE *r;
     seen(NULL, p);
-    return o_fopen(fixed_video_a(p, f, CP_ACP) ? f : p, m);
+    r = o_fopen(fixed_video_a(p, f, CP_ACP) ? f : p, m);
+    jp_opened(NULL, p, r);
+    return r;
 }
 static errno_t __cdecl k_wfopen_s(FILE **o, const wchar_t *p, const wchar_t *m) {
     wchar_t f[MAX_PATH];
+    errno_t r;
     seen(p, NULL);
-    return o_wfopen_s(o, fixed_video(p, NULL, f) ? f : p, m);
+    r = o_wfopen_s(o, fixed_video(p, NULL, f) ? f : p, m);
+    if (!r && o) jp_opened(p, NULL, *o);
+    return r;
 }
 static errno_t __cdecl k_fopen_s(FILE **o, const char *p, const char *m) {
     char f[MAX_PATH];
+    errno_t r;
     seen(NULL, p);
-    return o_fopen_s(o, fixed_video_a(p, f, CP_ACP) ? f : p, m);
+    r = o_fopen_s(o, fixed_video_a(p, f, CP_ACP) ? f : p, m);
+    if (!r && o) jp_opened(NULL, p, *o);
+    return r;
 }
 static HANDLE WINAPI k_CreateFileW(LPCWSTR p, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD fl, HANDLE t) {
     wchar_t f[MAX_PATH];
@@ -953,6 +1029,8 @@ static void hook_imports(HMODULE exe) {
         {"_wfopen_s", (void *)k_wfopen_s, (void **)&o_wfopen_s},     {"fopen_s", (void *)k_fopen_s, (void **)&o_fopen_s},
         {"CreateFileW", (void *)k_CreateFileW, (void **)&o_CreateFileW},
         {"SDL_RWFromFile", (void *)k_RWFromFile, (void **)&o_RWFromFile},
+        {"fread", (void *)k_fread, (void **)&o_fread},
+        {"_ftelli64", NULL, (void **)&o_ftelli64},   /* only looked up */
     };
     BYTE *b = (BYTE *)exe;
     IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(b + ((IMAGE_DOS_HEADER *)b)->e_lfanew);
@@ -969,6 +1047,10 @@ static void hook_imports(HMODULE exe) {
             for (unsigned i = 0; i < sizeof H / sizeof H[0]; i++) {
                 DWORD old;
                 if (strcmp(fn, H[i].name)) continue;
+                if (!H[i].hook) {
+                    if (!*H[i].orig) *H[i].orig = (void *)iat->u1.Function;
+                    break;
+                }
                 if (!VirtualProtect(&iat->u1.Function, sizeof iat->u1.Function, PAGE_READWRITE, &old)) break;
                 if (!*H[i].orig) *H[i].orig = (void *)iat->u1.Function;   /* the first module's (all are the CRT's) */
                 iat->u1.Function = (ULONG_PTR)H[i].hook;

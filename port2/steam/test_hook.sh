@@ -5,7 +5,7 @@
 # no redraws when off) while Limited Run's window is hidden; the ids the port writes reach "Steam" with Limited Run's
 # names (one already unlocked not set again, the port's platinum not sent); Tomba.exe closes with the port; the
 # English one starts the USA port; the Japanese one, Shift-less "mode=log" and use_original leave Limited Run's
-# emulator running; a forced language (ini language=) picks the disc and --lang whatever the menu started; Steam's
+# emulator running (and the Japanese image's Map page load list is corrected in what it reads); a forced language (ini language=) picks the disc and --lang whatever the menu started; Steam's
 # overlay in Tomba.exe makes the port load the 32-bit one of the same folder (not with steam_overlay=0 or without it);
 # with Steam's steamclient64.dll in Tomba.exe the port unlocks the achievements itself through steamclient.dll (so
 # Steam's pop-up shows in its overlay) and the hook sets none of them (it does only with hook_achievements=1); the
@@ -144,9 +144,24 @@ sed -i 's/currentOSTOverride="true"/currentOSTOverride="false"/' "$LRGCFG/carbon
 grep -qx -- "arg --music-pak" "$T/log/port.log" && fail "--music-pak with Limited Run's original music"
 rm "$LRGCFG/carbon.cfg" "$G/assets/ost.pak"
 
+# the Japanese image's Map page load list (docs/STEAM.md): its sector as Limited Run made it (a sparse stand-in), the
+# same 16 bytes in the next sector, which must stay as they are
+python3 - "$G/assets/data/t_data_j.car" <<'PY'
+import sys
+rec = bytes.fromhex("2700fff0000000009c8f020000000000")
+with open(sys.argv[1], "wb") as f:
+    for k in (0, 1):
+        f.seek((96128 + k) * 2352 + 24 + 864); f.write(rec)
+    f.seek(280494816 - 1); f.write(b"\0")
+PY
 run jp
 grep -q "lrg emulator" "$T/log/lrg.log" || fail "Japanese: Limited Run's emulator"
 [ ! -f "$T/log/port.log" ] || fail "Japanese started the port"
+grep -qx "car sector 0: c0c80300" "$T/log/lrg.log" || fail "Japanese image: the Map page list size not corrected"
+grep -qx "car sector 1: 9c8f0200" "$T/log/lrg.log" || fail "Japanese image: another sector changed"
+echo "fix_jp_lists=0" >> "$G/TombiPort/steam_hook.ini"; run jp
+grep -qx "car sector 0: 9c8f0200" "$T/log/lrg.log" || fail "fix_jp_lists=0: the list size changed"
+sed -i '/^fix_jp_lists=/d' "$G/TombiPort/steam_hook.ini"
 
 echo "language=sv" >> "$G/TombiPort/steam_hook.ini"; run es       # Force language: Swedish, from the European disc
 grep -q 'arg .*TombiPort\\tombi-pc-rev0.exe' "$T/log/port.log" || fail "forced Swedish: Rev 0 binary"

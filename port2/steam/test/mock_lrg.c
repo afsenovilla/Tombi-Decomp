@@ -30,5 +30,18 @@ int main(int argc, char **argv) {
     f = _wfopen(st, L"rb");
     if (f) fclose(f);
     lg("lrg emulator");
+    /* the emulator's CD reads (cdriso.c: fseek + fread of a 2352-byte sector): the sector of SYS/LDSYS.BIN that holds
+       the Map page's load list, and the next one (must come back as it is on the disc) */
+    if ((f = fopen("assets\\data\\t_data_j.car", "rb"))) {
+        unsigned char sec[2352];
+        for (int k = 0; k < 2; k++) {
+            if (_fseeki64(f, (96128LL + k) * 2352, SEEK_SET) || _ftelli64(f) != (96128LL + k) * 2352 ||
+                fread(sec, 1, sizeof sec, f) != sizeof sec) break;
+            snprintf(b, sizeof b, "car sector %d: %02x%02x%02x%02x", k, sec[24 + 872], sec[25 + 872], sec[26 + 872],
+                     sec[27 + 872]);
+            lg(b);
+        }
+        fclose(f);
+    }
     return 0;
 }
