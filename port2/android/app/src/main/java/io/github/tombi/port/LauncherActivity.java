@@ -2772,7 +2772,7 @@ public class LauncherActivity extends Activity {
             if (play != null) {
                 boolean f = items.indexOf(play) == focus;
                 float fz = 24 * Skin.dot(3.2f, s), fx = lf.left - fz - 12, fy = fd.bottom - m - fz;
-                sk.face(canvas, s, ok ? 3 : g == null ? 0 : 2, fx, fy, fz);
+                sk.face(canvas, s, ok ? 2 : g == null ? 0 : 1, fx, fy, fz);
                 String say = g == null ? getString(R.string.lib_empty) : statusOf(g);
                 RectF b = new RectF(rw.left + 4, 0, fx - 20, 0);
                 tp.setTypeface(nunito); tp.setColor(Skin.INK); tp.setTextAlign(Paint.Align.LEFT);

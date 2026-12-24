@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The launcher's pictures (launcher_skin.py): the drawn set is always the same (Skin.java draws the same bytes: its test
+"""The launcher's pictures (launcher_skin.py): the drawn set is always the same (Skin.java unpacks the same bytes: its test
 prints these checksums), and the set cut from an extracted game (data/, when it is there) is the menu's."""
 import hashlib, os, sys, tempfile, unittest
 
@@ -8,7 +8,7 @@ sys.path.insert(0, HERE)
 import game_library as GL
 import launcher_skin as LS
 
-DRAWN = "01570e8c6f80e0feac65746492e8271ba44408b8"
+DRAWN = "b58823fd80037240540aae979646a340c88a2441"
 
 
 def checksum(pics):

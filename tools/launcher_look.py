@@ -85,7 +85,7 @@ class Skin:
         self.bar = big(im["bar"], PX)
         self.win9 = big(im["win9"], PX)
         self.leaf = big(im["leaf"], 3)
-        self.faces = [big(im["face%d" % i], 3) for i in range(4)]
+        self.faces = [big(im["face%d" % i], 3) for i in range(3)]
 
     def window(self, p, r):
         """the cream window as a nine-slice in the rectangle r"""
@@ -244,7 +244,7 @@ class PlankBar(QFrame):
 
 class Face(QWidget):
     """Tombi's face in the bar: laughing when the game is ready, angry when something is wrong."""
-    MOOD = {"ok": 3, "bad": 2, "busy": 0, "info": 0}
+    MOOD = {"ok": 2, "bad": 1, "busy": 0, "info": 0}
 
     def __init__(self, skin):
         super().__init__()
