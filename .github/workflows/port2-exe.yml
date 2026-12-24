@@ -233,12 +233,6 @@ jobs:
           grep -q "^main0_sha1 bec8dc5f4116f5e497f2337eef8c523ff6dee8fc$" "$RUNNER_TEMP/data/manifest.txt"
           cmp "$RUNNER_TEMP/data/EXE/MAIN0.EXE" game/MAIN0.EXE
           cmp "$RUNNER_TEMP/data/AREA00/X000.BIN" game/AREA00/X000.BIN
-          mkdir -p build/data-sample/EXE build/data-sample/_disc
-          # a tiny data/ for the Windows smoke test: the manifest plus MAIN0 and the PVD blob (no game data is uploaded
-          # beyond the two files the exe is built from and the ISO descriptor sectors; the artifact is never published)
-          cp "$RUNNER_TEMP/data/manifest.txt" build/data-sample/
-          cp "$RUNNER_TEMP/data/EXE/MAIN0.EXE" build/data-sample/EXE/
-          cp "$RUNNER_TEMP/data/_disc/000000.raw" build/data-sample/_disc/
 
       # build/full (the matching build) depends only on the decomp sources and the (sha1-checked) retail files:
       # exact-key cache, no restore-keys (a stale tree must never feed the generator).
@@ -292,7 +286,6 @@ jobs:
           cat build/port2-win/gen/report.txt | head -12
           mkdir -p build/win-bin
           cp build/port2-win/tombi2.exe build/win-bin/tombi-pc.exe; cp "$RUNNER_TEMP/sdl/SDL2-${SDL2_VERSION}/i686-w64-mingw32/bin/SDL2.dll" build/win-bin/
-          cp -r build/data-sample build/win-bin/data-sample
           # the 64-bit SDL2, for the launcher itself (press a controller button to bind it)
           mkdir -p build/win-bin/sdl64; cp "$RUNNER_TEMP/sdl/SDL2-${SDL2_VERSION}/x86_64-w64-mingw32/bin/SDL2.dll" build/win-bin/sdl64/
           cp "$RUNNER_TEMP/sdl/SDL2-${SDL2_VERSION}/i686-w64-mingw32/share/licenses/SDL2/LICENSE.txt" build/win-bin/SDL2-LICENSE.txt || true
@@ -518,7 +511,10 @@ jobs:
         if: steps.ok.outputs.ok == 'true'
         with:
           name: tombi-port-game
-          path: build/win-bin
+          # (an old cache can hold data-sample, files of the disc: anyone signed in to GitHub can download an artifact)
+          path: |
+            build/win-bin
+            !build/win-bin/data-sample/**
 
   game-linux:
     needs: plan
@@ -635,8 +631,6 @@ jobs:
           cmp "$RUNNER_TEMP/data/EXE/MAIN0.EXE" game/MAIN0.EXE
           cmp "$RUNNER_TEMP/data/AREA00/X000.BIN" game/AREA00/X000.BIN
           mkdir -p build/data-sample/EXE build/data-sample/_disc
-          # a tiny data/ for the Windows smoke test: the manifest plus MAIN0 and the PVD blob (no game data is uploaded
-          # beyond the two files the exe is built from and the ISO descriptor sectors; the artifact is never published)
           cp "$RUNNER_TEMP/data/manifest.txt" build/data-sample/
           cp "$RUNNER_TEMP/data/EXE/MAIN0.EXE" build/data-sample/EXE/
           cp "$RUNNER_TEMP/data/_disc/000000.raw" build/data-sample/_disc/
@@ -976,11 +970,8 @@ jobs:
           if [ -f build/win-bin/tombi-pc-jp.exe ]; then build/win-bin/tombi-pc-jp.exe --headless --test-null; fi
           if [ -f build/win-bin/tombi-pc-rev0.exe ]; then build/win-bin/tombi-pc-rev0.exe --headless --test-null; fi
           build/win-bin/tombi-pc.exe --headless --frames 200 --disc nonexistent.bin 2>&1 | head -5 || true
-          # the data/ path: a manifest with MAIN0 and the PVD blob only (every other read is zeros, logged), and a
-          # missing folder (must say so and exit, not crash)
-          build/win-bin/tombi-pc.exe --headless --frames 200 --data build/win-bin/data-sample 2>&1 | grep -i 'data:\|warning\|violation' | head -5 || true
+          # a missing data/ folder (must say so and exit, not crash)
           build/win-bin/tombi-pc.exe --headless --frames 10 --data nonexistent 2>&1 | grep -i 'FATAL' || true
-          rm -rf build/win-bin/data-sample
           # the OpenGL renderer on the runner's desktop (no GPU driver: the GDI OpenGL 1.1 cannot make the context,
           # which must fall back to the software rasteriser, not fail)
           build/win-bin/tombi-pc.exe --headless --renderer gl --frames 100 --disc nonexistent.bin 2>&1 | grep -i 'renderer\|opengl' || true
