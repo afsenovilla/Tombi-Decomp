@@ -158,7 +158,7 @@ public class RenderTest {
      *  (tools/test_launcher_skin.py DRAWN), and of the sets cut from the discs given (python3 tools/launcher_skin.py) */
     @Test
     public void skin() throws Exception {
-        String drawn = Skin.checksum(Skin.fallback(true));
+        String drawn = Skin.checksum(Skin.fallback());
         System.out.println("skin drawn " + drawn);
         for (String k : new String[]{"pal", "usa"}) {
             final String fs = System.getProperty(k);
@@ -166,7 +166,7 @@ public class RenderTest {
             java.util.Map<String, Skin.Pic> m = Skin.cut(new Skin.Files() { public byte[] read(String n) { return Library.readAll(new File(fs, n), 4 << 20); } }, Library.byKey(k));
             System.out.println("skin " + k + " " + (m == null ? "none" : Skin.checksum(m)));
         }
-        org.junit.Assert.assertEquals("01570e8c6f80e0feac65746492e8271ba44408b8", drawn);
+        org.junit.Assert.assertEquals("b58823fd80037240540aae979646a340c88a2441", drawn);
     }
 
     /** an install from before the library (files/data of the PAL disc) becomes the PAL entry; the keys move between

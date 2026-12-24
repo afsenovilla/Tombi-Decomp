@@ -40,6 +40,7 @@ on:
       - tools/test_save_import.py
       - tools/extract_data.py
       - tools/game_library.py
+      - tools/launcher_drawn.py
       - tools/launcher_look.py
       - tools/launcher_skin.py
       - tools/disc_archive.py

@@ -25,18 +25,19 @@ import java.util.Map;
 /**
  * The launcher's look, as the game's own Select menu: stone behind, plank tabs, cream windows, the leaf Play button and
  * Tombi's face.  Nothing of the game is in the APK: the pieces are cut from the player's own disc (coordinates only here)
- * into the game's folder (skin/), and until a disc is added the same pieces are drawn by the code below (fallback()).
+ * into the game's folder (skin/), and until a disc is added the launcher shows its own pictures (fallback()).
  * The PC launcher has the same code in tools/launcher_skin.py: keep the two in step (RenderTest.skin prints the checksum
  * of the drawn set and of a cut one; tools/test_launcher_skin.py holds the drawn one's).
  *
  * Pieces, at the console's own pixel size (enlarged with hard pixels):
  *   stone 80x56 (tiles)   bar 512x24 (plank, tiles along x)   win9 24x24 (nine-slice, 8 px corners)
- *   leaf 56x40 (the button without its word)   face0..face3 24x24 (normal, trousers, angry, laughing)
+ *   leaf 56x40 (the button without its word)   face0..face2 24x24 (normal, angry, laughing)
  *   title 320x240 (the title screen, the picture of the selected game; only from a disc)
  */
 final class Skin {
-    static final int FORMAT = 1;       // bump when the pieces change: older folders are made again
-    static final String[] PIECES = {"stone", "bar", "win9", "leaf", "face0", "face1", "face2", "face3"};
+    static final int FORMAT = 2;       // bump when the pieces change: older folders are made again
+    static final String[] PIECES = {"stone", "bar", "win9", "leaf", "face0", "face1", "face2"};
+    static final int[][] SIZES = {{80, 56}, {512, 24}, {24, 24}, {56, 40}, {24, 24}, {24, 24}, {24, 24}};
 
     // the launcher's colours (tools/port_launcher.py THEME)
     static final int INK = 0xff281810, EDGE = 0xffaa826e, GOLD = 0xffffe060, PAPER = 0xfffaf6e6, FIELD = 0xfff8c8c0,
@@ -53,7 +54,7 @@ final class Skin {
         void put(int x, int y, int c) { px[y * w + x] = c; }
         Bitmap bitmap() { return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888); }
     }
-    /** a small generator written out, so that the PC launcher draws the same picture */
+    /** a small generator written out, so that the PC launcher makes the same plank */
     static final class Rnd {
         long s;
         Rnd(int seed) { s = seed; }
@@ -172,7 +173,7 @@ final class Skin {
         byte[] p0 = pages.get(0);
         int st = d.stride, o = d.off;
         boolean jp = "jp".equals(v.key);
-        Map<String, Pic> out = fallback(jp);
+        Map<String, Pic> out = jp ? fallback() : new HashMap<String, Pic>();
         if (jp) out.put("win9", win9(sprite(p0, st, clut, o, 0, 216, 248, 32, 0)));
         else {
             out.put("stone", sprite(p0, st, clut, o, 152, 0, 80, 56, 0));
@@ -182,7 +183,7 @@ final class Skin {
             for (byte[] p : pages) for (int[] q : new int[][]{{0x28, 0x40}, {0x08, 0x68}, {0x40, 0x68}}) l.add(sprite(p, st, clut, o, q[0], q[1], 56, 40, 4));
             out.put("leaf", blankLeaf(l));
         }
-        for (int i = 0; i < 4; i++) out.put("face" + i, sprite(p0, st, clut, o, 8 + i * 24, 8, 24, 24, 2));
+        for (int i = 0; i < 3; i++) out.put("face" + i, sprite(p0, st, clut, o, i == 0 ? 8 : 32 + i * 24, 8, 24, 24, 2));
         // what every version shows: an opaque stone, a light window, green leaves
         int mid = out.get("win9").get(12, 12), all = 0, green = 0;
         for (int c : out.get("stone").px) if (c >>> 24 == 0) return null;
@@ -244,113 +245,25 @@ final class Skin {
         return out;
     }
 
-    // ---- drawn here ----
-    static int mix(int[] a, int[] b, int k, int n) {
-        return rgb((a[0] * (n - k) + b[0] * k) / n, (a[1] * (n - k) + b[1] * k) / n, (a[2] * (n - k) + b[2] * k) / n);
-    }
-    static Pic drawStone() {
-        Rnd r = new Rnd(11);
-        Pic out = new Pic(80, 56);
-        int[][] pts = new int[56][];
-        for (int gy = 0; gy < 7; gy++) for (int gx = 0; gx < 8; gx++) {
-            int px = gx * 10 + 1 + r.n(8), py = gy * 8 + 1 + r.n(6);
-            pts[gy * 8 + gx] = new int[]{px, py, r.n(5)};
-        }
-        int[][] tones = {{126, 108, 98}, {142, 120, 112}, {112, 98, 92}, {134, 116, 100}, {120, 104, 106}};
-        for (int y = 0; y < 56; y++) for (int x = 0; x < 80; x++) {
-            int best = 1 << 30, second = 1 << 30, tone = 0;
-            boolean top = false;
-            for (int[] q : pts) {
-                int dx = Math.abs(x - q[0]), dy = Math.abs(y - q[1]);
-                dx = Math.min(dx, 80 - dx); dy = Math.min(dy, 56 - dy);
-                int k = dx * dx * 2 + dy * dy * 3;
-                if (k < best) { second = best; best = k; tone = q[2]; top = (y - q[1] + 56) % 56 > 28; }
-                else if (k < second) second = k;
-            }
-            int[] c = tones[tone];
-            int add = 0;
-            if (second - best < 14) c = new int[]{74, 60, 56};
-            else if (second - best < 34) add = top ? 22 : -14;
-            else if (r.n(9) == 0) add = -10;
-            out.put(x, y, rgb(c[0] + add, c[1] + add, c[2] + add));
-        }
-        return out;
-    }
-    /** the 31 x 24 middle piece bar() repeats */
-    static Pic drawPlank() {
-        Rnd r = new Rnd(5);
-        Pic out = new Pic(31, 24);
-        int[] light = {206, 140, 66}, dark = {140, 82, 34};
-        for (int y = 0; y < 24; y++) {
-            int k = 20 + 60 * Math.abs(y - 8) / 16 + r.n(26);
-            for (int x = 0; x < 31; x++) {
-                if (x % 6 == 0) k = Math.max(6, Math.min(96, k + r.n(17) - 8));
-                out.put(x, y, mix(light, dark, k, 100));
-            }
-        }
-        for (int x = 0; x < 31; x++) {
-            out.put(x, 0, rgb(66, 36, 16)); out.put(x, 1, rgb(232, 176, 98)); out.put(x, 2, rgb(214, 152, 78));
-            out.put(x, 21, rgb(112, 62, 26)); out.put(x, 22, rgb(84, 46, 20)); out.put(x, 23, rgb(50, 26, 12));
-        }
-        for (int[] q : new int[][]{{3, 21}, {4, 21}, {5, 21}, {6, 21}, {4, 20}, {5, 20}, {9, 21}, {10, 21}}) out.put(q[0], q[1], rgb(66, 36, 16));   // the chip
-        for (int x = 3; x < 8; x++) { out.put(x, 22, 0); out.put(x, 23, 0); }
-        return out;
-    }
-    static Pic drawWindow() {
-        int[] rings = {rgb(92, 68, 34), rgb(176, 150, 98), rgb(222, 200, 150), rgb(198, 172, 118), rgb(140, 110, 66), rgb(236, 214, 184)};
-        Pic out = new Pic(24, 24, rgb(255, 238, 222));
-        for (int y = 0; y < 24; y++) for (int x = 0; x < 24; x++) {
-            int a = Math.min(x, 23 - x), b = Math.min(y, 23 - y), k = Math.min(a, b);
-            if (a < 3 && b < 3 && a + b < 5) k = a + b - 2;   // round corners, in steps
-            if (k < 0) out.put(x, y, 0);
-            else if (k < rings.length) out.put(x, y, rings[k]);
-        }
-        return out;
-    }
-    /** a bunch of pointed leaves: {tip x, tip y, stem x, stem y, half width}, back to front */
-    static Pic drawLeaf() {
-        int[][] fan = {{13, 1, 24, 24, 5}, {43, 1, 32, 24, 5}, {28, 0, 28, 22, 5}, {1, 11, 26, 20, 5}, {54, 11, 30, 20, 5},
-                       {10, 39, 26, 12, 6}, {46, 39, 30, 12, 6}, {3, 27, 26, 13, 6}, {52, 27, 30, 13, 6}, {28, 39, 28, 10, 6},
-                       {19, 37, 23, 11, 6}, {37, 37, 33, 11, 6}};
-        int[] lo = {70, 142, 20}, hi = {150, 214, 44};
-        Pic out = new Pic(56, 40);
-        for (int[] f : fan) {
-            int bx = f[2], by = f[3], dx = f[0] - bx, dy = f[1] - by, q = dx * dx + dy * dy;
-            for (int y = 0; y < 40; y++) for (int x = 0; x < 56; x++) {
-                int along = ((x - bx) * dx + (y - by) * dy) * 1000, t = along / q;   // 0 at the stem .. 1000 at the tip
-                if (along < 0 || t > 1000) continue;
-                int k = t < 400 ? (400 - t) * 1000 / 400 : (t - 400) * 1000 / 600;
-                int half = f[4] * (1000 - k * k / 1000) / 10;                       // 1/100 px: a belly, then a point
-                long side = (x - bx) * dy - (y - by) * dx, d2 = side * side * 10000 / q;   // 1/100 px, squared
-                if (d2 > (long) half * half) continue;
-                long edge = Math.max(0, half - 120);
-                out.put(x, y, d2 > edge * edge ? rgb(24, 66, 10) : d2 < 3000 ? rgb(46, 108, 18)   // the edge, the rib
-                    : mix(lo, hi, side * (dx >= 0 ? 1 : -1) < 0 ? t : t / 2, 1000));
-            }
-        }
-        return out;
-    }
-    /** in place of Tombi's face: a disc, on the green square of the game's */
-    static Pic drawDisc() {
-        Pic out = new Pic(24, 24, rgb(24, 104, 34));
-        for (int y = 0; y < 24; y++) for (int x = 0; x < 24; x++) {
-            int a = 2 * x - 23, b = 2 * y - 23, q = a * a + b * b, k = a * b, c;
-            if (Math.min(Math.min(x, y), Math.min(23 - x, 23 - y)) == 0) c = rgb(18, 14, 12);
-            else if (q <= 9) c = rgb(24, 104, 34);
-            else if (q <= 25 || 361 < q && q <= 441) c = rgb(40, 36, 48);
-            else if (q <= 64) c = rgb(196, 200, 214);
-            else if (q <= 361) c = k > 90 ? rgb(246, 248, 255) : k > 0 ? rgb(176, 184, 206) : k > -90 ? rgb(208, 190, 224) : rgb(222, 226, 238);
-            else continue;
-            out.put(x, y, c);
-        }
-        return out;
-    }
-    static Map<String, Pic> fallback(boolean all) {
+    // ---- drawn by us ----
+    /** the launcher's own pictures (tools/launcher_art.py draws them) */
+    static Map<String, Pic> fallback() {
         Map<String, Pic> out = new HashMap<>();
-        if (!all) return out;
-        Pic d = drawDisc();
-        out.put("stone", drawStone()); out.put("bar", bar(drawPlank())); out.put("win9", drawWindow()); out.put("leaf", drawLeaf());
-        for (int i = 0; i < 4; i++) out.put("face" + i, d);
+        byte[] d = new byte[1 << 15];
+        java.util.zip.Inflater z = new java.util.zip.Inflater();
+        z.setInput(android.util.Base64.decode(SkinDrawn.DATA, android.util.Base64.DEFAULT));
+        try { for (int n = 0, k; n < d.length && !z.finished() && (k = z.inflate(d, n, d.length - n)) > 0; ) n += k; }
+        catch (java.util.zip.DataFormatException e) { throw new IllegalStateException(e); }
+        finally { z.end(); }
+        int colours = d[0] & 255, at = 1 + 3 * colours;
+        for (int i = 0; i < PIECES.length; i++) {
+            Pic q = new Pic(SIZES[i][0], SIZES[i][1]);
+            for (int j = 0; j < q.px.length; j++) {
+                int c = 3 * (d[at++] & 255) - 2;
+                if (c > 0) q.px[j] = rgb(d[c] & 255, d[c + 1] & 255, d[c + 2] & 255);
+            }
+            out.put(PIECES[i], q);
+        }
         return out;
     }
     /** SHA-1 of a set, as tools/test_launcher_skin.py checksum() */
@@ -426,7 +339,7 @@ final class Skin {
 
     // ---- drawing: on a canvas scaled by s, where a game pixel is a whole number of the screen's ----
     final Bitmap stone, bar, win9, leaf;
-    final Bitmap[] faces = new Bitmap[4];
+    final Bitmap[] faces = new Bitmap[3];
     /** the title screen, null without a disc */
     final Bitmap title;
     final boolean disc;
@@ -442,11 +355,11 @@ final class Skin {
         Bitmap[] b = new Bitmap[PIECES.length];
         for (int i = 0; i < b.length; i++) {
             if (d != null) b[i] = BitmapFactory.decodeFile(new File(d, PIECES[i] + ".png").getPath());
-            if (b[i] == null) { if (drawn == null) drawn = fallback(true); b[i] = drawn.get(PIECES[i]).bitmap(); }
+            if (b[i] == null) { if (drawn == null) drawn = fallback(); b[i] = drawn.get(PIECES[i]).bitmap(); }
         }
         disc = d != null;
         stone = b[0]; bar = b[1]; win9 = b[2]; leaf = b[3];
-        System.arraycopy(b, 4, faces, 0, 4);
+        System.arraycopy(b, 4, faces, 0, 3);
         title = d != null ? BitmapFactory.decodeFile(new File(d, "title.png").getPath()) : null;
         px.setFilterBitmap(false);
         stoneS = new BitmapShader(stone, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
@@ -493,7 +406,7 @@ final class Skin {
         px.setColor(0xFF000000);
         return 24 * k;
     }
-    /** Tombi's face: 3 laughing (all is ready), 2 angry (something is wrong), 0 normal; returns its size */
+    /** Tombi's face: 2 laughing (all is ready), 1 angry (something is wrong), 0 normal; returns its size */
     float face(Canvas c, float s, int mood, float x, float y, float want) {
         float z = 24 * dot(want / 24, s);
         dst.set(snap(x, s), snap(y, s), snap(x, s) + z, snap(y, s) + z);
