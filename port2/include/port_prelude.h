@@ -45,6 +45,9 @@ extern int port_zoom_top, port_zoom_bot;  /* --zoom-out (shims/gpu.c): rows show
 #define PORT_WSY(v) ((port_zoom_top | port_zoom_bot) ? (int)(unsigned short)((v) + port_zoom_top) : (v))
 #define PORT_WSH(c) ((c) + port_zoom_top + port_zoom_bot)
 #define PORT_WSO (2 * port_ws_cull)   /* object windows (world units): fixes.txt "object windows" */
+/* the object windows up / down with --zoom-out (world units, twice the rows like PORT_WSO); 0 when it is off */
+#define PORT_ZOB (2 * port_zoom_bot)
+#define PORT_ZOH (2 * (port_zoom_top + port_zoom_bot))
 extern int port_ws_side_margin(int right);   /* widescreen exit rooms (runtime/ws_exits.c): how far past its 4:3 limit Tomba walks */
 #define PORT_WSL port_ws_side_margin(0)
 #define PORT_WSR port_ws_side_margin(1)

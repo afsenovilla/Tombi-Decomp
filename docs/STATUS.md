@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Zoom out: what the rooms lacked above and at the sides (2026-12-24, the user's three screenshots: the hut entrance and
+  the Forest of 100 Flowers); not released.**  The game's Y culls and model block choice follow the zoomed frame; extra
+  holly at the hut entrance's right end and round balloon clumps over the canopies' flat tops (docs/PORT.md "Scenery past
+  the 4:3 frame", `runtime/ws_fill.c`).  PAL and USA, i386 = arm64 code on the PC; not run: OpenGL, a device, JP.
 - **Japanese Steam image: a stale load list size, corrected by the hook (2026-12-24, the Steam forum's "Japanese
   unbeatable" report); not released.**  In `t_data_j.car` the Map page's list in `SYS/LDSYS.BIN` keeps DSPSUB's USA
   size, so the map model is placed on the Japanese font Limited Run appended to DSPSUB.  The hook fixes the size in what

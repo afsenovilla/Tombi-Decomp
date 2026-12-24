@@ -761,7 +761,7 @@ void port_ws_area_model_link(void (*hook)(char *, int), char *list, int wmd, int
     if (!port_ws_cull || !(game == 0 || game == 1 || game == 2 || game == 3 || game == 7 || game == 9 || game == 10))
         return;
     static u32 tmp[0x5b + 4];
-    extern int port_ws_dry;
+    extern int port_ws_dry, port_zoom_top, port_zoom_bot;
     /* research: PORT_WSBLK=N moves the extra runs N units further (a reference) */
     static int dx = -1;
     if (dx < 0) {
@@ -772,19 +772,27 @@ void port_ws_area_model_link(void (*hook)(char *, int), char *list, int wmd, int
     int steps = (d + 159) / 160;                                  /* windows at most 160 apart: no gap at 32:9 */
     u16 sec = *(volatile u16 *)port_ram_ptr(PORT_A_GAME + 2);     /* GAME.section */
     int a3 = game == 3 && (sec == 2 || sec == 3);
+    /* --zoom-out: some hooks (AREA00 s2, AREA10 s3 / s7) also pick the blocks by the camera's height, so each run is
+       made again with the camera moved up / down by the rows shown there (after the others: the list's order without the
+       option stays the same) */
+    int up = port_zoom_top ? -(2 * port_zoom_top + 40) : 0, down = port_zoom_bot ? 2 * port_zoom_bot + 40 : 0;
+    for (int v = 0; v < 3; v++)
     for (int s = -1; s <= 1; s += 2)
-    for (int k = 1; k <= steps; k++) {
-        int off = s * d * k / steps;
-        s16 cam = SPAD(s16, 0x176);
+    for (int k = v && s < 0 ? 0 : 1; k <= steps; k++) {
+        int off = s * d * k / steps, voff = v == 0 ? 0 : v == 1 ? up : down;
+        if (v && !voff) break;
+        s16 cam = SPAD(s16, 0x176), camy = SPAD(s16, 0x186);
         u16 ox = *origin_x;
         memset(tmp, 0, sizeof tmp);
         SPAD(s16, 0x176) = cam + off;
+        SPAD(s16, 0x186) = camy + voff;
         *origin_x = ox + off;
         port_ws_dry = 1;                                          /* no palette uploads / VRAM copies from these runs */
         if (a3) area3_blocks(tmp, (u8 *)wmd);
         else hook((char *)tmp, wmd);
         port_ws_dry = 0;
         SPAD(s16, 0x176) = cam;
+        SPAD(s16, 0x186) = camy;
         *origin_x = ox;
         int n = ((u8 *)tmp)[3];
         if (n > 88) n = 88;
