@@ -166,6 +166,17 @@ int port_ws_actor_fell(int x, int y)
         || x > *(short *)(CAMERA_SCROLL + 0x2E) + 0xAA;
 }
 
+/* the script op GetObjVisible (port/fixes.txt, op 0x8D): what the script gets.  On the Wobbly Wharf's bridge (AREA01 s2)
+   Baron is behind the hut long before the wide frame's object window ends, and his script kept him hopping there, out of
+   sight, for 3 more seconds with Tomba waiting (the user, 2026-12-24): there the 4:3 window decides, as on 4:3.
+   x: the object's place along the path */
+int port_ws_script_visible(int visible, int x)
+{
+    int area, sec;
+    if (!port_ws_cull || !visible || !room(&area, &sec) || area != 1 || sec != 2) return visible;
+    return (unsigned short)(x - *(short *)PORT_SPAD(0x176) + 0x40) < 0x1c1;
+}
+
 /* the pad when Tomba may walk past the 4:3 limit on that side (right: 1 / left: 0; -1: either): a moved exit there, or
    WALK; else 0.  Plus, on one side, the units a view limit holds the camera in (Tomba walks as far as on 4:3) */
 static int side_margin(int right);

@@ -7,7 +7,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Hang when Baron appears on the Wobbly Wharf's bridge, widescreen only (2026-12-24, the user, reported before and
   never reproduced); fixed, not released.**  On any frame wider than 4:3 Baron jumped past the end of the room's ground,
   fell for ever, and the script never gave Tomba back.  `port_ws_actor_fell` (docs/PORT.md "A scripted actor that jumps
-  out of the wide picture").  The scene was run headless at 4:3 and on wide frames,
+  out of the wide picture"); control comes back when it does on 4:3 (`port_ws_script_visible`).  The scene was run headless at 4:3 and on wide frames,
   zoom action on and off: PAL, Rev 0 (the user's save and options) and USA, each in the i386 build and the arm64 code on
   the PC; the Japanese i386 build at 4:3 and 21:9; ten other rooms (PAL i386, 21:9) end with the same RAM as before.  Not
   run: a device, Windows, the Japanese arm64 code.

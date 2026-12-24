@@ -3096,8 +3096,10 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   is gone, and asks only after a landing.  The object window is `PORT_WSO` wider on a wide frame, so Baron, crossing the
   Wobbly Wharf's bridge (AREA01 s2, script 0120.WSS), was still "visible" at his last landing, jumped past the end of the
   room's ground (x < 0), fell for ever, and the script never gave Tomba back.  Now, on a wide frame only, a jump is over
-  once the actor is where `getCollisionPlaneAt` has no ground and 0x40 below the picture.  Control comes back about 3 s
-  later than on 4:3 (180 of 60 Hz's frames: Baron is already out of the picture).  Repro (PAL): debug select 1:2 on a
+  once the actor is where `getCollisionPlaneAt` has no ground and 0x40 below the picture.  And that room's
+  script asks with the 4:3 window (`port_ws_script_visible`, from op 0x8D in `execGameOpcode`): Baron is out of sight
+  behind the hut by then at every width and wherever Tomba stands on the trigger (path x 336..470), and with the wide
+  window he kept hopping there for 3 more seconds.  Control now comes back on the same frame as on 4:3.  Repro (PAL): debug select 1:2 on a
   new game, then hold Right from the entrance; before the fix Tomba stayed locked at every width
   from 16:9 up, with the zoom action on or off, and never at 4:3.
 - **Widescreen exits** (`runtime/ws_exits.c`, `--ws-exits off` to compare; 2026-11-16): many side-view exits sit at

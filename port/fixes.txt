@@ -1270,6 +1270,8 @@ src/updateCameraScroll.c | if (VIEW_CAMERA.pos[1].p.hi > o->w32) VIEW_CAMERA.pos
 # end of the ground such a fall ends once it is under the picture (port_ws_actor_fell, runtime/ws_exits.c)
 src/scriptActorJump.c | void scriptActorJump(TObj *o) | extern int port_ws_actor_fell(int, int); void scriptActorJump(TObj *o)
 src/scriptActorJump.c |             return; |             { if (!port_ws_actor_fell(o->h->p.whole, o->y.p.whole)) return; }
+# ... and he is out of sight behind the hut well before the wide window ends: his script asks with the 4:3 window there
+src/execGameOpcode.c |         g->arg[0] = o->visible; |         { extern int port_ws_script_visible(int, int); g->arg[0] = port_ws_script_visible(o->visible, o->h->p.whole); }
 # ... and a speech balloon that follows its speaker may go out into the strip on that side (the PAL Rev 1 copy is in
 # runtime/main0_handwritten.c)
 src/func_8002CEF4_sces01331r0.c | void updateMessageBox(MessageBox *o) | extern int port_ws_view_box(int), port_ws_balloon_left(int, int, int, int); void updateMessageBox(MessageBox *o)
