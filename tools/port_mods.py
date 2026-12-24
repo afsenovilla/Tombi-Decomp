@@ -64,7 +64,7 @@ i18n.add({
         "mod.areasel.d": "Abre el selector de áreas de depuración del juego y entra en el área/sección elegida en lugar de empezar la partida.",
         "mod.area": "Área", "mod.section": "Sección",
         "mod.titledebug": "Entrada DEBUG en el menú del título",
-        "mod.titledebug.d": "Añade DEBUG a la derecha de OPCIONES en el título: abre el selector de áreas de depuración (y los pueblos reconstruidos si están generados) (--title-debug).",
+        "mod.titledebug.d": "Añade DEBUG a la derecha de OPCIONES en el título: abre el selector de áreas de depuración (y los pueblos reconstruidos si están generados).",
         "cut.hint": "Los pueblos recortados reconstruidos (áreas 11, 16 y 17) se juegan desde la página «Contenido recortado».",
         "cut.c.text": "Textos y extras recortados",
         "cut.text.d": "Recupera diálogos quitados del juego y algunos detalles sin usar (bayas plateadas/doradas, bocadillo «?»).",
@@ -87,9 +87,9 @@ i18n.add({
         "mod.inflives": "Vidas infinitas", "mod.inflives.d": "Mantiene las vidas en 99 cada segundo.",
         "mod.infhealth": "Vitalidad infinita", "mod.infhealth.d": "Mantiene la vitalidad al máximo (4) en cada vblank.",
         "mod.nosaveheal": "Guardar no recupera la vida",
-        "mod.nosaveheal.d": "Al cargar una partida guardada, Tombi conserva la vitalidad que tenía al guardar (el juego original la rellena al máximo en cada carga) (--no-save-heal).",
+        "mod.nosaveheal.d": "Al cargar una partida guardada, Tombi conserva la vitalidad que tenía al guardar (el juego original la rellena al máximo en cada carga).",
         "mod.showcoll": "Ver colisiones",
-        "mod.showcoll.d": "Dibuja encima del juego los suelos (verde), techos (azul), paredes (rojo / magenta) y bloques (amarillo) del plano en el que está Tombi, y las cajas de choque: Tombi en blanco, enemigos en rojo, mecanismos en cian, objetos en amarillo (--show-collision).",
+        "mod.showcoll.d": "Dibuja encima del juego los suelos (verde), techos (azul), paredes (rojo / magenta) y bloques (amarillo) del plano en el que está Tombi, y las cajas de choque: Tombi en blanco, enemigos en rojo, mecanismos en cian, objetos en amarillo.",
         "mod.debugmenu": "Menú de depuración", "mod.debugmenu.d": "En el juego: Select+L1+R1 o F1 abre un menú de depuración (atravesar paredes, volar, trucos, eventos, saltar a cualquier sala, info en pantalla, velocidad).",
         "mod.events": "Desbloquear todos los eventos",
         "mod.events.d": "Marca los %d eventos como completados al empezar (los objetos ligados a eventos desaparecen; útil para explorar)." % EVENT_COUNT,
@@ -104,7 +104,7 @@ i18n.add({
         "mod.areasel.d": "Opens the game's debug area select and enters the chosen area/section instead of starting the story.",
         "mod.area": "Area", "mod.section": "Section",
         "mod.titledebug": "DEBUG entry in the title menu",
-        "mod.titledebug.d": "Adds DEBUG right of OPTIONS on the title screen: it opens the debug area select (and the rebuilt towns once generated) (--title-debug).",
+        "mod.titledebug.d": "Adds DEBUG right of OPTIONS on the title screen: it opens the debug area select (and the rebuilt towns once generated).",
         "cut.hint": "The rebuilt cut towns (areas 11, 16 and 17) are played from the \"Cut content\" page.",
         "cut.c.text": "Cut text and extras",
         "cut.text.d": "Restores dialogue removed from the game and a few unused details (silver/golden berries, '?' bubble).",
@@ -126,10 +126,18 @@ i18n.add({
         "mod.lives": "Start with lives", "mod.lives.d": "Lives at the start of the game (1..99).",
         "mod.inflives": "Infinite lives", "mod.inflives.d": "Keeps the lives at 99 every second.",
         "mod.infhealth": "Infinite vitality", "mod.infhealth.d": "Keeps the vitality at the maximum (4) every vblank.",
+        "mod.holdskip": 'Hold X to skip text',
+        "mod.holdskip.d": 'While Cross is held, text boxes turn their pages by themselves. Only the text boxes see the held button: Tomba and the menus do not. Tomba! (USA) only for now.',
+        "mod.instanttext": 'Instant text',
+        "mod.instanttext.d": 'Every page of a text box appears in full at once instead of letter by letter; Cross still turns the page. Tomba! (USA) only for now.',
+        "mod.warpanywhere": 'Warp anywhere',
+        "mod.warpanywhere.d": "Charity Wings and Baron also work inside buildings (the Underground Prison and the Haunted Mansion's rooms); the evil pig rooms stay closed. Doesn't work in water. Tomba! (USA) only for now.",
+        "mod.fasttomba": 'Fast Tomba',
+        "mod.fasttomba.d": 'Shorter story: event scenes are skipped or cut short (the old men, the dwarves, the pig bags, doors, banners...), waits after events end at once and the story movies are skipped. Events, items and AP are given as the game would, and the pauses inside the remaining cutscenes count down four times as fast. Tomba! (USA) only for now.',
         "mod.nosaveheal": "Saving does not refill vitality",
-        "mod.nosaveheal.d": "When a saved game is loaded, Tombi keeps the vitality he had when saving (the original game refills it to the maximum on every load) (--no-save-heal).",
+        "mod.nosaveheal.d": "When a saved game is loaded, Tombi keeps the vitality he had when saving (the original game refills it to the maximum on every load).",
         "mod.showcoll": "Show collision",
-        "mod.showcoll.d": "Draws over the game the floors (green), ceilings (blue), walls (red / magenta) and blocks (yellow) of the plane Tombi stands in, and the hit boxes: Tombi white, enemies red, mechanisms cyan, items yellow (--show-collision).",
+        "mod.showcoll.d": "Draws over the game the floors (green), ceilings (blue), walls (red / magenta) and blocks (yellow) of the plane Tombi stands in, and the hit boxes: Tombi white, enemies red, mechanisms cyan, items yellow.",
         "mod.debugmenu": "Debug menu", "mod.debugmenu.d": "In game: Select+L1+R1 or F1 opens a debug menu (noclip, fly, cheats, events, warp to any room, info overlay, speed).",
         "mod.events": "Unlock all events",
         "mod.events.d": "Marks all %d events as completed at the start (objects tied to events are gone; for exploring)." % EVENT_COUNT,
@@ -210,6 +218,26 @@ def args_nosaveheal(s):
     return ["--no-save-heal"] if s.get("nosaveheal") else []
 
 
+def args_holdskip(s):
+    """--hold-skip-text (runtime/fuzzy_mods.c, port/fixes.txt (the USA message box): holding Cross turns the pages.)"""
+    return ["--hold-skip-text"] if s.get("holdskip") else []
+
+
+def args_instanttext(s):
+    """--instant-text (runtime/fuzzy_mods.c: every page of a message box is drawn in full on the frame it opens.)"""
+    return ["--instant-text"] if s.get("instanttext") else []
+
+
+def args_warpanywhere(s):
+    """--warp-anywhere (runtime/fuzzy_mods.c: the item menu's Charity Wings / Baron rules allow the prison and the mansion rooms and refuse the evil pig rooms (area 14) instead.)"""
+    return ["--warp-anywhere"] if s.get("warpanywhere") else []
+
+
+def args_fasttomba(s):
+    """--fast-tomba (runtime/fast_tomba.c: the Tomba Recomp's Fast Tomba (scene skips, shorter event waits, no FMVs).)"""
+    return ["--fast-tomba"] if s.get("fasttomba") else []
+
+
 def args_debugmenu(s):
     return ["--debug-menu"] if s.get("debugmenu") else []
 
@@ -263,6 +291,10 @@ MODS = [
     ("infhealth", "mod.infhealth", "mod.infhealth.d", "check", args_infhealth),
     ("nosaveheal", "mod.nosaveheal", "mod.nosaveheal.d", "check", args_nosaveheal),
     ("events", "mod.events", "mod.events.d", "check", args_events),
+    ("holdskip", "mod.holdskip", "mod.holdskip.d", "check", args_holdskip),
+    ("instanttext", "mod.instanttext", "mod.instanttext.d", "check", args_instanttext),
+    ("warpanywhere", "mod.warpanywhere", "mod.warpanywhere.d", "check", args_warpanywhere),
+    ("fasttomba", "mod.fasttomba", "mod.fasttomba.d", "check", args_fasttomba),
     ("debugmenu", "mod.debugmenu", "mod.debugmenu.d", "check", args_debugmenu),
     ("showcoll", "mod.showcoll", "mod.showcoll.d", "check", args_showcoll),
     ("keys_on", "mod.keys", "mod.keys.d", "check+keys", args_keys),
@@ -274,7 +306,7 @@ MODS = [
 # the same names (port_version.h).  Not portable: --title-debug (its title-carousel hook, port/fixes.txt
 # titleDrawMenuCarousel, is PAL-only: the USA carousel is its own file) and the 50 / 60 Hz switch (NTSC: always 60).
 PORTABLE_MODS = frozenset(("skipintro", "keys_on", "areasel", "ap_on", "lives_on", "inflives", "infhealth", "events",
-                           "debugmenu", "nosaveheal", "showcoll"))
+                           "debugmenu", "nosaveheal", "showcoll", "fasttomba", "warpanywhere", "instanttext", "holdskip"))
 
 
 def mod_args(settings, out_dir=None, allowed=None):
@@ -291,5 +323,5 @@ def mod_args(settings, out_dir=None, allowed=None):
 
 def default_settings():
     return {"skipintro": True, "hz60": True, "areasel": False, "titledebug": False, "area": 0, "section": 0, "ap_on": False, "ap": 10000,
-            "lives_on": False, "lives": 5, "inflives": False, "infhealth": False, "nosaveheal": False, "events": False, "debugmenu": False, "showcoll": False, "keys_on": False,
+            "lives_on": False, "lives": 5, "inflives": False, "infhealth": False, "nosaveheal": False, "fasttomba": False, "warpanywhere": False, "instanttext": False, "holdskip": False, "events": False, "debugmenu": False, "showcoll": False, "keys_on": False,
             "keys": dict(DEFAULT_KEYS), "autostart": False, "prompts": "playstation", "civ_collision": False, "civ_route": False}

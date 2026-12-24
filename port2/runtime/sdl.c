@@ -774,6 +774,10 @@ static void pump(void) {
                 pwin_closed = 1;
                 break;
             }
+            {   /* runtime/fuzzy_tracker.c: its own window closed (hidden) */
+                extern int port_tracker_window_closed(unsigned);
+                if (port_tracker_window_closed(e.window.windowID)) break;
+            }
             if (win && e.window.windowID == SDL_GetWindowID(win)) {
                 port_printf("[port2] window closed\n");
                 port_quit(0);
@@ -783,6 +787,15 @@ static void pump(void) {
         case SDL_MOUSEMOTION: { /* the panel window (runtime/panel.c) */
             extern void port_panel_touch(int, int, int);
             Uint32 id = e.type == SDL_MOUSEMOTION ? e.motion.windowID : e.button.windowID;
+            if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT) {   /* runtime/fuzzy_tracker.c */
+                extern int port_tracker_click(unsigned, int, int, int);
+                if (port_tracker_click(id, win && id == SDL_GetWindowID(win), e.button.x, e.button.y)) break;
+            } else if (win && id == SDL_GetWindowID(win)) {   /* (its edges drag) */
+                extern int port_tracker_drag(int, int, int);
+                int move = e.type == SDL_MOUSEMOTION;
+                if (port_tracker_drag(move ? e.motion.x : e.button.x, move ? e.motion.y : e.button.y,
+                                      move && (e.motion.state & SDL_BUTTON_LMASK))) break;
+            }
             if (!pwin || id != SDL_GetWindowID(pwin)) break;
             if (e.type == SDL_MOUSEMOTION) {
                 if (e.motion.state & SDL_BUTTON_LMASK) port_panel_touch(e.motion.x, e.motion.y, 2);
@@ -791,6 +804,10 @@ static void pump(void) {
             break;
         }
         case SDL_MOUSEWHEEL:   /* the panel window: continuous zoom of the map tab at the cursor (as a touch pinch) */
+            {   /* runtime/fuzzy_tracker.c: the wheel scrolls it while it shows */
+                extern int port_tracker_wheel(int);
+                if (e.wheel.y && (!pwin || e.wheel.windowID != SDL_GetWindowID(pwin)) && port_tracker_wheel(e.wheel.y)) break;
+            }
             if (pwin && e.wheel.windowID == SDL_GetWindowID(pwin) && e.wheel.y) {
                 extern void port_panel_pinch(float, int, int);
                 int mx, my;
@@ -809,6 +826,10 @@ static void pump(void) {
                 for (unsigned i = 0; i < sizeof pk / sizeof pk[0]; i++)
                     if (pk[i].sc == e.key.keysym.scancode) port_panel_key(pk[i].a);
                 break;
+            }
+            {   /* runtime/fuzzy_tracker.c: F2, and its keys while it shows */
+                extern int port_tracker_key(int, int);
+                if (port_tracker_key((int)e.key.keysym.scancode, e.key.repeat)) break;
             }
             if (e.key.keysym.scancode == SDL_SCANCODE_ESCAPE) {
                 port_printf("[port2] escape\n");
@@ -934,6 +955,17 @@ static void overlays_soft(int ix, int iy, int iw, int ih) {
         int x, y, dw, dh;
         px = port_am_overlay(iw, ih, &w, &h, &changed, &x, &y, &dw, &dh);
         if (px) overlay_soft_sized(&am, px, w, h, changed, ix + x, iy + y, dw, dh);
+    }
+    {   /* the Check Tracker (runtime/fuzzy_tracker.c), at the right of the picture */
+        extern const unsigned char *port_tracker_overlay(int, int, int *, int *, int *, int *, int *, int *, int *);
+        static SoftOverlay tracker;
+        int x, y, dw, dh;
+        px = port_tracker_overlay(iw, ih, &w, &h, &changed, &x, &y, &dw, &dh);
+        if (px) {
+            extern void port_tracker_placed(int, int, int, int);
+            overlay_soft_sized(&tracker, px, w, h, changed, ix + x, iy + y, dw, dh);
+            port_tracker_placed(ix + x, iy + y, dw, dh);
+        }
     }
     {   /* the achievement pop-up (runtime/ach_toast.c; the wasm2c builds: port2/wasm/host_sdl.c bridges it) */
         extern const unsigned char *port_toast_overlay(int, int, int *, int *, int *, int *, int *, int *, int *);
