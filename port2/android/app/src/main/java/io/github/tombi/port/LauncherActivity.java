@@ -41,12 +41,10 @@ import java.util.Locale;
  * Drawn on a Canvas in a 1280x720 virtual space scaled to the screen; gamepad (D-pad/A/B/Start) and touch.
  * Options > Controls / Button mapping: the 14 PS1 buttons and the panel's actions, each bound by pressing the controller
  * button / trigger / stick (PadMap; saved as "padmap", handed to TombiActivity as EXTRA_PADMAP).
- * Fonts (OFL, assets/fonts) are fetched by the CI build; without them the system bold face is used.
+ * The look (stone, plank tabs, cream windows, leaves) is Skin.java's.  Fonts (Luckiest Guy, Apache 2.0; Nunito, OFL:
+ * assets/fonts) are put there by the CI build; without them the system bold face is used.
  */
 public class LauncherActivity extends Activity {
-    static final int BG = 0xff2f6b3a, CIRCLE_BL = 0xff275a31, CIRCLE_TR = 0xff3a7c45, ACCENT = 0xffff6aa8,
-            ACCENT_SH = 0xff7a2e00, ACCENT_TEXT = 0xff4a1530, CREAM = 0xfffff8e6, CREAM_SH = 0xff1d4424,
-            SUB = 0xffffe8a8, CHIP = 0x40000000;
     // --lang; appended, stored indices keep their meaning.  Negative: a language in testing the disc does not have
     // (TEST_PATCH[-n - 1]; docs/PORT.md "Testing languages"), played over the English game
     static final int[] LANG_N = {0, 5, 6, 7, 8, 1, 2, 3, 4, -1, -2, -3};
@@ -1383,7 +1381,9 @@ public class LauncherActivity extends Activity {
                 // its card's logo from the image itself, now (a .zip / .7z's temp image is deleted when this returns)
                 try {
                     jg.logoFile().delete();
-                    CrashLog.append(this, "disc import: logo from the image: " + (Library.logoFromImage(jg, path) != null));
+                    deleteTree(Skin.dir(jg));
+                    CrashLog.append(this, "disc import: logo from the image: " + (Library.logoFromImage(jg, path) != null)
+                        + ", the menu's pictures: " + Skin.makeFromImage(jg, path));
                 } catch (Throwable t) { CrashLog.append(this, "disc import: logo: " + t); }
                 adding = false;
                 phase = IDLE; result = -1;
@@ -1406,10 +1406,11 @@ public class LauncherActivity extends Activity {
             File data = new File(gdir, "data");
             deleteTree(data);
             new File(gdir, "logo.png").delete();
+            deleteTree(new File(gdir, "skin"));
             if (!tmp.renameTo(data)) { deleteTree(tmp); fail(getString(R.string.disc_add_fail, "rename data.tmp")); return; }
             if (v.pal()) deleteTree(new File(filesDir(), "disc"));   // an image copied by an older version: no longer needed
             Library.Game g = lib.put(serial, v, shown, x.substring(3) + (x.endsWith(CONTENT_SHA1) ? " (= reference PAL disc)" : ""));
-            try { Library.logo(g); } catch (Throwable t) { CrashLog.append(this, "disc import: logo: " + t); }
+            try { Library.logo(g); CrashLog.append(this, "disc import: the menu's pictures: " + Skin.make(g)); } catch (Throwable t) { CrashLog.append(this, "disc import: logo: " + t); }
             adding = false;
             phase = IDLE;
             result = 1;
@@ -1662,7 +1663,7 @@ public class LauncherActivity extends Activity {
         int game = -1;    // the library: a game card (index in LauncherView.games)
         boolean add, dim; // the library: the "Add game" card; a button that cannot act now (drawn faded)
         String[] opts; int sel; RectF[] optR;   // a segmented row: the choices as chips, the chosen one; their rects (tap)
-        int rail = -1;    // the rail (MAIN): the page this icon opens
+        int rail = -1;    // the tabs (MAIN): the page this one opens
         String shader;    // the Filters page: the RetroArch preset this row shows (its description is the help line)
         Item(String l, Runnable a) { label = l; act = a; }
     }
@@ -1670,14 +1671,13 @@ public class LauncherActivity extends Activity {
 
     class LauncherView extends View {
         static final int MAIN = 0, DISC = 2, CRASH = 3, LOG = 4, PADMAP = 5, CUSTOM = 7, COLOR = 8;
-        /* MAIN: the rail (drawRail) and one of its pages (page): PLAY = the library, the selected game and the
+        /* MAIN: the tabs (drawTabs) and one of their pages (page): PLAY = the library, the selected game and the
          *  essentials; IMAGE / PAD / EXTRAS / DISC / APP = one flat page each (buildPage, drawPage), controls drawn
          *  as switches, segments or "◀ value ▶" rows; never more than one level.  The other screens (Disc, the pad
          *  mapping, the custom buttons, the log) open from a page and B returns to MAIN.
          *  CUSTOM: "Customise buttons" (custom style): preset, symbols, 8 colour rows, live preview; COLOR: one colour
          *  (pcEdit = 2 * position + 0 disc / 1 letter): R G B, H S V, a palette of swatches */
         static final int PG_PLAY = 0, PG_IMAGE = 1, PG_PAD = 2, PG_EXTRAS = 3, PG_DISC = 4, PG_APP = 5, PG_FX = 6;
-        static final float RAIL_W = 124;
         /** every text of the launcher is drawn this much larger than the sizes written in the code (text(), tp sizes) */
         static final float TS = 1.15f;
         int pcEdit;
@@ -1725,25 +1725,16 @@ public class LauncherActivity extends Activity {
         List<Item> items = new ArrayList<>();
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         final TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        Typeface lilita, nunito;
+        Typeface title, nunito;
         float s = 1, ox, oy;
         float VH = 720;   // the canvas height in the 1280-wide space: 720, more on a screen taller than 16:9 (MAIN only)
         final RectF tmp = new RectF();
 
         LauncherView(Context c) {
             super(c);
-            lilita = font("fonts/LilitaOne-Regular.ttf", 0);
-            nunito = font("fonts/Nunito.ttf", 800);
-            if (lilita == null) lilita = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD);
+            title = Skin.titleFont(c);
+            nunito = SelvaDialog.font(c, "fonts/Nunito.ttf", 800);
             if (nunito == null) nunito = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD);
-        }
-
-        Typeface font(String path, int weight) {
-            try {
-                if (weight > 0 && Build.VERSION.SDK_INT >= 26)
-                    return new Typeface.Builder(getAssets(), path).setFontVariationSettings("'wght' " + weight).build();
-                return Typeface.createFromAsset(getAssets(), path);
-            } catch (Exception e) { return null; }
         }
 
         boolean confirmWipe, wipeSaves;
@@ -1780,6 +1771,7 @@ public class LauncherActivity extends Activity {
             int best = -1; float bd = Float.MAX_VALUE;
             for (int i = 0; i < drawn.length; i++) {
                 if (i == focus || drawn[i].isEmpty()) continue;
+                if (dx != 0 && items.get(i).rail >= 0 != items.get(focus).rail >= 0) continue;   // (sideways: the tabs among themselves)
                 RectF r = drawn[i];
                 float vx = r.centerX() - c.centerX(), vy = r.centerY() - c.centerY();
                 float along = vx * dx + vy * dy, across = Math.abs(vx * dy) + Math.abs(vy * dx);
@@ -1947,7 +1939,7 @@ public class LauncherActivity extends Activity {
             }
         }
         int railCount() { int n = 0; for (Item it : items) if (it.rail >= 0) n++; return n; }
-        /** the rail: open a page, the focus on its first row */
+        /** the tabs: open a page, the focus on its first row */
         void openPage(int pg) {
             if (pg != PG_EXTRAS) extrasMore = false;
             if (pg != PG_FX) fxSub = 0;
@@ -2286,7 +2278,17 @@ public class LauncherActivity extends Activity {
                     invalidate();
                     return true;
                 }
-                int t = spatial(dx, dy);
+                int t = -1, rc = railCount();
+                // a page's rows in list order (some may be scrolled out); up from anywhere: the open page's tab
+                if (dy != 0 && page != PG_PLAY && focus >= rc && focus + dy >= rc && focus + dy < n) t = focus + dy;
+                else {
+                    t = spatial(dx, dy);
+                    if (dx < 0 && page == PG_PLAY && cur != null && cur.rail < 0 && cur.game < 0 && !cur.add)   // from Play: to the selected game
+                        for (int i = 0; i < n; i++) if (isSel(gameOf(items.get(i)))) t = i;
+                    if (dy > 0 && t < 0 && page != PG_PLAY && focus >= rc || t >= 0 && t < rc && focus >= rc)
+                        for (int i = 0; i < rc; i++) if (items.get(i).rail == page) t = i;
+                    if (dy > 0 && focus < rc && page != PG_PLAY) t = Math.min(rc, n - 1);
+                }
                 if (t < 0 && dy != 0) t = (focus + n + dy) % n;   // (no rectangles yet, or at an edge: in list order)
                 if (t >= 0) { focus = t; focusMoved(); }
                 invalidate();
@@ -2380,6 +2382,10 @@ public class LauncherActivity extends Activity {
                 vt.recycle(); vt = null;
                 if (wasDrag || act == MotionEvent.ACTION_CANCEL) return true;
             }
+            if (act == MotionEvent.ACTION_UP && screen == MAIN && hit < 0) {   // the L1 / R1 signs beside the tabs
+                if (signL.contains(x, y)) { key(KeyEvent.KEYCODE_BUTTON_L1); return true; }
+                if (signR.contains(x, y)) { key(KeyEvent.KEYCODE_BUTTON_R1); return true; }
+            }
             if (act == MotionEvent.ACTION_UP && screen == COLOR) {   // a palette swatch
                 for (int k = 0; k < pcSw.length; k++) if (pcSw[k] != null && pcSw[k].contains(x, y)) { pcSet(pcEdit, PC_PALETTE[k]); invalidate(); return true; }
             }
@@ -2424,52 +2430,69 @@ public class LauncherActivity extends Activity {
             p.setTextSize(sz);
         }
 
-        void pill(RectF r, int bg, int shadow, float sh, boolean focused) {
-            float rad = r.height() / 2;
-            if (focused) {   // white focus ring around the pill and its shadow
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5); p.setColor(Color.WHITE);
-                tmp.set(r.left - 7, r.top - 7, r.right + 7, r.bottom + sh + 7);
-                canvas.drawRoundRect(tmp, tmp.height() / 2, tmp.height() / 2, p);
-                p.setStyle(Paint.Style.FILL);
-            }
-            p.setColor(shadow);
-            tmp.set(r.left, r.top + sh, r.right, r.bottom + sh);
-            canvas.drawRoundRect(tmp, rad, rad, p);
-            p.setColor(bg);
-            canvas.drawRoundRect(r, rad, rad, p);
+        /** a text in the title font at x on the baseline, in one colour, shrunk to maxW */
+        void titleAt(String t, float x, float base, float size, float maxW, Paint.Align al) {
+            Skin.titlePaint(p, title, t, size);
+            p.setColor(Skin.TITLE); p.setTextAlign(al);
+            drawFitAt(t, x, base, maxW);
         }
-
-        void bigTitle(String t, float size, float base) {
-            text(lilita, size, ACCENT_SH);
-            size *= TS;
-            float w = p.measureText(t);
-            if (w > 1200) { size = size * 1200 / w; p.setTextSize(size); }
-            canvas.drawText(t, 640, base + size * 6 / 108, p);
-            p.setColor(ACCENT);
-            canvas.drawText(t, 640, base, p);
+        /** a window's title with the line under it; returns the y where its contents start */
+        float windowTitle(RectF w, String t) {
+            titleAt(t, w.left + 26, w.top + 48, 32, w.width() - 52, Paint.Align.LEFT);
+            p.setStyle(Paint.Style.FILL); p.setColor(Skin.LINE);
+            canvas.drawRect(w.left + 26, w.top + 60, w.right - 26, w.top + 62, p);
+            return w.top + 70;
+        }
+        /** the screens over the whole 1280x720 space (disc, button mapping, log ...): the pink field, one window, the title */
+        void panel(String t) {
+            field(new RectF(18, 18, 1262, 702));
+            tmp.set(30, 30, 1250, 690);
+            sk.window(canvas, s, tmp);
+            titleAt(t, 640, 80, 40, 1140, Paint.Align.CENTER);
+        }
+        void field(RectF r) {
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(Skin.INK); canvas.drawRect(r.left - 4, r.top - 4, r.right + 4, r.bottom + 4, p);
+            p.setColor(Skin.EDGE); canvas.drawRect(r.left - 2, r.top - 2, r.right + 2, r.bottom + 2, p);
+            p.setColor(Skin.FIELD); canvas.drawRect(r, p);
+        }
+        /** a wooden button with its text */
+        void button(Item it, boolean f, float size, boolean green) {
+            Skin.button(canvas, p, it.r, green, false, f);
+            text(nunito, size, f ? Skin.GOLD : Skin.PAPER);
+            drawFit(it.label, it.r.centerX(), it.r, it.r.width() - 30);
         }
 
         Canvas canvas;
+        Skin sk; String skFor;
+        float XL, XR;                                        // MAIN: the left and right ends of the pages (a wide phone: past 0..1280)
+        final RectF signL = new RectF(), signR = new RectF();   // the L1 / R1 signs
+        /** the look, from the selected game's disc */
+        Skin skin() {
+            Library.Game g = game();
+            String k = g == null ? "" : g.id + (g.extracted() ? "+" : "-");
+            if (sk == null || !k.equals(skFor) && phase == IDLE) { sk = Skin.of(g); skFor = k; }
+            return sk;
+        }
 
         @Override
         protected void onDraw(Canvas c) {
             canvas = c;
             int w = getWidth(), h = getHeight();
             s = Math.min(w / 1280f, h / 720f);
-            ox = (w - 1280 * s) / 2; oy = (h - 720 * s) / 2;
-            // a screen taller than 16:9 (the AYN Thor's lower one, 1240x1080): the rail and its pages fill its height
-            // instead of a 16:9 band in the middle (the other screens keep their 1280x720 layout, centred)
-            VH = 720;
+            ox = Math.round((w - 1280 * s) / 2); oy = Math.round((h - 720 * s) / 2);
+            // a screen taller than 16:9 (the AYN Thor's lower one, 1240x1080): the pages fill its height, and one wider
+            // (a phone) up to 1600 of its width (the other screens keep their 1280x720 layout, centred)
+            VH = 720; XL = 0; XR = 1280;
             if (screen == MAIN && h / s > 724) { VH = h / s; oy = 0; }
-            c.drawColor(BG);
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(CIRCLE_BL); c.drawCircle(110 * s, h + 70 * s, 400 * s, p);
-            p.setColor(CIRCLE_TR); c.drawCircle(w - 90 * s, -60 * s, 340 * s, p);
+            if (w / s > 1284) { float x = Math.min(160, ox / s); XL = -x; XR = 1280 + x; }
             build();
+            skin();
             c.save();
             c.translate(ox, oy);
             c.scale(s, s);
-            if (screen == MAIN) { drawRail(); if (page == PG_PLAY) drawPlay(); else drawPage(); }
+            sk.stone(c, s, -ox / s, -oy / s, (w - ox) / s + 1, (h - oy) / s + 1);
+            if (screen == MAIN) { drawTabs(); if (page == PG_PLAY) drawPlay(); else drawPage(); }
             else if (screen == PADMAP) drawPadMap();
             else if (screen == CUSTOM || screen == COLOR) drawCustom();
             else if (screen == CRASH || screen == LOG) drawLog();
@@ -2502,92 +2525,65 @@ public class LauncherActivity extends Activity {
                 return;
             }
             String t = g != null && g.ver != null ? g.ver.logoText : "?";
-            float size = big ? 96 : 48;
-            text(lilita, size, ACCENT_SH);
-            size *= TS;
-            float w = p.measureText(t), max = r.width() - 8;
-            if (w > max) { size = size * max / w; p.setTextSize(size); }
-            float base = r.centerY() + size * 0.36f;
-            canvas.drawText(t, r.centerX(), base + size * 6 / 108, p);
-            p.setColor(ACCENT);
-            canvas.drawText(t, r.centerX(), base, p);
+            Skin.titlePaint(p, title, t, big ? 90 : 34); p.setTextAlign(Paint.Align.CENTER);
+            float w = p.measureText(t), max = r.width() - 12;
+            if (w > max) p.setTextSize(p.getTextSize() * max / w);
+            Skin.outlined(canvas, p, t, r.centerX(), Skin.capBase(p, r.centerY()), Skin.GOLD, Skin.INK, big ? 12 : 6);
         }
 
-        /** a ready / not-ready dot + text, left aligned at x (or centred when centre) */
-        void statusLine(Library.Game g, float x, float base, float maxW, boolean centre, int col) { statusLine(g, x, base, maxW, centre, col, 1); }
-        void statusLine(Library.Game g, float x, float base, float maxW, boolean centre, int col, int lines) {
+        /** a coloured dot and the game's state from x, its text centred on cy */
+        void statusLine(Library.Game g, float x, float cy, float maxW, float size, int lines) {
             boolean ok = okOf(g);
-            String t = (ok ? "✓ " : "✗ ") + statusOf(g);
-            text(nunito, 16, ok ? col : ACCENT_SH);
-            p.setTextAlign(centre ? Paint.Align.CENTER : Paint.Align.LEFT);
-            if (lines > 1 && !centre && p.measureText(t) > maxW * 1.12f) {   // a long status takes a second line
-                wrapLeft(t, x, base + p.ascent(), maxW, 16, ok ? col : ACCENT_SH, lines);
+            p.setStyle(Paint.Style.FILL); p.setColor(ok ? 0xff2fae4a : 0xffd8402c);
+            canvas.drawCircle(x + 6, cy, 6, p);
+            String t = statusOf(g);
+            text(nunito, size, ok ? Skin.INK : Skin.BAD); p.setTextAlign(Paint.Align.LEFT);
+            tmp.set(x, cy - 10, x + maxW, cy + 10);
+            if (lines > 1 && p.measureText(t) > (maxW - 20) * 1.12f) {   // a long one takes a second line
+                tp.setTypeface(nunito); tp.setColor(p.getColor()); tp.setTextAlign(Paint.Align.LEFT);
+                StaticLayout l = wrapFit(t, maxW - 20, size * TS, lines, 0);
+                canvas.save(); canvas.translate(x + 20, cy - l.getHeight() / 2f); l.draw(canvas); canvas.restore();
                 return;
             }
-            drawFitAt(t, x, base, maxW);
+            drawFit(t, x + 20, tmp, maxW - 20);
         }
 
-        /** the "Add game" card: dashed outline, a big plus, the label and the formats */
-        void addCard(Item it, boolean f, boolean wide) {
+        /** the "Add game" row: a dashed outline, a plus, the label and the formats */
+        void addCard(Item it, boolean f) {
             RectF r = it.r;
-            float rad = Math.min(26, r.height() / 2);
-            p.setStyle(Paint.Style.FILL); p.setColor(f ? 0x40ffffff : 0x20ffffff);
-            canvas.drawRoundRect(r, rad, rad, p);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4); p.setColor(f ? Color.WHITE : CREAM);
-            p.setPathEffect(new android.graphics.DashPathEffect(new float[]{14, 10}, 0));
-            canvas.drawRoundRect(r, rad, rad, p);
+            if (f) Skin.ring(canvas, p, r);
+            p.setStyle(Paint.Style.FILL); p.setColor(f ? 0xfffff3d0 : 0x60ffffff);
+            canvas.drawRect(r, p);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.5f); p.setColor(0xffb98a68);
+            p.setPathEffect(new android.graphics.DashPathEffect(new float[]{10, 7}, 0));
+            canvas.drawRect(r.left + 2, r.top + 2, r.right - 2, r.bottom - 2, p);
             p.setPathEffect(null); p.setStyle(Paint.Style.FILL);
-            if (wide) {   // a row: the plus on the left, the texts beside it
-                float cy = r.centerY(), cx = r.left + 52;
-                p.setColor(ACCENT); canvas.drawCircle(cx, cy, 26, p);
-                p.setColor(Color.WHITE); canvas.drawRect(cx - 13, cy - 3.5f, cx + 13, cy + 3.5f, p); canvas.drawRect(cx - 3.5f, cy - 13, cx + 3.5f, cy + 13, p);
-                boolean tall = r.height() >= 96;   // room for the formats on two lines
-                text(nunito, 22, Color.WHITE); p.setTextAlign(Paint.Align.LEFT);
-                drawFitAt(it.label, r.left + 96, tall ? cy - 14 : cy - 4, r.width() - 116);
-                if (tall) { wrapLeft(getString(R.string.lib_add_sub), r.left + 96, cy - 6, r.width() - 116, 15, SUB, 2); return; }
-                text(nunito, 15, SUB); p.setTextAlign(Paint.Align.LEFT);
-                drawFitAt(getString(R.string.lib_add_sub), r.left + 96, cy + 20, r.width() - 116);
-                return;
-            }
-            float cx = r.centerX(), cy = r.top + r.height() * 0.38f, rr = Math.min(44, r.width() / 6);
-            p.setColor(ACCENT); canvas.drawCircle(cx, cy, rr, p);
-            p.setColor(Color.WHITE); canvas.drawRect(cx - rr / 2, cy - rr / 7, cx + rr / 2, cy + rr / 7, p); canvas.drawRect(cx - rr / 7, cy - rr / 2, cx + rr / 7, cy + rr / 2, p);
-            text(nunito, 22, Color.WHITE);
-            drawFitAt(it.label, cx, r.top + r.height() * 0.70f, r.width() - 30);
-            tp.setTypeface(nunito); tp.setTextSize(14 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
-            @SuppressWarnings("deprecation")
-            StaticLayout l = new StaticLayout(getString(R.string.lib_add_sub), tp, (int) (r.width() - 36), Layout.Alignment.ALIGN_CENTER, 1.05f, 0, false);
-            canvas.save(); canvas.translate(r.left + 18, r.top + r.height() * 0.76f); l.draw(canvas); canvas.restore();
+            float cy = r.centerY(), cx = r.left + 34;
+            p.setColor(Skin.TITLE); canvas.drawRect(cx - 11, cy - 3, cx + 11, cy + 3, p); canvas.drawRect(cx - 3, cy - 11, cx + 3, cy + 11, p);
+            boolean tall = r.height() >= 88;   // room for the formats on two lines
+            text(nunito, 19, Skin.TITLE); p.setTextAlign(Paint.Align.LEFT);
+            drawFitAt(it.label, r.left + 66, tall ? cy - 14 : cy - 5, r.width() - 82);
+            wrapLeft(getString(R.string.lib_add_sub), r.left + 66, tall ? cy - 7 : cy, r.width() - 82, 14, Skin.MUTED, tall ? 2 : 1);
         }
 
-        /** a menu pill (Play / Options / Quit) in the launcher's style */
-        void button(Item it, boolean f, float size) {
-            if (it.primary) pill(it.r, it.dim ? 0xffc9a0b5 : ACCENT, ACCENT_SH, 6, f);
-            else pill(it.r, f ? Color.WHITE : CREAM, CREAM_SH, 5, f);
-            text(nunito, size, it.primary ? (it.dim ? 0xff6e4a5c : ACCENT_TEXT) : BG);
-            drawFit(it.label, it.r.centerX(), it.r, it.r.width() - 30);
+        /** the title screen of the selected game in a gold frame (its logo on pink when there is no picture) */
+        void framed(Library.Game g, RectF r) {
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(Skin.INK); canvas.drawRect(r, p);
+            p.setColor(Skin.FRAME); canvas.drawRect(r.left + 2, r.top + 2, r.right - 2, r.bottom - 2, p);
+            p.setColor(Skin.INK); canvas.drawRect(r.left + 7, r.top + 7, r.right - 7, r.bottom - 7, p);
+            RectF d = new RectF(r.left + 9, r.top + 9, r.right - 9, r.bottom - 9);
+            android.graphics.Bitmap b = sk.title;
+            if (b == null || !isSel(g)) { p.setColor(Skin.FIELD); canvas.drawRect(d, p); d.inset(14, 10); drawLogo(g, d, true); return; }
+            // filled, cut at the sides or at the bottom (the logo is in the upper part)
+            float k = Math.max(d.width() / b.getWidth(), d.height() / b.getHeight()), sw = d.width() / k, sh = d.height() / k;
+            float sx = (b.getWidth() - sw) / 2, sy = Math.min(b.getHeight() - sh, sh < 130 ? 8 : 0);
+            canvas.save(); canvas.clipRect(d);
+            Paint bp = new Paint(); bp.setFilterBitmap(true);
+            canvas.drawBitmap(b, null, new RectF(d.left - sx * k, d.top - sy * k, d.left - sx * k + b.getWidth() * k, d.top - sy * k + b.getHeight() * k), bp);
+            canvas.restore();
         }
 
-        /** a card's frame: cream, its shadow, the white focus ring, the accent edge on the selected game */
-        void cardFrame(RectF r, boolean f, boolean sel) {
-            float rad = 26;
-            if (f) {
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5); p.setColor(Color.WHITE);
-                tmp.set(r.left - 9, r.top - 9, r.right + 9, r.bottom + 6 + 9);
-                canvas.drawRoundRect(tmp, rad + 8, rad + 8, p);
-                p.setStyle(Paint.Style.FILL);
-            }
-            p.setColor(CREAM_SH); tmp.set(r.left, r.top + 6, r.right, r.bottom + 6); canvas.drawRoundRect(tmp, rad, rad, p);
-            p.setColor(f ? Color.WHITE : CREAM); canvas.drawRoundRect(r, rad, rad, p);
-            if (sel) {
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5); p.setColor(ACCENT);
-                tmp.set(r.left + 2.5f, r.top + 2.5f, r.right - 2.5f, r.bottom - 2.5f);
-                canvas.drawRoundRect(tmp, rad - 2, rad - 2, p);
-                p.setStyle(Paint.Style.FILL);
-            }
-        }
-
-        /** a small rounded label (serial, region) at x (left), centred on cy; returns its right edge */
         /** a small drawn flag (no image files): 0 UK, 1 FR, 2 DE, 3 IT, 4 NL, 5 ES, 6 PT, 7 SV, 8 DA, 9 US, 10 JP, as the
          *  PC launcher's flag_pixmap; w = 1.5 h, top-left at x, y */
         void drawFlag(int n, float x, float y, float h) {
@@ -2650,7 +2646,7 @@ public class LauncherActivity extends Activity {
             int[] f = Library.flagsOf(g.serial), e = Library.extraFlagsOf(g.serial);
             for (int n : f) { drawFlag(n, x, cy - h / 2, h); x += h * 1.5f + 5; }
             if (e.length > 0) {   // "+" and the languages the port adds (same size)
-                text(nunito, h * 0.95f, SUB); p.setTextAlign(Paint.Align.CENTER);
+                text(nunito, h * 0.95f, Skin.MUTED); p.setTextAlign(Paint.Align.CENTER);
                 canvas.drawText("+", x + h * 0.45f, cy + h * 0.34f, p);
                 x += h * 0.9f + 6;
                 for (int n : e) { drawFlag(n, x, cy - h / 2, h); x += h * 1.5f + 5; }
@@ -2662,219 +2658,249 @@ public class LauncherActivity extends Activity {
             return n == 0 ? 0 : n * (h * 1.5f + 5) - 5 + (e == 0 ? 0 : h * 0.9f + 6 + e * (h * 1.5f + 5));
         }
 
-        float tag(String t, float x, float cy, int bg, int fg) {
-            text(nunito, 14, fg); p.setTextAlign(Paint.Align.LEFT);
-            float w = p.measureText(t) + 20;
-            tmp.set(x, cy - 13, x + w, cy + 13);
-            p.setColor(bg); canvas.drawRoundRect(tmp, 13, 13, p);
-            p.setColor(fg); canvas.drawText(t, x + 10, midBase(tmp), p);
-            return x + w;
-        }
-
-        // ---- MAIN: the rail and its pages ----
-        /** the rail: one icon per page down the left edge, the open page's in the accent colour */
-        void drawRail() {
-            p.setStyle(Paint.Style.FILL); p.setColor(CHIP);
-            float x0 = -ox / s;   // at the screen's left edge, whatever its shape (a phone is wider than 16:9)
-            canvas.drawRect(x0, -oy / s, x0 + RAIL_W, VH + oy / s, p);
+        // ---- MAIN: the tabs and their pages ----
+        /** the open page's tab hangs lower with gold letters; L1 / R1 at the two ends */
+        void drawTabs() {
+            float k = Skin.dot(2.4f, s), th = 24 * k, bottom = 72, y = bottom - th, sw = 50, gap = 6;
+            signL.set(XL + 16, bottom - 52, XL + 16 + sw, bottom - 12); signR.set(XR - 16 - sw, bottom - 52, XR - 16, bottom - 12);
+            for (int i = 0; i < 2; i++) {
+                RectF r = i == 0 ? signL : signR;
+                p.setStyle(Paint.Style.FILL); p.setColor(Skin.INPUT); canvas.drawRect(r, p);
+                Skin.box(canvas, p, r, Skin.INK, 3);
+                text(nunito, 17, Skin.INK); drawFit(i == 0 ? "L1" : "R1", r.centerX(), r, sw - 8);
+            }
             int rc = railCount();
-            float gap = 6, h = Math.min(100, (VH - 54 - (rc - 1) * gap) / rc), top = (VH - 16) / 2 - (rc * h + (rc - 1) * gap) / 2;   // (7 pages: 90 high, clear of "L1 / R1")
-            for (int i = 0; i < rc; i++) {
+            float x = signL.right + 10, room = signR.left - 10 - x - (rc - 1) * gap, sum = 0, size = 31;
+            float[] need = new float[rc];
+            for (; ; size -= 0.5f) {   // the names set the widths; smaller letters when they are long
+                sum = 0;
+                for (int i = 0; i < rc; i++) { Skin.titlePaint(p, title, items.get(i).label, size); sum += need[i] = p.measureText(items.get(i).label) + 26; }
+                if (sum <= room || size <= 10) break;
+            }
+            float spare = (room - sum) / rc;
+            for (int i = 0; i < rc; i++) { float w = need[i] + spare; items.get(i).r.set(x, 0, x + w, 78); x += w + gap; }
+            for (int pass = 0; pass < 2; pass++) for (int i = 0; i < rc; i++) {
                 Item it = items.get(i);
                 boolean f = i == focus, open = it.rail == page;
-                it.r.set(x0 + 8, top, x0 + RAIL_W - 8, top + h);
-                // the icon on a rounded square: accent when its page is open, faint when focused; the label under it
-                float bs = h < 100 ? 54 : 60, bx = it.r.centerX() - bs / 2, by = it.r.top + (h < 100 ? 5 : 8);   // (7 pages: smaller)
-                tmp.set(bx, by, bx + bs, by + bs);
-                if (f) {
-                    p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4); p.setColor(Color.WHITE);
-                    RectF ring = new RectF(tmp.left - 6, tmp.top - 6, tmp.right + 6, tmp.bottom + 6);
-                    canvas.drawRoundRect(ring, 24, 24, p);
-                    p.setStyle(Paint.Style.FILL);
-                }
-                if (open) {
-                    p.setColor(ACCENT_SH); canvas.drawRoundRect(new RectF(tmp.left, tmp.top + 4, tmp.right, tmp.bottom + 4), 18, 18, p);
-                    p.setColor(ACCENT); canvas.drawRoundRect(tmp, 18, 18, p);
-                } else if (f) {
-                    p.setColor(0x30ffffff); canvas.drawRoundRect(tmp, 18, 18, p);
-                }
-                railIcon(it.rail, tmp.centerX(), tmp.centerY(), open ? ACCENT_TEXT : CREAM);
-                text(nunito, 17, open ? Color.WHITE : CREAM);
-                drawFitAt(it.label, it.r.centerX(), it.r.bottom - (h < 100 ? 2 : 8), it.r.width() - 4);   // (7 pages: lower, clear of the icon)
-                top += h + gap;
+                if (f != (pass == 1)) continue;   // (the focused one last: its ring lies over the others)
+                float ty = open ? y + 6 : y;
+                if (f) { tmp.set(it.r.left, ty, it.r.right, ty + th - k); Skin.ring(canvas, p, new RectF(tmp)); }
+                sk.plank(canvas, s, it.r.left, ty, it.r.right, 37 * i % 350, open ? 0x3cffbe50 : f ? 0x20ffdc96 : 0x3c321400, true, k);
+                Skin.titlePaint(p, title, it.label, size); p.setTextAlign(Paint.Align.CENTER);
+                Skin.outlined(canvas, p, it.label, it.r.centerX(), Skin.capBase(p, ty + th / 2 - k), open ? Skin.GOLD : Skin.PAPER, Skin.INK, size > 22 ? 7 : 5);
             }
-            text(nunito, 13, SUB);
-            canvas.drawText("L1 / R1", x0 + RAIL_W / 2, VH - 10, p);
-        }
-        /** a simple drawn icon for a page (no image files), centred at (cx, cy), about 36 wide */
-        void railIcon(int pg, float cx, float cy, int col) {
-            p.setColor(col); p.setStyle(Paint.Style.FILL);
-            if (pg == PG_PLAY) {
-                tri.reset(); tri.moveTo(cx - 13, cy - 18); tri.lineTo(cx + 19, cy); tri.lineTo(cx - 13, cy + 18); tri.close();
-                canvas.drawPath(tri, p);
-            } else if (pg == PG_IMAGE) {
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4);
-                tmp.set(cx - 18, cy - 14, cx + 18, cy + 10); canvas.drawRoundRect(tmp, 4, 4, p);
-                p.setStyle(Paint.Style.FILL); canvas.drawRect(cx - 8, cy + 13, cx + 8, cy + 17, p);
-            } else if (pg == PG_PAD) {
-                tmp.set(cx - 20, cy - 9, cx + 20, cy + 11); canvas.drawRoundRect(tmp, 10, 10, p);
-                canvas.drawCircle(cx - 14, cy + 6, 7, p); canvas.drawCircle(cx + 14, cy + 6, 7, p);
-                p.setColor(col == CREAM ? CHIP : 0x40000000);
-                canvas.drawRect(cx - 15, cy - 2, cx - 7, cy + 1, p); canvas.drawRect(cx - 12.5f, cy - 5, cx - 9.5f, cy + 4, p);
-                canvas.drawCircle(cx + 9, cy - 1, 2.2f, p); canvas.drawCircle(cx + 15, cy - 4, 2.2f, p);
-            } else if (pg == PG_FX) {   // a half-filled circle (the filters)
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4); canvas.drawCircle(cx, cy, 17, p);
-                p.setStyle(Paint.Style.FILL); tmp.set(cx - 17, cy - 17, cx + 17, cy + 17); canvas.drawArc(tmp, 90, 180, true, p);
-            } else if (pg == PG_EXTRAS) {   // a star
-                tri.reset();
-                for (int k = 0; k < 10; k++) {
-                    double a = -Math.PI / 2 + k * Math.PI / 5; float r = k % 2 == 0 ? 17 : 7.5f;
-                    float x = (float) (cx + r * Math.cos(a)), y = (float) (cy + r * Math.sin(a));
-                    if (k == 0) tri.moveTo(x, y); else tri.lineTo(x, y);
-                }
-                tri.close(); canvas.drawPath(tri, p);
-            } else if (pg == PG_DISC) {   // a disc
-                canvas.drawCircle(cx, cy, 17, p);
-                p.setColor(col == CREAM ? CHIP : 0x40000000); canvas.drawCircle(cx, cy, 5, p);
-            } else {   // PG_APP: a cog (circle + 8 teeth)
-                canvas.drawCircle(cx, cy, 11, p);
-                for (int k = 0; k < 8; k++) {
-                    double a = k * Math.PI / 4;
-                    canvas.save(); canvas.translate(cx, cy); canvas.rotate((float) Math.toDegrees(a));
-                    canvas.drawRect(-3.5f, -17, 3.5f, -9, p); canvas.restore();
-                }
-                p.setColor(col == CREAM ? CHIP : 0x40000000); canvas.drawCircle(cx, cy, 4.5f, p);
-            }
-            p.setStyle(Paint.Style.FILL);
         }
 
-        /** the Play page: the game cards on the left, the selected game with Play and the essentials on the right */
+        /** the Play page: the games at the left (the selected one with its title screen), its essentials and Play at the right */
         void drawPlay() {
-            float left = RAIL_W + 26;
-            text(lilita, 44, ACCENT_SH); p.setTextAlign(Paint.Align.LEFT);
-            canvas.drawText(getString(R.string.lib_title), left + 4, 69, p);
-            p.setColor(ACCENT); canvas.drawText(getString(R.string.lib_title), left + 4, 66, p);
+            RectF fd = new RectF(XL + 18, 84, XR - 18, VH - 16);
+            field(fd);
+            float m = 12, mid = fd.left + m + (fd.width() - 3 * m) * 0.46f;
+            RectF lw = new RectF(fd.left + m, fd.top + m, mid, fd.bottom - m), rw = new RectF(mid + m, fd.top + m, fd.right - m, 0);
             List<Item> rows = new ArrayList<>(), rest = new ArrayList<>();
-            for (Item it : items) { if (it.rail >= 0) continue; (it.game >= 0 || it.add ? rows : rest).add(it); }
-            float top = 92, bottom = VH - 30, gap = 14, cw = 500;
-            float rh = Math.min(VH > 724 ? 160 : 124, (bottom - top - (rows.size() - 1) * gap) / Math.max(1, rows.size()));
-            float y = top;
+            Item play = null;
+            for (Item it : items) { if (it.rail >= 0) continue; if (it.primary) play = it; else (it.game >= 0 || it.add ? rows : rest).add(it); }
+
+            // ---- the games: the list keeps its order, the selected one opens in its place
+            if (rows.size() == 1) lw.bottom = lw.top + 78 + (VH > 724 ? 96 : 88) + 26;   // (no games yet: only "Add game")
+            sk.window(canvas, s, lw);
+            float y = windowTitle(lw, getString(R.string.lib_title)) + 8, cl = lw.left + 26, cr = lw.right - 26, gap = 13;
+            float room = lw.bottom - 26 - y, cw = cr - cl;
+            int others = 0;
+            boolean any = false;
+            for (Item it : rows) if (it.game >= 0) { if (isSel(gameOf(it))) any = true; else others++; }
+            float ah = VH > 724 ? 96 : others == 0 || others == 2 ? 88 : 66, oh = Math.min(VH > 724 ? 92 : 72, (room - ah - (any ? 130 : 0) - (others + 1) * gap) / Math.max(1, others));
+            float sh = room - ah - gap - others * (oh + gap), art = Math.min(sh - 92, cw * 0.75f);
+            boolean wide = art < 150 + cw * 0.16f;   // little height (several games; the logo would be cut): the picture beside the texts
+            if (!wide) sh = art + 92; else sh = Math.min(sh, 190);
             for (Item it : rows) {
-                int i = items.indexOf(it);
-                boolean f = i == focus;
-                it.r.set(left, y, left + cw, y + rh);
-                if (it.add) addCard(it, f, true);
-                else {
-                    Library.Game g = gameOf(it);
-                    cardFrame(it.r, f, isSel(g));
-                    RectF lr = new RectF(it.r.left + 14, it.r.top + 10, it.r.left + 164, it.r.bottom - 10);
-                    drawLogo(g, lr, false);
-                    float tx = it.r.left + 180, tw = it.r.right - 16 - tx;
-                    text(nunito, 20, BG); p.setTextAlign(Paint.Align.LEFT);
-                    boolean tall = rh >= 118;   // three lines with air, and a long status on two
-                    float ny = it.r.top + (tall ? 33 : rh * 0.36f), ty = it.r.top + (tall ? 55 : rh * 0.6f);
-                    drawFitAt(versionName(g.ver), tx, ny, tw);
-                    float r2 = tag(g.serial, tx, ty, 0x262f6b3a, BG);
-                    float fh = 13;
-                    while (fh > 5 && r2 + 10 + flagsWidth(g, fh) > it.r.right - 16) fh -= 0.5f;   // (always inside the card)
-                    if (flagsWidth(g, fh) > 0) flags(g, r2 + 10, ty, fh);
-                    statusLine(g, tx, tall ? it.r.top + 88 : ty + 30, tw, false, 0xff2a7a3a, tall ? 2 : 1);
+                boolean f = items.indexOf(it) == focus;
+                Library.Game g = it.add ? null : gameOf(it);
+                boolean sel = g != null && isSel(g);
+                float h = it.add ? ah : sel ? sh : oh;
+                it.r.set(cl, y, cr, y + h);
+                y += h + gap;
+                if (it.add) { addCard(it, f); continue; }
+                if (f) Skin.ring(canvas, p, it.r);
+                if (sel) {
+                    if (f) { p.setColor(0xfffff3d0); canvas.drawRect(it.r, p); }
+                    RectF a = wide ? new RectF(cl, it.r.top, cl + Math.min(cw * 0.46f, h * 1.5f), it.r.bottom) : new RectF(cl, it.r.top, cr, it.r.top + art);
+                    framed(g, a);
+                    float tx = wide ? a.right + 16 : cl + 8, tw = cr - 8 - tx, ty = wide ? it.r.centerY() - 52 : a.bottom + 6;
+                    text(nunito, 21, Skin.INK); p.setTextAlign(Paint.Align.LEFT);
+                    drawFitAt(versionName(g.ver), tx, ty + 22, tw);
+                    boolean own = wide && Library.extraFlagsOf(g.serial).length > 0;   // many flags: on their own line
+                    if (own) {
+                        text(nunito, 15, Skin.MUTED); p.setTextAlign(Paint.Align.LEFT);
+                        drawFitAt(g.serial, tx, ty + 44, tw);
+                        float fh = 14;
+                        while (fh > 5 && flagsWidth(g, fh) > tw) fh -= 0.5f;
+                        flags(g, tx, ty + 62, fh);
+                    } else serial(g, tx, ty + 42, tw, 15, 14);
+                    statusLine(g, tx, own ? ty + 92 : wide ? ty + 74 : ty + 67, tw, 16, wide ? 2 : 1);
+                } else {
+                    p.setStyle(Paint.Style.FILL); p.setColor(Skin.INPUT); canvas.drawRect(it.r, p);
+                    Skin.box(canvas, p, it.r, Skin.LINE, 2.5f);
+                    float lx = cl + 10, lwid = Math.min(150, oh * 2.1f);
+                    drawLogo(g, new RectF(lx, it.r.top + 7, lx + lwid, it.r.bottom - 7), false);
+                    float tx = lx + lwid + 14, tw = cr - 12 - tx, cy = it.r.centerY();
+                    text(nunito, 18, Skin.INK); p.setTextAlign(Paint.Align.LEFT);
+                    drawFitAt(versionName(g.ver), tx, cy - 5, tw);
+                    serial(g, tx, cy + 15, tw, 14, 13);
                 }
-                y += rh + gap;
             }
-            // the selected game: logo, name, serial and flags, Play, the essentials
-            RectF pane = new RectF(left + cw + 22, 40, 1256, VH - 30);
-            p.setColor(CHIP); canvas.drawRoundRect(pane, 28, 28, p);
+
+            // ---- Play, Tombi and what they say
             Library.Game g = game();
-            float py = pane.top + 14;
-            // the selected game's logo only (its name, serial and flags are on its card at the left: the user,
-            // 2026-12-16), smaller when the rows under it need the room (Play 64 + 22, the others 50 + 10)
-            // (a screen taller than 16:9 gives the extra height to the logo and the rows, up to 1.4 times)
-            int nRows = 0, nPrim = 0;
-            for (Item it : rest) { if (it.primary) nPrim++; else nRows++; }
-            float k = Math.max(1, Math.min(1.4f, (pane.bottom - 14 - py) / (150 + 24 + nPrim * (64 + 22) + nRows * 60f)));
-            float bH = 64 * k, bGap = 22 * k, rH = 50 * k, rGap = 10 * k;
-            float need = nPrim * (bH + bGap) + nRows * (rH + rGap);
-            float logoH = Math.max(70, Math.min(150 * k, pane.bottom - 14 - py - need - 24 * k));
-            if (g != null) {
-                drawLogo(g, new RectF(pane.left + 30, py, pane.right - 30, py + logoH), true);
-                py += logoH + 24 * k;   // (air between the logo and the Play button's focus ring)
-            } else {
-                tp.setTypeface(nunito); tp.setTextSize(17 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
-                @SuppressWarnings("deprecation")
-                StaticLayout l = new StaticLayout(getString(R.string.lib_empty), tp, (int) pane.width() - 60, Layout.Alignment.ALIGN_CENTER, 1.1f, 0, false);
-                canvas.save(); canvas.translate(pane.left + 30, py + 30); l.draw(canvas); canvas.restore();
-                py += l.getHeight() + 70;
-            }
-            float inset = 34;
+            boolean ok = g != null && okOf(g);
+            float lk = Skin.dot(4.2f, s), lfw = 56 * lk, lfh = 40 * lk;
+            RectF lf = new RectF(rw.right - lfw + 4, VH - 6 - lfh, 0, 0);
+            lf.set(Skin.snap(lf.left, s), Skin.snap(lf.top, s), Skin.snap(lf.left, s) + lfw, Skin.snap(lf.top, s) + lfh);
+
+            // ---- the essentials
+            float rh = rest.isEmpty() ? 0 : Math.min(VH > 724 ? 70 : 54, (lf.top - 8 - rw.top - 70 - 24) / rest.size());
+            rw.bottom = rw.top + 70 + rest.size() * rh + 24;
+            sk.window(canvas, s, rw);
+            y = windowTitle(rw, getString(R.string.options));
             for (Item it : rest) {
                 boolean f = items.indexOf(it) == focus;
-                if (it.primary) {
-                    it.r.set(pane.left + inset, py, pane.right - inset, py + bH);
-                    button(it, f, 28 * k);
-                    py += bH + bGap;
-                } else {
-                    it.r.set(pane.left + inset, py, pane.right - inset, py + rH);
-                    row(it, f, 19 * k);
-                    py += rH + rGap;
-                }
+                it.r.set(rw.left + 18, y + 1, rw.right - 18, y + rh - 1);
+                if (it.value == null && it.check < 0 && it.opts == null) { it.r.inset(8, 4); button(it, f, 18, true); }   // the update
+                else row(it, f, 19 * Math.min(1.2f, rh / 50), it != rest.get(rest.size() - 1));
+                y += rh;
             }
+            if (play != null) {
+                boolean f = items.indexOf(play) == focus;
+                float fz = 24 * Skin.dot(3.2f, s), fx = lf.left - fz - 12, fy = fd.bottom - m - fz;
+                sk.face(canvas, s, ok ? 3 : g == null ? 0 : 2, fx, fy, fz);
+                String say = g == null ? getString(R.string.lib_empty) : statusOf(g);
+                RectF b = new RectF(rw.left + 4, 0, fx - 20, 0);
+                tp.setTypeface(nunito); tp.setColor(Skin.INK); tp.setTextAlign(Paint.Align.LEFT);
+                float bmax = fd.bottom - m - rw.bottom - 14 - 24;
+                StaticLayout l = wrapFit(say, b.width() - 32, 18 * TS, 6, Math.min(bmax, 130));
+                float bh = Math.max(56, l.getHeight() + 24), tw = 0;
+                for (int i = 0; i < l.getLineCount(); i++) tw = Math.max(tw, l.getLineWidth(i));
+                b.left = Math.max(b.left, b.right - tw - 34);   // (as wide as its text, beside the face)
+                b.top = Math.max(rw.bottom + 10, Math.min(fy + fz / 2 - bh / 2, fd.bottom - m - bh)); b.bottom = b.top + bh;
+                p.setStyle(Paint.Style.FILL); p.setColor(Skin.INPUT); canvas.drawRect(b, p);
+                Skin.box(canvas, p, b, Skin.INK, 3);
+                float ay = fy + fz / 2;
+                tri.reset(); tri.moveTo(b.right - 3, ay - 11); tri.lineTo(b.right + 12, ay); tri.lineTo(b.right - 3, ay + 11); tri.close();
+                p.setColor(Skin.INK); canvas.drawPath(tri, p);
+                tri.reset(); tri.moveTo(b.right - 4, ay - 6); tri.lineTo(b.right + 6, ay); tri.lineTo(b.right - 4, ay + 6); tri.close();
+                p.setColor(Skin.INPUT); canvas.drawPath(tri, p);
+                canvas.save(); canvas.translate(b.left + 16, b.centerY() - l.getHeight() / 2f); l.draw(canvas); canvas.restore();
+                play.r.set(lf);
+                sk.leaf(canvas, s, lf, play.dim, f);
+                leafText(play.label, lf, play.dim, f);
+            }
+        }
+        /** the word on the leaves: in one line, or in two when it is long */
+        void leafText(String t, RectF r, boolean dim, boolean f) {
+            float max = r.width() - 18, size = r.height() * 0.30f;
+            String[] ls = {t};
+            Skin.titlePaint(p, title, t, size * 0.72f);
+            int sp = t.trim().lastIndexOf(' ');
+            if (sp > 0 && p.measureText(t) > max) { ls = new String[]{t.substring(0, sp), t.substring(sp + 1)}; size *= 0.8f; }
+            float w = 0;
+            for (; size > 10; size -= 1) {
+                w = 0;
+                for (String q : ls) { Skin.titlePaint(p, title, t, size); w = Math.max(w, p.measureText(q)); }
+                if (w <= max) break;
+            }
+            p.setTextAlign(Paint.Align.CENTER);
+            float step = size * 0.98f, cy = r.centerY() + r.height() * 0.05f - step * (ls.length - 1) / 2;
+            for (String q : ls) {
+                Skin.outlined(canvas, p, q, r.centerX(), Skin.capBase(p, cy), f ? Skin.GOLD : dim ? 0xffd8d0c4 : Color.WHITE, 0xff12300a, size * 0.24f);
+                cy += step;
+            }
+        }
+        /** the serial and the languages of the disc as flags, always inside w */
+        void serial(Library.Game g, float x, float cy, float w, float size, float fh) {
+            text(nunito, size, Skin.MUTED); p.setTextAlign(Paint.Align.LEFT);
+            tmp.set(x, cy - 10, x + w, cy + 10);
+            float sw = Math.min(w, p.measureText(g.serial));
+            drawFit(g.serial, x, tmp, w);
+            while (fh > 5 && sw + 12 + flagsWidth(g, fh) > w) fh -= 0.5f;
+            if (flagsWidth(g, fh) > 0) flags(g, x + sw + 12, cy, fh);
         }
 
         /** a flat page: its title and rows (switches, segments, values, actions), one column */
         void drawPage() {
             // the Filters page with the shader pack: the rows on the left, the preview of the focused / chosen preset on the right
             boolean prev = page == PG_FX && shPrevOn() && shaderOn() && !prefs.getString("shader", "").isEmpty();   // (switch off: no panel)
-            float left = RAIL_W + 40, right = prev ? 790 : 1240;
-            text(lilita, 44, ACCENT_SH); p.setTextAlign(Paint.Align.LEFT);
+            float bk = Skin.dot(2.4f, s), bar = 24 * bk;   // the plank at the bottom: Tombi and the help
+            RectF fd = new RectF(XL + 18, 84, XR - 18, VH - bar - 10);
+            field(fd);
+            int nr = items.size() - railCount();
+            float gaps = 0;
+            for (Item it : items) gaps += it.gap;
+            // (a screen taller than 16:9: taller rows, and the window ends after the last one)
+            float rowH = Math.max(56, Math.min(70, (fd.height() - 24 - 72 - 26 - gaps) / Math.max(1, nr))), bh = rowH - 2;
+            float full = 72 + nr * rowH + gaps + 26;
+            RectF w = new RectF(fd.left + 12, fd.top + 12, prev ? fd.left + fd.width() * 0.62f : fd.right - 12, fd.bottom - 12);
+            if (VH > 724 && page != PG_FX) w.bottom = Math.min(w.bottom, w.top + full);
+            sk.window(canvas, s, w);
             String t = page == PG_FX && fxSub == 2 ? shFolder : page == PG_FX && fxSub == 3 ? shaderName(shaderSel())
                 : page == PG_FX && fxSub == 4 ? getString(R.string.sh_fav)
                 : page == PG_FX && fxSub == 1 ? getString(R.string.sh_all) : getString(pageTitle(page));
-            canvas.drawText(t, left + 4, 69, p);
-            p.setColor(ACCENT); canvas.drawText(t, left + 4, 66, p);
+            float top = windowTitle(w, t) + 2;
             List<Item> rows = new ArrayList<>();
             for (Item it : items) if (it.rail < 0) rows.add(it);
-            // rows (at most 68 tall incl. the gap) between 96 and 650; the help text in its own band below
             // (a page with more rows than fit scrolls, by finger or following the focus: the rows are never squeezed)
-            float top = 96, bottom = VH - 70, rowH = 68, bh = rowH - 10;
+            float left = w.left + 18, right = w.right - 18, bottom = w.bottom - 20;
             int fr = -1;
             for (int i = 0; i < rows.size(); i++) if (items.indexOf(rows.get(i)) == focus) fr = i;
             float[] ry = new float[rows.size() + 1];   // each row's y in the list (Item.gap: extra space above a row)
             for (int i = 0; i < rows.size(); i++) { ry[i] = (i > 0 ? ry[i - 1] + rowH : 0) + rows.get(i).gap; }
             float total = rows.isEmpty() ? 0 : ry[rows.size() - 1] + bh;
             listMax = Math.max(0, total - (bottom - top));
+            if (listMax > 0) right -= 18;   // (the scroll bar)
             if (followFocus && fr >= 0)
                 listScroll = Math.max(ry[fr] - (bottom - top) + bh, Math.min(listScroll, ry[fr]));
             listScroll = Math.max(0, Math.min(listMax, listScroll));
             canvas.save();
-            if (listMax > 0) canvas.clipRect(left - 20, top - 12, right + 20, bottom + 8);
+            if (listMax > 0) canvas.clipRect(left - 4, top, right + 4, bottom);
             for (int i = 0; i < rows.size(); i++) {
                 Item it = rows.get(i);
                 float y = top + ry[i] - listScroll;
                 it.r.set(left, y, right, y + bh);
-                if (y + bh < top - 12 || y > bottom + 8) { it.r.set(-1, -1, -1, -1); continue; }
-                row(it, items.indexOf(it) == focus, 22);
+                if (y + bh < top + 4 || y > bottom - 4) { it.r.set(-1, -1, -1, -1); continue; }
+                row(it, items.indexOf(it) == focus, 20 * Math.min(1.1f, rowH / 56), i < rows.size() - 1);
             }
             if (page == PG_FX && !flag("gl", false) && !rows.isEmpty()) {   // the filters need OpenGL ES: said under the switch
-                tp.setTypeface(nunito); tp.setTextSize(20 * TS); tp.setColor(CREAM); tp.setTextAlign(Paint.Align.LEFT);
+                tp.setTypeface(nunito); tp.setTextSize(18 * TS); tp.setColor(Skin.MUTED); tp.setTextAlign(Paint.Align.LEFT);
                 @SuppressWarnings("deprecation")
                 StaticLayout l = new StaticLayout(getString(R.string.fx_needs_gl), tp, (int) (right - left - 40), Layout.Alignment.ALIGN_NORMAL, 1.15f, 0, false);
                 canvas.save();
-                canvas.translate(left + 20, rows.get(rows.size() - 1).r.bottom + 28);
+                canvas.translate(left + 14, rows.get(rows.size() - 1).r.bottom + 20);
                 l.draw(canvas);
                 canvas.restore();
             }
             canvas.restore();
             if (listMax > 0) {   // a scroll bar at the right edge
                 float th = (bottom - top) * (bottom - top) / total, ty = top + (bottom - top - th) * listScroll / listMax;
-                p.setStyle(Paint.Style.FILL); p.setColor(0x50ffffff);
-                canvas.drawRoundRect(new RectF(right + 12, ty, right + 18, ty + th), 3, 3, p);
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(0xffeccbb4); canvas.drawRect(right + 8, top, right + 18, bottom, p);
+                p.setColor(Skin.WOOD); canvas.drawRect(right + 8, ty, right + 18, ty + th, p);
+                Skin.box(canvas, p, right + 8, ty, right + 18, ty + th, Skin.WOOD_EDGE, 2);
             }
-            if (prev) drawShaderPreview(right + 36, 170, 1240);
-            tp.setTypeface(nunito); tp.setTextSize(14 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
+            if (prev) {
+                RectF pw = new RectF(w.right + 12, w.top, fd.right - 12, 0);
+                pw.bottom = pw.top + 32 + (pw.width() - 64) * 3 / 4 + 64;
+                sk.window(canvas, s, pw);
+                drawShaderPreview(pw.left + 32, pw.top + 32, pw.right - 32);
+            }
+            float by = VH - bar, fz = 24 * Skin.dot(2.1f, s), hx = XL + 26 + fz + 16;
+            sk.plank(canvas, s, -ox / s, by, (getWidth() - ox) / s + 1, 0, 0, false, bk);
+            sk.face(canvas, s, 0, XL + 26, by + (bar - fz) / 2, fz);
             String hint = getString(R.string.opt_hint);
             if (page == PG_FX && focus >= 0 && focus < items.size() && items.get(focus).shader != null) hint = shaderDesc(items.get(focus).shader);
-            wrapped(hint, VH - 60, 1000);
+            tp.setTypeface(nunito); tp.setColor(Color.WHITE); tp.setTextAlign(Paint.Align.LEFT);
+            tp.setShadowLayer(2.5f, 1, 1.5f, 0xff2a1206);
+            StaticLayout l = wrapFit(hint, XR - 26 - hx, 16 * TS, 2, bar - 14);
+            canvas.save(); canvas.translate(hx, by + (bar - 4 - l.getHeight()) / 2); l.draw(canvas); canvas.restore();
+            tp.clearShadowLayer();
         }
 
         final Paint prevPaint = new Paint();   // (no filtering: the preview is drawn 1:1 on the screen's pixels)
@@ -2886,8 +2912,10 @@ public class LauncherActivity extends Activity {
             float pw = x1 - x0, ph = pw * 3 / 4;
             shPrevW = Math.max(64, Math.round(pw * s)); shPrevH = Math.max(48, Math.round(ph * s));
             RectF box = new RectF(x0, y0, x1, y0 + ph);
-            p.setStyle(Paint.Style.FILL); p.setColor(CHIP);
-            canvas.drawRoundRect(box, 18, 18, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(Skin.INK); canvas.drawRect(box.left - 9, box.top - 9, box.right + 9, box.bottom + 9, p);
+            p.setColor(Skin.FRAME); canvas.drawRect(box.left - 7, box.top - 7, box.right + 7, box.bottom + 7, p);
+            p.setColor(Skin.INK); canvas.drawRect(box.left - 2, box.top - 2, box.right + 2, box.bottom + 2, p);
             String msg = null;
             android.graphics.Bitmap b = null;
             if (!palGame()) msg = getString(R.string.sh_prev_pal);
@@ -2897,50 +2925,53 @@ public class LauncherActivity extends Activity {
                 // the whole picture, drawn by the shader at the panel's own size in screen pixels (its mask and scanlines
                 // as on a screen that size: the user wanted all of Tombi in it, 2026-12-18)
                 prevSrc.set(0, 0, b.getWidth(), b.getHeight());
-                canvas.save();
-                android.graphics.Path clip = new android.graphics.Path();
-                clip.addRoundRect(box, 18, 18, android.graphics.Path.Direction.CW);
-                canvas.clipPath(clip);
                 canvas.drawBitmap(b, prevSrc, box, prevPaint);
-                canvas.restore();
             } else {
-                tp.setTypeface(nunito); tp.setTextSize(18 * TS); tp.setColor(CREAM); tp.setTextAlign(Paint.Align.LEFT);
+                tp.setTypeface(nunito); tp.setTextSize(17 * TS); tp.setColor(Skin.PAPER); tp.setTextAlign(Paint.Align.LEFT);
                 @SuppressWarnings("deprecation")
-                StaticLayout l = new StaticLayout(msg, tp, (int) (pw - 48), Layout.Alignment.ALIGN_CENTER, 1.15f, 0, false);
+                StaticLayout l = wrapFit(msg, pw - 40, 17 * TS, 20, ph - 20);
                 canvas.save();
-                canvas.translate(x0 + 24, y0 + (ph - l.getHeight()) / 2);
+                canvas.translate(x0 + 20, y0 + (ph - l.getHeight()) / 2);
                 l.draw(canvas);
                 canvas.restore();
             }
-            text(nunito, 18, CREAM); p.setTextAlign(Paint.Align.CENTER);
+            text(nunito, 17, Skin.INK); p.setTextAlign(Paint.Align.CENTER);
             drawFit(getString(R.string.sh_prev) + ": " + shaderName(choice), (x0 + x1) / 2, new RectF(x0, y0 + ph + 10, x1, y0 + ph + 44), pw);
         }
 
         /** one row in its rect: a switch (check), a segment (opts), a value ("◀ value ▶"), an action with a summary
          *  (sub) or a plain action */
-        void row(Item it, boolean f, float sz) {
-            pill(it.r, f ? ACCENT : CREAM, f ? ACCENT_SH : CREAM_SH, 4, f);
-            int col = f ? ACCENT_TEXT : BG;
+        void row(Item it, boolean f, float sz, boolean line) {
+            p.setStyle(Paint.Style.FILL);
+            if (f) {   // the focus: a wooden slat with gold letters
+                p.setColor(Skin.WOOD); canvas.drawRect(it.r, p);
+                p.setColor(Skin.WOOD_HI); canvas.drawRect(it.r.left, it.r.top, it.r.right, it.r.top + 5, p);
+                Skin.box(canvas, p, it.r, Skin.INK, 2.5f);
+            } else if (line) { p.setColor(0x90dcbba0); canvas.drawRect(it.r.left + 8, it.r.bottom, it.r.right - 8, it.r.bottom + 2, p); }
+            int col = f ? Skin.GOLD : Skin.INK;
             text(nunito, sz, col);
             sz *= TS;   // (the sizes below are set on the paint directly)
-            float pad = 24;
+            float pad = 14;
             if (it.check >= 0) {   // a switch on the right
                 p.setTextAlign(Paint.Align.LEFT);
                 drawLabel(it.label, it.r.left + pad, it.r, it.r.width() - pad - 80 - 16);
-                float sw = 54, sh = 28, sx = it.r.right - pad - sw, sy = it.r.centerY() - sh / 2;
+                float sw = 54, sh = 30, sx = it.r.right - pad - sw, sy = it.r.centerY() - sh / 2;
+                boolean on = it.check == 1;
                 tmp.set(sx, sy, sx + sw, sy + sh);
-                p.setColor(it.check == 1 ? (f ? ACCENT_TEXT : ACCENT) : (f ? 0x60ffffff : 0x30000000));
-                canvas.drawRoundRect(tmp, sh / 2, sh / 2, p);
-                p.setColor(Color.WHITE);
-                canvas.drawCircle(it.check == 1 ? sx + sw - sh / 2 : sx + sh / 2, it.r.centerY(), sh / 2 - 4, p);
+                p.setColor(on ? Skin.GREEN : Skin.OFF); canvas.drawRect(tmp, p);
+                Skin.box(canvas, p, tmp, f ? Skin.INK : on ? Skin.GREEN_EDGE : Skin.OFF_EDGE, 2.5f);
+                p.setColor(Skin.INPUT);
+                float kx = on ? sx + sw - 6 - 20 : sx + 6;
+                canvas.drawRect(kx, sy + 5.5f, kx + 20, sy + sh - 5.5f, p);
             } else if (it.opts != null) {   // the choices as chips, the chosen one filled
                 p.setTextAlign(Paint.Align.LEFT);
                 if (it.optR == null || it.optR.length != it.opts.length) it.optR = new RectF[it.opts.length];
                 float csz = Math.min(sz - 2 * TS, 19 * TS);
                 p.setTextSize(csz);
-                float total = -8;
-                for (String o : it.opts) total += p.measureText(o) + 28 + 8;
-                float x = it.r.right - pad - total, ch = Math.min(36, it.r.height() - 12);
+                float total = -2.5f;
+                for (String o : it.opts) total += p.measureText(o) + 28 - 2.5f;
+                total += 2.5f;
+                float x = it.r.right - pad - total, ch = Math.min(40, it.r.height() - 10);
                 p.setTextSize(sz);
                 drawLabel(it.label, it.r.left + pad, it.r, x - 16 - (it.r.left + pad));
                 p.setTextSize(csz);
@@ -2950,32 +2981,47 @@ public class LauncherActivity extends Activity {
                     it.optR[k].set(x, it.r.centerY() - ch / 2, x + w, it.r.centerY() + ch / 2);
                     boolean on = k == it.sel;
                     p.setStyle(Paint.Style.FILL);
-                    p.setColor(on ? (f ? ACCENT_TEXT : ACCENT) : (f ? 0x40ffffff : 0x18000000));
-                    canvas.drawRoundRect(it.optR[k], ch / 2, ch / 2, p);
-                    p.setColor(on ? (f ? ACCENT : Color.WHITE) : col);
+                    p.setColor(on ? Skin.OK : Skin.INPUT);
+                    canvas.drawRect(it.optR[k], p);
+                    Skin.box(canvas, p, it.optR[k], f ? Skin.INK : Skin.INPUT_LINE, 2.5f);
+                    p.setColor(on ? Color.WHITE : Skin.INK);
                     p.setTextAlign(Paint.Align.CENTER);
                     canvas.drawText(it.opts[k], it.optR[k].centerX(), midBase(it.optR[k]), p);
-                    x += w + 8;
+                    x += w - 2.5f;   // (joined: they share the line between)
                 }
             } else if (it.sub != null) {   // an action with its status on the right
                 p.setTextSize(Math.min(sz, 17 * TS)); p.setTextAlign(Paint.Align.RIGHT);
-                float sw = Math.min(p.measureText(it.sub), 380);
-                drawFit(it.sub, it.r.right - pad, it.r, 380);
-                p.setTextSize(sz); p.setTextAlign(Paint.Align.LEFT);
-                drawLabel(it.label, it.r.left + pad, it.r, it.r.width() - 2 * pad - sw - 20);
+                if (!f) p.setColor(Skin.MUTED);
+                float ax = it.act != null ? 24 : 0, sw = Math.min(p.measureText(it.sub), 420);
+                drawFit(it.sub, it.r.right - pad - ax, it.r, 420);
+                p.setTextSize(sz); p.setTextAlign(Paint.Align.LEFT); p.setColor(col);
+                drawLabel(it.label, it.r.left + pad, it.r, it.r.width() - 2 * pad - ax - sw - 20);
+                if (ax > 0) { p.setColor(f ? Skin.GOLD : Skin.TITLE); arrow(it.r.right - pad - 12, it.r.centerY(), 1); }
             } else if (it.value == null) {   // an action
-                drawFit(it.label, it.r.centerX(), it.r, it.r.width() - 2 * pad);
+                p.setTextAlign(Paint.Align.LEFT);
+                drawLabel(it.label, it.r.left + pad, it.r, it.r.width() - 2 * pad - 24);
+                p.setColor(f ? Skin.GOLD : Skin.TITLE); arrow(it.r.right - pad - 12, it.r.centerY(), 1);
             } else {   // "◀ value ▶": a slot of a fixed width on the right, an arrow at each end, the value centred
                 float cy = it.r.centerY(), vw = p.measureText(it.value);
                 it.v1 = it.r.right - pad;
                 it.v0 = it.v1 - Math.max(vw + 80, Math.min(300, it.r.width() * 0.36f));   // (the arrows do not move as the value changes)
                 p.setTextAlign(Paint.Align.LEFT);
                 drawLabel(it.label, it.r.left + pad, it.r, it.v0 - 14 - (it.r.left + pad));
+                valueBox(it, f);
                 p.setTextAlign(Paint.Align.CENTER);
                 canvas.drawText(it.value, (it.v0 + it.v1) / 2, midBase(it.r), p);
-                arrow(it.v1 - 12, cy, 1);
-                arrow(it.v0 + 12, cy, -1);
+                p.setColor(Skin.TITLE);
+                arrow(it.v1 - 24, cy, 1);
+                arrow(it.v0 + 24, cy, -1);
             }
+        }
+
+        /** the white slot of a "◀ value ▶" row, from v0 to v1; leaves the ink colour set */
+        void valueBox(Item it, boolean f) {
+            float h = Math.min(40, it.r.height() - 10) / 2, cy = it.r.centerY();
+            p.setStyle(Paint.Style.FILL); p.setColor(Skin.INPUT); canvas.drawRect(it.v0, cy - h, it.v1, cy + h, p);
+            Skin.box(canvas, p, it.v0, cy - h, it.v1, cy + h, f ? Skin.INK : Skin.INPUT_LINE, 2.5f);
+            p.setColor(Skin.INK);
         }
 
         final android.graphics.Path tri = new android.graphics.Path();
@@ -2989,44 +3035,45 @@ public class LauncherActivity extends Activity {
 
         /** the custom buttons pages: the rows on the left, the preview (drawn as the game draws it) on the right */
         void drawCustom() {
-            bigTitle(getString(R.string.pc_title), 50, 66);
-            float top = 96, bottom = 640, rowH = Math.min(56, (bottom - top + 8) / Math.max(1, items.size())), bh = rowH - 8;
+            panel(getString(R.string.pc_title));
+            float top = 98, bottom = 622, rowH = Math.min(56, (bottom - top + 8) / Math.max(1, items.size())), bh = rowH - 8;
             for (int i = 0; i < items.size(); i++) {
                 Item it = items.get(i);
                 boolean f = i == focus;
                 float y = top + i * rowH;
-                it.r.set(40, y, 700, y + bh);
-                pill(it.r, f ? ACCENT : CREAM, f ? ACCENT_SH : CREAM_SH, 3, f);
-                int col = f ? ACCENT_TEXT : BG;
+                it.r.set(52, y, 716, y + bh);
+                if (it.value == null) { it.r.inset(12, 0); button(it, f, 19, false); continue; }
+                if (f) { p.setStyle(Paint.Style.FILL); p.setColor(Skin.WOOD); canvas.drawRect(it.r, p); Skin.box(canvas, p, it.r, Skin.INK, 2.5f); }
+                int col = f ? Skin.GOLD : Skin.INK;
                 text(nunito, 19, col);
-                if (it.value == null) { drawFit(it.label, it.r.centerX(), it.r, it.r.width() - 40); continue; }
                 float cy = it.r.centerY(), tw = p.measureText(it.value), vw = tw + (it.swatch >= 0 ? 40 : 0);
-                it.v1 = it.r.right - 20;
+                it.v1 = it.r.right - 14;
                 it.v0 = it.v1 - Math.max(vw + 80, Math.min(280, it.r.width() * 0.42f));   // a fixed slot, as LauncherView.row
                 p.setTextAlign(Paint.Align.LEFT);
                 drawFit(it.label, it.r.left + 22, it.r, it.v0 - 14 - (it.r.left + 22));
+                valueBox(it, f); col = Skin.INK;
                 float vl = (it.v0 + it.v1) / 2 - vw / 2 + (it.swatch >= 0 ? 40 : 0);
                 canvas.drawText(it.value, vl, midBase(it.r), p);
                 if (it.swatch >= 0) {
                     tmp.set(vl - 40, cy - 13, vl - 12, cy + 13);
-                    p.setColor(0xFF000000 | it.swatch); canvas.drawRoundRect(tmp, 6, 6, p);
-                    p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2); p.setColor(col); canvas.drawRoundRect(tmp, 6, 6, p);
-                    p.setStyle(Paint.Style.FILL);
+                    p.setColor(0xFF000000 | it.swatch); canvas.drawRect(tmp, p);
+                    Skin.box(canvas, p, tmp, col, 2.5f);
                 }
-                p.setColor(col);
-                arrow(it.v1 - 12, cy, 1);
-                arrow(it.v0 + 12, cy, -1);
+                p.setColor(Skin.TITLE);
+                arrow(it.v1 - 24, cy, 1);
+                arrow(it.v0 + 24, cy, -1);
             }
             // preview panel
-            tmp.set(740, 100, 1240, 640);
-            p.setColor(CHIP); canvas.drawRoundRect(tmp, 24, 24, p);
+            tmp.set(748, 104, 1226, 616);
+            p.setColor(0xff3a4a3c); canvas.drawRect(tmp, p);
+            Skin.box(canvas, p, tmp, Skin.INK, 3);
             Paint px = new Paint();   // nearest: one rect per glyph pixel
             if (screen == CUSTOM) {
                 float sc = 8, gw = 12 * sc, gh = 16 * sc, cx = 990, cy = 330;
                 float[][] at = {{cx - gw / 2, cy + 40}, {cx + 70, cy - gh / 2}, {cx - 70 - gw, cy - gh / 2}, {cx - gw / 2, cy - 40 - gh}};
                 for (int pos = 0; pos < 4; pos++) glyphAt(px, pcGlyph(pos, pcSym(), pcCol(2 * pos), pcCol(2 * pos + 1)), at[pos][0], at[pos][1], sc);
                 text(nunito, 16, Color.WHITE);
-                canvas.drawText(getString(R.string.pc_preview), 990, 612, p);
+                canvas.drawText(getString(R.string.pc_preview), 987, 598, p);
             } else {
                 int pos = pcEdit / 2;
                 glyphAt(px, pcGlyph(pos, pcSym(), pcCol(2 * pos), pcCol(2 * pos + 1)), 990 - 60, 120, 10);
@@ -3035,16 +3082,26 @@ public class LauncherActivity extends Activity {
                     if (pcSw[k] == null) pcSw[k] = new RectF();
                     float x = x0 + (k % 6) * (sw + gap), y = y0 + (k / 6) * (sw + gap);
                     pcSw[k].set(x, y, x + sw, y + sw);
-                    p.setColor(0xFF000000 | PC_PALETTE[k]); canvas.drawRoundRect(pcSw[k], 10, 10, p);
+                    p.setColor(0xFF000000 | PC_PALETTE[k]); canvas.drawRect(pcSw[k], p);
                     if (PC_PALETTE[k] == pcCol(pcEdit)) {
-                        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4); p.setColor(Color.WHITE);
-                        canvas.drawRoundRect(pcSw[k], 10, 10, p); p.setStyle(Paint.Style.FILL);
+                        Skin.ring(canvas, p, pcSw[k]);
                     }
                 }
             }
-            tp.setTypeface(nunito); tp.setTextSize(14 * TS); tp.setColor(SUB);
-            tp.setTextAlign(Paint.Align.LEFT);
-            wrapped(getString(R.string.pc_hint), 656);
+            help(getString(R.string.pc_hint), 628);
+        }
+
+        /** a help text centred at the bottom of a panel(), at most two lines */
+        void help(String t, float top) {
+            tp.setTypeface(nunito); tp.setColor(Skin.MUTED); tp.setTextAlign(Paint.Align.LEFT);
+            float sz = 15 * TS;
+            StaticLayout l;
+            do {
+                tp.setTextSize(sz);
+                l = new StaticLayout(t, tp, 1140, Layout.Alignment.ALIGN_CENTER, 1.05f, 0, false);
+                sz -= 0.5f;
+            } while ((l.getLineCount() > 2 || l.getHeight() > 672 - top) && sz > 9);
+            canvas.save(); canvas.translate(70, top + (672 - top - l.getHeight()) / 2); l.draw(canvas); canvas.restore();
         }
 
         void glyphAt(Paint px, int[] g, float x0, float y0, float sc) {
@@ -3124,43 +3181,52 @@ public class LauncherActivity extends Activity {
         }
 
         void drawPadMap() {
-            bigTitle(getString(R.string.pad_title), 50, 66);
-            float top = 88, bottom = 640, rowH = 40;
+            panel(getString(R.string.pad_title));
+            float top = 98, bottom = 624, rowH = 46;
             listMax = Math.max(0, items.size() * rowH - (bottom - top));
             if (followFocus)   // keyboard / pad: keep the focused row inside the window
                 listScroll = Math.max(focus * rowH - (bottom - top) + rowH, Math.min(listScroll, focus * rowH));
             listScroll = Math.max(0, Math.min(listMax, listScroll));
             float y = top - listScroll;
             canvas.save();
-            canvas.clipRect(0, top - 10, 1280, bottom + 4);
+            canvas.clipRect(0, top, 1280, bottom);
             for (int i = 0; i < items.size(); i++) {
                 Item it = items.get(i);
                 boolean f = i == focus;
-                it.r.set(640 - 380, y, 640 + 380, y + 34);
-                if (y + 34 < top - 10 || y > bottom) it.r.set(-1, -1, -1, -1);
-                pill(it.r, f ? ACCENT : CREAM, f ? ACCENT_SH : CREAM_SH, 4, f);
-                text(nunito, 18, f ? ACCENT_TEXT : BG);
-                if (it.value == null) drawFit(it.label, 640, it.r, it.r.width() - 52);
+                it.r.set(640 - 430, y, 640 + 430, y + rowH - 2);
+                if (y + rowH < top + 4 || y > bottom - 4) it.r.set(-1, -1, -1, -1);
                 else {
-                    p.setTextAlign(Paint.Align.RIGHT); canvas.drawText(it.value, it.r.right - 26, midBase(it.r), p);
-                    float vw = p.measureText(it.value);
-                    p.setTextAlign(Paint.Align.LEFT); drawFit(it.label, it.r.left + 26, it.r, it.r.width() - 52 - vw - 20);
+                    p.setStyle(Paint.Style.FILL);
+                    if (f) { p.setColor(Skin.WOOD); canvas.drawRect(it.r, p); Skin.box(canvas, p, it.r, Skin.INK, 2.5f); }
+                    else { p.setColor(0x90dcbba0); canvas.drawRect(it.r.left + 8, it.r.bottom, it.r.right - 8, it.r.bottom + 2, p); }
+                    text(nunito, 19, f ? Skin.GOLD : Skin.INK);
+                    if (it.value == null) { p.setTextAlign(Paint.Align.LEFT); drawFit(it.label, it.r.left + 16, it.r, it.r.width() - 60); arrow(it.r.right - 28, it.r.centerY(), 1); }
+                    else {   // the button bound, in a white slot
+                        it.v1 = it.r.right - 12; it.v0 = it.v1 - 470;
+                        p.setTextAlign(Paint.Align.LEFT); drawFit(it.label, it.r.left + 16, it.r, it.v0 - 14 - it.r.left - 16);
+                        valueBox(it, f);
+                        p.setTextAlign(Paint.Align.CENTER); drawFit(it.value, (it.v0 + it.v1) / 2, it.r, 450);
+                    }
                 }
                 y += rowH;
             }
             canvas.restore();
-            tp.setTypeface(nunito); tp.setTextSize(14 * TS); tp.setColor(SUB); tp.setTextAlign(Paint.Align.LEFT);
-            wrapped(padStatus != null ? padStatus : getString(R.string.pad_hint), 650);
+            if (listMax > 0) {
+                float th = (bottom - top) * (bottom - top) / (items.size() * rowH), ty = top + (bottom - top - th) * listScroll / listMax;
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(0xffeccbb4); canvas.drawRect(1086, top, 1096, bottom, p);
+                p.setColor(Skin.WOOD); canvas.drawRect(1086, ty, 1096, ty + th, p);
+            }
+            help(padStatus != null ? padStatus : getString(R.string.pad_hint), 628);
             if (capture >= 0) {   // the waiting card over the list
                 String[] names = getResources().getStringArray(R.array.pad_names);
                 p.setStyle(Paint.Style.FILL); p.setColor(0xc0000000);
                 canvas.drawRect(0, 0, 1280, 720, p);
-                tmp.set(640 - 360, 260, 640 + 360, 460);
-                pill(tmp, CREAM, CREAM_SH, 6, false);
-                text(lilita, 34, ACCENT_SH);
-                drawFitAt(getString(R.string.pad_press, capture < names.length ? names[capture] : PadMap.NAMES[capture]), 640, 340, 680);
-                text(nunito, 18, BG);
-                drawFitAt(getString(R.string.pad_cancel), 640, 400, 680);
+                tmp.set(640 - 380, 250, 640 + 380, 470);
+                sk.window(canvas, s, tmp);
+                titleAt(getString(R.string.pad_press, capture < names.length ? names[capture] : PadMap.NAMES[capture]), 640, 348, 34, 690, Paint.Align.CENTER);
+                text(nunito, 18, Skin.INK);
+                drawFitAt(getString(R.string.pad_cancel), 640, 402, 690);
             }
         }
 
@@ -3208,7 +3274,7 @@ public class LauncherActivity extends Activity {
             return l.getHeight();
         }
 
-        /** Selva pill bar: dark track, accent fill with its shadow edge (as the buttons), phase / % / MB labels. */
+        /** the progress of an import: a white slot filled with green; phase / % / MB */
         void progressBar(int ph, float top) {
             long done = copied, tot = copyTotal;
             if (ph == UNZIPPING && native7z && nativeOk) { done = nativeUnpackBytes(0); tot = nativeUnpackBytes(1); }
@@ -3217,29 +3283,21 @@ public class LauncherActivity extends Activity {
             else frac = tot > 0 ? Math.min(1f, done / (float) tot) : 0;
             String label = getString(ph == EXTRACTING ? R.string.disc_phase_extract : ph == CHECKING ? R.string.disc_phase_check
                                      : ph == UNZIPPING ? R.string.disc_phase_unzip : R.string.disc_phase_copy);
-            text(nunito, 20, Color.WHITE);
+            text(nunito, 20, Skin.INK);
             p.setTextAlign(Paint.Align.LEFT);
             canvas.drawText(label, 640 - 300, top + 6, p);
             p.setTextAlign(Paint.Align.RIGHT);
             String pct = ph == CHECKING || ph == EXTRACTING || tot > 0 ? Math.round(frac * 100) + " %" : "";
             canvas.drawText(pct, 640 + 300, top + 6, p);
             RectF track = new RectF(640 - 300, top + 20, 640 + 300, top + 50);
-            float rad = track.height() / 2;
-            p.setColor(0x40000000);
-            canvas.drawRoundRect(track, rad, rad, p);
+            p.setColor(Skin.INPUT); canvas.drawRect(track, p);
             if (frac > 0) {
-                float wFill = Math.max(track.height(), track.width() * frac);
-                RectF f = new RectF(track.left, track.top, track.left + wFill, track.bottom - 4);
-                p.setColor(ACCENT_SH);
-                tmp.set(f.left, f.top + 4, f.right, f.bottom + 4);
-                canvas.drawRoundRect(tmp, rad, rad, p);
-                p.setColor(ACCENT);
-                canvas.drawRoundRect(f, rad, rad, p);
-                p.setColor(0x40ffffff);   // highlight along the top edge
-                tmp.set(f.left + rad / 2, f.top + 4, f.right - rad / 2, f.top + 9);
-                if (tmp.width() > 0) canvas.drawRoundRect(tmp, 3, 3, p);
+                float fx = track.left + track.width() * frac;
+                p.setColor(Skin.GREEN); canvas.drawRect(track.left, track.top, fx, track.bottom, p);
+                p.setColor(0xff6cc23c); canvas.drawRect(track.left, track.top + 2, fx, track.top + 8, p);
             }
-            text(nunito, 17, SUB);
+            Skin.box(canvas, p, track, Skin.INK, 3);
+            text(nunito, 17, Skin.MUTED);
             String mb = ph == EXTRACTING ? extractDetail() : ph == CHECKING ? "SYSTEM.CNF · BOOT (SHA-1)"
                     : tot > 0 ? (done >> 20) + " / " + (tot >> 20) + " MB" : (done >> 20) + " MB";
             canvas.drawText(mb, 640, top + 78, p);
@@ -3252,13 +3310,14 @@ public class LauncherActivity extends Activity {
 
         /** the result of an import / a removal: a tinted box as tall as its wrapped text; returns its bottom */
         float resultBox(boolean ok, String msg, float top) {
-            tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(18 * TS); tp.setColor(Color.WHITE);
+            tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(18 * TS); tp.setColor(ok ? 0xff1f4a0c : 0xff7a1812);
             @SuppressWarnings("deprecation")
             StaticLayout l = new StaticLayout((ok ? "✓  " : "✗  ") + msg, tp, 680, Layout.Alignment.ALIGN_CENTER, 1.05f, 0, false);
             tmp.set(640 - 370, top, 640 + 370, top + Math.max(64, l.getHeight() + 28));
             p.setStyle(Paint.Style.FILL);
-            p.setColor(ok ? 0x5527c25a : 0x55ff3a5c);
-            canvas.drawRoundRect(tmp, 22, 22, p);
+            p.setColor(ok ? 0xffdff0c8 : 0xffffd9d0);
+            canvas.drawRect(tmp, p);
+            Skin.box(canvas, p, tmp, ok ? Skin.OK : Skin.BAD, 2.5f);
             float bottom = tmp.bottom;
             canvas.save();
             canvas.translate(640 - 340, tmp.centerY() - l.getHeight() / 2f);
@@ -3270,32 +3329,32 @@ public class LauncherActivity extends Activity {
         /* the crash card / the last log: title, the last 40 lines (monospace), the four buttons in a row */
         void drawLog() {
             boolean crash = screen == CRASH;
-            bigTitle(getString(crash ? R.string.crash_title : R.string.log_title), crash ? 44 : 50, 58);
-            tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(15 * TS); tp.setColor(SUB);
-            if (crash) wrapped(getString(R.string.crash_hint), 70);
-            tmp.set(40, 110, 1240, 620);
-            p.setStyle(Paint.Style.FILL); p.setColor(0xb0000000);
-            canvas.drawRoundRect(tmp, 16, 16, p);
+            panel(getString(crash ? R.string.crash_title : R.string.log_title));
+            tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(15 * TS); tp.setColor(Skin.MUTED);
+            float ltop = crash ? 94 + wrapped(getString(R.string.crash_hint), 88, 1100) : 98;
+            tmp.set(52, ltop, 1228, 602);
+            p.setStyle(Paint.Style.FILL); p.setColor(0xff221a16);
+            canvas.drawRect(tmp, p);
+            Skin.box(canvas, p, tmp, Skin.INK, 3);
             p.setTypeface(Typeface.MONOSPACE); p.setTextSize(11.5f * TS); p.setTextAlign(Paint.Align.LEFT); p.setLetterSpacing(0);
             canvas.save();
             canvas.clipRect(tmp.left + 8, tmp.top + 4, tmp.right - 8, tmp.bottom - 4);
-            if (logLines.isEmpty()) { p.setColor(Color.WHITE); canvas.drawText(getString(R.string.log_none), 56, 140, p); }
-            float ly = 126;
-            for (String l : logLines) {
+            if (logLines.isEmpty()) { p.setColor(Color.WHITE); canvas.drawText(getString(R.string.log_none), 68, ltop + 30, p); }
+            float ly = ltop + 17;
+            int skip = Math.max(0, logLines.size() - (int) ((602 - 8 - ltop - 13) / 14f));   // (the last lines are the ones that matter)
+            for (String l : logLines.subList(skip, logLines.size())) {
                 boolean bad = l.contains("FATAL") || l.contains("FAILED") || l.contains("signal") || l.contains("EXCEPTION") || l.contains("blocked");
                 p.setColor(bad ? 0xffff8a8a : 0xffe8f0e0);
-                canvas.drawText(l, 52, ly, p);
-                ly += 12.4f;
+                canvas.drawText(l, 64, ly, p);
+                ly += 14;
             }
             canvas.restore();
             float bw = 270, gap = 16, x = 640 - (items.size() * bw + (items.size() - 1) * gap) / 2;
             for (int i = 0; i < items.size(); i++) {
                 Item it = items.get(i);
                 boolean f = i == focus;
-                it.r.set(x, 640, x + bw, 692);
-                pill(it.r, f ? ACCENT : CREAM, f ? ACCENT_SH : CREAM_SH, 4, f);
-                text(nunito, 20, f ? ACCENT_TEXT : BG);
-                drawFit(it.label, it.r.centerX(), it.r, bw - 30);
+                it.r.set(x, 616, x + bw, 668);
+                button(it, f, 20, false);
                 x += bw + gap;
             }
         }
@@ -3305,18 +3364,17 @@ public class LauncherActivity extends Activity {
          *  starts below the previous one, the buttons below them all (closer together when the column is long). */
         void drawDisc() {
             Library.Game g = adding ? null : game();
-            bigTitle(adding ? getString(R.string.lib_add) : g != null && g.ver != null ? versionName(g.ver) : getString(R.string.disc), 60, 92);
-            float y = 124;
+            panel(adding ? getString(R.string.lib_add) : g != null && g.ver != null ? versionName(g.ver) : getString(R.string.disc));
+            float y = 104;
             if (adding) {   // the file being added (its name: the error below belongs to it, not to the selected game)
                 String nm = addName;
-                text(nunito, 19, Color.WHITE);
                 String t = nm != null ? getString(R.string.disc_adding, nm) : getString(R.string.lib_add_sub);
-                tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(19 * TS); tp.setColor(nm != null ? Color.WHITE : SUB);
+                tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT); tp.setTextSize(19 * TS); tp.setColor(Skin.INK);
                 @SuppressWarnings("deprecation")
                 StaticLayout l = new StaticLayout(t, tp, 860, Layout.Alignment.ALIGN_CENTER, 1.05f, 0, false);
                 tmp.set(640 - 450, y, 640 + 450, y + Math.max(40, l.getHeight() + 14));
-                p.setColor(CHIP); p.setStyle(Paint.Style.FILL);
-                canvas.drawRoundRect(tmp, 20, 20, p);
+                p.setStyle(Paint.Style.FILL); p.setColor(Skin.INPUT); canvas.drawRect(tmp, p);
+                Skin.box(canvas, p, tmp, Skin.LINE, 2.5f);
                 canvas.save(); canvas.translate(640 - 430, tmp.centerY() - l.getHeight() / 2f); l.draw(canvas); canvas.restore();
                 y = tmp.bottom + 12;
             } else {
@@ -3324,39 +3382,38 @@ public class LauncherActivity extends Activity {
                 boolean ok = g != null && okOf(g);
                 String head = g == null ? getString(R.string.disc_missing) : statusOf(g) + "  ·  " + g.serial;
                 tmp.set(640 - 300, y, 640 + 300, y + 40);
-                p.setColor(CHIP); p.setStyle(Paint.Style.FILL);
-                canvas.drawRoundRect(tmp, 20, 20, p);
-                text(nunito, 19, ok ? SUB : ACCENT);
+                p.setStyle(Paint.Style.FILL); p.setColor(Skin.INPUT); canvas.drawRect(tmp, p);
+                Skin.box(canvas, p, tmp, Skin.LINE, 2.5f);
+                text(nunito, 19, ok ? Skin.OK : Skin.BAD);
                 drawFit((ok ? "✓  " : "✗  ") + head, 640, tmp, tmp.width() - 30);
                 y = tmp.bottom + 10;
                 tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT);
-                tp.setTextSize(14 * TS); tp.setColor(0xd0ffffff);
+                tp.setTextSize(14 * TS); tp.setColor(Skin.MUTED);
                 if (g != null && dataReady()) y += wrapped(getString(R.string.disc_data, g.name == null || g.name.isEmpty() ? "?" : g.name, g.info == null ? "" : g.info), y, 1060) + 12;
                 else if (disc != null) y += wrapped(getString(R.string.disc_path, disc.getAbsolutePath()), y, 1060) + 12;
             }
             tp.setTypeface(nunito); tp.setTextAlign(Paint.Align.LEFT);
-            tp.setTextSize(16 * TS); tp.setColor(SUB);
+            tp.setTextSize(16 * TS); tp.setColor(Skin.INK);
             y += wrapped(getString(R.string.disc_howto), y, 1000) + 16;
             int ph = phase;
-            if (ph != IDLE) { progressBar(ph, y + 6); y += 92; postInvalidateDelayed(100); }   // ~10 Hz while busy
+            if (ph != IDLE) { progressBar(ph, y + 18); y += 110; postInvalidateDelayed(100); }   // ~10 Hz while busy
             else if (result != 0 && importStatus != null) y = resultBox(result > 0, importStatus, y) + 14;
-            else if (importStatus != null) { tp.setColor(Color.WHITE); tp.setTextSize(18 * TS); y += wrapped(importStatus, y) + 14; }
-            if (confirmWipe) { tp.setColor(ACCENT); tp.setTextSize(18 * TS); y += wrapped(getString(R.string.disc_wipe_confirm), y) + 14; }
+            else if (importStatus != null) { tp.setColor(Skin.INK); tp.setTextSize(18 * TS); y += wrapped(importStatus, y) + 14; }
+            if (confirmWipe) { tp.setColor(Skin.BAD); tp.setTextSize(18 * TS); y += wrapped(getString(R.string.disc_wipe_confirm), y) + 14; }
             // the buttons: from y (at least 384 as before), the spacing shrinks to fit above the bottom edge
             int n = items.size();
-            float top = Math.max(y, n > 2 ? 384 : 400), bh = n > 2 ? 52 : 58, step = bh + 19;
-            if (n > 0 && top + (n - 1) * step + bh > 708) { step = Math.max(bh + 6, (708 - top - bh) / Math.max(1, n - 1)); if (top + (n - 1) * step + bh > 708) top = 708 - (n - 1) * step - bh; }
+            float top = Math.max(y + 6, n > 2 ? 384 : 400), bh = n > 2 ? 52 : 58, step = bh + 19;
+            if (n > 0 && top + (n - 1) * step + bh > 672) { step = Math.max(bh + 6, (672 - top - bh) / Math.max(1, n - 1)); if (top + (n - 1) * step + bh > 672) top = 672 - (n - 1) * step - bh; }
             for (int i = 0; i < n; i++) {
                 Item it = items.get(i);
                 boolean f = i == focus;
                 it.r.set(640 - 260, top + i * step, 640 + 260, top + i * step + bh);
-                pill(it.r, f ? Color.WHITE : CREAM, CREAM_SH, 5, f);
-                text(nunito, 22, BG);
-                if (it.value == null) drawFit(it.label, 640, it.r, it.r.width() - 40);
-                else {
-                    p.setTextAlign(Paint.Align.LEFT); canvas.drawText(it.label, it.r.left + 26, midBase(it.r), p);
-                    p.setTextAlign(Paint.Align.RIGHT); canvas.drawText("‹  " + it.value + "  ›", it.r.right - 26, midBase(it.r), p);
-                }
+                if (it.value == null) { button(it, f, 21, false); continue; }
+                Skin.button(canvas, p, it.r, false, false, f);
+                text(nunito, 21, f ? Skin.GOLD : Skin.PAPER);
+                p.setTextAlign(Paint.Align.RIGHT); canvas.drawText("‹  " + it.value + "  ›", it.r.right - 26, midBase(it.r), p);
+                float vw = p.measureText("‹  " + it.value + "  ›");
+                p.setTextAlign(Paint.Align.LEFT); drawFit(it.label, it.r.left + 26, it.r, it.r.width() - 66 - vw);
             }
         }
     }

@@ -35,6 +35,8 @@ import prompt_custom as PC
 import extract_data as X
 import data_patch as DP
 import game_library as GL
+import launcher_look as LL
+import launcher_skin as LS
 import disc_archive as DA
 import shader_presets as SHP
 
@@ -1158,6 +1160,19 @@ i18n.add({"en": {"src." + k: en for k, en, _es in PAD_SOURCES}, "es": {"src." + 
 # French, German, Italian, Dutch, Portuguese, Swedish and Danish: every key above (and port_mods.py's) in one file
 import port_launcher_lang  # noqa: E402,F401
 import port_launcher_rando_lang  # noqa: E402,F401
+i18n.add({   # the short names on the tabs, where the page's own name (nav.*) is long
+    "en": {"nt.gfx": "Graphics", "nt.mods": "Mods", "nt.cut": "Cut content"},
+    "es": {"nt.gfx": "Gráficos", "nt.mods": "Mods", "nt.cut": "Recortado"},
+    "fr": {"nt.gfx": "Graphismes", "nt.fx": "Filtres", "nt.mods": "Mods", "nt.cut": "Coupé"},
+    "de": {"nt.gfx": "Grafik", "nt.fx": "Filter", "nt.mods": "Mods", "nt.cut": "Entfernt"},
+    "it": {"nt.gfx": "Grafica", "nt.fx": "Filtri", "nt.mods": "Mod", "nt.cut": "Tagliato"},
+    "nl": {"nt.gfx": "Graphics", "nt.fx": "Filters", "nt.mods": "Mods", "nt.cut": "Geschrapt"},
+    "pt": {"nt.gfx": "Gráficos", "nt.fx": "Filtros", "nt.mods": "Mods", "nt.cut": "Cortado"},
+    "sv": {"nt.gfx": "Grafik", "nt.fx": "Filter", "nt.mods": "Moddar", "nt.cut": "Bortklippt"},
+    "da": {"nt.gfx": "Grafik", "nt.fx": "Filtre", "nt.mods": "Mods", "nt.cut": "Fjernet"},
+    "pl": {"nt.gfx": "Grafika", "nt.fx": "Filtry", "nt.mods": "Mody", "nt.cut": "Wycięte"},
+    "hy": {"nt.gfx": "Գրաֆիկա", "nt.fx": "Ֆիլտրեր", "nt.mods": "Մոդեր", "nt.cut": "Հանված"},
+})
 i18n.add({   # the update check: automatic (at start and every hour) or on request (2026-12-18)
     'en': {"l.checkupdates": 'Check for updates automatically', "b.checknow": 'Check for updates now', "l.updchecking": 'Checking…', "l.updlatest": 'You have the latest version ({0})', "l.updfail": 'Could not check (no connection?)'},
     'es': {"l.checkupdates": 'Buscar actualizaciones automáticamente', "b.checknow": 'Buscar actualizaciones ahora', "l.updchecking": 'Buscando…', "l.updlatest": 'Tienes la última versión ({0})', "l.updfail": 'No se ha podido comprobar (¿sin conexión?)'},
@@ -1282,58 +1297,40 @@ def sdl_key_from_qt(e):
 
 
 # ---------------------------------------------------------------------------------------------- look
-# One light and one dark palette (the system's colour scheme picks; TOMBI_THEME=light|dark forces one), drawn with
-# the Fusion style and a style sheet on the launcher window only (the save editor keeps its own).
-THEMES = {
-    "light": dict(bg="#f3f4f7", side="#e9ebf0", card="#ffffff", line="#e1e4ea", text="#1b1d22", muted="#5d6470",
-                  faint="#a0a6b0", accent="#2160c4", accent_hi="#2b6fd6", accent_press="#1a4fa3",
-                  accent_soft="#e7effb", accent_t="#ffffff", input="#ffffff", input_line="#cbd0d9", hover="#f1f3f6",
-                  press="#e3e6ec", warn="#b3261e", code="#f6f7f9", nav_hover="#dee1e7", track="#e3e6ec",
-                  pad_line="#6c717a", chip="#ffffff", chip_line="#c9ccd3"),
-    "dark": dict(bg="#15171b", side="#1c1f24", card="#22252b", line="#30343c", text="#e6e8ec", muted="#9ca3ae",
-                 faint="#646a74", accent="#4a8cff", accent_hi="#629bff", accent_press="#3a74d6", accent_soft="#223553",
-                 accent_t="#ffffff", input="#1a1c21", input_line="#3b4049", hover="#2a2e35", press="#343841",
-                 warn="#ff8a80", code="#1a1c21", nav_hover="#272a31", track="#343841", pad_line="#a3a9b3",
-                 chip="#2a2e35", chip_line="#4a505a"),
-}
+# The game's own Select menu: cream windows on a pink field, wood and stone around (launcher_look.py; the pictures come
+# from the player's disc, launcher_skin.py), over the Fusion style and a style sheet on the launcher window only (the save
+# editor keeps its own).
+THEME = dict(bg="#f8c8c0", side="#f3e0cf", card="#ffeede", line="#dcbba0", text="#281810", muted="#745040",
+             faint="#a38877", accent="#3f7d16", accent_hi="#4c941c", accent_press="#2f6210", accent_soft="#e2edca",
+             accent_t="#ffffff", input="#fffaf4", input_line="#8a4a2c", hover="#fff3e2", press="#f0d8c2",
+             warn="#b3261e", code="#fffaf4", nav_hover="#fff3e2", track="#dfc8b4", title="#8a4a22", wood="#9a5a2c",
+             wood_hi="#ae6a36", wood_press="#7c4520", wood_edge="#4a2612")
+HINT_INDENT = 49           # a hint under a check box: in line with its text (switch 40 + spacing 9)
 DOT = {"ok": "#1e9e4a", "bad": "#d13438", "busy": "#e08a00", "info": "#8a8f98"}
 PAGES = ["play", "gfx", "fx", "controls", "mods", "rando", "cut", "log"]
 # the shader previews: the still drawn at 3x (960 x 768, PAL 320 x 256), the tiles show a part of it at half size, the
 # big preview another part at 1:1 (the text box and Tombi)
 SH_PREVIEW_SIZE = (960, 768)
 SH_TILE, SH_BIG = QRect(40, 420, 400, 320), QRect(0, 190, 640, 512)
-NAV_GLYPHS = {"play": "▶", "gfx": "▣", "fx": "◐", "controls": "✛", "mods": "✦", "rando": "⚄", "cut": "✂", "log": "☰"}
-
-
-def theme_name():
-    forced = os.environ.get("TOMBI_THEME", "").lower()
-    if forced in THEMES:
-        return forced
-    try:
-        return "dark" if QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark else "light"
-    except AttributeError:          # Qt < 6.5
-        return "light"
-
-
 _ART_DIR = None
 
 
-def art_dir(t, name):
+def art_dir(t):
     """Check marks, radio dots and the combobox arrow as PNGs (drawn 3x: sharp at any DPI) in a temporary folder
-    for the style sheet; one set per theme."""
+    for the style sheet."""
     global _ART_DIR
     if _ART_DIR is None:
         import tempfile, atexit, shutil
         _ART_DIR = tempfile.mkdtemp(prefix="tombi-launcher-")
         atexit.register(shutil.rmtree, _ART_DIR, True)
-    d = os.path.join(_ART_DIR, name)
+    d = os.path.join(_ART_DIR, "look")
     if os.path.isdir(d):
         return d.replace("\\", "/")
     os.makedirs(d)
     S = 54
 
-    def img(fn, draw):
-        im = QImage(S, S, QImage.Format_ARGB32_Premultiplied)
+    def img(fn, draw, w=S, h=S):
+        im = QImage(w, h, QImage.Format_ARGB32_Premultiplied)
         im.fill(Qt.transparent)
         p = QPainter(im)
         p.setRenderHint(QPainter.Antialiasing)
@@ -1341,21 +1338,12 @@ def art_dir(t, name):
         p.end()
         im.save(os.path.join(d, fn))
 
-    def box(fill, edge, tick):
+    def switch(fill, edge, knob, on):         # 40 x 22, square like the game's windows
         def draw(p):
-            p.setPen(QPen(QColor(edge), 3.2))
-            p.setBrush(QColor(fill))
-            p.drawRoundedRect(QRectF(2.5, 2.5, S - 5, S - 5), 10, 10)
-            if tick:
-                pen = QPen(QColor(tick), 6.5)
-                pen.setCapStyle(Qt.RoundCap)
-                pen.setJoinStyle(Qt.RoundJoin)
-                p.setPen(pen)
-                path = QPainterPath(QPointF(14, 28))
-                path.lineTo(23, 37)
-                path.lineTo(40, 18)
-                p.setBrush(Qt.NoBrush)
-                p.drawPath(path)
+            p.setRenderHint(QPainter.Antialiasing, False)
+            p.fillRect(0, 0, 120, 66, QColor(edge))
+            p.fillRect(6, 6, 108, 54, QColor(fill))
+            p.fillRect(66 if on else 12, 12, 42, 42, QColor(knob))
         return draw
 
     def radio(fill, edge, dot):
@@ -1380,11 +1368,12 @@ def art_dir(t, name):
             path.lineTo(39, 21)
             p.drawPath(path)
         return draw
-    img("check_off.png", box(t["input"], t["input_line"], None))
-    img("check_off_hover.png", box(t["input"], t["accent"], None))
-    img("check_on.png", box(t["accent"], t["accent"], "#ffffff"))
-    img("check_off_dis.png", box(t["side"], t["line"], None))
-    img("check_on_dis.png", box(t["track"], t["track"], t["faint"]))
+    sw = lambda fn, *a: img(fn, switch(*a), 120, 66)
+    sw("check_off.png", "#b39a8a", t["wood_edge"], "#fffaf4", False)
+    sw("check_off_hover.png", "#c4a995", t["wood_edge"], "#ffffff", False)
+    sw("check_on.png", "#3f9a1c", "#1f4a0c", "#fffaf4", True)
+    sw("check_off_dis.png", t["track"], t["line"], t["side"], False)
+    sw("check_on_dis.png", "#b9cfa4", t["line"], t["side"], True)
     img("radio_off.png", radio(t["input"], t["input_line"], None))
     img("radio_off_hover.png", radio(t["input"], t["accent"], None))
     img("radio_on.png", radio(t["input"], t["accent"], t["accent"]))
@@ -1396,79 +1385,78 @@ def art_dir(t, name):
     return d.replace("\\", "/")
 
 
-def launcher_qss(t, name):
-    a = art_dir(t, name)
-    v = dict(t, art=a, dot_busy=DOT["busy"])
+def launcher_qss(t):
+    fam = LL.load_fonts()["title"]
+    title = tr("c.library") + tr("c.quick")            # Luckiest Guy where it has the language's letters
+    tfont = 'font-family: "%s"; font-weight: 400' % fam if fam and LL.has_title_glyphs(title) else "font-weight: 800"
+    v = dict(t, art=art_dir(t), tfont=tfont,
+             weight=600 if LL.has_title_glyphs(title) else 400)      # (the system's Armenian has no weight between)
     return """
-#root, #page, QScrollArea, #scrollBody { background: %(bg)s; }
-QWidget { color: %(text)s; }
+#page, QScrollArea, #scrollBody { background: %(bg)s; }
+QWidget { color: %(text)s; font-weight: %(weight)s; }
 QToolTip { background: %(card)s; color: %(text)s; border: 1px solid %(line)s; padding: 4px 8px; }
-#sidebar { background: %(side)s; border-right: 1px solid %(line)s; }
-#appName { font-size: 16pt; font-weight: 700; color: %(text)s; }
-#appSub { color: %(muted)s; font-size: 9pt; }
-#sideCaption { color: %(muted)s; font-size: 9pt; }
-#build { color: %(faint)s; font-size: 8.5pt; }
-QPushButton#update { font-weight: bold; }
-QPushButton#nav { text-align: left; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px;
-    background: transparent; font-size: 10.5pt; }
-QPushButton#nav:hover { background: %(nav_hover)s; }
-QPushButton#nav:checked { background: %(card)s; border-color: %(line)s; color: %(accent)s; font-weight: 600; }
-#pageTitle { font-size: 19pt; font-weight: 700; }
+#build { color: %(muted)s; font-size: 9pt; }
 QScrollArea { border: none; }
-QFrame#card { background: %(card)s; border: 1px solid %(line)s; border-radius: 12px; }
 QFrame#card QLabel, QFrame#card QCheckBox, QFrame#card QRadioButton { background: transparent; }
-#cardTitle { font-size: 11pt; font-weight: 600; }
-#cellTitle { font-weight: 600; }
+#cardTitle { font-size: 16pt; %(tfont)s; color: %(title)s; border-bottom: 2px solid %(line)s; padding: 2px 0px 3px 0px; }
+#cellTitle { font-weight: 700; }
 #muted { color: %(muted)s; }
 #warn { color: %(warn)s; }
-#okText { color: #1e9e4a; }
-#badText { color: #d13438; }
-#busyText { color: %(dot_busy)s; }
+#okText { color: #1d7a33; }
+#badText { color: #b3261e; }
+#busyText { color: #a05c00; }
 #accentText { color: %(accent)s; }
 #nameSel { color: %(accent)s; font-weight: 600; }
 #nameWarn { color: %(warn)s; }
 QFrame#sep { background: %(line)s; border: none; min-height: 1px; max-height: 1px; }
-#bar { background: %(bg)s; border-top: 1px solid %(line)s; }
-#summary { color: %(muted)s; }
-QPushButton { background: %(input)s; border: 1px solid %(input_line)s; border-radius: 7px; padding: 6px 14px; min-height: 18px; }
-QPushButton:hover { background: %(hover)s; }
-QPushButton:pressed { background: %(press)s; }
-QPushButton:disabled { color: %(faint)s; background: %(side)s; border-color: %(line)s; }
-QPushButton:focus { border-color: %(accent)s; }
-QPushButton#primary { background: %(accent)s; color: %(accent_t)s; border: 1px solid %(accent)s; font-size: 11pt;
-    font-weight: 600; padding: 9px 34px; border-radius: 8px; }
-QPushButton#primary:hover { background: %(accent_hi)s; border-color: %(accent_hi)s; }
-QPushButton#primary:pressed { background: %(accent_press)s; }
-QPushButton#primary:disabled { background: %(accent_soft)s; border-color: %(accent_soft)s; color: %(faint)s; }
-QPushButton#seg { border-radius: 0px; margin-left: -1px; padding: 6px 14px; }
-QPushButton#segL { border-top-right-radius: 0px; border-bottom-right-radius: 0px; padding: 6px 14px; }
-QPushButton#segR { border-top-left-radius: 0px; border-bottom-left-radius: 0px; margin-left: -1px; padding: 6px 14px; }
+#bar QLabel { color: #ffffff; background: transparent; }
+#bar #tip { font-size: 11pt; font-weight: 700; }
+#bar #summary { font-size: 9.5pt; color: #ffeed0; }
+QPushButton { background: %(wood)s; color: #ffffff; font-weight: 700; border: 2px solid %(wood_edge)s;
+    border-top-color: #c98a52; border-left-color: #c98a52; padding: 5px 13px; min-height: 18px; }
+QPushButton:hover { background: %(wood_hi)s; }
+QPushButton:pressed { background: %(wood_press)s; border-color: %(wood_edge)s; }
+QPushButton:disabled { color: %(side)s; background: #c3a994; border-color: #b0937d; }
+QPushButton:focus { border-color: #ffe060; }
+QPushButton#update { background: %(accent)s; border-color: #1f4a0c; }
+QPushButton#update:hover { background: %(accent_hi)s; }
+QPushButton#seg, QPushButton#segL, QPushButton#segR, QPushButton#keycap, QPushButton#swatch { background: %(input)s;
+    color: %(text)s; border: 2px solid %(input_line)s; padding: 5px 13px; }
+QPushButton#seg, QPushButton#segR { margin-left: -2px; }
+QPushButton#seg:hover, QPushButton#segL:hover, QPushButton#segR:hover, QPushButton#keycap:hover { background: %(press)s; }
+QPushButton#seg:focus, QPushButton#segL:focus, QPushButton#segR:focus, QPushButton#keycap:focus,
+QPushButton#swatch:focus { border-color: %(accent)s; }
+QPushButton#seg:disabled, QPushButton#segL:disabled, QPushButton#segR:disabled, QPushButton#keycap:disabled {
+    background: %(side)s; color: %(faint)s; border-color: %(line)s; }
 QPushButton#seg:checked, QPushButton#segL:checked, QPushButton#segR:checked {
-    background: %(accent)s; border-color: %(accent)s; color: %(accent_t)s; font-weight: 600; }
-QPushButton#keycap { font-weight: 600; text-align: center; }
+    background: %(accent)s; color: %(accent_t)s; }
+QPushButton#seg:checked:disabled, QPushButton#segL:checked:disabled, QPushButton#segR:checked:disabled {
+    background: %(track)s; color: %(muted)s; }
+QPushButton#keycap { text-align: center; }
 QPushButton#keycap:checked { background: %(accent)s; border-color: %(accent)s; color: %(accent_t)s; }
 QPushButton#swatch { min-width: 64px; }
-QToolButton#shTile { border: 1px solid %(line)s; border-radius: 8px; padding: 6px; background: %(card)s; }
+QToolButton#shTile { border: 2px solid %(line)s; padding: 6px; background: %(input)s; }
 QToolButton#shTile:hover { background: %(nav_hover)s; }
-QToolButton#shTile:checked { border: 2px solid %(accent)s; color: %(accent)s; font-weight: 600; }
-QLabel#shPreview { background: #000000; border-radius: 6px; color: #d0d0d0; }
+QToolButton#shTile:checked { border: 2px solid %(accent)s; color: %(accent)s; font-weight: 700; }
+QLabel#shPreview { background: #000000; color: #d0d0d0; }
 QToolButton#info { border: none; background: transparent; color: %(accent)s; font-size: 13pt; font-weight: 700; padding: 0px 2px; }
 QToolButton#info:hover { color: %(accent_hi)s; }
-QLineEdit, QComboBox, QSpinBox { background: %(input)s; border: 1px solid %(input_line)s; border-radius: 7px;
-    padding: 5px 8px; min-height: 18px; selection-background-color: %(accent)s; selection-color: #ffffff; }
+QLineEdit, QComboBox, QSpinBox { background: %(input)s; border: 2px solid %(input_line)s;
+    padding: 4px 8px; min-height: 18px; selection-background-color: %(accent)s; selection-color: #ffffff; }
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border-color: %(accent)s; }
-QComboBox:hover, QLineEdit:hover, QSpinBox:hover { border-color: %(faint)s; }
-QComboBox:disabled, QLineEdit:disabled { color: %(faint)s; background: %(side)s; }
+QComboBox:hover, QLineEdit:hover, QSpinBox:hover { background: %(hover)s; }
+QComboBox:disabled, QLineEdit:disabled { color: %(faint)s; background: %(side)s; border-color: %(line)s; }
 QComboBox::drop-down { border: none; width: 26px; subcontrol-origin: padding; subcontrol-position: center right; }
 QComboBox::down-arrow { image: url(%(art)s/arrow.png); width: 14px; height: 14px; }
 QComboBox::down-arrow:disabled { image: url(%(art)s/arrow_dis.png); }
-QComboBox QAbstractItemView { background: %(card)s; border: 1px solid %(line)s; border-radius: 6px; padding: 4px;
+QComboBox QAbstractItemView { background: %(card)s; border: 2px solid %(input_line)s; padding: 2px;
     outline: none; selection-background-color: %(accent_soft)s; selection-color: %(text)s; }
 QSpinBox::up-button, QSpinBox::down-button { width: 18px; border: none; background: transparent; }
 QSpinBox::up-arrow { image: url(%(art)s/arrow_up.png); width: 10px; height: 10px; }
 QSpinBox::down-arrow { image: url(%(art)s/arrow.png); width: 10px; height: 10px; }
 QCheckBox, QRadioButton { spacing: 9px; padding: 2px 0px; }
-QCheckBox::indicator, QRadioButton::indicator { width: 18px; height: 18px; }
+QCheckBox::indicator { width: 40px; height: 22px; }
+QRadioButton::indicator { width: 18px; height: 18px; }
 QCheckBox::indicator:unchecked { image: url(%(art)s/check_off.png); }
 QCheckBox::indicator:unchecked:hover { image: url(%(art)s/check_off_hover.png); }
 QCheckBox::indicator:checked { image: url(%(art)s/check_on.png); }
@@ -1480,18 +1468,18 @@ QRadioButton::indicator:checked { image: url(%(art)s/radio_on.png); }
 QRadioButton::indicator:unchecked:disabled { image: url(%(art)s/radio_off_dis.png); }
 QRadioButton::indicator:checked:disabled { image: url(%(art)s/radio_on_dis.png); }
 QCheckBox:disabled, QRadioButton:disabled { color: %(faint)s; }
-QProgressBar { background: %(track)s; border: none; border-radius: 3px; min-height: 6px; max-height: 6px; }
-QProgressBar::chunk { background: %(accent)s; border-radius: 3px; }
-QPlainTextEdit#code { background: %(code)s; border: 1px solid %(line)s; border-radius: 8px; padding: 4px;
+QProgressBar { background: %(track)s; border: 2px solid %(wood_edge)s; min-height: 8px; max-height: 8px; }
+QProgressBar::chunk { background: #58b02c; }
+QPlainTextEdit#code { background: %(code)s; border: 2px solid %(input_line)s; padding: 4px;
     selection-background-color: %(accent)s; selection-color: #ffffff; }
-QScrollBar:vertical { background: transparent; width: 12px; margin: 2px; }
-QScrollBar::handle:vertical { background: %(input_line)s; border-radius: 4px; min-height: 32px; }
-QScrollBar::handle:vertical:hover { background: %(faint)s; }
-QScrollBar:horizontal { background: transparent; height: 12px; margin: 2px; }
-QScrollBar::handle:horizontal { background: %(input_line)s; border-radius: 4px; min-width: 32px; }
+QScrollBar:vertical { background: #e9b0a6; width: 14px; margin: 0px; }
+QScrollBar::handle:vertical { background: %(wood)s; border: 2px solid %(wood_edge)s; min-height: 32px; }
+QScrollBar::handle:vertical:hover { background: %(wood_hi)s; }
+QScrollBar:horizontal { background: #e9b0a6; height: 14px; margin: 0px; }
+QScrollBar::handle:horizontal { background: %(wood)s; border: 2px solid %(wood_edge)s; min-width: 32px; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0px; height: 0px; }
 QScrollBar::add-page, QScrollBar::sub-page { background: none; }
-QDialog, QMessageBox { background: %(bg)s; }
+QDialog, QMessageBox { background: %(card)s; }
 """ % v
 
 
@@ -2228,7 +2216,7 @@ def hbox(*widgets, spacing=8, margins=(0, 0, 0, 0), stretch_last=False):
     return w, lay
 
 
-LIBRARY_VIEW = "list"       # the library's default look (setting "library_view": grid, list or banner)
+LIBRARY_VIEW = "frame"      # the library's default look (setting "library_view": frame, grid, list or banner)
 
 
 class TileGrid(QWidget):
@@ -2355,10 +2343,11 @@ def draw_steam_symbol(p, cx, cy, h, color):
 
 class GameTile(QAbstractButton):
     """A game of the library drawn as a card: its title art (the title screen rebuilt from the player's disc,
-    game_library.make_art) or its logo, the name, serial and languages, and its state (a coloured dot). Modes: "grid"
+    game_library.make_art) or its logo, the name, serial and languages, and its state (a coloured dot). Modes: "frame"
+    (the selected game: its title screen in a gold frame, the texts below), "row" (the others under it), "grid"
     (cover cards), "list" (rows with the logo), "banner" (the selected game, wide) and "chip" (the small logo buttons
     under the banner). d["add"]: the Add game tile."""
-    SIZES = {"grid": (152, 206), "list": (0, 84), "banner": (0, 232), "chip": (148, 78)}
+    SIZES = {"frame": (0, 0), "row": (0, 62), "grid": (152, 206), "list": (0, 84), "banner": (0, 232), "chip": (148, 78)}
 
     def __init__(self, app, d, mode):
         super().__init__()
@@ -2369,7 +2358,10 @@ class GameTile(QAbstractButton):
         w, h = self.SIZES[mode]
         if mode == "list" and d.get("add"):
             h = 52
-        if w:
+        if mode == "frame":
+            self.setFixedHeight(252)            # then by the width: resizeEvent
+            self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        elif w:
             self.setFixedSize(w, h)
         else:
             self.setFixedHeight(h)
@@ -2377,6 +2369,11 @@ class GameTile(QAbstractButton):
         if mode == "banner":
             self.setCursor(Qt.ArrowCursor)
             self.setFocusPolicy(Qt.NoFocus)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if self.mode == "frame":
+            self.setFixedHeight(int(self.width() * 0.58) + 78)
 
     def contextMenuEvent(self, e):
         if self.d.get("add") or self.mode == "banner":
@@ -2420,11 +2417,11 @@ class GameTile(QAbstractButton):
             return
         p.setPen(QColor(color))
         text = self.d.get("short") or self.d.get("title") or "?"
-        size = max(10.0, r.height() / 3.2)
-        f = self._font(size, QFont.Black)
+        size = max(13.0, r.height() / 2.4)
+        f = LL.title_font(size, text)
         width = QFontMetricsF(f).horizontalAdvance(text)
         if width > r.width() * 0.92:          # one line, like the art: shrink a long name (オレっ！トンバ) to fit
-            f = self._font(max(6.0, size * r.width() * 0.92 / width), QFont.Black)
+            f = LL.title_font(size * r.width() * 0.92 / width, text)
         p.setFont(f)
         p.drawText(r, Qt.AlignCenter, text)
 
@@ -2467,7 +2464,11 @@ class GameTile(QAbstractButton):
         p.setRenderHint(QPainter.Antialiasing)
         r = QRectF(self.rect()).adjusted(1.5, 1.5, -1.5, -1.5)
         sel, hover = self.d.get("selected"), self.underMouse() and self.mode != "banner"
-        radius = 12 if self.mode in ("grid", "banner") else 10
+        radius = 0
+        if self.mode in ("frame", "row"):
+            self._paint_frame(p, t, hover)
+            p.end()
+            return
         if self.d.get("add"):
             pen = QPen(QColor(t["accent"] if hover else t["input_line"]), 1.6, Qt.DashLine)
             p.setPen(pen)
@@ -2607,6 +2608,69 @@ class GameTile(QAbstractButton):
             p.drawRoundedRect(r.adjusted(3, 3, -3, -3), radius - 2, radius - 2)
         p.end()
 
+    def _paint_frame(self, p, t, hover):
+        """the "frame" look's tiles, in whole pixels"""
+        p.setRenderHint(QPainter.Antialiasing, False)
+        r = self.rect()
+        art = self.d.get("art", {})
+        sub, sf = self.d.get("sub", ""), self._font(9)
+        if self.mode == "frame":
+            pic = QRect(0, 0, r.width(), r.height() - 78)
+            for k, c in ((0, LL.INK), (2, "#e0a030"), (6, LL.INK)):
+                p.fillRect(pic.adjusted(k, k, -k, -k), QColor(c))
+            pic = QRectF(pic.adjusted(8, 8, -8, -8))
+            if art.get("title") is not None:
+                self._cover(p, art["title"], pic, 0, middle=True)
+            else:
+                p.fillRect(pic, QColor(t["accent_soft"]))
+                self._logo(p, pic.adjusted(30, 24, -30, -24), t["title"])
+            p.setRenderHint(QPainter.Antialiasing)
+            y = r.height() - 78
+            p.setPen(QColor(t["text"]))
+            p.setFont(self._fit(self.d["title"], 12.5, r.width(), QFont.Bold))
+            p.drawText(QPointF(0, y + 24), self.d["title"])
+            p.setPen(QColor(t["muted"]))
+            p.setFont(sf)
+            p.drawText(QPointF(0, y + 45), sub)
+            self._flags(p, QFontMetricsF(sf).horizontalAdvance(sub) + 10, y + 41, 11)
+            self._status(p, 0, y + 65, t, t["text"])
+        else:
+            add = self.d.get("add")
+            p.fillRect(r, QColor(t["hover"] if hover and add else t["press"] if hover else t["card"] if add else t["input"]))
+            pen = QPen(QColor(t["input_line"] if hover or not add else "#b98a68"), 2, Qt.DashLine if add else Qt.SolidLine)
+            pen.setJoinStyle(Qt.MiterJoin)
+            p.setPen(pen)
+            p.drawRect(r.adjusted(1, 1, -1, -1))
+            p.setRenderHint(QPainter.Antialiasing)
+            x = 50 if add else 118
+            if self.d.get("steam"):
+                draw_steam_symbol(p, 26, r.height() / 2, 20, t["title"])
+            elif add:
+                p.setRenderHint(QPainter.Antialiasing, False)
+                cy = r.height() // 2
+                p.fillRect(19, cy - 2, 14, 4, QColor(t["title"]))
+                p.fillRect(24, cy - 7, 4, 14, QColor(t["title"]))
+                p.setRenderHint(QPainter.Antialiasing)
+            else:
+                self._logo(p, QRectF(9, 8, 100, r.height() - 16), t["title"])
+            w = r.width() - x - 10
+            p.setPen(QColor(t["title"] if add else t["text"]))
+            p.setFont(self._fit(self.d["title"], 10.5, w, QFont.Bold))
+            p.drawText(QPointF(x, r.height() / 2 - 4 - (6 if not add else 0)), self.d["title"])
+            p.setPen(QColor(t["muted"]))
+            p.setFont(self._fit(sub, 9, w))
+            p.drawText(QPointF(x, r.height() / 2 + (15 if add else 7)), sub)
+            if not add:
+                x1 = x + QFontMetricsF(sf).horizontalAdvance(sub) + 8
+                n, extra = len(self.d.get("flags") or ()), len(self.d.get("extra_flags") or ())
+                room = (r.width() - 8 - x1 - (15 if extra else 0)) / max(1, n + extra) - 4       # all of them fit
+                self._flags(p, x1, r.height() / 2 + 3, max(6, min(10, int(room / 1.5))))
+                self._status(p, x, r.height() / 2 + 20, t, t["muted"])
+        if self.hasFocus():
+            p.setRenderHint(QPainter.Antialiasing, False)
+            p.setPen(QPen(QColor(t["accent"]), 2))
+            p.drawRect(r.adjusted(1, 1, -1, -1) if self.mode == "row" else QRect(1, 1, r.width() - 2, r.height() - 80))
+
     def _fill_soft(self, p, r, radius, t):
         g = QLinearGradient(r.topLeft(), r.bottomRight())
         g.setColorAt(0, QColor(t["accent_soft"]))
@@ -2667,10 +2731,6 @@ class App(QMainWindow):
         self.resize(w, h)
         self.setMinimumSize(min(w, 860), min(h, 600))
         self._apply_theme()
-        try:
-            QGuiApplication.styleHints().colorSchemeChanged.connect(lambda *_: (self._apply_theme(), self.rebuild()))
-        except AttributeError:
-            pass
         self.update_info = None      # (version, url) of a newer release (check_updates setting / "Check now")
         self.update_note = ""        # the result of the last "Check now"
         self._build()
@@ -2709,10 +2769,9 @@ class App(QMainWindow):
             pass
 
     def _apply_theme(self):
-        self.theme = theme_name()
-        self.t = THEMES[self.theme]
+        self.t = THEME
         self.setPalette(launcher_palette(self.t))
-        self.setStyleSheet(launcher_qss(self.t, self.theme))
+        self.setStyleSheet(launcher_qss(self.t))
 
     def v(self, key, kind=str, default=""):
         """The setting key read as a widget of kind bool / int / str reads it, written back normalised (what the
@@ -2730,18 +2789,20 @@ class App(QMainWindow):
         if key in ("renderer", "scale", "fullscreen", "internal_res", "aspect", "hz60"):
             self._refresh()
 
-    def say(self, msg, level="info"):
-        """The status line (disc card, log page) and its coloured dot: ok green, bad red, busy orange, info grey."""
+    def say(self, msg, level="info", short=None):
+        """The status line of the bar and the log page, and Tombi's face beside it (ok, bad, busy, info); short: what the
+        bar says when msg is long."""
         self._level = level
-        self.status_msg = msg
-        for lb in (getattr(self, "status_lbl", None), getattr(self, "log_status", None)):
+        self.status_msg, self._short = msg, short
+        for lb, text in ((getattr(self, "status_lbl", None), short or msg), (getattr(self, "log_status", None), msg)):
             try:
                 if lb is not None:
-                    lb.setText(msg)
+                    lb.setText(text)
+                    lb.setToolTip(msg)
             except RuntimeError:
                 pass
         try:
-            self.dot.setStyleSheet("background: %s; border-radius: 5px;" % DOT.get(level, DOT["info"]))
+            self.face.set_level(level)
         except (RuntimeError, AttributeError):
             pass
 
@@ -2759,15 +2820,19 @@ class App(QMainWindow):
 
     # ---- layout helpers
     def card(self, parent_lay, title=None, spacing=8):
-        """A rounded card added to parent_lay; returns its inner vertical layout."""
-        fr = QFrame()
-        fr.setObjectName("card")
+        """A window (card) added to parent_lay; returns its inner vertical layout."""
+        fr = LL.Card(self.skin)
         lay = QVBoxLayout(fr)
-        lay.setContentsMargins(20, 16, 20, 18)
+        lay.setContentsMargins(22, 16, 22, 20)
         lay.setSpacing(spacing)
         if title:
             t = QLabel(title)
             t.setObjectName("cardTitle")
+            t.setIndent(0)
+            t.setWordWrap(True)
+            sp = QSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
+            sp.setHeightForWidth(True)
+            t.setSizePolicy(sp)
             lay.addWidget(t)
         if parent_lay is not None:
             parent_lay.addWidget(fr)
@@ -2775,7 +2840,7 @@ class App(QMainWindow):
         return lay
 
     def page_frame(self, name, title):
-        """A page: its title and a scrolled body (cards stacked from the top)."""
+        """A page: a scrolled body (cards stacked from the top); its tab says title in full when pointed at."""
         page = QWidget()
         page.setObjectName("page")
         outer = QVBoxLayout(page)
@@ -2788,12 +2853,10 @@ class App(QMainWindow):
         body = QWidget()
         body.setObjectName("scrollBody")
         lay = QVBoxLayout(body)
-        lay.setContentsMargins(28, 22, 28, 22)
-        lay.setSpacing(14)
-        t = QLabel(title)
-        t.setObjectName("pageTitle")
-        lay.addWidget(t)
-        lay.addSpacing(2)
+        lay.setContentsMargins(14, 12, 14, 46)        # (the leaf button covers the page's last rows)
+        lay.setSpacing(10)
+        if name in self.nav:
+            self.nav[name].setToolTip(title)
         area.setWidget(body)
         outer.addWidget(area)
         self.stack.addWidget(page)
@@ -2808,7 +2871,14 @@ class App(QMainWindow):
             b.setChecked(n == name)
 
     def check(self, key, text, default=False):
-        cb = QCheckBox(text)
+        cb = LL.SwitchRow(text, art_dir(self.t), left=True)
+        cb.setChecked(self.v(key, bool, default))
+        cb.toggled.connect(lambda on, key=key: self.setv(key, on))
+        return cb
+
+    def switch(self, key, text, default=False):
+        """check() as a full-width row, the switch at its right end"""
+        cb = LL.SwitchRow(text, art_dir(self.t))
         cb.setChecked(self.v(key, bool, default))
         cb.toggled.connect(lambda on, key=key: self.setv(key, on))
         return cb
@@ -2881,133 +2951,59 @@ class App(QMainWindow):
 
     # ---- window
     def rebuild(self, check=True):
-        """The window built again (launcher language, theme, another game: its pages and options); check=False: the
+        """The window built again (launcher language, another game: its pages and options); check=False: the
         selected game's disc is not checked again (it just was)."""
         self.collect()
-        msg, lvl = self.status_msg, self._level
+        msg, lvl, short = self.status_msg, self._level, getattr(self, "_short", None)
         old = self.centralWidget()
         self._build(check)
         if old is not None:
             old.deleteLater()
         if msg and lvl != "info":
-            self.say(msg, lvl)
+            self.say(msg, lvl, short)
         if self.extracting:
             self._extracting(self.ext_pct)
 
     def _build(self, check=True):
         self.setWindowTitle(tr("title") + "  [" + VERSION_TAG + "]")
         self.edits = {}
-        root = QWidget()
+        self._load_skin()
+        self._apply_theme()
+        root = LL.StoneRoot(self.skin)
         root.setObjectName("root")
-        grid = QGridLayout(root)
+        grid = QVBoxLayout(root)
         grid.setContentsMargins(0, 0, 0, 0)
         grid.setSpacing(0)
-        side = QFrame()
-        side.setObjectName("sidebar")
-        side.setFixedWidth(236)
-        sl = QVBoxLayout(side)
-        sl.setContentsMargins(12, 18, 12, 14)
-        sl.setSpacing(2)
-        head, hl = hbox(spacing=10, margins=(6, 0, 0, 0))
+        # the top: the game's logo and a plank per page (nt.*: the short names; else the page's own, nav.*)
         logo = QLabel()
-        ic = window_icon()
-        if not ic.isNull():
-            logo.setPixmap(ic.pixmap(QSize(34, 34)))
-        name = QLabel("Tombi!")
-        name.setObjectName("appName")
-        hl.addWidget(logo)
-        hl.addWidget(name)
-        hl.addStretch(1)
-        sl.addWidget(head)
-        sl.addSpacing(16)
+        pm = (self.game_art(self.cur_entry()) if self.cur_entry() else {}).get("logo")
+        if pm is not None:
+            dpr = self.devicePixelRatioF()
+            pm = pm.scaled(QSize(round(118 * dpr), round(52 * dpr)), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            pm.setDevicePixelRatio(dpr)
+        else:
+            pm = window_icon().pixmap(QSize(48, 48))
+        logo.setPixmap(pm)
+        logo.setAlignment(Qt.AlignCenter)
         self.nav = {}
-        for n in PAGES:
-            b = QPushButton("%s   %s" % (NAV_GLYPHS[n], tr("nav." + n).replace("&", "&&")))   # & is a mnemonic marker in a QPushButton
-            b.setObjectName("nav")
-            b.setCheckable(True)
-            b.setCursor(Qt.PointingHandCursor)
-            b.setFocusPolicy(Qt.NoFocus)
+        for i, n in enumerate(PAGES):
+            short = tr("nt." + n)
+            b = LL.PlankTab(self.skin, (tr("nav." + n) if short == "nt." + n else short).replace("&", "&&"), i)
             b.clicked.connect(lambda _=False, n=n: self.show_page(n))
-            sl.addWidget(b)
             self.nav[n] = b
         cut_page = has("cut") or has("cutitems")    # PAL: everything; USA: the --cut-content items (no glide, no towns)
         self.nav["cut"].setVisible(cut_page)
         if self.page == "cut" and not cut_page:
             self.page = "play"
-        # wide enough for the longest page name in bold (the checked style), in any launcher language
-        bf = QFont(QApplication.font())            # the style sheet's nav font: 10.5 pt, 600 when checked
-        bf.setPointSizeF(10.5)
-        bf.setWeight(QFont.DemiBold)
-        fm = QFontMetricsF(bf)
-        need = max(fm.horizontalAdvance(b.text().replace("&&", "&")) for b in self.nav.values()) + 2 * 12 + 2 + 2 * 12 + 10
-        side.setFixedWidth(max(236, int(need)))
-        sl.addStretch(1)
-        # experimental features (texture dump / packs): hidden unless asked for
+        head, hl = hbox(logo, LL.TabRow(list(self.nav.values())), spacing=10, margins=(12, 6, 10, 4))
+        hl.setStretch(1, 1)
+        hl.setAlignment(logo, Qt.AlignVCenter)
+        grid.addWidget(head)
         self.experimental = bool(self.s.get("experimental"))
-        ex = QCheckBox(tr("l.experimental"))
-        ex.setChecked(self.experimental)
-        ex.setFocusPolicy(Qt.NoFocus)
-
-        def toggled(on):
-            self.s["experimental"] = on
-            QTimer.singleShot(0, self.rebuild)
-        ex.toggled.connect(toggled)
-        sl.addWidget(ex)
-        sl.addSpacing(10)
-        cap = QLabel(tr("l.uilang"))
-        cap.setObjectName("sideCaption")
-        sl.addWidget(cap)
-        cb = QComboBox()
-        codes = list(i18n.LANGS)
-        cb.addItems(["%s (%s)" % (i18n.LANGS[k], k) for k in codes])
-        cb.setCurrentIndex(codes.index(i18n.current()) if i18n.current() in codes else 0)
-
-        def chosen(i):
-            code = codes[i]
-            if code != i18n.current():
-                i18n.set_language(code)
-                QTimer.singleShot(0, self.rebuild)
-        cb.activated.connect(chosen)
-        sl.addWidget(cb)
-        sl.addSpacing(10)
-        if self.update_info:
-            ub = QPushButton(tr("l.update", self.update_info[0]))
-            ub.setObjectName("update")
-            ub.setToolTip(tr("l.updatetip"))
-            ub.setFocusPolicy(Qt.NoFocus)
-            ub.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(self.update_info[1])))
-            sl.addWidget(ub)
-            sl.addSpacing(4)
-        bl = QLabel(VERSION_TAG)
-        bl.setObjectName("build")
-        sl.addWidget(bl)
-        uc = QCheckBox()      # (its text in a label beside it that wraps: the sidebar is narrow, never cut a text)
-        uc.setChecked(bool(self.s.get("check_updates", True)))
-        uc.setFocusPolicy(Qt.NoFocus)
-        uc.toggled.connect(lambda on: self.s.__setitem__("check_updates", on))
-        ul = wrap_label(tr("l.checkupdates"))
-        ul.setCursor(Qt.PointingHandCursor)
-        ul.mousePressEvent = lambda e: uc.toggle()
-        row, lay = hbox(uc, ul, spacing=0)
-        lay.setStretch(1, 1)
-        lay.setAlignment(uc, Qt.AlignTop)
-        self.upd_box = uc
-        sl.addWidget(row)
-        cn = QPushButton(tr("b.checknow"))
-        cn.setFocusPolicy(Qt.NoFocus)
-        cn.clicked.connect(lambda: self._check_updates(True))
-        sl.addWidget(cn)
-        if self.update_note:
-            un = QLabel(self.update_note)
-            un.setObjectName("build")
-            un.setWordWrap(True)
-            sl.addWidget(un)
-        grid.addWidget(side, 0, 0, 2, 1)
 
         self.stack = QStackedWidget()
-        grid.addWidget(self.stack, 0, 1)
-        grid.setColumnStretch(1, 1)
-        grid.setRowStretch(0, 1)
+        field, fl = hbox(self.stack, spacing=0, margins=(12, 4, 12, 10))
+        grid.addWidget(field, 1)
         self.pages, self.page_areas = {}, {}
         self.patch_ui = []
         self._build_play(self.page_frame("play", tr("nav.play")))
@@ -3018,7 +3014,10 @@ class App(QMainWindow):
         self._build_rando(self.page_frame("rando", tr("nav.rando")))
         self._build_cut(self.page_frame("cut", tr("nav.cut")))
         self._build_log(self.page_frame("log", tr("nav.log")))
-        grid.addWidget(self._build_bar(), 1, 1)
+        bar = self._build_bar()
+        grid.addWidget(bar)
+        self.play_btn.setParent(root)               # over the page and the bar (StoneRoot.place)
+        root.leaf, root.bar, root.field = self.play_btn, bar, self.stack
         self.setCentralWidget(root)
         self.show_page(self.page)
         self.play_btn.setFocus()
@@ -3036,48 +3035,134 @@ class App(QMainWindow):
             self.play_btn.setEnabled(False)
         elif data_ready() and (not check or not os.path.isfile(bin_of_cue(self.s.get("disc") or ""))):
             man = X.read_manifest(data_dir())
-            self.say(tr("s.dataok", data_dir(), len(man["files"]) if man else 0), "ok")
+            self.say(tr("s.dataok", data_dir(), len(man["files"]) if man else 0), "ok", tr("lib.ready"))
         elif check and self.s.get("disc"):
             if os.path.isfile(bin_of_cue(self.s["disc"])):
                 self.after(200, self.check_disc)
             else:
                 self.say(tr("s.noimage", self.s["disc"]), "bad")
 
+    def _load_skin(self):
+        """self.skin: the pictures of the game picked, else of another one in the library (the Japanese disc has only some
+        of them), else the drawn ones."""
+        cur = self.cur_entry()
+        es = sorted((e for e in self.entries() if e.get("serial") and e.get("sha1") in LS.SOURCES),
+                    key=lambda e: (e.get("sha1") not in LS.FULL, e is not cur))
+        folder = next((d for d in map(self._skin_dir, es) if d), None)
+        if getattr(self, "skin", None) is None or self.skin.folder != folder:
+            self.skin = LL.skin(folder)
+
+    def _skin_dir(self, e):
+        """library/<serial>/skin of a game, cut from its disc the first time; None when that cannot be done."""
+        d = os.path.join(art_cache(e["serial"]), "skin")
+        if LS.cached(d):
+            return d
+        src = self._art_source(e)
+        if src is None or (d, "skin") in self._art_tried:
+            return None
+        self._art_tried.add((d, "skin"))
+        try:
+            return d if LS.make(src, e["sha1"], d) else None
+        finally:
+            if isinstance(src, GL.ImageSource):
+                src.close()
+
+    def _art_source(self, e):
+        """where a game's files are read from: its extracted folder, else its disc image; None without either"""
+        data, img = os.path.join(app_dir(), e.get("data") or "data"), bin_of_cue(e.get("image") or "")
+        try:
+            if GL.data_complete(data) == e.get("sha1"):
+                return GL.DirSource(data)
+            if img and os.path.isfile(img) and not DA.is_archive(img):
+                return GL.ImageSource(img)
+        except (OSError, ValueError, KeyError, struct.error):
+            pass
+        return None
+
     def _build_bar(self):
-        """Bottom bar under every page: the options summary, Copy log, Close the game (while running) and Play."""
-        bar = QFrame()
-        bar.setObjectName("bar")
-        v = QVBoxLayout(bar)
-        v.setContentsMargins(28, 12, 28, 14)
-        v.setSpacing(10)
+        """Bottom bar under every page: Tombi's face, the status and the options summary, a newer version, the launcher's
+        language, Copy log, Close the game (while running); Play lies over its right end."""
+        bar = LL.PlankBar(self.skin)
+        h = QHBoxLayout(bar)
+        h.setContentsMargins(18, 8, 26 + self.skin.leaf.width() + 12, 8)
+        h.setSpacing(8)
+        self.face = LL.Face(self.skin)
+        h.addWidget(self.face)
+        h.addSpacing(6)
+        col = QWidget()
+        v = QVBoxLayout(col)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(2)
+        v.addStretch(1)
+        self.status_lbl = wrap_label("", "tip")
+        self.status_lbl.setMinimumWidth(60)
+        v.addWidget(self.status_lbl)
         # shown from Play until the game prints "[port2] window ..." (port2/runtime/sdl.c) or exits
         lb = QLabel(tr("l.starting"))
-        lb.setObjectName("accentText")
         self.start_bar = QProgressBar()
         self.start_bar.setTextVisible(False)
-        self.start_bar.setFixedWidth(240)
-        self.start_box, _ = hbox(lb, self.start_bar, None, spacing=10)
+        self.start_bar.setFixedWidth(120)
+        self.start_box, _ = hbox(self.start_bar, lb, None, spacing=8)
         self.start_box.hide()
         v.addWidget(self.start_box)
-        self.summary = QLabel()
-        self.summary.setObjectName("summary")
+        self.summary = wrap_label("", "summary")
         self.summary.setMinimumWidth(60)
-        self.summary.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        v.addWidget(self.summary)
+        v.addStretch(1)
+        h.addWidget(col, 1)
+        if self.update_info:
+            ub = QPushButton(tr("l.update", self.update_info[0]))
+            ub.setObjectName("update")
+            ub.setToolTip(tr("l.updatetip"))
+            ub.setFocusPolicy(Qt.NoFocus)
+            ub.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(self.update_info[1])))
+            self.summary.hide()                      # the offer takes its place
+            v.insertWidget(v.count() - 1, ub, 0, Qt.AlignLeft)
+        cb = QComboBox()
+        codes = list(i18n.LANGS)
+        cb.addItems([i18n.LANGS[k] for k in codes])
+        cb.setCurrentIndex(codes.index(i18n.current()) if i18n.current() in codes else 0)
+        cb.setToolTip(tr("l.uilang"))
+
+        def chosen(i):
+            code = codes[i]
+            if code != i18n.current():
+                i18n.set_language(code)
+                QTimer.singleShot(0, self.rebuild)
+        cb.activated.connect(chosen)
+        h.addWidget(cb)
         copy = QPushButton(tr("b.copylog"))
         copy.clicked.connect(self.copy_log)
+        h.addWidget(copy)
         self.stop_btn = QPushButton(tr("b.stop"))
         self.stop_btn.clicked.connect(self.stop)
         self.stop_btn.hide()
-        self.play_btn = QPushButton(tr("b.play"))
-        self.play_btn.setObjectName("primary")
-        self.play_btn.setMinimumWidth(150)
-        self.play_btn.setCursor(Qt.PointingHandCursor)
+        h.addWidget(self.stop_btn)
+        self.play_btn = LL.LeafButton(self.skin, tr("b.play"))
         self.play_btn.clicked.connect(self.play_normal)
         self.play_btn.setDefault(True)
-        row, rl = hbox(self.summary, copy, self.stop_btn, self.play_btn, spacing=8)
-        rl.setStretch(0, 1)
-        v.addWidget(row)
         return bar
+
+    def _build_app(self, f):
+        """The launcher's own options: experimental features (texture dump / packs, hidden unless asked for), updates."""
+        c = self.card(f, "Launcher", spacing=6)
+        ex = LL.SwitchRow(tr("l.experimental"), art_dir(self.t))
+        ex.setChecked(self.experimental)
+
+        def toggled(on):
+            self.s["experimental"] = on
+            QTimer.singleShot(0, self.rebuild)
+        ex.toggled.connect(toggled)
+        c.addWidget(ex)
+        self.upd_box = LL.SwitchRow(tr("l.checkupdates"), art_dir(self.t))
+        self.upd_box.setChecked(bool(self.s.get("check_updates", True)))
+        self.upd_box.toggled.connect(lambda on: self.s.__setitem__("check_updates", on))
+        c.addWidget(self.upd_box)
+        cn = QPushButton(tr("b.checknow"))
+        cn.clicked.connect(lambda: self._check_updates(True))
+        row, _ = hbox(cn, None, margins=(0, 4, 0, 0))
+        c.addWidget(row)
+        c.addWidget(wrap_label(self.update_note or VERSION_TAG, "build"))
 
     def _refresh(self):
         """Summary line ("OpenGL · 2x window · 3x internal · 16:9 · 50 Hz") and the internal resolution enabled for OpenGL only."""
@@ -3106,23 +3191,19 @@ class App(QMainWindow):
             pass
 
     def _build_play(self, f):
-        c = self.card(f, spacing=8)
-        t = QLabel(tr("c.library"))          # (Add game... is the last card of the library)
-        t.setObjectName("cardTitle")
-        c.addWidget(t)
-        c.addWidget(wrap_label(tr("l.library"), "muted"))
+        # two columns: the library, the options
+        page = f
+        cols = QHBoxLayout()
+        cols.setSpacing(10)
+        page.addLayout(cols)
+        left, f = QVBoxLayout(), QVBoxLayout()
+        for x in (left, f):
+            x.setSpacing(10)
+            cols.addLayout(x, 1)
+        c = self.card(left, tr("c.library"))          # (Add game... is the last card of the library)
         c.addWidget(self._library_view())
-        self.dot = QLabel()
-        self.dot.setFixedSize(10, 10)
-        self.status_lbl = wrap_label("", sel=True)
-        st, sl = hbox(spacing=10, margins=(0, 6, 0, 0))
-        sl.addWidget(self.dot, 0, Qt.AlignTop)
-        sl.addSpacing(0)
-        sl.addWidget(self.status_lbl, 1)
-        self.dot.setContentsMargins(0, 0, 0, 0)
-        sl.setAlignment(self.dot, Qt.AlignTop)
-        self.dot_wrap = st
-        c.addWidget(st)
+        if not self.entries():
+            c.addWidget(wrap_label(tr("l.library"), "muted"))
         # shown only while the disc is extracted into data/ (check_disc): a message and a bar under the status
         self.ext_box = QWidget()
         el = QVBoxLayout(self.ext_box)
@@ -3135,6 +3216,9 @@ class App(QMainWindow):
         el.addWidget(self.ext_bar)
         self.ext_box.hide()
         c.addWidget(self.ext_box)
+        self._build_app(left)
+        left.addStretch(1)
+        page.addStretch(1)
 
         e = self.cur_entry()
         v = GL.version_of(current_sha1()) if e is None or e.get("sha1") else None
@@ -3147,15 +3231,9 @@ class App(QMainWindow):
             f.addStretch(1)
             return
 
-        c = self.card(f, tr("c.options") if not has("lang") else None)
-        g = QGridLayout()
-        g.setHorizontalSpacing(28)
-        g.setVerticalSpacing(18)
-        g.setColumnStretch(0, 1)
-        g.setColumnStretch(1, 1)
-        c.addLayout(g)
+        c = self.card(f, tr("c.options"), spacing=12)
 
-        def cell(row, col, title):
+        def cell(title):
             box = QWidget()
             lay = QVBoxLayout(box)
             lay.setContentsMargins(0, 0, 0, 0)
@@ -3163,9 +3241,9 @@ class App(QMainWindow):
             t = QLabel(title)
             t.setObjectName("cellTitle")
             lay.addWidget(t)
-            g.addWidget(box, row, col, Qt.AlignTop)
+            c.addWidget(box)
             return lay
-        lay = cell(0, 0, tr("c.game"))
+        lay = cell(tr("c.game"))
         usa_test = [t for t in TEST_LANGS if not has("lang") and test_lang_suffix() and all(test_lang_files(t[0]))]
         if usa_test:
             # the USA disc: English, and the languages in testing (their USA text patch and graphics recipe)
@@ -3217,31 +3295,35 @@ class App(QMainWindow):
             self.lang_cb.activated.connect(pick_lang)
             lay.addWidget(self.lang_cb)
             lay.addWidget(self.test_hint)
-        # quick options under the language, in the same column (the text patch card on the right is taller)
-        lay.addSpacing(14)
-        t = QLabel(tr("c.quick"))
-        t.setObjectName("cellTitle")
-        lay.addWidget(t)
-        lay.addWidget(self.check("skipintro", tr("l.skipintro"), True))
-        lay.addWidget(self.check("autostart", tr("l.autostart2"), False))
-        lay.addWidget(self.check("subtitles", tr("l.subtitles"), False))
+        if has("patch"):
+            # text patch: none / the bundled one / another file (keys patch_on + patch; no path shown unless "other")
+            self._patch_widget(cell(tr("c.patch")))
+        else:
+            # the hook for per-version retranslations (game_library.VERSIONS "text_patches"): none for this version yet
+            lay = cell(tr("c.patch"))
+            lay.addWidget(wrap_label(tr("l.nopatches", (v or {}).get("region", "")), "muted"))
+            lay.addWidget(wrap_label(tr("l.ntscopts"), "muted"))
+        lay = self.card(f, tr("c.quick"), spacing=4)
+        lay.addWidget(self.switch("skipintro", tr("l.skipintro"), True))
+        lay.addWidget(self.switch("autostart", tr("l.autostart2"), False))
+        lay.addWidget(self.switch("subtitles", tr("l.subtitles"), False))
         if has("ach"):   # --achievements (runtime/achievements.c): on by default, as the Android launcher's switch
-            cb = self.check("achievements", tr("l.achievements"), True)
+            cb = self.switch("achievements", tr("l.achievements"), True)
             cb.setToolTip(tr("l.achhint"))
             cb.toggled.connect(lambda on: on and QTimer.singleShot(0, self.remake_ach_scenes))
             lay.addWidget(cb)
         if steam_ost_pak(self.s):
             # Limited Run's remastered songs (--music-pak), offered when a Steam copy of the game is found
-            cb = self.check("remastered_music", tr("l.remastered"), False)
+            cb = self.switch("remastered_music", tr("l.remastered"), False)
             cb.setToolTip(tr("l.remasteredhint") + "\n" + steam_ost_pak(self.s))
             lay.addWidget(cb)
         if steam_videos(self.s):
-            cb = self.check("lrg_videos", tr("l.lrgvideos"), False)
+            cb = self.switch("lrg_videos", tr("l.lrgvideos"), False)
             cb.setToolTip(tr("l.lrgvideoshint") + "\n" + steam_videos(self.s))
             lay.addWidget(cb)
         if has("lang"):
             # the Select sub-screen's labels (--subscreen-labels, Spanish only): item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..
-            t = QLabel(tr("l.sublabels"))
+            t = wrap_label(tr("l.sublabels"))
             t.setToolTip(tr("l.sublabelshint"))
             lay.addWidget(t)
             e = QLineEdit(self.v("subscreen_labels", str, ""))
@@ -3250,18 +3332,9 @@ class App(QMainWindow):
             e.textChanged.connect(lambda t: self.setv("subscreen_labels", t.strip()))
             self.edits["subscreen_labels"] = e
             lay.addWidget(e)
-        if has("patch"):
-            # text patch: none / the bundled one / another file (keys patch_on + patch; no path shown unless "other")
-            self._patch_widget(cell(0, 1, tr("c.patch")))
-        else:
-            # the hook for per-version retranslations (game_library.VERSIONS "text_patches"): none for this version yet
-            lay = cell(0, 1, tr("c.patch"))
-            lay.addWidget(wrap_label(tr("l.nopatches", (v or {}).get("region", "")), "muted"))
-            lay.addWidget(wrap_label(tr("l.ntscopts"), "muted"))
         self._build_saves(f)
         # (the speed, 50 / 60 Hz, is on the Graphics and performance page, next to the frame rate)
         f.addStretch(1)
-
 
     def _build_saves(self, f):
         c = self.card(f, tr("c.saves"), spacing=6)
@@ -3271,8 +3344,7 @@ class App(QMainWindow):
         bi.clicked.connect(self.import_save)
         be.clicked.connect(self.export_save)
         bed.clicked.connect(self.edit_save)
-        row, _ = hbox(bi, be, bed, None, margins=(0, 4, 0, 0))
-        c.addWidget(row)
+        c.addWidget(LL.flow(bi, be, bed))
 
     # ---- the game library (tools/game_library.py)
     def entries(self):
@@ -3342,14 +3414,8 @@ class App(QMainWindow):
         files = {k: os.path.join(d, k + ".png") for k in GL.ART}
         if not all(os.path.isfile(p) for p in files.values()) and (serial, sha) not in self._art_tried:
             self._art_tried.add((serial, sha))
-            data = os.path.join(app_dir(), e.get("data") or "data")
-            img = bin_of_cue(e.get("image") or "")
-            src = None
+            src = self._art_source(e)
             try:
-                if GL.data_complete(data) == sha:
-                    src = GL.DirSource(data)
-                elif img and os.path.isfile(img) and not DA.is_archive(img):
-                    src = GL.ImageSource(img)
                 if src is not None:
                     GL.make_art(src, sha, d)
             except (OSError, ValueError, KeyError, struct.error):
@@ -3372,13 +3438,28 @@ class App(QMainWindow):
                     selected=e is self.cur_entry())
 
     def _library_view(self):
-        """The game cards in the chosen look (setting "library_view": grid, list or banner; TOMBI_LIBRARY_VIEW forces one)."""
+        """The game cards in the chosen look (setting "library_view": frame, grid, list or banner; TOMBI_LIBRARY_VIEW forces one)."""
         mode = os.environ.get("TOMBI_LIBRARY_VIEW") or self.s.get("library_view") or LIBRARY_VIEW
-        if mode not in ("grid", "list", "banner"):
+        if mode not in ("frame", "grid", "list", "banner"):
             mode = LIBRARY_VIEW
         es = sorted(self.entries(), key=GL.sort_key)
         self.tiles = []
         box = QWidget()
+        if mode == "frame":
+            lay = QVBoxLayout(box)
+            lay.setContentsMargins(0, 4, 0, 0)
+            lay.setSpacing(8)
+            cur = self.cur_entry()
+            for e in es:
+                t = self._tile(e, "frame" if e is cur else "row")
+                if e is cur:
+                    lay.insertWidget(0, t)
+                else:
+                    lay.addWidget(t)
+            lay.addWidget(self._add_tile("row"))
+            if self.steam_images():
+                lay.addWidget(self._steam_tile("row"))
+            return box
         if mode == "list":
             lay = QVBoxLayout(box)
             lay.setContentsMargins(0, 4, 0, 4)
@@ -3831,9 +3912,7 @@ class App(QMainWindow):
         bi, br = QPushButton(tr("b.importtr")), QPushButton(tr("b.removetr"))
         bi.clicked.connect(self.import_translation)
         br.clicked.connect(self.remove_translation)
-        trow, tl = hbox(bi, br, margins=(0, 4, 0, 0))
-        tl.addStretch(1)
-        lay.addWidget(trow)
+        lay.addWidget(LL.flow(bi, br))
         active = wrap_label("", "muted")
         lay.addWidget(active)
 
@@ -3998,8 +4077,11 @@ class App(QMainWindow):
         c.addStretch(1)
         c = self.card(None, tr("c.aspect"))
         g.addWidget(c.frame, 1, 0)
-        self.radios(c, "aspect", str, "auto", [(tr("a.tv"), "tv"), (tr("a.sq"), "square"), (tr("a.w16"), "16:9"),
-                                            (tr("a.w21"), "21:9"), (tr("a.w32"), "32:9"), (tr("a.auto"), "auto")])
+        w = self.segmented("aspect", str, "auto", [("4:3", "tv"), ("1:1", "square"), ("16:9", "16:9"), ("21:9", "21:9"),
+                                                   ("32:9", "32:9"), ("Auto", "auto")])
+        for b, k in zip(w._grp.buttons(), ("a.tv", "a.sq", "a.w16", "a.w21", "a.w32", "a.auto")):
+            b.setToolTip(tr(k))
+        c.addWidget(w)
         c.addSpacing(8)                       # --zoom-out ROWS (docs/PORT.md "Zoom out")
         t = QLabel(tr("l.zoom")); t.setObjectName("cellTitle"); c.addWidget(t)
         c.addWidget(self.segmented("zoom_out", int, 0, [(tr("fx.off"), 0), ("1", 16), ("2", 32), ("3", 48), ("4", 64)], min_w=44))
@@ -4007,7 +4089,10 @@ class App(QMainWindow):
         c.addStretch(1)
         c = self.card(None, tr("c.ires"))     # --internal-res: 3D drawn at N x (docs/PORT.md "HD"), OpenGL only
         g.addWidget(c.frame, 1, 1)
-        self.ires_btns = self.radios(c, "internal_res", int, 1, [(tr("r.ires1") if n == 1 else "%dx" % n, n) for n in (1, 2, 3, 4, 6, 8)])
+        w = self.segmented("internal_res", int, 1, [("%dx" % n, n) for n in (1, 2, 3, 4, 6, 8)], min_w=44)
+        self.ires_btns = w._grp.buttons()
+        self.ires_btns[0].setToolTip(tr("r.ires1"))
+        c.addWidget(w)
         self.ires_note = wrap_label(tr("l.iresoff"), "muted")
         c.addWidget(self.ires_note)
         c.addStretch(1)
@@ -4058,7 +4143,7 @@ class App(QMainWindow):
         self.sh_frame = c.frame
         # the switch first, on its own (the user, 2026-12-22): off hides everything else of the shaders and keeps
         # the chosen preset
-        self.sh_on = QCheckBox(tr("l.shon"))
+        self.sh_on = LL.SwitchRow(tr("l.shon"), art_dir(self.t), left=True)
         self.sh_on.setFocusPolicy(Qt.NoFocus)
         self.sh_on.toggled.connect(self._sh_switch)
         c.addWidget(self.sh_on)
@@ -4773,7 +4858,7 @@ class App(QMainWindow):
                 self.sec_cb = QComboBox()
                 self.sec_cb.setMinimumWidth(70)
                 g = QGridLayout()
-                g.setContentsMargins(28, 2, 0, 2)
+                g.setContentsMargins(HINT_INDENT, 2, 0, 2)
                 g.setHorizontalSpacing(10)
                 g.setVerticalSpacing(6)
                 g.addWidget(QLabel(tr("mod.area")), 0, 0)
@@ -4809,11 +4894,11 @@ class App(QMainWindow):
                 rl.addWidget(sp)
             rl.addStretch(1)
             d = wrap_label(tr(dk), "muted")
-            d.setContentsMargins(28, 0, 0, 0)
+            d.setContentsMargins(HINT_INDENT, 0, 0, 0)
             bl.addWidget(d)
             if kind == "check+area":                  # the rebuilt cut towns live on their own page now
                 d = wrap_label(tr("cut.hint"), "muted")
-                d.setContentsMargins(28, 0, 0, 0)
+                d.setContentsMargins(HINT_INDENT, 0, 0, 0)
                 bl.addWidget(d)
             (fz if mid in M.USA_MODS else c).addWidget(box)
         f.addStretch(1)
@@ -4834,7 +4919,7 @@ class App(QMainWindow):
         c.addWidget(wrap_label(tr("rd.solo.d"), "muted"))
         self.rd_opts = []
         for bit, text in ((TR.OPEN_WORLD, "rd.o.open"), (TR.START_BARON, "rd.o.baron"), (TR.START_PARASOL, "rd.o.parasol")):
-            cb = QCheckBox(tr(text))
+            cb = LL.SwitchRow(tr(text), art_dir(self.t), left=True)
             cb.setChecked(bool(st["options"] & bit))
             cb.toggled.connect(self.rando_opts_changed)
             c.addWidget(cb)
@@ -5038,7 +5123,7 @@ class App(QMainWindow):
     def _build_cut(self, f):
         """The "Cut content" page: the --cut-content switch, the wings glide and the rebuilt towns (one button each)."""
         c = self.card(f, tr("cut.c.text"))
-        row, _ = hbox(QLabel(tr("l.cutcontent")), self.info_button(tr("l.cutcontent"), tr("i.cutcontent")), None, spacing=4)
+        row, _ = hbox(wrap_label(tr("l.cutcontent")), self.info_button(tr("l.cutcontent"), tr("i.cutcontent")), spacing=4, stretch_last=False)
         c.addWidget(row)
         c.addWidget(wrap_label(tr("cut.text.d"), "muted"))
         c.addSpacing(4)
@@ -5054,7 +5139,7 @@ class App(QMainWindow):
         c = self.card(f, tr("cut.c.wings"))                   # the lost Charity Wings glide (docs/CUT_CONTENT.md), its own switch
         c.addWidget(self.check("wings_on", tr("l.wingson"), False))
         d = wrap_label(tr("cut.wings.d"), "muted")
-        d.setContentsMargins(28, 0, 0, 0)
+        d.setContentsMargins(HINT_INDENT, 0, 0, 0)
         c.addWidget(d)
         c.addSpacing(6)
         self.wings_lbl = {}
@@ -5063,7 +5148,7 @@ class App(QMainWindow):
             c.addWidget(self.browse_row(key, lambda key=key, disc=disc: self.pick_wings(key, disc)))   # --wings-glide / --wings-pre9 (port2/runtime/wings.c)
             self.edits[key].editingFinished.connect(lambda key=key, disc=disc: self.wings_check(key, disc, extract=True))
             lb = wrap_label("", "muted")
-            lb.setContentsMargins(28, 0, 0, 0)
+            lb.setContentsMargins(HINT_INDENT, 0, 0, 0)
             c.addWidget(lb)
             self.wings_lbl[key] = lb
             self.wings_check(key, disc)
@@ -5578,7 +5663,7 @@ class App(QMainWindow):
                     self.later(self._extracting, pct)
             try:
                 man = X.extract(image, ddir, progress)
-                self.later(self.say, tr("s.dataok", ddir, len(man["files"])), "ok")
+                self.later(self.say, tr("s.dataok", ddir, len(man["files"])), "ok", tr("lib.ready"))
             except (OSError, ValueError, struct.error) as ex:
                 self.later(self.say, tr("s.extractfail", ex), "bad")
             finally:
@@ -5597,10 +5682,10 @@ class App(QMainWindow):
                 self.ext_box.hide()
                 self.play_btn.setText(tr("b.play"))
                 self.play_btn.setEnabled(True)
-                msg, lvl = self.status_msg, self._level
+                msg, lvl, short = self.status_msg, self._level, getattr(self, "_short", None)
                 self._art_tried.clear()
                 self.rebuild(check=False)
-                self.say(msg, lvl)
+                self.say(msg, lvl, short)
                 return
             self.ext_box.show()
             self.play_btn.setEnabled(False)
@@ -5787,7 +5872,10 @@ def make_app(argv=None):
     app = QApplication.instance() or QApplication(argv if argv is not None else sys.argv)
     app.setStyle(QStyleFactory.create("Fusion"))
     f = QFont(app.font())
-    if os.name == "nt":
+    text = LL.load_fonts()["text"]
+    if text:                        # Nunito (shipped); a script it lacks (Armenian) comes from the system's fonts
+        f.setFamily(text)
+    elif os.name == "nt":
         fams = set(QFontDatabase.families())
         for fam in ("Segoe UI Variable Text", "Segoe UI"):
             if fam in fams:

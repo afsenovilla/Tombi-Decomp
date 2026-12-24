@@ -4,6 +4,30 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Fuzzyness's mods, randomizer, check tracker and Archipelago client (2026-12-24, the user: everything in; PC only, no
+  release until Fuzzyness has tried a build).**  Tomba! (USA) only.  `FUZZY_MODS.md` has the pieces, the build and the fixes made
+  while merging; credits in the Randomizer page and THIRD_PARTY_NOTICES.md.  The library (`port2/ap/build.sh win|linux`)
+  goes into the Windows and Linux bundles; the arm64 / Switch code is built without it (`__wasm__`), and
+  `--solo-randomizer` only prints that it is off there.  Fixed: the Pig Gate opened with a seventh flag the randomizer had
+  not given; butterflies already in the cage stopped counting; data from the server is checked before it is written.
+  Run headless: two games exchanging items on a local MultiServer; a solo seed whose spoiler log is the launcher's; the
+  four mods; the Windows exe under Wine, solo and online; the tracker in a window (GL and software); 150 frames of PAL
+  and 150 of USA with everything off, the same as before the merge, in the i386 build and in the arm64 code on the PC.
+  Not run: a real controller for press-to-bind, Windows itself, a server on the internet, a whole seed.
+- **The launchers' new look: the game's Select menu (2026-12-24, the user picked it among three, with Luckiest Guy).**
+  Plank tabs, cream windows on pink, stone behind, a plank bar with Tombi's face (laughs when ready, angry on an error)
+  and the leaf Play button.  No game picture is shipped: `tools/launcher_skin.py` cuts them from the player's disc
+  (PAL, Rev 0, USA; the Japanese menu has only the faces and the window) into `library/<serial>/skin`, and draws its own
+  set until there is a disc.  PC: `tools/launcher_look.py` + the frame in `tools/port_launcher.py`; one theme (light /
+  dark are gone); the launcher's language is in the bar, updates and experimental in the Launcher card of the Play page;
+  a new page only needs `PAGES`, `nav.<name>` (and `nt.<name>` when that is long for a tab).  Seen offscreen: every page in
+  the 11 languages at 860x600, Spanish at 1010x720 and at 150 %.  Not run: Windows, a real screen.
+  Android: `Skin.java` (the same pieces: `RenderTest.skin` prints the PC's checksums; into the game's folder `skin/`,
+  with the title screen for the selected game's gold frame) and `LauncherActivity.LauncherView`: the tabs (`drawTabs`,
+  L1 / R1 or a touch) replace the icon rail, the focus is a wooden slat with gold letters or a gold line; dialogs and the
+  touch controls' editor too.  A new page needs `pages` in `build()`, `railName`, `pageTitle` and `buildPage`; the tabs
+  shrink to fit.  Seen in `port2/android/render/render.py` renders (the app's own code): every page in the 11 languages
+  at 1920x1080, Spanish and Armenian at 1240x1080, Spanish at 2400x1080, keys and touch.  Not run: a device.
 - **Russian, a testing language in both launchers (2026-12-24, the user; a Steam forum player asked for it).**  The 2011
   fan translation by ExclusivE, with its own dialogue letters and the ТОМБА! logo on the title and behind the load / save
   screens (docs/PORT.md "Testing languages", credits in THIRD_PARTY_NOTICES.md).  `patches/ru_test*` for PAL, Rev 0 and

@@ -53,6 +53,8 @@ extracted once. Reference for every option and command-line switch: [docs/PORT.m
 - **Second-screen touch panel** (status, events, map, items) on dual-screen Android handhelds and the Nintendo 3DS.
 - **Saves**: import memory cards from emulators; one `tombi_mc0.mcd` moves between PC, Android and 3DS; a save editor.
 - **Mods and cut content**: cheats, the debug area select, restored lines, signs and event titles, three rebuilt towns.
+- **Randomizer** (PC, Tomba! USA): solo seeds, an Archipelago client and a check tracker, by Fuzzyness, based on
+  T4g1's Tomba! Randomizer.
 - **Tools** (run from this repository, `tools/`): translation editor, graphics editor, assets extractor.
 
 ### Steam: Tomba! Special Edition

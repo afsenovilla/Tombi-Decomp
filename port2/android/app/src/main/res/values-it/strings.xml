@@ -136,10 +136,10 @@
     <string name="cat_data">Salvataggi e dati</string>
     <string name="cat_debug">Trucchi e debug</string>
     <string name="cat_launcher">Launcher</string>
-    <string name="cat_image">Picture and screen</string>
+    <string name="cat_image">Immagine e schermo</string>
     <string name="cat_fx">Filtri immagine</string>
-    <string name="cat_launchdbg">Launcher and debug</string>
-    <string name="cat_disc">Disc and saves</string>
+    <string name="cat_launchdbg">Launcher e debug</string>
+    <string name="cat_disc">Disco e salvataggi</string>
     <string name="pc_open">Personalizza i tasti…</string>
     <string name="pc_title">Personalizza i tasti</string>
     <string name="pc_preset">Parti da</string>
