@@ -1839,6 +1839,13 @@ src/initGameConfig_scus94236.c |     GCD.scfd4 = 1681; |     GCD.scfd4 = 1681; {
 @version usa
 # ---- Archipelago option hooks (mods/gen_ap_fixes.py; runtime/fuzzy_ap.c): vanilla unless port_ap_patched
 src/x004/updateEvilPigBagPortal.c | if (!GCD.bd0cc || (GV2.bc3 & 4)) { | if (!GCD.bd0cc || (GV2.bc3 & ({ extern int port_ap_fire_mask(void); port_ap_fire_mask(); }))) {
+# (open world puts the Lava Caves fire out at the start, the same flag as "the Green pig is caught": the Pig Gate and
+# the 100 Flower dwarves there count it only once Lava Caves is cleared, or the last pig opens without the Green one)
+src/x002/selectSevenFriendsSceneStep.c | GV2.bc3 == 0x7f | ({ extern int port_ap_pigs(int); port_ap_pigs(GV2.bc3); }) == 0x7f
+src/x002/stepPigGateScene.c | GV2.bc3 == 0x7f | ({ extern int port_ap_pigs(int); port_ap_pigs(GV2.bc3); }) == 0x7f
+src/x002/func_80118D6C_scus94236.c | D_8009C62B[0] != 0x7f | ({ extern int port_ap_pigs(int); port_ap_pigs(D_8009C62B[0]); }) != 0x7f
+src/x002/func_80118D6C_scus94236.c | !(D_8009C62B[0] & 4) | !(({ extern int port_ap_pigs(int); port_ap_pigs(D_8009C62B[0]); }) & 4)
+src/x002/updateSevenFriendsBackdropSprite.c | PICK(GV2.bc3 & 4) | PICK(({ extern int port_ap_pigs(int); port_ap_pigs(GV2.bc3); }) & 4)
 src/updateHoodedOldMan.c | switch (GCD.bd0a4) { | switch (({ extern int port_ap_chicks_count(int); port_ap_chicks_count(GCD.bd0a4); })) {
 src/x004/spawnNpcSet1F.c | if (!GCD.bcdab || GCD.bcfcb) { | if (!({ extern int port_ap_yan_waits(void); port_ap_yan_waits(); }) && (!GCD.bcdab || GCD.bcfcb)) {
 src/x004/stepHidingSonTalk.c | if (GCD.bcdab == 1 && GCD.bcfcb == 0) { | if (({ extern int port_ap_yan_waits(void); port_ap_yan_waits(); }) || (GCD.bcdab == 1 && GCD.bcfcb == 0)) {

@@ -412,6 +412,23 @@ class TestLauncher(unittest.TestCase):
         self.assertEqual(self.w.s.get("test_lang"), "")
         self.assertNotIn("--gfx-loc", self.args())
 
+    def test_fuzzyness_mods_only_with_the_usa_game(self):
+        """Fuzzyness's four mods and the randomizer reach the USA game only; the others get neither the arguments nor
+        the check boxes, and the pages (credits included) build with every game."""
+        flags = ("--hold-skip-text", "--instant-text", "--warp-anywhere", "--fast-tomba", "--solo-randomizer")
+        on = dict(holdskip=True, instanttext=True, warpanywhere=True, fasttomba=True, rando_mode="solo", areasel=False)
+        for name, game in (("fzusa", "SCUS-94236"), ("fzpal", "SCES-01331"), ("fzjp", "SLPS-01144")):
+            self.library(name, game, on)
+            a = self.args()
+            for flag in flags:
+                (self.assertIn if game == "SCUS-94236" else self.assertNotIn)(flag, a)
+            for page in ("mods", "rando"):
+                self.w.show_page(page)
+                self.app.processEvents()
+            texts = [w.text() for w in self.w.findChildren(L.QCheckBox)]
+            (self.assertIn if game == "SCUS-94236" else self.assertNotIn)(L.tr("mod.fasttomba"), texts)
+            self.assertTrue([w for w in self.w.findChildren(L.QLabel) if "T4g1" in w.text()])
+
     def test_usa_game_gets_its_own_options(self):
         """USA: its own data folder and binary, no --lang / --hz / text patch / title DEBUG, no language box,
         the Cut content page with the items only (no event titles, glide or towns); the portable options stay, the area select and debug menu included (their

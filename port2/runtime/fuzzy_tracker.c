@@ -20,6 +20,16 @@
  * Keys: F2 show / hide; with it shown: Page Up / Page Down move the selection, Home goes back to the area Tomba is
  * in, F3 shows what the selected row needs, F4 cycles all / hide done / only this area.
  * Without --check-tracker nothing here runs. */
+#ifdef __wasm__   /* Android / Switch: no randomizer library, no tracker */
+void port_tracker_options(const char *o) { (void)o; }
+void port_tracker_vblank(void) {}
+void port_tracker_placed(int x, int y, int w, int h) { (void)x, (void)y, (void)w, (void)h; }
+const unsigned char *port_tracker_overlay(int pic_w, int pic_h, int *w, int *h, int *changed, int *x, int *y, int *dw, int *dh)
+{
+    (void)pic_w, (void)pic_h, (void)w, (void)h, (void)changed, (void)x, (void)y, (void)dw, (void)dh;
+    return 0;
+}
+#else
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -837,3 +847,4 @@ int port_tracker_window_closed(unsigned window_id)
     visible = 0;
     return 1;
 }
+#endif /* __wasm__ */

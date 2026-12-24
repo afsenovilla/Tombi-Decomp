@@ -95,8 +95,9 @@ int port_ap_cmd(int *param)
             uint32_t target = rd32le(R(t)), v = rd32le(R(t + 4));
             uint8_t *p;
             if (target == 0xFFFFFFFFu) break;
-            p = (target >> 24) == 0x80u ? R(target) : 0;
-            if (!p) break;
+            /* (the pairs come from a server's slot data: a word of the main RAM, whole, or nothing) */
+            p = target >= 0x80010000u && target <= 0x801FFFFCu && !(target & 3) ? R(target) : 0;
+            if (!p) continue;
             if ((v & 0xFF) == 0) v |= p[0];   /* keep the first byte */
             wr32le(p, v);
         }
@@ -120,6 +121,10 @@ static unsigned rd8a(uint32_t a) { return *R(a); }
 
 /* tomba_green_pig.c: the Green pig's door while Lava Caves (0x22) is not cleared, fire out or not */
 int port_ap_fire_mask(void) { return AP_ON && EV(0x22) != 0xFF ? 0 : 4; }
+
+/* the same flags (8009C62B: one bit for each pig caught) as the Pig Gate reads them, 0x7F = every pig: the Green pig's
+ * counts only once Lava Caves is cleared, not when open world put the fire out at the start */
+int port_ap_pigs(int flags) { return AP_ON && EV(0x22) != 0xFF ? flags & ~4 : flags; }
 
 /* tomba_chicks.c: a count of the required Chicks or more reads as 4 at the 100 Year Old Man */
 int port_ap_chicks_count(int n)
@@ -249,7 +254,9 @@ static const tombi_ap_host k_host = {
 };
 
 /* --------------------------------------------------------------------------------------------------- loading */
-#ifdef _WIN32
+#ifdef __wasm__   /* Android / Switch: no library there, the modes stay off (the mods of fuzzy_mods.c work) */
+#define AP_LIB "tombi_ap"
+#elif defined(_WIN32)
 __declspec(dllimport) void *__stdcall LoadLibraryA(const char *);
 __declspec(dllimport) void *__stdcall GetProcAddress(void *, const char *);
 __declspec(dllimport) unsigned long __stdcall GetModuleFileNameA(void *, char *, unsigned long);
@@ -262,6 +269,9 @@ __declspec(dllimport) unsigned long __stdcall GetModuleFileNameA(void *, char *,
 
 static void *ap_open(void)
 {
+#ifdef __wasm__
+    return 0;
+#else
     char path[1024];
     size_t n;
 #ifdef _WIN32
@@ -278,6 +288,7 @@ static void *ap_open(void)
 #else
     void *h = dlopen(path, RTLD_NOW | RTLD_LOCAL);
     return h ? dlsym(h, TOMBI_AP_INIT) : 0;
+#endif
 #endif
 }
 

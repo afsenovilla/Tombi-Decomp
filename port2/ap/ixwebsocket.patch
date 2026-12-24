@@ -1,0 +1,44 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9e64573..962f954 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -247,7 +247,7 @@ if (WIN32)
+   target_compile_definitions(ixwebsocket PRIVATE _CRT_SECURE_NO_WARNINGS)
+ 
+   if (USE_TLS)
+-    target_link_libraries(ixwebsocket PRIVATE Crypt32)
++    target_link_libraries(ixwebsocket PRIVATE crypt32)
+   endif()
+ endif()
+ 
+diff --git a/ixwebsocket/IXSocketMbedTLS.cpp b/ixwebsocket/IXSocketMbedTLS.cpp
+index 3384302..8db4387 100644
+--- a/ixwebsocket/IXSocketMbedTLS.cpp
++++ b/ixwebsocket/IXSocketMbedTLS.cpp
+@@ -15,6 +15,7 @@
+ #include "IXSocket.h"
+ #include "IXSocketConnect.h"
+ #include <cstdint>
++#include <stdlib.h>
+ #include <string.h>
+ 
+ #ifdef _WIN32
+@@ -101,6 +102,18 @@ namespace ix
+         // On macOS we can query the system cert location from the keychain
+         // On Linux we could try to fetch some local files based on the distribution
+         // On Android we could use JNI to get to the system certs
++        // (Tombi port: the usual CA bundles of the Linux distributions, SSL_CERT_FILE first)
++        const char* bundles[] = {getenv("SSL_CERT_FILE"),
++                                 "/etc/ssl/certs/ca-certificates.crt",
++                                 "/etc/pki/tls/certs/ca-bundle.crt",
++                                 "/etc/ssl/ca-bundle.pem",
++                                 "/etc/ssl/cert.pem"};
++        for (const char* bundle : bundles)
++        {
++            // (> 0: that many certificates of the bundle could not be read, the rest are loaded)
++            if (bundle && *bundle && mbedtls_x509_crt_parse_file(&_cacert, bundle) >= 0) return true;
++        }
++        errorMsg = "No system certificates found";
+         return false;
+ #endif
+     }

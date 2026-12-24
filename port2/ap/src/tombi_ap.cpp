@@ -18,6 +18,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <string>
 
 #if defined(_WIN32)
@@ -114,9 +115,16 @@ void connect_from_env() {
 }
 
 void api_vblank(void) {
-    tombi_tracker_vblank();                  // every mode: where Tomba has been
-    if (g_solo) tombi_solo_vblank();          // runs the client itself while the Archipelago mode is off
-    if (g_ap) tomba_ap_game::on_vblank();
+    static bool failed = false;
+    if (failed) return;
+    try {   // no C++ exception may reach the game's C (a server's data can be anything)
+        tombi_tracker_vblank();                  // every mode: where Tomba has been
+        if (g_solo) tombi_solo_vblank();          // runs the client itself while the Archipelago mode is off
+        if (g_ap) tomba_ap_game::on_vblank();
+    } catch (const std::exception& e) {
+        failed = true;
+        log_line(std::string("stopped: ") + e.what());
+    }
 }
 
 int api_active(void) {

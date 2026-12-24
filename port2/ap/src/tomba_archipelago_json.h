@@ -41,7 +41,8 @@ struct Value {
         }
     }
     int64_t as_int(int64_t fallback = 0) const {
-        if (type == Type::Number) return (int64_t)number;
+        if (type == Type::Number)   // (a server's number may be anything: out of range or NaN is no number of ours)
+            return number > -9.0e15 && number < 9.0e15 ? (int64_t)number : fallback;
         if (type == Type::Bool) return boolean ? 1 : 0;
         return fallback;
     }

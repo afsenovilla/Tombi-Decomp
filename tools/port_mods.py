@@ -86,6 +86,14 @@ i18n.add({
         "mod.lives": "Empezar con vidas", "mod.lives.d": "Vidas al empezar la partida (1..99).",
         "mod.inflives": "Vidas infinitas", "mod.inflives.d": "Mantiene las vidas en 99 cada segundo.",
         "mod.infhealth": "Vitalidad infinita", "mod.infhealth.d": "Mantiene la vitalidad al máximo (4) en cada vblank.",
+        "mod.holdskip": "Mantener X para pasar los textos",
+        "mod.holdskip.d": "Mientras mantienes pulsada la X, los bocadillos pasan de página solos. Solo los bocadillos ven el botón: ni Tomba ni los menús reaccionan.",
+        "mod.instanttext": "Texto instantáneo",
+        "mod.instanttext.d": "Cada página de un bocadillo aparece entera de golpe, en vez de letra a letra. La X sigue pasando la página.",
+        "mod.warpanywhere": "Viajar desde cualquier sitio",
+        "mod.warpanywhere.d": "Las Alas de Caridad y Barón también funcionan dentro de los edificios (la prisión subterránea y las salas de la Mansión Encantada). En las salas de los cerdos malvados y en el agua, no.",
+        "mod.fasttomba": "Tomba rápido",
+        "mod.fasttomba.d": "Historia más corta: las escenas de los eventos se saltan o se acortan (los viejos, los enanos, las bolsas de cerdo, las puertas, los rótulos...), no hay esperas al terminar un evento y se saltan los vídeos de la historia. Los eventos, los objetos y los AP se dan igual que en el juego, y las pausas de las escenas que quedan van cuatro veces más rápido.",
         "mod.nosaveheal": "Guardar no recupera la vida",
         "mod.nosaveheal.d": "Al cargar una partida guardada, Tombi conserva la vitalidad que tenía al guardar (el juego original la rellena al máximo en cada carga).",
         "mod.showcoll": "Ver colisiones",
@@ -127,13 +135,13 @@ i18n.add({
         "mod.inflives": "Infinite lives", "mod.inflives.d": "Keeps the lives at 99 every second.",
         "mod.infhealth": "Infinite vitality", "mod.infhealth.d": "Keeps the vitality at the maximum (4) every vblank.",
         "mod.holdskip": 'Hold X to skip text',
-        "mod.holdskip.d": 'While Cross is held, text boxes turn their pages by themselves. Only the text boxes see the held button: Tomba and the menus do not. Tomba! (USA) only for now.',
+        "mod.holdskip.d": 'While Cross is held, text boxes turn their pages by themselves. Only the text boxes see the held button: Tomba and the menus do not.',
         "mod.instanttext": 'Instant text',
-        "mod.instanttext.d": 'Every page of a text box appears in full at once instead of letter by letter; Cross still turns the page. Tomba! (USA) only for now.',
+        "mod.instanttext.d": 'Every page of a text box appears in full at once instead of letter by letter; Cross still turns the page.',
         "mod.warpanywhere": 'Warp anywhere',
-        "mod.warpanywhere.d": "Charity Wings and Baron also work inside buildings (the Underground Prison and the Haunted Mansion's rooms); the evil pig rooms stay closed. Doesn't work in water. Tomba! (USA) only for now.",
+        "mod.warpanywhere.d": "Charity Wings and Baron also work inside buildings (the Underground Prison and the Haunted Mansion's rooms); the evil pig rooms stay closed. Doesn't work in water.",
         "mod.fasttomba": 'Fast Tomba',
-        "mod.fasttomba.d": 'Shorter story: event scenes are skipped or cut short (the old men, the dwarves, the pig bags, doors, banners...), waits after events end at once and the story movies are skipped. Events, items and AP are given as the game would, and the pauses inside the remaining cutscenes count down four times as fast. Tomba! (USA) only for now.',
+        "mod.fasttomba.d": 'Shorter story: event scenes are skipped or cut short (the old men, the dwarves, the pig bags, doors, banners...), waits after events end at once and the story movies are skipped. Events, items and AP are given as the game would, and the pauses inside the remaining cutscenes count down four times as fast.',
         "mod.nosaveheal": "Saving does not refill vitality",
         "mod.nosaveheal.d": "When a saved game is loaded, Tombi keeps the vitality he had when saving (the original game refills it to the maximum on every load).",
         "mod.showcoll": "Show collision",
@@ -309,12 +317,16 @@ PORTABLE_MODS = frozenset(("skipintro", "keys_on", "areasel", "ap_on", "lives_on
                            "debugmenu", "nosaveheal", "showcoll", "fasttomba", "warpanywhere", "instanttext", "holdskip"))
 
 
-def mod_args(settings, out_dir=None, allowed=None):
+# Fuzzyness's four mods: their hooks are in the USA game only (port/fixes.txt @version usa)
+USA_MODS = ("holdskip", "instanttext", "warpanywhere", "fasttomba")
+
+
+def mod_args(settings, out_dir=None, allowed=None, usa=True):
     """All the port arguments of the enabled mods (a new-game pad script is added when no mod gives one); allowed: the
-    mod ids to consider (None: all)."""
+    mod ids to consider (None: all); usa: the game is Tomba! (USA), which has USA_MODS too."""
     out = []
     for _id, _l, _d, _k, fn in MODS:
-        if allowed is None or _id in allowed:
+        if (allowed is None or _id in allowed) and (usa or _id not in USA_MODS):
             out += fn(settings)
     if "--pad-script" not in out and settings.get("autostart", False):
         out += ["--pad-script", "%d:start" % F_START]

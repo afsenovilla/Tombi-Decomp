@@ -246,4 +246,13 @@ u32 w2c_port_port_host_launcher_quit(PW) { (void)u_; return 0; }
 #endif
 void w2c_port_port_panel_window_frame(PW, u32 rgba, u32 w, u32 h) { (void)u_; port_panel_window_frame((const unsigned char *)wptr(rgba), (int)w, (int)h); }
 #endif
+/* the Check Tracker (runtime/fuzzy_tracker.c) is not in this build: runtime/sdl.c's calls find nothing to do */
+int port_tracker_key(int sc, int rep) { (void)sc, (void)rep; return 0; }
+int port_tracker_wheel(int y) { (void)y; return 0; }
+int port_tracker_click(unsigned id, int main, int x, int y) { (void)id, (void)main, (void)x, (void)y; return 0; }
+int port_tracker_drag(int x, int y, int held) { (void)x, (void)y, (void)held; return 0; }
+int port_tracker_window_closed(unsigned id) { (void)id; return 0; }
+void port_tracker_placed(int x, int y, int w, int h) { (void)x, (void)y, (void)w, (void)h; }
+const unsigned char *port_tracker_overlay(int pw, int ph, int *w, int *h, int *c, int *x, int *y, int *dw, int *dh)
+{ (void)pw, (void)ph, (void)w, (void)h, (void)c, (void)x, (void)y, (void)dw, (void)dh; return 0; }
 #endif   /* PORT2_WASM_HEADLESS */

@@ -923,8 +923,12 @@ struct Game {
     // leaf_butterflies_randomized off: the 29 caught in the wild are not
     // checks (and, as every pickup, give nothing: the handler keeps them);
     // the Leaf Butterflies are items of the pool. leaf_butterflies_required:
-    // how many the hand-in needs. The game's own count is 29: in Charity Square, with enough held,
-    // the rest is lent, and taken back on leaving without handing them in.
+    // how many the hand-in needs. The game's own count is 29, over any number
+    // of visits: what Tomba lets go stays in the cage (the count at 0x09C217,
+    // one from the start), so the cage's and the held ones count together. In
+    // Charity Square, before or after the forest is purified (another area
+    // number), with enough of them the rest is lent, and taken back on leaving
+    // without handing them in.
     static bool is_leaf_butterfly_row(const LocationRow& r) {
         return r.trigger_address && std::strncmp(r.name, "Leaf Butterfly ", 15) == 0;
     }
@@ -935,7 +939,10 @@ struct Game {
     }
 
     static constexpr int GAME_BUTTERFLIES = 29;
+    static constexpr uint32_t A_BUTTERFLY_CAGE = 0x09C217;
+    int butterflies_in_cage() { return std::max(rd8(A_BUTTERFLY_CAGE) - 1, 0); }
     int butterflies_lent = 0;
+    int butterflies_with_loan = 0;   // held once lent: still that many on leaving = not handed in
 
     // Adds without the "Found" message (the item list too if it was not held)
     void add_silently(const ItemRow* it, int amount) {
@@ -961,23 +968,25 @@ struct Game {
             return;
         }
         const bool handed_in = is_cleared(E::LEAF_BUTTERFLIES);
-        const bool there = has_game_in_progress() && section == sec("CHARITY_SQUARE") && !handed_in;
+        const bool there = has_game_in_progress() && equals(section, sec("CHARITY_SQUARE")) && !handed_in;
         if (butterflies_lent > 0) {
             if (there) return;
             // Left without handing them in: the loan back (unless the
             // inventory is another one now, a save loaded)
-            if (!handed_in && get_item_amount(lb->game_id) == GAME_BUTTERFLIES) remove_item(lb, butterflies_lent);
+            if (!handed_in && get_item_amount(lb->game_id) >= butterflies_with_loan) remove_item(lb, butterflies_lent);
             butterflies_lent = 0;
             return;
         }
         if (!there) return;
         const int required = butterflies_required();
         const int held = get_item_amount(lb->game_id);
-        if (required >= GAME_BUTTERFLIES || held < required || held >= GAME_BUTTERFLIES) return;
-        add_silently(lb, GAME_BUTTERFLIES - held);
-        butterflies_lent = GAME_BUTTERFLIES - held;
-        log("Leaf Butterflies: " + std::to_string(held) + " held, " + std::to_string(required) +
-            " needed: the rest lent for the hand-in");
+        const int total = held + butterflies_in_cage();
+        if (required >= GAME_BUTTERFLIES || total < required || total >= GAME_BUTTERFLIES) return;
+        add_silently(lb, GAME_BUTTERFLIES - total);
+        butterflies_lent = GAME_BUTTERFLIES - total;
+        butterflies_with_loan = held + butterflies_lent;
+        log("Leaf Butterflies: " + std::to_string(held) + " held, " + std::to_string(total - held) + " in the cage, " +
+            std::to_string(required) + " needed: the rest lent for the hand-in");
     }
     bool is_missing(const LocationRow& r) { return in_slot(r) && !sent.count(r.id); }
 
@@ -1478,6 +1487,13 @@ struct Game {
 
     // ---------------- transition.py ----------------
 
+    static constexpr int MAX_ENTRANCE = 0x1F;
+    static bool known_section(int64_t area, int64_t section) {
+        for (const SectionRow& r : kSections)
+            if (r.area == area && r.section == section) return true;
+        return false;
+    }
+
     bool update_transitions(Section s) {
         // section key -> [(entrance id, (area, section, spawn))], in order
         std::vector<std::pair<std::string, std::vector<std::pair<int, std::array<uint8_t, 3>>>>> pairings;
@@ -1486,7 +1502,12 @@ struct Game {
             std::vector<std::pair<int, std::array<uint8_t, 3>>> entrances;
             for (const auto& e : m.second.members) {
                 if (e.second.items.size() < 3) continue;
-                entrances.push_back({ std::atoi(e.first.c_str()),
+                // From the server: only a door number a section can have, to a
+                // section the game has, and no more than the table takes
+                const int door = std::atoi(e.first.c_str());
+                if (door < 0 || door > MAX_ENTRANCE || entrances.size() > MAX_ENTRANCE) continue;
+                if (!known_section(e.second.items[0].as_int(-1), e.second.items[1].as_int(-1))) continue;
+                entrances.push_back({ door,
                     { (uint8_t)e.second.items[0].as_int(), (uint8_t)e.second.items[1].as_int(),
                       (uint8_t)e.second.items[2].as_int() } });
             }
@@ -1921,8 +1942,17 @@ struct Game {
         event_queue.emplace_back(message, is_cleared);
         update_event();
     }
+    // A popup is one line: a longer text (names come from the server, of any
+    // length) goes in several, and never writes past the text it borrows
+    static constexpr size_t POPUP_CHARS = 37, POPUP_LINES = 3;
+    void queue_popup(const std::string& message) {
+        if (code_points(message).size() <= POPUP_CHARS) { wfm_queue.push_back(message); return; }
+        size_t n = 0;
+        for (const std::string& line : wrap(message, POPUP_CHARS))
+            if (n++ < POPUP_LINES) wfm_queue.push_back(line);
+    }
     void print(const std::string& message) {
-        wfm_queue.push_back(message);
+        queue_popup(message);
         update_wfm();
     }
 
@@ -2190,7 +2220,7 @@ void on_vblank() {
         // client.on_connected: the server's checked locations count as sent
         game.sent.insert(g_server_checked.begin(), g_server_checked.end());
         while (!g_sent_messages.empty()) {
-            game.wfm_queue.push_back(g_sent_messages.front());
+            game.queue_popup(g_sent_messages.front());
             g_sent_messages.pop_front();
         }
     }
