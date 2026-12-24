@@ -60,21 +60,19 @@ the bundle carries the official 64-bit SDL2 release DLL of the game's version (2
 
 ## Building the Archipelago library
 
-`port2/ap/` is its own CMake project for `tombi_ap.dll`, built with MinGW i686 (the same toolchain as the Windows
-build, `port2/ap/mingw-i686-posix.cmake`). It needs [APCpp](https://github.com/N00byKing/APCpp) (LGPL-2.1, commit
-`26545e3`, with its submodules), which is not vendored here:
+`port2/ap/` is its own CMake project for `tombi_ap.dll` / `libtombi_ap.so`. `port2/ap/build.sh win|linux OUTDIR` fetches
+[APCpp](https://github.com/N00byKing/APCpp) (LGPL-2.1, commit `26545e3`, with its submodules), applies `ixwebsocket.patch`
+(a library name's case; the system's CA certificates on Linux), builds both 32-bit libraries and copies them to OUTDIR,
+the folder of the game binary. It needs cmake, ninja and `g++-mingw-w64-i686-posix` (win) or `g++-multilib` (linux);
+`port2-exe.yml` runs it for the USA game. Without the libraries the game runs as before: the randomizer switches log that
+the library could not be loaded and stay off. Android and Switch build without it (`__wasm__` in `runtime/fuzzy_ap.c` and
+`runtime/fuzzy_tracker.c`). `port2/ap/port_ap.py` regenerates `port2/ap/src` from the recomp's sources if they change; the
+fixes below are made here, not there.
 
-```
-git clone --recursive https://github.com/N00byKing/APCpp && git -C APCpp checkout 26545e3
-cmake -S port2/ap -B build-ap -G Ninja -DCMAKE_TOOLCHAIN_FILE=port2/ap/mingw-i686-posix.cmake \
-      -DCMAKE_BUILD_TYPE=Release -DAPCPP_DIR=$PWD/APCpp
-ninja -C build-ap tombi_ap
-```
+## Fixes made while merging
 
-Ship `build-ap/tombi_ap.dll` and `build-ap/apcpp/libAPCpp.dll` beside the game exe. Without them the game runs as
-before: the randomizer switches log that the library could not be loaded and stay off. `port2/ap/port_ap.py` regenerates
-`port2/ap/src` from the recomp's sources if they change.
-
-## Planned
-
-The Green Evil Pig Bag requirement fix; a Linux build of the library (`libtombi_ap.so`).
+- Pig Gate: open world puts the Lava Caves fire out at the start, with the flag that also means "the Green pig is caught".
+  The gate and its dwarves now count the Green pig only once Lava Caves is cleared (`port_ap_pigs`).
+- Leaf Butterflies: the ones already let go in the cage count towards `leaf_butterflies_required` with the held ones.
+- What the server sends is checked before it reaches the game's memory: entrances (known sections, door numbers), numbers
+  out of range, popup length (long texts go in several popups).

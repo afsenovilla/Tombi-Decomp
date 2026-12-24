@@ -140,6 +140,59 @@ Xiph.org Foundation), unmodified apart from `ogg/config_types.h` (written for st
 (`COPYING` in each folder). They decode Limited Run's HD movies (`--lrg-videos`, `port2/runtime/lrg_video.c`) and encode the Steam patcher's
 fixed copy of one (`--fix-lrg-video`).
 
+## Mods, randomizer, Check Tracker and Archipelago client: Fuzzyness — https://github.com/FuzzynessUK
+`port2/ap/`, `port2/runtime/fuzzy_*`, `port2/runtime/fast_tomba.c`, `tools/tomba_rando*.py` and their hooks in
+`port/fixes.txt` come from Fuzzyness's work for this port and for TombaRecomp (https://github.com/FuzzynessUK/TombaRecomp).
+
+## Tomba! Randomizer: T4g1 — https://github.com/T4g1/ArchipelagoTomba
+The randomizer's item, location and event tables and its logic (`port2/ap/src/*.inc`, `tools/tomba_rando_data.py`) and the
+client's behaviour derive from T4g1's Archipelago world for Tomba!, with contributions from bosshunter and testing by
+TombaDT, El rey mono, Tristan Un-Chained and many others. Its licence:
+
+```
+MIT License
+
+Copyright (c) 2017 LLCoolDave
+Copyright (c) 2025 Berserker66
+Copyright (c) 2022 CaitSith2
+Copyright (c) 2021 LegendaryLinux
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Subdirectories of this repository may contain their own LICENSE file. Files within
+subdirectories containing their own LICENSE file are exempt from the above license
+and are subject to the license contained within the LICENSE file in their containing
+directory.
+```
+
+## APCpp — https://github.com/N00byKing/APCpp
+LGPL-2.1. Not stored in the repo: `port2/ap/build.sh` downloads commit 26545e3 and builds it, with
+`port2/ap/ixwebsocket.patch`, as a separate shared library (`libAPCpp.dll` / `libAPCpp.so`) that ships next to the game
+and can be replaced; its licence text travels as `APCpp-LICENSE.txt`. It contains IXWebSocket (BSD-3-Clause, Machine Zone),
+JsonCpp (MIT / public domain, Baptiste Lepilleur and The JsonCpp Authors), zlib (zlib licence) and Mbed TLS (Apache-2.0
+or GPL-2.0-or-later, the Mbed TLS Contributors).
+
+## Archipelago logo — https://github.com/ArchipelagoMW/Archipelago
+`port2/runtime/tomba_ap_icon.inc` is a 24x24 rendition of the Archipelago logo, Copyright (c) 2022 by Krista Corkos and
+Christopher Wilson, under the Creative Commons Attribution-NonCommercial 4.0 International licence. It marks the pickups
+that hold another player's item.
+
 ## Toolchain (not redistributed, downloaded by the setup scripts)
 - decompals/old-gcc (`gcc-2.7.2-psx`), mkst/maspsx, GNU binutils.
 
