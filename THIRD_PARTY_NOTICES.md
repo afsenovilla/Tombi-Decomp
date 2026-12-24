@@ -152,7 +152,8 @@ fixed copy of one (`--fix-lrg-video`).
 
 ## Tomba! Randomizer: T4g1 — https://github.com/T4g1/ArchipelagoTomba
 The randomizer's item, location and event tables and its logic (`port2/ap/src/*.inc`, `tools/tomba_rando_data.py`) and the
-client's behaviour derive from T4g1's Archipelago world for Tomba!, with contributions from bosshunter and testing by
+client's behaviour derive, heavily modified, from T4g1's original Archipelago world for Tomba! (BizHawk), with
+contributions from bosshunter and testing by
 TombaDT, El rey mono, Tristan Un-Chained and many others. Its licence:
 
 ```

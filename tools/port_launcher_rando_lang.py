@@ -38,7 +38,7 @@ i18n.add({
         "rd.t.big": "Grande", "rd.t.medium": "Moyenne", "rd.t.small": "Petite",
         "rd.tracker.keys": "En jeu : F2 l'affiche ou le masque, Page haut / Page bas ou la molette déplacent la sélection, Début revient à la zone de Tomba, F3 montre ce qu'il faut pour l'élément choisi, F4 passe de tout à masquer le fait et à cette zone seulement.",
         "rd.c.credits": "Crédits", "rd.cr.fuzzy": "Fuzzyness : le randomizer, le suivi des objectifs et le client Archipelago dans le jeu.",
-        "rd.cr.t4g1": "Tomba! Randomizer, de T4g1 : le monde Archipelago sur lequel il est basé. Avec des contributions de bosshunter et des tests de TombaDT, El rey mono, Tristan Un-Chained et bien d'autres.",
+        "rd.cr.t4g1": "Tomba! Randomizer, de T4g1 : le monde Archipelago d'origine, pour BizHawk ; celui d'ici en est une version très modifiée. Avec des contributions de bosshunter et des tests de TombaDT, El rey mono, Tristan Un-Chained et bien d'autres.",
         "rd.cr.ap": "Archipelago, le randomizer multijeu : archipelago.gg."},
     "de": {
         "mod.holdskip": "X halten, um Texte zu überspringen",
@@ -75,7 +75,7 @@ i18n.add({
         "rd.t.big": "Groß", "rd.t.medium": "Mittel", "rd.t.small": "Klein",
         "rd.tracker.keys": "Im Spiel: F2 zeigt oder verbirgt ihn, Bild auf / Bild ab oder das Mausrad bewegen die Auswahl, Pos1 geht zurück zu Tombas Gebiet, F3 zeigt, was der gewählte Eintrag braucht, F4 wechselt zwischen allem, Erledigtes ausblenden und nur diesem Gebiet.",
         "rd.c.credits": "Mitwirkende", "rd.cr.fuzzy": "Fuzzyness: der Randomizer, der Ziel-Tracker und der Archipelago-Client im Spiel.",
-        "rd.cr.t4g1": "Tomba! Randomizer von T4g1: die Archipelago-Welt, auf der er beruht. Mit Beiträgen von bosshunter und Tests von TombaDT, El rey mono, Tristan Un-Chained und vielen anderen.",
+        "rd.cr.t4g1": "Tomba! Randomizer von T4g1: die ursprüngliche Archipelago-Welt für BizHawk; die hier verwendete ist eine stark veränderte Fassung. Mit Beiträgen von bosshunter und Tests von TombaDT, El rey mono, Tristan Un-Chained und vielen anderen.",
         "rd.cr.ap": "Archipelago, der Randomizer für viele Spiele: archipelago.gg."},
     "it": {
         "mod.holdskip": "Tieni premuto X per saltare i testi",
@@ -112,7 +112,7 @@ i18n.add({
         "rd.t.big": "Grande", "rd.t.medium": "Media", "rd.t.small": "Piccola",
         "rd.tracker.keys": "Nel gioco: F2 lo mostra o lo nasconde, Pag su / Pag giù o la rotella muovono la selezione, Inizio torna alla zona di Tomba, F3 mostra cosa serve alla voce scelta, F4 passa tra tutto, nascondi il fatto e solo questa zona.",
         "rd.c.credits": "Crediti", "rd.cr.fuzzy": "Fuzzyness: il randomizer, il tracker degli obiettivi e il client Archipelago nel gioco.",
-        "rd.cr.t4g1": "Tomba! Randomizer, di T4g1: il mondo di Archipelago su cui si basa. Con contributi di bosshunter e test di TombaDT, El rey mono, Tristan Un-Chained e molti altri.",
+        "rd.cr.t4g1": "Tomba! Randomizer, di T4g1: il mondo di Archipelago originale, per BizHawk; quello usato qui ne è una versione molto modificata. Con contributi di bosshunter e test di TombaDT, El rey mono, Tristan Un-Chained e molti altri.",
         "rd.cr.ap": "Archipelago, il randomizer per più giochi: archipelago.gg."},
     "nl": {
         "mod.holdskip": "X ingedrukt houden om tekst over te slaan",
@@ -149,7 +149,7 @@ i18n.add({
         "rd.t.big": "Groot", "rd.t.medium": "Middel", "rd.t.small": "Klein",
         "rd.tracker.keys": "In het spel: F2 toont of verbergt hem, Page Up / Page Down of het muiswiel verplaatst de selectie, Home gaat terug naar Tomba's gebied, F3 toont wat het gekozen item nodig heeft, F4 wisselt tussen alles, gedaan verbergen en alleen dit gebied.",
         "rd.c.credits": "Met dank aan", "rd.cr.fuzzy": "Fuzzyness: de randomizer, de doelentracker en de Archipelago-client in het spel.",
-        "rd.cr.t4g1": "Tomba! Randomizer van T4g1: de Archipelago-wereld waarop hij is gebaseerd. Met bijdragen van bosshunter en tests van TombaDT, El rey mono, Tristan Un-Chained en vele anderen.",
+        "rd.cr.t4g1": "Tomba! Randomizer van T4g1: de oorspronkelijke Archipelago-wereld, voor BizHawk; die van hier is een sterk aangepaste versie. Met bijdragen van bosshunter en tests van TombaDT, El rey mono, Tristan Un-Chained en vele anderen.",
         "rd.cr.ap": "Archipelago, de randomizer voor meerdere spellen: archipelago.gg."},
     "pt": {
         "mod.holdskip": "Manter X para passar os textos",
@@ -186,7 +186,7 @@ i18n.add({
         "rd.t.big": "Grande", "rd.t.medium": "Médio", "rd.t.small": "Pequeno",
         "rd.tracker.keys": "No jogo: F2 mostra-o ou esconde-o, Page Up / Page Down ou a roda do rato movem a seleção, Home volta à zona do Tomba, F3 mostra o que falta ao escolhido, F4 alterna entre tudo, esconder o feito e só esta zona.",
         "rd.c.credits": "Créditos", "rd.cr.fuzzy": "Fuzzyness: o randomizer, o rastreador de objetivos e o cliente Archipelago dentro do jogo.",
-        "rd.cr.t4g1": "Tomba! Randomizer, de T4g1: o mundo do Archipelago em que se baseia. Com contribuições de bosshunter e testes de TombaDT, El rey mono, Tristan Un-Chained e muitos outros.",
+        "rd.cr.t4g1": "Tomba! Randomizer, de T4g1: o mundo do Archipelago original, para BizHawk; o usado aqui é uma versão muito modificada. Com contribuições de bosshunter e testes de TombaDT, El rey mono, Tristan Un-Chained e muitos outros.",
         "rd.cr.ap": "Archipelago, o randomizer para vários jogos: archipelago.gg."},
     "sv": {
         "mod.holdskip": "Håll X för att hoppa över text",
@@ -223,7 +223,7 @@ i18n.add({
         "rd.t.big": "Stor", "rd.t.medium": "Mellan", "rd.t.small": "Liten",
         "rd.tracker.keys": "I spelet: F2 visar eller döljer den, Page Up / Page Down eller mushjulet flyttar markeringen, Home går tillbaka till Tombas område, F3 visar vad det valda behöver, F4 växlar mellan allt, dölj klart och bara det här området.",
         "rd.c.credits": "Tack till", "rd.cr.fuzzy": "Fuzzyness: randomizern, målöversikten och Archipelago-klienten i spelet.",
-        "rd.cr.t4g1": "Tomba! Randomizer av T4g1: Archipelago-världen den bygger på. Med bidrag från bosshunter och tester av TombaDT, El rey mono, Tristan Un-Chained och många andra.",
+        "rd.cr.t4g1": "Tomba! Randomizer av T4g1: den ursprungliga Archipelago-världen för BizHawk; den här är en kraftigt ändrad version. Med bidrag från bosshunter och tester av TombaDT, El rey mono, Tristan Un-Chained och många andra.",
         "rd.cr.ap": "Archipelago, randomizern för flera spel: archipelago.gg."},
     "da": {
         "mod.holdskip": "Hold X for at springe tekst over",
@@ -260,7 +260,7 @@ i18n.add({
         "rd.t.big": "Stor", "rd.t.medium": "Mellem", "rd.t.small": "Lille",
         "rd.tracker.keys": "I spillet: F2 viser eller skjuler den, Page Up / Page Down eller musehjulet flytter markeringen, Home går tilbage til Tombas område, F3 viser, hvad det valgte kræver, F4 skifter mellem alt, skjul gjort og kun dette område.",
         "rd.c.credits": "Tak til", "rd.cr.fuzzy": "Fuzzyness: randomizeren, måloversigten og Archipelago-klienten i spillet.",
-        "rd.cr.t4g1": "Tomba! Randomizer af T4g1: den Archipelago-verden, den bygger på. Med bidrag fra bosshunter og test af TombaDT, El rey mono, Tristan Un-Chained og mange andre.",
+        "rd.cr.t4g1": "Tomba! Randomizer af T4g1: den oprindelige Archipelago-verden til BizHawk; den her er en stærkt ændret udgave. Med bidrag fra bosshunter og test af TombaDT, El rey mono, Tristan Un-Chained og mange andre.",
         "rd.cr.ap": "Archipelago, randomizeren til flere spil: archipelago.gg."},
     "pl": {
         "mod.holdskip": "Przytrzymaj X, aby pomijać teksty",
@@ -297,7 +297,7 @@ i18n.add({
         "rd.t.big": "Duży", "rd.t.medium": "Średni", "rd.t.small": "Mały",
         "rd.tracker.keys": "W grze: F2 pokazuje ją lub ukrywa, Page Up / Page Down lub kółko myszy przesuwa wybór, Home wraca do obszaru Tomby, F3 pokazuje, czego wymaga wybrany cel, F4 przełącza: wszystko, bez zrobionych, tylko ten obszar.",
         "rd.c.credits": "Autorzy", "rd.cr.fuzzy": "Fuzzyness: randomizer, lista celów i klient Archipelago w grze.",
-        "rd.cr.t4g1": "Tomba! Randomizer, T4g1: świat Archipelago, na którym się opiera. Współpraca: bosshunter; testy: TombaDT, El rey mono, Tristan Un-Chained i wiele innych osób.",
+        "rd.cr.t4g1": "Tomba! Randomizer, T4g1: oryginalny świat Archipelago dla BizHawk; tutaj użyto mocno zmienionej wersji. Współpraca: bosshunter; testy: TombaDT, El rey mono, Tristan Un-Chained i wiele innych osób.",
         "rd.cr.ap": "Archipelago, randomizer dla wielu gier: archipelago.gg."},
     "hy": {
         "mod.holdskip": "Պահել X-ը՝ տեքստերը բաց թողնելու համար",
@@ -334,7 +334,7 @@ i18n.add({
         "rd.t.big": "Մեծ", "rd.t.medium": "Միջին", "rd.t.small": "Փոքր",
         "rd.tracker.keys": "Խաղում․ F2-ը ցույց է տալիս կամ թաքցնում, Page Up / Page Down-ը կամ մկնիկի անիվը տեղափոխում է ընտրությունը, Home-ը վերադառնում է Tomba-ի գոտի, F3-ը ցույց է տալիս, թե ինչ է պետք ընտրվածին, F4-ը փոխում է՝ ամբողջը, առանց արվածի, միայն այս գոտին։",
         "rd.c.credits": "Հեղինակներ", "rd.cr.fuzzy": "Fuzzyness՝ randomizer-ը, նպատակների ցանկը և խաղի Archipelago հաճախորդը։",
-        "rd.cr.t4g1": "Tomba! Randomizer, T4g1՝ Archipelago-ի աշխարհը, որի վրա հիմնված է։ Մասնակցությամբ՝ bosshunter, փորձարկումներ՝ TombaDT, El rey mono, Tristan Un-Chained և շատ ուրիշներ։",
+        "rd.cr.t4g1": "Tomba! Randomizer, T4g1՝ Archipelago-ի սկզբնական աշխարհը BizHawk-ի համար. այստեղ օգտագործվում է դրա խիստ փոփոխված տարբերակը։ Մասնակցությամբ՝ bosshunter, փորձարկումներ՝ TombaDT, El rey mono, Tristan Un-Chained և շատ ուրիշներ։",
         "rd.cr.ap": "Archipelago՝ բազմախաղ randomizer․ archipelago.gg։"},
 })
 for _lang in ("fr", "de", "it", "nl", "pt", "sv", "da", "pl", "hy"):   # the same word everywhere
