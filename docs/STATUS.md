@@ -13,7 +13,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   has twice (`kb_text.c`; Polish and Armenian frames unchanged), and `tools/tpatch_build.py` is much faster (`pl_test.tpatch`
   rebuilt byte for byte the same).
   Not run: a device, Windows, the whole game; the Switch menu does not offer it (`port2/nx/build.py` TEXT, `menu.c`).
-  The wording was not reviewed by a Russian speaker after some names were shortened to fit the game's lists.
+  Since the same day every name and menu word is the team's own, in full (the user: do not shorten them, make them
+  fit): `docs/PORT.md` "Testing languages" says how.  Ours are only the port's own entries («Закрыть игру», the button hints).
+  Also: four map places that stayed in English in Russian, Polish and Armenian (Baccus Village, Lava Caves, Leaf Slider,
+  Trick Village), and on USA the name of an event not started yet (a string of spaces) showed another name's end in Russian.
+  Not reviewed by a Russian speaker.
 - **The title screen's sides broken in widescreen (2026-12-23); fixed.**  With the arguments both launchers always pass
   (`--zoom-out 64 --zoom-start off`) the landscape's generated margins were black above and showed the sky below, on
   the i386 PAL and USA builds; in v0.9.15, v0.9.15a and v0.9.15b.  `ws_title_bg` (`port2/shims/gpu.c`) wrote them at the

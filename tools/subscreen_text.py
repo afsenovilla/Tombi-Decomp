@@ -361,6 +361,13 @@ def _is_str(d, o):
     return False
 
 
+def _blank(d, o):
+    """The string at o has no letter (spaces, a line break)."""
+    while o + 2 <= len(d) and d[o:o + 2] in (b"\0\0", b"\xfd\xff"):
+        o += 2
+    return d[o:o + 2] == b"\xff\xff"
+
+
 def _strend(d, o):
     while struct.unpack_from("<h", d, o)[0] != -1:
         o += 2
@@ -384,7 +391,7 @@ def apply_names(data, names):
             raise
     d = bytearray(data)
     enc = {encode(o) + struct.pack("<2h", -3, -1): encode(n) + struct.pack("<2h", -3, -1) for o, n in names.items()}
-    hits = [i for i in range(0, len(d), 2) for k in enc if d[i:i + len(k)] == k]
+    hits = sorted(i for k in enc for i in _finds(d, k) if _starts(d, i))
     if not hits:
         raise SubscreenError("no item name found")
     d = _repack(d, hits, lambda o, body: enc.get(body, body))
@@ -443,6 +450,49 @@ def decode_body(b):
     return "".join(_glyph_ch(x) for x in g if x != -1)
 
 
+def _share_room(pools, olds, news, over):
+    """The strings of a pool that ran over (`over`: bytes needed, room) go to the room the other pools have left.  When all
+    of them together are still too small, the new strings that gain a word by it lose the line break before their end (it
+    moves the pen after the last letter: nothing is drawn there), from the last one back and no more of them than needed."""
+    def place(short):
+        free, outs, moved, where, late = [], [], {}, {}, []
+        for start, stop, pool in pools:
+            out = bytearray()
+            for o in pool:
+                b = short.get(o, news[o])
+                if b in where:
+                    moved[o] = where[b]
+                    continue
+                if len(out) + len(b) > stop - start:
+                    late.append((o, b))
+                    continue
+                moved[o] = where[b] = start + len(out)
+                out += b + b"\0" * (-len(b) % 4)
+            outs.append(out)
+        for o, b in sorted(late, key=lambda x: -len(x[1])):
+            if b not in where:
+                for (start, stop, _), out in zip(pools, outs):
+                    if len(out) + len(b) <= stop - start:
+                        where[b] = start + len(out)
+                        out += b + b"\0" * (-len(b) % 4)
+                        break
+                else:
+                    return None
+            moved[o] = where[b]
+        return moved, outs
+    short, got = {}, place({})
+    for o in sorted(news, reverse=True):
+        if got:
+            break
+        b = news[o]
+        if b != olds[o] and len(b) % 4 == 2 and b.endswith(struct.pack("<2h", -3, -1)):
+            short[o] = b[:-4] + b[-2:]
+            got = place(short)
+    if not got:
+        raise SubscreenError("the item names need %d bytes, the pool has %d" % over)
+    return got
+
+
 def _repack(d, hits, new_body, base=None):
     """Repacks the pools of pointed strings around the offsets `hits` (new_body(offset, old body) -> body) and rewrites the
     pointers. A pool's room runs to the padding after its last string (the -1 / 0 words)."""
@@ -461,21 +511,36 @@ def _repack(d, hits, new_body, base=None):
         while hi + 1 < len(targets) and targets[hi + 1] - _strend(d, targets[hi]) <= 4:
             hi += 1
         runs.add((lo, hi))
-    moved = {}
+    pools = []                              # (start, end, the strings' offsets)
     for lo, hi in sorted(runs):
-        pool = targets[lo:hi + 1]
         nxt = targets[hi + 1] if hi + 1 < len(targets) else len(d)
-        start, stop = pool[0], _slack(d, _strend(d, pool[-1]), nxt) & ~3
+        pools.append((targets[lo], _slack(d, _strend(d, targets[hi]), nxt) & ~3, targets[lo:hi + 1]))
+    olds = {o: bytes(d[o:_strend(d, o)]) for _, _, pool in pools for o in pool}
+    news = {o: new_body(o, b) for o, b in olds.items()}
+    moved, outs, over = {}, [], None
+    for start, stop, pool in pools:
         out, where = bytearray(), {}
         for o in pool:
-            body = bytes(d[o:_strend(d, o)])
-            body = new_body(o, body)
+            body = news[o]
             if body not in where:
                 where[body] = start + len(out)
                 out += body + b"\0" * (-len(body) % 4)
             moved[o] = where[body]
         if len(out) > stop - start:
-            raise SubscreenError("the item names need %d bytes, the pool has %d" % (len(out), stop - start))
+            over = over or (len(out), stop - start)
+        outs.append(out)
+    if over:
+        moved, outs = _share_room(pools, olds, news, over)
+    # USA's name of an event not started yet is a string of spaces, which reads as padding: its pointer goes to the -1
+    # of a new string, at a multiple of 4 as the port relocates (nothing is drawn, as before)
+    for (start, stop, _), out in zip(pools, outs):
+        for o in {w - base for w in words if start <= w - base < stop} - set(moved):
+            if _blank(d, o):
+                end = next((i for i in range(-start % 4, len(out), 4) if out[i:i + 2] == b"\xff\xff"), None)
+                if end is None:
+                    raise SubscreenError("no place for the empty name")
+                moved[o] = start + end
+    for (start, stop, _), out in zip(pools, outs):
         d[start:stop] = out + b"\0" * (stop - start - len(out))
     for i, w in enumerate(words):
         if w - base in moved:
@@ -681,12 +746,33 @@ def apply_descriptions(data, edits, n_dialogues, pool=None):
     raise SubscreenError("no description bank of %d texts in this file" % n_dialogues)
 
 
+def _finds(d, pat):
+    """The even offsets of pat in d."""
+    i = d.find(pat)
+    while i >= 0:
+        if not i & 1:
+            yield i
+        i = d.find(pat, i + 1)
+
+
+def _starts(d, i):
+    """A string starts at i: the word before it ends or pads another one ("Haunted Mansion" is not the end of "The
+    Haunted Mansion")."""
+    i -= 2
+    while USA and i >= 0 and d[i:i + 2] == b"\0\0":          # a space there as well as the padding
+        i -= 2
+    if i < 0:
+        return True
+    g = struct.unpack_from("<h", d, i)[0]
+    return not (_glyph_ok(g) if USA else 172 <= g <= 329 or g in EXTRA_CH)
+
+
 def _in_place(data, names, lenient=False):
     """Every copy of each OLD rewritten where it is. lenient: copies that are gone (repacked) or too small are skipped."""
     d = bytearray(data)
     for old, new in names.items():
         pat = encode(old) + struct.pack("<2h", -3, -1)
-        hits = [i for i in range(0, len(d) - len(pat) + 1, 2) if d[i:i + len(pat)] == pat]
+        hits = [i for i in _finds(d, pat) if _starts(d, i)]
         if not hits and not lenient:
             raise SubscreenError("item name %r not found" % old)
         for i in hits:

@@ -242,6 +242,7 @@ def pause_boxes(proj, exe="EXE/MAIN5.EXE"):
 
 
 MEMCARD_LOCATION_PX = 229   # the save/load list row: ink from x 64 up to the frame's inner edge (x 293)
+MEMCARD_LOCATION_FIT = 310  # the widest name the port brings into that row (port_mc_fit) with its letters still apart
 # Opaque width (ink + shadow) of the MEMCARD_FONT glyphs, as the port measures them from VRAM (runtime/mcprop.c,
 # proportional spacing, on by default): a glyph advances its width + 1, the space 4. Other letters count as 8.
 MEMCARD_GLYPH_W = {" ": 0, "I": 2, "i": 2, "'": 3, ",": 3, ".": 3, "1": 3, "l": 3, "r": 6, "ó": 6}
@@ -263,15 +264,16 @@ def memcard_width(s):
 
 def memcard_locations(patch):
     """The save/load list draws a place name on one line (memCardDrawString mode 0 skips the "\\n") from rowX+0x20; the
-    port spaces it proportionally (runtime/mcprop.c), and the ink must stay within 229 px of the row frame."""
+    port spaces it proportionally (runtime/mcprop.c), and a name wider than the row's 229 px gets its letters closer (port_mc_fit),
+    which is readable up to MEMCARD_LOCATION_FIT."""
     out = []
     for path, m in sorted((patch.get("menus") or {}).items()):
         for k, s in sorted(((m or {}).get("locations") or {}).items(), key=lambda kv: int(kv[0])):
             t = s.replace("\n", "")
             w = memcard_width(t)
-            if w > MEMCARD_LOCATION_PX:
-                out.append("%s location %s: %d px on one line, the save list row holds %d (%r)" % (
-                    path, k, w, MEMCARD_LOCATION_PX, t))
+            if w > MEMCARD_LOCATION_FIT:
+                out.append("%s location %s: %d px on one line, the save list row holds %d, the port fits up to %d (%r)" % (
+                    path, k, w, MEMCARD_LOCATION_PX, MEMCARD_LOCATION_FIT, t))
     return out
 
 

@@ -836,6 +836,19 @@ src/d0spsub/subScreenDrawString.c | x += g.w; | { extern int port_str_fit; int n
 src/d0spsub/subScreenDrawPopupMenu.c | subScreenDrawString(1, 1); | { extern int port_str_fit; port_str_fit = 0x90; subScreenDrawString(1, 1); port_str_fit = 0; }
 src/d0spsub3/subScreenDrawString.c | x += g.w; | { extern int port_str_fit; int n = 0, k = 0; if (port_str_fit) { unsigned short *a = str - 1, *b; while (a > SUBSCREEN_DRAW_STR && (short)a[-1] >= 0) a--; k = str - a; for (b = a; (short)*b >= 0; b++) if (*b) n = b - a + 1; } if (n * 8 > port_str_fit && k <= n) x = SUBSCREEN_DRAW_PARAMS + k * port_str_fit / n; else x += g.w; }
 src/d0spsub3/subScreenDrawPopupMenu.c | subScreenDrawString(1, 1); | { extern int port_str_fit; port_str_fit = 0x90; subScreenDrawString(1, 1); port_str_fit = 0; }
+# The same for the item and the event list: a name of more than 26 letters (x 104, 8 px each) reached the picture's edge
+# or ran out of it, and one of more than 21 ran into the "* 1" of an item with a count (Russian, 28 and 23 letters)
+src/d0spsub/subScreenDrawItemNames.c | subScreenDrawString(5, 1); | { extern int port_str_fit; port_str_fit = ITEM_NAME_CLUTS[SUBSCREEN_ITEM_LIST[i]] & 0x80 ? 0xAC : 0xD4; subScreenDrawString(5, 1); port_str_fit = 0; }
+src/d0spsub/subScreenDrawEventList.c | subScreenDrawString(5, 1); | { extern int port_str_fit; port_str_fit = 0xD4; subScreenDrawString(5, 1); port_str_fit = 0; }
+src/d0spsub3/subScreenDrawItemNames.c | subScreenDrawString(5, 1); | { extern int port_str_fit; port_str_fit = ITEM_NAME_CLUTS[SUBSCREEN_ITEM_LIST[i]] & 0x80 ? 0xAC : 0xD4; subScreenDrawString(5, 1); port_str_fit = 0; }
+src/d0spsub3/subScreenDrawEventList.c | subScreenDrawString(5, 1); | { extern int port_str_fit; port_str_fit = 0xD4; subScreenDrawString(5, 1); port_str_fit = 0; }
+@version usa
+src/d0spsub/func_800E9FA8_scus94236.c | subScreenDrawString(5, 1); | { extern int port_str_fit; port_str_fit = ITEM_NAME_CLUTS[SUBSCREEN_ITEM_LIST[i]] & 0x80 ? 0xAC : 0xD4; subScreenDrawString(5, 1); port_str_fit = 0; }
+src/d0spsub3/func_800E9F00_scus94236.c | subScreenDrawString(5, 1); | { extern int port_str_fit; port_str_fit = ITEM_NAME_CLUTS[SUBSCREEN_ITEM_LIST[i]] & 0x80 ? 0xAC : 0xD4; subScreenDrawString(5, 1); port_str_fit = 0; }
+src/d0spsub/func_800E96A8_scus94236.c | subScreenDrawString(5, 1); | { extern int port_str_fit; port_str_fit = 0xD4; subScreenDrawString(5, 1); port_str_fit = 0; }
+src/d0spsub3/func_800E9600_scus94236.c | subScreenDrawString(5, 1); | { extern int port_str_fit; port_str_fit = 0xD4; subScreenDrawString(5, 1); port_str_fit = 0; }
+src/d0spsub/subScreenDrawPopupMenu_scus94236.c | subScreenDrawString(1, 1); | { extern int port_str_fit; port_str_fit = 0x90; subScreenDrawString(1, 1); port_str_fit = 0; }
+@version all
 #
 # Event list (Menu mode 2): the page counter ("1/ 14") and the page arrows ("<-L1", "R1->") sat on the foot line, over the
 # 10th row since the rows are 18 px apart (and R1 over a long 10th name even before); they go to the left column, under
@@ -1189,9 +1202,9 @@ src/d0spsub2/func_800E7ECC_scus94236.c | D_8009C960g.f10 = D_8009C960g.f11; | { 
 # is drawn from its first opaque column and advances by its opaque width in VRAM (ink + shadow) + a gap, the space by
 # a fixed width; only the memCardDrawFileLocation call turns it on (messages, footer and the empty-slot label keep the
 # 8-px cells).  A flag glyph (drawn at x - 11 without advancing) keeps its place relative to the glyph before it.
-src/d0spsub2/memCardDrawFileLocation.c | memCardDrawString(5, 0); | { extern int port_mc_prop, port_mc_prop_on; port_mc_prop_on = port_mc_prop; memCardDrawString(5, 0); port_mc_prop_on = 0; }
-src/d0spsub2/memCardDrawString.c | void memCardDrawString(int pri, int mode) | extern int port_mc_grow; extern int port_mc_prop_on, port_mc_last_x, port_mc_left; extern int port_mc_advance(int tpage, int clut, int u, int v, int w, int h, int c); void memCardDrawString(int pri, int mode)
-src/d0spsub2/memCardDrawString.c | { int t = g.w; x += t; } | { int t = g.w; if (port_mc_prop_on) { port_mc_last_x = (short)x; t = port_mc_advance(MEMCARD_DRAW_PARAMS.w, MEMCARD_DRAW_PARAMS.attr, g.u, g.v, g.w, g.h, (short)c); s->x0 = x - port_mc_left; } x += t; }
+src/d0spsub2/memCardDrawFileLocation.c | memCardDrawString(5, 0); | { extern int port_mc_prop, port_mc_prop_on; extern void port_mc_fit(const unsigned short *, const unsigned char *, int, int); port_mc_prop_on = port_mc_prop; if (port_mc_prop) port_mc_fit((const unsigned short *)MEMCARD_DRAW_STR, (const unsigned char *)MEMCARD_DRAW_FONT, (unsigned short)MEMCARD_DRAW_TPAGE, (unsigned short)MEMCARD_DRAW_CLUT); memCardDrawString(5, 0); port_mc_prop_on = 0; }
+src/d0spsub2/memCardDrawString.c | void memCardDrawString(int pri, int mode) | extern int port_mc_trim(void); extern int port_mc_grow; extern int port_mc_prop_on, port_mc_last_x, port_mc_left; extern int port_mc_advance(int tpage, int clut, int u, int v, int w, int h, int c); void memCardDrawString(int pri, int mode)
+src/d0spsub2/memCardDrawString.c | { int t = g.w; x += t; } | { int t = g.w; if (port_mc_prop_on) { port_mc_last_x = (short)x; t = port_mc_advance(MEMCARD_DRAW_PARAMS.w, MEMCARD_DRAW_PARAMS.attr, g.u, g.v, g.w, g.h, (short)c); s->x0 = x - port_mc_left; t -= port_mc_trim(); } x += t; }
 src/d0spsub2/memCardDrawString.c | s->x0 = x - 0xB; | s->x0 = port_mc_prop_on ? port_mc_last_x + 8 - 0xB : x - 0xB;
 #
 # Widescreen exits (runtime/ws_exits.c, docs/PORT.md "Widescreen exits"): in the rooms whose exit sits at the 4:3 screen
@@ -1361,6 +1374,8 @@ src/d0spsub2/subScreenDrawString_scus94236.c |                 else s->y0 = y; |
 src/d0spsub2/subScreenDrawString_scus94236.c |                 if (g.w >= 0xB) s->y0 = y - 2; |                 if (g.w >= 0xB) s->y0 = port_tall ? y + 2 : y - 2;
 src/d0spsub2/subScreenDrawString_scus94236.c |             gp = (Glyph *)(((short)c * 5) + (unsigned long)font); |             if (port_wrap && ({ extern int port_mc_wrap(const unsigned short *, const unsigned short *); port_mc_wrap(str - 1, port_str0); })) { y += 13; x = SUBSCREEN_DRAW_PARAMS; } gp = (Glyph *)(((short)c * 5) + (unsigned long)font); { static Glyph port_ng; if ((short)c >= 0x800) { int k = (short)c & 0x3FF; port_ng.u = 128 + (k & 15) * 8; port_ng.w = 8; port_ng.h = (short)c >= 0xC00 ? 16 : 8; port_ng.v = (k >> 4) * port_ng.h; port_ng.flag = 0; gp = &port_ng; } }
 src/d0spsub2/subScreenDrawString_scus94236.c |                 x += g.w; |                 x += g.w + ((short)c >= 197 && (short)c <= 200 ? 2 : 0);   /* 2 px after a button icon: the USA font's letters touch it, PAL's have a free column (the user, 2026-12-13) */
+# a place name of the save list too long for its row at 8 px a letter (runtime/mcprop.c port_mc_fit): proportional, as on PAL
+src/d0spsub2/subScreenDrawString_scus94236.c | x += g.w + ((short)c >= 197 && (short)c <= 200 ? 2 : 0); | { extern int port_mc_prop_on, port_mc_mono_over, port_mc_left; extern int port_mc_trim(void), port_mc_advance(int tpage, int clut, int u, int v, int w, int h, int c); if (port_mc_prop_on && port_mc_mono_over) { int t = port_mc_advance((unsigned short)SUBSCREEN_DRAW_TPAGE, SUBSCREEN_DRAW_CLUT, g.u, g.v, g.w, g.h, (short)c); s->x0 = x - port_mc_left; x += t - port_mc_trim(); } else x += g.w + ((short)c >= 197 && (short)c <= 200 ? 2 : 0); }
 # The USA memory card screen's message boxes have a fixed size per message, made for the English text: with a text
 # patch the box follows the text as on PAL (the widest line plus 16 px), from the same left edge
 # (height: the lines are 9 px apart, so 9 a line, and 4 px more under a Yes / No line, whose highlight is 12 high;
@@ -1514,6 +1529,10 @@ src/o0ptsub0/buttonConfigDrawText.c |     switch (sel) { |     port_ctl_sel = se
 src/o0ptsub0/buttonConfigDrawText.c | optionsDrawLabelPal2(0x54, 0x84, | optionsDrawLabelPal2(0x54 - port_ctl_grow(), 0x84,
 src/o0ptsub0/buttonConfigDrawText.c | titleDrawSprite(d++, tp, 0); | { if (!port_ctl_plate(d, tp)) titleDrawSprite(d, tp, 0); d++; }
 @version all
+# The right plates have no room to grow (the lower one ends 8 px from the picture's edge): a word wider than the plate
+# (Russian, 9 letters) is drawn with its letters spread over the plate's inside instead of 8 px each
+src/o0ptsub0/optionsDrawLabelPal2.c | titleDrawString(&m, 0, 1, 2); | { extern int port_str_fit; port_str_fit = x >= 0xE0 ? 0x42 : 0; titleDrawString(&m, 0, 1, 2); port_str_fit = 0; }
+src/o0ptsub0/titleDrawString.c |             sp->w = g[2]; |             { extern int port_str_fit; if (port_str_fit) { short *e_ = m->str; int n_, k_ = s - 1 - e_; while (*e_ >= 0) e_++; n_ = e_ - (short *)m->str; if (n_ * 8 > port_str_fit) sp->x0 = m->x + k_ * port_str_fit / n_; } } sp->w = g[2];
 #
 # The points balloon (the yellow star behind "500" etc., drawn by this function only): its texture is 40 texels wide
 # but the star's art is drawn left of the middle (texels 0..34, centre 17.5, not 20), so in the original game the

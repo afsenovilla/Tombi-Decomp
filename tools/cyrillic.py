@@ -8,7 +8,7 @@ Russian text patch, patches/ru_test.tombipatch.json).  Letters that look like a 
 """
 
 LATIN = dict(zip("\u0410\u0412\u0415\u041a\u041c\u041d\u041e\u0420\u0421\u0422\u0425\u0430\u0435\u043e\u0440\u0441\u0443\u0445", "ABEKMHOPCTXaeopcyx"))
-CAPS = "БГДЁЖЗИЙЛПУФЦЧШЩЪЫЬЭЮЯ"
+CAPS = "БГДЁЖЗИЙЛПУФЦЧШЩЪЫЬЭЮЯ«»"        # and the quotes, which the disc's fonts lack too
 LOWS = "бвгдёжзийклмнптфцчшщъыьэюя"
 
 _S13 = "13...13."
@@ -19,6 +19,8 @@ def _t(s):
 
 
 CAP = {
+ "«": _t("........ ........ ........ ..13..13 .13..13. 13..13.. .13..13. ..13..13 ........ ........ ........"),
+ "»": _t("........ ........ ........ 13..13.. .13..13. ..13..13 .13..13. 13..13.. ........ ........ ........"),
  "Б": _t(".4111114 .13..... .13..... .13..... .111115. .13..315 .13...15 .13...15 .13...15 .13..315 .111115."),
  "Г": _t(".4111114 .13..... .13..... .13..... .13..... .13..... .13..... .13..... .13..... .13..... .13....."),
  "Д": _t("..411113 ..13..13 ..13..13 ..13..13 ..13..13 ..13..13 ..13..13 .413..13 .14...13 .13...13 11111111 13....13"),
@@ -70,6 +72,8 @@ _BREVE = _t("..1..1.. ..4114..")
 _DOTS = _t("..13.13.")
 
 _SC = {
+ "«": "....... ....... ..#..#. .#..#.. #..#... .#..#.. ..#..#. .......",
+ "»": "....... ....... #..#... .#..#.. ..#..#. .#..#.. #..#... .......",
  "Б": "####### #...... #...... ######. #.....# #.....# #.....# ######.",
  "Г": "####### #...... #...... #...... #...... #...... #...... #......",
  "Д": "..####. ..#..#. ..#..#. ..#..#. .#...#. .#...#. ####### #.....#",
@@ -164,7 +168,8 @@ def big(ch, e_cell=None, shift=0, xh=8, caph=11):
     base = 13 - shift
     above = max(0, 14 - body_h - top)                     # rows over the letter's body (an ascender), under the baseline
     head, body, foot = rows[:above], rows[above:above + body_h], rows[above + body_h:]
-    n = body_h - want + (2 if mark and body_h == 11 else 0)
+    # a capital with the breve loses rows only where the cell has none left over it (the breve is 2 rows)
+    n = body_h - want + (max(0, len(mark) - (base + 1 - want)) if mark and body_h == 11 else 0)
     if n > 0: body = squeeze(body, n)
     rows = head + body + foot
     y = base + 1 - len(body) - len(head)
@@ -190,7 +195,7 @@ def small(ch, bg=0):
 
 # ---- the title screen's font (8x16 cells: a fill six columns wide from column 1, 1 the stroke and 4 its shade, and a dark
 # rim the pack adds): the capitals of the Russian title texts it has no Latin twin for
-TITLE_OWN = "ЖИЛЯГЗУПЦ"
+TITLE_OWN = "ЖИЛЯГЗУПЙ"
 _TC = {
  "Ж": "1.14.1 1.14.1 1.14.1 .1141. .1141. ..14.. .1141. .1141. 1.14.1 1.14.1 1.14.1",
  "И": "14..14 14..14 14..14 14.414 14.114 141414 114.14 114.14 14..14 14..14 14..14",
@@ -200,15 +205,18 @@ _TC = {
  "З": "41114. 14..14 ....14 ....14 ...414 ..114. ....14 ....14 ....14 14..14 41114.",
  "У": "14..14 14..14 14..14 14..14 41..14 .41114 ....14 ....14 ....14 14..14 .4114.",
  "K": "14..14 14..14 14.14. 14.14. 1414.. 114... 1414.. 14.14. 14.14. 14..14 14..14",
- "Ц": "14..14 14..14 14..14 14..14 14..14 14..14 14..14 14..14 14..14 111111 .....1",
+ "Й": "14..14 14..14 14..14 14.414 14.114 141414 114.14 114.14 14..14 14..14 14..14",      # and _TITLE_BREVE over it
  "П": "111114 14..14 14..14 14..14 14..14 14..14 14..14 14..14 14..14 14..14 14..14",
 }
+
+
+_TITLE_BREVE = [(2, 1, 1), (5, 1, 4), (3, 2, 1), (4, 2, 4)]
 
 
 def title(ch, diag=14):
     """The 8x16 title cell of ch: its fill from row 3 with the rim (15 beside a stroke, diag at its corners)."""
     o = [[0] * 8 for _ in range(16)]
-    fill = [(1 + x, 3 + y, int(c)) for y, r in enumerate(_TC[ch].split()) for x, c in enumerate(r) if c != "."]
+    fill = [(1 + x, 3 + y, int(c)) for y, r in enumerate(_TC[ch].split()) for x, c in enumerate(r) if c != "."] + (_TITLE_BREVE if ch == "Й" else [])
     for d, v in (((-1, -1), (1, -1), (-1, 1), (1, 1)), diag), (((-1, 0), (0, -1), (1, 0), (0, 1)), 15):
         for x, y, _ in fill:
             for dx, dy in d: o[y + dy][x + dx] = v

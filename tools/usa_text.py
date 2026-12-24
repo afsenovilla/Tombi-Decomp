@@ -351,7 +351,8 @@ def rebuild(fs, patch):
         import menu_text as MT
         rel = "SYSTEM/OPTSUB00.BIN"
         try:
-            plain[rel] = MT.apply_usa(MT.apply_usa_title(open(os.path.join(fs, rel), "rb").read(), spec, MT.usa_lang(spec)), spec, MT.usa_lang(spec))
+            lang, src = MT.usa_lang(spec), open(os.path.join(fs, rel), "rb").read()
+            plain[rel] = MT.apply_usa_title(src, spec, lang, MT.apply_usa(src, spec, lang))
         except MT.MenuError as ex:
             raise SystemExit("%s: %s" % (rel, ex))
         done += len(spec["options"])

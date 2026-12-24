@@ -59,7 +59,7 @@ jobs:
         run: |
           mkdir -p build/mk
           curl -fsSL -o build/mk/mkpsxiso.zip "https://github.com/Lameguy64/mkpsxiso/releases/download/v${MKPSXISO_VERSION}/mkpsxiso-${MKPSXISO_VERSION}-win64.zip"
-          unzip -j -o build/mk/mkpsxiso.zip "*/mkpsxiso.exe" "*/dumpsxiso.exe" -d build/mk
+          7z e -y -obuild/mk build/mk/mkpsxiso.zip -r mkpsxiso.exe dumpsxiso.exe      # the runner has no unzip any more
           ls -l build/mk
 
       - name: Build

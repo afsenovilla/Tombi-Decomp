@@ -2764,6 +2764,12 @@ USA disc (credits in THIRD_PARTY_NOTICES.md), put on the port's text slots. What
   behind the load / save screens change the same way (`card_rects`: rects at VRAM (128,0) and (128,1), one per screen,
   asked for by the rules of the memory card screen's strings in `port/fixes.txt`).
 
+The names are the team's, never shortened: where one is wider than its place the port brings its letters closer
+(`port_str_fit`, `port/fixes.txt`: item list, event list, right plates of the controls screen, pop-up menu; `port_mc_fit` /
+`port_mc_trim`, `runtime/mcprop.c`: the save list, up to 35 letters; USA draws a place in proportional letters only when it
+does not fit at 8 px each). In the files, `subscreen_text.py` lets the string pools share their free room (`_share_room`) and
+`menu_text.py` moves the title's colour lists behind the options' strings when they grow.
+
 There is no dubbed intro, and the achievement pop-up's heading stays in English (its font has no Cyrillic).
 
 **`--movie-audio NAME=FILE.wav`** (`port2/shims/psyq.c`, repeatable, up to 8): the movie `MOVIE/NAME.STR` (or a whole

@@ -87,6 +87,42 @@ int port_mc_advance(int tpage, int clut, int u, int v, int w, int h, int c) {
     return r - l + port_mc_prop_gap;
 }
 
+/* A place name still wider than the row (Russian, up to 35 letters): port_mc_fit measures it before it is drawn and
+ * port_mc_trim gives, letter by letter, the pixels to take off so that the whole name ends inside the frame. */
+#define MC_ROW 230
+int port_mc_mono_over;          /* the name is wider than the row at the retail cell width (USA keeps that when it fits) */
+static int fit_over, fit_n, fit_k;
+
+void port_mc_fit(const unsigned short *str, const unsigned char *font, int tpage, int clut) {
+    int w = 0, cells = 0;
+    fit_n = fit_k = 0;
+    for (; (short)*str >= 0 || (short)*str == -3; str++) {
+        const unsigned char *g = font + *str * 5;
+        unsigned char own[5];
+        if (*str >= 0x800) {        /* USA: a letter the port adds (fixes.txt, subScreenDrawString_scus94236) */
+            int k = *str & 0x3FF, h = *str >= 0xC00 ? 16 : 8;
+            own[0] = 128 + (k & 15) * 8;
+            own[1] = (k >> 4) * h;
+            own[2] = 8;
+            own[3] = h;
+            own[4] = 0;
+            g = own;
+        }
+        if ((short)*str == -3 || g[4]) continue;
+        w += port_mc_advance(tpage, clut, g[0], g[1], g[2], g[3], *str);
+        cells += g[2];
+        fit_n++;
+    }
+    port_mc_mono_over = cells > MC_ROW;
+    fit_over = w > MC_ROW ? w - MC_ROW : 0;
+}
+
+int port_mc_trim(void) {
+    if (!fit_over || fit_k >= fit_n) return 0;
+    fit_k++;
+    return fit_k * fit_over / fit_n - (fit_k - 1) * fit_over / fit_n;
+}
+
 /* The Yes / No highlight of the memory card messages 7, 12 and 16 (memCardDrawMessage, port/fixes.txt).  The retail
  * tile rects (MEMCARD_YESNO_TILE_RECTS*) are fixed for the disc's own words: a text patch that writes other words on
  * the choice line ("Tak   Nie") left the tile over part of a word.  The words are the two runs of glyphs of the

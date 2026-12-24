@@ -40,6 +40,7 @@ import re, struct, sys
 import cyrillic as CY
 
 TS_TO_RECTS = -0x6C        # OPTIONS_CURSOR_RECTS relative to TITLE_STRINGS (the same in every language)
+TS_TO_TITLE_PAL = 0x1C       # the pointers of the title strings' palettes
 TS_TO_OPTIONS = 0x30
 TS_TO_OPT_SPRITES = 0x19C
 TS_TO_BTN_SPRITES = 0x1CC
@@ -159,6 +160,25 @@ def _pack(glyphs):
     return struct.pack("<%dh" % len(glyphs), *glyphs)
 
 
+def _options_end(L):
+    """File offset where the pool of the options strings ends (the disc's strings, L is the layout before the edits)."""
+    return (max(a - L.base + 2 * len(L.string(a)) for a in L.options) + 3) & ~3
+
+
+def _free_tail(d, lo, hi, n):
+    """A 4-byte aligned place for n bytes at the end of the options strings' pool d[lo:hi] (free words there are -1)."""
+    at = hi - ((n + 3) & ~3)
+    if at - 2 < lo or any(b != 0xFF for b in d[at - 2:hi]):
+        raise MenuError("title palettes: no %d free bytes behind the options strings" % n)
+    d[at:hi] = b"\0" * (hi - at)
+    return at
+
+
+def _pal_room(L, i):
+    """Bytes of the title string's own palette array: one a drawn glyph of the disc's string."""
+    return sum(1 for c in L.string(L.title[i]) if c > 0)
+
+
 def apply(data, spec):
     """Returns data with the edits of spec (see the module doc) applied. Raises MenuError."""
     L = Layout(data)
@@ -210,6 +230,11 @@ def apply(data, spec):
                 raise MenuError("title string %d: %d palettes for %d glyphs" % (i, len(pal), sum(1 for c in g if c > 0)))
             p = L.off(L.title_pal[i])
             end = min([L.off(x) for x in L.title_pal if L.off(x) > p] + [p + len(pal)])
+            if any(p + j < end and d[p + j] != v for j, v in enumerate(pal) if j >= _pal_room(L, i)):
+                # more glyphs than its array has bytes: the array moves to what the options strings left of their pool
+                p = _free_tail(d, min(L.options) - base, _options_end(L), len(pal))
+                end = p + len(pal)
+                struct.pack_into("<I", d, L.ts + TS_TO_TITLE_PAL + 4 * i, base + p)
             for j, v in enumerate(pal):
                 if p + j < end:
                     d[p + j] = v
@@ -431,12 +456,13 @@ def usa_title_plan(data, spec, lang):
     return L, font, 4 * t, {i: [enc(c) for c in s] + [-3, -1] for i, s in texts.items()}, own, rec, 12 if spec.get("titleFont") else 8
 
 
-def apply_usa_title(data, spec, lang):
-    """The USA overlay with the patch's "title" strings (PAL's spec) and the records of their own letters."""
+def apply_usa_title(data, spec, lang, onto=None):
+    """The USA overlay with the patch's "title" strings (PAL's spec) and the records of their own letters.  onto: the
+    same overlay with the options texts already in (apply_usa), which gets the edits; the layout is read from data."""
     if not spec.get("title"):
-        return data
+        return onto or data
     L, font, t, new, own, rec, w = usa_title_plan(data, spec, lang)
-    d = bytearray(data)
+    d = bytearray(onto or data)
     ptr = [_u32(d, t + 4 * i) - L.base for i in range(5)]
     pt = next((o for o in range(t + 20, len(d) - 20, 4) if _u32(d, o) - L.base == t + 20), None)
     if pt is None:
@@ -458,8 +484,11 @@ def apply_usa_title(data, spec, lang):
         if p:
             n = sum(1 for c in g if c > 0)
             proom = min([x for x in pal + [pt] if x > pal[i]]) - pal[i]
-            if len(p) != n or n > proom:
-                raise MenuError("title string %d: %d palettes for %d glyphs, %d of room" % (i, len(p), n, proom))
+            if len(p) != n:
+                raise MenuError("title string %d: %d palettes for %d glyphs" % (i, len(p), n))
+            if n > proom:           # as in apply(): behind the options strings that apply_usa packed
+                pal[i] = _free_tail(d, min(L.options) - L.base, _options_end(L), n)
+                struct.pack_into("<I", d, pt + 4 * i, L.base + pal[i])
             d[pal[i]:pal[i] + n] = bytes(p)
     return bytes(d)
 
