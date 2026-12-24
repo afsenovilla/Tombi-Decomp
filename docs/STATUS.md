@@ -432,8 +432,9 @@ Update this file whenever something lands or a task is decided. Newest first.
   it.  The balloons the right edge cuts (blue by the post, white at the bottom) had a 4-row step on screen, because the
   game draws them again as cut-outs moved (2, -4): the margin now follows the cut-outs.  Only the right margin from
   picture row 363 down changed.  Checked headless on PAL at 21:9 and 32:9 with the launchers' zoom arguments, i386 and the
-  arm64 code on the PC (same frames); 4:3 unchanged.  Not run: USA, GL, a device.  Known: with Tombi pushed into the corner by that
-  fence, three pixels of his shadow show on the blue balloon (they did before too: the cut-out ends at the picture's edge).
+  arm64 code on the PC (same frames); 4:3 unchanged.  Not run: USA, GL, a device.
+  With Tombi pushed into the corner by that fence, three pixels of his shadow showed on the blue balloon (the cut-out ends
+  at the picture's edge): the shadow now ends there too (`port_ws_shadow_end`, hook in drawObject; this room only).
 - **Purified Dwarf Village top-down map at 21:9 / 32:9 (the user approved the drawing, 2026-12-15).**
   `ws_topdown_dwarf_purified.inc` (212 columns per side, fourth table of `TGL_TABS`, picked by the picture's hash:
   same size as the autumn picture): cherry crowns closing the clearing; the picture's two stretched leftmost
