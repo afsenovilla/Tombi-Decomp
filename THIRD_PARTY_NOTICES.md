@@ -128,8 +128,7 @@ with it (`port2/runtime/movie_subs.c`), as Luckiest Guy has no Armenian letters.
 
 ## Russian translation of Tomba! — ExclusivE, 2011
 `patches/ru_test.*` (texts) and `patches/lang/ru_font.json` (the lettering of its dialogues) come from the Russian fan
-translation of Tomba! (PlayStation, SCUS-94236) by ExclusivE, 2011, with some names and menu texts shortened or reworded
-to fit the port. The logo that `tools/gfx_preview/logo_ru.py` draws follows theirs. Their credits: programming, Сергей
+translation of Tomba! (PlayStation, SCUS-94236) by ExclusivE, 2011. The logo that `tools/gfx_preview/logo_ru.py` draws follows theirs. Their credits: programming, Сергей
 «bsv798» Бизин; translation, Тимур «SonyLover» Фасхутдинов; editing, Леонид «DarkSquall» Алексеев; graphics, Владимир
 «Dangaard» Лымарев and Станислав «JumpErr» Козлов; testing, Леонид «DarkSquall» Алексеев and Никита «nikita600»
 Ксенафонтов. Adapted for Tomba! Special Edition on Steam by PixelFinch, whose files were the source here. The menus'

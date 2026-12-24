@@ -48,7 +48,7 @@ extracted once. Reference for every option and command-line switch: [docs/PORT.m
 
 - **Widescreen** (16:9, 21:9, 32:9, auto), with the rooms widened and reviewed one by one.
 - **High frame rates** (up to 144 fps or unlimited), 50 Hz PAL or 60 Hz speed, 2x-8x internal resolution with OpenGL (6x for 1440p, 8x for 4K).
-- **Nine languages** from either PAL disc, an **improved Spanish translation**, and your own translation loaded from
+- **Nine languages** from either PAL disc, Polish, Armenian and Russian in testing, an **improved Spanish translation**, and your own translation loaded from
   a file made with the translation editor.
 - **Second-screen touch panel** (status, events, map, items) on dual-screen Android handhelds and the Nintendo 3DS.
 - **Saves**: import memory cards from emulators; one `tombi_mc0.mcd` moves between PC, Android and 3DS; a save editor.

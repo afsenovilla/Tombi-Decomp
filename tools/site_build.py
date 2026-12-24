@@ -87,8 +87,8 @@ def page_home():
            "Hasta 144 imágenes por segundo y resolución interna 8x con OpenGL, a la velocidad PAL de 50 Hz o a 60 Hz."),
          T("Graphics & performance → Speed and frame rate", "Gráficos y rendimiento → Velocidad e imágenes por segundo")),
         (T("Nine languages", "Nueve idiomas"),
-         T("English, French, German, Italian, Dutch, Spanish, Portuguese, Swedish and Danish, from either PAL disc.",
-           "Inglés, francés, alemán, italiano, neerlandés, español, portugués, sueco y danés, desde cualquiera de los dos discos PAL."),
+         T("English, French, German, Italian, Dutch, Spanish, Portuguese, Swedish and Danish, from either PAL disc. Polish, Armenian and Russian in testing.",
+           "Inglés, francés, alemán, italiano, neerlandés, español, portugués, sueco y danés, desde cualquiera de los dos discos PAL. Polaco, armenio y ruso, en pruebas."),
          T("Play → Game language", "Jugar → Idioma del juego")),
         (T("Improved Spanish", "Español mejorado"),
          T("A revised Spanish translation, checked against the Japanese script, with accents and ñ.",
@@ -123,6 +123,10 @@ def page_home():
          T("More of the world above and at the sides while you play, as if the camera were further away. Experimental.",
            "Más mundo por arriba y por los lados mientras juegas, como si la cámara estuviera más lejos. Experimental."),
          T("Graphics & performance → Picture · L2 in the game", "Gráficos y rendimiento → Imagen · L2 en la partida")),
+        (T("Randomizer", "Randomizer"),
+         T("Solo seeds or online multiworlds with Archipelago, and a check tracker, by Fuzzyness. PC, with the American disc.",
+           "Semillas en solitario o partidas en línea con Archipelago, y un rastreador de objetivos, de Fuzzyness. En PC, con el disco americano."),
+         T("Randomizer · <a href='features.html#randomizer'>what it does</a>", "Randomizer · <a href='features.html#randomizer'>qué hace</a>")),
     ]
     return f"""
 <div class="hero"><div><h1><img class="logo" src="{PRE}logo.png" width="600" height="244" alt="Tombi!"></h1>
@@ -319,6 +323,10 @@ def page_features():
              T("Either European disc gives English, French, German, Italian, Dutch, Spanish, Portuguese, Swedish and Danish.",
                "Cualquiera de los dos discos europeos da inglés, francés, alemán, italiano, neerlandés, español, portugués, sueco y danés."),
              T("Play → Game language", "Jugar → Idioma del juego")),
+            (T("Polish, Armenian and Russian (in testing)", "Polaco, armenio y ruso (en pruebas)"),
+             T("Three languages no disc has, as text patches over the English game, on the European and American discs. The Russian is the 2011 fan translation by ExclusivE, with its own letters and logo.",
+               "Tres idiomas que ningún disco trae, como parches de texto sobre el juego en inglés, en los discos europeo y americano. El ruso es la traducción de fans de 2011 de ExclusivE, con sus propias letras y su logotipo."),
+             T("Play → Game language", "Jugar → Idioma del juego")),
             (T("Improved Spanish translation", "Traducción mejorada al español"),
              T("Dialogue, item and event names revised against the Japanese original, with proper accents and ñ. Bundled with the port.",
                "Diálogos y nombres de objetos y eventos revisados con el original japonés, con sus tildes y su ñ. Viene incluida en el port."),
@@ -355,6 +363,10 @@ def page_features():
              T("Remap every button, turn on the analog DualShock mode and set the vibration from off to 200 %.",
                "Reasigna cada botón, activa el modo analógico DualShock y ajusta la vibración de apagada a 200 %."),
              T("Controls → Controller", "Controles → Mando")),
+            (T("Bind by pressing (PC)", "Asignar pulsando (PC)"),
+             T("Click a button in the launcher and press the one you want on your controller.",
+               "Haz clic en un botón en el launcher y pulsa en tu mando el que quieras."),
+             T("PC: Controls → Controller", "PC: Controles → Mando")),
             (T("Button icons to match", "Iconos de botones a juego"),
              T("The game's button prompts as PlayStation, Xbox, Nintendo or your own; playing with the keyboard, the keys you press.",
                "Los iconos de botones del juego como PlayStation, Xbox, Nintendo o los tuyos; jugando con teclado, las teclas que pulsas."),
@@ -379,11 +391,29 @@ def page_features():
                "El menú de Select gana una pantalla de Logros con el aspecto del propio juego, con la imagen, la descripción y el progreso de cada uno, en todos los idiomas."),
              T("In the game: Select → Achievements", "En la partida: Select → Logros")),
         ]),
+        ("randomizer", T("Randomizer", "Randomizer"), [
+            (T("Solo Randomizer", "Randomizer en solitario"),
+             T("Every item and reward is shuffled, and a seed can always be finished. Open world, starting with Baron and starting with the Funky Parasol are options, and there is a spoiler log. No server needed.",
+               "Todos los objetos y recompensas se barajan, y una semilla siempre se puede terminar. Hay opciones de mundo abierto, empezar con Barón y empezar con el Funky Parasol, y un registro de spoilers. Sin servidor."),
+             T("PC: Randomizer (Tomba! USA)", "PC: Randomizer (Tomba! USA)")),
+            (T("Archipelago", "Archipelago"),
+             T("Joins an online multiworld from the game itself: your items may be in someone else's game, and theirs in yours.",
+               "Entra en un multimundo en línea desde el propio juego: tus objetos pueden estar en la partida de otra persona, y los suyos en la tuya."),
+             T("PC: Randomizer (Tomba! USA)", "PC: Randomizer (Tomba! USA)")),
+            (T("Check Tracker", "Check Tracker"),
+             T("Every event, chest and item by area, coloured by progress, over the game or in its own window. With or without the Randomizer.",
+               "Todos los eventos, cofres y objetos por zonas, con un color según el progreso, encima del juego o en su propia ventana. Con o sin Randomizer."),
+             T("PC: Randomizer (Tomba! USA) · F2 in the game", "PC: Randomizer (Tomba! USA) · F2 en la partida")),
+        ]),
         ("extras", T("Mods and cut content", "Mods y contenido recortado"), [
             (T("Cheats and helpers", "Trucos y ayudas"),
              T("Infinite lives, infinite vitality, start with AP or lives, unlock all 130 events, area select.",
                "Vidas infinitas, vitalidad infinita, empezar con AP o vidas, desbloquear los 130 eventos, selección de área."),
              T("PC: Patches and mods → Mods · Android: Extras", "PC: Parches y mods → Mods · Android: Extras")),
+            (T("Four mods by Fuzzyness (PC)", "Cuatro mods de Fuzzyness (PC)"),
+             T("Hold X to skip text, Instant text, Warp anywhere (Charity Wings and Baron inside buildings too) and Fast Tomba (a shorter story). For the American disc.",
+               "Mantener X para pasar los textos, Texto instantáneo, Viajar desde cualquier sitio (las Alas de Caridad y Barón, también dentro de los edificios) y Tomba rápido (una historia más corta). Para el disco americano."),
+             T("PC: Patches and mods, with Tomba! (USA) picked on the Play page", "PC: Parches y mods, con Tomba! (USA) elegido en la página Jugar")),
             (T("Cut text and extras", "Textos y extras recortados"),
              T("The boatman's lines, the Baccus Village letter, a notice board and an extra save point, silver and golden berries, event titles the European version left empty.",
                "Las frases del barquero, la carta de Ciudad Baco, un tablón de anuncios y un punto de guardado extra, bayas de plata y oro, títulos de eventos que la versión europea dejó vacíos."),
@@ -406,6 +436,9 @@ def page_features():
                      f'{shot("zoom-on", T("The same moment with zoom out at level 4", "El mismo instante con Alejar cámara al nivel 4"))}</div>')
         if i == "filters":
             extra = f'<div style="max-width:640px;margin:14px auto 0">{shot("launcher-fx", T("The Filters page of the PC launcher", "La página Filtros del launcher de PC"), both=True)}</div>'
+        if i == "randomizer":
+            extra = (f'<p style="margin-top:14px">{T("Made by Fuzzyness, with a heavily modified version of the original Archipelago world of the Tomba! Randomizer by T4g1. The full credits are on the launcher page.", "Creado por Fuzzyness, con una versión muy modificada del mundo de Archipelago original del Tomba! Randomizer, de T4g1. Los créditos completos están en la página del launcher.")}</p>'
+                     f'<div style="max-width:640px;margin:14px auto 0">{shot("launcher-rando", T("The Randomizer page of the PC launcher", "La página Randomizer del launcher de PC"), both=True)}</div>')
         if i == "achievements":
             extra = f'<div style="max-width:640px;margin-top:14px">{shot("ach-screen", T("The achievements screen", "La pantalla de logros"), both=True)}</div>'
         if i == "screens":
@@ -562,13 +595,13 @@ def page_launchers():
 <p class="subtitle">{T("The same options everywhere, in the form that suits each device.", "Las mismas opciones en todas partes, con la forma que le va a cada dispositivo.")}</p>
 <ul class="jump"><li><a href="#pc">Windows / Linux</a></li><li><a href="#android">Android</a></li><li><a href="#n3ds">Nintendo 3DS</a></li></ul>
 <section id="pc"><h2>Windows {T("and", "y")} Linux</h2>
-<p>{T("A desktop window with a page for each thing: <b>Play</b> (your games, language, text patch, saves), <b>Graphics &amp; performance</b>, <b>Filters</b>, <b>Controls</b>, <b>Patches and mods</b>, <b>Cut content</b> and <b>Log</b>. It keeps a library of the discs you add, each extracted once, imports and exports saves, opens the save editor and checks for new releases (at start, every hour while it is open, or now with <b>Check for updates now</b>). The launcher itself speaks nine languages.",
-      "Una ventana de escritorio con una página para cada cosa: <b>Jugar</b> (tus juegos, idioma, parche de texto, partidas), <b>Gráficos y rendimiento</b>, <b>Filtros</b>, <b>Controles</b>, <b>Parches y mods</b>, <b>Contenido recortado</b> y <b>Registro</b>. Guarda una biblioteca con los discos que añades, cada uno extraído una sola vez, importa y exporta partidas, abre el editor de partidas y busca versiones nuevas (al abrirse, cada hora mientras está abierto o en el momento con <b>Buscar actualizaciones ahora</b>). El propio launcher habla nueve idiomas.")}</p>
+<p>{T("A desktop window with a page for each thing: <b>Play</b> (your games, language, text patch, saves), <b>Graphics &amp; performance</b>, <b>Filters</b>, <b>Controls</b>, <b>Patches and mods</b>, <b>Randomizer</b>, <b>Cut content</b> and <b>Log</b>, in the look of the game's own Select menu, with its pictures cut from your disc. It keeps a library of the discs you add, each extracted once, imports and exports saves, opens the save editor and checks for new releases (at start, every hour while it is open, or now with <b>Check for updates now</b>). The launcher itself speaks twelve languages.",
+      "Una ventana de escritorio con una página para cada cosa: <b>Jugar</b> (tus juegos, idioma, parche de texto, partidas), <b>Gráficos y rendimiento</b>, <b>Filtros</b>, <b>Controles</b>, <b>Parches y mods</b>, <b>Randomizer</b>, <b>Contenido recortado</b> y <b>Registro</b>, con el aspecto del menú Select del propio juego y sus dibujos recortados de tu disco. Guarda una biblioteca con los discos que añades, cada uno extraído una sola vez, importa y exporta partidas, abre el editor de partidas y busca versiones nuevas (al abrirse, cada hora mientras está abierto o en el momento con <b>Buscar actualizaciones ahora</b>). El propio launcher habla doce idiomas.")}</p>
 <div class="pair" style="max-width:none">{shot("launcher-play", T("Play", "Jugar"), both=True)}{shot("launcher-gfx", T("Graphics & performance", "Gráficos y rendimiento"), both=True)}
 {shot("launcher-fx", T("Filters", "Filtros"), both=True)}{shot("launcher-controls", T("Controls", "Controles"), both=True)}</div></section>
 <section id="android"><h2>Android</h2>
-<p>{T("Made for a handheld: big targets for the finger, and every option reachable with the controller alone (D-pad to move, A to open, L1 / R1 to change page). Pages: <b>Play</b>, <b>Picture</b>, <b>Filters</b>, <b>Controls</b>, <b>Extras</b> (cut content and cheats), <b>Disc</b> (saves and data) and <b>App</b>. You add your disc with the system's file picker, and each game gets its card with the logo cut from your own disc. A new release shows up under Play and installs from there; <b>App → Check for updates now</b> looks for one at any moment.",
-      "Hecho para una consola portátil: zonas grandes para el dedo, y todas las opciones al alcance solo con el mando (cruceta para moverse, A para abrir, L1 / R1 para cambiar de página). Páginas: <b>Jugar</b>, <b>Imagen</b>, <b>Filtros</b>, <b>Mando</b>, <b>Extras</b> (contenido recortado y trucos), <b>Disco</b> (partidas y datos) y <b>App</b>. El disco se añade con el selector de archivos del sistema, y cada juego tiene su tarjeta con el logotipo recortado de tu propio disco. Una versión nueva aparece en Jugar y se instala desde ahí; <b>App → Buscar actualizaciones ahora</b> la busca en cualquier momento.")}</p>
+<p>{T("The same Select menu look, made for a handheld: big targets for the finger, and every option reachable with the controller alone (D-pad to move, A to open, L1 / R1 to change page). Pages: <b>Play</b>, <b>Picture</b>, <b>Filters</b>, <b>Controls</b>, <b>Extras</b> (cut content and cheats), <b>Disc</b> (saves and data) and <b>App</b>. You add your disc with the system's file picker, and each game gets its card with the logo cut from your own disc. A new release shows up under Play and installs from there; <b>App → Check for updates now</b> looks for one at any moment.",
+      "El mismo aspecto del menú Select, hecho para una consola portátil: zonas grandes para el dedo, y todas las opciones al alcance solo con el mando (cruceta para moverse, A para abrir, L1 / R1 para cambiar de página). Páginas: <b>Jugar</b>, <b>Imagen</b>, <b>Filtros</b>, <b>Mando</b>, <b>Extras</b> (contenido recortado y trucos), <b>Disco</b> (partidas y datos) y <b>App</b>. El disco se añade con el selector de archivos del sistema, y cada juego tiene su tarjeta con el logotipo recortado de tu propio disco. Una versión nueva aparece en Jugar y se instala desde ahí; <b>App → Buscar actualizaciones ahora</b> la busca en cualquier momento.")}</p>
 <div class="pair" style="max-width:none">{shot("android-play", T("Play: your games", "Jugar: tus juegos"), both=True)}{shot("android-picture", T("Picture and screen", "Imagen y pantalla"), both=True)}
 {shot("android-controls", T("Controls", "Controles"), both=True)}{shot("android-extras", T("Extras", "Extras"), both=True)}</div></section>
 <section id="n3ds"><h2>Nintendo 3DS</h2>
@@ -613,8 +646,8 @@ def page_controls():
 <div class="gallery" style="margin-top:14px">{shot("prompt-playstation", T("PlayStation", "PlayStation"), both=True)}{shot("prompt-xbox", T("Xbox", "Xbox"), both=True)}{shot("prompt-nintendo", T("Nintendo", "Nintendo"), both=True)}{shot("prompt-thor", T("Thor (rainbow)", "Thor (arcoíris)"), both=True)}{shot("prompt-thor-black", T("Thor (black)", "Thor (negro)"), both=True)}{shot("prompt-generic", T("Generic", "Genérico"), both=True)}</div>
 <p class="where">{T("The same two lines of the load screen in six styles.", "Las mismas dos líneas de la pantalla de carga en seis estilos.")}</p></section>
 <section><div class="two top"><div><h2>{T("Make it yours", "A tu gusto")}</h2><ul class="plain">
-<li>{T("<b>Controls → Keyboard</b> and <b>Controls → Controller</b>: click a button's key, then press the new one (Esc cancels).",
-       "<b>Controles → Teclado</b> y <b>Controles → Mando</b>: pulsa la tecla de un botón y luego la nueva (Esc cancela).")}</li>
+<li>{T("<b>Controls → Keyboard</b> and <b>Controls → Controller</b>: click a button, then press the new key or controller button (Esc cancels).",
+       "<b>Controles → Teclado</b> y <b>Controles → Mando</b>: haz clic en un botón y luego pulsa la tecla o el botón del mando nuevo (Esc cancela).")}</li>
 <li>{T("<b>DualShock controller (analog)…</b>: the analog controller mode and its sticks.", "<b>Mando DualShock (analógico)…</b>: el modo de mando analógico y sus sticks.")}</li>
 <li>{T("<b>Vibration intensity</b>: off, or 25 % to 200 %.", "<b>Intensidad de vibración</b>: apagada, o del 25 % al 200 %.")}</li>
 <li>{T("<b>Button icons</b>: Auto, PlayStation, Xbox, Nintendo, Generic or Custom.", "<b>Iconos de botones</b>: Auto, PlayStation, Xbox, Nintendo, Genérico o Personalizado.")}</li>
