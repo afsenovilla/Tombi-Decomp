@@ -70,7 +70,8 @@ extracted once. Reference for every option and command-line switch: [docs/PORT.m
   translation, the game's graphics with words redrawn in each European language, and the button icons in the texts.
   The widescreen pictures of the rooms are prepared once on your PC, with a progress bar, right after patching.
 - **More languages:** Limited Run's language menu gains English (Europe), Dutch, Swedish and Danish, the four of the
-  European disc's nine languages that Limited Run's menu leaves out (in blue, with arrows when the list scrolls).
+  European disc's nine languages that Limited Run's menu leaves out, and the Russian fan translation (in blue, with
+  arrows when the list scrolls).
 - **Achievements** unlock in Steam as you play in the port.
 - **Nothing of the game is changed:** the patcher adds `version.dll` and a `TombiPort` folder next to `Tomba.exe`;
   Tomba.exe and the disc images stay as they are, and "Restore the original" takes it all away. Hold Shift while the

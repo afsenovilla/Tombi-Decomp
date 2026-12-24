@@ -9,12 +9,12 @@ stay as they are.
 
 TEXTS = {
     "es": {
-        "intro": "El botón Jugar de Steam sigue abriendo el menú de Limited Run. Al empezar la partida desde él, en "
-                 "lugar del emulador de Limited Run se abre el port nativo de Tombi, a pantalla completa, con las "
-                 "opciones de abajo, y sus logros llegan a Steam. El menú de idiomas de Limited Run muestra además el "
-                 "inglés, el neerlandés, el sueco y el danés del disco europeo. No se cambia ningún archivo del juego. "
-                 "Mantén pulsado Mayús al empezar la partida para jugar en el emulador de Limited Run; el juego "
-                 "japonés también se juega en él.",
+        "intro": "El botón Jugar de Steam sigue abriendo el menú de Limited Run. Al empezar la partida desde él, "
+                 "en lugar del emulador de Limited Run se abre el port nativo de Tombi, a pantalla completa, con "
+                 "las opciones de abajo, y sus logros llegan a Steam. El menú de idiomas de Limited Run muestra "
+                 "además el inglés, el neerlandés, el sueco y el danés del disco europeo, y el ruso (traducción "
+                 "de fans). No se cambia ningún archivo del juego. Mantén pulsado Mayús al empezar la partida "
+                 "para jugar en el emulador de Limited Run; el juego japonés también se juega en él.",
         "intro.short": "El botón Jugar de Steam sigue abriendo el menú de Limited Run; la partida que empiezas desde él se juega en el port nativo de Tombi. No se cambia ningún archivo del juego.",
         "tab.game": "Juego", "tab.videos": "Vídeos", "tab.picture": "Imagen",
         "folder": "Carpeta del juego", "change": "Cambiar…", "patch": "Parchear", "repatch": "Volver a parchear",
@@ -143,12 +143,13 @@ TEXTS = {
         "heavy.3": "Pesado",
     },
     "fr": {
-        "intro": "Le bouton Jouer de Steam ouvre toujours le menu de Limited Run. Quand vous y lancez une partie, c'est "
-                 "le portage natif de Tombi qui démarre à la place de l'émulateur de Limited Run, en plein écran, avec "
-                 "les options ci-dessous, et ses succès arrivent dans Steam. Le menu des langues de Limited Run propose "
-                 "aussi l'anglais, le néerlandais, le suédois et le danois du disque européen. Aucun fichier du jeu "
-                 "n'est modifié. Maintenez Maj au lancement de la partie pour jouer dans l'émulateur de Limited Run ; "
-                 "le jeu japonais s'y joue aussi.",
+        "intro": "Le bouton Jouer de Steam ouvre toujours le menu de Limited Run. Quand vous y lancez une partie, "
+                 "c'est le portage natif de Tombi qui démarre à la place de l'émulateur de Limited Run, en plein "
+                 "écran, avec les options ci-dessous, et ses succès arrivent dans Steam. Le menu des langues de "
+                 "Limited Run propose aussi l'anglais, le néerlandais, le suédois et le danois du disque "
+                 "européen, et le russe (traduction de fans). Aucun fichier du jeu n'est modifié. Maintenez Maj "
+                 "au lancement de la partie pour jouer dans l'émulateur de Limited Run ; le jeu japonais s'y joue "
+                 "aussi.",
         "intro.short": "Le bouton Jouer de Steam ouvre toujours le menu de Limited Run ; la partie lancée depuis ce menu tourne dans le portage natif de Tombi. Aucun fichier du jeu n'est modifié.",
         "tab.game": "Jeu", "tab.videos": "Vidéos", "tab.picture": "Image",
         "folder": "Dossier du jeu", "change": "Changer…", "patch": "Patcher", "repatch": "Patcher à nouveau",
@@ -279,12 +280,12 @@ TEXTS = {
         "heavy.3": "Lourd",
     },
     "de": {
-        "intro": "Steams Spielen-Knopf öffnet weiterhin das Menü von Limited Run. Startest du dort ein Spiel, läuft "
-                 "statt des Emulators von Limited Run der native Tombi-Port, im Vollbild, mit den Optionen unten, und "
-                 "seine Errungenschaften landen in Steam. Das Sprachmenü von Limited Run bietet außerdem Englisch, "
-                 "Niederländisch, Schwedisch und Dänisch der europäischen Disc an. Keine Spieldatei wird verändert. "
-                 "Halte beim Spielstart Umschalt gedrückt, um im Emulator von Limited Run zu spielen; das japanische "
-                 "Spiel läuft ebenfalls dort.",
+        "intro": "Steams Spielen-Knopf öffnet weiterhin das Menü von Limited Run. Startest du dort ein Spiel, "
+                 "läuft statt des Emulators von Limited Run der native Tombi-Port, im Vollbild, mit den Optionen "
+                 "unten, und seine Errungenschaften landen in Steam. Das Sprachmenü von Limited Run bietet "
+                 "außerdem Englisch, Niederländisch, Schwedisch und Dänisch der europäischen Disc und Russisch "
+                 "(Fan-Übersetzung) an. Keine Spieldatei wird verändert. Halte beim Spielstart Umschalt gedrückt, "
+                 "um im Emulator von Limited Run zu spielen; das japanische Spiel läuft ebenfalls dort.",
         "intro.short": "Steams Spielen-Knopf öffnet weiterhin das Menü von Limited Run; das Spiel, das du dort startest, läuft in der nativen Tombi-Portierung. Keine Spieldatei wird verändert.",
         "tab.game": "Spiel", "tab.videos": "Videos", "tab.picture": "Bild",
         "folder": "Spielordner", "change": "Ändern…", "patch": "Patchen", "repatch": "Erneut patchen",
@@ -412,12 +413,12 @@ TEXTS = {
         "heavy.3": "Schwer",
     },
     "it": {
-        "intro": "Il pulsante Gioca di Steam apre sempre il menu di Limited Run. Quando avvii la partita da lì, al "
-                 "posto dell'emulatore di Limited Run parte il port nativo di Tombi, a schermo intero, con le opzioni "
-                 "qui sotto, e i suoi obiettivi arrivano su Steam. Il menu delle lingue di Limited Run propone anche "
-                 "l'inglese, l'olandese, lo svedese e il danese del disco europeo. Nessun file del gioco viene "
-                 "modificato. Tieni premuto Maiusc all'avvio della partita per giocare nell'emulatore di Limited Run; "
-                 "anche il gioco giapponese si gioca lì.",
+        "intro": "Il pulsante Gioca di Steam apre sempre il menu di Limited Run. Quando avvii la partita da lì, "
+                 "al posto dell'emulatore di Limited Run parte il port nativo di Tombi, a schermo intero, con le "
+                 "opzioni qui sotto, e i suoi obiettivi arrivano su Steam. Il menu delle lingue di Limited Run "
+                 "propone anche l'inglese, l'olandese, lo svedese e il danese del disco europeo, e il russo "
+                 "(traduzione dei fan). Nessun file del gioco viene modificato. Tieni premuto Maiusc all'avvio "
+                 "della partita per giocare nell'emulatore di Limited Run; anche il gioco giapponese si gioca lì.",
         "intro.short": "Il pulsante Gioca di Steam apre sempre il menu di Limited Run; la partita avviata da lì gira nel port nativo di Tombi. Nessun file del gioco viene modificato.",
         "tab.game": "Gioco", "tab.videos": "Filmati", "tab.picture": "Immagine",
         "folder": "Cartella del gioco", "change": "Cambia…", "patch": "Applica la patch",
@@ -544,12 +545,12 @@ TEXTS = {
         "heavy.3": "Pesante",
     },
     "pt": {
-        "intro": "O botão Jogar do Steam continua a abrir o menu da Limited Run. Quando começas o jogo a partir dele, "
-                 "em vez do emulador da Limited Run arranca o port nativo de Tombi, em ecrã inteiro, com as opções "
-                 "abaixo, e as suas conquistas chegam ao Steam. O menu de idiomas da Limited Run mostra também o "
-                 "inglês, o neerlandês, o sueco e o dinamarquês do disco europeu. Nenhum ficheiro do jogo é alterado. "
-                 "Mantém Shift premido ao começar o jogo para jogar no emulador da Limited Run; o jogo japonês "
-                 "também corre nele.",
+        "intro": "O botão Jogar do Steam continua a abrir o menu da Limited Run. Quando começas o jogo a partir "
+                 "dele, em vez do emulador da Limited Run arranca o port nativo de Tombi, em ecrã inteiro, com as "
+                 "opções abaixo, e as suas conquistas chegam ao Steam. O menu de idiomas da Limited Run mostra "
+                 "também o inglês, o neerlandês, o sueco e o dinamarquês do disco europeu, e o russo (tradução de "
+                 "fãs). Nenhum ficheiro do jogo é alterado. Mantém Shift premido ao começar o jogo para jogar no "
+                 "emulador da Limited Run; o jogo japonês também corre nele.",
         "intro.short": "O botão Jogar do Steam continua a abrir o menu da Limited Run; o jogo que começas a partir dele corre no port nativo de Tombi. Nenhum ficheiro do jogo é alterado.",
         "tab.game": "Jogo", "tab.videos": "Vídeos", "tab.picture": "Imagem",
         "folder": "Pasta do jogo", "change": "Alterar…", "patch": "Aplicar patch", "repatch": "Aplicar de novo",
@@ -674,11 +675,11 @@ TEXTS = {
     },
     "nl": {
         "intro": "De Spelen-knop van Steam opent nog steeds het menu van Limited Run. Start je daar een spel, dan "
-                 "draait in plaats van de emulator van Limited Run de native Tombi-port, schermvullend, met de opties "
-                 "hieronder, en de prestaties komen in Steam terecht. Het talenmenu van Limited Run toont ook het "
-                 "Engels, Nederlands, Zweeds en Deens van de Europese disc. Er wordt geen spelbestand gewijzigd. Houd "
-                 "Shift ingedrukt bij het starten om in de emulator van Limited Run te spelen; het Japanse spel draait "
-                 "daar ook.",
+                 "draait in plaats van de emulator van Limited Run de native Tombi-port, schermvullend, met de "
+                 "opties hieronder, en de prestaties komen in Steam terecht. Het talenmenu van Limited Run toont "
+                 "ook het Engels, Nederlands, Zweeds en Deens van de Europese disc, en het Russisch "
+                 "(fanvertaling). Er wordt geen spelbestand gewijzigd. Houd Shift ingedrukt bij het starten om in "
+                 "de emulator van Limited Run te spelen; het Japanse spel draait daar ook.",
         "intro.short": "De Spelen-knop van Steam opent nog steeds het menu van Limited Run; het spel dat je daar start, draait in de native Tombi-port. Er wordt geen spelbestand gewijzigd.",
         "tab.game": "Spel", "tab.videos": "Video's", "tab.picture": "Beeld",
         "folder": "Spelmap", "change": "Wijzigen…", "patch": "Patchen", "repatch": "Opnieuw patchen",
@@ -804,11 +805,12 @@ TEXTS = {
         "heavy.3": "Zwaar",
     },
     "sv": {
-        "intro": "Steams Spela-knapp öppnar fortfarande Limited Runs meny. När du startar spelet därifrån körs den "
-                 "inbyggda Tombi-porten i stället för Limited Runs emulator, i helskärm, med inställningarna nedan, "
-                 "och dess prestationer når Steam. Limited Runs språkmeny visar också den europeiska skivans engelska, "
-                 "nederländska, svenska och danska. Ingen spelfil ändras. Håll ned Skift när spelet startar för att "
-                 "spela i Limited Runs emulator; det japanska spelet körs också där.",
+        "intro": "Steams Spela-knapp öppnar fortfarande Limited Runs meny. När du startar spelet därifrån körs "
+                 "den inbyggda Tombi-porten i stället för Limited Runs emulator, i helskärm, med inställningarna "
+                 "nedan, och dess prestationer når Steam. Limited Runs språkmeny visar också den europeiska "
+                 "skivans engelska, nederländska, svenska och danska, och ryska (fanöversättning). Ingen spelfil "
+                 "ändras. Håll ned Skift när spelet startar för att spela i Limited Runs emulator; det japanska "
+                 "spelet körs också där.",
         "intro.short": "Steams Spela-knapp öppnar fortfarande Limited Runs meny; spelet du startar därifrån körs i den native Tombi-porten. Inga spelfiler ändras.",
         "tab.game": "Spel", "tab.videos": "Filmer", "tab.picture": "Bild",
         "folder": "Spelmapp", "change": "Ändra…", "patch": "Patcha", "repatch": "Patcha igen",
@@ -929,11 +931,12 @@ TEXTS = {
         "heavy.3": "Tung",
     },
     "da": {
-        "intro": "Steams Spil-knap åbner stadig Limited Runs menu. Når du starter spillet derfra, kører den native "
-                 "Tombi-port i stedet for Limited Runs emulator, i fuld skærm, med indstillingerne nedenfor, og dens "
-                 "præstationer når Steam. Limited Runs sprogmenu viser også den europæiske disks engelsk, hollandsk, "
-                 "svensk og dansk. Ingen spilfil ændres. Hold Shift nede, når spillet starter, for at spille i Limited "
-                 "Runs emulator; det japanske spil kører også der.",
+        "intro": "Steams Spil-knap åbner stadig Limited Runs menu. Når du starter spillet derfra, kører den "
+                 "native Tombi-port i stedet for Limited Runs emulator, i fuld skærm, med indstillingerne "
+                 "nedenfor, og dens præstationer når Steam. Limited Runs sprogmenu viser også den europæiske "
+                 "disks engelsk, hollandsk, svensk og dansk, og russisk (fanoversættelse). Ingen spilfil ændres. "
+                 "Hold Shift nede, når spillet starter, for at spille i Limited Runs emulator; det japanske spil "
+                 "kører også der.",
         "intro.short": "Steams Spil-knap åbner stadig Limited Runs menu; spillet, du starter derfra, kører i den native Tombi-port. Ingen spilfiler ændres.",
         "tab.game": "Spil", "tab.videos": "Film", "tab.picture": "Billede",
         "folder": "Spilmappe", "change": "Skift…", "patch": "Patch", "repatch": "Patch igen",
@@ -1054,11 +1057,13 @@ TEXTS = {
         "heavy.3": "Tung",
     },
     "ja": {
-        "intro": "Steam の「プレイ」ボタンでは今まで通り Limited Run のメニューが開きます。そこからゲームを始めると、"
-                 "Limited Run のエミュレーターの代わりにトンバのネイティブ移植版が、下の設定でフルスクリーンで起動し、"
-                 "実績も Steam に届きます。Limited Run の言語メニューには、ヨーロッパ版ディスクの英語・オランダ語・"
-                 "スウェーデン語・デンマーク語も並びます。ゲームのファイルは一切変更しません。ゲーム開始時に Shift を"
-                 "押し続けると Limited Run のエミュレーターで遊べます。日本語版のゲームもそちらで動きます。",
+        "intro": "Steam の「プレイ」ボタンでは今まで通り Limited Run のメニューが開きます。そこ"
+                 "からゲームを始めると、Limited Run のエミュレーターの代わりにトンバのネイティブ移植版"
+                 "が、下の設定でフルスクリーンで起動し、実績も Steam に届きます。Limited Run の"
+                 "言語メニューには、ヨーロッパ版ディスクの英語・オランダ語・スウェーデン語・デンマーク語と、ロシア"
+                 "語（ファン翻訳）も並びます。ゲームのファイルは一切変更しません。ゲーム開始時に Shift を押"
+                 "し続けると Limited Run のエミュレーターで遊べます。日本語版のゲームもそちらで動きま"
+                 "す。",
         "intro.short": "Steam の「プレイ」ボタンでは今まで通り Limited Run のメニューが開き、そこから始めたゲームはネイティブの Tombi 移植版で動きます。ゲームのファイルは一切変更しません。",
         "tab.game": "ゲーム", "tab.videos": "ムービー", "tab.picture": "画面",
         "folder": "ゲームフォルダー", "change": "変更…", "patch": "パッチを当てる", "repatch": "パッチを当て直す",
@@ -1177,8 +1182,121 @@ TEXTS = {
         "heavy.2": "普通",
         "heavy.3": "重い",
     },
+    "ru": {
+        "intro": "Кнопка «Играть» в Steam по-прежнему открывает меню Limited Run. Когда вы начинаете игру из него, вместо эмулятора Limited Run запускается нативный порт Tombi: на весь экран, с настройками ниже, а его достижения попадают в Steam. В меню языков Limited Run появляются также русский (фанатский перевод) и языки европейского диска: английский, нидерландский, шведский и датский. Файлы игры не меняются. Удерживайте Shift при запуске игры, чтобы играть в эмуляторе Limited Run; японская игра тоже идёт в нём.",
+        "intro.short": "Кнопка «Играть» в Steam по-прежнему открывает меню Limited Run; игра, которую вы начинаете из него, идёт в нативном порте Tombi. Файлы игры не меняются.",
+        "tab.game": "Игра",
+        "tab.videos": "Ролики",
+        "tab.picture": "Изображение",
+        "tab.shaders": "Шейдеры",
+        "folder": "Папка игры",
+        "change": "Изменить…",
+        "patch": "Установить патч",
+        "repatch": "Установить заново",
+        "restore": "Вернуть оригинал",
+        "none": "Tomba! Special Edition не найдена в библиотеках Steam. Укажите её папку кнопкой «Изменить…».",
+        "notgame": "Это не папка Tomba! Special Edition (нет gamedef.xml или Tomba.exe).",
+        "st.original": "Патч не установлен: игра идёт в эмуляторе Limited Run.",
+        "st.patched": "Патч установлен: игры, начатые из меню Limited Run, идут в порте (версия модуля {0}).",
+        "st.legacy": "Прежняя версия этого патчера заменила Tomba.exe. Установите патч заново или верните оригинал, чтобы восстановить файл.",
+        "st.broken": "Патч установлен, но не хватает файла {0}. Установите заново.",
+        "st.foreign": "В папке игры есть version.dll не от этого патчера (другой мод?). Сначала удалите его.",
+        "ok.patch": "Готово. Запустите Tomba! из Steam и выберите язык в меню Limited Run, как обычно.",
+        "ok.restore": "Оригинал возвращён: игра снова идёт в эмуляторе Limited Run.",
+        "err.busy": "Не удалось записать {0}: закройте игру и попробуйте снова.",
+        "err.perm": "Нет прав на запись в папку игры. Запустите патчер от имени администратора.",
+        "err.payload": "Не хватает файлов патчера ({0}). Скачайте его заново.",
+        "err.other": "Ошибка: {0}",
+        "pick": "Укажите папку Tomba! (steamapps/common/Tomba!)",
+        "options": "Настройки",
+        "o.wide": "Широкий экран (по форме вашего экрана)",
+        "o.wide.tip": "Изображение занимает весь экран (16:9, 16:10, сверхширокий…) вместо 4:3 как на PlayStation с чёрными полосами по бокам: видна более широкая часть локаций. Недостающие части локаций создаются из вашей копии игры при установке патча (полоса выполнения), так что ничего из игры не скачивается.\nВыключено: исходное изображение 4:3.",
+        "o.es": "Улучшенный испанский перевод",
+        "o.es.tip": "Используется, когда в меню Limited Run выбран испанский: исправленный перевод текстов игры (диакритика и ñ, единые названия, исправленные диалоги).\nВыключено: исходный испанский текст игры.",
+        "o.gfx": "Перерисованная графика",
+        "o.gfx.tip": "Картинки игры с надписями (NOW LOADING, LOAD / SAVE, TRY AGAIN…), перерисованные на французском, немецком, итальянском, нидерландском, испанском, португальском, шведском и датском; в английском они и так есть, а русский перевод приносит свои.",
+        "o.videos": "Ролики:",
+        "v.hd": "HD-ролики Limited Run",
+        "o.fixvid": "Исправить опечатку в английском ролике",
+        "o.fixvid.tip": "В английском HD-ролике со столетним стариком написано «Kuma Pigs» (в игре «Koma Pigs»). При установке патча в TombiPort\\videos создаётся исправленная копия, она и показывается; файл Limited Run не меняется.",
+        "v.subs": "Оригинальные ролики с субтитрами",
+        "v.disc": "Оригинальные ролики",
+        "o.videos.tip": "HD: обновлённые ролики Limited Run, субтитры встроены в картинку. Ролики, которые они не обновили, идут с диска с субтитрами порта.\nОригинальные с субтитрами: ролики с диска, рассказ столетнего старика с субтитрами на языке игры шрифтом Limited Run.\nОригинальные: ролики с диска без изменений.",
+        "o.fastload": "Быстрая загрузка",
+        "o.fastload.tip": "Порт читает файлы игры сразу, но сама игра тратит по шагу на кадр на каждый файл, поэтому локация загружалась две-три секунды за экраном NOW LOADING. С этой настройкой файлы загружаются за кадр-другой и следующая локация появляется сразу. Выключено: загрузка как в оригинале, вместе с экраном NOW LOADING.",
+        "o.ach": "Показывать полученные достижения",
+        "o.ach.tip": "Steam рисует уведомление о достижении только в окне Limited Run, а оно скрыто, пока идёт порт, поэтому вы бы его не увидели. С этой настройкой порт показывает своё уведомление: название и значок достижения из Steam, на языке Steam и со звуком Steam.\nДостижения открываются в Steam в любом случае; выключите, если хотите играть без уведомлений.",
+        "o.res": "Внутреннее разрешение:",
+        "o.res.tip": "Насколько чётко рисуется 3D. 1x — разрешение самой PlayStation; каждый следующий шаг чётче и сильнее нагружает видеокарту. 4x подходит для экрана 1080p, 8x — для 4K.",
+        "o.crt": "Фильтр ЭЛТ:",
+        "c.off": "Выключен",
+        "c.scanlines": "Строки развёртки",
+        "c.aperture": "Апертурная решётка",
+        "c.tv": "Телевизор (выпуклый)",
+        "o.aa": "Сглаживание:",
+        "o.tf": "Фильтрация текстур:",
+        "t.off": "Как в оригинале (чётко)",
+        "t.bilinear": "Сглаженная",
+        "t.3d": "Сглаженная, только 3D",
+        "o.fx.tip": "Как выглядит изображение. Фильтр ЭЛТ: строки развёртки монитора; апертурная решётка добавляет цветные полосы Trinitron; телевизор — домашний, со щелевой маской и выпуклым экраном. Сглаживание убирает лесенки на краях 3D: FXAA лёгкое (нужно внутреннее разрешение не ниже 2x), SSAA рисует в удвоенном внутреннем разрешении и усредняет (тяжелее). Фильтрация сглаживает текстуры; «только 3D» оставляет 2D-спрайты чёткими.",
+        "o.fps": "Частота кадров:",
+        "f.auto": "Авто (частота экрана)",
+        "f.off": "Как в игре",
+        "o.fps.tip": "Сколько кадров в секунду показывает порт. «Авто» подстраивается под ваш экран: европейские версии делают 50 шагов в секунду (скорость консоли PAL), и на экране 60 Гц и выше промежуточные кадры достраиваются, так что движение плавное, без рывка каждые несколько кадров. Скорость игры не меняется. «Как в игре» показывает один кадр на шаг (как в оригинале; в европейских версиях это даёт рывки на экранах 60 Гц).",
+        "o.prompts": "Значки кнопок в текстах:",
+        "o.prompts.tip": "Кнопки, которые показывают тексты и подсказки игры («нажми ✕»…). «Авто» меняет их на геймпад или клавиатуру, которыми вы пользовались последними.",
+        "p.auto": "Авто (последнее устройство)",
+        "p.keyboard": "Клавиатура (назначенные клавиши)",
+        "pregen": "Подготовка файлов из игры (исправленный ролик, широкие картинки локаций, картинки достижений)…",
+        "pregen.n": "Подготовка файлов из игры: исправленный ролик, широкие картинки локаций, картинки достижений ({0} из {1})…",
+        "pregen.fail": "Не удалось подготовить файлов: {0} из {1}. Установите патч заново, чтобы повторить (картинки локаций создаются и при первом входе в них).",
+        "o.note": "Ваши сохранения Limited Run остаются у Limited Run; порт хранит собственную карту памяти рядом с ними (Saved Games\\Limited Run Games\\Tomba\\TombiPort), поэтому Steam Cloud сохраняет и её.",
+        "lang.fr": "Французский",
+        "lang.de": "Немецкий",
+        "lang.it": "Итальянский",
+        "lang.nl": "Нидерландский",
+        "lang.es": "Испанский",
+        "lang.pt": "Португальский",
+        "lang.se": "Шведский",
+        "lang.dk": "Датский",
+        "sh.hint": "Те же фильтры, что в RetroArch: официальный набор GLSL от libretro, скачивается отдельно (около 27 МБ). Выбранный шейдер заменяет фильтр ЭЛТ и FXAA с вкладки «Изображение». Чтобы он заработал, нажмите «{0}».",
+        "sh.dl": "Скачать шейдеры",
+        "sh.redl": "Скачать заново",
+        "sh.dling": "Скачивание шейдеров… {0}",
+        "sh.ok": "Готово шейдеров: {0}.",
+        "sh.fail": "Не удалось скачать: {0}",
+        "sh.needpatch": "Сначала установите патч: шейдеры помещаются в его папку TombiPort.",
+        "sh.on": "Использовать шейдер",
+        "sh.cur": "Рекомендуемые",
+        "sh.fav": "Избранные",
+        "sh.all": "Все шейдеры",
+        "sh.favnone": "Избранных пока нет: выберите шейдер и нажмите «☆ В избранное».",
+        "sh.addfav": "☆ В избранное",
+        "sh.unfav": "★ Убрать из избранного",
+        "sh.allpick": "Другой шейдер (всего {0})…",
+        "sh.prev": "Просмотр на вашей игре",
+        "sh.params": "Параметры шейдера",
+        "sh.reset": "По умолчанию",
+        "sh.noparams": "У этого шейдера нет параметров.",
+        "sh.busy": "Создаётся изображение для просмотра…",
+        "sh.noprev": "Просмотра нет: сначала установите патч.",
+        "sh.prevfail": "Не удалось создать изображение для просмотра.",
+        "sh.off": "Нет",
+        "shd.off": "Изображение без шейдера.",
+        "shd.pixel_aa": "Чёткие пиксели без лесенок. Выбор Retro Game Corps для PlayStation.",
+        "shd.bandlimit": "Сглаженные пиксели, которые не мерцают в движении.",
+        "shd.crt_1tap": "Лёгкий ЭЛТ: простые строки развёртки.",
+        "shd.zfast": "Лёгкий ЭЛТ с выпуклым экраном и сведением лучей (S-Video).",
+        "shd.royale_pal": "crt-royale с телевизионным сигналом PAL (r57shell): цвета и растекание цвета композитного видео PAL. Очень тяжёлый.",
+        "shd.blurpi": "Мягкий ЭЛТ для скромных компьютеров.",
+        "shd.consumer": "Домашний телевизор с маской и выпуклым экраном. Тяжёлый.",
+        "shd.royale": "Самый полный ЭЛТ. Очень тяжёлый: только для мощных видеокарт.",
+        "heavy.1": "Лёгкий",
+        "heavy.2": "Средний",
+        "heavy.3": "Тяжёлый",
+    },
 }
 
 # Windows' primary language ids (LANGID & 0x3FF) -> the texts above
 WIN_PRIMARY = {0x0A: "es", 0x0C: "fr", 0x07: "de", 0x10: "it", 0x16: "pt", 0x13: "nl", 0x1D: "sv", 0x06: "da",
-               0x11: "ja"}
+               0x11: "ja", 0x19: "ru"}

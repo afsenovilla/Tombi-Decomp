@@ -1046,12 +1046,13 @@ jobs:
           source .venv/Scripts/activate
           python tools/test_steam_patcher.py
           # the payload: version.dll (steam-hook job) + TombiPort/ (the game programs the hook starts, their SDL2.dll,
-          # the improved Spanish and its Rev 0 compile)
+          # the improved Spanish and its Rev 0 compile, the Russian translation for Rev 0)
           mkdir -p build/steam/payload/TombiPort/patches
           for f in tombi-pc-usa.exe tombi-pc-rev0.exe SDL2.dll; do
             [ -f build/win-bin/$f ] && cp build/win-bin/$f build/steam/payload/TombiPort/; done
           cp THIRD_PARTY_NOTICES.md build/steam/payload/TombiPort/
           cp patches/es_mejorada.tombipatch.json patches/es_mejorada_rev0.tpatch build/steam/payload/TombiPort/patches/
+          cp patches/ru_test_rev0.tpatch patches/ru_test_rev0.tbtr build/steam/payload/TombiPort/patches/
           ls -lR build/steam/payload
           # one folder (the exe + _internal/), not --onefile: a one-file exe that unpacks DLLs and programs into %TEMP% and
           # runs them is what antivirus heuristics call a dropper (Kaspersky: HEUR:Trojan.Win32.Generic, 2026-12-14);

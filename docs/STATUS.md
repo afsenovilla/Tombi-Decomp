@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Russian on Steam (2026-12-24, the user: "is Russian missing from the Steam patcher?"); not released.**  Limited Run's
+  language menu has a fifth extra entry, Russian (`language=ru`: the European disc + `patches/ru_test_rev0.*`), and the
+  patcher's window has Russian texts (docs/STEAM.md section 7 "Language").  Checked: the real Tomba.exe in Wine (the
+  entry, scrolling, choosing it, reopening on it, the Japanese menu), `test_hook.sh`, the port headless on Steam's
+  European disc image with the hook's language arguments (title, loading, first dialogue), the patcher's four tabs in Russian.
+  Not run: real Steam, Windows.  The patcher's Russian texts are ours, not read by a Russian speaker.
 - **Fuzzyness's mods, randomizer, check tracker and Archipelago client (2026-12-24, the user: everything in; PC only;
   released in v0.9.16 on the user's order).**  Tomba! (USA) only.  `FUZZY_MODS.md` has the pieces, the build and the fixes made
   while merging; credits in the Randomizer page and THIRD_PARTY_NOTICES.md.  The library (`port2/ap/build.sh win|linux`)

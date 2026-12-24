@@ -268,11 +268,19 @@ static int port_for(const char *code, const wchar_t **bin, const wchar_t **car, 
     return 0;   /* "jp" (the port has no Japanese Steam build): Limited Run's emulator */
 }
 
+/* Russian's files (patches/ru_test_rev0.*: the text patch and the recipe of its letters) are both there */
+static int russian_files(wchar_t *text, wchar_t *recipe) {
+    _snwprintf(text, MAX_PATH, L"%ls\\patches\\ru_test_rev0.tpatch", port_dir);
+    _snwprintf(recipe, MAX_PATH, L"%ls\\patches\\ru_test_rev0.tbtr", port_dir);
+    return exists(text) && exists(recipe);
+}
+
 /* the patcher's "Force language" (ini language=, not auto): it decides the game whatever Limited Run's menu started,
    the Japanese start too.  us: the USA disc (Limited Run's English); the others the European disc, which holds nine
    languages (MAIN0-8.EXE) where Limited Run's menu offers five. */
 static int forced_for(const char *name, const wchar_t **bin, const wchar_t **car, int *lang) {
     static const char *const EU[] = {"en", "fr", "de", "it", "nl", "es", "pt", "sv", "da"};   /* --lang 0-8 */
+    wchar_t text[MAX_PATH], recipe[MAX_PATH];
     if (!strcmp(name, "us")) {
         *bin = L"tombi-pc-usa.exe", *car = L"t_data_u.car", *lang = -1;
         return 1;
@@ -282,6 +290,10 @@ static int forced_for(const char *name, const wchar_t **bin, const wchar_t **car
             *bin = L"tombi-pc-rev0.exe", *car = L"t_data_e.car", *lang = i;
             return 1;
         }
+    if (!strcmp(name, "ru")) {   /* the 2011 fan translation: the European English game + the files of run_port */
+        *bin = L"tombi-pc-rev0.exe", *car = L"t_data_e.car", *lang = 0;
+        return russian_files(text, recipe);
+    }
     return 0;
 }
 
@@ -476,7 +488,8 @@ static void steam_overlay_env(void) {
 static int run_port(const char *code) {
     static wchar_t cmd[8192];
     const wchar_t *bin, *car;
-    wchar_t exe[MAX_PATH], disc[MAX_PATH], p[MAX_PATH], ach[MAX_PATH], saves[MAX_PATH], cache[MAX_PATH], logp[MAX_PATH];
+    wchar_t exe[MAX_PATH], disc[MAX_PATH], p[MAX_PATH], ach[MAX_PATH], saves[MAX_PATH], cache[MAX_PATH], logp[MAX_PATH],
+        recipe[MAX_PATH];
     int lang, n;
     STARTUPINFOW si;
     PROCESS_INFORMATION pi;
@@ -535,6 +548,8 @@ static int run_port(const char *code) {
     if (opt_fast) n += _snwprintf(cmd + n, 8191 - n, L" --fast-load");
     _snwprintf(p, MAX_PATH, L"%ls\\patches\\es_mejorada.tombipatch.json", port_dir);
     if (lang == 5 && opt_spanish && exists(p)) n += _snwprintf(cmd + n, 8191 - n, L" --text-patch \"%ls\"", p);
+    if (lang == 0 && !strcmp(opt_language, "ru") && russian_files(p, recipe))
+        n += _snwprintf(cmd + n, 8191 - n, L" --text-patch \"%ls\" --gfx-recipe \"%ls\" --gfx-loc", p, recipe);
     /* Limited Run's music switch on "Remastered": its soundtrack, read by the port (shims/sound_remaster.inc) */
     _snwprintf(p, MAX_PATH, L"%ls\\assets\\ost.pak", base);
     if (exists(p) && lrg_music_remastered(cloud ? saves : NULL)) n += _snwprintf(cmd + n, 8191 - n, L" --music-pak \"%ls\"", p);
@@ -680,28 +695,32 @@ static void *__cdecl k_RWFromFile(const char *p, const char *m) {   /* (SDL: UTF
     return o_RWFromFile(fixed_video_a(p, f, CP_UTF8) ? f : p, m);
 }
 
-/* ---- Limited Run's language menu: four more entries (in memory only; docs/STEAM.md section 7) ----
+/* ---- Limited Run's language menu: five more entries (in memory only; docs/STEAM.md section 7) ----
    The European disc holds nine languages, Limited Run's menu offers seven (English = the USA disc, Japanese).  The
    menu's list (Tomba.exe 1.0.x: drawn by 0x1409ff0a0, moved by 0x140a014a0, opened at 0x140a62fc6) gets English
-   (Europe), Dutch, Swedish and Danish after Japanese, in their own colour: the list stays seven rows high and scrolls,
-   with Limited Run's title-menu arrows beside it when there is more above or below.
+   (Europe), Dutch, Swedish, Danish and Russian (the fan translation) after Japanese, in their own colour: the
+   list stays seven rows high and scrolls, with Limited Run's title-menu arrows beside it when there is more above or
+   below.
    Picking one writes language=<code> to steam_hook.ini (the patcher's "Force language", read by run_port); Limited
    Run's menus stay in their language (English for English (Europe)).  Picking one of Limited Run's own writes
    language=auto.
    Every byte is checked first: any other build of Tomba.exe is left alone. */
 #define VA(a) ((BYTE *)(ULONG_PTR)(a##ULL))
-static const char *const EXT_CODE[4] = {"en", "nl", "sv", "da"};
-static const char *const EXT_NAME[7][4] = {   /* in Limited Run's menu language: its order, as loc_*.txt */
-    {"English (Europe)", "Dutch", "Swedish", "Danish"},
-    {"Anglais (Europe)", "N\xc3\xa9" "erlandais", "Su\xc3\xa9" "dois", "Danois"},
-    {"Inglese (Europa)", "Olandese", "Svedese", "Danese"},
-    {"Englisch (Europa)", "Niederl\xc3\xa4" "ndisch", "Schwedisch", "D\xc3\xa4" "nisch"},
-    {"Ingl\xc3\xa9" "s (Europa)", "Neerland\xc3\xa9" "s", "Sueco", "Dan\xc3\xa9" "s"},
-    {"Ingl\xc3\xaa" "s (Europa)", "Holand\xc3\xaa" "s", "Sueco", "Dinamarqu\xc3\xaa" "s"},
+#define EXT_N 5
+#define EXT_ROWS (7 + EXT_N)
+static const char *const EXT_CODE[EXT_N] = {"en", "nl", "sv", "da", "ru"};
+static const char *const EXT_NAME[7][EXT_N] = {   /* in Limited Run's menu language: its order, as loc_*.txt */
+    {"English (Europe)", "Dutch", "Swedish", "Danish", "Russian"},
+    {"Anglais (Europe)", "N\xc3\xa9" "erlandais", "Su\xc3\xa9" "dois", "Danois", "Russe"},
+    {"Inglese (Europa)", "Olandese", "Svedese", "Danese", "Russo"},
+    {"Englisch (Europa)", "Niederl\xc3\xa4" "ndisch", "Schwedisch", "D\xc3\xa4" "nisch", "Russisch"},
+    {"Ingl\xc3\xa9" "s (Europa)", "Neerland\xc3\xa9" "s", "Sueco", "Dan\xc3\xa9" "s", "Ruso"},
+    {"Ingl\xc3\xaa" "s (Europa)", "Holand\xc3\xaa" "s", "Sueco", "Dinamarqu\xc3\xaa" "s", "Russo"},
     {"\xe8\x8b\xb1\xe8\xaa\x9e\xef\xbc\x88\xe3\x83\xa8\xe3\x83\xbc\xe3\x83\xad\xe3\x83\x83\xe3\x83\x91\xef\xbc\x89",
      "\xe3\x82\xaa\xe3\x83\xa9\xe3\x83\xb3\xe3\x83\x80\xe8\xaa\x9e",
      "\xe3\x82\xb9\xe3\x82\xa6\xe3\x82\xa7\xe3\x83\xbc\xe3\x83\x87\xe3\x83\xb3\xe8\xaa\x9e",
-     "\xe3\x83\x87\xe3\x83\xb3\xe3\x83\x9e\xe3\x83\xbc\xe3\x82\xaf\xe8\xaa\x9e"},
+     "\xe3\x83\x87\xe3\x83\xb3\xe3\x83\x9e\xe3\x83\xbc\xe3\x82\xaf\xe8\xaa\x9e",
+     "\xe3\x83\xad\xe3\x82\xb7\xe3\x82\xa2\xe8\xaa\x9e"},
 };
 static const ULONG_PTR KEY_VA[7] = {   /* "$m_english" ... "$m_japanese": the rows' loc keys, top to bottom */
     0x140c46f4a, 0x140c47081, 0x140c46265, 0x140c4623e, 0x140c46f3f, 0x140c47ff3, 0x140c48001};
@@ -738,20 +757,20 @@ static void set_ini_language(const char *code) {   /* rewrites steam_hook.ini's 
     logmsg("language menu: language=%s", code);
 }
 static int ext_index(const char *code) {
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < EXT_N; i++)
         if (!strcmp(code, EXT_CODE[i])) return i;
     return -1;
 }
-static void menu_scroll_to(int c) {   /* seven rows of eleven; one row of margin below the cursor */
+static void menu_scroll_to(int c) {   /* seven rows of twelve; one row of margin below the cursor */
     if (c - menu_scroll > 5) menu_scroll = c - 5;
     if (c - menu_scroll < 1) menu_scroll = c - 1;
-    if (menu_scroll > 4) menu_scroll = 4;
+    if (menu_scroll > EXT_N) menu_scroll = EXT_N;
     if (menu_scroll < 0) menu_scroll = 0;
 }
 /* Enter on the list (replaces "mov eax,[rsi+0xc]; mov [rsi+0x64],eax; mov [rsi+0x10],eax") */
 static void menu_apply(BYTE *dlg) {
     int c = CURSOR(dlg), lrg = c;
-    if (c >= 7 && c < 11) {
+    if (c >= 7 && c < EXT_ROWS) {
         set_ini_language(EXT_CODE[c - 7]);
         lrg = c == 7 ? 0 : menu_ui;   /* English (Europe): Limited Run's menus in English; the others keep theirs */
     } else if (strcmp(opt_language, "auto"))
@@ -806,7 +825,7 @@ static void menu_arrows(void) {
     if (menu_scroll > 0)
         ((FnSprite)VA(0x140a4da50))(renderer, up, two_floats(x, menu_row_y[0] - 30 - bob), two_floats(hw, hh), 0, white, 0);
     hw = *(int *)(down + 4) * menu_arrow_scale, hh = *(int *)(down + 8) * menu_arrow_scale;
-    if (menu_scroll < 4)
+    if (menu_scroll < EXT_N)
         ((FnSprite)VA(0x140a4da50))(renderer, down, two_floats(x, menu_row_y[6] + 12 - hh + bob), two_floats(hw, hh), 0,
                                     white, 0);
 }
@@ -864,9 +883,9 @@ static void menu_extend(void) {
                                            0x140a006c0, 0x140a00740, 0x140a00951, 0x140a009cf};
     static const BYTE APPLY[9] = {0x8b, 0x46, 0x0c, 0x89, 0x46, 0x64, 0x89, 0x46, 0x10};
     static const struct { ULONG_PTR va; BYTE old[7], new_[7]; int n; } LIMITS[] = {
-        {0x140a01913, {0x83, 0xf8, 0x06}, {0x83, 0xf8, 0x0a}, 3},                                 /* Down: last row */
-        {0x140a0191c, {0xc7, 0x46, 0x0c, 0x06, 0, 0, 0}, {0xc7, 0x46, 0x0c, 0x0a, 0, 0, 0}, 7},
-        {0x140a018bb, {0x83, 0x7e, 0x0c, 0x07}, {0x83, 0x7e, 0x0c, 0x0b}, 4},
+        {0x140a01913, {0x83, 0xf8, 0x06}, {0x83, 0xf8, EXT_ROWS - 1}, 3},                         /* Down: last row */
+        {0x140a0191c, {0xc7, 0x46, 0x0c, 0x06, 0, 0, 0}, {0xc7, 0x46, 0x0c, EXT_ROWS - 1, 0, 0, 0}, 7},
+        {0x140a018bb, {0x83, 0x7e, 0x0c, 0x07}, {0x83, 0x7e, 0x0c, EXT_ROWS}, 4},
     };
     BYTE *page, *t;
     DWORD old;
@@ -925,7 +944,7 @@ static void menu_extend(void) {
     for (i = 0; i < 3; i++) memcpy(VA(0) + LIMITS[i].va, LIMITS[i].new_, LIMITS[i].n);
     VirtualProtect(VA(0x1409ff000), 0x6b000, old, &old);
     FlushInstructionCache(GetCurrentProcess(), VA(0x1409ff000), 0x6b000);
-    logmsg("language menu: English (Europe), Dutch, Swedish and Danish added");
+    logmsg("language menu: English (Europe), Dutch, Swedish, Danish and Russian added");
 }
 
 static void hook_imports(HMODULE exe) {

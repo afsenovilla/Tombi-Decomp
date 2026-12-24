@@ -236,7 +236,7 @@ zipped at the top of the release zip, not a one-file exe that unpacks programs a
 (already so for the launcher). The code stays unsigned (the owner's choice). A remaining detection is reported to the
 vendor as a false positive (Kaspersky: opentip.kaspersky.com).
 
-**The patcher** (`tools/steam_patcher.py`, CI artifact `tomba-steam-patcher`; its window in the language Windows is in: English, Spanish, French, German, Italian, Portuguese, Dutch, Swedish, Danish or Japanese, texts in `tools/steam_patcher_text.py`, `TOMBA_PATCHER_LANG` to try one): finds the install
+**The patcher** (`tools/steam_patcher.py`, CI artifact `tomba-steam-patcher`; its window in the language Windows is in: English, Spanish, French, German, Italian, Portuguese, Dutch, Swedish, Danish, Russian or Japanese, texts in `tools/steam_patcher_text.py`, `TOMBA_PATCHER_LANG` to try one): finds the install
 (Steam registry + libraryfolders.vdf), copies the payload's `TombiPort/` (game binaries + SDL2.dll, the improved
 Spanish JSON and its Rev 0 compile) and writes `steam_hook.ini` (aspect, internal_res 1-4, 6 or 8, spanish, gfx, videos
 hd|subs|disc, fix_videos, prompts, crt, aa, texture_filter, fps auto|off, shader, shader_preset, shader_params), then
@@ -268,13 +268,19 @@ started; `us` runs the USA disc; `en fr de it nl es pt sv da` run the European d
 menu started (the Japanese start too). The European `t_data_e.car` holds all nine PAL languages (MAIN0-8.EXE) where
 Limited Run's menu offers five; English, Dutch, Swedish and Danish checked headless on it (Rev 0, i386: boot, new game,
 the first dialogue). `port2/steam/test_hook.sh` covers Swedish, European English and USA from the Japanese start.
+`ru` (2026-12-24, the user) is the Russian fan translation: the European disc's English (`--lang 0`) with
+`--text-patch patches/ru_test_rev0.tpatch --gfx-recipe patches/ru_test_rev0.tbtr --gfx-loc` (both files in the
+patcher's payload, `port2-exe.yml`; docs/PORT.md "Testing languages"). Without the files the menu's own game runs. The
+European disc because Steam's image of it is the Rev 0 the patch is made for; Steam's USA image differs from ours in
+153 files.
 
-**Limited Run's language menu, four more entries** (user's request 2026-12-10: "cleanly, in Limited Run's menu").
+**Limited Run's language menu, five more entries** (user's request 2026-12-10: "cleanly, in Limited Run's menu"; Russian
+2026-12-24).
 `version.dll` extends the menu in memory (`menu_extend` in `port2/steam/lrg_hook.c`): after Japanese come English
-(Europe), Dutch, Swedish and Danish, in blue, named in the menu's language (`EXT_NAME`, from loc_*.txt order); the list
+(Europe), Dutch, Swedish, Danish and Russian, in blue, named in the menu's language (`EXT_NAME`, from loc_*.txt order); the list
 stays seven rows high (the box is a stretched picture: not made taller) and scrolls, with Limited Run's title-menu
 arrows (`title-arrow_up` / `title-arrow_down`, texture getter 0x140a31720, sprite 0x140a4da50) right of it when more
-entries lie above or below. Picking one writes `language=en/nl/sv/da` to steam_hook.ini (the same setting as the
+entries lie above or below. Picking one writes `language=en/nl/sv/da/ru` to steam_hook.ini (the same setting as the
 patcher's Force language; the menu opens on it next time); Limited Run's menus keep their language (English for English
 (Europe)). Picking one of Limited Run's own writes `language=auto`; Esc changes nothing. Tomba.exe addresses (base
 0x140000000, no ASLR): list draw 0x1409ff0a0 (called at 0x140a69966), input 0x140a014a0 (Down limit 0x140a01913 /

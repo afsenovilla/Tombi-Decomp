@@ -49,15 +49,16 @@ PACKAGE = 'packageName="Tomba! Special Edition"'
 PROMPTS = ("auto", "playstation", "xbox", "nintendo", "keyboard")   # port2/shims/prompts.c --prompts
 VIDEOS = ("hd", "subs", "disc")   # the movies: Limited Run's HD (--lrg-videos), the disc's with --subtitles, the disc's
 # ini language= (lrg_hook.c forced_for): written by Limited Run's language menu, which the hook extends with English
-# (Europe), Dutch, Swedish and Danish; auto = what the menu starts.  The patcher keeps it as it is (no option of its
+# (Europe), Dutch, Swedish, Danish and Russian; auto = what the menu starts.  The patcher keeps it as it is (no option of its
 # own since the menu has them: the user, 2026-12-10).
-LANG_CODES = ("auto", "us", "en", "fr", "de", "it", "nl", "es", "pt", "sv", "da")
+LANG_CODES = ("auto", "us", "en", "fr", "de", "it", "nl", "es", "pt", "sv", "da", "ru")
 
 TEXT = {   # English; the other languages in tools/steam_patcher_text.py, shown as Windows is (the user, 2026-12-13)
     "title": "Tomba! Special Edition Patcher",
     "intro": "Steam's Play button still opens Limited Run's menu. When you start the game from it, the native Tombi "
              "port runs in place of Limited Run's emulator, full screen, with the options below, and its achievements "
-             "reach Steam. Limited Run's language menu also lists the European disc's English, Dutch, Swedish and Danish. "
+             "reach Steam. Limited Run's language menu also lists the European disc's English, Dutch, Swedish and Danish, "
+             "and Russian (a fan translation). "
              "No game file is changed. Hold Shift while the game starts to play Limited Run's emulator; the Japanese "
              "game does too.",
     "intro.short": "Steam's Play button still opens Limited Run's menu; the game you start from it plays in the native "
@@ -91,7 +92,7 @@ TEXT = {   # English; the other languages in tools/steam_patcher_text.py, shown 
                 "and ñ, consistent names, corrected dialogue).\nOff: the game's original Spanish text.",
     "o.gfx": "Redrawn graphics",
     "o.gfx.tip": "The game's own graphics with words (NOW LOADING, LOAD / SAVE, TRY AGAIN…) redrawn in French, German, "
-                 "Italian, Dutch, Spanish, Portuguese, Swedish and Danish; English has them already.",
+                 "Italian, Dutch, Spanish, Portuguese, Swedish and Danish; English has them already, and the Russian translation brings its own.",
     "o.videos": "Movies:",
     "v.hd": "Limited Run's HD movies",
     "o.fixvid": "Fix the English typo in the cutscene",

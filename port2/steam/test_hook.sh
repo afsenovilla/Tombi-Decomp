@@ -152,9 +152,19 @@ echo "language=sv" >> "$G/TombiPort/steam_hook.ini"; run es       # Force langua
 grep -q 'arg .*TombiPort\\tombi-pc-rev0.exe' "$T/log/port.log" || fail "forced Swedish: Rev 0 binary"
 grep -qx -- "arg 7" "$T/log/port.log" || fail "forced Swedish: --lang 7"
 grep -q 'es_mejorada' "$T/log/port.log" && fail "forced Swedish: the Spanish patch"
+sed -i 's/^language=.*/language=ru/' "$G/TombiPort/steam_hook.ini"; run u    # Russian without its files: what the menu started
+grep -q 'arg .*TombiPort\\tombi-pc-usa.exe' "$T/log/port.log" || fail "Russian without its files: the menu's game"
+grep -q 'ru_test' "$T/log/port.log" && fail "Russian without its files: passed on"
+: > "$G/TombiPort/patches/ru_test_rev0.tpatch"; : > "$G/TombiPort/patches/ru_test_rev0.tbtr"; run u   # the European disc's English + them
+grep -q 'arg .*TombiPort\\tombi-pc-rev0.exe' "$T/log/port.log" || fail "Russian: Rev 0 binary"
+grep -A1 -x -- "arg --lang" "$T/log/port.log" | grep -qx "arg 0" || fail "Russian: --lang 0"
+grep -A1 -x -- "arg --text-patch" "$T/log/port.log" | grep -q 'patches\\ru_test_rev0.tpatch$' || fail "Russian: its text"
+grep -A1 -x -- "arg --gfx-recipe" "$T/log/port.log" | grep -q 'patches\\ru_test_rev0.tbtr$' || fail "Russian: its letters"
+grep -qx -- "arg --gfx-loc" "$T/log/port.log" || fail "Russian: --gfx-loc"
 sed -i 's/^language=.*/language=en/' "$G/TombiPort/steam_hook.ini"; run u    # European English: --lang 0
 grep -q 'arg .*t_data_e.car' "$T/log/port.log" || fail "forced European English: the European disc"
 grep -qx -- "arg 0" "$T/log/port.log" || fail "forced European English: --lang 0"
+grep -q 'ru_test' "$T/log/port.log" && fail "forced European English: the Russian files"
 sed -i 's/^language=.*/language=us/' "$G/TombiPort/steam_hook.ini"; run jp   # forced: the Japanese start too
 grep -q 'arg .*TombiPort\\tombi-pc-usa.exe' "$T/log/port.log" || fail "forced USA from the Japanese start"
 grep -qx "arg --lang" "$T/log/port.log" && fail "--lang on forced USA"
