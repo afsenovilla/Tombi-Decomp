@@ -430,14 +430,14 @@ final class Skin {
     }
 
     // ---- letters and buttons ----
-    /** the title font (Luckiest Guy) has every Latin letter of the launcher's languages, but no Armenian or Cyrillic:
-     *  those are drawn in the system's bold, a little smaller */
+    /** the title font (Luckiest Guy and the Russian letters of tools/title_font.py) has no Armenian:
+     *  that is drawn in the system's bold, a little smaller */
     static boolean titleGlyphs(String t) {
-        for (int i = 0; i < t.length(); i++) { char c = t.charAt(i); if (c >= 0x370 && !(c >= 0x2000 && c < 0x2100)) return false; }
+        for (int i = 0; i < t.length(); i++) { char c = t.charAt(i); if (c >= 0x370 && !(c >= 0x410 && c < 0x450 || c == 0x401 || c == 0x451) && !(c >= 0x2000 && c < 0x2100)) return false; }
         return true;
     }
     static Typeface titleFont(Context c) {
-        Typeface t = SelvaDialog.font(c, "fonts/LuckiestGuy-Regular.ttf", 0);
+        Typeface t = SelvaDialog.font(c, "fonts/TombiPortTitle.ttf", 0);
         return t != null ? t : Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD);
     }
     static final Typeface PLAIN = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD);

@@ -24,6 +24,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   dark are gone); the launcher's language is in the bar, updates and experimental in the Launcher card of the Play page;
   a new page only needs `PAGES`, `nav.<name>` (and `nt.<name>` when that is long for a tab).  Seen offscreen: every page in
   the 11 languages at 860x600, Spanish at 1010x720 and at 150 %.  Not run: Windows, a real screen.
+  **Russian** is the 12th launcher language on both (`tools/port_launcher_ru_lang.py`: every text; `res/values-ru`): written
+  by us with the place and item names of the Russian translation, not read by a Russian speaker yet.  The title font is
+  `TombiPortTitle.ttf` = Luckiest Guy + 66 Russian letters (`tools/title_font.py` makes it).  The save editor has no
+  Russian (English).  Android: the touch editor and the "back to the launcher?" question use the launcher's language.
   The own set is drawn by `tools/launcher_art.py` (numpy, Pillow; packed into `launcher_drawn.py` and `SkinDrawn.java`).
   Android: `Skin.java` (the same pieces: `RenderTest.skin` prints the PC's checksums; into the game's folder `skin/`,
   with the title screen for the selected game's gold frame) and `LauncherActivity.LauncherView`: the tabs (`drawTabs`,

@@ -256,4 +256,8 @@
     <string name="sh_d_blurpi">Blød CRT, lavet til beskeden hardware. Let.</string>
     <string name="sh_d_consumer">Hjemme-tv med maske og krumning. Mellem.</string>
     <string name="sh_d_royale">Den mest komplette CRT. Meget tung: kan gøre spillet langsomt på mange enheder.</string>
+    <string name="quit_ask">Tilbage til launcheren?</string>
+    <string name="quit_text">Spillet gemmes ikke.</string>
+    <string name="quit_yes">Ja</string>
+    <string name="quit_no">Nej</string>
 </resources>

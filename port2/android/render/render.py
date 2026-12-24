@@ -68,7 +68,7 @@ plain = fetch(CENTRAL + "/" + ALL_PLAIN, os.path.join(W, os.path.basename(ALL_PL
 deps = os.path.join(W, "deps")
 for p in ALL_INSTR: fetch(CENTRAL + "/" + p, os.path.join(deps, os.path.basename(p)))
 for n, u in FONTS.items(): fetch(u, os.path.join(W, "assets", "fonts", n))
-shutil.copy(os.path.join(ROOT, "tools", "save_editor_assets", "fonts", "LuckiestGuy-Regular.ttf"), os.path.join(W, "assets", "fonts"))
+shutil.copy(os.path.join(ROOT, "tools", "save_editor_assets", "fonts", "TombiPortTitle.ttf"), os.path.join(W, "assets", "fonts"))
 # the text patches and graphics recipes the APK carries in assets/patches (android-apk.yml copies them from patches/)
 os.makedirs(os.path.join(W, "assets", "patches"), exist_ok=True)
 for f in glob.glob(os.path.join(ROOT, "patches", "*.tpatch")) + glob.glob(os.path.join(ROOT, "patches", "*.tbtr")):

@@ -23,7 +23,7 @@ def load_fonts():
             i = QFontDatabase.addApplicationFont(os.path.join(FONTS, n))
             f = QFontDatabase.applicationFontFamilies(i) if i >= 0 else []
             return f[0] if f else None
-        _fonts["title"] = add("LuckiestGuy-Regular.ttf")
+        _fonts["title"] = add("TombiPortTitle.ttf")
         _fonts["text"] = add("Nunito-Regular.ttf")
         add("Nunito-SemiBold.ttf")
         add("Nunito-Bold.ttf")
@@ -31,8 +31,8 @@ def load_fonts():
 
 
 def has_title_glyphs(text):
-    """Luckiest Guy has every Latin letter of the launcher's languages, but no Armenian or Cyrillic."""
-    return all(ord(c) < 0x370 or 0x2000 <= ord(c) < 0x2100 for c in text)
+    """Luckiest Guy with Russian letters (title_font.py) has every letter of the launcher's languages but the Armenian."""
+    return all(ord(c) < 0x370 or 0x410 <= ord(c) < 0x450 or c in "Ёё" or 0x2000 <= ord(c) < 0x2100 for c in text)
 
 
 def title_font(px, text=""):

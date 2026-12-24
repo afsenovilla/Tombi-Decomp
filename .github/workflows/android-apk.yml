@@ -354,7 +354,7 @@ jobs:
         run: |
           GF=https://raw.githubusercontent.com/google/fonts/6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec
           D=port2/android/app/src/main/assets/fonts; mkdir -p "$D"
-          cp tools/save_editor_assets/fonts/LuckiestGuy-Regular.ttf tools/save_editor_assets/fonts/LICENSE-LuckiestGuy.txt "$D/"
+          cp tools/save_editor_assets/fonts/TombiPortTitle.ttf tools/save_editor_assets/fonts/LICENSE-LuckiestGuy.txt "$D/"
           curl -fsSL -o "$D/Nunito.ttf" "$GF/ofl/nunito/Nunito%5Bwght%5D.ttf"
           curl -fsSL -o "$D/Nunito-OFL.txt" "$GF/ofl/nunito/OFL.txt"
           ls -l "$D"

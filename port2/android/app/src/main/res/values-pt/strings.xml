@@ -256,4 +256,8 @@
     <string name="sh_d_blurpi">CRT suave, pensado para hardware modesto. Leve.</string>
     <string name="sh_d_consumer">Televisor doméstico, com máscara e curvatura. Médio.</string>
     <string name="sh_d_royale">O CRT mais completo. Muito pesado: pode tornar o jogo lento em muitos dispositivos.</string>
+    <string name="quit_ask">Voltar ao launcher?</string>
+    <string name="quit_text">O jogo não é guardado.</string>
+    <string name="quit_yes">Sim</string>
+    <string name="quit_no">Não</string>
 </resources>

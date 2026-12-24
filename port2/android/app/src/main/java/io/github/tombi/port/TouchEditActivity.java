@@ -42,10 +42,12 @@ public class TouchEditActivity extends Activity {
         final RectF reset = new RectF(), done = new RectF();
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         final Typeface nunito;
+        final Context words;        // in the launcher's language
         private int pressed = -1;   // 0 reset, 1 done
 
         EditView(Context c, SharedPreferences prefs) {
             super(c);
+            words = LauncherActivity.uiContext(c);
             Typeface n = SelvaDialog.font(c, "fonts/Nunito.ttf", 800);
             nunito = n != null ? n : Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD);
             pad = new TouchPad(c);
@@ -104,16 +106,16 @@ public class TouchEditActivity extends Activity {
             p.setTextAlign(Paint.Align.CENTER);
             p.setColor(Skin.PAPER);
             p.setTextSize(4.2f * u);
-            String hint = getContext().getString(R.string.touch_edit_hint);
+            String hint = words.getString(R.string.touch_edit_hint);
             c.drawText(hint, W / 2f, H * 0.36f, p);
             p.setTextSize(3.2f * u);
             p.setAlpha(170);
-            c.drawText(getContext().getString(R.string.touch_edit_game), W / 2f, H * 0.36f + 6 * u, p);
+            c.drawText(words.getString(R.string.touch_edit_game), W / 2f, H * 0.36f + 6 * u, p);
             p.setAlpha(255);
             pad.draw(c);
             // the two buttons, under the middle of the hint
             p.setTextSize(3.6f * u);
-            String rs = getContext().getString(R.string.touch_reset), ds = getContext().getString(R.string.touch_done);
+            String rs = words.getString(R.string.touch_reset), ds = words.getString(R.string.touch_done);
             float bh = 9 * u, rw = p.measureText(rs) + 8 * u, dw = p.measureText(ds) + 8 * u, gap = 3 * u, y0 = H * 0.36f + 13 * u;
             float x0 = W / 2f - (rw + dw + gap) / 2;
             reset.set(x0, y0, x0 + rw, y0 + bh);

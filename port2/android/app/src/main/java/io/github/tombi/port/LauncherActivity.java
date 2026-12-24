@@ -41,7 +41,7 @@ import java.util.Locale;
  * Drawn on a Canvas in a 1280x720 virtual space scaled to the screen; gamepad (D-pad/A/B/Start) and touch.
  * Options > Controls / Button mapping: the 14 PS1 buttons and the panel's actions, each bound by pressing the controller
  * button / trigger / stick (PadMap; saved as "padmap", handed to TombiActivity as EXTRA_PADMAP).
- * The look (stone, plank tabs, cream windows, leaves) is Skin.java's.  Fonts (Luckiest Guy, Apache 2.0; Nunito, OFL:
+ * The look (stone, plank tabs, cream windows, leaves) is Skin.java's.  Fonts (Tombi Port Title, tools/title_font.py: Luckiest Guy, Apache 2.0, plus Russian letters; Nunito, OFL:
  * assets/fonts) are put there by the CI build; without them the system bold face is used.
  */
 public class LauncherActivity extends Activity {
@@ -71,12 +71,20 @@ public class LauncherActivity extends Activity {
      * system's, else one of the translations in res/values-xx.  Applied without a restart: getResources() hands out
      * resources for that locale (every getString / getStringArray / Toast / dialog of this activity goes through it)
      * and the view rebuilds its rows on the next draw */
-    static final String[] UI_LANGS = {"", "en", "es", "fr", "de", "it", "nl", "pt", "sv", "da", "pl", "hy"};
-    static final String[] UI_LANG_NAME = {null, "English", "Español", "Français", "Deutsch", "Italiano", "Nederlands", "Português", "Svenska", "Dansk", "Polski", "Հայերեն"};
+    static final String[] UI_LANGS = {"", "en", "es", "fr", "de", "it", "nl", "pt", "sv", "da", "pl", "hy", "ru"};
+    static final String[] UI_LANG_NAME = {null, "English", "Español", "Français", "Deutsch", "Italiano", "Nederlands", "Português", "Svenska", "Dansk", "Polski", "Հայերեն", "Русский"};
     Resources uiRes;
 
     int uiLangIdx() { return prefs == null ? 0 : clamp(prefs.getInt("uilang", 0), UI_LANGS.length); }
     String uiLangName(int i) { return i == 0 ? getString(R.string.uilang_auto) : UI_LANG_NAME[i]; }
+    /** c with the launcher's language, for the other screens (TouchEditActivity, the question in the game) */
+    static Context uiContext(Context c) {
+        int i = c.getSharedPreferences("launcher", 0).getInt("uilang", 0);
+        if (i <= 0 || i >= UI_LANGS.length) return c;
+        Configuration cfg = new Configuration(c.getResources().getConfiguration());
+        cfg.setLocale(new Locale(UI_LANGS[i]));
+        return c.createConfigurationContext(cfg);
+    }
     void applyUiLang() {
         String c = UI_LANGS[uiLangIdx()];
         if (c.isEmpty()) { uiRes = null; return; }

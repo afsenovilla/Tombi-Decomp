@@ -256,4 +256,8 @@
     <string name="sh_d_blurpi">Weicher CRT für schwächere Geräte. Leicht.</string>
     <string name="sh_d_consumer">Heimfernseher mit Maske und Wölbung. Mittel.</string>
     <string name="sh_d_royale">Der vollständigste CRT. Sehr schwer: kann das Spiel auf vielen Geräten verlangsamen.</string>
+    <string name="quit_ask">Zurück zum Launcher?</string>
+    <string name="quit_text">Das Spiel wird nicht gespeichert.</string>
+    <string name="quit_yes">Ja</string>
+    <string name="quit_no">Nein</string>
 </resources>

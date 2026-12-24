@@ -246,7 +246,7 @@ public class TombiActivity extends SDLActivity {
             spin.setIndeterminate(true);
             box.addView(spin);
             android.widget.TextView t = new android.widget.TextView(this);
-            t.setText(R.string.ach_scenes_make);
+            t.setText(LauncherActivity.uiContext(this).getString(R.string.ach_scenes_make));
             t.setTextColor(0xFFFFFFFF);
             t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 20);
             t.setGravity(android.view.Gravity.CENTER);
@@ -326,21 +326,15 @@ public class TombiActivity extends SDLActivity {
        stays held; the game keeps running behind it, as it did behind the old AlertDialog */
     private SelvaDialog quitDialog;
     private final java.util.HashSet<Integer> dialogKeys = new java.util.HashSet<>();
-    private boolean spanish() {
-        String[] a = getIntent() != null ? getIntent().getStringArrayExtra(EXTRA_ARGS) : null;
-        if (a != null) for (int i = 0; i + 1 < a.length; i++) if ("--lang".equals(a[i])) return "5".equals(a[i + 1]);
-        return java.util.Locale.getDefault().getLanguage().equals("es");
-    }
     void confirmQuit() {
         if (isFinishing() || (quitDialog != null && quitDialog.showing())) return;
-        boolean es = spanish();
+        android.content.Context c = LauncherActivity.uiContext(this);   // in the launcher's language
         if (quitDialog == null) {
             quitDialog = new SelvaDialog(this);
             addContentView(quitDialog, new android.view.ViewGroup.LayoutParams(-1, -1));
         }
-        quitDialog.show(es ? "\u00bfVolver al launcher?" : "Back to the launcher?",
-                es ? "La partida no se guarda." : "The game is not saved.",
-                new String[]{es ? "S\u00ed" : "Yes", "No"},
+        quitDialog.show(c.getString(R.string.quit_ask), c.getString(R.string.quit_text),
+                new String[]{c.getString(R.string.quit_yes), c.getString(R.string.quit_no)},
                 new Runnable[]{new Runnable() { public void run() { quitGame("Back"); } }, null}, 1, 1);   // focus on No: a stray A (jump) never quits
     }
     /* the game finishes: onDestroy sends SDL_QUIT, the game ends the :game process with status 0 (port_quit) and

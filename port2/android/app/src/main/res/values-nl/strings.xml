@@ -256,4 +256,8 @@
     <string name="sh_d_blurpi">Zachte CRT, gemaakt voor eenvoudige hardware. Licht.</string>
     <string name="sh_d_consumer">Huiskamertelevisie, met masker en kromming. Gemiddeld.</string>
     <string name="sh_d_royale">De meest complete CRT. Zeer zwaar: kan het spel op veel apparaten vertragen.</string>
+    <string name="quit_ask">Terug naar de launcher?</string>
+    <string name="quit_text">Het spel wordt niet opgeslagen.</string>
+    <string name="quit_yes">Ja</string>
+    <string name="quit_no">Nee</string>
 </resources>

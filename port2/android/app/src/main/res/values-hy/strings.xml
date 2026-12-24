@@ -256,4 +256,8 @@
     <string name="sh_d_blurpi">Փափուկ CRT՝ համեստ սարքերի համար։ Թեթև։</string>
     <string name="sh_d_consumer">Տնային հեռուստացույց՝ դիմակով և կորությամբ։ Միջին։</string>
     <string name="sh_d_royale">Ամենաամբողջական CRT-ն։ Շատ ծանր՝ կարող է դանդաղեցնել խաղը շատ սարքերում։</string>
+    <string name="quit_ask">Վերադառնա՞լ գործարկիչ</string>
+    <string name="quit_text">Խաղը չի պահպանվում։</string>
+    <string name="quit_yes">Այո</string>
+    <string name="quit_no">Ոչ</string>
 </resources>

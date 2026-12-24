@@ -256,4 +256,8 @@
     <string name="sh_d_blurpi">Mjuk CRT, gjord för enklare hårdvara. Lätt.</string>
     <string name="sh_d_consumer">Hem-tv, med mask och krökning. Medel.</string>
     <string name="sh_d_royale">Den mest kompletta CRT:n. Mycket tung: kan göra spelet långsamt på många enheter.</string>
+    <string name="quit_ask">Tillbaka till launchern?</string>
+    <string name="quit_text">Spelet sparas inte.</string>
+    <string name="quit_yes">Ja</string>
+    <string name="quit_no">Nej</string>
 </resources>

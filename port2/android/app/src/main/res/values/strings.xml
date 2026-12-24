@@ -269,4 +269,8 @@
     <string name="sh_d_blurpi">Soft CRT, made for modest hardware. Light.</string>
     <string name="sh_d_consumer">Home TV, with mask and curvature. Medium.</string>
     <string name="sh_d_royale">The most complete CRT. Very heavy: it can slow the game down on many devices.</string>
+    <string name="quit_ask">Back to the launcher?</string>
+    <string name="quit_text">The game is not saved.</string>
+    <string name="quit_yes">Yes</string>
+    <string name="quit_no">No</string>
 </resources>

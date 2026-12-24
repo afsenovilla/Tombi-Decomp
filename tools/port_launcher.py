@@ -1160,9 +1160,10 @@ i18n.add({"en": {"src." + k: en for k, en, _es in PAD_SOURCES}, "es": {"src." + 
 # French, German, Italian, Dutch, Portuguese, Swedish and Danish: every key above (and port_mods.py's) in one file
 import port_launcher_lang  # noqa: E402,F401
 import port_launcher_rando_lang  # noqa: E402,F401
+import port_launcher_ru_lang  # noqa: E402,F401  (Russian: every text of the launcher)
 i18n.add({   # the short names on the tabs, where the page's own name (nav.*) is long
-    "en": {"nt.gfx": "Graphics", "nt.mods": "Mods", "nt.cut": "Cut content"},
-    "es": {"nt.gfx": "Gráficos", "nt.mods": "Mods", "nt.cut": "Recortado"},
+    "en": {"c.launcher": "Launcher", "a.autos": "Auto", "nt.gfx": "Graphics", "nt.mods": "Mods", "nt.cut": "Cut content"},
+    "es": {"c.launcher": "Launcher", "a.autos": "Auto", "nt.gfx": "Gráficos", "nt.mods": "Mods", "nt.cut": "Recortado"},
     "fr": {"nt.gfx": "Graphismes", "nt.fx": "Filtres", "nt.mods": "Mods", "nt.cut": "Coupé"},
     "de": {"nt.gfx": "Grafik", "nt.fx": "Filter", "nt.mods": "Mods", "nt.cut": "Entfernt"},
     "it": {"nt.gfx": "Grafica", "nt.fx": "Filtri", "nt.mods": "Mod", "nt.cut": "Tagliato"},
@@ -3143,7 +3144,7 @@ class App(QMainWindow):
 
     def _build_app(self, f):
         """The launcher's own options: experimental features (texture dump / packs, hidden unless asked for), updates."""
-        c = self.card(f, "Launcher", spacing=6)
+        c = self.card(f, tr("c.launcher"), spacing=6)
         ex = LL.SwitchRow(tr("l.experimental"), art_dir(self.t))
         ex.setChecked(self.experimental)
 
@@ -3171,7 +3172,7 @@ class App(QMainWindow):
         if gl and s.get("internal_res") in (2, 3, 4, 6, 8):
             parts.append(tr("sum.ires", s.get("internal_res")))
         a = s.get("aspect", "auto")
-        parts.append({"square": "1:1 px", "16:9": "16:9", "21:9": "21:9", "32:9": "32:9", "auto": "auto"}.get(a, "4:3"))
+        parts.append({"square": "1:1 px", "16:9": "16:9", "21:9": "21:9", "32:9": "32:9", "auto": tr("a.autos").lower()}.get(a, "4:3"))
         parts.append("60 Hz" if s.get("hz60") or not has("hz") else "50 Hz")
         try:
             self.summary.setText("  ·  ".join(parts))
@@ -4076,7 +4077,7 @@ class App(QMainWindow):
         c = self.card(None, tr("c.aspect"))
         g.addWidget(c.frame, 1, 0)
         w = self.segmented("aspect", str, "auto", [("4:3", "tv"), ("1:1", "square"), ("16:9", "16:9"), ("21:9", "21:9"),
-                                                   ("32:9", "32:9"), ("Auto", "auto")])
+                                                   ("32:9", "32:9"), (tr("a.autos"), "auto")])
         for b, k in zip(w._grp.buttons(), ("a.tv", "a.sq", "a.w16", "a.w21", "a.w32", "a.auto")):
             b.setToolTip(tr(k))
         c.addWidget(w)
@@ -4107,7 +4108,7 @@ class App(QMainWindow):
         c.addSpacing(10)
         t = QLabel(tr("c.fps")); t.setObjectName("cellTitle"); c.addWidget(t)
         default = "auto" if self.s.get("fps60") and self.experimental else "off"
-        c.addWidget(self.segmented("fps", str, default, [(tr("fps.off"), "off"), ("Auto", "auto"), ("60", "60"), ("90", "90"),
+        c.addWidget(self.segmented("fps", str, default, [(tr("fps.off"), "off"), (tr("a.autos"), "auto"), ("60", "60"), ("90", "90"),
                                                          ("120", "120"), ("144", "144"), (tr("fps.unl").split(" (")[0], "unlimited")]))
         c.addWidget(wrap_label(tr("fps.auto") + " · " + tr("fps.unl") + ". " + tr("l.fpshint"), "muted"))
         c.addSpacing(10)

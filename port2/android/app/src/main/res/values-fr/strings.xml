@@ -256,4 +256,8 @@
     <string name="sh_d_blurpi">CRT doux, pensé pour le matériel modeste. Léger.</string>
     <string name="sh_d_consumer">Téléviseur domestique, avec masque et courbure. Moyen.</string>
     <string name="sh_d_royale">Le CRT le plus complet. Très lourd : peut ralentir le jeu sur de nombreux appareils.</string>
+    <string name="quit_ask">Revenir au launcher ?</string>
+    <string name="quit_text">La partie n\'est pas sauvegardée.</string>
+    <string name="quit_yes">Oui</string>
+    <string name="quit_no">Non</string>
 </resources>

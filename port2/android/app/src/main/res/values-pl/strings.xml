@@ -256,4 +256,8 @@
     <string name="sh_d_blurpi">Miękki CRT dla skromniejszego sprzętu. Lekki.</string>
     <string name="sh_d_consumer">Domowy telewizor, z maską i krzywizną. Średni.</string>
     <string name="sh_d_royale">Najpełniejszy CRT. Bardzo ciężki: może spowolnić grę na wielu urządzeniach.</string>
+    <string name="quit_ask">Wrócić do launchera?</string>
+    <string name="quit_text">Gra nie zostanie zapisana.</string>
+    <string name="quit_yes">Tak</string>
+    <string name="quit_no">Nie</string>
 </resources>
