@@ -1189,6 +1189,9 @@ src/updateL4Type1AObject.c | void func_80031688(O *o) | static void port_cc_lett
 # func_80064B24: BIOS InitPAD / StartPAD buffers).  The port hands it the host pad in PadRead's bit order (shims/pad.c)
 src/vblankHandler_slps01144.c | D_800A1380[0] = func_80064B74(1); | { extern int port_pad_read_libetc(void); D_800A1380[0] = port_pad_read_libetc(); }
 @version all
+# --widescreen: a shadow at the right edge of the Dwarf Village's picture ends there, under the balloons drawn past it
+# (port2/runtime/ws_topdown.c port_ws_shadow_end; nothing when off)
+src/drawObject.c | case 0: drawObjectSprite(o); break; | case 0: { extern void port_ws_shadow_begin(void), port_ws_shadow_end(int); port_ws_shadow_begin(); drawObjectSprite(o); port_ws_shadow_end(o->type); } break;
 # --wings-glide (runtime/wings.c): the Japanese demo's cut top-down Charity Wings glide. The wings item use in a
 # top-down area runs topdownPlayerDropExitStep (substep 0; overheadPlayerDropExitStep / tunnelPlayerDropExitStep in I0NFO / I0NFO3); the port swaps the player's frame tables there and draws
 # the feather after the player's parts (docs/CUT_CONTENT.md "Lost: the top-down Charity Wings glide")

@@ -223,6 +223,31 @@ void port_ws_topdown_begin(void)
     if (td_cull > 0) port_ws_cull = td_cull + (dx < 0 ? -dx : dx);
 }
 void port_ws_topdown_end(void) { port_gte_dx = port_gte_dy = 0; }
+/* fixes.txt drawObject, around drawObjectSprite: the autumn Dwarf Village's foreground balloons are cut-outs that end at
+   the picture's right edge, so past it a character's shadow (type 0x19) lay on top of the balloon the drawn margin goes
+   on with (three dark pixels with Tombi in the corner by the fence).  From that balloon's top row down a shadow ends at
+   the edge too: its POLY_FT4 packets (x0 y0 at +8, then 8 bytes per corner: x y u v) are cut there. */
+#define TGD_BALLOON_TOP 389               /* picture row */
+static char *shadow_from;
+void port_ws_shadow_begin(void) { shadow_from = NEXT_PRIM; }
+void port_ws_shadow_end(int type)
+{
+    if (type != 0x19 || port_widescreen <= 0 || td_hook_seq < td_seq - 1 || !l_ok || TGL_TABS[l_t].runs != TGD_RUNS) return;
+    int edge = td_K - *(const s16 *)port_ram_ptr(0x1F800176u) + td_pw + td_dx;
+    int top = td_T - *(const s16 *)port_ram_ptr(0x1F800186u) + td_dy;
+    for (u8 *b = (u8 *)shadow_from; b < (u8 *)NEXT_PRIM; b += 0x28) {
+        s16 *xy = (s16 *)(b + 8);         /* corner c: xy[c * 4], xy[c * 4 + 1]; its u: b[12 + c * 8] */
+        if (xy[9] - top <= TGD_BALLOON_TOP) continue;
+        int r = xy[4] > xy[0], l = !r, over = xy[r * 4] - edge;     /* the right-hand column's corners: r, r + 2 */
+        if (over <= 0) continue;
+        if (xy[l * 4] >= edge) over = xy[r * 4] - xy[l * 4];        /* all of it past the edge: nothing left */
+        for (int c = r; c < 4; c += 2) {
+            u8 *u = &b[12 + c * 8];
+            xy[c * 4] = (s16)(xy[c * 4] - over);
+            *u = (u8)(*u > b[12 + (c ^ 1) * 8] ? *u - over : *u + over);
+        }
+    }
+}
 /* fixes.txt drawMessageBox: a balloon that follows its speaker (openMessageBox's anim, +0x2E, nonzero: the game
    places it from the speaker's world position each frame) moves with the scene, so the tail stays on the speaker */
 int port_ws_balloon_dx(const void *o) { return *(const s16 *)((const char *)o + 0x2E) ? port_gte_dx : 0; }
