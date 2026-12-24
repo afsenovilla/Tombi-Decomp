@@ -440,6 +440,7 @@ const GpuBackend port_gpu_soft = { "software", soft_start, soft_nop, soft_tri, s
 /* ================================================================== the decoder (shared by the backends) */
 /* --fps (hfr.inc): while hfr_rec is set, every drawing operation is also recorded for the interpolated presents */
 static int hfr_rec;
+static int zoom_drop_flat;   /* set by zoom_room */
 /* PORT_HFR_TEST_CUT=FRAME:DX (test hook, --fps only): every polygon from FRAME on moved by DX, a camera cut */
 static int hfr_test_cut_frame, hfr_test_cut_dx;
 static void hfr_poly(const Vtx *v, int nv, int shade, const GpuTex *t, int semi, int raw);
@@ -645,6 +646,9 @@ static void ws_fill(int x, int y, int w, int h, u16 c) {
             ws_under = c;
             c = 0;
         }
+        /* --zoom-out, Evil Pig area 5 (AREA14 s4): the sky's strip starts a shade darker than the clear colour, a line
+           across the frame with the rows above shown: they take the colour of the strip's first row */
+        if (port_zoom_top > 0 && *(const u16 *)g == 14 && *(const u16 *)(g + 2) == 4) c = 31 | 13 << 5;
     }
     {
         /* research: PORT_WSCLEAR=7C1F (15-bit colour, hex) clears the wide copy with that colour instead, so what no
@@ -991,6 +995,7 @@ static int poly_fast(const u32 *p, int n, u32 cmd) {
 /* executes one command; returns the number of words it used (0 = ignore the rest of the packet) */
 static int gp0(const u32 *p, int n) {
     u32 cmd = p[0] >> 24;
+    if (zoom_drop_flat && p[0] == 0x28CCCCCC && n >= 5) return 5;   /* (zoom_room) */
     if (poly_lean && cmd >= 0x20 && cmd < 0x40) {
         int r = poly_fast(p, n, cmd);
         if (r) return r;
@@ -2493,6 +2498,8 @@ int port_zoom_user_off;   /* the zoom action (shims/pad.c) or --zoom-start off: 
 /* --zoom-out: the rows shown over a picture room's frame (the option's, plus the 16 of the letterbox it uncovers), 0
    when off.  For the actors the game parks over the frame (runtime/ws_entrance.c) */
 int port_zoom_rows_over(void) { return port_zoom_on && zoom_cfg_top > 0 ? zoom_cfg_top + 16 : 0; }
+/* zoom_drop_flat: the purified Forest of 100 Flowers' right entrance.  Its model has seven flat grey quads over the trees,
+   above the 4:3 frame, that the rows above showed; gp0 does not draw them with the zoom on */
 static void zoom_room(void) {
     static int top = -1, bot, pad;
     int menu = 0;
@@ -2526,6 +2533,7 @@ static void zoom_room(void) {
     }
     port_zoom_top = flat ? 0 : top;
     port_zoom_bot = flat ? 0 : bot;
+    zoom_drop_flat = !flat && top > 0 && k == 0x0101;
     /* the menus and movies: the frame of the screen without the zoom (the pad of the same screen shape for 256 / 224
        rows), so they fill the window as they do without --zoom-out (the user, 2026-12-16: no bars over the menus) */
     port_widescreen = menu ? port_zoom_base_pad : pad;

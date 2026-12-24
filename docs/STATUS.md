@@ -11,6 +11,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   zoom action on and off: PAL, Rev 0 (the user's save and options) and USA, each in the i386 build and the arm64 code on
   the PC; ten other rooms (PAL i386, 21:9) end with the same RAM as before.  Not run: a device, Windows, the Japanese disc
   (its port build was not made here).
+- **Zoom out: what the rooms lacked above and at the sides (2026-12-24, the user's three screenshots: the hut entrance and
+  the Forest of 100 Flowers); not released.**  The game's Y culls and model block choice follow the zoomed frame; extra
+  holly at the hut entrance's right end and round balloon clumps over the canopies' flat tops (docs/PORT.md "Scenery past
+  the 4:3 frame", `runtime/ws_fill.c`).  PAL and USA, i386 = arm64 code on the PC; not run: OpenGL, a device, JP.
 - **Japanese Steam image: a stale load list size, corrected by the hook (2026-12-24, the Steam forum's "Japanese
   unbeatable" report); not released.**  In `t_data_j.car` the Map page's list in `SYS/LDSYS.BIN` keeps DSPSUB's USA
   size, so the map model is placed on the Japanese font Limited Run appended to DSPSUB.  The hook fixes the size in what
@@ -434,6 +438,14 @@ Update this file whenever something lands or a task is decided. Newest first.
   run: USA (another picture hash would keep the old strips), GL, a device.  The sketches and the scripts that
   composed and encoded the drawing are in the project files (widescreen_32x9/civilization/room11_proto/), not in
   the repository.
+- **Dwarf Village top-down map, right side: the balloons in front of the fence (2026-12-24, the user's screenshot).**
+  The last post of the right fence (drawn for the wide margin) covered two blue balloons; now they stand in front of
+  it.  The balloons the right edge cuts (blue by the post, white at the bottom) had a 4-row step on screen, because the
+  game draws them again as cut-outs moved (2, -4): the margin now follows the cut-outs.  Only the right margin from
+  picture row 363 down changed.  Checked headless on PAL at 21:9 and 32:9 with the launchers' zoom arguments, i386 and the
+  arm64 code on the PC (same frames); 4:3 unchanged.  Not run: USA, GL, a device.
+  With Tombi pushed into the corner by that fence, three pixels of his shadow showed on the blue balloon (the cut-out ends
+  at the picture's edge): the shadow now ends there too (`port_ws_shadow_end`, hook in drawObject; this room only).
 - **Purified Dwarf Village top-down map at 21:9 / 32:9 (the user approved the drawing, 2026-12-15).**
   `ws_topdown_dwarf_purified.inc` (212 columns per side, fourth table of `TGL_TABS`, picked by the picture's hash:
   same size as the autumn picture): cherry crowns closing the clearing; the picture's two stretched leftmost

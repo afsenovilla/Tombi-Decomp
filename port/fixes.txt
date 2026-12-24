@@ -380,6 +380,26 @@ src/x003/updateSpikyLizardSpawner.c | (*(unsigned short*)((char*)&SPAD.i174 + 2)
 src/x003/windStreakRespawn.c | o->a.raw = ((*(short*)((char*)&SPAD.i174 + 2)) - 0x10) << 16; | o->a.raw = ((*(short*)((char*)&SPAD.i174 + 2)) - 0x10 - PORT_WSO) << 16;
 src/x003/translucentSpriteDrift.c | o->a.raw = (SCREEN_ORIGIN_X[0] - 0xa0) << 16; | o->a.raw = (SCREEN_ORIGIN_X[0] - 0xa0 - PORT_WSO) << 16;
 src/x003/translucentSpriteDrift.c | > SCREEN_ORIGIN_X[0] + 0x168) o->step = 1; | > SCREEN_ORIGIN_X[0] + 0x168 + PORT_WSO) o->step = 1;
+# the same windows up and down with --zoom-out (PORT_ZOB / PORT_ZOH, port_prelude.h; identity when off): an object whose
+# origin was more than the window's margin over the 4:3 frame was not drawn in the rows the option shows (the Forest's
+# wooden platform over the leaning trunk, signs, fruit...)
+src/cullObjectToDrawList.c | (SCREEN_ORIGIN_Y - o->y.p.whole + x) > (short)x * 2 + 0xf0 | (SCREEN_ORIGIN_Y - o->y.p.whole + x + PORT_ZOB) > (short)x * 2 + 0xf0 + PORT_ZOH
+src/ObjCullRegister.c | (SCREEN_ORIGIN_Y - *(unsigned short *)(o + 0x16) + 0x40) >= 0x171 | (SCREEN_ORIGIN_Y - *(unsigned short *)(o + 0x16) + 0x40 + PORT_ZOB) >= 0x171 + PORT_ZOH
+src/isObjectInView.c | (*(unsigned short *)SCR_Y - p->z + 0x40) < 0x171 | (*(unsigned short *)SCR_Y - p->z + 0x40 + PORT_ZOB) < 0x171 + PORT_ZOH
+src/isOnScreen.c | (SCREEN_ORIGIN_Y - y + 0x40) < 0x171 | (SCREEN_ORIGIN_Y - y + 0x40 + PORT_ZOB) < 0x171 + PORT_ZOH
+src/despawnObjectOffscreen.c | (SCREEN_ORIGIN_Y - y + 0xa0) > 0x22f | (SCREEN_ORIGIN_Y - y + 0xa0 + PORT_ZOB) > 0x22f + PORT_ZOH
+src/despawnObjectOffscreenMargin.c | (SPAD.s186 - y + a) < (short)a * 2 + 0xf0 | (SPAD.s186 - y + a + PORT_ZOB) < (short)a * 2 + 0xf0 + PORT_ZOH
+src/x004/cullObjectPerspective.c | + 0x40 + h) > h * 2 + 0x170 | + 0x40 + h + (port_zoom_bot * k >> 7)) > h * 2 + 0x170 + ((port_zoom_top + port_zoom_bot) * k >> 7)
+src/x004/cullObjectPerspectiveWide.c | + 0x40 + h) > h * 2 + 0x170 | + 0x40 + h + (port_zoom_bot * k >> 7)) > h * 2 + 0x170 + ((port_zoom_top + port_zoom_bot) * k >> 7)
+src/x006/cullObjectWideWindow.c | (SPAD.s186 - o->y.p.whole + 0xa0) >= 0x231 | (SPAD.s186 - o->y.p.whole + 0xa0 + PORT_ZOB) >= 0x231 + PORT_ZOH
+src/x003/spikyLizardIdle.c | (SPAD.s186 - o->y.p.whole + 0x70) >= 0x1c0 | (SPAD.s186 - o->y.p.whole + 0x70 + PORT_ZOB) >= 0x1c0 + PORT_ZOH
+src/x003/spikyLizardWalk.c | (SPAD.s186 - o->y.p.whole + 0x70) >= 0x1c0 | (SPAD.s186 - o->y.p.whole + 0x70 + PORT_ZOB) >= 0x1c0 + PORT_ZOH
+# the storm's streaks and mist start at a random height of the 4:3 frame: of the taller one
+src/x003/windStreakRespawn.c | (*p - (Rand() & 0xf) * 14) | (*p - (Rand() & 0xf) * (14 + port_zoom_top / 8))
+src/x003/translucentSpriteDrift.c | (Rand() & 7) * 24 + 0x10 | (Rand() & 7) * (24 + port_zoom_top / 4) + 0x10
+src/x003/translucentSpriteDriftB.c | (FUN_8001f9e0() & 7) * 32 + k | (FUN_8001f9e0() & 7) * (32 + port_zoom_top / 4) + k
+# more of the room's own scenery sprites where the wide or zoomed-out frame showed its end (runtime/ws_fill.c)
+src/drawGameplayScene.c |     drawCategory3Objects(); |     drawCategory3Objects(); { extern void port_ws_fill(void); port_ws_fill(); }
 # AREA01 KomaPigs dropping in from the spawner (needs the story flag GCD 0xb5): placed 16 columns past either 4:3 edge
 src/x001/komaPigDropIn.c | o->h->p.whole = (*(unsigned short*)((char*)&SPAD.i174 + 2)) - 0x10; | o->h->p.whole = (*(unsigned short*)((char*)&SPAD.i174 + 2)) - 0x10 - PORT_WSO;
 src/x001/komaPigDropIn.c | o->h->p.whole = (*(unsigned short*)((char*)&SPAD.i174 + 2)) + 0x150; | o->h->p.whole = (*(unsigned short*)((char*)&SPAD.i174 + 2)) + 0x150 + PORT_WSO;
@@ -498,6 +518,10 @@ src/drawCategory7Objects.c | drawObjectSprtWithMode(o); | { extern void port_ws_
 src/drawCategory7Objects.c | drawScreenSpriteObject(o); | { extern void port_ws_cat7(TObj *, void (*)(TObj *)); port_ws_cat7(o, drawScreenSpriteObject); }
 src/x001/updateParallaxBackdropSprite.c | if ((short)t < 0x160) { | if (((short)t < 0x160 || port_ws_cull) && (!port_ws_cull || port_ws_backdrop_period(o, 512))) {
 src/x009/updateParallaxBackdropSprite.c | if ((short)t < 0x160) { | if (((short)t < 0x160 || port_ws_cull) && (!port_ws_cull || port_ws_backdrop_period(o, 512))) {
+# (Evil Pig area 5's sky strip, AREA14 s4: one 512-column sprite at 1/4, which ended inside a wide frame: it repeats)
+src/x014/updateParallaxBackdropSprite.c | o->visible = 1; | o->visible = 1; if (port_ws_cull) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, 0x20000 + 512); }
+src/x014/func_80118580_slps01144.c | o->visible = 1; | o->visible = 1; if (port_ws_cull) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, 0x20000 + 512); }
+src/x014/func_8011A38C_scus94236.c | o->visible = 1; | o->visible = 1; if (port_ws_cull) { extern int port_ws_backdrop_period(void *, int); port_ws_backdrop_period(o, 0x20000 + 512); }
 # and the world-placed parallax sprites of AREA06 / AREA10 keep the ones over the side strips
 src/x006/updateParallaxBackdropSprite.c | if (x - 0x40 < 0x141 && x + 0x40 >= 0) { | if (x - 0x40 < 0x141 + port_ws_cull && x + 0x40 + port_ws_cull >= 0) {
 src/x010/updateParallaxBackdropSprite.c | if (o->a.p.whole - 0x40 < 0x141 && o->a.p.whole + 0x40 >= 0) { | if (o->a.p.whole - 0x40 < 0x141 + port_ws_cull && o->a.p.whole + 0x40 + port_ws_cull >= 0) {
@@ -1165,6 +1189,9 @@ src/updateL4Type1AObject.c | void func_80031688(O *o) | static void port_cc_lett
 # func_80064B24: BIOS InitPAD / StartPAD buffers).  The port hands it the host pad in PadRead's bit order (shims/pad.c)
 src/vblankHandler_slps01144.c | D_800A1380[0] = func_80064B74(1); | { extern int port_pad_read_libetc(void); D_800A1380[0] = port_pad_read_libetc(); }
 @version all
+# --widescreen: a shadow at the right edge of the Dwarf Village's picture ends there, under the balloons drawn past it
+# (port2/runtime/ws_topdown.c port_ws_shadow_end; nothing when off)
+src/drawObject.c | case 0: drawObjectSprite(o); break; | case 0: { extern void port_ws_shadow_begin(void), port_ws_shadow_end(int); port_ws_shadow_begin(); drawObjectSprite(o); port_ws_shadow_end(o->type); } break;
 # --wings-glide (runtime/wings.c): the Japanese demo's cut top-down Charity Wings glide. The wings item use in a
 # top-down area runs topdownPlayerDropExitStep (substep 0; overheadPlayerDropExitStep / tunnelPlayerDropExitStep in I0NFO / I0NFO3); the port swaps the player's frame tables there and draws
 # the feather after the player's parts (docs/CUT_CONTENT.md "Lost: the top-down Charity Wings glide")

@@ -3649,9 +3649,12 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   are `len << 19 | sy << 9 | sx`, flag `yx`).  The drawing closes both sides with a wall of balloon trees like the
   map's own corners (three whole spheres of the map, recoloured by brightness rank and resized, piled up), finishes
   every balloon the edge cuts as one sphere (a hand-placed circle each; the hidden part is the sphere's own pixels
-  mirrored), ends the right fence at a post (one more step of its own pattern), carries the hut's shadow on and
+  mirrored), ends the right fence at a post (one more step of its own pattern, behind the balloons that touch it), carries the hut's shadow on and
   fills the rest with quilted leaf ground.  Scripts: project files `widescreen_32x9/dwarf_village/proto/`
-  (`build5.py`, `CIRC.py`, `enc.py`; `E_v7.npy` is the drawing), not in the repository.
+  (`build7.py`, `CIRC.py`, `enc.py`; `E_v9.npy` is the drawing, `patch.py` re-encodes only the rows that changed), not in
+  the repository.  The game draws the foreground balloons a second time as cut-outs (category 3 sprites), 2 columns
+  right of and 4 rows above the picture's own ones: at the bottom right the margin continues what is on screen
+  (`truth.py` takes it from a frame), not the picture.
   *The purified Dwarf Village* (`ws_topdown_dwarf_purified.inc`, the user approved the drawing 2026-12-15) is the
   same room and size with another picture (grass and cherry trees), so `tgl_extend` picks the table by the
   picture's hash among the tables of that size.  The drawing: cherry crowns with a scalloped edge closing the
@@ -5786,6 +5789,31 @@ song on the way back. The side columns now have packets of their own (`port_load
 else drawn on that screen must keep to the 0x780 bytes. To check: `--dump-ram` after a few area changes, `BGM_SEQ_ID`
 (PAL 0x800A3428) must be 0 or -1.
 
+### Scenery past the 4:3 frame
+
+`runtime/ws_fill.c` + the table `ws_fill.inc` (2026-12-24, from the user's screenshots).  The holly of the Forest of All
+Beginnings (type 0x24) and the balloon canopies of the Forest of 100 Flowers (type 0x19) are scenery objects that stop
+where the 4:3 camera stops.  Each table entry is one more of them (sections, palette, flip, turn, scale, place, order),
+drawn after the game's own (`drawCategory3Objects`) by the game's drawer from a copy of a live object of that kind: no
+object is allocated and no state changes.  WIDE entries show in any wide frame, ZOOM ones only with `--zoom-out`.
+
+- Forest: hut entrance (0:2), right end: 30 holly leaves behind the last bush (sky showed there; WIDE, so 40 columns of
+  sky at plain 16:9 are gone too).
+- Forest of 100 Flowers, right entrance (1:1) and Wobbly Wharf (1:2), purified ones too (the game runs area 7 as 1):
+  the big canopy sheets (subtype 7) end in a straight cut at the top; round clumps (subtype 6) go over it (ZOOM).  The
+  wharf has no live subtype 6: its animation entry is the one before subtype 7's.  In rooms seen from the side
+  (SPAD 0x1C8) the frame runs along z.
+- Purified right entrance: seven flat grey quads of its model (colour CCCCCC) over the trees, above the 4:3 frame, are not
+  drawn with the zoom on (`zoom_drop_flat`, shims/gpu.c).
+- Evil Pig area 5 (14:4): its sky strip (one 512-column sprite) repeats at the sides, and with the zoom the clear colour
+  takes the strip's first row's colour.
+
+Checked (software, headless, `--zoom-out 64`, 2026-12-24): the debug-select 3D rooms were flown through at two heights at
+16:9 to find what was missing; then 12 scenes at 16:9 / 21:9 / 32:9 on the i386 builds, PAL and USA, and the arm64 code
+on the PC = i386 frame by frame, PAL and USA.  Without `--zoom-out`: 4:3 and 16:9 frames equal to the build before,
+except the holly at the hut entrance's right edge.  Not run: OpenGL, a device, the JP build.  Left: Evil Pig area 5 at
+32:9 shows a wedge of the clear colour under the far wall at the room's left end.
+
 ### Zoom out (experimental): `--zoom-out ROWS[:BELOW]`
 
 Added 2026-12-16 at the user's request (study: project files `vertical_extend/`).  ROWS more lines of picture above the
@@ -5822,6 +5850,13 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
   the bottom edge): no black rows, no seam row; at 4:3, 21:9 and 32:9 on i386.  Without `--zoom-out` the frames are
   byte-identical to before (5:0 at 4:3 and 16:9, 2:0 at 16:9, 17 frames each).  Not run: OpenGL, USA, a device; the
   map's top edge was not reached by the walk (the dy logic there is the bottom's mirrored).
+- Objects and model blocks above and below the 4:3 frame (2026-12-24; the user: "when I zoom out the zones should load
+  more things"): the scene was drawn over the taller frame, but the game still chose what to draw by its own height.
+  The Y windows of the object culls (`cullObjectToDrawList`, `ObjCullRegister`, `isObjectInView`, `isOnScreen`, the
+  despawns, `cullObjectPerspective(Wide)`, `cullObjectWideWindow`; `port/fixes.txt`) take PORT_ZOB / PORT_ZOH
+  (`port_prelude.h`: twice the rows below, twice both, as things far from the camera are smaller), and
+  `port_ws_area_model_link` runs the areas' block choice again with the camera moved up and down.  Zero without the zoom.
+- Scenery the rooms do not have there: "Scenery past the 4:3 frame" below.
 - Only in play (2026-12-16, the user: the save screen, the inventory, the main menu and the movies showed the rows
   above as a flat pink band): `zoom_room` turns the rows off unless the main task (task 0) is in the game (+0x48 =
   1, 1) in an area mode (+0x4C 1, 2, 4, 5, 6 of `gameplayStateDispatcher`; 0 loading, 3 the menu screens, 7 / 8 the
