@@ -116,6 +116,8 @@ public class RenderTest {
         for (int i = 0; i < 60; i++) CrashLog.append(app, "launcher: line " + i + (i % 9 == 0 ? " FAILED: an example of a line that is marked" : " of the log, as long as they usually are: --lang 5 --zoom-out 64"));
         ActivityController<LauncherActivity> c = Robolectric.buildActivity(LauncherActivity.class).setup();
         LauncherActivity a = c.get();
+        a.view.focus = indexOfPlay(a);
+        shot(a, "scr_one_game");
         a.view.setScreen(LauncherActivity.LauncherView.PADMAP); a.view.focus = 2;
         shot(a, "scr_padmap");
         a.view.startCapture(11);

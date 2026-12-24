@@ -2702,7 +2702,7 @@ public class LauncherActivity extends Activity {
             for (Item it : items) { if (it.rail >= 0) continue; if (it.primary) play = it; else (it.game >= 0 || it.add ? rows : rest).add(it); }
 
             // ---- the games: the list keeps its order, the selected one opens in its place
-            if (rows.size() == 1) lw.bottom = lw.top + 78 + (VH > 724 ? 96 : 66) + 26;   // (no games yet: only "Add game")
+            if (rows.size() == 1) lw.bottom = lw.top + 78 + (VH > 724 ? 96 : 88) + 26;   // (no games yet: only "Add game")
             sk.window(canvas, s, lw);
             float y = windowTitle(lw, getString(R.string.lib_title)) + 8, cl = lw.left + 26, cr = lw.right - 26, gap = 13;
             float room = lw.bottom - 26 - y, cw = cr - cl;
