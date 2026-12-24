@@ -4,6 +4,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The launchers' new look: the game's Select menu (2026-12-24, the user picked it among three, with Luckiest Guy).**
+  Plank tabs, cream windows on pink, stone behind, a plank bar with Tombi's face (laughs when ready, angry on an error)
+  and the leaf Play button.  No game picture is shipped: `tools/launcher_skin.py` cuts them from the player's disc
+  (PAL, Rev 0, USA; the Japanese menu has only the faces and the window) into `library/<serial>/skin`, and draws its own
+  set until there is a disc.  PC: `tools/launcher_look.py` + the frame in `tools/port_launcher.py`; one theme (light /
+  dark are gone); the launcher's language is in the bar, updates and experimental in the Launcher card of the Play page;
+  a new page only needs `PAGES`, `nav.<name>` (and `nt.<name>` when that is long for a tab).  Seen offscreen: every page in
+  the 11 languages at 860x600, Spanish at 1010x720 and at 150 %.  Not run: Windows, a real screen.
 - **Russian, a testing language in both launchers (2026-12-24, the user; a Steam forum player asked for it).**  The 2011
   fan translation by ExclusivE, with its own dialogue letters and the ТОМБА! logo on the title and behind the load / save
   screens (docs/PORT.md "Testing languages", credits in THIRD_PARTY_NOTICES.md).  `patches/ru_test*` for PAL, Rev 0 and

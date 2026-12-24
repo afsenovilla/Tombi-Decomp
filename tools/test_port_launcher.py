@@ -307,7 +307,7 @@ class TestLauncher(unittest.TestCase):
         self.app.processEvents()
         self.assertTrue(self.w.editor_open())
         self.assertEqual(self.app.styleSheet(), "")          # each window keeps its own look
-        self.assertIn("#sidebar", self.w.styleSheet())
+        self.assertIn("#cardTitle", self.w.styleSheet())
         self.w.editor.close()
         self.app.processEvents()
         self.assertFalse(self.w.editor_open())

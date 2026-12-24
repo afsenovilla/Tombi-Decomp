@@ -105,7 +105,13 @@ This project is not affiliated with or endorsed by Valve.
 Bonislawsky DBA Astigmatic (AOETI)) from Google Fonts (https://github.com/google/fonts, `apache/luckiestguy`), as a C
 array made by `tools/embed_font.py`, unmodified, under the Apache License 2.0 (`port2/third_party/fonts/LICENSE.txt`).
 The port draws the movie subtitles with it (`port2/runtime/movie_subs.c`); it is the font of Limited Run's Tomba!
-Special Edition subtitles.
+Special Edition subtitles. The same file, unmodified, is `tools/save_editor_assets/fonts/LuckiestGuy-Regular.ttf` (its
+licence beside it): the launchers' titles, tabs and Play button.
+
+## Nunito — https://fonts.google.com/specimen/Nunito
+`tools/save_editor_assets/fonts/Nunito-*.ttf`: Nunito (Copyright 2014 The Nunito Project Authors,
+https://github.com/googlefonts/nunito) from Google Fonts, instanced at its weights with fontTools, under the SIL Open Font
+License 1.1 (`tools/save_editor_assets/fonts/OFL-Nunito.txt`). The launchers' and the save editor's text.
 
 ## Comic Neue — https://github.com/crozynski/comicneue
 `port2/third_party/fonts/comic_neue_bold.inc`: the font file ComicNeue-Bold.ttf 2.003 (Copyright 2014 The Comic Neue
