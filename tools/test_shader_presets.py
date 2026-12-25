@@ -138,7 +138,7 @@ class Test(unittest.TestCase):
         for name, want in (("HARI_KEEP", S.HARI_KEEP), ("SLANG_FILES", S.SLANG_FILES)):
             self.assertEqual(re.findall(r'"([^"]+)"', re.search(name + r" = \{(.*?)\};", j, re.S).group(1)), list(want))
         for name in ("HARI_URL", "SLANG_URL", "HARI_CHECK"):
-            self.assertIn('%s = "%s"' % (name, getattr(SP, name)), j)
+            self.assertIn('%s = "%s"' % (name, getattr(S, name)), j)
         self.assertEqual(set(S.HARI_TEXTS["es"]), set(S.HARI_TEXTS["en"]))
 
 
