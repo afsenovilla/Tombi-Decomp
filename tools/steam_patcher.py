@@ -175,6 +175,8 @@ def _text(path, n=-1, enc="utf-8"):
         return f.read(n)
 
 
+TEXT.update(SHP.HARI_TEXTS["en"])   # (Hari's shaders: the texts are the launchers')
+
 def ui_language():
     """the language of the texts: TOMBA_PATCHER_LANG (tests), else Windows' display language (elsewhere the locale's);
     English when the patcher has no texts in it"""
@@ -641,7 +643,7 @@ def shader_valid(choice):
     if choice.startswith("cur:"):
         return choice[4:] in SHP.CURATED_IDS
     p = choice.replace("\\", "/")
-    return (p.endswith(".glslp") and not p.startswith("/") and ".." not in p.split("/") and ":" not in p
+    return (p.endswith((".glslp", ".slangp")) and not p.startswith("/") and ".." not in p.split("/") and ":" not in p
             and re.fullmatch(r"[A-Za-z0-9_./ +()-]+", p) is not None)
 
 
@@ -859,6 +861,17 @@ class ShadersTab:
         row.addWidget(self.dl)
         row.addWidget(self.dl_lbl, 1)
         v.addWidget(self.dl_row)
+        self.hari_row = QWidget()            # Hari's 1080p presets: a small download of its own, once the pack is there
+        row = QHBoxLayout(self.hari_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.hari = QPushButton(tr("hari.btn"))
+        self.hari.clicked.connect(lambda: self.download(hari=True))
+        lab = QLabel(tr("hari.hint"))
+        lab.setStyleSheet("color: #6b6b6b;")
+        lab.setWordWrap(True)
+        row.addWidget(self.hari)
+        row.addWidget(lab, 1)
+        v.addWidget(self.hari_row)
         self.bar = QProgressBar()
         self.bar.setVisible(False)
         v.addWidget(self.bar)
@@ -1026,6 +1039,9 @@ class ShadersTab:
         elif self.dl_lbl.text() == tr("sh.needpatch"):
             self.dl_lbl.setText("")
         self.body.setVisible(ready and patched and on)
+        hari = ready and SHP.hari_ready(self.port())
+        self.hari_row.setVisible(ready and patched and on and not hari)
+        self.hari.setEnabled(self.enabled and not self.bar.isVisible())
         self._fit()
         if not (ready and patched and on):
             return
@@ -1037,24 +1053,25 @@ class ShadersTab:
         self.all.clear()
         self.all.addItem(tr("sh.allpick", len(presets)), "")
         for p in presets:
-            self.all.addItem(p[:-6], p)
+            self.all.addItem(SHP.preset_name(p), p)
         self.all.setCurrentIndex(max(self.all.findData(self.cur), 0))
         self.all.blockSignals(False)
         for ch, tb in self.tiles.items():
             tb.setChecked(ch == self.cur)
+            tb.setVisible(hari or not ch.startswith("cur:hari_"))
         self._favs_build()
         self.desc.setText(tr("shd." + (self.cur[4:] if self.cur != "off" else "off")) if self.cur.startswith("cur:")
                           or self.cur == "off" else self.cur)
         self._params_build()
         for ch in list(self.tiles) + list(self.fav_tiles):
-            self.want(ch, False)
+            if hari or not ch.startswith("cur:hari_"):
+                self.want(ch, False)
         self.want(self.eff(), True)
 
     def name(self, choice):
         if choice.startswith("cur:"):
             return tr("sh." + choice[4:])
-        n = choice.rsplit("/", 1)[-1]
-        return n[:-6] if n.endswith(".glslp") else n
+        return SHP.preset_name(choice.rsplit("/", 1)[-1])
 
     def _favs_build(self):
         from PySide6.QtCore import Qt
@@ -1163,7 +1180,7 @@ class ShadersTab:
         self.want(self.eff(), True)
 
     # ---- the download (a worker thread; its news through self.inbox)
-    def download(self):
+    def download(self, _checked=False, hari=False):
         port = self.port()
         try:
             os.makedirs(os.path.join(port, "shaders"), exist_ok=True)
@@ -1172,6 +1189,7 @@ class ShadersTab:
             QMessageBox.warning(self.window, tr("title"), tr("err.perm"))
             return
         self.dl.setEnabled(False)
+        self.hari.setEnabled(False)
         self.bar.setVisible(True)
         self.bar.setRange(0, 0)
 
@@ -1180,7 +1198,7 @@ class ShadersTab:
 
         def work():
             try:
-                SHP.download_pack(port, prog)
+                (SHP.download_hari if hari else SHP.download_pack)(port, prog)
                 _let_users_write(os.path.join(port, "shaders"))
                 self.inbox.append(("dl", tr("sh.ok", len(SHP.list_presets(port)))))
             except Exception as e:            # (network, disk, a bad zip: said beside the button)

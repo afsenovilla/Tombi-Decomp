@@ -256,6 +256,12 @@
     <string name="sh_d_blurpi">CRT doux, pensé pour le matériel modeste. Léger.</string>
     <string name="sh_d_consumer">Téléviseur domestique, avec masque et courbure. Moyen.</string>
     <string name="sh_d_royale">Le CRT le plus complet. Très lourd : peut ralentir le jeu sur de nombreux appareils.</string>
+    <string name="sh_hari">Ajouter les shaders 1080p de Hari</string>
+    <string name="sh_hari_size">83 préréglages CRT de Hari sur les shaders de guest.r, conçus pour les écrans 1080p (environ 1 Mo). Lourds.</string>
+    <string name="sh_d_hari_ag">Bandes de couleur et fines lignes de balayage, comme sur un Trinitron. Pour écrans 1080p. Lourd.</string>
+    <string name="sh_d_hari_slot">Masque à fentes d\'un téléviseur de salon, avec lignes de balayage. Pour écrans 1080p. Lourd.</string>
+    <string name="sh_d_hari_ntsc">La douceur et les bavures de couleur d\'un câble vidéo composite. Pour écrans 1080p. Lourd.</string>
+    <string name="sh_d_hari_4x">Pour une résolution interne de 4x ou plus : garde la netteté de la 3D et n\'ajoute que le masque, sans lignes de balayage. Lourd.</string>
     <string name="quit_ask">Revenir au launcher ?</string>
     <string name="quit_text">La partie n\'est pas sauvegardée.</string>
     <string name="quit_yes">Oui</string>

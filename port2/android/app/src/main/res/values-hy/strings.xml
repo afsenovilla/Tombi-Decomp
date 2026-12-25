@@ -256,6 +256,12 @@
     <string name="sh_d_blurpi">Փափուկ CRT՝ համեստ սարքերի համար։ Թեթև։</string>
     <string name="sh_d_consumer">Տնային հեռուստացույց՝ դիմակով և կորությամբ։ Միջին։</string>
     <string name="sh_d_royale">Ամենաամբողջական CRT-ն։ Շատ ծանր՝ կարող է դանդաղեցնել խաղը շատ սարքերում։</string>
+    <string name="sh_hari">Ավելացնել Hari-ի 1080p շեյդերները</string>
+    <string name="sh_hari_size">Hari-ի 83 CRT կարգավորում՝ guest.r-ի շեյդերների հիման վրա, 1080p էկրանների համար (մոտ 1 ՄԲ)։ Ծանր են։</string>
+    <string name="sh_d_hari_ag">Գունավոր շերտեր և բարակ տողեր, ինչպես Trinitron-ում։ 1080p էկրանների համար։ Ծանր է։</string>
+    <string name="sh_d_hari_slot">Տնային հեռուստացույցի ճեղքավոր դիմակ՝ տողերով։ 1080p էկրանների համար։ Ծանր է։</string>
+    <string name="sh_d_hari_ntsc">Կոմպոզիտային մալուխի փափկությունն ու գույների տարածումը։ 1080p էկրանների համար։ Ծանր է։</string>
+    <string name="sh_d_hari_4x">4x և ավելի ներքին թույլտվության համար՝ պահպանում է հստակ 3D-ն և ավելացնում է միայն դիմակը՝ առանց տողերի։ Ծանր է։</string>
     <string name="quit_ask">Վերադառնա՞լ գործարկիչ</string>
     <string name="quit_text">Խաղը չի պահպանվում։</string>
     <string name="quit_yes">Այո</string>

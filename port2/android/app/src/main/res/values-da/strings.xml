@@ -256,6 +256,12 @@
     <string name="sh_d_blurpi">Blød CRT, lavet til beskeden hardware. Let.</string>
     <string name="sh_d_consumer">Hjemme-tv med maske og krumning. Mellem.</string>
     <string name="sh_d_royale">Den mest komplette CRT. Meget tung: kan gøre spillet langsomt på mange enheder.</string>
+    <string name="sh_hari">Tilføj Haris 1080p-shaders</string>
+    <string name="sh_hari_size">83 CRT-forudindstillinger af Hari bygget på guest.r\'s shaders, lavet til 1080p-skærme (ca. 1 MB). Tunge.</string>
+    <string name="sh_d_hari_ag">Farvestriber og fine billedlinjer som på en Trinitron. Til 1080p-skærme. Tung.</string>
+    <string name="sh_d_hari_slot">Spaltemasken fra et hjemme-tv, med billedlinjer. Til 1080p-skærme. Tung.</string>
+    <string name="sh_d_hari_ntsc">Blødheden og farveudflydningen fra et kompositkabel. Til 1080p-skærme. Tung.</string>
+    <string name="sh_d_hari_4x">Til en intern opløsning på 4x eller mere: beholder den skarpere 3D og tilføjer kun masken, uden billedlinjer. Tung.</string>
     <string name="quit_ask">Tilbage til launcheren?</string>
     <string name="quit_text">Spillet gemmes ikke.</string>
     <string name="quit_yes">Ja</string>

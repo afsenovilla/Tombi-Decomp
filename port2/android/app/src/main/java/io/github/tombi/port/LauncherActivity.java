@@ -418,7 +418,7 @@ public class LauncherActivity extends Activity {
     Shaders shaders;
     String shBusy, shErr;   // the download row's status while it works / after it failed
     Shaders shaders() { if (shaders == null) shaders = new Shaders(getFilesDir()); return shaders; }
-    /** the chosen preset: "" (none), "cur:<id>" or a pack-relative .glslp; "" while the pack is missing */
+    /** the chosen preset: "" (none), "cur:<id>" or a pack-relative .glslp / .slangp; "" while the pack is missing */
     String shaderSel() {
         String c = prefs.getString("shader", "");
         return c == null || c.isEmpty() || !shaders().ready() || shaders().files(c).isEmpty() ? "" : c;
@@ -443,7 +443,8 @@ public class LauncherActivity extends Activity {
         if (choice.isEmpty()) return getString(R.string.sh_d_off);
         if (c == null) return getString(R.string.sh_d_pack, choice);
         int[] ids = {R.string.sh_d_pixel_aa, R.string.sh_d_bandlimit, R.string.sh_d_crt_1tap, R.string.sh_d_zfast,
-                     R.string.sh_d_blurpi, R.string.sh_d_consumer, R.string.sh_d_royale, R.string.sh_d_royale_pal};
+                     R.string.sh_d_blurpi, R.string.sh_d_consumer, R.string.sh_d_royale, R.string.sh_d_royale_pal,
+                     R.string.sh_d_hari_ag, R.string.sh_d_hari_slot, R.string.sh_d_hari_ntsc, R.string.sh_d_hari_4x};
         return getString(ids[Shaders.CURATED.indexOf(c)]);
     }
     /** the favourite shaders (the user, 2026-12-16): choices as in "shader", one per line, those the pack still has */
@@ -467,18 +468,20 @@ public class LauncherActivity extends Activity {
             if (view != null) { view.build(); view.invalidate(); }
         } });
     }
-    void downloadShaders() {
+    /** libretro's pack, or Hari's small one inside it */
+    void downloadShaders(final boolean hari) {
         if (shBusy != null) return;
         shBusy = getString(R.string.sh_dl_pct, 0); shErr = null;
         if (view != null) { view.build(); view.invalidate(); }
         new Thread(new Runnable() { public void run() {
             final int[] shown = {-1};
             try {
-                shaders().download(new Shaders.Progress() { public void at(long done, long total, boolean unpacking) {
+                Shaders.Progress pr = new Shaders.Progress() { public synchronized void at(long done, long total, boolean unpacking) {
                     if (unpacking) { shaderRefresh(getString(R.string.sh_unzip), null); return; }
                     int pct = total > 0 ? (int) (done * 100 / total) : 0;
-                    if (pct != shown[0]) { shown[0] = pct; shaderRefresh(getString(R.string.sh_dl_pct, pct), null); }
-                } });
+                    if (pct > shown[0]) { shown[0] = pct; shaderRefresh(getString(R.string.sh_dl_pct, pct), null); }
+                } };
+                if (hari) shaders().downloadHari(pr); else shaders().download(pr);
                 shaders().paramCache.clear(); shaders().total = -1;
                 File[] old = ShaderPreview.dir(getFilesDir()).listFiles();   // (the old pack's previews; the still stays)
                 if (old != null) for (File f : old) if (!f.equals(ShaderPreview.source(getFilesDir()))) f.delete();
@@ -1989,7 +1992,7 @@ public class LauncherActivity extends Activity {
             items.add(sw);
             if (!on) return;
             if (!shaders().ready()) {
-                Item d = new Item(getString(R.string.sh_dl), new Runnable() { public void run() { downloadShaders(); } });
+                Item d = new Item(getString(R.string.sh_dl), new Runnable() { public void run() { downloadShaders(false); } });
                 d.sub = shBusy != null ? shBusy : shErr != null ? shErr : getString(R.string.sh_dl_size);
                 d.shader = "";
                 items.add(d);
@@ -1998,7 +2001,7 @@ public class LauncherActivity extends Activity {
             final List<String> cyc = new ArrayList<>();
             final List<String> favs = shaderFavs();
             cyc.addAll(favs);
-            for (Shaders.Pick c : Shaders.CURATED) if (!cyc.contains("cur:" + c.id)) cyc.add("cur:" + c.id);
+            for (Shaders.Pick c : shaders().picks()) if (!cyc.contains("cur:" + c.id)) cyc.add("cur:" + c.id);
             if (!cyc.contains(cur)) cyc.add(cur);   // (a preset from "All shaders": in the cycle until another is chosen)
             Item r = valueRow(R.string.sh_row, shaderName(cur), new Adjust() { public void by(int d) {
                 int i = (cyc.indexOf(cur) + d + cyc.size()) % cyc.size();
@@ -2026,6 +2029,12 @@ public class LauncherActivity extends Activity {
             Item all = new Item(getString(R.string.sh_all), new Runnable() { public void run() { fxOpen(1, null); } });
             all.sub = String.valueOf(shaders().total());   // (how many presets the pack has)
             items.add(all);
+            if (!shaders().hariReady()) {   // Hari's 1080p presets (the user, 2026-12-25): a small download of its own
+                Item h = new Item(getString(R.string.sh_hari), new Runnable() { public void run() { downloadShaders(true); } });
+                h.sub = shBusy != null ? shBusy : shErr != null ? shErr : getString(R.string.sh_hari_size);
+                h.shader = cur;
+                items.add(h);
+            }
             {
                 int n = shaders().params(cur).size();
                 if (n > 0) {
@@ -2068,7 +2077,7 @@ public class LauncherActivity extends Activity {
             } else if (fxSub == 2) {   // the presets of one folder: A chooses one and goes back to the page
                 for (final String p : shaders().presets(shFolder)) {
                     String name = p.substring(shFolder.length() + 1);
-                    Item it = new Item(name.endsWith(".glslp") ? name.substring(0, name.length() - 6) : name, new Runnable() { public void run() {
+                    Item it = new Item(Shaders.isPreset(name) ? name.substring(0, name.lastIndexOf('.')) : name, new Runnable() { public void run() {
                         shaderSet(p); fxOpen(0, null); focusLabel(getString(R.string.sh_row)); } });
                     it.sub = p.equals(cur) ? "\u25cf" : "";   // (the chosen one marked; a sub keeps the names left-aligned)
                     it.shader = p;

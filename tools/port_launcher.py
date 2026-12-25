@@ -1161,6 +1161,7 @@ i18n.add({"en": {"src." + k: en for k, en, _es in PAD_SOURCES}, "es": {"src." + 
 import port_launcher_lang  # noqa: E402,F401
 import port_launcher_rando_lang  # noqa: E402,F401
 import port_launcher_fx_lang  # noqa: E402,F401  (the newer texts in the other nine languages)
+i18n.add({k: v for k, v in SHP.HARI_TEXTS.items() if k in i18n.LANGS})   # (Hari's shaders)
 import port_launcher_ru_lang  # noqa: E402,F401  (Russian: every text of the launcher)
 i18n.add({   # the short names on the tabs, where the page's own name (nav.*) is long
     "en": {"c.launcher": "Launcher", "a.autos": "Auto", "nt.gfx": "Graphics", "nt.mods": "Mods", "nt.cut": "Cut content"},
@@ -4158,6 +4159,13 @@ class App(QMainWindow):
         row, _ = hbox(self.sh_dl_btn, self.sh_dl_lbl, None)
         self.sh_dl_row = row
         c.addWidget(row)
+        # Hari's 1080p presets (the user, 2026-12-25): a small download of its own, once the pack is there
+        self.sh_hari_btn = QPushButton(tr("hari.btn"))
+        self.sh_hari_btn.clicked.connect(lambda: self._sh_download(hari=True))
+        self.sh_hari_lbl = wrap_label(tr("hari.hint"), "muted")
+        self.sh_hari_row, lay = hbox(self.sh_hari_btn, self.sh_hari_lbl)
+        lay.setStretch(1, 1)
+        c.addWidget(self.sh_hari_row)
         c.addWidget(self.sh_dl_bar)
         self.sh_body = QWidget()
         b = QVBoxLayout(self.sh_body)
@@ -4240,6 +4248,8 @@ class App(QMainWindow):
         self.sh_dl_row.setVisible(on)   # (the hint stays: it says what the switch is for)
         self.sh_dl_bar.setVisible(on and not self.sh_dl_btn.isEnabled())
         self.sh_body.setVisible(ready and on)
+        hari = ready and SHP.hari_ready(app_dir())
+        self.sh_hari_row.setVisible(on and ready and not hari)
         if not (ready and on):
             return
         presets = SHP.list_presets(app_dir())
@@ -4250,12 +4260,13 @@ class App(QMainWindow):
         self.sh_all.clear()
         self.sh_all.addItem(tr("l.shallpick", len(presets)), "")
         for p in presets:
-            self.sh_all.addItem(p[:-6], p)
+            self.sh_all.addItem(SHP.preset_name(p), p)
         i = self.sh_all.findData(cur)
         self.sh_all.setCurrentIndex(max(i, 0))
         self.sh_all.blockSignals(False)
         for ch, tb in self.sh_tiles.items():
             tb.setChecked(ch == cur)
+            tb.setVisible(hari or not ch.startswith("cur:hari_"))
         self._sh_fav_build(cur)
         if cur.startswith("cur:") or cur == "off":
             self.sh_desc.setText(tr("shd." + (cur[4:] if cur != "off" else "off")))
@@ -4263,7 +4274,8 @@ class App(QMainWindow):
             self.sh_desc.setText(cur)
         self._sh_build_params()
         for ch in list(self.sh_tiles) + list(self.sh_fav_tiles):
-            self._sh_preview_want(ch, big=False)
+            if hari or not ch.startswith("cur:hari_"):
+                self._sh_preview_want(ch, big=False)
         self._sh_preview_want(self._sh_eff(), big=True)
 
     def _sh_eff(self):
@@ -4277,8 +4289,7 @@ class App(QMainWindow):
     def _sh_name(self, choice):
         if choice.startswith("cur:"):
             return tr("sh." + choice[4:])
-        n = choice.replace("\\", "/").rsplit("/", 1)[-1]
-        return n[:-6] if n.endswith(".glslp") else n
+        return SHP.preset_name(choice.replace("\\", "/").rsplit("/", 1)[-1])
 
     def _sh_fav_build(self, cur):
         for tb in self.sh_fav_tiles.values():
@@ -4390,8 +4401,9 @@ class App(QMainWindow):
         self._sh_build_params()
         self._sh_preview_want(self._sh_eff(), big=True)
 
-    def _sh_download(self):
+    def _sh_download(self, _checked=False, hari=False):
         self.sh_dl_btn.setEnabled(False)
+        self.sh_hari_btn.setEnabled(False)
         self.sh_dl_bar.setVisible(True)
         self.sh_dl_bar.setRange(0, 0)
 
@@ -4401,7 +4413,7 @@ class App(QMainWindow):
 
         def work():
             try:
-                SHP.download_pack(app_dir(), prog)
+                (SHP.download_hari if hari else SHP.download_pack)(app_dir(), prog)
                 n = len(SHP.list_presets(app_dir()))
                 self.later(self._sh_dl_done, tr("s.shok", n))
             except Exception as e:            # (network, disk, a bad zip: said on the card)
@@ -4416,6 +4428,7 @@ class App(QMainWindow):
 
     def _sh_dl_done(self, text):
         self.sh_dl_btn.setEnabled(True)
+        self.sh_hari_btn.setEnabled(True)
         self.sh_dl_bar.setVisible(False)
         self.sh_dl_lbl.setText(text)
         self._sh_sync()
