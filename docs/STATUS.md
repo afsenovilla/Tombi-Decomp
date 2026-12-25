@@ -5,35 +5,35 @@ Update this file whenever something lands or a task is decided. Newest first.
 ## Since v0.8.0
 
 - **Frame rate drop in the top-down rooms with the camera zoomed out (2026-12-24, the user, a photo of Baccus Lake);
-  fixed, not released.**  On OpenGL every strip of map past the 4:3 frame was uploaded into VRAM in the middle of the
+  fixed, released in v0.9.16a.**  On OpenGL every strip of map past the 4:3 frame was uploaded into VRAM in the middle of the
   frame (15 uploads a frame there); the map is now a texture of its own (docs/PORT.md "Top-down map").  Old and new way
   give the same frames in the seven top-down rooms (four of them on USA): i386 and the arm64 code on
   the PC (OpenGL ES), standing and walking, 4:3 / 16:9 / 32:9, 1x and 4x, `--fps 100`.  The new objects of 72b291c do not
   add a draw call in Baccus Village or the lake.  The fps gain is not measured: no phone GPU here.  Not run: a device, Windows, JP.
 - **Hang when Baron appears on the Wobbly Wharf's bridge, widescreen only (2026-12-24, the user, reported before and
-  never reproduced); fixed, not released.**  On any frame wider than 4:3 Baron jumped past the end of the room's ground,
+  never reproduced); fixed, released in v0.9.16a.**  On any frame wider than 4:3 Baron jumped past the end of the room's ground,
   fell for ever, and the script never gave Tomba back.  `port_ws_actor_fell` (docs/PORT.md "A scripted actor that jumps
   out of the wide picture"); control comes back when it does on 4:3 (`port_ws_script_visible`).  The scene was run headless at 4:3 and on wide frames,
   zoom action on and off: PAL, Rev 0 (the user's save and options) and USA, each in the i386 build and the arm64 code on
   the PC; the Japanese i386 build at 4:3 and 21:9; ten other rooms (PAL i386, 21:9) end with the same RAM as before.  Not
   run: a device, Windows, the Japanese arm64 code.
 - **Zoom out: what the rooms lacked above and at the sides (2026-12-24, the user's three screenshots: the hut entrance and
-  the Forest of 100 Flowers); not released.**  The game's Y culls and model block choice follow the zoomed frame; extra
+  the Forest of 100 Flowers); released in v0.9.16a.**  The game's Y culls and model block choice follow the zoomed frame; extra
   holly at the hut entrance's right end and round balloon clumps over the canopies' flat tops (docs/PORT.md "Scenery past
   the 4:3 frame", `runtime/ws_fill.c`).  PAL and USA, i386 = arm64 code on the PC; not run: OpenGL, a device, JP.
 - **Zoom out, second round (2026-12-25, the user: "a big piece is missing at the right in 100 Flowers", "keep looking for
-  things to fix"); not released.**  Both ends of the 3D rooms looked at with the zoom at 32:9 and what was missing filled:
+  things to fix"); released in v0.9.16a.**  Both ends of the 3D rooms looked at with the zoom at 32:9 and what was missing filled:
   100 Flowers (right end, main room's tops, a flat pink patch), Stormy Mountain's cliff, Lava Caves' flames, the
   Haunted Mansion (west side, and over the walls of its 3D rooms), the Phoenix's tower, two Evil Pig rooms; then, at
   32:9, the Trick Room's black strip and the sky at the back of the 100 Flowers main room.  List and
   code: docs/PORT.md "Scenery past the 4:3 frame".  4:3 frames equal to the build before.  OpenGL seen in 7 rooms.  Not run: a device, JP.
 - **Japanese Steam image: a stale load list size, corrected by the hook (2026-12-24, the Steam forum's "Japanese
-  unbeatable" report); not released.**  In `t_data_j.car` the Map page's list in `SYS/LDSYS.BIN` keeps DSPSUB's USA
+  unbeatable" report); released in v0.9.16a.**  In `t_data_j.car` the Map page's list in `SYS/LDSYS.BIN` keeps DSPSUB's USA
   size, so the map model is placed on the Japanese font Limited Run appended to DSPSUB.  The hook fixes the size in what
   Limited Run's emulator reads (`fix_jp_lists`, default on; docs/STEAM.md "The Japanese image's load list").  Not
   shown to be the forum's bug (the event 73 scene runs clean in `tools/psxemu` with the real Japanese executable);
   checked with `test_hook.sh` only, not in the real Tomba.exe or on Steam.
-- **Russian on Steam (2026-12-24, the user: "is Russian missing from the Steam patcher?"); not released.**  Limited Run's
+- **Russian on Steam (2026-12-24, the user: "is Russian missing from the Steam patcher?"); released in v0.9.16a.**  Limited Run's
   language menu has a fifth extra entry, Russian (`language=ru`: the European disc + `patches/ru_test_rev0.*`), and the
   patcher's window has Russian texts (docs/STEAM.md section 7 "Language").  Checked: the real Tomba.exe in Wine (the
   entry, scrolling, choosing it, reopening on it, the Japanese menu), `test_hook.sh`, the port headless on Steam's
@@ -991,6 +991,8 @@ rejected and the user said to leave it for now. Nothing changed in the generator
 docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without the user asking.
 
 ## Last release
+
+v0.9.16a (2026-12-25, bug fixes on the user's order, built from master d1e0a66; see notes/releases/0.9.16a.md): the Baron hang in widescreen, the top-down map on OpenGL with zoom out, missing scenery in zoom out / wide frames, the Dwarf Village's balloons, Russian on Steam, the Japanese Steam image's load list. Windows / Linux exe, Android APK and Switch runs of d1e0a66 green. Eight scenes (Baron at 21:9, zoom out rooms at 16:9 / 32:9, 4:3), 156 frames each: the CI's Linux programs = the arm64 code on the PC, PAL and USA; Rev 0 (the CI's) = PAL; JP start of a game at 16:9. 3DS zip is 0.9.5's build. Website 0.9.16a (gh-pages 604eb1f). Not run: OpenGL in this check, a device, a Switch console, Windows itself, real Steam.
 
 v0.9.16 (2026-12-24, on the user's order, built from master c595dcd; see notes/releases/0.9.16.md): the launchers' new look and languages, Russian, Fuzzyness's Randomizer, Archipelago client, Check Tracker and four mods, press-to-bind. Windows / Linux exe, Android APK and Switch runs of c595dcd green. The opening of a new game, same 20 frames in the i386 build, the CI's Linux programs and the arm64 code on the PC: PAL English, improved Spanish 16:9 and Russian 16:9; USA plain and with the four mods 16:9. CI Linux programs also: JP, and a solo seed on USA. Launcher tests pass; the Linux bundle opens. Not run: Windows itself, a device, a Switch, real Steam, an online Archipelago server, a whole seed, Rev 0. The website (gh-pages) covers it; `site_shots.py --only launcher` grabs the PC launcher alone, the Randomizer page with data_usa/.
 
