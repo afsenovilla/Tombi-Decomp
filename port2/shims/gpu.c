@@ -205,6 +205,9 @@ static int tgt_stride = 1024;
 static void ws_fill(int x, int y, int w, int h, u16 c);
 extern int port_frameskip, port_skip_draw;
 static void ws_mirror_write(int x, int y, int w, int h);
+/* runtime/ws_topdown.c on OpenGL: where the next port_strip_n sprites (an overhead map's strips) take their texels */
+const PortTexRep *port_strip_rep[PORT_STRIPS];
+int port_strip_n, port_strip_i;
 static inline void plot(int x, int y, u16 c, int semi) {
     u16 *d = tgt + y * tgt_stride + x;
     if (gs.check_mask && (*d & 0x8000)) return;
@@ -1368,6 +1371,7 @@ static int gp0(const u32 *p, int n) {
             t.rep = port_texpack_on && w && h && t.cy != PORT_CLUT_Y
                         ? port_texpack_box(&t, u, v, (u + w - 1) & 255, (v + h - 1) & 255)
                         : 0;
+        if (tex && port_strip_i < port_strip_n) t.rep = port_strip_rep[port_strip_i++];
         /* --zoom-out: the letterbox bars of a picture room (two black 320 x 16 tiles over the frame's first and last
            rows) are left out where the room's strips cover those rows: the picture goes on above there */
         if (ws_on && !tex && !semi && port_zoom_top && w == 320 && h == 16 && !(p[0] & 0xF8F8F8)

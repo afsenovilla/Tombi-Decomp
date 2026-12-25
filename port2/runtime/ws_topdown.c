@@ -17,6 +17,12 @@
  * both renderers, --fps replay and the texture tools see an ordinary upload); a last marker puts back what the game
  * uploaded before its own map packets run.  So the game's picture, tiles and palette, nothing else.
  *
+ * On OpenGL no strip goes through VRAM: every upload in the middle of the list is internal resolution squared times its
+ * size, into the texture being drawn to, which a phone's tiled GPU answers by storing and reloading the whole of it
+ * (with --zoom-out up to 25 windows a frame: Baccus Lake crawled on a handheld, 2026-12-24).  There the picture is a
+ * texture of its own, sent once per room (gpu_gl.c port_gl_map_texture), and a marker only says where in it the strips
+ * after it read (PortTexRep.idx); the palette is still the CLUT in VRAM.
+ *
  * Identity when off: nothing is linked and no marker exists without --widescreen; the gpu.c test is one compare.
  *
  * A picture that does not reach the wide frame's edge (Hidden Village: narrower than the frame; Dwarf Village: black
@@ -26,6 +32,7 @@
 #include <stdlib.h>
 #include "port_runtime.h"
 #include "../shims/gpu_pica.h"
+#include "../shims/gpu_backend.h"
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -34,6 +41,7 @@ typedef short s16;
 typedef struct { s16 x, y, w, h; } RECT;
 
 extern int port_widescreen, port_ws_cull;
+extern int port_texpack_on;               /* shims/texpack.c */
 extern int LoadImage(RECT *, u32 *);
 extern u16 *port_vram(void);
 extern char *NEXT_PRIM;
@@ -61,6 +69,8 @@ typedef struct {
        path) */
     struct { int k, kv, ri, du, dw, j0, j1, tx, ty, u, v, cx, cy; } up[25 * MAXR];
     int nup;
+    int gl;                               /* the strips read the picture's own texture (OpenGL): no upload */
+    unsigned gltex;                       /* that texture, once the slot's first marker has asked for it */
     int pica;                             /* the strips go to the pica backend's own slots, not into VRAM (below) */
     /* save: MAXR rows, allocated the first time the VRAM path needs them (the pica path of the 3DS never does: not
        in its program image) */
@@ -95,6 +105,26 @@ static void upload(Slot *s, int k, int kv)
                    (size_t)dw);
         RECT rc = { (s16)(r->x + du / 2), (s16)(r->y + j0), (s16)(dw / 2), (s16)(j1 - j0) };
         LoadImage(&rc, (u32 *)buf);
+    }
+}
+
+/* OpenGL: batch k's sprites, in the order they are linked, read the picture's own texture.  The --fps records keep
+   pointers to these: the ring outlives the four of them (at most 25 * MAXR a list) */
+static void strips(Slot *s, int k, int kv)
+{
+    static PortTexRep ring[2048];
+    static int at;
+    for (int i = 0; i < s->nup && port_strip_n < PORT_STRIPS; i++) {
+        if (s->up[i].k != k || s->up[i].kv != kv) continue;
+        const Rect *r = &s->r[s->up[i].ri];
+        PortTexRep *t = &ring[at++ % 2048];
+        t->gltex = s->gltex;
+        t->ou = s->up[i].u - (s->px0 + r->ex + k * s->ww + s->up[i].du);
+        t->ov = s->up[i].v - (s->py0 + r->ey + kv * s->wh + s->up[i].j0);
+        t->w = s->pw;
+        t->h = s->ph;
+        t->idx = 1;
+        port_strip_rep[port_strip_n++] = t;
     }
 }
 
@@ -136,8 +166,12 @@ static void mark(u32 id)
         }
         return;
     }
+    port_strip_n = port_strip_i = 0;
     if (batch != BATCH_END) {
-        upload(s, batch % 5 - 2, batch / 5 - 2);
+        const int k = batch % 5 - 2, kv = batch / 5 - 2;
+        if (s->gl && !s->gltex && !(s->gltex = port_gl_map_texture(s->pic, s->stride, s->pw, s->ph))) s->gl = 0;
+        if (s->gl) strips(s, k, kv);
+        else upload(s, k, kv);
         return;
     }
     /* the game's pixels back, only where a strip went (the rest of its window was never touched: putting it all back
@@ -482,6 +516,9 @@ void port_ws_overhead_map(void *o, int n, int row_off)
         }
         /* (PORT_WS_VRAM_STRIPS=1: the VRAM way, to compare on a PC) */
         s->pica = port_renderer == 2 && !far && !vram_way;
+        /* (a texture pack recognises pictures by their uploads: it keeps the VRAM way) */
+        s->gl = port_gpu_be == &port_gpu_gl && !port_texpack_on && !vram_way;
+        s->gltex = 0;
     }
     s->used = 1;
     slot_next = (slot_next + 1) % SLOTS;
