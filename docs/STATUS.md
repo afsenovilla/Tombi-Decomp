@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Hari's 1080p shaders and slang presets (2026-12-25, the user: "Estaría bien usar estos shaders también"); not
+  released.**  The port reads RetroArch's `.slangp` presets (docs/PORT.md "Slang presets and Hari's 1080p shaders"); the PC launcher,
+  the Android launcher and the Steam patcher download Hari's pack with a button of its own (83 presets, four of them
+  among the recommended ones, with previews).  Run: all 83 through the GL ES library on the PC, 11 compared with
+  RetroArch 1.18, four in the game (PAL, i386), the arm64 code on the PC; 81 of the earlier GLSL presets draw the same
+  as before.  Not run: a device (how fast it is there is not known: 13 passes and more), Windows, real Steam.
 - **RetroArch shaders: the picture flickered with the camera zoomed out (2026-12-25, the user, crt-royale-pal-r57shell); fixed,
   not released.**  crt-royale took the taller picture of zoom levels 3 and 4 (304 / 320 lines) for an interlaced one and drew half of its
   lines per frame.  `sh_no_interlace` (docs/PORT.md "RetroArch shaders").  Run in the Village of All Beginnings, PAL, OpenGL: the i386

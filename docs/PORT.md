@@ -6652,13 +6652,13 @@ All three are off by default and then nothing changes (GL frame dumps at 1x and 
   --scale 4 --renderer gl --internal-res 4`, the D-Bus variables of docs/AGENT_GUIDE.md, debug select AREA00 s0,
   frame 1700.  The i386 build and the arm64 code on the PC (`build/wasm/tombi2w`) give identical window dumps.
 
-### RetroArch shaders: `--shader PRESET.glslp`, `--shader-param NAME=VALUE` (OpenGL, port only, opt-in; 2026-12-16)
+### RetroArch shaders: `--shader PRESET.glslp|PRESET.slangp`, `--shader-param NAME=VALUE` (OpenGL, port only, opt-in; 2026-12-16)
 
 The user asked for every RetroArch filter, downloadable as in RetroArch, with previews, parameters and a curated
 selection (Retro Game Corps' PS1 picks).  `port2/shims/gpu_gl_shader.inc` (included by gpu_gl.c) loads libretro's
 GLSL presets (`.glslp`, or one `.glsl` as a single pass) from the libretro glsl-shaders pack
 (<https://buildbot.libretro.com/assets/frontend/shaders_glsl.zip>).  The pack is GPL: the user downloads it, the port
-never ships it.  Slang (`.slangp`) is not supported.
+never ships it.  Slang presets (`.slangp`): "Slang presets and Hari's 1080p shaders" below.
 
 - What it does, as RetroArch: a chain of passes (`shaders`, `shaderN`, `filter_linearN`, `wrap_modeN`,
   `scale_typeN` / `_x` / `_y` source|viewport|absolute, `scaleN` / `_x` / `_y`, `float_framebufferN`,
@@ -6690,6 +6690,8 @@ never ships it.  Slang (`.slangp`) is not supported.
   `bool USE_RAW = bool(USE_RAW_param);` and `static float RGB_y = Contrast_static/...;`); `clamp_to_border` becomes `clamp_to_edge`; float / sRGB targets fall
   back to RGBA8 when the driver cannot render to them.  Any error (a file, a compile or link log) is logged and the
   picture is drawn without the shader.  `--shader` wins over `--crt` / `--aa fxaa`.
+- `PORT_SHADER_FROM=N` (testing, i386 build only): the shader from frame N on, so that a heavy one can be looked at far
+  into the game on a software OpenGL.
 - `--shader-preview SRC.png:OUT.png[:WxH]` (for the launchers' previews; with `--headless --renderer gl`): a native
   frame of the user's own game (`--dump-frames`) through the `--shader` preset into a W x H PNG, then the port exits
   (0 = written).  It runs at the end of gl_start, before the game (about 2 s for crt-royale under Xvfb).
@@ -6750,6 +6752,36 @@ PC launcher: setting `shader_on` (missing = the old rule, a preset other than "o
 preview shows the picture without a shader while it is off. Android: pref `shader_on` (same default), a toggle row
 over "RetroArch shader"; `shaderSel()` is the kept preset, `shaderChoice()` what the game gets. Steam patcher: the
 ini still says `shader=off` while it is off, and `shader_settings.json` keeps the pick as `sel`.
+
+### Slang presets and Hari's 1080p shaders (OpenGL, port only, opt-in; 2026-12-25)
+
+The user asked for Hari's 1080p shader pack (<https://github.com/Hari-82/Hari-1080p-Shaders-Pack>, GPL: downloaded by the
+player, never shipped).  Its presets are `.slangp` over guest.r's CRT shaders (crt-guest-advanced, 13 passes and more).
+
+- `port2/shims/gpu_gl_slang.inc` (included by gpu_gl_shader.inc) turns each `.slang` file (Vulkan GLSL) into plain GLSL
+  as text, with no SPIR-V step: `#include`, the `#pragma stage` halves, the uniform and push-constant blocks (a struct
+  plus one uniform per member), the varyings (matched by location), `set` / `binding`.  Desktop: the source's version;
+  GL ES: `#version 300 es`, scalar swizzles, `fma`, `textureGather`, and on a second try integer literals beside
+  floats.  `PORT_SLANG_DUMP=1` prints the source of a shader that fails.
+- Semantics: Source, Original, OriginalHistoryN, PassOutputN, PassFeedbackN, aliases (and `<alias>Feedback`), LUTs, each with its
+  `*Size`; MVP, OutputSize, FinalViewportSize, FrameCount, FrameDirection, the parameters.  Up to 512 parameters.
+- A key written twice in one file: the first one counts, as in RetroArch (Hari's SLOT-A.params has gamma_c2 twice; the
+  last one made the picture up to 16 levels darker).
+- "05 - Upscaled Internal Resolution" presets get the picture at the internal resolution instead of the native frame
+  (their path says so; `port_full_input = true` in any preset does the same).
+- Which presets: 01 Standard, 02 NTSC, 03 Edge Smoothing, 05 Upscaled Internal Resolution, 07 Glass: 83.  Four more of
+  v2.14 (02 - NTSC, 052 / 060 / 061 / 062) name a `.params` file the pack does not have and are left out.  Not offered: 04 Tate
+  (vertical arcade screens) and 06 Bezels (they need two more packs of pictures and up to 100 passes).
+- Download (`download_hari`; `Shaders.downloadHari` on Android): the release zip of v2.14 plus the 51 files of
+  libretro's slang-shaders those presets use, from a fixed commit, into `shaders/glsl/hari` and
+  `shaders/glsl/shaders_slang`.  A button of its own once RetroArch's pack is there; that pack's re-download keeps
+  them.  Four curated picks: Aperture Grille, Slot Mask, NTSC and 4x (for an internal resolution of 4x or more).
+- Compared with RetroArch 1.18 (glcore) on one frame at 1440 x 1080, 11 presets: at most 4 levels of difference for the aperture
+  grille, slot mask, ScaleFX and xBR ones, 7 for glass, 17 for NTSC; PVM and the 05 folder have a mean of about 2 with
+  isolated pixels further off (up to 90), whose cause was not looked for.
+- Their interlace test starts at 375 lines, above the zoom levels, and the presets with it on use a mode that does not
+  alternate lines (`interm = 4`): no flicker with the camera zoomed out.
+- Hari's advice is integer scaling: at other sizes the mask can show a moire.
 
 ### Texture packs: `--dump-textures DIR`, `--texture-pack DIR` (port only, opt-in)
 
