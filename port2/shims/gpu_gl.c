@@ -234,8 +234,13 @@ static const char fs_src[] =
     "    float idx = mod(floor(w / dv), 16.0);\n"
     "    w = tp.y > 511.5 ? pclut(tp.x + idx) : vword(mod(tp.x + idx, 1024.0), tp.y);\n"
     "  } else if (depth < 1.5) {\n"
-    "    w = vword(mod(tx + floor(u / 2.0), 1024.0), mod(ty + v, 512.0));\n"
-    "    float idx = mod(floor(w / (mod(u, 2.0) < 0.5 ? 1.0 : 256.0)), 256.0);\n"
+    "    float idx;\n"
+    /* an overhead map's strip: the index from the map picture's own texture (PortTexRep.idx) */
+    "    if (u_reps == 2) idx = floor(texture2D(u_rep, (vec2(u, v) - u_repr.xy + 0.5) / u_repr.zw).r * 255.0 + 0.5);\n"
+    "    else {\n"
+    "      w = vword(mod(tx + floor(u / 2.0), 1024.0), mod(ty + v, 512.0));\n"
+    "      idx = mod(floor(w / (mod(u, 2.0) < 0.5 ? 1.0 : 256.0)), 256.0);\n"
+    "    }\n"
     "    w = tp.y > 511.5 ? pclut(tp.x + mod(idx, 16.0)) : vword(mod(tp.x + idx, 1024.0), tp.y);\n"
     "  } else w = vword(mod(tx + u, 1024.0), mod(ty + v, 512.0));\n"
     "  return w;\n"
@@ -250,7 +255,7 @@ static const char fs_src[] =
     "    float u = twin(mod(floor(v_uv.x + 0.015625), 256.0), u_tw.x, u_tw.y), "
         "v = twin(mod(floor(v_uv.y + 0.015625), 256.0), u_tw.z, u_tw.w);\n"
     /* texel (u, v) of the box, the sub-texel position kept: the replacement is any multiple of it */
-    "    if (u_reps > 0) {\n"
+    "    if (u_reps == 1) {\n"
     "      vec2 rp = vec2(u, v) - u_repr.xy + fract(v_uv + 0.015625);\n"
     "      if (rp.x >= 0.0 && rp.y >= 0.0 && rp.x < u_repr.z && rp.y < u_repr.w) {\n"
     "        vec4 rc = texture2D(u_rep, rp / u_repr.zw);\n"
@@ -468,7 +473,7 @@ typedef struct { float x, y; u8 r, g, b, a; float u, v; u16 cx, cy, tx, ty; u16 
 typedef struct {
     int semi, abr, tex, raw, twmx, twmy, twox, twoy, x1, y1, x2, y2, set_mask, check_mask, prim, wide;
     unsigned rep;
-    int rou, rov, rw, rh;
+    int rou, rov, rw, rh, ridx;
 } Key;
 enum { OP_DRAW, OP_FILL, OP_COPY };
 #define MAX_SAMPLED 12
@@ -551,13 +556,13 @@ static void op_sample_rect(Op *op, int x1, int y1, int x2, int y2) {
 }
 static void op_sample(Op *op, const GpuTex *t) {
     int pw = t->depth == 0 ? 64 : t->depth == 1 ? 128 : 256;
-    op_sample_rect(op, t->tx, t->ty, t->tx + pw - 1, t->ty + 255);
+    if (!t->rep || !t->rep->idx) op_sample_rect(op, t->tx, t->ty, t->tx + pw - 1, t->ty + 255);
     if (t->depth < 2 && t->cy != PORT_CLUT_Y)
         op_sample_rect(op, t->cx, t->cy, t->cx + (t->depth == 0 ? 16 : 256) - 1, t->cy);
 }
 static u16 *stage;     /* 2048 x 512 x R x R words (uploads, replicated) */
 static u8 *stage8;     /* the same in RGBA8 (readbacks) */
-static unsigned long long stat_draws, stat_ops;
+static unsigned long long stat_draws, stat_ops, stat_ups, stat_up_px;   /* (uploads: VRAM rectangles, texels sent) */
 
 static const GpuState *gs = &port_gs;
 static int same_key(const Key *a, const Key *b) { return memcmp(a, b, sizeof *a) == 0; }
@@ -588,6 +593,7 @@ static void key_rep(Key *k, const PortTexRep *r) {
     k->rov = r->ov;
     k->rw = r->w;
     k->rh = r->h;
+    k->ridx = r->idx;
 }
 static void submit(void);
 /* x0..y1: the primitive's bounding box.  A textured semi-transparent batch is drawn in two passes (all its opaque
@@ -868,7 +874,7 @@ static void draw_op(const Op *op, int pass) {
                   (float)((k->twoy & k->twmy) * 8));
     p_glUniform1f(u_setmask, k->set_mask ? 1.0f : 0.0f);
     if (u_reps >= 0) {
-        p_glUniform1i(u_reps, k->rep ? 1 : 0);
+        p_glUniform1i(u_reps, !k->rep ? 0 : k->ridx ? 2 : 1);
         if (k->rep) {
             p_glUniform4f(u_repr, (float)k->rou, (float)k->rov, (float)k->rw, (float)k->rh);
             p_glActiveTexture(GL_TEXTURE0 + 1);
@@ -1001,6 +1007,8 @@ static void gl_vram_written(int x, int y, int w, int h) {
     for (int j = 0; j < h; j++) memcpy(stage + j * w, vram + (y + j) * 1024 + x, (size_t)w * 2);
     p_glBindTexture(GL_TEXTURE_2D, vram_tex);
     upload_stage(x, y, w, h);
+    stat_ups++;
+    stat_up_px += (unsigned long long)w * h * R * R;
 }
 static void gl_vram_read(int x, int y, int w, int h) {
     if (!gl_ready) return;
@@ -1031,6 +1039,57 @@ unsigned port_gl_rep_texture(const u8 *rgba, int w, int h) {
     p_glBindTexture(GL_TEXTURE_2D, vram_tex);
     if (p_glGetError() != GL_NO_ERROR) port_printf("[gpu] OpenGL: replacement texture %dx%d failed\n", w, h);
     return t;
+}
+
+/* An overhead map's picture (8-bit indices, w x h of them, stride bytes a row) as a texture of its own, for
+   PortTexRep.idx; 0 = no OpenGL.  It is sent once and then only the rows that changed: the copy kept here is compared
+   on every call (one a frame).  Two are kept, so that a --fps record of the picture before still finds its own. */
+#ifndef GL_LUMINANCE
+#define GL_LUMINANCE 0x1909
+#endif
+unsigned port_gl_map_texture(const u8 *pic, int stride, int w, int h) {
+    static struct { GLuint tex; const u8 *pic; int w, h; u8 *copy; } maps[2];
+    static int last;
+    if (!gl_ready || w <= 0 || h <= 0) return 0;
+    int i = maps[last].pic == pic && maps[last].w == w && maps[last].h == h ? last : !last;
+    if (maps[i].pic != pic || maps[i].w != w || maps[i].h != h) {
+        u8 *copy = (u8 *)realloc(maps[i].copy, (size_t)w * h);
+        if (!copy) return 0;
+        for (int y = 0; y < h; y++) memcpy(copy + (size_t)y * w, pic + (size_t)y * stride, (size_t)w);
+        maps[i].copy = copy;
+        maps[i].pic = pic;
+        maps[i].w = w;
+        maps[i].h = h;
+        submit();
+        if (!maps[i].tex) p_glGenTextures(1, &maps[i].tex);
+        p_glBindTexture(GL_TEXTURE_2D, maps[i].tex);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        p_glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        p_glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, w, h, 0, GL_LUMINANCE, GL_UNSIGNED_BYTE, copy);
+        p_glBindTexture(GL_TEXTURE_2D, vram_tex);
+    } else {
+        int y0 = h, y1 = -1;
+        for (int y = 0; y < h; y++) {
+            u8 *c = maps[i].copy + (size_t)y * w;
+            if (!memcmp(c, pic + (size_t)y * stride, (size_t)w)) continue;
+            memcpy(c, pic + (size_t)y * stride, (size_t)w);
+            if (y < y0) y0 = y;
+            y1 = y;
+        }
+        if (y1 >= 0) {
+            submit();
+            p_glBindTexture(GL_TEXTURE_2D, maps[i].tex);
+            p_glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+            p_glTexSubImage2D(GL_TEXTURE_2D, 0, 0, y0, w, y1 - y0 + 1, GL_LUMINANCE, GL_UNSIGNED_BYTE,
+                              maps[i].copy + (size_t)y0 * w);
+            p_glBindTexture(GL_TEXTURE_2D, vram_tex);
+        }
+    }
+    last = i;
+    return maps[i].tex;
 }
 
 /* ------------------------------------------------------------------ the --widescreen plane */
@@ -1774,8 +1833,9 @@ static void gl_stop(void) {
         hfr_fence = 0;
     }
     if (port_verbose)
-        port_printf("[gpu] OpenGL: %llu draw calls, %llu list operations, %llu texture barriers in %d frames\n",
-                    stat_draws, stat_ops, stat_barriers, port_frame);
+        port_printf("[gpu] OpenGL: %llu draw calls, %llu list operations, %llu texture barriers, "
+                    "%llu VRAM uploads (%llu K texels) in %d frames\n",
+                    stat_draws, stat_ops, stat_barriers, stat_ups, stat_up_px >> 10, port_frame);
     gl_ready = 0;
 }
 

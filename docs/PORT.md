@@ -3571,6 +3571,15 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   first row must equal the picture; else off, logged once).  The game's window is also cut at the picture's right /
   bottom edge (past it, it showed the wrapped next row: invisible on 4:3).  The tunnels (I0NFO3) are 3D blocks and
   were already covered by the block hook above.
+  On OpenGL the windows are not uploaded (2026-12-24, the user: the frame rate dropped hard in Baccus Lake with the
+  camera zoomed out, OpenGL and a CRT shader on a 4:3 handheld).  Each upload is the internal resolution squared times its
+  size, sent into the texture being drawn to in the middle of the list; with `--zoom-out 64` the lake did 15 of them a
+  frame on top of the game's own five.  A phone's tiled GPU has to store and reload its targets around each one.
+  Now the whole picture is one texture of 8-bit indices, sent when the room's picture appears and by changed rows after that
+  (`gpu_gl.c` `port_gl_map_texture`), and a marker gives the sprites after it their place in it
+  (`port_strip_rep`, `PortTexRep.idx`); the colours are still looked up in the CLUT in VRAM.  The strips cost no upload:
+  the same count as without the zoom.  The software renderer and a run with a texture pack keep the VRAM way;
+  `PORT_WS_VRAM_STRIPS=1` forces it, to compare: frames equal byte for byte in the seven top-down rooms.
 - **Top-down map edges** (`runtime/ws_topdown.c` `port_ws_topdown_begin` / `_end`, fixes.txt hooks in
   `drawGameplayScene` after the lighting and before the pause menu / fades / HUD): the game clamps its camera so the
   4:3 view stays inside the map picture, so at an edge the wide frame ran up to `pad` columns past it (black).  While

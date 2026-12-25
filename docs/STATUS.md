@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Frame rate drop in the top-down rooms with the camera zoomed out (2026-12-24, the user, a photo of Baccus Lake);
+  fixed, not released.**  On OpenGL every strip of map past the 4:3 frame was uploaded into VRAM in the middle of the
+  frame (15 uploads a frame there); the map is now a texture of its own (docs/PORT.md "Top-down map").  Old and new way
+  give the same frames in the seven top-down rooms (four of them on USA): i386 and the arm64 code on
+  the PC (OpenGL ES), standing and walking, 4:3 / 16:9 / 32:9, 1x and 4x, `--fps 100`.  The new objects of 72b291c do not
+  add a draw call in Baccus Village or the lake.  The fps gain is not measured: no phone GPU here.  Not run: a device, Windows, JP.
 - **Hang when Baron appears on the Wobbly Wharf's bridge, widescreen only (2026-12-24, the user, reported before and
   never reproduced); fixed, not released.**  On any frame wider than 4:3 Baron jumped past the end of the room's ground,
   fell for ever, and the script never gave Tomba back.  `port_ws_actor_fell` (docs/PORT.md "A scripted actor that jumps
