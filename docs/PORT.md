@@ -5840,7 +5840,8 @@ object is allocated and no state changes.  WIDE entries show in any wide frame, 
   - 3:2, 3:3, 4:1, 12:1, 14:1 and the 100 Flowers canopies marked WIDE also change without `--zoom-out`, in wide frames only.
 
 Checked, second round (software, headless): 21 scenes of these rooms + the first 12, zoom on, PAL and USA; the arm64 code on the PC =
-i386 frame by frame; 4:3 without zoom equal to the build before in 9 rooms.  Not run: OpenGL, a device, the JP build.
+i386 frame by frame; 4:3 without zoom equal to the build before in 9 rooms; OpenGL at 1x looked at in 7 rooms, 32:9.
+Not run: a device, the JP build.
 
 Checked for the first round (software, headless, `--zoom-out 64`, 2026-12-24): the debug-select 3D rooms were flown through at two heights at
 16:9 to find what was missing; then 12 scenes at 16:9 / 21:9 / 32:9 on the i386 builds, PAL and USA, and the arm64 code
