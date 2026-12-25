@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **RetroArch shaders: the picture flickered with the camera zoomed out (2026-12-25, the user, crt-royale-pal-r57shell); fixed,
+  not released.**  crt-royale took the taller picture of zoom levels 3 and 4 (304 / 320 lines) for an interlaced one and drew half of its
+  lines per frame.  `sh_no_interlace` (docs/PORT.md "RetroArch shaders").  Run in the Village of All Beginnings, PAL, OpenGL: the i386
+  build at levels 3, 4 and off (off: same picture as before), the arm64 code on the PC
+  (OpenGL ES) at level 4; six other presets at level 4 do not flicker.
+  Not run: a device, Windows, USA.
 - **Armenian: the title logo ԴՈՆՊԻ! and the name Դոնպի in the texts (2026-12-25, the user, after an Armenian reader's
   answer); not released.**  `tools/gfx_preview/logo_hy.py` (docs/PORT.md "The Armenian title logo"): Press Start screen and
   the load / save backgrounds, PAL Rev 1, Rev 0 and USA; the name changed in all 40 places of the Armenian patch.  Run

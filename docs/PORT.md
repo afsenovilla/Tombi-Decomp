@@ -6651,6 +6651,12 @@ never ships it.  Slang (`.slangp`) is not supported.
   the number of passes, default linear).
 - The input is the native frame: the source rectangle box-filtered down to the PlayStation's scan lines (`--internal-res`
   N gives N x N blocks, sampled linearly at their centres), which is what these shaders are written for.
+- Never interlaced (2026-12-25, the user: with the zoom out the picture "flickers" under crt-royale-pal-r57shell):
+  crt-royale and uborder's crt-nobody bezels take a picture of 289..576 lines for an interlaced one and draw every
+  other line, the other half on the next frame; `--zoom-out` 48 and 64 make the PAL picture 304 / 320 lines tall.
+  `sh_no_interlace` turns their `> 288.5` limit into `> 999.5` before compiling. The pack's other interlace tests start at
+  400 lines, above the launchers' zoom levels. Measured in the Village of All Beginnings (OpenGL, 3x window, nine frames in a row): mean
+  difference between two frames 31 levels before, 0.05-0.7 after, at both levels; without the zoom the same picture.
 - GL ES: `#version 300 es` for shaders written for 1.30 or later, `#version 100` otherwise (RetroArch's rule), plus
   `precision highp float` in the fragment half, and every `lowp` / `mediump` in the source made `highp`
   (`sh_es_highp`, 2026-12-18: on ES mediump is 16-bit, and crt-royale-pal-r57shell came out teal / green on the
