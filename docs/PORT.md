@@ -5865,6 +5865,14 @@ object is allocated and no state changes.  WIDE entries show in any wide frame, 
   - Evil Pig rooms (ws_pigs.c): the sides were made for the rows the camera shows without the zoom and stopped short
     above; the camera range now has the zoom's rows added.  An upright cut edge may lean up to 5 units (the right pillar of
     the blue cave, 14:2, had a dark gap beside it at the top, without the zoom too).
+  - Evil Pig rooms again (the user: "the two at the bottom look odd at the left, a pattern repeated without sense"): in
+    the rock, blue, lava and haunted mansion caves (14:0, 14:2, 14:3, 14:6) the facets repeated one strip of texture.
+    There the sides are now the room's own mirror image (`ROOMS` field `mirror`, `build_mirror`, ws_pigs.c): the mirror
+    is a plane through the camera at its limit and a frame column at the 4:3 edge (up to 50 columns past it), so the
+    join meets itself at every depth.  The model handed to the game's drawer is a copy trimmed at that plane
+    (`trim_model`; only polygons a 4:3 frame cannot show), its untextured kinds copied as they are (the lava cave's
+    poles).  The mansion's far cloud rows stop short of the mirror and get more tiles (`TILES`).  The tree stump and
+    flower rooms (14:1, 14:5) keep the facets.
   - Left as they are: the left end of Masakari River (the water falls off there by design), the river ends of 10:6, and
     the curved building against the sky in 0:5.
 
