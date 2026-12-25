@@ -39,6 +39,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   Haunted Mansion (west side, and over the walls of its 3D rooms), the Phoenix's tower, two Evil Pig rooms; then, at
   32:9, the Trick Room's black strip and the sky at the back of the 100 Flowers main room.  List and
   code: docs/PORT.md "Scenery past the 4:3 frame".  4:3 frames equal to the build before.  OpenGL seen in 7 rooms.  Not run: a device, JP.
+- **Zoom out, fourth pass (2026-12-25, the user: "one more pass in case something is left"); on master, not released.**
+  Masakari River and Jungle, Stormy Mountain 2, Wobbly Wharf's far end and the sides of the Evil Pig rooms with the camera
+  high (docs/PORT.md "Scenery past the 4:3 frame", fourth pass).
+  The arm64 code on the PC = i386 frame by frame in the 14 rooms touched, PAL and USA; 4:3 equal to the build before.
+  OpenGL seen in 5 rooms.  Not run: a device, JP.
 - **Japanese Steam image: a stale load list size, corrected by the hook (2026-12-24, the Steam forum's "Japanese
   unbeatable" report); released in v0.9.16a.**  In `t_data_j.car` the Map page's list in `SYS/LDSYS.BIN` keeps DSPSUB's USA
   size, so the map model is placed on the Japanese font Limited Run appended to DSPSUB.  The hook fixes the size in what
