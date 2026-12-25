@@ -5867,12 +5867,17 @@ object is allocated and no state changes.  WIDE entries show in any wide frame, 
     the blue cave, 14:2, had a dark gap beside it at the top, without the zoom too).
   - Evil Pig rooms again (the user: "the two at the bottom look odd at the left, a pattern repeated without sense"): in
     the rock, blue, lava and haunted mansion caves (14:0, 14:2, 14:3, 14:6) the facets repeated one strip of texture.
-    There the sides are now the room's own mirror image (`ROOMS` field `mirror`, `build_mirror`, ws_pigs.c): the mirror
-    is a plane through the camera at its limit and a frame column at the 4:3 edge (up to 50 columns past it), so the
-    join meets itself at every depth.  The model handed to the game's drawer is a copy trimmed at that plane
+    There the sides are now closed with solid rock (`ROOMS` field `wall`, `WALLS`, `build_wall`, ws_pigs.c): a grid in
+    the rock's own texture at the room's own scale, each row starting on the model's surface where a plane at the 4:3
+    edge (up to 50 columns past it) cuts it, same depth and colour, with a relief of boulders and an uneven light, and
+    turned back along that plane to the far backdrop (what a camera further in sees).  The grey cave gets a pile of
+    faceted boulders in front (`build_pile`).  The game culls a quad by its first triangle, so a facet
+    that is folded or turns over between two camera positions is laid as two triangles (`wall_quad`).  Under the lava
+    cave's and the mansion's floors, whose ragged edge shows black in the frame's last rows, lies a strip of the same rock.
+    The model handed to the drawer is a copy trimmed at the plane
     (`trim_model`; only polygons a 4:3 frame cannot show), its untextured kinds copied as they are (the lava cave's
-    poles).  The mansion's far cloud rows stop short of the mirror and get more tiles (`TILES`).  The tree stump and
-    flower rooms (14:1, 14:5) keep the facets.
+    poles).  The mansion's far cloud rows stop short and get more tiles (`TILES`).  14:1 and 14:5 keep the facets.
+    (A first version, the room's own mirror image, was rejected by the user: fill a side with what belongs there.)
   - Left as they are: the left end of Masakari River (the water falls off there by design), the river ends of 10:6, and
     the curved building against the sky in 0:5.
 

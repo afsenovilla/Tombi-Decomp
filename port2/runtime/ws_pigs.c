@@ -40,8 +40,8 @@
  * Integers only; every random value is a hash of the position, taken in its own statement, so i386 and wasm2c build
  * the same block and a wider strip starts with the columns of a narrower one.
  *
- * Where a room's end is rock with openings behind it (ROOMS `mirror`) the side is not made of facets, which repeat one
- * strip of texture there, but the room's own mirror image: build_mirror below.
+ * Where a room's end is rock with openings behind it (ROOMS `wall`) the side is not made of these facets, which repeat
+ * one strip of texture there, but closed with solid rock: build_wall below.
  *
  * Off by default: a room is extended when it is in ROOMS and approved there, or named by --ws-pigs-rooms, or with
  * --ws-pigs on (every room of the table).  Without --widescreen nothing here runs. */
@@ -68,10 +68,9 @@ const char *port_ws_pigs_rooms;          /* --ws-pigs-rooms A:S,A:S,... (decimal
 
 /* the rooms that need it (the debug select's numbers; sections 4 and 7 show nothing missing); approved: on by
    default once the user has seen the room; curtain: a cave, a rock wall behind everything for the gaps left */
-/* mirror: per side (left, right) the side is the room's own mirror image, the mirror that many columns past the 4:3
-   frame's edge; F: facets */
+/* wall: per side (left, right) solid rock (build_wall) from that many columns past the 4:3 frame's edge; F: facets */
 #define F (-99)
-static const struct { u8 area, sec, approved, curtain; s16 mirror[2]; } ROOMS[] = {
+static const struct { u8 area, sec, approved, curtain; s16 wall[2]; } ROOMS[] = {
     {14, 0, 1, 1, {0, 0}},     /* the grey rock cave with the windmill (the storm pig; evilPigAttackPhoenixMountain) */
     {14, 1, 1, 1, {F, F}},     /* the tree stump cave (evilPigAttackBaccusVillage): only 32:9 looks past its ends */
     {14, 2, 1, 1, {-4, 4}},    /* the blue cave with the columns (evilPigAttackTrickVillage) */
@@ -80,16 +79,17 @@ static const struct { u8 area, sec, approved, curtain; s16 mirror[2]; } ROOMS[] 
     {14, 6, 1, 1, {50, 40}},   /* the grey cave with the marble slabs (evilPigAttackHauntedMansion): 21:9 and wider */
 };
 #undef F
-static int room_curtain;
-static int mir_d[2];                      /* the room's mirror[] */
+static int room_curtain, room_section;
+static int wall_d[2];                      /* the room's wall[] */
 static int room_enabled(int area, int sec)
 {
     for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++) {
         if (ROOMS[i].area != area || ROOMS[i].sec != sec) continue;
         const char *names = port_ws_pigs_rooms;
         room_curtain = ROOMS[i].curtain;
-        mir_d[0] = ROOMS[i].mirror[0];
-        mir_d[1] = ROOMS[i].mirror[1];
+        room_section = sec;
+        wall_d[0] = ROOMS[i].wall[0];
+        wall_d[1] = ROOMS[i].wall[1];
         if (names) {
             if (!strcmp(names, "all")) return 1;
             while (*names) {
@@ -130,7 +130,7 @@ typedef struct { s16 x, y, z; } P3;
 
 #define MAXP 1600
 #define MAXE 320                          /* edges per side */
-#define MAXN 900                          /* packets per kind */
+#define MAXN 4000                         /* packets per kind (the grey cave's pile: see PORT_WS_PIGS_LOG) */
 #define MAXCOL 20
 #define H 544
 #define INSIDE 48                         /* an end's edge lies at most this far inside the 4:3 frame's edge */
@@ -150,7 +150,7 @@ static int n3, n4, g3, g4;
 static u8 (*blk);                         /* the extra block handed to the game's draw list */
 static int blk_polys;
 #define OWN (MAXP * 60)
-static u8 (*own);                         /* the model trimmed at the mirrors, handed over in the model's place */
+static u8 (*own);                         /* the model trimmed at the walls, handed over in its place */
 static int own_ok;
 static u32 cur_key;
 static int have_key;
@@ -708,21 +708,20 @@ static void emit(const Poly *s, const Poly *fc, int nv, const P3 *v, const u8 *u
     }
 }
 
-/* The room carried on as its own mirror image (ROOMS `mirror`).  The mirror: the plane through the camera at its limit
-   and the frame column d past the 4:3 frame's edge: x' = 2 xe(z) - x with xe(z) = lim +- ((160 + d) (z + H) / H + 3),
-   an affine map, so facets stay flat and what the camera sees at that column meets itself there at every depth.
-   Polygons are cut at the plane, so no copy comes nearer to the 4:3 frame than d columns. */
-static int mirrored(int k) { return mir_d[k] > -99; }
-static int mir_e(int side, int lim, int d, const Vx *v)     /* how far inside the plane v is, 1/16 units */
+/* The sides closed with solid rock (ROOMS `wall`).  They start at the plane through the camera at its limit and the
+   frame column d past the 4:3 frame's edge, x = xe(z) = lim +- ((160 + d) (z + H) / H + 3), which that camera sees edge
+   on. */
+static int walled(int k) { return wall_d[k] > -99; }
+static int cut_e(int side, int lim, int d, const Vx *v)     /* how far inside the plane v is, 1/16 units */
 {
     return ((lim - v->x) * 16 + side * ((160 + d) * (v->z + H) * 16 / H + 48)) * side;
 }
 /* polygon p cut at the plane: the pieces inside it -> out[] (at most 2), returns how many */
-static int mir_cut(const Poly *p, int side, int lim, int d, Poly *out)
+static int cut_poly(const Poly *p, int side, int lim, int d, Poly *out)
 {
     int e[4], in = 0, n = 0;
     for (int j = 0; j < p->nv; j++) {
-        e[j] = mir_e(side, lim, d, &p->v[j]);
+        e[j] = cut_e(side, lim, d, &p->v[j]);
         in += e[j] >= 0;
     }
     if (!in) return 0;
@@ -794,7 +793,7 @@ static int pack(const Poly *p, u8 *dst)
     }
     return (int)(d - dst);
 }
-/* rows of upright tiles that stop short of the mirror: their polygons between x0 and x1 (palette clut) once more at
+/* rows of upright tiles that stop short of the wall: their polygons between x0 and x1 (palette clut) once more at
    +dx, n times */
 static const struct { u8 sec, n; u16 clut; s16 x0, x1, dx; } TILES[] = {
     {6, 2, 0x7992, 664, 728, 64},      /* the haunted mansion's far clouds, behind the rock at the right end */
@@ -816,32 +815,269 @@ static void add_tiles(int section)
             }
         }
 }
-static void build_mirror(int side, int lim, int d)
+/* What fills the side: solid rock (WALLS), as if the cave ended there.  A grid of facets in the rock's own texture at
+   the room's own scale (tw x th texels from u0, v0: cells of a half or whole tile, so the texture runs on without a
+   cut).
+   Rows run outwards from the plane, each starting on the model's own surface there (its depth and colour, wall_start);
+   where the model has only its far backdrop the wall starts from the rows next to it with an uneven edge.  From that
+   first line the wall also turns back along the plane to the far depth: the side of the cave a camera further in sees.
+   Relief: boulders of about `size` units standing out `out`, lit from above, each with a tone of its own, so the tile
+   does not show. */
+static const struct {
+    u8 sec, u0, v0, tw, th, nu, nv, page;
+    u8 rot, pile;                          /* rot: v runs outwards; pile: boulders in front (build_pile) */
+    u16 clut;
+    s16 cw, ch, size, out, hard, z, zfar;  /* cell size; relief, its contrast; the wall's depth, the far backdrop's */
+} WALLS[] = {
+    {0, 0, 0, 62, 38, 2, 1, 0x0e, 0, 1, 0x7813, 40, 44, 104, 30, 30, 60, 200},
+    {2, 0, 72, 78, 62, 2, 2, 0x0e, 0, 0, 0x7813, 44, 38, 130, 26, 24, -70, 460},
+    {3, 0, 0, 52, 76, 1, 2, 0x0e, 1, 0, 0x7853, 46, 60, 150, 34, 44, -60, 420},
+    {6, 0, 0, 62, 46, 1, 1, 0x0f, 0, 0, 0x7a13, 40, 32, 120, 40, 36, -40, 290},
+};
+#define WROWS 44
+#define WCOLS 30
+typedef struct { int x, y, z, c[3]; } Wv;
+static u16 wall_page;                     /* the rock's texture page word, as the model has it */
+static int wall_of(int section)
 {
+    for (int i = 0; i < (int)(sizeof WALLS / sizeof WALLS[0]); i++)
+        if (WALLS[i].sec == section) return i;
+    return -1;
+}
+/* the rock's surface where the plane cuts it at height y: the nearest one -> depth and colour, 0 if there is none */
+static int wall_start(int w, int side, int lim, int d, int y, int *z, int *col)
+{
+    int found = 0;
     for (int i = 0; i < poly_count; i++) {
-        Poly cut[2];
-        int n = mir_cut(&polys[i], side, lim, d + 2, cut);     /* 2 columns over the join */
-        for (int k = 0; k < n; k++) {
-            static const u8 TURN[4] = {1, 0, 3, 2};    /* a mirrored polygon turns the other way round */
-            Poly q = cut[k];
-            int seen = 0;
-            for (int j = 0; j < q.nv; j++) {
-                const Vx *o = &cut[k].v[TURN[j] < q.nv ? TURN[j] : 2];
-                int x = o->x * 16 + 2 * side * mir_e(side, lim, d, o);
-                q.v[j] = *o;
-                q.v[j].x = (s16)((x + (x >= 0 ? 8 : -8)) / 16);
-                q.col[j] = cut[k].col[TURN[j] < q.nv ? TURN[j] : 2];
-                seen |= (q.v[j].x - x_wide(side, lim, q.v[j].z)) * side < 0;
+        const Poly *p = &polys[i];
+        if ((p->tpage & 31) != WALLS[w].page || p->clut != WALLS[w].clut || (p->cmd & 2) || p->back) continue;
+        for (int t = 0; t + 2 < p->nv; t++) {
+            int n = 0, pz[3], py[3], pc[3][3];
+            for (int j = 0; j < 3; j++) {              /* the triangle's cut with the plane: a line in (y, z) */
+                int a = t + j, b = t + (j + 1) % 3;
+                int ea = cut_e(side, lim, d, &p->v[a]), eb = cut_e(side, lim, d, &p->v[b]);
+                if ((ea >= 0) == (eb >= 0)) continue;
+                pz[n] = p->v[a].z + (int)((s64)(p->v[b].z - p->v[a].z) * ea / (ea - eb));
+                py[n] = p->v[a].y + (int)((s64)(p->v[b].y - p->v[a].y) * ea / (ea - eb));
+                for (int k = 0; k < 3; k++) {
+                    int ca = (int)(p->col[a] >> (8 * k)) & 255, cb = (int)(p->col[b] >> (8 * k)) & 255;
+                    pc[n][k] = ca + (int)((s64)(cb - ca) * ea / (ea - eb));
+                }
+                n++;
             }
-            if (!seen) continue;
-            if (q.nv == 3 && !q.gour && n3 < MAXN) pack(&q, ft3[n3++]);
-            if (q.nv == 4 && !q.gour && n4 < MAXN) pack(&q, ft4[n4++]);
-            if (q.nv == 3 && q.gour && g3 < MAXN) pack(&q, gt3[g3++]);
-            if (q.nv == 4 && q.gour && g4 < MAXN) pack(&q, gt4[g4++]);
+            wall_page = p->tpage;
+            if (n != 2 || (py[0] < y) == (py[1] < y)) continue;
+            int zz = pz[0] + (pz[1] - pz[0]) * (y - py[0]) / (py[1] - py[0]);
+            if (found && zz >= *z) continue;
+            found = 1;
+            *z = zz;
+            for (int k = 0; k < 3; k++) col[k] = pc[0][k] + (pc[1][k] - pc[0][k]) * (y - py[0]) / (py[1] - py[0]);
         }
     }
+    return found;
 }
-/* the model itself without what lies past the mirrors (its ragged end would stand in front of the image), into own;
+/* the relief at (a, b) of the wall's own surface: how far it stands out, and the light there (256 = 1): boulders round
+   one point per cell of `size` units, dark in the creases (where the two nearest points are as far) */
+static int wall_relief(int w, int side, int a, int b, int *light)
+{
+    int size = WALLS[w].size, ca = (a + 65536) / size, cb = (b + 65536) / size, d1 = 1 << 20, d2 = 1 << 20;
+    int up = 0, tone = 0;
+    for (int j = cb - 2; j <= cb + 2; j++)
+        for (int i = ca - 2; i <= ca + 2; i++) {
+            u32 h = hsh((u32)i, (u32)j, (u32)(side + 7 + w * 4));
+            int x = i * size + (int)(h & 255) * size / 256 - 65536;
+            int y = j * size + (int)((h >> 8) & 255) * size / 256 - 65536;
+            int dx = a - x, dy = (b - y) * 5 / 4, dd = isqrt((dx * dx + dy * dy) * 16) * 64 / size;     /* 256 = size */
+            if (dd >= d1) {
+                if (dd < d2) d2 = dd;
+                continue;
+            }
+            d2 = d1;
+            d1 = dd;
+            up = -dy * 256 / size;
+            tone = (int)((h >> 16) & 63) - 32;
+        }
+    int body = (d2 - d1) * 2;                          /* 0 in the crease, 256 well inside the boulder */
+    if (body > 256) body = 256;
+    *light = 256 + ((body - 150) * 3 / 4 + up / 2 + tone) * WALLS[w].hard / 64;
+    if (*light < 70) *light = 70;
+    return WALLS[w].out * body / 256;
+}
+/* one facet: corners o (upper inner, upper outer, lower inner, lower outer), tile cell (iu, iv).  Which way round it
+   lies is taken from the corners of the camera's range (it changes linearly with the camera, so they answer for every
+   position).  The game culls a quad by its first triangle: one that turns over between the cameras, or is folded, is
+   laid as two triangles (a quad with its last corner twice), each in every way it is seen */
+static void wall_quad(int w, int side, int lim, const Wv *const *o, int iu, int iv)
+{
+    static const u8 TRI[2][3] = {{0, 1, 2}, {2, 1, 3}};
+    int nu = WALLS[w].nu, nv = WALLS[w].nv, ways[2] = {0, 0};
+    iu %= nu;
+    iv %= nv;
+    int u[2] = {WALLS[w].u0 + WALLS[w].tw * iu / nu, WALLS[w].u0 + WALLS[w].tw * (iu + 1) / nu};
+    int t[2] = {WALLS[w].v0 + WALLS[w].th * iv / nv, WALLS[w].v0 + WALLS[w].th * (iv + 1) / nv};
+    for (int k = 0; k < 8; k++) {
+        s16 p[3][3];
+        for (int j = 0; j < 3; j++) {
+            const Wv *v = o[TRI[k & 1][j]];
+            p[j][0] = (s16)v->x;
+            p[j][1] = (s16)v->y;
+            p[j][2] = (s16)v->z;
+        }
+        int cx = lim - side * (k & 4 ? 400 : 0), cy = k & 2 ? cam_y1 + 40 : cam_y0 - 40;
+        int way = turn(p[0], p[1], p[2], cx, cy);
+        if (way) ways[k & 1] |= way == front ? 1 : 2;
+    }
+    int whole = ways[0] == ways[1] && ways[0] != 3;
+    for (int k = 0; k < (whole ? 2 : 4); k++) {
+        int flip = k & 1, tri = k >> 1;
+        if (!(ways[tri] & (flip ? 2 : 1)) || g4 >= MAXN) continue;
+        Poly q;
+        memset(&q, 0, sizeof q);
+        q.nv = 4;
+        q.gour = 1;
+        q.cmd = 0x3C;
+        q.clut = WALLS[w].clut;
+        q.tpage = wall_page;
+        for (int j = 0; j < 4; j++) {
+            int c = flip && (whole || j < 2) ? j ^ 1 : j, i = whole ? c : TRI[tri][c < 2 ? c : 2];
+            int a = WALLS[w].rot ? i >> 1 : i & 1, b = WALLS[w].rot ? i & 1 : i >> 1;
+            q.v[j].x = (s16)o[i]->x;
+            q.v[j].y = (s16)o[i]->y;
+            q.v[j].z = (s16)o[i]->z;
+            q.v[j].u = (u8)u[a];
+            q.v[j].v = (u8)t[b];
+            q.col[j] = (u32)o[i]->c[0] | ((u32)o[i]->c[1] << 8) | ((u32)o[i]->c[2] << 16);
+        }
+        pack(&q, gt4[g4++]);
+    }
+}
+/* the grey cave's pile: boulders of flat facets like the room's own, one per cell of `size` units, in front of the
+   wall: an uneven ring of eight points, a smaller one standing out, and a cap; each facet has one light, from above */
+static void build_pile(int w, int side, int lim, int y0, int y1)
+{
+    static const s16 DIR[8][2] = {{0, -256}, {181, -181}, {256, 0}, {181, 181},
+                                  {0, 256}, {-181, 181}, {-256, 0}, {-181, -181}};
+    int size = WALLS[w].size * 7 / 8;
+    int first = x_never(side, lim, -10), last = x_wide(side, lim, 40);
+    for (int r = 0; r * size < y1 - y0 + size; r++)
+        for (int c = 0; c * size < (last - first) * side + size; c++) {
+            u32 h = hsh((u32)(c + 9), (u32)(r + 9), (u32)(side + 11)), h2 = hsh(h, 5, 77);
+            int cx = first + side * (c * size + size * 5 / 8 + (r & 1) * size / 3 + (int)(h & 31) * size / 128);
+            int cy = y0 + r * size + (int)((h >> 5) & 31) * size / 128, cz = -10 + (int)((h >> 10) & 63) / 2;
+            int tone = 34 + (int)((h >> 16) & 31);
+            Wv ring[2][8];
+            for (int k = 0; k < 8; k++) {
+                int a = (int)((h2 >> (k * 3)) & 7), rad = size * (22 + a) / 32;
+                for (int in = 0; in < 2; in++) {
+                    Wv *v = &ring[in][k];
+                    int q = in ? rad * 9 / 16 : rad;
+                    v->x = cx + DIR[k][0] * q / 256;
+                    v->y = cy + DIR[k][1] * q / 256;
+                    v->z = cz + (in ? -30 - a * 2 : 26);
+                }
+            }
+            for (int k = 0; k < 11; k++) {             /* 8 flanks, 3 pieces of cap */
+                static const u8 CAP[3][4] = {{7, 0, 6, 1}, {6, 1, 5, 2}, {5, 2, 4, 3}};
+                Wv f[4];
+                const Wv *o[4] = {&f[0], &f[1], &f[2], &f[3]};
+                int n = (k + 1) & 7, light;
+                if (k < 8) {
+                    f[0] = ring[0][k];
+                    f[1] = ring[0][n];
+                    f[2] = ring[1][k];
+                    f[3] = ring[1][n];
+                    light = tone - (DIR[k][1] + DIR[n][1]) * tone / 1000 + (int)((h2 >> k) & 7);
+                } else {
+                    for (int j = 0; j < 4; j++) f[j] = ring[1][CAP[k - 8][j]];
+                    light = tone + 14 - (k - 8) * 5;
+                }
+                for (int j = 0; j < 4; j++) f[j].c[0] = f[j].c[1] = f[j].c[2] = light;
+                wall_quad(w, side, lim, o, k, 0);
+            }
+        }
+}
+static void build_wall(int w, int side, int lim, int d)
+{
+    static Wv g[WROWS + 1][WCOLS + 1];
+    static int z0[WROWS + 1], rock[WROWS + 1], c0[WROWS + 1][3];
+    int cw = WALLS[w].cw, ch = WALLS[w].ch, zw = WALLS[w].z, zf = WALLS[w].zfar, sum[3] = {0, 0, 0}, n = 0;
+    int reach = 150 * (zw + H) / H, top = cam_y0 - reach, rows = (cam_y1 + reach - top + ch - 1) / ch;
+    int back = (zf - zw + cw - 1) / cw, cols;
+    if (rows > WROWS) rows = WROWS;
+    if (back > 12) back = 12;
+    cols = (iabs(x_wide(side, lim, zw) - x_never(side, lim, zw)) + cw - 1) / cw + 1;
+    if (cols > WCOLS - back) cols = WCOLS - back;
+    facing(lim);
+    for (int r = 0; r <= rows; r++) {
+        rock[r] = wall_start(w, side, lim, d, top + r * ch, &z0[r], c0[r]);
+        if (!rock[r]) continue;
+        for (int k = 0; k < 3; k++) sum[k] += c0[r][k];
+        n++;
+    }
+    if (!n) return;
+    for (int r = 0; r <= rows; r++) {                  /* the rows without rock: from the nearest one that has it */
+        if (rock[r]) {
+            if (z0[r] < -262) z0[r] = -262;            /* (nearer the GTE drops the facet) */
+            continue;
+        }
+        int o = 1;
+        while (!(r - o >= 0 && rock[r - o]) && !(r + o <= rows && rock[r + o])) o++;
+        int q = r - o >= 0 && rock[r - o] ? r - o : r + o, m = o < 4 ? o : 4;
+        z0[r] = z0[q] + (zw - z0[q]) * m / 4;
+        for (int k = 0; k < 3; k++) c0[r][k] = sum[k] / n;
+    }
+    for (int r = 0; r <= rows; r++)
+        for (int c = 0; c <= back + cols; c++) {
+            Wv *v = &g[r][c];
+            int j = c - back, y = top + r * ch, light, out = wall_relief(w, side, j * cw, y, &light), m, z;
+            u32 h = hsh((u32)(j + 64), (u32)(r + 64), (u32)(side + 3));
+            if (j <= 0) {                              /* back along the plane */
+                int dd = rock[r] || d < 40 ? 0 : 4 + out * 28 / WALLS[w].out;     /* an uneven edge, towards the room */
+                if (rock[r] && j == 0) out = 0;
+                z = z0[r] - (rock[r] ? 0 : out) + (zf - z0[r]) * -j / back;
+                Vx o = {0, 0, (s16)z, 0, 0};
+                v->x = cut_e(1, 0, d - (j ? 0 : dd), &o) / 16 * side + lim;
+                y += (y - (cam_y0 + cam_y1) / 2) * (z - z0[r]) / H;
+                m = 0;
+                light = light * (back * 3 + 2 * j) / (back * 3);
+            } else {
+                m = j < 4 ? j : 4;
+                z = z0[r] + (zw - z0[r]) * m / 4 - out;
+                Vx o = {0, 0, (s16)z0[r], 0, 0};
+                v->x = cut_e(1, 0, d, &o) / 16 * side + lim + side * (j * cw + (int)(h & 31) * cw / 128);
+                y += (int)((h >> 5) & 31) * ch / 128;
+            }
+            v->y = y;
+            v->z = z < -262 ? -262 : z;
+            for (int k = 0; k < 3; k++) {
+                int mean = sum[k] / n * light / 256, q = rock[r] && j <= 0 && j > -2 ? 0 : j < 0 ? 4 : rock[r] ? m : 4;
+                int o = c0[r][k] + (mean - c0[r][k]) * q / 4;
+                v->c[k] = o < 8 ? 8 : o > 200 ? 200 : o;
+            }
+        }
+    for (int r = 0; r < rows; r++)
+        for (int c = 0; c < back + cols && g4 < MAXN; c++) {
+            const Wv *o[4] = {&g[r][c], &g[r][c + 1], &g[r + 1][c], &g[r + 1][c + 1]};
+            wall_quad(w, side, lim, o, WALLS[w].rot ? r : c, WALLS[w].rot ? c : r);
+        }
+    if (WALLS[w].pile) build_pile(w, side, lim, top, top + rows * ch);
+    if ((WALLS[w].sec != 3 && WALLS[w].sec != 6) || side < 0) return;
+    /* the lava cave's and the mansion's floors end in a ragged edge over the frame's last rows on the right: rock
+       behind it, 720 units wide and only below what the lowest camera shows of the room */
+    int yb = cam_y1 + 98 * (zw + H) / H, x0 = x_wide(side, lim, zw) - side * 720;
+    for (int c = 0; c * cw < 720 && g4 < MAXN; c++) {
+        Wv f[4];
+        const Wv *o[4] = {&f[0], &f[1], &f[2], &f[3]};
+        for (int j = 0; j < 4; j++) {
+            f[j].x = x0 + side * (c + (j & 1)) * cw;
+            f[j].y = yb + (j >> 1) * ch;
+            f[j].z = zw;
+            for (int k = 0; k < 3; k++) f[j].c[k] = sum[k] / n * 5 / 8;
+        }
+        wall_quad(w, side, lim, o, WALLS[w].rot ? 0 : c, WALLS[w].rot ? c : 0);
+    }
+}
+/* the model itself without what lies past the walls (its ragged end would stand in front of them), into own;
    only polygons no 4:3 frame can show are cut, the others stay as they are; rest: the block after the textured kinds
    (untextured triangles / quads, flat and gouraud: the lava cave's poles), copied */
 static void trim_model(int lo, int hi, const u8 *rest)
@@ -857,9 +1093,9 @@ static void trim_model(int lo, int hi, const u8 *rest)
             int na = 1;
             for (int k = 0; k < 2 && na; k++) {
                 int side = k ? 1 : -1, lim = k ? hi : lo, out = 1;
-                if (!mirrored(k)) continue;
-                for (int j = 0; j < polys[i].nv; j++) out &= mir_e(side, lim, 0, &polys[i].v[j]) <= 0;
-                if (out) na = mir_cut(&polys[i], side, lim, mir_d[k] + 2, a);
+                if (!walled(k) || WALLS[wall_of(room_section)].pile) continue;
+                for (int j = 0; j < polys[i].nv; j++) out &= cut_e(side, lim, 0, &polys[i].v[j]) <= 0;
+                if (out) na = cut_poly(&polys[i], side, lim, wall_d[k] + 2, a);
             }
             for (int k = 0; k < na; k++) {
                 if ((a[k].gour * 2 + (a[k].nv == 4)) != kind || dst + 64 > (u8 *)own + OWN) continue;
@@ -885,8 +1121,8 @@ static void trim_model(int lo, int hi, const u8 *rest)
 /* one side (-1 left, 1 right) with the camera at its limit lim there */
 static void build_side(int side, int lim)
 {
-    if (mirrored(side > 0)) {
-        build_mirror(side, lim, mir_d[side > 0]);
+    if (walled(side > 0)) {
+        build_wall(wall_of(room_section), side, lim, wall_d[side > 0]);
         return;
     }
     colw = 48;
@@ -1140,7 +1376,7 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
         cam_y0 = yt;
         cam_y1 = yb;
         find_holes();
-        if (mirrored(0) || mirrored(1)) add_tiles(section);
+        if (walled(0) || walled(1)) add_tiles(section);
         build_side(-1, lo);
         build_side(1, hi);
         trim_model(lo, hi, block + size);
@@ -1169,9 +1405,10 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
         dst += g4 * 52;
         memset(dst, 0, 16);
         blk_polys = n3 + n4 + g3 + g4;
+        if (log_on || g4 >= MAXN) port_printf("[port] ws pigs: %d %d %d %d packets of %d\n", n3, n4, g3, g4, MAXN);
     }
     if (!blk_polys) return;
-    if (own_ok && (mirrored(0) || mirrored(1))) ((u32 *)list)[1] = (u32)(unsigned long)own;
+    if (own_ok && (walled(0) || walled(1))) ((u32 *)list)[1] = (u32)(unsigned long)own;
     ((u32 *)list)[2] = (u32)(unsigned long)blk;
     list[3] = 2;
 }
