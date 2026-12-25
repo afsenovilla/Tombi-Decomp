@@ -18,8 +18,9 @@ typedef unsigned int gpu_u32;
 /* x, y: VRAM pixels (offset applied); r, g, b 0..255; sh: --stereo, the right eye's x is x + sh */
 typedef struct { int x, y, r, g, b, u, v, sh; } GpuVtx;
 /* --texture-pack (texpack.c): a replacement image (GL texture) for the texels (ou .. ou + w - 1, ov .. ov + h - 1) of
-   the page */
-typedef struct PortTexRep { unsigned gltex; int ou, ov, w, h; } PortTexRep;
+   the page.  idx = 1 (runtime/ws_topdown.c, the overhead maps): the texture holds the 8-bit indices of a whole w x h
+   picture, its column 0 / row 0 at u = ou, v = ov (either may be negative); the colours still come from the CLUT */
+typedef struct PortTexRep { unsigned gltex; int ou, ov, w, h, idx; } PortTexRep;
 /* texture page base, 0 = 4-bit / 1 = 8-bit / 2 = 15-bit, CLUT x, y; rep: 0 = none */
 typedef struct { int tx, ty, depth, cx, cy; const PortTexRep *rep; } GpuTex;
 /* the port-only CLUTs (prompts.c "port CLUT": the controller button glyphs): a primitive with CLUT id PORT_CLUT_ID - r
@@ -82,6 +83,11 @@ typedef struct {
     int (*quad)(const GpuVtx *v, int shade, const GpuTex *tex, int semi, int raw);
 } GpuBackend;
 
+/* the overhead maps' strips on OpenGL (gpu.c; runtime/ws_topdown.c): at most this many sprites after a marker */
+#define PORT_STRIPS 8
+extern const PortTexRep *port_strip_rep[PORT_STRIPS];
+extern int port_strip_n, port_strip_i;
+unsigned port_gl_map_texture(const gpu_u8 *pic, int stride, int w, int h);   /* gpu_gl.c */
 extern const GpuBackend port_gpu_soft, port_gpu_gl, port_gpu_pica;
 extern const GpuBackend *port_gpu_be;
 /* --renderer: 1 = gl (default), 0 = soft, 2 = pica (gpu_pica.c), -1 = not given (headless picks soft) */
