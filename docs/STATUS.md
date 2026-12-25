@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Forest of 100 Flowers: joins between the balloons and a vertical crack (2026-12-25, seen while making the 1.0 video:
+  OpenGL, 5x, 32:9); on master, not released.**  Two causes, two files: the parts of turned sprites
+  (`runtime/sprite_seams.c`) and the room model's own joins (`runtime/model_seams.c`); docs/PORT.md "Joins of the turned
+  sprites" and "Joins that do not close".  Nothing changes at 4:3 with internal resolution 1.  Not run: a device, JP.
 - **Hari's 1080p shaders and slang presets (2026-12-25, the user: "Estaría bien usar estos shaders también"); released
   in v0.9.17.**  The port reads RetroArch's `.slangp` presets (docs/PORT.md "Slang presets and Hari's 1080p shaders"); the PC launcher,
   the Android launcher and the Steam patcher download Hari's pack with a button of its own (83 presets, four of them

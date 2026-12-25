@@ -5891,6 +5891,32 @@ Checked for the first round (software, headless, `--zoom-out 64`, 2026-12-24): t
 on the PC = i386 frame by frame, PAL and USA.  Without `--zoom-out`: 4:3 and 16:9 frames equal to the build before,
 except the holly at the hut entrance's right edge.  Not run: OpenGL, a device, the JP build.
 
+### Joins of the turned sprites
+
+`runtime/sprite_seams.c` (2026-12-25).  `drawObjectSpriteRotScaled` (the balloon canopies and other turned scenery) draws
+a sprite of several parts and rounds each part's corners on its own.  Where two neighbours differ in length, their edges can miss each
+other by less than a pixel: a few dots of sky at internal resolution 1, a hairline along the whole join at 5x.  Every
+join that the next part does not cover by a full pixel gets a strip in the edge's own texels, drawn before the parts.
+Joins that are covered get none: there the strip would show through the next part's transparent texels and make the
+outline grow (an uncovered join may still add up to a pixel to an outline there).  The three hooks are rules of `port/fixes.txt`, PAL / JP and USA.
+
+### Joins that do not close
+
+`runtime/model_seams.c` (2026-12-25).  A crack one PS1 pixel wide in the trees of the Forest of 100 Flowers, drawn as a line
+by a higher internal resolution.  Two causes in the room's own model:
+
+- two polygons whose common edge is one to three units apart (4 pairs in 1:1);
+- slivers that the model does have for such a join, but whose first triangle has no area: the game culls a quad by its
+  first triangle, so they are never drawn (20 in 1:1, the tree beside the hut among them).
+
+Both are laid again as triangles, both ways round, as one more block of the sector's draw list.  Built once per room;
+`PORT_SEAMS_LOG=1` prints how many.  It covers the games whose rooms use the block list (areas 0-3, 7, 9, 10).
+
+Both run only in wide frames or with an internal resolution above 1: at 4:3 and 1 the picture is the original's.
+Checked: 4:3 at 1 equal to the build before in 87 frames of 25 rooms; 20 rooms at 32:9 with the zoom, before and after;
+a search for narrow gaps over a sweep of 1:1 (none left; the build before has them);
+OpenGL at 5x in 1:0 and 1:1 (32:9 with the zoom; 1:1 at 4:3 too); the arm64 code on the PC = i386, PAL and USA, 40 frames each.  Not run: a device, the JP build.
+
 ### Zoom out (experimental): `--zoom-out ROWS[:BELOW]`
 
 Added 2026-12-16 at the user's request (study: project files `vertical_extend/`).  ROWS more lines of picture above the

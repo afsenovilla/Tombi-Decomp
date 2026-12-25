@@ -235,6 +235,11 @@ src/inventoryScreenTick.c | extern int FUN_800efaa4(void), FUN_800e9888(void), F
 src/gameLoadSaveState.c | extern int FUN_800e9888(void); | extern int FUN_800e9888();
 src/gameLoadSaveState.c | r = FUN_800e9888(); | r = FUN_800e9888(0, 0, 0);
 #
+# the joins between a turned sprite's parts: a strip behind each (runtime/sprite_seams.c)
+src/drawObjectSpriteRotScaled.c | SPRITE_PART_COUNTER = e[0]; | SPRITE_PART_COUNTER = e[0]; { extern void port_seams_begin(void); port_seams_begin(); }
+src/drawObjectSpriteRotScaled.c | NEXT_PRIM = (PolyFT4 *)((char *)NEXT_PRIM + 0x28); | NEXT_PRIM = (PolyFT4 *)((char *)NEXT_PRIM + 0x28); { extern void port_seams_part(const void *, const unsigned char *); port_seams_part(f, fp); }
+src/drawObjectSpriteRotScaled.c | } while (SPRITE_PART_COUNTER != 0); | } while (SPRITE_PART_COUNTER != 0); { extern void port_seams_end(char *, int, int, char **); port_seams_end(CURRENT_OT, o->b0b ? 0 : SPAD.i74, o->b0f, (char **)&NEXT_PRIM); }
+#
 # --widescreen (docs/PORT.md "Widescreen"): the screen-X culls of the model / sprite drawers keep what lands in the
 # side strips (PORT_WSX/PORT_WSW, port_prelude.h: identity when widescreen is off)
 src/drawModel.c | p->x0 < 0x140 | PORT_WSX(p->x0) < PORT_WSW(0x140)
@@ -1132,6 +1137,10 @@ src/bootLogoState_scus94236.c | case 2: | case 2: if (port_skip_movies == 2) { (
 src/bootLogoState_scus94236.c | case 5: | case 5: skip_intro:
 # --widescreen HUD: the lives counter at the wide frame's left edge (the USA branch draws it at y 208)
 src/drawHud.c | drawHudLives(o, 0x18, 0xd0); | drawHudLives(o, 0x18 - PORT_WS_HUD, 0xd0);
+# the joins between a turned sprite's parts: a strip behind each (runtime/sprite_seams.c)
+src/func_80049994_scus94236.c | SPRITE_PART_COUNTER = e[0]; | SPRITE_PART_COUNTER = e[0]; { extern void port_seams_begin(void); port_seams_begin(); }
+src/func_80049994_scus94236.c | NEXT_PRIM = (PolyFT4 *)((char *)NEXT_PRIM + 0x28); | NEXT_PRIM = (PolyFT4 *)((char *)NEXT_PRIM + 0x28); { extern void port_seams_part(const void *, const unsigned char *); port_seams_part(f, fp); }
+src/func_80049994_scus94236.c | } while (SPRITE_PART_COUNTER != 0); | } while (SPRITE_PART_COUNTER != 0); { extern void port_seams_end(char *, int, int, char **); port_seams_end(CURRENT_OT, o->b0b ? 0 : SPAD.i74, o->b0f, (char **)&NEXT_PRIM); }
 # --widescreen culls: drawObjectSpriteRotScaled (USA 0x80049994, psx_tomba port)
 src/func_80049994_scus94236.c | p->x0 < 0x140 | PORT_WSX(p->x0) < PORT_WSW(0x140)
 src/func_80049994_scus94236.c | p->x1 < 0x140 | PORT_WSX(p->x1) < PORT_WSW(0x140)

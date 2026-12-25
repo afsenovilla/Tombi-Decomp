@@ -758,8 +758,12 @@ void port_ws_area_model_link(void (*hook)(char *, int), char *list, int wmd, int
         port_ws_pigs_blocks(list, (const u8 *)(unsigned long)(u32)wmd, game,
                             *(volatile u16 *)port_ram_ptr(PORT_A_GAME + 2));
     }
-    if (!port_ws_cull || !(game == 0 || game == 1 || game == 2 || game == 3 || game == 7 || game == 9 || game == 10))
+    if (!(game == 0 || game == 1 || game == 2 || game == 3 || game == 7 || game == 9 || game == 10)) return;
+    extern void port_model_seams(char *, const u8 *);            /* runtime/model_seams.c: joins that do not close */
+    if (!port_ws_cull) {
+        port_model_seams(list, (const u8 *)(unsigned long)(u32)wmd);
         return;
+    }
     static u32 tmp[0x5b + 4];
     extern int port_ws_dry, port_zoom_top, port_zoom_bot;
     /* research: PORT_WSBLK=N moves the extra runs N units further (a reference) */
@@ -819,6 +823,7 @@ full:
         extern void port_ws_trick_blocks(char *, const u8 *, int, int);
         port_ws_trick_blocks(list, (const u8 *)(unsigned long)(u32)wmd, game, sec);
     }
+    port_model_seams(list, (const u8 *)(unsigned long)(u32)wmd);
 }
 
 /* --widescreen: the wrapping parallax backdrop of AREA01 / AREA09 (updateParallaxBackdropSprite subtype 1: 64-wide
