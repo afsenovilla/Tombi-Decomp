@@ -175,8 +175,11 @@ def _free_tail(d, lo, hi, n):
 
 
 def _pal_room(L, i):
-    """Bytes of the title string's own palette array: one a drawn glyph of the disc's string."""
-    return sum(1 for c in L.string(L.title[i]) if c > 0)
+    """Bytes of the title string's own palette array: one a drawn glyph of the disc's string, and the padding up to the
+    next string's array when that one follows at the next aligned word (Spanish "PULSA [START]": 19 + 1)."""
+    p, n = L.off(L.title_pal[i]), sum(1 for c in L.string(L.title[i]) if c > 0)
+    slot = ((p + n + 3) & ~3) - p
+    return slot if p + slot in [L.off(x) for x in L.title_pal] else n
 
 
 def apply(data, spec):

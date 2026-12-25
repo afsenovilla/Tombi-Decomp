@@ -617,7 +617,8 @@ static void prompts_update(void) {
     keys_to_prompts();
     if (!port_prompt_map_fixed)
         for (int f = 0; f < 4; f++) {
-            int src = 8;                                       /* none */
+            /* none; no controller yet (no bindings): the default places, or a chosen style drew blank discs */
+            int src = ncbind ? 8 : f;
             for (int k = 0; k < ncbind && src == 8; k++) {
                 const CtrlBind *b = &cbind[k];
                 if (b->bit != face[f]) continue;
@@ -896,7 +897,8 @@ void port_window_fit(int W, int H, int h, int *x, int *y, int *w, int *hh) {
         lw = port_window_square ? 320 + 2 * port_widescreen : tv * 4 * (320 + 2 * port_widescreen) / (3 * 320);
     int k = W / lw < H / h ? W / lw : H / h;
     float ow, oh;
-    if (port_window_fill) k = 0;
+    /* (a full screen is always filled: PAL's 256 lines x 4 left black borders on all four sides of a 1080-line one) */
+    if (port_window_fill || port_window_fullscreen) k = 0;
     /* an integer scale only while the output is (nearly) that size: the launcher's 1x/2x/3x windows and displays that
        happen to fit. A window the player has dragged bigger, or a display between two multiples, gets the fractional
        fit instead of a picture floating in borders wider than 1/16 of it (keeps the aspect either way) */
@@ -911,6 +913,10 @@ void port_window_fit(int W, int H, int h, int *x, int *y, int *w, int *hh) {
     }
     *w = (int)(ow + 0.5f);
     *hh = (int)(oh + 0.5f);
+    /* (the wide frame is a whole number of columns, so its shape misses the screen's by a hair: 2 or 3 black pixels at a
+       side of a 1920-wide screen; under 1/200 the picture is stretched over them) */
+    if (k < 1 && (W - *w) * 200 <= W) *w = W;
+    if (k < 1 && (H - *hh) * 200 <= H) *hh = H;
     *x = (W - *w) / 2;
     *y = (H - *hh) / 2;
 }

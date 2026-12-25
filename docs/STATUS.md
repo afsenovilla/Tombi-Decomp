@@ -10,6 +10,28 @@ Update this file whenever something lands or a task is decided. Newest first.
   among the recommended ones, with previews).  Run: all 83 through the GL ES library on the PC, 11 compared with
   RetroArch 1.18, four in the game (PAL, i386), one on the title screen in the arm64 code on the PC and in both USA builds; 81 of the earlier GLSL presets draw the same
   as before.  Not run: a device (how fast it is there is not known: 13 passes and more), Windows, real Steam.
+- **Steam: yellow square button, black borders in full screen (2026-12-25, Steam forum, dimx, on 0.9.16).**  (1) Limited
+  Run's font palettes have the square's pink turned orange (docs/STEAM.md section 3): `steam_square_colour` (gpu.c)
+  puts the pink back at the upload.  The square and the triangle the port draws over Limited Run's letters (FR / DE /
+  IT / ES / PT) now have the game's own shape.  (2) `port_window_fit` kept the integer scale when the borders were under
+  1/16 of the picture: PAL's 256 lines x 4 = 1816x1024 on a 1920x1080 screen (USA's 240 lines were filled already).
+  Full screen (`--fullscreen`, F11) now always fills, and a rest under 1/200 (2-3 columns) is stretched over.  (3) A
+  chosen `--prompts` style with no controller connected drew blank discs in a window: the default places are used.
+  Checked: Rev 0 Steam image, English = retail PAL pixel for pixel on the four run hints, French square and cross too
+  (circle: 2 rim pixels); full screen 1920x1080 under Xvfb + openbox, soft, GL and wasm2c.  Not checked: Windows / real
+  Steam, a device, the USA and Japanese Steam images.
+  Xvfb runs that hang at "stub: close" wait for dbus: set `DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent`; without a
+  window manager (openbox) `--fullscreen` stays at the window's size.
+
+- **Improved Spanish: "Bosque enano" is "Bosque de los Enanos" (2026-12-25, the user, a photo of the purified Dwarf
+  Village); not released.**  13 dialogues; the photo's line now reads "¡El Bosque de los Enanos / vuelve a ser como
+  antes!" in a two-line box (as French, Italian and German have there; `check_text_patch.py` accepts the tallest box
+  another language gives the same dialogue).  `es_mejorada.tpatch` and `_rev0.tpatch` rebuilt; the Spanish patch had not
+  compiled since the Russian texts (1926cab): `menu_text._pal_room` now counts the padding byte of the title's palettes.  With it the
+  previous Spanish and the Russian PAL patches come out byte for byte as they were.  Run headless: that dialogue, i386
+  and the arm64 code on the PC (same frame); the other dialogues as previews only.  Not run: Rev 0, a device.
+  Recipe: select 13:0 with 8009CDB1, CDB5, CDB2, CE4C, CDF4 = FF and CEDC = 1 poked at 1300 and 1450, talk to the dwarf
+  who walks right of the cart.
 - **RetroArch shaders: the picture flickered with the camera zoomed out (2026-12-25, the user, crt-royale-pal-r57shell); fixed,
   not released.**  crt-royale took the taller picture of zoom levels 3 and 4 (304 / 320 lines) for an interlaced one and drew half of its
   lines per frame.  `sh_no_interlace` (docs/PORT.md "RetroArch shaders").  Run in the Village of All Beginnings, PAL, OpenGL: the i386
