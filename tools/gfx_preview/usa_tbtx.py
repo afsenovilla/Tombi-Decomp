@@ -435,12 +435,13 @@ def build(out, LANG, data=None, patch=None):
         _pad = (116 - _w) // 2
         rects.append((TA.VRAM_X, TA.VRAM_Y, [[0] * _pad + r + [0] * (116 - _w - _pad) for r in _g[:32]], TA.key(N.gam)))
 
-    if LANG == "ru":                     # the title's logo, with the Russian letters
-        import logo_ru
-        rects += logo_ru.rects(rd("SYSTEM/A00012.000"), rd("SYSTEM/A00013.000"), False)
-        rects += logo_ru.card_rects([(rd("SYSTEM/A00017.000"), rd("SYSTEM/A00018.000"), 512),
-                                     (rd("SYSTEM/A00019.000"), rd("SYSTEM/A00020.000"), 512)],
-                                    rd("SYSTEM/A00012.000"), rd("SYSTEM/A00013.000"), False)
+    if LANG in ("ru", "hy"):             # the title's logo, in the language's letters
+        import logo_ru, logo_hy
+        logo = logo_hy if LANG == "hy" else logo_ru
+        rects += logo.rects(rd("SYSTEM/A00012.000"), rd("SYSTEM/A00013.000"), False)
+        rects += logo.card_rects([(rd("SYSTEM/A00017.000"), rd("SYSTEM/A00018.000"), 512),
+                                  (rd("SYSTEM/A00019.000"), rd("SYSTEM/A00020.000"), 512)],
+                                 rd("SYSTEM/A00012.000"), rd("SYSTEM/A00013.000"), False)
 
     b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
     for x, y, g, (kx, ky, kw, kh, kwords) in rects:
