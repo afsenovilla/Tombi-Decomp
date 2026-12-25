@@ -1,4 +1,4 @@
-/* RetroArch GLSL shader presets (.glslp, or one .glsl) on the OpenGL renderer: --shader PATH, --shader-param
+/* RetroArch shader presets (GLSL: .glslp, or one .glsl; slang: .slangp, gpu_gl_slang.inc) on the OpenGL renderer: --shader PATH, --shader-param
    NAME=VALUE (docs/PORT.md "RetroArch shaders").  Included by gpu_gl.c; the presets are libretro's glsl-shaders,
    which the user downloads (they are GPL and never shipped with the port).
 
@@ -21,7 +21,7 @@ static void sh_cpy(char *d, const char *s, size_t cap) {
 
 #define SH_MAXP 24         /* passes */
 #define SH_MAXL 8          /* LUT textures */
-#define SH_MAXPAR 96       /* parameters */
+#define SH_MAXPAR 512      /* parameters (grade + guest-advanced: about 200) */
 #define SH_HIST 8          /* Orig + Prev1..Prev6 (+1 spare) */
 #ifndef GL_CLAMP_TO_BORDER
 #define GL_CLAMP_TO_BORDER 0x812D
@@ -49,6 +49,7 @@ static void sh_cpy(char *d, const char *s, size_t cap) {
 #endif
 
 typedef struct { GLint tex, isize, tsize; } ShTexU;
+#define SL_MAXU 384        /* a slang pass's uniforms (gpu_gl_slang.inc) */
 typedef struct {
     char file[512], name[64];   /* name: aliasN */
     GLuint prog, fbo, tex;
@@ -63,6 +64,12 @@ typedef struct {
     GLint lut[SH_MAXL], par[SH_MAXPAR];
     GLint vtx_loc, col_loc, tc_loc[64];
     int n_tc;
+    /* slang passes (gpu_gl_slang.inc): the blocks' instance names, the uniforms; a pass read back in the next frame */
+    int slang, sl_ninst, sl_nu, fb;
+    char sl_inst[4][32];
+    struct { GLint loc; short kind, idx; } sl_u[SL_MAXU];
+    GLuint fb_tex, fb_fbo;
+    int fb_w, fb_h, fb_ifmt;
 } ShPass;
 static ShPass *shp;                 /* [SH_MAXP] */
 static int sh_n, sh_state;          /* sh_state: 0 = not tried, 1 = ready, -1 = off (an error, logged) */
@@ -74,12 +81,14 @@ static GLuint sh_hist[SH_HIST], sh_hist_fbo[SH_HIST];
 static int sh_hist_w[SH_HIST], sh_hist_h[SH_HIST], sh_hist_n, sh_hist_cur, sh_use_prev;
 static unsigned sh_frame;
 static GLuint sh_vbo;
+static GLuint sl_black;             /* 1 x 1, black */
 static GLuint sh_win_fbo;           /* the "window": 0, or the --shader-preview target */
 
 /* ---- the preset file: "key = value" lines (values quoted or not), # comments, #reference "other.glslp" ---- */
-typedef struct { char k[96], v[512]; } ShKV;
+typedef struct { char k[96], v[512]; int file; } ShKV;   /* file: which file set it (0: the port) */
+#define SH_MAXKV 2048
 static ShKV *sh_kv;
-static int n_sh_kv;
+static int n_sh_kv, sh_file, sh_files;
 static char *sh_read(const char *path, long *len) {
     FILE *f = fopen(path, "rb");
     if (!f) return 0;
@@ -103,6 +112,14 @@ static void sh_join(char *out, size_t cap, const char *dir, const char *rel) {
     if (rel[0] == '/' || rel[0] == '\\' || (rel[0] && rel[1] == ':')) sh_cpy(out, rel, cap);
     else snprintf(out, cap, "%s%s", dir, rel);
     for (char *c = out; *c; c++) if (*c == '\\') *c = '/';
+    /* "a/b/../c" -> "a/c" (a preset three folders deep: Windows counts the ".." into its 260 characters) */
+    for (char *up, *from = out + (out[0] != 0); (up = strstr(from, "/../")); ) {
+        char *b = up;
+        while (b > out && b[-1] != '/') b--;
+        if (b == up || (up - b == 2 && b[0] == '.' && b[1] == '.') || (up - b == 1 && b[0] == '.')) { from = up + 3; continue; }
+        memmove(b, up + 4, strlen(up + 4) + 1);
+        from = out + (out[0] != 0);
+    }
 }
 static const char *sh_get(const char *k) {
     for (int i = n_sh_kv - 1; i >= 0; i--) if (!strcmp(sh_kv[i].k, k)) return sh_kv[i].v;
@@ -115,9 +132,12 @@ static const char *sh_getn(const char *k, int n) {
 }
 static int sh_bool(const char *v, int dflt) { return !v ? dflt : !strcmp(v, "true") || !strcmp(v, "1"); }
 static void sh_set(const char *k, const char *v, const char *dir, int is_path) {
-    if (n_sh_kv >= 1024) return;
+    /* a key twice in one file: the first one counts, as in RetroArch (a file over its #references: the last) */
+    for (int i = 0; sh_file && i < n_sh_kv; i++) if (sh_kv[i].file == sh_file && !strcmp(sh_kv[i].k, k)) return;
+    if (n_sh_kv >= SH_MAXKV) return;
     ShKV *e = &sh_kv[n_sh_kv++];
     sh_cpy(e->k, k, sizeof e->k);
+    e->file = sh_file;
     if (is_path) sh_join(e->v, sizeof e->v, dir, v);
     else sh_cpy(e->v, v, sizeof e->v);
 }
@@ -126,6 +146,7 @@ static int sh_parse(const char *path, int depth) {
     char *b = sh_read(path, 0), dir[512];
     if (!b) { port_printf("[shader] cannot read %s\n", path); return -1; }
     sh_dir(path, dir, sizeof dir);
+    int up = sh_file, me = sh_file = ++sh_files;
     const char *luts = 0;
     for (char *line = b, *next; line; line = next) {
         next = strchr(line, '\n');
@@ -138,6 +159,7 @@ static int sh_parse(const char *path, int depth) {
             *e = 0;
             sh_join(ref, sizeof ref, dir, q + 1);
             if (sh_parse(ref, depth + 1) < 0) { free(b); return -1; }
+            sh_file = me;
             continue;
         }
         if (*c == '#' || !*c) continue;
@@ -163,6 +185,7 @@ static int sh_parse(const char *path, int depth) {
         sh_set(c, v, dir, is_path);
         if (!strcmp(c, "textures")) luts = sh_get("textures");
     }
+    sh_file = 0;
     if (luts) {                       /* the LUT files of this file: relative to it */
         char list[512];
         sh_cpy(list, luts, sizeof list);
@@ -178,6 +201,7 @@ static int sh_parse(const char *path, int depth) {
         }
     }
     free(b);
+    sh_file = up;
     return 0;
 }
 
@@ -336,6 +360,23 @@ static GLuint sh_compile(GLenum kind, const char *hdr, const char *src, const ch
     }
     return s;
 }
+static GLuint sh_link(GLuint vs, GLuint fs, const char *file) {
+    GLuint p = p_glCreateProgram();
+    p_glAttachShader(p, vs);
+    p_glAttachShader(p, fs);
+    p_glLinkProgram(p);
+    GLint ok = 0;
+    p_glGetProgramiv(p, GL_LINK_STATUS, &ok);
+    if (!ok) {
+        char log[2048];
+        GLsizei n = 0;
+        p_glGetProgramInfoLog(p, sizeof log, &n, log);
+        log[n < 2047 ? n : 2047] = 0;
+        port_printf("[shader] %s (link): %s\n", file, log);
+        return 0;
+    }
+    return p;
+}
 static GLuint sh_program(const char *file) {
     char *src = sh_read(file, 0);
     if (!src) { port_printf("[shader] cannot read %s\n", file); return 0; }
@@ -365,21 +406,7 @@ static GLuint sh_program(const char *file) {
     if (es != src) free(es);
     free(src);
     if (!vs || !fs) return 0;
-    GLuint p = p_glCreateProgram();
-    p_glAttachShader(p, vs);
-    p_glAttachShader(p, fs);
-    p_glLinkProgram(p);
-    GLint ok = 0;
-    p_glGetProgramiv(p, GL_LINK_STATUS, &ok);
-    if (!ok) {
-        char log[2048];
-        GLsizei n = 0;
-        p_glGetProgramInfoLog(p, sizeof log, &n, log);
-        log[n < 2047 ? n : 2047] = 0;
-        port_printf("[shader] %s (link): %s\n", file, log);
-        return 0;
-    }
-    return p;
+    return sh_link(vs, fs, file);
 }
 static void sh_tex_uniforms(GLuint p, ShTexU *u, const char *prefix, ShPass *ps) {
     char b[96];
@@ -410,15 +437,23 @@ static GLenum sh_wrap(const char *v) {
     if (!strcmp(v, "clamp_to_edge") || gl_es) return GL_CLAMP_TO_EDGE;
     return GL_CLAMP_TO_BORDER;
 }
+/* the presets meant for a high internal resolution (no scan lines, only a mask: Hari's "05 - Upscaled Internal
+   Resolution") get the picture as it was drawn, not the native frame; "port_full_input = true" in any preset too */
+static int sh_full_input(void) {
+    return sh_bool(sh_get("port_full_input"), strstr(port_shader_path, "Upscaled Internal Resolution") != 0);
+}
+static GLuint sh_tex_of(int k, int *w, int *h);
 unsigned char *port_png_rgba(const char *path, int *w, int *h);   /* texpack.c */
+#include <stddef.h>
+#include "gpu_gl_slang.inc"
 
 static int sh_load(void) {
     const char *path = port_shader_path;
     size_t pl = strlen(path);
-    sh_kv = (ShKV *)calloc(1024, sizeof *sh_kv);
+    sh_kv = (ShKV *)calloc(SH_MAXKV, sizeof *sh_kv);
     shp = (ShPass *)calloc(SH_MAXP, sizeof *shp);
     if (!sh_kv || !shp) return -1;
-    if (pl > 5 && (!strcmp(path + pl - 5, ".glsl") || !strcmp(path + pl - 5, ".GLSL"))) {   /* one shader: one pass onto the window */
+    if (pl > 5 && (!strcmp(path + pl - 5, ".glsl") || !strcmp(path + pl - 5, ".GLSL") || sl_ends(path, ".slang"))) {   /* one shader: one pass onto the window */
         sh_set("shaders", "1", "", 0);
         sh_set("shader0", path, "", 0);
     } else if (sh_parse(path, 0) < 0) return -1;
@@ -429,7 +464,7 @@ static int sh_load(void) {
         const char *f = sh_getn("shader", i), *v;
         if (!f) { port_printf("[shader] no shader%d\n", i); return -1; }
         sh_cpy(ps->file, f, sizeof ps->file);
-        if (!(ps->prog = sh_program(ps->file))) return -1;
+        if (!(ps->prog = sl_ends(ps->file, ".slang") ? sl_program(ps->file, ps) : sh_program(ps->file))) return -1;
         v = sh_getn("filter_linear", i);
         ps->filter = v ? sh_bool(v, 0) : -1;
         ps->wrap = sh_wrap(sh_getn("wrap_mode", i));
@@ -508,6 +543,7 @@ static int sh_load(void) {
         ShPass *ps = &shp[i];
         GLuint p = ps->prog;
         char b[96];
+        if (ps->slang) { sl_locations(i); continue; }
         ps->mvp = p_glGetUniformLocation(p, "MVPMatrix");
         ps->dir = p_glGetUniformLocation(p, "FrameDirection");
         ps->count = p_glGetUniformLocation(p, "FrameCount");
@@ -612,7 +648,7 @@ static int sh_present(GLuint tex, float u0, float v0, float u1, float v1, int dh
     int sw = (int)((u1 - u0) * tw + 0.5f), sh = (int)((v1 - v0) * th + 0.5f);
     int t = lines > 0 ? lines : dh > 300 ? 240 : dh;
     int k = t > 0 ? (sh + t / 2) / t : 1;
-    if (k < 1) k = 1;
+    if (k < 1 || sh_full_input()) k = 1;
     int nw = sw / k, nh = sh / k;
     if (nw < 1 || nh < 1 || fw < 1 || fh < 1) return 0;
     /* 1. the native frame: the source box-filtered (linear between the texels of each k x k block), top row first */
@@ -643,13 +679,15 @@ static int sh_present(GLuint tex, float u0, float v0, float u1, float v1, int dh
     int vx = (W - fw) / 2, vy = (H - fh) / 2;
     sh_frame++;
     int last_to_window = 0;
+    sl_swap_feedback();
     for (int i = 0; i < sh_n; i++) {
         ShPass *ps = &shp[i];
         int iw, ih;
         GLuint in = sh_tex_of(i, &iw, &ih);
         int last = i == sh_n - 1, ow, oh;
         int stx = ps->st_x, sty = ps->st_y;
-        if (last && stx < 0) {                     /* the last pass, unscaled: straight onto the window */
+        if (last && !ps->fb && (stx < 0 || (ps->slang && stx == 1 && sty == 1 && ps->sx == 1 && ps->sy == 1))) {
+            /* the last pass, unscaled (slang: or the window's own size): straight onto the window */
             last_to_window = 1;
             ow = fw;
             oh = fh;
@@ -702,6 +740,7 @@ static int sh_present(GLuint tex, float u0, float v0, float u1, float v1, int dh
             p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, ps->wrap);
         }
         if (ps->texu >= 0) p_glUniform1i(ps->texu, 0);
+        if (ps->slang) sl_uniforms(ps, i, mvp, ow, oh, fw, fh);
         sh_unit = 1;
         {
             int w0, h0;

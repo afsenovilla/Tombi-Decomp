@@ -44,8 +44,8 @@ The port recognises these letters (`port2/shims/prompts.c` `steam_letter`: the r
 colour, A 10, B 8, X 7, Y 9) and draws the `--prompts` style over them, as over the PlayStation glyphs. Before
 2026-12-23 it did not, so with the Steam patcher the dialogues kept Limited Run's letters whatever the patcher's
 "Button icons" said. Checked on the PAL Rev 0 image only; the USA letters are assumed to be the same bitmaps in the
-Nintendo layout (not checked: the USA Steam image is not in the cloud). With the PlayStation style the square is
-orange on Steam (Limited Run's font palette, section 3).
+Nintendo layout (not checked: the USA Steam image is not in the cloud). The square is pink as on the disc: the port
+undoes Limited Run's palette edit (section 3).
 
 - USA: 22 files, every dialogue bank that holds a button glyph (`AREA00/D003 D103 D203 D403 D505`, `AREA01/A008`,
   `AREA02/A003`, `AREA03/A005`, `AREA04/A007`, `AREA05/A003`, `AREA06/A002`, `AREA07/A008`, `AREA08/A003`,
@@ -79,6 +79,9 @@ Colour `0x421F` (RGB 248, 128, 128) becomes `0x22DE` (240, 176, 64), and nothing
 Entry 9 is the colour of the square glyph (7 cross blue, 8 triangle green, 10 circle red): the options page's button
 row keeps its PlayStation shapes and only the square turns orange. In the new dialogue glyphs the Y letter uses that
 entry, so the orange is probably meant for Y.
+
+The port puts the pink back whenever a font palette is uploaded to VRAM (`port2/shims/gpu.c` `steam_square_colour`, known
+by the entries around it), since it draws the button glyphs itself.
 
 `AREA14/CLUT01.GAM` and `CLUT03.GAM` (Evil Pig areas) also have entries 6..15 of their last row (VRAM (304..319, 511))
 changed from `0x8000` (opaque black) to `0` (transparent), on both images. No AREA14 file of the USA disc holds that

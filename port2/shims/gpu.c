@@ -513,7 +513,21 @@ extern int port_prompt_tex_clut(int tx, int ty, int u0, int v0, int u1, int v1);
 static void prompt_write(int x, int y, int w, int h, const unsigned short *s) { vram_write_rect(x, y, w, h, s); }
 extern void port_subscreen_es_upload(const unsigned short *, int, int, int, int,
                                      void (*)(int, int, int, int, const unsigned short *));
+/* Limited Run's Steam images turn the square button's pink (entry 9 of the font palettes, 0x421F) into orange 0x22DE,
+   for their own letters (docs/STEAM.md section 3); the port draws the button glyphs itself, so the disc's pink comes
+   back here.  Known by the entries around it (6 the disc, 7 blue, 8 green, 10 red): no retail palette holds them */
+static void steam_square_colour(int x, int y, int w, int h) {
+    static const u16 pink = 0x421F;
+    for (int j = 0; j < h; j++) {
+        const u16 *row = &vram[(y + j) & 511][x];
+        for (int i = 3; i + 1 < w; i++)
+            if (row[i] == 0x22DE && row[i - 1] == 0x03E0 && row[i - 2] == 0x7E4D && row[i - 3] == 0x14A5
+                && row[i + 1] == 0x297F)
+                vram_write_rect(x + i, y + j, 1, 1, &pink);
+    }
+}
 static void prompt_upload(int x, int y, int w, int h) {
+    if (x + w <= 1024) steam_square_colour(x, y, w, h);
     /* runtime/subscreen_es.c */
     if (x + w <= 1024 && y + h <= 512) port_subscreen_es_upload(&vram[0][0], x, y, w, h, prompt_write);
     if (x + w <= 1024 && y + h <= 512) port_prompt_vram_upload(&vram[0][0], x, y, w, h, prompt_write);

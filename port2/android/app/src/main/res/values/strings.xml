@@ -269,6 +269,13 @@
     <string name="sh_d_blurpi">Soft CRT, made for modest hardware. Light.</string>
     <string name="sh_d_consumer">Home TV, with mask and curvature. Medium.</string>
     <string name="sh_d_royale">The most complete CRT. Very heavy: it can slow the game down on many devices.</string>
+    <string name="sh_hari">Add Hari\'s 1080p shaders</string>
+    <string name="sh_hari_size">about 1 MB</string>
+    <string name="sh_d_hari">83 CRT presets by Hari over guest.r\'s shaders, made for 1080p screens. Heavy.</string>
+    <string name="sh_d_hari_ag">Colour stripes and fine scan lines, as on a Trinitron. For 1080p screens. Heavy.</string>
+    <string name="sh_d_hari_slot">Slot mask of a home TV, with scan lines. For 1080p screens. Heavy.</string>
+    <string name="sh_d_hari_ntsc">The softness and colour bleed of a composite video cable. For 1080p screens. Heavy.</string>
+    <string name="sh_d_hari_4x">For an internal resolution of 4x or more: it keeps the sharper 3D and adds only the mask, no scan lines. Heavy.</string>
     <string name="quit_ask">Back to the launcher?</string>
     <string name="quit_text">The game is not saved.</string>
     <string name="quit_yes">Yes</string>

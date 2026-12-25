@@ -478,6 +478,27 @@ public class RenderTest {
                 a.view.fxOpen(2, "crt");
                 a.view.fxBack(); a.view.fxBack();
             }
+            // Hari's 1080p presets: in the pack or the row that downloads them; one of its folders, one preset's settings
+            a.shaders().total = -1; a.shaders().paramCache.clear();   // (counted before on the stand-in pack)
+            System.out.println("Hari's presets there: " + a.shaders().hariReady() + ", picks " + a.shaders().picks().size() + ", folders " + a.shaders().folders());
+            if (a.shaders().hariReady()) {
+                prefs.edit().putString("shader", "cur:hari_slot").commit();
+                a.view.openPage(LauncherActivity.LauncherView.PG_FX);
+                focusShader(a);
+                if (System.getProperty("shsrc") != null) prevShot(a, "page_pal_fx_hari"); else shot(a, "page_pal_fx_hari");
+                a.view.fxOpen(1, null);
+                a.view.focusLabel("hari/01 - Standard");
+                shot(a, "page_pal_fx_hari_all");
+                a.view.fxOpen(2, "hari/01 - Standard");
+                shot(a, "page_pal_fx_hari_folder");
+                a.view.fxOpen(3, null);
+                shot(a, "page_pal_fx_hari_params");
+                a.view.fxBack();
+            } else {
+                a.view.build();
+                for (int i = 0; i < a.view.items.size(); i++) if (a.view.items.get(i).label.equals(a.getString(R.string.sh_hari))) a.view.focus = i;
+                shot(a, "page_pal_fx_hari_dl");
+            }
             prefs.edit().remove("shader").commit();
             new java.io.File(sd, "glsl").delete();   // (the link first: deleteTree would empty the real pack through it)
             Shaders.deleteTree(sd);

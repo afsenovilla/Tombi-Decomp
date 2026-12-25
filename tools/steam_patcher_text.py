@@ -7,6 +7,8 @@ TEXT.  Names of Limited Run's things (its menu, its emulator, its HD movies), "S
 stay as they are.
 """
 
+import shader_presets
+
 TEXTS = {
     "es": {
         "intro": "El botón Jugar de Steam sigue abriendo el menú de Limited Run. Al empezar la partida desde él, "
@@ -1298,5 +1300,8 @@ TEXTS = {
 }
 
 # Windows' primary language ids (LANGID & 0x3FF) -> the texts above
+for _l, _d in TEXTS.items():       # Hari's shaders: the texts are the launchers'
+    _d.update(shader_presets.HARI_TEXTS.get(_l, {}))
+
 WIN_PRIMARY = {0x0A: "es", 0x0C: "fr", 0x07: "de", 0x10: "it", 0x16: "pt", 0x13: "nl", 0x1D: "sv", 0x06: "da",
                0x11: "ja", 0x19: "ru"}

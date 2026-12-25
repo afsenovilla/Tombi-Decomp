@@ -257,6 +257,13 @@
     <string name="sh_d_blurpi">Мягкий ЭЛТ для скромного железа. Лёгкий.</string>
     <string name="sh_d_consumer">Домашний телевизор с маской и выпуклым экраном. Средний.</string>
     <string name="sh_d_royale">Самый полный ЭЛТ. Очень тяжёлый: на многих устройствах игра может замедлиться.</string>
+    <string name="sh_hari">Добавить шейдеры Hari для 1080p</string>
+    <string name="sh_hari_size">около 1 МБ</string>
+    <string name="sh_d_hari">83 CRT-пресета Hari на основе шейдеров guest.r для экранов 1080p. Тяжёлые.</string>
+    <string name="sh_d_hari_ag">Цветные полосы и тонкие строки развёртки, как у Trinitron. Для экранов 1080p. Тяжёлый.</string>
+    <string name="sh_d_hari_slot">Щелевая маска домашнего телевизора со строками развёртки. Для экранов 1080p. Тяжёлый.</string>
+    <string name="sh_d_hari_ntsc">Мягкость и растекание цвета композитного видеокабеля. Для экранов 1080p. Тяжёлый.</string>
+    <string name="sh_d_hari_4x">Для внутреннего разрешения 4x и выше: сохраняет чёткое 3D и добавляет только маску, без строк развёртки. Тяжёлый.</string>
     <string name="quit_ask">Вернуться в лаунчер?</string>
     <string name="quit_text">Игра не сохраняется.</string>
     <string name="quit_yes">Да</string>

@@ -49,6 +49,7 @@ typedef unsigned char u8;
 #define p_glGetShaderInfoLog glGetShaderInfoLog
 #define p_glGetShaderiv glGetShaderiv
 #define p_glGetUniformLocation glGetUniformLocation
+#define p_glGetString glGetString
 #define p_glLinkProgram glLinkProgram
 #define p_glPixelStorei glPixelStorei
 #define p_glReadPixels glReadPixels
@@ -58,6 +59,7 @@ typedef unsigned char u8;
 #define p_glUniform1f glUniform1f
 #define p_glUniform1i glUniform1i
 #define p_glUniform2f glUniform2f
+#define p_glUniform4f glUniform4f
 #define p_glUniformMatrix4fv glUniformMatrix4fv
 #define p_glUseProgram glUseProgram
 #define p_glVertexAttrib4f glVertexAttrib4f
@@ -162,14 +164,14 @@ static GLuint blit_program(void) {
 static void sh_reset(void) {
     free(shp); shp = 0;
     free(sh_kv); sh_kv = 0;
-    n_sh_kv = sh_n = sh_state = n_sh_par = n_sh_lut = 0;
+    n_sh_kv = sh_file = sh_files = sh_n = sh_state = n_sh_par = n_sh_lut = 0;
     memset(sh_par, 0, sizeof sh_par);
     memset(sh_lut, 0, sizeof sh_lut);
     memset(sh_hist, 0, sizeof sh_hist); memset(sh_hist_fbo, 0, sizeof sh_hist_fbo);
     memset(sh_hist_w, 0, sizeof sh_hist_w); memset(sh_hist_h, 0, sizeof sh_hist_h);
     sh_hist_n = sh_hist_cur = sh_use_prev = 0;
     sh_frame = 0;
-    sh_vbo = sh_win_fbo = 0;
+    sh_vbo = sh_win_fbo = sl_black = 0;
 }
 
 /* preset (NULL / "": the frame as it is), params "NAME=VALUE;..." -> out (W x H RGBA, top row first).

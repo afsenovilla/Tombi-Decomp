@@ -23,6 +23,8 @@ game/disc/Tombi.bin patches/es_mejorada.tombipatch.json`.
 | Charity Statues / Flower Tower | Estatuas de la caridad / Torre de flores | |
 | Ol' Pond | Viejo estanque | |
 | Yan of the Hidden Village | Yan, el de la Ciudad oculta | |
+| Dwarf Forest / Dwarf Village | Bosque de los Enanos / Ciudad de los Enanos | igual en diálogos, mapa, partidas y lanzadores (decisión del usuario, 2026-12-25); antes "Bosque enano", y en el mapa "Bosque de enanos" y "Ciudad de enanos" |
+| Forest of 100 Flowers / Mushroom Forest | Bosque de las 100 flores / Bosque de las setas | igual en todos los sitios; el mapa decía "Bosque de 100 flores" y "Bosque de setas" |
 | Village | Ciudad (nombres propios: Ciudad Baco, La ciudad de los Enanos...) | oficial |
 | Mr. Turtle | el Sr. Tortuga | antes "la Sra. Tortuga" |
 | Psychic Fish | Pez potencia | nombre del disco español (decisión del usuario, 2026-12-23; el parche decía "Pez psíquico") |

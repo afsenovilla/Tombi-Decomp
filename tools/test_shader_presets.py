@@ -1,5 +1,5 @@
 """Tests of tools/shader_presets.py on a small made-up pack (no download): python3 tools/test_shader_presets.py"""
-import os, pathlib, sys, tempfile, unittest, zipfile
+import os, pathlib, re, sys, tempfile, unittest, zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shader_presets as S
@@ -108,6 +108,38 @@ class Test(unittest.TestCase):
         self.assertEqual(c[:8], ["t", "--data", "d", "--headless", "--renderer", "gl", "--shader", "p.glslp"])
         self.assertIn("--dump-frames", S.source_frame_cmd("t", [], "out"))
         self.assertNotEqual(S.preview_key("cur:zfast", {}), S.preview_key("cur:zfast", {"A": 1}))
+
+    def test_slang_preset(self):
+        """a slang preset: the first of a key twice in one file, a parameter in an #include, a heading, the parts hidden"""
+        with tempfile.TemporaryDirectory() as app:
+            def put(rel, txt):
+                f = os.path.join(S.pack_dir(app), rel)
+                os.makedirs(os.path.dirname(f), exist_ok=True)
+                with open(f, "w") as fh:
+                    fh.write(txt)
+            put("shaders_slang/a/one.slang", '#version 450\n#include "inc/p.h"\n#pragma parameter bogus_x "[ HEAD ]:" 0.0 0.0 1.0 1.0\n')
+            put("shaders_slang/a/inc/p.h", '#pragma parameter gamma "Gamma" 2.0 0.0 4.0 0.1\n')
+            put("hari/base/b.slangp", 'shaders = 1\nshader0 = ../../shaders_slang/a/one.slang\ngamma = 1.0\n')
+            put("hari/base/v.params", 'gamma = "1.25"\ngamma = "3.5"\n')
+            put("hari/01 - Standard/x.slangp", '#reference "../base/b.slangp"\n#reference "../base/v.params"\n')
+            put("hari/01 - Standard/broken.slangp", '#reference "../base/b.slangp"\n#reference "../base/none.params"\n')
+            self.assertEqual(S.list_presets(app), ["hari/01 - Standard/broken.slangp", "hari/01 - Standard/x.slangp"])
+            x = os.path.join(S.pack_dir(app), "hari/01 - Standard/x.slangp")
+            self.assertEqual(S.parameters([x]), [("gamma", "Gamma", 1.25, 0.0, 4.0, 0.1), ("bogus_x", "[ HEAD ]:", 0.0, 0.0, 0.0, 1.0)])
+            self.assertFalse(S._missing_files(x))
+            self.assertTrue(S._missing_files(os.path.join(os.path.dirname(x), "broken.slangp")))
+
+    def test_android_copy(self):
+        """Shaders.java has the same picks and the same files to download"""
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "port2", "android", "app", "src", "main", "java",
+                               "io", "github", "tombi", "port", "Shaders.java"), encoding="utf-8") as fh:
+            j = fh.read()
+        self.assertEqual(re.findall(r'new Pick\("(\w+)"', j), S.CURATED_IDS)
+        for name, want in (("HARI_KEEP", S.HARI_KEEP), ("SLANG_FILES", S.SLANG_FILES)):
+            self.assertEqual(re.findall(r'"([^"]+)"', re.search(name + r" = \{(.*?)\};", j, re.S).group(1)), list(want))
+        for name in ("HARI_URL", "SLANG_URL", "HARI_CHECK"):
+            self.assertIn('%s = "%s"' % (name, getattr(S, name)), j)
+        self.assertEqual(set(S.HARI_TEXTS["es"]), set(S.HARI_TEXTS["en"]))
 
 
 if __name__ == "__main__":

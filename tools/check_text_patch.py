@@ -14,7 +14,8 @@ For every edited dialogue:
     most as many letters as the executable's banner table (text_core pads a shorter one to that size)
   - control codes are kept: the sequence of tags other than {NL} and {BOX} (pauses, {WAIT}{CLEAR} pages, colours, voices,
     moves, choices, button/item codes {Cxxx}) must be identical to the original one
-  - {BOX w h}: present iff the original has it; h <= original h; w <= 312 when the original box is >= 240 wide or sits at
+  - {BOX w h}: present iff the original has it; h <= original h (at {MOVE 0 0}, or the tallest box another language of
+    the disc gives the same dialogue at the same place); w <= 312 when the original box is >= 240 wide or sits at
     {MOVE 0 0} (default position), <= 256 for one-line popups without MOVE, else <= original w (boxes placed next to a
     speaker with {MOVE dx dy}); dialogues 0-2 of MFNT files (item popup verbs, width constants in the executable)
     must not get wider (unless the patch sets verbFirst: the executable's box constants then follow
@@ -86,6 +87,25 @@ def problems_of(wc, words, detail=None):
     return out
 
 
+def tallest_box(proj, path, idx, orig):
+    """The tallest box the disc's other languages give this dialogue at the default position ({MOVE 0 0}), 0 if none:
+    the retail game itself shows that height there. Only entries with the same control codes but the button / pause
+    codes ({Cxxx}, numbered per file) are the same dialogue."""
+    if "{MOVE 0 0}" not in orig:
+        return 0
+    sig = lambda t: [x for x in tags(t) if not re.match(r"\{C[0-9A-F]{3}\}", x)]
+    best, (stem, ext) = 0, os.path.splitext(path)
+    for lang in C.LANG_NAMES:
+        try:
+            other = proj.original(stem[:-1] + lang + ext, idx)
+        except Exception:              # not every file has every language, nor the same number of dialogues
+            continue
+        b = box(other)
+        if b and sig(other) == sig(orig):
+            best = max(best, b[1])
+    return best
+
+
 def check_entry(proj, path, idx, text):
     errs = []
     orig = proj.original(path, idx)
@@ -127,7 +147,7 @@ def check_entry(proj, path, idx, text):
                     errs.append("BOX too big for a restored cut-content slot (%dx%d)" % b)
                 b = ob = None
         if b and ob:
-            if b[1] > ob[1]:
+            if b[1] > max(ob[1], tallest_box(proj, path, idx, orig)):
                 errs.append("BOX taller than original (%d > %d)" % (b[1], ob[1]))
             mv = re.search(r"\{MOVE (\d+) (\d+)\}", orig)
             if ob[0] >= 240 or (mv and mv.groups() == ("0", "0")):

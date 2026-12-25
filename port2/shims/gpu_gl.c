@@ -1200,7 +1200,9 @@ static void blit(GLuint tex, float u0, float v0, float u1, float v1, int dh, int
           x1 = ow / W,
           y0 = -oh / H,
           y1 = oh / H;
-    if (port_shader_path && sh_present(tex, u0, v0, u1, v1, dh, W, H, tw, th, lines, fw, fh)) return;
+    static int from = -1;   /* PORT_SHADER_FROM=N (testing): the shader from frame N, a heavy one takes long in software */
+    if (from < 0) from = getenv("PORT_SHADER_FROM") ? atoi(getenv("PORT_SHADER_FROM")) : 0;
+    if (port_shader_path && port_frame >= from && sh_present(tex, u0, v0, u1, v1, dh, W, H, tw, th, lines, fw, fh)) return;
     int sw = (int)((u1 - u0) * tw + 0.5f),
         sh = (int)((v1 - v0) * th + 0.5f);
     int mode = port_crt >= 1 && port_crt <= 3 ? 1 + port_crt : port_aa == 2 && (sw > fw || sh > fh) ? 1 : 0;

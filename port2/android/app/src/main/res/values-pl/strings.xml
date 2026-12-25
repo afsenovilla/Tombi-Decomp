@@ -256,6 +256,13 @@
     <string name="sh_d_blurpi">Miękki CRT dla skromniejszego sprzętu. Lekki.</string>
     <string name="sh_d_consumer">Domowy telewizor, z maską i krzywizną. Średni.</string>
     <string name="sh_d_royale">Najpełniejszy CRT. Bardzo ciężki: może spowolnić grę na wielu urządzeniach.</string>
+    <string name="sh_hari">Dodaj shadery 1080p Hari</string>
+    <string name="sh_hari_size">około 1 MB</string>
+    <string name="sh_d_hari">83 ustawienia CRT autorstwa Hari na bazie shaderów guest.r, do ekranów 1080p. Wymagające.</string>
+    <string name="sh_d_hari_ag">Kolorowe paski i cienkie linie obrazu jak w Trinitronie. Do ekranów 1080p. Wymagający.</string>
+    <string name="sh_d_hari_slot">Maska szczelinowa domowego telewizora, z liniami obrazu. Do ekranów 1080p. Wymagający.</string>
+    <string name="sh_d_hari_ntsc">Miękkość i rozmycie kolorów kabla kompozytowego. Do ekranów 1080p. Wymagający.</string>
+    <string name="sh_d_hari_4x">Do rozdzielczości wewnętrznej 4x lub wyższej: zachowuje ostrzejsze 3D i dodaje tylko maskę, bez linii obrazu. Wymagający.</string>
     <string name="quit_ask">Wrócić do launchera?</string>
     <string name="quit_text">Gra nie zostanie zapisana.</string>
     <string name="quit_yes">Tak</string>
