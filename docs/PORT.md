@@ -5834,13 +5834,20 @@ object is allocated and no state changes.  WIDE entries show in any wide frame, 
     shaded wall (`inlet_quad`, shims/gpu.c).
   - Haunted Mansion's 3D rooms: a black band over the wall when the camera goes up; the wall goes on for two rows of
     facets over the model's top (`build_top`, runtime/ws_room3d.c; only with the zoom on).
+  - Trick Room (4:13, 12:13), 32:9: a black strip at the top left, between the front wall's bottom edge and the back
+    wall's top, once the camera goes down: the underside between the two goes on past the model's end (`build_side`,
+    runtime/ws_room3d.c; with or without the zoom).
+  - 100 Flowers, main room (1:0, 7:0), 32:9: sky showed at the left end of the dark forest far behind (its second panel
+    stands once more before the first: `ROOMS` / `PROPS`; `ROOMS` field `from`: only once the camera is so far in that
+    the first trees hide the copy's own end) and between its flat top and the canopies (round clumps, ZOOM).
   - The Phoenix's tower (3:3): the wall at the left end ended in a straight cut (21:9 and wider); it goes on (`ROOMS` field
     `line`, ws_edge.c: only the edges at that x are carried on, level).
   - The Evil Pig's tree stump cave (14:1): black at both sides at 32:9; it is in ws_pigs.c's table now.
   - 3:2, 3:3, 4:1, 12:1, 14:1 and the 100 Flowers canopies marked WIDE also change without `--zoom-out`, in wide frames only.
 
 Checked, second round (software, headless): 21 scenes of these rooms + the first 12, zoom on, PAL and USA; the arm64 code on the PC =
-i386 frame by frame; 4:3 without zoom equal to the build before in 9 rooms; OpenGL at 1x looked at in 7 rooms, 32:9.
+i386 frame by frame; 4:3 without zoom equal to the build before in 13 rooms (started without `--widescreen`, which does
+not take 4:3: with it the program only prints its usage); OpenGL at 1x looked at in 7 rooms, 32:9.
 Not run: a device, the JP build.
 
 Checked for the first round (software, headless, `--zoom-out 64`, 2026-12-24): the debug-select 3D rooms were flown through at two heights at

@@ -25,6 +25,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include "port_runtime.h"
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -33,7 +34,6 @@ typedef short s16;
 typedef int s32;
 
 extern int port_ws_cull, port_verbose;
-extern int port_printf(const char *, ...);
 
 int port_ws_edge = 1;
 
@@ -257,6 +257,12 @@ static const struct {
     {1, 1, 1, 4294, 4347, 0, -100, -88, {0x0c, 0x0d}, 0,       86,  -2,    0, 100, 999, 0, 0, 0},
     {1, 1, 1, 4294, 4347, 0, -100, -88, {0x0c, 0x0d}, 0,      129,  -2,    0, 200, 999, 0, 0, 0},
     {1, 1, 1, 4294, 4347, 0, -100, -88, {0x0c, 0x0d}, 0,      172,  -2,    0, 200, 999, 0, 0, 0},
+    /* Forest of 100 Flowers, main room (and purified): the dark forest far behind (page 0xf, z 427..489) starts at
+       x 1015, short of the cliff's edge, and sky showed between it and the first trees: its second panel once more
+       before the first one */
+    {1, 0, 0, 1100, 1215, 0, 485, 490, {0x0f, 0x0f}, 0x7c0f, -182,  36,    0,   1, 999, 0, 0, 0},
+    {1, 0, 0, 1100, 1215, 0, 485, 490, {0x0f, 0x0f}, 0x7d0f, -175,  34,    0,   1, 999, 0, 0, 0},
+    {1, 0, 0, 1105, 1215, 0, 425, 474, {0x0f, 0x0f}, 0x7d8f, -172,  34,    0,   1, 999, 0, 0, 0},
     /* Stormy Mountain (and purified): the front of the slope (the brown rock, page 0x10) is some 200 units high and ends
        there in a ragged edge; a frame wider than 4:3 shows more of the climb at once, and under the slope's far part, at
        the bottom right corner, the sky.  The rock stood twice more under itself, a little farther back
@@ -641,8 +647,10 @@ end:
 }
 
 /* the rooms looked at (area, section, ends: 1 = left, 2 = right) */
-static const struct { u8 area, section, ends, props_only, whole; s16 line; } ROOMS[] = {
+static const struct { u8 area, section, ends, props_only, whole; s16 line, from; } ROOMS[] = {
     {0, 0, 1, 0, 0, 0},       /* Village of All Beginnings, the first room: its left end (the right end is the way on) */
+    {1, 0, 1, 1, 1, 0, 1250},  /* Forest of 100 Flowers, main room: the far forest's left end (from: only once the camera
+                                  is so far in that the first trees hide where the copy itself ends) */
     {1, 1, 2, 1, 0, 0},     /* Forest of 100 Flowers, right entrance: its right end, the rock with the cave door on its
                            platform (props_only: nothing is extruded, the PROPS entries are stood level; the generic
                            rule would carry on the top of the wall behind the rock and miss the planks) */
@@ -671,6 +679,12 @@ static int room_line(int area, int section)
         if (ROOMS[i].area == area && ROOMS[i].section == section) return ROOMS[i].line;
     return 0;
 }
+static int room_from(int area, int section)
+{
+    for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++)
+        if (ROOMS[i].area == area && ROOMS[i].section == section) return ROOMS[i].from;
+    return 0;
+}
 static int room_whole(int area, int section)
 {
     for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++)
@@ -690,7 +704,9 @@ void port_ws_edge_blocks(char *list, const u8 *tbl, int area, int section)
 {
     if (!port_ws_cull || !port_ws_edge || !tbl) return;
     int ends = room_ends(area, section), n = tbl[0], whole = room_whole(area, section);
+    int from = room_from(area, section);
     if (!ends || n < 2) return;
+    if (from && *(volatile s16 *)PORT_SPAD(0x176) < from) return;
     const s32 *off = (const s32 *)(tbl + 4);
     u32 key = (u32)n * 2654435761u;
     int reach = 3 * port_ws_cull + 96;

@@ -354,15 +354,18 @@ static void facet(const P3 *v, int nv, const Poly *src, const Poly *tex, const i
         tile = own_tile;
     }
     P3 q[4];
-    int x0 = 32767, x1 = -32768, y0 = 32767, y1 = -32768;
+    int x0 = 32767, x1 = -32768, y0 = 32767, y1 = -32768, level = 1;
+    for (int i = 1; i < nv; i++)
+        if (v[i].y != v[0].y) level = 0;
     for (int i = 0; i < nv; i++) {
         q[i] = v[i];
+        if (level) q[i].y = v[i].z;         /* a level facet: the texture runs along its depth */
         x0 = q[i].x < x0 ? q[i].x : x0;
         x1 = q[i].x > x1 ? q[i].x : x1;
         y0 = q[i].y < y0 ? q[i].y : y0;
         y1 = q[i].y > y1 ? q[i].y : y1;
     }
-    {   /* the winding of the model's wall polygons (NCLIP's sign) */
+    if (!level) {   /* the winding of the model's wall polygons (NCLIP's sign) */
         s32 cr = (s32)(q[1].x - q[0].x) * (q[2].y - q[0].y) - (s32)(q[1].y - q[0].y) * (q[2].x - q[0].x);
         if ((cr < 0) != (ref < 0)) {
             if (nv == 3) {
@@ -431,7 +434,7 @@ static void facet(const P3 *v, int nv, const Poly *src, const Poly *tex, const i
         du = du > su ? su : du;
         dv = dv > sv ? sv : dv;
         o.x = q[i].x;
-        o.y = q[i].y;
+        o.y = level ? v[i].y : q[i].y;
         o.z = q[i].z;
         o.u = (u8)(ub + du);
         o.v = (u8)(vb + dv);
@@ -679,6 +682,32 @@ static void build_side(int side, int tx, int tz, int h, int half, const s16 *m)
                 v[2] = p01;
                 facet(v, 3, c2, tex, tile, ref, h2);
             }
+        }
+    }
+    /* where the front wall ends over a deeper one (s13, left): the underside between the two; without it the camera, lower
+       than that, saw a black strip there.  Colour and stone: the model's own underside at the end line */
+    for (int k = 0; k + 1 < ns; k++) {
+        const Seg *up = &sg[k], *dn = &sg[k + 1];
+        const Poly *own = 0;
+        if (up->y1 != dn->y0 || same_run(up, dn) || up->z1 >= dn->z0) continue;
+        for (int i = 0; i < poly_count && !own; i++) {
+            const Poly *p = &polys[i];
+            int at = 0, back = 0;
+            if (p->cmd & 2) continue;
+            for (int j = 0; j < p->nv; j++) {
+                if (p->v[j].x != xs || p->v[j].y != up->y1) continue;
+                if (p->v[j].z == up->z1) at = 1;
+                else if (p->v[j].z > up->z1) back = 1;
+            }
+            if (at && back) own = p;
+        }
+        if (!own) continue;
+        for (int j = 0; j < ncol; j++) {
+            P3 in_back = grid(xs, side, dn->y0, dn->z0, j, 0), out_back = grid(xs, side, dn->y0, dn->z0, j + 1, 0);
+            P3 in_front = grid(xs, side, up->y1, up->z1, j, 0), out_front = grid(xs, side, up->y1, up->z1, j + 1, 0);
+            P3 v[4] = { side < 0 ? in_back : out_back, side < 0 ? out_back : in_back,
+                        side < 0 ? in_front : out_front, side < 0 ? out_front : in_front };
+            facet(v, 4, own, own, tile, 0, hsh((u32)(up->y1 + 4096), (u32)(j + 200), (u32)(side + 2)));
         }
     }
     if (port_verbose)
