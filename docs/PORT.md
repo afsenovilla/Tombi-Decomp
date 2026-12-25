@@ -5852,6 +5852,21 @@ object is allocated and no state changes.  WIDE entries show in any wide frame, 
     `line`, ws_edge.c: only the edges at that x are carried on, level).
   - The Evil Pig's tree stump cave (14:1): black at both sides at 32:9; it is in ws_pigs.c's table now.
   - 3:2, 3:3, 4:1, 12:1, 14:1 and the 100 Flowers canopies marked WIDE also change without `--zoom-out`, in wide frames only.
+- Fourth pass (2026-12-25, the user: "one more pass in case something is left"): every 3D room swept again end to end at
+  32:9, zoom on, two camera heights.  All but the last are `PROPS` / `ROOMS` entries of ws_edge.c (copies of the room's own
+  polygons), so they show in wide frames without the zoom too.
+  - Masakari River (10:1, 10:5), right end: the cliff right of the waterfall ended in a slant; it goes on.
+  - Masakari Jungle (10:0, 10:4), start: the far trees hung over the sky; ground, undergrowth and trunks stand before the
+    start too.
+  - Stormy Mountain 2 (3:1, 3:5): two slots of sky as high as the frame between the far walls, and the front cliff that
+    ended in steps in mid-air.
+  - Wobbly Wharf (1:2, 7:2), far end: the blossom ended in a straight cut, because the GTE drops polygons nearer than
+    H / 2; its last card stands once more, turned to face the camera (`tz` -256: a copy turned the other way is culled).
+  - Evil Pig rooms (ws_pigs.c): the sides were made for the rows the camera shows without the zoom and stopped short
+    above; the camera range now has the zoom's rows added.  An upright cut edge may lean up to 5 units (the right pillar of
+    the blue cave, 14:2, had a dark gap beside it at the top, without the zoom too).
+  - Left as they are: the left end of Masakari River (the water falls off there by design), the river ends of 10:6, and
+    the curved building against the sky in 0:5.
 
 Checked, second round (software, headless): 21 scenes of these rooms + the first 12, zoom on, PAL and USA; the arm64 code on the PC =
 i386 frame by frame; 4:3 without zoom equal to the build before in 13 rooms (started without `--widescreen`, which does
