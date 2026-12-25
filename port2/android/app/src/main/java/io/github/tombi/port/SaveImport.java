@@ -135,7 +135,7 @@ final class SaveImport {
     static final String[] REGIONS_EN = {"Village of All Beginnings", "Dwarf Forest", "Mushroom Forest", "Phoenix's Mountain",
             "Baccus Village", "Haunted Mansion", "Deep Jungle", "Village of Civilization", "Trick Village",
             "Village of All Beginnings", "Dirt Motocross", "Phoenix's Mountain", "Evil Pig Area One"};
-    static final String[] REGIONS_ES = {"Ciudad de todo principio", "Bosque de enanos", "Bosque de setas", "Montaña del Fénix",
+    static final String[] REGIONS_ES = {"Ciudad de todo principio", "Bosque de los Enanos", "Bosque de las setas", "Montaña del Fénix",
             "Ciudad Baco", "Mansión encantada", "Jungla profunda", "Ciudad de civilización", "Ciudad de trucos",
             "Ciudad de todo principio", "Motocross sucio", "Montaña del Fénix", "Área Cerdiablo uno"};
     static final String[] AREA_REGIONS = {"000000", "11111", "111111", "333333", "55555555555555555555", "4444", "a", null,

@@ -109,7 +109,7 @@ class TestSaveImport(unittest.TestCase):
             S.import_file(b, self.c0)
         e = cm.exception
         self.assertEqual((e.existing, e.incoming), ("Ranura 00 · Ciudad Baco · 1:23 h",
-                                                    "Ranura 00 · Bosque de setas · 3:20 h"))
+                                                    "Ranura 00 · Bosque de las setas · 3:20 h"))
         self.assertIn("en la tarjeta. ¿Reemplazarla?", e.question())
         self.assertIn("The memory card already holds", e.question(es=False))
         self.assertIsNotNone(e.new_slot)                  # the card has room and a free slot
@@ -181,7 +181,7 @@ class TestSaveImport(unittest.TestCase):
         self.assertEqual(S.area_name(14, 0), "Área Cerdiablo uno")
         self.assertEqual(S.area_name(6, 2), "Motocross sucio")
         self.assertIsNone(S.area_name(7))
-        self.assertEqual(S.area_name(14, 6), "Bosque de setas")
+        self.assertEqual(S.area_name(14, 6), "Bosque de las setas")
         # English: the English disc's map names (D0SPSUB, as the panel shows them with --lang 0)
         self.assertEqual(S.area_name(5, 0, es=False), "Baccus Village")
         self.assertEqual(S.area_name(4, 3, es=False), "Haunted Mansion")
@@ -219,7 +219,7 @@ class TestSaveImport(unittest.TestCase):
         self.assertIn("Slot 02", cm.exception.question(es=False))
         before = open(self.c0, "rb").read()
         lines, _ = S.import_file(b, self.c0, new_slot=True)
-        self.assertIn("Ranura 02 · Bosque de setas · 0:20 h", lines[0])
+        self.assertIn("Ranura 02 · Bosque de las setas · 0:20 h", lines[0])
         c = check_card(self, self.c0)
         self.assertEqual(save_bytes(c, "BESCES-01331TOMBA-00"), save_bytes(before, "BESCES-01331TOMBA-00"))
         self.assertEqual(save_bytes(c, "BESCES-01331TOMBA-01"), save_bytes(before, "BESCES-01331TOMBA-01"))

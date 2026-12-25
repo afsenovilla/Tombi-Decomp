@@ -145,10 +145,11 @@
     "90": "Cámara de la \ncivilización\n",
     "126": "Ciudad de la \ncivilización\n",
     "2": "Cabaña del Anciano \ncentenario\n",
-    "5": "Bosque \nde las 100 Flores\n",
-    "6": "Bosque \nde las 100 Flores\n",
+    "5": "Bosque \nde las 100 flores\n",
+    "6": "Bosque \nde las 100 flores\n",
     "8": "Torre de \nvigilancia\n",
     "9": "Plaza de \nla caridad\n",
+    "10": "Ciudad de \nlos Enanos\n",
     "14": "Cámara del millón \nde años\n",
     "15": "La pequeña y \nextraña cámara\n",
     "18": "Cuevas de lava\n",
@@ -166,10 +167,11 @@
     "41": "Cámara del llanto\n",
     "42": "Ciudad Baco\n",
     "44": "Ciudad Baco\n",
-    "49": "Bosque \nde las 100 Flores\n",
-    "50": "Bosque \nde las 100 Flores\n",
+    "49": "Bosque \nde las 100 flores\n",
+    "50": "Bosque \nde las 100 flores\n",
     "52": "Torre de \nvigilancia\n",
     "53": "Plaza de \nla caridad\n",
+    "58": "Bosque de \nlas setas\n",
     "67": "Colina del \nárbol viejo\n",
     "71": "Colina del árbol viejo\n",
     "84": "Cámara del \nladrón uno\n",
@@ -182,7 +184,8 @@
     "96": "Cámara del \nladrón dos\n",
     "97": "Cámara del \nladrón tres\n",
     "98": "Cámara del llanto\n",
-    "99": "Muros de la \nIsla de Cerdos\n"
+    "99": "Muros de la \nIsla de Cerdos\n",
+    "129": "Ciudad de los Enanos\n"
    },
    "font": {
     "0xA8": [
@@ -262,7 +265,13 @@
     "Tubería": "Válvula",
     "Colina del árbol noble": "Colina del árbol viejo",
     "Cuevas Lava": "Cuevas de lava",
-    "Montaña de Fénix": "Montaña del Fénix"
+    "Montaña de Fénix": "Montaña del Fénix",
+    "Bosque de enanos": "Bosque de los Enanos",
+    "Bosque de 100 flores": "Bosque de las 100 flores",
+    "Bosque de setas": "Bosque de las setas",
+    "Ciudad de enanos": "Ciudad de los Enanos",
+    "Ciudad de Enanos": "Ciudad de los Enanos",
+    "Cabaña de Enano Mayor": "Cabaña del Enano Mayor"
    },
    "eventNames": {
     "Anciano sabio centenario": "El sabio centenario",
@@ -333,11 +342,15 @@
    },
    "placeNames": {
     "Plaza de \ncaridad\n": "Plaza de \nla caridad\n",
-    "Bosque de \nde las 100 Flores\n": "Bosque \nde las 100 Flores\n",
+    "Bosque de \nde las 100 Flores\n": "Bosque \nde las 100 flores\n",
     "Cabaña de Anciano \ncentenario\n": "Cabaña del Anciano \ncentenario\n",
     "Cámara de \nTribulación\n": "Cámara de \ntribulación\n",
     "Colina del \nÁrbol noble\n": "Colina del \nárbol viejo\n",
     "Cuevas Lava\n": "Cuevas de lava\n",
+    "Bosque de enanos\n": "Bosque de los Enanos\n",
+    "Bosque de \nsetas\n": "Bosque de \nlas setas\n",
+    "Ciudad de \nEnanos\n": "Ciudad de \nlos Enanos\n",
+    "Ciudad de Enanos\n": "Ciudad de los Enanos\n",
     "Colina del árbol noble\n": "Colina del árbol viejo\n"
    },
    "eventDescriptions": {
@@ -439,7 +452,13 @@
     "Tubería": "Válvula",
     "Colina del árbol noble": "Colina del árbol viejo",
     "Cuevas Lava": "Cuevas de lava",
-    "Montaña de Fénix": "Montaña del Fénix"
+    "Montaña de Fénix": "Montaña del Fénix",
+    "Bosque de enanos": "Bosque de los Enanos",
+    "Bosque de 100 flores": "Bosque de las 100 flores",
+    "Bosque de setas": "Bosque de las setas",
+    "Ciudad de enanos": "Ciudad de los Enanos",
+    "Ciudad de Enanos": "Ciudad de los Enanos",
+    "Cabaña de Enano Mayor": "Cabaña del Enano Mayor"
    },
    "eventNames": {
     "Anciano sabio centenario": "El sabio centenario",
@@ -510,11 +529,15 @@
    },
    "placeNames": {
     "Plaza de \ncaridad\n": "Plaza de \nla caridad\n",
-    "Bosque de \nde las 100 Flores\n": "Bosque \nde las 100 Flores\n",
+    "Bosque de \nde las 100 Flores\n": "Bosque \nde las 100 flores\n",
     "Cabaña de Anciano \ncentenario\n": "Cabaña del Anciano \ncentenario\n",
     "Cámara de \nTribulación\n": "Cámara de \ntribulación\n",
     "Colina del \nÁrbol noble\n": "Colina del \nárbol viejo\n",
     "Cuevas Lava\n": "Cuevas de lava\n",
+    "Bosque de enanos\n": "Bosque de los Enanos\n",
+    "Bosque de \nsetas\n": "Bosque de \nlas setas\n",
+    "Ciudad de \nEnanos\n": "Ciudad de \nlos Enanos\n",
+    "Ciudad de Enanos\n": "Ciudad de los Enanos\n",
     "Colina del árbol noble\n": "Colina del árbol viejo\n"
    },
    "itemDescriptions": {
@@ -1013,7 +1036,7 @@
    "210": "{BOX 152 42}\n{MOVE 0 0}Muelle inestable{C057}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "211": "{BOX 168 42}\n{MOVE 0 0}Torre de vigilancia{C057}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "212": "{BOX 168 42}\n{MOVE 0 0}Plaza de la caridad{C057}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
-   "213": "{BOX 152 42}\n{MOVE 0 0}Bosque de setas{C057}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
+   "213": "{BOX 168 42}\n{MOVE 0 0}Bosque de las setas{C057}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "214": "{BOX 152 42}\n{MOVE 0 0}Tobogán de hojas{C057}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "67": "{BOX 72 29}\nVálvula{NL}\n",
    "81": "{BOX 96 29}\n300.000 AP{NL}\n"
@@ -2280,7 +2303,7 @@
    "210": "{BOX 152 42}\n{MOVE 0 0}Muelle inestable{C057}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "211": "{BOX 168 42}\n{MOVE 0 0}Torre de vigilancia{C057}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "212": "{BOX 168 42}\n{MOVE 0 0}Plaza de la caridad{C057}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
-   "213": "{BOX 152 42}\n{MOVE 0 0}Bosque de setas{C057}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
+   "213": "{BOX 168 42}\n{MOVE 0 0}Bosque de las setas{C057}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "214": "{BOX 152 42}\n{MOVE 0 0}Tobogán de hojas{C057}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "67": "{BOX 72 29}\nVálvula{NL}\n",
    "81": "{BOX 96 29}\n300.000 AP{NL}\n"
@@ -2566,7 +2589,7 @@
    "220": "{BOX 272 42}\n{VOICE 6 0}{MOVE 0 0}Quizá necesite el Tarro de{NL}\nlágrimas del que todos hablan...{WAIT}{CLEAR}\n",
    "221": "{BOX 296 55}\n{MOVE 0 0}Me voy al Bosque de todo principio,{NL}\nasí que el barco no saldrá{NL}\nhasta dentro de un rato.{WAIT}{CLEAR}\n",
    "222": "{BOX 248 42}\n{VOICE 6 0}{MOVE 0 0}¡Hola! ¡Ja, ja, ja!{NL}\nVolvemos a vernos.{C053}{WAIT}{CLEAR}\n¿Quieres dar una vuelta en{NL}\nmi barco?{C053}{WAIT}{CLEAR}\nVale, pero estoy muy liado,{NL}\nasí que solo te llevo de ida.{WAIT}{CLEAR}\n",
-   "212": "{BOX 152 42}\n{MOVE 0 0}Bosque de setas{C053}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
+   "212": "{BOX 168 42}\n{MOVE 0 0}Bosque de las setas{C053}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "67": "{BOX 72 29}\nVálvula{NL}\n",
    "81": "{BOX 96 29}\n300.000 AP{NL}\n"
   },

@@ -23,6 +23,12 @@ Update this file whenever something lands or a task is decided. Newest first.
   Xvfb runs that hang at "stub: close" wait for dbus: set `DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent`; without a
   window manager (openbox) `--fullscreen` stays at the window's size.
 
+- **Improved Spanish: four places have one name everywhere (2026-12-25, the user: "the same in all of them"); not
+  released.**  Bosque de los Enanos, Ciudad de los Enanos, Bosque de las 100 flores and Bosque de las setas, in the dialogues,
+  the Map screen, the warp list, the save list, the save signs, the second screen and the launchers' save import
+  (`save_import.py`, `SaveImport.java`); the map also says "Cabaña del Enano Mayor".  Run headless: Map, load screen and panel
+  (i386), Map of the Dwarf Village on the arm64 code on the PC (same frame).  Not run: the warp list, the Mushroom
+  Forest's save sign, Rev 0 (its `.tpatch` is rebuilt), the Android launcher, a device.
 - **Improved Spanish: "Bosque enano" is "Bosque de los Enanos" (2026-12-25, the user, a photo of the purified Dwarf
   Village); not released.**  13 dialogues; the photo's line now reads "¡El Bosque de los Enanos / vuelve a ser como
   antes!" in a two-line box (as French, Italian and German have there; `check_text_patch.py` accepts the tallest box

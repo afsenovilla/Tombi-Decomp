@@ -35,7 +35,7 @@ BACKUP_KEEP = 5
 REGIONS_EN = ("Village of All Beginnings", "Dwarf Forest", "Mushroom Forest", "Phoenix's Mountain", "Baccus Village",
               "Haunted Mansion", "Deep Jungle", "Village of Civilization", "Trick Village",
               "Village of All Beginnings", "Dirt Motocross", "Phoenix's Mountain", "Evil Pig Area One")
-REGIONS_ES = ("Ciudad de todo principio", "Bosque de enanos", "Bosque de setas", "Montaña del Fénix", "Ciudad Baco",
+REGIONS_ES = ("Ciudad de todo principio", "Bosque de los Enanos", "Bosque de las setas", "Montaña del Fénix", "Ciudad Baco",
               "Mansión encantada", "Jungla profunda", "Ciudad de civilización", "Ciudad de trucos",
               "Ciudad de todo principio", "Motocross sucio", "Montaña del Fénix", "Área Cerdiablo uno")
 AREA_REGIONS = {0: "000000", 1: "11111", 2: "111111", 3: "333333", 4: "55555555555555555555", 5: "4444", 6: "a",
@@ -57,10 +57,10 @@ ROOM_NAMES_EN = ('Village of All Beginnings', 'Forest of All Beginnings', "100 Y
                  'Evil Pig Area Seven', 'Evil Pig Area Eight', 'Clock Tower', 'Iron Castle', 'The Y Crossing',
                  'Hidden Village')
 ROOM_NAMES_ES = ('Ciudad de todo principio', 'Bosque de todo principio', 'Cabaña Anciano centenario',
-                 'Viejo estanque', 'Bosque de 100 flores', 'Muelle inestable', 'Torre de vigilancia',
-                 'Plaza de la caridad', 'Ciudad de enanos', 'Montaña tormentosa', 'Cuevas de lava', 'Nido de Fénix',
+                 'Viejo estanque', 'Bosque de las 100 flores', 'Muelle inestable', 'Torre de vigilancia',
+                 'Plaza de la caridad', 'Ciudad de los Enanos', 'Montaña tormentosa', 'Cuevas de lava', 'Nido de Fénix',
                  'Norte de la mansión', 'Oeste de la mansión', 'Sur de la mansión', 'Este de la mansión',
-                 'Ciudad Baco', 'Motocross sucio', 'La roca de la sirena', 'Bosque de setas', 'Mansión',
+                 'Ciudad Baco', 'Motocross sucio', 'La roca de la sirena', 'Bosque de las setas', 'Mansión',
                  'Jungla Masakari', 'Río Masakari', 'Colina del árbol viejo', 'Ciudad de trucos', 'Serrería',
                  'Área Cerdiablo uno', 'Área Cerdiablo dos', 'Área Cerdiablo tres', 'Área Cerdiablo cuatro',
                  'Área Cerdiablo cinco', 'Área Cerdiablo seis', 'Área Cerdiablo siete', 'Área Cerdiablo ocho',
