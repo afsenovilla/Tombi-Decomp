@@ -24,7 +24,7 @@ def pack_id(lang, patch):
     import hashlib, importlib.util, marshal
     import gfx_es
     h = hashlib.sha1((lang + "\0" + gfx_es.generator_id()).encode())
-    for name in ("lang_tbtx", "newlangs", "menu", "cyrillic", "logo_ru", "subscreen_glyphs", "subscreen_extra_glyphs"):
+    for name in ("lang_tbtx", "newlangs", "menu", "cyrillic", "logo_ru", "logo_hy", "subscreen_glyphs", "subscreen_extra_glyphs"):
         spec = importlib.util.find_spec(name)
         code = spec.loader.get_code(name) if spec and spec.loader else None
         h.update(name.encode() + b"\0" + (marshal.dumps(code) if code else b""))
@@ -520,11 +520,12 @@ def build(out, LANG, data=None, patch=None):
     _pad = (116 - _w) // 2
     rects.append((_TA.VRAM_X, _TA.VRAM_Y, [[0] * _pad + r + [0] * (116 - _w - _pad) for r in _g[:32]], _TA.key(N.gam)))
 
-    if LANG == 'ru':                     # the title's logo, with the Russian letters
-        import logo_ru
-        rects += logo_ru.rects(rd("SYSTEM/A00202.000"), rd("SYSTEM/A00203.000"), True)
-        rects += logo_ru.card_rects([(rd("SYSTEM/A00%s00.000" % n), rd("SYSTEM/A00%s02.000" % n), 384) for n in "45"],
-                                    rd("SYSTEM/A00202.000"), rd("SYSTEM/A00203.000"), True)
+    if LANG in ('ru', 'hy'):             # the title's logo, in the language's letters
+        import logo_ru, logo_hy
+        logo = logo_hy if LANG == 'hy' else logo_ru
+        rects += logo.rects(rd("SYSTEM/A00202.000"), rd("SYSTEM/A00203.000"), True)
+        rects += logo.card_rects([(rd("SYSTEM/A00%s00.000" % n), rd("SYSTEM/A00%s02.000" % n), 384) for n in "45"],
+                                 rd("SYSTEM/A00202.000"), rd("SYSTEM/A00203.000"), True)
 
     b = bytearray(b"TBTK" + struct.pack("<I", len(rects)))
     for x, y, g, (kx, ky, kw, kh, kwords) in rects:

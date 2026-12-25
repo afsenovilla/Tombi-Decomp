@@ -2740,7 +2740,7 @@ setting `test_lang`: `"pl"` / `"hy"` / `"ru"`, with `lang` 0) and the Android la
 - the graphics recipe `patches/<name>_test.tbtr`, bundled the same way: `--gfx-recipe FILE`
   (`port2/shims/gfx_recipe.c`). The game rebuilds the graphics pack (the TBTK image of `--patch-tex`) at startup from
   the player's disc data: every run of texels is "copy N texels from this disc file, from this texel on" (about 96 %
-  of the Polish pack, 93 % of the Armenian one) and the rest are short literal fragments (the strokes the generator
+  of the Polish pack, 90 % of the Armenian one) and the rest are short literal fragments (the strokes the generator
   drew that no disc file has). Each source file is checked by hash (FNV-1a); any mismatch or read error leaves the
   English graphics and logs `[gfx_recipe] ...`. No Python, Pillow or fonts on the player's side, so it works on every
   platform; like a `.tpatch`, the recipe is useless without the disc;
@@ -2765,6 +2765,14 @@ USA disc (credits in THIRD_PARTY_NOTICES.md), put on the port's text slots. What
   (256,0); nobody asked for its rect before, so `port_title_bg_mark` (`titlebg.c`) does with `--gfx-loc`. The small pale logos
   behind the load / save screens change the same way (`card_rects`: rects at VRAM (128,0) and (128,1), one per screen,
   asked for by the rules of the memory card screen's strings in `port/fixes.txt`).
+
+**The Armenian title logo** says ԴՈՆՊԻ!, the name the Armenian texts use too since 2026-12-25 (Դոնպի; Տոմբի before; an
+Armenian reader's choice, `patches/lang/hy_glossary.md`). `tools/gfx_preview/logo_hy.py` holds the outlines of the five
+letters and of the rim; the hair, the eyes, the "!" and the TM are the disc's own texels, found on its logo page by their
+colours and moved (`DISC`: the places on each disc's art), and everything is drawn in the page's own CLUT. PAL reads it
+with the wider sprite list (the menus key `"logo"`, as in Russian), USA with its own. The load / save backgrounds are
+redrawn whole (`logo_ru.card` with `sheets`): the new logo at their size, softness and colours, the head and the "!" copied
+from the picture itself. With the logo the Armenian pack is about 90 % copies of the disc's texels.
 
 The names are the team's, never shortened: where one is wider than its place the port brings its letters closer
 (`port_str_fit`, `port/fixes.txt`: item list, event list, right plates of the controls screen, pop-up menu; `port_mc_fit` /

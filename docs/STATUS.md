@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Armenian: the title logo ԴՈՆՊԻ! and the name Դոնպի in the texts (2026-12-25, the user, after an Armenian reader's
+  answer); not released.**  `tools/gfx_preview/logo_hy.py` (docs/PORT.md "The Armenian title logo"): Press Start screen and
+  the load / save backgrounds, PAL Rev 1, Rev 0 and USA; the name changed in all 40 places of the Armenian patch.  Run
+  headless on the PC, title and load screen: PAL and USA in the i386 build and the arm64 code (same frames), Rev 0 in the
+  i386 build.  The save screen's background was only looked at as the generator's picture.  The Armenian intro dub is as it
+  was.  Not run: a device, Windows.
 - **Frame rate drop in the top-down rooms with the camera zoomed out (2026-12-24, the user, a photo of Baccus Lake);
   fixed, released in v0.9.16a.**  On OpenGL every strip of map past the 4:3 frame was uploaded into VRAM in the middle of the
   frame (15 uploads a frame there); the map is now a texture of its own (docs/PORT.md "Top-down map").  Old and new way

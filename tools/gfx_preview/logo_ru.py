@@ -234,22 +234,26 @@ def pal(page, clut):
 CARD = {True: (0.5388, 0.5370, 2.67, 2.44, 64), False: (0.4853, 0.4865, 6.03, 1.29, 56)}      # is_pal: x scale, y scale, x, y, rows apart
 
 
-def _small(im, fit, w, h):
-    """the sheet at the background's size: premultiplied colour and coverage, texels w x h"""
+def _small(im, fit, w, h, soft=0.0):
+    """the sheet at the background's size: premultiplied colour and coverage, texels w x h, blurred by soft"""
     import numpy as np
     sx, sy, ox, oy = fit
     k = 4
     t = im.convert("RGBa").transform((w * k, h * k), Image.AFFINE, (1 / sx / k, 0, -ox / sx, 0, 1 / sy / k, -oy / sy), Image.BILINEAR)
+    if soft: t = t.filter(ImageFilter.GaussianBlur(soft * k))
     a = np.asarray(t.resize((w, h), Image.BOX), np.float32)
     return a[..., :3], a[..., 3:] / 255
 
 
-def card(back, clut, logo, logo_clut, is_pal):
+def card(back, clut, logo, logo_clut, is_pal, sheets=None):
     """back: 160 x 256 texels (8 bits each).  Where the new logo differs from the old one, at that size and in that
-    picture's paler colours, every logo of the background is drawn anew"""
+    picture's paler colours, every logo of the background is drawn anew.  sheets(old, is_pal) -> (before, after, parts):
+    another language's logo, drawn whole (logo_hy.py); parts: (mask, (dx, dy)) of what it has from the disc's logo and
+    how far that went, in the background's texels"""
     import numpy as np
     old = _rgba(logo, logo_clut)
-    if is_pal: before, after, _ = pal_sheets(old)
+    if sheets: before, after, parts = sheets(old, is_pal)
+    elif is_pal: before, after, _ = pal_sheets(old)
     else:                                   # only the Be changes: the sheet without the mark (the page's lower half)
         after = usa_sheet(old).crop((0, 0, 256, 112))
         before = old.crop((0, 0, 256, 112))
@@ -257,9 +261,10 @@ def card(back, clut, logo, logo_clut, is_pal):
     pal = np.array([c[:3] for c in clut], np.float32)
     px = np.frombuffer(back, np.uint8).reshape(256, 160)
     rgb = pal[px]
-    (c0, a0), (c1, a1) = _small(before, fit, 176, step), _small(after, fit, 176, step)
+    soft = .6 if sheets else 0                  # (the backgrounds' own softness, measured; a few letters show less of it)
+    (c0, a0), (c1, a1) = _small(before, fit, 176, step, soft), _small(after, fit, 176, step, soft)
     ground = rgb[0, 0]
-    seen = slice(0, 160 if is_pal else 120)
+    seen = slice(0, 160 if is_pal or sheets else 120)
     x = np.concatenate([c0, a0], 2)[:, seen].reshape(-1, 4)
     q = np.linalg.lstsq(x, (rgb[:step] - ground * (1 - a0[:, :160]))[:, seen].reshape(-1, 3), rcond=None)[0]      # the paler colours
     was, now = (np.concatenate(ca, 2) @ q + ground * (1 - ca[1]) for ca in ((c0, a0), (c1, a1)))
@@ -271,25 +276,31 @@ def card(back, clut, logo, logo_clut, is_pal):
         y = row * step
         if y + step > 256: break
         hit, new = np.roll(diff, 80 * (row % 2), 1) > 6, np.roll(now, 80 * (row % 2), 1)
+        if sheets: hit = np.abs(new - rgb[y:y + step]).max(2) > 3        # nothing of the old logo is left
         near = ((new[:, :, None] - pal[None, None]) ** 2).sum(3).argmin(2)
-        if is_pal:                          # the mark is the picture's own, moved: a copy of the disc's texels
+        if is_pal and not sheets:           # the mark is the picture's own, moved: a copy of the disc's texels
             own = np.roll(px[y:y + step], round(MOVE * fit[0]), 1)
             at = np.roll(np.arange(160), 80 * (row % 2))
             near = np.where((np.abs(pal[own] - new).max(2) < 30) & ((at >= 143) | (at < 5)), own, near)
+        for mask, (dx, dy) in parts if sheets else ():       # the moved parts are the picture's own: copies of the disc's texels
+            inside = _small(Image.merge("RGBA", (mask,) * 4), fit, 160, step, soft)[1][..., 0] > .97
+            own = np.roll(px[y:y + step], (dy, dx), (0, 1))
+            near = np.where(np.roll(inside, 80 * (row % 2), 1), own, near)
+            hit |= np.roll(inside, 80 * (row % 2), 1)
         out[y:y + step][hit] = near[hit]
         changed[y:y + step] = hit & (near != px[y:y + step])
     return out, changed
 
 
-def card_rects(pages, logo, logo_clut_file, is_pal):
+def card_rects(pages, logo, logo_clut_file, is_pal, sheets=None):
     """the pack's rects of the load and save backgrounds: pages = ((page, clut file, bytes a row), ...).  Both load to VRAM
     (128, 0); the second's rect starts a row lower, so that each has a place of its own to be asked for"""
     import gfx_es
     out = []
     for y0, (page, clut_file, stride) in enumerate(pages):
         back = b"".join(page[r * stride + 128:r * stride + 288] for r in range(256))
-        new, changed = card(back, _clut(clut_file), logo, _clut(logo_clut_file), is_pal)
-        assert not changed[:2].any()
+        new, changed = card(back, _clut(clut_file), logo, _clut(logo_clut_file), is_pal, sheets)
+        assert sheets or not changed[:2].any()         # (a logo drawn whole: the first row has at most the hair's faint tip)
         y1 = int(changed.any(1).nonzero()[0].max())
         grid = [[n for t in new[y] for n in (int(t) & 15, int(t) >> 4)] for y in range(y0, y1 + 1)]
         out.append((128, y0, grid, gfx_es.page_key(back, 160, 128, 0, 0, 20, 160, 24)))
@@ -302,12 +313,12 @@ def _clut(data):
             for (c,) in struct.iter_unpack("<H", data[:512])]
 
 
-def rects(page, clut_file, is_pal):
+def rects(page, clut_file, is_pal, draw=None):
     """The pack's rects of the logo: the changed part of the page where the title loads it (VRAM (256, 0), 8 bits a
-    texel: a texel is two of the pack's 4-bit ones)"""
+    texel: a texel is two of the pack's 4-bit ones).  draw(page, clut, is_pal) -> page: another language's logo"""
     import gfx_es
     clut = _clut(clut_file)
-    new = (pal if is_pal else usa)(page, clut)
+    new = draw(page, clut, is_pal) if draw else (pal if is_pal else usa)(page, clut)
     ch = [k for k in range(65536) if new[k] != page[k]]
     x0, y0 = 0, 0                    # from the page's corner on both discs: the place the title asks for (runtime/titlebg.c)
     x1, y1 = max(k % 256 for k in ch) | 1, max(k // 256 for k in ch)

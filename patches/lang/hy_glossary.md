@@ -9,7 +9,7 @@ inflected forms that are often needed. Proper names of places and items start wi
 |---|---|---|
 | form of address | դու | Informal second person singular everywhere (սեղմիր, գնա, գտա՞ր). Elders call Tombi փոքրիկ; nobody uses Դուք. |
 | sentence end | ։ | Armenian full stop. ՞ and ՜ sit after the stressed vowel of the word (Ի՞նչ, Հե՜յ, գտա՞ր) and the sentence still ends with ։ ; "..." stays three dots; "." inside a sentence works as the Armenian mid stop. Do not use ՛ or « ». |
-| Tombi | Տոմբի | gen./dat. Տոմբիի, Տոմբիին |
+| Tombi | Դոնպի | gen./dat. Դոնպիի, Դոնպիին |
 | AP | AP | stays in Latin letters (300000 AP, AP արկղ) |
 | Item (menu) / item | Իր | pl. Իրեր; Item Screen = Իրերի էկրան (Իրերի էկրանում) |
 | Event (menu) | Դեպք | pl. Դեպքեր |
