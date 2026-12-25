@@ -56,7 +56,7 @@ typedef short s16;
 typedef int s32;
 typedef long long s64;
 
-extern int port_ws_cull;
+extern int port_ws_cull, port_zoom_top, port_zoom_bot;
 extern unsigned long port_gte_cfc2(int);
 
 /* 1: the approved rooms (default), 0: off, 3: every room of the table (main.c) */
@@ -446,12 +446,14 @@ static int find_edges(int side, int lim)
     for (int i = 0; i < end_edge_count; i++) {
         const Poly *p = &polys[end_edges[i].poly];
         const Vx *a = &p->v[end_edges[i].ia], *b = &p->v[end_edges[i].ib];
-        if (a->x != b->x || a->z != b->z) continue;
+        const int tol = 5;      /* the blue cave's right pillar (s2) leans a little on its way up: x 533..537 */
+        if (iabs(a->x - b->x) > tol || iabs(a->z - b->z) > tol) continue;
         int len = 0, n = 0;
         for (int k = 0; k < end_edge_count; k++) {
             const Poly *q = &polys[end_edges[k].poly];
             const Vx *c = &q->v[end_edges[k].ia], *d = &q->v[end_edges[k].ib];
-            if (c->x == a->x && d->x == a->x && c->z == a->z && d->z == a->z) {
+            if (iabs(c->x - a->x) <= tol && iabs(d->x - a->x) <= tol && iabs(c->z - a->z) <= tol
+                && iabs(d->z - a->z) <= tol) {
                 len += d->y - c->y;
                 n++;
             }
@@ -929,6 +931,8 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
     }
     if (cy < ylo) ylo = cy;
     if (cy > yhi) yhi = cy;
+    /* --zoom-out shows rows above and below the frame: as if the camera went that much further */
+    int yt = ylo - port_zoom_top, yb = yhi + port_zoom_bot;
     if (!ws_need(WS_ROOM, ROOM_TABS, WS_NT(ROOM_TABS))) return;
     int size = parse(block);
     if (!size) return;
@@ -936,14 +940,14 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
     u32 key = 2166136261u;
     for (int i = 0; i < size; i++) key = (key ^ block[i]) * 16777619u;
     key = hsh(key, (u32)port_ws_cull, (u32)(lo + 8192) * 16384u + (u32)(hi + 8192));
-    key = hsh(key, (u32)(ylo + 8192), (u32)(yhi + 8192));
+    key = hsh(key, (u32)(yt + 8192), (u32)(yb + 8192));
     if (!have_key || key != cur_key) {
         if (!ws_need(WS_GEN, GEN_TABS, WS_NT(GEN_TABS))) return;
         have_key = 1;
         cur_key = key;
         n3 = n4 = g3 = g4 = 0;
-        cam_y0 = ylo;
-        cam_y1 = yhi;
+        cam_y0 = yt;
+        cam_y1 = yb;
         find_holes();
         build_side(-1, lo);
         build_side(1, hi);
