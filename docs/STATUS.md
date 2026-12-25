@@ -4,13 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
-- **Hari's 1080p shaders and slang presets (2026-12-25, the user: "Estaría bien usar estos shaders también"); not
-  released.**  The port reads RetroArch's `.slangp` presets (docs/PORT.md "Slang presets and Hari's 1080p shaders"); the PC launcher,
+- **Hari's 1080p shaders and slang presets (2026-12-25, the user: "Estaría bien usar estos shaders también"); released
+  in v0.9.17.**  The port reads RetroArch's `.slangp` presets (docs/PORT.md "Slang presets and Hari's 1080p shaders"); the PC launcher,
   the Android launcher and the Steam patcher download Hari's pack with a button of its own (83 presets, four of them
   among the recommended ones, with previews).  Run: all 83 through the GL ES library on the PC, 11 compared with
   RetroArch 1.18, four in the game (PAL, i386), one on the title screen in the arm64 code on the PC and in both USA builds; 81 of the earlier GLSL presets draw the same
   as before.  Not run: a device (how fast it is there is not known: 13 passes and more), Windows, real Steam.
-- **Steam: yellow square button, black borders in full screen (2026-12-25, Steam forum, dimx, on 0.9.16).**  (1) Limited
+- **Steam: yellow square button, black borders in full screen (2026-12-25, Steam forum, dimx, on 0.9.16); released in v0.9.17.**  (1) Limited
   Run's font palettes have the square's pink turned orange (docs/STEAM.md section 3): `steam_square_colour` (gpu.c)
   puts the pink back at the upload.  The square and the triangle the port draws over Limited Run's letters (FR / DE /
   IT / ES / PT) now have the game's own shape.  (2) `port_window_fit` kept the integer scale when the borders were under
@@ -23,14 +23,14 @@ Update this file whenever something lands or a task is decided. Newest first.
   Xvfb runs that hang at "stub: close" wait for dbus: set `DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent`; without a
   window manager (openbox) `--fullscreen` stays at the window's size.
 
-- **Improved Spanish: four places have one name everywhere (2026-12-25, the user: "the same in all of them"); not
-  released.**  Bosque de los Enanos, Ciudad de los Enanos, Bosque de las 100 flores and Bosque de las setas, in the dialogues,
+- **Improved Spanish: four places have one name everywhere (2026-12-25, the user: "the same in all of them"); released
+  in v0.9.17.**  Bosque de los Enanos, Ciudad de los Enanos, Bosque de las 100 flores and Bosque de las setas, in the dialogues,
   the Map screen, the warp list, the save list, the save signs, the second screen and the launchers' save import
   (`save_import.py`, `SaveImport.java`); the map also says "Cabaña del Enano Mayor".  Run headless: Map, load screen and panel
   (i386), Map of the Dwarf Village on the arm64 code on the PC (same frame).  Not run: the warp list, the Mushroom
   Forest's save sign, Rev 0 (its `.tpatch` is rebuilt), the Android launcher, a device.
 - **Improved Spanish: "Bosque enano" is "Bosque de los Enanos" (2026-12-25, the user, a photo of the purified Dwarf
-  Village); not released.**  13 dialogues; the photo's line now reads "¡El Bosque de los Enanos / vuelve a ser como
+  Village); released in v0.9.17.**  13 dialogues; the photo's line now reads "¡El Bosque de los Enanos / vuelve a ser como
   antes!" in a two-line box (as French, Italian and German have there; `check_text_patch.py` accepts the tallest box
   another language gives the same dialogue).  `es_mejorada.tpatch` and `_rev0.tpatch` rebuilt; the Spanish patch had not
   compiled since the Russian texts (1926cab): `menu_text._pal_room` now counts the padding byte of the title's palettes.  With it the
@@ -39,13 +39,13 @@ Update this file whenever something lands or a task is decided. Newest first.
   Recipe: select 13:0 with 8009CDB1, CDB5, CDB2, CE4C, CDF4 = FF and CEDC = 1 poked at 1300 and 1450, talk to the dwarf
   who walks right of the cart.
 - **RetroArch shaders: the picture flickered with the camera zoomed out (2026-12-25, the user, crt-royale-pal-r57shell); fixed,
-  not released.**  crt-royale took the taller picture of zoom levels 3 and 4 (304 / 320 lines) for an interlaced one and drew half of its
+  released in v0.9.17.**  crt-royale took the taller picture of zoom levels 3 and 4 (304 / 320 lines) for an interlaced one and drew half of its
   lines per frame.  `sh_no_interlace` (docs/PORT.md "RetroArch shaders").  Run in the Village of All Beginnings, PAL, OpenGL: the i386
   build at levels 3, 4 and off (off: same picture as before), the arm64 code on the PC
   (OpenGL ES) at level 4; six other presets at level 4 do not flicker.
   Not run: a device, Windows, USA.
 - **Armenian: the title logo ԴՈՆՊԻ! and the name Դոնպի in the texts (2026-12-25, the user, after an Armenian reader's
-  answer); not released.**  `tools/gfx_preview/logo_hy.py` (docs/PORT.md "The Armenian title logo"): Press Start screen and
+  answer); released in v0.9.17.**  `tools/gfx_preview/logo_hy.py` (docs/PORT.md "The Armenian title logo"): Press Start screen and
   the load / save backgrounds, PAL Rev 1, Rev 0 and USA; the name changed in all 40 places of the Armenian patch.  Run
   headless on the PC, title and load screen: PAL and USA in the i386 build and the arm64 code (same frames), Rev 0 in the
   i386 build.  The save screen's background was only looked at as the generator's picture.  The Armenian intro dub is as it
@@ -73,7 +73,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   Haunted Mansion (west side, and over the walls of its 3D rooms), the Phoenix's tower, two Evil Pig rooms; then, at
   32:9, the Trick Room's black strip and the sky at the back of the 100 Flowers main room.  List and
   code: docs/PORT.md "Scenery past the 4:3 frame".  4:3 frames equal to the build before.  OpenGL seen in 7 rooms.  Not run: a device, JP.
-- **Zoom out, fourth pass (2026-12-25, the user: "one more pass in case something is left"); on master, not released.**
+- **Zoom out, fourth pass (2026-12-25, the user: "one more pass in case something is left"); released in v0.9.17.**
   Masakari River and Jungle, Stormy Mountain 2, Wobbly Wharf's far end and the sides of the Evil Pig rooms with the camera
   high (docs/PORT.md "Scenery past the 4:3 frame", fourth pass).
   The arm64 code on the PC = i386 frame by frame in the 14 rooms touched, PAL and USA; 4:3 equal to the build before.
@@ -1044,6 +1044,8 @@ rejected and the user said to leave it for now. Nothing changed in the generator
 docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without the user asking.
 
 ## Last release
+
+v0.9.17 (2026-12-25, on the user's order, built from master 18cea44; see notes/releases/0.9.17.md): Hari's 1080p shaders and slang presets, crt-royale's flicker with zoom out, more scenery (Evil Pig caves in solid rock), Steam's pink square and full screen without borders, the Armenian logo and name, place names in Spanish. Windows / Linux exe, Android APK and Switch runs of 18cea44 green. Run headless: CI's own Linux programs (PAL, USA, JP, Rev 0) and the arm64 code on the PC (PAL, USA): eight touched rooms at 32:9 with zoom out, the village at 4:3, the Armenian title, the Spanish patch; arm64 = i386 on every compared frame. Not run: a device, a Switch, Windows itself, real Steam; Hari's shaders not run again on the final build.
 
 v0.9.16a (2026-12-25, bug fixes on the user's order, built from master d1e0a66; see notes/releases/0.9.16a.md): the Baron hang in widescreen, the top-down map on OpenGL with zoom out, missing scenery in zoom out / wide frames, the Dwarf Village's balloons, Russian on Steam, the Japanese Steam image's load list. Windows / Linux exe, Android APK and Switch runs of d1e0a66 green. Eight scenes (Baron at 21:9, zoom out rooms at 16:9 / 32:9, 4:3), 156 frames each: the CI's Linux programs = the arm64 code on the PC, PAL and USA; Rev 0 (the CI's) = PAL; JP start of a game at 16:9. 3DS zip is 0.9.5's build. Website 0.9.16a (gh-pages 604eb1f). Not run: OpenGL in this check, a device, a Switch console, Windows itself, real Steam.
 
