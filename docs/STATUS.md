@@ -17,6 +17,12 @@ Update this file whenever something lands or a task is decided. Newest first.
   Xvfb runs that hang at "stub: close" wait for dbus: set `DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent`; without a
   window manager (openbox) `--fullscreen` stays at the window's size.
 
+- **RetroArch shaders: the picture flickered with the camera zoomed out (2026-12-25, the user, crt-royale-pal-r57shell); fixed,
+  not released.**  crt-royale took the taller picture of zoom levels 3 and 4 (304 / 320 lines) for an interlaced one and drew half of its
+  lines per frame.  `sh_no_interlace` (docs/PORT.md "RetroArch shaders").  Run in the Village of All Beginnings, PAL, OpenGL: the i386
+  build at levels 3, 4 and off (off: same picture as before), the arm64 code on the PC
+  (OpenGL ES) at level 4; six other presets at level 4 do not flicker.
+  Not run: a device, Windows, USA.
 - **Armenian: the title logo ԴՈՆՊԻ! and the name Դոնպի in the texts (2026-12-25, the user, after an Armenian reader's
   answer); not released.**  `tools/gfx_preview/logo_hy.py` (docs/PORT.md "The Armenian title logo"): Press Start screen and
   the load / save backgrounds, PAL Rev 1, Rev 0 and USA; the name changed in all 40 places of the Armenian patch.  Run
@@ -46,6 +52,13 @@ Update this file whenever something lands or a task is decided. Newest first.
   Haunted Mansion (west side, and over the walls of its 3D rooms), the Phoenix's tower, two Evil Pig rooms; then, at
   32:9, the Trick Room's black strip and the sky at the back of the 100 Flowers main room.  List and
   code: docs/PORT.md "Scenery past the 4:3 frame".  4:3 frames equal to the build before.  OpenGL seen in 7 rooms.  Not run: a device, JP.
+- **Zoom out, fourth pass (2026-12-25, the user: "one more pass in case something is left"); on master, not released.**
+  Masakari River and Jungle, Stormy Mountain 2, Wobbly Wharf's far end and the sides of the Evil Pig rooms with the camera
+  high (docs/PORT.md "Scenery past the 4:3 frame", fourth pass).
+  The arm64 code on the PC = i386 frame by frame in the 14 rooms touched, PAL and USA; 4:3 equal to the build before.
+  OpenGL seen in 5 rooms.  Not run: a device, JP.
+  Then the rock, blue, lava and haunted mansion pig caves' sides made again as the room's own mirror image (the user saw
+  a repeated pattern; ws_pigs.c `mirror`): same checks, OpenGL seen in the four.
 - **Japanese Steam image: a stale load list size, corrected by the hook (2026-12-24, the Steam forum's "Japanese
   unbeatable" report); released in v0.9.16a.**  In `t_data_j.car` the Map page's list in `SYS/LDSYS.BIN` keeps DSPSUB's USA
   size, so the map model is placed on the Japanese font Limited Run appended to DSPSUB.  The hook fixes the size in what

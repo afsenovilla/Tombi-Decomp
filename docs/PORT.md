@@ -5852,6 +5852,29 @@ object is allocated and no state changes.  WIDE entries show in any wide frame, 
     `line`, ws_edge.c: only the edges at that x are carried on, level).
   - The Evil Pig's tree stump cave (14:1): black at both sides at 32:9; it is in ws_pigs.c's table now.
   - 3:2, 3:3, 4:1, 12:1, 14:1 and the 100 Flowers canopies marked WIDE also change without `--zoom-out`, in wide frames only.
+- Fourth pass (2026-12-25, the user: "one more pass in case something is left"): every 3D room swept again end to end at
+  32:9, zoom on, two camera heights.  All but the last are `PROPS` / `ROOMS` entries of ws_edge.c (copies of the room's own
+  polygons), so they show in wide frames without the zoom too.
+  - Masakari River (10:1, 10:5), right end: the cliff right of the waterfall ended in a slant; it goes on.
+  - Masakari Jungle (10:0, 10:4), start: the far trees hung over the sky; ground, undergrowth and trunks stand before the
+    start too.
+  - Stormy Mountain 2 (3:1, 3:5): two slots of sky as high as the frame between the far walls, and the front cliff that
+    ended in steps in mid-air.
+  - Wobbly Wharf (1:2, 7:2), far end: the blossom ended in a straight cut, because the GTE drops polygons nearer than
+    H / 2; its last card stands once more, turned to face the camera (`tz` -256: a copy turned the other way is culled).
+  - Evil Pig rooms (ws_pigs.c): the sides were made for the rows the camera shows without the zoom and stopped short
+    above; the camera range now has the zoom's rows added.  An upright cut edge may lean up to 5 units (the right pillar of
+    the blue cave, 14:2, had a dark gap beside it at the top, without the zoom too).
+  - Evil Pig rooms again (the user: "the two at the bottom look odd at the left, a pattern repeated without sense"): in
+    the rock, blue, lava and haunted mansion caves (14:0, 14:2, 14:3, 14:6) the facets repeated one strip of texture.
+    There the sides are now the room's own mirror image (`ROOMS` field `mirror`, `build_mirror`, ws_pigs.c): the mirror
+    is a plane through the camera at its limit and a frame column at the 4:3 edge (up to 50 columns past it), so the
+    join meets itself at every depth.  The model handed to the game's drawer is a copy trimmed at that plane
+    (`trim_model`; only polygons a 4:3 frame cannot show), its untextured kinds copied as they are (the lava cave's
+    poles).  The mansion's far cloud rows stop short of the mirror and get more tiles (`TILES`).  The tree stump and
+    flower rooms (14:1, 14:5) keep the facets.
+  - Left as they are: the left end of Masakari River (the water falls off there by design), the river ends of 10:6, and
+    the curved building against the sky in 0:5.
 
 Checked, second round (software, headless): 21 scenes of these rooms + the first 12, zoom on, PAL and USA; the arm64 code on the PC =
 i386 frame by frame; 4:3 without zoom equal to the build before in 13 rooms (started without `--widescreen`, which does
@@ -6651,6 +6674,12 @@ never ships it.  Slang (`.slangp`) is not supported.
   the number of passes, default linear).
 - The input is the native frame: the source rectangle box-filtered down to the PlayStation's scan lines (`--internal-res`
   N gives N x N blocks, sampled linearly at their centres), which is what these shaders are written for.
+- Never interlaced (2026-12-25, the user: with the zoom out the picture "flickers" under crt-royale-pal-r57shell):
+  crt-royale and uborder's crt-nobody bezels take a picture of 289..576 lines for an interlaced one and draw every
+  other line, the other half on the next frame; `--zoom-out` 48 and 64 make the PAL picture 304 / 320 lines tall.
+  `sh_no_interlace` turns their `> 288.5` limit into `> 999.5` before compiling. The pack's other interlace tests start at
+  400 lines, above the launchers' zoom levels. Measured in the Village of All Beginnings (OpenGL, 3x window, nine frames in a row): mean
+  difference between two frames 31 levels before, 0.05-0.7 after, at both levels; without the zoom the same picture.
 - GL ES: `#version 300 es` for shaders written for 1.30 or later, `#version 100` otherwise (RetroArch's rule), plus
   `precision highp float` in the fragment half, and every `lowp` / `mediump` in the source made `highp`
   (`sh_es_highp`, 2026-12-18: on ES mediump is 16-bit, and crt-royale-pal-r57shell came out teal / green on the
