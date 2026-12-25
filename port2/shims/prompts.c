@@ -512,6 +512,27 @@ static void ps_symbol(int which) { ps_symbol_c(which, -1); }
 static void ps_symbol_c(int which, int col) {
     /* the circle: fallback only (the game's own is used once met) */
     static const int pcol[4] = { C_BLUE, C_RED, C_PINK, C_GREEN };
+    if (which == PS_SQUARE && col < 0) {   /* as large as the game's: 8 x 8 without its corners (ps_shape's is 6 x 6) */
+        for (int i = 3; i <= 8; i++) {
+            put(i, 4, C_PINK);
+            put(i, 11, C_PINK);
+            put(2, i + 2, C_PINK);
+            put(9, i + 2, C_PINK);
+        }
+        return;
+    }
+    if (which == PS_TRIANGLE && col < 0) {   /* the game's: a row taller than ps_shape's, its steps smoothed (13) */
+        for (int i = 0; i < 7; i++) {
+            put(5 - i / 2, 3 + i, C_GREEN);
+            put(6 + i / 2, 3 + i, C_GREEN);
+            if (i && !(i & 1)) {
+                put(6 - i / 2, 3 + i, 13);
+                put(5 + i / 2, 3 + i, 13);
+            }
+        }
+        for (int x = 2; x <= 9; x++) put(x, 10, C_GREEN);
+        return;
+    }
     ps_shape(&img[0][0], GW, GW, GH, 0, 2, which, col >= 0 ? col : pcol[which], 0);
 }
 /* generic: four dots in a diamond, the button's position lit */

@@ -4,6 +4,19 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Steam: yellow square button, black borders in full screen (2026-12-25, Steam forum, dimx, on 0.9.16).**  (1) Limited
+  Run's font palettes have the square's pink turned orange (docs/STEAM.md section 3): `steam_square_colour` (gpu.c)
+  puts the pink back at the upload.  The square and the triangle the port draws over Limited Run's letters (FR / DE /
+  IT / ES / PT) now have the game's own shape.  (2) `port_window_fit` kept the integer scale when the borders were under
+  1/16 of the picture: PAL's 256 lines x 4 = 1816x1024 on a 1920x1080 screen (USA's 240 lines were filled already).
+  Full screen (`--fullscreen`, F11) now always fills, and a rest under 1/200 (2-3 columns) is stretched over.  (3) A
+  chosen `--prompts` style with no controller connected drew blank discs in a window: the default places are used.
+  Checked: Rev 0 Steam image, English = retail PAL pixel for pixel on the four run hints, French square and cross too
+  (circle: 2 rim pixels); full screen 1920x1080 under Xvfb + openbox, soft, GL and wasm2c.  Not checked: Windows / real
+  Steam, a device, the USA and Japanese Steam images.
+  Xvfb runs that hang at "stub: close" wait for dbus: set `DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent`; without a
+  window manager (openbox) `--fullscreen` stays at the window's size.
+
 - **Armenian: the title logo ԴՈՆՊԻ! and the name Դոնպի in the texts (2026-12-25, the user, after an Armenian reader's
   answer); not released.**  `tools/gfx_preview/logo_hy.py` (docs/PORT.md "The Armenian title logo"): Press Start screen and
   the load / save backgrounds, PAL Rev 1, Rev 0 and USA; the name changed in all 40 places of the Armenian patch.  Run
