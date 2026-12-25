@@ -441,7 +441,7 @@ public class LauncherActivity extends Activity {
     String shaderDesc(String choice) {
         Shaders.Pick c = Shaders.pick(choice);
         if (choice.isEmpty()) return getString(R.string.sh_d_off);
-        if (c == null) return getString(R.string.sh_d_pack, choice);
+        if (c == null) return choice.startsWith("hari/") ? getString(R.string.sh_d_hari) : getString(R.string.sh_d_pack, choice);
         int[] ids = {R.string.sh_d_pixel_aa, R.string.sh_d_bandlimit, R.string.sh_d_crt_1tap, R.string.sh_d_zfast,
                      R.string.sh_d_blurpi, R.string.sh_d_consumer, R.string.sh_d_royale, R.string.sh_d_royale_pal,
                      R.string.sh_d_hari_ag, R.string.sh_d_hari_slot, R.string.sh_d_hari_ntsc, R.string.sh_d_hari_4x};
@@ -1676,6 +1676,7 @@ public class LauncherActivity extends Activity {
         String[] opts; int sel; RectF[] optR;   // a segmented row: the choices as chips, the chosen one; their rects (tap)
         int rail = -1;    // the tabs (MAIN): the page this one opens
         String shader;    // the Filters page: the RetroArch preset this row shows (its description is the help line)
+        String hint;      // the help line instead of that description
         Item(String l, Runnable a) { label = l; act = a; }
     }
     interface Adjust { void by(int d); }
@@ -2032,7 +2033,7 @@ public class LauncherActivity extends Activity {
             if (!shaders().hariReady()) {   // Hari's 1080p presets (the user, 2026-12-25): a small download of its own
                 Item h = new Item(getString(R.string.sh_hari), new Runnable() { public void run() { downloadShaders(true); } });
                 h.sub = shBusy != null ? shBusy : shErr != null ? shErr : getString(R.string.sh_hari_size);
-                h.shader = cur;
+                h.shader = cur; h.hint = getString(R.string.sh_d_hari);
                 items.add(h);
             }
             {
@@ -2912,7 +2913,8 @@ public class LauncherActivity extends Activity {
             sk.plank(canvas, s, -ox / s, by, (getWidth() - ox) / s + 1, 0, 0, false, bk);
             sk.face(canvas, s, 0, XL + 26, by + (bar - fz) / 2, fz);
             String hint = getString(R.string.opt_hint);
-            if (page == PG_FX && focus >= 0 && focus < items.size() && items.get(focus).shader != null) hint = shaderDesc(items.get(focus).shader);
+            if (page == PG_FX && focus >= 0 && focus < items.size() && items.get(focus).shader != null)
+                hint = items.get(focus).hint != null ? items.get(focus).hint : shaderDesc(items.get(focus).shader);
             tp.setTypeface(nunito); tp.setColor(Color.WHITE); tp.setTextAlign(Paint.Align.LEFT);
             tp.setShadowLayer(2.5f, 1, 1.5f, 0xff2a1206);
             StaticLayout l = wrapFit(hint, XR - 26 - hx, 16 * TS, 2, bar - 14);

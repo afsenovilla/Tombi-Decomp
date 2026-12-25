@@ -257,7 +257,8 @@
     <string name="sh_d_consumer">Heimfernseher mit Maske und Wölbung. Mittel.</string>
     <string name="sh_d_royale">Der vollständigste CRT. Sehr schwer: kann das Spiel auf vielen Geräten verlangsamen.</string>
     <string name="sh_hari">Haris 1080p-Shader hinzufügen</string>
-    <string name="sh_hari_size">83 CRT-Voreinstellungen von Hari auf Basis der Shader von guest.r, für 1080p-Bildschirme (etwa 1 MB). Aufwendig.</string>
+    <string name="sh_hari_size">etwa 1 MB</string>
+    <string name="sh_d_hari">83 CRT-Voreinstellungen von Hari auf Basis der Shader von guest.r, für 1080p-Bildschirme. Aufwendig.</string>
     <string name="sh_d_hari_ag">Farbstreifen und feine Bildzeilen wie bei einem Trinitron. Für 1080p-Bildschirme. Aufwendig.</string>
     <string name="sh_d_hari_slot">Schlitzmaske eines Heimfernsehers, mit Bildzeilen. Für 1080p-Bildschirme. Aufwendig.</string>
     <string name="sh_d_hari_ntsc">Die Weichheit und das Farbbluten eines Composite-Videokabels. Für 1080p-Bildschirme. Aufwendig.</string>

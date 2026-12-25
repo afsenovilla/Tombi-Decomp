@@ -257,7 +257,8 @@
     <string name="sh_d_consumer">Huiskamertelevisie, met masker en kromming. Gemiddeld.</string>
     <string name="sh_d_royale">De meest complete CRT. Zeer zwaar: kan het spel op veel apparaten vertragen.</string>
     <string name="sh_hari">Hari\'s 1080p-shaders toevoegen</string>
-    <string name="sh_hari_size">83 CRT-presets van Hari op basis van de shaders van guest.r, gemaakt voor 1080p-schermen (ongeveer 1 MB). Zwaar.</string>
+    <string name="sh_hari_size">ongeveer 1 MB</string>
+    <string name="sh_d_hari">83 CRT-presets van Hari op basis van de shaders van guest.r, gemaakt voor 1080p-schermen. Zwaar.</string>
     <string name="sh_d_hari_ag">Kleurstrepen en fijne beeldlijnen, zoals op een Trinitron. Voor 1080p-schermen. Zwaar.</string>
     <string name="sh_d_hari_slot">Sleufmasker van een huiskamer-tv, met beeldlijnen. Voor 1080p-schermen. Zwaar.</string>
     <string name="sh_d_hari_ntsc">De zachtheid en kleurvervloeiing van een composietvideokabel. Voor 1080p-schermen. Zwaar.</string>

@@ -257,7 +257,8 @@
     <string name="sh_d_consumer">Hem-tv, med mask och krökning. Medel.</string>
     <string name="sh_d_royale">Den mest kompletta CRT:n. Mycket tung: kan göra spelet långsamt på många enheter.</string>
     <string name="sh_hari">Lägg till Haris 1080p-shaders</string>
-    <string name="sh_hari_size">83 CRT-förinställningar av Hari byggda på guest.r:s shaders, gjorda för 1080p-skärmar (cirka 1 MB). Tunga.</string>
+    <string name="sh_hari_size">cirka 1 MB</string>
+    <string name="sh_d_hari">83 CRT-förinställningar av Hari byggda på guest.r:s shaders, gjorda för 1080p-skärmar. Tunga.</string>
     <string name="sh_d_hari_ag">Färgränder och fina bildlinjer, som på en Trinitron. För 1080p-skärmar. Tung.</string>
     <string name="sh_d_hari_slot">Slitsmasken hos en hem-tv, med bildlinjer. För 1080p-skärmar. Tung.</string>
     <string name="sh_d_hari_ntsc">Mjukheten och färgblödningen från en kompositkabel. För 1080p-skärmar. Tung.</string>

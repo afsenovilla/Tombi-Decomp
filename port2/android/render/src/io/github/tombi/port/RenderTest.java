@@ -479,6 +479,7 @@ public class RenderTest {
                 a.view.fxBack(); a.view.fxBack();
             }
             // Hari's 1080p presets: in the pack or the row that downloads them; one of its folders, one preset's settings
+            a.shaders().total = -1; a.shaders().paramCache.clear();   // (counted before on the stand-in pack)
             System.out.println("Hari's presets there: " + a.shaders().hariReady() + ", picks " + a.shaders().picks().size() + ", folders " + a.shaders().folders());
             if (a.shaders().hariReady()) {
                 prefs.edit().putString("shader", "cur:hari_slot").commit();
