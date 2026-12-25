@@ -334,6 +334,14 @@ static void sh_es_highp(char **psrc) {
     free(src);
     *psrc = out;
 }
+/* crt-royale (and uborder's crt-nobody bezels) take any picture of 289..576 lines for an interlaced one ("> 288.5 &&
+   < 576.5") and draw every other line, the other half on the next frame.  The port's picture never is interlaced, but
+   --zoom-out makes it that tall (PAL: 256 + 48 or 64 lines), and it flickered (the user, 2026-12-25): the lower limit
+   goes over the upper one, so the test is never true.  (The other presets that do this start at 400 lines, more than
+   the launchers' zoom levels give.) */
+static void sh_no_interlace(char *src) {
+    for (char *p = src; (p = strstr(p, "> 288.5")); p += 7) memcpy(p + 2, "999.5", 5);
+}
 static GLuint sh_compile(GLenum kind, const char *hdr, const char *src, const char *file, int quiet) {
     const char *parts[2] = { hdr, src };
     GLuint s = p_glCreateShader(kind);
@@ -379,6 +387,7 @@ static GLuint sh_program(const char *file) {
         while (*v && *v != '\n') *v++ = ' ';
     }
     sh_scan_params(src);
+    sh_no_interlace(src);
     if (gl_es) sh_es_highp(&src);
     char hv[160], hf[160];
     const char *vl = gl_es ? (ver >= 130 ? "#version 300 es\n" : "#version 100\n") : "";
