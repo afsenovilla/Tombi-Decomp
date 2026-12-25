@@ -63,10 +63,11 @@ extern unsigned long port_gte_cfc2(int);
 int port_ws_pigs_on = 1;
 const char *port_ws_pigs_rooms;          /* --ws-pigs-rooms A:S,A:S,... (decimal; "all" = every room of the table) */
 
-/* the rooms that need it (the debug select's numbers; sections 1, 4 and 7 show nothing missing); approved: on by
+/* the rooms that need it (the debug select's numbers; sections 4 and 7 show nothing missing); approved: on by
    default once the user has seen the room; curtain: a cave, a rock wall behind everything for the gaps left */
 static const struct { u8 area, sec, approved, curtain; } ROOMS[] = {
     {14, 0, 1, 1},     /* the grey rock cave with the windmill (the storm pig; evilPigAttackPhoenixMountain) */
+    {14, 1, 1, 1},     /* the tree stump cave (evilPigAttackBaccusVillage): only 32:9 looks past its ends */
     {14, 2, 1, 1},     /* the blue cave with the columns (evilPigAttackTrickVillage) */
     {14, 3, 1, 1},     /* the lava cave (evilPigAttackLavaCaves): only 21:9 and wider look past its ends */
     {14, 5, 1, 0},     /* the flower room between two stone pillars (evilPigAttackDeepJungle) */

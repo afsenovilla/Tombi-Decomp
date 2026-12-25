@@ -8,6 +8,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   the Forest of 100 Flowers); not released.**  The game's Y culls and model block choice follow the zoomed frame; extra
   holly at the hut entrance's right end and round balloon clumps over the canopies' flat tops (docs/PORT.md "Scenery past
   the 4:3 frame", `runtime/ws_fill.c`).  PAL and USA, i386 = arm64 code on the PC; not run: OpenGL, a device, JP.
+- **Zoom out, second round (2026-12-25, the user: "a big piece is missing at the right in 100 Flowers", "keep looking for
+  things to fix"); not released.**  Both ends of the 3D rooms looked at with the zoom at 32:9 and what was missing filled:
+  100 Flowers (right end, main room's tops, a flat pink patch), Stormy Mountain's cliff, Lava Caves' flames, the
+  Haunted Mansion (west side, and over the walls of its 3D rooms), the Phoenix's tower, two Evil Pig rooms.  List and
+  code: docs/PORT.md "Scenery past the 4:3 frame".  4:3 frames equal to the build before.  Not run: OpenGL, a device, JP.
 - **Japanese Steam image: a stale load list size, corrected by the hook (2026-12-24, the Steam forum's "Japanese
   unbeatable" report); not released.**  In `t_data_j.car` the Map page's list in `SYS/LDSYS.BIN` keeps DSPSUB's USA
   size, so the map model is placed on the Japanese font Limited Run appended to DSPSUB.  The hook fixes the size in what

@@ -3349,7 +3349,7 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   (the stone pillar that closes each end stops 5-15 columns short), s3 0 / 7028 and s6 0 / 12356 (only 21:9 and wider
   look past their ends); s1 none; s4 and s7 only their sky, which is the clear colour by design (the gradient and
   cloud cards span the frame).  Cause: missing geometry, not a cull: `PORT_WSXTRA=300` gives the same counts in every
-  frame of the sweep.
+  frame of the sweep.  (2026-12-25: at 32:9 s1 looks past both ends too; it is in the table since.)
   Method (the header of the file has every rule): per side, the model's end is its free polygon edges (edges of one
   drawn polygon; NCLIP-culled polygons do not count) at most 48 units inside the 4:3 frame's edge with nothing of the
   model drawn just outside them; from each the surface goes on outwards along x at the edge's depth as columns of
@@ -5797,13 +5797,35 @@ object is allocated and no state changes.  WIDE entries show in any wide frame, 
 - Purified right entrance: seven flat grey quads of its model (colour CCCCCC) over the trees, above the 4:3 frame, are not
   drawn with the zoom on (`zoom_drop_flat`, shims/gpu.c).
 - Evil Pig area 5 (14:4): its sky strip (one 512-column sprite) repeats at the sides, and with the zoom the clear colour
-  takes the strip's first row's colour.
+  takes the strip's first row's colour.  Its far balloon wall ended above the ground's falling edge at both ends of the
+  room, and short of the sides at 32:9: it goes on down in its own brown and gets one more column (`evil5_wall`,
+  shims/gpu.c).
+- Second round (2026-12-25, the user: "a big piece is missing at the right in 100 Flowers", "keep looking for things to
+  fix"): both ends of the 3D rooms looked at with the zoom on at 32:9.
+  - 100 Flowers right entrance, right end: canopies over the rock with the cave door (WIDE and ZOOM), and the straw
+    front under the platform goes on down (`PROPS`, ws_edge.c; it ended in mid-air).
+  - 100 Flowers, main room: round clumps behind the canopies' flat tops; one quad of a tree crown whose four texture
+    coordinates are the same texel (a flat pink patch over the hut) gets its neighbours' texture (`canopy_quad`,
+    shims/gpu.c).
+  - Stormy Mountain (3:0, 3:4): the cliff under the slope ended above the frame's bottom and the sky showed: its lowest
+    polygons stand again further down (`PROPS`; `ROOMS` flag `whole`: the copies are listed all along the room).
+  - Lava Caves (3:2): the wall of flames goes on to the right (type 0x39 in the table).
+  - Haunted Mansion, west side (4:1, 12:1): a light blue square under the pier (the end of the water's model) is drawn as
+    shaded wall (`inlet_quad`, shims/gpu.c).
+  - Haunted Mansion's 3D rooms: a black band over the wall when the camera goes up; the wall goes on for two rows of
+    facets over the model's top (`build_top`, runtime/ws_room3d.c; only with the zoom on).
+  - The Phoenix's tower (3:3): the wall at the left end ended in a straight cut (21:9 and wider); it goes on (`ROOMS` field
+    `line`, ws_edge.c: only the edges at that x are carried on, level).
+  - The Evil Pig's tree stump cave (14:1): black at both sides at 32:9; it is in ws_pigs.c's table now.
+  - 3:2, 3:3, 4:1, 12:1, 14:1 and the 100 Flowers canopies marked WIDE also change without `--zoom-out`, in wide frames only.
 
-Checked (software, headless, `--zoom-out 64`, 2026-12-24): the debug-select 3D rooms were flown through at two heights at
+Checked, second round (software, headless): 21 scenes of these rooms + the first 12, zoom on, PAL and USA; the arm64 code on the PC =
+i386 frame by frame; 4:3 without zoom equal to the build before in 9 rooms.  Not run: OpenGL, a device, the JP build.
+
+Checked for the first round (software, headless, `--zoom-out 64`, 2026-12-24): the debug-select 3D rooms were flown through at two heights at
 16:9 to find what was missing; then 12 scenes at 16:9 / 21:9 / 32:9 on the i386 builds, PAL and USA, and the arm64 code
 on the PC = i386 frame by frame, PAL and USA.  Without `--zoom-out`: 4:3 and 16:9 frames equal to the build before,
-except the holly at the hut entrance's right edge.  Not run: OpenGL, a device, the JP build.  Left: Evil Pig area 5 at
-32:9 shows a wedge of the clear colour under the far wall at the room's left end.
+except the holly at the hut entrance's right edge.  Not run: OpenGL, a device, the JP build.
 
 ### Zoom out (experimental): `--zoom-out ROWS[:BELOW]`
 

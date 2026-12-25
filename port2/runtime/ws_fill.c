@@ -4,7 +4,8 @@
  * The holly leaves of the Forest of All Beginnings (type 0x24) and the balloon canopies of the Forest of 100 Flowers
  * (type 0x19) are scenery objects: a sprite of a few parts, set by a spawn record with a palette, a scale, a turn and
  * a place.  The records stop where the 4:3 frame stopped, so the holly on the right end let the sky through and the
- * canopies ended in the straight cut of their sheet's top.
+ * canopies ended in the straight cut of their sheet's top.  The Lava Caves' wall of flames (type 0x39) ends in a
+ * straight cut on a frame wider than 16:9.
  *
  * Each entry below is one more of them, written like a record.  It is drawn right after the game's own objects of that
  * list with the game's own drawer, from a copy of a live object of the same type and subtype (its frame, texture page
@@ -20,7 +21,10 @@ typedef short s16;
 extern int port_ws_cull, port_zoom_top;
 extern void drawObjectSpriteRotScaled(void *);
 
-enum { HOLLY = 0x24, CANOPY = 0x19, ROUND = 6, FLAT = 7 };   /* the canopies' type; subtypes: round top / flat cut top */
+extern void drawObjectSpriteScaled(void *);
+
+enum { HOLLY = 0x24, CANOPY = 0x19, ROUND = 6, FLAT = 7,     /* the canopies' type; subtypes: round top / flat cut top */
+       FLAME = 0x39 };                  /* the Lava Caves' wall of flames: turn and scale are not used */
 enum { WIDE = 1, ZOOM = 2 };            /* when: with any wide frame / only with the zoom's rows shown */
 
 typedef struct {
@@ -68,6 +72,10 @@ static void draw_fill(const Fill *f, int cam)
     S16(o, 0x16) = f->y;
     S16(o, 0x1A) = f->z;
     S16(o, 0x2E) = f->flip;
+    if (f->type == FLAME) {
+        drawObjectSpriteScaled(o);
+        return;
+    }
     *(int *)(o + 0x64) = f->scale * 16;
     *(int *)(o + 0x8C) = f->turn;
     drawObjectSpriteRotScaled(o);

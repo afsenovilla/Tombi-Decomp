@@ -992,9 +992,109 @@ static int poly_fast(const u32 *p, int n, u32 cmd) {
     if (quad) be->tri(&v[1], &v[2], &v[3], sh, tex ? &t : 0, semi, raw);
     return need;
 }
+/* Evil Pig area 5 (AREA14 s4), wide frames: the two rows of the far balloon wall (page 0x0F: quads with palettes 7C92 /
+   7D12 in front, 7CD2 / 7D52 behind) end above the ground's falling edge at both ends of the room and, at 32:9 with the
+   camera at a limit, short of the frame's side: the clear colour showed as an orange wedge.  With each quad: under the
+   front row's lower quads the brown its texture ends in goes on down to the frame's end, and the rows get one more
+   column where they fall short (the one that stands there elsewhere in the row).  Drawn just before the game's own quad,
+   so all that is in front of the wall stays in front. */
+/* Forest of 100 Flowers (AREA01 / AREA07 s0), wide frames: the top quad of one of the model's tree crowns, over the
+   4:3 frame (x 2921..2984, y -697..-641, over the chest's side of the hut), has the same texel (135, 208) on its four corners, a
+   flat patch.  It gets the texels the same quad has in every other crown. */
+static int canopy_quad_on;  /* set each vblank (port_gpu_vblank) */
+static int gp0(const u32 *p, int n);
+static int canopy_quad(const u32 *p) {
+    static const u16 uv[4] = { 208 << 8 | 95, 239 << 8 | 95, 208 << 8 | 56, 239 << 8 | 56 };
+    u32 q[9];
+    memcpy(q, p, sizeof q);
+    for (int i = 0; i < 4; i++) q[2 + 2 * i] = (p[2 + 2 * i] & 0xFFFF0000u) | uv[i];
+    return gp0(q, 9);
+}
+/* Haunted Mansion, west side (AREA04 / AREA12 s1), wide frames: in the corner under the pier a small pool of the water's
+   texture (its side, a tall narrow quad, and the surface behind it, a row of flat ones) shows as a light blue square at the
+   frame's bottom edge; the 4:3 frame ends just above.  Both are drawn as the wall in the shade: the wall's page, its palette (the
+   one of the last wall quad seen: the purified mansion has another), the texture laid by the screen from their common corner. */
+static int inlet_on;        /* set each vblank (port_gpu_vblank) */
+static int inlet_clut;
+static int inlet_quad(const u32 *p) {
+    int g = p[0] >> 28 & 1, st = 2 + g, c = g ? 3 : 2;      /* the common corner: the side's 4th vertex, the surface's 3rd */
+    int cx = (short)p[1 + c * st], cy = (short)(p[1 + c * st] >> 16), hi = inlet_clut == 0x7C4F;
+    u32 q[12];
+    for (int i = 0; i < 4; i++) {
+        int x = (short)p[1 + i * st] - cx, y = (short)(p[1 + i * st] >> 16) - cy;
+        int u = 160 + x, v = 48 + y * 2 / 3, k = (hi ? 0x54 : 0x3C) - y / 3;
+        if (u < 0) u = 0;
+        if (u > 255) u = 255;
+        if (v < 0) v = 0;
+        if (v > 255) v = 255;
+        if (k < 0x10) k = 0x10;
+        q[3 * i] = (i ? 0 : 0x3C000000u) | (u32)k * 0x10101u;
+        /* its left edge 3 pixels over: the sea showed between it and the wall on the left */
+        q[1 + 3 * i] = (p[1 + i * st] & 0xFFFF0000u) | (u16)(cx + x - (x < 3 ? 3 : 0));
+        q[2 + 3 * i] = (u32)(v << 8 | u);
+    }
+    q[2] |= (u32)inlet_clut << 16;
+    q[5] |= (((p[2 + st] >> 16) & ~0x1Fu) | 0x0E) << 16;
+    return gp0(q, 12);
+}
+static int evil5_wall_on;   /* set each vblank (port_gpu_vblank) */
+static int gp0(const u32 *p, int n);
+static void evil5_wall(const u32 *p) {
+    static int busy;
+    int clut = p[2] >> 16, front = clut == 0x7C92 || clut == 0x7D12;
+    int x0 = 32767, x1 = -32768, y1 = -32768, u0 = 255, u1 = 0, v1 = 0;
+    if (busy || (p[4] >> 16 & 0x1F) != 0x0F || !(front || clut == 0x7CD2 || clut == 0x7D52)) return;
+    for (int i = 0; i < 4; i++) {
+        int x = (short)p[1 + 2 * i], y = (short)(p[1 + 2 * i] >> 16), u = p[2 + 2 * i] & 255, v = p[2 + 2 * i] >> 8 & 255;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y > y1) y1 = y;
+        if (u < u0) u0 = u;
+        if (u > u1) u1 = u;
+        if (v > v1) v1 = v;
+    }
+    int cam = *(volatile short *)PORT_SPAD(0x176);
+    /* the row's first column by where the camera is (measured: x -254 / -243 at the left limit, 114) */
+    int first = front ? -254 - (cam - 114) * 41 / 100 : -243 - (cam - 114) * 37 / 100;
+    int last = 458 - (cam - 526) * 37 / 100;   /* the back row's last column (458 at the right limit, 526) */
+    int more = clut == (front ? 0x7C92 : 0x7D52) && x0 >= first - 5 && x0 <= first + 5, w = x1 - x0;
+    int after = clut == 0x7D52 && x0 >= last - 5 && x0 <= last + 5;
+    busy = 1;
+    if (more || after) {
+        u32 q[9];
+        int nu0 = after ? 0 : front ? 128 : 64, nu1 = after ? 64 : front ? 190 : 125;
+        memcpy(q, p, sizeof q);
+        for (int i = 0; i < 4; i++) {
+            int x = (short)p[1 + 2 * i], left = (int)(p[2 + 2 * i] & 255) == u0;
+            q[1 + 2 * i] = (p[1 + 2 * i] & 0xFFFF0000u) | (u16)(after ? x + w : x - w);
+            q[2 + 2 * i] = (p[2 + 2 * i] & 0xFFFFFF00u) | (u32)(left ? nu0 : nu1);
+            q[2 + 2 * i] += front ? -(24u << 8) : 24u << 8;   /* that picture sits 24 rows off in the page */
+        }
+        q[2] = (q[2] & 0xFFFF) | (front ? 0x7D12u : 0x7CD2u) << 16;
+        gp0(q, 9);
+    }
+    if (front && v1 >= (clut == 0x7D12 ? 140 : 160)) {
+        int l = more ? x0 - w : x0;
+        u32 q[5] = { 0x28314284, (u32)(u16)y1 << 16 | (u16)l, (u32)(u16)y1 << 16 | (u16)x1,
+                     (u32)(u16)(y1 + 200) << 16 | (u16)l, (u32)(u16)(y1 + 200) << 16 | (u16)x1 };
+        gp0(q, 5);
+    }
+    busy = 0;
+}
 /* executes one command; returns the number of words it used (0 = ignore the rest of the packet) */
 static int gp0(const u32 *p, int n) {
     u32 cmd = p[0] >> 24;
+    if (evil5_wall_on && (cmd & 0xFC) == 0x2C && n >= 9) evil5_wall(p);
+    if (inlet_on && ((cmd & 0xFC) == 0x3C && n >= 12 || (cmd & 0xFC) == 0x2C && n >= 9)) {
+        int clut = p[2] >> 16, g = cmd >> 4 & 1;
+        if (clut == 0x7DCF || clut == 0x7C4F) inlet_clut = clut;
+        else if (clut == 0x7C10 && inlet_clut && (p[4 + g] >> 16 & 0x1F) == 0x0D) {
+            inlet_quad(p);
+            return g ? 12 : 9;
+        }
+    }
+    if (canopy_quad_on && (cmd & 0xFC) == 0x2C && n >= 9 && p[2] >> 16 == 0x794B && (p[2] & 0xFFFF) == 0xD087
+        && (p[4] & 0xFFFF) == 0xD087 && (p[6] & 0xFFFF) == 0xD087 && (p[8] & 0xFFFF) == 0xD087) return canopy_quad(p);
     if (zoom_drop_flat && p[0] == 0x28CCCCCC && n >= 5) return 5;   /* (zoom_room) */
     if (poly_lean && cmd >= 0x20 && cmd < 0x40) {
         int r = poly_fast(p, n, cmd);
@@ -2546,6 +2646,13 @@ static void zoom_room(void) {
 void port_zoom_update(void) { zoom_room(); }
 void port_gpu_vblank(void) {
     zoom_room();
+    {
+        const u16 *g = (const u16 *)port_ram_ptr(PORT_A_GAME);
+        inlet_on = g && port_ws_cull > 0 && (g[0] == 4 || g[0] == 12) && g[1] == 1;
+        if (!inlet_on) inlet_clut = 0;
+        canopy_quad_on = g && port_ws_cull > 0 && g[0] == 1 && g[1] == 0;
+        evil5_wall_on = g && port_ws_cull > 0 && g[0] == 14 && g[1] == 4;
+    }
     extern int port_turbo;
     if (port_turbo) hfr_pause();
     /* (--fps: the presents draw them; here only for --dump-frames, which reads the frame below) */

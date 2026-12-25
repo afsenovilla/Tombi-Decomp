@@ -191,7 +191,7 @@ static void tile(const Poly *ps, int np, const Poly *p, int *t0, int *t1)
 typedef struct { u8 flat[40]; } FQ;
 typedef struct { u8 g[52]; } GQ;
 typedef struct { u8 t[40]; } TR;          /* a triangle packet: flat 32 bytes, shaded 40 */
-#define MAXT 300
+#define MAXT 1000
 
 /* A prop of the room stood again past its end: the polygons of the model inside a box (and on the given texture
    pages: its leaves and wood, not the ground or the fence under it) are copied, moved by (dx, dy, dz).  The first
@@ -251,8 +251,26 @@ static const struct {
     {1, 1, 1, 4283, 4347, 0, -89, -45, {0x0c, 0x0c}, 0x78c9,    86,   0,    0,   1, 999, 0, 0, 0},
     {1, 1, 1, 4283, 4347, 0, -89, -45, {0x0c, 0x0c}, 0x78c9,   129,   0,    0, 200, 999, 0, 0, 0},
     {1, 1, 1, 4283, 4347, 0, -89, -45, {0x0c, 0x0c}, 0x78c9,   172,   0,    0, 200, 999, 0, 0, 0},
+    /* ... and the skirt's lower rows with the ground's front under them (z -100..-88), stood
+       every 43 too */
+    {1, 1, 1, 4294, 4347, 0, -100, -88, {0x0c, 0x0d}, 0,       43,  -2,    0,   1, 999, 0, 0, 0},
+    {1, 1, 1, 4294, 4347, 0, -100, -88, {0x0c, 0x0d}, 0,       86,  -2,    0, 100, 999, 0, 0, 0},
+    {1, 1, 1, 4294, 4347, 0, -100, -88, {0x0c, 0x0d}, 0,      129,  -2,    0, 200, 999, 0, 0, 0},
+    {1, 1, 1, 4294, 4347, 0, -100, -88, {0x0c, 0x0d}, 0,      172,  -2,    0, 200, 999, 0, 0, 0},
+    /* Stormy Mountain (and purified): the front of the slope (the brown rock, page 0x10) is some 200 units high and ends
+       there in a ragged edge; a frame wider than 4:3 shows more of the climb at once, and under the slope's far part, at
+       the bottom right corner, the sky.  The rock stood twice more under itself, a little farther back
+       (not the left corner of the second cliff, x 1400..1600: its copy came out over the dark side wall) */
+    {3, 0, 0,  440, 1400, 0, -150, 0, {0x10, 0x10}, 0x794f, 0, 130,    8,  1, 999, 0, 0, 0},
+    {3, 0, 0, 1600, 2990, 0, -150, 0, {0x10, 0x10}, 0x794f, 0, 130,    8,  1, 999, 0, 0, 0},
+    {3, 0, 0,  440, 1400, 0, -150, 0, {0x10, 0x10}, 0x794f, 0, 240,   16,  1, 999, 0, 0, 0},
+    {3, 0, 0, 1600, 2990, 0, -150, 0, {0x10, 0x10}, 0x794f, 0, 240,   16,  1, 999, 0, 0, 0},
+    {3, 4, 0,  440, 1400, 0, -150, 0, {0x10, 0x10}, 0x794f, 0, 130,    8,  1, 999, 0, 0, 0},
+    {3, 4, 0, 1600, 2990, 0, -150, 0, {0x10, 0x10}, 0x794f, 0, 130,    8,  1, 999, 0, 0, 0},
+    {3, 4, 0,  440, 1400, 0, -150, 0, {0x10, 0x10}, 0x794f, 0, 240,   16,  1, 999, 0, 0, 0},
+    {3, 4, 0, 1600, 2990, 0, -150, 0, {0x10, 0x10}, 0x794f, 0, 240,   16,  1, 999, 0, 0, 0},
 };
-static int cur_area, cur_section, cur_props_only;
+static int cur_area, cur_section, cur_props_only, cur_line;
 typedef struct { u8 *blk; int size, nq; } Block;
 
 /* the ground carried on rises and falls gently like the rest of the room instead of running flat: a height offset
@@ -268,7 +286,7 @@ static float hump(float d, float period)                            /* 0 at d = 
 }
 static float wave(float d, float z)
 {
-    if (d <= 0 || cur_props_only) return 0;
+    if (d <= 0 || cur_props_only || cur_line) return 0;               /* (a wall of strata runs level) */
     float zz = z < 0 ? 0 : z > 500 ? 2.0f : z / 250.0f;
     float k = (0.85f + 0.15f * hump(z, 360.0f)) * (1.0f + zz);       /* far hills higher */
     return -(14.0f * hump(d, 300.0f) + 5.0f * hump(d, 170.0f)) * k;
@@ -374,6 +392,7 @@ static void build(const u8 *tbl, int s, Block *out, int reach)
                 ok = tex_reused(ps, np, p) || (ground && chain(ps, np, p) >= 3);
             }
             if (!ok) break;
+            if (cur_line && (a->x != cur_line || b->x != cur_line)) continue;
             if (nc < MAXC) {
                 Cand *c = &cs[nc++];
                 c->poly = i;
@@ -622,11 +641,15 @@ end:
 }
 
 /* the rooms looked at (area, section, ends: 1 = left, 2 = right) */
-static const struct { u8 area, section, ends, props_only; } ROOMS[] = {
-    {0, 0, 1, 0},       /* Village of All Beginnings, the first room: its left end (the right end is the way on) */
-    {1, 1, 2, 1},       /* Forest of 100 Flowers, right entrance: its right end, the rock with the cave door on its
+static const struct { u8 area, section, ends, props_only, whole; s16 line; } ROOMS[] = {
+    {0, 0, 1, 0, 0, 0},       /* Village of All Beginnings, the first room: its left end (the right end is the way on) */
+    {1, 1, 2, 1, 0, 0},     /* Forest of 100 Flowers, right entrance: its right end, the rock with the cave door on its
                            platform (props_only: nothing is extruded, the PROPS entries are stood level; the generic
                            rule would carry on the top of the wall behind the rock and miss the planks) */
+    {3, 0, 1, 1, 1, 0},    /* Stormy Mountain and the purified one: the rock under the slope (whole: PROPS along the whole */
+    {3, 4, 1, 1, 1, 0},    /* room, listed wherever the camera is) */
+    {3, 3, 1, 0, 0, -60},  /* the Phoenix's tower: the wall at its left end (line: only edges at this x are carried on;
+                              the generic rule took a ledge and the far pillars too) */
 };
 static int room_ends(int area, int section)
 {
@@ -642,6 +665,19 @@ static int room_props_only(int area, int section)
     return 0;
 }
 
+static int room_line(int area, int section)
+{
+    for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++)
+        if (ROOMS[i].area == area && ROOMS[i].section == section) return ROOMS[i].line;
+    return 0;
+}
+static int room_whole(int area, int section)
+{
+    for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++)
+        if (ROOMS[i].area == area && ROOMS[i].section == section) return ROOMS[i].whole;
+    return 0;
+}
+
 static Block blocks[2];
 /* what blocks[] were built for */
 static u32 cur_key;
@@ -653,7 +689,7 @@ static int cur_reach;
 void port_ws_edge_blocks(char *list, const u8 *tbl, int area, int section)
 {
     if (!port_ws_cull || !port_ws_edge || !tbl) return;
-    int ends = room_ends(area, section), n = tbl[0];
+    int ends = room_ends(area, section), n = tbl[0], whole = room_whole(area, section);
     if (!ends || n < 2) return;
     const s32 *off = (const s32 *)(tbl + 4);
     u32 key = (u32)n * 2654435761u;
@@ -667,6 +703,7 @@ void port_ws_edge_blocks(char *list, const u8 *tbl, int area, int section)
         cur_area = area;
         cur_section = section;
         cur_props_only = room_props_only(area, section);
+        cur_line = room_line(area, section);
         build(tbl, 1, &blocks[0], reach);
         build(tbl, -1, &blocks[1], reach);
     }
@@ -681,8 +718,8 @@ void port_ws_edge_blocks(char *list, const u8 *tbl, int area, int section)
         }
     }
     for (int e = 0; e < 2; e++) {
-        if (!(ends & (1 << e)) || !blocks[e].nq || !near[e]) continue;
-        for (int j = 0; j <= 4 && j <= n; j++) {
+        if (!(ends & (1 << e)) || !blocks[e].nq || (!near[e] && !whole)) continue;
+        for (int j = whole ? 4 : 0; j <= 4 && j <= n; j++) {
             u32 sector = j == 4 ? (u32)(unsigned long)blocks[e].blk : (u32)(unsigned long)tbl + off[e ? n - 1 - j : j];
             int k;
             if (j == 4 && n < 4) { /* (short models: every sector is an end sector) */ }

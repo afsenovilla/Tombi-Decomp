@@ -48,6 +48,7 @@ typedef short s16;
 typedef int s32;
 
 extern int port_ws_cull;
+extern int port_zoom_top;                /* --zoom-out: rows over the 4:3 frame */
 extern unsigned long port_gte_cfc2(int);
 
 /* 1: the approved rooms (default), 0: off, 3: every room of the table (main.c) */
@@ -508,6 +509,76 @@ static int cut_corner(int side, int end, int xs, Seg *sg, int ns, P3 *c)
     return 0;
 }
 
+/* --zoom-out: the wall carried on over the model's top (the 4:3 frame's camera stops at it; the zoomed frame showed a
+   black band there when Tombi jumps).  tops[]: the free edges along the model's top height, the model's own and
+   the ones of the columns build_side made; from each the wall goes on up in its plane as TOPR rows of facets, the vertices
+   moved by a hash of their x (neighbours share them). */
+#define TOPR 2
+#define MAXT 96
+typedef struct { P3 a, b; int poly; } Top;               /* a left of b */
+static Top tops[MAXT];
+static int top_count;
+static int model_top(void)
+{
+    int y = 32767;
+    for (int i = 0; i < poly_count; i++)
+        for (int j = 0; j < polys[i].nv; j++)
+            if (!(polys[i].cmd & 2) && polys[i].v[j].y < y) y = polys[i].v[j].y;
+    return y;
+}
+static void add_top(P3 a, P3 b, int poly)
+{
+    if (top_count >= MAXT || a.x == b.x) return;
+    tops[top_count].a = a.x < b.x ? a : b;
+    tops[top_count].b = a.x < b.x ? b : a;
+    tops[top_count++].poly = poly;
+}
+static P3 top_vertex(const P3 *e, int row)
+{
+    P3 r = *e;
+    if (row > 0) {
+        u32 h = hsh((u32)(e->x + 4096), (u32)row, 5);
+        r.x = (s16)(e->x + (int)(h & 0xFF) % (2 * JX + 1) - JX);
+        r.y = (s16)(e->y - row * COLW + (int)((h >> 8) & 0xFF) % (2 * JY + 1) - JY);
+    }
+    return r;
+}
+static void build_top(void)
+{
+    int y = model_top(), own = top_count, tile[4];
+    for (int i = 0; i < poly_count; i++) {
+        const Poly *p = &polys[i];
+        if (p->cmd & 2) continue;
+        const u8 *ring = p->nv == 4 ? RING4 : RING3;
+        for (int e = 0; e < p->nv; e++) {
+            const Vx *a = &p->v[ring[e]], *b = &p->v[ring[(e + 1) % p->nv]];
+            int used = 0, dx = b->x - a->x, dz = b->z - a->z;
+            if (a->y != y || b->y != y || 2 * (dz < 0 ? -dz : dz) > (dx < 0 ? -dx : dx)) continue;
+            for (int k = 0; k < poly_count && !used; k++)
+                if (k != i && !(polys[k].cmd & 2) && has_vertex(&polys[k], a) && has_vertex(&polys[k], b)) used = 1;
+            if (used) continue;
+            P3 pa = { a->x, a->y, a->z }, pb = { b->x, b->y, b->z };
+            add_top(pa, pb, i);
+        }
+    }
+    if (top_count == own) return;                          /* no wall along the model's top */
+    for (int k = 0; k < top_count; k++) {
+        const Poly *src = &polys[tops[k].poly];
+        s32 ref = (s32)(src->v[1].x - src->v[0].x) * (src->v[2].y - src->v[0].y)
+                  - (s32)(src->v[1].y - src->v[0].y) * (src->v[2].x - src->v[0].x);
+        if (!tile_of(src, tile)) continue;
+        for (int row = 0; row < TOPR; row++) {
+            P3 v[4] = { top_vertex(&tops[k].a, row + 1), top_vertex(&tops[k].a, row),
+                        top_vertex(&tops[k].b, row + 1), top_vertex(&tops[k].b, row) };
+            u32 h = hsh((u32)(tops[k].a.x + 4096), (u32)(row + 32), 9);
+            /* the first row takes the colour of the polygon it continues, the next one a neighbour's */
+            const Poly *c = src;
+            if (row) c = &polys[tops[(k + (int)(h % 3u) + top_count - 1) % top_count].poly];
+            facet(v, 4, c, src, tile, ref, h);
+        }
+    }
+}
+
 /* one side (-1 left, 1 right) for the camera translation tx / tz, distance h and the frame's half width from the
    camera's axis (half); m: the camera matrix when it is turned about Y, else 0 */
 static void build_side(int side, int tx, int tz, int h, int half, const s16 *m)
@@ -557,7 +628,7 @@ static void build_side(int side, int tx, int tz, int h, int half, const s16 *m)
         if (ncol > MAXCOL) ncol = MAXCOL;
         need = ncol * COLW - JX;
     }
-    int before = n3 + n4 + g3 + g4;
+    int before = n3 + n4 + g3 + g4, ytop = model_top();
     for (int k = 0; k < ncorner; k++) {
         const Poly *own = &polys[corner_poly[k]];
         s32 ref = (s32)(own->v[1].x - own->v[0].x) * (own->v[2].y - own->v[0].y)
@@ -579,6 +650,7 @@ static void build_side(int side, int tx, int tz, int h, int half, const s16 *m)
             /* the facet on the cell's inner line */
             const Poly *c1 = j == 0 ? own : &polys[sg[near_seg(sg, ns, k, h1)].poly];
             const Poly *c2 = &polys[sg[near_seg(sg, ns, k, h2)].poly];
+            if (k == 0 && s->y0 == ytop) add_top(p00, p01, (int)(c1 - polys));
             int kind = (int)(hc & 3);                    /* 0, 1: a quad; 2, 3: two triangles, cut either way */
             P3 v[4];
             if (kind < 2) {
@@ -656,14 +728,17 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
     for (int i = 0; i < size; i++) key = (key ^ block[i]) * 16777619u;
     key = hsh(key, (u32)port_ws_cull, (u32)t[0]);
     key = hsh(key, (u32)t[2], (u32)(h * 512 + ofx));
+    if (port_zoom_top > 0) key = hsh(key, 3, 3);
     if (turned) key = hsh(key, (u32)(u16)m[0], (u32)(u16)m[2]);
     if (!have_key || key != cur_key) {
         if (!ws_need(WS_GEN, GEN_TABS, WS_NT(GEN_TABS))) return;
         have_key = 1;
         cur_key = key;
         n3 = n4 = g3 = g4 = 0;
+        top_count = 0;
         build_side(-1, t[0], t[2], h, ofx + port_ws_cull, turned ? m : 0);
         build_side(1, t[0], t[2], h, 320 - ofx + port_ws_cull, turned ? m : 0);
+        if (port_zoom_top > 0) build_top();
         /* the block: the four kinds, each a count and its packets, then 16 zero bytes */
         u8 *dst = blk;
         u32 n;
