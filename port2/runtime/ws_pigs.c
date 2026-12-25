@@ -40,6 +40,9 @@
  * Integers only; every random value is a hash of the position, taken in its own statement, so i386 and wasm2c build
  * the same block and a wider strip starts with the columns of a narrower one.
  *
+ * Where a room's end is rock with openings behind it (ROOMS `mirror`) the side is not made of facets, which repeat one
+ * strip of texture there, but the room's own mirror image: build_mirror below.
+ *
  * Off by default: a room is extended when it is in ROOMS and approved there, or named by --ws-pigs-rooms, or with
  * --ws-pigs on (every room of the table).  Without --widescreen nothing here runs. */
 #include <stdint.h>
@@ -65,21 +68,28 @@ const char *port_ws_pigs_rooms;          /* --ws-pigs-rooms A:S,A:S,... (decimal
 
 /* the rooms that need it (the debug select's numbers; sections 4 and 7 show nothing missing); approved: on by
    default once the user has seen the room; curtain: a cave, a rock wall behind everything for the gaps left */
-static const struct { u8 area, sec, approved, curtain; } ROOMS[] = {
-    {14, 0, 1, 1},     /* the grey rock cave with the windmill (the storm pig; evilPigAttackPhoenixMountain) */
-    {14, 1, 1, 1},     /* the tree stump cave (evilPigAttackBaccusVillage): only 32:9 looks past its ends */
-    {14, 2, 1, 1},     /* the blue cave with the columns (evilPigAttackTrickVillage) */
-    {14, 3, 1, 1},     /* the lava cave (evilPigAttackLavaCaves): only 21:9 and wider look past its ends */
-    {14, 5, 1, 0},     /* the flower room between two stone pillars (evilPigAttackDeepJungle) */
-    {14, 6, 1, 1},     /* the grey cave with the marble slabs (evilPigAttackHauntedMansion): 21:9 and wider */
+/* mirror: per side (left, right) the side is the room's own mirror image, the mirror that many columns past the 4:3
+   frame's edge; F: facets */
+#define F (-99)
+static const struct { u8 area, sec, approved, curtain; s16 mirror[2]; } ROOMS[] = {
+    {14, 0, 1, 1, {0, 0}},     /* the grey rock cave with the windmill (the storm pig; evilPigAttackPhoenixMountain) */
+    {14, 1, 1, 1, {F, F}},     /* the tree stump cave (evilPigAttackBaccusVillage): only 32:9 looks past its ends */
+    {14, 2, 1, 1, {-4, 4}},    /* the blue cave with the columns (evilPigAttackTrickVillage) */
+    {14, 3, 1, 1, {50, 40}},   /* the lava cave (evilPigAttackLavaCaves): only 21:9 and wider look past its ends */
+    {14, 5, 1, 0, {F, F}},     /* the flower room between two stone pillars (evilPigAttackDeepJungle) */
+    {14, 6, 1, 1, {50, 40}},   /* the grey cave with the marble slabs (evilPigAttackHauntedMansion): 21:9 and wider */
 };
+#undef F
 static int room_curtain;
+static int mir_d[2];                      /* the room's mirror[] */
 static int room_enabled(int area, int sec)
 {
     for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++) {
         if (ROOMS[i].area != area || ROOMS[i].sec != sec) continue;
         const char *names = port_ws_pigs_rooms;
         room_curtain = ROOMS[i].curtain;
+        mir_d[0] = ROOMS[i].mirror[0];
+        mir_d[1] = ROOMS[i].mirror[1];
         if (names) {
             if (!strcmp(names, "all")) return 1;
             while (*names) {
@@ -139,9 +149,12 @@ static u8 (*ft3)[32], (*ft4)[40], (*gt3)[40], (*gt4)[52];
 static int n3, n4, g3, g4;
 static u8 (*blk);                         /* the extra block handed to the game's draw list */
 static int blk_polys;
+#define OWN (MAXP * 60)
+static u8 (*own);                         /* the model trimmed at the mirrors, handed over in the model's place */
+static int own_ok;
 static u32 cur_key;
 static int have_key;
-static const WsTab ROOM_TABS[] = { WS_T(polys, MAXP), WS_T(blk, BLK) };
+static const WsTab ROOM_TABS[] = { WS_T(polys, MAXP), WS_T(blk, BLK), WS_T(own, OWN) };
 static const WsTab GEN_TABS[] = { WS_T(end_edges, MAXE), WS_T(rails, 2 * MAXE), WS_T(ft3, MAXN), WS_T(ft4, MAXN),
                                   WS_T(gt3, MAXN), WS_T(gt4, MAXN) };
 static void pigs_reset(void)              /* (the room changed: blk goes, made again on the way back) */
@@ -695,9 +708,187 @@ static void emit(const Poly *s, const Poly *fc, int nv, const P3 *v, const u8 *u
     }
 }
 
+/* The room carried on as its own mirror image (ROOMS `mirror`).  The mirror: the plane through the camera at its limit
+   and the frame column d past the 4:3 frame's edge: x' = 2 xe(z) - x with xe(z) = lim +- ((160 + d) (z + H) / H + 3),
+   an affine map, so facets stay flat and what the camera sees at that column meets itself there at every depth.
+   Polygons are cut at the plane, so no copy comes nearer to the 4:3 frame than d columns. */
+static int mirrored(int k) { return mir_d[k] > -99; }
+static int mir_e(int side, int lim, int d, const Vx *v)     /* how far inside the plane v is, 1/16 units */
+{
+    return ((lim - v->x) * 16 + side * ((160 + d) * (v->z + H) * 16 / H + 48)) * side;
+}
+/* polygon p cut at the plane: the pieces inside it -> out[] (at most 2), returns how many */
+static int mir_cut(const Poly *p, int side, int lim, int d, Poly *out)
+{
+    int e[4], in = 0, n = 0;
+    for (int j = 0; j < p->nv; j++) {
+        e[j] = mir_e(side, lim, d, &p->v[j]);
+        in += e[j] >= 0;
+    }
+    if (!in) return 0;
+    if (in == p->nv) {
+        out[0] = *p;
+        return 1;
+    }
+    for (int t = 0; t + 2 < p->nv; t++) {              /* triangle by triangle, as the GPU draws a quad */
+        static const u8 TRI[2][3] = {{0, 1, 2}, {2, 1, 3}};
+        Vx o[4];
+        u32 c[4];
+        int m = 0;
+        for (int j = 0; j < 3; j++) {
+            int a = TRI[t][j], b = TRI[t][(j + 1) % 3];
+            if (e[a] >= 0) {
+                o[m] = p->v[a];
+                c[m++] = p->col[a];
+            }
+            if ((e[a] >= 0) == (e[b] >= 0)) continue;
+            if (e[a] < 0) {                            /* from the inner end: both users of an edge cut it alike */
+                int w = a;
+                a = b;
+                b = w;
+            }
+            const Vx *va = &p->v[a], *vb = &p->v[b];
+            int num = e[a], den = e[a] - e[b];
+#define CUT(f) (f(a) + (int)((s64)(f(b) - f(a)) * num / den))
+#define COL(k) ((int)(p->col[k] >> sh) & 255)
+            o[m].x = (s16)(va->x + (int)((s64)(vb->x - va->x) * num / den));
+            o[m].y = (s16)(va->y + (int)((s64)(vb->y - va->y) * num / den));
+            o[m].z = (s16)(va->z + (int)((s64)(vb->z - va->z) * num / den));
+            o[m].u = (u8)(va->u + (int)((s64)(vb->u - va->u) * num / den));
+            o[m].v = (u8)(va->v + (int)((s64)(vb->v - va->v) * num / den));
+            c[m] = p->col[a] & 0xFF000000u;
+            for (int sh = 0; sh < 24; sh += 8) c[m] |= (u32)CUT(COL) << sh;
+#undef CUT
+#undef COL
+            m++;
+        }
+        if (m < 3) continue;
+        Poly *q = &out[n++];
+        *q = *p;
+        q->nv = (u8)m;
+        q->cmd = (u8)((p->cmd & ~8) | (m == 4 ? 8 : 0));
+        for (int j = 0; j < m; j++) {                  /* ring -> strip order */
+            int k = m == 4 ? RING4[j] : j;
+            q->v[j] = o[k];
+            q->col[j] = c[k];
+        }
+    }
+    return n;
+}
+/* polygon p in the model's own format -> dst; returns its size */
+static int pack(const Poly *p, u8 *dst)
+{
+    u8 *d = dst;
+    u32 w = (p->col[0] & 0xFFFFFF) | ((u32)p->cmd << 24);
+    memcpy(d, &p->clut, 2);
+    memcpy(d + 2, &p->tpage, 2);
+    memcpy(d + 4, &w, 4);
+    d += 8;
+    for (int j = 1; p->gour && j < p->nv; j++) {
+        memcpy(d, &p->col[j], 4);
+        d += 4;
+    }
+    for (int j = 0; j < p->nv; j++) {
+        memcpy(d, &p->v[j], 8);
+        d += 8;
+    }
+    return (int)(d - dst);
+}
+/* rows of upright tiles that stop short of the mirror: their polygons between x0 and x1 (palette clut) once more at
+   +dx, n times */
+static const struct { u8 sec, n; u16 clut; s16 x0, x1, dx; } TILES[] = {
+    {6, 2, 0x7992, 664, 728, 64},      /* the haunted mansion's far clouds, behind the rock at the right end */
+    {6, 1, 0x7952, 481, 653, 172},
+    {6, 1, 0x7952, 558, 686, 128},
+};
+static void add_tiles(int section)
+{
+    int n0 = poly_count;
+    for (unsigned t = 0; t < sizeof TILES / sizeof TILES[0]; t++)
+        for (int i = 0; i < n0 && TILES[t].sec == section; i++) {
+            int in = polys[i].clut == TILES[t].clut;
+            for (int j = 0; j < polys[i].nv; j++)
+                in &= polys[i].v[j].x >= TILES[t].x0 && polys[i].v[j].x <= TILES[t].x1;
+            for (int k = 1; in && k <= TILES[t].n && poly_count < MAXP; k++) {
+                Poly *q = &polys[poly_count++];
+                *q = polys[i];
+                for (int j = 0; j < q->nv; j++) q->v[j].x = (s16)(q->v[j].x + k * TILES[t].dx);
+            }
+        }
+}
+static void build_mirror(int side, int lim, int d)
+{
+    for (int i = 0; i < poly_count; i++) {
+        Poly cut[2];
+        int n = mir_cut(&polys[i], side, lim, d + 2, cut);     /* 2 columns over the join */
+        for (int k = 0; k < n; k++) {
+            static const u8 TURN[4] = {1, 0, 3, 2};    /* a mirrored polygon turns the other way round */
+            Poly q = cut[k];
+            int seen = 0;
+            for (int j = 0; j < q.nv; j++) {
+                const Vx *o = &cut[k].v[TURN[j] < q.nv ? TURN[j] : 2];
+                int x = o->x * 16 + 2 * side * mir_e(side, lim, d, o);
+                q.v[j] = *o;
+                q.v[j].x = (s16)((x + (x >= 0 ? 8 : -8)) / 16);
+                q.col[j] = cut[k].col[TURN[j] < q.nv ? TURN[j] : 2];
+                seen |= (q.v[j].x - x_wide(side, lim, q.v[j].z)) * side < 0;
+            }
+            if (!seen) continue;
+            if (q.nv == 3 && !q.gour && n3 < MAXN) pack(&q, ft3[n3++]);
+            if (q.nv == 4 && !q.gour && n4 < MAXN) pack(&q, ft4[n4++]);
+            if (q.nv == 3 && q.gour && g3 < MAXN) pack(&q, gt3[g3++]);
+            if (q.nv == 4 && q.gour && g4 < MAXN) pack(&q, gt4[g4++]);
+        }
+    }
+}
+/* the model itself without what lies past the mirrors (its ragged end would stand in front of the image), into own;
+   only polygons no 4:3 frame can show are cut, the others stay as they are; rest: the block after the textured kinds
+   (untextured triangles / quads, flat and gouraud: the lava cave's poles), copied */
+static void trim_model(int lo, int hi, const u8 *rest)
+{
+    u8 *dst = own;
+    own_ok = 0;
+    for (int kind = 0; kind < 4; kind++) {
+        u8 *count = dst;
+        u32 n = 0;
+        dst += 4;
+        for (int i = 0; i < poly_count; i++) {
+            Poly a[2] = {polys[i]};
+            int na = 1;
+            for (int k = 0; k < 2 && na; k++) {
+                int side = k ? 1 : -1, lim = k ? hi : lo, out = 1;
+                if (!mirrored(k)) continue;
+                for (int j = 0; j < polys[i].nv; j++) out &= mir_e(side, lim, 0, &polys[i].v[j]) <= 0;
+                if (out) na = mir_cut(&polys[i], side, lim, mir_d[k] + 2, a);
+            }
+            for (int k = 0; k < na; k++) {
+                if ((a[k].gour * 2 + (a[k].nv == 4)) != kind || dst + 64 > (u8 *)own + OWN) continue;
+                dst += pack(&a[k], dst);
+                n++;
+            }
+        }
+        memcpy(count, &n, 4);
+    }
+    int size = 0;
+    for (int kind = 0; kind < 4; kind++) {
+        static const u8 STRIDE[4] = {0x28, 0x30, 0x40, 0x54};
+        u32 n;
+        memcpy(&n, rest + size, 4);
+        if (n > MAXP) return;
+        size += 4 + (int)n * STRIDE[kind];
+    }
+    if (dst + size > (u8 *)own + OWN) return;
+    memcpy(dst, rest, (size_t)size);
+    own_ok = 1;
+}
+
 /* one side (-1 left, 1 right) with the camera at its limit lim there */
 static void build_side(int side, int lim)
 {
+    if (mirrored(side > 0)) {
+        build_mirror(side, lim, mir_d[side > 0]);
+        return;
+    }
     colw = 48;
     if (find_edges(side, lim) < 1) return;
     {   /* the column width: the median reach of the end's polygons */
@@ -949,8 +1140,10 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
         cam_y0 = yt;
         cam_y1 = yb;
         find_holes();
+        if (mirrored(0) || mirrored(1)) add_tiles(section);
         build_side(-1, lo);
         build_side(1, hi);
+        trim_model(lo, hi, block + size);
         /* the block: the four kinds, each a count and its packets, then 16 zero bytes */
         u8 *dst = blk;
         u32 n;
@@ -978,6 +1171,7 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
         blk_polys = n3 + n4 + g3 + g4;
     }
     if (!blk_polys) return;
+    if (own_ok && (mirrored(0) || mirrored(1))) ((u32 *)list)[1] = (u32)(unsigned long)own;
     ((u32 *)list)[2] = (u32)(unsigned long)blk;
     list[3] = 2;
 }

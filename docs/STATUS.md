@@ -44,6 +44,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   high (docs/PORT.md "Scenery past the 4:3 frame", fourth pass).
   The arm64 code on the PC = i386 frame by frame in the 14 rooms touched, PAL and USA; 4:3 equal to the build before.
   OpenGL seen in 5 rooms.  Not run: a device, JP.
+  Then the rock, blue, lava and haunted mansion pig caves' sides made again as the room's own mirror image (the user saw
+  a repeated pattern; ws_pigs.c `mirror`): same checks, OpenGL seen in the four.
 - **Japanese Steam image: a stale load list size, corrected by the hook (2026-12-24, the Steam forum's "Japanese
   unbeatable" report); released in v0.9.16a.**  In `t_data_j.car` the Map page's list in `SYS/LDSYS.BIN` keeps DSPSUB's USA
   size, so the map model is placed on the Japanese font Limited Run appended to DSPSUB.  The hook fixes the size in what
