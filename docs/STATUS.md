@@ -17,6 +17,15 @@ Update this file whenever something lands or a task is decided. Newest first.
   Xvfb runs that hang at "stub: close" wait for dbus: set `DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent`; without a
   window manager (openbox) `--fullscreen` stays at the window's size.
 
+- **Improved Spanish: "Bosque enano" is "Bosque de los Enanos" (2026-12-25, the user, a photo of the purified Dwarf
+  Village); not released.**  13 dialogues; the photo's line now reads "¡El Bosque de los Enanos / vuelve a ser como
+  antes!" in a two-line box (as French, Italian and German have there; `check_text_patch.py` accepts the tallest box
+  another language gives the same dialogue).  `es_mejorada.tpatch` and `_rev0.tpatch` rebuilt; the Spanish patch had not
+  compiled since the Russian texts (1926cab): `menu_text._pal_room` now counts the padding byte of the title's palettes.  With it the
+  previous Spanish and the Russian PAL patches come out byte for byte as they were.  Run headless: that dialogue, i386
+  and the arm64 code on the PC (same frame); the other dialogues as previews only.  Not run: Rev 0, a device.
+  Recipe: select 13:0 with 8009CDB1, CDB5, CDB2, CE4C, CDF4 = FF and CEDC = 1 poked at 1300 and 1450, talk to the dwarf
+  who walks right of the cart.
 - **RetroArch shaders: the picture flickered with the camera zoomed out (2026-12-25, the user, crt-royale-pal-r57shell); fixed,
   not released.**  crt-royale took the taller picture of zoom levels 3 and 4 (304 / 320 lines) for an interlaced one and drew half of its
   lines per frame.  `sh_no_interlace` (docs/PORT.md "RetroArch shaders").  Run in the Village of All Beginnings, PAL, OpenGL: the i386
