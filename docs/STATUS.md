@@ -10,7 +10,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   both launchers.  Run (PAL): i386 and the arm64 code on the PC, eight areas headless, OpenGL 3x and soft, Tombi! 2's USA / EU /
   ES discs (same frames), without the option the same 406 frames as before; both launchers with a real disc (PC offscreen,
   Android through render.py).  With `--fps 100` the model is blended (OpenGL), and
-  widescreen 16:9 was looked at.  Its look (no ponytail or armlet, the sprite's colours and eyes) is `restyle()`.  Not run: a device, Windows.  Open: top-down towns and motocross keep the
+  widescreen 16:9 was looked at.  Its look (no ponytail or armlet, the sprite's
+  colours) is `restyle()`, its face `draw_face()` / `face_of()`.  The flicker the user saw (held poses ran on) is fixed.  Not run: a device, Windows.  Open: top-down towns and motocross keep the
   sprite; no weapon, outfit or wings on the model.
 - **Forest of 100 Flowers: joins between the balloons and a vertical crack (2026-12-25, seen while making the 1.0 video:
   OpenGL, 5x, 32:9); on master, not released.**  Two causes, two files: the parts of turned sprites

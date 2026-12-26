@@ -3,7 +3,7 @@
 #define PORT_TOMBA3D_H
 #define PORT_T3D_MARK 0x00443354u   /* a no-op for the GPU: "T3D" */
 #define PORT_T3D_W 64               /* the texture page's part used and the palettes under it, in VRAM words */
-#define PORT_T3D_H 99
+#define PORT_T3D_H 147
 #define PORT_T3D_TRIS 1100
 #define PORT_T3D_FEET 19            /* the ground under the player's position, in pixels */
 /* x, y: the screen, with the part of a pixel; clut: the row of its palette */

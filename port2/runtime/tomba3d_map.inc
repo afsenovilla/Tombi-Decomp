@@ -1,4 +1,4 @@
-/* script of the first game, animation of the second (its face and hands), FREE / PHASE, FEET / TOP / MID, first and
+/* script of the first game, animation of the second (its face and hands), FREE / SLOW / PHASE / PINGPONG, FEET / TOP / MID, first and
    last pose, yaw, yaw at the end (tools/anim.py list names the scripts) */
 { 0, 0x02, FREE, FEET, 0, 0, 420, SAME },          /* idle */
 { 1, 0x04, PHASE, FEET, 20, 23, 0, SAME },         /* walk */
@@ -27,9 +27,9 @@
 { 25, 0x6E, PHASE, FEET, 462, 465, 0, SAME },
 { 26, 0xE3, PHASE, FEET, 1121, 1124, 0, SAME },    /* a throw */
 { 29, 0x13, PHASE, MID, 58, 58, 0, SAME },
-{ 30, 0x56, PHASE, FEET, 396, 401, 800, SAME },    /* on an edge */
+{ 30, 0x56, SLOW, FEET, 0, 0, 800, SAME },    /* on an edge */
 { 31, 0x59, PHASE, MID, 419, 422, -1024, SAME },
-{ 32, 0xC6, PHASE, FEET, 976, 988, 0, SAME },      /* pushing */
+{ 32, 0xC6, PHASE, FEET, 977, 988, 0, SAME },      /* pushing */
 { 33, 0x10, PHASE, FEET, 32, 39, 0, SAME },        /* the dash on all fours */
 { 34, 0x02, FREE, FEET, 0, 0, 1024, SAME },
 { 35, 0x5A, PHASE, MID, 423, 423, 0, SAME },
@@ -37,7 +37,7 @@
 { 37, 0x34, PHASE, MID, 217, 222, 0, SAME },
 { 38, 0xA5, PHASE, TOP, 664, 669, 0, SAME },
 { 39, 0x40, PHASE, MID, 289, 289, 0, 4096 },
-{ 40, 0xE1, PHASE, FEET, 1106, 1109, 1024, SAME },
+{ 40, 0xE1, FREE, FEET, 0, 0, 1024, SAME },
 { 41, 0xAC, PHASE, FEET, 714, 732, 0, SAME },
 { 42, 0xE3, PHASE, FEET, 1121, 1124, 0, SAME },
 { 43, 0x04, PHASE, FEET, 20, 23, -1024, SAME },
@@ -49,8 +49,8 @@
 { 49, 0xD3, PHASE, TOP, 1050, 1056, 0, SAME },     /* by one hand */
 { 50, 0x44, PHASE, FEET, 298, 303, 0, SAME },
 { 51, 0xD4, PHASE, TOP, 1051, 1053, 0, SAME },
-{ 52, 0xD6, PHASE, TOP, 1053, 1056, 0, SAME },
-{ 53, 0xCA, PHASE, MID, 1011, 1013, 0, SAME },
+{ 52, 0xD6, PINGPONG, TOP, 1053, 1056, 0, SAME },
+{ 53, 0xCA, PINGPONG, MID, 1011, 1013, 0, SAME },
 { 54, 0x51, PHASE, FEET, 375, 378, 0, SAME },      /* the weapon's swing */
 { 55, 0x58, PHASE, FEET, 413, 418, 0, SAME },
 { 56, 0x40, PHASE, MID, 289, 289, 0, 4096 },
@@ -60,7 +60,7 @@
 { 60, 0xD2, PHASE, FEET, 1047, 1049, 0, SAME },
 { 61, 0x59, PHASE, MID, 419, 422, 0, SAME },
 { 65, 0xAC, PHASE, FEET, 714, 732, -1024, SAME },
-{ 66, 0xC8, PHASE, FEET, 1000, 1005, -1024, SAME },
+{ 66, 0xC8, SLOW, FEET, 0, 0, -1024, SAME },
 { 67, 0xDB, PHASE, MID, 1067, 1074, 0, SAME },     /* swimming */
 { 68, 0xE8, FREE, MID, 0, 0, 0, SAME },
 { 69, 0xE8, PHASE, MID, 1129, 1132, 0, SAME },
@@ -71,11 +71,11 @@
 { 75, 0x02, FREE, FEET, 0, 0, 700, SAME },
 { 76, 0x02, FREE, FEET, 0, 0, 700, SAME },
 { 77, 0x56, PHASE, FEET, 396, 403, 700, SAME },    /* a fright */
-{ 78, 0xBE, PHASE, MID, 920, 926, 1024, SAME },    /* joy: arms up */
+{ 78, 0xBE, PINGPONG, MID, 922, 926, 1024, SAME },    /* joy: arms up */
 { 79, 0x6E, PHASE, FEET, 462, 465, 0, SAME },
-{ 80, 0x56, PHASE, MID, 396, 399, 0, SAME },
-{ 81, 0xAD, PHASE, FEET, 733, 743, 0, SAME },      /* cold */
-{ 82, 0xAD, PHASE, FEET, 733, 743, 0, SAME },
+{ 80, 0x56, SLOW, MID, 0, 0, 0, SAME },
+{ 81, 0xAD, PHASE, FEET, 733, 743, 420, SAME },      /* cold */
+{ 82, 0xAD, PHASE, FEET, 733, 743, 420, SAME },
 { 83, 0x69, PHASE, MID, 445, 447, 0, SAME },       /* the same three, burnt */
 { 84, 0x19, PHASE, MID, 85, 84, 0, SAME },
 { 85, 0x19, PHASE, MID, 84, 84, 0, SAME },

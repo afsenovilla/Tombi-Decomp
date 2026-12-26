@@ -6938,19 +6938,25 @@ tables and texture are read from it at start and nothing of it is in the reposit
 cannot be read, the game draws its sprite.
 
 - `runtime/tomba3d.c`: the disc reader; the model (21 parts, GT3 / GT4), the 1151 poses (packed 12-bit angles), MAIN.EXE's
-  part tree, animation table and face / hands tables (found by signature); poses are blended, the turn is eased.
+  part tree, animation table and face / hands tables (found by signature); poses are blended as quaternions (blending
+  the three angles spun parts between two like poses), the turn is eased.
+- A script that has ended starts its last step's ticks again and again: the model holds its last pose too (it used to
+  run its last poses over and over: a flicker).  Short loops play at the second game's own speed (`FREE`, `SLOW`) or there and
+  back (`PINGPONG`).
 - `runtime/tomba3d_map.inc`: which animation of the second game stands for each of `PLAYER_ANIM_TABLE`'s scripts, what is
   held in place (feet, hands, middle) and the heading.  Every script was compared with the sprite, four moments of
   each: `PORT_T3D_SHOW=3200` starts script n at frame 3200 + 48 n, with or without `--tomba3d` (the player standing still).
   The burnt scripts (83-89) are drawn darker.
 - Hook: two lines of `port/fixes.txt` in `drawPlayerSpriteDefault`.  The sprite's parts are worked out and not linked; a
   marker packet takes the model's place in the ordering table (it must be under 16 MB: the primitive buffer, not .bss).
-- `shims/gpu.c` `port_t3d_draw`: T1 leaves no VRAM free, so a 64 x 99 word rectangle at (0, 0) is swapped for the model's texture
+- `shims/gpu.c` `port_t3d_draw`: T1 leaves no VRAM free, so a 64 x 147 word rectangle at (0, 0) is swapped for the model's texture
   while its triangles are drawn, then put back.  With `--internal-res` the corners keep their part of a pixel.
-- The look is brought near the first game's (the user's choice): `restyle()` in `tomba3d.c` recolours the model's palettes with
-  the sprite's hair, skin and shorts colours, draws its tall white eyes, weakens the painted light and puts the bare
-  forearm, mirrored, in the place of the one with the gold armlet; the ponytail (parts 15, 16) is left out; `FAT` makes the
-  head, arms, fists and feet a little bigger.
+- The look is brought near the first game's (the user's choice): `restyle()` in `tomba3d.c` recolours the palettes with the
+  sprite's hair, skin and shorts colours, lifts the locks at the sides off the ears, leaves the hands plain and mirrors the
+  bare forearm over the one with the gold armlet; the ponytail (parts 15, 16) is left out; `FAT` makes parts bigger.
+- The face is drawn (`draw_face()`) after the sprites: round eyes (lidded, wide, half shut) and, as a rule, no mouth;
+  `face_of()` says for each script which eyes and whether the mouth is a small hole or open (part 18).  A model built from
+  scratch after the sprite was tried and rejected by the user (2026-12-26).
 - `--fps` (`shims/hfr.inc`): the model's triangles keep their part of a pixel in the recording (`HF_SUB`), are only paired with the
   same face of the frame before, and the swap of its texture does not count as rewritten texels (it refused the
   blend of the whole picture).
