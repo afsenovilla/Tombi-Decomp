@@ -355,8 +355,11 @@ enum { LOOP, ONCE, FREE };
 enum { EYES, PAIN, SHUT };
 enum { NONE, FORK };
 #define UP 360
-#define PRONE 239
 #define CRAWL 188
+#define CREEPS 189
+#define PRONE 239
+#define LYING 1000                                 /* no pose of the second game's: a line of LIE */
+enum { L_THROWN = 0, L_LAND = 2, L_RIDDEN = 6, L_ROCK = 8, L_DOZE = 10, L_ASLEEP = 12, L_CRAWL = 15, L_AWAKE = 19, L_UP = 22, L_FLAT = 26, LIES };
 enum { FEET, LOW, TOP, MID };                      /* what is lined up with the sprite: the ground, its lowest point, its top
                                                       (Tomba is on it), its middle */
 typedef struct { u8 family, f0, f1, mode; short k0, k1; u8 rate; short yaw; u8 face, held, place; short lean, fork; } Map;
@@ -411,6 +414,217 @@ static void mix(Pose *o, const Pose *a, const Pose *b, float t)
     }
 }
 
+/* creeping (frames 70 to 81 of KOMA): the second game's pig never does it, so its twelve drawings are laid down here, one line
+   each, and followed in between.  In the mesh's units, x ahead, y down, in degrees: the twist of the body (above 0 the near hip
+   goes ahead), the head's nod, how far the near hand is ahead, then for the near and the far foot its place under the body, its
+   height over the ground and how far the heel is up */
+static const signed char CREEP[12][9] = {
+    { -20,  0, -12,   -55,  0,  0,    44,  0,  0 },
+    { -23, 14, -20,   -58,  0,  0,    45,  0,  0 },
+    { -20,  2, -14,   -62,  4, 18,    40,  0,  0 },
+    {  -8,  0,  14,   -64, 24, 72,    12,  0,  0 },
+    {  -2, 12,   4,   -44, 22, 48,   -18,  0,  0 },
+    {   8,  0,  10,    -8, 14, 12,   -45,  0,  0 },
+    {  22,  2,  26,    30,  0,  0,   -62,  0,  0 },
+    {  25, 14,  16,    32,  0,  0,   -66,  0,  0 },
+    {  22,  2,  24,    34,  0,  0,   -70,  4, 18 },
+    {   8,  0,  10,     6,  0,  0,   -68, 24, 72 },
+    {   0, 12,   2,   -20,  0,  0,   -46, 22, 48 },
+    { -10,  0,  12,   -42,  0,  0,     0, 14, 12 },
+};
+#define DEGREES (4096 / 360.0f)
+/* a turn about the vertical (above 0: x goes away from side `n`), then about z (above 0: down ahead) */
+static void bent(float (*o)[3], float twist, float down, float n)
+{
+    float s = port_t3d_sine(twist * DEGREES) * n, c = port_t3d_sine(twist * DEGREES + 1024),
+          b = port_t3d_sine(down * DEGREES), d = port_t3d_sine(down * DEGREES + 1024);
+    o[0][0] = c * d, o[0][1] = -c * b, o[0][2] = s;
+    o[1][0] = b, o[1][1] = d, o[1][2] = 0;
+    o[2][0] = -s * d, o[2][1] = s * b, o[2][2] = c;
+}
+
+/* a limb that lies along its z (`along` 1) or against it (-1), pointed at x, y, z */
+static void pointed(float (*o)[3], float x, float y, float z, float along)
+{
+    float l = along / root(x * x + y * y + z * z), w[3] = { x * l, y * l, z * l }, u[3], v[3], k;
+    v[0] = -w[1] * w[0], v[1] = 1 - w[1] * w[1], v[2] = -w[1] * w[2];         /* its y as near to down as it goes */
+    k = 1 / root(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    for (int a = 0; a < 3; a++) v[a] *= k;
+    u[0] = v[1] * w[2] - v[2] * w[1], u[1] = v[2] * w[0] - v[0] * w[2], u[2] = v[0] * w[1] - v[1] * w[0];
+    for (int a = 0; a < 3; a++) o[a][0] = u[a], o[a][1] = v[a], o[a][2] = w[a];
+}
+
+static void on(float *o, const float *p, float (*r)[3], float x, float y, float z)
+{
+    for (int a = 0; a < 3; a++) o[a] = p[a] + r[a][0] * x + r[a][1] * y + r[a][2] * z;
+}
+
+/* the parts r, p, `share` of them over what is there */
+static void lay(float (*r)[3][3], float (*p)[3], float share, float yaw, float (*rot)[3][3], float (*pos)[3])
+{
+    float base[3][3], turn[3] = { 0, yaw, 0 };
+    port_t3d_euler(base, turn);
+    for (int i = 0; i < 16; i++) {
+        float m[3][3], q[3];
+        for (int a = 0; a < 3; a++) q[a] = base[a][0] * p[i][0] + base[a][1] * p[i][1] + base[a][2] * p[i][2];
+        port_t3d_mul(m, base, r[i]);
+        for (int a = 0; a < 3; a++) {
+            pos[i][a] += (q[a] - pos[i][a]) * share;
+            for (int k = 0; k < 3; k++) rot[i][a][k] += (m[a][k] - rot[i][a][k]) * share;
+        }
+    }
+}
+
+/* a thigh (part i) from the hip to the foot's joint, whatever its length */
+static void thigh(int i, const float *hip, const float *foot, float (*r)[3][3], float (*p)[3])
+{
+    float d[3], l = 0;
+    for (int a = 0; a < 3; a++) d[a] = foot[a] - hip[a], l += d[a] * d[a];
+    l = root(l);
+    for (int a = 0; a < 3; a++) d[a] /= l;
+    float x[3] = { d[1], -d[0], 0 }, k = 1 / root(x[0] * x[0] + x[1] * x[1] + 1e-6f), y = l / 42;
+    x[0] *= k, x[1] *= k;
+    for (int a = 0; a < 3; a++) r[i][a][0] = x[a], r[i][a][1] = d[a] * y, p[i][a] = hip[a], p[i + 1][a] = foot[a];
+    r[i][0][2] = x[1] * d[2], r[i][1][2] = -x[0] * d[2], r[i][2][2] = x[0] * d[1] - x[1] * d[0];
+}
+
+/* the ears, up from a head turned by `twist` */
+static void ears(float twist, float down, float n, float (*r)[3][3], float (*p)[3])
+{
+    float stand[PARTS][3][3], at0[PARTS][3], b[3][3];
+    figure(&poses[8], 0, 0, stand, at0);
+    bent(b, twist, down, n);
+    for (int i = 2; i < 4; i++) {
+        port_t3d_mul(r[i], b, stand[i]);
+        on(p[i], p[1], r[1], tree[i][1], tree[i][2], tree[i][3]);
+    }
+}
+
+/* the whole figure at `at` (0 to 12) of CREEP, `share` of it over what is there; n: which of the mesh's sides is the near one */
+static void creep(float at, float share, float yaw, float n, float (*rot)[3][3], float (*pos)[3])
+{
+    float c[9], r[PARTS][3][3], p[PARTS][3], hips[3][3];
+    int i0 = (int)at % 12, i1 = (i0 + 1) % 12, near = n > 0 ? 11 : 13, arm = n > 0 ? 7 : 4;
+    at -= (float)(int)at;
+    for (int i = 0; i < 9; i++) c[i] = (float)CREEP[i0][i] * (1 - at) + (float)CREEP[i1][i] * at;
+    memcpy(r, rot, sizeof r);
+    memcpy(p, pos, sizeof p);
+    p[0][0] = 0, p[0][1] = 2 + c[1] * 0.3f, p[0][2] = 0;
+    bent(r[0], c[0], 101, n);
+    on(p[1], p[0], r[0], tree[1][1], tree[1][2], 0);
+    p[1][1] += c[1] * 0.6f;
+    bent(r[1], c[0] * 0.8f - 14, 29 + c[1], n);
+    ears(c[0], -18 + c[1] * 1.5f, n, r, p);
+    for (int h = 0; h < 2; h++) {                              /* the near arm along the side, the far one at the fork */
+        int i = h ? 11 - arm : arm;
+        float z = h ? -n : n, along = i == 7 ? 1 : -1;
+        on(p[i], p[0], r[0], tree[i][1], tree[i][2], tree[i][3]);
+        if (h) pointed(r[i], 0.25f, 0.8f, 0.4f * z, along), pointed(r[i + 1], 0.97f, 0.12f, -0.1f * z, along);
+        else pointed(r[i], c[2] / 60 - 0.35f, 0.1f, 0.8f * z, along), pointed(r[i + 1], c[2] / 60 - 0.9f, 0.05f, 0.15f * z, along);
+        memcpy(r[i + 2], r[i + 1], sizeof r[i]);
+        on(p[i + 1], p[i], r[i], 0, 0, 35 * along);
+        on(p[i + 2], p[i + 1], r[i + 1], 0, 0, 35 * along);
+    }
+    bent(hips, c[0] * 1.2f, 0, n);
+    for (int h = 0; h < 2; h++) {                              /* the legs: the foot where it is put, the thigh up to the hip */
+        int i = h ? 24 - near : near;
+        const float *f = c + 3 + 3 * h;
+        float z = h ? -n : n, foot[3] = { f[0], ground - 30 - f[1], 40 * z }, hip[3] = { -12, 26, 0 };
+        on(hip, hip, hips, 0, 0, 44 * z);
+        thigh(i, hip, foot, r, p);
+        bent(r[i + 1], c[0] * 0.5f, f[2], n);
+    }
+    p[15][0] = 76, p[15][1] = -12 + c[1] * 0.3f, p[15][2] = -58 * n;
+    lay(r, p, share, yaw, rot, pos);
+}
+
+/* lying on the belly (KOMA's frames 83 to 112 and 181): the second game's pig props itself on its arms, so these drawings are
+   laid down here too, one line each.  In the mesh's units and degrees: how far the body is tipped forward (90 is flat, more has
+   the rump up) and twisted, its height over the floor; the head's turn (above 0 away, below 0 to the screen), nod, height of the
+   chin and place ahead; the ears; how far ahead the near and the far hand are (100 is all the way, below 0 back); the feet's
+   place, height and turn (180 is the sole up), and the far foot's own place */
+#define LIE_N 14
+static const short LIE[LIES][LIE_N] = {
+    {  114,    0,   10,  -14,   14,    0,   64,    0,   20,   20,  -62,    8,   70,  -68 },      /* 83, 84 */
+    {  116,    0,   10,  -14,   18,    0,   64,    0,   20,   20,  -62,    8,   70,  -68 },
+    {  116,    0,    0,  -12,    0,    0,   66,    0,   60,   70,  -95,  110,  200, -101 },      /* 89 to 92 */
+    {  134,    0,    0,  -12,    0,    0,   66,    0,   60,   70,  -66,  135,  225,  -72 },
+    {  146,    0,    0,  -12,    0,    0,   66,    0,   60,   70,  -34,  150,  245,  -40 },
+    {  103,    0,    0,   -6,    0,    0,   68,    0,   50,   70,  -98,    0,  150, -104 },
+    {  101,    0,    0,  -28,    8,    0,   66,   10,  -80,   70, -100,    0,  150, -106 },      /* 93, 94 */
+    {  114,    4,    4,  -28,   10,    0,   64,    0,  -40,   70, -100,    0,  125, -106 },
+    {   82,    0,    0,  -10,  -26,   34,   70,  -10,  -80,  -80, -115,   34,  190, -121 },      /* 95, 96 */
+    {   66,    0,    0,  -10,  -44,   70,   62,  -16,  -80,  -80, -100,   85,  215, -106 },
+    {  102,  -10,    0,  -36,    5,    0,   68,    8,   35,  100,  -84,    0,  150,  -90 },      /* 97, 98 */
+    {  102,  -10,    0,  -36,    5,    0,   68,   28,   35,  100,  -84,    0,  150,  -90 },
+    {  101,   -4,    0,  -16,    3,    0,   68,   22,   35,   70,  -84,    0,  150,  -90 },      /* 99 to 101, breathing */
+    {  104,   -4,    1,  -16,    3,    0,   68,   22,   35,   70,  -84,    0,  150,  -90 },
+    {  109,   -4,    2,  -16,    3,    0,   68,   18,   35,   70,  -84,    0,  150,  -90 },
+    {  109,  -10,    0,  -24,    6,    2,   58,    0,   42,  135,  -70,    0,  140, -128 },      /* 102 to 105, crawling: the far hand and the near knee, then the near hand and the far knee */
+    {  111,    2,    4,    2,    4,    6,   58,    0,   45,   85,  -88,    2,  146, -112 },
+    {  111,   14,    4,   18,    2,   12,   56,    0,   95,   30, -112,    2,  152,  -90 },
+    {  109,   22,    0,   30,    2,   16,   54,    0,  140,   10, -132,    0,  156,  -72 },
+    {  102,    0,    0,  -10,    2,    0,   68,    5,   35,   70,  -94,    0,  150, -100 },      /* 106 to 108 */
+    {  102,   -6,    0,  -86,    0,    0,   76,    0,  -50,   70,  -94,    0,  150, -100 },
+    {  102,   -8,    0, -124,    6,    0,   66,    0,  -60,   70,  -94,    0,  150, -100 },
+    {   92,    0,    0,  -14,   -4,   46,   62,   34,   30,   70,  -86,    0,  150,  -92 },      /* 109 to 112, the head up */
+    {   94,   -4,    0, -122,    0,   14,   66,   34,  -60,   70,  -86,    0,  150,  -92 },
+    {   94,   -4,    0,  -86,    0,   12,   74,   34,  -50,   70,  -86,    0,  150,  -92 },
+    {   93,    0,    0,  -16,    0,   26,   64,   34,   30,   70,  -86,    0,  150,  -92 },
+    {  102,    0,    0,  -14,   12,    0,   68,   20,   40,   70,  -92,    0,  150,  -98 },      /* 181 */
+};
+#define SQUASH 0.88f            /* the belly against the floor */
+
+/* how far under its joint a part turned as `r` reaches */
+static float under(int i, float (*r)[3])
+{
+    float y = -1e9f;
+    for (int f = 0; f < mesh[i].n; f++)
+        for (int j = 0; j < mesh[i].f[f].n; j++) {
+            const short *v = mesh[i].f[f].v[j];
+            float h = r[1][0] * v[0] + r[1][1] * v[1] + r[1][2] * v[2];
+            if (h > y) y = h;
+        }
+    return y;
+}
+
+/* the figure lying as in `c`, a line of LIE or between two */
+static void lie(const float *c, float share, float yaw, float n, float (*rot)[3][3], float (*pos)[3])
+{
+    float r[PARTS][3][3], p[PARTS][3];
+    int near = n > 0 ? 11 : 13, arm = n > 0 ? 7 : 4;
+    memcpy(r, rot, sizeof r);
+    memcpy(p, pos, sizeof p);
+    bent(r[0], c[1], c[0], n);
+    for (int a = 0; a < 3; a++) r[0][a][0] *= SQUASH;
+    p[0][0] = -36, p[0][1] = ground - under(0, r[0]) - c[2], p[0][2] = 0;
+    bent(r[1], c[3], c[4], n);
+    p[1][0] = c[6], p[1][1] = ground - under(1, r[1]) - c[5], p[1][2] = 0;
+    ears(c[3], c[7], n, r, p);
+    for (int h = 0; h < 2; h++) {
+        int i = h ? 11 - arm : arm;
+        float z = h ? -n : n, along = i == 7 ? 1 : -1, x = c[8 + h] / 100, far = x > 0.7f ? x - 0.7f : 0;
+        on(p[i], p[0], r[0], tree[i][1], tree[i][2] - 40 * far, tree[i][3] + 8 * along);    /* (stretched, the shoulder goes along) */
+        pointed(r[i], x * 0.5f, 0.75f - 0.6f * far, 0.5f * z, along);
+        pointed(r[i + 1], x, 0.35f, 0.1f * z, along);
+        pointed(r[i + 2], x, 0.2f, 0.25f * z, along);
+        for (int k = 0; k < 2; k++) on(p[i + k + 1], p[i + k], r[i + k], 0, 0, 35 * along);
+        for (int k = 1; k < 3; k++) {
+            float low = ground - under(i + k, r[i + k]);
+            if (p[i + k][1] > low) p[i + k][1] = low;
+        }
+    }
+    for (int h = 0; h < 2; h++) {
+        int i = h ? 24 - near : near;
+        float z = h ? -n : n, hip[3], foot[3];
+        on(hip, p[0], r[0], 0, 34, 40 * z);
+        bent(r[i + 1], c[1], c[12] + 8 * (float)h, n);
+        foot[0] = c[h ? 13 : 10], foot[1] = ground - under(i + 1, r[i + 1]) - c[11], foot[2] = 44 * z;
+        thigh(i, hip, foot, r, p);
+    }
+    lay(r, p, share, yaw, rot, pos);
+}
+
 #define SCALE 0.162f            /* pixels per unit of the second game's: as tall as the sprites, crown to feet */
 #define FORK_SIZE 0.8f
 #define FAR_AWAY 1500.0f        /* the eye's distance, for a little perspective within the figure */
@@ -419,7 +633,7 @@ static struct Pig {
     const void *o;
     const Map *m;
     int frame, shown;
-    float tick, blend, yaw, lean, off, ang, fork, neck;
+    float tick, blend, yaw, lean, off, ang, fork, creep, at, flat, line[LIE_N];
     Pose from, now;
 } pigs[PIGS];
 
@@ -436,7 +650,7 @@ static void show_all(u8 *o)
     static int from = -1;
     static u8 *who[8], at[8][12];
     int i = 0;
-    static short step[4] = { 0, 0, 0, 0x3FFF };
+    static short step[4] = { 0, 0, 0, 0x3008 };
     if (from < 0) from = getenv("PORT_PIG_SHOW") ? atoi(getenv("PORT_PIG_SHOW")) : 0;
     if (!from || port_frame < from) return;
     if (!family(*(const u8 *const *)(o + 0x3c))) return;
@@ -454,7 +668,7 @@ static void show_all(u8 *o)
     if (step[0] >= (u16)rd16(*(const u8 *const *)(o + 0x3c) + 2) >> 2) step[0] = 0;
     memcpy(o + 0x10, at[i], 12);
     *(const short **)(o + 0x24) = step;
-    *(short *)(o + 0x2c) = 0x3000;
+    *(short *)(o + 0x2c) = (short)(0x3008 - (port_frame - from) % 8);
     *(int *)(o + 0x8c) = 0;
 }
 
@@ -510,7 +724,8 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
     Pose want;
     int dir = m->k1 < m->k0 ? -1 : 1, n = (m->k1 - m->k0) * dir + 1;
     float at;
-    if (m->mode == FREE) {
+    if (m->k0 == LYING) at = 0;
+    else if (m->mode == FREE) {
         at = s->tick;
         s->tick += 1.0f / m->rate;
         if (s->tick >= (float)n) s->tick -= (float)n;
@@ -525,24 +740,32 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
     if (m->mode == ONCE) b = a + 1 < n ? a + 1 : n - 1;
     else b = (a + 1) % n;
     a %= n;
-    mix(&want, &poses[m->k0 + dir * a], &poses[m->k0 + dir * b], at);
+    if (m->k0 == LYING) want = poses[PRONE];
+    else mix(&want, &poses[m->k0 + dir * a], &poses[m->k0 + dir * b], at);
     if (s->blend < 1) {
         s->blend += 0.2f;
         if (s->blend > 1) s->blend = 1;
         mix(&want, &s->from, &want, s->blend);
     }
     s->now = want;
-    if (m->k0 == CRAWL) {                          /* bent forward, on the legs of the walk (creeping: one turn of the frames) or standing */
-        Pose legs;
-        float at = 0;
-        if (m->f1 - m->f0 > 4) {
-            int dur = (u16)step[3] & 0x3FFF, gone = dur - *(const short *)(o + 0x2c), d = dur > 12 ? 6 : dur;
-            at = ((float)(fr - m->f0) + (d > 0 && gone > 0 ? gone >= d ? 0.99f : (float)gone / (float)d : 0)) * 14 / (float)(m->f1 - m->f0 + 1);
-            mix(&legs, &poses[299 + (int)at % 14], &poses[299 + ((int)at + 1) % 14], at - (float)(int)at);
-        } else legs = poses[8];
-        for (int i = 10; i < 15; i++) memcpy(want.rot[i], legs.rot[i], sizeof legs.rot[i]);
+    int creeps = m->k0 == CRAWL && m->k1 == CREEPS;
+    if (creeps) {                                  /* half way through the time of a drawing it is in that drawing's pose */
+        int dur = (u16)step[3] & 0x3FFF, gone = dur - *(const short *)(o + 0x2c), d = dur > 8 ? 8 : dur;
+        s->at = m->f1 - m->f0 < 11 ? 0 : (float)(fr - m->f0) + 11.5f + (d > 0 && gone > 0 ? gone >= d ? dur > 8 ? 0.5f : 1 : (float)gone / (float)d : 0);
+    }
+    s->creep = fresh ? (float)creeps : creeps ? s->creep + 0.2f : s->creep - 0.2f;
+    if (s->creep > 1) s->creep = 1;
+    if (s->creep < 0) s->creep = 0;
+    if (m->k0 == LYING) {                          /* from one drawing's line to the next in a few pictures, in whatever order */
+        const short *to = LIE[m->k1 + fr - m->f0];
+        for (int i = 0; i < LIE_N; i++) s->line[i] = s->flat > 0 ? s->line[i] + ((float)to[i] - s->line[i]) * 0.3f : (float)to[i];
+    }
+    s->flat = fresh ? (float)(m->k0 == LYING) : m->k0 == LYING ? s->flat + 0.25f : s->flat - 0.25f;
+    if (s->flat > 1) s->flat = 1;
+    if (s->flat < 0) s->flat = 0;
+    if (m->k0 == CRAWL) {                          /* crouching: bent forward on standing legs */
+        for (int i = 10; i < 15; i++) memcpy(want.rot[i], poses[8].rot[i], sizeof want.rot[i]);
         pitch(want.rot[0], 90);
-        pitch(want.rot[1], 40 * port_t3d_sine(at * 8192 / 14));
     }
     if (m->k0 == PRONE) {                          /* lying: the head up on its chin, the arms ahead */
         pitch(want.rot[1], -620);
@@ -564,6 +787,8 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
 
     float rot[PARTS][3][3], pos[PARTS][3], scale = SCALE * (float)size / 4096.0f, top = 1e9f, bottom = -1e9f;
     figure(&want, s->yaw, s->lean, rot, pos);
+    if (s->flat > 0) lie(s->line, s->flat, s->yaw, o[0x2e] & 1 ? 1 : -1, rot, pos);
+    if (s->creep > 0) creep(s->at, s->creep, s->yaw, o[0x2e] & 1 ? 1 : -1, rot, pos);
     if (m->fork) {                                 /* the fork as in the sprite: flat to the screen */
         float side = o[0x2e] & 1 ? 1.0f : -1.0f, to = m->fork == UP ? 0 : side * (float)m->fork * 4096 / 360, e[3] = { 0, 0, 0 }, up;
         int carried = m->fork > 0 && m->fork != UP;
@@ -575,9 +800,9 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
         up = 58;
         if (m->fork == UP) pos[15][1] = ground - 115 * FORK_SIZE, pos[15][0] -= side * 24;
         if (!carried) pos[15][2] = -85;                    /* in front of the pig */
-        else for (int k = 0; k < 3; k++) pos[15][k] -= rot[15][k][1] * up;     /* over the shoulder */
+        else if (!creeps) for (int k = 0; k < 3; k++) pos[15][k] -= rot[15][k][1] * up;     /* over the shoulder */
     }
-    for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) rot[15][a][k] *= FORK_SIZE;
+    for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) rot[15][a][k] *= FORK_SIZE + s->creep * 0.15f;
     PortT3dTri *t = pool + turn * PORT_PIG_TRIS;
     int count = 0;
     for (int i = 0; i < PARTS; i++) {

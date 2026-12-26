@@ -16,9 +16,14 @@ Update this file whenever something lands or a task is decided. Newest first.
   launchers, next to the 3D Tomba's: PC offscreen and Android through render.py, with the Spanish disc.  Not run: a device,
   Windows.  **Second look the same day:** a version reshaped after the sprite (commit
   e10f37b) was turned down; the user kept the second game's own mesh in the first game's colours, with the vest open and no dark line round the
-  eyes; then as tall as the sprite, with the creeping and crouching poses redone.  The fork is held as in the sprite and the lying
-  poses are new.  Run after it: PAL i386 and arm64 on the PC (the same frames in 0:1, 3:2 and 4:5), without the option 97 frames of
-  3:4 as before, the USA and Japanese games (i386: looked at in 0:1 and 4:5; no pig on screen in 3:0); not run again: `--fps 100`,
+  eyes; then as tall as the sprite, with the crouching poses redone and
+  creeping laid down drawing by drawing (`CREEP`, both ways compared with the sprite at game speed;
+  the user: "eso está perfecto"), and the lying drawings too (`LIE`; before, the pig stood on its arms).  The crawl of the
+  first pig of the game (0:0, frames 102-105) was first posed as a pig lying still; it now drags itself, one hand and the other side's
+  foot at a time.  The fork is held as in the sprite.  Run after it: PAL i386 and arm64 on the PC, the same frames in play in 0:0 (51,
+  the crawl), 0:1 (107), 3:2 (61) and 4:5 (49); without the option 97 frames of 3:4 as before on both; the USA and Japanese games
+  (i386: looked at in 0:1 and 4:5).  The `PORT_PIG_*` research switches do nothing in the arm64 build (port2/wasm/host.c passes only PWD
+  to the program), so poses are compared there in play only; not run again: `--fps 100`,
   16:9, the EU / ES discs, the launchers;
   waiting for the user's yes (no gameplay video or APK before it).
 - **Tombi! 2's 3D Tomba in the first game: `--tomba3d TOMBI2_DISC` (2026-12-26, the user: "Inyecta el Tombi del 2 en el 1
