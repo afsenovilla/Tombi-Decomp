@@ -49,6 +49,7 @@
     <string name="opt_infhealth">Nieskończone zdrowie</string>
     <string name="opt_nosaveheal">Zapis nie odnawia energii</string>
     <string name="opt_tomba3d">Trójwymiarowy Tombi z Tombi! 2 (próba)</string>
+    <string name="opt_pigs3d">Trójwymiarowe świnie z Tombi! 2 (próba)</string>
     <string name="tomba3d_disc">Obraz płyty Tombi! 2</string>
     <string name="aspect_auto">Auto</string>
     <string name="chip_cut_on">Wycięta zawartość: wł.</string>

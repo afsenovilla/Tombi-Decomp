@@ -49,6 +49,7 @@
     <string name="opt_infhealth">Oneindige vitaliteit</string>
     <string name="opt_nosaveheal">Opslaan herstelt de vitaliteit niet</string>
     <string name="opt_tomba3d">De 3D-Tombi uit Tombi! 2 (proef)</string>
+    <string name="opt_pigs3d">De 3D-varkens uit Tombi! 2 (proef)</string>
     <string name="tomba3d_disc">Disc-image van Tombi! 2</string>
     <string name="aspect_auto">Auto</string>
     <string name="chip_cut_on">Geschrapte inhoud: aan</string>

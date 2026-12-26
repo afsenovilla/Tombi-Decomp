@@ -746,7 +746,7 @@ public class LauncherActivity extends Activity {
 
     // ---- the Charity Wings glide: the files it needs from the two demo discs, pulled out of the player's images ----
     static final String[][] WINGS_FILES = {{"AREA08/D002.000", "AREA08/D003.GAM", "SYSTEM/A00000.GAM"}, {"TOMBA/A00002.GAM", "TOMBA/AREA01/A007.000", "TOMBA/AREA01/A008.GAM"},
-            {"MAIN.EXE", "CD/TOMBA2.IDX", "CD/TOMBA2.DAT", "CD/TOMBA2.IMG"}};   // 2: any Tombi! 2 disc, for --tomba3d
+            {"MAIN.EXE", "CD/TOMBA2.IDX", "CD/TOMBA2.DAT", "CD/TOMBA2.IMG", "BIN/A00.BIN"}};   // 2: any Tombi! 2 disc, for --tomba3d and --pigs3d (A00.BIN)
     static final int TOMBA2 = 2;
     static final String[] WINGS_SERIAL = {"SLPM-80165", "PCPX-96093", null};   // (null: every release has the files)
     static final int[] WINGS_TITLE = {R.string.wings_jp, R.string.wings_p9, R.string.tomba3d_disc};
@@ -754,6 +754,11 @@ public class LauncherActivity extends Activity {
     File wingsDir(int which) { return new File(new File(filesDir(), "wings"), which == 0 ? "jpdemo" : which == 1 ? "pre9" : "tomba2"); }
     boolean wingsReady(int which) {
         for (String n : WINGS_FILES[which]) if (!new File(wingsDir(which), n).isFile()) return false;
+        return true;
+    }
+    /** the files of --tomba3d alone: all but the pigs' (a folder imported before --pigs3d still gives the 3D Tomba) */
+    boolean tomba3dReady() {
+        for (String n : WINGS_FILES[TOMBA2]) if (!n.startsWith("BIN/") && !new File(wingsDir(TOMBA2), n).isFile()) return false;
         return true;
     }
     /** the row's value: busy, the checked image's name, or "not set" */
@@ -856,7 +861,8 @@ public class LauncherActivity extends Activity {
                 try (FileOutputStream o = new FileOutputStream(f)) { o.write(got.get(n)); }
             }
             prefs.edit().putString("wings_name" + which, name).apply();
-            if (which == TOMBA2) prefs.edit().putBoolean("tomba3d", true).apply();   // (picking the disc is asking for it)
+            if (which == TOMBA2 && !flag("tomba3d", false) && !flag("pigs3d", false))   // (picking the disc is asking for them)
+                prefs.edit().putBoolean("tomba3d", true).putBoolean("pigs3d", true).apply();
             msg = null;
         } catch (Exception e) {
             msg = e.getMessage() != null && !e.getMessage().isEmpty() ? e.getMessage() : String.valueOf(e);
@@ -871,7 +877,7 @@ public class LauncherActivity extends Activity {
             if (fm != null) saveDialog(getString(WINGS_TITLE[which]), fm);
             else {
                 Toast.makeText(LauncherActivity.this, getString(R.string.wings_ok, name, WINGS_FILES[which].length), Toast.LENGTH_LONG).show();
-                if (view != null && which == TOMBA2) view.setScreen(view.screen);   // (its switch is on now)
+                if (view != null && which == TOMBA2) view.setScreen(view.screen);   // (its switches may be on now)
             }
             if (view != null) view.invalidate();
         } });
@@ -1015,7 +1021,9 @@ public class LauncherActivity extends Activity {
      *  (shims/psyq.c port_addr_of_name), so they are the same for PAL and USA */
     void cheatArgs(List<String> a) {
         // Tombi! 2's 3D Tomba (runtime/tomba3d.c), from the files of the player's Tombi! 2 disc (wingsImport)
-        if (flag("tomba3d", false) && wingsReady(TOMBA2)) { a.add("--tomba3d"); a.add(wingsDir(TOMBA2).getAbsolutePath()); }
+        if (flag("tomba3d", false) && tomba3dReady()) { a.add("--tomba3d"); a.add(wingsDir(TOMBA2).getAbsolutePath()); }
+        // its pigs (runtime/pigs3d.c), from the same files
+        if (flag("pigs3d", false) && wingsReady(TOMBA2)) { a.add("--pigs3d"); a.add(wingsDir(TOMBA2).getAbsolutePath()); }
         if (flag("inflives", false)) { a.add("--poke-every"); a.add("50:GAME+20:63:1"); }
         if (flag("infhealth", false)) { a.add("--poke-every"); a.add("1:GAME+10:4:1"); }
         // loading a save keeps the saved vitality (port/fixes.txt memCardFileListStep; PAL and USA refill it, JP never does)
@@ -2239,6 +2247,7 @@ public class LauncherActivity extends Activity {
                     items.add(wi);
                 }
                 items.add(toggle(R.string.opt_tomba3d, "tomba3d"));   // --tomba3d (runtime/tomba3d.c), off by default
+                items.add(toggle(R.string.opt_pigs3d, "pigs3d"));     // --pigs3d (runtime/pigs3d.c), off by default
                 Item t2 = new Item(getString(R.string.tomba3d_disc), new Runnable() { public void run() {
                     if (wingsStatus[TOMBA2] == null) pickWings(TOMBA2); } });
                 t2.sub = wingsValue(TOMBA2);

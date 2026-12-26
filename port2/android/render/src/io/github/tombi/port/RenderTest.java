@@ -303,7 +303,7 @@ public class RenderTest {
         c.pause().stop().destroy();
     }
 
-    /** Extras > the Tombi! 2 disc of --tomba3d (-Ddiscs = a folder with its image): picked, checked, passed to the game */
+    /** Extras > the Tombi! 2 disc of --tomba3d and --pigs3d (-Ddiscs = a folder with its image): picked, checked, passed to the game */
     @Test
     public void tomba3d() throws Exception {
         Application app = RuntimeEnvironment.getApplication();
@@ -321,7 +321,7 @@ public class RenderTest {
             org.robolectric.shadows.ShadowLooper.idleMainLooper();
             java.util.List<String> l = java.util.Arrays.asList(a.buildArgs());
             int i = l.indexOf("--tomba3d");
-            System.out.println(f.getName() + ": " + a.wingsValue(LauncherActivity.TOMBA2) + ", " + (i < 0 ? "no --tomba3d" : l.subList(i, i + 2)));
+            System.out.println(f.getName() + ": " + a.wingsValue(LauncherActivity.TOMBA2) + ", " + (i < 0 ? "no --tomba3d" : l.subList(i, i + 2)) + (l.contains("--pigs3d") ? ", --pigs3d" : ", no --pigs3d"));
         }
         a.view.setScreen(LauncherActivity.LauncherView.MAIN); a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
         shot(a, "tomba3d_after");

@@ -49,6 +49,7 @@
     <string name="opt_infhealth">Vitalidade infinita</string>
     <string name="opt_nosaveheal">Guardar não recupera a vitalidade</string>
     <string name="opt_tomba3d">O Tombi 3D de Tombi! 2 (em teste)</string>
+    <string name="opt_pigs3d">Os porcos 3D de Tombi! 2 (em teste)</string>
     <string name="tomba3d_disc">Imagem do disco de Tombi! 2</string>
     <string name="aspect_auto">Auto</string>
     <string name="chip_cut_on">Conteúdo cortado: sim</string>

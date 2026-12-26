@@ -298,6 +298,16 @@ class TestLauncher(unittest.TestCase):
         a = self.args()
         self.assertEqual(a[a.index("--tomba3d") + 1], os.path.join(d, ".wings", "tomba2"))
         self.assertIn(L.tr("l.tomba3d"), [c.text() for c in self.w.findChildren(L.QCheckBox)])
+        # --pigs3d: its own switch, from the same folder; one extracted before it (no BIN/A00.BIN) still gives the 3D Tomba
+        self.assertNotIn("--pigs3d", a)
+        self.w.s["pigs3d"] = True
+        a = self.args()
+        self.assertEqual(a[a.index("--pigs3d") + 1], os.path.join(d, ".wings", "tomba2"))
+        os.remove(os.path.join(d, ".wings", "tomba2", "BIN", "A00.BIN"))
+        a = self.args()
+        self.assertNotIn("--pigs3d", a)
+        self.assertIn("--tomba3d", a)
+        self.assertIn(L.tr("l.pigs3d"), [c.text() for c in self.w.findChildren(L.QCheckBox)])
 
     def test_language_rebuild_keeps_settings(self):
         self.launcher("rebuild", {"scale": 3})

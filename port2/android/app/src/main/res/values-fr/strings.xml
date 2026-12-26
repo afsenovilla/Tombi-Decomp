@@ -49,6 +49,7 @@
     <string name="opt_infhealth">Force infinie</string>
     <string name="opt_nosaveheal">Sauvegarder ne restaure pas la force</string>
     <string name="opt_tomba3d">Le Tombi 3D de Tombi! 2 (à l\'essai)</string>
+    <string name="opt_pigs3d">Les cochons 3D de Tombi! 2 (à l\'essai)</string>
     <string name="tomba3d_disc">Image du disque de Tombi! 2</string>
     <string name="aspect_auto">Auto</string>
     <string name="chip_cut_on">Contenu coupé : oui</string>

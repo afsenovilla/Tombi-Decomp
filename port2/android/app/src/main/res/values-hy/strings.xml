@@ -49,6 +49,7 @@
     <string name="opt_infhealth">Անվերջ առողջություն</string>
     <string name="opt_nosaveheal">Պահպանելիս կենսուժը չի լրացվում</string>
     <string name="opt_tomba3d">Tombi! 2-ի 3D Tombi-ն (փորձնական)</string>
+    <string name="opt_pigs3d">Tombi! 2-ի 3D խոզերը (փորձնական)</string>
     <string name="tomba3d_disc">Tombi! 2-ի սկավառակի պատկեր</string>
     <string name="aspect_auto">Ավտո</string>
     <string name="chip_cut_on">Հանված բովանդակություն՝ միացված</string>
