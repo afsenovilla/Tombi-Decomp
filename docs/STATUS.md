@@ -7,7 +7,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **The Small Strange Room without its black bars in wide / zoom out (2026-12-26, the user: "Dale", then "Perfe");
   on master, not released.**  docs/PORT.md "The Small Strange Room".  Run: PAL and
   USA, i386 and arm64 code on the PC (same pictures), 16:9, 32:9 (PAL), 64 rows, OpenGL at 16:9; 4:3 as before, 12 other rooms as before.
-  Not run: a device; the pig gate scene.  The house with the wall and Baccus Pier keep the bottom bar (the picture's edge cuts bushes / the pier).
+  The pig gate scene (first part, PAL i386) goes on frame by frame as at 4:3, at 16:9 and with 64 rows.  Not run: a device.  The house with the wall and Baccus Pier keep the bottom bar (the picture's edge cuts bushes / the pier).
 - **es_mejorada: the last Evil Pig has one name, "el verdadero Cerdiablo", and the Small Strange Room's scene is rewritten
   (2026-12-26, the user: "El último cerdiablo es referido como el cerdiablo real o el cerdiablo supremo", "Revisa la versión
   japonesa e inglesa", "Este diálogo está mal, debería referirse a los cerdiablos en plural"); on master, not released.**  The
