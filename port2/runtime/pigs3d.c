@@ -392,6 +392,7 @@ enum { KOMA = 1, MOUNT, TOWN, WINGS };             /* families of sprite banks *
 enum { LOOP, ONCE, FREE };
 enum { EYES, PAIN, SHUT };
 enum { NONE, FORK };
+enum { ANGRY = 367 };                               /* arms out, feet to the ground */
 #define UP 360
 #define CRAWL 188
 #define CREEPS 189
@@ -400,7 +401,7 @@ enum { NONE, FORK };
 enum { L_THROWN = 0, L_LAND = 2, L_RIDDEN = 6, L_ROCK = 8, L_DOZE = 10, L_ASLEEP = 12, L_CRAWL = 15, L_AWAKE = 19, L_UP = 22, L_FLAT = 26, LIES };
 enum { FEET, LOW, TOP, MID };                      /* what is lined up with the sprite: the ground, its lowest point, its top
                                                       (Tomba is on it), its middle */
-typedef struct { u8 family, f0, f1, mode; short k0, k1; u8 rate; short yaw; u8 face, held, place; short lean, fork; } Map;
+typedef struct { u8 family, f0, f1, mode; short k0, k1; u8 rate; short yaw; u8 face, held, place; short lean, fork, look[4], sink; } Map;
 static const Map MAP[] = {
 #include "pigs3d_map.inc"
 };
@@ -671,7 +672,8 @@ static struct Pig {
     const void *o;
     const Map *m;
     int frame, shown;
-    float tick, blend, yaw, lean, off, ang, fork, creep, at, flat, line[LIE_N];
+    float tick, blend, yaw, lean, off, ang, fork, creep, at, flat, look, line[LIE_N];
+    int flip, mirror;
     Pose from, now;
 } pigs[PIGS];
 
@@ -748,6 +750,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
         s->o = obj;
         s->blend = 1;
     }
+    int caught = 0;                                /* Tomba is on it from this picture on: it is under him at once */
     if (s->m != m) {
         /* (the same poses go on over a change of frames) */
         if (!s->m || s->m->k0 != m->k0 || s->m->mode != m->mode) {
@@ -755,6 +758,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
             s->blend = fresh ? 1 : 0;
             s->tick = 0;
         }
+        if (m->k0 == LYING && m->k1 == L_RIDDEN && s->m) caught = 1;
         s->m = m;
     }
 
@@ -796,9 +800,9 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
     if (s->creep < 0) s->creep = 0;
     if (m->k0 == LYING) {                          /* from one drawing's line to the next in a few pictures, in whatever order */
         const short *to = LIE[m->k1 + fr - m->f0];
-        for (int i = 0; i < LIE_N; i++) s->line[i] = s->flat > 0 ? s->line[i] + ((float)to[i] - s->line[i]) * 0.3f : (float)to[i];
+        for (int i = 0; i < LIE_N; i++) s->line[i] = s->flat > 0 && !caught ? s->line[i] + ((float)to[i] - s->line[i]) * 0.3f : (float)to[i];
     }
-    s->flat = fresh ? (float)(m->k0 == LYING) : m->k0 == LYING ? s->flat + 0.25f : s->flat - 0.25f;
+    s->flat = fresh || caught ? (float)(m->k0 == LYING) : m->k0 == LYING ? s->flat + 0.25f : s->flat - 0.25f;
     if (s->flat > 1) s->flat = 1;
     if (s->flat < 0) s->flat = 0;
     if (m->k0 == CRAWL) {                          /* crouching: bent forward on standing legs */
@@ -814,22 +818,47 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
         for (int i = 2; i < 4; i++) memcpy(want.rot[i], poses[8].rot[i], sizeof want.rot[i]);
 
     /* the way it faces (the sprites look left); a turn goes past the screen side */
-    float yaw = o[0x2e] & 1 ? 2048.0f - m->yaw : m->yaw;
-    if (fresh) {
+    int front = m->yaw == 1024 || m->yaw == -1024, flip = front && !(o[0x2e] & 1), mirror = front || o[0x2e] & 1;     /* face on or from behind: the picture itself is turned over, as the sprite is */
+    float yaw = mirror ? 2048.0f - m->yaw : m->yaw, look = m->look[fr - m->f0 < 4 ? fr - m->f0 : 3];
+    if (mirror && !front) look = -look;
+    if (fresh || caught || flip != s->flip || (m->k0 == LYING && mirror != s->mirror)) {     /* (on the ground it does not turn round, it is the other way at once) */
+        s->look = look;
+        s->flip = flip;
         s->yaw = yaw;
         s->lean = m->lean;
     }
+    s->mirror = mirror;
     s->lean += (m->lean - s->lean) * 0.2f;
     while (yaw - s->yaw > 2100) s->yaw += 4096;
     while (yaw - s->yaw < -2100) s->yaw -= 4096;
     s->yaw += (yaw - s->yaw) * 0.25f;
+    s->look += (look - s->look) * 0.3f;
 
     float rot[PARTS][3][3], pos[PARTS][3], scale = SCALE * (float)size / 4096.0f, top = 1e9f, bottom = -1e9f;
     figure(&want, s->yaw, s->lean, rot, pos);
-    if (s->flat > 0) lie(s->line, s->flat, s->yaw, o[0x2e] & 1 ? 1 : -1, rot, pos);
-    if (s->creep > 0) creep(s->at, s->creep, s->yaw, o[0x2e] & 1 ? 1 : -1, rot, pos);
+    if (m->k0 == ANGRY)                            /* the legs apart, each out to its side */
+        for (int i = 11; i < 15; i += 2) {
+            float e[3] = { 0, 0, (pos[i][0] > pos[10][0] ? -1 : 1) * s->look * 4096 / 360 }, r[3][3], d[3];
+            port_t3d_euler(r, e);
+            for (int a = 0; a < 3; a++) d[a] = pos[i + 1][a] - pos[i][a];
+            for (int a = 0; a < 3; a++) pos[i + 1][a] = pos[i][a] + r[a][0] * d[0] + r[a][1] * d[1] + r[a][2] * d[2];
+            port_t3d_mul(rot[i], r, rot[i]);
+            port_t3d_mul(rot[i + 1], r, rot[i + 1]);
+        }
+    else if (s->look > 1 || s->look < -1) {        /* the head turned on the body */
+        float e[3] = { 0, s->look, 0 }, r[3][3];
+        port_t3d_euler(r, e);
+        for (int i = 1; i < 4; i++) {
+            float d[3];
+            for (int a = 0; a < 3; a++) d[a] = pos[i][a] - pos[1][a];
+            for (int a = 0; a < 3; a++) pos[i][a] = pos[1][a] + r[a][0] * d[0] + r[a][1] * d[1] + r[a][2] * d[2];
+            port_t3d_mul(rot[i], r, rot[i]);
+        }
+    }
+    if (s->flat > 0) lie(s->line, s->flat, s->yaw, mirror ? 1 : -1, rot, pos);
+    if (s->creep > 0) creep(s->at, s->creep, s->yaw, mirror ? 1 : -1, rot, pos);
     if (m->fork) {                                 /* the fork as in the sprite: flat to the screen */
-        float side = o[0x2e] & 1 ? 1.0f : -1.0f, to = m->fork == UP ? 0 : side * (float)m->fork * 4096 / 360, e[3] = { 0, 0, 0 }, up;
+        float side = mirror ? 1.0f : -1.0f, to = m->fork == UP ? 0 : side * (float)m->fork * 4096 / 360, e[3] = { 0, 0, 0 }, up;
         int carried = m->fork > 0 && m->fork != UP;
         e[1] = side * (carried ? -330 : 160);
         if (fresh) s->fork = to;
@@ -837,7 +866,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
         e[2] = s->fork;
         port_t3d_euler(rot[15], e);
         up = 58;
-        if (m->fork == UP) pos[15][1] = ground - 115 * FORK_SIZE, pos[15][0] -= side * 24;
+        if (m->fork == UP) pos[15][1] = ground - 115 * FORK_SIZE - (m->sink ? 35 : 0), pos[15][0] -= side * 24;
         if (!carried) pos[15][2] = -85;                    /* in front of the pig */
         else if (!creeps) for (int k = 0; k < 3; k++) pos[15][k] -= rot[15][k][1] * up;     /* over the shoulder */
     }
@@ -847,6 +876,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
     for (int i = 0; i < PARTS; i++) {
         if (i >= 16 && fam != WINGS) continue;                 /* only the flying ones have wings here */
         if (i == 15 && m->held == NONE) continue;
+        if (i > 10 && i < 15 && m->sink) continue;             /* behind the rock: they came out under it */
         const Mesh *g = &mesh[i == 1 && m->face ? 19 + m->face : i == 9 && m->held == NONE ? 18 : i];
         for (int f = 0; f < g->n; f++) {
             const Face *c = &g->f[f];
@@ -855,7 +885,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
                 for (int k = 0; k < 3; k++)
                     p[j][k] = rot[i][k][0] * c->v[j][0] + rot[i][k][1] * c->v[j][1] + rot[i][k][2] * c->v[j][2] + pos[i][k];
                 float k = scale * FAR_AWAY / (FAR_AWAY + p[j][2]);
-                p[j][0] *= k;
+                p[j][0] *= flip ? -k : k;
                 p[j][1] *= k;
                 if (i < 15) {
                     if (p[j][1] < top) top = p[j][1];
@@ -866,7 +896,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
                 static const u8 half[2][3] = { { 0, 1, 2 }, { 1, 3, 2 } };
                 const u8 *e = half[h];
                 float *A = p[e[0]], *B = p[e[1]], *C = p[e[2]];
-                if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) <= 0) continue;
+                if (((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) <= 0) != flip) continue;
                 PortT3dTri *r = &t[count++];
                 r->z = (A[2] + B[2] + C[2]) / 3;
                 r->clut = (u16)(c->clut + ROW_CLUT);
@@ -912,11 +942,11 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
     s->ang = ang;
     for (int i = 0; i < count; i++)
         for (int j = 0; j < 3; j++) {
-            float x = t[i].x[j], y = t[i].y[j] + s->off;
+            float x = t[i].x[j], y = t[i].y[j] + s->off + (float)m->sink;
             t[i].x[j] = (float)sx + x * cs + y * sn;
             t[i].y[j] = (float)sy - x * sn + y * cs;
         }
-    if (getenv("PORT_PIG_LOG")) port_printf("PIG %d: %p family %d frame %d at %d,%d size %d turn %d\n", port_frame, obj, fam, fr, sx, sy, size, *(const int *)(o + 0x8c) & 255);
+    if (getenv("PORT_PIG_LOG")) port_printf("PIG %d: %p family %d flag %d frame %d at %d,%d size %d turn %d\n", port_frame, obj, fam, o[0x2e], fr, sx, sy, size, *(const int *)(o + 0x8c) & 255);
 
     /* the marker, where the sprite's parts go (runtime/tomba3d.c) */
     int slot = ((signed char)o[0x0f] + (o[0x0b] ? 0 : z)) << 2;

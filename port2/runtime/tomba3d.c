@@ -794,7 +794,7 @@ static int tri_n[LISTS];
 static int turn;
 
 static struct {
-    int shown, eyes, mouth, open, tint, drawing;
+    int shown, left, eyes, mouth, open, tint, drawing;
     Pose now;
     unsigned frame;
 } st;
@@ -851,7 +851,19 @@ static void show_all(u8 *o)
     *(short *)(o + 0x2c) = (short)(rd16(s + 6) & 0x3fff);
 }
 
-/* what is on the screen now: its drawing's pose, on its way to the next one's in the step's last ticks */
+/* two postures, not one that moves a little: some part is turned by more than 56 degrees */
+static int apart(const Pose *a, const Pose *b)
+{
+    for (int i = 0; i < PARTS; i++) {
+        const float *p = a->rot[i], *q = b->rot[i];
+        float same = p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3];
+        if (same < 0.88f && same > -0.88f) return 1;
+    }
+    return 0;
+}
+
+/* what is on the screen now: its drawing's pose, on its way to the next one's in the step's last ticks (to one far from it,
+   only half way and in the last two, or it would be there before the drawing is) */
 static int wanted(const u8 *o, int left, Pose *want)
 {
     const T1Step *e = *(const T1Step *const *)(o + 0x24), *next = e + 1;
@@ -872,7 +884,8 @@ static int wanted(const u8 *o, int left, Pose *want)
     if (go > 0 && still >= 0 && still < go && (n = drawing(next->pose, &other)) && n != d) {
         Pose to;
         unpack(&to, n, left);
-        mix(want, want, &to, (float)(go - still) / (float)go);
+        if (!apart(want, &to)) mix(want, want, &to, (float)(go - still) / (float)go);
+        else if (go > 2 && still < 2) mix(want, want, &to, (float)(2 - still) / 4);
     }
     return 1;
 }
@@ -886,14 +899,17 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
     const u8 *o = obj;
     show_all(obj);
     if (!port_tomba3d_hides()) return;
-    int left = (o[0x9d] ? PLAYER_EXT[7] : o[0x2e]) & 1, snap = !st.shown || (unsigned)port_frame - st.frame > 10;
+    int left = (o[0x9d] ? PLAYER_EXT[7] : o[0x2e]) & 1, snap = !st.shown || (unsigned)port_frame - st.frame > 10 || left != st.left;     /* (he turns round in one picture) */
+    st.left = left;
     st.frame = (unsigned)port_frame;
     int was = st.drawing;
     Pose want;
     if (wanted(o, left, &want)) {
         if (snap) st.now = want;
-        /* an attack's pose is there at once, with the weapon's place: the cord starts at the hand in the same picture */
-        else mix(&st.now, &st.now, &want, throwing(st.drawing) || (was != st.drawing && attacking(st.drawing)) ? 1 : 0.5f);
+        else                                    /* (a new posture is there at once, as the drawing is; small moves are smoothed; an
+                                                   attack is there with the weapon: the cord starts at the hand in the same picture) */
+            mix(&st.now, &st.now, &want, throwing(st.drawing) || (was != st.drawing && attacking(st.drawing)) ? 1
+                                         : apart(&st.now, &want) ? 0.85f : 0.5f);
         st.shown = 1;
     }
     if (!st.shown) return;

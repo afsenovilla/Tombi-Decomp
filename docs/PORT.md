@@ -6939,14 +6939,17 @@ texture are read from it at start and nothing of it is in the repository.  Witho
 cannot be read, the game draws its sprite.
 
 - `runtime/tomba3d.c`: the disc reader; the model (21 parts, GT3 / GT4) and MAIN.EXE's part tree (found by signature).
-- `runtime/tomba3d_poses.inc`: a pose for each of the 285 drawings (WPP frames) the first game has of Tomba: the turns of
+- `runtime/tomba3d_poses.inc`: a pose for each of 344 drawings (WPP frames) the first game has of Tomba (285 of its scripts, 59 only its code starts:
+  standing after a landing, reaching for a ledge, punches, swimming; `EXTRA` in the fit's drawings.py; 100 has none and keeps the pose before it): the turns of
   the 15 parts, place, eyes, mouth, open hands or fists.  They are fitted to the drawings by
   `tools/tomba3d_fit` (`run.sh` says how: the model is drawn as classes of colour over the drawing and turned joint by joint
   until the two agree; the second game's poses only say how joints bend; `views.txt` and `hints.txt` are the hand's part).
   Until 2026-12-26 each script was paired with the most alike animation of the second game: arms and faces did not
   match (the user: "los brazos no cuadran con la pose muchas veces y las expresiones faciales tampoco").
 - The pose is the one of the drawing shown (`wanted()`), on its way to the next one's in the step's last four ticks; the
-  model goes half the way to it each frame.  Blends are of quaternions; the arms blend by where each bone points, seen from
+  model goes half the way to it each frame.  To another posture (`apart()`: a part turned by more than 56 degrees) it goes 0.85 of the way, and
+  looks ahead only in the last two ticks and half way; turned round it is the other way at once: before, it was 2-4 frames behind the sprite in
+  jumps, landings and turns (frame-by-frame review of the Phoenix Mountain run, 2026-12-26).  Blends are of quaternions; the arms blend by where each bone points, seen from
   the body (`mix_arm()`), and no arm or hand is turned about its own length (`arms()` in the fit and the table): before,
   the hands spun round the wrist between two drawings (climbing above all; the user, 2026-12-26).  The legs have a leg's
   joints (`tools/tomba3d_fit/legs.c`: the knee a hinge, the foot hardly turning on its shin, a hidden leg like the seen
@@ -6982,9 +6985,8 @@ cannot be read, the game draws its sprite.
 - What the user said the drawings are (2026-12-26): 61-64 drowning (he cannot swim yet), eyes out and no teeth; 253-268 crying; 71-73 biting a pig, teeth seen; 188-191 and 280-282 laughing;
   130-134 bent forward and frowning; 340-345 shaking off water.
 
-- The poses' table also has 43 drawings that no script of the table of 90 shows, because code plays them: the attacks (139-168),
-  the swing on the Grapple (201-205) and a few more (`EXTRA` in `drawings.py`).  Without them he stood still while he
-  attacked.  321 and 322 were taken out by hand, badly fitted: the pose before them stays.
+- The attacks (139-168) are among the drawings only code starts.  Their pose is taken whole at once, without a blend: the cord starts at
+  the model's hand in the picture the weapon is thrown in.
 
 **Weapons** (`runtime/weapons3d.c`, with the same option): the Grapple and the GrappleJack, which are sprites in the first game, are
 drawn as models of the second game's resident set, in the colours of the first game's sprites.  The three boomerangs are
@@ -7019,8 +7021,10 @@ read, the sprites are drawn.
 - A pig is known by its sprite bank, a sum over the rectangles of four frames: KOMA (areas 0, 1, 4, 7), MOUNT (area 3), TOWN (area 6,
   the motocross), WINGS (area 3 section 2, the only one drawn with wings).  Another character in the same bank has another CLUT.
 - `runtime/pigs3d_map.inc`: which poses stand for which frames.  A frame that is not listed (dust, other characters) stays a sprite.
-  The last field says how the fork is held (over the shoulder, level, upright on the ground), flat to the screen as in
-  the sprite.  Creeping is no animation of
+  `fork` says how the fork is held (over the shoulder, level, upright on the ground), flat to the screen as in
+  the sprite; `look`, how the head is turned on the body in each frame (pigs that look about; for the angry ones, `ANGRY`, how far apart the legs
+  are); `sink`, how much lower it stands behind what is before it (the hole in the rock).  Face on and from behind the picture is turned over
+  (`flip`), as the sprite is, not the pig: the fork stays on the sprite's side.  A pig Tomba lands on is under him, his way round, at once.  Creeping is no animation of
   the second game: `CREEP` in pigs3d.c has one line for each of the sprite's twelve drawings (twist, nod, hand, where each foot is),
   `creep()` puts the parts there and blends from one to the next; the near and far legs change sides with the pig.  Lying on the belly is not one
   either (its pig props itself on its arms): `LIE` / `lie()` in the same way, 27 drawings, with the body, the chin, the hands and the feet
