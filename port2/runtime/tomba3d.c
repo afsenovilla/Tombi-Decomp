@@ -141,6 +141,8 @@ static u16 cluts[11];
 static int clut_n, state;      /* state: 0 not tried, 1 ready, -1 no */
 
 #define TEX_ROWS 72
+#define SHADE 92                /* what is kept of the model's painted light, of 128, and what is added to it */
+#define LIGHT 36
 
 static int clut_row(u16 id)
 {
@@ -293,6 +295,91 @@ static int load_texture(const u8 *b, u32 size)
     return 1;
 }
 
+/* ------------------------------------------------------------------ the first game's look */
+/* its sprite's colours, dark to light (measured on the screen) */
+static const u8 HAIR[5][3] = { { 74, 16, 57 }, { 115, 24, 90 }, { 172, 57, 131 }, { 213, 82, 164 }, { 246, 148, 222 } },
+                SKIN[5][3] = { { 131, 65, 41 }, { 172, 98, 57 }, { 213, 148, 82 }, { 238, 180, 106 }, { 255, 222, 164 } },
+                CLOTH[5][3] = { { 8, 57, 0 }, { 8, 98, 0 }, { 24, 131, 0 }, { 49, 156, 0 }, { 65, 205, 0 } };
+
+static u16 recolour(u16 p, int cloth)
+{
+    int r = (p & 31) << 3, g = (p >> 5 & 31) << 3, b = (p >> 10 & 31) << 3, y = (r * 77 + g * 150 + b * 29) >> 8;
+    int hi = r > g ? r : g, lo = r < g ? r : g, at;
+    const u8 (*k)[3];
+    if (b > hi) hi = b;
+    if (b < lo) lo = b;
+    if (hi - lo < 24 && !cloth) return p;                       /* greys: the teeth */
+    if (cloth && g <= r + 8) k = CLOTH, at = y * 3;             /* the shorts' torn white seams: the sprite's are plain */
+    else if (g > r) k = CLOTH, at = (g - 72) * 4 * 256 / 80;
+    else if (b >= g) k = HAIR, at = (y - 40) * 4 * 256 / 125;
+    else k = SKIN, at = (y - 40) * 4 * 256 / 190;
+    at = at < 0 ? 0 : at > 1023 ? 1023 : at;
+    u16 o = p & 0x8000;
+    for (int a = 0; a < 3; a++) {
+        int c = k[at >> 8][a] + (((k[(at >> 8) + 1][a] - k[at >> 8][a]) * (at & 255)) >> 8);
+        o |= (u16)((c >> 3) << 5 * a);
+    }
+    return o;
+}
+
+/* an eye of the first game's: tall, white, a heavy upper lid, a small pupil (u 0 = the nose's side) */
+static void draw_eye(int row)
+{
+    u8 *t = (u8 *)tex;
+    for (int v = 32; v < 56; v++)
+        for (int u = 0; u < 14; u++) {
+            int c = 1, w = v < 34 || v > 53 ? 11 : v < 36 || v > 51 ? 12 : 13;   /* its width at this height */
+            if (u > w || v > 54) c = 2;
+            else if (v < 35) c = 0;
+            else if (u >= 4 && u <= 6 && v >= 41 && v <= 45) c = 0;
+            u8 *q = &t[v * 128 + u / 2];
+            *q = (u8)(u & 1 ? (*q & 15) | c << 4 : (*q & 240) | c);
+        }
+    u16 *k = tex[TEX_ROWS + 16 + row];
+    k[0] = 0x0421;
+    k[1] = 0x7FFF;
+    k[2] = (u16)(SKIN[3][0] >> 3 | SKIN[3][1] >> 3 << 5 | SKIN[3][2] >> 3 << 10);
+}
+
+/* the second game's Tomba made to look like the first's: no armlet, his colours, his eyes */
+static void restyle(void)
+{
+    int eye = clut_row(0x685F);
+    /* the forearm with the armlet (part 6): the other one's (3), mirrored */
+    if (mesh[6].n >= mesh[3].n) {
+        mesh[6].n = mesh[3].n;
+        for (int i = 0; i < mesh[3].n; i++) {
+            const Face *a = &mesh[3].f[i];
+            Face *b = &mesh[6].f[i];
+            *b = *a;
+            for (int j = 0; j < a->n; j++) {
+                int k = j < 2 ? 1 - j : a->n == 4 ? 5 - j : j;
+                memcpy(b->v[j], a->v[k], sizeof b->v[j]);
+                memcpy(b->c[j], a->c[k], sizeof b->c[j]);
+                memcpy(b->uv[j], a->uv[k], sizeof b->uv[j]);
+                b->v[j][2] = (short)-b->v[j][2];
+            }
+        }
+    }
+    for (int i = 0; i < clut_n; i++)
+        if (cluts[i] != 0x78DF)                                 /* (the open mouth) */
+            for (int k = 0; k < 16; k++) tex[TEX_ROWS + 16 + i][k] = recolour(tex[TEX_ROWS + 16 + i][k], cluts[i] == 0x795F);
+    if (eye >= 0) draw_eye(eye);
+    /* its painted shading is much stronger than the sprite's */
+    for (int i = 0; i < MODELS; i++)
+        for (int f = 0; f < mesh[i].n; f++)
+            for (int j = 0; j < 4; j++)
+                for (int a = 0; a < 3; a++) mesh[i].f[f].c[j][a] = (u8)(LIGHT + mesh[i].f[f].c[j][a] * SHADE / 128);
+}
+
+/* how much bigger each part is than the second game's, along its own axes: the head, the forearms, the fists, the feet */
+static const float FAT[PARTS][3] = {
+    [0] = { 1, 1, 1 }, [1] = { 1.08f, 1.03f, 1.08f }, [2] = { 1.1f, 1.1f, 1 }, [3] = { 1.2f, 1.2f, 1 }, [4] = { 1.2f, 1.25f, 1.1f },
+    [5] = { 1.1f, 1.1f, 1 }, [6] = { 1.2f, 1.2f, 1 }, [7] = { 1.2f, 1.25f, 1.1f }, [8] = { 1, 1, 1 },
+    [9] = { 1.1f, 1, 1.1f }, [10] = { 1.1f, 1, 1.1f }, [11] = { 1.15f, 1, 1.15f },
+    [12] = { 1.1f, 1, 1.1f }, [13] = { 1.1f, 1, 1.1f }, [14] = { 1.15f, 1, 1.15f }, [15] = { 1, 1, 1 }, [16] = { 1, 1, 1 }
+};
+
 static int load(void)
 {
     u32 xs = 0, is = 0, ds = 0, gs = 0, ok = 0;
@@ -310,6 +397,7 @@ static int load(void)
              && load_exe(x, xs) && load_meshes(d + m0, m1 - m0) && load_poses(d + p4, p5 - p4)
              && load_texture(g + rd32(w), rd32(w + 4) - rd32(w));
     }
+    if (ok) restyle();
     free(x);
     free(ix);
     free(d);
@@ -434,6 +522,7 @@ static void euler(M3 o, const float *r)            /* RotMatrix: X * Y * Z, 4096
 
 #define LISTS 4                 /* (the game builds a list while the one before is drawn) */
 #define SCALE 0.168f            /* pixels per unit of the second game's: the sprite's size */
+#define PONYTAIL 15             /* parts 15 and 16, the last ones: left out, the first game's Tomba has none (the user) */
 #define GROUND 142.0f           /* the feet under the model's origin */
 #define FAR_AWAY 1500.0f        /* the eye's distance, for a little perspective within the figure */
 static PortT3dTri tris[LISTS][PORT_T3D_TRIS];
@@ -568,7 +657,7 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
     PortT3dTri *t = tris[turn];
     int n = 0;
     float top = 1e9f, bottom = -1e9f;
-    for (int i = 0; i < PARTS; i++) {
+    for (int i = 0; i < PONYTAIL; i++) {
         const u8 *lk = look[m->anim];
         const Mesh *g = &mesh[i == 1 ? lk[0] : i == 4 ? lk[1] : i == 7 ? lk[2] : i];
         for (int f = 0; f < g->n; f++) {
@@ -576,7 +665,8 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
             float p[4][3];
             for (int j = 0; j < s->n; j++) {
                 for (int a = 0; a < 3; a++)
-                    p[j][a] = rot[i][a][0] * s->v[j][0] + rot[i][a][1] * s->v[j][1] + rot[i][a][2] * s->v[j][2] + pos[i][a];
+                    p[j][a] = rot[i][a][0] * s->v[j][0] * FAT[i][0] + rot[i][a][1] * s->v[j][1] * FAT[i][1]
+                              + rot[i][a][2] * s->v[j][2] * FAT[i][2] + pos[i][a];
                 float k = SCALE * FAR_AWAY / (FAR_AWAY + p[j][2]);
                 p[j][0] *= k;
                 p[j][1] *= k;
