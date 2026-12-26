@@ -3,6 +3,12 @@ and where the drops are that he shakes off (drops.txt)."""
 import sys; sys.path.insert(0,'tools')
 import anim,struct
 sp=anim.Sprites(); an=anim.tombi_owner()['animations']
+# drawings no script of that table has: the attacks (weaponSetPlayerAnimA / B / C: standing or running, then hanging or in the air;
+# aiming level, half up and up), and those the code of single moves plays (swinging from the Grapple, turning on a glide...)
+PLAYED=[((139,140,141,140),1),((142,143,144,143),1),((145,146,147,146),1),((148,149,150),0),((151,152,153),0),
+    ((154,155,156,155),1),((157,158,159,158),1),((160,161,162,161),1),((163,164,165),0),((166,167,168),0),
+    ((8,),0),((45,),0),((51,),0),((196,197),0),((201,202,203,204,205),0),((276,277),0),((320,321,322,323),0)]
+an=an+[dict(id=-1-i,loop=0 if l else None,entries=[dict(frame=f) for f in e]) for i,(e,l) in enumerate(PLAYED)]
 use={}
 for a in an:
     for e in a['entries']: use.setdefault(e['frame'],[]).append(a.get('id',an.index(a)))

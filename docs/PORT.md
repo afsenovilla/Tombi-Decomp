@@ -6955,6 +6955,8 @@ cannot be read, the game draws its sprite.
   joints (`tools/tomba3d_fit/legs.c`: the knee a hinge, the foot hardly turning on its shin, a hidden leg like the seen
   one): before, one foot danced in the jump (68 to 69: 65 degrees against the other's 30; the user, 2026-12-26).  Facing left the pose is mirrored, as the
   sprite.  Frames 346-355 (burnt) are other drawings darker, 339 (the skeleton) is 338 in green.
+- The Japanese game has 366 drawings in another order: `drawing()` has the table between the two (found by comparing
+  AREA00/A005.000 with the European A004.000).  About twenty drawings are only in that game; the pose before them stays.
 - `PORT_T3D_SHOW=3200` starts script n at frame 3200 + 48 n, with or without `--tomba3d` (the player standing still).
 - Hook: two lines of `port/fixes.txt` in `drawPlayerSpriteDefault`.  The sprite's parts are worked out and not linked; a
   marker packet takes the model's place in the ordering table (it must be under 16 MB: the primitive buffer, not .bss).
@@ -6983,7 +6985,24 @@ cannot be read, the game draws its sprite.
 - What the user said the drawings are (2026-12-26): 61-64 drowning (he cannot swim yet), eyes out and no teeth; 253-268 crying; 71-73 biting a pig, teeth seen; 188-191 and 280-282 laughing;
   130-134 bent forward and frowning; 340-345 shaking off water.
 
-Not covered: the top-down towns and the other player types (motocross, turned sprites) keep the sprite; weapons, the
+- The attacks (139-168) are among the drawings only code starts.  Their pose is taken whole at once, without a blend: the cord starts at
+  the model's hand in the picture the weapon is thrown in.
+
+**Weapons** (`runtime/weapons3d.c`, with the same option): the Grapple and the GrappleJack, which are sprites in the first game, are
+drawn as models of the second game's resident set, in the colours of the first game's sprites.  The three boomerangs are
+polygon models in the first game already and are left alone.  The flail keeps the first game's sprite and cord: it is a sprite in
+the second game too (the user's choice, 2026-12-26; a made-up one, from the Doka Pin's ball, is in the branch's first commit).
+
+- Grapple = part 13 (the second game's Grapple), thicker.  GrappleJack = part 21 (its Doka Pin, a spiked ball with a point), the point
+  shortened and turned back, where the sprite has its claws.  The six spikes are longer and their blades cross (each was
+  one flat blade, lost to sight from its edge).
+- The cord is a tube made here, from the model's hand (`port_tomba3d_hand`) to the weapon: taut, waving or in coils by the hand, as the
+  sprite's three drawings.  It is only there when the sprite's is.
+- Hook: three lines of `port/fixes.txt` in `drawWeaponObject`; a marker packet as the model's own (`shims/gpu.c`
+  `port_weapon_draw`), its triangles made when the list is drawn, once Tomba's hands are known.  Trails, sparks and the icon in the
+  corner are the game's.
+
+Not covered: the top-down towns and the other player types (motocross, turned sprites) keep the sprite; the
 outfits and the Charity Wings are not on the model.
 
 ### Tombi! 2's 3D pigs: `--pigs3d TOMBI2_DISC` (port only, opt-in; 2026-12-26)

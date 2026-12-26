@@ -4,6 +4,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The weapons with the 3D Tomba (2026-12-26, the user: "Sigue con las armas si"); made on the branch `claude/project-thread-hv247e`,
+  on master since the same day, off by default (the user: "Lo veo ok").**  docs/PORT.md "Weapons" under "Tombi! 2's 3D Tomba": Grapple and GrappleJack with the second
+  game's models and a cord; the flail stays the first game's sprite (the user: "Si en el 2 el mangual es un modelo 2D dejemos el
+  modelo 2D del 1. El resto están bien como estaban").  Poses for the attack drawings (before, he stood still while attacking), taken at once,
+  without the usual blend.  **The Japanese game numbers Tomba's drawings otherwise: the 3D Tomba had wrong poses there until
+  then; fixed with a table.**  Run: PAL i386 thrown ahead, in the air, to the left, diagonally and held spinning (software, OpenGL 4x); the
+  Japanese game (attacks, compared with its sprite); the USA game; the arm64 code on the PC (as i386 but for at most 13 points in 30 of 423
+  pictures); without the option 402 pictures as before.  Not run: swinging on the Grapple, a device, Windows.
 - **Tombi! 2's 3D pigs in the place of the first game's generic pigs: `--pigs3d TOMBI2_DISC` (2026-12-26, the user: "Intenta
   adaptar el Modelo 3D de los cerdiablos para inyectarlos en el 1, cambiando sus colores a los que tienen en el 1", meaning the
   generic pigs of every level); on master with `--tomba3d` since

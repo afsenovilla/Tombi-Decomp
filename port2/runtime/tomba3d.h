@@ -16,6 +16,17 @@ int port_tomba3d_hides(void);
 const PortT3dTri *port_pigs3d_list(unsigned i, int *n, unsigned *clut);
 int port_pigs3d_spun(unsigned i);
 const unsigned short *port_pigs3d_texture(unsigned i, const unsigned short *clut);
+/* --tomba3d's weapons (runtime/weapons3d.c) */
+#define PORT_WPN_MARK 0x004E5057u   /* "WPN" */
+#define PORT_WPN_H 29
+#define PORT_WPN_TRIS 400
+const PortT3dTri *port_weapon3d_list(unsigned i, int *n, const unsigned short **tex);
+int port_weapon3d_spun(unsigned i);
+int port_tomba3d_hand(float *x, float *y);          /* the model's hand nearest to (x, y), when he was drawn in this frame */
+const char *port_tomba3d_disc(void);                /* the disc of --tomba3d, once it has been read well; or 0 */
+/* one part of a model file, as it is on the disc; the number of faces, or -1 */
+typedef struct { short v[4][3]; unsigned char c[4][3], uv[4][2]; unsigned short clut, page; unsigned char n; } PortT3dFace;
+int port_t3d_part(const unsigned char *m, unsigned size, int i, PortT3dFace **out);
 unsigned char *port_t3d_file(const char *path, const char *dir, const char *name, unsigned *size);
 int port_t3d_images(const unsigned char *b, unsigned size, unsigned short (*v)[1024]);
 float port_t3d_sine(float a);
