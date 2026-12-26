@@ -6969,19 +6969,18 @@ same as `--tomba3d`'s (read by the same functions of `runtime/tomba3d.c`); witho
 read, the sprites are drawn.
 
 - `runtime/pigs3d.c`: the model comes from area A00 of the second game (mesh group 22, poses group 23, the part tree found by
-  its first values in BIN/A00.BIN).  `build()` brings it to the first game's drawing once, when it is loaded: the head larger
-  and pulled to a round shape, the trunk shorter and round, every triangle in four on its smooth curve (Phong tessellation),
-  the fork built anew (a round U; three points for the winged pigs).  The texture is painted by `paint_head` / `paint_trunk`
-  (white eyes, small pupils, the hood, the open vest; only the wings are the disc's) with the entries of one palette, which
-  is filled from the 16 colours of the sprite's CLUT at the moment of drawing (`PINK` / `PURPLE`), so palette effects reach
-  the model too.  The light is computed from the normals.
+  its first values in BIN/A00.BIN).  The mesh is the disc's, unchanged (the user's choice, 2026-12-26: a version reshaped after
+  the sprite is in commit e10f37b).  Its palettes are repainted from the 16 colours of the sprite's CLUT at the moment of drawing
+  (`PINK` / `PURPLE`), so palette effects reach the model too.  `load_texture` changes three things in the texture: the vest is
+  open down the front, it has no buttons, and the eyes have no dark line round them.
 - The poses are kept and blended as quaternions: a blend of the disc's angles swings a part round between two poses that are
   nearly the same.  The port links no libm: `sqrtf` and the like compile and link, but call a stub and give NaN.
 - A pig is known by its sprite bank, a sum over the rectangles of four frames: KOMA (areas 0, 1, 4, 7), MOUNT (area 3), TOWN (area 6,
   the motocross), WINGS (area 3 section 2, the only one drawn with wings).  Another character in the same bank has another CLUT.
 - `runtime/pigs3d_map.inc`: which poses stand for which frames.  A frame that is not listed (dust, other characters) stays a sprite.
   The last field says how the fork is held (over the shoulder, level, upright on the ground), flat to the screen as in
-  the sprite.  The second game's pig does not fly: `lean` tips it forward and keeps the head up and the fork level.
+  the sprite.  Creeping is pose 188 for the trunk with the limbs of the walk (299-312) turned to the ground.  `SCALE` (0.162) makes
+  the model as tall as the sprite, crown to feet, and `FORK_SIZE` the fork as long as the sprite's.  The second game's pig does not fly: `lean` tips it forward and keeps the head up and the fork level.
 - Launchers: a second switch next to `--tomba3d`'s (PC *Mods*, Android *Extras*), from the same folder plus BIN/A00.BIN; a folder extracted
   before this still gives the 3D Tomba, and the disc is picked again for the pigs.  On Android picking the disc turns both on when
   both are off.

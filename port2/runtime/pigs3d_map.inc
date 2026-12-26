@@ -16,13 +16,13 @@
 { KOMA, 46, 47, ONCE, 353, 354, 1, 0, PAIN, NONE, FEET },      /* bitten */
 { KOMA, 50, 52, FREE, 8, 15, 6, 400, SHUT, FORK, FEET, 0, UP },       /* nodding off */
 { KOMA, 53, 57, FREE, 137, 151, 4, 500, EYES, FORK, FEET, 0, UP },
-{ KOMA, 58, 59, FREE, 281, 288, 9, 200, EYES, FORK, FEET, 0, 40 },      /* crouching: along the ground, back, to the screen */
-{ KOMA, 60, 61, FREE, 281, 288, 9, 1500, EYES, FORK, FEET, 0, UP },
-{ KOMA, 62, 63, FREE, 281, 288, 9, 1024, EYES, FORK, FEET, 0, UP },
+{ KOMA, 58, 59, ONCE, 188, 188, 1, 200, EYES, FORK, FEET, 0, 40 },      /* crouching: along the ground, back, to the screen */
+{ KOMA, 60, 61, ONCE, 188, 188, 1, 1050, EYES, FORK, FEET, 0, UP },
+{ KOMA, 62, 63, ONCE, 188, 188, 1, 600, EYES, FORK, FEET, 0, UP },
 { KOMA, 64, 65, FREE, 8, 15, 5, 0, EYES, FORK, FEET, 0, 45 },         /* up on tiptoe */
 { KOMA, 66, 67, FREE, 8, 15, 5, 1000, EYES, FORK, FEET, 0, 15 },
 { KOMA, 68, 69, FREE, 8, 15, 5, 200, EYES, FORK, FEET, 0, 45 },
-{ KOMA, 70, 81, LOOP, 281, 288, 2, 0, EYES, FORK, FEET, 0, 50 },      /* creeping */
+{ KOMA, 70, 81, ONCE, 188, 188, 1, 0, EYES, FORK, FEET, 0, 50 },      /* creeping */
 { KOMA, 82, 82, ONCE, 345, 345, 1, 0, PAIN, NONE, LOW },       /* thrown down */
 { KOMA, 83, 84, FREE, 239, 248, 8, 0, PAIN, NONE, LOW, 340 },
 { KOMA, 87, 88, FREE, 126, 135, 5, 400, EYES, NONE, FEET },
@@ -72,13 +72,13 @@
 { MOUNT, 92, 94, FREE, 213, 219, 4, 200, EYES, FORK, FEET, 0, -90 },
 { MOUNT, 95, 95, ONCE, 209, 210, 1, 200, EYES, FORK, FEET, 0, -90 },
 { MOUNT, 96, 103, LOOP, 24, 31, 1, 0, EYES, FORK, FEET, 0, -90 },
-{ MOUNT, 104, 105, FREE, 281, 288, 9, 200, EYES, FORK, FEET, 0, 40 },
-{ MOUNT, 106, 107, FREE, 281, 288, 9, 1500, EYES, FORK, FEET, 0, UP },
-{ MOUNT, 108, 109, FREE, 281, 288, 9, 1024, EYES, FORK, FEET, 0, UP },
+{ MOUNT, 104, 105, ONCE, 188, 188, 1, 200, EYES, FORK, FEET, 0, 40 },
+{ MOUNT, 106, 107, ONCE, 188, 188, 1, 1050, EYES, FORK, FEET, 0, UP },
+{ MOUNT, 108, 109, ONCE, 188, 188, 1, 600, EYES, FORK, FEET, 0, UP },
 { MOUNT, 110, 111, FREE, 8, 15, 5, 0, EYES, FORK, FEET, 0, 45 },
 { MOUNT, 112, 113, FREE, 8, 15, 5, 1000, EYES, FORK, FEET, 0, 15 },
 { MOUNT, 114, 115, FREE, 8, 15, 5, 200, EYES, FORK, FEET, 0, 45 },
-{ MOUNT, 116, 127, LOOP, 281, 288, 2, 0, EYES, FORK, FEET, 0, 50 },
+{ MOUNT, 116, 127, ONCE, 188, 188, 1, 0, EYES, FORK, FEET, 0, 50 },
 { MOUNT, 128, 128, ONCE, 345, 345, 1, 0, PAIN, NONE, LOW },
 { MOUNT, 129, 130, FREE, 239, 248, 8, 0, PAIN, NONE, LOW, 340 },
 { MOUNT, 136, 143, LOOP, 0, 7, 1, 0, EYES, FORK, FEET, 0, 75 },
