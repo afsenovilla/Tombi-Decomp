@@ -7,16 +7,16 @@
        0x40 the DAT ranges of Tomba's models (one per outfit; the first is the green trousers);
      - model file: u32 (n << 16), n u32 offsets; a part: u16 triangles, u16 quads, 12 bytes, then 36-byte triangles
        (func_8007FDB0) and 44-byte quads (func_8008007C);
-     - group 4 = the poses: u32 (flags << 24 | offset) each, 12-bit angles (func_80076904);
-     - MAIN.EXE: the part tree (parent, x, y, z), the table of 239 animations (8-byte steps: pose, -, -, flags | ticks)
-       and the face / hands each one uses (func_80054790).
+     - MAIN.EXE: the part tree (parent, x, y, z);
+     - group 4 = the poses: u32 (flags << 24 | offset) each, 12-bit angles (func_80076904); only tools/tomba3d_fit reads
+       them (T3D_FIT), as examples of how the joints bend.
 
-   The game goes on as ever: its own sprite is worked out (and only not linked, port_tomba3d_hides), and its animation
-   script says what Tomba is doing.  MAP below pairs each of the 90 scripts with poses of the second game; the scripts
-   that move the player are followed by phase, so that feet, bites and swings keep the first game's timing.
+   The game goes on as ever: its own sprite is worked out (and only not linked, port_tomba3d_hides).  tomba3d_poses.inc
+   has a pose for each of its drawings of Tomba (turns of the parts, place, eyes, mouth, hands), fitted to the drawing by
+   tools/tomba3d_fit: the model does what the sprite does, when it does it, and moves smoothly from one to the next.
 
    Drawing: one marker packet goes to the sprite's place in the ordering table.  When the list is drawn the marker
-   calls port_tomba3d_list (shims/gpu.c port_t3d_draw): the 64 x 147 words of texture and palettes are swapped into
+   calls port_tomba3d_list (shims/gpu.c port_t3d_draw): the 64 x 195 words of texture and palettes are swapped into
    VRAM, the triangles drawn far to near (they share the sprite's depth, as the sprite did), and VRAM put back. */
 #include <stdint.h>
 #include <stdio.h>
@@ -122,33 +122,30 @@ static u8 *disc_file(const char *path, const char *dir, const char *name, u32 *s
 }
 
 /* ------------------------------------------------------------------ the model */
-#define PARTS 17
+#define PARTS 15                /* (two more, 15 and 16, the ponytail: the first game's Tomba has none) */
 #define MODELS 21
-#define ANIMS 239
 #define POSES 1200
 typedef struct { short v[4][3]; u8 c[4][3], uv[4][2]; u16 clut; u8 n, plain; } Face;   /* plain: not shaded */
 typedef struct { Face *f; int n; } Mesh;
 /* rot: quaternions (w, x, y, z).  Between two poses the three angles cannot be blended one by one: the same turn is
    written with other angles in the next pose (x + 180, 180 - y, z + 180) and the part would spin on the way */
-typedef struct { float root[3], rot[PARTS][4], scale[PARTS][3]; } Pose;
-static void turned(float *q, const float *r);
+typedef struct { float rot[PARTS][4], x, y; } Pose;     /* x, y: pixels */
 static float sine(float a);
-typedef struct { short pose, ticks; } Step;
+#ifdef T3D_FIT
+static void turned(float *q, const float *r);
+#endif
+#define OPEN_HAND 19            /* and 20: the second game's other pair of hands */
 static Mesh mesh[MODELS];
 static short tree[PARTS][4];
-static Pose *poses;
-static int pose_n;
-static struct { Step s[64]; int n, loop; } anim[ANIMS];
-static u8 look[ANIMS][3];
 static u16 tex[PORT_T3D_H][PORT_T3D_W];
 static u16 cluts[11];
 static int clut_n, state;      /* state: 0 not tried, 1 ready, -1 no */
 
 #define TEX_ROWS 72
-#define EYES (TEX_ROWS + 16)       /* the first game's eye, drawn here at twice the detail: 48 rows */
-#define CLUTS (EYES + 48)          /* then a row for each palette */
-#define SHADE 116               /* what is kept of the model's painted light, of 128, and what is added to it */
-#define LIGHT 14
+#define EYES (TEX_ROWS + 16)       /* the first game's eye, drawn here at twice the detail: two rows of 48 */
+#define CLUTS (EYES + 96)          /* then a row for each palette */
+#define SHADE 88                /* what is kept of the model's painted light, of 128, and what is added to it */
+#define LIGHT 38
 
 static int clut_row(u16 id)
 {
@@ -196,74 +193,45 @@ static int load_meshes(const u8 *m, u32 size)
     return 1;
 }
 
+#ifdef T3D_FIT
+static Pose *poses;
+static int pose_n;
 static int load_poses(const u8 *b, u32 size)
 {
-    pose_n = 0;
     poses = calloc(POSES, sizeof *poses);
     for (int k = 0; k < POSES && 4 * (u32)k + 4 < size; k++) {
         u32 w = rd32(b + 4 * k), o = w & 0xFFFFFF, fl = w >> 24, nib = 0;
         int n = fl & 0x3F;
-        Pose *p = &poses[k];
         if (n < PARTS || n > 19 || o + (n * (fl & 0x40 ? 9 : 5) + 10) > size) break;
 #define NIB(i) (b[o + (i) / 2] >> ((i) & 1 ? 0 : 4) & 15)
 #define TWELVE() (nib += 3, NIB(nib - 3) << 8 | NIB(nib - 2) << 4 | NIB(nib - 1))
-        if (fl & 0x80) {
-            for (int a = 0; a < 3; a++) {
-                int v = TWELVE();
-                p->root[a] = (float)(v & 0x800 ? v - 4096 : v);
-            }
-            if (fl & 0x40) nib = 18;
-        }
+        if (fl & 0x80) nib = fl & 0x40 ? 18 : 9;                /* the root's place */
         for (int i = 0; i < PARTS; i++) {
             float r[3];
             for (int a = 0; a < 3; a++) r[a] = (float)TWELVE();
-            turned(p->rot[i], r);
-            for (int a = 0; a < 3; a++) p->scale[i][a] = fl & 0x40 ? (float)TWELVE() / 512.0f : 1.0f;
+            turned(poses[k].rot[i], r);
+            if (fl & 0x40) nib += 9;                            /* the part's size */
         }
         pose_n = k + 1;
     }
     return pose_n > 1100;
 }
+#endif
 
 static int load_exe(const u8 *x, u32 size)
 {
     static const short TREE0[8] = { -1, -10, 23, 0, 0, 5, -51, 0 };
-    u32 lay = 0, tab = 0;
-#define VA(o) ((o) - 0x800u + 0x80010000u)
-#define OFF(a) ((a) - 0x80010000u + 0x800u)
     for (u32 o = 0x800; o + 0x1000 < size; o += 4) {
-        /* the animation table: 239 pointers right before the first animation's steps */
-        if (!tab && rd32(x + o) == VA(o) + ANIMS * 4 && rd32(x + o + 4) == VA(o) + ANIMS * 4 + 8) tab = o;
-        if (!lay) {
-            int k = 0;
-            while (k < 8 && rd16(x + o + 2 * (u32)k) == TREE0[k]) k++;
-            if (k == 8) lay = o;
+        int k = 0;
+        while (k < 8 && rd16(x + o + 2 * (u32)k) == TREE0[k]) k++;
+        if (k < 8) continue;
+        for (int i = 0; i < PARTS; i++) {
+            for (int a = 0; a < 4; a++) tree[i][a] = (short)rd16(x + o + 8 * (u32)i + 2 * (u32)a);
+            if (tree[i][0] >= i) return 0;
         }
+        return 1;
     }
-    if (!lay || !tab) return 0;
-    for (int i = 0; i < PARTS; i++) for (int a = 0; a < 4; a++) tree[i][a] = (short)rd16(x + lay + 8 * i + 2 * a);
-    for (int i = 0; i < PARTS; i++) if (tree[i][0] >= i) return 0;
-    for (int i = 0; i < ANIMS; i++) {
-        u32 a = OFF(rd32(x + tab + 4 * i)), a0 = a;
-        int k = x[lay + 0x350 + i];                    /* the face and hands: a row of three part numbers */
-        memcpy(look[i], x + lay + 0x504 + 3 * (k < 9 ? k : 0), 3);
-        for (int j = 0; j < 3; j++) if (look[i][j] >= MODELS) return 0;
-        anim[i].loop = -1;
-        while (anim[i].n < 64 && a + 12 < size) {
-            int fl = rd16(x + a + 6);
-            Step *s = &anim[i].s[anim[i].n++];
-            s->pose = (short)rd16(x + a);
-            s->ticks = (short)(fl & 0xFFF);
-            if (fl & 0x4000) {
-                u32 to = OFF(rd32(x + a + 8));
-                if (to >= a0 && to <= a) anim[i].loop = (int)(to - a0) / 8;
-                break;
-            }
-            if (fl & 0x8000) break;
-            a += 8;
-        }
-    }
-    return 1;
+    return 0;
 }
 
 /* the resident images: u32 n, n x (x, y, w, h, u32 packed size), the packed data at 0x800 (f_DecompressPackedAreaImage) */
@@ -325,26 +293,10 @@ static u16 recolour(u16 p, int cloth)
     return o;
 }
 
-/* the face of the first game's, drawn after its sprites.  As a rule he has no mouth at all; it opens (the second
-   game's open head) when he shouts, cheers or is hurt, and is a small hole when he is cold or tired */
-enum { LIDDED, WIDE, HALF };    /* eyes: under a heavy lid / popping out / half shut */
-enum { NONE, SMALL, OPEN };     /* the mouth */
-static void face_of(int script, int *eyes, int *mouth)
-{
-    static const u8 ODD[][3] = {
-        { 30, WIDE, OPEN }, { 34, LIDDED, OPEN }, { 40, LIDDED, OPEN }, { 41, HALF, SMALL }, { 46, WIDE, OPEN }, { 57, WIDE, OPEN },
-        { 58, WIDE, OPEN }, { 59, WIDE, OPEN },   { 60, WIDE, NONE },   { 65, HALF, SMALL }, { 75, LIDDED, SMALL }, { 77, WIDE, OPEN },
-        { 78, LIDDED, OPEN }, { 80, LIDDED, OPEN }, { 81, HALF, SMALL }, { 82, HALF, SMALL }, { 83, WIDE, OPEN }, { 84, WIDE, OPEN },
-        { 85, WIDE, OPEN }, { 86, WIDE, NONE }
-    };
-    *eyes = LIDDED;
-    *mouth = NONE;
-    for (unsigned i = 0; i < sizeof ODD / sizeof ODD[0]; i++)
-        if (ODD[i][0] == script) {
-            *eyes = ODD[i][1];
-            *mouth = ODD[i][2];
-        }
-}
+/* the face of the first game's, drawn after its sprites: which one goes with which drawing is in tomba3d_poses.inc */
+enum { LIDDED, WIDE, HALF, ANGRY, SQUINT, SHUT };       /* eyes: a flat heavy lid / popping out / half shut / the lids down
+                                                           to the nose / screwed up / shut */
+enum { NONE, SMALL, OPEN, LINE };       /* the mouth: as a rule he has none; OPEN = the second game's open head */
 
 static u16 rgb15(const u8 *c) { return (u16)(c[0] >> 3 | c[1] >> 3 << 5 | c[2] >> 3 << 10); }
 static void dot(int u, int v, int c)
@@ -352,11 +304,12 @@ static void dot(int u, int v, int c)
     u8 *q = &((u8 *)tex)[v * 128 + u / 2];
     *q = (u8)(u & 1 ? (*q & 15) | c << 4 : (*q & 240) | c);
 }
-/* under the texture, at twice its detail: three eyes, 32 texels apart (column 0 = the nose's side), and two muzzles */
+/* under the texture, at twice its detail: two rows of three eyes, 32 texels apart (column 0 = the nose's side), and of the
+   muzzles without an open mouth */
 #define EYE_STEP 32
 #define MUZZLE 100
 #define MUZZLE_STEP 64
-static int eye_row = -1, skin_row = -1;
+static int eye_row = -1, skin_row = -1, cloth_row = -1;
 static void draw_face(void)
 {
     static const u8 black[3] = { 16, 8, 16 }, white[3] = { 255, 255, 255 };
@@ -366,22 +319,31 @@ static void draw_face(void)
     k[2] = f[14];
     k[3] = f[12];
     f[0] = k[0];
-    for (int kind = LIDDED; kind <= HALF; kind++)
+    for (int kind = LIDDED; kind <= SHUT; kind++)
         for (int v = 0; v < 48; v++)
             for (int u = 0; u < 28; u++) {
                 float x = ((float)u - 13.5f) / 13.5f, y = ((float)v - 24) / 15.5f, a = ((float)u - 8.5f) / 3.3f, b = ((float)v - 25) / 3.4f;
-                float in = x * x + y * y, cut = kind == LIDDED ? -0.70f : kind == HALF ? -0.05f : -2;
-                int c = in >= 1 ? 2 : y < cut - 0.32f && kind == HALF ? 2 : y < cut && (u > 3 || kind == HALF) ? 0 : 1;
+                float in = x * x + y * y, cut = kind == LIDDED ? -0.62f : kind == HALF ? -0.05f : kind == ANGRY ? -0.38f - 0.42f * x : -2;
+                float ab = x < 0 ? -x : x;
+                int c = in >= 1 ? 2 : y < cut - 0.34f && kind != LIDDED ? 2 : y < cut ? 0 : 1;
                 if (kind == LIDDED && in >= 1 && in < 1.3f && y < -0.45f && u > 5) c = 0;   /* (two lids, not a frown) */
                 if (c == 1 && a * a + b * b < 1) c = 0;
-                dot(u + EYE_STEP * kind, EYES + v, c);
+                if (kind == SQUINT) {                           /* white, with > or < across it */
+                    float d = y < 0 ? -y : y, e = d - 0.45f * (x + 0.8f) * 0.7f;
+                    c = in >= 1 || d > 0.72f ? 2 : ab < 0.8f && e > -0.13f && e < 0.13f ? 0 : 1;
+                } else if (kind == SHUT) {                      /* a line, hanging */
+                    float e = y - 0.35f + 0.4f * x * x;
+                    c = ab < 0.92f && e > -0.13f && e < 0.13f ? 0 : 2;
+                }
+                dot(u + EYE_STEP * (kind % 3), EYES + 48 * (kind / 3) + v, c);
             }
     for (int v = 0; v < 32; v++)
         for (int u = 0; u < 62; u++)
-            for (int small = 0; small < 2; small++) {
+            for (int k = 0; k < 3; k++) {                       /* without a mouth, a small one, a line */
                 float x = ((float)u - 30) / 5.5f, y = ((float)v - 26) / 3.2f;
                 int nose = v >= 20 && v <= 21 && u >= 28 && u <= 32;    /* (the shadow under it) */
-                dot(MUZZLE + MUZZLE_STEP * small + u, EYES + v, small && x * x + y * y < 1 ? 0 : nose ? 10 : 14);
+                int hole = k == 1 ? x * x + y * y < 1 : k == 2 ? v >= 25 && v <= 28 && u >= 12 && u <= 48 : 0;
+                dot(MUZZLE + MUZZLE_STEP * (k & 1) + u, EYES + 48 * (k >> 1) + v, hole ? 0 : nose ? 10 : 14);
             }
     for (int v = 0; v < 16; v++) for (int u = 16; u < 47; u++) dot(u, v, 14);   /* the open head's: no scratches */
     /* the open mouth: black, a row of teeth above, a dark tongue */
@@ -417,6 +379,15 @@ static void draw_face(void)
         }
 }
 
+static float root_of(float n)                       /* 1 / sqrt(n), no libm */
+{
+    float u = 1;
+    if (n <= 0) return 0;
+    while (u * u * n > 2) u /= 2;
+    while (u * u * n < 0.5f) u *= 2;
+    for (int k = 0; k < 5; k++) u *= 1.5f - 0.5f * n * u * u;
+    return u;
+}
 /* the second game's Tomba made to look like the first's: no armlet, his colours, his eyes */
 static void restyle(void)
 {
@@ -461,6 +432,14 @@ static void restyle(void)
     for (int i = 0; i < clut_n; i++)
         if (cluts[i] != 0x78DF)                                 /* (the open mouth) */
             for (int k = 0; k < 16; k++) tex[CLUTS + i][k] = recolour(tex[CLUTS + i][k], cluts[i] == 0x795F);
+    cloth_row = clut_row(0x795F);
+    /* the open mouth: as big as the first game's, the chin further down */
+    for (int f = 0; f < mesh[18].n; f++)
+        for (int j = 0; j < 4; j++) {
+            short *v = mesh[18].f[f].v[j];
+            if (v[0] == 25 && v[1] == 0) v[0] = 31, v[1] = 16, v[2] = (short)(v[2] * 3 / 2);
+            else if (v[0] == 16 && v[1] == -16) v[1] = -10;
+        }
     if (eye_row >= 0 && skin_row >= 0) draw_face();
     /* its painted shading is much stronger than the sprite's */
     for (int i = 0; i < MODELS; i++)
@@ -469,13 +448,7 @@ static void restyle(void)
                 for (int a = 0; a < 3; a++) mesh[i].f[f].c[j][a] = mesh[i].f[f].plain ? 128 : (u8)(LIGHT + mesh[i].f[f].c[j][a] * SHADE / 128);
 }
 
-/* how much bigger each part is than the second game's, along its own axes: the head, the forearms, the fists, the feet */
-static const float FAT[PARTS][3] = {
-    [0] = { 1.05f, 1, 1.14f }, [1] = { 1.08f, 1.03f, 1.08f }, [2] = { 1.12f, 1.12f, 1.16f }, [3] = { 1.2f, 1.2f, 1 }, [4] = { 1.2f, 1.25f, 1.1f },
-    [5] = { 1.12f, 1.12f, 1.16f }, [6] = { 1.2f, 1.2f, 1 }, [7] = { 1.2f, 1.25f, 1.1f }, [8] = { 1.05f, 1, 1.12f },
-    [9] = { 1.14f, 1.12f, 1.16f }, [10] = { 1.1f, 1, 1.1f }, [11] = { 1.15f, 1, 1.15f },
-    [12] = { 1.14f, 1.12f, 1.16f }, [13] = { 1.1f, 1, 1.1f }, [14] = { 1.15f, 1, 1.15f }, [15] = { 1, 1, 1 }, [16] = { 1, 1, 1 }
-};
+#define HEAD 1.08f              /* the first game's is bigger; the rest is as the second game has it */
 
 static int load(void)
 {
@@ -491,7 +464,10 @@ static int load(void)
             if (e >> 24 == 5) p5 = dat + (e & 0xFFFFFF);
         }
         ok = m0 < m1 && m1 <= ds && p4 && p4 < p5 && p5 <= ds && rd32(w) < rd32(w + 4) && rd32(w + 4) <= gs
-             && load_exe(x, xs) && load_meshes(d + m0, m1 - m0) && load_poses(d + p4, p5 - p4)
+             && load_exe(x, xs) && load_meshes(d + m0, m1 - m0)
+#ifdef T3D_FIT
+             && load_poses(d + p4, p5 - p4)
+#endif
              && load_texture(g + rd32(w), rd32(w + 4) - rd32(w));
     }
     if (ok) restyle();
@@ -499,85 +475,82 @@ static int load(void)
     free(ix);
     free(d);
     free(g);
-    port_printf(ok ? "[port2] tomba3d: Tombi! 2's model read from %s (%d poses, %d palettes)\n"
+    port_printf(ok ? "[port2] tomba3d: Tombi! 2's model read from %s (%d palettes)\n"
                    : "[port2] tomba3d: %s is not a Tombi! 2 disc this can read; the sprite stays\n",
-                port_tomba3d_path, pose_n, clut_n);
+                port_tomba3d_path, clut_n);
     return ok ? 1 : -1;
 }
 
-/* ------------------------------------------------------------------ which poses for which script */
-enum { FREE, SLOW, PHASE, PINGPONG }; /* played at its own speed / at a third of it / following the script / there and back
-                                         in each round of it */
-enum { FEET, TOP, MID };        /* what is lined up with the sprite: the ground, its top, its middle */
-/* yaw: 0 = side on, 1024 = to the screen, -1024 = into it.  k0..k1: poses (either way round) */
-typedef struct { u8 id, anim, mode, place; short k0, k1, yaw, yaw1; } Map;
-#define SAME 9999
-static const Map MAP[] = {
-#include "tomba3d_map.inc"
+/* ------------------------------------------------------------------ the poses */
+/* a drawing of the first game's Tomba: eyes, mouth, open hands, its place (1/8 pixel)
+   and the turns of the 15 parts (quaternions, 127 = 1).  He faces right; the other way the pose is mirrored */
+typedef struct { short frame; u8 eyes, mouth, open; short x, y; signed char rot[PARTS][4]; } Drawn;
+static const Drawn DRAWN[] = {
+#ifndef T3D_FIT
+#include "tomba3d_poses.inc"
+#endif
 };
-#define MAPS (int)(sizeof MAP / sizeof MAP[0])
+#define DRAWINGS (int)(sizeof DRAWN / sizeof DRAWN[0])
 
 typedef struct { short pose, box, arg; u16 dur; } T1Step;
-/* the id (0..89) of the script o->anim points into, the step's number and count, the ticks before it and in all.  A
-   long last step (a held pose) counts as 6 ticks */
-static int script_at(const char *at, int *loop, float *phase, int timer)
+
+/* the drawing of a frame of the game's table; the burnt ones are others over again.  tint: 1 burnt, 2 struck by lightning */
+static const Drawn *drawing(int frame, int *tint)
 {
-    int best = -1, bs = 0;
-    const char *bp = 0;
-    for (int i = 0; i < 90; i++) {
-        const char *s = (const char *)(uintptr_t)(u32)PLAYER_ANIM_TABLE[i];
-        if (!s || at < s || at >= s + 8 * 24 || (at - s) & 7 || (bp && s <= bp)) continue;
-        for (int n = 0; n < 24; n++) {
-            const T1Step *e = (const T1Step *)(s + 8 * n);
-            if ((const char *)e == at) {
-                best = i;
-                bp = s;
-                bs = n;
-                break;
-            }
-            if (e->dur & 0xC000) break;
-        }
+    static const short BURNT[10] = { 283, 284, 285, 286, 287, 288, 289, 47, 48, 49 };
+    *tint = 0;
+    if (frame == 339) frame = 338, *tint = 2;
+    if (frame >= 346 && frame < 356) frame = BURNT[frame - 346], *tint = 1;
+    for (int lo = 0, hi = DRAWINGS - 1; lo <= hi; ) {
+        int m = (lo + hi) / 2;
+        if (DRAWN[m].frame == frame) return &DRAWN[m];
+        if (DRAWN[m].frame < frame) lo = m + 1;
+        else hi = m - 1;
     }
-    if (best < 0) return -1;
-    float before = 0, all = 0;
-    for (int n = 0; n < 24; n++) {
-        const T1Step *e = (const T1Step *)(bp + 8 * n);
-        int d = e->dur & 0x3FFF, c = d > 12 ? 6 : d;
-        if (n < bs) before += (float)c;
-        if (n == bs) {
-            int gone = d - timer;
-            before += (float)(gone < 0 ? 0 : gone > c ? c : gone);
-        }
-        all += (float)c;
-        if (e->dur & 0xC000) {
-            *loop = (e->dur & 0x4000) != 0;
-            break;
-        }
+    return 0;
+}
+
+static void unpack(Pose *o, const Drawn *d, int left)
+{
+    static const u8 OTHER[PARTS] = { 0, 1, 5, 6, 7, 2, 3, 4, 8, 12, 13, 14, 9, 10, 11 };
+    for (int i = 0; i < PARTS; i++) {
+        const signed char *q = d->rot[left ? OTHER[i] : i];
+        float n = 0, u;
+        for (int k = 0; k < 4; k++) n += (float)(q[k] * q[k]);
+        u = root_of(n);
+        for (int k = 0; k < 4; k++) o->rot[i][k] = (float)q[k] * u;
+        if (!left) continue;                    /* the picture turned over (x): of the body's side to side (z), which is
+                                                   the same body, and half a turn for the two that hang from nothing */
+        float *r = o->rot[i], w = r[0], x = r[1], y = r[2], z = r[3];
+        if (tree[i][0] < 0) r[0] = y, r[1] = z, r[2] = w, r[3] = x;
+        else r[1] = -x, r[2] = -y;
     }
-    *phase = all > 0 ? before / all : 0;
-    return best;
+    o->x = (float)(left ? -d->x : d->x) / 8;
+    o->y = (float)d->y / 8;
 }
 
 static void mix(Pose *o, const Pose *a, const Pose *b, float t)
 {
     Pose r;
-    for (int k = 0; k < 3; k++) r.root[k] = a->root[k] + (b->root[k] - a->root[k]) * t;
-    for (int i = 0; i < PARTS; i++)
-        {
-            const float *p = a->rot[i], *q = b->rot[i];
-            float same = p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3], n = 0, k1 = same < 0 ? -t : t;
-            for (int k = 0; k < 4; k++) {
-                r.rot[i][k] = p[k] * (1 - t) + q[k] * k1;
-                n += r.rot[i][k] * r.rot[i][k];
-            }
-            float u = 1.5f - 0.5f * n;                          /* 1 / its length (0.7 to 1), by Newton: no libm */
-            for (int k = 0; k < 4; k++) u *= 1.5f - 0.5f * n * u * u;
-            for (int k = 0; k < 4; k++) r.rot[i][k] *= u;
-            for (int k = 0; k < 3; k++) r.scale[i][k] = a->scale[i][k] + (b->scale[i][k] - a->scale[i][k]) * t;
+    r.x = a->x + (b->x - a->x) * t;
+    r.y = a->y + (b->y - a->y) * t;
+    for (int i = 0; i < PARTS; i++) {
+        const float *p = a->rot[i], *q = b->rot[i];
+        float same = p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3], k1 = same < 0 ? -t : t, n = 0;
+        if (tree[i][0] < 0 && same < 0.4f && same > -0.4f) {    /* turning round: by the side that faces the screen */
+            float h[4];
+            for (int k = 0; k < 4; k++) h[k] = p[k] + q[k];
+            k1 = h[1] * h[3] - h[0] * h[2] < 0 ? t : -t;
         }
+        for (int k = 0; k < 4; k++) {
+            r.rot[i][k] = p[k] * (1 - t) + q[k] * k1;
+            n += r.rot[i][k] * r.rot[i][k];
+        }
+        n = root_of(n);
+        for (int k = 0; k < 4; k++) r.rot[i][k] *= n;
+    }
     *o = r;
 }
-static const Pose *pose_at(int k) { return &poses[k < 0 || k >= pose_n ? 14 : k]; }
 
 /* ------------------------------------------------------------------ one frame */
 typedef float M3[3][3];
@@ -611,16 +584,8 @@ static float sine(float a)
     i &= 4095;
     return tab[i] + (tab[i + 1] - tab[i]) * f;
 }
-static void euler(M3 o, const float *r)            /* RotMatrix: X * Y * Z, 4096 = a turn */
-{
-    float a = sine(r[0]), A = sine(r[0] + 1024), b = sine(r[1]), B = sine(r[1] + 1024), c = sine(r[2]), C = sine(r[2] + 1024);
-    M3 x = { { 1, 0, 0 }, { 0, A, -a }, { 0, a, A } }, y = { { B, 0, b }, { 0, 1, 0 }, { -b, 0, B } },
-       z = { { C, -c, 0 }, { c, C, 0 }, { 0, 0, 1 } };
-    mul(o, x, y);
-    mul(o, o, z);
-}
-
-/* the same turn as a quaternion, and a quaternion's matrix */
+#ifdef T3D_FIT
+/* RotMatrix's turn (X * Y * Z, 4096 = a turn) as a quaternion */
 static void turned(float *q, const float *r)
 {
     float a = sine(r[0] / 2), A = sine(r[0] / 2 + 1024), b = sine(r[1] / 2), B = sine(r[1] / 2 + 1024),
@@ -631,6 +596,7 @@ static void turned(float *q, const float *r)
     q[2] = y * C - x * c;
     q[3] = z * C + w * c;
 }
+#endif
 static void matrix(M3 o, const float *q)
 {
     float w = q[0], x = q[1], y = q[2], z = q[3];
@@ -642,20 +608,16 @@ static void matrix(M3 o, const float *q)
 
 #define LISTS 4                 /* (the game builds a list while the one before is drawn) */
 #define SCALE 0.168f            /* pixels per unit of the second game's: the sprite's size */
-#define PONYTAIL 15             /* parts 15 and 16, the last ones: left out, the first game's Tomba has none (the user) */
-#define GROUND 142.0f           /* the feet under the model's origin */
 #define FAR_AWAY 1500.0f        /* the eye's distance, for a little perspective within the figure */
 static PortT3dTri tris[LISTS][PORT_T3D_TRIS];
 static int tri_n[LISTS];
 static int turn;
 
 static struct {
-    int id, step, loop, shown;
-    const char *at;
-    float tick, ph, blend, yaw, off;
-    Pose from, now;
+    int shown, eyes, mouth, open, tint;
+    Pose now;
     unsigned frame;
-} st = { .id = -1 };
+} st;
 
 static int nearer(const void *a, const void *b)
 {
@@ -691,115 +653,79 @@ static void show_all(u8 *o)
     *(short *)(o + 0x2c) = (short)(rd16(s + 6) & 0x3fff);
 }
 
+/* what is on the screen now: its drawing's pose, on its way to the next one's in the step's last ticks */
+static int wanted(const u8 *o, int left, Pose *want)
+{
+    const T1Step *e = *(const T1Step *const *)(o + 0x24), *next = e + 1;
+    int tint, other, dur = e->dur & 0x3FFF, go = dur < 4 ? dur : 4, still = *(const short *)(o + 0x2c);
+    const Drawn *d = drawing(e->pose, &tint), *n;
+    if (!d) return 0;
+    st.eyes = d->eyes;
+    st.mouth = d->mouth;
+    st.open = d->open;
+    st.tint = tint;
+    unpack(want, d, left);
+    if (e->dur & 0x8000) return 1;
+    if (e->dur & 0x4000) {                      /* back to an earlier step */
+        next = (const T1Step *)(uintptr_t)rd32((const u8 *)(e + 1));
+        if (next > e || next < e - 24) return 1;
+    }
+    if (go > 0 && still >= 0 && still < go && (n = drawing(next->pose, &other)) && n != d) {
+        Pose to;
+        unpack(&to, n, left);
+        mix(want, want, &to, (float)(go - still) / (float)go);
+    }
+    return 1;
+}
+
 /* the end of drawPlayerSpriteDefault: (sx, sy) = the player's place on the screen, z = its ordering table depth */
 void port_tomba3d_draw(void *obj, int sx, int sy, int z)
 {
     const u8 *o = obj;
-    const Map *m = 0;
-    int loop = 0, id;
-    float ph = 0;
     show_all(obj);
     if (!port_tomba3d_hides()) return;
-    id = script_at(*(const char *const *)(o + 0x24), &loop, &ph, *(const short *)(o + 0x2c));
-    if (id < 0 && st.id >= 0 && st.shown) {     /* (the frame a script is changed on points between two) */
-        id = st.id;
-        ph = st.ph;
-        loop = st.loop;
-    }
-    /* at a script's end its last step's ticks start again and again while the sprite stays as it is: so does the model */
-    const char *at0 = *(const char *const *)(o + 0x24);
-    if (!loop && id == st.id && at0 == st.at && ph < st.ph) ph = st.ph;
-    st.at = at0;
-    st.ph = ph;
-    st.loop = loop;
-    for (int i = 0; i < MAPS; i++) if (MAP[i].id == id) m = &MAP[i];
-    if (!m) m = &MAP[0];
-    int left = (o[0x9d] ? PLAYER_EXT[7] : o[0x2e]) & 1;
-    unsigned gap = (unsigned)port_frame - st.frame;
+    int left = (o[0x9d] ? PLAYER_EXT[7] : o[0x2e]) & 1, snap = !st.shown || (unsigned)port_frame - st.frame > 10;
     st.frame = (unsigned)port_frame;
-
-    /* the pose */
     Pose want;
-    if (id != st.id) {
-        st.from = st.now;
-        st.blend = st.id < 0 || gap > 10 ? 1 : 0;
-        st.id = id;
-        st.step = 0;
-        st.tick = 0;
-        if (getenv("PORT_T3D_LOG")) port_printf("T3D %d: script %d (%d ticks) at %d,%d\n", port_frame, id, loop, sx, sy);
+    if (wanted(o, left, &want)) {
+        if (snap) st.now = want;
+        else mix(&st.now, &st.now, &want, 0.5f);
+        st.shown = 1;
     }
-    if (m->mode <= SLOW) {
-        int n = anim[m->anim].n, next = st.step + 1;
-        if (next >= n) next = anim[m->anim].loop >= 0 ? anim[m->anim].loop : n - 1;
-        const Step *a = &anim[m->anim].s[st.step], *b = &anim[m->anim].s[next];
-        float d = a->ticks > 0 ? (float)a->ticks : 1;
-        mix(&want, pose_at(a->pose), pose_at(b->pose), st.tick / d);
-        st.tick += m->mode == SLOW ? 0.2f : 0.6f;                               /* its 30 ticks a second to this game's 50 */
-        if (st.tick >= d) {
-            st.tick -= d;
-            st.step = next;
-        }
-    } else {
-        int dir = m->k1 < m->k0 ? -1 : 1, n = (m->k1 - m->k0) * dir + 1;
-        int round = loop && m->mode == PHASE;
-        float at = m->mode == PINGPONG ? (ph < 0.5f ? ph : 1 - ph) * 2 * (float)(n - 1) : ph * (float)(round ? n : n - 1);
-        int a = (int)at, b = round ? (a + 1) % n : a + 1 < n ? a + 1 : n - 1;
-        if (a > n - 1) a = n - 1;
-        mix(&want, pose_at(m->k0 + dir * a), pose_at(m->k0 + dir * b), at - (float)a);
-    }
-    if (st.blend < 1) {
-        st.blend += 0.2f;
-        if (st.blend > 1) st.blend = 1;
-        mix(&want, &st.from, &want, st.blend);
-    }
-    st.now = want;
-
-    /* the way it faces; a turn goes past the screen side */
-    float yaw = m->yaw1 == SAME ? m->yaw : m->yaw + (m->yaw1 - m->yaw) * ph;
-    if (left) yaw = 2048 - yaw;
-    if (!st.shown || gap > 10) st.yaw = yaw;
-    if (yaw - st.yaw > 2100) st.yaw += 4096;
-    if (yaw - st.yaw < -2100) st.yaw -= 4096;
-    st.yaw += (yaw - st.yaw) * 0.3f;
+    if (!st.shown) return;
 
     /* the parts */
-    M3 rot[PARTS], base;
-    float pos[PARTS][3], turnv[3] = { 0, st.yaw, 0 };
-    euler(base, turnv);
+    M3 rot[PARTS];
+    float pos[PARTS][3];
     for (int i = 0; i < PARTS; i++) {
         int up = tree[i][0];
-        M3 r;
-        matrix(r, want.rot[i]);
-        for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) r[a][k] *= want.scale[i][k];
-        mul(rot[i], up < 0 ? base : rot[up], r);
-        for (int a = 0; a < 3; a++) {
-            const float *q = up < 0 ? base[a] : rot[up][a];
-            float r0 = up < 0 ? base[a][0] * want.root[0] + base[a][1] * want.root[1] + base[a][2] * want.root[2] : pos[up][a];
-            pos[i][a] = q[0] * tree[i][1] + q[1] * tree[i][2] + q[2] * tree[i][3] + r0;
+        matrix(rot[i], st.now.rot[i]);
+        if (up < 0) {
+            pos[i][0] = st.now.x / SCALE;
+            pos[i][1] = st.now.y / SCALE;
+            pos[i][2] = 0;
+            continue;
         }
+        for (int a = 0; a < 3; a++)
+            pos[i][a] = pos[up][a] + rot[up][a][0] * tree[i][1] + rot[up][a][1] * tree[i][2] + rot[up][a][2] * tree[i][3];
+        mul(rot[i], rot[up], rot[i]);
     }
-    static const u8 BURNT[3] = { 78, 60, 58 };     /* (the sprite's burnt frames are brown) */
-    int burnt = id >= 83 && id <= 89;
+    static const u8 TINT[3][3] = { { 128, 128, 128 }, { 78, 60, 58 }, { 40, 150, 40 } };      /* of 128 */
     PortT3dTri *t = tris[turn];
-    int eyes, mouth;
-    face_of(id, &eyes, &mouth);
     int n = 0;
-    float top = 1e9f, bottom = -1e9f;
-    for (int i = 0; i < PONYTAIL; i++) {
-        const u8 *lk = look[m->anim];
-        const Mesh *g = &mesh[i == 1 ? (mouth == OPEN ? 18 : 1) : i == 4 ? lk[1] : i == 7 ? lk[2] : i];
+    for (int i = 0; i < PARTS; i++) {
+        int hand = i == 4 || i == 7;
+        const Mesh *g = &mesh[i == 1 && st.mouth == OPEN ? 18 : hand && st.open ? OPEN_HAND + (i == 7) : i];
         for (int f = 0; f < g->n; f++) {
             const Face *s = &g->f[f];
             float p[4][3];
             for (int j = 0; j < s->n; j++) {
                 for (int a = 0; a < 3; a++)
-                    p[j][a] = rot[i][a][0] * s->v[j][0] * FAT[i][0] + rot[i][a][1] * s->v[j][1] * FAT[i][1]
-                              + rot[i][a][2] * s->v[j][2] * FAT[i][2] + pos[i][a];
+                    p[j][a] = (rot[i][a][0] * s->v[j][0] + rot[i][a][1] * s->v[j][1] + rot[i][a][2] * s->v[j][2]) * (i == 1 ? HEAD : 1)
+                              + pos[i][a];
                 float k = SCALE * FAR_AWAY / (FAR_AWAY + p[j][2]);
                 p[j][0] *= k;
                 p[j][1] *= k;
-                if (p[j][1] < top) top = p[j][1];
-                if (p[j][1] > bottom) bottom = p[j][1];
             }
             for (int h = 0; h < s->n - 2 && n < PORT_T3D_TRIS; h++) {
                 static const u8 half[2][3] = { { 0, 1, 2 }, { 1, 3, 2 } };
@@ -811,10 +737,17 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
                 for (int j = 0; j < 3; j++) {
                     t[n].x[j] = p[q[j]][0];
                     t[n].y[j] = p[q[j]][1];
-                    for (int a = 0; a < 3; a++) t[n].rgb[j][a] = burnt ? (u8)(s->c[q[j]][a] * BURNT[a] >> 7) : s->c[q[j]][a];
+                    const u8 *tint = TINT[st.tint == 1 && s->plain ? 0 : st.tint];      /* (burnt, his eyes stay white) */
+                    for (int k = 0; k < 3; k++) {
+                        int w = s->c[q[j]][k] * tint[k] >> 7;
+                        t[n].rgb[j][k] = (u8)(w > 255 ? 255 : w);
+                    }
                     memcpy(t[n].uv[j], s->uv[q[j]], 2);
-                    if (i == 1 && s->clut == eye_row) t[n].uv[j][0] += (u8)(EYE_STEP * eyes);
-                    if (i == 1 && s->clut == skin_row && mouth == SMALL) t[n].uv[j][0] += MUZZLE_STEP;
+                    int row = i != 1 ? 0 : s->clut == eye_row ? st.eyes : s->clut == skin_row && st.mouth != OPEN ? (st.mouth == LINE ? 3 : st.mouth) : 0;
+                    if (row) {
+                        t[n].uv[j][0] += (u8)(s->clut == eye_row ? EYE_STEP * (row % 3) : MUZZLE_STEP * (row % 3));
+                        t[n].uv[j][1] += (u8)(48 * (row / 3));
+                    }
                 }
                 n++;
             }
@@ -823,25 +756,11 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
     qsort(t, (size_t)n, sizeof *t, nearer);
     tri_n[turn] = n;
 
-    /* up or down: with the sprite's feet, top or middle (its frame's parts: dx, dy at 14 / 15, size at 10 / 11) */
-    const u8 *tab = *(const u8 *const *)(o + 0x3c);
-    int fr = **(const short *const *)(o + 0x24), hi = 127, lo = -128;
-    for (int i = 0, c = rd16(tab + 4 * fr), at = (u16)rd16(tab + 4 * fr + 2); i < c && i < 8; i++) {
-        const u8 *q = tab + at + 16 * i;
-        int y0 = (signed char)q[15], y1 = y0 + q[11];
-        if (y0 < hi) hi = y0;
-        if (y1 > lo) lo = y1;
-    }
-    float off = m->place == TOP ? (float)hi - top : m->place == MID ? (float)(hi + lo) / 2 - (top + bottom) / 2
-                                                                  : (float)PORT_T3D_FEET - GROUND * SCALE;
-    st.off = !st.shown || gap > 10 ? off : st.off + (off - st.off) * 0.35f;
-    st.shown = 1;
-
     /* the sprite's own turn (slopes, spins): the same formula as its corners */
     float ang = (float)(*(const int *)(o + 0x8c) & 255) * 16, sn = sine(ang), cs = sine(ang + 1024);
     for (int i = 0; i < n; i++)
         for (int j = 0; j < 3; j++) {
-            float x = t[i].x[j], y = t[i].y[j] + st.off;
+            float x = t[i].x[j], y = t[i].y[j];
             t[i].x[j] = (float)sx + x * cs + y * sn;
             t[i].y[j] = (float)sy - x * sn + y * cs;
         }
