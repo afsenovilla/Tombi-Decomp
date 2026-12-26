@@ -12,7 +12,7 @@ static u8 cls[11][136][256];
 static u8 ctex(int r,int g,int b){ int hi=fmax(r,fmax(g,b)),lo=fmin(r,fmin(g,b));
   if(hi<48)return DARKC; if(lo>200)return WHITEC; if(g>r)return CLOTHC; if(b>g+8)return HAIRC; return SKINC; }
 static int cur_frame;
-static int openhand(int f){return f>=61&&f<=64||f>=71&&f<=94||f>=101&&f<=104||f>=109&&f<=117||f>=125&&f<=129||f>=136&&f<=138||f>=192&&f<=195||f>=206&&f<=208||f>=209&&f<=214||f>=223&&f<=227||f>=250&&f<=252||f>=281&&f<=287||f>=290&&f<=319&&f!=293||f>=329&&f<=334||f==338||f>=340&&f<=345||f>=53&&f<=59||f>=219&&f<=221;}
+static int openhand(int f){return f>=61&&f<=64||f>=71&&f<=94||f>=101&&f<=104||f>=109&&f<=117||f>=125&&f<=129||f>=136&&f<=138||f>=192&&f<=195||f>=206&&f<=208||f>=209&&f<=214||f>=223&&f<=227||f>=250&&f<=252||f>=281&&f<=287||f>=290&&f<=323&&f!=293||f>=329&&f<=334||f==338||f>=340&&f<=345||f>=53&&f<=59||f>=219&&f<=221;}
 static int openmouth(int f){static signed char m[400];if(!m[0]){FILE*q=fopen("build/t3dfit/faces.txt","r");int a,b,c;while(fscanf(q,"%d %d %d",&a,&b,&c)==3)m[a]=open_head(c)?1:-1;fclose(q);}return m[f]>0;}
 static int part_mesh(int i,int f){return i==1&&openmouth(f)?18:(i==4||i==7)&&openhand(f)?OPEN_HAND+(i==7):i;}
 static void init(const char*d){ port_tomba3d_path=d; if(load()<0)exit(1);

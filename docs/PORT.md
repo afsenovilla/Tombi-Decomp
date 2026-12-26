@@ -6979,7 +6979,25 @@ cannot be read, the game draws its sprite.
 - What the user said the drawings are (2026-12-26): 61-64 drowning (he cannot swim yet), eyes out and no teeth; 253-268 crying; 71-73 biting a pig, teeth seen; 188-191 and 280-282 laughing;
   130-134 bent forward and frowning; 340-345 shaking off water.
 
-Not covered: the top-down towns and the other player types (motocross, turned sprites) keep the sprite; weapons, the
+- The poses' table also has 43 drawings that no script of the table of 90 shows, because code plays them: the attacks (139-168),
+  the swing on the Grapple (201-205) and a few more (`EXTRA` in `drawings.py`).  Without them he stood still while he
+  attacked.  321 and 322 were taken out by hand, badly fitted: the pose before them stays.
+
+**Weapons** (`runtime/weapons3d.c`, with the same option): the flail, the Grapple and the GrappleJack, which are sprites in the
+first game, are drawn as models of the second game's resident set, in the colours of the first game's sprites.  The three
+boomerangs are polygon models in the first game already and are left alone.
+
+- Grapple = part 13 (the second game's Grapple), a little thicker.  GrappleJack = part 21 (its Doka Pin, a spiked ball with a point), the point shortened
+  and turned back, where the sprite has its claws.  Flail = part 21 too, in iron colours and with the point almost cut off:
+  the second game's own flail is a sprite.  Changes to the mesh: the six spikes are a little longer and their blades cross (each was one flat
+  blade, lost to sight from its edge).
+- The cord is a tube made here, from the model's hand (`port_tomba3d_hand`) to the weapon: taut, waving or in coils by the hand, as the
+  sprite's three drawings.  It is only there when the sprite's is.
+- Hook: three lines of `port/fixes.txt` in `drawWeaponObject`; a marker packet as the model's own (`shims/gpu.c`
+  `port_weapon_draw`), its triangles made when the list is drawn, once Tomba's hands are known.  Trails, sparks and the icon in the
+  corner are the game's.
+
+Not covered: the top-down towns and the other player types (motocross, turned sprites) keep the sprite; the
 outfits and the Charity Wings are not on the model.
 
 ### Tombi! 2's 3D pigs: `--pigs3d TOMBI2_DISC` (port only, opt-in, a trial; 2026-12-26)

@@ -155,40 +155,61 @@ static int clut_row(u16 id)
     return clut_n++;
 }
 
+int port_t3d_part(const u8 *m, u32 size, int i, PortT3dFace **out)
+{
+    if (size < 4 || i < 0 || (u32)i >= rd32(m) >> 16 || size < 8 + 4 * (u32)i) return -1;
+    u32 o = rd32(m + 4 + 4 * i);
+    if (o > size || size - o < 16) return -1;
+    int nt = (u16)rd16(m + o), nq = (u16)rd16(m + o + 2);
+    const u8 *p = m + o + 16;
+    if (nt + nq > 400 || p + nt * 36 + nq * 44 > m + size) return -1;
+    PortT3dFace *f = *out = calloc((size_t)(nt + nq) + 1, sizeof *f);
+    if (!f) return -1;
+    for (int k = 0; k < nt + nq; k++, f++) {
+        int q = k >= nt;
+        static const u8 at3[3][3] = { { 16, 18, 20 }, { 24, 26, 22 }, { 28, 30, 32 } };
+        static const u8 at4[4][3] = { { 20, 22, 24 }, { 28, 30, 26 }, { 32, 34, 36 }, { 40, 42, 38 } };
+        u32 c0 = rd32(p), c1 = rd32(p + 4);
+        u32 c[4] = { q ? c0 & 0xF0F0F0 : c0, q ? c0 << 4 & 0xF0F0F0 : c1 & 0xF0F0F0,
+                     q ? c1 & 0xF0F0F0 : c1 << 4 & 0xF0F0F0, c1 << 4 & 0xF0F0F0 };
+        const u8 *t[4] = { p + 8, p + 12, q ? p + 16 : p + 34, p + 18 };
+        f->n = q ? 4 : 3;
+        f->clut = (u16)rd16(p + 10);
+        f->page = (u16)rd16(p + 14);
+        for (int j = 0; j < f->n; j++) {
+            for (int a = 0; a < 3; a++) {
+                f->v[j][a] = (short)rd16(p + (q ? at4[j][a] : at3[j][a]));
+                f->c[j][a] = (u8)(c[j] >> 8 * a);
+            }
+            f->uv[j][0] = t[j][0];
+            f->uv[j][1] = t[j][1];
+        }
+        p += q ? 44 : 36;
+    }
+    return nt + nq;
+}
+
 static int load_meshes(const u8 *m, u32 size)
 {
     if (size < 4 + 4 * MODELS || rd32(m) >> 16 != MODELS) return 0;
     for (int i = 0; i < MODELS; i++) {
-        u32 o = rd32(m + 4 + 4 * i);
-        if (o + 16 > size) return 0;
-        int nt = (u16)rd16(m + o), nq = (u16)rd16(m + o + 2);
-        const u8 *p = m + o + 16;
-        if (nt + nq > 400 || p + nt * 36 + nq * 44 > m + size) return 0;
-        Face *f = mesh[i].f = calloc((size_t)(nt + nq), sizeof *f);
-        mesh[i].n = nt + nq;
-        for (int k = 0; k < nt + nq; k++, f++) {
-            int q = k >= nt;
-            static const u8 at3[3][3] = { { 16, 18, 20 }, { 24, 26, 22 }, { 28, 30, 32 } };
-            static const u8 at4[4][3] = { { 20, 22, 24 }, { 28, 30, 26 }, { 32, 34, 36 }, { 40, 42, 38 } };
-            u32 c0 = rd32(p), c1 = rd32(p + 4);
-            u32 c[4] = { q ? c0 & 0xF0F0F0 : c0, q ? c0 << 4 & 0xF0F0F0 : c1 & 0xF0F0F0,
-                         q ? c1 & 0xF0F0F0 : c1 << 4 & 0xF0F0F0, c1 << 4 & 0xF0F0F0 };
-            const u8 *t[4] = { p + 8, p + 12, q ? p + 16 : p + 34, p + 18 };
-            f->n = q ? 4 : 3;
-            int row = clut_row((u16)rd16(p + 10));
+        PortT3dFace *d;
+        int n = port_t3d_part(m, size, i, &d);
+        if (n < 0) return 0;
+        Face *f = mesh[i].f = calloc((size_t)n + 1, sizeof *f);
+        mesh[i].n = n;
+        for (int k = 0; k < n; k++, f++) {
+            int row = clut_row(d[k].clut);
             if (row < 0) return 0;
             f->clut = (u16)row;
-            for (int j = 0; j < f->n; j++) {
-                for (int a = 0; a < 3; a++) {
-                    f->v[j][a] = (short)rd16(p + (q ? at4[j][a] : at3[j][a]));
-                    f->c[j][a] = (u8)(c[j] >> 8 * a);
-                }
-                f->uv[j][0] = t[j][0];
-                /* the page's rows used: 0..71, and 136..151 (the armlet), which go right under them */
-                f->uv[j][1] = t[j][1] >= 136 ? t[j][1] - 136 + TEX_ROWS : t[j][1];
-            }
-            p += q ? 44 : 36;
+            f->n = d[k].n;
+            memcpy(f->v, d[k].v, sizeof f->v);
+            memcpy(f->c, d[k].c, sizeof f->c);
+            memcpy(f->uv, d[k].uv, sizeof f->uv);
+            /* the page's rows used: 0..71, and 136..151 (the armlet), which go right under them */
+            for (int j = 0; j < f->n; j++) if (f->uv[j][1] >= 136) f->uv[j][1] = (u8)(f->uv[j][1] - 136 + TEX_ROWS);
         }
+        free(d);
     }
     return 1;
 }
@@ -786,6 +807,24 @@ int port_tomba3d_hides(void)
     return state > 0;
 }
 
+const char *port_tomba3d_disc(void) { return port_tomba3d_hides() ? port_tomba3d_path : 0; }
+
+/* the middle of each hand on the screen, for the weapons' cord */
+static struct { float at[2][2]; int frame; } hands = { { { 0 } }, -1 };
+int port_tomba3d_hand(float *x, float *y)
+{
+    float best = 0;
+    int k = -1;
+    if (hands.frame != port_frame) return 0;
+    for (int i = 0; i < 2; i++) {
+        float dx = hands.at[i][0] - *x, dy = hands.at[i][1] - *y, d = dx * dx + dy * dy;
+        if (k < 0 || d < best) k = i, best = d;
+    }
+    *x = hands.at[k][0];
+    *y = hands.at[k][1];
+    return 1;
+}
+
 /* research: PORT_T3D_SHOW=FRAME starts script n of the table at FRAME + 48 n, with and without --tomba3d, to compare the
    sprite and the model pose by pose (the player must be standing still) */
 static void show_all(u8 *o)
@@ -825,6 +864,9 @@ static int wanted(const u8 *o, int left, Pose *want)
     return 1;
 }
 
+static int attacking(int d) { return d >= 139 && d <= 168; }
+static int throwing(int d) { return (d >= 148 && d <= 150) || (d >= 163 && d <= 165); }
+
 /* the end of drawPlayerSpriteDefault: (sx, sy) = the player's place on the screen, z = its ordering table depth */
 void port_tomba3d_draw(void *obj, int sx, int sy, int z)
 {
@@ -833,10 +875,12 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
     if (!port_tomba3d_hides()) return;
     int left = (o[0x9d] ? PLAYER_EXT[7] : o[0x2e]) & 1, snap = !st.shown || (unsigned)port_frame - st.frame > 10;
     st.frame = (unsigned)port_frame;
+    int was = st.drawing;
     Pose want;
     if (wanted(o, left, &want)) {
         if (snap) st.now = want;
-        else mix(&st.now, &st.now, &want, 0.5f);
+        /* an attack's pose is there at once, with the weapon's place: the cord starts at the hand in the same picture */
+        else mix(&st.now, &st.now, &want, throwing(st.drawing) || (was != st.drawing && attacking(st.drawing)) ? 1 : 0.5f);
         st.shown = 1;
     }
     if (!st.shown) return;
@@ -863,6 +907,8 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
     for (int e = 0; e < PARTS + (popping(st.eyes) && eye_row >= 0); e++) {
         int i = e < PARTS ? e : 1, hand = i == 4 || i == 7;
         const Mesh *g = e == PARTS ? &balls : &mesh[i == 1 && open_head(st.mouth) ? 18 : hand && st.open ? OPEN_HAND + (i == 7) : i];
+        float mid[2] = { 0, 0 };
+        int corners = 0;
         for (int f = 0; f < g->n; f++) {
             const Face *s = &g->f[f];
             float p[4][3];
@@ -873,6 +919,9 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
                 float k = SCALE * FAR_AWAY / (FAR_AWAY + p[j][2]);
                 p[j][0] *= k;
                 p[j][1] *= k;
+                mid[0] += p[j][0];
+                mid[1] += p[j][1];
+                corners++;
             }
             for (int h = 0; h < s->n - 2 && n < PORT_T3D_TRIS; h++) {
                 static const u8 half[2][3] = { { 0, 1, 2 }, { 1, 3, 2 } };
@@ -894,6 +943,10 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
                 }
                 n++;
             }
+        }
+        if (hand && corners) {
+            hands.at[i == 7][0] = mid[0] / (float)corners;
+            hands.at[i == 7][1] = mid[1] / (float)corners;
         }
     }
     for (unsigned i = 0; i < sizeof DROPS / sizeof DROPS[0]; i++)
@@ -922,6 +975,12 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
             t[i].x[j] = (float)sx + x * cs + y * sn;
             t[i].y[j] = (float)sy - x * sn + y * cs;
         }
+    for (int i = 0; i < 2; i++) {
+        float x = hands.at[i][0], y = hands.at[i][1];
+        hands.at[i][0] = (float)sx + x * cs + y * sn;
+        hands.at[i][1] = (float)sy - x * sn + y * cs;
+    }
+    hands.frame = port_frame;
 
     /* the marker, where the sprite's parts go; in the game's packet buffer (the links have 24 bits) */
     int at = (((signed char)o[0x0f]) + z) << 2;

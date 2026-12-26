@@ -1604,6 +1604,17 @@ static void port_pig_draw(unsigned list) {
     t3d_spun = 0;
 }
 
+/* --tomba3d's weapons (runtime/weapons3d.c) */
+static void port_weapon_draw(unsigned list) {
+    const unsigned short *tx;
+    int n;
+    const PortT3dTri *t = port_weapon3d_list(list, &n, &tx);
+    if (!t || !n) return;
+    t3d_spun = port_weapon3d_spun(list);
+    t3d_tris(t, n, tx, PORT_WPN_H);
+    t3d_spun = 0;
+}
+
 /* ------------------------------------------------------------------ libgpu API */
 /* retail consoles: 1 MB VRAM GPU */
 int GetGraphType(void) { return 0; }
@@ -2272,6 +2283,7 @@ void DrawOTag(u32 *ot) {
             if (len == 2 && port_ot_mark_fn && p[1] == 0x00575354u) port_ot_mark_fn(p[2]);
             if (len == 2 && p[1] == PORT_T3D_MARK && !skip) port_t3d_draw(p[2]);
             if (len == 2 && p[1] == PORT_PIG_MARK && !skip) port_pig_draw(p[2]);
+            if (len == 2 && p[1] == PORT_WPN_MARK && !skip) port_weapon_draw(p[2]);
             if (port_dump_packets && port_frame == port_dump_packets) {
                 port_printf("PK@%p", (void *)p);
                 for (u32 k = 1; k <= len; k++) port_printf(" %08x", p[k]);
