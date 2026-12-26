@@ -5,7 +5,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 ## Since v0.8.0
 
 - **The weapons with the 3D Tomba (2026-12-26, the user: "Sigue con las armas si"); made on the branch `claude/project-thread-hv247e`,
-  on master since the same day, off by default (the user: "Lo veo ok").**  docs/PORT.md "Weapons" under "Tombi! 2's 3D Tomba": Grapple and GrappleJack with the second
+  released in v0.9.18, off by default (the user: "Lo veo ok").**  docs/PORT.md "Weapons" under "Tombi! 2's 3D Tomba": Grapple and GrappleJack with the second
   game's models and a cord; the flail stays the first game's sprite (the user: "Si en el 2 el mangual es un modelo 2D dejemos el
   modelo 2D del 1. El resto están bien como estaban").  Poses for the attack drawings (before, he stood still while attacking), taken at once,
   without the usual blend.  **The Japanese game numbers Tomba's drawings otherwise: the 3D Tomba had wrong poses there until
@@ -15,7 +15,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 - **Tombi! 2's 3D pigs in the place of the first game's generic pigs: `--pigs3d TOMBI2_DISC` (2026-12-26, the user: "Intenta
   adaptar el Modelo 3D de los cerdiablos para inyectarlos en el 1, cambiando sus colores a los que tienen en el 1", meaning the
   generic pigs of every level); on master with `--tomba3d` since
-  2026-12-26 (the user: "Déjalo en main y ya saldrá con la release de turno"), off by default, not released.**  docs/PORT.md "Tombi! 2's 3D pigs".  Run (PAL): i386 headless in 0:0, 0:1, 0:4, 1:0, 3:0, 3:2,
+  2026-12-26 (the user: "Déjalo en main y ya saldrá con la release de turno"), off by default, released in v0.9.18.**  docs/PORT.md "Tombi! 2's 3D pigs".  Run (PAL): i386 headless in 0:0, 0:1, 0:4, 1:0, 3:0, 3:2,
   3:4, 4:5, 4:6, 4:11 and 6:0 (the pigs were looked at in 0:1, 3:2, 3:4, 4:5, 4:6 and 6:0), with `--tomba3d`, 16:9, OpenGL 3x and
   `--fps 100`; the arm64 code on the PC draws the same frames as i386 in 0:1, 3:2, 4:5 and 6:0; without the option 291 frames of three
   rooms are the same as before.  The fork is drawn only for the frames whose sprite has one (the user asked): the pigs met in the
@@ -60,7 +60,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   Run: PAL i386 = the arm64 code on the PC, 105/105 frames of the whole run and 198/198 in 0:0, 0:1, 3:2, 4:5; option off as before, 39/39; USA and JP i386 in
   0:1, 3:0, 4:5 looked at.  Not run: a device.
 - **Tombi! 2's 3D Tomba in the first game: `--tomba3d TOMBI2_DISC` (2026-12-26, the user: "Inyecta el Tombi del 2 en el 1
-  a ver que sale", then "Sigue", "Quítale la coleta", "Edita los colores y el aspecto para asemejarlo al del 1"); on master since 2026-12-26, off by default, not released.**
+  a ver que sale", then "Sigue", "Quítale la coleta", "Edita los colores y el aspecto para asemejarlo al del 1"); on master since 2026-12-26, off by default, released in v0.9.18.**
   docs/PORT.md "Tombi! 2's 3D Tomba".  The user approved the model's look and movement on 2026-12-26.  Each of 344 drawings has its own pose, eyes and mouth, fitted by
   `tools/tomba3d_fit`; a switch and the Tombi! 2 disc's row in
   both launchers.  Run (PAL): i386 and the arm64 code on the PC, eight areas headless, OpenGL 3x and soft, Tombi! 2's USA / EU /
@@ -72,7 +72,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   sprite: the hair does not stand on end in the fright, no skeleton in the shock.  Not run: a device, Windows.  Open: top-down towns and motocross keep the
   sprite; no weapon, outfit or wings on the model.
 - **Forest of 100 Flowers: joins between the balloons and a vertical crack (2026-12-25, seen while making the 1.0 video:
-  OpenGL, 5x, 32:9); on master, not released.**  Two causes, two files: the parts of turned sprites
+  OpenGL, 5x, 32:9); released in v0.9.18.**  Two causes, two files: the parts of turned sprites
   (`runtime/sprite_seams.c`) and the room model's own joins (`runtime/model_seams.c`); docs/PORT.md "Joins of the turned
   sprites" and "Joins that do not close".  Nothing changes at 4:3 with internal resolution 1.  Not run: a device, JP.
 - **Hari's 1080p shaders and slang presets (2026-12-25, the user: "Estaría bien usar estos shaders también"); released
@@ -116,7 +116,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   (OpenGL ES) at level 4; six other presets at level 4 do not flicker.
   Not run: a device, Windows, USA.
 - **"Tombi! Rewilded" / "Tomba! Rewilded" as the title screen's logo: `--rewilded-logo` (2026-12-26, the user: "meter el
-  logo nuevo como experimental en la pantalla de press start"); on master, experimental, off by default, not released.**
+  logo nuevo como experimental en la pantalla de press start"); on master, experimental, off by default, released in v0.9.18.**
   `port2/runtime/rewilded.c` (docs/PORT.md "Rewilded logo"), a switch in both launchers, in one section with the 3D models
   (PC *Mods*, Android *Extras*, whose rows are now in titled sections: `section()` in `LauncherActivity.java`).  "Rewilded" is at the 70 % size, a little closer to the name,
   as the user picked on 2026-12-26; another drawing: `tools/rewilded_logo.py TOMBI.svg TOMBA.svg`.  Armenian and Russian keep
@@ -1129,6 +1129,8 @@ rejected and the user said to leave it for now. Nothing changed in the generator
 docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without the user asking.
 
 ## Last release
+
+v0.9.18 (2026-12-26, on the user's order, built from master eb6d9de; see notes/releases/0.9.18.md): Tombi! 2's 3D Tomba, weapons and pigs (`--tomba3d`, `--pigs3d`), the Rewilded title logo (`--rewilded-logo`), all three off by default; the 100 Flowers' joins at high internal resolution; the Armenian name per disc. Windows / Linux exe, Android APK and Switch runs of eb6d9de green. Run headless, 52 frames a scene (0:0, 0:1, 3:2, 3:4, 4:5, 6:0): with the options off, CI's Linux programs = v0.9.17's (PAL, USA); on, the Spanish and USA Tombi! 2 discs give the same frames, PAL = Rev 0; the arm64 code on the PC = i386, options on and off (PAL the six scenes, USA the first four). JP: the start of a game, off = v0.9.17, on looked at. Also 16:9 with the improved Spanish, the Armenian title, OpenGL 2x (one scene). Launcher tests pass; the 3DS zip is 0.9.5's build. Website 0.9.18. Not run: a device, a Switch, Windows itself, real Steam, the 100 Flowers' joins on the final build.
 
 v0.9.17 (2026-12-25, on the user's order, built from master 18cea44; see notes/releases/0.9.17.md): Hari's 1080p shaders and slang presets, crt-royale's flicker with zoom out, more scenery (Evil Pig caves in solid rock), Steam's pink square and full screen without borders, the Armenian logo and name, place names in Spanish. Windows / Linux exe, Android APK and Switch runs of 18cea44 green. Run headless: CI's own Linux programs (PAL, USA, JP, Rev 0) and the arm64 code on the PC (PAL, USA): eight touched rooms at 32:9 with zoom out, the village at 4:3, the Armenian title, the Spanish patch; arm64 = i386 on every compared frame. Not run: a device, a Switch, Windows itself, real Steam; Hari's shaders not run again on the final build.
 
