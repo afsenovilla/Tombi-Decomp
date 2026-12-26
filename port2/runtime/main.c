@@ -464,7 +464,7 @@ static int usage(const char *argv0) {
                 "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--movie-audio NAME=FILE.wav]... [--music-pak ost.pak] [--subtitles] [--lrg-videos DIR] [--lrg-fixed DIR] [--lrg-no-fix] [--fix-lrg-video IN.ogv OUT.ogv] [--subscreen-labels "
                 "item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..] "
                 "[--text-patch FILE.tpatch|.tombipatch.json]... [--no-translation-file] [--patch-dir DIR] "
-                "[--title-bg FILE|off] [--rewilded-logo] [--early-title PREPRE8_DIR] [--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR] [--tomba3d TOMBI2_DISC] [--pigs3d TOMBI2_DISC]\n"
+                "[--title-bg FILE|off] [--rewilded-logo] [--early-title PREPRE8_DIR] [--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR] [--tomba3d TOMBI2_DISC] [--pigs3d TOMBI2_DISC] [--birds3d TOMBI2_DISC]\n"
                 "       [--dump-frames DIR [--dump-every N] [--dump-from N] [--dump-vram]] [--dump-draws FILE] "
                 "[--dump-textures DIR] [--texture-pack DIR] [--pad-script FRAME:BUTTONS[:LEN[xCOUNT/PERIOD]],...]\n"
                 "       [--poke FRAME:ADDR:VALUE[:SIZE[xCOUNT]]] [--poke-every INTERVAL:ADDR:VALUE[:SIZE]] "
@@ -2009,6 +2009,11 @@ int main(int argc, char **argv) {
         else if (!strcmp(a, "--pigs3d") && v) {
             extern const char *port_pigs3d_path;
             port_pigs3d_path = argv[++i];
+        }
+        /* and its Kokka bird (runtime/birds3d.c) */
+        else if (!strcmp(a, "--birds3d") && v) {
+            extern const char *port_birds3d_path;
+            port_birds3d_path = argv[++i];
         }
         /* --cut-content: the JP demo's top-down Charity Wings glide (runtime/wings.c) */
         else if (!strcmp(a, "--wings-glide") && v) {

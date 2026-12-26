@@ -737,8 +737,8 @@ def extract_main0(image, out):
 # the launcher pulls just these files out of the user's images into .wings/<key>/ and passes the folders to the port
 WINGS_DISCS = {"jpdemo": ("SLPM-80165", ["AREA08/D002.000", "AREA08/D003.GAM", "SYSTEM/A00000.GAM"]),
                "pre9": ("PCPX-96093", ["TOMBA/A00002.GAM", "TOMBA/AREA01/A007.000", "TOMBA/AREA01/A008.GAM"]),
-               # --tomba3d, --pigs3d (port2/runtime/tomba3d.c, pigs3d.c): any release of Tombi! 2 has these files
-               "tomba2": (None, ["MAIN.EXE", "CD/TOMBA2.IDX", "CD/TOMBA2.DAT", "CD/TOMBA2.IMG", "BIN/A00.BIN"])}
+               # --tomba3d, --pigs3d, --birds3d (port2/runtime/tomba3d.c, pigs3d.c, birds3d.c): any release of Tombi! 2 has these files
+               "tomba2": (None, ["MAIN.EXE", "CD/TOMBA2.IDX", "CD/TOMBA2.DAT", "CD/TOMBA2.IMG", "BIN/A00.BIN", "BIN/A04.BIN"])}
 
 
 def extract_disc_files(image, names, out_dir):
@@ -810,9 +810,10 @@ def wings_dirs(s):
 
 
 def tomba2_dir(s, key="tomba3d"):
-    """The folder for --tomba3d / --pigs3d, when it is on and the files of the player's Tombi! 2 disc are there; else None.
-    (BIN/A00.BIN is the pigs' alone: a folder extracted before them still gives the 3D Tomba.)"""
-    names = [n for n in WINGS_DISCS["tomba2"][1] if key == "pigs3d" or n != "BIN/A00.BIN"]
+    """The folder for --tomba3d / --pigs3d / --birds3d, when it is on and the files of the player's Tombi! 2 disc are there; else None.
+    (BIN/A00.BIN is the pigs' alone and BIN/A04.BIN the birds': a folder extracted before them still gives the others.)"""
+    own = {"pigs3d": "BIN/A00.BIN", "birds3d": "BIN/A04.BIN"}
+    names = [n for n in WINGS_DISCS["tomba2"][1] if n not in own.values() or n == own.get(key)]
     ok = s.get(key) and all(os.path.isfile(os.path.join(wings_dir("tomba2"), *n.split("/"))) for n in names)
     return wings_dir("tomba2") if ok else None
 
@@ -1721,6 +1722,8 @@ def build_command(s, civ_play=None):
         cmd += ["--tomba3d", tomba2_dir(s)]
     if tomba2_dir(s, "pigs3d"):      # --pigs3d: its pigs in the place of the ordinary ones (port2/runtime/pigs3d.c)
         cmd += ["--pigs3d", tomba2_dir(s, "pigs3d")]
+    if tomba2_dir(s, "birds3d"):     # --birds3d: and its Kokka bird (port2/runtime/birds3d.c)
+        cmd += ["--birds3d", tomba2_dir(s, "birds3d")]
     if s.get("rewilded_logo") and (has("cut") or has("cutitems")):   # --rewilded-logo: PAL and USA (port2/runtime/rewilded.c)
         cmd += ["--rewilded-logo"]
     lang = has("lang")         # (the USA build is English only: no --lang, no Spanish redraws, no labels)
@@ -4895,6 +4898,10 @@ class App(QMainWindow):
         c.addWidget(d)
         c.addWidget(self.check("pigs3d", tr("l.pigs3d"), False))   # --pigs3d (port2/runtime/pigs3d.c), from the same disc
         d = wrap_label(tr("l.pigs3d.d"), "muted")
+        d.setContentsMargins(HINT_INDENT, 0, 0, 0)
+        c.addWidget(d)
+        c.addWidget(self.check("birds3d", tr("l.birds3d"), False))   # --birds3d (port2/runtime/birds3d.c), the same
+        d = wrap_label(tr("l.birds3d.d"), "muted")
         d.setContentsMargins(HINT_INDENT, 0, 0, 0)
         c.addWidget(d)
         c.addSpacing(6)

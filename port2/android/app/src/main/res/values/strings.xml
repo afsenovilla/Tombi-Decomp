@@ -56,6 +56,7 @@
     <string name="opt_rewilded_d">“Tombi! Rewilded” (“Tomba! Rewilded” with the USA disc) in place of the original logo on the Press Start screen. Armenian and Russian keep their own logo.</string>
     <string name="opt_tomba3d">Tombi! 2\'s 3D Tomba (trial)</string>
     <string name="opt_pigs3d">Tombi! 2\'s 3D pigs (trial)</string>
+    <string name="opt_birds3d">Tombi! 2\'s 3D Kokka bird (trial)</string>
     <string name="tomba3d_disc">Tombi! 2 disc image</string>
     <string name="aspect_auto">Auto</string>
     <string name="chip_cut_on">Cut content: on</string>

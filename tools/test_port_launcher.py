@@ -308,6 +308,16 @@ class TestLauncher(unittest.TestCase):
         self.assertNotIn("--pigs3d", a)
         self.assertIn("--tomba3d", a)
         self.assertIn(L.tr("l.pigs3d"), [c.text() for c in self.w.findChildren(L.QCheckBox)])
+        # --birds3d: the same, with BIN/A04.BIN; without BIN/A00.BIN it does not miss it
+        self.assertNotIn("--birds3d", a)
+        self.w.s["birds3d"] = True
+        a = self.args()
+        self.assertEqual(a[a.index("--birds3d") + 1], os.path.join(d, ".wings", "tomba2"))
+        os.remove(os.path.join(d, ".wings", "tomba2", "BIN", "A04.BIN"))
+        a = self.args()
+        self.assertNotIn("--birds3d", a)
+        self.assertIn("--tomba3d", a)
+        self.assertIn(L.tr("l.birds3d"), [c.text() for c in self.w.findChildren(L.QCheckBox)])
 
     def test_rewilded_logo(self):
         """--rewilded-logo: off by default, a switch on the Mods page."""

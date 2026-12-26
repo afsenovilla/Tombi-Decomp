@@ -62,6 +62,14 @@ Update this file whenever something lands or a task is decided. Newest first.
   then; fixed with a table.**  Run: PAL i386 thrown ahead, in the air, to the left, diagonally and held spinning (software, OpenGL 4x); the
   Japanese game (attacks, compared with its sprite); the USA game; the arm64 code on the PC (as i386 but for at most 13 points in 30 of 423
   pictures); without the option 402 pictures as before.  Not run: swinging on the Grapple, a device, Windows.
+- **Tombi! 2's 3D Kokka bird in the place of the first game's: `--birds3d TOMBI2_DISC` (2026-12-26, the user: "Sustituye también los kokka
+  birds, que he visto que en el dos también salen"); off by default, a third switch in both launchers; on master since
+  2026-12-26 after the user's look at the video ("Adelante"), not released yet.**  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Run: PAL i386 in 0:1 and 0:2 (seated, taking off,
+  hovering, swooping, carrying Tomba, bitten, jumped with and thrown; software and OpenGL 4x; with the 3D Tomba and pigs, 16:9,
+  `--fps 100`); the arm64 code on the PC draws the same as i386 (117 of 117 pictures); the USA and Japanese games (i386) in 0:1 and 0:2; without the option, and with
+  `--pigs3d` alone, 162 pictures of 0:1 as before; the PC launcher's tests, and the Android launcher through render.py with the USA disc.
+  Posed only on the bench, not seen in play: stunned (10, 11), preening (15-18), crying (19-21).  The 3DS image is 24.7 MB of its 26 (CI) and starts in
+  Azahar, without the option.  Not run: a device, Windows, the option on 3DS / Switch, 0:0's bird, the EU / ES discs.
 - **Tombi! 2's 3D pigs in the place of the first game's generic pigs: `--pigs3d TOMBI2_DISC` (2026-12-26, the user: "Intenta
   adaptar el Modelo 3D de los cerdiablos para inyectarlos en el 1, cambiando sus colores a los que tienen en el 1", meaning the
   generic pigs of every level); on master with `--tomba3d` since

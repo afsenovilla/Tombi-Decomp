@@ -34,7 +34,7 @@ const char *port_pigs3d_path;
 static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
 static int rd16(const u8 *p) { return (int16_t)(p[0] | p[1] << 8); }
 
-static float root(float a)
+float port_t3d_root(float a)
 {
     union { float f; u32 i; } u = { a };
     if (a <= 0) return 0;
@@ -157,7 +157,7 @@ static int load_meshes(const u8 *m, u32 size)
 }
 
 /* the disc's angles (X * Y * Z, 4096 = a turn) as a quaternion, and that as a matrix */
-static void turned(float *o, const float *r)
+void port_t3d_turned(float *o, const float *r)
 {
     float a = port_t3d_sine(r[0] / 2), A = port_t3d_sine(r[0] / 2 + 1024), b = port_t3d_sine(r[1] / 2), B = port_t3d_sine(r[1] / 2 + 1024),
           c = port_t3d_sine(r[2] / 2), C = port_t3d_sine(r[2] / 2 + 1024);
@@ -167,7 +167,7 @@ static void turned(float *o, const float *r)
     o[3] = A * B * c + a * b * C;
 }
 
-static void matrix(float (*o)[3], const float *q)
+void port_t3d_matrix(float (*o)[3], const float *q)
 {
     float w = q[0], x = q[1], y = q[2], z = q[3];
     o[0][0] = 1 - 2 * (y * y + z * z), o[0][1] = 2 * (x * y - w * z), o[0][2] = 2 * (x * z + w * y);
@@ -196,7 +196,7 @@ static int load_poses(const u8 *b, u32 size)
         for (int i = 0; i < PARTS; i++) {
             float t[3];
             for (int a = 0; a < 3; a++) t[a] = (float)TWELVE();
-            turned(p->rot[i], t);
+            port_t3d_turned(p->rot[i], t);
             for (int a = 0; a < 3; a++) p->scale[i][a] = fl & 0x40 ? (float)TWELVE() / 512.0f : 1.0f;
         }
     }
@@ -281,7 +281,7 @@ static void figure(const Pose *p, float yaw, float lean, float (*rot)[3][3], flo
     for (int i = 0; i < PARTS; i++) {
         int up = tree[i][0];
         float r[3][3];
-        matrix(r, p->rot[i]);
+        port_t3d_matrix(r, p->rot[i]);
         for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) r[a][k] *= p->scale[i][k];
         port_t3d_mul(rot[i], up < 0 ? base : rot[up], r);
         if (lean > 0 && (i == 1 || i == 15)) {
@@ -302,7 +302,7 @@ static void wings(const Pose *p, float size, float spread, float back, float (*r
 {
     for (int i = 16; i < PARTS; i++) {
         float r[3][3], out[3][3], e[3] = { 0, (i == 16 ? -spread : spread) * 4096 / 360, back * 4096 / 360 };
-        matrix(r, p->rot[i]);
+        port_t3d_matrix(r, p->rot[i]);
         for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) r[a][k] *= p->scale[i][k] * size;
         port_t3d_euler(out, e);
         port_t3d_mul(r, out, r);
@@ -466,7 +466,7 @@ static int family(const u8 *bank)
 static void pitch(float *p, float angle)
 {
     float t[3] = { 0, 0, angle }, q[4], n[4];
-    turned(q, t);
+    port_t3d_turned(q, t);
     n[0] = q[0] * p[0] - q[3] * p[3];
     n[1] = q[0] * p[1] - q[3] * p[2];
     n[2] = q[0] * p[2] + q[3] * p[1];
@@ -485,7 +485,7 @@ static void mix(Pose *o, const Pose *a, const Pose *b, float t)
             r[k] = p[k] * (1 - t) + q[k] * side;
             len += r[k] * r[k];
         }
-        len = len > 0 ? 1 / root(len) : 1;
+        len = len > 0 ? 1 / port_t3d_root(len) : 1;
         for (int k = 0; k < 4; k++) o->rot[i][k] = r[k] * len;
         for (int k = 0; k < 3; k++) o->scale[i][k] = a->scale[i][k] + (b->scale[i][k] - a->scale[i][k]) * t;
     }
@@ -523,9 +523,9 @@ static void bent(float (*o)[3], float twist, float down, float n)
 /* a limb that lies along its z (`along` 1) or against it (-1), pointed at x, y, z */
 static void pointed(float (*o)[3], float x, float y, float z, float along)
 {
-    float l = along / root(x * x + y * y + z * z), w[3] = { x * l, y * l, z * l }, u[3], v[3], k;
+    float l = along / port_t3d_root(x * x + y * y + z * z), w[3] = { x * l, y * l, z * l }, u[3], v[3], k;
     v[0] = -w[1] * w[0], v[1] = 1 - w[1] * w[1], v[2] = -w[1] * w[2];         /* its y as near to down as it goes */
-    k = 1 / root(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    k = 1 / port_t3d_root(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     for (int a = 0; a < 3; a++) v[a] *= k;
     u[0] = v[1] * w[2] - v[2] * w[1], u[1] = v[2] * w[0] - v[0] * w[2], u[2] = v[0] * w[1] - v[1] * w[0];
     for (int a = 0; a < 3; a++) o[a][0] = u[a], o[a][1] = v[a], o[a][2] = w[a];
@@ -557,9 +557,9 @@ static void thigh(int i, const float *hip, const float *foot, float (*r)[3][3], 
 {
     float d[3], l = 0;
     for (int a = 0; a < 3; a++) d[a] = foot[a] - hip[a], l += d[a] * d[a];
-    l = root(l);
+    l = port_t3d_root(l);
     for (int a = 0; a < 3; a++) d[a] /= l;
-    float x[3] = { d[1], -d[0], 0 }, k = 1 / root(x[0] * x[0] + x[1] * x[1] + 1e-6f), y = l / 42;
+    float x[3] = { d[1], -d[0], 0 }, k = 1 / port_t3d_root(x[0] * x[0] + x[1] * x[1] + 1e-6f), y = l / 42;
     x[0] *= k, x[1] *= k;
     for (int a = 0; a < 3; a++) r[i][a][0] = x[a], r[i][a][1] = d[a] * y, p[i][a] = hip[a], p[i + 1][a] = foot[a];
     r[i][0][2] = x[1] * d[2], r[i][1][2] = -x[0] * d[2], r[i][2][2] = x[0] * d[1] - x[1] * d[0];
@@ -736,7 +736,7 @@ static void show_all(u8 *o)
     static short step[4] = { 0, 0, 0, 0x3008 };
     if (from < 0) from = getenv("PORT_PIG_SHOW") ? atoi(getenv("PORT_PIG_SHOW")) : 0;
     if (!from || port_frame < from) return;
-    if (!family(*(const u8 *const *)(o + 0x3c))) return;
+    if (!family(*(const u8 *const *)(o + 0x3c)) && !port_birds3d_is(*(const u8 *const *)(o + 0x3c))) return;
     while (i < 7 && who[i] && who[i] != o) i++;
     if (!who[i]) memcpy(at[i], (who[i] = o) + 0x10, 12);
     if (who[i] != o) return;
@@ -765,6 +765,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
     struct Pig *s = 0;
     int fam, fr;
     show_all(obj);
+    if (port_birds3d_draw(obj, xy, z, size)) return 1;          /* (--birds3d comes in by the same hooks) */
     if (!port_pigs3d_path || state < 0) return 0;
     bank = *(const u8 *const *)(o + 0x3c);
     step = *(const short *const *)(o + 0x24);
