@@ -58,6 +58,7 @@ static float root(float a)
 #define BACK 12
 #define EYE_CLUT 0x6D23
 #define ROW_EYE (ROW_CLUT + CLUTS)
+#define RING 8
 typedef struct { short v[4][3]; u8 c[4][3], uv[4][2]; u8 clut, n; } Face;
 typedef struct { Face *f; int n; } Mesh;
 typedef struct { float root[3], rot[PARTS][4], scale[PARTS][3]; } Pose;   /* rot: quaternions (w, x, y, z) */
@@ -228,19 +229,22 @@ static int load_texture(u16 (*v)[1024])
             *w = (u16)((*w & ~(15 << shift)) | c << shift);
         }
     /* the open eye: round and white, as in the first game's sprites, where the second game's has a frowning lid; 9 is skin,
-       15 white, 0 the pupil's black, 5 its edge, 7 the light in it, 1 the suit's hood */
+       15 white, 0 the pupil's black, 5 its edge, 7 the light in it, 1 the suit's hood, RING the line round it (skin but for the
+       winged pigs, whose sprites have it black), wider on the outer side */
     for (int y = 0; y < (16 + LID) * EYE; y++)
         for (int x = 0; x < (16 + BACK) * EYE; x++) {
             float u = (x + 0.5f) / EYE - BACK, v = (y + 0.5f) / EYE - LID, a = (u - 6.2f) / 8.2f, b = (v - 7.8f) / 7,
-                  c = (u - 11.5f) / 1.9f, d = (v - 9) / 2.3f, e = (u - 11.6f) / 0.6f, f = (v - 8.4f) / 0.7f;
+                  c = (u - 11.5f) / 1.9f, d = (v - 9) / 2.3f, e = (u - 11.6f) / 0.6f, f = (v - 8.4f) / 0.7f,
+                  g = (u - 5.8f) / 9.3f, h = (v - 7.8f) / 8;
             float white = a * a + b * b, black = c * c + d * d,
                   hood = u < -3 ? -1.5f - (u + 3) * 0.1f : u < -0.5f ? -1.5f - (u + 3) * 0.8f : u < 7.7f ? -3.5f + (u + 0.5f) * 0.18f : -2;
-            int i = v < hood ? 1 : white > 1 ? 9 : e * e + f * f < 1 ? 7 : black < 0.75f ? 0 : black < 1 ? 5 : 15;
+            int i = v < hood ? 1 : white > 1 ? g * g + h * h < 1 ? RING : 9 : e * e + f * f < 1 ? 7 : black < 0.75f ? 0 : black < 1 ? 5 : 15;
             u16 *w = &tex[ROW_EYE + y][x >> 2];
             *w = (u16)((*w & ~(15 << (x & 3) * 4)) | i << (x & 3) * 4);
         }
     tex[0][63] = (u16)(v[256 + 65][448 + 62] >> 8 & 15);       /* the handle's texel (250, 65), at (252, 0) */
     for (int i = 0; i < clut_n; i++) memcpy(colours[i], &v[cluts[i] >> 6 & 511][(cluts[i] & 63) * 16], 32);
+    for (int i = 0; i < clut_n; i++) if (cluts[i] == EYE_CLUT) colours[i][RING] = colours[i][9];
     return 1;
 }
 
@@ -273,11 +277,12 @@ static void figure(const Pose *p, float yaw, float lean, float (*rot)[3][3], flo
     }
 }
 
-/* the wings, on the body wherever it is by now: large, and spread to the sides (degrees) for them to show from the front too */
-static void wings(const Pose *p, float size, float spread, float (*rot)[3][3], float (*pos)[3])
+/* the wings, on the body wherever it is by now: large, and spread to the sides (degrees) for them to
+   show from the front too; back: turned away from the head */
+static void wings(const Pose *p, float size, float spread, float back, float (*rot)[3][3], float (*pos)[3])
 {
     for (int i = 16; i < PARTS; i++) {
-        float r[3][3], out[3][3], e[3] = { 0, (i == 16 ? -spread : spread) * 4096 / 360, 0 };
+        float r[3][3], out[3][3], e[3] = { 0, (i == 16 ? -spread : spread) * 4096 / 360, back * 4096 / 360 };
         matrix(r, p->rot[i]);
         for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) r[a][k] *= p->scale[i][k] * size;
         port_t3d_euler(out, e);
@@ -336,7 +341,7 @@ static int load(void)
 enum { KEEP, SUIT, VEST, GLOVE, SKIN, SNOUT, METAL, HANDLE, WING, PAINTS };
 /* entry of the sprite's palette for each part, and how bright against it, in 1/16 */
 static const u8 PINK[PAINTS][2] = { { 0, 0 }, { 9, 17 }, { 15, 17 }, { 11, 16 }, { 2, 17 }, { 8, 17 }, { 11, 14 }, { 3, 16 }, { 8, 16 } },
-                PURPLE[PAINTS][2] = { { 0, 0 }, { 7, 17 }, { 8, 17 }, { 12, 17 }, { 4, 19 }, { 4, 15 }, { 2, 14 }, { 5, 16 }, { 14, 17 } };
+                PURPLE[PAINTS][2] = { { 0, 0 }, { 7, 17 }, { 8, 17 }, { 12, 17 }, { 4, 19 }, { 7, 15 }, { 2, 14 }, { 5, 16 }, { 14, 17 } };
 /* the part an entry of the model's palettes belongs to, and the brightness (of 31) that stands for the paint's own */
 static int paint_of(u16 id, int r, int g, int b, int *full)
 {
@@ -388,6 +393,7 @@ const unsigned short *port_pigs3d_texture(unsigned i, const unsigned short *clut
             int c[3] = { was & 31, was >> 5 & 31, was >> 10 & 31 }, full, out = 0;
             int part = paint_of(cluts[k], c[0], c[1], c[2], &full), top = c[0] > c[1] ? c[0] : c[1];
             *to = was;
+            if (list[i].purple && cluts[k] == EYE_CLUT && j == RING) *to = 0x0421, part = KEEP;
             if (part == KEEP || !was) continue;
             if (c[2] > top) top = c[2];
             for (int a = 0; a < 3; a++) {
@@ -878,7 +884,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
     if (s->creep > 0) creep(s->at, s->creep, s->yaw, mirror ? 1 : -1, rot, pos);
     if (fam == WINGS) {
         s->spread += ((front || m->k0 == LYING ? 65.0f : 20.0f) - s->spread) * (fresh ? 1 : 0.25f);
-        wings(m->k0 == LYING ? &poses[8] : &want, (m->k0 == LYING ? 1.8f : 1.35f) + s->lean / 2000, s->spread, rot, pos);
+        wings(m->k0 == LYING ? &poses[8] : &want, (m->k0 == LYING ? 1.8f : 1.35f) + s->lean / 2000, s->spread, m->k0 == LYING ? -50 : 0, rot, pos);
     }
     if (m->fork) {                                 /* the fork as in the sprite: flat to the screen */
         float side = mirror ? 1.0f : -1.0f, to = m->fork == UP ? 0 : side * (float)m->fork * 4096 / 360, e[3] = { 0, 0, 0 }, up;
