@@ -10,7 +10,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   modelo 2D del 1. El resto están bien como estaban").  Poses for the attack drawings (before, he stood still while attacking), taken at once,
   without the usual blend.  **The Japanese game numbers Tomba's drawings otherwise: the 3D Tomba had wrong poses there (master too, until this
   is merged); fixed with a table.**  Run: PAL i386 thrown ahead, in the air, to the left, diagonally and held spinning (software, OpenGL 4x); the
-  Japanese game (attacks, compared with its sprite).  Not run: swinging on the Grapple, a device, Windows.
+  Japanese game (attacks, compared with its sprite); the USA game; the arm64 code on the PC (as i386 but for at most 13 points in 30 of 423
+  pictures); without the option 402 pictures as before.  Not run: swinging on the Grapple, a device, Windows.
 - **Tombi! 2's 3D pigs in the place of the first game's generic pigs: `--pigs3d TOMBI2_DISC` (2026-12-26, the user: "Intenta
   adaptar el Modelo 3D de los cerdiablos para inyectarlos en el 1, cambiando sus colores a los que tienen en el 1", meaning the
   generic pigs of every level); on master with `--tomba3d` since
