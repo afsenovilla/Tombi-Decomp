@@ -9,7 +9,7 @@ T3D = {
         "l.tomba3d": "Jugar con el Tombi 3D del segundo juego (en pruebas)",
         "l.tomba3d.d": "El modelo, las texturas y los movimientos se leen de tu propio disco de Tombi! 2 (cualquier versión). En los pueblos vistos desde arriba y en el motocross sigue el dibujo original.",
         "l.pigs3d": "Cerdos 3D del segundo juego, con los colores del primero (en pruebas)",
-        "l.pigs3d.d": "Sustituye a los cerdos normales de los niveles. Los cerdiablos y los guerreros con lanza y escudo siguen con su dibujo original.",
+        "l.pigs3d.d": "Sustituye a los cerdos normales de los niveles. Los jefes y los guerreros con lanza y escudo siguen con su dibujo original.",
         "l.tomba3ddisc": "Imagen del disco de Tombi! 2 (.bin / .cue / .iso / .chd / .zip / .7z; se extraen 5 archivos):",
     },
     "en": {
