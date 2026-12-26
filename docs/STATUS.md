@@ -29,7 +29,9 @@ Update this file whenever something lands or a task is decided. Newest first.
   the user passed the pigs ("Lo doy por bueno").  **Both models together (2026-12-26):** the 3D Tomba's branch (e5ac69f) merged here.  From the gameplay
   videos: the ridden winged pig (WINGS 26-29) lies on its belly with the fork under it, and Tomba's two biting drawings (72, 73) bend down to the
   pig's neck (the user: "Cuando muerde, la cabeza tiene que estar más abajo").  Run with both: PAL i386 and arm64 on the PC (the same frames in 0:0, 0:1,
-  3:2 and 4:5), OpenGL 4x, the USA and Japanese games (i386, looked at in 0:1 and 4:5).  Not run: a device, Windows.  No loose APK: it ships in a release, in
+  3:2 and 4:5), OpenGL 4x, the USA and Japanese games (i386, looked at in 0:1 and 4:5).  A pig seen from behind (MOUNT 78-80, TOWN 12-14: yaw < 0)
+  now has its ears up, as in the sprite, and less of the model's dark back: a 20 s run through 3:4, i386 = arm64 on the PC, 104 of 104 frames, and
+  as before without the options (the USA and Japanese games not run again after it).  Not run: a device, Windows.  No loose APK: it ships in a release, in
   the Mods tab, when the user says so.
 - **Tombi! 2's 3D Tomba in the first game: `--tomba3d TOMBI2_DISC` (2026-12-26, the user: "Inyecta el Tombi del 2 en el 1
   a ver que sale", then "Sigue", "Quítale la coleta", "Edita los colores y el aspecto para asemejarlo al del 1"); a trial on the branch `claude/project-thread-ra13b6`, not on master, not released.**

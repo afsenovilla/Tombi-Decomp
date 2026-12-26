@@ -809,7 +809,8 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
         pitch(want.rot[4], -700);
         pitch(want.rot[7], -700);
     }
-
+    if (m->yaw < 0)                                /* seen from behind: the ears up, or the head hides them */
+        for (int i = 2; i < 4; i++) memcpy(want.rot[i], poses[8].rot[i], sizeof want.rot[i]);
 
     /* the way it faces (the sprites look left); a turn goes past the screen side */
     float yaw = o[0x2e] & 1 ? 2048.0f - m->yaw : m->yaw;
@@ -872,7 +873,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
                     r->x[j] = p[e[j]][0];
                     r->y[j] = p[e[j]][1];
                     for (int k = 0; k < 3; k++) {             /* the first game's light: less dark under the figure */
-                        int l = 44 + (c->c[e[j]][k] * 3 >> 2);
+                        int l = m->yaw < 0 ? 92 + (c->c[e[j]][k] >> 1) : 44 + (c->c[e[j]][k] * 3 >> 2);   /* (its back is darker) */
                         r->rgb[j][k] = (u8)(l > 255 ? 255 : l);
                     }
                     memcpy(r->uv[j], c->uv[e[j]], 2);
