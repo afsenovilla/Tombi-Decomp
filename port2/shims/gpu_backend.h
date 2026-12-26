@@ -19,7 +19,8 @@ typedef unsigned int gpu_u32;
 typedef struct { int x, y, r, g, b, u, v, sh; } GpuVtx;
 /* --texture-pack (texpack.c): a replacement image (GL texture) for the texels (ou .. ou + w - 1, ov .. ov + h - 1) of
    the page.  idx = 1 (runtime/ws_topdown.c, the overhead maps): the texture holds the 8-bit indices of a whole w x h
-   picture, its column 0 / row 0 at u = ou, v = ov (either may be negative); the colours still come from the CLUT */
+   picture, its column 0 / row 0 at u = ou, v = ov (either may be negative); the colours still come from the CLUT.
+   idx = 2 (port_gl_model_texture): the texture stands for the VRAM words from (0, 0) on, texels and CLUTs both */
 typedef struct PortTexRep { unsigned gltex; int ou, ov, w, h, idx; } PortTexRep;
 /* texture page base, 0 = 4-bit / 1 = 8-bit / 2 = 15-bit, CLUT x, y; rep: 0 = none */
 typedef struct { int tx, ty, depth, cx, cy; const PortTexRep *rep; } GpuTex;
@@ -88,6 +89,12 @@ typedef struct {
 extern const PortTexRep *port_strip_rep[PORT_STRIPS];
 extern int port_strip_n, port_strip_i;
 unsigned port_gl_map_texture(const gpu_u8 *pic, int stride, int w, int h);   /* gpu_gl.c */
+/* the 3D models of --tomba3d / --pigs3d on OpenGL (gpu_gl.c): the PORT_MODEL_W x h words a model is drawn with (4-bit
+   texels, its CLUTs under them) as a texture of its own, for the GpuTex.rep of its triangles; 0 = no OpenGL */
+#define PORT_MODEL_W 64
+#define PORT_MODEL_H 256
+const PortTexRep *port_gl_model_texture(const gpu_u16 *words, int h);
+int port_gl_mirror_fresh(int x, int y, int w, int h);   /* 1 = vram[] holds these words already: no vram_read needed */
 extern const GpuBackend port_gpu_soft, port_gpu_gl, port_gpu_pica;
 extern const GpuBackend *port_gpu_be;
 /* --renderer: 1 = gl (default), 0 = soft, 2 = pica (gpu_pica.c), -1 = not given (headless picks soft) */

@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The 3D models made Android crawl (2026-12-26, the user on 0.9.18, Retroid Pocket Nova, 4x + crt-royale: "el juego va a pedales");
+  on master, not released.**  From his log: 60 pictures a second on the title, 21-28 in play with `--tomba3d --pigs3d`.  Every model read VRAM back from
+  the GPU and rewrote it twice, in the middle of the picture.  On OpenGL each model now has a small texture of its own and nothing is read back
+  (docs/PORT.md "Tombi! 2's 3D Tomba").  Also: the `hd_` / `--dump-presents` pictures were black on OpenGL ES.  Run (PAL, OpenGL ES on
+  the PC): the same pictures as with the old way in 0:1, 3:2 and 4:5, 1x, 2x, 4x with zoom out, 16:9 and `--fps 100`; the arm64 code on the PC, the same as i386 in 0:1 and
+  4:5; the software renderer as before.  The models' own work costs that code about 1 ms a picture here (3:4, software renderer).  Not run: a device
+  (the gain there is not measured), Windows.
 - **es_mejorada: the last Evil Pig has one name, "el verdadero Cerdiablo", and the Small Strange Room's scene is rewritten
   (2026-12-26, the user: "El último cerdiablo es referido como el cerdiablo real o el cerdiablo supremo", "Revisa la versión
   japonesa e inglesa", "Este diálogo está mal, debería referirse a los cerdiablos en plural"); on master, not released.**  The
