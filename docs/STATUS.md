@@ -12,8 +12,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   (i386) and in the arm64 code on the PC (as i386 but for 1 to 7 points a picture).  Not run: swinging on the Grapple, a device, Windows.
 - **Tombi! 2's 3D pigs in the place of the first game's generic pigs: `--pigs3d TOMBI2_DISC` (2026-12-26, the user: "Intenta
   adaptar el Modelo 3D de los cerdiablos para inyectarlos en el 1, cambiando sus colores a los que tienen en el 1", meaning the
-  generic pigs of every level); a trial on the branch `claude/project-thread-j043p5` (with `--tomba3d`'s branch merged), not on
-  master, not released.**  docs/PORT.md "Tombi! 2's 3D pigs".  Run (PAL): i386 headless in 0:0, 0:1, 0:4, 1:0, 3:0, 3:2,
+  generic pigs of every level); on master with `--tomba3d` since
+  2026-12-26 (the user: "Déjalo en main y ya saldrá con la release de turno"), off by default, not released.**  docs/PORT.md "Tombi! 2's 3D pigs".  Run (PAL): i386 headless in 0:0, 0:1, 0:4, 1:0, 3:0, 3:2,
   3:4, 4:5, 4:6, 4:11 and 6:0 (the pigs were looked at in 0:1, 3:2, 3:4, 4:5, 4:6 and 6:0), with `--tomba3d`, 16:9, OpenGL 3x and
   `--fps 100`; the arm64 code on the PC draws the same frames as i386 in 0:1, 3:2, 4:5 and 6:0; without the option 291 frames of three
   rooms are the same as before.  The fork is drawn only for the frames whose sprite has one (the user asked): the pigs met in the
@@ -37,10 +37,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   pig's neck (the user: "Cuando muerde, la cabeza tiene que estar más abajo").  Run with both: PAL i386 and arm64 on the PC (the same frames in 0:0, 0:1,
   3:2 and 4:5), OpenGL 4x, the USA and Japanese games (i386, looked at in 0:1 and 4:5).  A pig seen from behind (MOUNT 78-80, TOWN 12-14: yaw < 0)
   now has its ears up, as in the sprite, and less of the model's dark back: a 20 s run through 3:4, i386 = arm64 on the PC, 104 of 104 frames, and
-  as before without the options (the USA and Japanese games not run again after it).  Not run: a device, Windows.  No loose APK: it ships in a release, in
+  as before without the options (the USA and Japanese games, i386, run again after it in 0:1, 3:0 and 4:5).  Not run: a device, Windows.  No loose APK: it ships in a release, in
   the Mods tab, when the user says so.
 - **Tombi! 2's 3D Tomba in the first game: `--tomba3d TOMBI2_DISC` (2026-12-26, the user: "Inyecta el Tombi del 2 en el 1
-  a ver que sale", then "Sigue", "Quítale la coleta", "Edita los colores y el aspecto para asemejarlo al del 1"); a trial on the branch `claude/project-thread-ra13b6`, not on master, not released.**
+  a ver que sale", then "Sigue", "Quítale la coleta", "Edita los colores y el aspecto para asemejarlo al del 1"); on master since 2026-12-26, off by default, not released.**
   docs/PORT.md "Tombi! 2's 3D Tomba".  The user approved the model's look and movement on 2026-12-26.  Each of the 285 drawings has its own pose, eyes and mouth, fitted by
   `tools/tomba3d_fit`; a switch and the Tombi! 2 disc's row in
   both launchers.  Run (PAL): i386 and the arm64 code on the PC, eight areas headless, OpenGL 3x and soft, Tombi! 2's USA / EU /
@@ -95,6 +95,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   build at levels 3, 4 and off (off: same picture as before), the arm64 code on the PC
   (OpenGL ES) at level 4; six other presets at level 4 do not flicker.
   Not run: a device, Windows, USA.
+- **Armenian: Դոմպի on the PAL discs, Դոմպա on the USA one, in the title logo and the texts (2026-12-26, the user); not
+  released (v0.9.17 says Դոնպի everywhere).**  `tools/gfx_preview/logo_hy.py`, `"usaWords"` of the Armenian JSON
+  (docs/PORT.md "The Armenian title logo").  Run headless on the PC, title and load screen: PAL and USA in the i386 build
+  and the arm64 code (same frames), Rev 0 in the i386 build.  The Japanese disc has no testing languages.  Not run: a
+  device, Windows, the save screen in the game.
 - **Armenian: the title logo ԴՈՆՊԻ! and the name Դոնպի in the texts (2026-12-25, the user, after an Armenian reader's
   answer); released in v0.9.17.**  `tools/gfx_preview/logo_hy.py` (docs/PORT.md "The Armenian title logo"): Press Start screen and
   the load / save backgrounds, PAL Rev 1, Rev 0 and USA; the name changed in all 40 places of the Armenian patch.  Run

@@ -2766,9 +2766,10 @@ USA disc (credits in THIRD_PARTY_NOTICES.md), put on the port's text slots. What
   behind the load / save screens change the same way (`card_rects`: rects at VRAM (128,0) and (128,1), one per screen,
   asked for by the rules of the memory card screen's strings in `port/fixes.txt`).
 
-**The Armenian title logo** says ԴՈՆՊԻ!, the name the Armenian texts use too since 2026-12-25 (Դոնպի; Տոմբի before; an
-Armenian reader's choice, `patches/lang/hy_glossary.md`). `tools/gfx_preview/logo_hy.py` holds the outlines of the five
-letters and of the rim; the hair, the eyes, the "!" and the TM are the disc's own texels, found on its logo page by their
+**The Armenian title logo** says ԴՈՄՊԻ! on the PAL discs and ԴՈՄՊԱ! on the USA one (Tombi / Tomba), and so do the Armenian
+texts since 2026-12-26 (Դոնպի in v0.9.17, Տոմբի before; `patches/lang/hy_glossary.md`): the translation JSON has the PAL
+name, and its `"usaWords"` are the words `tools/usa_text.py` changes for the USA disc (`load_patch`).
+`tools/gfx_preview/logo_hy.py` holds the outlines of the letters and of each logo's rim; the hair, the eyes, the "!" and the TM are the disc's own texels, found on its logo page by their
 colours and moved (`DISC`: the places on each disc's art), and everything is drawn in the page's own CLUT. PAL reads it
 with the wider sprite list (the menus key `"logo"`, as in Russian), USA with its own. The load / save backgrounds are
 redrawn whole (`logo_ru.card` with `sheets`): the new logo at their size, softness and colours, the head and the "!" copied
@@ -6930,7 +6931,7 @@ headless in AREA08 section 0 and AREA02 section 0 (debug select 8:0 / 2:0, the d
 with the pokes the panel's warp path uses: PLAYER+4..6 = 1, 0x30, 0 and GVARS_USE_ITEM_PENDING/ID = 1, 7): Tomba rises
 with the feather spinning in the raised hand through the fade, and drops into the next room the same way. Not tested on the device (PC headless only); Android launcher not wired.
 
-### Tombi! 2's 3D Tomba: `--tomba3d TOMBI2_DISC` (port only, opt-in, a trial; 2026-12-26)
+### Tombi! 2's 3D Tomba: `--tomba3d TOMBI2_DISC` (port only, opt-in; 2026-12-26)
 
 Draws Tombi! 2's polygon Tomba in the place of the first game's sprite.  `TOMBI2_DISC` is the player's own Tombi! 2 disc
 (the USA SCUS-94454, European SCES-02147 and Spanish SCES-02687 ones give the same frames: an image, 2352 or 2048 bytes a sector, or a folder with its extracted files); model and
@@ -7000,7 +7001,7 @@ boomerangs are polygon models in the first game already and are left alone.
 Not covered: the top-down towns and the other player types (motocross, turned sprites) keep the sprite; the
 outfits and the Charity Wings are not on the model.
 
-### Tombi! 2's 3D pigs: `--pigs3d TOMBI2_DISC` (port only, opt-in, a trial; 2026-12-26)
+### Tombi! 2's 3D pigs: `--pigs3d TOMBI2_DISC` (port only, opt-in; 2026-12-26)
 
 Draws Tombi! 2's generic pig in the place of the first game's generic pigs, in the colours of each sprite.  The disc is the
 same as `--tomba3d`'s (read by the same functions of `runtime/tomba3d.c`); without the option, or when the disc cannot be
