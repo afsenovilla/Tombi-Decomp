@@ -327,7 +327,7 @@
     "¡Vamos en la balsa!": "¡A la balsa!",
     "Fuente de magia diabólica": "Origen de la magia maligna",
     "¿La 8ª bolsa Cerdiablo?": "¿La 8ª Bolsa Cerdiablo?",
-    "Un Cerdiablo real": "El Cerdiablo real",
+    "Un Cerdiablo real": "El verdadero Cerdiablo",
     "Gas flor melocotón": "Un cerdito de bolsillo",
     "Cuando calme el viento...": "Cuando amaine el viento",
     "El favorito del Fénix": "La comida del Fénix",
@@ -514,7 +514,7 @@
     "¡Vamos en la balsa!": "¡A la balsa!",
     "Fuente de magia diabólica": "Origen de la magia maligna",
     "¿La 8ª bolsa Cerdiablo?": "¿La 8ª Bolsa Cerdiablo?",
-    "Un Cerdiablo real": "El Cerdiablo real",
+    "Un Cerdiablo real": "El verdadero Cerdiablo",
     "Gas flor melocotón": "Un cerdito de bolsillo",
     "Cuando calme el viento...": "Cuando amaine el viento",
     "El favorito del Fénix": "La comida del Fénix",
@@ -622,7 +622,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA00/MFNT000S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -858,7 +858,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA01/MFNT010S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -1111,7 +1111,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA02/MFNT020S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -1295,7 +1295,7 @@
    "401": "{BOX 280 42}\n{VOICE 13 0}{MOVE 0 0}¿Has atrapado a los Cerdiablos,{NL}\nTombi? Gracias... Muchas gracias.{WAIT}{CLEAR}\n",
    "402": "{BOX 280 42}\n{VOICE 13 0}{MOVE 0 0}¿Has atrapado a los otros Cerdos?{NL}\nTen cuidado...{WAIT}{CLEAR}\n",
    "403": "{BOX 272 42}\n{VOICE 13 0}{MOVE 0 0}¿Que alguien vive debajo{NL}\ndel bosque?{WAIT}{CLEAR}\n",
-   "405": "{BOX 232 55}\n{VOICE 13 0}{MOVE 0 0}¿Mm? ¿Qué pasa, Tombi?{NL}\nTú y yo somos amigos.{NL}\n¡Te seguiré a todas partes!{WAIT}{CLEAR}\n",
+   "405": "{BOX 232 55}\n{VOICE 13 0}{MOVE 0 0}¿Mm? ¿Qué pasa, Tombi?{NL}\nPues claro, somos amigos.{NL}\n¡Cuenta conmigo!{WAIT}{CLEAR}\n",
    "407": "{BOX 240 42}\n{VOICE 13 0}{MOVE 0 0}Si alguna vez te haces daño,{NL}\nven a verme. Yo te curaré.{WAIT}{CLEAR}\n",
    "408": "{BOX 208 42}\n{VOICE 13 0}{MOVE 0 0}Ay, madre. Estás herido.{NL}\nVen, deja que te ayude.{WAIT}{CLEAR}\n",
    "409": "{BOX 240 42}\n{VOICE 13 0}{MOVE 0 0}Espero que encuentres pronto{NL}\na siete amigos...{WAIT}{CLEAR}\n",
@@ -1323,19 +1323,19 @@
    "443": "{BOX 280 68}\n{VOICE 6 0}{MOVE 0 0}Vaya... por fin has llegado, ¿eh?{NL}\nNo me extraña que los demás{NL}\nancianos te admiren.{C056}{WAIT}{CLEAR}\nTienes unos ojos muy bonitos...{NL}\nmuy puros...{C056}{WAIT}{CLEAR}\nSí, puede que seas tú...{NL}\nTus ojos me lo dicen...{C056}{WAIT}{CLEAR}\nHablemos de los Cerdiablos.{NL}\nSi reúnen oro es porque...{NL}\nel oro es la fuente de{NL}\nsu magia maligna.{C056}{WAIT}{CLEAR}\nCuanto más oro reúnen,{NL}\nmás poderosos son los{NL}\nhechizos que lanzan.{C056}{WAIT}{CLEAR}\nPor eso buscan oro{NL}\nsin descanso.{C056}{WAIT}{CLEAR}\nDesde antiguo se dice{NL}\nque en el oro habitan{NL}\nfuerzas malignas...{C056}{WAIT}{CLEAR}\nPero es demasiado peligroso{NL}\ndejar que los Cerdiablos{NL}\nsigan así...{WAIT}{CLEAR}\n",
    "444": "{BOX 296 68}\n{VOICE 6 0}{MOVE 0 0}Debemos detenerlos antes{NL}\nde que consigan demasiado oro...{NL}\ny demasiado poder...{C056}{WAIT}{CLEAR}\nPrimero, debes encerrar a los{NL}\nCerdos uno a uno en las Bolsas{NL}\nCerdiablo que has reunido.{C056}{WAIT}{CLEAR}\nEl Anciano de 10.000 años{NL}\nme ha dicho que ya has estado{NL}\nen las siete tierras.{C056}{WAIT}{CLEAR}\nAhora no debería costarte{NL}\nencontrar las Bolsas Cerdiablo...{C056}{WAIT}{CLEAR}\nSi aún te falta alguna,{NL}\nvuelve a las zonas que{NL}\ntodavía no hayas explorado{NL}\na fondo.{WAIT}{CLEAR}\n",
    "445": "{BOX 264 55}\n{VOICE 6 0}{MOVE 0 0}Deseo de todo corazón que algún{NL}\ndía los siete Cerdiablos queden{NL}\nencerrados para siempre...{WAIT}{CLEAR}\n",
-   "446": "{BOX 304 55}\n{VOICE 6 0}{MOVE 0 0}¿¡Qué!?{NL}\n¿¡Cómo es posible!?{C056}{WAIT}{CLEAR}\nLos siete Cerdos están{NL}\nencerrados y, sin embargo...{C056}{WAIT}{CLEAR}\n¡Otra Bolsa Cerdiablo{NL}\ny otra Puerta Cerdiablo!{C056}{WAIT}{CLEAR}\nEso solo puede significar...{NL}\nEscucha con atención.{C056}{WAIT}{CLEAR}\nHabía oído que quizá hubiera otro{NL}\nCerdiablo escondido en algún lugar,{C056}{WAIT}{CLEAR}\npero hasta ahora creía que{NL}\nno era más que un rumor...{C056}{WAIT}{CLEAR}\nEste Cerdo debe de ser el que{NL}\ncontrolaba a los otros siete...{NL}\nel Cerdiablo supremo...{C056}{WAIT}{CLEAR}\nLa buena noticia es que tenemos{NL}\naquí mismo la Bolsa Cerdiablo{NL}\ny la puerta...{C056}{WAIT}{CLEAR}\nLo único que tenemos que hacer es...{WAIT}{CLEAR}\n",
-   "447": "{BOX 288 55}\n{VOICE 6 0}{MOVE 0 0}Oh, no...{NL}\n¿Tendrán los débiles que{NL}\nsometerse a los fuertes...?{C056}{WAIT}{CLEAR}\n...¿Mm? Esto es...{NL}\nMmm, sí... esto es una{NL}\nespecie de acertijo...{C056}{WAIT}{CLEAR}\nEsa puerta se cerró cuando{NL}\ndesapareció el Cerdiablo{NL}\nque había aquí...{C056}{WAIT}{CLEAR}\nAsí que... si siete personas{NL}\nse suben a los siete pedestales...{NL}\n¡la puerta debería abrirse!{WAIT}{CLEAR}\n",
-   "448": "{BOX 264 42}\n{VOICE 6 0}{MOVE 0 0}¡Ya lo tengo!{C056}{WAIT}{CLEAR}\n¡Tenemos que encontrar a siete{NL}\namigos dispuestos a ayudarnos!{WAIT}{CLEAR}\n",
-   "449": "{BOX 296 55}\n{VOICE 6 0}{MOVE 0 0}Te esperaré aquí hasta que vuelvas,{NL}\nasí que diles a tus amigos que{NL}\nvengan directamente.{C056}{WAIT}{CLEAR}\nYo se lo explicaré todo.{NL}\nSi no consigues a siete,{NL}\n¡vuelve de todas formas!{WAIT}{CLEAR}\n",
-   "450": "{BOX 280 55}\n{VOICE 6 0}{MOVE 0 0}¡Ah, ahora que me acuerdo!{NL}\n¡Toma!{C056}{WAIT}{CLEAR}\n¿No te acuerdas de él?{NL}\nEs el cachorrito que salvaste{NL}\nen el Bosque de los Enanos.{C056}{WAIT}{CLEAR}\nYa está curado, así que{NL}\nlo he estado cuidando.{NL}\nBarón tiene poderes especiales.{C056}{WAIT}{CLEAR}\n¡Si lo usas en la pantalla{NL}\nde objetos, tiene el mismo efecto{NL}\nque las Alas de la caridad!{C056}{WAIT}{CLEAR}\n¡Venga, Barón, ve!{WAIT}{CLEAR}\n",
-   "451": "{BOX 272 55}\n{VOICE 6 0}{MOVE 0 0}¡Ah, ahora que me acuerdo!{NL}\n¡Tombi, te presento a Barón!{C056}{WAIT}{CLEAR}\nEste perro se hizo daño en el{NL}\nBosque de los Enanos, así que{NL}\nlo he estado cuidando.{C056}{WAIT}{CLEAR}\nBarón tiene poderes especiales{NL}\ny creo que te ayudará{NL}\nmucho.{C056}{WAIT}{CLEAR}\nTrátalo como a un amigo{NL}\ny cuídalo bien.{C056}{WAIT}{CLEAR}\nUsa a Barón en la pantalla de{NL}\nobjetos: tiene el mismo efecto{NL}\nque las Alas de la caridad.{C056}{WAIT}{CLEAR}\n¡Venga, Barón, ve!{WAIT}{CLEAR}\n",
-   "452": "{BOX 264 42}\n{VOICE 6 0}{MOVE 0 0}...Mmm, aún nos falta uno...{NL}\n¿Qué podemos hacer?{WAIT}{CLEAR}\n",
-   "453": "{BOX 288 42}\n{VOICE 6 0}{MOVE 0 0}¿¡Barón!?{C056}{WAIT}{CLEAR}\n¡Pues claro, Barón también es{NL}\namigo de Tombi!{WAIT}{CLEAR}\n",
-   "454": "{BOX 288 55}\n{VOICE 6 0}{MOVE 0 0}¡Tombi!{C056}{WAIT}{CLEAR}\nHemos conseguido dejar la puerta{NL}\nabierta, ¡así que ahora cualquiera{NL}\npuede cruzarla cuando quiera!{WAIT}{CLEAR}\n",
+   "446": "{BOX 304 55}\n{VOICE 6 0}{MOVE 0 0}¿¡Pero qué...!?{NL}\n¡No puede ser!{C056}{WAIT}{CLEAR}\n¡Si ya habíamos encerrado{NL}\na los siete Cerdiablos!{C056}{WAIT}{CLEAR}\n¿Otra Bolsa Cerdiablo...{NL}\ny otra Puerta Cerdiablo?{C056}{WAIT}{CLEAR}\n¡No me digas que...!{NL}\nEscúchame con calma, Tombi.{C056}{WAIT}{CLEAR}\nSe decía que aún quedaba{NL}\notro Cerdiablo escondido,{C056}{WAIT}{CLEAR}\npero yo siempre creí que{NL}\nno era más que un rumor...{C056}{WAIT}{CLEAR}\nDebe de ser el que manejaba{NL}\na los otros siete en la sombra...{NL}\n¡El verdadero Cerdiablo!{C056}{WAIT}{CLEAR}\nPero tenemos su Bolsa Cerdiablo{NL}\ny la puerta está aquí mismo...{C056}{WAIT}{CLEAR}\n¡Vamos a por él ahora mismo y...!{WAIT}{CLEAR}\n",
+   "447": "{BOX 304 55}\n{VOICE 6 0}{MOVE 0 0}Oh, no...{NL}\n¿Es que los débiles siempre tendrán{NL}\nque doblegarse ante los fuertes?{C056}{WAIT}{CLEAR}\n...¿Mm? ¿Y esto?{NL}\nAjá... Ya veo...{NL}\nParece una especie de mecanismo...{C056}{WAIT}{CLEAR}\nLa puerta se cerró al desaparecer{NL}\nlos Cerdiablos que había{NL}\nen los pedestales...{C056}{WAIT}{CLEAR}\nAsí que, si otros siete ocupan{NL}\nsu lugar en los pedestales...{NL}\n¡la puerta debería volver a abrirse!{WAIT}{CLEAR}\n",
+   "448": "{BOX 264 42}\n{VOICE 6 0}{MOVE 0 0}¡Eso es! ¡Amigos!{C056}{WAIT}{CLEAR}\n¡Tienes que traer aquí{NL}\na siete amigos!{WAIT}{CLEAR}\n",
+   "449": "{BOX 296 55}\n{VOICE 6 0}{MOVE 0 0}¡Muy bien! Yo te esperaré aquí.{NL}\nTú diles a tus amigos{NL}\nque vengan directamente.{C056}{WAIT}{CLEAR}\nYa les explicaré yo el resto.{NL}\nY si no consigues reunir a siete,{NL}\n¡vuelve de todas formas!{WAIT}{CLEAR}\n",
+   "450": "{BOX 280 55}\n{VOICE 6 0}{MOVE 0 0}¡Ah, casi se me olvida!{NL}\nQuiero que te lleves a alguien.{C056}{WAIT}{CLEAR}\n¿Te acuerdas de él?{NL}\nEs el cachorrito que salvaste{NL}\nen el Bosque de los Enanos.{C056}{WAIT}{CLEAR}\nYo lo he estado cuidando{NL}\ny ya está como nuevo.{NL}\nBarón tiene poderes especiales.{C056}{WAIT}{CLEAR}\nSi lo usas en la pantalla{NL}\nde objetos, tiene el mismo efecto{NL}\nque las Alas de la caridad.{C056}{WAIT}{CLEAR}\n¡Venga, Barón, ve con él!{WAIT}{CLEAR}\n",
+   "451": "{BOX 280 55}\n{VOICE 6 0}{MOVE 0 0}¡Ah, casi se me olvida!{NL}\n¡Tombi, te presento a Barón!{C056}{WAIT}{CLEAR}\nEstaba herido en el Bosque{NL}\nde los Enanos, así que{NL}\nlo he estado cuidando.{C056}{WAIT}{CLEAR}\nYa está como nuevo. Tiene{NL}\npoderes especiales y seguro{NL}\nque te será de gran ayuda.{C056}{WAIT}{CLEAR}\nTrátalo como a un amigo{NL}\ny cuídalo bien.{C056}{WAIT}{CLEAR}\nSi lo usas en la pantalla{NL}\nde objetos, tiene el mismo efecto{NL}\nque las Alas de la caridad.{C056}{WAIT}{CLEAR}\n¡Venga, Barón, ve con él!{WAIT}{CLEAR}\n",
+   "452": "{BOX 264 42}\n{VOICE 6 0}{MOVE 0 0}Mmm... así que nos falta uno...{NL}\nVaya, ¿y ahora qué hacemos?{WAIT}{CLEAR}\n",
+   "453": "{BOX 288 42}\n{VOICE 6 0}{MOVE 0 0}¿¡Barón!?{C056}{WAIT}{CLEAR}\n¡Pues claro! ¡Barón también{NL}\nes un buen amigo de Tombi!{WAIT}{CLEAR}\n",
+   "454": "{BOX 288 55}\n{VOICE 6 0}{MOVE 0 0}¡Ah, Tombi!{C056}{WAIT}{CLEAR}\nHemos conseguido que la puerta{NL}\nse quede abierta, así que ya{NL}\npuedes cruzarla cuando quieras.{WAIT}{CLEAR}\n",
    "455": "{BOX 232 55}\n{VOICE 6 0}{MOVE 0 0}¿Qué te pasa?{NL}\nEstás un poco pálido, hijo.{NL}\nDeja que te ayude.{WAIT}{CLEAR}\n",
    "456": "{BOX 272 29}\n{VOICE 6 0}{MOVE 0 0}¡Se ha roto el cable del ladrón!{WAIT}{CLEAR}\n",
    "458": "{BOX 272 29}\n{VOICE 6 0}{MOVE 0 0}Parece que algo se ha movido...{WAIT}{CLEAR}\n",
-   "459": "{BOX 240 55}\n{MOVE 0 0}¡Ja, ja, ja!{NL}\n¡Nunca abrirás esa puerta!{NL}\n¡Ríndete! ¡Ja, ja, jaaa!{WAIT}{CLEAR}\n",
+   "459": "{BOX 272 55}\n{MOVE 0 0}¡Ja, ja, ja!{NL}\n¡Por esta puerta no pasa nadie!{NL}\n¡Quedaos ahí rabiando! ¡Ja, ja!{WAIT}{CLEAR}\n",
    "208": "{BOX 184 42}\n{MOVE 0 0}Laberinto subterráneo{C056}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "209": "{BOX 200 42}\n{MOVE 0 0}La ciudad de los Enanos{C056}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "210": "{BOX 160 42}\n{MOVE 0 0}Cabaña Enano Mayor{C056}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
@@ -1412,7 +1412,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA03/MFNT030S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -1585,7 +1585,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA04/MFNT040S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -1764,7 +1764,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA05/MFNT050S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -1984,7 +1984,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA06/MFNT060S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -2125,7 +2125,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA07/MFNT010S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -2378,7 +2378,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA08/MFNT080S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -2518,7 +2518,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA09/MFNT090S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -2663,7 +2663,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA10/MFNT100S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -2853,7 +2853,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA11/MFNT110S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -3018,7 +3018,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA12/MFNT040S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -3197,7 +3197,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA13/MFNT001S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -3391,7 +3391,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA14/MFNT140S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -3457,18 +3457,18 @@
    "212": "{BOX 280 55}\n{VOICE 6 0}{MOVE 0 0}La, la, la... El cielo es azul...{NL}\ny tan bonito... la, la, laa...{NL}\nAzul, azul, aaazuuuuul...{C04B}{WAIT}{CLEAR}\n¡Gracias, muchísimas gracias!{C04B}{WAIT}{CLEAR}\n¡Para agradeceros que hayáis{NL}\nvenido a mi concierto, os cantaré{NL}\nuna canción más!{C04B}{WAIT}{CLEAR}\nUn, dos, un, dos,{NL}\ntres...{C04B}{WAIT}{CLEAR}\n¡Aaah! ¿¡Cuánto tiempo llevas{NL}\nahí!?{C04B}{WAIT}{CLEAR}\n¿Me has oído? Ay, qué{NL}\napuro...{C04B}{WAIT}{CLEAR}\nY dime, ¿qué te ha parecido{NL}\nmi voz de ángel?{C04B}{WAIT}{CLEAR}\nEs broma...{NL}\nLa verdad es que no me gusta{NL}\nnada hacer el ridículo.{C04B}{WAIT}{CLEAR}\nMe temo que esto es{NL}\nmuy grave...{WAIT}{CLEAR}\n",
    "213": "{BOX 296 55}\n{VOICE 6 0}{MOVE 0 0}¿Quién anda ahí? ¡Uy! ¡Esa bolsa!{NL}\n¡Es la Bolsa Cerdiablo amarilla!{C04B}{WAIT}{CLEAR}\nMira, esto... yo... yo...{NL}\nYo no he hecho nada malo...{C04B}{WAIT}{CLEAR}\n¡Soy inocente... sí, de verdad!{NL}\nEsto, mira, ya veo que nadas{NL}\nmuy bien y tal, pero...{C04B}{WAIT}{CLEAR}\n¡Si te pasas mucho rato en el{NL}\nagua, te pones de colores raros,{NL}\ncomo yo! ¡Mira!{C04B}{WAIT}{CLEAR}\n¡Seguro que lo que quieres es{NL}\nsalir del agua e irte!{C04B}{WAIT}{CLEAR}\n¿¡No!? ¡Aagh! ¡Vale! Pero te aviso,{NL}\n¡en el agua no hay nada{NL}\nni nadie que me gane!{WAIT}{CLEAR}\n",
    "214": "{BOX 288 55}\n{VOICE 6 0}{MOVE 0 0}Vaya, pero si no es más{NL}\nque un crío muy raro...{C04B}{WAIT}{CLEAR}\n¿Es una broma o qué?{C04B}{WAIT}{CLEAR}\nMe esperaba que vinieran{NL}\na pelear tipos enormes{NL}\ny temibles.{C04B}{WAIT}{CLEAR}\nAquí puedo con cualquiera.{NL}\nDa igual cuántos sean.{C04B}{WAIT}{CLEAR}\n¿Que por qué? Porque... este{NL}\nsitio es... es... ejem...{NL}\nNo pienso decírtelo.{C04B}{WAIT}{CLEAR}\n¡Yo lo sé y tú lo{NL}\ntendrás que averiguar!{C04B}{WAIT}{CLEAR}\n¡Lo averiguarás cuando te aplaste!{NL}\n¡Ja, ja, ja!{WAIT}{CLEAR}\n",
-   "215": "{BOX 264 55}\n{VOICE 6 0}{MOVE 0 0}¡Tombi, por fin has llegado!{NL}\nTe estaba esperando.{C04B}{WAIT}{CLEAR}\n¡Soy el Cerdiablo supremo,{NL}\nel que creó a todos los{NL}\ndemás Cerdiablos!{C04B}{WAIT}{CLEAR}\n¿Te has divertido peleando con{NL}\nlos otros? ¡Los hice para que{NL}\ngente como tú se divirtiera!{C04B}{WAIT}{CLEAR}\n¡Así es! Para mí, toda esta{NL}\nbatalla es un juego.{C04B}{WAIT}{CLEAR}\nContigo, Tombi, el mundo entero{NL}\nes como... como...{C04B}{WAIT}{CLEAR}\n¡Una caja de juguetes gigante!{NL}\nQuizá ahora no lo entiendas.{NL}\nEn fin, ¡vamos a divertirnos!{C04B}{WAIT}{CLEAR}\n¡Ven a por mí, si puedes!{WAIT}{CLEAR}\n",
-   "216": "{BOX 240 55}\n{VOICE 6 0}{MOVE 0 0}¿¡Qué!? ¿¡Cómo es posible!?{NL}\nLos siete Cerdiablos están{NL}\nencerrados y, sin embargo...{C04B}{WAIT}{CLEAR}\n¡Otra Bolsa Cerdiablo{NL}\ny otra Puerta Cerdiablo!{WAIT}{CLEAR}\n",
-   "217": "{BOX 304 55}\n{VOICE 6 0}{MOVE 0 0}Esto solo puede significar una cosa.{NL}\nEscucha. Es importante.{C04B}{WAIT}{CLEAR}\nUna vez oí que quizá hubiera{NL}\notro Cerdiablo escondido.{C04B}{WAIT}{CLEAR}\nPero hasta ahora creía que{NL}\nno era más que un rumor...{C04B}{WAIT}{CLEAR}\nEste último cerdo debe de ser el{NL}\nque controlaba a los otros siete...{NL}\nEl Cerdiablo supremo...{C04B}{WAIT}{CLEAR}\nLa buena noticia es que tenemos{NL}\nla Bolsa Cerdiablo, y la puerta{NL}\nestá aquí mismo...{C04B}{WAIT}{CLEAR}\nLo único que tenemos que hacer es...{WAIT}{CLEAR}\n",
-   "218": "{BOX 240 42}\n{VOICE 6 0}{MOVE 0 0}¡Ja, ja, ja! ¡Nunca podrás{NL}\nabrir esa puerta!{C04B}{WAIT}{CLEAR}\n¡Ríndete ahora y te prometo{NL}\nque no te haré daño!{WAIT}{CLEAR}\n",
-   "219": "{BOX 216 55}\n{VOICE 6 0}{MOVE 0 0}Oh, no... ¿No podemos{NL}\nhacer nada?{NL}\n...¿Mm?{WAIT}{CLEAR}\n",
-   "220": "{BOX 224 55}\n{VOICE 6 0}{MOVE 0 0}¡Ya lo tengo! ¡Tenemos que{NL}\nencontrar a siete amigos{NL}\ndispuestos a ayudarnos!{WAIT}{CLEAR}\n",
-   "221": "{BOX 296 55}\n{VOICE 6 0}{MOVE 0 0}Esto es... sí, sí... esto es{NL}\nuna especie de acertijo...{C04B}{WAIT}{CLEAR}\nLa puerta se cerró cuando{NL}\ndesaparecieron los Cerdiablos...{C04B}{WAIT}{CLEAR}\nAsí que... si volvemos a subir a{NL}\nsiete personas a los siete{NL}\npedestales... ¡la puerta se abrirá!{WAIT}{CLEAR}\n",
-   "222": "{BOX 296 55}\n{VOICE 6 0}{MOVE 0 0}Te esperaré aquí hasta que vuelvas.{NL}\nVe a buscar a tus amigos y{NL}\ndiles que vengan directamente.{C04B}{WAIT}{CLEAR}\nYo se lo explicaré todo.{NL}\n¡Aunque no encuentres a siete,{NL}\nvuelve de todas formas!{WAIT}{CLEAR}\n",
-   "223": "{BOX 224 42}\n{VOICE 6 0}{MOVE 0 0}¡Ah, ahora que me acuerdo!{NL}\n¡Toma!{WAIT}{CLEAR}\n",
-   "224": "{BOX 280 55}\n{VOICE 6 0}{MOVE 0 0}¿Te suena? Es el cachorrito{NL}\nque salvaste en el{NL}\nBosque de los Enanos.{C04B}{WAIT}{CLEAR}\nLo he estado cuidando,{NL}\npero ya está curado.{NL}\nBarón tiene poderes especiales.{C04B}{WAIT}{CLEAR}\n¡Si lo usas en la pantalla{NL}\nde objetos, tiene el mismo efecto{NL}\nque las Alas de la caridad!{C04B}{WAIT}{CLEAR}\n¡Venga, Barón, ve!{WAIT}{CLEAR}\n",
-   "225": "{BOX 224 42}\n{VOICE 6 0}{MOVE 0 0}¡Ah, ahora que me acuerdo!{NL}\n¡Toma!{WAIT}{CLEAR}\n",
-   "226": "{BOX 272 55}\n{VOICE 6 0}{MOVE 0 0}¡Tombi, te presento a Barón!{NL}\nEste perro se hizo daño{NL}\nen el Bosque de los Enanos.{C04B}{WAIT}{CLEAR}\nYa tiene las heridas curadas{NL}\ny creo que te será{NL}\nmuy útil.{C04B}{WAIT}{CLEAR}\nTrátalo como a un amigo{NL}\ny cuídalo bien.{NL}\nBarón tiene poderes especiales.{C04B}{WAIT}{CLEAR}\nUsa a Barón en la pantalla de{NL}\nobjetos: tiene el mismo efecto{NL}\nque las Alas de la caridad.{C04B}{WAIT}{CLEAR}\n¡Hala, en marcha!{WAIT}{CLEAR}\n",
+   "215": "{BOX 288 55}\n{VOICE 6 0}{MOVE 0 0}¡Por fin has llegado, Tombi!{NL}\nYa me estaba cansando{NL}\nde esperarte.{C04B}{WAIT}{CLEAR}\n¡Soy el verdadero Cerdiablo,{NL}\nel que creó a los otros siete!{C04B}{WAIT}{CLEAR}\n¿A que te lo has pasado bien{NL}\ncon ellos? Los hice para que{NL}\nalguien como tú se divirtiera.{C04B}{WAIT}{CLEAR}\nSí, para mí todo esto{NL}\nno es más que un juego.{C04B}{WAIT}{CLEAR}\nContigo de protagonista, Tombi,{NL}\nel mundo entero es como...{C04B}{WAIT}{CLEAR}\n¡un juguete más de mi caja!{NL}\n¿Te cuesta entenderlo?{NL}\nDa igual, ¡vamos a divertirnos!{C04B}{WAIT}{CLEAR}\n¡Pero al final ganaré yo!{NL}\n¡Ven a por mí cuando quieras!{WAIT}{CLEAR}\n",
+   "216": "{BOX 256 55}\n{VOICE 6 0}{MOVE 0 0}¿¡Pero qué...!? ¡No puede ser!{NL}\n¡Si ya habíamos encerrado{NL}\na los siete Cerdiablos!{C04B}{WAIT}{CLEAR}\n¿Otra Bolsa Cerdiablo...{NL}\ny otra Puerta Cerdiablo?{WAIT}{CLEAR}\n",
+   "217": "{BOX 304 55}\n{VOICE 6 0}{MOVE 0 0}¡No me digas que...!{NL}\nEscúchame con calma, Tombi.{C04B}{WAIT}{CLEAR}\nSe decía que aún quedaba{NL}\notro Cerdiablo escondido.{C04B}{WAIT}{CLEAR}\nPero yo siempre creí que{NL}\nno era más que un rumor...{C04B}{WAIT}{CLEAR}\nDebe de ser el que manejaba{NL}\na los otros siete en la sombra...{NL}\n¡El verdadero Cerdiablo!{C04B}{WAIT}{CLEAR}\nPero tenemos su Bolsa Cerdiablo{NL}\ny la puerta está aquí mismo...{C04B}{WAIT}{CLEAR}\n¡Vamos a por él ahora mismo y...!{WAIT}{CLEAR}\n",
+   "218": "{BOX 264 42}\n{VOICE 6 0}{MOVE 0 0}¡Ja, ja, ja!{NL}\n¡Por esta puerta no pasa nadie!{C04B}{WAIT}{CLEAR}\n¡Quedaos ahí rabiando!{NL}\n¡Ja, ja, jaaa!{WAIT}{CLEAR}\n",
+   "219": "{BOX 216 55}\n{VOICE 6 0}{MOVE 0 0}Oh, no... ¿No podemos{NL}\nhacer nada?{NL}\n...¿Mm? ¿Y esto?{WAIT}{CLEAR}\n",
+   "220": "{BOX 224 55}\n{VOICE 6 0}{MOVE 0 0}¡Eso es! ¡Amigos!{NL}\n¡Tienes que traer aquí{NL}\na siete amigos!{WAIT}{CLEAR}\n",
+   "221": "{BOX 304 55}\n{VOICE 6 0}{MOVE 0 0}Ajá... Ya veo...{NL}\nParece una especie de mecanismo...{C04B}{WAIT}{CLEAR}\nLa puerta se cerró al desaparecer{NL}\nlos Cerdiablos que había{NL}\nen los pedestales...{C04B}{WAIT}{CLEAR}\nAsí que, si otros siete ocupan{NL}\nsu lugar en los pedestales...{NL}\n¡la puerta debería volver a abrirse!{WAIT}{CLEAR}\n",
+   "222": "{BOX 296 55}\n{VOICE 6 0}{MOVE 0 0}¡Muy bien! Yo te esperaré aquí.{NL}\nTú diles a tus amigos{NL}\nque vengan directamente.{C04B}{WAIT}{CLEAR}\nYa les explicaré yo el resto.{NL}\nY si no consigues reunir a siete,{NL}\n¡vuelve de todas formas!{WAIT}{CLEAR}\n",
+   "223": "{BOX 272 42}\n{VOICE 6 0}{MOVE 0 0}¡Ah, casi se me olvida!{NL}\nQuiero que te lleves a alguien.{WAIT}{CLEAR}\n",
+   "224": "{BOX 280 55}\n{VOICE 6 0}{MOVE 0 0}¿Te acuerdas de él?{NL}\nEs el cachorrito que salvaste{NL}\nen el Bosque de los Enanos.{C04B}{WAIT}{CLEAR}\nYo lo he estado cuidando{NL}\ny ya está como nuevo.{NL}\nBarón tiene poderes especiales.{C04B}{WAIT}{CLEAR}\nSi lo usas en la pantalla{NL}\nde objetos, tiene el mismo efecto{NL}\nque las Alas de la caridad.{C04B}{WAIT}{CLEAR}\n¡Venga, Barón, ve con él!{WAIT}{CLEAR}\n",
+   "225": "{BOX 272 42}\n{VOICE 6 0}{MOVE 0 0}¡Ah, casi se me olvida!{NL}\nQuiero que te lleves a alguien.{WAIT}{CLEAR}\n",
+   "226": "{BOX 280 55}\n{VOICE 6 0}{MOVE 0 0}¡Tombi, te presento a Barón!{NL}\nEstaba herido en el{NL}\nBosque de los Enanos.{C04B}{WAIT}{CLEAR}\nYa está como nuevo,{NL}\ny seguro que te será{NL}\nde gran ayuda.{C04B}{WAIT}{CLEAR}\nTrátalo como a un amigo{NL}\ny cuídalo bien.{NL}\nBarón tiene poderes especiales.{C04B}{WAIT}{CLEAR}\nSi lo usas en la pantalla{NL}\nde objetos, tiene el mismo efecto{NL}\nque las Alas de la caridad.{C04B}{WAIT}{CLEAR}\n¡Venga, Barón, ve con él!{WAIT}{CLEAR}\n",
    "67": "{BOX 72 29}\nVálvula{NL}\n",
    "81": "{BOX 96 29}\n300.000 AP{NL}\n"
   },
@@ -3542,7 +3542,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA16/MFNT160S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -3693,7 +3693,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA17/MFNT170S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -3844,7 +3844,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA18/MFNT180S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -3904,7 +3904,7 @@
    "205": "{BOX 224 29}\n¡Te falta experiencia!{NL}\n",
    "206": "{BOX 168 29}\nHas usado un objeto{NL}\n",
    "207": "{BOX 216 42}\n{MOVE 0 0}Ciudad de la civilización{C056}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
-   "222": "{BOX 176 42}\n{VOICE 6 0}{MOVE 0 0}¿Qué?{C056}{WAIT}{CLEAR}\n¿Has dicho que{NL}\nquerías zumo?{C056}{WAIT}{CLEAR}\n...¿No?{C056}{WAIT}{CLEAR}\n¿Vas a pelear contra{NL}\nel Cerdiablo?{C056}{WAIT}{CLEAR}\n¡Muy bien, voy{NL}\ncontigo!{WAIT}{CLEAR}\n",
+   "222": "{BOX 176 42}\n{VOICE 6 0}{MOVE 0 0}¿Qué?{C056}{WAIT}{CLEAR}\n¿Has dicho que{NL}\nquerías zumo?{C056}{WAIT}{CLEAR}\n...¿No?{C056}{WAIT}{CLEAR}\n¿Vas a pelear contra{NL}\nel último Cerdiablo?{C056}{WAIT}{CLEAR}\n¡Muy bien, voy{NL}\ncontigo!{WAIT}{CLEAR}\n",
    "223": "{BOX 184 55}\n{VOICE 6 0}{MOVE 0 0}Vaya, hola, cielo.{NL}\n¿Yo? Me llamo Mizuno.{NL}\n¡La bruja Mizuno!{WAIT}{CLEAR}\n",
    "224": "{BOX 264 42}\n{VOICE 6 0}{MOVE 0 0}Aah, ¿así que quieres aprender{NL}\na hacer caramelos mágicos?{C056}{WAIT}{CLEAR}\nLo siento, pero ahora mismo{NL}\nestoy un poco liada...{C056}{WAIT}{CLEAR}\n¿Crees que podrás hacerlos{NL}\ntú solito?{C056}{WAIT}{CLEAR}\nSolo tienes que ponerte{NL}\ndelante del caldero grande.{C056}{WAIT}{CLEAR}\nUsa como ingredientes los{NL}\nobjetos que quieras...{WAIT}{CLEAR}\n",
    "225": "{BOX 272 42}\n{VOICE 6 0}{MOVE 0 0}Ay, madre... ¿dónde las{NL}\nhabré dejado...?{C056}{WAIT}{CLEAR}\n¡¡Cómo se me pueden perder{NL}\ntres bolas de cristal enormes!!{C056}{WAIT}{CLEAR}\n¿Estarán en la Torre{NL}\nde vigilancia...?{WAIT}{CLEAR}\n",
@@ -3994,7 +3994,7 @@
    "120": "Quiero la{NL}\nmedalla{NL}\nde oro",
    "129": "¡Qué hambre{NL}\ntengo!",
    "131": "¿La 8ª Bolsa{NL}\nCerdiablo?",
-   "133": "El Cerdiablo{NL}\nreal"
+   "133": "El verdadero{NL}\nCerdiablo"
   },
   "AREA19/MFNT020S.WFM": {
    "0": "{BOX 88 29}\nUsas {NL}\n",
@@ -4178,7 +4178,7 @@
    "401": "{BOX 280 42}\n{VOICE 13 0}{MOVE 0 0}¿Has atrapado a los Cerdiablos,{NL}\nTombi? Gracias... Muchas gracias.{WAIT}{CLEAR}\n",
    "402": "{BOX 280 42}\n{VOICE 13 0}{MOVE 0 0}¿Has atrapado a los otros Cerdos?{NL}\nTen cuidado...{WAIT}{CLEAR}\n",
    "403": "{BOX 272 42}\n{VOICE 13 0}{MOVE 0 0}¿Que alguien vive debajo{NL}\ndel bosque?{WAIT}{CLEAR}\n",
-   "405": "{BOX 232 55}\n{VOICE 13 0}{MOVE 0 0}¿Mm? ¿Qué pasa, Tombi?{NL}\nTú y yo somos amigos.{NL}\n¡Te seguiré a todas partes!{WAIT}{CLEAR}\n",
+   "405": "{BOX 232 55}\n{VOICE 13 0}{MOVE 0 0}¿Mm? ¿Qué pasa, Tombi?{NL}\nPues claro, somos amigos.{NL}\n¡Cuenta conmigo!{WAIT}{CLEAR}\n",
    "407": "{BOX 240 42}\n{VOICE 13 0}{MOVE 0 0}Si alguna vez te haces daño,{NL}\nven a verme. Yo te curaré.{WAIT}{CLEAR}\n",
    "408": "{BOX 208 42}\n{VOICE 13 0}{MOVE 0 0}Ay, madre. Estás herido.{NL}\nVen, deja que te ayude.{WAIT}{CLEAR}\n",
    "409": "{BOX 240 42}\n{VOICE 13 0}{MOVE 0 0}Espero que encuentres pronto{NL}\na siete amigos...{WAIT}{CLEAR}\n",
@@ -4206,19 +4206,19 @@
    "443": "{BOX 280 68}\n{VOICE 6 0}{MOVE 0 0}Vaya... por fin has llegado, ¿eh?{NL}\nNo me extraña que los demás{NL}\nancianos te admiren.{C056}{WAIT}{CLEAR}\nTienes unos ojos muy bonitos...{NL}\nmuy puros...{C056}{WAIT}{CLEAR}\nSí, puede que seas tú...{NL}\nTus ojos me lo dicen...{C056}{WAIT}{CLEAR}\nHablemos de los Cerdiablos.{NL}\nSi reúnen oro es porque...{NL}\nel oro es la fuente de{NL}\nsu magia maligna.{C056}{WAIT}{CLEAR}\nCuanto más oro reúnen,{NL}\nmás poderosos son los{NL}\nhechizos que lanzan.{C056}{WAIT}{CLEAR}\nPor eso buscan oro{NL}\nsin descanso.{C056}{WAIT}{CLEAR}\nDesde antiguo se dice{NL}\nque en el oro habitan{NL}\nfuerzas malignas...{C056}{WAIT}{CLEAR}\nPero es demasiado peligroso{NL}\ndejar que los Cerdiablos{NL}\nsigan así...{WAIT}{CLEAR}\n",
    "444": "{BOX 296 68}\n{VOICE 6 0}{MOVE 0 0}Debemos detenerlos antes{NL}\nde que consigan demasiado oro...{NL}\ny demasiado poder...{C056}{WAIT}{CLEAR}\nPrimero, debes encerrar a los{NL}\nCerdos uno a uno en las Bolsas{NL}\nCerdiablo que has reunido.{C056}{WAIT}{CLEAR}\nEl Anciano de 10.000 años{NL}\nme ha dicho que ya has estado{NL}\nen las siete tierras.{C056}{WAIT}{CLEAR}\nAhora no debería costarte{NL}\nencontrar las Bolsas Cerdiablo...{C056}{WAIT}{CLEAR}\nSi aún te falta alguna,{NL}\nvuelve a las zonas que{NL}\ntodavía no hayas explorado{NL}\na fondo.{WAIT}{CLEAR}\n",
    "445": "{BOX 264 55}\n{VOICE 6 0}{MOVE 0 0}Deseo de todo corazón que algún{NL}\ndía los siete Cerdiablos queden{NL}\nencerrados para siempre...{WAIT}{CLEAR}\n",
-   "446": "{BOX 304 55}\n{VOICE 6 0}{MOVE 0 0}¿¡Qué!?{NL}\n¿¡Cómo es posible!?{C056}{WAIT}{CLEAR}\nLos siete Cerdos están{NL}\nencerrados y, sin embargo...{C056}{WAIT}{CLEAR}\n¡Otra Bolsa Cerdiablo{NL}\ny otra Puerta Cerdiablo!{C056}{WAIT}{CLEAR}\nEso solo puede significar...{NL}\nEscucha con atención.{C056}{WAIT}{CLEAR}\nHabía oído que quizá hubiera otro{NL}\nCerdiablo escondido en algún lugar,{C056}{WAIT}{CLEAR}\npero hasta ahora creía que{NL}\nno era más que un rumor...{C056}{WAIT}{CLEAR}\nEste Cerdo debe de ser el que{NL}\ncontrolaba a los otros siete...{NL}\nel Cerdiablo supremo...{C056}{WAIT}{CLEAR}\nLa buena noticia es que tenemos{NL}\naquí mismo la Bolsa Cerdiablo{NL}\ny la puerta...{C056}{WAIT}{CLEAR}\nLo único que tenemos que hacer es...{WAIT}{CLEAR}\n",
-   "447": "{BOX 288 55}\n{VOICE 6 0}{MOVE 0 0}Oh, no...{NL}\n¿Tendrán los débiles que{NL}\nsometerse a los fuertes...?{C056}{WAIT}{CLEAR}\n...¿Mm? Esto es...{NL}\nMmm, sí... esto es una{NL}\nespecie de acertijo...{C056}{WAIT}{CLEAR}\nEsa puerta se cerró cuando{NL}\ndesapareció el Cerdiablo{NL}\nque había aquí...{C056}{WAIT}{CLEAR}\nAsí que... si siete personas{NL}\nse suben a los siete pedestales...{NL}\n¡la puerta debería abrirse!{WAIT}{CLEAR}\n",
-   "448": "{BOX 264 42}\n{VOICE 6 0}{MOVE 0 0}¡Ya lo tengo!{C056}{WAIT}{CLEAR}\n¡Tenemos que encontrar a siete{NL}\namigos dispuestos a ayudarnos!{WAIT}{CLEAR}\n",
-   "449": "{BOX 296 55}\n{VOICE 6 0}{MOVE 0 0}Te esperaré aquí hasta que vuelvas,{NL}\nasí que diles a tus amigos que{NL}\nvengan directamente.{C056}{WAIT}{CLEAR}\nYo se lo explicaré todo.{NL}\nSi no consigues a siete,{NL}\n¡vuelve de todas formas!{WAIT}{CLEAR}\n",
-   "450": "{BOX 280 55}\n{VOICE 6 0}{MOVE 0 0}¡Ah, ahora que me acuerdo!{NL}\n¡Toma!{C056}{WAIT}{CLEAR}\n¿No te acuerdas de él?{NL}\nEs el cachorrito que salvaste{NL}\nen el Bosque de los Enanos.{C056}{WAIT}{CLEAR}\nYa está curado, así que{NL}\nlo he estado cuidando.{NL}\nBarón tiene poderes especiales.{C056}{WAIT}{CLEAR}\n¡Si lo usas en la pantalla{NL}\nde objetos, tiene el mismo efecto{NL}\nque las Alas de la caridad!{C056}{WAIT}{CLEAR}\n¡Venga, Barón, ve!{WAIT}{CLEAR}\n",
-   "451": "{BOX 272 55}\n{VOICE 6 0}{MOVE 0 0}¡Ah, ahora que me acuerdo!{NL}\n¡Tombi, te presento a Barón!{C056}{WAIT}{CLEAR}\nEste perro se hizo daño en el{NL}\nBosque de los Enanos, así que{NL}\nlo he estado cuidando.{C056}{WAIT}{CLEAR}\nBarón tiene poderes especiales{NL}\ny creo que te ayudará{NL}\nmucho.{C056}{WAIT}{CLEAR}\nTrátalo como a un amigo{NL}\ny cuídalo bien.{C056}{WAIT}{CLEAR}\nUsa a Barón en la pantalla de{NL}\nobjetos: tiene el mismo efecto{NL}\nque las Alas de la caridad.{C056}{WAIT}{CLEAR}\n¡Venga, Barón, ve!{WAIT}{CLEAR}\n",
-   "452": "{BOX 264 42}\n{VOICE 6 0}{MOVE 0 0}...Mmm, aún nos falta uno...{NL}\n¿Qué podemos hacer?{WAIT}{CLEAR}\n",
-   "453": "{BOX 288 42}\n{VOICE 6 0}{MOVE 0 0}¿¡Barón!?{C056}{WAIT}{CLEAR}\n¡Pues claro, Barón también es{NL}\namigo de Tombi!{WAIT}{CLEAR}\n",
-   "454": "{BOX 288 55}\n{VOICE 6 0}{MOVE 0 0}¡Tombi!{C056}{WAIT}{CLEAR}\nHemos conseguido dejar la puerta{NL}\nabierta, ¡así que ahora cualquiera{NL}\npuede cruzarla cuando quiera!{WAIT}{CLEAR}\n",
+   "446": "{BOX 304 55}\n{VOICE 6 0}{MOVE 0 0}¿¡Pero qué...!?{NL}\n¡No puede ser!{C056}{WAIT}{CLEAR}\n¡Si ya habíamos encerrado{NL}\na los siete Cerdiablos!{C056}{WAIT}{CLEAR}\n¿Otra Bolsa Cerdiablo...{NL}\ny otra Puerta Cerdiablo?{C056}{WAIT}{CLEAR}\n¡No me digas que...!{NL}\nEscúchame con calma, Tombi.{C056}{WAIT}{CLEAR}\nSe decía que aún quedaba{NL}\notro Cerdiablo escondido,{C056}{WAIT}{CLEAR}\npero yo siempre creí que{NL}\nno era más que un rumor...{C056}{WAIT}{CLEAR}\nDebe de ser el que manejaba{NL}\na los otros siete en la sombra...{NL}\n¡El verdadero Cerdiablo!{C056}{WAIT}{CLEAR}\nPero tenemos su Bolsa Cerdiablo{NL}\ny la puerta está aquí mismo...{C056}{WAIT}{CLEAR}\n¡Vamos a por él ahora mismo y...!{WAIT}{CLEAR}\n",
+   "447": "{BOX 304 55}\n{VOICE 6 0}{MOVE 0 0}Oh, no...{NL}\n¿Es que los débiles siempre tendrán{NL}\nque doblegarse ante los fuertes?{C056}{WAIT}{CLEAR}\n...¿Mm? ¿Y esto?{NL}\nAjá... Ya veo...{NL}\nParece una especie de mecanismo...{C056}{WAIT}{CLEAR}\nLa puerta se cerró al desaparecer{NL}\nlos Cerdiablos que había{NL}\nen los pedestales...{C056}{WAIT}{CLEAR}\nAsí que, si otros siete ocupan{NL}\nsu lugar en los pedestales...{NL}\n¡la puerta debería volver a abrirse!{WAIT}{CLEAR}\n",
+   "448": "{BOX 264 42}\n{VOICE 6 0}{MOVE 0 0}¡Eso es! ¡Amigos!{C056}{WAIT}{CLEAR}\n¡Tienes que traer aquí{NL}\na siete amigos!{WAIT}{CLEAR}\n",
+   "449": "{BOX 296 55}\n{VOICE 6 0}{MOVE 0 0}¡Muy bien! Yo te esperaré aquí.{NL}\nTú diles a tus amigos{NL}\nque vengan directamente.{C056}{WAIT}{CLEAR}\nYa les explicaré yo el resto.{NL}\nY si no consigues reunir a siete,{NL}\n¡vuelve de todas formas!{WAIT}{CLEAR}\n",
+   "450": "{BOX 280 55}\n{VOICE 6 0}{MOVE 0 0}¡Ah, casi se me olvida!{NL}\nQuiero que te lleves a alguien.{C056}{WAIT}{CLEAR}\n¿Te acuerdas de él?{NL}\nEs el cachorrito que salvaste{NL}\nen el Bosque de los Enanos.{C056}{WAIT}{CLEAR}\nYo lo he estado cuidando{NL}\ny ya está como nuevo.{NL}\nBarón tiene poderes especiales.{C056}{WAIT}{CLEAR}\nSi lo usas en la pantalla{NL}\nde objetos, tiene el mismo efecto{NL}\nque las Alas de la caridad.{C056}{WAIT}{CLEAR}\n¡Venga, Barón, ve con él!{WAIT}{CLEAR}\n",
+   "451": "{BOX 280 55}\n{VOICE 6 0}{MOVE 0 0}¡Ah, casi se me olvida!{NL}\n¡Tombi, te presento a Barón!{C056}{WAIT}{CLEAR}\nEstaba herido en el Bosque{NL}\nde los Enanos, así que{NL}\nlo he estado cuidando.{C056}{WAIT}{CLEAR}\nYa está como nuevo. Tiene{NL}\npoderes especiales y seguro{NL}\nque te será de gran ayuda.{C056}{WAIT}{CLEAR}\nTrátalo como a un amigo{NL}\ny cuídalo bien.{C056}{WAIT}{CLEAR}\nSi lo usas en la pantalla{NL}\nde objetos, tiene el mismo efecto{NL}\nque las Alas de la caridad.{C056}{WAIT}{CLEAR}\n¡Venga, Barón, ve con él!{WAIT}{CLEAR}\n",
+   "452": "{BOX 264 42}\n{VOICE 6 0}{MOVE 0 0}Mmm... así que nos falta uno...{NL}\nVaya, ¿y ahora qué hacemos?{WAIT}{CLEAR}\n",
+   "453": "{BOX 288 42}\n{VOICE 6 0}{MOVE 0 0}¿¡Barón!?{C056}{WAIT}{CLEAR}\n¡Pues claro! ¡Barón también{NL}\nes un buen amigo de Tombi!{WAIT}{CLEAR}\n",
+   "454": "{BOX 288 55}\n{VOICE 6 0}{MOVE 0 0}¡Ah, Tombi!{C056}{WAIT}{CLEAR}\nHemos conseguido que la puerta{NL}\nse quede abierta, así que ya{NL}\npuedes cruzarla cuando quieras.{WAIT}{CLEAR}\n",
    "455": "{BOX 232 55}\n{VOICE 6 0}{MOVE 0 0}¿Qué te pasa?{NL}\nEstás un poco pálido, hijo.{NL}\nDeja que te ayude.{WAIT}{CLEAR}\n",
    "456": "{BOX 272 29}\n{VOICE 6 0}{MOVE 0 0}¡Se ha roto el cable del ladrón!{WAIT}{CLEAR}\n",
    "458": "{BOX 272 29}\n{VOICE 6 0}{MOVE 0 0}Parece que algo se ha movido...{WAIT}{CLEAR}\n",
-   "459": "{BOX 240 55}\n{MOVE 0 0}¡Ja, ja, ja!{NL}\n¡Nunca abrirás esa puerta!{NL}\n¡Ríndete! ¡Ja, ja, jaaa!{WAIT}{CLEAR}\n",
+   "459": "{BOX 272 55}\n{MOVE 0 0}¡Ja, ja, ja!{NL}\n¡Por esta puerta no pasa nadie!{NL}\n¡Quedaos ahí rabiando! ¡Ja, ja!{WAIT}{CLEAR}\n",
    "208": "{BOX 184 42}\n{MOVE 0 0}Laberinto subterráneo{C056}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "209": "{BOX 200 42}\n{MOVE 0 0}La ciudad de los Enanos{C056}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
    "210": "{BOX 160 42}\n{MOVE 0 0}Cabaña Enano Mayor{C056}{WAIT}{CLEAR}\n{CHOICE}¿Guardar datos?  {NL}\nSí⮊✕ No⮊○{WAIT}{CLEAR}\n",
@@ -4412,7 +4412,7 @@
    "400": "{BOX 280 42}\n{VOICE 6 0}{MOVE 0 0}¿Has atrapado a los Cerdiablos,{NL}\nTombi? Gracias... Muchas gracias.{WAIT}{CLEAR}\n",
    "401": "{BOX 280 42}\n{VOICE 6 0}{MOVE 0 0}¿Has atrapado a los otros Cerdos?{NL}\nTen cuidado...{WAIT}{CLEAR}\n",
    "402": "{BOX 272 42}\n{VOICE 6 0}{MOVE 0 0}¿Que alguien vive debajo{NL}\ndel bosque?{WAIT}{CLEAR}\n",
-   "404": "{BOX 232 55}\n{VOICE 6 0}{MOVE 0 0}¿Mm? ¿Qué pasa, Tombi?{NL}\nTú y yo somos amigos.{NL}\n¡Te seguiré a todas partes!{WAIT}{CLEAR}\n",
+   "404": "{BOX 232 55}\n{VOICE 6 0}{MOVE 0 0}¿Mm? ¿Qué pasa, Tombi?{NL}\nPues claro, somos amigos.{NL}\n¡Cuenta conmigo!{WAIT}{CLEAR}\n",
    "406": "{BOX 240 42}\n{VOICE 6 0}{MOVE 0 0}Si alguna vez te haces daño,{NL}\nven a verme. Yo te curaré.{WAIT}{CLEAR}\n",
    "407": "{BOX 208 42}\n{VOICE 6 0}{MOVE 0 0}Ay, madre. Estás herido.{NL}\nVen, deja que te ayude.{WAIT}{CLEAR}\n",
    "408": "{BOX 264 55}\n{VOICE 6 0}{MOVE 0 0}Ay, hasta los pájaros del cielo{NL}\nme parecen pinchitos...{C053}{WAIT}{CLEAR}\nPerdona, ¿decías{NL}\nalgo?{C053}{WAIT}{CLEAR}\nTengo tanta hambre...{NL}\nAhora mismo todo me{NL}\nparece comida...{C053}{WAIT}{CLEAR}\n¡Ay, ojalá hubiera algo{NL}\npara comer!{WAIT}{CLEAR}\n",
