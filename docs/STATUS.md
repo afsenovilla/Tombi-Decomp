@@ -4,6 +4,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The Wobbly Wharf barrel is there again also after it has rolled into the water (2026-12-26, the user's save: "Where the
+  barrel rolls..." started and never cleared); on master, not released.**  The port's own rule of 2026-12-10 (a broken barrel
+  comes back) stopped once the barrel was in the water: broken once, rolled in later, and the room left before diving to it,
+  the barrel was gone and the event could not be cleared.  Its area bit now always reads as clear (`port/fixes.txt`,
+  `testAreaFlagBit`), so saves in that state are cleared by diving to the barrel at the wall.  Run with the user's save: without the
+  rule no barrel, with it the event clears (PAL, i386 and arm64 code on the PC); USA, i386 and
+  arm64 code: the flags poked and Tomba moved to the barrel, the event clears.  Not run: a device.  A save alone can be
+  put right for older versions by clearing bit 6 of GAME + 0x54 and redoing the checksum.
 - **The Small Strange Room without its black bars in wide / zoom out (2026-12-26, the user: "Dale", then "Perfe");
   on master, not released.**  docs/PORT.md "The Small Strange Room".  Run: PAL and
   USA, i386 and arm64 code on the PC (same pictures), 16:9, 32:9 (PAL), 64 rows, OpenGL at 16:9; 4:3 as before, 12 other rooms as before.
