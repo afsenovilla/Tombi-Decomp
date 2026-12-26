@@ -14,7 +14,7 @@ game/disc/Tombi.bin patches/es_mejorada.tombipatch.json`.
 |---|---|---|
 | Tombi | Tombi | |
 | Evil Pigs | Cerdiablos | nombre oficial español |
-| The Real Evil Pig (evento 160; también "the ultimate Evil Pig" en los diálogos) | el verdadero Cerdiablo (título: *El verdadero Cerdiablo*) | el japonés lo llama 本当の魔ブタ ("el Cerdiablo de verdad") en el evento y en todos los diálogos; antes "Cerdiablo real" en el evento, que se lee como "de la realeza", y "Cerdiablo supremo" en los diálogos (el usuario pidió mirar el japonés y el inglés, 2026-12-26). El nombre oficial del logro de Steam, "Captura al Cerdiablo Real", se queda como está |
+| The Real Evil Pig (evento 160; también "the ultimate Evil Pig" en los diálogos) | el verdadero Cerdiablo (título: *El verdadero Cerdiablo*) | el japonés lo llama 本当の魔ブタ ("el Cerdiablo de verdad") en el evento y en todos los diálogos; antes "Cerdiablo real" en el evento, que se lee como "de la realeza", y "Cerdiablo supremo" en los diálogos (el usuario pidió mirar el japonés y el inglés, 2026-12-26). El logro del port también ("Captura al verdadero Cerdiablo"; decisión del usuario); en Steam su nombre oficial es "Captura al Cerdiablo Real" |
 | Evil Pig Bag | Bolsa Cerdiablo / Bolsa Cerdo (de fuego, Ratón...) | mayúscula: es un objeto clave |
 | Koma Pigs | Cerdos Koma | |
 | 100 Year Old Wise Man | (sabio) Anciano centenario | |
