@@ -71,6 +71,22 @@ class Bank:
         self.pal = BANKS.get(len(self.w.dialogues))
 
 
+def load_patch(path):
+    """A translation JSON as the USA disc takes it: "usaWords", [[PAL's, USA's], ...], are words that differ there (the
+    hero is Tombi on the PAL disc and Tomba on this one), changed in every text in the order given."""
+    patch = json.load(open(path, encoding="utf-8"))
+    words = patch.pop("usaWords", [])
+
+    def change(v):
+        if isinstance(v, str):
+            for old, new in words: v = v.replace(old, new)
+            return v
+        if isinstance(v, list): return [change(x) for x in v]
+        if isinstance(v, dict): return {k: change(x) for k, x in v.items()}
+        return v
+    return change(patch) if words else patch
+
+
 def list_sizes(fs, rel):
     """the sizes of the bank sections (type 0xD0 + n) of the load list of rel's area"""
     lst = open(os.path.join(fs, "SYS", "LDAR%s.BIN" % rel[4:6]), "rb").read()
@@ -385,7 +401,7 @@ def new_offset(bs, new, rel, off):
 
 
 def cmd_build(a):
-    patch = json.load(open(a.patch, encoding="utf-8"))
+    patch = load_patch(a.patch)
     bs, cont, new, newcont, lists, done, plain = rebuild(a.fs, patch)
     for rel, d in plain.items():
         os.makedirs(os.path.dirname(os.path.join(a.out, rel)), exist_ok=True)
@@ -473,7 +489,7 @@ def cmd_tpatch(a):
     import hashlib
     import tpatch_build as TB
     import extract_data as X
-    patch = json.load(open(a.patch, encoding="utf-8"))
+    patch = load_patch(a.patch)
     import subscreen_text as SS
     bs, cont, new, newcont, lists, done, plain = rebuild(a.data, patch)
     man = X.read_manifest(a.data)
