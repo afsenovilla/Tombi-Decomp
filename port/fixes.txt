@@ -1955,7 +1955,7 @@ src/x010/swimTeacherNoBananasTalk.c | if (PLAYER_H_WHOLE >= 0xc8b) PLAYER.obj.a.
 src/eventTakePlayerControlA.c |         pl->h->p.whole++; |         pl->h->p.whole = ({ extern int port_ap_baron_walk(void *, int); port_ap_baron_walk(pl->h, pl->h->p.whole + 1); });
 src/x004/updateSceneSequence.c |         switch (e[0]) { |         switch (({ extern int port_ap_yom_op(int, int, int); port_ap_yom_op(e[0], e[1], o->wb4); })) {
 @version all
-# --tomba3d's weapons (runtime/weapons3d.c): the flail's, the Grapple's and the GrappleJack's head and cord as models; the sprites are worked out, not linked
-src/drawWeaponObject.c | extern int angleBetweenPoints(P, P); | extern int angleBetweenPoints(P, P); extern int port_weapon3d_cord(int, int, int), port_weapon3d_head(int, int, int, int, int, int);
-src/drawWeaponObject.c | if (otadd((unsigned long *)p, CURRENT_OT + 0x10, D_1F800074, (signed char)o->b0f - 3, 0x9000000) == 0) | if (!port_weapon3d_cord(t.x, t.y, WEAPON_STATE->b13) && otadd((unsigned long *)p, CURRENT_OT + 0x10, D_1F800074, (signed char)o->b0f - 3, 0x9000000) == 0)
+# --tomba3d's weapons (runtime/weapons3d.c): the Grapple's and the GrappleJack's head and cord as models; the sprites are worked out, not linked
+src/drawWeaponObject.c | extern int angleBetweenPoints(P, P); | extern int angleBetweenPoints(P, P); extern int port_weapon3d_cord(int, int, int, int), port_weapon3d_head(int, int, int, int, int, int);
+src/drawWeaponObject.c | if (otadd((unsigned long *)p, CURRENT_OT + 0x10, D_1F800074, (signed char)o->b0f - 3, 0x9000000) == 0) | if (!port_weapon3d_cord(((unsigned char *)o)[2], t.x, t.y, WEAPON_STATE->b13) && otadd((unsigned long *)p, CURRENT_OT + 0x10, D_1F800074, (signed char)o->b0f - 3, 0x9000000) == 0)
 src/drawWeaponObject.c | if (otadd((unsigned long *)p, CURRENT_OT + 0x10, D_1F800074, (signed char)o->b0f - 4, 0x9000000) == 0) | if (!port_weapon3d_head(((unsigned char *)o)[2], x, y, o->animFrame & 1 ? a1 : a0, D_1F800074 + (signed char)o->b0f - 4, o->b0d >> 7) && otadd((unsigned long *)p, CURRENT_OT + 0x10, D_1F800074, (signed char)o->b0f - 4, 0x9000000) == 0)

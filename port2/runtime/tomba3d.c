@@ -23,6 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port_runtime.h"
+#include "port_version.h"
 #include "tomba3d.h"
 
 typedef uint8_t u8;
@@ -629,6 +630,18 @@ static const Drawn *drawing(int frame, int *tint)
 {
     static const short BURNT[10] = { 283, 284, 285, 286, 287, 288, 289, 47, 48, 49 };
     *tint = 0;
+#if PORT_VERSION_JP
+    /* the Japanese game has 366 drawings in another order: {its first, the European one's, how many}, found by comparing the
+       two discs' tables (AREA00/A005.000, A004.000).  195-203, attacks in a jump, are nearly 139-147; the others are its own
+       (a push, a climb, crawling) and the pose before them stays */
+    static const short JP[][3] = { { 0, 0, 13 }, { 13, 14, 7 }, { 20, 22, 3 }, { 23, 9, 77 }, { 100, 75, 12 }, { 125, 87, 13 },
+        { 141, 100, 39 }, { 180, 139, 15 }, { 195, 139, 9 }, { 204, 154, 74 }, { 278, 228, 41 }, { 319, 283, 11 },
+        { 335, 324, 5 }, { 340, 298, 26 } };
+    unsigned k = 0;
+    while (k < sizeof JP / sizeof JP[0] && (frame < JP[k][0] || frame >= JP[k][0] + JP[k][2])) k++;
+    if (k == sizeof JP / sizeof JP[0]) return 0;
+    frame += JP[k][1] - JP[k][0];
+#endif
     if (frame == 339) frame = 338, *tint = 2;
     if (frame >= 346 && frame < 356) frame = BURNT[frame - 346], *tint = 1;
     for (int lo = 0, hi = DRAWINGS - 1; lo <= hi; ) {

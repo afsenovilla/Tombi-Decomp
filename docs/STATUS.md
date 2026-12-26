@@ -5,11 +5,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 ## Since v0.8.0
 
 - **The weapons with the 3D Tomba (2026-12-26, the user: "Sigue con las armas si"); on the branch `claude/project-thread-hv247e`
-  (made from the pigs' branch), not on master: they wait for the user's yes.**  docs/PORT.md "Weapons" under "Tombi! 2's 3D Tomba": flail, Grapple and
-  GrappleJack with the second game's models, the cord, and poses for the attack drawings (before, he stood still while attacking).  An attack's
-  pose is taken at once, without the usual blend: the cord started in the air for a picture or two.  Run (PAL i386): thrown ahead, in the
-  air, to the left, diagonally and held spinning, software and OpenGL 4x; without the option 402 pictures as before.  An earlier state of the day also in the USA game
-  (i386) and in the arm64 code on the PC (as i386 but for 1 to 7 points a picture).  Not run: swinging on the Grapple, a device, Windows.
+  (master merged in), not on master yet.**  docs/PORT.md "Weapons" under "Tombi! 2's 3D Tomba": Grapple and GrappleJack with the second
+  game's models and a cord; the flail stays the first game's sprite (the user: "Si en el 2 el mangual es un modelo 2D dejemos el
+  modelo 2D del 1. El resto están bien como estaban").  Poses for the attack drawings (before, he stood still while attacking), taken at once,
+  without the usual blend.  **The Japanese game numbers Tomba's drawings otherwise: the 3D Tomba had wrong poses there (master too, until this
+  is merged); fixed with a table.**  Run: PAL i386 thrown ahead, in the air, to the left, diagonally and held spinning (software, OpenGL 4x); the
+  Japanese game (attacks, compared with its sprite).  Not run: swinging on the Grapple, a device, Windows.
 - **Tombi! 2's 3D pigs in the place of the first game's generic pigs: `--pigs3d TOMBI2_DISC` (2026-12-26, the user: "Intenta
   adaptar el Modelo 3D de los cerdiablos para inyectarlos en el 1, cambiando sus colores a los que tienen en el 1", meaning the
   generic pigs of every level); on master with `--tomba3d` since

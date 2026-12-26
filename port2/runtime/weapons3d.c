@@ -1,12 +1,13 @@
-/* --tomba3d's weapons: the flail, the Grapple and the GrappleJack as Tombi! 2's polygon models in the place of the sprite
-   drawWeaponObject turns about.  (The first game's three boomerangs are polygon models already and stay as they are.)
+/* --tomba3d's weapons: the Grapple and the GrappleJack as Tombi! 2's polygon models in the place of the sprite
+   drawWeaponObject turns about.  (The first game's three boomerangs are polygon models already and stay as they are; the
+   flail is a sprite in the second game too and stays the first game's, cord and all: the user's choice, 2026-12-26.)
 
    The models come from the resident set of the player's own Tombi! 2 disc, group 1 of CD/TOMBA2.IDX (single parts,
    f_InitializeWeaponAttackActorModel's table):
-     - 13, its Grapple: the hook;
-     - 21, its Doka Pin, a spiked ball with a point: the GrappleJack, with the point turned back and shortened to be
-       the claws the sprite trails; cut shorter still, the flail, which is a sprite in the second game too.
-   The cord from the hand to the weapon is a tube made here, taut, waving or in loose curls as the sprite's three drawings.
+     - 13, its Grapple: the hook, a little thicker;
+     - 21, its Doka Pin, a spiked ball with a point: the GrappleJack, with the point turned back and shortened to be the
+       claws the sprite trails.
+   The cord from the hand to the weapon is a tube made here, taut, waving or in coils as the sprite's three drawings.
 
    The game goes on as ever: drawWeaponObject works out its corners and leaves them unlinked (port/fixes.txt), and a marker
    packet takes the weapon's place in the ordering table.  The triangles are made when the list is drawn
@@ -27,13 +28,13 @@ extern void *NEXT_PRIM;
 
 static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
 
-enum { FLAIL, GRAPPLE, JACK, KINDS };           /* the order of the game's three weapon sprites */
+enum { GRAPPLE, JACK, KINDS };
 #define HOOK_MODEL 13
 #define PIN_MODEL 21
-#define POINT 159               /* the tip of the pin's point, and where the flail and the GrappleJack have it */
-static const short TIP[] = { 104, 0, 122 };
+#define POINT 159               /* the tip of the pin's point, and where the GrappleJack has it */
+#define TIP 122
 /* the ends of the pin's six spikes stand out this much more: at the sprites' size they would not show */
-#define SPIKE 1.05f
+#define SPIKE 1.22f
 static int spike(const short *v)
 {
     int x = v[0] - 38;
@@ -44,8 +45,6 @@ static int spike(const short *v)
    from the darkest entry to the lightest */
 #define SHADES 5
 static const struct { u8 kind; u16 clut; u8 to[SHADES][3]; } PAINT[] = {
-    { FLAIL, 0x249E, { { 72, 72, 80 }, { 136, 136, 144 }, { 176, 176, 180 }, { 216, 216, 220 }, { 248, 248, 248 } } },
-    { FLAIL, 0x245E, { { 104, 104, 108 }, { 144, 144, 148 }, { 184, 184, 188 }, { 216, 216, 216 }, { 248, 248, 248 } } },
     { GRAPPLE, 0x68DF, { { 24, 104, 176 }, { 32, 136, 216 }, { 72, 168, 248 }, { 144, 200, 248 }, { 224, 240, 248 } } },
     { JACK, 0x249E, { { 176, 8, 0 }, { 208, 16, 0 }, { 240, 24, 0 }, { 248, 40, 8 }, { 248, 200, 112 } } },
     { JACK, 0x245E, { { 120, 64, 16 }, { 152, 112, 40 }, { 184, 152, 64 }, { 216, 200, 88 }, { 248, 248, 152 } } },
@@ -64,8 +63,8 @@ static PortT3dFace *face[KINDS];
 static int face_n[KINDS], state;                /* state: 0 not tried, 1 ready, -1 no */
 static u16 tex[PORT_WPN_H][PORT_T3D_W];
 /* the size: pixels to a unit, so that each is as big as its sprite, and the point it turns about */
-static const float SIZE[KINDS] = { 0.165f, 0.165f, 0.17f }, MIDDLE[KINDS] = { 38, 55, 44 },
-                   WIDE[KINDS] = { 1, 1.45f, 1 };       /* (the hook is thicker, as the sprite's) */
+static const float SIZE[KINDS] = { 0.165f, 0.17f }, MIDDLE[KINDS] = { 55, 44 },
+                   WIDE[KINDS] = { 1.45f, 1 };       /* (the hook is thicker, as the sprite's) */
 
 static u16 rgb15(const u8 *c) { return (u16)(c[0] >> 3 | c[1] >> 3 << 5 | c[2] >> 3 << 10); }
 
@@ -102,8 +101,7 @@ static int take(const u8 *m, u32 size, int i, int kind)
         PortT3dFace *f = &face[kind][k];
         int row = 0;
         if (f->clut == 0x245E && f->n == 3 && ++blade % 2 == 0) cross(f);
-        u16 id = kind == FLAIL && f->clut == 0x241E ? 0x249E : f->clut;         /* (where the point was) */
-        while (row < PAINTS && !(PAINT[row].kind == kind && PAINT[row].clut == id)) row++;
+        while (row < PAINTS && !(PAINT[row].kind == kind && PAINT[row].clut == f->clut)) row++;
         if (row == PAINTS) return 0;
         for (int j = 0; j < f->n; j++) {
             int a = 0, u = f->uv[j][0], v = f->uv[j][1];
@@ -112,8 +110,7 @@ static int take(const u8 *m, u32 size, int i, int kind)
             if (a == PIECES) return 0;
             f->uv[j][0] = (u8)(u - PIECE[a].u + PIECE[a].to);
             f->uv[j][1] = (u8)(v - PIECE[a].v);
-            if (id != f->clut) f->uv[j][0] = 90, f->uv[j][1] = 14;              /* (the ball's plain part) */
-            if (kind != GRAPPLE && f->v[j][0] == POINT) f->v[j][0] = TIP[kind];
+            if (kind != GRAPPLE && f->v[j][0] == POINT) f->v[j][0] = TIP;
             else if (kind != GRAPPLE && spike(f->v[j]))
                 for (int e = 0; e < 3; e++) f->v[j][e] = (short)((float)(f->v[j][e] - (e ? 0 : 38)) * SPIKE + (e ? 0 : 38));
         }
@@ -163,7 +160,7 @@ static int load(const char *disc)
             if (e >> 24 == 2) end = rd32(w + 8) + (e & 0xFFFFFF);
         }
         ok = at && at < end && end <= ds && rd32(w) < rd32(w + 4) && rd32(w + 4) <= gs
-             && take(d + at, end - at, PIN_MODEL, FLAIL) && take(d + at, end - at, HOOK_MODEL, GRAPPLE)
+             && take(d + at, end - at, HOOK_MODEL, GRAPPLE)
              && take(d + at, end - at, PIN_MODEL, JACK) && port_t3d_images(g + rd32(w), rd32(w + 4) - rd32(w), v);
     }
     if (ok) paint(v);
@@ -189,9 +186,9 @@ static PortT3dTri tris[LISTS][PORT_WPN_TRIS];
 static int tri_n[LISTS], turn, last_ang, last_frame = -100;
 
 /* the cord: from the hand the game counts on (x, y).  slack: 0 taut, 1 a wave, 2 loose curls, as its three drawings */
-int port_weapon3d_cord(int x, int y, int slack)
+int port_weapon3d_cord(int type, int x, int y, int slack)
 {
-    if (!ready()) return 0;
+    if ((type != 8 && type != 9) || !ready()) return 0;
     next.cord = 1;
     next.hx = x;
     next.hy = y;
@@ -203,12 +200,12 @@ int port_weapon3d_cord(int x, int y, int slack)
 /* the end of drawWeaponObject: the weapon's place on the screen, where it points (256 to the turn, anticlockwise from the right) */
 int port_weapon3d_head(int type, int x, int y, int ang, int depth, int semi)
 {
-    if (!ready() || semi || (type != 0 && type != 8 && type != 9)) return 0;
+    if (!ready() || semi || (type != 8 && type != 9)) return 0;
     Shot *s = &shot[turn];
     if (next.frame != port_frame) next.cord = 0;
     *s = next;
     next.cord = 0;
-    s->kind = type == 0 ? FLAIL : type == 8 ? GRAPPLE : JACK;
+    s->kind = type == 8 ? GRAPPLE : JACK;
     s->x = x;
     s->y = y;
     s->ang = ang & 255;
@@ -262,8 +259,8 @@ static int seen(const float *a, const float *b, const float *c)
 
 static int weapon(PortT3dTri *t, const Shot *s)
 {
-    /* round its own length: the flail tumbles as its four drawings, the others turn slowly */
-    float roll = (float)((s->kind == FLAIL ? 96 : 40) * (s->frame & 4095)), a = (float)(s->ang + (s->kind == JACK ? 128 : 0)) * 16, wide = SIZE[s->kind] * WIDE[s->kind],
+    /* it turns slowly round its own length */
+    float roll = (float)(40 * (s->frame & 4095)), a = (float)(s->ang + (s->kind == JACK ? 128 : 0)) * 16, wide = SIZE[s->kind] * WIDE[s->kind],
           sn = port_t3d_sine(a), cs = port_t3d_sine(a + 1024), rs = port_t3d_sine(roll), rc = port_t3d_sine(roll + 1024);
     int n = 0;
     for (int i = 0; i < face_n[s->kind]; i++) {
@@ -272,11 +269,6 @@ static int weapon(PortT3dTri *t, const Shot *s)
         for (int j = 0; j < f->n; j++) {
             float x = ((float)f->v[j][0] - MIDDLE[s->kind]) * SIZE[s->kind], y = (float)f->v[j][1] * wide,
                   z = (float)f->v[j][2] * wide, v;
-            if (s->kind == FLAIL) {                     /* askew: its spikes are flat, some would only show their edge */
-                v = x * 0.79f - z * 0.61f;
-                z = x * 0.61f + z * 0.79f;
-                x = v;
-            }
             v = y * rc - z * rs;
             side[j][0] = x * cs + v * sn;
             side[j][1] = v * cs - x * sn;
@@ -286,14 +278,6 @@ static int weapon(PortT3dTri *t, const Shot *s)
             p[j][2] = side[j][2];
         }
         int blade = s->kind != GRAPPLE && PAINT[f->clut - ROWS].clut == 0x245E;         /* (a spike) */
-        if (s->kind == FLAIL && !blade) {               /* every side of the flail has its own light: it is rough iron */
-            float d[2][3], m[3];
-            for (int e = 0; e < 3; e++) d[0][e] = side[1][e] - side[0][e], d[1][e] = side[2][e] - side[0][e];
-            m[0] = d[0][2] * d[1][1] - d[0][1] * d[1][2];
-            m[1] = d[0][0] * d[1][2] - d[0][2] * d[1][0];
-            m[2] = d[0][1] * d[1][0] - d[0][0] * d[1][1];
-            for (int j = 0; j < f->n; j++) memcpy(side[j], m, sizeof m), side[j][2] *= 0.7f;
-        }
         for (int h = 0; h < f->n - 2 && n < PORT_WPN_TRIS; h++) {
             static const u8 half[2][3] = { { 0, 1, 2 }, { 1, 3, 2 } };
             const u8 *q = half[h];

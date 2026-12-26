@@ -18,7 +18,7 @@ int port_pigs3d_spun(unsigned i);
 const unsigned short *port_pigs3d_texture(unsigned i, const unsigned short *clut);
 /* --tomba3d's weapons (runtime/weapons3d.c) */
 #define PORT_WPN_MARK 0x004E5057u   /* "WPN" */
-#define PORT_WPN_H 31
+#define PORT_WPN_H 29
 #define PORT_WPN_TRIS 400
 const PortT3dTri *port_weapon3d_list(unsigned i, int *n, const unsigned short **tex);
 int port_weapon3d_spun(unsigned i);
