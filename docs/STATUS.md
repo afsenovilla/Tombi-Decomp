@@ -38,6 +38,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   Tomba 2-4 frames behind, seen face on while turning, 59 drawings without a pose; the pigs' shut eyes in the air, heads that did not look about, fork
   on the wrong side, legs together in the jump out of the hole, turning after the bite.  Left as they are: the pig is slimmer and its fork wider (the second
   game's meshes, the user's choice), Tomba's hips lower than the sprite's on the pig (the bite he approved).
+  Run: PAL i386 = the arm64 code on the PC, 105/105 frames of the whole run and 198/198 in 0:0, 0:1, 3:2, 4:5; option off as before, 39/39; USA and JP i386 in
+  0:1, 3:0, 4:5 looked at.  Not run: a device.
 - **Tombi! 2's 3D Tomba in the first game: `--tomba3d TOMBI2_DISC` (2026-12-26, the user: "Inyecta el Tombi del 2 en el 1
   a ver que sale", then "Sigue", "Quítale la coleta", "Edita los colores y el aspecto para asemejarlo al del 1"); on master since 2026-12-26, off by default, not released.**
   docs/PORT.md "Tombi! 2's 3D Tomba".  The user approved the model's look and movement on 2026-12-26.  Each of 344 drawings has its own pose, eyes and mouth, fitted by
