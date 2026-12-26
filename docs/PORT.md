@@ -2450,7 +2450,9 @@ data (`port_lang_init`, `port_lang_overlay_loaded`):
    load (ring of 4). Load lists (`LDn*`) are relocated with the same translation. A word that is the same in
    both images is left alone, except a pointer into a gap that changed size (`same_word_moved`): the two are linked
    at different bases, so equal pointers can name different items (`La Torre de flores` took the places of `The
-   Flower Tower`'s letters).
+   Flower Tower`'s letters).  A round word (`0x80080000`, the end entry of an animation script: end flag, 8 frames) is
+   no pointer unless the word before it is one (`round_constant`): taken for one, 416 scripts per language lost their
+   end and lasted up to 16383 frames (0.9.15c to 0.9.18, every language but English).
 3. Two things the C reads at fixed addresses changed size or value per language and get explicit handling under
    `#ifdef PORT2`: `printInfoMessage`'s box width constants (`port_lang_box_pad`, the `addiu` constants of each
    MAINn: 0x60/0x58/0x78 in MAIN0, 0x48/0x58/0x58 in MAIN5) and `spawnEventTitle`'s tile tables

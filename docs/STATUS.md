@@ -4,6 +4,25 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The Wobbly Wharf barrel is there again also after it has rolled into the water (2026-12-26, the user's save: "Where the
+  barrel rolls..." started and never cleared); on master, not released.**  The port's own rule of 2026-12-10 (a broken barrel
+  comes back) stopped once the barrel was in the water: broken once, rolled in later, and the room left before diving to it,
+  the barrel was gone and the event could not be cleared.  Its area bit now always reads as clear (`port/fixes.txt`,
+  `testAreaFlagBit`), so saves in that state are cleared by diving to the barrel at the wall.  Run with the user's save: without the
+  rule no barrel, with it the event clears (PAL, i386 and arm64 code on the PC); USA, i386 and
+  arm64 code: the flags poked and Tomba moved to the barrel, the event clears.  Not run: a device.  A save alone can be
+  put right for older versions by clearing bit 6 of GAME + 0x54 and redoing the checksum.
+- **The last Evil Pig's fight stopped for half a minute at a time (2026-12-26, the user, Retroid Pocket Nova, 0.9.16a, Spanish:
+  "Según ha empezado el combate se ha quedado colgado", "Dura como 30 segundos"); fixed on master, not released.**  Every
+  language but English, 0.9.15c to 0.9.18: the fix of `La Torre de flores` (`same_word_moved`, `port2/runtime/lang.c`)
+  took `0x80080000`, the end entry of an animation script, for a pointer, so the script never ended and lasted up to
+  16383 frames.  416 scripts per language, over the area and system overlays, the attack pose of all eight Evil Pigs
+  among them; the last one stops time (Tomba held, `GVARS.b3e`) until that pose ends.  docs/PORT.md "Languages", step 2.
+  Run (debug select, all events done, about 3000 frames of each fight): before, Spanish, the time stop never ended in 1600
+  frames (i386) or took 605 (arm64 code on the PC); after, 99 frames in every language tried (Spanish, Italian, Swedish), as
+  in English and as the disc's own code in tools/psxemu.  The eight fights in Spanish: the same boss trace in i386 and the
+  arm64 code.  Rev 0 (i386 and arm64 code): the last fight, 99 frames.  `La Torre de flores` still right.  Not run: a device,
+  the fight played to its end, the other 400 scripts one by one.
 - **The Small Strange Room without its black bars in wide / zoom out (2026-12-26, the user: "Dale", then "Perfe");
   on master, not released.**  docs/PORT.md "The Small Strange Room".  Run: PAL and
   USA, i386 and arm64 code on the PC (same pictures), 16:9, 32:9 (PAL), 64 rows, OpenGL at 16:9; 4:3 as before, 12 other rooms as before.
