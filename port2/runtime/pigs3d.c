@@ -244,7 +244,7 @@ static int load_texture(u16 (*v)[1024])
     return 1;
 }
 
-/* lean: the second game's pig never flies; leaning forward it does, with the head up, the fork level and the wings large */
+/* lean: the second game's pig never flies; leaning forward it does, with the head up and the fork level */
 static void figure(const Pose *p, float yaw, float lean, float (*rot)[3][3], float (*pos)[3])
 {
     float base[3][3], turn[3] = { 0, yaw, lean }, back[2][3][3];
@@ -265,12 +265,25 @@ static void figure(const Pose *p, float yaw, float lean, float (*rot)[3][3], flo
             memcpy(r, rot[i], sizeof r);
             port_t3d_mul(rot[i], back[i == 15], r);
         }
-        if (lean > 0 && i >= 16) for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) rot[i][a][k] *= 1 + lean / 900;
         for (int a = 0; a < 3; a++) {
             const float *q = up < 0 ? base[a] : rot[up][a];
             float r0 = up < 0 ? q[0] * p->root[0] + q[1] * p->root[1] + q[2] * p->root[2] : pos[up][a];
             pos[i][a] = q[0] * tree[i][1] + q[1] * tree[i][2] + q[2] * tree[i][3] + r0;
         }
+    }
+}
+
+/* the wings, on the body wherever it is by now: large, and spread to the sides (degrees) for them to show from the front too */
+static void wings(const Pose *p, float size, float spread, float (*rot)[3][3], float (*pos)[3])
+{
+    for (int i = 16; i < PARTS; i++) {
+        float r[3][3], out[3][3], e[3] = { 0, (i == 16 ? -spread : spread) * 4096 / 360, 0 };
+        matrix(r, p->rot[i]);
+        for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) r[a][k] *= p->scale[i][k] * size;
+        port_t3d_euler(out, e);
+        port_t3d_mul(r, out, r);
+        port_t3d_mul(rot[i], rot[0], r);
+        for (int a = 0; a < 3; a++) pos[i][a] = pos[0][a] + rot[0][a][0] * tree[i][1] + rot[0][a][1] * tree[i][2] + rot[0][a][2] * tree[i][3];
     }
 }
 
@@ -398,7 +411,7 @@ enum { ANGRY = 367 };                               /* arms out, feet to the gro
 #define CREEPS 189
 #define PRONE 239
 #define LYING 1000                                 /* no pose of the second game's: a line of LIE */
-enum { L_THROWN = 0, L_LAND = 2, L_RIDDEN = 6, L_ROCK = 8, L_DOZE = 10, L_ASLEEP = 12, L_CRAWL = 15, L_AWAKE = 19, L_UP = 22, L_FLAT = 26, LIES };
+enum { L_THROWN = 0, L_LAND = 2, L_RIDDEN = 6, L_ROCK = 8, L_DOZE = 10, L_ASLEEP = 12, L_CRAWL = 15, L_AWAKE = 19, L_UP = 22, L_FLAT = 26, L_DIVE = 27, L_FALL = 30, LIES };
 enum { FEET, LOW, TOP, MID };                      /* what is lined up with the sprite: the ground, its lowest point, its top
                                                       (Tomba is on it), its middle */
 typedef struct { u8 family, f0, f1, mode; short k0, k1; u8 rate; short yaw; u8 face, held, place; short lean, fork, look[4], sink; } Map;
@@ -581,8 +594,9 @@ static void creep(float at, float share, float yaw, float n, float (*rot)[3][3],
    laid down here too, one line each.  In the mesh's units and degrees: how far the body is tipped forward (90 is flat, more has
    the rump up) and twisted, its height over the floor; the head's turn (above 0 away, below 0 to the screen), nod, height of the
    chin and place ahead; the ears; how far ahead the near and the far hand are (100 is all the way, below 0 back); the feet's
-   place, height and turn (180 is the sole up), and the far foot's own place */
-#define LIE_N 14
+   place, height and turn (180 is the sole up), the far foot's own place, and how far the head
+   is out to the near side */
+#define LIE_N 15
 static const short LIE[LIES][LIE_N] = {
     {  114,    0,   10,  -14,   14,    0,   64,    0,   20,   20,  -62,    8,   70,  -68 },      /* 83, 84 */
     {  116,    0,   10,  -14,   18,    0,   64,    0,   20,   20,  -62,    8,   70,  -68 },
@@ -611,6 +625,10 @@ static const short LIE[LIES][LIE_N] = {
     {   94,   -4,    0,  -86,    0,   12,   74,   34,  -50,   70,  -86,    0,  150,  -92 },
     {   93,    0,    0,  -16,    0,   26,   64,   34,   30,   70,  -86,    0,  150,  -92 },
     {  102,    0,    0,  -14,   12,    0,   68,   20,   40,   70,  -92,    0,  150,  -98 },      /* 181 */
+    {  108,    0,   28,  -44,    0,    0,   66,    0,  -20,   20,  -95,   48,  150, -100,   20 },      /* the winged one's 26 to 29: Tomba on its back, it goes down head first */
+    {  120,    0,   46,  -48,    4,    0,   64,    0,    0,   30,  -84,   76,  160,  -90,   32 },
+    {  130,    0,   58,  -50,    6,    0,   62,    0,   20,   45,  -74,   98,  174,  -80,   40 },
+    {  136,    0,   64,  -50,    6,    0,   60,    0,   40,   60,  -64,  110,  186,  -70,   46 },
 };
 #define SQUASH 0.88f            /* the belly against the floor */
 
@@ -638,7 +656,7 @@ static void lie(const float *c, float share, float yaw, float n, float (*rot)[3]
     for (int a = 0; a < 3; a++) r[0][a][0] *= SQUASH;
     p[0][0] = -36, p[0][1] = ground - under(0, r[0]) - c[2], p[0][2] = 0;
     bent(r[1], c[3], c[4], n);
-    p[1][0] = c[6], p[1][1] = ground - under(1, r[1]) - c[5], p[1][2] = 0;
+    p[1][0] = c[6], p[1][1] = ground - under(1, r[1]) - c[5], p[1][2] = c[14] * n;
     ears(c[3], c[7], n, r, p);
     for (int h = 0; h < 2; h++) {
         int i = h ? 11 - arm : arm;
@@ -672,7 +690,7 @@ static struct Pig {
     const void *o;
     const Map *m;
     int frame, shown;
-    float tick, blend, yaw, lean, off, ang, fork, creep, at, flat, look, line[LIE_N];
+    float tick, blend, yaw, lean, off, ang, fork, creep, at, flat, look, spread, line[LIE_N];
     int flip, mirror;
     Pose from, now;
 } pigs[PIGS];
@@ -732,6 +750,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
     const u8 *q = bank + (u16)rd16(bank + 4 * fr + 2);
     int parts = rd16(bank + 4 * fr);
     u16 clut = (u16)rd16(q + 2);
+    if (fam == WINGS) clut &= (u16)~0x40;                      /* (its parts take two palettes; the colours are the upper one's) */
     if (fam != WINGS && clut != 0x7C13) return 0;             /* (another character in the pig's place in this area) */
     if (!state && (state = load()) < 0) return 0;
     if (!pool && !(pool = calloc(LISTS * PORT_PIG_TRIS, sizeof *pool))) return 0;
@@ -758,7 +777,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
             s->blend = fresh ? 1 : 0;
             s->tick = 0;
         }
-        if (m->k0 == LYING && m->k1 == L_RIDDEN && s->m) caught = 1;
+        if (m->k0 == LYING && (m->k1 == L_RIDDEN || m->k1 == L_DIVE) && s->m) caught = 1;
         s->m = m;
     }
 
@@ -857,6 +876,10 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
     }
     if (s->flat > 0) lie(s->line, s->flat, s->yaw, mirror ? 1 : -1, rot, pos);
     if (s->creep > 0) creep(s->at, s->creep, s->yaw, mirror ? 1 : -1, rot, pos);
+    if (fam == WINGS) {
+        s->spread += ((front || m->k0 == LYING ? 65.0f : 20.0f) - s->spread) * (fresh ? 1 : 0.25f);
+        wings(m->k0 == LYING ? &poses[8] : &want, (m->k0 == LYING ? 1.8f : 1.35f) + s->lean / 2000, s->spread, rot, pos);
+    }
     if (m->fork) {                                 /* the fork as in the sprite: flat to the screen */
         float side = mirror ? 1.0f : -1.0f, to = m->fork == UP ? 0 : side * (float)m->fork * 4096 / 360, e[3] = { 0, 0, 0 }, up;
         int carried = m->fork > 0 && m->fork != UP;
@@ -904,7 +927,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
                     r->x[j] = p[e[j]][0];
                     r->y[j] = p[e[j]][1];
                     for (int k = 0; k < 3; k++) {             /* the first game's light: less dark under the figure */
-                        int l = m->yaw < 0 ? 92 + (c->c[e[j]][k] >> 1) : 44 + (c->c[e[j]][k] * 3 >> 2);   /* (its back is darker) */
+                        int l = i >= 16 ? 150 : m->yaw < 0 ? 92 + (c->c[e[j]][k] >> 1) : 44 + (c->c[e[j]][k] * 3 >> 2);   /* (its back is darker) */
                         r->rgb[j][k] = (u8)(l > 255 ? 255 : l);
                     }
                     memcpy(r->uv[j], c->uv[e[j]], 2);
@@ -933,6 +956,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
           off = m->place == MID ? (float)(hi + lo) / 2 * k - (top + bottom) / 2
               : m->place == LOW ? (float)lo * k - bottom : m->place == TOP ? (float)hi * k - top
               : (float)floor * k - ground * scale;
+    if (m->k0 == LYING && m->k1 >= L_DIVE) off += 4 * k;       /* (slighter than the sprite: lower, with Tomba still on its back) */
     s->off = fresh ? off : s->off + (off - s->off) * 0.35f;
     s->shown = port_frame;
 

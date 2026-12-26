@@ -7000,7 +7000,8 @@ read, the sprites are drawn.
 - The poses are kept and blended as quaternions: a blend of the disc's angles swings a part round between two poses that are
   nearly the same.  The port links no libm: `sqrtf` and the like compile and link, but call a stub and give NaN.
 - A pig is known by its sprite bank, a sum over the rectangles of four frames: KOMA (areas 0, 1, 4, 7), MOUNT (area 3), TOWN (area 6,
-  the motocross), WINGS (area 3 section 2, the only one drawn with wings).  Another character in the same bank has another CLUT.
+  the motocross), WINGS (area 3 section 2, the only one drawn with wings; `wings()` spreads them for them to show face on, and the colours come from
+  the body's palette whichever part of the sprite is first).  Another character in the same bank has another CLUT.
 - `runtime/pigs3d_map.inc`: which poses stand for which frames.  A frame that is not listed (dust, other characters) stays a sprite.
   `fork` says how the fork is held (over the shoulder, level, upright on the ground), flat to the screen as in
   the sprite; `look`, how the head is turned on the body in each frame (pigs that look about; for the angry ones, `ANGRY`, how far apart the legs
@@ -7008,7 +7009,7 @@ read, the sprites are drawn.
   (`flip`), as the sprite is, not the pig: the fork stays on the sprite's side.  A pig Tomba lands on is under him, his way round, at once.  Creeping is no animation of
   the second game: `CREEP` in pigs3d.c has one line for each of the sprite's twelve drawings (twist, nod, hand, where each foot is),
   `creep()` puts the parts there and blends from one to the next; the near and far legs change sides with the pig.  Lying on the belly is not one
-  either (its pig props itself on its arms): `LIE` / `lie()` in the same way, 27 drawings, with the body, the chin, the hands and the feet
+  either (its pig props itself on its arms): `LIE` / `lie()` in the same way, 31 drawings, with the body, the chin, the hands and the feet
   rested on the ground by the meshes' lowest points; in the map such a line has `LYING` and the first line of LIE.  Frames 102-105 are the crawl
   (`src/komaPigSubtype00Step.c`, state 5: the sleeping pig wakes and drags itself towards Tomba; the first pig of the game does it).  The open eye
   is painted anew in `load_texture` (`EYE`, four times as fine, under the palettes), because the second game's has a frowning lid; it goes over

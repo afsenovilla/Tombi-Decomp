@@ -38,6 +38,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   Tomba 2-4 frames behind, seen face on while turning, 59 drawings without a pose; the pigs' shut eyes in the air, heads that did not look about, fork
   on the wrong side, legs together in the jump out of the hole, turning after the bite.  Left as they are: the pig is slimmer and its fork wider (the second
   game's meshes, the user's choice), Tomba's hips lower than the sprite's on the pig (the bite he approved).
+  **The winged pigs (2026-12-26, the same review in the Lava Caves, 3:2; on the branch, not on master yet):** the ridden and the thrown pig
+  (WINGS 26-29) looked up with its eyes shut, because the last two frames ran on into the lines of another pose; it now has lines of its own in
+  `LIE` (`L_DIVE`, `L_FALL`), head down, eyes open in frame 29.  The wings can be seen face on (`wings()`).  In frames 15, 18, 21 and 22 the pig was
+  pink: the first part of those sprites is a wing, which has another palette.
   Run: PAL i386 = the arm64 code on the PC, 105/105 frames of the whole run and 198/198 in 0:0, 0:1, 3:2, 4:5; option off as before, 39/39; USA and JP i386 in
   0:1, 3:0, 4:5 looked at.  Not run: a device.
 - **Tombi! 2's 3D Tomba in the first game: `--tomba3d TOMBI2_DISC` (2026-12-26, the user: "Inyecta el Tombi del 2 en el 1
