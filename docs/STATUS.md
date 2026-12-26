@@ -52,6 +52,9 @@ Update this file whenever something lands or a task is decided. Newest first.
   pink: the first part of those sprites is a wing, which has another palette.
   Then (the user: "Los cerdos de las cuevas sí que llevan un contorno negro en los ojos"): the line round the eyes, black for the winged pigs only
   (`RING`), their snout purple, and the wing no longer across the eye when ridden.
+  Then ("Los ojos cuando los cierran deberían tener fondo blanco"): the eyes shut in pain and asleep are white as in the sprites, on the pink
+  pigs too: the open eye's picture under a second palette (`PAIN_CLUT`) and a picture of its own beside it (`DOZE_CLUT`).  Run again after it:
+  i386 = arm64 on the PC (3:2, 4:5, 0:0), without the options as before, the USA and Japanese games.
   Run: a 20 s run through 3:2, i386 = arm64 on the PC, 101 of 101 frames; the other pigs as before (51 frames of 3:4); the USA and Japanese
   games (i386) in 3:2 (the Japanese one without a ride), 0:1, 3:0 and 4:5.  Not run: a device, Windows.
   Run: PAL i386 = the arm64 code on the PC, 105/105 frames of the whole run and 198/198 in 0:0, 0:1, 3:2, 4:5; option off as before, 39/39; USA and JP i386 in

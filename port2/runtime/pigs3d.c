@@ -46,7 +46,7 @@ static float root(float a)
 #define PARTS 18
 #define MODELS 23
 #define POSES 407
-#define CLUTS 11
+#define CLUTS 13
 /* the texture, packed for one 64-word page: rows 104..151 of page 0x17, 144..230 of page 0x18, the palettes */
 #define ROWS_A 48
 #define ROWS_B 87
@@ -57,8 +57,15 @@ static float root(float a)
 #define LID 8
 #define BACK 12
 #define EYE_CLUT 0x6D23
+#define PAIN_CLUT 1             /* (none of the disc's) a second palette for that picture: the same eye squeezed shut in pain */
+#define DOZE_CLUT 2             /* and the one for the sleeping eye's, a picture beside it */
+#define EYE_W ((16 + BACK) * EYE)
 #define ROW_EYE (ROW_CLUT + CLUTS)
-#define RING 8
+/* each entry of the picture is a part of the open eye and a part of the shut one: what is there in each of the two */
+enum { BLACK, HOOD, DIM = 5, LIGHT = 7, SKINS = 9, LINE, SHADE = 12, WHITE = 15 };
+static const u8 EYE_IN[16][2] = {
+    { BLACK, WHITE }, { HOOD, HOOD }, { WHITE, LINE }, { WHITE, SKINS }, { BLACK, LINE }, { DIM, WHITE }, { BLACK, SKINS }, { LIGHT, WHITE },
+    { LINE, LINE }, { SKINS, SKINS }, { LINE, SKINS }, { DIM, LINE }, { DIM, SKINS }, { LIGHT, LINE }, { LIGHT, SKINS }, { WHITE, WHITE } };
 typedef struct { short v[4][3]; u8 c[4][3], uv[4][2]; u8 clut, n; } Face;
 typedef struct { Face *f; int n; } Mesh;
 typedef struct { float root[3], rot[PARTS][4], scale[PARTS][3]; } Pose;   /* rot: quaternions (w, x, y, z) */
@@ -146,7 +153,7 @@ static int load_meshes(const u8 *m, u32 size)
             p += q ? 44 : 36;
         }
     }
-    return clut_n == CLUTS;
+    return clut_row(PAIN_CLUT) >= 0 && clut_row(DOZE_CLUT) >= 0 && clut_n == CLUTS;
 }
 
 /* the disc's angles (X * Y * Z, 4096 = a turn) as a quaternion, and that as a matrix */
@@ -228,23 +235,35 @@ static int load_texture(u16 (*v)[1024])
             else if (stone) c = 13;
             *w = (u16)((*w & ~(15 << shift)) | c << shift);
         }
-    /* the open eye: round and white, as in the first game's sprites, where the second game's has a frowning lid; 9 is skin,
-       15 white, 0 the pupil's black, 5 its edge, 7 the light in it, 1 the suit's hood, RING the line round it (skin but for the
-       winged pigs, whose sprites have it black), wider on the outer side */
+    /* the open eye: round and white, as in the first game's sprites, where the second game's has a frowning lid.  LINE goes round it
+       (skin but for the winged pigs, whose sprites have it black), wider on the outer side.  Shut in pain the white narrows to a
+       point by the snout, between two black lids.  Asleep the lid is halfway down over a white with a grey shadow, no pupil */
     for (int y = 0; y < (16 + LID) * EYE; y++)
         for (int x = 0; x < (16 + BACK) * EYE; x++) {
             float u = (x + 0.5f) / EYE - BACK, v = (y + 0.5f) / EYE - LID, a = (u - 6.2f) / 8.2f, b = (v - 7.8f) / 7,
                   c = (u - 11.5f) / 1.9f, d = (v - 9) / 2.3f, e = (u - 11.6f) / 0.6f, f = (v - 8.4f) / 0.7f,
-                  g = (u - 5.8f) / 9.3f, h = (v - 7.8f) / 8;
+                  g = (u - 5.8f) / 9.3f, h = (v - 7.8f) / 8, lid = (v < 8.6f ? 8.6f - v : v - 8.6f) - (13 - u) * 0.55f;
             float white = a * a + b * b, black = c * c + d * d,
                   hood = u < -3 ? -1.5f - (u + 3) * 0.1f : u < -0.5f ? -1.5f - (u + 3) * 0.8f : u < 7.7f ? -3.5f + (u + 0.5f) * 0.18f : -2;
-            int i = v < hood ? 1 : white > 1 ? g * g + h * h < 1 ? RING : 9 : e * e + f * f < 1 ? 7 : black < 0.75f ? 0 : black < 1 ? 5 : 15;
-            u16 *w = &tex[ROW_EYE + y][x >> 2];
-            *w = (u16)((*w & ~(15 << (x & 3) * 4)) | i << (x & 3) * 4);
+            int ring = g * g + h * h < 1,
+                open = v < hood ? HOOD : white > 1 ? ring ? LINE : SKINS : e * e + f * f < 1 ? LIGHT : black < 0.75f ? BLACK : black < 1 ? DIM : WHITE,
+                shut = v < hood ? HOOD : !ring || lid > 1.3f ? SKINS : white > 1 || lid > 0 ? LINE : WHITE, i = 0;
+            while (i < 15 && (EYE_IN[i][0] != open || EYE_IN[i][1] != shut)) i++;
+            int doze = v < hood ? HOOD : !ring || v < 6 ? SKINS : white > 1 ? LINE : white > 0.8f && v > 9 ? DIM : v > 10.4f ? SHADE : WHITE;
+            for (int k = 0; k < 2; k++) {
+                int at = x + k * EYE_W;
+                u16 *w = &tex[ROW_EYE + y][at >> 2];
+                *w = (u16)((*w & ~(15 << (at & 3) * 4)) | (k ? doze : i) << (at & 3) * 4);
+            }
         }
     tex[0][63] = (u16)(v[256 + 65][448 + 62] >> 8 & 15);       /* the handle's texel (250, 65), at (252, 0) */
     for (int i = 0; i < clut_n; i++) memcpy(colours[i], &v[cluts[i] >> 6 & 511][(cluts[i] & 63) * 16], 32);
-    for (int i = 0; i < clut_n; i++) if (cluts[i] == EYE_CLUT) colours[i][RING] = colours[i][9];
+    const u16 *eye = &v[EYE_CLUT >> 6 & 511][(EYE_CLUT & 63) * 16];
+    for (int i = 0; i < clut_n; i++)
+        for (int k = 0; k < 16 && (cluts[i] == EYE_CLUT || cluts[i] == PAIN_CLUT || cluts[i] == DOZE_CLUT); k++) {
+            int in = cluts[i] == DOZE_CLUT ? k == LINE ? SKINS : k : EYE_IN[k][cluts[i] == PAIN_CLUT];
+            colours[i][k] = eye[in != LINE ? in : EYE_IN[k][0] == LINE ? SKINS : BLACK];
+        }
     return 1;
 }
 
@@ -359,7 +378,7 @@ static int paint_of(u16 id, int r, int g, int b, int *full)
         if (r > b) return VEST;
         *full = r > 12 ? 25 : 38;                  /* (the stones of the vest: dark red) */
         return r > 12 ? SUIT : VEST;
-    case EYE_CLUT:                                 /* the open eyes: the blue line round them is skin, entry 1 the hood */
+    case EYE_CLUT: case PAIN_CLUT: case DOZE_CLUT: /* the open eyes: the blue line round them is skin, entry 1 the hood */
         if (b - r > 5) {
             *full = b;
             return r ? SKIN : SUIT;
@@ -393,7 +412,7 @@ const unsigned short *port_pigs3d_texture(unsigned i, const unsigned short *clut
             int c[3] = { was & 31, was >> 5 & 31, was >> 10 & 31 }, full, out = 0;
             int part = paint_of(cluts[k], c[0], c[1], c[2], &full), top = c[0] > c[1] ? c[0] : c[1];
             *to = was;
-            if (list[i].purple && cluts[k] == EYE_CLUT && j == RING) *to = 0x0421, part = KEEP;
+            if (list[i].purple && (cluts[k] == EYE_CLUT ? EYE_IN[j][0] == LINE : cluts[k] == PAIN_CLUT ? EYE_IN[j][1] == LINE : cluts[k] == DOZE_CLUT && j == LINE)) *to = 0x0421, part = KEEP;
             if (part == KEEP || !was) continue;
             if (c[2] > top) top = c[2];
             for (int a = 0; a < 3; a++) {
@@ -890,7 +909,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
         float side = mirror ? 1.0f : -1.0f, to = m->fork == UP ? 0 : side * (float)m->fork * 4096 / 360, e[3] = { 0, 0, 0 }, up;
         int carried = m->fork > 0 && m->fork != UP;
         e[1] = side * (carried ? -330 : 160);
-        if (fresh) s->fork = to;
+        if (fresh || caught) s->fork = to;
         s->fork += (to - s->fork) * 0.25f;
         e[2] = s->fork;
         port_t3d_euler(rot[15], e);
@@ -901,14 +920,15 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
     }
     for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) rot[15][a][k] *= FORK_SIZE + s->creep * 0.15f;
     PortT3dTri *t = pool + turn * PORT_PIG_TRIS;
-    int count = 0;
+    int count = 0, open = clut_row(EYE_CLUT), other = clut_row(m->face == SHUT ? DOZE_CLUT : PAIN_CLUT);
     for (int i = 0; i < PARTS; i++) {
         if (i >= 16 && fam != WINGS) continue;                 /* only the flying ones have wings here */
         if (i == 15 && m->held == NONE) continue;
         if (i > 10 && i < 15 && m->sink) continue;             /* behind the rock: they came out under it */
-        const Mesh *g = &mesh[i == 1 && m->face ? 19 + m->face : i == 9 && m->held == NONE ? 18 : i];
+        const Mesh *g = &mesh[i == 9 && m->held == NONE ? 18 : i];
         for (int f = 0; f < g->n; f++) {
             const Face *c = &g->f[f];
+            int face = m->face != EYES && c->clut == open;     /* an eye, and not the open one */
             float p[4][3];
             for (int j = 0; j < c->n; j++) {
                 for (int k = 0; k < 3; k++)
@@ -928,7 +948,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
                 if (((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) <= 0) != flip) continue;
                 PortT3dTri *r = &t[count++];
                 r->z = (A[2] + B[2] + C[2]) / 3;
-                r->clut = (u16)(c->clut + ROW_CLUT);
+                r->clut = (u16)((face ? other : c->clut) + ROW_CLUT);
                 for (int j = 0; j < 3; j++) {
                     r->x[j] = p[e[j]][0];
                     r->y[j] = p[e[j]][1];
@@ -937,6 +957,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
                         r->rgb[j][k] = (u8)(l > 255 ? 255 : l);
                     }
                     memcpy(r->uv[j], c->uv[e[j]], 2);
+                    if (face && m->face == SHUT) r->uv[j][0] = (u8)(r->uv[j][0] + EYE_W);
                 }
             }
         }
