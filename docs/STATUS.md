@@ -46,7 +46,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   Tomba 2-4 frames behind, seen face on while turning, 59 drawings without a pose; the pigs' shut eyes in the air, heads that did not look about, fork
   on the wrong side, legs together in the jump out of the hole, turning after the bite.  Left as they are: the pig is slimmer and its fork wider (the second
   game's meshes, the user's choice), Tomba's hips lower than the sprite's on the pig (the bite he approved).
-  **The winged pigs (2026-12-26, the same review in the Lava Caves, 3:2; on the branch, not on master yet):** the ridden and the thrown pig
+  **The winged pigs (2026-12-26, the same review in the Lava Caves, 3:2; on master at the user's yes):** the ridden and the thrown pig
   (WINGS 26-29) looked up with its eyes shut, because the last two frames ran on into the lines of another pose; it now has lines of its own in
   `LIE` (`L_DIVE`, `L_FALL`), head down, eyes open in frame 29.  The wings can be seen face on (`wings()`).  In frames 15, 18, 21 and 22 the pig was
   pink: the first part of those sprites is a wing, which has another palette.
