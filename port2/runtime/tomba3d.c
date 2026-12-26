@@ -257,12 +257,10 @@ static int load_exe(const u8 *x, u32 size)
 }
 
 /* the resident images: u32 n, n x (x, y, w, h, u32 packed size), the packed data at 0x800 (f_DecompressPackedAreaImage) */
-static int load_texture(const u8 *b, u32 size)
+static int load_images(const u8 *b, u32 size, u16 (*v)[1024])
 {
     static const int back[8][2] = { { 0, 0 }, { -1, 0 }, { 0, -1 }, { -1, -1 }, { -2, -1 }, { -3, -1 }, { 1, -1 }, { 2, -1 } };
-    static u16 v[512][1024];
     u32 at = 0x800;
-    memset(v, 0, sizeof v);
     for (u32 i = 0; i < rd32(b) && i < 160; i++) {
         const u8 *r = b + 4 + 12 * i;
         int x = rd16(r), y = rd16(r + 2), w = rd16(r + 4), h = rd16(r + 6);
@@ -282,6 +280,13 @@ static int load_texture(const u8 *b, u32 size)
         free(o);
         at = end;
     }
+    return 1;
+}
+static int load_texture(const u8 *b, u32 size)
+{
+    static u16 v[512][1024];
+    memset(v, 0, sizeof v);
+    if (!load_images(b, size, v)) return 0;
     /* page 0x17 = VRAM (448, 256) */
     for (int j = 0; j < TEX_ROWS + 16; j++) memcpy(tex[j], &v[256 + (j < TEX_ROWS ? j : j - TEX_ROWS + 136)][448], 128);
     for (int i = 0; i < clut_n; i++) memcpy(tex[TEX_ROWS + 16 + i], &v[cluts[i] >> 6 & 511][(cluts[i] & 63) * 16], 32);
@@ -633,3 +638,10 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
     NEXT_PRIM = k + 3;
     turn = (turn + 1) % LISTS;
 }
+
+/* the same readers for runtime/pigs3d.c */
+u8 *port_t3d_file(const char *path, const char *dir, const char *name, u32 *size) { return disc_file(path, dir, name, size); }
+int port_t3d_images(const u8 *b, u32 size, u16 (*v)[1024]) { return load_images(b, size, v); }
+float port_t3d_sine(float a) { return sine(a); }
+void port_t3d_euler(float (*o)[3], const float *r) { euler(o, r); }
+void port_t3d_mul(float (*o)[3], float (*a)[3], float (*b)[3]) { mul(o, a, b); }

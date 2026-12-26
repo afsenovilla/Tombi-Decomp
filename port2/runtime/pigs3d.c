@@ -1,0 +1,556 @@
+/* --pigs3d DISC (port only, off by default): Tombi! 2's 3D pig in the place of the generic pigs' sprites, in the colours
+   the first game gives them.
+
+   DISC is the player's own Tombi! 2 disc, read as for --tomba3d (runtime/tomba3d.c); BIN/A00.BIN is needed too.  The model
+   is the pig that walks its first area (2tombi2decomp, "TownCreature" in src/a00/a00.c), set A00 of CD/TOMBA2.IDX:
+     - group 22, the model: 23 parts, 18 of them on the figure; 1 / 20 / 21 are its heads (eyes open, in pain, shut),
+       9 / 18 / 19 its right hands, 15 / 22 the fork;
+     - group 23, the poses: 407, packed as Tomba's;
+     - BIN/A00.BIN: the part tree (parent, x, y, z).
+
+   The game goes on as ever.  A pig is known by its sprite bank (a sum over four frames' rectangles, families below) and
+   its frame: the banks hold other characters too, and the frames listed in pigs3d_map.inc are the pig's alone.  Those say
+   which poses to play and how; frames not listed (dust, others) stay sprites.
+
+   Colours: the model's shades are grey and its palettes hold the hues, so each palette entry is given a part of the pig
+   (skin, suit, vest...) and painted from the entry of the sprite's own palette for that part, read from VRAM when it is
+   drawn; its brightness against the rest of the ramp stays the model's. */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "port_runtime.h"
+#include "tomba3d.h"
+
+typedef uint8_t u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+
+extern char *CURRENT_OT;
+extern void *NEXT_PRIM;
+
+const char *port_pigs3d_path;
+
+static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
+static int rd16(const u8 *p) { return (int16_t)(p[0] | p[1] << 8); }
+
+/* ------------------------------------------------------------------ the model */
+#define PARTS 18
+#define MODELS 23
+#define POSES 407
+#define CLUTS 11
+/* the texture, packed for one 64-word page: rows 104..151 of page 0x17, 144..230 of page 0x18, the palettes */
+#define ROWS_A 48
+#define ROWS_B 87
+#define ROW_CLUT (ROWS_A + ROWS_B)
+typedef struct { short v[4][3]; u8 c[4][3], uv[4][2]; u8 clut, n; } Face;
+typedef struct { Face *f; int n; } Mesh;
+typedef struct { float root[3], rot[PARTS][3], scale[PARTS][3]; } Pose;
+static Mesh mesh[MODELS];
+static short tree[PARTS][4];
+static Pose *poses;
+static u16 tex[PORT_PIG_H][PORT_T3D_W];
+static u16 cluts[CLUTS], colours[CLUTS][16];
+static int clut_n, state;                          /* state: 0 not tried, 1 ready, -1 no */
+static float ground;                               /* the feet under the model's origin */
+
+static int clut_row(u16 id)
+{
+    for (int i = 0; i < clut_n; i++) if (cluts[i] == id) return i;
+    if (clut_n == CLUTS) return -1;
+    cluts[clut_n] = id;
+    return clut_n++;
+}
+#define SHAFT_CLUT 0x781F                          /* the fork's handle: one texel, its red is in the corners */
+
+static int load_meshes(const u8 *m, u32 size)
+{
+    if (size < 4 + 4 * MODELS || rd32(m) >> 16 != MODELS) return 0;
+    for (int i = 0; i < MODELS; i++) {
+        u32 o = rd32(m + 4 + 4 * i);
+        if (o + 16 > size) return 0;
+        int nt = (u16)rd16(m + o), nq = (u16)rd16(m + o + 2);
+        const u8 *p = m + o + 16;
+        if (nt + nq > 400 || p + nt * 36 + nq * 44 > m + size) return 0;
+        Face *f = mesh[i].f = calloc((size_t)(nt + nq) + 1, sizeof *f);
+        mesh[i].n = nt + nq;
+        for (int k = 0; k < nt + nq; k++, f++) {
+            int q = k >= nt;
+            static const u8 at3[3][3] = { { 16, 18, 20 }, { 24, 26, 22 }, { 28, 30, 32 } };
+            static const u8 at4[4][3] = { { 20, 22, 24 }, { 28, 30, 26 }, { 32, 34, 36 }, { 40, 42, 38 } };
+            u32 c0 = rd32(p), c1 = rd32(p + 4);
+            u32 c[4] = { q ? c0 & 0xF0F0F0 : c0, q ? c0 << 4 & 0xF0F0F0 : c1 & 0xF0F0F0,
+                         q ? c1 & 0xF0F0F0 : c1 << 4 & 0xF0F0F0, c1 << 4 & 0xF0F0F0 };
+            const u8 *t[4] = { p + 8, p + 12, q ? p + 16 : p + 34, p + 18 };
+            u16 id = (u16)rd16(p + 10);
+            int row = clut_row(id), page = rd16(p + 14) & 31;
+            if (row < 0 || (page != 0x17 && page != 0x18)) return 0;
+            f->n = q ? 4 : 3;
+            f->clut = (u8)row;
+            for (int j = 0; j < f->n; j++) {
+                for (int a = 0; a < 3; a++) {
+                    f->v[j][a] = (short)rd16(p + (q ? at4[j][a] : at3[j][a]));
+                    f->c[j][a] = (u8)(c[j] >> 8 * a);
+                }
+                f->uv[j][0] = t[j][0];
+                f->uv[j][1] = (u8)(page == 0x17 ? t[j][1] - 104 : t[j][1] - 144 + ROWS_A);
+                if (id == SHAFT_CLUT) {
+                    int l = f->c[j][0] * 2;
+                    f->uv[j][0] = 252;
+                    f->uv[j][1] = 0;
+                    memset(f->c[j], l > 255 ? 255 : l, 3);
+                } else if (f->uv[j][1] >= ROW_CLUT) return 0;
+            }
+            p += q ? 44 : 36;
+        }
+    }
+    return clut_n == CLUTS;
+}
+
+static int load_poses(const u8 *b, u32 size)
+{
+    poses = calloc(POSES, sizeof *poses);
+    for (int k = 0; k < POSES; k++) {
+        if (4 * (u32)k + 4 > size) return 0;
+        u32 w = rd32(b + 4 * k), o = w & 0xFFFFFF, fl = w >> 24, nib = 0;
+        int n = fl & 0x3F;
+        Pose *p = &poses[k];
+        if (n < PARTS || n > PARTS + 1 || o + (u32)(fl & 0x40 ? n * 9 + 9 : (n * 9 + 10) / 2) > size) return 0;
+#define NIB(i) (b[o + (i) / 2] >> ((i) & 1 ? 0 : 4) & 15)
+#define TWELVE() (nib += 3, NIB(nib - 3) << 8 | NIB(nib - 2) << 4 | NIB(nib - 1))
+        if (fl & 0x80) {
+            for (int a = 0; a < 3; a++) {
+                int v = TWELVE();
+                p->root[a] = (float)(v & 0x800 ? v - 4096 : v);
+            }
+            if (fl & 0x40) nib = 18;
+        }
+        for (int i = 0; i < PARTS; i++) {
+            for (int a = 0; a < 3; a++) p->rot[i][a] = (float)TWELVE();
+            for (int a = 0; a < 3; a++) p->scale[i][a] = fl & 0x40 ? (float)TWELVE() / 512.0f : 1.0f;
+        }
+    }
+    return 1;
+}
+
+static int load_tree(const u8 *x, u32 size)
+{
+    static const short FIRST[8] = { -1, 0, 0, 0, 0, -4, -69, 0 };
+    for (u32 o = 0; o + 8 * PARTS <= size; o += 4) {
+        int k = 0;
+        while (k < 8 && rd16(x + o + 2 * (u32)k) == FIRST[k]) k++;
+        if (k < 8) continue;
+        for (int i = 0; i < PARTS; i++) {
+            for (int a = 0; a < 4; a++) tree[i][a] = (short)rd16(x + o + 8 * i + 2 * a);
+            if (tree[i][0] >= i) k = 0;
+        }
+        if (k) return 1;
+    }
+    return 0;
+}
+
+static int load_texture(u16 (*v)[1024])
+{
+    for (int j = 0; j < ROWS_A; j++) memcpy(tex[j], &v[256 + 104 + j][448], 63 * 2);
+    for (int j = 0; j < ROWS_B; j++) memcpy(tex[ROWS_A + j], &v[256 + 144 + j][512], 128);
+    tex[0][63] = (u16)(v[256 + 65][448 + 62] >> 8 & 15);       /* the handle's texel (250, 65), at (252, 0) */
+    for (int i = 0; i < clut_n; i++) memcpy(colours[i], &v[cluts[i] >> 6 & 511][(cluts[i] & 63) * 16], 32);
+    return 1;
+}
+
+/* lean: the second game's pig never flies; leaning forward it does, with the head up, the fork level and the wings large */
+static void figure(const Pose *p, float yaw, float lean, float (*rot)[3][3], float (*pos)[3])
+{
+    float base[3][3], turn[3] = { 0, yaw, lean }, back[2][3][3];
+    port_t3d_euler(base, turn);
+    for (int h = 0; h < 2; h++) {                              /* the turn that takes part of the lean off again: head, fork */
+        float e[3][3], less[3] = { 0, yaw, lean * (h ? -0.1f : 0.35f) };
+        port_t3d_euler(e, less);
+        for (int a = 0; a < 3; a++)
+            for (int k = 0; k < 3; k++) back[h][a][k] = e[a][0] * base[k][0] + e[a][1] * base[k][1] + e[a][2] * base[k][2];
+    }
+    for (int i = 0; i < PARTS; i++) {
+        int up = tree[i][0];
+        float r[3][3];
+        port_t3d_euler(r, p->rot[i]);
+        for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) r[a][k] *= p->scale[i][k];
+        port_t3d_mul(rot[i], up < 0 ? base : rot[up], r);
+        if (lean > 0 && (i == 1 || i == 15)) {
+            memcpy(r, rot[i], sizeof r);
+            port_t3d_mul(rot[i], back[i == 15], r);
+        }
+        if (lean > 0 && i >= 16) for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) rot[i][a][k] *= 1 + lean / 900;
+        for (int a = 0; a < 3; a++) {
+            const float *q = up < 0 ? base[a] : rot[up][a];
+            float r0 = up < 0 ? q[0] * p->root[0] + q[1] * p->root[1] + q[2] * p->root[2] : pos[up][a];
+            pos[i][a] = q[0] * tree[i][1] + q[1] * tree[i][2] + q[2] * tree[i][3] + r0;
+        }
+    }
+}
+
+static int load(void)
+{
+    u32 xs = 0, is = 0, ds = 0, gs = 0, ok = 0;
+    u8 *x = port_t3d_file(port_pigs3d_path, "BIN", "A00.BIN", &xs), *ix = port_t3d_file(port_pigs3d_path, "CD", "TOMBA2.IDX", &is),
+       *d = port_t3d_file(port_pigs3d_path, "CD", "TOMBA2.DAT", &ds), *g = port_t3d_file(port_pigs3d_path, "CD", "TOMBA2.IMG", &gs);
+    u16 (*v)[1024] = calloc(512, sizeof *v);
+    if (x && ix && d && g && v && is >= 5 * 2048) {
+        /* set A00 = the fifth sector; the resident set (the second) has pages of its own under it */
+        const u8 *r = ix + 2048, *w = ix + 4 * 2048;
+        u32 dat = rd32(w + 8), end = rd32(w + 12), n = rd32(w + 16), at[2] = { 0, 0 }, to[2] = { end, end };
+        for (int k = 0; k < 2; k++)
+            for (u32 i = 0; i < n && i < 500; i++) if (rd32(w + 20 + 4 * i) >> 24 == 22 + (u32)k) at[k] = dat + (rd32(w + 20 + 4 * i) & 0xFFFFFF);
+        for (int k = 0; k < 2; k++)
+            for (u32 i = 0; i < n && i < 500; i++) {
+                u32 e = dat + (rd32(w + 20 + 4 * i) & 0xFFFFFF);
+                if (e > at[k] && e < to[k]) to[k] = e;
+            }
+        ok = at[0] && at[1] && end <= ds && rd32(r) < rd32(r + 4) && rd32(r + 4) <= gs && rd32(w) < rd32(w + 4) && rd32(w + 4) <= gs
+             && load_tree(x, xs) && load_meshes(d + at[0], to[0] - at[0]) && load_poses(d + at[1], to[1] - at[1])
+             && port_t3d_images(g + rd32(r), rd32(r + 4) - rd32(r), v) && port_t3d_images(g + rd32(w), rd32(w + 4) - rd32(w), v)
+             && load_texture(v);
+    }
+    if (ok) {                                      /* the ground: the lowest corner of the figure standing */
+        float rot[PARTS][3][3], pos[PARTS][3];
+        figure(&poses[8], 0, 0, rot, pos);
+        ground = 0;
+        for (int i = 0; i < 15; i++)
+            for (int f = 0; f < mesh[i].n; f++)
+                for (int j = 0; j < mesh[i].f[f].n; j++) {
+                    const short *c = mesh[i].f[f].v[j];
+                    float y = rot[i][1][0] * c[0] + rot[i][1][1] * c[1] + rot[i][1][2] * c[2] + pos[i][1];
+                    if (y > ground) ground = y;
+                }
+    }
+    free(x);
+    free(ix);
+    free(d);
+    free(g);
+    free(v);
+    port_printf(ok ? "[port2] pigs3d: Tombi! 2's pig read from %s\n"
+                   : "[port2] pigs3d: %s is not a Tombi! 2 disc this can read; the sprites stay\n", port_pigs3d_path);
+    return ok ? 1 : -1;
+}
+
+/* ------------------------------------------------------------------ the colours */
+enum { KEEP, SUIT, VEST, GLOVE, SKIN, SNOUT, METAL, HANDLE, WING, PAINTS };
+/* entry of the sprite's palette for each part, and how bright against it, in 1/16 */
+static const u8 PINK[PAINTS][2] = { { 0, 0 }, { 9, 17 }, { 15, 17 }, { 11, 16 }, { 2, 17 }, { 8, 17 }, { 11, 14 }, { 3, 16 }, { 8, 16 } },
+                PURPLE[PAINTS][2] = { { 0, 0 }, { 7, 17 }, { 8, 17 }, { 12, 17 }, { 4, 19 }, { 4, 15 }, { 2, 14 }, { 5, 16 }, { 14, 17 } };
+/* the part an entry of the model's palettes belongs to, and the brightness (of 31) that stands for the paint's own */
+static int paint_of(u16 id, int r, int g, int b, int *full)
+{
+    int purple = b > r && r > g;
+    *full = 31;
+    switch (id) {
+    case 0x68DF: *full = 21; return METAL;
+    case SHAFT_CLUT: *full = 0; return HANDLE;
+    case 0x6DA3: *full = purple ? 20 : 28; return purple ? SUIT : WING;
+    case 0x7B1F: return GLOVE;
+    case 0x7C5F: return SKIN;
+    case 0x7C1F: return r == g && g == b ? KEEP : SNOUT;
+    case 0x6CA3: *full = purple ? 25 : 30; return purple ? SUIT : GLOVE;
+    case 0x6D63:
+        if (r > b) return VEST;
+        *full = r > 12 ? 25 : 38;                  /* (the stones of the vest: dark red) */
+        return r > 12 ? SUIT : VEST;
+    case 0x6CE3: *full = purple ? 25 : 31; return purple ? SUIT : SKIN;
+    default: return r - b > 6 ? SKIN : KEEP;       /* the two pairs of eyes */
+    }
+}
+
+#define LISTS 64
+static PortT3dTri *pool;                           /* LISTS x PORT_PIG_TRIS */
+static struct { int n; u8 purple; u16 clut; } list[LISTS];
+static int turn;
+
+const PortT3dTri *port_pigs3d_list(unsigned i, int *n, unsigned *clut)
+{
+    if (i >= LISTS || !pool) return 0;
+    *n = list[i].n;
+    *clut = list[i].clut;
+    return pool + i * PORT_PIG_TRIS;
+}
+const unsigned short *port_pigs3d_texture(unsigned i, const unsigned short *clut)
+{
+    const u8 (*how)[2] = list[i].purple ? PURPLE : PINK;
+    for (int k = 0; k < CLUTS; k++)
+        for (int j = 0; j < 16; j++) {
+            u16 was = colours[k][j], *to = &tex[ROW_CLUT + k][j];
+            int c[3] = { was & 31, was >> 5 & 31, was >> 10 & 31 }, full, out = 0;
+            int part = paint_of(cluts[k], c[0], c[1], c[2], &full), top = c[0] > c[1] ? c[0] : c[1];
+            *to = was;
+            if (part == KEEP || !was) continue;
+            if (c[2] > top) top = c[2];
+            for (int a = 0; a < 3; a++) {
+                int p = clut[how[part][0]] >> 5 * a & 31;
+                p = full ? p * top * how[part][1] / (full * 16) : p;
+                out |= (p > 31 ? 31 : p) << 5 * a;
+            }
+            *to = (u16)(out ? out : 0x0421);
+        }
+    return &tex[0][0];
+}
+
+/* ------------------------------------------------------------------ which poses for which frame */
+enum { KOMA = 1, MOUNT, TOWN, WINGS };             /* families of sprite banks */
+enum { LOOP, ONCE, FREE };
+enum { EYES, PAIN, SHUT };
+enum { NONE, FORK };
+enum { FEET, LOW, TOP, MID };                      /* what is lined up with the sprite: the ground, its lowest point, its top
+                                                      (Tomba is on it), its middle */
+typedef struct { u8 family, f0, f1, mode; short k0, k1; u8 rate; short yaw; u8 face, held, place; short lean; } Map;
+static const Map MAP[] = {
+#include "pigs3d_map.inc"
+};
+#define MAPS (int)(sizeof MAP / sizeof MAP[0])
+
+/* the family of a sprite bank: a sum over the rectangles (w, h, dx, dy) of frames 3, 6, 7 and 8 */
+static int family(const u8 *bank)
+{
+    static const struct { u32 sum; int family; } KNOWN[] = {
+        { 0x353246F1, KOMA }, { 0x6F525ADE, MOUNT }, { 0xBF8A923E, TOWN }, { 0xF02E2C28, WINGS },
+    };
+    static const u8 at[4] = { 3, 6, 7, 8 };
+    u32 h = 0;
+    if (((u16)rd16(bank + 2) >> 2) < 9) return 0;
+    for (int k = 0; k < 4; k++) {
+        int n = rd16(bank + 4 * at[k]);
+        const u8 *q = bank + (u16)rd16(bank + 4 * at[k] + 2);
+        for (int i = 0; i < n && i < 30; i++, q += 16) h = (((h * 31 + q[10]) * 31 + q[11]) * 31 + q[14]) * 31 + q[15];
+    }
+    for (int i = 0; i < 4; i++) if (KNOWN[i].sum == h) return KNOWN[i].family;
+    return 0;
+}
+
+static void mix(Pose *o, const Pose *a, const Pose *b, float t)
+{
+    for (int k = 0; k < 3; k++) o->root[k] = a->root[k] + (b->root[k] - a->root[k]) * t;
+    for (int i = 0; i < PARTS; i++)
+        for (int k = 0; k < 3; k++) {
+            float d = b->rot[i][k] - a->rot[i][k];
+            while (d > 2048) d -= 4096;
+            while (d < -2048) d += 4096;
+            o->rot[i][k] = a->rot[i][k] + d * t;
+            o->scale[i][k] = a->scale[i][k] + (b->scale[i][k] - a->scale[i][k]) * t;
+        }
+}
+
+#define SCALE 0.178f            /* pixels per unit of the second game's: the sprites' size */
+#define FAR_AWAY 1500.0f        /* the eye's distance, for a little perspective within the figure */
+#define PIGS 32
+static struct Pig {
+    const void *o;
+    const Map *m;
+    int frame, shown;
+    float tick, blend, yaw, lean, off;
+    Pose from, now;
+} pigs[PIGS];
+
+static int nearer(const void *a, const void *b)
+{
+    float d = ((const PortT3dTri *)b)->z - ((const PortT3dTri *)a)->z;
+    return d < 0 ? -1 : d > 0;
+}
+
+/* research: PORT_PIG_SHOW=FRAME holds every pig still from FRAME on and shows the frames of its bank one
+   after the other, 8 pictures each, with and without --pigs3d, to compare the sprite and the model */
+static void show_all(u8 *o)
+{
+    static int from = -1;
+    static u8 *who[8], at[8][12];
+    int i = 0;
+    static short step[4] = { 0, 0, 0, 0x3FFF };
+    if (from < 0) from = getenv("PORT_PIG_SHOW") ? atoi(getenv("PORT_PIG_SHOW")) : 0;
+    if (!from || port_frame < from) return;
+    if (!family(*(const u8 *const *)(o + 0x3c))) return;
+    while (i < 7 && who[i] && who[i] != o) i++;
+    if (!who[i]) memcpy(at[i], (who[i] = o) + 0x10, 12);
+    if (who[i] != o) return;
+    step[0] = (short)((port_frame - from) / 8);
+    if (step[0] >= (u16)rd16(*(const u8 *const *)(o + 0x3c) + 2) >> 2) step[0] = 0;
+    memcpy(o + 0x10, at[i], 12);
+    *(const short **)(o + 0x24) = step;
+    *(short *)(o + 0x2c) = 0x3000;
+    *(int *)(o + 0x8c) = 0;
+}
+
+/* the sprite drawers' first step (port/fixes.txt): 1 = the model stands in for this sprite.  xy: its place on the screen,
+   z: its ordering table depth, size: 4096 = 1 */
+int port_pigs3d_draw(void *obj, int xy, int z, int size)
+{
+    const u8 *o = obj, *bank;
+    const short *step;
+    const Map *m = 0;
+    struct Pig *s = 0;
+    int fam, fr;
+    show_all(obj);
+    if (!port_pigs3d_path || state < 0) return 0;
+    bank = *(const u8 *const *)(o + 0x3c);
+    step = *(const short *const *)(o + 0x24);
+    if (!bank || !(fam = family(bank))) return 0;
+    fr = step[0];
+    for (int i = 0; i < MAPS && !m; i++) if (MAP[i].family == fam && fr >= MAP[i].f0 && fr <= MAP[i].f1) m = &MAP[i];
+    if (!m) return 0;
+    const u8 *q = bank + (u16)rd16(bank + 4 * fr + 2);
+    int parts = rd16(bank + 4 * fr);
+    u16 clut = (u16)rd16(q + 2);
+    if (fam != WINGS && clut != 0x7C13) return 0;             /* (another character in the pig's place in this area) */
+    if (!state && (state = load()) < 0) return 0;
+    if (!pool && !(pool = calloc(LISTS * PORT_PIG_TRIS, sizeof *pool))) return 0;
+
+    /* this pig's own record */
+    for (int i = 0; i < PIGS; i++) {
+        if (pigs[i].o == obj) {
+            s = &pigs[i];
+            break;
+        }
+        if (!s || pigs[i].shown < s->shown) s = &pigs[i];
+    }
+    int fresh = s->o != obj || port_frame - s->shown > 10 || port_frame < s->shown;
+    if (fresh) {
+        memset(s, 0, sizeof *s);
+        s->o = obj;
+        s->blend = 1;
+    }
+    if (s->m != m) {
+        /* (the same poses go on over a change of frames) */
+        if (!s->m || s->m->k0 != m->k0 || s->m->mode != m->mode) {
+            s->from = s->now;
+            s->blend = fresh ? 1 : 0;
+            s->tick = 0;
+        }
+        s->m = m;
+    }
+
+    /* the pose */
+    Pose want;
+    int dir = m->k1 < m->k0 ? -1 : 1, n = (m->k1 - m->k0) * dir + 1;
+    float at;
+    if (m->mode == FREE) {
+        at = s->tick;
+        s->tick += 1.0f / m->rate;
+        if (s->tick >= (float)n) s->tick -= (float)n;
+    } else {                                                   /* by the script: how far through its frames */
+        int dur = (u16)step[3] & 0x3FFF, gone = dur - *(const short *)(o + 0x2c), d = dur > 12 ? 6 : dur;
+        float ph = (float)(fr - m->f0) + (d > 0 && gone > 0 ? gone >= d ? 0.99f : (float)gone / (float)d : 0);
+        ph /= (float)(m->f1 - m->f0 + 1);
+        at = m->mode == LOOP ? ph * (float)(n * m->rate) : ph * (float)(n - 1);
+    }
+    int a = (int)at, b;
+    at -= (float)a;
+    if (m->mode == ONCE) b = a + 1 < n ? a + 1 : n - 1;
+    else b = (a + 1) % n;
+    a %= n;
+    mix(&want, &poses[m->k0 + dir * a], &poses[m->k0 + dir * b], at);
+    if (s->blend < 1) {
+        s->blend += 0.2f;
+        if (s->blend > 1) s->blend = 1;
+        mix(&want, &s->from, &want, s->blend);
+    }
+    s->now = want;
+
+    /* the way it faces (the sprites look left); a turn goes past the screen side */
+    float yaw = o[0x2e] & 1 ? 2048.0f - m->yaw : m->yaw;
+    if (fresh) {
+        s->yaw = yaw;
+        s->lean = m->lean;
+    }
+    s->lean += (m->lean - s->lean) * 0.2f;
+    while (yaw - s->yaw > 2100) s->yaw += 4096;
+    while (yaw - s->yaw < -2100) s->yaw -= 4096;
+    s->yaw += (yaw - s->yaw) * 0.25f;
+
+    float rot[PARTS][3][3], pos[PARTS][3], scale = SCALE * (float)size / 4096.0f, top = 1e9f, bottom = -1e9f;
+    figure(&want, s->yaw, s->lean, rot, pos);
+    PortT3dTri *t = pool + turn * PORT_PIG_TRIS;
+    int count = 0;
+    for (int i = 0; i < PARTS; i++) {
+        if (i >= 16 && fam != WINGS) continue;                 /* only the flying ones have wings here */
+        if (i == 15 && m->held == NONE) continue;
+        const Mesh *g = &mesh[i == 1 && m->face ? 19 + m->face : i == 9 && m->held == NONE ? 18 : i];
+        for (int f = 0; f < g->n; f++) {
+            const Face *c = &g->f[f];
+            float p[4][3];
+            for (int j = 0; j < c->n; j++) {
+                for (int k = 0; k < 3; k++)
+                    p[j][k] = rot[i][k][0] * c->v[j][0] + rot[i][k][1] * c->v[j][1] + rot[i][k][2] * c->v[j][2] + pos[i][k];
+                float k = scale * FAR_AWAY / (FAR_AWAY + p[j][2]);
+                p[j][0] *= k;
+                p[j][1] *= k;
+                if (i < 15) {
+                    if (p[j][1] < top) top = p[j][1];
+                    if (p[j][1] > bottom) bottom = p[j][1];
+                }
+            }
+            for (int h = 0; h < c->n - 2 && count < PORT_PIG_TRIS; h++) {
+                static const u8 half[2][3] = { { 0, 1, 2 }, { 1, 3, 2 } };
+                const u8 *e = half[h];
+                float *A = p[e[0]], *B = p[e[1]], *C = p[e[2]];
+                if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) <= 0) continue;
+                PortT3dTri *r = &t[count++];
+                r->z = (A[2] + B[2] + C[2]) / 3;
+                r->clut = (u16)(c->clut + ROW_CLUT);
+                for (int j = 0; j < 3; j++) {
+                    r->x[j] = p[e[j]][0];
+                    r->y[j] = p[e[j]][1];
+                    for (int k = 0; k < 3; k++) {             /* the first game's light: less dark under the figure */
+                        int l = 44 + (c->c[e[j]][k] * 3 >> 2);
+                        r->rgb[j][k] = (u8)(l > 255 ? 255 : l);
+                    }
+                    memcpy(r->uv[j], c->uv[e[j]], 2);
+                }
+            }
+        }
+    }
+    qsort(t, (size_t)count, sizeof *t, nearer);
+
+    /* up or down: with the sprite's rectangles (dx, dy at 14 / 15, size at 10 / 11) */
+    int hi = 127, lo = -128, floor = 0;
+    for (int i = 0; i < parts && i < 30; i++) {
+        int y0 = (signed char)q[16 * i + 15], y1 = y0 + q[16 * i + 11];
+        if (y0 < hi) hi = y0;
+        if (y1 > lo) lo = y1;
+    }
+    {   /* the ground: the feet of a frame that stands (the bank's running, walking or seated pig) */
+        static const u8 STANDS[5] = { 0, 10, 136, 9, 40 };
+        const u8 *g = bank + (u16)rd16(bank + 4 * STANDS[fam] + 2);
+        for (int i = 0; i < rd16(bank + 4 * STANDS[fam]); i++) {
+            int y1 = (signed char)g[16 * i + 15] + g[16 * i + 11];
+            if (y1 > floor) floor = y1;
+        }
+    }
+    float k = (float)size / 4096.0f,
+          off = m->place == MID ? (float)(hi + lo) / 2 * k - (top + bottom) / 2
+              : m->place == LOW ? (float)lo * k - bottom : m->place == TOP ? (float)hi * k - top
+              : (float)floor * k - ground * scale;
+    s->off = fresh ? off : s->off + (off - s->off) * 0.35f;
+    s->shown = port_frame;
+
+    /* the sprite's own turn: the same formula as its corners */
+    float ang = (float)(*(const int *)(o + 0x8c) & 255) * 16, sn = port_t3d_sine(ang), cs = port_t3d_sine(ang + 1024);
+    int sx = (short)xy, sy = xy >> 16;
+    for (int i = 0; i < count; i++)
+        for (int j = 0; j < 3; j++) {
+            float x = t[i].x[j], y = t[i].y[j] + s->off;
+            t[i].x[j] = (float)sx + x * cs + y * sn;
+            t[i].y[j] = (float)sy - x * sn + y * cs;
+        }
+    if (getenv("PORT_PIG_LOG")) port_printf("PIG %d: %p family %d frame %d at %d,%d size %d turn %d\n", port_frame, obj, fam, fr, sx, sy, size, *(const int *)(o + 0x8c) & 255);
+
+    /* the marker, where the sprite's parts go (runtime/tomba3d.c) */
+    int slot = ((signed char)o[0x0f] + (o[0x0b] ? 0 : z)) << 2;
+    if (slot < 0) slot = 0;
+    u32 *ot = (u32 *)(CURRENT_OT + 0x10 + slot), *w = NEXT_PRIM;
+    if ((unsigned)((char *)ot - CURRENT_OT) >= 0xca0) return 1;
+    list[turn].n = count;
+    list[turn].purple = fam == WINGS;
+    list[turn].clut = o[0x0d] & 1 ? *(const u16 *)(o + 8) : clut;
+    w[0] = *ot | 0x02000000u;
+    w[1] = PORT_PIG_MARK;
+    w[2] = (u32)turn;
+    *ot = (u32)(uintptr_t)w;
+    NEXT_PRIM = w + 3;
+    turn = (turn + 1) % LISTS;
+    return 1;
+}

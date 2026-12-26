@@ -1547,17 +1547,14 @@ static void packet(const u32 *p, int n) {
 
 /* --tomba3d (runtime/tomba3d.c), at its marker in the ordering table: its texture and palettes go into the VRAM words
    (0, 0) .. (63, 98) for the time its triangles take, and what was there comes back */
-static void port_t3d_draw(unsigned list) {
+static void t3d_tris(const PortT3dTri *t, int n, const unsigned short *tx, int h) {
     extern int port_internal_res;
-    static u16 was[PORT_T3D_H][PORT_T3D_W];
-    const unsigned short *tx;
-    int n, lean = poly_lean, semi_mode = gs.abr;
-    const PortT3dTri *t = port_tomba3d_list(list, &n, &tx);
-    if (!t || !n) return;
+    static u16 was[PORT_PIG_H][PORT_T3D_W];     /* (the taller of the two: --tomba3d's is PORT_T3D_H) */
+    int lean = poly_lean, semi_mode = gs.abr;
     int px = tpg.tx, py = tpg.ty, pd = tpg.tp;
     be->vram_read(0, 0, PORT_T3D_W, PORT_T3D_H);
-    for (int j = 0; j < PORT_T3D_H; j++) memcpy(was[j], &vram[j][0], sizeof was[j]);
-    vram_write_rect(0, 0, PORT_T3D_W, PORT_T3D_H, tx);
+    for (int j = 0; j < h; j++) memcpy(was[j], &vram[j][0], sizeof was[j]);
+    vram_write_rect(0, 0, PORT_T3D_W, h, tx);
     poly_lean = 0;
     for (int i = 0; i < n; i++, t++) {
         u32 q[9];
@@ -1578,11 +1575,27 @@ static void port_t3d_draw(unsigned list) {
     }
     t3d_frac = 0;
     poly_lean = lean;
-    vram_write_rect(0, 0, PORT_T3D_W, PORT_T3D_H, &was[0][0]);
+    vram_write_rect(0, 0, PORT_T3D_W, h, &was[0][0]);
     tpg.tx = px;
     tpg.ty = py;
     tpg.tp = pd;
     gs.abr = semi_mode;
+}
+static void port_t3d_draw(unsigned list) {
+    const unsigned short *tx;
+    int n;
+    const PortT3dTri *t = port_tomba3d_list(list, &n, &tx);
+    if (t && n) t3d_tris(t, n, tx, PORT_T3D_H);
+}
+/* --pigs3d: painted with the colours of the palette the pig's sprite has at this moment */
+static void port_pig_draw(unsigned list) {
+    unsigned clut;
+    int n;
+    const PortT3dTri *t = port_pigs3d_list(list, &n, &clut);
+    if (!t || !n) return;
+    int cx = (int)(clut & 63) * 16, cy = (int)(clut >> 6 & 511);
+    be->vram_read(cx, cy, 16, 1);
+    t3d_tris(t, n, port_pigs3d_texture(list, &vram[cy][cx]), PORT_PIG_H);
 }
 
 /* ------------------------------------------------------------------ libgpu API */
@@ -2252,6 +2265,7 @@ void DrawOTag(u32 *ot) {
             /* --widescreen top-down map (runtime/ws_topdown.c): a two-no-op marker packet runs its VRAM uploads here */
             if (len == 2 && port_ot_mark_fn && p[1] == 0x00575354u) port_ot_mark_fn(p[2]);
             if (len == 2 && p[1] == PORT_T3D_MARK && !skip) port_t3d_draw(p[2]);
+            if (len == 2 && p[1] == PORT_PIG_MARK && !skip) port_pig_draw(p[2]);
             if (port_dump_packets && port_frame == port_dump_packets) {
                 port_printf("PK@%p", (void *)p);
                 for (u32 k = 1; k <= len; k++) port_printf(" %08x", p[k]);

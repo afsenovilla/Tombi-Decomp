@@ -10,4 +10,15 @@
 typedef struct { float x[3], y[3], z; unsigned char rgb[3][3], uv[3][2]; unsigned short clut; } PortT3dTri;
 const PortT3dTri *port_tomba3d_list(unsigned i, int *n, const unsigned short **tex);
 int port_tomba3d_hides(void);
+/* --pigs3d (runtime/pigs3d.c): the same drawing, one marker per pig; clut = the palette the sprite would use */
+#define PORT_PIG_MARK 0x00474950u   /* "PIG" */
+#define PORT_PIG_H 146
+#define PORT_PIG_TRIS 480
+const PortT3dTri *port_pigs3d_list(unsigned i, int *n, unsigned *clut);
+const unsigned short *port_pigs3d_texture(unsigned i, const unsigned short *clut);
+unsigned char *port_t3d_file(const char *path, const char *dir, const char *name, unsigned *size);
+int port_t3d_images(const unsigned char *b, unsigned size, unsigned short (*v)[1024]);
+float port_t3d_sine(float a);
+void port_t3d_euler(float (*o)[3], const float *r);
+void port_t3d_mul(float (*o)[3], float (*a)[3], float (*b)[3]);
 #endif

@@ -1225,6 +1225,14 @@ src/playerEventStepDropIn.c |         o->anim = PLAYER_FALL_ANIM; |         o->a
 # --tomba3d (runtime/tomba3d.c): Tombi! 2's model in the sprite's place: the sprite's parts are worked out, not linked
 src/drawPlayerSpriteDefault.c |             if (!otadd((unsigned long *)p, | extern int port_tomba3d_hides(void); if (!port_tomba3d_hides() && !otadd((unsigned long *)p,
 src/drawPlayerSpriteDefault.c |     } while (--n); |     } while (--n); { extern void port_wings_draw(void *, int, int, int); extern void port_tomba3d_draw(void *, int, int, int); port_tomba3d_draw(o, x, y, SPAD.i74); port_wings_draw(o, x, y, SPAD.i74); }
+# --pigs3d (runtime/pigs3d.c): Tombi! 2's pig in the place of the generic pigs' sprites (what it draws returns 1); the last
+# argument is the size, 4096 = 1
+src/drawObjectSprite.c |     if (proj()) return; |     if (proj()) return; { extern int port_pigs3d_draw(void *, int, int, int); if (port_pigs3d_draw(o, LZ_FILE_CTRL, SPAD.i74, 4096)) return; }
+src/drawObjectSpriteRotated.c |     if (proj()) return; |     if (proj()) return; { extern int port_pigs3d_draw(void *, int, int, int); if (port_pigs3d_draw(o, LZ_FILE_CTRL, SPAD.i74, 4096)) return; }
+src/drawObjectSpriteScaled.c |     f = (unsigned char *)q + 0xc; |     { extern int port_pigs3d_draw(void *, int, int, int); if (port_pigs3d_draw(o, LZ_FILE_CTRL, SPAD.i74, k)) return; } f = (unsigned char *)q + 0xc;
+src/drawObjectSpriteRotScaled.c |     fp = q + 0xc; |     { extern int port_pigs3d_draw(void *, int, int, int); if (port_pigs3d_draw(o, LZ_FILE_CTRL, SPAD.i74, s)) return; } fp = q + 0xc;
+src/x006/drawArea6RotatedSpriteStrip.c |     SPRITE_PART_COUNTER = t[0]; |     { extern int port_pigs3d_draw(void *, int, int, int); if (port_pigs3d_draw(o, xy, SPAD.i74, 4096)) return; } SPRITE_PART_COUNTER = t[0];
+src/x006/drawArea6ScaledRotatedSpriteStrip.c |     SPRITE_PART_COUNTER = t[0]; |     { extern int port_pigs3d_draw(void *, int, int, int); if (port_pigs3d_draw(o, xy, SPAD.i74, o->d64)) return; } SPRITE_PART_COUNTER = t[0];
 # --no-save-heal (mod, tools/port_mods.py "nosaveheal"): loading a save keeps the vitality it was saved with.  Retail
 # PAL / USA refill it on every load: memCardFileListStep sub 10 copies the file's game block into GAME and then sets
 # GAME.playerHealth = GAME.playerMaxHealth (PAL D0SPSUB2 0x800E8E30 `sb a0,-0x5AC(s4)`, USA DSPSUB2 0x800E8A50); the
