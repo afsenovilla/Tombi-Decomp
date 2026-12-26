@@ -156,7 +156,7 @@ static int clut_row(u16 id)
     return clut_n++;
 }
 
-int port_t3d_part(const u8 *m, u32 size, int i, PortT3dFace **out)
+int port_t3d_part(const u8 *m, unsigned size, int i, PortT3dFace **out)
 {
     if (size < 4 || i < 0 || (u32)i >= rd32(m) >> 16 || size < 8 + 4 * (u32)i) return -1;
     u32 o = rd32(m + 4 + 4 * i);

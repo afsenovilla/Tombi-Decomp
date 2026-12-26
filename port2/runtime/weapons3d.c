@@ -148,7 +148,8 @@ static void paint(u16 (*v)[1024])
 static int load(const char *disc)
 {
     static u16 v[512][1024];
-    u32 is = 0, ds = 0, gs = 0, at = 0, end = 0;
+    unsigned is = 0, ds = 0, gs = 0;
+    u32 at = 0, end = 0;
     u8 *ix = port_t3d_file(disc, "CD", "TOMBA2.IDX", &is), *d = port_t3d_file(disc, "CD", "TOMBA2.DAT", &ds),
        *g = port_t3d_file(disc, "CD", "TOMBA2.IMG", &gs);
     int ok = 0;
