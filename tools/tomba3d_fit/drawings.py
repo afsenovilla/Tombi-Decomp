@@ -1,4 +1,5 @@
-"""tools/tomba3d_fit: the drawings of the player's disc and their neighbours, to build/t3dfit (never committed)."""
+"""tools/tomba3d_fit: the drawings of the player's disc and their neighbours, to build/t3dfit (never committed),
+and where the drops are that he shakes off (drops.txt)."""
 import sys; sys.path.insert(0,'tools')
 import anim,struct
 sp=anim.Sprites(); an=anim.tombi_owner()['animations']
@@ -18,3 +19,15 @@ for a in an:
         for k,g in enumerate((e[i-1] if i or L else -1, e[(i+1)%len(e)] if i+1<len(e) or L else -1)):
             if o[k]<0 and g!=f: o[k]=g
 open('build/t3dfit/nbr.txt','w').write(''.join('%d %d %d\n'%(f,*nb[f]) for f in nb))
+drops=[]
+for f in range(340,346):
+    im=anim.compose(sp,f,(X0,Y0,X0+N,Y0+N)).load(); left={(x,y) for x in range(N) for y in range(N) if im[x,y][3]}
+    while left:
+        q=[left.pop()]; g=[]
+        while q:
+            x,y=q.pop(); g.append((x,y))
+            for p in [(x+i,y+j) for i in (-1,0,1) for j in (-1,0,1)]:
+                if p in left: left.remove(p); q.append(p)
+        xs=[x for x,_ in g]; ys=[y for _,y in g]
+        if len(g)<9: drops.append((f,min(xs)+X0,min(ys)+Y0,max(xs)-min(xs)+1,max(ys)-min(ys)+1))
+open('build/t3dfit/drops.txt','w').write(''.join('%d %d %d %d %d\n'%d for d in sorted(drops)))

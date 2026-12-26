@@ -294,9 +294,10 @@ static u16 recolour(u16 p, int cloth)
 }
 
 /* the face of the first game's, drawn after its sprites: which one goes with which drawing is in tomba3d_poses.inc */
-enum { LIDDED, WIDE, HALF, ANGRY, SQUINT, SHUT };       /* eyes: a flat heavy lid / popping out / half shut / the lids down
-                                                           to the nose / screwed up / shut */
-enum { NONE, SMALL, OPEN, LINE };       /* the mouth: as a rule he has none; OPEN = the second game's open head */
+enum { LIDDED, WIDE, POP, CRY, SQUINT, SHUT, JOY, FROWN, EYE_KINDS };        /* eyes: under a flat brow / round / popping out /
+                                                           sad, a tear / screwed up / shut / laughing, only the brow / frowning */
+enum { NONE, SMALL, GRIN, LAUGH, OPEN, TEETH, BARE = 8, BGRIN = GRIN + BARE, BLAUGH, BOPEN };        /* the mouth: as a rule he has
+                        none; OPEN = the second game's open head, with two fangs; TEETH = with the whole row; B... = without any */
 
 static u16 rgb15(const u8 *c) { return (u16)(c[0] >> 3 | c[1] >> 3 << 5 | c[2] >> 3 << 10); }
 static void dot(int u, int v, int c)
@@ -304,59 +305,106 @@ static void dot(int u, int v, int c)
     u8 *q = &((u8 *)tex)[v * 128 + u / 2];
     *q = (u8)(u & 1 ? (*q & 15) | c << 4 : (*q & 240) | c);
 }
-/* under the texture, at twice its detail: two rows of three eyes, 32 texels apart (column 0 = the nose's side), and of the
-   muzzles without an open mouth */
-#define EYE_STEP 32
+static int open_head(int mouth) { return (mouth & 7) >= OPEN; }
+static int popping(int eyes) { return eyes == WIDE || eyes == POP; }
+#define TOOTH 1                 /* colours: white with the skin's palette, black with the eyes' (a mouth without teeth) */
+#define WHITE 5
+#define SKIN 14
+/* under the texture, at twice its detail: the eyes, 28 texels wide (column 0 = the nose's side), and the muzzles */
 #define MUZZLE 100
-#define MUZZLE_STEP 64
+static void face_at(int eye, int kind, int *u, int *v)      /* where one is, from the first */
+{
+    *u = !eye ? 64 * (kind & 1) : kind >= JOY ? 227 : 32 * (kind % 3);
+    *v = !eye ? 48 * (kind >> 1) : kind >= JOY ? 48 * (kind - JOY) : 48 * (kind / 3);
+}
+/* his one eyebrow: right across both eyes, without a gap between them: its middle, at
+   u texels from the nose.  Only the eyes that pop out are without it */
+static float brow(int kind, float u)
+{
+    float arch = 0.02f * (u - 12) * (u - 12), dip = u < 5 ? 5 - u : 0;
+    switch (kind) {
+    case WIDE: return 10.5f + arch;
+    case JOY: return 13 + arch;
+    case CRY: return 14 + 0.3f * u;
+    case SHUT: return 17;
+    case FROWN: return 17 + 0.8f * dip;
+    case POP: return -9;
+    default: return 14 + 0.5f * dip + (u > 24 ? u - 24 : 0);
+    }
+}
 static int eye_row = -1, skin_row = -1, cloth_row = -1;
 static void draw_face(void)
 {
-    static const u8 black[3] = { 16, 8, 16 }, white[3] = { 255, 255, 255 };
+    static const u8 black[3] = { 16, 8, 16 }, white[3] = { 255, 255, 255 }, tear[3] = { 176, 224, 255 }, tongue[3] = { 131, 32, 24 };
+    int du, dv;
     u16 *k = tex[CLUTS + eye_row], *f = tex[CLUTS + skin_row];
     k[0] = rgb15(black);
-    k[1] = rgb15(white);
-    k[2] = f[14];
-    k[3] = f[12];
+    k[TOOTH] = k[0];
+    k[2] = rgb15(tongue);
+    k[WHITE] = rgb15(white);
+    k[10] = f[10];
+    k[SKIN] = f[SKIN];
+    k[4] = rgb15(tear);
     f[0] = k[0];
-    for (int kind = LIDDED; kind <= SHUT; kind++)
+    for (int kind = LIDDED; kind < EYE_KINDS; kind++) {
+        face_at(1, kind, &du, &dv);
         for (int v = 0; v < 48; v++)
             for (int u = 0; u < 28; u++) {
-                float x = ((float)u - 13.5f) / 13.5f, y = ((float)v - 24) / 15.5f, a = ((float)u - 8.5f) / 3.3f, b = ((float)v - 25) / 3.4f;
-                float in = x * x + y * y, cut = kind == LIDDED ? -0.62f : kind == HALF ? -0.05f : kind == ANGRY ? -0.38f - 0.42f * x : -2;
-                float ab = x < 0 ? -x : x;
-                int c = in >= 1 ? 2 : y < cut - 0.34f && kind != LIDDED ? 2 : y < cut ? 0 : 1;
-                if (kind == LIDDED && in >= 1 && in < 1.3f && y < -0.45f && u > 5) c = 0;   /* (two lids, not a frown) */
+                float x = ((float)u - 12.5f) / 13.5f, y = ((float)v - 24) / 15.5f, a = ((float)u - 8.5f) / 3.3f, b = ((float)v - 25) / 3.4f;
+                float ab = x < 0 ? -x : x, in = (x < 0 ? 0.6f : 1) * x * x + y * y, over = (float)v - brow(kind, (float)u);
+                int c = in >= 1 ? 2 : 1;
                 if (c == 1 && a * a + b * b < 1) c = 0;
+                if (kind == CRY) {                              /* wet: a glint in the pupil, a tear down the cheek */
+                    float d = ((float)u - 20) / 3.6f, e = ((float)v - 41) / 5;
+                    if (u >= 7 && u <= 8 && v >= 23 && v <= 24) c = 1;
+                    if (v > 41 ? d * d + e * e < 1 : v > 33 && d * d < ((float)v - 33) / 8) c = 4;
+                }
                 if (kind == SQUINT) {                           /* white, with > or < across it */
                     float d = y < 0 ? -y : y, e = d - 0.45f * (x + 0.8f) * 0.7f;
                     c = in >= 1 || d > 0.72f ? 2 : ab < 0.8f && e > -0.13f && e < 0.13f ? 0 : 1;
-                } else if (kind == SHUT) {                      /* a line, hanging */
+                } else if (kind == SHUT) {                      /* a hanging line */
                     float e = y - 0.35f + 0.4f * x * x;
                     c = ab < 0.92f && e > -0.13f && e < 0.13f ? 0 : 2;
+                } else if (kind == JOY) {                       /* the cheeks hide them: only the brow */
+                    c = 2;
                 }
-                dot(u + EYE_STEP * (kind % 3), EYES + 48 * (kind / 3) + v, c);
+                if (popping(kind)) c = (a - 0.7f) * (a - 0.7f) + b * b < 0.36f ? 0 : over < 8.5f ? 0 : 1;
+                if (popping(kind) ? u == 27 && v > 40 : over < 0) c = 2;       /* (a texel of skin for what is behind the balls) */
+                if (over > -2.6f && over < 3.2f && u < 27) c = 0;
+                dot(u + du, EYES + dv + v, c == 1 ? WHITE : c == 2 ? SKIN : c);
             }
-    for (int v = 0; v < 32; v++)
-        for (int u = 0; u < 62; u++)
-            for (int k = 0; k < 3; k++) {                       /* without a mouth, a small one, a line */
-                float x = ((float)u - 30) / 5.5f, y = ((float)v - 26) / 3.2f;
-                int nose = v >= 20 && v <= 21 && u >= 28 && u <= 32;    /* (the shadow under it) */
-                int hole = k == 1 ? x * x + y * y < 1 : k == 2 ? v >= 25 && v <= 28 && u >= 12 && u <= 48 : 0;
-                dot(MUZZLE + MUZZLE_STEP * (k & 1) + u, EYES + 48 * (k >> 1) + v, hole ? 0 : nose ? 10 : 14);
+    }
+    f[TOOTH] = k[WHITE];                                /* (free colours of the skin's) */
+    f[2] = rgb15(tongue);
+    for (int m = NONE; m <= LAUGH; m++) {               /* the muzzle without a mouth, with a small one, a wide one, a laugh */
+        face_at(0, m, &du, &dv);
+        for (int v = 0; v < 32; v++)
+            for (int u = 0; u < 62; u++) {
+                float x = ((float)u - 30) / 13, y = ((float)v - 19) / 5, a = ((float)u - 30) / 29, b = ((float)v - 12) / 14;
+                int c = v >= 8 && v <= 9 && u >= 28 && u <= 32 ? 10 : 14, side = u < 30 ? 30 - u : u - 30;      /* (the nose's shadow) */
+                if (m == SMALL && x * x + y * y < 1) c = 0;
+                if (m == GRIN && v >= 12 && a * a + b * b < 1) c = v <= 16 && side >= 16 && side <= 19 ? TOOTH : 0;
+                if (m == LAUGH) {                       /* flat above with two fangs, round below with the tongue */
+                    b = ((float)v - 8) / 21;
+                    if (v >= 8 && a * a + b * b < 1) {
+                        float d = ((float)v - 30) / 9;
+                        c = v <= 14 && side >= 19 && side <= 23 ? TOOTH : x * x + d * d < 1 ? 2 : 0;
+                    }
+                }
+                dot(MUZZLE + du + u, EYES + dv + v, c);
             }
+    }
     for (int v = 0; v < 16; v++) for (int u = 16; u < 47; u++) dot(u, v, 14);   /* the open head's: no scratches */
-    /* the open mouth: black, a row of teeth above, a dark tongue */
+    /* the open mouth: black, a row of teeth above with two fangs, a dark tongue */
     int m = clut_row(0x78DF);
-    static const u8 tongue[3] = { 131, 32, 24 };
     if (m >= 0) {
         for (int v = 32; v < 48; v++)
             for (int u = 172; u < 200; u++) {
                 float x = ((float)u - 186.5f) / 5.5f, y = ((float)v - 47) / 4.5f;
-                dot(u, v, v <= 33 ? 1 : x * x + y * y < 1 ? 2 : 0);
+                dot(u, v, v <= 33 || (v <= 38 && (x < -1.3f || x > 1.3f) && x > -1.9f && x < 1.9f) ? TOOTH : x * x + y * y < 1 ? 2 : 0);
             }
         tex[CLUTS + m][0] = k[0];
-        tex[CLUTS + m][1] = k[1];
+        tex[CLUTS + m][TOOTH] = k[WHITE];
         tex[CLUTS + m][2] = rgb15(tongue);
         for (int n = 0; n < mesh[18].n; n++)
             if (mesh[18].f[n].clut == (u16)m) mesh[18].f[n].plain = 1;
@@ -377,6 +425,55 @@ static void draw_face(void)
                 }
             }
         }
+}
+
+/* the eyes that pop out: a ball for each, over the head's own flat ones */
+static Face ball_faces[2 * 5 * 10];
+static const Mesh balls = { ball_faces, 2 * 5 * 10 };
+static void make_balls(void)
+{
+    static const float RING[6] = { 0, 22, 45, 70, 95, 125 };
+    for (int side = 0; side < 2; side++)
+        for (int r = 0; r < 5; r++)
+            for (int s = 0; s < 10; s++) {
+                Face *f = &ball_faces[(side * 5 + r) * 10 + s];
+                f->n = 4;
+                f->plain = 1;
+                f->clut = (u16)eye_row;
+                for (int j = 0; j < 4; j++) {                       /* (seen from the front the right way round on both) */
+                    int k = side ? j ^ 1 : j;
+                    float t = RING[r + (k >> 1)] * 4096 / 360, p = (float)(s + (k & 1)) * 4096 / 10;
+                    float out = sine(t) * sine(p), up = sine(t) * sine(p + 1024), far = RING[r + (k >> 1)] / 128;
+                    float u = 12.5f + 13.5f * far * sine(p), v = 24 - 15.5f * far * sine(p + 1024);
+                    f->v[j][0] = (short)(34 + 17 * sine(t + 1024));
+                    f->v[j][1] = (short)(-50 - 18 * up);
+                    f->v[j][2] = (short)((side ? 1 : -1) * (14 + 15 * out));
+                    f->uv[j][0] = (u8)(u < 0 ? 0 : u > 26 ? 26 : u);
+                    f->uv[j][1] = (u8)(EYES + v);
+                    for (int a = 0; a < 3; a++) f->c[j][a] = (u8)(r + (k >> 1) < 3 ? 128 : r + (k >> 1) == 3 ? 116 : 96);
+                }
+            }
+}
+/* where a corner of the head's gets its texel with these eyes and this mouth; the palette's row */
+static int dress(const Face *s, int j, int eyes, int mouth, u8 *uv)
+{
+    int du = 0, dv = 0, eye = s->clut == eye_row, own = s >= ball_faces && s < ball_faces + 2 * 5 * 10;
+    uv[0] = s->uv[j][0];
+    uv[1] = s->uv[j][1];
+    if (eye) {
+        face_at(1, eyes, &du, &dv);
+        if (popping(eyes) && !own) uv[0] = 27, uv[1] = EYES + 44;
+    } else if (open_head(mouth)) {
+        if (s->clut != clut_row(0x78DF)) return s->clut;
+        if (mouth != TEETH && uv[1] < 34) uv[1] = 34;              /* (without the row) */
+        return mouth & BARE ? eye_row : s->clut;
+    } else if (s->clut == skin_row)
+        face_at(0, mouth & 7, &du, &dv);
+    else
+        return s->clut;
+    uv[0] = (u8)(uv[0] + du);
+    uv[1] = (u8)(uv[1] + dv);
+    return !eye && mouth & BARE ? eye_row : s->clut;
 }
 
 static float root_of(float n)                       /* 1 / sqrt(n), no libm */
@@ -440,7 +537,7 @@ static void restyle(void)
             if (v[0] == 25 && v[1] == 0) v[0] = 31, v[1] = 16, v[2] = (short)(v[2] * 3 / 2);
             else if (v[0] == 16 && v[1] == -16) v[1] = -10;
         }
-    if (eye_row >= 0 && skin_row >= 0) draw_face();
+    if (eye_row >= 0 && skin_row >= 0) draw_face(), make_balls();
     /* its painted shading is much stronger than the sprite's */
     for (int i = 0; i < MODELS; i++)
         for (int f = 0; f < mesh[i].n; f++)
@@ -491,6 +588,12 @@ static const Drawn DRAWN[] = {
 #endif
 };
 #define DRAWINGS (int)(sizeof DRAWN / sizeof DRAWN[0])
+/* the water he shakes off (drawings 340 to 345): place and size, pixels */
+static const struct { short frame; signed char x, y, w, h; } DROPS[] = {
+#ifndef T3D_FIT
+#include "tomba3d_drops.inc"
+#endif
+};
 
 typedef struct { short pose, box, arg; u16 dur; } T1Step;
 
@@ -529,6 +632,41 @@ static void unpack(Pose *o, const Drawn *d, int left)
     o->y = (float)d->y / 8;
 }
 
+static void turn_by(float *o, const float *a, const float *b)       /* o = a b */
+{
+    float r[4] = { a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+                   a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0] };
+    memcpy(o, r, sizeof r);
+}
+/* an arm goes from one pose to another by where its bones point, seen from the body: blended turn by turn it swung out behind
+   him.  No part of an arm turns about its own bone (z): the poses are made so (tools/tomba3d_fit/table.py) */
+static void mix_arm(Pose *r, const Pose *a, const Pose *b, float t, int first)
+{
+    float qa[4] = { 1, 0, 0, 0 }, qb[4] = { 1, 0, 0, 0 }, up[4] = { 1, 0, 0, 0 };
+    for (int i = first; i < first + 3; i++) {
+        float d[3], l[3], n;
+        turn_by(qa, qa, a->rot[i]);
+        turn_by(qb, qb, b->rot[i]);
+        d[0] = 2 * (qa[1] * qa[3] + qa[0] * qa[2]) * (1 - t) + 2 * (qb[1] * qb[3] + qb[0] * qb[2]) * t;
+        d[1] = 2 * (qa[2] * qa[3] - qa[0] * qa[1]) * (1 - t) + 2 * (qb[2] * qb[3] - qb[0] * qb[1]) * t;
+        d[2] = (1 - 2 * (qa[1] * qa[1] + qa[2] * qa[2])) * (1 - t) + (1 - 2 * (qb[1] * qb[1] + qb[2] * qb[2])) * t;
+        n = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+        if (n > 0.0001f) {
+            n = root_of(n);
+            for (int k = 0; k < 3; k++) d[k] *= n;
+            float w = up[0], x = -up[1], y = -up[2], z = -up[3];       /* as the part before sees it */
+            float u[3] = { 2 * (y * d[2] - z * d[1]), 2 * (z * d[0] - x * d[2]), 2 * (x * d[1] - y * d[0]) };
+            l[0] = d[0] + w * u[0] + y * u[2] - z * u[1];
+            l[1] = d[1] + w * u[1] + z * u[0] - x * u[2];
+            l[2] = d[2] + w * u[2] + x * u[1] - y * u[0];
+            if (l[2] > -0.999f) {
+                n = root_of(2 + 2 * l[2]);
+                r->rot[i][0] = (1 + l[2]) * n, r->rot[i][1] = -l[1] * n, r->rot[i][2] = l[0] * n, r->rot[i][3] = 0;
+            }
+        }
+        turn_by(up, up, r->rot[i]);
+    }
+}
 static void mix(Pose *o, const Pose *a, const Pose *b, float t)
 {
     Pose r;
@@ -549,6 +687,8 @@ static void mix(Pose *o, const Pose *a, const Pose *b, float t)
         n = root_of(n);
         for (int k = 0; k < 4; k++) r.rot[i][k] *= n;
     }
+    mix_arm(&r, a, b, t, 2);
+    mix_arm(&r, a, b, t, 5);
     *o = r;
 }
 
@@ -614,7 +754,7 @@ static int tri_n[LISTS];
 static int turn;
 
 static struct {
-    int shown, eyes, mouth, open, tint;
+    int shown, eyes, mouth, open, tint, drawing;
     Pose now;
     unsigned frame;
 } st;
@@ -664,6 +804,7 @@ static int wanted(const u8 *o, int left, Pose *want)
     st.mouth = d->mouth;
     st.open = d->open;
     st.tint = tint;
+    st.drawing = d->frame;
     unpack(want, d, left);
     if (e->dur & 0x8000) return 1;
     if (e->dur & 0x4000) {                      /* back to an earlier step */
@@ -713,9 +854,9 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
     static const u8 TINT[3][3] = { { 128, 128, 128 }, { 78, 60, 58 }, { 40, 150, 40 } };      /* of 128 */
     PortT3dTri *t = tris[turn];
     int n = 0;
-    for (int i = 0; i < PARTS; i++) {
-        int hand = i == 4 || i == 7;
-        const Mesh *g = &mesh[i == 1 && st.mouth == OPEN ? 18 : hand && st.open ? OPEN_HAND + (i == 7) : i];
+    for (int e = 0; e < PARTS + (popping(st.eyes) && eye_row >= 0); e++) {
+        int i = e < PARTS ? e : 1, hand = i == 4 || i == 7;
+        const Mesh *g = e == PARTS ? &balls : &mesh[i == 1 && open_head(st.mouth) ? 18 : hand && st.open ? OPEN_HAND + (i == 7) : i];
         for (int f = 0; f < g->n; f++) {
             const Face *s = &g->f[f];
             float p[4][3];
@@ -743,16 +884,27 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
                         t[n].rgb[j][k] = (u8)(w > 255 ? 255 : w);
                     }
                     memcpy(t[n].uv[j], s->uv[q[j]], 2);
-                    int row = i != 1 ? 0 : s->clut == eye_row ? st.eyes : s->clut == skin_row && st.mouth != OPEN ? (st.mouth == LINE ? 3 : st.mouth) : 0;
-                    if (row) {
-                        t[n].uv[j][0] += (u8)(s->clut == eye_row ? EYE_STEP * (row % 3) : MUZZLE_STEP * (row % 3));
-                        t[n].uv[j][1] += (u8)(48 * (row / 3));
-                    }
+                    if (i == 1) t[n].clut = (unsigned short)(dress(s, q[j], st.eyes, st.mouth, t[n].uv[j]) + CLUTS);
                 }
                 n++;
             }
         }
     }
+    for (unsigned i = 0; i < sizeof DROPS / sizeof DROPS[0]; i++)
+        for (int h = 0; h < 2 && DROPS[i].frame == st.drawing && eye_row >= 0 && n < PORT_T3D_TRIS; h++, n++) {
+            int x = left ? -DROPS[i].x - DROPS[i].w : DROPS[i].x;
+            t[n].z = -FAR_AWAY;                 /* before all of him */
+            t[n].clut = (unsigned short)(eye_row + CLUTS);
+            for (int j = 0; j < 3; j++) {       /* corners 0 1 2, 1 3 2 */
+                int c = h ? "\1\3\2"[j] : j;
+                t[n].x[j] = (float)(x + (c & 1 ? DROPS[i].w : 0));
+                t[n].y[j] = (float)(DROPS[i].y + (c & 2 ? DROPS[i].h : 0));
+                t[n].uv[j][0] = 20;             /* the white of an eye */
+                t[n].uv[j][1] = EYES + 24;
+                t[n].rgb[j][0] = 118;
+                t[n].rgb[j][1] = t[n].rgb[j][2] = 128;
+            }
+        }
     qsort(t, (size_t)n, sizeof *t, nearer);
     tri_n[turn] = n;
 

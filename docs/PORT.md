@@ -6945,7 +6945,9 @@ cannot be read, the game draws its sprite.
   Until 2026-12-26 each script was paired with the most alike animation of the second game: arms and faces did not
   match (the user: "los brazos no cuadran con la pose muchas veces y las expresiones faciales tampoco").
 - The pose is the one of the drawing shown (`wanted()`), on its way to the next one's in the step's last four ticks; the
-  model goes half the way to it each frame.  Blends are of quaternions.  Facing left the pose is mirrored, as the
+  model goes half the way to it each frame.  Blends are of quaternions; the arms blend by where each bone points, seen from
+  the body (`mix_arm()`), and no arm or hand is turned about its own length (`arms()` in the fit and the table): before,
+  the hands spun round the wrist between two drawings (climbing above all; the user, 2026-12-26).  Facing left the pose is mirrored, as the
   sprite.  Frames 346-355 (burnt) are other drawings darker, 339 (the skeleton) is 338 in green.
 - `PORT_T3D_SHOW=3200` starts script n at frame 3200 + 48 n, with or without `--tomba3d` (the player standing still).
 - Hook: two lines of `port/fixes.txt` in `drawPlayerSpriteDefault`.  The sprite's parts are worked out and not linked; a
@@ -6957,8 +6959,11 @@ cannot be read, the game draws its sprite.
   a little bigger (`HEAD`).  The body, arms, legs, hands and feet are the second game's own meshes at their own size: the
   user turned down made ones (2026-12-26, "no rehagas los brazos y las piernas, solo adapta el movimiento").  The ponytail
   (parts 15, 16) is left out.
-- The face is drawn (`draw_face()`) after the sprites: six kinds of eyes and, as a rule, no mouth, a small hole, a line or
-  an open one (part 18, its chin lowered); which one goes with which drawing is in the poses' table.  A model
+- The face is drawn (`draw_face()`) after the sprites: eight kinds of eyes and, as a rule, no mouth, a small hole, a
+  wide one, a laugh or an open one (part 18, its chin lowered), each with or without teeth as the drawing has them (`B...`:
+  the same texels with a palette whose teeth are black).  He has ONE eyebrow, right across both eyes (`brow()`; the user:
+  "Tombi es unicejo").  Where the sprite's eyes pop out (drowning 61-64, knocks 283-294, 66-67) they are two balls over the
+  head (`make_balls()`); which one goes with which drawing is in the poses' table.  A model
   built whole from scratch after the sprite was tried and rejected by the user (2026-12-26).
 - `--fps` (`shims/hfr.inc`): the model's triangles keep their part of a pixel in the recording (`HF_SUB`), are only paired with the
   same face of the frame before, and the swap of its texture does not count as rewritten texels (it refused the
@@ -6966,6 +6971,11 @@ cannot be read, the game draws its sprite.
 - Launchers: PC, *Mods* "Tombi! 2's 3D Tomba" (`port_launcher.py` `WINGS_DISCS["tomba2"]`, texts in `port_launcher_t3d_lang.py`);
   Android, *Extras* (`LauncherActivity` `TOMBA2`).  Both pull MAIN.EXE and CD/TOMBA2.IDX / .DAT / .IMG out of the player's
   image (any release, checked by those files) and pass that folder.  `render.py --test tomba3d --discs DIR` runs the Android side.
+
+- `runtime/tomba3d_drops.inc`: the drops of water of drawings 340-345, where he shakes himself dry (place and size only,
+  found by `drawings.py`), drawn as flat white quads at the sprite's place.
+- What the user said the drawings are (2026-12-26): 61-64 drowning (he cannot swim yet), eyes out and no teeth; 253-268 crying; 71-73 biting a pig, teeth seen; 188-191 and 280-282 laughing;
+  130-134 bent forward and frowning; 340-345 shaking off water.
 
 Not covered: the top-down towns and the other player types (motocross, turned sprites) keep the sprite; weapons, the
 outfits and the Charity Wings are not on the model.

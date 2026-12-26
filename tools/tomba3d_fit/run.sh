@@ -4,8 +4,11 @@
 #   T2_DISC=... bash tools/tomba3d_fit/run.sh again [wN] FRAME...          # these drawings again, after changing a hint
 #   (wN: how much a pose must be like its neighbours', w4 if not given; w14 then w24 smoothed the limbs that spun between two)
 #   T2_DISC=... bash tools/tomba3d_fit/run.sh show [FRAME...]              # build/t3dfit/show.ppm: drawing, model, ...
-# views.txt: frame, the way the body and the head face (degrees: 0 side on, 90 to the screen, -90 away; 999 = free).
+# views.txt: frame, the way the body and the head face (degrees: 0 side on, 90 to the screen, -90 away; 999 = free),
+#   and, for some, how far he leans to the screen.
 # hints.txt: frame, part (1 head, 4 / 7 left / right hand, 11 / 14 left / right foot), x, y from the player's place.
+# Some poses were also copied by hand from another drawing's (the head of 234-241 and 324-326 is 124's, the arms of 325 and
+#   326 are 324's): "all" does not bring those back, "again" starts from the table as it is.
 # table.py: which eyes, mouth and hands go with which drawing.  Needs the extracted first game (game/, tools/anim.py).
 set -e
 cd "$(dirname "$0")/../.."; B=build/t3dfit; mkdir -p $B
