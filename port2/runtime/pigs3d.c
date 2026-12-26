@@ -51,6 +51,13 @@ static float root(float a)
 #define ROWS_A 48
 #define ROWS_B 87
 #define ROW_CLUT (ROWS_A + ROWS_B)
+/* the open eye, texels 176..190 x 144..159 of page 0x18, painted anew EYE times as fine under the palettes, with the
+   faces over it (LID rows more) and behind it (BACK columns), for the white to be whole there */
+#define EYE 4
+#define LID 8
+#define BACK 12
+#define EYE_CLUT 0x6D23
+#define ROW_EYE (ROW_CLUT + CLUTS)
 typedef struct { short v[4][3]; u8 c[4][3], uv[4][2]; u8 clut, n; } Face;
 typedef struct { Face *f; int n; } Mesh;
 typedef struct { float root[3], rot[PARTS][4], scale[PARTS][3]; } Pose;   /* rot: quaternions (w, x, y, z) */
@@ -70,6 +77,22 @@ static int clut_row(u16 id)
     return clut_n++;
 }
 #define SHAFT_CLUT 0x781F                          /* the fork's handle: one texel, its red is in the corners */
+
+/* where a corner of those faces (texels of page 0x18, one for each side) is in the eye's picture */
+static int over_eye(const u8 *t, int *x, int *y)
+{
+    static const signed char AT[14][4] = {
+        { 79, 33, 14, -7 }, { 79, 45, 14, 6 }, { 82, 43, 9, 3 }, { 75, 43, 9, 3 }, { 84, 41, 5, 0 }, { 73, 41, 5, 0 },
+        { 87, 44, 0, 4 }, { 70, 44, 0, 4 }, { 88, 50, 0, 12 }, { 69, 50, 0, 12 }, { 93, 45, -11, 5 }, { 64, 45, -11, 5 },
+        { 88, 32, -6, -7 }, { 69, 32, -6, -7 } };
+    for (int i = 0; i < 14; i++)
+        if (t[0] == AT[i][0] && t[1] == 144 + AT[i][1]) {
+            *x = AT[i][2];
+            *y = AT[i][3];
+            return 1;
+        }
+    return 0;
+}
 
 static int load_meshes(const u8 *m, u32 size)
 {
@@ -94,6 +117,11 @@ static int load_meshes(const u8 *m, u32 size)
             int row = clut_row(id), page = rd16(p + 14) & 31;
             if (row < 0 || (page != 0x17 && page != 0x18)) return 0;
             f->n = q ? 4 : 3;
+            int x, y;
+            if (i == 1 && !q && id == 0x6CE3 && over_eye(t[0], &x, &y) && over_eye(t[1], &x, &y) && over_eye(t[2], &x, &y)) {
+                id = EYE_CLUT;
+                if ((row = clut_row(id)) < 0) return 0;
+            }
             f->clut = (u8)row;
             for (int j = 0; j < f->n; j++) {
                 for (int a = 0; a < 3; a++) {
@@ -107,6 +135,11 @@ static int load_meshes(const u8 *m, u32 size)
                     f->uv[j][0] = 252;
                     f->uv[j][1] = 0;
                     memset(f->c[j], l > 255 ? 255 : l, 3);
+                } else if (id == EYE_CLUT) {
+                    if (!over_eye(t[j], &x, &y)) x = t[j][0] - 176, y = t[j][1] - 144;
+                    if (x < -BACK || x > 15 || y < -LID || y > 15) return 0;
+                    f->uv[j][0] = (u8)((x + BACK) * EYE + EYE / 2);
+                    f->uv[j][1] = (u8)(ROW_EYE + (y + LID) * EYE + EYE / 2);
                 } else if (f->uv[j][1] >= ROW_CLUT) return 0;
             }
             p += q ? 44 : 36;
@@ -194,13 +227,17 @@ static int load_texture(u16 (*v)[1024])
             else if (stone) c = 13;
             *w = (u16)((*w & ~(15 << shift)) | c << shift);
         }
-    /* the open eye (176..190, 144..159; the pupil at 188, 153): no grey between the white and the skin; 15 is white, 1 the line */
-    for (int y = 144; y < 160; y++)
-        for (int x = 176; x < 192; x++) {
-            int shift = (x & 3) * 4, dx = x - 188, dy = y - 153;
-            u16 *w = &tex[ROWS_A + y - 144][x >> 2];
-            int c = *w >> shift & 15;
-            if (dx * dx + dy * dy > 12 && ((c >= 2 && c <= 5) || c == 7 || c == 11 || c == 12)) *w = (u16)(*w | 15 << shift);
+    /* the open eye: round and white, as in the first game's sprites, where the second game's has a frowning lid; 9 is skin,
+       15 white, 0 the pupil's black, 5 its edge, 7 the light in it, 1 the suit's hood */
+    for (int y = 0; y < (16 + LID) * EYE; y++)
+        for (int x = 0; x < (16 + BACK) * EYE; x++) {
+            float u = (x + 0.5f) / EYE - BACK, v = (y + 0.5f) / EYE - LID, a = (u - 6.2f) / 8.2f, b = (v - 7.8f) / 7,
+                  c = (u - 11.5f) / 1.9f, d = (v - 9) / 2.3f, e = (u - 11.6f) / 0.6f, f = (v - 8.4f) / 0.7f;
+            float white = a * a + b * b, black = c * c + d * d,
+                  hood = u < -3 ? -1.5f - (u + 3) * 0.1f : u < -0.5f ? -1.5f - (u + 3) * 0.8f : u < 7.7f ? -3.5f + (u + 0.5f) * 0.18f : -2;
+            int i = v < hood ? 1 : white > 1 ? 9 : e * e + f * f < 1 ? 7 : black < 0.75f ? 0 : black < 1 ? 5 : 15;
+            u16 *w = &tex[ROW_EYE + y][x >> 2];
+            *w = (u16)((*w & ~(15 << (x & 3) * 4)) | i << (x & 3) * 4);
         }
     tex[0][63] = (u16)(v[256 + 65][448 + 62] >> 8 & 15);       /* the handle's texel (250, 65), at (252, 0) */
     for (int i = 0; i < clut_n; i++) memcpy(colours[i], &v[cluts[i] >> 6 & 511][(cluts[i] & 63) * 16], 32);
@@ -303,10 +340,10 @@ static int paint_of(u16 id, int r, int g, int b, int *full)
         if (r > b) return VEST;
         *full = r > 12 ? 25 : 38;                  /* (the stones of the vest: dark red) */
         return r > 12 ? SUIT : VEST;
-    case 0x6D23:                                   /* the open eyes: the blue line round them is skin */
+    case EYE_CLUT:                                 /* the open eyes: the blue line round them is skin, entry 1 the hood */
         if (b - r > 5) {
             *full = b;
-            return SKIN;
+            return r ? SKIN : SUIT;
         }
         return r - b > 6 ? SKIN : KEEP;
     case 0x6CE3: *full = purple ? 25 : 31; return purple ? SUIT : SKIN;

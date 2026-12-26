@@ -12,7 +12,7 @@ const PortT3dTri *port_tomba3d_list(unsigned i, int *n, const unsigned short **t
 int port_tomba3d_hides(void);
 /* --pigs3d (runtime/pigs3d.c): the same drawing, one marker per pig; clut = the palette the sprite would use */
 #define PORT_PIG_MARK 0x00474950u   /* "PIG" */
-#define PORT_PIG_H 160
+#define PORT_PIG_H 242
 #define PORT_PIG_TRIS 1100
 const PortT3dTri *port_pigs3d_list(unsigned i, int *n, unsigned *clut);
 int port_pigs3d_spun(unsigned i);

@@ -6984,7 +6984,9 @@ read, the sprites are drawn.
   `creep()` puts the parts there and blends from one to the next; the near and far legs change sides with the pig.  Lying on the belly is not one
   either (its pig props itself on its arms): `LIE` / `lie()` in the same way, 27 drawings, with the body, the chin, the hands and the feet
   rested on the ground by the meshes' lowest points; in the map such a line has `LYING` and the first line of LIE.  Frames 102-105 are the crawl
-  (`src/komaPigSubtype00Step.c`, state 5: the sleeping pig wakes and drags itself towards Tomba; the first pig of the game does it).  `SCALE` (0.162) makes
+  (`src/komaPigSubtype00Step.c`, state 5: the sleeping pig wakes and drags itself towards Tomba; the first pig of the game does it).  The open eye
+  is painted anew in `load_texture` (`EYE`, four times as fine, under the palettes), because the second game's has a frowning lid; it goes over
+  the forehead's and cheek's faces next to it (`over_eye`), so that it is round from the side too.  `SCALE` (0.162) makes
   the model as tall as the sprite, crown to feet, and `FORK_SIZE` the fork as long as the sprite's.  The second game's pig does not fly: `lean` tips it forward and keeps the head up and the fork level.
 - Launchers: a second switch next to `--tomba3d`'s (PC *Mods*, Android *Extras*), from the same folder plus BIN/A00.BIN; a folder extracted
   before this still gives the 3D Tomba, and the disc is picked again for the pigs.  On Android picking the disc turns both on when
