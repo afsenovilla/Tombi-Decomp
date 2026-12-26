@@ -568,8 +568,16 @@ static Xlat xlate(u32p v) {
    can name different items.  X501's title list of event 0xA4 ("La Torre de flores") sits at 0x8013D548, where X001 has
    "The Flower Tower"'s: the word was skipped as unchanged and the title was drawn at the English letters' places, its
    last letter lost (14 titles of --lang 5..8; two of the Swedish ones crashed).  Only a pointer into a gap that changed size counts: a pair of
-   shorts that reads as an address (0x80100000, the overlays are full of them) resolves into a chunk and is left alone. */
-static int same_word_moved(u32p v) { return is_ram_word(v) && xlate(v).native != 0; }
+   shorts that reads as an address (0x80100000, the overlays are full of them) resolves into a chunk and is left alone.
+   So is a round word: 0x80080000 is the end entry of an animation script ({index, 0, 0x8000 | 8 frames}, 416 of them
+   per language) and does name a gap of every MAINn.  Made a pointer, the script lost its end flag and its duration
+   became the pointer's bits, up to 16383 frames: the last Evil Pig's time stop held the fight for half a minute at a
+   time.  (The relocator keeps round words too, ovl.c.)  Only right after another pointer, in a table, is it one: Rev 0's
+   X304 and MAIN7's X701 have a title list at 0x80130000. */
+static int round_constant(u32p prev, u32p v) { return !(v & 0xFFFF) && !(is_ram_word(prev) && (prev & 0xFFFF)); }
+static int same_word_moved(u32p prev, u32p v) {
+    return is_ram_word(v) && !round_constant(prev, v) && xlate(v).native != 0;
+}
 /* what port_relocate_overlay would make of a MAIN0-layout address */
 static unsigned char *native_of(u32p a) {
     const PortAddr *t = port_addrmap;
@@ -607,14 +615,19 @@ int port_lang_xlate_word(u32p *v, void **native) {
 extern unsigned port_wfm3_len(const unsigned char *p, unsigned n);
 #define wfm3_len port_wfm3_len
 static void relocate_words(unsigned char *p, unsigned n) {
+    unsigned prev,
+             v = 0;                                      /* the words as they were before being made native */
     for (unsigned o = 0; o + 4 <= n; o += 4) {
         unsigned bank = wfm3_len(p + o, n - o);          /* a message bank: glyph codes, never pointers (ovl.c) */
         if (bank) {
             o += bank - 4;
+            v = 0;
             continue;
         }
-        unsigned v = W(p, o);
+        prev = v;
+        v = W(p, o);
         if (!is_ram_addr(v)) continue;
+        if (round_constant(prev, v)) continue;           /* an animation script's end entry, see same_word_moved */
         Xlat x = xlate(v);
         *(unsigned *)(p + o) = x.native ? (unsigned)(unsigned long)x.native
                                         : (unsigned)(unsigned long)native_of(x.addr);
@@ -927,7 +940,7 @@ void port_lang_init(void) {
         if (ob < 0 || (unsigned)ob + 4 > main_map.nb) continue;
         unsigned wa = W(main_map.A, oa),
                  wb = W(main_map.B, ob);
-        if (wa == wb && !same_word_moved(wb)) continue;
+        if (wa == wb && !same_word_moved(W(main_map.A, oa - 4), wb)) continue;
         if (only_links && !(oa >= LINKS_OFF && oa < LINKS_OFF + LINKS_N * 8)) continue;
         unsigned *dst = (unsigned *)(img + oa);
         /* an unaligned or partial reference moved by the relink: a word with a high half only.  Two small numbers
@@ -1088,7 +1101,7 @@ int port_lang_overlay_loaded(void *dst, int bytes, int id) {
         if (ob < 0 || (unsigned)ob + 4 > sizen) continue;
         unsigned wa = W(twin, oa),
                  wb = W(lang, ob);
-        if (wa == wb && !same_word_moved(wb)) continue;
+        if (wa == wb && !same_word_moved(W(twin, oa - 4), wb)) continue;
         unsigned *w = (unsigned *)(img + oa);
         /* relinked, not a whole pointer (a word with a high half; see port_lang_init) */
         if (!is_ram_addr(wb) && ((wa | wb) >> 16) &&
