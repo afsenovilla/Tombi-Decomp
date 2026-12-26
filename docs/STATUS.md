@@ -33,9 +33,14 @@ Update this file whenever something lands or a task is decided. Newest first.
   now has its ears up, as in the sprite, and less of the model's dark back: a 20 s run through 3:4, i386 = arm64 on the PC, 104 of 104 frames, and
   as before without the options (the USA and Japanese games, i386, run again after it in 0:1, 3:0 and 4:5).  Not run: a device, Windows.  No loose APK: it ships in a release, in
   the Mods tab, when the user says so.
+- **Frame-by-frame review of the 3D models (2026-12-26, the user: "Prepárame una comparativa de esas de frame by frame y busca errores"):**
+  the Phoenix Mountain run (3:4) against the sprites, 256 pairs.  Fixed on `claude/project-thread-j043p5`, waiting for the user's yes before master:
+  Tomba 2-4 frames behind, seen face on while turning, 59 drawings without a pose; the pigs' shut eyes in the air, heads that did not look about, fork
+  on the wrong side, legs together in the jump out of the hole, turning after the bite.  Left as they are: the pig is slimmer and its fork wider (the second
+  game's meshes, the user's choice), Tomba's hips lower than the sprite's on the pig (the bite he approved).
 - **Tombi! 2's 3D Tomba in the first game: `--tomba3d TOMBI2_DISC` (2026-12-26, the user: "Inyecta el Tombi del 2 en el 1
   a ver que sale", then "Sigue", "Quítale la coleta", "Edita los colores y el aspecto para asemejarlo al del 1"); on master since 2026-12-26, off by default, not released.**
-  docs/PORT.md "Tombi! 2's 3D Tomba".  The user approved the model's look and movement on 2026-12-26.  Each of the 285 drawings has its own pose, eyes and mouth, fitted by
+  docs/PORT.md "Tombi! 2's 3D Tomba".  The user approved the model's look and movement on 2026-12-26.  Each of 344 drawings has its own pose, eyes and mouth, fitted by
   `tools/tomba3d_fit`; a switch and the Tombi! 2 disc's row in
   both launchers.  Run (PAL): i386 and the arm64 code on the PC, eight areas headless, OpenGL 3x and soft, Tombi! 2's USA / EU /
   ES discs (same frames), without the option the same 406 frames as before; both launchers with a real disc (PC offscreen,

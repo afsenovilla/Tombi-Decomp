@@ -6,7 +6,9 @@ sp=anim.Sprites(); an=anim.tombi_owner()['animations']
 use={}
 for a in an:
     for e in a['entries']: use.setdefault(e['frame'],[]).append(a.get('id',an.index(a)))
-used=sorted(use);
+# (drawings only the code starts, from other tables: standing after a landing, reaching for a ledge, punches, swimming...)
+EXTRA=[8,*range(43,47),50,51,52,106,107,108,116,*range(118,123),*range(139,169),196,*range(201,206),276,277,*range(320,324)]
+used=sorted(set(use)|set(EXTRA));
 N=128; X0,Y0=-64,-74
 out=open('build/t3dfit/spr.raw','wb'); out.write(struct.pack('<4i',len(used),N,X0,Y0))
 for f in used:
@@ -18,6 +20,7 @@ for a in an:
         o=nb.setdefault(f,[-1,-1])
         for k,g in enumerate((e[i-1] if i or L else -1, e[(i+1)%len(e)] if i+1<len(e) or L else -1)):
             if o[k]<0 and g!=f: o[k]=g
+for f in EXTRA: nb.setdefault(f,[g if g in EXTRA else -1 for g in (f-1,f+1)])
 open('build/t3dfit/nbr.txt','w').write(''.join('%d %d %d\n'%(f,*nb[f]) for f in nb))
 drops=[]
 for f in range(340,346):
