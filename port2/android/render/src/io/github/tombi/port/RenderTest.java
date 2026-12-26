@@ -303,6 +303,31 @@ public class RenderTest {
         c.pause().stop().destroy();
     }
 
+    /** Extras > the Tombi! 2 disc of --tomba3d (-Ddiscs = a folder with its image): picked, checked, passed to the game */
+    @Test
+    public void tomba3d() throws Exception {
+        Application app = RuntimeEnvironment.getApplication();
+        SharedPreferences prefs = app.getSharedPreferences("launcher", 0);
+        prefs.edit().putInt("uilang", Integer.parseInt(System.getProperty("uilang", "2"))).putString("games", "sces01331")
+            .putString("g.sces01331.ver", "pal").putString("game", "sces01331").commit();
+        game(app, "sces01331", System.getProperty("pal"), "pal");
+        ActivityController<LauncherActivity> c = Robolectric.buildActivity(LauncherActivity.class).setup();
+        LauncherActivity a = c.get();
+        a.view.setScreen(LauncherActivity.LauncherView.MAIN); a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
+        shot(a, "tomba3d_before");
+        System.out.println("before: " + java.util.Arrays.asList(a.buildArgs()).contains("--tomba3d"));
+        for (File f : new File(System.getProperty("discs")).listFiles()) {
+            a.wingsImport(android.net.Uri.fromFile(f), LauncherActivity.TOMBA2);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            java.util.List<String> l = java.util.Arrays.asList(a.buildArgs());
+            int i = l.indexOf("--tomba3d");
+            System.out.println(f.getName() + ": " + a.wingsValue(LauncherActivity.TOMBA2) + ", " + (i < 0 ? "no --tomba3d" : l.subList(i, i + 2)));
+        }
+        a.view.setScreen(LauncherActivity.LauncherView.MAIN); a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
+        shot(a, "tomba3d_after");
+        c.pause().stop().destroy();
+    }
+
     @Test
     public void render() throws Exception {
         Application app = RuntimeEnvironment.getApplication();

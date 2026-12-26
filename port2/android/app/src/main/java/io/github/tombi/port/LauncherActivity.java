@@ -53,7 +53,7 @@ public class LauncherActivity extends Activity {
     static final String[] INTRO_KEY = {"pl", "hy", "ru"};   // assets/patches/<key>_intro.wav: the language's dubbed intro (optional)
     static final String[] ASPECTS = {"auto", "4:3", "16:9", "21:9"};
     static final String[] PROMPTS = {"auto", "playstation", "xbox", "nintendo", "generic", "thor", "thor-black", "thor-white", "custom"};   // button icons (--prompts); new ones appended: stored indices keep their meaning; custom last (pcSet)
-    static final int REQ_DISC = 2, REQ_EXPORT = 3, REQ_SAVE_IMPORT = 4, REQ_SAVE_EXPORT = 5, REQ_TRANSLATION = 6, REQ_WINGS_JP = 7, REQ_WINGS_P9 = 8;
+    static final int REQ_DISC = 2, REQ_EXPORT = 3, REQ_SAVE_IMPORT = 4, REQ_SAVE_EXPORT = 5, REQ_TRANSLATION = 6, REQ_WINGS_JP = 7, REQ_WINGS_P9 = 8, REQ_TOMBA2 = 9;
     static final String MAIN0_SHA1 = "bec8dc5f4116f5e497f2337eef8c523ff6dee8fc";   // EXE/MAIN0.EXE of SCES-01331
     static final String TEXT_PATCH = "es_mejorada.tombipatch.json";
 
@@ -745,10 +745,13 @@ public class LauncherActivity extends Activity {
     }
 
     // ---- the Charity Wings glide: the files it needs from the two demo discs, pulled out of the player's images ----
-    static final String[][] WINGS_FILES = {{"AREA08/D002.000", "AREA08/D003.GAM", "SYSTEM/A00000.GAM"}, {"TOMBA/A00002.GAM", "TOMBA/AREA01/A007.000", "TOMBA/AREA01/A008.GAM"}};
-    static final String[] WINGS_SERIAL = {"SLPM-80165", "PCPX-96093"};
-    volatile String[] wingsStatus = new String[2];   // while checking an image (shown as the row's value)
-    File wingsDir(int which) { return new File(new File(filesDir(), "wings"), which == 0 ? "jpdemo" : "pre9"); }
+    static final String[][] WINGS_FILES = {{"AREA08/D002.000", "AREA08/D003.GAM", "SYSTEM/A00000.GAM"}, {"TOMBA/A00002.GAM", "TOMBA/AREA01/A007.000", "TOMBA/AREA01/A008.GAM"},
+            {"MAIN.EXE", "CD/TOMBA2.IDX", "CD/TOMBA2.DAT", "CD/TOMBA2.IMG"}};   // 2: any Tombi! 2 disc, for --tomba3d
+    static final int TOMBA2 = 2;
+    static final String[] WINGS_SERIAL = {"SLPM-80165", "PCPX-96093", null};   // (null: every release has the files)
+    static final int[] WINGS_TITLE = {R.string.wings_jp, R.string.wings_p9, R.string.tomba3d_disc};
+    volatile String[] wingsStatus = new String[3];   // while checking an image (shown as the row's value)
+    File wingsDir(int which) { return new File(new File(filesDir(), "wings"), which == 0 ? "jpdemo" : which == 1 ? "pre9" : "tomba2"); }
     boolean wingsReady(int which) {
         for (String n : WINGS_FILES[which]) if (!new File(wingsDir(which), n).isFile()) return false;
         return true;
@@ -763,7 +766,7 @@ public class LauncherActivity extends Activity {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
         i.setType("*/*");
-        try { startActivityForResult(i, which == 0 ? REQ_WINGS_JP : REQ_WINGS_P9); }
+        try { startActivityForResult(i, which == 0 ? REQ_WINGS_JP : which == 1 ? REQ_WINGS_P9 : REQ_TOMBA2); }
         catch (ActivityNotFoundException e) { status(getString(R.string.disc_nosaf)); }
     }
     /** Reads the files WINGS_FILES[which] out of the picked image (.bin/.iso/.chd, inside a .zip/.7z, or a .zip of the
@@ -843,7 +846,7 @@ public class LauncherActivity extends Activity {
             List<String> missing = new ArrayList<>();
             for (String n : WINGS_FILES[which]) if (got.get(n) == null) missing.add(n);
             CrashLog.append(this, "wings import " + which + ": serial " + serial + ", missing " + missing);
-            if (!WINGS_SERIAL[which].equals(serial)) { msg = getString(R.string.wings_bad, name, WINGS_SERIAL[which], serial == null ? "?" : serial); throw new Exception(msg); }
+            if (WINGS_SERIAL[which] != null && !WINGS_SERIAL[which].equals(serial)) { msg = getString(R.string.wings_bad, name, WINGS_SERIAL[which], serial == null ? "?" : serial); throw new Exception(msg); }
             if (!missing.isEmpty()) { msg = getString(R.string.wings_missing, name, android.text.TextUtils.join(", ", missing)); throw new Exception(msg); }
             File dir = wingsDir(which);
             deleteTree(dir);
@@ -853,6 +856,7 @@ public class LauncherActivity extends Activity {
                 try (FileOutputStream o = new FileOutputStream(f)) { o.write(got.get(n)); }
             }
             prefs.edit().putString("wings_name" + which, name).apply();
+            if (which == TOMBA2) prefs.edit().putBoolean("tomba3d", true).apply();   // (picking the disc is asking for it)
             msg = null;
         } catch (Exception e) {
             msg = e.getMessage() != null && !e.getMessage().isEmpty() ? e.getMessage() : String.valueOf(e);
@@ -864,8 +868,11 @@ public class LauncherActivity extends Activity {
         wingsStatus[which] = null;
         final String fm = msg;
         runOnUiThread(new Runnable() { public void run() {
-            if (fm != null) saveDialog(getString(which == 0 ? R.string.wings_jp : R.string.wings_p9), fm);
-            else Toast.makeText(LauncherActivity.this, getString(R.string.wings_ok, name, WINGS_FILES[which].length), Toast.LENGTH_LONG).show();
+            if (fm != null) saveDialog(getString(WINGS_TITLE[which]), fm);
+            else {
+                Toast.makeText(LauncherActivity.this, getString(R.string.wings_ok, name, WINGS_FILES[which].length), Toast.LENGTH_LONG).show();
+                if (view != null && which == TOMBA2) view.setScreen(view.screen);   // (its switch is on now)
+            }
             if (view != null) view.invalidate();
         } });
     }
@@ -1007,6 +1014,8 @@ public class LauncherActivity extends Activity {
     /** the cheats (tools/port_mods.py): the --poke NAME+OFF forms, which each build resolves to its own release's GAME
      *  (shims/psyq.c port_addr_of_name), so they are the same for PAL and USA */
     void cheatArgs(List<String> a) {
+        // Tombi! 2's 3D Tomba (runtime/tomba3d.c), from the files of the player's Tombi! 2 disc (wingsImport)
+        if (flag("tomba3d", false) && wingsReady(TOMBA2)) { a.add("--tomba3d"); a.add(wingsDir(TOMBA2).getAbsolutePath()); }
         if (flag("inflives", false)) { a.add("--poke-every"); a.add("50:GAME+20:63:1"); }
         if (flag("infhealth", false)) { a.add("--poke-every"); a.add("1:GAME+10:4:1"); }
         // loading a save keeps the saved vitality (port/fixes.txt memCardFileListStep; PAL and USA refill it, JP never does)
@@ -1620,8 +1629,8 @@ public class LauncherActivity extends Activity {
         if (req == REQ_SAVE_IMPORT && res == RESULT_OK && data != null && data.getData() != null) { doSaveImport(data.getData()); return; }
         if (req == REQ_SAVE_EXPORT && res == RESULT_OK && data != null && data.getData() != null) { doSaveExport(data.getData()); return; }
         if (req == REQ_TRANSLATION && res == RESULT_OK && data != null && data.getData() != null) { doTranslationImport(data.getData()); return; }
-        if ((req == REQ_WINGS_JP || req == REQ_WINGS_P9) && res == RESULT_OK && data != null && data.getData() != null) {
-            final Uri wu = data.getData(); final int which = req == REQ_WINGS_JP ? 0 : 1;
+        if ((req == REQ_WINGS_JP || req == REQ_WINGS_P9 || req == REQ_TOMBA2) && res == RESULT_OK && data != null && data.getData() != null) {
+            final Uri wu = data.getData(); final int which = req == REQ_WINGS_JP ? 0 : req == REQ_WINGS_P9 ? 1 : TOMBA2;
             new Thread(new Runnable() { public void run() { wingsImport(wu, which); } }, "tombi-wings").start();
             return;
         }
@@ -2229,6 +2238,11 @@ public class LauncherActivity extends Activity {
                     wi.sub = wingsValue(w);   // (an action row with its status on the right)
                     items.add(wi);
                 }
+                items.add(toggle(R.string.opt_tomba3d, "tomba3d"));   // --tomba3d (runtime/tomba3d.c), off by default
+                Item t2 = new Item(getString(R.string.tomba3d_disc), new Runnable() { public void run() {
+                    if (wingsStatus[TOMBA2] == null) pickWings(TOMBA2); } });
+                t2.sub = wingsValue(TOMBA2);
+                items.add(t2);
                 items.add(toggle(R.string.opt_inflives, "inflives"));   // (named fields: every version, cheatArgs)
                 items.add(toggle(R.string.opt_infhealth, "infhealth"));
                 items.add(toggle(R.string.opt_nosaveheal, "nosaveheal"));

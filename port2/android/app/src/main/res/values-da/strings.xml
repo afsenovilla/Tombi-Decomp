@@ -48,6 +48,8 @@
     <string name="opt_inflives">Uendelige liv</string>
     <string name="opt_infhealth">Uendelig energi</string>
     <string name="opt_nosaveheal">At gemme genopfylder ikke energien</string>
+    <string name="opt_tomba3d">3D-Tombi fra Tombi! 2 (på prøve)</string>
+    <string name="tomba3d_disc">Diskbillede af Tombi! 2</string>
     <string name="aspect_auto">Auto</string>
     <string name="chip_cut_on">Fjernet indhold: til</string>
     <string name="chip_cut_off">Fjernet indhold: fra</string>

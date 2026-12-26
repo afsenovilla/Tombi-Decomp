@@ -93,7 +93,7 @@ class TestLauncher(unittest.TestCase):
                 "tombi-data 1\nmain0_sha1 %s\nfile 0 0 0 10 EXE/MAIN0.EXE\n" % L.MAIN0_SHA1)
             open(os.path.join(dd, "port_gfx_es.tbtx"), "wb").write(b"t")
         if cfg.get("wings_glide"):      # the files the launcher pulled out of the two demo discs
-            for k, (_serial, names) in L.WINGS_DISCS.items():
+            for k, (_serial, names) in L.WINGS_DISCS.items():   # (and of a Tombi! 2 disc)
                 for n in names:
                     fn = os.path.join(d, ".wings", k, *n.split("/"))
                     os.makedirs(os.path.dirname(fn), exist_ok=True)
@@ -284,6 +284,20 @@ class TestLauncher(unittest.TestCase):
         self.w.sh_all.activated.emit(self.w.sh_all.currentIndex())
         a = self.args()
         self.assertEqual(a[a.index("--shader") + 1], os.path.join(d, "shaders", "glsl", "crt", "crt-1tap.glslp"))
+
+    def test_tomba3d(self):
+        """--tomba3d: off by default; passed only when it is on and the files of the Tombi! 2 disc were pulled out."""
+        d = self.launcher("t3d", {"disc": "{APP}/tombi.bin"})
+        self.assertNotIn("--tomba3d", self.args())
+        self.w.s["tomba3d"] = True
+        self.assertNotIn("--tomba3d", self.args())
+        for n in L.WINGS_DISCS["tomba2"][1]:
+            fn = os.path.join(d, ".wings", "tomba2", *n.split("/"))
+            os.makedirs(os.path.dirname(fn), exist_ok=True)
+            open(fn, "wb").write(b"x")
+        a = self.args()
+        self.assertEqual(a[a.index("--tomba3d") + 1], os.path.join(d, ".wings", "tomba2"))
+        self.assertIn(L.tr("l.tomba3d"), [c.text() for c in self.w.findChildren(L.QCheckBox)])
 
     def test_language_rebuild_keeps_settings(self):
         self.launcher("rebuild", {"scale": 3})

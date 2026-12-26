@@ -48,6 +48,8 @@
     <string name="opt_inflives">Vidas infinitas</string>
     <string name="opt_infhealth">Salud infinita</string>
     <string name="opt_nosaveheal">Guardar no recupera la vida</string>
+    <string name="opt_tomba3d">El Tombi 3D de Tombi! 2 (en pruebas)</string>
+    <string name="tomba3d_disc">Imagen del disco de Tombi! 2</string>
     <string name="aspect_auto">Auto</string>
     <string name="chip_cut_on">Recortado: sí</string>
     <string name="chip_cut_off">Recortado: no</string>

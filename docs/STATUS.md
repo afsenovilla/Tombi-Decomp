@@ -5,11 +5,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 ## Since v0.8.0
 
 - **Tombi! 2's 3D Tomba in the first game: `--tomba3d TOMBI2_DISC` (2026-12-26, the user: "Inyecta el Tombi del 2 en el 1
-  a ver que sale"); a trial on the branch `claude/project-thread-ra13b6`, not on master, not in the launchers.**  docs/PORT.md
-  "Tombi! 2's 3D Tomba".  Run (i386, PAL, USA disc of Tombi! 2): the first village and seven more areas headless,
-  OpenGL 3x and soft; the folder and the raw image give the same 406 frames; without the option 406 frames equal the ones
-  before it; the arm64 code on the PC (`build/wasm/tombi2w`) gives the same 406 frames with it and without it.  Not run: Windows, a device, the USA build, `--fps`, widescreen, Tombi! 2's EU / ES discs.  Open: top-down
-  towns and motocross keep the sprite; no weapon, outfit or wings on the model; many animation pairs are guesses.
+  a ver que sale", then "Sigue"); a trial on the branch `claude/project-thread-ra13b6`, not on master, not released.**
+  docs/PORT.md "Tombi! 2's 3D Tomba".  All 90 player scripts compared with the sprite; a switch and the Tombi! 2 disc's row in
+  both launchers.  Run (PAL): i386 and the arm64 code on the PC, eight areas headless, OpenGL 3x and soft, Tombi! 2's USA / EU /
+  ES discs (same frames), without the option the same 406 frames as before; both launchers with a real disc (PC offscreen,
+  Android through render.py).  Not run: a device, Windows, `--fps`, widescreen.  Open: top-down towns and motocross keep the
+  sprite; no weapon, outfit or wings on the model.
 - **Forest of 100 Flowers: joins between the balloons and a vertical crack (2026-12-25, seen while making the 1.0 video:
   OpenGL, 5x, 32:9); on master, not released.**  Two causes, two files: the parts of turned sprites
   (`runtime/sprite_seams.c`) and the room model's own joins (`runtime/model_seams.c`); docs/PORT.md "Joins of the turned

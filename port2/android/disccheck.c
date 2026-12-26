@@ -326,9 +326,9 @@ JNIEXPORT jint JNICALL Java_io_github_tombi_port_LauncherActivity_nativeCheckPro
 /* ---- a few files straight from the image (the card's logo of a game the launcher does not extract: Library.logo,
    the logo page, its CLUT and the title overlay; tools/game_library.py ImageSource): one open of the image (a .chd
    too), each path ("SYSTEM/OPTSUB00.BIN", either slash, any case) found from the root directory and read as 2048-byte
-   user data.  byte[][] of paths.length, null where the file is missing, unreadable or over 4 MB; null when the image
+   user data.  byte[][] of paths.length, null where the file is missing, unreadable or over 16 MB; null when the image
    does not open or is not ISO9660. */
-#define READ_MAX (4u << 20)
+#define READ_MAX (16u << 20)     /* (Tombi! 2's TOMBA2.DAT: 9.5 MB) */
 static unsigned char *read_file(const unsigned char *pvd, const char *path, unsigned *len) {
     unsigned lba, size;
     if (!find_path(pvd, path, &lba, &size) || size > READ_MAX) return NULL;

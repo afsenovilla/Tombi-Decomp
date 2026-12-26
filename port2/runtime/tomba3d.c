@@ -463,6 +463,19 @@ int port_tomba3d_hides(void)
     return state > 0;
 }
 
+/* research: PORT_T3D_SHOW=FRAME starts script n of the table at FRAME + 48 n, with and without --tomba3d, to compare the
+   sprite and the model pose by pose (the player must be standing still) */
+static void show_all(u8 *o)
+{
+    static int from = -1;
+    if (from < 0) from = getenv("PORT_T3D_SHOW") ? atoi(getenv("PORT_T3D_SHOW")) : 0;
+    int n = (port_frame - from) / 48;
+    if (!from || port_frame < from || n > 89 || (port_frame - from) % 48) return;
+    const u8 *s = (const u8 *)PLAYER_ANIM_TABLE[n];
+    *(const u8 **)(o + 0x24) = s;
+    *(short *)(o + 0x2c) = (short)(rd16(s + 6) & 0x3fff);
+}
+
 /* the end of drawPlayerSpriteDefault: (sx, sy) = the player's place on the screen, z = its ordering table depth */
 void port_tomba3d_draw(void *obj, int sx, int sy, int z)
 {
@@ -470,6 +483,7 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
     const Map *m = 0;
     int loop = 0, id;
     float ph = 0;
+    show_all(obj);
     if (!port_tomba3d_hides()) return;
     id = script_at(*(const char *const *)(o + 0x24), &loop, &ph, *(const short *)(o + 0x2c));
     if (id < 0 && st.id >= 0 && st.shown) {     /* (the frame a script is changed on points between two) */
@@ -544,6 +558,8 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
             pos[i][a] = q[0] * tree[i][1] + q[1] * tree[i][2] + q[2] * tree[i][3] + r0;
         }
     }
+    static const u8 BURNT[3] = { 78, 60, 58 };     /* (the sprite's burnt frames are brown) */
+    int burnt = id >= 83 && id <= 89;
     PortT3dTri *t = tris[turn];
     int n = 0;
     float top = 1e9f, bottom = -1e9f;
@@ -572,7 +588,7 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
                 for (int j = 0; j < 3; j++) {
                     t[n].x[j] = p[q[j]][0];
                     t[n].y[j] = p[q[j]][1];
-                    memcpy(t[n].rgb[j], s->c[q[j]], 3);
+                    for (int a = 0; a < 3; a++) t[n].rgb[j][a] = burnt ? (u8)(s->c[q[j]][a] * BURNT[a] >> 7) : s->c[q[j]][a];
                     memcpy(t[n].uv[j], s->uv[q[j]], 2);
                 }
                 n++;

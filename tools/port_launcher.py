@@ -736,7 +736,9 @@ def extract_main0(image, out):
 # ---- the demo discs of the Charity Wings glide (--cut-content --wings-glide / --wings-pre9, port2/runtime/wings.c):
 # the launcher pulls just these files out of the user's images into .wings/<key>/ and passes the folders to the port
 WINGS_DISCS = {"jpdemo": ("SLPM-80165", ["AREA08/D002.000", "AREA08/D003.GAM", "SYSTEM/A00000.GAM"]),
-               "pre9": ("PCPX-96093", ["TOMBA/A00002.GAM", "TOMBA/AREA01/A007.000", "TOMBA/AREA01/A008.GAM"])}
+               "pre9": ("PCPX-96093", ["TOMBA/A00002.GAM", "TOMBA/AREA01/A007.000", "TOMBA/AREA01/A008.GAM"]),
+               # --tomba3d (port2/runtime/tomba3d.c): any release of Tombi! 2 has these files
+               "tomba2": (None, ["MAIN.EXE", "CD/TOMBA2.IDX", "CD/TOMBA2.DAT", "CD/TOMBA2.IMG"])}
 
 
 def extract_disc_files(image, names, out_dir):
@@ -800,10 +802,17 @@ def wings_dirs(s):
     extracted, else None."""
     if not (s.get("wings_glide") and s.get("wings_pre9")):
         return None
-    for k, (_serial, names) in WINGS_DISCS.items():
+    for k in ("jpdemo", "pre9"):
+        names = WINGS_DISCS[k][1]
         if not all(os.path.isfile(os.path.join(wings_dir(k), *n.split("/"))) for n in names):
             return None
     return wings_dir("jpdemo"), wings_dir("pre9")
+
+
+def tomba2_dir(s):
+    """The folder for --tomba3d, when it is on and the files of the player's Tombi! 2 disc are there; else None."""
+    ok = s.get("tomba3d") and all(os.path.isfile(os.path.join(wings_dir("tomba2"), *n.split("/"))) for n in WINGS_DISCS["tomba2"][1])
+    return wings_dir("tomba2") if ok else None
 
 
 # (the releases the launcher knows, their names and options: tools/game_library.py VERSIONS / OTHER_DISCS)
@@ -1163,6 +1172,7 @@ import port_launcher_rando_lang  # noqa: E402,F401
 import port_launcher_fx_lang  # noqa: E402,F401  (the newer texts in the other nine languages)
 i18n.add({k: v for k, v in SHP.HARI_TEXTS.items() if k in i18n.LANGS})   # (Hari's shaders)
 import port_launcher_ru_lang  # noqa: E402,F401  (Russian: every text of the launcher)
+import port_launcher_t3d_lang  # noqa: E402,F401  (--tomba3d, every language)
 i18n.add({   # the short names on the tabs, where the page's own name (nav.*) is long
     "en": {"c.launcher": "Launcher", "a.autos": "Auto", "nt.gfx": "Graphics", "nt.mods": "Mods", "nt.cut": "Cut content"},
     "es": {"c.launcher": "Launcher", "a.autos": "Auto", "nt.gfx": "Gráficos", "nt.mods": "Mods", "nt.cut": "Recortado"},
@@ -1679,6 +1689,8 @@ def build_command(s, civ_play=None):
         cmd += ["--fps", str(fps)]
     if s.get("fast_load"):           # --fast-load: the loader's steps in one go, no NOW LOADING (shims/psyq.c)
         cmd += ["--fast-load"]
+    if tomba2_dir(s):                # --tomba3d: Tombi! 2's 3D Tomba (port2/runtime/tomba3d.c)
+        cmd += ["--tomba3d", tomba2_dir(s)]
     lang = has("lang")         # (the USA build is English only: no --lang, no Spanish redraws, no labels)
     if lang and s.get("lang"):
         cmd += ["--lang", str(s["lang"])]
@@ -4811,6 +4823,7 @@ class App(QMainWindow):
         return PAD_SHORT.get(k, k) or tr("pad.nokey")
 
     def _build_mods(self, f):
+        self.wings_lbl = {}              # the lines under the fields of the other discs (wings_check)
         if has("patch"):
             c = self.card(f, tr("c.patch"))
             self._patch_widget(c)
@@ -4836,6 +4849,19 @@ class App(QMainWindow):
             c.addWidget(self.dumpall_msg)
             c.addWidget(wrap_label(tr("l.texpack.d"), "muted"))
             row.setVisible(has("texdump"))                    # (tools/dump_all_textures.py reads the PAL disc's layout)
+        c = self.card(f, tr("c.tomba3d"))                     # --tomba3d (port2/runtime/tomba3d.c), a trial, off by default
+        c.addWidget(self.check("tomba3d", tr("l.tomba3d"), False))
+        d = wrap_label(tr("l.tomba3d.d"), "muted")
+        d.setContentsMargins(HINT_INDENT, 0, 0, 0)
+        c.addWidget(d)
+        c.addSpacing(6)
+        c.addWidget(wrap_label(tr("l.tomba3ddisc"), "muted"))
+        c.addWidget(self.browse_row("tomba3d_disc", lambda: self.pick_wings("tomba3d_disc", "tomba2")))
+        self.edits["tomba3d_disc"].editingFinished.connect(lambda: self.wings_check("tomba3d_disc", "tomba2", extract=True))
+        self.wings_lbl["tomba3d_disc"] = lb = wrap_label("", "muted")
+        lb.setContentsMargins(HINT_INDENT, 0, 0, 0)
+        c.addWidget(lb)
+        self.wings_check("tomba3d_disc", "tomba2")
         c = self.card(f, tr("c.mods"))
         c.addWidget(wrap_label(tr("l.modshelp"), "muted"))
         c.addSpacing(4)
@@ -5151,7 +5177,6 @@ class App(QMainWindow):
         d.setContentsMargins(HINT_INDENT, 0, 0, 0)
         c.addWidget(d)
         c.addSpacing(6)
-        self.wings_lbl = {}
         for key, disc, text in (("wings_glide", "jpdemo", "l.wingsglide"), ("wings_pre9", "pre9", "l.wingspre9")):
             c.addWidget(wrap_label(tr(text), "muted"))
             c.addWidget(self.browse_row(key, lambda key=key, disc=disc: self.pick_wings(key, disc)))   # --wings-glide / --wings-pre9 (port2/runtime/wings.c)
@@ -5354,12 +5379,14 @@ class App(QMainWindow):
                         got, missing = extract_archive_files(p, names, wings_dir(disc))
                 finally:
                     self.drop_unpacked(p)
-                if got != serial or missing:
+                if (serial and got != serial) or missing:
                     shutil.rmtree(wings_dir(disc), ignore_errors=True)
-                    msg = tr("s.wingsbad", os.path.basename(p), serial, got or "?", ", ".join(missing) or "-")
+                    msg = tr("s.wingsbad", os.path.basename(p), serial or "Tombi! 2", got or "?", ", ".join(missing) or "-")
                     level = "bad"
                 else:
                     ready = True
+                    if disc == "tomba2":
+                        self.s["tomba2_serial"] = got
             except DA.ArchiveError as e:
                 self.archive_error(p, e)
                 msg, level = self.status_msg, "bad"
@@ -5367,7 +5394,7 @@ class App(QMainWindow):
                 msg, level = tr("s.wingsfail", os.path.basename(p), e), "bad"
         if not msg:
             if ready and p:
-                msg, level = tr("s.wingsok", os.path.basename(p), serial, len(names)), "ok"
+                msg, level = tr("s.wingsok", os.path.basename(p), serial or self.s.get("tomba2_serial") or "Tombi! 2", len(names)), "ok"
             elif p and not os.path.isfile(p):
                 msg, level = tr("s.wingsnofile", p), "bad"
             elif p:
