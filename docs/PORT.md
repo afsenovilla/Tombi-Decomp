@@ -2450,7 +2450,9 @@ data (`port_lang_init`, `port_lang_overlay_loaded`):
    load (ring of 4). Load lists (`LDn*`) are relocated with the same translation. A word that is the same in
    both images is left alone, except a pointer into a gap that changed size (`same_word_moved`): the two are linked
    at different bases, so equal pointers can name different items (`La Torre de flores` took the places of `The
-   Flower Tower`'s letters).
+   Flower Tower`'s letters).  A round word (`0x80080000`, the end entry of an animation script: end flag, 8 frames) is
+   no pointer unless the word before it is one (`round_constant`): taken for one, 416 scripts per language lost their
+   end and lasted up to 16383 frames (0.9.15c to 0.9.18, every language but English).
 3. Two things the C reads at fixed addresses changed size or value per language and get explicit handling under
    `#ifdef PORT2`: `printInfoMessage`'s box width constants (`port_lang_box_pad`, the `addiu` constants of each
    MAINn: 0x60/0x58/0x78 in MAIN0, 0x48/0x58/0x58 in MAIN5) and `spawnEventTitle`'s tile tables
@@ -6150,6 +6152,12 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     2026-12-26: the other pig figures (hidden 300 rows up) are parked higher too, the USA spawn function
     (`func_80118D6C_scus94236`) has the same hooks, and the game's bottom bar stays drawn in the rooms without rows under
     the picture (`under` in `hl_zoom`), so nothing shows over the letterbox.
+    2026-12-26, later (the user: remove the bottom bar by drawing what is missing): this room has its 16 rows under the
+    picture too (`sr_floor`: windows of the picture's own clean floor, over the floor's mean colour by lateral place, laid in
+    tiers and cut along the least visible line; the strips' floor is made with it as well, which was smoother than the
+    picture's; the side walls and ivy go on by the strips' own canvas, `CVH`).  Both bars are left out with
+    `--widescreen` alone as well (PAL), and the parked pigs go 16 rows higher there.  4:3 without zoom keeps the bars.
+    `WS_GEN_VERSION` 33.
   - Baccus Pier (8:1 and 8:3, the same picture; `pr_zrows` in ws_backdrop_pier.inc; on, 2026-12-16; rows over the
     frame only: the water layer ends with the picture and the pier is cut there, so the letterbox stays under it).
     Over the picture there is only the canopy, and in it the sun: the glow's centre G = (12, -44) and the rays'

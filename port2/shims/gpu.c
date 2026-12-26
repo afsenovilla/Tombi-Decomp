@@ -1402,7 +1402,7 @@ static int gp0(const u32 *p, int n) {
         if (tex && port_strip_i < port_strip_n) t.rep = port_strip_rep[port_strip_i++];
         /* --zoom-out: the letterbox bars of a picture room (two black 320 x 16 tiles over the frame's first and last
            rows) are left out where the room's strips cover those rows: the picture goes on above there */
-        if (ws_on && !tex && !semi && port_zoom_top && w == 320 && h == 16 && !(p[0] & 0xF8F8F8)
+        if (ws_on && !tex && !semi && (port_zoom_top || ws_ov_bars) && w == 320 && h == 16 && !(p[0] & 0xF8F8F8)
             && ws_ov_frame == port_frame && (ws_ov_bars || (a.y >= ws_ov_y && a.y + h <= ws_ov_y + ws_ov_h)))
             return need;
         /* the top bar (frame rows 0-15) in every room the rows over the frame are shown: the game's letterbox of a
@@ -2712,9 +2712,9 @@ static const unsigned short zoom_flat[] = {
 int port_zoom_base_pad;   /* --zoom-out: the --widescreen pad of the screen without the zoom (main.c) */
 static int zoom_cfg_top;  /* --zoom-out's rows (0: off) */
 int port_zoom_user_off;   /* the zoom action (shims/pad.c) or --zoom-start off: no zoom out until it is pressed */
-/* --zoom-out: the rows shown over a picture room's frame (the option's, plus the 16 of the letterbox it uncovers), 0
-   when off.  For the actors the game parks over the frame (runtime/ws_entrance.c) */
-int port_zoom_rows_over(void) { return port_zoom_on && zoom_cfg_top > 0 ? zoom_cfg_top + 16 : 0; }
+/* --zoom-out: the rows shown over a picture room's frame (the option's, plus the 16 of the letterbox it uncovers; those
+   16 alone with --widescreen: the Small Strange Room, its only user, shows them), 0 when off.  For the actors the game parks over the frame (runtime/ws_entrance.c) */
+int port_zoom_rows_over(void) { return port_zoom_on && zoom_cfg_top > 0 ? zoom_cfg_top + 16 : port_widescreen > 0 ? 16 : 0; }
 /* zoom_drop_flat: the purified Forest of 100 Flowers' right entrance.  Its model has seven flat grey quads over the trees,
    above the 4:3 frame, that the rows above showed; gp0 does not draw them with the zoom on */
 static void zoom_room(void) {

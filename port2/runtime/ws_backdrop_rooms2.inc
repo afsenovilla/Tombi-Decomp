@@ -970,6 +970,216 @@ static Rgb sr_zlit(Rgb c, int k)                         /* a course's lit rows 
     c.b = clampi(c.b * k / 256, 0, 255);
     return c;
 }
+/* The floor the picture lacks: the 16 rows under it (the letterbox's) and the floor of the two side strips.  Quilted from
+ * the picture's own clean floor (SR_FL: no stone, no ivy, not the flat pebble at 152-158, 184-189).  The floor's colour depends on f = (x - VPX) / (y - VPY) only
+ * (draw_floor's notes), so the texels are taken over their colour there (per channel) and given the colour of the place
+ * they land on; the windows are enlarged by the ratio of the distances to the horizon.  Tiers of 8 rows from the top
+ * down, windows of 24 columns every 16, laid outwards from the picture, each the one that fits best what is there (the
+ * rows over it and the 8 columns it shares with its neighbour), cut along the least visible line; a source used before
+ * nearby costs more. */
+#define SR_Y0 184                                        /* the first tier: over the strips' first floor row */
+#define SR_NR (PH + 16 - SR_Y0)
+#define SR_X0 96                                         /* columns kept past each edge (the strips' floor: 87 and 64) */
+#define SR_CW (PW + 2 * SR_X0)
+static Rgb *sr_cv;                                       /* the floor laid, over its mean colour (x 128) */
+static u8 *sr_set;                                       /* 1: laid, 2: the picture's (never written) */
+static const short SR_FL[4][4] = { { 92, 178, 58, 14 }, { 161, 178, 69, 14 }, { 2, 209, 82, 15 }, { 280, 203, 40, 21 } };   /* x y w h */
+#define SR_NF 64                                         /* f -2..2 */
+static int sr_fm[SR_NF + 1][3];                          /* the floor's mean colour by f (x 16) */
+static int sr_f16(int x, int y) { return clampi(((x * 16 + 8 - VPX16) * 256 / (y * 16 + 8 - VPY16) + 512) , 0, 1023); }
+static int sr_mean(int x, int y, int ch)
+{
+    int f = sr_f16(x, y),
+        i = f >> 4;
+    return (sr_fm[i][ch] * (16 - (f & 15)) + sr_fm[i + 1][ch] * (f & 15)) / 16;
+}
+static int sr_ch(Rgb c, int k) { return k == 0 ? c.r : k == 1 ? c.g : c.b; }
+static int sr_clean(int x, int y)
+{
+    for (int i = 0; i < 4; i++)
+        if (x >= SR_FL[i][0] && x < SR_FL[i][0] + SR_FL[i][2] && y >= SR_FL[i][1] && y < SR_FL[i][1] + SR_FL[i][3]) return 1;
+    return y >= 221 && (x < 134 || x > 186);             /* (the frame's last rows, but for the middle stone) */
+}
+/* the picture's floor texels over their mean colour (x 128), rows SR_AY on (made once: sr_floor) */
+#define SR_AY 178
+static short (*sr_tab)[PW][3];
+static Rgb sr_alb(int x256, int y256)
+{
+    const short *t = sr_tab[clampi(y256 >> 8, SR_AY, PH - 1) - SR_AY][clampi(x256 >> 8, 0, PW - 1)];
+    return (Rgb){ t[0], t[1], t[2] };
+}
+static int sr_d(Rgb a, Rgb b) { return abs(a.r - b.r) + 2 * abs(a.g - b.g) + abs(a.b - b.b); }
+/* one window at column wx: its shared columns are its first (dir 1) or its last ones (dir -1) */
+enum { SR_W = 24, SR_S = 16, SR_OV = SR_W - SR_S, SR_TH = 8, SR_USED = 256 };
+static void sr_window(int wx, int y0, int dir, short (*used)[2], int *nused)
+{
+    int bx = 0,
+        by = 0,
+        bz = 256,
+        e[SR_TH][SR_OV],
+        cut[SR_TH];
+    long long bd = 1LL << 60;
+    int nt = 0;
+    for (int g = 0; g < 4; g++) {
+        int zy = SR_FL[g][1] * 16 + SR_FL[g][3] * 8 - VPY16,
+            z = zy * 256 / ((y0 + 4) * 16 - VPY16),      /* source texels per row (x 256) */
+            sw = (SR_W * z >> 8) + 1,
+            sh = ((SR_TH + 2) * z >> 8) + 1;
+        for (int sy = SR_FL[g][1]; sy + sh <= SR_FL[g][1] + SR_FL[g][3]; sy++)
+            for (int sx = SR_FL[g][0]; sx + sw <= SR_FL[g][0] + SR_FL[g][2]; sx++) {
+                long long d = 0;
+                int n = 0;
+                for (int j = -2; j < SR_TH; j++) {
+                    int q = y0 + j - SR_Y0;
+                    if (nt && d * 16 / nt > bd) break;   /* (already worse) */
+                    if (q < 0) continue;
+                    for (int i = 0; i < SR_W; i++) {
+                        int k = q * SR_CW + wx + i + SR_X0;
+                        if (wx + i < -SR_X0 || wx + i >= PW + SR_X0 || !sr_set[k]) continue;
+                        if (j >= 0 && (dir > 0 ? i >= SR_OV : i < SR_S)) continue;
+                        d += sr_d(sr_cv[k], sr_alb(sx * 256 + i * z, sy * 256 + (j + 2) * z));
+                        n++;
+                    }
+                }
+                if (!nt) nt = n;                         /* (the same for every source) */
+                d = nt ? d * 16 / nt : 0;
+                for (int k = 0; k < *nused; k++) {
+                    int ax = abs(used[k][0] - sx),
+                        ay = abs(used[k][1] - sy);
+                    if (ax < 20 && ay < 8) d += (20 - ax) * (8 - ay) * 6;
+                }
+                if (d < bd) {
+                    bd = d;
+                    bx = sx;
+                    by = sy;
+                    bz = z;
+                }
+            }
+    }
+    used[*nused % SR_USED][0] = (short)bx;               /* (the last windows: 40 at most are looked at) */
+    used[*nused % SR_USED][1] = (short)by;
+    if (*nused < SR_USED - 1) ++*nused;
+    /* the cut through the shared columns, top to bottom; i counts from the neighbour's side */
+#define SR_COL(i) (dir > 0 ? (i) : SR_W - 1 - (i))
+    for (int j = 0; j < SR_TH; j++)
+        for (int i = 0; i < SR_OV; i++) {
+            int x = wx + SR_COL(i),
+                k = (y0 + j - SR_Y0) * SR_CW + x + SR_X0,
+                v = x >= -SR_X0 && x < PW + SR_X0 && sr_set[k]
+                        ? sr_d(sr_cv[k], sr_alb(bx * 256 + SR_COL(i) * bz, by * 256 + (j + 2) * bz)) : 0;
+            if (j) {
+                int m = e[j - 1][i];
+                if (i && e[j - 1][i - 1] < m) m = e[j - 1][i - 1];
+                if (i < SR_OV - 1 && e[j - 1][i + 1] < m) m = e[j - 1][i + 1];
+                v += m;
+            }
+            e[j][i] = v;
+        }
+    for (int j = SR_TH - 1; j >= 0; j--) {
+        int lo = clampi(j == SR_TH - 1 ? 0 : cut[j + 1] - 1, 0, SR_OV - 1),
+            hi = clampi(j == SR_TH - 1 ? SR_OV - 1 : cut[j + 1] + 1, 0, SR_OV - 1);
+        cut[j] = lo;
+        for (int i = lo; i <= hi; i++)
+            if (e[j][i] < e[j][cut[j]]) cut[j] = i;
+    }
+    for (int j = 0; j < SR_TH; j++)
+        for (int i = 0; i < SR_W; i++) {
+            int x = wx + SR_COL(i),
+                k = (y0 + j - SR_Y0) * SR_CW + x + SR_X0;
+            if (x < -SR_X0 || x >= PW + SR_X0 || sr_set[k] == 2 || (sr_set[k] && i < cut[j])) continue;
+            sr_cv[k] = sr_alb(bx * 256 + SR_COL(i) * bz, by * 256 + (j + 2) * bz);
+            sr_set[k] = 1;
+        }
+#undef SR_COL
+}
+/* the floor laid at (x, y), in its place's colour; 0: none there */
+static int sr_at(int x, int y, Rgb *c)
+{
+    int k = (y - SR_Y0) * SR_CW + x + SR_X0;
+    if (!sr_cv || y < SR_Y0 || y >= PH + 16 || x < -SR_X0 || x >= PW + SR_X0 || sr_set[k] != 1) return 0;
+    c->r = clampi(sr_cv[k].r * sr_mean(x, y, 0) / (16 * 128), 0, 255);
+    c->g = clampi(sr_cv[k].g * sr_mean(x, y, 1) / (16 * 128), 0, 255);
+    c->b = clampi(sr_cv[k].b * sr_mean(x, y, 2) / (16 * 128), 0, 255);
+    return 1;
+}
+static void sr_floor_free(void)
+{
+    free(sr_cv);
+    free(sr_set);
+    free(sr_tab);
+    sr_cv = 0;
+    sr_set = 0;
+    sr_tab = 0;
+}
+static void sr_floor(void)
+{
+    static short used[SR_USED][2];
+    int nused = 0;
+    sr_cv = calloc((size_t)SR_CW * SR_NR, sizeof *sr_cv);
+    sr_set = calloc((size_t)SR_CW * SR_NR, 1);
+    sr_tab = malloc((PH - SR_AY) * sizeof *sr_tab);
+    if (!sr_cv || !sr_set || !sr_tab) {
+        sr_floor_free();
+        return;
+    }
+    /* the mean colour by f: a window of +-0.12, wider where there is little clean floor */
+    for (int i = 0; i <= SR_NF; i++) {
+        long long sm[3] = { 0, 0, 0 };
+        int n = 0;
+        for (int wd = 32; n < 60 && wd <= 1024; wd *= 2) {
+            n = 0;
+            sm[0] = sm[1] = sm[2] = 0;
+            for (int y = 178; y < PH; y++)
+                for (int x = 0; x < PW; x++) {
+                    Rgb c;
+                    if (!sr_clean(x, y) || abs(sr_f16(x, y) - i * 16) > wd) continue;
+                    c = rgb15(pic[y][x]);
+                    sm[0] += c.r;
+                    sm[1] += c.g;
+                    sm[2] += c.b;
+                    n++;
+                }
+        }
+        for (int k = 0; k < 3; k++) {
+            sr_fm[i][k] = n && sm[k] ? (int)(sm[k] * 16 / n) : 16 * 80;
+            if (sr_fm[i][k] < 16) sr_fm[i][k] = 16;
+        }
+    }
+    for (int y = SR_AY; y < PH; y++)
+        for (int x = 0; x < PW; x++) {
+            Rgb c = rgb15(pic[y][x]);
+            for (int k = 0; k < 3; k++) sr_tab[y - SR_AY][x][k] = (short)clampi(sr_ch(c, k) * 16 * 128 / sr_mean(x, y, k), 0, 400);
+        }
+    for (int y = SR_Y0; y < PH; y++)
+        for (int x = 0; x < PW; x++)
+            if (sr_clean(x, y)) {
+                sr_cv[(y - SR_Y0) * SR_CW + x + SR_X0] = sr_alb(x * 256, y * 256);
+                sr_set[(y - SR_Y0) * SR_CW + x + SR_X0] = 2;
+            }
+    for (int y0 = SR_Y0; y0 < PH + 16; y0 += SR_TH) {
+        int odd = (y0 - SR_Y0) / SR_TH & 1;
+        if (y0 >= PH)
+            for (int wx = odd ? -8 : 0; wx + SR_OV < PW; wx += SR_S) sr_window(wx, y0, 1, used, &nused);
+        for (int wx = PW - SR_OV; wx < PW + SR_X0; wx += SR_S) sr_window(wx, y0, 1, used, &nused);
+        for (int wx = SR_OV - SR_W; wx + SR_W > -SR_X0; wx -= SR_S) sr_window(wx, y0, -1, used, &nused);
+    }
+    for (int j = 0; j < 16; j++)
+        for (int x = 0; x < PW; x++) {
+            Rgb c = { 0, 0, 0 };
+            sr_at(x, PH + j, &c);
+            hl_xc[HL_ZT + j][x] = quant(c);
+        }
+}
+/* the strip's rows under the picture (the canvas' last 16), joined to sr_floor's as the strip's others to the picture */
+static void sr_under(int side, int pad)
+{
+    for (int j = 0; j < 16; j++)
+        for (int X = 1; X <= pad; X++) {
+            Rgb c = cv[(size_t)(PH + j) * pad + X - 1];
+            if (X <= 3) c = mix(rgb15(hl_xc[HL_ZT + j][side ? PW - 1 : 0]), c, X == 1 ? 110 : X == 2 ? 180 : 230);
+            hl_xs[(size_t)(HL_ZT + j) * 2 * pad + (side ? pad + (X - 1) : pad - X)] = quant(c);
+        }
+}
 static void sr_zrows(int pad)
 {
     static const short SH[8] = { 0, 14, 56, 98, 28, 42, 84, 126 };   /* a course's slide: half a block when odd */
@@ -1031,8 +1241,8 @@ static void sr_zrows(int pad)
             last = gain[x];
         }
     }
-    for (int q = 0; q < HL_ZR; q++) {
-        int y = q < HL_ZT ? q - HL_ZT : PH + q - HL_ZT;
+    for (int q = 0; q < HL_ZT; q++) {                    /* (under the frame: sr_floor, build_redraw) */
+        int y = q - HL_ZT;
         for (int x = -pad; x < PW + pad; x++) {
             Rgb c = { 0, 0, 0 };
             u16 t;
