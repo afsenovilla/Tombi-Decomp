@@ -6147,6 +6147,9 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     `port_zoom_drop_step`, runtime/ws_entrance.c, rules in port/fixes.txt; identity without the option).  The
     descent itself was not seen in a run (the scene needs the story's flags): its arithmetic was checked apart
     (201 frames, ending on the same row, for 0 to 144 rows).  `WS_GEN_VERSION` 30.
+    2026-12-26: the other pig figures (hidden 300 rows up) are parked higher too, the USA spawn function
+    (`func_80118D6C_scus94236`) has the same hooks, and the game's bottom bar stays drawn in the rooms without rows under
+    the picture (`under` in `hl_zoom`), so nothing shows over the letterbox.
   - Baccus Pier (8:1 and 8:3, the same picture; `pr_zrows` in ws_backdrop_pier.inc; on, 2026-12-16; rows over the
     frame only: the water layer ends with the picture and the pier is cut there, so the letterbox stays under it).
     Over the picture there is only the canopy, and in it the sun: the glow's centre G = (12, -44) and the rays'
