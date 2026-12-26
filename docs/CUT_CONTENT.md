@@ -281,7 +281,7 @@ Static analysis only: throw-away scanners and Ghidra-free disassembly (capstone)
 binaries, **[I]** inferred. Nothing here is restored in the port.
 
 ### The Flower Tower area (community question: "is there more code for it?")
-- **The inside of the Flower Tower is AREA13 section 0** [V]. PAL X001 `updateAreaScroll` (0x80116990), section 4
+- **Entering the Flower Tower loads AREA13 section 0 (its top)** [V]. PAL X001 `updateAreaScroll` (0x80116990), section 4
   (Charity Square, AREA01 s4) case: while `GAME.playerAP > 999999` **and** `GCD.bce48 != 0` (= event 164 "The Flower Tower"
   started, flag byte 0x8009CDA4 + 0xA4), Tombi standing at x 0xB5C..0xB7B is walked into the depth (x 0xB6C, depth >= 0x8D1);
   after 60 frames the code sets `nextArea 0x0D / section 0 / spawn 0`. That is the only write of `nextArea = 13` in the game
@@ -297,7 +297,12 @@ binaries, **[I]** inferred. Nothing here is restored in the port.
   helper `func_801174C4`, which every overlay carries, unreferenced. `MFNT130` has 208 lines: group 0 (system/item text) plus one
   `..........???` placeholder (#207), with no dialogue at all. Section 1 is the ending (event 0 "Grandpa's Bracelet",
   `S_END`). The `AREA13_PIGISLAND` name in the sources comes from the psx_tomba constants, and the disc agrees: the
-  save list's place table (D0SPSUB2, `MEMCARD_LOCATION_STRINGS[13][0]`) calls s0 "Outer Walls of Pig Island" [V]. In the data the area is
+  save list's place table (D0SPSUB2, `MEMCARD_LOCATION_STRINGS[13][0]`) calls s0 "Outer Walls of Pig Island" [V].
+  A second name list of the same overlay has plain "Pig Island". The USA disc and the 1998-02-03 beta have both names too; the
+  JP disc calls the same slot ミリオンの塔 ("The Million Tower"), so "Pig Island" first shows up in the English script [V].
+  Nothing else of it was found: the area's load list has two rooms (s0 = the top of the tower, a giant flower in the sky; s1 = the
+  wise men's hut of the ending), so "Pig Island Cave" / "Cave end" (s1 / s2 in the headers) are not disc names and s2 has no data [V];
+  no English dialogue mentions an island [V]. s0 has no save sign, so the name should never show in normal play [I]. In the data the area is
   "Flower Tower top + ending".
 - Restorable: nothing is missing. The beta's title for the event, "The Million Tower" (docs/BETA_980203.md), refers to this
   million-AP gate [I].

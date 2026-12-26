@@ -312,7 +312,12 @@ Solo analisis estatico: escaneres desechables y desensamblado (capstone), sin co
   encuentra sin referencia el auxiliar `func_801174C4`, que llevan todos los overlays. `MFNT130` tiene 208 lineas: el grupo 0 (sistema/items) mas un
   relleno `..........???` (#207), sin ningun dialogo. La seccion 1 es el final (evento 0 "El brazalete del abuelo", `S_END`).
   El nombre `AREA13_PIGISLAND` de las fuentes viene de las constantes de psx_tomba, y el disco coincide: la
-  tabla de lugares de la lista de partidas (D0SPSUB2, `MEMCARD_LOCATION_STRINGS[13][0]`) llama a s0 "Outer Walls of Pig Island" [V]. En los datos, el area es "cima de la Torre de flores + final".
+  tabla de lugares de la lista de partidas (D0SPSUB2, `MEMCARD_LOCATION_STRINGS[13][0]`) llama a s0 "Outer Walls of Pig Island" [V].
+  Una segunda lista del mismo overlay pone solo "Pig Island". El disco USA y la beta del 1998-02-03 tienen los dos nombres; el
+  japones llama a ese hueco ミリオンの塔 ("La torre del millon"), asi que "Pig Island" aparece por primera vez en el texto ingles [V].
+  No hay nada mas: la lista de carga del area tiene dos salas (s0 = lo alto de la torre, una flor gigante en el cielo; s1 = la cabana
+  de los sabios del final), asi que "Pig Island Cave" / "Cave end" no son nombres del disco y s2 no tiene datos [V]; ningun dialogo
+  ingles habla de una isla [V]. En s0 no hay cartel de guardar, asi que el nombre no deberia salir nunca jugando [I]. En los datos, el area es "cima de la Torre de flores + final".
 - Restaurable: no falta nada. El titulo del evento en la beta, "The Million Tower" (docs/BETA_980203.md), alude a esta
   puerta del millon de PA [I].
 
