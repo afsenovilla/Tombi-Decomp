@@ -6975,14 +6975,18 @@ read, the sprites are drawn.
   the motocross), WINGS (area 3 section 2, the only one drawn with wings).  Another character in the same bank has another CLUT.
 - `runtime/pigs3d_map.inc`: which poses stand for which frames.  A frame that is not listed (dust, other characters) stays a sprite.
   The second game's pig does not fly: `lean` tips it forward and keeps the head up and the fork level.
-- Hooks: `port/fixes.txt`, one line in each of the four `drawObjectSprite*` and the two sprite drawers of area 6.  A marker packet, as with
+- Launchers: a second switch next to `--tomba3d`'s (PC *Mods*, Android *Extras*), from the same folder plus BIN/A00.BIN; a folder extracted
+  before this still gives the 3D Tomba, and the disc is picked again for the pigs.  On Android picking the disc turns both on when
+  both are off.
+- Hooks: `port/fixes.txt`, one line in each of the four `drawObjectSprite*` (the USA game's fourth is `func_80049994_scus94236.c`) and
+  the two sprite drawers of area 6.  The sprite banks are the same in the PAL, USA and Japanese games.  A marker packet, as with
   `--tomba3d`; `shims/gpu.c` `t3d_tris` is shared by both.
 - `--fps`: blended as `--tomba3d`'s triangles; a pig that is new or turned over since the picture before is not blended (`HF_SPUN`), a
   straight line between the two would fold it up.
 - `PORT_PIG_LOG=1` prints each pig drawn; `PORT_PIG_SHOW=FRAME` holds the pigs still from FRAME and shows their bank's frames one after
   the other, 8 pictures each, with or without `--pigs3d`.
 
-Not covered: the tribe with spears and shields of area 10 (another body) and the evil pigs keep their sprites; no switch in the launchers.
+Not covered: the tribe with spears and shields of area 10 (another body) and the evil pigs keep their sprites.
 
 ### `--cut-content[=LIST]`: one switch per item (2026-11-10)
 

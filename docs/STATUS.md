@@ -11,8 +11,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   3:4, 4:5, 4:6, 4:11 and 6:0 (the pigs were looked at in 0:1, 3:2, 3:4, 4:5, 4:6 and 6:0), with `--tomba3d`, 16:9, OpenGL 3x and
   `--fps 100`; the arm64 code on the PC draws the same frames as i386 in 0:1, 3:2, 4:5 and 6:0; without the option 291 frames of three
   rooms are the same as before.  The fork is drawn only for the frames whose sprite has one (the user asked): the pigs met in the
-  first forest have none.  Not run: a device, Windows, the USA disc, Tombi! 2's EU / ES discs.  Open: some poses are only near the
-  sprite's (the sleeping and the seated pig, the pig under Tomba in 3:2); a switch in the launchers.
+  first forest have none.  The USA and
+  Japanese games (i386): 0:1, 3:0 and 4:5.  Tombi! 2's EU and ES discs give the same frames as the USA one (4:5).  A switch in both
+  launchers, next to the 3D Tomba's: PC offscreen and Android through render.py, with the Spanish disc.  Not run: a device,
+  Windows.  Open: some poses are only near the sprite's (the sleeping and the seated pig, the pig under Tomba in 3:2).
 - **Tombi! 2's 3D Tomba in the first game: `--tomba3d TOMBI2_DISC` (2026-12-26, the user: "Inyecta el Tombi del 2 en el 1
   a ver que sale", then "Sigue", "Quítale la coleta", "Edita los colores y el aspecto para asemejarlo al del 1"); a trial on the branch `claude/project-thread-ra13b6`, not on master, not released.**
   docs/PORT.md "Tombi! 2's 3D Tomba".  All 90 player scripts compared with the sprite; a switch and the Tombi! 2 disc's row in
