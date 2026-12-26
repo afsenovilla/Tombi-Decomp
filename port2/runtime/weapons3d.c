@@ -147,13 +147,13 @@ static void paint(u16 (*v)[1024])
 
 static int load(const char *disc)
 {
-    static u16 v[512][1024];
+    u16 (*v)[1024] = calloc(512, sizeof *v);                    /* (1 MB: not a static, the 3DS build has no room for it) */
     unsigned is = 0, ds = 0, gs = 0;
     u32 at = 0, end = 0;
     u8 *ix = port_t3d_file(disc, "CD", "TOMBA2.IDX", &is), *d = port_t3d_file(disc, "CD", "TOMBA2.DAT", &ds),
        *g = port_t3d_file(disc, "CD", "TOMBA2.IMG", &gs);
     int ok = 0;
-    if (ix && d && g && is >= 4096) {
+    if (ix && d && g && v && is >= 4096) {
         const u8 *w = ix + 2048;
         for (u32 i = 0; i < rd32(w + 16) && i < 58; i++) {
             u32 e = rd32(w + 20 + 4 * i);
@@ -165,6 +165,7 @@ static int load(const char *disc)
              && take(d + at, end - at, PIN_MODEL, JACK) && port_t3d_images(g + rd32(w), rd32(w + 4) - rd32(w), v);
     }
     if (ok) paint(v);
+    free(v);
     free(ix);
     free(d);
     free(g);

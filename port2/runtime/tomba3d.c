@@ -284,12 +284,15 @@ static int load_images(const u8 *b, u32 size, u16 (*v)[1024])
 }
 static int load_texture(const u8 *b, u32 size)
 {
-    static u16 v[512][1024];
-    memset(v, 0, sizeof v);
-    if (!load_images(b, size, v)) return 0;
+    u16 (*v)[1024] = calloc(512, sizeof *v);                    /* (1 MB: not a static, the 3DS build has little room) */
+    if (!v || !load_images(b, size, v)) {
+        free(v);
+        return 0;
+    }
     /* page 0x17 = VRAM (448, 256) */
     for (int j = 0; j < TEX_ROWS + 16; j++) memcpy(tex[j], &v[256 + (j < TEX_ROWS ? j : j - TEX_ROWS + 136)][448], 128);
     for (int i = 0; i < clut_n; i++) memcpy(tex[CLUTS + i], &v[cluts[i] >> 6 & 511][(cluts[i] & 63) * 16], 32);
+    free(v);
     return 1;
 }
 
