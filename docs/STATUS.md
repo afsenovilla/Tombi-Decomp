@@ -8,7 +8,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   a ver que sale"); a trial on the branch `claude/project-thread-ra13b6`, not on master, not in the launchers.**  docs/PORT.md
   "Tombi! 2's 3D Tomba".  Run (i386, PAL, USA disc of Tombi! 2): the first village and seven more areas headless,
   OpenGL 3x and soft; the folder and the raw image give the same 406 frames; without the option 406 frames equal the ones
-  before it.  Not run: Windows, a device, the USA build, `--fps`, widescreen, Tombi! 2's EU / ES discs.  Open: top-down
+  before it; the arm64 code on the PC (`build/wasm/tombi2w`) gives the same 406 frames with it and without it.  Not run: Windows, a device, the USA build, `--fps`, widescreen, Tombi! 2's EU / ES discs.  Open: top-down
   towns and motocross keep the sprite; no weapon, outfit or wings on the model; many animation pairs are guesses.
 - **Forest of 100 Flowers: joins between the balloons and a vertical crack (2026-12-25, seen while making the 1.0 video:
   OpenGL, 5x, 32:9); on master, not released.**  Two causes, two files: the parts of turned sprites
