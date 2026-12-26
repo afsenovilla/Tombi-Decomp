@@ -15,6 +15,7 @@
    Colours: the model's shades are grey and its palettes hold the hues, so each palette entry is given a part of the pig
    (skin, suit, vest...) and painted from the entry of the sprite's own palette for that part, read from VRAM when it is
    drawn; its brightness against the rest of the ramp stays the model's. */
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,7 +46,7 @@ static int rd16(const u8 *p) { return (int16_t)(p[0] | p[1] << 8); }
 #define ROW_CLUT (ROWS_A + ROWS_B)
 typedef struct { short v[4][3]; u8 c[4][3], uv[4][2]; u8 clut, n; } Face;
 typedef struct { Face *f; int n; } Mesh;
-typedef struct { float root[3], rot[PARTS][3], scale[PARTS][3]; } Pose;
+typedef struct { float root[3], rot[PARTS][4], scale[PARTS][3]; } Pose;   /* rot: quaternions (w, x, y, z) */
 static Mesh mesh[MODELS];
 static short tree[PARTS][4];
 static Pose *poses;
@@ -107,6 +108,25 @@ static int load_meshes(const u8 *m, u32 size)
     return clut_n == CLUTS;
 }
 
+/* the disc's angles (X * Y * Z, 4096 = a turn) as a quaternion, and that as a matrix */
+static void turned(float *o, const float *r)
+{
+    float a = port_t3d_sine(r[0] / 2), A = port_t3d_sine(r[0] / 2 + 1024), b = port_t3d_sine(r[1] / 2), B = port_t3d_sine(r[1] / 2 + 1024),
+          c = port_t3d_sine(r[2] / 2), C = port_t3d_sine(r[2] / 2 + 1024);
+    o[0] = A * B * C - a * b * c;
+    o[1] = a * B * C + A * b * c;
+    o[2] = A * b * C - a * B * c;
+    o[3] = A * B * c + a * b * C;
+}
+
+static void matrix(float (*o)[3], const float *q)
+{
+    float w = q[0], x = q[1], y = q[2], z = q[3];
+    o[0][0] = 1 - 2 * (y * y + z * z), o[0][1] = 2 * (x * y - w * z), o[0][2] = 2 * (x * z + w * y);
+    o[1][0] = 2 * (x * y + w * z), o[1][1] = 1 - 2 * (x * x + z * z), o[1][2] = 2 * (y * z - w * x);
+    o[2][0] = 2 * (x * z - w * y), o[2][1] = 2 * (y * z + w * x), o[2][2] = 1 - 2 * (x * x + y * y);
+}
+
 static int load_poses(const u8 *b, u32 size)
 {
     poses = calloc(POSES, sizeof *poses);
@@ -126,7 +146,9 @@ static int load_poses(const u8 *b, u32 size)
             if (fl & 0x40) nib = 18;
         }
         for (int i = 0; i < PARTS; i++) {
-            for (int a = 0; a < 3; a++) p->rot[i][a] = (float)TWELVE();
+            float t[3];
+            for (int a = 0; a < 3; a++) t[a] = (float)TWELVE();
+            turned(p->rot[i], t);
             for (int a = 0; a < 3; a++) p->scale[i][a] = fl & 0x40 ? (float)TWELVE() / 512.0f : 1.0f;
         }
     }
@@ -172,7 +194,7 @@ static void figure(const Pose *p, float yaw, float lean, float (*rot)[3][3], flo
     for (int i = 0; i < PARTS; i++) {
         int up = tree[i][0];
         float r[3][3];
-        port_t3d_euler(r, p->rot[i]);
+        matrix(r, p->rot[i]);
         for (int a = 0; a < 3; a++) for (int k = 0; k < 3; k++) r[a][k] *= p->scale[i][k];
         port_t3d_mul(rot[i], up < 0 ? base : rot[up], r);
         if (lean > 0 && (i == 1 || i == 15)) {
@@ -328,14 +350,18 @@ static int family(const u8 *bank)
 static void mix(Pose *o, const Pose *a, const Pose *b, float t)
 {
     for (int k = 0; k < 3; k++) o->root[k] = a->root[k] + (b->root[k] - a->root[k]) * t;
-    for (int i = 0; i < PARTS; i++)
-        for (int k = 0; k < 3; k++) {
-            float d = b->rot[i][k] - a->rot[i][k];
-            while (d > 2048) d -= 4096;
-            while (d < -2048) d += 4096;
-            o->rot[i][k] = a->rot[i][k] + d * t;
-            o->scale[i][k] = a->scale[i][k] + (b->scale[i][k] - a->scale[i][k]) * t;
+    for (int i = 0; i < PARTS; i++) {
+        /* (a blend of the angles swings a part round between two poses that are nearly the same) */
+        const float *p = a->rot[i], *q = b->rot[i];
+        float side = p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3] < 0 ? -t : t, len = 0, r[4];
+        for (int k = 0; k < 4; k++) {
+            r[k] = p[k] * (1 - t) + q[k] * side;
+            len += r[k] * r[k];
         }
+        len = len > 0 ? 1 / sqrtf(len) : 1;
+        for (int k = 0; k < 4; k++) o->rot[i][k] = r[k] * len;
+        for (int k = 0; k < 3; k++) o->scale[i][k] = a->scale[i][k] + (b->scale[i][k] - a->scale[i][k]) * t;
+    }
 }
 
 #define SCALE 0.178f            /* pixels per unit of the second game's: the sprites' size */
