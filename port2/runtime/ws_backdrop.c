@@ -114,7 +114,7 @@ static int ws_need_gen_vb(void);
    generator's output changes (the build stamp of this file goes into the key too, so a rebuilt generator never takes
    the strips of an older one).  The key's sum is a hash of every input the generator reads (the picture and the
    layers next to it); a result is kept only when its generation ran to the end (no heap failure, not all zero). */
-#define WS_GEN_VERSION 32u
+#define WS_GEN_VERSION 33u
 #ifndef WS_BACKDROP_MAIN
 #include "ws_cache.h"
 static unsigned wsc_version(void)
@@ -807,11 +807,13 @@ static void analyse(void)
     }
 }
 
-/* --- the canvas of one strip: X = 1..pad, y = 0..PH-1 */
+/* --- the canvas of one strip: X = 1..pad, y = 0..CVH-1: the picture's rows and the 16 under them (the letterbox's, for
+   sr_zrows) */
+#define CVH (PH + 16)
 static Rgb *cv;
 static u8 *occ;                         /* occ: leaf coverage (for the wall's shadow) */
 static int cw;
-static Rgb *px_at(int X, int y) { return (X >= 1 && X <= cw && y >= 0 && y < PH) ? &cv[(size_t)y * cw + X - 1] : 0; }
+static Rgb *px_at(int X, int y) { return (X >= 1 && X <= cw && y >= 0 && y < CVH) ? &cv[(size_t)y * cw + X - 1] : 0; }
 static void put(int X, int y, Rgb c)
 {
     Rgb *p = px_at(X, y);
@@ -914,7 +916,7 @@ static void draw_wall(int side)
             dU = WU16[X + 1] - WU16[X],
             foot16 = foot_y16(side, X);
         int jw = dU > 16 ? dU : 16;                                         /* a joint is at least a column wide */
-        for (int y = 0; y < PH; y++) {
+        for (int y = 0; y < CVH; y++) {
             int yb = wall_yb16(side, X, y * 16 + 8);
             if (yb >= FOOT16) break;
             /* course k, t in it */
@@ -979,6 +981,7 @@ static int floor_lum(int side, int f256)                   /* |f| x 256 -> lumin
         b = floor_fit[side][1];
     return clampi(a - b * (f256 - 256) / 256, 40, 140);
 }
+static int sr_at(int x, int y, Rgb *c);                  /* (ws_backdrop_rooms2.inc) */
 static void draw_floor(int side)
 {
     for (int X = 1; X <= cw; X++) {
@@ -986,7 +989,7 @@ static void draw_floor(int side)
             fy = foot_y(side, X),
             x16 = pcol(side, X) * 16 + 8,
             sc = s_at(X);
-        for (int y = fy < 0 ? 0 : fy; y < PH; y++) {
+        for (int y = fy < 0 ? 0 : fy; y < CVH; y++) {
             int dy = y * 16 + 8 - VPY16;
             if (dy < 16) dy = 16;
             int fu = (int)((long long)(x16 - VPX16) * 115 * 16 / dy) + 8192,
@@ -1010,6 +1013,7 @@ static void draw_floor(int side)
                 /* rows below the foot, at the corner's scale */
                 int dn = (y * 16 + 8 - foot16) * 256 / sc;
                 Rgb c = ramp(&R_floor, tone);
+                sr_at(pcol(side, X), y, &c);           /* the picture's own floor, quilted (sr_floor) */
                 /* a soft contact line at the foot */
                 if (dn < 16) c = scale(c, 200);
                 else if (dn < 32) c = scale(c, 232);
@@ -1025,7 +1029,7 @@ static Leaf *leaves;
 static int nleaves, capleaves;
 static void leaf_add(int x16, int y16, int rx, int ry, int ang, int tone, int layer)
 {
-    if (x16 < -64 || x16 > (cw + 6) * 16 || y16 < -64 || y16 > (PH + 4) * 16) return;
+    if (x16 < -64 || x16 > (cw + 6) * 16 || y16 < -64 || y16 > (CVH + 4) * 16) return;
     if (nleaves == capleaves) {
         int n = capleaves ? capleaves * 2 : 4096;
         Leaf *l = realloc(leaves, (size_t)n * sizeof *l);
@@ -1067,7 +1071,7 @@ static void leaf_draw(const Leaf *l, int mode)
             long long q = (long long)u * u * 256 / (rx * rx) + (long long)v * v * 256 / (ryu * ryu);
             if (q > 256) continue;
             if (mode == 0) {
-                if (X >= 1 && X <= cw && py >= 0 && py < PH) occ[(size_t)py * cw + X - 1] = 1;
+                if (X >= 1 && X <= cw && py >= 0 && py < CVH) occ[(size_t)py * cw + X - 1] = 1;
                 continue;
             }
             int tone = l->tone - (dx + dy) * 3 / 2;                         /* light from the top left */
@@ -1231,9 +1235,9 @@ static void grow_ivy(int side)
         grow(side, &r, X * 16, y * 16, -1, cl, dr, 24, 40, 260, 1, sc2);
     }
     /* draw: shadow on the wall under the leaves, then back leaves, then front leaves */
-    memset(occ, 0, (size_t)cw * PH);
+    memset(occ, 0, (size_t)cw * CVH);
     for (int i = 0; i < nleaves; i++) leaf_draw(&leaves[i], 0);
-    for (int y = PH - 1; y >= 0; y--)
+    for (int y = CVH - 1; y >= 0; y--)
         for (int X = cw; X >= 1; X--) {
             int sx = X - 1,
                 sy = y - 2,
@@ -1352,7 +1356,8 @@ static void balance(int side)
             k[r] = 256;
         }
     }
-    for (int y = 0; y < PH; y++)
+    ms[REG_FLOOR] = 0;                                  /* (the quilted floor has the picture's light: sr_floor) */
+    for (int y = 0; y < CVH; y++)
         for (int X = 1; X <= cw; X++) {
             Rgb *p = &cv[(size_t)y * cw + X - 1];
             int r = region(side, X, y, *p),
@@ -1370,6 +1375,9 @@ static void balance(int side)
 #endif
 }
 
+static void sr_floor(void);
+static void sr_floor_free(void);
+static void sr_under(int side, int pad);
 static void sr_zrows(int pad);                           /* (ws_backdrop_rooms2.inc) */
 static u16 *hl_xs;                                       /* (the rows kept for --zoom-out: defined with the hall's) */
 static int hl_xs_pad;
@@ -1379,8 +1387,8 @@ static void build_redraw(int pad)
     analyse();
     pal_make();
     cw = pad;
-    cv = calloc((size_t)pad * PH, sizeof *cv);
-    occ = calloc((size_t)pad * PH, 1);
+    cv = calloc((size_t)pad * CVH, sizeof *cv);
+    occ = calloc((size_t)pad * CVH, 1);
     S256 = calloc((size_t)pad + 2, sizeof *S256);
     WU16 = calloc((size_t)pad + 2, sizeof *WU16);
     if (!cv || !occ || !S256 || !WU16 || !R_wall.ok || !R_floor.ok || !R_ivy.ok) {
@@ -1393,6 +1401,7 @@ static void build_redraw(int pad)
         S256 = WU16 = 0;
         return;
     }
+    sr_floor();                                         /* (the picture's own floor, past its edges and its last row) */
     for (int side = 0; side < 2; side++) {
         persp_cols(side);
         cur_side = side;
@@ -1409,8 +1418,10 @@ static void build_redraw(int pad)
                 if (X <= 3) c = mix(rgb15(picx(side, 0, y)), c, X == 1 ? 110 : X == 2 ? 180 : 230);   /* the join */
                 strip[(size_t)y * 2 * pad + (side ? pad + (X - 1) : pad - X)] = quant(c);
             }
+        if (hl_xs && hl_xs_pad == pad) sr_under(side, pad);
     }
-    if (hl_xs && hl_xs_pad == pad) sr_zrows(pad);       /* (the rows --zoom-out shows over the frame) */
+    if (hl_xs && hl_xs_pad == pad) sr_zrows(pad);       /* (the rows over the frame) */
+    sr_floor_free();
     free(cv);
     free(occ);
     free(S256);
@@ -1989,9 +2000,9 @@ static int ws_zrows_gen(void (*g)(int)) { return g == gen_hl || g == gen_rw || g
 static const u16 *hl_zoom(int pad, int *rows)
 {
     int n = 16 - ((PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top),
-        under = !(room->gen == build_redraw || room->gen == gen_a5 || room->gen == gen_pr),
+        under = !(room->gen == gen_a5 || room->gen == gen_pr),
         nb = PORT_VERSION_PAL50 && under ? HL_ZB : 0;   /* (the others have no rows under the picture: the game's bar
-            stays there, over the actors that go on under the picture: the Small Strange Room's save sign) */
+            stays there, over the actors that go on under the picture) */
     if (n > HL_ZT) n = HL_ZT;
     if (n <= 0 || !hl_xs || hl_xs_pad != pad || !strip) return strip;
     if (!hl_zb || hl_zb_pad != pad || hl_zb_n != n || hl_zb_sum != strip_sum) {
@@ -2495,7 +2506,8 @@ static const u16 *backdrop(const u16 *vram, int pad, int x, int y, int w, int h,
     }
     *rows = PH;
     if (room->gen == gen_bt && port_zoom_top > 0) return bt_zoom(pad, rows);
-    if ((ws_zrows_gen(room->gen)) && port_zoom_top > 0)
+    /* (the Small Strange Room: the game's two bars are filled without the zoom too) */
+    if (ws_zrows_gen(room->gen) && (port_zoom_top > 0 || (PORT_VERSION_PAL50 && room->gen == build_redraw)))
         return hl_zoom(pad, rows);
     if (room->gen == gen_en && port_zoom_top > 0) return en_zoom(pad, rows);
     if (room->gen == gen_kt && port_zoom_top > 0) return kt_zoom(pad, rows);
