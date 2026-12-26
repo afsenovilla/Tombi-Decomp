@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The Small Strange Room without its black bars in wide / zoom out (2026-12-26, the user: "Dale"); on the branch
+  `claude/project-thread-mpwv7l`, shown to the user, waiting for the OK to go to master.**  docs/PORT.md "The Small Strange Room".  Run: PAL and
+  USA, i386 and arm64 code on the PC (same pictures), 16:9, 32:9 (PAL), 64 rows, OpenGL at 16:9; 4:3 as before, 12 other rooms as before.
+  Not run: a device; the pig gate scene.  The house with the wall and Baccus Pier keep the bottom bar (the picture's edge cuts bushes / the pier).
 - **The Small Strange Room's save sign stood too low (2026-12-26, the user: "tiene el cartel de guardado demasiado bajo"); on
   master, not released.**  It is the European disc's own: its placement record has y 4, the American disc's y -20, and of all the
   signs of the game it is the only one that differs.  The port puts it at the American height (port/fixes.txt,
