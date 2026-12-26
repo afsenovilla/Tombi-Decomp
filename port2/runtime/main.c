@@ -464,7 +464,7 @@ static int usage(const char *argv0) {
                 "[--log-fps [1|2]] [--patch-tex FILE]... [--no-gfx-es] [--gfx-loc] [--gfx-recipe FILE.tbtr] [--movie-audio NAME=FILE.wav]... [--music-pak ost.pak] [--subtitles] [--lrg-videos DIR] [--lrg-fixed DIR] [--lrg-no-fix] [--fix-lrg-video IN.ogv OUT.ogv] [--subscreen-labels "
                 "item=..,event=..,status=..,exit=..,map=..,use=..|..,view=..,sort=..] "
                 "[--text-patch FILE.tpatch|.tombipatch.json]... [--no-translation-file] [--patch-dir DIR] "
-                "[--title-bg FILE|off] [--early-title PREPRE8_DIR] [--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR]\n"
+                "[--title-bg FILE|off] [--early-title PREPRE8_DIR] [--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR] [--tomba3d TOMBI2_DISC]\n"
                 "       [--dump-frames DIR [--dump-every N] [--dump-from N] [--dump-vram]] [--dump-draws FILE] "
                 "[--dump-textures DIR] [--texture-pack DIR] [--pad-script FRAME:BUTTONS[:LEN[xCOUNT/PERIOD]],...]\n"
                 "       [--poke FRAME:ADDR:VALUE[:SIZE[xCOUNT]]] [--poke-every INTERVAL:ADDR:VALUE[:SIZE]] "
@@ -1999,6 +1999,11 @@ int main(int argc, char **argv) {
         } else if (!strcmp(a, "--early-title") && v) {
             extern const char *port_early_title_dir;
             port_early_title_dir = argv[++i];
+        }
+        /* Tombi! 2's 3D Tomba from the player's Tombi! 2 disc (runtime/tomba3d.c) */
+        else if (!strcmp(a, "--tomba3d") && v) {
+            extern const char *port_tomba3d_path;
+            port_tomba3d_path = argv[++i];
         }
         /* --cut-content: the JP demo's top-down Charity Wings glide (runtime/wings.c) */
         else if (!strcmp(a, "--wings-glide") && v) {

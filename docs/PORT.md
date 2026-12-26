@@ -6930,6 +6930,27 @@ headless in AREA08 section 0 and AREA02 section 0 (debug select 8:0 / 2:0, the d
 with the pokes the panel's warp path uses: PLAYER+4..6 = 1, 0x30, 0 and GVARS_USE_ITEM_PENDING/ID = 1, 7): Tomba rises
 with the feather spinning in the raised hand through the fade, and drops into the next room the same way. Not tested on the device (PC headless only); Android launcher not wired.
 
+### Tombi! 2's 3D Tomba: `--tomba3d TOMBI2_DISC` (port only, opt-in, a trial; 2026-12-26)
+
+Draws Tombi! 2's polygon Tomba in the place of the first game's sprite.  `TOMBI2_DISC` is the player's own Tombi! 2 disc
+(USA SCUS-94454: an image, 2352 or 2048 bytes a sector, or a folder with its extracted files); model, poses, animation
+tables and texture are read from it at start and nothing of it is in the repository.  Without the option, or when the disc
+cannot be read, the game draws its sprite.
+
+- `runtime/tomba3d.c`: the disc reader; the model (21 parts, GT3 / GT4), the 1151 poses (packed 12-bit angles), MAIN.EXE's
+  part tree, animation table and face / hands tables (found by signature); poses are blended, the turn is eased.
+- `runtime/tomba3d_map.inc`: which animation of the second game stands for each of `PLAYER_ANIM_TABLE`'s scripts, what is
+  held in place (feet, hands, middle) and the heading.  Idle, walk, run, jump, push, hang, bite, ride and the spin with a pig were
+  compared with the sprite frame by frame; the rest of the table is a guess from the contact sheets.
+- Hook: two lines of `port/fixes.txt` in `drawPlayerSpriteDefault`.  The sprite's parts are worked out and not linked; a
+  marker packet takes the model's place in the ordering table (it must be under 16 MB: the primitive buffer, not .bss).
+- `shims/gpu.c` `port_t3d_draw`: T1 leaves no VRAM free, so a 64 x 99 word rectangle at (0, 0) is swapped for the model's texture
+  while its triangles are drawn, then put back.  With `--internal-res` the corners keep their part of a pixel.
+- `PORT_T3D_LOG=1` prints each change of script.
+
+Not covered: the top-down towns and the other player types (motocross, turned sprites) keep the sprite; weapons, the
+outfits and the Charity Wings are not on the model.
+
 ### `--cut-content[=LIST]`: one switch per item (2026-11-10)
 
 `port_cut_content` is a bit mask: `--cut-content=boatman,letter,board,berries,bubble,titles` picks items (1 boatman's

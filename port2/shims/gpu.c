@@ -22,6 +22,7 @@
 #include <direct.h>
 #endif
 #include "port_runtime.h"
+#include "../runtime/tomba3d.h"
 #include "gpu_backend.h"
 
 typedef unsigned char u8;
@@ -1098,6 +1099,7 @@ static void evil5_wall(const u32 *p) {
     }
     busy = 0;
 }
+static const float (*t3d_frac)[2];   /* port_t3d_draw: the parts of a pixel of the triangle being drawn */
 /* executes one command; returns the number of words it used (0 = ignore the rest of the packet) */
 static int gp0(const u32 *p, int n) {
     u32 cmd = p[0] >> 24;
@@ -1290,7 +1292,12 @@ static int gp0(const u32 *p, int n) {
                     && be->quad(v, shade, tex ? &t : 0, semi, raw))
                     ;
                 else {
+                    if (t3d_frac) {   /* (--tomba3d: triangles whose corners keep their part of a pixel) */
+                        memcpy(port_gpu_subpx, t3d_frac, sizeof port_gpu_subpx);
+                        port_gpu_subpx_on = 1;
+                    }
                     if (!too_big(v, 3)) be->tri(&v[0], &v[1], &v[2], shade, tex ? &t : 0, semi, raw);
+                    if (t3d_frac) port_gpu_subpx_on = 0;
                     if (quad && !too_big(v + 1, 3)) be->tri(&v[1], &v[2], &v[3], shade, tex ? &t : 0, semi, raw);
                 }
                 for (int i = 0; i < nv; i++) v[i].x -= off;
@@ -1536,6 +1543,46 @@ static void packet(const u32 *p, int n) {
         p += used;
         n -= used;
     }
+}
+
+/* --tomba3d (runtime/tomba3d.c), at its marker in the ordering table: its texture and palettes go into the VRAM words
+   (0, 0) .. (63, 98) for the time its triangles take, and what was there comes back */
+static void port_t3d_draw(unsigned list) {
+    extern int port_internal_res;
+    static u16 was[PORT_T3D_H][PORT_T3D_W];
+    const unsigned short *tx;
+    int n, lean = poly_lean, semi_mode = gs.abr;
+    const PortT3dTri *t = port_tomba3d_list(list, &n, &tx);
+    if (!t || !n) return;
+    int px = tpg.tx, py = tpg.ty, pd = tpg.tp;
+    be->vram_read(0, 0, PORT_T3D_W, PORT_T3D_H);
+    for (int j = 0; j < PORT_T3D_H; j++) memcpy(was[j], &vram[j][0], sizeof was[j]);
+    vram_write_rect(0, 0, PORT_T3D_W, PORT_T3D_H, tx);
+    poly_lean = 0;
+    for (int i = 0; i < n; i++, t++) {
+        u32 q[9];
+        float fr[3][2];
+        for (int k = 0; k < 3; k++) {
+            float up = port_internal_res <= 1 ? 1024.5f : 1024.0f;   /* (positive: a cast is a floor) */
+            int x = (int)(t->x[k] + up) - 1024, y = (int)(t->y[k] + up) - 1024;
+            fr[k][0] = t->x[k] - (float)x;
+            fr[k][1] = t->y[k] - (float)y;
+            q[3 * k] = t->rgb[k][0] | t->rgb[k][1] << 8 | t->rgb[k][2] << 16;
+            q[3 * k + 1] = (u32)(u16)y << 16 | (u16)x;
+            q[3 * k + 2] = t->uv[k][0] | t->uv[k][1] << 8;
+        }
+        q[0] |= 0x34000000;
+        q[2] |= (u32)t->clut << 22;             /* CLUT (0, row), page (0, 0) of 4 bits */
+        t3d_frac = fr;
+        packet(q, 9);
+    }
+    t3d_frac = 0;
+    poly_lean = lean;
+    vram_write_rect(0, 0, PORT_T3D_W, PORT_T3D_H, &was[0][0]);
+    tpg.tx = px;
+    tpg.ty = py;
+    tpg.tp = pd;
+    gs.abr = semi_mode;
 }
 
 /* ------------------------------------------------------------------ libgpu API */
@@ -2204,6 +2251,7 @@ void DrawOTag(u32 *ot) {
         if (len) {
             /* --widescreen top-down map (runtime/ws_topdown.c): a two-no-op marker packet runs its VRAM uploads here */
             if (len == 2 && port_ot_mark_fn && p[1] == 0x00575354u) port_ot_mark_fn(p[2]);
+            if (len == 2 && p[1] == PORT_T3D_MARK && !skip) port_t3d_draw(p[2]);
             if (port_dump_packets && port_frame == port_dump_packets) {
                 port_printf("PK@%p", (void *)p);
                 for (u32 k = 1; k <= len; k++) port_printf(" %08x", p[k]);
