@@ -6152,6 +6152,12 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     2026-12-26: the other pig figures (hidden 300 rows up) are parked higher too, the USA spawn function
     (`func_80118D6C_scus94236`) has the same hooks, and the game's bottom bar stays drawn in the rooms without rows under
     the picture (`under` in `hl_zoom`), so nothing shows over the letterbox.
+    2026-12-26, later (the user: remove the bottom bar by drawing what is missing): this room has its 16 rows under the
+    picture too (`sr_floor`: windows of the picture's own clean floor, over the floor's mean colour by lateral place, laid in
+    tiers and cut along the least visible line; the strips' floor is made with it as well, which was smoother than the
+    picture's; the side walls and ivy go on by the strips' own canvas, `CVH`).  Both bars are left out with
+    `--widescreen` alone as well (PAL), and the parked pigs go 16 rows higher there.  4:3 without zoom keeps the bars.
+    `WS_GEN_VERSION` 33.
   - Baccus Pier (8:1 and 8:3, the same picture; `pr_zrows` in ws_backdrop_pier.inc; on, 2026-12-16; rows over the
     frame only: the water layer ends with the picture and the pier is cut there, so the letterbox stays under it).
     Over the picture there is only the canopy, and in it the sun: the glow's centre G = (12, -44) and the rays'
