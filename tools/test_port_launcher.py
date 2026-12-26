@@ -309,6 +309,14 @@ class TestLauncher(unittest.TestCase):
         self.assertIn("--tomba3d", a)
         self.assertIn(L.tr("l.pigs3d"), [c.text() for c in self.w.findChildren(L.QCheckBox)])
 
+    def test_rewilded_logo(self):
+        """--rewilded-logo: off by default, a switch on the Mods page."""
+        self.launcher("rewilded", {"disc": "{APP}/tombi.bin"})
+        self.assertNotIn("--rewilded-logo", self.args())
+        self.assertIn(L.tr("l.rewilded"), [c.text() for c in self.w.findChildren(L.QCheckBox)])
+        self.w.s["rewilded_logo"] = True
+        self.assertIn("--rewilded-logo", self.args())
+
     def test_language_rebuild_keeps_settings(self):
         self.launcher("rebuild", {"scale": 3})
         i18n.set_language("es", save=False)

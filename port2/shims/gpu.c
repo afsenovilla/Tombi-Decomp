@@ -41,6 +41,8 @@ void port_texpack_write(int x, int y, int w, int h, const u16 *src);
 void port_texpack_copy(int sx, int sy, int dx, int dy, int w, int h);
 const PortTexRep *port_texpack_prim(const GpuTex *t, const GpuVtx *v, int n);
 const PortTexRep *port_texpack_box(const GpuTex *t, int u0, int v0, int u1, int v1);
+extern int port_rewilded_on;            /* --rewilded-logo (runtime/rewilded.c): the title's logo at the internal resolution */
+const PortTexRep *port_rewilded_rep(const GpuTex *t, int u, int v, int w, int h);
 
 /* vram / wvram are pointers so that --fps (hfr.inc) can point them at a work copy while it replays a recorded frame */
 static u16 vram_store[512][1024];
@@ -1394,6 +1396,7 @@ static int gp0(const u32 *p, int n) {
             t.rep = port_texpack_on && w && h && t.cy != PORT_CLUT_Y
                         ? port_texpack_box(&t, u, v, (u + w - 1) & 255, (v + h - 1) & 255)
                         : 0;
+        if (tex && port_rewilded_on && !t.rep) t.rep = port_rewilded_rep(&t, u, v, w, h);
         if (tex && port_strip_i < port_strip_n) t.rep = port_strip_rep[port_strip_i++];
         /* --zoom-out: the letterbox bars of a picture room (two black 320 x 16 tiles over the frame's first and last
            rows) are left out where the room's strips cover those rows: the picture goes on above there */

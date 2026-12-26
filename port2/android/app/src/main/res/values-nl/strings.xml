@@ -48,6 +48,8 @@
     <string name="opt_inflives">Oneindig levens</string>
     <string name="opt_infhealth">Oneindige vitaliteit</string>
     <string name="opt_nosaveheal">Opslaan herstelt de vitaliteit niet</string>
+    <string name="opt_rewilded">Nieuw logo op het titelscherm (experimenteel)</string>
+    <string name="opt_rewilded_d">‘Tombi! Rewilded’ (‘Tomba! Rewilded’ met de USA-disc) in plaats van het originele logo op het Press Start-scherm. Armeens en Russisch houden hun eigen logo.</string>
     <string name="opt_tomba3d">De 3D-Tombi uit Tombi! 2 (proef)</string>
     <string name="opt_pigs3d">De 3D-varkens uit Tombi! 2 (proef)</string>
     <string name="tomba3d_disc">Disc-image van Tombi! 2</string>

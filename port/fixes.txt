@@ -983,7 +983,8 @@ src/x006/drawRaceHud.c | drawRaceHudLives(p, 0x18, 0xf0); | drawRaceHudLives(p, 
 # Title: no black band over the top 8 lines and the landscape / logo 8 lines up (the USA title has neither band nor
 # offset); "NEW GAME" carousel row 184 -> 168 and its arrows 184 -> 166 (USA OPTSUB00 0x800E9AF0 / 0x800E9D44)
 src/o0ptsub0/titleLogoDraw.c | addTilePrim(&r, 0, 0, 1); | if (!port_ntsc) addTilePrim(&r, 0, 0, 1);
-src/o0ptsub0/titleLogoDraw.c | titleDrawSpriteRecs(TITLE_LOGO_SPRITE_RECS, 0, -TITLE_LOGO_BOUNCE_OFFSET, 0); | titleDrawSpriteRecs(TITLE_LOGO_SPRITE_RECS, 0, -TITLE_LOGO_BOUNCE_OFFSET - PORT_NTSC(0, 8), 0);
+# (--rewilded-logo: the port's own logo in place of the disc's sprites, port2/runtime/rewilded.c)
+src/o0ptsub0/titleLogoDraw.c | titleDrawSpriteRecs(TITLE_LOGO_SPRITE_RECS, 0, -TITLE_LOGO_BOUNCE_OFFSET, 0); | { extern void *port_rewilded_recs(void *); titleDrawSpriteRecs(port_rewilded_recs(TITLE_LOGO_SPRITE_RECS), 0, -TITLE_LOGO_BOUNCE_OFFSET - PORT_NTSC(0, 8), 0); }
 src/o0ptsub0/titleLogoDraw.c | titleDrawSpriteRecs(TITLE_LOGO_STATIC_SPRITE_RECS, 0, 0, 0); | titleDrawSpriteRecs(TITLE_LOGO_STATIC_SPRITE_RECS, 0, -PORT_NTSC(0, 8), 0);
 src/o0ptsub0/titleDrawMenuCarousel.c | m.y = 0xB8; | m.y = PORT_NTSC(0xB8, 0xA6);
 src/o0ptsub0/titleDrawCarouselGlyph.c | p->y0 = 0xB8; | p->y0 = PORT_NTSC(0xB8, 0xA8);
@@ -1164,7 +1165,7 @@ src/spawnEventTitle_scus94236.c | once = 0; | once = 0; { extern int port_title_
 src/func_8002DEC4_scus94236.c | if (o->posX.raw > 0x1400000) { | if (o->posX.raw > 0x1400000 + (port_ws_cull << 16)) {
 # --title-bg: the title marks its ordering-table node for the wide background picture (the PAL titleLogoDraw's mark; USA
 # draws no black band: runtime/titlebg.c places the landscape at row 0)
-src/o0ptsub0/func_800E7DDC_scus94236.c | titleDrawSpriteRecs(TITLE_LOGO_SPRITE_RECS, 0, -TITLE_LOGO_BOUNCE_OFFSET, 0); | { extern unsigned long *CURRENT_OT; extern void port_title_bg_mark(void *); port_title_bg_mark(CURRENT_OT + 1); } titleDrawSpriteRecs(TITLE_LOGO_SPRITE_RECS, 0, -TITLE_LOGO_BOUNCE_OFFSET, 0);
+src/o0ptsub0/func_800E7DDC_scus94236.c | titleDrawSpriteRecs(TITLE_LOGO_SPRITE_RECS, 0, -TITLE_LOGO_BOUNCE_OFFSET, 0); | { extern unsigned long *CURRENT_OT; extern void port_title_bg_mark(void *); port_title_bg_mark(CURRENT_OT + 1); } { extern void *port_rewilded_recs(void *); titleDrawSpriteRecs(port_rewilded_recs(TITLE_LOGO_SPRITE_RECS), 0, -TITLE_LOGO_BOUNCE_OFFSET, 0); }
 # --title-debug: the DEBUG carousel entry right of OPTIONS (the PAL titleDrawMenuCarousel / loopTitleScreen fixes;
 # runtime/main.c port_title_debug_list writes the word in the USA glyph numbering, 'A' = 32)
 src/loopTitleScreen.c | D_80076E80[TASK_C->b69] | (TASK_C->b69 >= 3 ? port_title_angles[TASK_C->b69 - 3] : D_80076E80[TASK_C->b69])

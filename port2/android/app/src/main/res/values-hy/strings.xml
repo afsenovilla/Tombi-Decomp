@@ -48,6 +48,8 @@
     <string name="opt_inflives">Անվերջ կյանքեր</string>
     <string name="opt_infhealth">Անվերջ առողջություն</string>
     <string name="opt_nosaveheal">Պահպանելիս կենսուժը չի լրացվում</string>
+    <string name="opt_rewilded">Նոր լոգո վերնագրի էկրանին (փորձնական)</string>
+    <string name="opt_rewilded_d">«Tombi! Rewilded» (ԱՄՆ-ի սկավառակով՝ «Tomba! Rewilded») բնօրինակ լոգոյի փոխարեն Press Start էկրանին։ Հայերենն ու ռուսերենը պահպանում են իրենց սեփական լոգոն։</string>
     <string name="opt_tomba3d">Tombi! 2-ի 3D Tombi-ն (փորձնական)</string>
     <string name="opt_pigs3d">Tombi! 2-ի 3D խոզերը (փորձնական)</string>
     <string name="tomba3d_disc">Tombi! 2-ի սկավառակի պատկեր</string>

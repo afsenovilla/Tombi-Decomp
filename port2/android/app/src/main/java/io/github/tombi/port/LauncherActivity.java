@@ -1020,6 +1020,8 @@ public class LauncherActivity extends Activity {
     /** the cheats (tools/port_mods.py): the --poke NAME+OFF forms, which each build resolves to its own release's GAME
      *  (shims/psyq.c port_addr_of_name), so they are the same for PAL and USA */
     void cheatArgs(List<String> a) {
+        // the port's own logo on the title screen (runtime/rewilded.c): PAL and USA
+        if (flag("rewilded", false) && (palGame() || usaGame())) a.add("--rewilded-logo");
         // Tombi! 2's 3D Tomba (runtime/tomba3d.c), from the files of the player's Tombi! 2 disc (wingsImport)
         if (flag("tomba3d", false) && tomba3dReady()) { a.add("--tomba3d"); a.add(wingsDir(TOMBA2).getAbsolutePath()); }
         // its pigs (runtime/pigs3d.c), from the same files
@@ -2246,6 +2248,9 @@ public class LauncherActivity extends Activity {
                     wi.sub = wingsValue(w);   // (an action row with its status on the right)
                     items.add(wi);
                 }
+                Item rl = toggle(R.string.opt_rewilded, "rewilded");   // --rewilded-logo (runtime/rewilded.c), off by default
+                rl.hint = getString(R.string.opt_rewilded_d);
+                items.add(rl);
                 items.add(toggle(R.string.opt_tomba3d, "tomba3d"));   // --tomba3d (runtime/tomba3d.c), off by default
                 items.add(toggle(R.string.opt_pigs3d, "pigs3d"));     // --pigs3d (runtime/pigs3d.c), off by default
                 Item t2 = new Item(getString(R.string.tomba3d_disc), new Runnable() { public void run() {
@@ -2936,8 +2941,11 @@ public class LauncherActivity extends Activity {
             sk.plank(canvas, s, -ox / s, by, (getWidth() - ox) / s + 1, 0, 0, false, bk);
             sk.face(canvas, s, 0, XL + 26, by + (bar - fz) / 2, fz);
             String hint = getString(R.string.opt_hint);
-            if (page == PG_FX && focus >= 0 && focus < items.size() && items.get(focus).shader != null)
-                hint = items.get(focus).hint != null ? items.get(focus).hint : shaderDesc(items.get(focus).shader);
+            if (focus >= 0 && focus < items.size()) {
+                Item fi = items.get(focus);
+                if (fi.hint != null) hint = fi.hint;
+                else if (page == PG_FX && fi.shader != null) hint = shaderDesc(fi.shader);
+            }
             tp.setTypeface(nunito); tp.setColor(Color.WHITE); tp.setTextAlign(Paint.Align.LEFT);
             tp.setShadowLayer(2.5f, 1, 1.5f, 0xff2a1206);
             StaticLayout l = wrapFit(hint, XR - 26 - hx, 16 * TS, 2, bar - 14);

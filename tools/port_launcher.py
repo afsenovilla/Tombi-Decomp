@@ -1175,6 +1175,32 @@ import port_launcher_fx_lang  # noqa: E402,F401  (the newer texts in the other n
 i18n.add({k: v for k, v in SHP.HARI_TEXTS.items() if k in i18n.LANGS})   # (Hari's shaders)
 import port_launcher_ru_lang  # noqa: E402,F401  (Russian: every text of the launcher)
 import port_launcher_t3d_lang  # noqa: E402,F401  (--tomba3d, every language)
+i18n.add({   # --rewilded-logo (port2/runtime/rewilded.c)
+    "es": {"c.rewilded": "Logo del título", "l.rewilded": "Logo nuevo en la pantalla de título (experimental)",
+           "l.rewilded.d": "«Tombi! Rewilded» («Tomba! Rewilded» con el disco USA) en lugar del logo original en la pantalla de Press Start. El armenio y el ruso conservan su propio logo."},
+    "en": {"c.rewilded": "Title logo", "l.rewilded": "New logo on the title screen (experimental)",
+           "l.rewilded.d": "“Tombi! Rewilded” (“Tomba! Rewilded” with the USA disc) in place of the original logo on the Press Start screen. Armenian and Russian keep their own logo."},
+    "fr": {"c.rewilded": "Logo du titre", "l.rewilded": "Nouveau logo sur l'écran titre (expérimental)",
+           "l.rewilded.d": "« Tombi! Rewilded » (« Tomba! Rewilded » avec le disque USA) à la place du logo d'origine sur l'écran Press Start. L'arménien et le russe gardent leur propre logo."},
+    "de": {"c.rewilded": "Titellogo", "l.rewilded": "Neues Logo im Titelbild (experimentell)",
+           "l.rewilded.d": "„Tombi! Rewilded“ („Tomba! Rewilded“ mit der USA-Disc) statt des Originallogos auf dem Press-Start-Bildschirm. Armenisch und Russisch behalten ihr eigenes Logo."},
+    "it": {"c.rewilded": "Logo del titolo", "l.rewilded": "Nuovo logo nella schermata del titolo (sperimentale)",
+           "l.rewilded.d": "«Tombi! Rewilded» («Tomba! Rewilded» con il disco USA) al posto del logo originale nella schermata Press Start. L'armeno e il russo mantengono il proprio logo."},
+    "nl": {"c.rewilded": "Titellogo", "l.rewilded": "Nieuw logo op het titelscherm (experimenteel)",
+           "l.rewilded.d": "‘Tombi! Rewilded’ (‘Tomba! Rewilded’ met de USA-disc) in plaats van het originele logo op het Press Start-scherm. Armeens en Russisch houden hun eigen logo."},
+    "pt": {"c.rewilded": "Logótipo do título", "l.rewilded": "Novo logótipo no ecrã de título (experimental)",
+           "l.rewilded.d": "«Tombi! Rewilded» («Tomba! Rewilded» com o disco USA) em vez do logótipo original no ecrã Press Start. O arménio e o russo mantêm o seu próprio logótipo."},
+    "sv": {"c.rewilded": "Titellogotyp", "l.rewilded": "Ny logotyp på titelskärmen (experimentell)",
+           "l.rewilded.d": "”Tombi! Rewilded” (”Tomba! Rewilded” med USA-skivan) i stället för originallogotypen på Press Start-skärmen. Armeniska och ryska behåller sin egen logotyp."},
+    "da": {"c.rewilded": "Titellogo", "l.rewilded": "Nyt logo på titelskærmen (eksperimentel)",
+           "l.rewilded.d": "»Tombi! Rewilded« (»Tomba! Rewilded« med USA-disken) i stedet for det originale logo på Press Start-skærmen. Armensk og russisk beholder deres eget logo."},
+    "pl": {"c.rewilded": "Logo tytułowe", "l.rewilded": "Nowe logo na ekranie tytułowym (eksperymentalne)",
+           "l.rewilded.d": "„Tombi! Rewilded” („Tomba! Rewilded” z płytą USA) zamiast oryginalnego logo na ekranie Press Start. Ormiański i rosyjski zachowują własne logo."},
+    "hy": {"c.rewilded": "Վերնագրի լոգոն", "l.rewilded": "Նոր լոգո վերնագրի էկրանին (փորձնական)",
+           "l.rewilded.d": "«Tombi! Rewilded» (ԱՄՆ-ի սկավառակով՝ «Tomba! Rewilded») բնօրինակ լոգոյի փոխարեն Press Start էկրանին։ Հայերենն ու ռուսերենը պահպանում են իրենց սեփական լոգոն։"},
+    "ru": {"c.rewilded": "Логотип на титульном экране", "l.rewilded": "Новый логотип на титульном экране (эксперимент)",
+           "l.rewilded.d": "«Tombi! Rewilded» («Tomba! Rewilded» с диском USA) вместо исходного логотипа на экране Press Start. В армянском и русском переводах остаётся свой логотип."},
+})
 i18n.add({   # the short names on the tabs, where the page's own name (nav.*) is long
     "en": {"c.launcher": "Launcher", "a.autos": "Auto", "nt.gfx": "Graphics", "nt.mods": "Mods", "nt.cut": "Cut content"},
     "es": {"c.launcher": "Launcher", "a.autos": "Auto", "nt.gfx": "Gráficos", "nt.mods": "Mods", "nt.cut": "Recortado"},
@@ -1695,6 +1721,8 @@ def build_command(s, civ_play=None):
         cmd += ["--tomba3d", tomba2_dir(s)]
     if tomba2_dir(s, "pigs3d"):      # --pigs3d: its pigs in the place of the ordinary ones (port2/runtime/pigs3d.c)
         cmd += ["--pigs3d", tomba2_dir(s, "pigs3d")]
+    if s.get("rewilded_logo") and (has("cut") or has("cutitems")):   # --rewilded-logo: PAL and USA (port2/runtime/rewilded.c)
+        cmd += ["--rewilded-logo"]
     lang = has("lang")         # (the USA build is English only: no --lang, no Spanish redraws, no labels)
     if lang and s.get("lang"):
         cmd += ["--lang", str(s["lang"])]
@@ -4853,6 +4881,12 @@ class App(QMainWindow):
             c.addWidget(self.dumpall_msg)
             c.addWidget(wrap_label(tr("l.texpack.d"), "muted"))
             row.setVisible(has("texdump"))                    # (tools/dump_all_textures.py reads the PAL disc's layout)
+        if has("cut") or has("cutitems"):                     # --rewilded-logo (port2/runtime/rewilded.c): PAL and USA, off by default
+            c = self.card(f, tr("c.rewilded"))
+            c.addWidget(self.check("rewilded_logo", tr("l.rewilded"), False))
+            d = wrap_label(tr("l.rewilded.d"), "muted")
+            d.setContentsMargins(HINT_INDENT, 0, 0, 0)
+            c.addWidget(d)
         c = self.card(f, tr("c.tomba3d"))                     # --tomba3d (port2/runtime/tomba3d.c), a trial, off by default
         c.addWidget(self.check("tomba3d", tr("l.tomba3d"), False))
         d = wrap_label(tr("l.tomba3d.d"), "muted")

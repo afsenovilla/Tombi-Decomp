@@ -3183,6 +3183,14 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   game art): its full height is the game's 240 background rows, its centred 56.24 % the game's 320 columns (measured
   on a 2000x848 picture); wider than the picture is black.
   Either is written at the wide plane's rows (`WSS`: 128 up once `--zoom-out` is given, as both launchers always do).
+- **Rewilded logo** (experimental, off by default; `--rewilded-logo`, PAL and USA): the port's own logo, "Tombi! Rewilded"
+  ("Tomba! Rewilded" on the USA disc), in place of the disc's on the title screen (`runtime/rewilded.c`).  The logo is the
+  port's drawing: `runtime/rewilded_logo.inc` holds outlines only (`tools/rewilded_logo.py` makes it from the two SVG
+  files), painted at start-up into the title's logo page (8 bpp at VRAM (256,0), CLUT (128,510)) and drawn as one sprite
+  through the game's own `titleDrawSpriteRecs`, so the bounce, `--fps` and the shaders apply; with OpenGL and
+  `--internal-res` above 1 the sprite samples the drawing painted at that resolution (a `PortTexRep`, `gpu.c`).  A
+  translation with a title logo of its own (Armenian, Russian) keeps it; the pale logos behind the load / save screens
+  and the Japanese discs are not changed.  Launchers: PC "Patches and mods", Android "Extras".
 - **Background blocks** (`callAreaModelLinkHook`, fixes.txt -> `port_ws_area_model_link` in
   `runtime/main0_handwritten.c`): the area background is one model in RAM split into 80-unit-wide blocks; a per-area
   hook picks the blocks around the camera X each frame (nothing streams from CD).  The hook is run again with the camera

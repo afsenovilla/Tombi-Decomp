@@ -303,6 +303,22 @@ public class RenderTest {
         c.pause().stop().destroy();
     }
 
+    /** Extras > the port's own title logo (--rewilded-logo): off by default, passed when it is on, its help line */
+    @Test
+    public void rewilded() throws Exception {
+        Application app = RuntimeEnvironment.getApplication();
+        SharedPreferences prefs = app.getSharedPreferences("launcher", 0);
+        prefs.edit().putInt("uilang", Integer.parseInt(System.getProperty("uilang", "2"))).putString("games", "sces01331")
+            .putString("g.sces01331.ver", "pal").putString("game", "sces01331").commit();
+        game(app, "sces01331", System.getProperty("pal"), "pal");
+        LauncherActivity a = Robolectric.buildActivity(LauncherActivity.class).setup().get();
+        System.out.println("--rewilded-logo, off: " + java.util.Arrays.asList(a.buildArgs()).contains("--rewilded-logo"));
+        prefs.edit().putBoolean("rewilded", true).commit();
+        System.out.println("--rewilded-logo, on: " + java.util.Arrays.asList(a.buildArgs()).contains("--rewilded-logo"));
+        a.view.setScreen(LauncherActivity.LauncherView.MAIN); a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
+        for (int i = 0; i < a.view.items.size(); i++) if (a.getString(R.string.opt_rewilded).equals(a.view.items.get(i).label)) a.view.focus = i;
+        shot(a, "rewilded");
+    }
     /** Extras > the Tombi! 2 disc of --tomba3d and --pigs3d (-Ddiscs = a folder with its image): picked, checked, passed to the game */
     @Test
     public void tomba3d() throws Exception {

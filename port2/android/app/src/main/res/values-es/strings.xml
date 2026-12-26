@@ -48,6 +48,8 @@
     <string name="opt_inflives">Vidas infinitas</string>
     <string name="opt_infhealth">Salud infinita</string>
     <string name="opt_nosaveheal">Guardar no recupera la vida</string>
+    <string name="opt_rewilded">Logo nuevo en la pantalla de título (experimental)</string>
+    <string name="opt_rewilded_d">«Tombi! Rewilded» («Tomba! Rewilded» con el disco USA) en lugar del logo original en la pantalla de Press Start. El armenio y el ruso conservan su propio logo.</string>
     <string name="opt_tomba3d">El Tombi 3D de Tombi! 2 (en pruebas)</string>
     <string name="opt_pigs3d">Los cerdos 3D de Tombi! 2 (en pruebas)</string>
     <string name="tomba3d_disc">Imagen del disco de Tombi! 2</string>
