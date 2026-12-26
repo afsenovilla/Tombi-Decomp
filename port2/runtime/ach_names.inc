@@ -2,7 +2,8 @@
  * community page gives them on 2026-12-16 for English, French, German, Italian, Spanish and Portuguese (the languages
  * Steam has them in; the others are English there too).  Shown by the port's own pop-up where Steam is not (Android,
  * the plain PC port): runtime/achievements.c.  Four spelling slips of the page are fixed here (fr lambeaus, Danceur,
- * neufs; pt LÍngua).  The last row of Steam's, "all", has no Steam achievement: it is the platinum trophy's name.
+ * neufs; pt LÍngua).  The Spanish name of pig_real is the improved
+ * translation's (the user, 2026-12-26; Steam says "Captura al Cerdiablo Real").  The last row of Steam's, "all", has no Steam achievement: it is the platinum trophy's name.
  * The rows after it are the port's own achievements, translated here (Spanish with the improved translation's place
  * names); proper names the user picked (Tomba Club, Tombi/Tomba Express, Ore! Speed!) stay as they are. */
 /* the hero's name as the disc spells it (the user, 2026-12-17: "Tomba/i Express según el juego") */
@@ -42,7 +43,7 @@ static const char *const ACH_NAMES[][6] = {   /* en fr de it es pt */
     /* pig_water */ { "Capture the Water Pig", "Capture le Water Pig", "Wasserschwein Gefangen", "Cattura il Maiale d'Acqua", "Captura al Cerdiablo del Agua", "Captura o Porco da \xC3\x81gua" },
     /* pig_forest */ { "Capture the Forest Pig", "Capture le Forest Pig", "Waldschwein Gefangen", "Cattura il Maiale della Foresta", "Captura al Cerdiablo del Bosque", "Captura o Porco da Floresta" },
     /* pig_jungle */ { "Capture the Jungle Pig", "Capture le Jungle Pig", "Dschungelschwein Gefangen", "Cattura il Maiale della Giungla", "Captura al Cerdiablo de la Jungla", "Captura o Porco da Selva" },
-    /* pig_real */ { "Capture the Real Evil Pig", "Capture le Real Evil Pig", "Das richtig fiese Schwein Gefangen", "Cattura il Vero Maiale Cattivo", "Captura al Cerdiablo Real", "Captura o Verdadeiro Porco Malvado" },
+    /* pig_real */ { "Capture the Real Evil Pig", "Capture le Real Evil Pig", "Das richtig fiese Schwein Gefangen", "Cattura il Vero Maiale Cattivo", "Captura al verdadero Cerdiablo", "Captura o Verdadeiro Porco Malvado" },
     /* all */ { "Ore! Tomba!", "Ore! Tomba!", "Ore! Tomba!", "Ore! Tomba!", "Ore! Tomba!", "Ore! Tomba!" },
     /* tomba_club (the port's own) */ { "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club", "Tomba Club" },
     /* speed_3h */ { ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS, ACH_HERO_EXPRESS },

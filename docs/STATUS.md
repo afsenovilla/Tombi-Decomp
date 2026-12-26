@@ -4,13 +4,17 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The Small Strange Room without its black bars in wide / zoom out (2026-12-26, the user: "Dale", then "Perfe");
+  on master, not released.**  docs/PORT.md "The Small Strange Room".  Run: PAL and
+  USA, i386 and arm64 code on the PC (same pictures), 16:9, 32:9 (PAL), 64 rows, OpenGL at 16:9; 4:3 as before, 12 other rooms as before.
+  The pig gate scene (first part, PAL i386) goes on frame by frame as at 4:3, at 16:9 and with 64 rows.  Not run: a device.  The house with the wall and Baccus Pier keep the bottom bar (the picture's edge cuts bushes / the pier).
 - **es_mejorada: the last Evil Pig has one name, "el verdadero Cerdiablo", and the Small Strange Room's scene is rewritten
   (2026-12-26, the user: "El último cerdiablo es referido como el cerdiablo real o el cerdiablo supremo", "Revisa la versión
   japonesa e inglesa", "Este diálogo está mal, debería referirse a los cerdiablos en plural"); on master, not released.**  The
   Japanese says 本当の魔ブタ in the event and in every dialogue; the English "The Real Evil Pig" in the event and "ultimate" in the
   dialogues.  Event title and list, dialogues AREA02 / AREA19 MFNT020S 446-454 and 459, AREA14 MFNT140S 215-226, the friends'
-  answers (405, MFNT190S 404, AREA18 222), the port's achievement texts.  Steam's official achievement name "Captura al Cerdiablo
-  Real" stays.  The website's Spanish achievements page is made from `ach_desc.inc`: it changes when the site is next built.
+  answers (405, MFNT190S 404, AREA18 222), the port's achievement texts.  The port's name of the achievement too ("Captura al verdadero Cerdiablo",
+  the user the same day; Steam's official one is "Captura al Cerdiablo Real").  The website's Spanish achievements page is made from `ach_desc.inc`: it changes when the site is next built.
   To see the scene headless: debug select 2:5 with `8009D2C3=7F` poked at every few frames of 1405-1420 (the room loads at 1418; the
   seven pigs bagged); with `8009CFF7=6` and `8009CE41=1` too, the scene with the seven friends, up to the last fight.  Run (PAL): both scenes and
   the boss's talk in i386, the first scene (320 of 320 frames) and the talk the same in the arm64 code on the PC (the fight after it
