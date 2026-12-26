@@ -26,15 +26,22 @@ Update this file whenever something lands or a task is decided. Newest first.
   (i386: looked at in 0:1 and 4:5).  The `PORT_PIG_*` research switches do nothing in the arm64 build (port2/wasm/host.c passes only PWD
   to the program), so poses are compared there in play only; not run again: `--fps 100`,
   16:9, the EU / ES discs, the launchers;
-  waiting for the user's yes to the eyes; then the 3D Tomba's branch is merged and a gameplay video made.  No loose APK: it ships in a release, in
+  the user passed the pigs ("Lo doy por bueno").  **Both models together (2026-12-26):** the 3D Tomba's branch (e5ac69f) merged here.  From the gameplay
+  videos: the ridden winged pig (WINGS 26-29) lies on its belly with the fork under it, and Tomba's two biting drawings (72, 73) bend down to the
+  pig's neck (the user: "Cuando muerde, la cabeza tiene que estar más abajo").  Run with both: PAL i386 and arm64 on the PC (the same frames in 0:0, 0:1,
+  3:2 and 4:5), OpenGL 4x, the USA and Japanese games (i386, looked at in 0:1 and 4:5).  Not run: a device, Windows.  No loose APK: it ships in a release, in
   the Mods tab, when the user says so.
 - **Tombi! 2's 3D Tomba in the first game: `--tomba3d TOMBI2_DISC` (2026-12-26, the user: "Inyecta el Tombi del 2 en el 1
   a ver que sale", then "Sigue", "Quítale la coleta", "Edita los colores y el aspecto para asemejarlo al del 1"); a trial on the branch `claude/project-thread-ra13b6`, not on master, not released.**
-  docs/PORT.md "Tombi! 2's 3D Tomba".  All 90 player scripts compared with the sprite; a switch and the Tombi! 2 disc's row in
+  docs/PORT.md "Tombi! 2's 3D Tomba".  The user approved the model's look and movement on 2026-12-26.  Each of the 285 drawings has its own pose, eyes and mouth, fitted by
+  `tools/tomba3d_fit`; a switch and the Tombi! 2 disc's row in
   both launchers.  Run (PAL): i386 and the arm64 code on the PC, eight areas headless, OpenGL 3x and soft, Tombi! 2's USA / EU /
   ES discs (same frames), without the option the same 406 frames as before; both launchers with a real disc (PC offscreen,
   Android through render.py).  With `--fps 100` the model is blended (OpenGL), and
-  widescreen 16:9 was looked at.  Its look (no ponytail or armlet, the sprite's colours and eyes) is `restyle()`.  Not run: a device, Windows.  Open: top-down towns and motocross keep the
+  widescreen 16:9 was looked at.  Its look (no ponytail or armlet, the sprite's
+  colours) is `restyle()`, its face `draw_face()`.  Waiting for the user's yes to the
+  model before a video of the game or an APK (his choice); with the fitted poses only the PAL i386 and arm64-on-PC runs were made.  Differs from the
+  sprite: the hair does not stand on end in the fright, no skeleton in the shock.  Not run: a device, Windows.  Open: top-down towns and motocross keep the
   sprite; no weapon, outfit or wings on the model.
 - **Forest of 100 Flowers: joins between the balloons and a vertical crack (2026-12-25, seen while making the 1.0 video:
   OpenGL, 5x, 32:9); on master, not released.**  Two causes, two files: the parts of turned sprites

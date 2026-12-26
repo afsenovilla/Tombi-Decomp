@@ -6933,31 +6933,51 @@ with the feather spinning in the raised hand through the fade, and drops into th
 ### Tombi! 2's 3D Tomba: `--tomba3d TOMBI2_DISC` (port only, opt-in, a trial; 2026-12-26)
 
 Draws Tombi! 2's polygon Tomba in the place of the first game's sprite.  `TOMBI2_DISC` is the player's own Tombi! 2 disc
-(the USA SCUS-94454, European SCES-02147 and Spanish SCES-02687 ones give the same frames: an image, 2352 or 2048 bytes a sector, or a folder with its extracted files); model, poses, animation
-tables and texture are read from it at start and nothing of it is in the repository.  Without the option, or when the disc
+(the USA SCUS-94454, European SCES-02147 and Spanish SCES-02687 ones give the same frames: an image, 2352 or 2048 bytes a sector, or a folder with its extracted files); model and
+texture are read from it at start and nothing of it is in the repository.  Without the option, or when the disc
 cannot be read, the game draws its sprite.
 
-- `runtime/tomba3d.c`: the disc reader; the model (21 parts, GT3 / GT4), the 1151 poses (packed 12-bit angles), MAIN.EXE's
-  part tree, animation table and face / hands tables (found by signature); poses are blended, the turn is eased.
-- `runtime/tomba3d_map.inc`: which animation of the second game stands for each of `PLAYER_ANIM_TABLE`'s scripts, what is
-  held in place (feet, hands, middle) and the heading.  Every script was compared with the sprite, four moments of
-  each: `PORT_T3D_SHOW=3200` starts script n at frame 3200 + 48 n, with or without `--tomba3d` (the player standing still).
-  The burnt scripts (83-89) are drawn darker.
+- `runtime/tomba3d.c`: the disc reader; the model (21 parts, GT3 / GT4) and MAIN.EXE's part tree (found by signature).
+- `runtime/tomba3d_poses.inc`: a pose for each of the 285 drawings (WPP frames) the first game has of Tomba: the turns of
+  the 15 parts, place, eyes, mouth, open hands or fists.  They are fitted to the drawings by
+  `tools/tomba3d_fit` (`run.sh` says how: the model is drawn as classes of colour over the drawing and turned joint by joint
+  until the two agree; the second game's poses only say how joints bend; `views.txt` and `hints.txt` are the hand's part).
+  Until 2026-12-26 each script was paired with the most alike animation of the second game: arms and faces did not
+  match (the user: "los brazos no cuadran con la pose muchas veces y las expresiones faciales tampoco").
+- The pose is the one of the drawing shown (`wanted()`), on its way to the next one's in the step's last four ticks; the
+  model goes half the way to it each frame.  Blends are of quaternions; the arms blend by where each bone points, seen from
+  the body (`mix_arm()`), and no arm or hand is turned about its own length (`arms()` in the fit and the table): before,
+  the hands spun round the wrist between two drawings (climbing above all; the user, 2026-12-26).  The legs have a leg's
+  joints (`tools/tomba3d_fit/legs.c`: the knee a hinge, the foot hardly turning on its shin, a hidden leg like the seen
+  one): before, one foot danced in the jump (68 to 69: 65 degrees against the other's 30; the user, 2026-12-26).  Facing left the pose is mirrored, as the
+  sprite.  Frames 346-355 (burnt) are other drawings darker, 339 (the skeleton) is 338 in green.
+- `PORT_T3D_SHOW=3200` starts script n at frame 3200 + 48 n, with or without `--tomba3d` (the player standing still).
 - Hook: two lines of `port/fixes.txt` in `drawPlayerSpriteDefault`.  The sprite's parts are worked out and not linked; a
   marker packet takes the model's place in the ordering table (it must be under 16 MB: the primitive buffer, not .bss).
-- `shims/gpu.c` `port_t3d_draw`: T1 leaves no VRAM free, so a 64 x 99 word rectangle at (0, 0) is swapped for the model's texture
+- `shims/gpu.c` `port_t3d_draw`: T1 leaves no VRAM free, so a 64 x 195 word rectangle at (0, 0) is swapped for the model's texture
   while its triangles are drawn, then put back.  With `--internal-res` the corners keep their part of a pixel.
-- The look is brought near the first game's (the user's choice): `restyle()` in `tomba3d.c` recolours the model's palettes with
-  the sprite's hair, skin and shorts colours, draws its tall white eyes, weakens the painted light and puts the bare
-  forearm, mirrored, in the place of the one with the gold armlet; the ponytail (parts 15, 16) is left out; `FAT` makes the
-  head, arms, fists and feet a little bigger.
+- The look is brought near the first game's (the user's choice): `restyle()` in `tomba3d.c` recolours the palettes with the
+  sprite's hair, skin and shorts colours, lifts the locks at the sides off the ears, takes the armlet off and makes the head
+  a little bigger (`HEAD`).  The body, arms, legs, hands and feet are the second game's own meshes at their own size: the
+  user turned down made ones (2026-12-26, "no rehagas los brazos y las piernas, solo adapta el movimiento").  The ponytail
+  (parts 15, 16) is left out.
+- The face is drawn (`draw_face()`) after the sprites: eight kinds of eyes and, as a rule, no mouth, a small hole, a
+  wide one, a laugh or an open one (part 18, its chin lowered), each with or without teeth as the drawing has them (`B...`:
+  the same texels with a palette whose teeth are black).  He has ONE eyebrow, right across both eyes (`brow()`; the user:
+  "Tombi es unicejo"), arched over each: a straight one looks angry, so only `FROWN` has it.  Where the sprite's eyes pop out (drowning 61-64, knocks 283-294, 66-67) they are two balls over the
+  head (`make_balls()`); which one goes with which drawing is in the poses' table.  A model
+  built whole from scratch after the sprite was tried and rejected by the user (2026-12-26).
 - `--fps` (`shims/hfr.inc`): the model's triangles keep their part of a pixel in the recording (`HF_SUB`), are only paired with the
   same face of the frame before, and the swap of its texture does not count as rewritten texels (it refused the
   blend of the whole picture).
-- `PORT_T3D_LOG=1` prints each change of script.
 - Launchers: PC, *Mods* "Tombi! 2's 3D Tomba" (`port_launcher.py` `WINGS_DISCS["tomba2"]`, texts in `port_launcher_t3d_lang.py`);
   Android, *Extras* (`LauncherActivity` `TOMBA2`).  Both pull MAIN.EXE and CD/TOMBA2.IDX / .DAT / .IMG out of the player's
   image (any release, checked by those files) and pass that folder.  `render.py --test tomba3d --discs DIR` runs the Android side.
+
+- `runtime/tomba3d_drops.inc`: the drops of water of drawings 340-345, where he shakes himself dry (place and size only,
+  found by `drawings.py`), drawn as flat white quads at the sprite's place.
+- What the user said the drawings are (2026-12-26): 61-64 drowning (he cannot swim yet), eyes out and no teeth; 253-268 crying; 71-73 biting a pig, teeth seen; 188-191 and 280-282 laughing;
+  130-134 bent forward and frowning; 340-345 shaking off water.
 
 Not covered: the top-down towns and the other player types (motocross, turned sprites) keep the sprite; weapons, the
 outfits and the Charity Wings are not on the model.

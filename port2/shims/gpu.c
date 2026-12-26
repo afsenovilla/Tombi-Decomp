@@ -1551,7 +1551,7 @@ static void packet(const u32 *p, int n) {
    (0, 0) .. (63, 98) for the time its triangles take, and what was there comes back */
 static void t3d_tris(const PortT3dTri *t, int n, const unsigned short *tx, int h) {
     extern int port_internal_res;
-    static u16 was[PORT_PIG_H][PORT_T3D_W];     /* (the taller of the two: --tomba3d's is PORT_T3D_H) */
+    static u16 was[PORT_PIG_H > PORT_T3D_H ? PORT_PIG_H : PORT_T3D_H][PORT_T3D_W];
     int lean = poly_lean, semi_mode = gs.abr;
     int px = tpg.tx, py = tpg.ty, pd = tpg.tp;
     be->vram_read(0, 0, PORT_T3D_W, h);
