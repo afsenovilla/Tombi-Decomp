@@ -58,7 +58,8 @@ int port_ws_walkin_step(void)
  * x 232, y -256), which pigGateDiscoveryScene state 2 lowers until it is 32 rows over Tomba; and the first of the
  * seven grey pig figures (D_8009F378[0], x 210), which the game hides 240 rows over its place while its flag
  * (GV2.bc3 bit 0) is not set - nothing lowers it (it is in place the next time the room is entered), so it is
- * just parked port_zoom_rows_over() higher.  The other six are hidden 300 / 320 rows up: out of the rows shown. */
+ * just parked port_zoom_rows_over() higher.  The other six, hidden 300 rows up, showed their feet from 48 rows on:
+ * the same for them. */
 extern int port_zoom_rows_over(void);
 static int zd_dy, zd_k, zd_frames, zd_total;
 

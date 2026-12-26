@@ -4,6 +4,15 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The Small Strange Room's save sign stood too low (2026-12-26, the user: "tiene el cartel de guardado demasiado bajo"); on
+  master, not released.**  It is the European disc's own: its placement record has y 4, the American disc's y -20, and of all the
+  signs of the game it is the only one that differs.  The port puts it at the American height (port/fixes.txt,
+  `updateL4Type1AObject`).  Two more things in the same room, only with `--zoom-out`: the bottom black bar is kept over what goes
+  on under the picture (the post showed over it; `hl_zoom`, also the house with the wall and Baccus Pier), and the pig figures not yet brought
+  are parked higher (their feet showed at the top from 48 rows on).  The USA build now also parks them, and Baron with `--widescreen`
+  (its spawn function is another file, so the PAL rules never reached it).  Run: PAL and USA, i386 and the arm64 code on the PC,
+  4:3, 16:9 and zoom out; the sign is read in all of them, and reaches the save list on PAL.  12 other picture rooms at 16:9 + 64 rows give the same frame as before.
+  Not run: a device, Rev 0, the FR/DE/IT/NL and Japanese discs, the pig gate scene itself.
 - **The weapons with the 3D Tomba (2026-12-26, the user: "Sigue con las armas si"); made on the branch `claude/project-thread-hv247e`,
   on master since the same day, off by default (the user: "Lo veo ok").**  docs/PORT.md "Weapons" under "Tombi! 2's 3D Tomba": Grapple and GrappleJack with the second
   game's models and a cord; the flail stays the first game's sprite (the user: "Si en el 2 el mangual es un modelo 2D dejemos el

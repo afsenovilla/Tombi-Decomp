@@ -419,8 +419,14 @@ src/x002/pigGateDiscoveryScene.c | b->h->p.whole--; | { extern int port_ws_walki
 # (runtime/ws_entrance.c; identity when off)
 src/x002/spawnPigGateSceneNpcs.c | SCRIPT_OBJECTS[i] = p; if (i == 1) { | SCRIPT_OBJECTS[i] = p; if (i == 8) { extern int port_zoom_park_dy(void); p->y.p.whole += port_zoom_park_dy(); } if (i == 1) {
 src/x002/pigGateDiscoveryScene.c | c->y.p.whole++; | { extern int port_zoom_drop_step(int, int); c->y.p.whole += port_zoom_drop_step(c->y.p.whole, PLAYER.y.p.whole - 0x20); }
-# the same room and option: the first grey pig figure is hidden only 240 rows over its place (the others 300 / 320)
+# the same room and option: the grey pig figures not yet brought are hidden 240 (the first one) or 300 rows over their
+# places, inside the rows shown from --zoom-out 48 on
 src/x002/spawnPigGateSceneNpcs.c | p->y.p.whole -= 0xf0; | { extern int port_zoom_rows_over(void); p->y.p.whole -= 0xf0 + port_zoom_rows_over(); }
+src/x002/spawnPigGateSceneNpcs.c | p->y.p.whole -= 0x12c; | { extern int port_zoom_rows_over(void); p->y.p.whole -= 0x12c + port_zoom_rows_over(); }
+# AREA02 s5: the save sign stands 24 rows lower in the European discs (placement record y 4; USA y -20, the only sign
+# record of the game that differs between them), so its foot went under the picture (16 rows lower there, like the
+# rest of the room): back at the American height
+src/updateL4Type1AObject.c | o->d84 = 0; | { short *y_ = (short *)((char *)o + 0x16); if (GAME[0] == 2 && o->subtype == 0x21 && *y_ == 4) *y_ -= 24; } o->d84 = 0;
 src/x004/cullObjectPerspective.c | + 0x40 + h) > h * 2 + 0x1c0 | + 0x40 + h + (port_ws_cull * k >> 7)) > h * 2 + 0x1c0 + 2 * (port_ws_cull * k >> 7)
 src/x004/cullObjectPerspectiveWide.c | + 0x40 + h) > h * 2 + 0x1c0 | + 0x40 + h + (port_ws_cull * k >> 7)) > h * 2 + 0x1c0 + 2 * (port_ws_cull * k >> 7)
 # --widescreen: the gameplay HUD anchored to the wide frame's edges (lives, vitality, weapon left; AP right)
@@ -1184,6 +1190,11 @@ src/o0ptsub0/titleDrawMenuCarousel_scus94236.c | m.x = 0x70; | m.x = port_title_
 # disc: "Niebieski proszek Zdobyto!"). Widen always; shrink only with --gfx-loc (a translated text); corner icons follow.
 src/printInfoMessage_scus94236.c | void *printInfoMessage(s32 id, s32 kind) | static void port_fit_box_usa(InfoMessage *o) { extern int port_gfx_loc; s32 i, n, right = 0, need; if (o == NULL) return; n = MESSAGE_SLOTS[o->slot].count; for (i = 0; i < n; i++) { MessageGlyph *g = &MESSAGE_GLYPHS[o->slot][i]; s32 r; if (g->id & 0x4000) continue; r = g->x + GLYPH_CACHE[g->id & 0xfff].w; if (r > right) right = r; } need = right + 8; if (need == o->width || need > 0x138 || (need < o->width && !port_gfx_loc)) return; for (i = 0; i < n; i++) if (MESSAGE_GLYPHS[o->slot][i].id & 0x4000) MESSAGE_GLYPHS[o->slot][i].x += need - o->width; o->left += ((u16)o->width >> 1) - ((u16)need >> 1); o->width = need; } void *printInfoMessage(s32 id, s32 kind)
 src/printInfoMessage_scus94236.c | return o; | { port_fit_box_usa(o); return o; }
+# AREA02 s5 (Small Strange Room): the actors parked past the frame, as in the PAL spawnPigGateSceneNpcs (--widescreen,
+# --zoom-out; runtime/ws_entrance.c)
+src/x002/func_80118D6C_scus94236.c | D_8009E640[i] = p; | D_8009E640[i] = p; if (i == 8) { extern int port_zoom_park_dy(void); p->y.p.whole += port_zoom_park_dy(); } if (i == 1) { extern int port_ws_park_dx(int); p->a.p.whole += port_ws_park_dx(p->a.p.whole); }
+src/x002/func_80118D6C_scus94236.c | p->y.p.whole -= 0xf0; | { extern int port_zoom_rows_over(void); p->y.p.whole -= 0xf0 + port_zoom_rows_over(); }
+src/x002/func_80118D6C_scus94236.c | p->y.p.whole -= 0x12c; | { extern int port_zoom_rows_over(void); p->y.p.whole -= 0x12c + port_zoom_rows_over(); }
 @version all
 #
 # =====================================================================================================================

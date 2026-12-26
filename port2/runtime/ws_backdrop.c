@@ -1989,7 +1989,9 @@ static int ws_zrows_gen(void (*g)(int)) { return g == gen_hl || g == gen_rw || g
 static const u16 *hl_zoom(int pad, int *rows)
 {
     int n = 16 - ((PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top),
-        nb = PORT_VERSION_PAL50 ? HL_ZB : 0;
+        under = !(room->gen == build_redraw || room->gen == gen_a5 || room->gen == gen_pr),
+        nb = PORT_VERSION_PAL50 && under ? HL_ZB : 0;   /* (the others have no rows under the picture: the game's bar
+            stays there, over the actors that go on under the picture: the Small Strange Room's save sign) */
     if (n > HL_ZT) n = HL_ZT;
     if (n <= 0 || !hl_xs || hl_xs_pad != pad || !strip) return strip;
     if (!hl_zb || hl_zb_pad != pad || hl_zb_n != n || hl_zb_sum != strip_sum) {
@@ -2013,7 +2015,7 @@ static const u16 *hl_zoom(int pad, int *rows)
         port_ws_band_h2 = nb;
         *rows += nb;
     }
-    port_ws_bars_off = 1;
+    port_ws_bars_off = under;
     return hl_zb;
 }
 /* The Iron Castle engine room (17:5, gen_en) with --zoom-out on: EN_ZT rows over and EN_ZB under the picture and its
