@@ -48,6 +48,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   build at levels 3, 4 and off (off: same picture as before), the arm64 code on the PC
   (OpenGL ES) at level 4; six other presets at level 4 do not flicker.
   Not run: a device, Windows, USA.
+- **Armenian: Դոմպի on the PAL discs, Դոմպա on the USA one, in the title logo and the texts (2026-12-26, the user); not
+  released (v0.9.17 says Դոնպի everywhere).**  `tools/gfx_preview/logo_hy.py`, `"usaWords"` of the Armenian JSON
+  (docs/PORT.md "The Armenian title logo").  Run headless on the PC, title and load screen: PAL and USA in the i386 build
+  and the arm64 code (same frames), Rev 0 in the i386 build.  The Japanese disc has no testing languages.  Not run: a
+  device, Windows, the save screen in the game.
 - **Armenian: the title logo ԴՈՆՊԻ! and the name Դոնպի in the texts (2026-12-25, the user, after an Armenian reader's
   answer); released in v0.9.17.**  `tools/gfx_preview/logo_hy.py` (docs/PORT.md "The Armenian title logo"): Press Start screen and
   the load / save backgrounds, PAL Rev 1, Rev 0 and USA; the name changed in all 40 places of the Armenian patch.  Run

@@ -2766,9 +2766,10 @@ USA disc (credits in THIRD_PARTY_NOTICES.md), put on the port's text slots. What
   behind the load / save screens change the same way (`card_rects`: rects at VRAM (128,0) and (128,1), one per screen,
   asked for by the rules of the memory card screen's strings in `port/fixes.txt`).
 
-**The Armenian title logo** says ԴՈՆՊԻ!, the name the Armenian texts use too since 2026-12-25 (Դոնպի; Տոմբի before; an
-Armenian reader's choice, `patches/lang/hy_glossary.md`). `tools/gfx_preview/logo_hy.py` holds the outlines of the five
-letters and of the rim; the hair, the eyes, the "!" and the TM are the disc's own texels, found on its logo page by their
+**The Armenian title logo** says ԴՈՄՊԻ! on the PAL discs and ԴՈՄՊԱ! on the USA one (Tombi / Tomba), and so do the Armenian
+texts since 2026-12-26 (Դոնպի in v0.9.17, Տոմբի before; `patches/lang/hy_glossary.md`): the translation JSON has the PAL
+name, and its `"usaWords"` are the words `tools/usa_text.py` changes for the USA disc (`load_patch`).
+`tools/gfx_preview/logo_hy.py` holds the outlines of the letters and of each logo's rim; the hair, the eyes, the "!" and the TM are the disc's own texels, found on its logo page by their
 colours and moved (`DISC`: the places on each disc's art), and everything is drawn in the page's own CLUT. PAL reads it
 with the wider sprite list (the menus key `"logo"`, as in Russian), USA with its own. The load / save backgrounds are
 redrawn whole (`logo_ru.card` with `sheets`): the new logo at their size, softness and colours, the head and the "!" copied
