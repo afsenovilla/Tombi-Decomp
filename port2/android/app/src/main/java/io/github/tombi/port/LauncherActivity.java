@@ -1688,6 +1688,7 @@ public class LauncherActivity extends Activity {
         int check = -1;   // on/off option: 0/1, drawn as a tick box instead of a value
         int swatch = -1;  // a colour row (custom buttons): its RGB, drawn as a swatch next to the value
         float gap;        // a page row: extra space above it
+        String head;      // a page row: the title of the section it starts, drawn in that space
         float v0, v1;     // a "◀ value ▶" row: the x range of its value slot (the arrows at its two ends), set when drawn
         boolean actFirst; // A / tap runs act (open the editor); left / right still adjust
         int game = -1;    // the library: a game card (index in LauncherView.games)
@@ -1825,6 +1826,8 @@ public class LauncherActivity extends Activity {
             return logos.get(g.id);
         }
 
+        /** the row starts a section of the page, with this title over it */
+        void section(Item it, int title) { it.head = getString(title); it.gap = 52; }
         Item toggle(int label, final String key) { return toggle(label, key, false); }
         Item toggle(int label, final String key, final boolean def) {
             final Item it = new Item(getString(label), null);
@@ -2235,6 +2238,18 @@ public class LauncherActivity extends Activity {
                     items.add(new Item(getString(R.string.back), new Runnable() { public void run() { extrasMore = false; openPage(PG_EXTRAS); } }));
                     return;
                 }
+                // the port's new look, a section of its own (the user, 2026-12-26): the title logo and Tombi! 2's 3D models
+                Item rl = toggle(R.string.opt_rewilded, "rewilded");   // --rewilded-logo (runtime/rewilded.c), off by default
+                rl.hint = getString(R.string.opt_rewilded_d);
+                section(rl, R.string.ex_look);
+                items.add(rl);
+                items.add(toggle(R.string.opt_tomba3d, "tomba3d"));   // --tomba3d (runtime/tomba3d.c), off by default
+                items.add(toggle(R.string.opt_pigs3d, "pigs3d"));     // --pigs3d (runtime/pigs3d.c), off by default
+                Item t2 = new Item(getString(R.string.tomba3d_disc), new Runnable() { public void run() {
+                    if (wingsStatus[TOMBA2] == null) pickWings(TOMBA2); } });
+                t2.sub = wingsValue(TOMBA2);
+                items.add(t2);
+                int cut0 = items.size();
                 for (int k = 0; k < CUT_ITEMS.length; k++) {
                     boolean more = false;
                     for (int m : CUT_MORE) more |= m == k;
@@ -2248,18 +2263,6 @@ public class LauncherActivity extends Activity {
                     wi.sub = wingsValue(w);   // (an action row with its status on the right)
                     items.add(wi);
                 }
-                Item rl = toggle(R.string.opt_rewilded, "rewilded");   // --rewilded-logo (runtime/rewilded.c), off by default
-                rl.hint = getString(R.string.opt_rewilded_d);
-                items.add(rl);
-                items.add(toggle(R.string.opt_tomba3d, "tomba3d"));   // --tomba3d (runtime/tomba3d.c), off by default
-                items.add(toggle(R.string.opt_pigs3d, "pigs3d"));     // --pigs3d (runtime/pigs3d.c), off by default
-                Item t2 = new Item(getString(R.string.tomba3d_disc), new Runnable() { public void run() {
-                    if (wingsStatus[TOMBA2] == null) pickWings(TOMBA2); } });
-                t2.sub = wingsValue(TOMBA2);
-                items.add(t2);
-                items.add(toggle(R.string.opt_inflives, "inflives"));   // (named fields: every version, cheatArgs)
-                items.add(toggle(R.string.opt_infhealth, "infhealth"));
-                items.add(toggle(R.string.opt_nosaveheal, "nosaveheal"));
                 {   // the section of the smaller cut-content items, after the switches
                     int on = 0, n = 0;
                     for (int k : CUT_MORE) if (pal || !CUT_PAL_ONLY.equals(CUT_ITEMS[k])) { n++; if (flag("cut_" + CUT_ITEMS[k], false)) on++; }
@@ -2267,6 +2270,12 @@ public class LauncherActivity extends Activity {
                     mi.sub = on + " / " + n;   // (how many of them are on)
                     items.add(mi);
                 }
+                section(items.get(cut0), R.string.ex_cut);
+                int cheat0 = items.size();
+                items.add(toggle(R.string.opt_inflives, "inflives"));   // (named fields: every version, cheatArgs)
+                items.add(toggle(R.string.opt_infhealth, "infhealth"));
+                items.add(toggle(R.string.opt_nosaveheal, "nosaveheal"));
+                section(items.get(cheat0), R.string.ex_cheats);
                 if (!pal) return;   // (the translation file is a PAL text patch)
                 Item ti = new Item(getString(R.string.tr_import), new Runnable() { public void run() { pickTranslation(); } });
                 ti.gap = 18;   // (another matter than the switches above: a little apart, at the end)
@@ -2902,14 +2911,19 @@ public class LauncherActivity extends Activity {
             float total = rows.isEmpty() ? 0 : ry[rows.size() - 1] + bh;
             listMax = Math.max(0, total - (bottom - top));
             if (listMax > 0) right -= 18;   // (the scroll bar)
-            if (followFocus && fr >= 0)
-                listScroll = Math.max(ry[fr] - (bottom - top) + bh, Math.min(listScroll, ry[fr]));
+            if (followFocus && fr >= 0)   // (a section's first row: with its title)
+                listScroll = Math.max(ry[fr] - (bottom - top) + bh, Math.min(listScroll, ry[fr] - (rows.get(fr).head != null ? rows.get(fr).gap : 0)));
             listScroll = Math.max(0, Math.min(listMax, listScroll));
             canvas.save();
             if (listMax > 0) canvas.clipRect(left - 4, top, right + 4, bottom);
             for (int i = 0; i < rows.size(); i++) {
                 Item it = rows.get(i);
                 float y = top + ry[i] - listScroll;
+                if (it.head != null && y > top && y - it.gap < bottom) {
+                    titleAt(it.head, left + 14, y - 14, 24, right - left - 28, Paint.Align.LEFT);
+                    p.setStyle(Paint.Style.FILL); p.setColor(Skin.LINE);
+                    canvas.drawRect(left + 14, y - 6, right - 14, y - 4, p);
+                }
                 it.r.set(left, y, right, y + bh);
                 if (y + bh < top + 4 || y > bottom - 4) { it.r.set(-1, -1, -1, -1); continue; }
                 row(it, items.indexOf(it) == focus, 20 * Math.min(1.1f, rowH / 56), i < rows.size() - 1);

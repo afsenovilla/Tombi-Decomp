@@ -48,6 +48,9 @@
     <string name="opt_inflives">Uendelige liv</string>
     <string name="opt_infhealth">Uendelig energi</string>
     <string name="opt_nosaveheal">At gemme genopfylder ikke energien</string>
+    <string name="ex_look">Nyt logo og 3D-modeller</string>
+    <string name="ex_cut">Fjernet indhold</string>
+    <string name="ex_cheats">Snydekoder</string>
     <string name="opt_rewilded">Nyt logo på titelskærmen (eksperimentel)</string>
     <string name="opt_rewilded_d">»Tombi! Rewilded« (»Tomba! Rewilded« med USA-disken) i stedet for det originale logo på Press Start-skærmen. Armensk og russisk beholder deres eget logo.</string>
     <string name="opt_tomba3d">3D-Tombi fra Tombi! 2 (på prøve)</string>

@@ -318,6 +318,8 @@ public class RenderTest {
         a.view.setScreen(LauncherActivity.LauncherView.MAIN); a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
         for (int i = 0; i < a.view.items.size(); i++) if (a.getString(R.string.opt_rewilded).equals(a.view.items.get(i).label)) a.view.focus = i;
         shot(a, "rewilded");
+        for (int i = 0; i < a.view.items.size(); i++) if (a.getString(R.string.opt_inflives).equals(a.view.items.get(i).label)) a.view.focus = i;
+        shot(a, "extras_cheats");   // (the page's other sections)
     }
     /** Extras > the Tombi! 2 disc of --tomba3d and --pigs3d (-Ddiscs = a folder with its image): picked, checked, passed to the game */
     @Test

@@ -3190,7 +3190,8 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   through the game's own `titleDrawSpriteRecs`, so the bounce, `--fps` and the shaders apply; with OpenGL and
   `--internal-res` above 1 the sprite samples the drawing painted at that resolution (a `PortTexRep`, `gpu.c`).  A
   translation with a title logo of its own (Armenian, Russian) keeps it; the pale logos behind the load / save screens
-  and the Japanese discs are not changed.  Launchers: PC "Patches and mods", Android "Extras".
+  and the Japanese discs are not changed.  Launchers: PC "Patches and mods", Android "Extras", in one
+  section with Tombi! 2's 3D models.
 - **Background blocks** (`callAreaModelLinkHook`, fixes.txt -> `port_ws_area_model_link` in
   `runtime/main0_handwritten.c`): the area background is one model in RAM split into 80-unit-wide blocks; a per-area
   hook picks the blocks around the camera X each frame (nothing streams from CD).  The hook is run again with the camera

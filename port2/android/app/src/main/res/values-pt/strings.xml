@@ -48,6 +48,9 @@
     <string name="opt_inflives">Vidas infinitas</string>
     <string name="opt_infhealth">Vitalidade infinita</string>
     <string name="opt_nosaveheal">Guardar não recupera a vitalidade</string>
+    <string name="ex_look">Novo logótipo e modelos 3D</string>
+    <string name="ex_cut">Conteúdo cortado</string>
+    <string name="ex_cheats">Truques</string>
     <string name="opt_rewilded">Novo logótipo no ecrã de título (experimental)</string>
     <string name="opt_rewilded_d">«Tombi! Rewilded» («Tomba! Rewilded» com o disco USA) em vez do logótipo original no ecrã Press Start. O arménio e o russo mantêm o seu próprio logótipo.</string>
     <string name="opt_tomba3d">O Tombi 3D de Tombi! 2 (em teste)</string>

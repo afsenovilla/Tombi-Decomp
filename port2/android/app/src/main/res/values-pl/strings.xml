@@ -48,6 +48,9 @@
     <string name="opt_inflives">Nieskończone życia</string>
     <string name="opt_infhealth">Nieskończone zdrowie</string>
     <string name="opt_nosaveheal">Zapis nie odnawia energii</string>
+    <string name="ex_look">Nowe logo i modele 3D</string>
+    <string name="ex_cut">Wycięta zawartość</string>
+    <string name="ex_cheats">Kody</string>
     <string name="opt_rewilded">Nowe logo na ekranie tytułowym (eksperymentalne)</string>
     <string name="opt_rewilded_d">„Tombi! Rewilded” („Tomba! Rewilded” z płytą USA) zamiast oryginalnego logo na ekranie Press Start. Ormiański i rosyjski zachowują własne logo.</string>
     <string name="opt_tomba3d">Trójwymiarowy Tombi z Tombi! 2 (próba)</string>

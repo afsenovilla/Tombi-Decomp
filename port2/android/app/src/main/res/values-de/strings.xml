@@ -48,6 +48,9 @@
     <string name="opt_inflives">Unendlich Leben</string>
     <string name="opt_infhealth">Unendlich Energie</string>
     <string name="opt_nosaveheal">Speichern füllt die Energie nicht auf</string>
+    <string name="ex_look">Neues Logo und 3D-Modelle</string>
+    <string name="ex_cut">Entfernte Inhalte</string>
+    <string name="ex_cheats">Cheats</string>
     <string name="opt_rewilded">Neues Logo im Titelbild (experimentell)</string>
     <string name="opt_rewilded_d">„Tombi! Rewilded“ („Tomba! Rewilded“ mit der USA-Disc) statt des Originallogos auf dem Press-Start-Bildschirm. Armenisch und Russisch behalten ihr eigenes Logo.</string>
     <string name="opt_tomba3d">Der 3D-Tombi aus Tombi! 2 (Versuch)</string>

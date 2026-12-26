@@ -117,8 +117,9 @@ Update this file whenever something lands or a task is decided. Newest first.
   Not run: a device, Windows, USA.
 - **"Tombi! Rewilded" / "Tomba! Rewilded" as the title screen's logo: `--rewilded-logo` (2026-12-26, the user: "meter el
   logo nuevo como experimental en la pantalla de press start"); on master, experimental, off by default, not released.**
-  `port2/runtime/rewilded.c` (docs/PORT.md "Rewilded logo"), a switch in both launchers.  "Rewilded" is at the 70 % size
-  the user picked on 2026-12-26; another drawing: `tools/rewilded_logo.py TOMBI.svg TOMBA.svg`.  Armenian and Russian keep
+  `port2/runtime/rewilded.c` (docs/PORT.md "Rewilded logo"), a switch in both launchers, in one section with the 3D models
+  (PC *Mods*, Android *Extras*, whose rows are now in titled sections: `section()` in `LauncherActivity.java`).  "Rewilded" is at the 70 % size, a little closer to the name,
+  as the user picked on 2026-12-26; another drawing: `tools/rewilded_logo.py TOMBI.svg TOMBA.svg`.  Armenian and Russian keep
   their own logo; the load / save screens and the Japanese discs are as they were.  Run on the PC: PAL and
   USA, i386 and the arm64 code (same frames), 4:3 and 16:9; PAL at 60 Hz (NTSC picture); OpenGL 4x (PAL i386 and arm64
   code, USA i386); Options and back, load screen, new game (same frames as without it after the title); both launchers
