@@ -16,6 +16,18 @@ int port_tomba3d_hides(void);
 const PortT3dTri *port_pigs3d_list(unsigned i, int *n, unsigned *clut);
 int port_pigs3d_spun(unsigned i);
 const unsigned short *port_pigs3d_texture(unsigned i, const unsigned short *clut);
+float port_t3d_root(float a);                       /* sqrt, no libm */
+void port_t3d_turned(float *o, const float *r);     /* the disc's angles as a quaternion, and that as a matrix */
+void port_t3d_matrix(float (*o)[3], const float *q);
+/* --birds3d (runtime/birds3d.c): as the pigs */
+#define PORT_BIRD_MARK 0x00445242u  /* "BRD" */
+#define PORT_BIRD_H 37
+#define PORT_BIRD_TRIS 320
+const PortT3dTri *port_birds3d_list(unsigned i, int *n, unsigned *clut);
+int port_birds3d_spun(unsigned i);
+const unsigned short *port_birds3d_texture(const unsigned short *clut);
+int port_birds3d_is(const unsigned char *bank);       /* is it the Kokka bird's sprite bank? */
+int port_birds3d_draw(void *obj, int xy, int z, int size);
 /* --tomba3d's weapons (runtime/weapons3d.c) */
 #define PORT_WPN_MARK 0x004E5057u   /* "WPN" */
 #define PORT_WPN_H 29

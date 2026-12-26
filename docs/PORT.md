@@ -7059,6 +7059,26 @@ read, the sprites are drawn.
 
 Not covered: the tribe with spears and shields of area 10 (another body) and the evil pigs keep their sprites.
 
+### Tombi! 2's 3D Kokka bird: `--birds3d TOMBI2_DISC` (port only, opt-in; 2026-12-26)
+
+Draws Tombi! 2's red Kokka bird in the place of the first game's (area 0 only, layer 2 type 8, `src/updateRedBird.c`; one in each
+of sections 0, 1 and 2), in the colours of its sprite.  The disc is the same as `--tomba3d`'s, read by the same functions;
+without the option, or when the disc cannot be read, the sprite is drawn.
+
+- `runtime/birds3d.c`: the model comes from area A04 of the second game (mesh group 21, poses group 22, the part tree found by its first
+  values in BIN/A04.BIN); group 20 is the blue bird, a bigger body, not used.  The mesh is the disc's, unchanged.  The palettes are
+  repainted from the sprite's CLUT at the moment of drawing, so the darker one it has behind Tomba reaches the model.
+- `runtime/birds3d_map.inc`: a line for each of the sprite's drawings, with the poses that stand for it and what is turned besides (the way it
+  faces, lean, look, neck and head, beak, wings let down, swung back or one held out, legs drawn up).  A line is where the figure is
+  half way through that drawing's time; it goes from one to the next as quaternions, and over a few pictures when the script changes.  The eyes
+  (seated, the feet) are put where the sprite has them.  The second game has no pose with the wings folded: they are let down by
+  `FOLD` and made a little smaller.  Frames 74-81 have no line (unused by the game's scripts) and stay a sprite.
+- Hook: `port/fixes.txt`, one line in `drawObjectSpriteRotatedFT4`, the drawer that only this bird uses; it calls `port_pigs3d_draw`,
+  which asks the bird first.  A marker packet and `t3d_tris`, as the pigs.  `PORT_PIG_LOG=1` prints `BIRD` lines, `PORT_PIG_SHOW` /
+  `PORT_PIG_LIST` work on it too.
+- Launchers: a third switch under the pigs', from the same folder plus BIN/A04.BIN; a folder extracted before this still gives the 3D Tomba
+  and the pigs, and the disc is picked again for the bird.
+
 ### `--cut-content[=LIST]`: one switch per item (2026-11-10)
 
 `port_cut_content` is a bit mask: `--cut-content=boatman,letter,board,berries,bubble,titles` picks items (1 boatman's

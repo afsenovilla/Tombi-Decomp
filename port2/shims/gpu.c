@@ -1607,6 +1607,19 @@ static void port_pig_draw(unsigned list) {
     t3d_spun = 0;
 }
 
+/* --birds3d: the same */
+static void port_bird_draw(unsigned list) {
+    unsigned clut;
+    int n;
+    const PortT3dTri *t = port_birds3d_list(list, &n, &clut);
+    if (!t || !n) return;
+    int cx = (int)(clut & 63) * 16, cy = (int)(clut >> 6 & 511);
+    be->vram_read(cx, cy, 16, 1);
+    t3d_spun = port_birds3d_spun(list);
+    t3d_tris(t, n, port_birds3d_texture(&vram[cy][cx]), PORT_BIRD_H);
+    t3d_spun = 0;
+}
+
 /* --tomba3d's weapons (runtime/weapons3d.c) */
 static void port_weapon_draw(unsigned list) {
     const unsigned short *tx;
@@ -2286,6 +2299,7 @@ void DrawOTag(u32 *ot) {
             if (len == 2 && port_ot_mark_fn && p[1] == 0x00575354u) port_ot_mark_fn(p[2]);
             if (len == 2 && p[1] == PORT_T3D_MARK && !skip) port_t3d_draw(p[2]);
             if (len == 2 && p[1] == PORT_PIG_MARK && !skip) port_pig_draw(p[2]);
+            if (len == 2 && p[1] == PORT_BIRD_MARK && !skip) port_bird_draw(p[2]);
             if (len == 2 && p[1] == PORT_WPN_MARK && !skip) port_weapon_draw(p[2]);
             if (port_dump_packets && port_frame == port_dump_packets) {
                 port_printf("PK@%p", (void *)p);
