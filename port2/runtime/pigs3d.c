@@ -276,7 +276,8 @@ static void figure(const Pose *p, float yaw, float lean, float (*rot)[3][3], flo
 
 static int load(void)
 {
-    u32 xs = 0, is = 0, ds = 0, gs = 0, ok = 0;
+    unsigned xs = 0, is = 0, ds = 0, gs = 0;
+    u32 ok = 0;
     u8 *x = port_t3d_file(port_pigs3d_path, "BIN", "A00.BIN", &xs), *ix = port_t3d_file(port_pigs3d_path, "CD", "TOMBA2.IDX", &is),
        *d = port_t3d_file(port_pigs3d_path, "CD", "TOMBA2.DAT", &ds), *g = port_t3d_file(port_pigs3d_path, "CD", "TOMBA2.IMG", &gs);
     u16 (*v)[1024] = calloc(512, sizeof *v);

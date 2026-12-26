@@ -937,8 +937,14 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
 }
 
 /* the same readers for runtime/pigs3d.c */
-u8 *port_t3d_file(const char *path, const char *dir, const char *name, u32 *size) { return disc_file(path, dir, name, size); }
-int port_t3d_images(const u8 *b, u32 size, u16 (*v)[1024]) { return load_images(b, size, v); }
+u8 *port_t3d_file(const char *path, const char *dir, const char *name, unsigned *size)
+{
+    u32 n = 0;                                  /* (not the same type everywhere: 3DS) */
+    u8 *b = disc_file(path, dir, name, &n);
+    if (b) *size = n;
+    return b;
+}
+int port_t3d_images(const u8 *b, unsigned size, u16 (*v)[1024]) { return load_images(b, size, v); }
 float port_t3d_sine(float a) { return sine(a); }
 void port_t3d_mul(float (*o)[3], float (*a)[3], float (*b)[3]) { mul(o, a, b); }
 void port_t3d_euler(float (*o)[3], const float *r)  /* RotMatrix: X * Y * Z, 4096 = a turn */
