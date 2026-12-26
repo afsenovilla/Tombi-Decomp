@@ -47,7 +47,7 @@ const char *port_hfr_dump_dir;
 int port_hfr_dump_from, port_hfr_dump_to = 0x7FFFFFFF;
 
 enum { H_POLY, H_RECT, H_LINE, H_FILL, H_COPY, H_UP, H_WSDOWN };
-enum { HF_SHADE = 1, HF_SEMI = 2, HF_RAW = 4, HF_TEX = 8, HF_SUB = 16 };
+enum { HF_SHADE = 1, HF_SEMI = 2, HF_RAW = 4, HF_TEX = 8, HF_SUB = 16, HF_SPUN = 32 };
 typedef struct {
     unsigned char kind, nv, flags, wide;
     int st;                         /* index of its GP0 state in HRec.st (drawing ops) */
@@ -160,7 +160,7 @@ static void hfr_poly(const Vtx *v, int nv, int shade, const GpuTex *t, int semi,
     o->st = h_state();
     if (t) o->t = *t;
     if (t3d_frac && nv == 3) {
-        o->flags |= HF_SUB;
+        o->flags |= (unsigned char)(HF_SUB | (t3d_spun ? HF_SPUN : 0));
         memcpy(o->a, t3d_frac, 6 * sizeof(float));
     }
     memcpy(h_vtx(o, nv), v, (size_t)nv * sizeof(GpuVtx));
@@ -434,6 +434,7 @@ static int h_pair(HRec *C, HRec *P) {
             if (mt[i] >= 0 || (round && flag[i])) continue;
             const HPrim *c = &C->p[i];
             const HOp *co = &C->ops[c->op];
+            if (co->flags & HF_SPUN) continue;             /* (--pigs3d: turned over in one frame) */
             if (loose && (co->flags & HF_SUB)) continue;   /* (another face of the model is not this one, animated) */
             const GpuVtx *cv = &C->v[co->v0];
             int best = -1, scan = 0;

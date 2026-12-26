@@ -4,6 +4,15 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Tombi! 2's 3D pigs in the place of the first game's generic pigs: `--pigs3d TOMBI2_DISC` (2026-12-26, the user: "Intenta
+  adaptar el Modelo 3D de los cerdiablos para inyectarlos en el 1, cambiando sus colores a los que tienen en el 1", meaning the
+  generic pigs of every level); a trial on the branch `claude/project-thread-j043p5` (with `--tomba3d`'s branch merged), not on
+  master, not released.**  docs/PORT.md "Tombi! 2's 3D pigs".  Run (PAL): i386 headless in 0:0, 0:1, 0:4, 1:0, 3:0, 3:2,
+  3:4, 4:5, 4:6, 4:11 and 6:0 (the pigs were looked at in 0:1, 3:2, 3:4, 4:5, 4:6 and 6:0), with `--tomba3d`, 16:9, OpenGL 3x and
+  `--fps 100`; the arm64 code on the PC draws the same frames as i386 in 0:1, 3:2, 4:5 and 6:0; without the option 291 frames of three
+  rooms are the same as before.  The fork is drawn only for the frames whose sprite has one (the user asked): the pigs met in the
+  first forest have none.  Not run: a device, Windows, the USA disc, Tombi! 2's EU / ES discs.  Open: some poses are only near the
+  sprite's (the sleeping and the seated pig, the pig under Tomba in 3:2); a switch in the launchers.
 - **Tombi! 2's 3D Tomba in the first game: `--tomba3d TOMBI2_DISC` (2026-12-26, the user: "Inyecta el Tombi del 2 en el 1
   a ver que sale", then "Sigue", "Quítale la coleta", "Edita los colores y el aspecto para asemejarlo al del 1"); a trial on the branch `claude/project-thread-ra13b6`, not on master, not released.**
   docs/PORT.md "Tombi! 2's 3D Tomba".  All 90 player scripts compared with the sprite; a switch and the Tombi! 2 disc's row in

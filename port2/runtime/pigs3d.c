@@ -261,9 +261,11 @@ static int paint_of(u16 id, int r, int g, int b, int *full)
 
 #define LISTS 64
 static PortT3dTri *pool;                           /* LISTS x PORT_PIG_TRIS */
-static struct { int n; u8 purple; u16 clut; } list[LISTS];
+static struct { int n; u8 purple, spun; u16 clut; } list[LISTS];
 static int turn;
 
+/* spun: turned over since the picture before (--fps: a straight line between the two would fold it up) */
+int port_pigs3d_spun(unsigned i) { return i < LISTS && list[i].spun; }
 const PortT3dTri *port_pigs3d_list(unsigned i, int *n, unsigned *clut)
 {
     if (i >= LISTS || !pool) return 0;
@@ -343,7 +345,7 @@ static struct Pig {
     const void *o;
     const Map *m;
     int frame, shown;
-    float tick, blend, yaw, lean, off;
+    float tick, blend, yaw, lean, off, ang;
     Pose from, now;
 } pigs[PIGS];
 
@@ -529,7 +531,8 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
 
     /* the sprite's own turn: the same formula as its corners */
     float ang = (float)(*(const int *)(o + 0x8c) & 255) * 16, sn = port_t3d_sine(ang), cs = port_t3d_sine(ang + 1024);
-    int sx = (short)xy, sy = xy >> 16;
+    int sx = (short)xy, sy = xy >> 16, by = (int)(ang - s->ang) & 4095, spun = fresh || (by > 400 && by < 4096 - 400);
+    s->ang = ang;
     for (int i = 0; i < count; i++)
         for (int j = 0; j < 3; j++) {
             float x = t[i].x[j], y = t[i].y[j] + s->off;
@@ -545,6 +548,7 @@ int port_pigs3d_draw(void *obj, int xy, int z, int size)
     if ((unsigned)((char *)ot - CURRENT_OT) >= 0xca0) return 1;
     list[turn].n = count;
     list[turn].purple = fam == WINGS;
+    list[turn].spun = (u8)spun;
     list[turn].clut = o[0x0d] & 1 ? *(const u16 *)(o + 8) : clut;
     w[0] = *ot | 0x02000000u;
     w[1] = PORT_PIG_MARK;

@@ -6962,6 +6962,28 @@ cannot be read, the game draws its sprite.
 Not covered: the top-down towns and the other player types (motocross, turned sprites) keep the sprite; weapons, the
 outfits and the Charity Wings are not on the model.
 
+### Tombi! 2's 3D pigs: `--pigs3d TOMBI2_DISC` (port only, opt-in, a trial; 2026-12-26)
+
+Draws Tombi! 2's generic pig in the place of the first game's generic pigs, in the colours of each sprite.  The disc is the
+same as `--tomba3d`'s (read by the same functions of `runtime/tomba3d.c`); without the option, or when the disc cannot be
+read, the sprites are drawn.
+
+- `runtime/pigs3d.c`: the model comes from area A00 of the second game (mesh group 22, poses group 23, the part tree found by
+  its first values in BIN/A00.BIN).  Its palettes are repainted from the 16 colours of the sprite's CLUT at the moment of
+  drawing (`PINK` / `PURPLE`), so palette effects reach the model too.
+- A pig is known by its sprite bank, a sum over the rectangles of four frames: KOMA (areas 0, 1, 4, 7), MOUNT (area 3), TOWN (area 6,
+  the motocross), WINGS (area 3 section 2, the only one drawn with wings).  Another character in the same bank has another CLUT.
+- `runtime/pigs3d_map.inc`: which poses stand for which frames.  A frame that is not listed (dust, other characters) stays a sprite.
+  The second game's pig does not fly: `lean` tips it forward and keeps the head up and the fork level.
+- Hooks: `port/fixes.txt`, one line in each of the four `drawObjectSprite*` and the two sprite drawers of area 6.  A marker packet, as with
+  `--tomba3d`; `shims/gpu.c` `t3d_tris` is shared by both.
+- `--fps`: blended as `--tomba3d`'s triangles; a pig that is new or turned over since the picture before is not blended (`HF_SPUN`), a
+  straight line between the two would fold it up.
+- `PORT_PIG_LOG=1` prints each pig drawn; `PORT_PIG_SHOW=FRAME` holds the pigs still from FRAME and shows their bank's frames one after
+  the other, 8 pictures each, with or without `--pigs3d`.
+
+Not covered: the tribe with spears and shields of area 10 (another body) and the evil pigs keep their sprites; no switch in the launchers.
+
 ### `--cut-content[=LIST]`: one switch per item (2026-11-10)
 
 `port_cut_content` is a bit mask: `--cut-content=boatman,letter,board,berries,bubble,titles` picks items (1 boatman's

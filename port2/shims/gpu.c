@@ -1101,7 +1101,7 @@ static void evil5_wall(const u32 *p) {
 }
 /* port_t3d_draw (--tomba3d): the parts of a pixel of the triangle being drawn; its uploads are the same every time */
 static const float (*t3d_frac)[2];
-static int t3d_swap;
+static int t3d_swap, t3d_spun;       /* t3d_spun: hfr.inc leaves the figure where it is, unblended */
 /* executes one command; returns the number of words it used (0 = ignore the rest of the packet) */
 static int gp0(const u32 *p, int n) {
     u32 cmd = p[0] >> 24;
@@ -1599,7 +1599,9 @@ static void port_pig_draw(unsigned list) {
     if (!t || !n) return;
     int cx = (int)(clut & 63) * 16, cy = (int)(clut >> 6 & 511);
     be->vram_read(cx, cy, 16, 1);
+    t3d_spun = port_pigs3d_spun(list);
     t3d_tris(t, n, port_pigs3d_texture(list, &vram[cy][cx]), PORT_PIG_H);
+    t3d_spun = 0;
 }
 
 /* ------------------------------------------------------------------ libgpu API */
