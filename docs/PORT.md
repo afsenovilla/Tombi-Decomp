@@ -6964,7 +6964,7 @@ cannot be read, the game draws its sprite.
 - The face is drawn (`draw_face()`) after the sprites: eight kinds of eyes and, as a rule, no mouth, a small hole, a
   wide one, a laugh or an open one (part 18, its chin lowered), each with or without teeth as the drawing has them (`B...`:
   the same texels with a palette whose teeth are black).  He has ONE eyebrow, right across both eyes (`brow()`; the user:
-  "Tombi es unicejo").  Where the sprite's eyes pop out (drowning 61-64, knocks 283-294, 66-67) they are two balls over the
+  "Tombi es unicejo"), arched over each: a straight one looks angry, so only `FROWN` has it.  Where the sprite's eyes pop out (drowning 61-64, knocks 283-294, 66-67) they are two balls over the
   head (`make_balls()`); which one goes with which drawing is in the poses' table.  A model
   built whole from scratch after the sprite was tried and rejected by the user (2026-12-26).
 - `--fps` (`shims/hfr.inc`): the model's triangles keep their part of a pixel in the recording (`HF_SUB`), are only paired with the

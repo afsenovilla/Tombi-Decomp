@@ -8,7 +8,7 @@
 # views.txt: frame, the way the body and the head face (degrees: 0 side on, 90 to the screen, -90 away; 999 = free),
 #   and, for some, how far he leans to the screen.
 # hints.txt: frame, part (1 head, 4 / 7 left / right hand, 11 / 14 left / right foot), x, y from the player's place.
-# Some poses were also copied by hand from another drawing's (the head of 234-241 and 324-326 is 124's, the arms of 325 and
+# Some poses were also copied by hand from another drawing's (the head of 1, 7, 234-241 and 324-326 is 124's, the arms of 325 and
 #   326 are 324's, the legs of 335-337 are 0's): "all" does not bring those back, "again" starts from the table as it is.
 # table.py: which eyes, mouth and hands go with which drawing.  Needs the extracted first game (game/, tools/anim.py).
 set -e

@@ -6,7 +6,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 - **Tombi! 2's 3D Tomba in the first game: `--tomba3d TOMBI2_DISC` (2026-12-26, the user: "Inyecta el Tombi del 2 en el 1
   a ver que sale", then "Sigue", "Quítale la coleta", "Edita los colores y el aspecto para asemejarlo al del 1"); a trial on the branch `claude/project-thread-ra13b6`, not on master, not released.**
-  docs/PORT.md "Tombi! 2's 3D Tomba".  Each of the 285 drawings has its own pose, eyes and mouth, fitted by
+  docs/PORT.md "Tombi! 2's 3D Tomba".  The user approved the model's look and movement on 2026-12-26.  Each of the 285 drawings has its own pose, eyes and mouth, fitted by
   `tools/tomba3d_fit`; a switch and the Tombi! 2 disc's row in
   both launchers.  Run (PAL): i386 and the arm64 code on the PC, eight areas headless, OpenGL 3x and soft, Tombi! 2's USA / EU /
   ES discs (same frames), without the option the same 406 frames as before; both launchers with a real disc (PC offscreen,

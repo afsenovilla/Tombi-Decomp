@@ -329,7 +329,8 @@ static float brow(int kind, float u)
     case SHUT: return 17;
     case FROWN: return 17 + 0.8f * dip;
     case POP: return -9;
-    default: return 14 + 0.5f * dip + (u > 24 ? u - 24 : 0);
+    case SQUINT: return 12 + 0.7f * arch;
+    default: return 11.5f + 1.2f * arch;           /* round over each eye: a straight one looks angry */
     }
 }
 static int eye_row = -1, skin_row = -1, cloth_row = -1;
@@ -370,7 +371,7 @@ static void draw_face(void)
                 }
                 if (popping(kind)) c = (a - 0.7f) * (a - 0.7f) + b * b < 0.36f ? 0 : over < 8.5f ? 0 : 1;
                 if (popping(kind) ? u == 27 && v > 40 : over < 0) c = 2;       /* (a texel of skin for what is behind the balls) */
-                if (over > -2.6f && over < 3.2f && u < 27) c = 0;
+                if (over > -2.6f && over < 3 && u < 27) c = 0;
                 dot(u + du, EYES + dv + v, c == 1 ? WHITE : c == 2 ? SKIN : c);
             }
     }
