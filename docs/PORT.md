@@ -6931,7 +6931,7 @@ headless in AREA08 section 0 and AREA02 section 0 (debug select 8:0 / 2:0, the d
 with the pokes the panel's warp path uses: PLAYER+4..6 = 1, 0x30, 0 and GVARS_USE_ITEM_PENDING/ID = 1, 7): Tomba rises
 with the feather spinning in the raised hand through the fade, and drops into the next room the same way. Not tested on the device (PC headless only); Android launcher not wired.
 
-### Tombi! 2's 3D Tomba: `--tomba3d TOMBI2_DISC` (port only, opt-in, a trial; 2026-12-26)
+### Tombi! 2's 3D Tomba: `--tomba3d TOMBI2_DISC` (port only, opt-in; 2026-12-26)
 
 Draws Tombi! 2's polygon Tomba in the place of the first game's sprite.  `TOMBI2_DISC` is the player's own Tombi! 2 disc
 (the USA SCUS-94454, European SCES-02147 and Spanish SCES-02687 ones give the same frames: an image, 2352 or 2048 bytes a sector, or a folder with its extracted files); model and
@@ -6983,7 +6983,7 @@ cannot be read, the game draws its sprite.
 Not covered: the top-down towns and the other player types (motocross, turned sprites) keep the sprite; weapons, the
 outfits and the Charity Wings are not on the model.
 
-### Tombi! 2's 3D pigs: `--pigs3d TOMBI2_DISC` (port only, opt-in, a trial; 2026-12-26)
+### Tombi! 2's 3D pigs: `--pigs3d TOMBI2_DISC` (port only, opt-in; 2026-12-26)
 
 Draws Tombi! 2's generic pig in the place of the first game's generic pigs, in the colours of each sprite.  The disc is the
 same as `--tomba3d`'s (read by the same functions of `runtime/tomba3d.c`); without the option, or when the disc cannot be
