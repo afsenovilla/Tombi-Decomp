@@ -6947,8 +6947,14 @@ cannot be read, the game draws its sprite.
   marker packet takes the model's place in the ordering table (it must be under 16 MB: the primitive buffer, not .bss).
 - `shims/gpu.c` `port_t3d_draw`: T1 leaves no VRAM free, so a 64 x 99 word rectangle at (0, 0) is swapped for the model's texture
   while its triangles are drawn, then put back.  With `--internal-res` the corners keep their part of a pixel.
+- The look is brought near the first game's (the user's choice): `restyle()` in `tomba3d.c` recolours the model's palettes with
+  the sprite's hair, skin and shorts colours, draws its tall white eyes, weakens the painted light and puts the bare
+  forearm, mirrored, in the place of the one with the gold armlet; the ponytail (parts 15, 16) is left out; `FAT` makes the
+  head, arms, fists and feet a little bigger.
+- `--fps` (`shims/hfr.inc`): the model's triangles keep their part of a pixel in the recording (`HF_SUB`), are only paired with the
+  same face of the frame before, and the swap of its texture does not count as rewritten texels (it refused the
+  blend of the whole picture).
 - `PORT_T3D_LOG=1` prints each change of script.
-
 - Launchers: PC, *Mods* "Tombi! 2's 3D Tomba" (`port_launcher.py` `WINGS_DISCS["tomba2"]`, texts in `port_launcher_t3d_lang.py`);
   Android, *Extras* (`LauncherActivity` `TOMBA2`).  Both pull MAIN.EXE and CD/TOMBA2.IDX / .DAT / .IMG out of the player's
   image (any release, checked by those files) and pass that folder.  `render.py --test tomba3d --discs DIR` runs the Android side.

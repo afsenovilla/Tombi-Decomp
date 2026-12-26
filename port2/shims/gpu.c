@@ -1099,7 +1099,9 @@ static void evil5_wall(const u32 *p) {
     }
     busy = 0;
 }
-static const float (*t3d_frac)[2];   /* port_t3d_draw: the parts of a pixel of the triangle being drawn */
+/* port_t3d_draw (--tomba3d): the parts of a pixel of the triangle being drawn; its uploads are the same every time */
+static const float (*t3d_frac)[2];
+static int t3d_swap;
 /* executes one command; returns the number of words it used (0 = ignore the rest of the packet) */
 static int gp0(const u32 *p, int n) {
     u32 cmd = p[0] >> 24;
@@ -1557,6 +1559,7 @@ static void port_t3d_draw(unsigned list) {
     int px = tpg.tx, py = tpg.ty, pd = tpg.tp;
     be->vram_read(0, 0, PORT_T3D_W, PORT_T3D_H);
     for (int j = 0; j < PORT_T3D_H; j++) memcpy(was[j], &vram[j][0], sizeof was[j]);
+    t3d_swap = 1;
     vram_write_rect(0, 0, PORT_T3D_W, PORT_T3D_H, tx);
     poly_lean = 0;
     for (int i = 0; i < n; i++, t++) {
@@ -1579,6 +1582,7 @@ static void port_t3d_draw(unsigned list) {
     t3d_frac = 0;
     poly_lean = lean;
     vram_write_rect(0, 0, PORT_T3D_W, PORT_T3D_H, &was[0][0]);
+    t3d_swap = 0;
     tpg.tx = px;
     tpg.ty = py;
     tpg.tp = pd;

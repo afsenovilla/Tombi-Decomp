@@ -47,14 +47,15 @@ const char *port_hfr_dump_dir;
 int port_hfr_dump_from, port_hfr_dump_to = 0x7FFFFFFF;
 
 enum { H_POLY, H_RECT, H_LINE, H_FILL, H_COPY, H_UP, H_WSDOWN };
-enum { HF_SHADE = 1, HF_SEMI = 2, HF_RAW = 4, HF_TEX = 8 };
+enum { HF_SHADE = 1, HF_SEMI = 2, HF_RAW = 4, HF_TEX = 8, HF_SUB = 16 };
 typedef struct {
     unsigned char kind, nv, flags, wide;
     int st;                         /* index of its GP0 state in HRec.st (drawing ops) */
     int v0;                         /* first vertex in HRec.v (drawing ops), first word in HRec.data (H_UP) */
     GpuTex t;
     int w, h;                       /* H_RECT */
-    int a[6];                       /* H_FILL x y w h colour; H_COPY / H_WSDOWN sx sy dx dy w h; H_UP x y w h */
+    int a[6];                       /* H_FILL x y w h colour; H_COPY / H_WSDOWN sx sy dx dy w h; H_UP x y w h same;
+                                       H_POLY with HF_SUB: the floats x, y of each corner's part of a pixel (--tomba3d) */
 } HOp;
 /* tr: VRAM words its texels come from (x1 y1 x2 y2), x1 > x2 = none */
 typedef struct {
@@ -158,6 +159,10 @@ static void hfr_poly(const Vtx *v, int nv, int shade, const GpuTex *t, int semi,
     o->flags = (unsigned char)((shade ? HF_SHADE : 0) | (semi ? HF_SEMI : 0) | (raw ? HF_RAW : 0) | (t ? HF_TEX : 0));
     o->st = h_state();
     if (t) o->t = *t;
+    if (t3d_frac && nv == 3) {
+        o->flags |= HF_SUB;
+        memcpy(o->a, t3d_frac, 6 * sizeof(float));
+    }
     memcpy(h_vtx(o, nv), v, (size_t)nv * sizeof(GpuVtx));
 }
 static void hfr_rect(int x, int y, int w, int h, u32 col, const GpuTex *t, int u0, int v0, int semi, int raw) {
@@ -237,6 +242,7 @@ static void hfr_upload(int x, int y, int w, int h, int wide) {
     o->a[1] = y;
     o->a[2] = w;
     o->a[3] = h;
+    o->a[4] = t3d_swap;
     r->data = (u16 *)h_grow(r->data, &r->capdata, r->ndata + w * h, sizeof(u16));
     o->v0 = r->ndata;
     u16 *d = r->data + r->ndata;
@@ -399,8 +405,8 @@ static int h_pair(HRec *C, HRec *P) {
         if (!q) continue;
         for (int j = 0; j < q->nops; j++) {
             const HOp *o = &q->ops[j];
-            /* (one-line uploads are CLUTs: colours only) */
-            if (o->kind != H_UP || o->wide || o->a[3] <= 1) continue;
+            /* (one-line uploads are CLUTs: colours only; --tomba3d swaps the same texture in every frame) */
+            if (o->kind != H_UP || o->wide || o->a[3] <= 1 || o->a[4]) continue;
             up = (short (*)[4])h_grow(up, &capup, nup + 1, sizeof *up);
             up[nup][0] = (short)o->a[0];
             up[nup][1] = (short)o->a[1];
@@ -411,7 +417,7 @@ static int h_pair(HRec *C, HRec *P) {
     }
     for (int i = 0; i < C->np && nup; i++) {
         const short *t = C->p[i].tr;
-        if (t[0] > t[2]) continue;
+        if (t[0] > t[2] || (C->ops[C->p[i].op].flags & HF_SUB)) continue;   /* (the model has its own texture) */
         for (int k = 0; k < nup; k++)
             if (t[0] <= up[k][2] && t[2] >= up[k][0] && t[1] <= up[k][3] && t[3] >= up[k][1]) {
                 flag[i] = 1;
@@ -428,6 +434,7 @@ static int h_pair(HRec *C, HRec *P) {
             if (mt[i] >= 0 || (round && flag[i])) continue;
             const HPrim *c = &C->p[i];
             const HOp *co = &C->ops[c->op];
+            if (loose && (co->flags & HF_SUB)) continue;   /* (another face of the model is not this one, animated) */
             const GpuVtx *cv = &C->v[co->v0];
             int best = -1, scan = 0;
             float bd = th + 0.001f;
@@ -481,6 +488,13 @@ static int h_pair(HRec *C, HRec *P) {
                 } else {
                     d[2 * k] = (qv[k].x - q->ox) - (cv[k].x - c->ox);
                     d[2 * k + 1] = (qv[k].y - q->oy) - (cv[k].y - c->oy);
+                    if (co->flags & qo->flags & HF_SUB) {
+                        float a[3][2], b[3][2];
+                        memcpy(a, qo->a, sizeof a);
+                        memcpy(b, co->a, sizeof b);
+                        d[2 * k] += a[k][0] - b[k][0];
+                        d[2 * k + 1] += a[k][1] - b[k][1];
+                    }
                 }
             }
             if (loose) n_loose++;
@@ -711,11 +725,13 @@ static void h_replay(const HRec *C, float f) {
                 tgt = &vram[0][0];
                 tgt_stride = 1024;
             }
+            float own[3][2] = { { 0 } };
+            if (o->flags & HF_SUB) memcpy(own, o->a, sizeof own);
             float fr[4][2];          /* the sub-pixel rest of each position (OpenGL at internal resolutions > 1x) */
             for (int k = 0; k < o->nv; k++) {
                 v[k] = s[k];
-                float dx = d[2 * k] * f,
-                      dy = d[2 * k + 1] * f;
+                float dx = d[2 * k] * f + (k < 3 ? own[k][0] : 0),
+                      dy = d[2 * k + 1] * f + (k < 3 ? own[k][1] : 0);
                 int ix = (int)(dx < 0 ? dx - 0.5f : dx + 0.5f),
                     iy = (int)(dy < 0 ? dy - 0.5f : dy + 0.5f);
                 v[k].x += ix;
