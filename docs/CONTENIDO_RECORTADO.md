@@ -311,7 +311,8 @@ Solo analisis estatico: escaneres desechables y desensamblado (capstone), sin co
   sprites de fondo, Comida de pez poderoso, la secuencia de s1 y las estadisticas del final). Nuestro escaneo de funciones muertas de X013 solo
   encuentra sin referencia el auxiliar `func_801174C4`, que llevan todos los overlays. `MFNT130` tiene 208 lineas: el grupo 0 (sistema/items) mas un
   relleno `..........???` (#207), sin ningun dialogo. La seccion 1 es el final (evento 0 "El brazalete del abuelo", `S_END`).
-  El nombre `AREA13_PIGISLAND` de las fuentes viene de las constantes de psx_tomba. En los datos, el area es "cima de la Torre de flores + final".
+  El nombre `AREA13_PIGISLAND` de las fuentes viene de las constantes de psx_tomba, y el disco coincide: la
+  tabla de lugares de la lista de partidas (D0SPSUB2, `MEMCARD_LOCATION_STRINGS[13][0]`) llama a s0 "Outer Walls of Pig Island" [V]. En los datos, el area es "cima de la Torre de flores + final".
 - Restaurable: no falta nada. El titulo del evento en la beta, "The Million Tower" (docs/BETA_980203.md), alude a esta
   puerta del millon de PA [I].
 

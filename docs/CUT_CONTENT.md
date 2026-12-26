@@ -296,7 +296,8 @@ binaries, **[I]** inferred. Nothing here is restored in the port.
   Mighty Fish Food, the s1 scene sequence and the ending stats). Our dead-function scan of X013 finds only the
   helper `func_801174C4`, which every overlay carries, unreferenced. `MFNT130` has 208 lines: group 0 (system/item text) plus one
   `..........???` placeholder (#207), with no dialogue at all. Section 1 is the ending (event 0 "Grandpa's Bracelet",
-  `S_END`). The `AREA13_PIGISLAND` name in the sources comes from the psx_tomba constants. In the data the area is
+  `S_END`). The `AREA13_PIGISLAND` name in the sources comes from the psx_tomba constants, and the disc agrees: the
+  save list's place table (D0SPSUB2, `MEMCARD_LOCATION_STRINGS[13][0]`) calls s0 "Outer Walls of Pig Island" [V]. In the data the area is
   "Flower Tower top + ending".
 - Restorable: nothing is missing. The beta's title for the event, "The Million Tower" (docs/BETA_980203.md), refers to this
   million-AP gate [I].
