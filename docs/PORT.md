@@ -6947,7 +6947,9 @@ cannot be read, the game draws its sprite.
 - The pose is the one of the drawing shown (`wanted()`), on its way to the next one's in the step's last four ticks; the
   model goes half the way to it each frame.  Blends are of quaternions; the arms blend by where each bone points, seen from
   the body (`mix_arm()`), and no arm or hand is turned about its own length (`arms()` in the fit and the table): before,
-  the hands spun round the wrist between two drawings (climbing above all; the user, 2026-12-26).  Facing left the pose is mirrored, as the
+  the hands spun round the wrist between two drawings (climbing above all; the user, 2026-12-26).  The legs have a leg's
+  joints (`tools/tomba3d_fit/legs.c`: the knee a hinge, the foot hardly turning on its shin, a hidden leg like the seen
+  one): before, one foot danced in the jump (68 to 69: 65 degrees against the other's 30; the user, 2026-12-26).  Facing left the pose is mirrored, as the
   sprite.  Frames 346-355 (burnt) are other drawings darker, 339 (the skeleton) is 338 in green.
 - `PORT_T3D_SHOW=3200` starts script n at frame 3200 + 48 n, with or without `--tomba3d` (the player standing still).
 - Hook: two lines of `port/fixes.txt` in `drawPlayerSpriteDefault`.  The sprite's parts are worked out and not linked; a
