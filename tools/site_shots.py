@@ -521,10 +521,46 @@ def key_shots(out, tmp, jobs=4):
         return [f for f in ex.map(one, todo) if f]
 
 
+def models3d_shots(out, tmp):
+    """One moment of the cave 4:5 with the sprites and with Tombi! 2's 3D models, OpenGL at 4x (115 s measured in the cloud container, 2026-12-27).
+    Needs xvfb and Tombi! 2 (bash tools/disc_fetch.sh T2_USA); the models that turn are tools/site_models.py's."""
+    from PIL import Image
+    disc = os.path.join(ROOT, "game_t2_usa", "fs")
+    if not os.path.isdir(disc):
+        print("MISSING m3d-*: bash tools/disc_fetch.sh T2_USA", file=sys.stderr)
+        return []
+
+    def one(name):
+        d = os.path.join(tmp, name)
+        os.makedirs(os.path.join(d, "f"))
+        cmd = ["xvfb-run", "-a", PORT, "--data", os.path.join(ROOT, "data"), "--window", "--renderer", "gl", "--internal-res", "4",
+               "--skip-movies", "--save-dir", d, "--pad-script", STAND, "--poke", "900:1F8001B4:1", "--poke", "1250:8009C960:4:2",
+               "--poke", "1250:8009C962:5:2", "--dump-frames", os.path.join(d, "f"), "--dump-every", "10", "--dump-from", "1640",
+               "--frames", "1645"] + WIDE
+        if name == "m3d-on":
+            cmd += ["--tomba3d", disc, "--pigs3d", disc, "--birds3d", disc]
+        env = dict(os.environ, SDL_AUDIODRIVER="dummy", PORT_DEBUG_QUIET="1", DBUS_SESSION_BUS_ADDRESS="unix:path=/nonexistent")
+        env.pop("SDL_VIDEODRIVER", None)
+        subprocess.run(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+        src = os.path.join(d, "f", "hd_001640.png")
+        if not os.path.exists(src):
+            print("MISSING %s: %s" % (name, src), file=sys.stderr)
+            return None
+        im = Image.open(src).convert("RGB")
+        w, h = im.size                             # Tomba, the two pigs and the egg
+        im = im.crop((int(w * .115), int(h * .215), int(w * .815), int(h * .915))).resize((1280, 720), Image.LANCZOS)
+        dst = os.path.join(out, name + ".webp")
+        im.save(dst, "WEBP", quality=88, method=6)
+        return dst
+
+    with ThreadPoolExecutor(2) as ex:
+        return [f for f in ex.map(one, ("m3d-off", "m3d-on")) if f]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "site", "media"))
-    ap.add_argument("--only", help="comma-separated run keys (%s, keys, assets, fonts, 3ds, ach, patcher, launcher)" % ", ".join(r[0] for r in RUNS))
+    ap.add_argument("--only", help="comma-separated run keys (%s, keys, assets, fonts, 3ds, ach, m3d, patcher, launcher)" % ", ".join(r[0] for r in RUNS))
     ap.add_argument("--no-launcher", action="store_true")
     ap.add_argument("--android", action="store_true", help="also the Android launcher's pages (slow, needs Java + Maven)")
     ap.add_argument("-j", type=int, default=4)
@@ -555,6 +591,9 @@ def main():
                 print(os.path.relpath(f, ROOT))
         if not only or "ach" in only:
             for f in ach_shots(a.out, tmp):
+                print(os.path.relpath(f, ROOT))
+        if not only or "m3d" in only:
+            for f in models3d_shots(a.out, tmp):
                 print(os.path.relpath(f, ROOT))
         if not only or "patcher" in only:
             for f in grab_patcher(a.out, tmp):

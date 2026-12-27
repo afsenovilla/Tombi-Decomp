@@ -191,3 +191,24 @@ footer p { margin: 0 0 4px; }
 @media (max-width: 860px) { .achs { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .achs { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .pair { grid-template-columns: 1fr; } }
+
+/* The 3D models that turn (site.js) */
+.m3d { background: radial-gradient(ellipse at 50% 38%, #2f6a48, var(--panel) 70%); border: 2px solid var(--line); border-radius: 16px; padding: 14px; text-align: center; }
+.m3d canvas { display: block; width: 100%; height: clamp(280px, 82vw, 400px); object-fit: contain; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: opacity .15s; }
+.m3d canvas:active { cursor: grabbing; }
+.m3d canvas:focus-visible { outline: 3px solid var(--acc2); outline-offset: 2px; border-radius: 10px; }
+.m3d.wait canvas { opacity: .45; }
+.m3d-hint { margin: 4px 0 0; font-size: 13.5px; color: var(--dim); pointer-events: none; transition: opacity .3s; }
+.m3d-hint.gone { opacity: 0; }
+.m3d-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 0 0 10px; }
+.m3d-stage + .m3d-row { margin-top: 8px; }
+.m3d-row:last-child { margin-bottom: 0; }
+.m3d button { font: 700 15px var(--body); background: var(--panel); color: var(--text); border: 1px solid #3f6b4f; border-radius: 999px; padding: 6px 15px; cursor: pointer; }
+.m3d button.on { background: var(--acc2); color: #1b1400; border-color: var(--acc2); }
+.m3d button:focus-visible { outline: 3px solid var(--acc2); outline-offset: 2px; }
+.m3d-pants { align-items: center; color: var(--dim); font-size: 14px; min-height: 36px; }
+.m3d .m3d-pants button { width: 34px; height: 34px; padding: 0; border: 3px solid var(--panel); box-shadow: 0 0 0 1px #6f9a80; background: var(--c); }
+.m3d .m3d-pants button.on { box-shadow: 0 0 0 3px var(--acc2); }
+.m3d-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 14px; }
+.m3d-two .shot + .shot { margin-top: 12px; }
+@media (max-width: 860px) { .m3d-two { grid-template-columns: minmax(0, 1fr); } }

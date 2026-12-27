@@ -151,3 +151,103 @@
     });
   });
 })();
+
+// The 3D models: each sheet holds pictures of a model from every side (tools/site_models.py), `turns` of them for each of
+// the `steps` of its movement.  A finger or the mouse turns it; up and down still scrolls the page (touch-action in site.css).
+(function () {
+  document.querySelectorAll(".m3d").forEach(function (box) {
+    var cv = box.querySelector("canvas"), cx = cv.getContext("2d"), hint = box.querySelector(".m3d-hint"), cols = +box.dataset.cols;
+    var angle = 0, speed = 0, still = false, held = null, near = false, seen = false, cur = null, asked = "", last = 0, clock = 0, shown = "";
+    var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var state = { model: "tomba", move: false, pants: "green" };
+    if (!cx) return;
+    still = calm;
+    function draw() {
+      if (!cur) return;
+      var n = Math.round(angle / 360 * cur.turns) % cur.turns, step = Math.floor(clock * 10) % cur.steps;
+      if (n < 0) n += cur.turns;
+      var i = step * cur.turns + n, key = cur.name + i;
+      if (key === shown) return;
+      shown = key;
+      cx.clearRect(0, 0, cv.width, cv.height);
+      cx.drawImage(cur.img, i % cols * cur.w, Math.floor(i / cols) * cur.h, cur.w, cur.h, 0, 0, cur.w, cur.h);
+      cv.setAttribute("aria-valuenow", Math.round(n * 360 / cur.turns));
+    }
+    function load() {
+      var tab = box.querySelector('[data-model="' + state.model + '"]'), move = state.move ? tab.dataset.move : "";
+      var name = tab.dataset.model + move + (tab.dataset.pants ? "-" + state.pants : ""), img = new Image();
+      var turns = +box.dataset[state.move ? "moveTurns" : "stillTurns"], steps = state.move ? +box.dataset.moveSteps : 1;
+      asked = name;
+      box.classList.add("wait");
+      img.onload = function () {
+        if (asked !== name) return;                     // another one was picked meanwhile
+        cur = { name: name, img: img, turns: turns, steps: steps, w: img.naturalWidth / cols, h: img.naturalHeight / Math.ceil(turns * steps / cols) };
+        cv.width = cur.w; cv.height = cur.h; shown = "";
+        box.classList.remove("wait");
+        draw();
+      };
+      img.onerror = function () { if (asked === name) box.classList.remove("wait"); };
+      img.src = box.dataset.base + name + ".webp";
+    }
+    function frame(t) {
+      var dt = Math.min(0.1, (t - last) / 1000);
+      last = t;
+      if (!near) return;
+      if (!held) {
+        if (!still && !state.move) angle += 50 * dt;    // on its own until somebody touches it
+        angle += speed * dt;
+        speed *= Math.pow(0.03, dt);
+        if (Math.abs(speed) < 4) speed = 0;
+      }
+      clock += dt;
+      draw();
+      requestAnimationFrame(frame);
+    }
+    function touched() { still = true; if (hint) hint.classList.add("gone"); }
+    cv.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      held = { id: e.pointerId, x: e.clientX, t: e.timeStamp }; speed = 0; touched();
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener("pointermove", function (e) {
+      if (!held || e.pointerId !== held.id) return;
+      var by = -(e.clientX - held.x) * 300 / cv.clientWidth, dt = Math.max(1, e.timeStamp - held.t) / 1000;
+      angle += by; speed = speed * 0.5 + by / dt * 0.5;
+      held.x = e.clientX; held.t = e.timeStamp;
+      draw();
+    });
+    function let_go(e) {
+      if (!held || e.pointerId !== held.id) return;
+      if (e.type !== "pointerup" || e.timeStamp - held.t > 80 || calm) speed = 0;
+      speed = Math.max(-500, Math.min(500, speed));
+      held = null;
+    }
+    cv.addEventListener("pointerup", let_go);
+    cv.addEventListener("pointercancel", let_go);
+    cv.addEventListener("keydown", function (e) {
+      var by = { ArrowLeft: 15, ArrowRight: -15 }[e.key];
+      if (!by) return;
+      e.preventDefault(); touched(); speed = 0; angle += by; draw();
+    });
+    function pick(sel, fn) {
+      box.querySelectorAll(sel).forEach(function (b) {
+        b.addEventListener("click", function () {
+          fn(b);
+          box.querySelectorAll(sel).forEach(function (c) { c.classList.toggle("on", c === b); c.setAttribute("aria-pressed", c === b); });
+          box.querySelector(".m3d-pants").hidden = !box.querySelector('[data-model="' + state.model + '"]').dataset.pants;
+          load();
+        });
+      });
+    }
+    pick("[data-model]", function (b) { state.model = b.dataset.model; });
+    pick("[data-moves]", function (b) { state.move = b.dataset.moves === "1"; });
+    pick("[data-colour]", function (b) { state.pants = b.dataset.colour; });
+    function look(on) {
+      if (on && !seen) { seen = true; load(); }
+      if (on && !near) { near = true; last = performance.now(); requestAnimationFrame(frame); }
+      if (!on) near = false;
+    }
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { look(es[es.length - 1].isIntersecting); }, { rootMargin: "200px" }).observe(cv);
+    else look(true);
+  });
+})();
