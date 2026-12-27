@@ -124,6 +124,11 @@ static void on_curve(Pose *o, int first, int count, float at)
         for (int a = 0; a < 4; a++) o->rot[i][a] /= sqrtf(n);
     }
 }
+/* the second game's standing pose, its shoulders lower: the arms turned down and set lower (the user, 2026-12-27: "Bájale un
+   poco los hombros") */
+#define STANDS 1000
+#define RELAX 26                /* degrees */
+#define LOWER 5
 static void draw(int first, int count, float at, float yaw, const unsigned short *clut)
 {
     Pose p;
@@ -135,10 +140,17 @@ static void draw(int first, int count, float at, float yaw, const unsigned short
     matrix(base, turn_y);
     for (int i = 0; i < PARTS; i++) {
         int up = tree[i][0];
+        float at_y = tree[i][2];
         matrix(rot[i], p.rot[i]);
+        if (first == STANDS && (i == 2 || i == 5)) {        /* the upper arms, with what hangs from them */
+            float v = (i == 2 ? -RELAX : RELAX) * 0.0174533f;
+            M3 down = { { 1, 0, 0 }, { 0, cosf(v), -sinf(v) }, { 0, sinf(v), cosf(v) } };
+            mul(rot[i], down, rot[i]);
+            at_y += LOWER;
+        }
         mul(rot[i], up < 0 ? base : rot[up], rot[i]);
         for (int k = 0; k < 3; k++)
-            pos[i][k] = up < 0 ? 0 : pos[up][k] + rot[up][k][0] * tree[i][1] + rot[up][k][1] * tree[i][2] + rot[up][k][2] * tree[i][3];
+            pos[i][k] = up < 0 ? 0 : pos[up][k] + rot[up][k][0] * tree[i][1] + rot[up][k][1] * at_y + rot[up][k][2] * tree[i][3];
     }
     if (count > 1)                                          /* his four-pose gaits: up in each stride, down when the legs pass */
         for (int i = 0; i < PARTS; i++) pos[i][1] += 7 * cosf(at * 3.14159265f);
