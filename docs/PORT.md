@@ -7093,6 +7093,9 @@ without the option, or when the disc cannot be read, the sprite is drawn.
   `PORT_PIG_LIST` work on it too.
 - Launchers: a third switch under the pigs', from the same folder plus BIN/A04.BIN; a folder extracted before this still gives the 3D Tomba
   and the pigs, and the disc is picked again for the bird.
+  "Update 3D models" (2026-12-27; Android: under the disc's row once it was picked; PC: under its field) reads the files again from the
+  image picked before, or asks for it when it cannot be read (Android remembers it only from this version on), and turns on the models
+  that had no file.  On Android the disc's row says when models are missing, and turning on one without its file does the same as the button.
 
 ### `--cut-content[=LIST]`: one switch per item (2026-11-10)
 

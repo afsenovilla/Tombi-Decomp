@@ -12,6 +12,7 @@ T3D = {
         "l.pigs3d.d": "Sustituye a los cerdos normales de los niveles. Los jefes y los guerreros con lanza y escudo siguen con su dibujo original.",
         "l.birds3d": "Kokka bird 3D del segundo juego, con los colores del primero (en pruebas)",
         "l.birds3d.d": "Sustituye a los pájaros rojos de la primera zona. Si elegiste tu disco de Tombi! 2 antes de que existiera esta opción, vuelve a elegirlo.",
+        "b.models3d": "Actualizar modelos 3D",
         "l.tomba3ddisc": "Imagen del disco de Tombi! 2 (.bin / .cue / .iso / .chd / .zip / .7z; se extraen 6 archivos):",
     },
     "en": {
@@ -22,6 +23,7 @@ T3D = {
         "l.pigs3d.d": "They take the place of the ordinary pigs of the levels. The Evil Pigs and the warriors with spears and shields keep their original sprites.",
         "l.birds3d": "The second game's 3D Kokka bird, in the first game's colours (trial)",
         "l.birds3d.d": "It takes the place of the red birds of the first area. If you picked your Tombi! 2 disc before this option existed, pick it again.",
+        "b.models3d": "Update 3D models",
         "l.tomba3ddisc": "Image of the Tombi! 2 disc (.bin / .cue / .iso / .chd / .zip / .7z; 6 files are extracted):",
     },
     "fr": {
@@ -32,6 +34,7 @@ T3D = {
         "l.pigs3d.d": "Ils remplacent les cochons ordinaires des niveaux. Les cochons maléfiques et les guerriers à lance et bouclier gardent leur dessin d'origine.",
         "l.birds3d": "Le Kokka bird 3D du deuxième jeu, aux couleurs du premier (à l'essai)",
         "l.birds3d.d": "Il remplace les oiseaux rouges de la première zone. Si vous avez choisi votre disque de Tombi! 2 avant l'arrivée de cette option, choisissez-le à nouveau.",
+        "b.models3d": "Mettre à jour les modèles 3D",
         "l.tomba3ddisc": "Image du disque de Tombi! 2 (.bin / .cue / .iso / .chd / .zip / .7z ; 6 fichiers sont extraits) :",
     },
     "de": {
@@ -42,6 +45,7 @@ T3D = {
         "l.pigs3d.d": "Sie ersetzen die gewöhnlichen Schweine der Level. Die bösen Schweine und die Krieger mit Speer und Schild behalten ihre Originalgrafik.",
         "l.birds3d": "Der 3D-Kokka-Vogel des zweiten Spiels in den Farben des ersten (Versuch)",
         "l.birds3d.d": "Er ersetzt die roten Vögel des ersten Gebiets. Wurde die Tombi!-2-Disc vor dieser Option gewählt, bitte noch einmal wählen.",
+        "b.models3d": "3D-Modelle aktualisieren",
         "l.tomba3ddisc": "Abbild der Disc von Tombi! 2 (.bin / .cue / .iso / .chd / .zip / .7z; 6 Dateien werden entpackt):",
     },
     "it": {
@@ -52,6 +56,7 @@ T3D = {
         "l.pigs3d.d": "Sostituiscono i maiali comuni dei livelli. I maiali malvagi e i guerrieri con lancia e scudo mantengono il disegno originale.",
         "l.birds3d": "Il Kokka bird 3D del secondo gioco, con i colori del primo (in prova)",
         "l.birds3d.d": "Sostituisce gli uccelli rossi della prima zona. Se hai scelto il tuo disco di Tombi! 2 prima che esistesse questa opzione, sceglilo di nuovo.",
+        "b.models3d": "Aggiorna i modelli 3D",
         "l.tomba3ddisc": "Immagine del disco di Tombi! 2 (.bin / .cue / .iso / .chd / .zip / .7z; si estraggono 6 file):",
     },
     "nl": {
@@ -62,6 +67,7 @@ T3D = {
         "l.pigs3d.d": "Ze vervangen de gewone varkens in de levels. De kwade varkens en de krijgers met speer en schild houden hun originele tekening.",
         "l.birds3d": "De 3D-Kokka-vogel van het tweede spel, in de kleuren van het eerste (proef)",
         "l.birds3d.d": "Hij vervangt de rode vogels van het eerste gebied. Heb je je Tombi! 2-disc gekozen voordat deze optie bestond, kies hem dan opnieuw.",
+        "b.models3d": "3D-modellen bijwerken",
         "l.tomba3ddisc": "Image van de Tombi! 2-disc (.bin / .cue / .iso / .chd / .zip / .7z; 6 bestanden worden uitgepakt):",
     },
     "pt": {
@@ -72,6 +78,7 @@ T3D = {
         "l.pigs3d.d": "Substituem os porcos comuns dos níveis. Os porcos maléficos e os guerreiros com lança e escudo mantêm o desenho original.",
         "l.birds3d": "O Kokka bird 3D do segundo jogo, com as cores do primeiro (em teste)",
         "l.birds3d.d": "Substitui os pássaros vermelhos da primeira zona. Se escolheste o teu disco de Tombi! 2 antes de esta opção existir, escolhe-o de novo.",
+        "b.models3d": "Atualizar os modelos 3D",
         "l.tomba3ddisc": "Imagem do disco de Tombi! 2 (.bin / .cue / .iso / .chd / .zip / .7z; são extraídos 6 ficheiros):",
     },
     "sv": {
@@ -82,6 +89,7 @@ T3D = {
         "l.pigs3d.d": "De ersätter de vanliga grisarna på banorna. De onda grisarna och krigarna med spjut och sköld behåller originalgrafiken.",
         "l.birds3d": "Det andra spelets 3D-Kokkafågel i det förstas färger (på prov)",
         "l.birds3d.d": "Den ersätter de röda fåglarna i det första området. Om du valde din Tombi! 2-skiva innan det här alternativet fanns, välj den igen.",
+        "b.models3d": "Uppdatera 3D-modellerna",
         "l.tomba3ddisc": "Avbildning av Tombi! 2-skivan (.bin / .cue / .iso / .chd / .zip / .7z; 6 filer packas upp):",
     },
     "da": {
@@ -92,6 +100,7 @@ T3D = {
         "l.pigs3d.d": "De erstatter de almindelige grise på banerne. De onde grise og krigerne med spyd og skjold beholder den oprindelige grafik.",
         "l.birds3d": "Det andet spils 3D-Kokkafugl i det førstes farver (på prøve)",
         "l.birds3d.d": "Den erstatter de røde fugle i det første område. Hvis du valgte din Tombi! 2-disk, før denne mulighed fandtes, så vælg den igen.",
+        "b.models3d": "Opdater 3D-modellerne",
         "l.tomba3ddisc": "Billede af Tombi! 2-disken (.bin / .cue / .iso / .chd / .zip / .7z; 6 filer pakkes ud):",
     },
     "pl": {
@@ -102,6 +111,7 @@ T3D = {
         "l.pigs3d.d": "Zastępują zwykłe świnie na poziomach. Złe świnie oraz wojownicy z włóczniami i tarczami zachowują oryginalną grafikę.",
         "l.birds3d": "Trójwymiarowy ptak Kokka z drugiej części w kolorach pierwszej (próba)",
         "l.birds3d.d": "Zastępuje czerwone ptaki z pierwszego obszaru. Jeśli płyta Tombi! 2 została wybrana, zanim pojawiła się ta opcja, wybierz ją ponownie.",
+        "b.models3d": "Zaktualizuj modele 3D",
         "l.tomba3ddisc": "Obraz płyty Tombi! 2 (.bin / .cue / .iso / .chd / .zip / .7z; wypakowywanych jest 6 plików):",
     },
     "hy": {
@@ -112,6 +122,7 @@ T3D = {
         "l.pigs3d.d": "Փոխարինում են մակարդակների սովորական խոզերին։ Չար խոզերն ու նիզակով և վահանով ռազմիկները պահպանում են սկզբնական պատկերը։",
         "l.birds3d": "Երկրորդ խաղի 3D Կոկա թռչունը՝ առաջինի գույներով (փորձնական)",
         "l.birds3d.d": "Փոխարինում է առաջին տարածքի կարմիր թռչուններին։ Եթե Tombi! 2-ի սկավառակն ընտրել եք մինչև այս տարբերակի հայտնվելը, ընտրեք այն նորից։",
+        "b.models3d": "Թարմացնել 3D մոդելները",
         "l.tomba3ddisc": "Tombi! 2-ի սկավառակի պատկեր (.bin / .cue / .iso / .chd / .zip / .7z. բացազատվում է 6 ֆայլ):",
     },
     "ru": {
@@ -122,6 +133,7 @@ T3D = {
         "l.pigs3d.d": "Они заменяют обычных свиней на уровнях. Злые свиньи и воины с копьями и щитами сохраняют исходную графику.",
         "l.birds3d": "3D-птица Кокка из второй игры в цветах первой (проба)",
         "l.birds3d.d": "Она заменяет красных птиц первой области. Если диск Tombi! 2 был выбран до появления этой настройки, выберите его ещё раз.",
+        "b.models3d": "Обновить 3D-модели",
         "l.tomba3ddisc": "Образ диска Tombi! 2 (.bin / .cue / .iso / .chd / .zip / .7z; извлекаются 6 файлов):",
     },
 }
