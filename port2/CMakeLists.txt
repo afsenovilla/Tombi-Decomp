@@ -46,7 +46,7 @@ if(ANDROID AND (PORT2_PREBUILT_GAME OR ANDROID_ABI STREQUAL "arm64-v8a" OR CMAKE
   add_subdirectory(${PORT2_SDL2_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/sdl2 EXCLUDE_FROM_ALL)
   file(GLOB sdlhdrs ${PORT2_SDL2_SOURCE}/include/*.h)
   file(COPY ${sdlhdrs} DESTINATION ${GEN}/sdlinc/SDL2)
-  if(NOT PORT2_PREBUILT_GAME)
+  if(NOT PORT2_PREBUILT_GAME)   # libtombi.so
   file(GLOB PORT2_W2C_SRCS ${PORT2_W2C_DIR}/*.c)
   set(W ${CMAKE_CURRENT_SOURCE_DIR}/wasm)
   add_library(tombi2 SHARED ${PORT2_W2C_SRCS} ${W}/host.c ${W}/host_sdl.c ${W}/host_gl.c ${CMAKE_CURRENT_SOURCE_DIR}/runtime/sdl.c)
@@ -65,7 +65,7 @@ if(ANDROID AND (PORT2_PREBUILT_GAME OR ANDROID_ABI STREQUAL "arm64-v8a" OR CMAKE
                        COMMAND ${PORT2_OBJCOPY} --strip-debug $<TARGET_FILE:tombi2>
                        COMMENT "libtombi.so: symbol table kept, DWARF moved to libtombi.debug.so" VERBATIM)
   endif()
-  endif()
+  endif()   # (libtombi.so)
   add_library(main SHARED ${CMAKE_CURRENT_SOURCE_DIR}/android/loader.c)
   target_include_directories(main PRIVATE ${GEN}/sdlinc)
   target_link_libraries(main PRIVATE SDL2 log dl)

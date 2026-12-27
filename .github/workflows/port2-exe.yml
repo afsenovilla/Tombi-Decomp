@@ -326,11 +326,9 @@ jobs:
           if [ "${{ steps.venv.outputs.cache-hit }}" != "true" ]; then
             PYINSTALLER_COMPILE_BOOTLOADER=1 python -m pip install --no-binary pyinstaller "pyinstaller==6.11.1" pyinstaller-hooks-contrib pillow "numpy<2.3" "PySide6-Essentials==6.8.1"
           fi
-          QT_QPA_PLATFORM=offscreen python tools/test_tombi_save_editor.py
-          QT_QPA_PLATFORM=offscreen python tools/test_port_launcher.py
-          python tools/test_shader_presets.py
-          python tools/test_launcher_skin.py
-          python tools/test_save_import.py
+          # (the tests run while PyInstaller packs; "wait" below fails the job if one fails)
+          ( set -e; export QT_QPA_PLATFORM=offscreen
+            for t in tombi_save_editor port_launcher shader_presets launcher_skin save_import; do python tools/test_$t.py; done ) > tests.log 2>&1 & TESTS=$!
           echo "${GITHUB_SHA::7}" > build_id.txt
           # the USA / JP games (tombi-pc-usa[.exe], tombi-pc-jp[.exe]) next to the PAL one when the game job built them
           # (GAME_FILES_URL_USA / GAME_FILES_URL_JP set)
@@ -351,6 +349,7 @@ jobs:
             --add-data "tools/wfm_charmap.json;." --add-data "tools/civ_rebuild_layout.json;." --add-data "patches/es_mejorada.tombipatch.json;patches" --add-data "patches/en_cut_content.tombipatch.json;patches" \
             --add-binary "build/win-bin/tombi-pc.exe;." --add-binary "build/win-bin/SDL2.dll;." --add-binary "build/win-bin/sdl64/SDL2.dll;sdl64" \
             tools/port_launcher.py
+          r=0; wait $TESTS || r=$?; cat tests.log; [ $r = 0 ] || { echo "::error::a launcher test failed (log above)"; exit 1; }
           mkdir -p dist/windows build/out
           cp build/exe/tombi-port.exe dist/windows/tombi-port.exe
           cp build/exe/tombi-port.exe build/win-bin/tombi-pc.exe build/win-bin/SDL2.dll build/out/
@@ -487,10 +486,9 @@ jobs:
           if [ "${{ steps.venv.outputs.cache-hit }}" != "true" ]; then
             python -m pip install pyinstaller pyinstaller-hooks-contrib pillow "numpy<2.3" "PySide6-Essentials==6.8.1"
           fi
-          QT_QPA_PLATFORM=offscreen python tools/test_port_launcher.py
-          python tools/test_shader_presets.py
-          python tools/test_launcher_skin.py
-          python tools/test_save_import.py
+          # (the tests run while PyInstaller packs; "wait" below fails the job if one fails)
+          ( set -e; export QT_QPA_PLATFORM=offscreen
+            for t in port_launcher shader_presets launcher_skin save_import; do python tools/test_$t.py; done ) > tests.log 2>&1 & TESTS=$!
           echo "${GITHUB_SHA::7}" > build_id.txt
           # the USA / JP games (tombi-pc-usa[.exe], tombi-pc-jp[.exe]) next to the PAL one when the game job built them
           # (GAME_FILES_URL_USA / GAME_FILES_URL_JP set)
@@ -511,6 +509,7 @@ jobs:
             --add-data "tools/wfm_charmap.json:." --add-data "tools/civ_rebuild_layout.json:." --add-data "patches/es_mejorada.tombipatch.json:patches" --add-data "patches/en_cut_content.tombipatch.json:patches" \
             --add-binary "build/linux-bin/tombi-pc:." --add-binary "build/linux-bin/libSDL2-2.0.so.0:." \
             tools/port_launcher.py
+          r=0; wait $TESTS || r=$?; cat tests.log; [ $r = 0 ] || { echo "::error::a launcher test failed (log above)"; exit 1; }
           mkdir -p dist/linux
           cp build/exe/tombi-port dist/linux/tombi-port
           chmod +x dist/linux/tombi-port

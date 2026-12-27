@@ -7,7 +7,8 @@ loader (loader.c --game-lib); one game library per version and ABI.
       -> port2/android/app/src/main/jniLibs/<abi>/libtombi_usa.so (git-ignored; Gradle packs it with the CMake outputs)
 
 --version pal makes libtombi.so itself, for a Gradle run with -PprebuiltGame (android-apk.yml: one job per version), with
-the same CMAKE_BUILD_TYPE Gradle's debug variant uses.  Needs what the PAL build needs plus the version's matching build and disc files: python3 tools/build_full.py --version usa
+the same CMAKE_BUILD_TYPE Gradle's debug variant uses.
+Needs what the PAL build needs plus the version's matching build and disc files: python3 tools/build_full.py --version usa
 (build/scus94236/full) and the USA disc's files in game_usa/fs (bash tools/disc_fetch.sh USA).
   armeabi-v7a: port2/CMakeLists.txt with -DPORT_VERSION=usa (the native 32-bit build), target tombi2;
   arm64-v8a:   port2/wasm/build.py --version usa --until w2c (build/wasm-<ver>/w2c), then port2/CMakeLists.txt's arm64
