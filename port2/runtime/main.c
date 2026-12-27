@@ -2335,8 +2335,9 @@ int main(int argc, char **argv) {
     if (port_ntsc)
         port_printf("[port2] NTSC picture: the US build's 320x224 screen (--picture pal for the PAL 320x256 one)\n");
     if (port_ws_auto) {
-        extern int port_widescreen;
+        extern int port_widescreen, port_ws_fill43;
         port_widescreen = port_ws_resolve();
+        port_ws_fill43 = !port_widescreen && !port_ws_224();   /* (the 224-line picture has no bars) */
     } else if (port_ws_224()) {     /* the named aspects' pads are PAL's: the same shapes for the 224-line picture */
         extern int port_widescreen;
         if (port_widescreen == 53) port_widescreen = port_ws_pad_for(16, 9);
