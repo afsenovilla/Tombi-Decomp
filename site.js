@@ -193,15 +193,46 @@
 // the `steps` of its movement.  A finger or the mouse turns it; up and down still scrolls the page (touch-action in site.css).
 (function () {
   document.querySelectorAll(".m3d").forEach(function (box) {
-    var cv = box.querySelector("canvas"), cx = cv.getContext("2d"), hint = box.querySelector(".m3d-hint"), cols = +box.dataset.cols;
+    var cv = box.querySelector(".m3d-new canvas"), cx = cv.getContext("2d"), hint = box.querySelector(".m3d-hint"), cols = +box.dataset.cols;
     var angle = 0, speed = 0, still = false, held = null, near = false, seen = false, cur = null, asked = "", last = 0, clock = 0, shown = "";
     var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var state = { model: "tomba", move: false, pants: "green" };
+    var state = { model: "tomba", move: false, pants: "green", beside: true };
+    var beside = box.querySelector(".m3d-beside"), old = box.querySelector(".m3d-old"), ocv = old.querySelector("canvas"), ox = ocv.getContext("2d"), flat = null;
     if (!cx) return;
     still = calm;
+    // the first game's drawing beside the model, turning with it.  Standing, the game has him drawn from the front to the back;
+    // the other half is the mirror.  Running he is only drawn from the side: the drawing itself turns, as a sheet of card.
+    function draw_flat(step) {
+      if (!flat || !flat.naturalWidth || old.hidden) return;
+      var cell = +box.dataset.cell, px = +box.dataset.pivotX, py = +box.dataset.pivotY, turn = +box.dataset.turn;
+      var yaw = ((cur.first + angle) % 360 + 360) % 360, left = yaw > 90 && yaw < 270, i, wide = 1;
+      if (cur.steps > 1) {
+        i = turn + step;
+        wide = Math.max(0.05, Math.abs(Math.cos(yaw * Math.PI / 180)));
+      } else {
+        var side = left ? 180 - yaw : yaw > 180 ? yaw - 360 : yaw;       // 90 the front, 0 the side, -90 the back
+        i = side >= 0 ? Math.round((90 - side) / 30) : 3 + Math.round(-side / 22.5);
+      }
+      var tall = cur.steps > 1 ? 54 : 48, top = py + 21 - tall, k = Math.max(1, Math.ceil(ocv.clientHeight * (window.devicePixelRatio || 1) / tall));
+      var w = Math.round(tall * cv.width / cv.height) * k, h = tall * k;
+      if (ocv.width !== w || ocv.height !== h) { ocv.width = w; ocv.height = h; }
+      ox.setTransform(1, 0, 0, 1, 0, 0);
+      ox.clearRect(0, 0, w, h);
+      ox.imageSmoothingEnabled = false;
+      ox.setTransform((left ? -1 : 1) * wide * k, 0, 0, k, w / 2, 0);
+      ox.drawImage(flat, i % 8 * cell, Math.floor(i / 8) * cell + top, cell, tall, -px, 0, cell, tall);
+    }
+    // both pictures get the same shape (0.96: the widest drawing), so they are shown at the same size on any screen
+    function sizes() {
+      old.hidden = !state.beside || !flat;
+      box.classList.toggle("beside", !old.hidden);
+      box.querySelector(".m3d-new figcaption").hidden = old.hidden;
+      cv.width = old.hidden ? cur.w : Math.max(cur.w, Math.round(cur.h * 0.96)); cv.height = cur.h; shown = "";
+    }
     function draw() {
       if (!cur) return;
-      var n = Math.round(angle / 360 * cur.turns) % cur.turns, step = Math.floor(clock * cur.fps) % cur.steps;
+      var n = Math.round(angle / 360 * cur.turns) % cur.turns, step = calm && !state.move ? 0 : Math.floor(clock * cur.fps) % (cur.swing ? 2 * cur.steps - 2 : cur.steps);
+      if (step >= cur.steps) step = 2 * cur.steps - 2 - step;
       if (n < 0) n += cur.turns;
       var i = step * cur.turns + n, key = cur.name + i;
       if (key === shown) return;
@@ -209,22 +240,30 @@
       cx.clearRect(0, 0, cv.width, cv.height);
       var img = cur.imgs[Math.floor(i / cur.each)];
       i %= cur.each;
-      cx.drawImage(img, i % cols * cur.w, Math.floor(i / cols) * cur.h, cur.w, cur.h, 0, 0, cur.w, cur.h);
+      cx.drawImage(img, i % cols * cur.w, Math.floor(i / cols) * cur.h, cur.w, cur.h, (cv.width - cur.w) / 2, 0, cur.w, cur.h);
+      draw_flat(step);
       cv.setAttribute("aria-valuenow", Math.round(n * 360 / cur.turns));
     }
     function load() {
       var tab = box.querySelector('[data-model="' + state.model + '"]'), move = state.move ? tab.dataset.move : "";
       var name = tab.dataset.model + move + (tab.dataset.pants ? "-" + state.pants : "");
-      var turns = +box.dataset[state.move ? "moveTurns" : "stillTurns"], steps = state.move ? +box.dataset.moveSteps : 1;
-      var files = state.move ? +box.dataset.moveFiles : 1, each = turns * steps / files, imgs = [], left = files;
+      var own = state.move ? {} : tab.dataset;          // the flying pig moves its wings while still
+      var turns = +(own.stillTurns || box.dataset[state.move ? "moveTurns" : "stillTurns"]), steps = +(own.stillSteps || (state.move ? box.dataset.moveSteps : 1));
+      var files = +(own.stillFiles || (state.move ? box.dataset.moveFiles : 1)), each = turns * steps / files, imgs = [], drawn = null, left = files + (tab.dataset.pants ? 1 : 0);
       asked = name;
       box.classList.add("wait");
       function ready() {
         if (--left || asked !== name) return;           // one more to come, or another model was picked meanwhile
-        cur = { name: name, imgs: imgs, turns: turns, steps: steps, each: each, fps: +tab.dataset.fps, w: imgs[0].naturalWidth / cols, h: imgs[0].naturalHeight / Math.ceil(each / cols) };
-        cv.width = cur.w; cv.height = cur.h; shown = "";
+        cur = { name: name, imgs: imgs, turns: turns, steps: steps, each: each, swing: own.stillSwing, fps: +(own.stillFps || tab.dataset.fps), first: +tab.dataset[state.move ? "firstMove" : "first"], w: imgs[0].naturalWidth / cols, h: imgs[0].naturalHeight / Math.ceil(each / cols) };
+        flat = drawn && drawn.naturalWidth ? drawn : null;
+        sizes();
         box.classList.remove("wait");
         draw();
+      }
+      if (tab.dataset.pants) {
+        drawn = new Image();
+        drawn.onload = drawn.onerror = ready;           // (without it the model still shows)
+        drawn.src = box.dataset.base + "tomba-2d-" + state.pants + ".webp";
       }
       for (var k = 0; k < files; k++) {
         imgs[k] = new Image();
@@ -278,7 +317,7 @@
         b.addEventListener("click", function () {
           fn(b);
           box.querySelectorAll(sel).forEach(function (c) { c.classList.toggle("on", c === b); c.setAttribute("aria-pressed", c === b); });
-          box.querySelector(".m3d-pants").hidden = !box.querySelector('[data-model="' + state.model + '"]').dataset.pants;
+          box.querySelector(".m3d-pants").hidden = beside.hidden = !box.querySelector('[data-model="' + state.model + '"]').dataset.pants;
           load();
         });
       });
@@ -286,6 +325,11 @@
     pick("[data-model]", function (b) { state.model = b.dataset.model; });
     pick("[data-moves]", function (b) { state.move = b.dataset.moves === "1"; });
     pick("[data-colour]", function (b) { state.pants = b.dataset.colour; });
+    beside.addEventListener("click", function () {
+      state.beside = !state.beside;
+      beside.classList.toggle("on", state.beside); beside.setAttribute("aria-pressed", state.beside);
+      if (cur) { sizes(); draw(); }
+    });
     function look(on) {
       if (on && !seen) { seen = true; load(); }
       if (on && !near) { near = true; last = performance.now(); requestAnimationFrame(frame); }
