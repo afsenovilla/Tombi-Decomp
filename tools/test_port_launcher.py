@@ -285,43 +285,54 @@ class TestLauncher(unittest.TestCase):
         a = self.args()
         self.assertEqual(a[a.index("--shader") + 1], os.path.join(d, "shaders", "glsl", "crt", "crt-1tap.glslp"))
 
+    MODELS = ("--tomba3d", "--pigs3d", "--birds3d")
+
+    def models(self):
+        a = self.args()
+        return [o for o in self.MODELS if o in a]
+
     def test_tomba3d(self):
-        """--tomba3d: off by default; passed only when it is on and the files of the Tombi! 2 disc were pulled out."""
+        """Tombi! 2's 3D models: one switch for all, off by default; each option is passed only when the switch is on and its files of
+        the Tombi! 2 disc were pulled out."""
         d = self.launcher("t3d", {"disc": "{APP}/tombi.bin"})
-        self.assertNotIn("--tomba3d", self.args())
-        self.w.s["tomba3d"] = True
-        self.assertNotIn("--tomba3d", self.args())
+        folder = os.path.join(d, ".wings", "tomba2")
+        self.assertEqual(self.models(), [])
         for n in L.WINGS_DISCS["tomba2"][1]:
-            fn = os.path.join(d, ".wings", "tomba2", *n.split("/"))
+            fn = os.path.join(folder, *n.split("/"))
             os.makedirs(os.path.dirname(fn), exist_ok=True)
             open(fn, "wb").write(b"x")
+        self.assertEqual(self.models(), [])
+        boxes = [c for c in self.w.findChildren(L.QCheckBox) if "3D" in c.text() and "logo" not in c.text()]
+        self.assertEqual([c.text() for c in boxes], [L.tr("l.models3d")])
+        boxes[0].click()
+        self.assertEqual(self.models(), list(self.MODELS))
         a = self.args()
-        self.assertEqual(a[a.index("--tomba3d") + 1], os.path.join(d, ".wings", "tomba2"))
-        self.assertIn(L.tr("l.tomba3d"), [c.text() for c in self.w.findChildren(L.QCheckBox)])
-        # --pigs3d: its own switch, from the same folder; one extracted before it (no BIN/A00.BIN) still gives the 3D Tomba
-        self.assertNotIn("--pigs3d", a)
-        self.w.s["pigs3d"] = True
-        a = self.args()
-        self.assertEqual(a[a.index("--pigs3d") + 1], os.path.join(d, ".wings", "tomba2"))
-        os.remove(os.path.join(d, ".wings", "tomba2", "BIN", "A00.BIN"))
-        a = self.args()
-        self.assertNotIn("--pigs3d", a)
-        self.assertIn("--tomba3d", a)
-        self.assertIn(L.tr("l.pigs3d"), [c.text() for c in self.w.findChildren(L.QCheckBox)])
-        # --birds3d: the same, with BIN/A04.BIN; without BIN/A00.BIN it does not miss it
-        self.assertNotIn("--birds3d", a)
-        self.w.s["birds3d"] = True
-        a = self.args()
-        self.assertEqual(a[a.index("--birds3d") + 1], os.path.join(d, ".wings", "tomba2"))
-        os.remove(os.path.join(d, ".wings", "tomba2", "BIN", "A04.BIN"))
-        a = self.args()
-        self.assertNotIn("--birds3d", a)
-        self.assertIn("--tomba3d", a)
-        self.assertIn(L.tr("l.birds3d"), [c.text() for c in self.w.findChildren(L.QCheckBox)])
+        for o in self.MODELS:
+            self.assertEqual(a[a.index(o) + 1], folder)
+        # a folder extracted before a model existed still gives the others
+        os.remove(os.path.join(folder, "BIN", "A00.BIN"))
+        self.assertEqual(self.models(), ["--tomba3d", "--birds3d"])
+        os.remove(os.path.join(folder, "BIN", "A04.BIN"))
+        self.assertEqual(self.models(), ["--tomba3d"])
+        boxes[0].click()
+        self.assertEqual(self.models(), [])
+
+    def test_models3d_old_settings(self):
+        """Up to 0.9.18b each model had its own switch: the one switch is on if any of them was, and off if all were off."""
+        for i, (old, want) in enumerate([({"tomba3d": True, "pigs3d": False}, True), ({"birds3d": True}, True),
+                                         ({"tomba3d": False, "pigs3d": False, "birds3d": False}, False), ({}, False),
+                                         ({"tomba3d": True, "models3d": False}, False)]):
+            with self.subTest(old=old):
+                self.launcher("t3dold%d" % i, dict(old, disc="{APP}/tombi.bin"))
+                self.assertEqual(bool(self.w.s.get("models3d")), want)
+                self.assertFalse({"tomba3d", "pigs3d", "birds3d"} & set(self.w.s))
+                self.w.close()
+                self.w.deleteLater()
+                self.w = None
 
     def test_update_models(self):
-        """The button "Update 3D models": a folder from before the Kokka bird gets its file and the bird goes on, what was off stays
-        off; without the image it asks for it."""
+        """The button "Update 3D models": a folder from before the Kokka bird gets its file and the bird is there too; without the
+        image it asks for it; files that were not there turn the switch on."""
         d = self.launcher("t3dup", {"disc": "{APP}/tombi.bin"})
         names = L.WINGS_DISCS["tomba2"][1]
 
@@ -332,25 +343,26 @@ class TestLauncher(unittest.TestCase):
                 open(fn, "wb").write(b"x")
             return "SCES-02330", []
         extract(None, [n for n in names if n != "BIN/A04.BIN"], os.path.join(d, ".wings", "tomba2"))
-        self.w.s["tomba3d"] = True
         button = [b for b in self.w.findChildren(L.QPushButton) if b.text() == L.tr("b.models3d")][0]
         image = os.path.join(d, "t2.bin")
         asked = []
         self.w._open_file = lambda *a: asked.append(a) or ""
         button.click()
         self.assertEqual(len(asked), 1)
-        self.assertNotIn("--birds3d", self.args())
+        self.assertEqual(self.models(), [])
         open(image, "wb").write(b"x")
         self.w.s["tomba3d_disc"] = image
         self.w.disc_image = lambda p: p
         old, L.extract_disc_files = L.extract_disc_files, extract
         try:
             button.click()
+            self.assertEqual(self.models(), list(self.MODELS))
+            self.w.models3d.setChecked(False)     # nothing was missing: a switch turned off stays off
+            button.click()
+            self.assertEqual(self.models(), [])
         finally:
             L.extract_disc_files = old
         self.assertEqual(len(asked), 1)
-        self.assertIn("--birds3d", self.args())
-        self.assertNotIn("--pigs3d", self.args())
 
     def test_rewilded_logo(self):
         """--rewilded-logo: off by default, a switch on the Mods page."""

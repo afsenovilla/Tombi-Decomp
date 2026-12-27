@@ -7026,7 +7026,9 @@ cannot be read, the game draws its sprite.
 - `--fps` (`shims/hfr.inc`): the model's triangles keep their part of a pixel in the recording (`HF_SUB`), are only paired with the
   same face of the frame before, and the swap of its texture does not count as rewritten texels (it refused the
   blend of the whole picture).
-- Launchers: PC, *Mods* "Tombi! 2's 3D Tomba" (`port_launcher.py` `WINGS_DISCS["tomba2"]`, texts in `port_launcher_t3d_lang.py`);
+- Launchers: one switch for all of Tombi! 2's 3D models since 2026-12-27 (the user: "Mete todos los modelos 3D en un mismo botón"),
+  setting `models3d`: it passes `--tomba3d`, `--pigs3d` and `--birds3d`, each when its files are there.  Up to 0.9.18b each had its own
+  switch: settings from then turn it on when any of the three was.  PC, *Mods* "The second game's 3D models" (`port_launcher.py` `WINGS_DISCS["tomba2"]`, texts in `port_launcher_t3d_lang.py`);
   Android, *Extras* (`LauncherActivity` `TOMBA2`).  Both pull MAIN.EXE and CD/TOMBA2.IDX / .DAT / .IMG out of the player's
   image (any release, checked by those files) and pass that folder.  `render.py --test tomba3d --discs DIR` runs the Android side.
 
@@ -7102,9 +7104,8 @@ read, the sprites are drawn.
   is painted anew in `load_texture` (`EYE`, four times as fine, under the palettes), because the second game's has a frowning lid; it goes over
   the forehead's and cheek's faces next to it (`over_eye`), so that it is round from the side too.  `SCALE` (0.162) makes
   the model as tall as the sprite, crown to feet, and `FORK_SIZE` the fork as long as the sprite's.  The second game's pig does not fly: `lean` tips it forward and keeps the head up and the fork level.
-- Launchers: a second switch next to `--tomba3d`'s (PC *Mods*, Android *Extras*), from the same folder plus BIN/A00.BIN; a folder extracted
-  before this still gives the 3D Tomba, and the disc is picked again for the pigs.  On Android picking the disc turns both on when
-  both are off.
+- Launchers: the one switch of the 3D models (above), from the same folder plus BIN/A00.BIN; a folder extracted
+  before this still gives the 3D Tomba.  Picking the disc turns the switch on (PC: when files were missing).
 - Hooks: `port/fixes.txt`, one line in each of the four `drawObjectSprite*` (the USA game's fourth is `func_80049994_scus94236.c`) and
   the two sprite drawers of area 6.  The sprite banks are the same in the PAL, USA and Japanese games.  A marker packet, as with
   `--tomba3d`; `shims/gpu.c` `t3d_tris` is shared by both.
@@ -7147,11 +7148,11 @@ without the option, or when the disc cannot be read, the sprite is drawn.
   sprite's blue, the wings' reds its yellow and the tail its red; the second game's lids are painted open (`open_eyes`), the mesh is not
   changed.  Without BIN/A07.BIN only the parrot stays a sprite.  To see it: area A section 2 with
   `--poke F:800A604A:340:2 --poke F:800A604E:FEC0:2 --poke F:800A6052:B4:2` for F = 1602 to 1693 in steps of 13 (Tomba lands under it).
-- Launchers: a third switch under the pigs', from the same folder plus BIN/A04.BIN and BIN/A07.BIN; a folder extracted before this still gives the 3D Tomba
+- Launchers: the one switch of the 3D models (above), from the same folder plus BIN/A04.BIN and BIN/A07.BIN; a folder extracted before this still gives the 3D Tomba
   and the pigs, and the disc is picked again for the bird.
   "Update 3D models" (2026-12-27; Android: under the disc's row once it was picked; PC: under its field) reads the files again from the
-  image picked before, or asks for it when it cannot be read (Android remembers it only from this version on), and turns on the models
-  that had no file.  On Android the disc's row says when models are missing, and turning on one without its file does the same as the button.
+  image picked before, or asks for it when it cannot be read (Android remembers it only from this version on), and turns the
+  switch on (PC: when files were missing).  On Android the disc's row says when models are missing, and turning the switch on without all the files does the same as the button.
 
 ### `--cut-content[=LIST]`: one switch per item (2026-11-10)
 

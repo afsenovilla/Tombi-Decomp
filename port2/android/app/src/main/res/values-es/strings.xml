@@ -53,9 +53,8 @@
     <string name="ex_cheats">Trucos</string>
     <string name="opt_rewilded">Logo nuevo en la pantalla de título (experimental)</string>
     <string name="opt_rewilded_d">«Tombi! Rewilded» («Tomba! Rewilded» con el disco USA) en lugar del logo original en la pantalla de Press Start. El armenio y el ruso conservan su propio logo.</string>
-    <string name="opt_tomba3d">El Tombi 3D de Tombi! 2 (en pruebas)</string>
-    <string name="opt_pigs3d">Los cerdos 3D de Tombi! 2 (en pruebas)</string>
-    <string name="opt_birds3d">Los pájaros Kokka y el loro 3D de Tombi! 2 (en pruebas)</string>
+    <string name="opt_models3d">Modelos 3D de Tombi! 2 (en pruebas)</string>
+    <string name="opt_models3d_d">Tombi, los cerdos normales, los pájaros Kokka y el loro de la jungla en 3D, con los colores del primer juego. Hace falta tu disco de Tombi! 2.</string>
     <string name="tomba3d_disc">Imagen del disco de Tombi! 2</string>
     <string name="tomba3d_again">faltan modelos: actualízalos aquí debajo</string>
     <string name="models3d_update">Actualizar modelos 3D</string>

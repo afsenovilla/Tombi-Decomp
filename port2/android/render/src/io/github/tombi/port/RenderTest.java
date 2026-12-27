@@ -336,6 +336,17 @@ public class RenderTest {
             shot(a, "zoom_hint_" + l);
         }
     }
+    static String models(LauncherActivity a) {
+        String r = "";
+        for (String o : new String[]{"--tomba3d", "--pigs3d", "--birds3d"}) if (java.util.Arrays.asList(a.buildArgs()).contains(o)) r += " " + o;
+        return r;
+    }
+    /** presses the switch of Tombi! 2's 3D models (there is one) */
+    static void flip(LauncherActivity a) {
+        int n = 0;
+        for (LauncherActivity.Item it : new java.util.ArrayList<>(a.view.items)) if (a.getString(R.string.opt_models3d).equals(it.label)) { it.adj.by(1); n++; }
+        if (n != 1) throw new AssertionError(n + " switches");
+    }
     /** Extras > the Tombi! 2 disc of --tomba3d, --pigs3d and --birds3d (-Ddiscs = a folder with its image): picked, checked, passed to the game */
     @Test
     public void tomba3d() throws Exception {
@@ -357,41 +368,51 @@ public class RenderTest {
             System.out.println(f.getName() + ": " + a.wingsValue(LauncherActivity.TOMBA2) + ", " + (i < 0 ? "no --tomba3d" : l.subList(i, i + 2)) + (l.contains("--pigs3d") ? ", --pigs3d" : ", no --pigs3d") + (l.contains("--birds3d") ? ", --birds3d" : ", no --birds3d"));
         }
         a.view.setScreen(LauncherActivity.LauncherView.MAIN); a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
+        for (int i = 0; i < a.view.items.size(); i++) if (a.getString(R.string.opt_models3d).equals(a.view.items.get(i).label)) a.view.focus = i;
         shot(a, "tomba3d_after");
-        // a folder from before the Kokka bird: its switch asks for the disc, the disc's row says so, and picking it turns the bird on
-        for (String off : new String[]{"birds3d", "pigs3d"}) {
-            prefs.edit().putBoolean("tomba3d", true).putBoolean("pigs3d", false).putBoolean("birds3d", false).commit();
-            if (!new File(a.wingsDir(LauncherActivity.TOMBA2), "BIN/A04.BIN").delete()) throw new AssertionError("no BIN/A04.BIN");
-            a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
-            shot(a, "tomba3d_again");
-            while (org.robolectric.Shadows.shadowOf(a).getNextStartedActivity() != null) { }
-            String uri = prefs.getString("wings_uri2", null);
-            prefs.edit().remove("wings_uri2").commit();   // (picked by a version that did not remember it)
-            for (LauncherActivity.Item it : a.view.items) if (a.getString(off.equals("birds3d") ? R.string.opt_birds3d : R.string.opt_pigs3d).equals(it.label)) it.adj.by(1);
-            android.content.Intent asked = org.robolectric.Shadows.shadowOf(a).getNextStartedActivity();
-            System.out.println("old folder, " + off + " on: row \"" + a.wingsValue(LauncherActivity.TOMBA2) + "\", asks for the disc: " + (asked != null)
-                + ", --birds3d " + java.util.Arrays.asList(a.buildArgs()).contains("--birds3d"));
-            // the button, without the switches: the image picked before while it is there (the folder's import has run), else the picker
-            prefs.edit().putBoolean("birds3d", false).commit();
-            prefs.edit().putString("wings_uri2", "file:///gone.img").commit();
-            LauncherActivity.Item up = null;
-            a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
-            for (LauncherActivity.Item it : a.view.items) if (a.getString(R.string.models3d_update).equals(it.label)) up = it;
-            up.act.run();
-            if (org.robolectric.Shadows.shadowOf(a).getNextStartedActivity() == null) throw new AssertionError("no picker");
-            prefs.edit().putString("wings_uri2", uri).commit();
-            up.act.run();
-            System.out.println("  button: image gone, picker asked; image there: " + a.wingsValue(LauncherActivity.TOMBA2));
-            for (int i = 0; i < 600 && a.wingsStatus[LauncherActivity.TOMBA2] != null; i++) Thread.sleep(100);
-            if (!new File(a.wingsDir(LauncherActivity.TOMBA2), "BIN/A04.BIN").isFile() || !prefs.getBoolean("birds3d", false)) throw new AssertionError("button");
-            prefs.edit().putBoolean("birds3d", false).commit();   // and by picking the disc
-            new File(a.wingsDir(LauncherActivity.TOMBA2), "BIN/A04.BIN").delete();
-            for (File f : new File(System.getProperty("discs")).listFiles()) a.wingsImport(android.net.Uri.fromFile(f), LauncherActivity.TOMBA2);
-            org.robolectric.shadows.ShadowLooper.idleMainLooper();
-            java.util.List<String> l = java.util.Arrays.asList(a.buildArgs());
-            System.out.println("  picked again: row \"" + a.wingsValue(LauncherActivity.TOMBA2) + "\", --birds3d " + l.contains("--birds3d") + ", --pigs3d " + l.contains("--pigs3d"));
-            if (asked == null == off.equals("birds3d") || !l.contains("--birds3d") || l.contains("--pigs3d") != off.equals("pigs3d")) throw new AssertionError(l);
+        // the switches of up to 0.9.18b, one per model: any of them on = the one switch on
+        for (String was : new String[]{"tomba3d", "pigs3d", "birds3d", ""}) {
+            prefs.edit().remove("models3d").putBoolean("tomba3d", false).putBoolean("pigs3d", false).putBoolean("birds3d", false).commit();
+            if (!was.isEmpty()) prefs.edit().putBoolean(was, true).commit();
+            System.out.println("old switch \"" + was + "\" on: " + models(a));
+            if (!models(a).equals(was.isEmpty() ? "" : " --tomba3d --pigs3d --birds3d")) throw new AssertionError(was);
         }
+        // the switch: off, and on again
+        prefs.edit().putBoolean("birds3d", true).commit();
+        for (String want : new String[]{"", " --tomba3d --pigs3d --birds3d"}) {
+            a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
+            flip(a);
+            if (!models(a).equals(want)) throw new AssertionError("switch:" + models(a));
+        }
+        // a folder from before the Kokka bird: the disc's row says so; the switch, the button and picking the disc bring its file
+        File bird = new File(a.wingsDir(LauncherActivity.TOMBA2), "BIN/A04.BIN");
+        String uri = prefs.getString("wings_uri2", null);
+        if (!bird.delete()) throw new AssertionError("no BIN/A04.BIN");
+        a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
+        shot(a, "tomba3d_again");
+        if (!models(a).equals(" --tomba3d --pigs3d")) throw new AssertionError("old folder:" + models(a));
+        while (org.robolectric.Shadows.shadowOf(a).getNextStartedActivity() != null) { }
+        prefs.edit().putBoolean("models3d", false).remove("wings_uri2").commit();   // (picked by a version that did not remember it)
+        a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
+        flip(a);
+        if (org.robolectric.Shadows.shadowOf(a).getNextStartedActivity() == null) throw new AssertionError("the switch does not ask for the disc");
+        prefs.edit().putBoolean("models3d", false).putString("wings_uri2", "file:///gone.img").commit();
+        LauncherActivity.Item up = null;
+        a.view.openPage(LauncherActivity.LauncherView.PG_EXTRAS);
+        for (LauncherActivity.Item it : a.view.items) if (a.getString(R.string.models3d_update).equals(it.label)) up = it;
+        up.act.run();
+        if (org.robolectric.Shadows.shadowOf(a).getNextStartedActivity() == null) throw new AssertionError("no picker");
+        prefs.edit().putString("wings_uri2", uri).commit();
+        up.act.run();
+        for (int i = 0; i < 600 && a.wingsStatus[LauncherActivity.TOMBA2] != null; i++) Thread.sleep(100);
+        System.out.println("button:" + models(a));
+        if (!bird.isFile() || !models(a).equals(" --tomba3d --pigs3d --birds3d")) throw new AssertionError("button");
+        prefs.edit().putBoolean("models3d", false).commit();
+        bird.delete();
+        for (File f : new File(System.getProperty("discs")).listFiles()) a.wingsImport(android.net.Uri.fromFile(f), LauncherActivity.TOMBA2);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        System.out.println("picked again:" + models(a));
+        if (!models(a).equals(" --tomba3d --pigs3d --birds3d")) throw new AssertionError("picked again");
         c.pause().stop().destroy();
     }
 

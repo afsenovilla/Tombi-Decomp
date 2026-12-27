@@ -53,9 +53,8 @@
     <string name="ex_cheats">Snydekoder</string>
     <string name="opt_rewilded">Nyt logo på titelskærmen (eksperimentel)</string>
     <string name="opt_rewilded_d">»Tombi! Rewilded« (»Tomba! Rewilded« med USA-disken) i stedet for det originale logo på Press Start-skærmen. Armensk og russisk beholder deres eget logo.</string>
-    <string name="opt_tomba3d">3D-Tombi fra Tombi! 2 (på prøve)</string>
-    <string name="opt_pigs3d">3D-grisene fra Tombi! 2 (på prøve)</string>
-    <string name="opt_birds3d">3D-Kokkafuglene og papegøjen fra Tombi! 2 (på prøve)</string>
+    <string name="opt_models3d">3D-modellerne fra Tombi! 2 (på prøve)</string>
+    <string name="opt_models3d_d">Tombi, de almindelige grise, Kokkafuglene og junglens papegøje i 3D, i det første spils farver. Din Tombi! 2-disk er nødvendig.</string>
     <string name="tomba3d_disc">Diskbillede af Tombi! 2</string>
     <string name="tomba3d_again">modeller mangler: opdater dem nedenfor</string>
     <string name="models3d_update">Opdater 3D-modellerne</string>

@@ -53,9 +53,8 @@
     <string name="ex_cheats">Չիթեր</string>
     <string name="opt_rewilded">Նոր լոգո վերնագրի էկրանին (փորձնական)</string>
     <string name="opt_rewilded_d">«Tombi! Rewilded» (ԱՄՆ-ի սկավառակով՝ «Tomba! Rewilded») բնօրինակ լոգոյի փոխարեն Press Start էկրանին։ Հայերենն ու ռուսերենը պահպանում են իրենց սեփական լոգոն։</string>
-    <string name="opt_tomba3d">Tombi! 2-ի 3D Tombi-ն (փորձնական)</string>
-    <string name="opt_pigs3d">Tombi! 2-ի 3D խոզերը (փորձնական)</string>
-    <string name="opt_birds3d">Tombi! 2-ի 3D Կոկա թռչունները և թութակը (փորձնական)</string>
+    <string name="opt_models3d">Tombi! 2-ի 3D մոդելները (փորձնական)</string>
+    <string name="opt_models3d_d">Tombi-ն, սովորական խոզերը, Կոկա թռչուններն ու ջունգլիների թութակը 3D-ով՝ առաջին խաղի գույներով։ Անհրաժեշտ է քո Tombi! 2 սկավառակը։</string>
     <string name="tomba3d_disc">Tombi! 2-ի սկավառակի պատկեր</string>
     <string name="tomba3d_again">մոդելներ են պակասում՝ թարմացրու ներքևում</string>
     <string name="models3d_update">Թարմացնել 3D մոդելները</string>
