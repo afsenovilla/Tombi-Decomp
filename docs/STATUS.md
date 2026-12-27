@@ -5,7 +5,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 ## Since v0.8.0
 
 - **Website: the winged pig in the 3D viewer, and Tomba's original drawing turning beside his model (2026-12-27, the user: "Mete el cerdo
-  volador también", "Si se pudieran rotar aunque fuera de mentira sería guay aunque sea tombi"); NOT published yet: waits for his yes.**
+  volador también", "Si se pudieran rotar aunque fuera de mentira sería guay aunque sea tombi"); published on gh-pages.**
   The pig: Still is the lava caves' hover with the body fixed and only the wings moving slowly; Moving is the game's flight (lean 650, a beat of 24 frames).  He
   rejected an invented flight (bobbing, leaning, wide wing beats): copy what the pigs do in the cave.
   `tools/site_models.py` (`wings`, `wings-fly`, `tomba-2d`), `site/site.js`.  Only Tomba has the original beside him.  Run: a copy of the published site,
