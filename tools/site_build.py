@@ -45,14 +45,19 @@ def models3d():
     """The 3D models that turn under the finger (site.js, .m3d), from the sheets of tools/site_models.py"""
     colours = [("green", "#36961c", T("Green trousers", "Pantalón verde")), ("purple", "#b39ae8", T("Purple trousers", "Pantalón morado")),
                ("grey", "#a9a9ad", T("Grey trousers", "Pantalón gris")), ("red", "#d9390f", T("Red trousers", "Pantalón rojo"))]
-    who = [("tomba", "-run", T("Tomba", "Tombi"), ' data-pants="1" data-fps="24"'), ("pig", "-walk", T("Pig", "Cerdo"), ' data-fps="16"'), ("kokka", "-fly", "Kokka", ' data-fps="20"')]
+    who = [("tomba", "-run", T("Tomba", "Tombi"), ' data-pants="1" data-fps="24"'), ("pig", "-walk", T("Pig", "Cerdo"), ' data-fps="16"'),
+           ("wings", "-fly", T("Flying pig", "Cerdo volador"), ' data-fps="16"'), ("kokka", "-fly", "Kokka", ' data-fps="20"')]
     on = lambda first: ' class="on" aria-pressed="true"' if first else ' aria-pressed="false"'
+    first = lambda name: next(s[5] for n, s in site_models.SHEETS.items() if n in (name, name + "-green"))      # degrees the first picture is turned
     return (f'<div class="m3d" data-base="{PRE}media/m3d/" data-cols="{site_models.COLS}" data-still-turns="{site_models.STILL["turns"]}" '
-            f'data-move-turns="{site_models.MOVE["turns"]}" data-move-steps="{site_models.MOVE["steps"]}" data-move-files="{site_models.MOVE["files"]}">'
-            '<div class="m3d-row">' + "".join(f'<button type="button" data-model="{m}" data-move="{mv}"{p}{on(m == "tomba")}>{n}</button>' for m, mv, n, p in who) + '</div>'
-            f'<div class="m3d-stage"><canvas width="400" height="400" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" aria-label="{T("3D model: turn it with the arrow keys", "Modelo 3D: gíralo con las flechas")}"></canvas>'
-            f'<p class="m3d-hint">{T("Drag to turn it", "Arrastra para girarlo")}</p></div>'
-            f'<div class="m3d-row"><button type="button" data-moves="0"{on(True)}>{T("Still", "Quieto")}</button><button type="button" data-moves="1"{on(False)}>{T("Moving", "En movimiento")}</button></div>'
+            f'data-move-turns="{site_models.MOVE["turns"]}" data-move-steps="{site_models.MOVE["steps"]}" data-move-files="{site_models.MOVE["files"]}" '
+            f'data-cell="{site_models.CELL}" data-pivot-x="{site_models.PIVOT[0]}" data-pivot-y="{site_models.PIVOT[1]}" data-turn="{len(site_models.TURN)}">'
+            '<div class="m3d-row">' + "".join(f'<button type="button" data-model="{m}" data-move="{mv}" data-first="{first(m)}" data-first-move="{first(m + mv)}"{p}{on(m == "tomba")}>{n}</button>' for m, mv, n, p in who) + '</div>'
+            f'<div class="m3d-stage"><figure class="m3d-old"><canvas width="400" height="400"></canvas><figcaption>{T("Original drawing", "Dibujo original")}</figcaption></figure>'
+            f'<figure class="m3d-new"><canvas width="400" height="400" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" aria-label="{T("3D model: turn it with the arrow keys", "Modelo 3D: gíralo con las flechas")}"></canvas><figcaption>{T("3D model", "Modelo 3D")}</figcaption></figure></div>'
+            f'<p class="m3d-hint">{T("Drag to turn it", "Arrastra para girarlo")}</p>'
+            f'<div class="m3d-row"><button type="button" data-moves="0"{on(True)}>{T("Still", "Quieto")}</button><button type="button" data-moves="1"{on(False)}>{T("Moving", "En movimiento")}</button>'
+            f'<button type="button" class="m3d-beside on" aria-pressed="true">{T("Beside the original", "Junto al original")}</button></div>'
             f'<div class="m3d-row m3d-pants">{T("Trousers", "Pantalón")}' + "".join(f'<button type="button" data-colour="{c}" style="--c:{h}" title="{n}" aria-label="{n}"{on(c == "green")}></button>' for c, h, n in colours) + '</div></div>')
 
 
@@ -1114,7 +1119,7 @@ def check(out):
                 if not os.path.exists(os.path.normpath(os.path.join(d, ref.split("?")[0]))):
                     print(f"BROKEN {os.path.relpath(os.path.join(d, f), out)}: {ref}")
                     bad += 1
-    for n in site_models.SHEETS:                    # (named only in site.js)
+    for n in list(site_models.SHEETS) + ["tomba-2d-" + c for c in site_models.PANTS]:       # (named only in site.js)
         for f in site_models.files(n):
             if not os.path.exists(os.path.join(out, "media", "m3d", f)):
                 print(f"MISSING media/m3d/{f}: tools/site_models.py")

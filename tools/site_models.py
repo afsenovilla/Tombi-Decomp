@@ -23,7 +23,8 @@ MOVE = dict(turns=18, steps=16, size=284, files=2)    # (in two files: a phone d
 COLS = 12                                           # pictures in a row of a sheet
 
 # the sprite's palettes in VRAM: Tomba's head and arms, his trousers (Normal, Jumping, Dashing, Flash: DAT_8007A024), the pig's, the bird's
-HEAD, PANTS, PIG, BIRD = 0x7808, {"green": 0x7848, "purple": 0x78C8, "grey": 0x7948, "red": 0x79C8}, 0x7C13, 0x7C0E
+HEAD, PANTS, PIG, BIRD, WINGED = 0x7808, {"green": 0x7848, "purple": 0x78C8, "grey": 0x7948, "red": 0x79C8}, 0x7C13, 0x7C0E, 0x7C10
+WINGED_ROOM = (3, 2, 1900, -1100)                   # the winged pigs' own room (Lava Caves) and where Tomba is put to be near one
 
 # name: (program, palette, first pose, poses in the loop, sheet shape, degrees the first picture is turned).  Tomba's run is
 # the second game's own, four poses followed on a curve, and so is the way he stands (its pose 0): the port's (drawings 0, 25-40)
@@ -35,30 +36,77 @@ for _c in PANTS:
     SHEETS["tomba-run-" + _c] = (1, _c, 1024, 4, MOVE, 40)
 SHEETS["pig"] = (2, "pig", 128, 1, STILL, 40)
 SHEETS["pig-walk"] = (2, "pig", 299, 14, MOVE, 40)
+SHEETS["wings"] = (2, "winged", 1200, 4, dict(STILL, at=2), 40)      # (from 1000 on: purple and with wings, tools/site_models.c)
+SHEETS["wings-fly"] = (2, "winged", 1200, 4, MOVE, 40)
 SHEETS["kokka"] = (3, "bird", 0, 1, STILL, 40)
 SHEETS["kokka-fly"] = (3, "bird", 2, 8, MOVE, 40)
+
+# Tomba's own drawings (tools/anim.py), to stand beside the model in the same viewer: tomba-2d-COLOUR.webp, cells of CELL
+# with his feet's middle at PIVOT.  First the ones the game turns him round with while he stands, from the front (90 degrees)
+# through his right side (0) to the back (-90); site.js mirrors them for the other half.  Then his run, which was only ever
+# drawn from the side: there site.js turns the drawing itself, as a sheet of card.
+TURN, RUN, CELL, PIVOT = [2, 0, 3, 4, 5, 6, 7, 1], list(range(25, 41)), 72, (36, 40)
 
 
 def files(name):
     """the files of a sheet"""
-    n = SHEETS[name][4].get("files", 1)
+    n = SHEETS[name][4].get("files", 1) if name in SHEETS else 1
     return [name + ("" if n == 1 else "-%d" % (k + 1)) + ".webp" for k in range(n)]
 
 
-def palettes(tmp):
-    """{name: 32 words}, from the VRAM of the Village of All Beginnings (a pig and the Kokka bird are there)"""
-    raw = os.path.join(tmp, "vram.bin")
-    os.makedirs(os.path.join(tmp, "f"))
+def vram_of(tmp, area, section, frames, more=()):
+    """the VRAM of the port `frames` frames into a run that enters a room from the debug select"""
+    d = os.path.join(tmp, "%d-%d" % (area, section))
+    os.makedirs(d)
+    raw = os.path.join(d, "vram.bin")
     env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", PORT_VRAM_RAW=raw)
-    subprocess.run([PORT, "--data", os.path.join(ROOT, "data"), "--headless", "--skip-movies", "--save-dir", tmp,
-                    "--pad-script", "1000:start,1300:circle:3", "--poke", "900:1F8001B4:1", "--poke", "1250:8009C960:0:2",
-                    "--poke", "1250:8009C962:1:2", "--dump-frames", os.path.join(tmp, "f"), "--dump-every", "50", "--dump-from",
-                    "1700", "--dump-vram", "--frames", "1701"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
-    vram = open(raw, "rb").read()
-    row = lambda i: vram[((i >> 6) * 1024 + (i & 63) * 16) * 2:][:32]
-    out = {n: row(HEAD) + row(c) for n, c in PANTS.items()}
-    out["pig"], out["bird"] = row(PIG) * 2, row(BIRD) * 2
+    subprocess.run([PORT, "--data", os.path.join(ROOT, "data"), "--headless", "--skip-movies", "--save-dir", d,
+                    "--pad-script", "1000:start,1300:circle:3", "--poke", "900:1F8001B4:1", "--poke", "1250:8009C960:%X:2" % area,
+                    "--poke", "1250:8009C962:%X:2" % section, *more, "--dump-frames", d, "--dump-every", "50", "--dump-from",
+                    str(frames), "--dump-vram", "--frames", str(frames + 1)], env=env, stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL, timeout=300)
+    return open(raw, "rb").read()
+
+
+def palettes(tmp):
+    """{name: 32 words}, from the VRAM of the Village of All Beginnings (a pig and the Kokka bird are there) and of the
+    Lava Caves (the winged pig)"""
+    area, section, x, y = WINGED_ROOM
+    there = [a for f in range(1560, 1660, 10) for p, v in ((0x800A604A, x), (0x800A604E, y))
+             for a in ("--poke", "%d:%X:%X:2" % (f, p, v & 0xFFFF))]
+    with ThreadPoolExecutor(2) as ex:
+        village = ex.submit(vram_of, tmp, 0, 1, 1700)
+        caves = ex.submit(vram_of, tmp, area, section, 2100, there + ["--poke-every", "1:8009D2C3:4:1"])      # (vitality kept)
+        village, caves = village.result(), caves.result()
+    row = lambda vram, i: vram[((i >> 6) * 1024 + (i & 63) * 16) * 2:][:32]
+    out = {n: row(village, HEAD) + row(village, c) for n, c in PANTS.items()}
+    out["pig"], out["bird"], out["winged"] = row(village, PIG) * 2, row(village, BIRD) * 2, row(caves, WINGED) * 2
     return out
+
+
+def drawings(pal, out):
+    """tomba-2d-COLOUR.webp for the four trousers"""
+    import anim
+    from PIL import Image
+    spr = anim.Sprites()
+    im = Image.new("RGBA", (CELL * 8, CELL * 3))
+    for k, i in enumerate(TURN + RUN):
+        pic, (x, y) = spr.frame(i)
+        box = pic.getbbox()
+        x, y, pic = x + box[0] + PIVOT[0], y + box[1] + PIVOT[1], pic.crop(box)
+        assert x >= 0 and y >= 0 and x + pic.width <= CELL and y + pic.height <= CELL, i
+        im.paste(pic, (k % 8 * CELL + x, k // 8 * CELL + y))
+    raw = im.tobytes()
+    was = [tuple(raw[i:i + 4]) for i in range(0, len(raw), 4)]
+    rgb = lambda p: [anim.A.rgb555(v) for v in struct.unpack("<16H", p[32:])]
+    for c in PANTS:
+        to = {tuple(a): tuple(b) for a, b in zip(rgb(pal["green"])[1:], rgb(pal[c])[1:]) if a != b}
+        px = [to[p[:3]] + p[3:] if p[3] and p[:3] in to else p for p in was]
+        assert c == "green" or px != was, c
+        o = Image.new("RGBA", im.size)
+        o.putdata(px)
+        o.save(os.path.join(out, "tomba-2d-%s.webp" % c), "WEBP", lossless=True)
+    return "tomba-2d: %d drawings, four trousers" % len(TURN + RUN)
 
 
 def build(tmp, model):
@@ -81,7 +129,7 @@ def sheet(name, exe, disc, pal, out, quality):
     from PIL import Image
     _, _, pose, count, shape, first = SHEETS[name]
     turns, steps = shape["turns"], shape["steps"]
-    jobs = [(pose, count, i * count / steps, first + k * 360 / turns) for i in range(steps) for k in range(turns)]
+    jobs = [(pose, count, shape.get("at", 0) + i * count / steps, first + k * 360 / turns) for i in range(steps) for k in range(turns)]
     # how much room it takes from every side: the axis it turns on stays in the middle of the picture
     box = None
     for px in draw(exe, disc, pal, jobs, 200, 200, 0.2, 0):
@@ -116,7 +164,10 @@ def main():
     names = [n for n in SHEETS if not a.only or n in a.only.split(",")]
     with tempfile.TemporaryDirectory() as tmp:
         pal = {}
-        for n, p in palettes(tmp).items():
+        colours = palettes(tmp)
+        if not a.only or "tomba-2d" in a.only.split(","):
+            print(drawings(colours, a.out))
+        for n, p in colours.items():
             pal[n] = os.path.join(tmp, n + ".pal")
             open(pal[n], "wb").write(p)
         exe = {m: build(tmp, m) for m in {SHEETS[n][0] for n in names}}

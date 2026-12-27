@@ -168,20 +168,23 @@ static void draw(int first, int count, float at, float yaw, const unsigned short
 }
 static int ready(const char *disc) { port_tomba3d_path = disc; return load() > 0; }
 #elif MODEL == 2
+#define WINGED 1000             /* the purple pig that flies in the lava caves: its poses from here on */
 static void draw(int first, int count, float at, float yaw, const unsigned short *clut)
 {
     Pose p;
-    float rot[PARTS][3][3], pos[PARTS][3];
-    mix(&p, &poses[first + (int)at], &poses[first + ((int)at + 1) % count], at - (int)at);
-    figure(&p, yaw * 4096 / 6.2831853f, 0, rot, pos);
-    list[0].purple = 0;
+    int flies = first >= WINGED, k0 = first % WINGED;
+    float rot[PARTS][3][3], pos[PARTS][3], lean = flies ? 450 : 0;
+    mix(&p, &poses[k0 + (int)at], &poses[k0 + ((int)at + 1) % count], at - (int)at);
+    figure(&p, yaw * 4096 / 6.2831853f, lean, rot, pos);
+    if (flies) wings(&p, 1.35f + lean / 2000, 20 + 48 * fabsf(sinf(yaw)), 0, rot, pos);        /* (as the game: closer to each other seen from the side) */
+    list[0].purple = (u8)flies;
     texels = port_pigs3d_texture(0, clut);
     for (int k = 0; k < 9; k++) rot[15][k / 3][k % 3] *= FORK_SIZE;
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < (flies ? PARTS : 16); i++) {
         const Mesh *g = &mesh[i];
         for (int f = 0; f < g->n; f++) {
             Face s = g->f[f];
-            for (int j = 0; j < 4; j++) for (int k = 0; k < 3; k++) s.c[j][k] = (u8)(44 + (s.c[j][k] * 3 >> 2));      /* (the first game's light, as port_pigs3d_draw) */
+            for (int j = 0; j < 4; j++) for (int k = 0; k < 3; k++) s.c[j][k] = (u8)(i >= 16 ? 150 : 44 + (s.c[j][k] * 3 >> 2));      /* (the first game's light, as port_pigs3d_draw) */
             face(s.n, s.v, (const u8 (*)[2])s.uv, (const u8 (*)[3])s.c, s.clut + ROW_CLUT, rot[i], pos[i], 1);
         }
     }

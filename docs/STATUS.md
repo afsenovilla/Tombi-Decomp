@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Website: the winged pig in the 3D viewer, and Tomba's original drawing turning beside his model (2026-12-27, the user: "Mete el cerdo
+  volador también", "Si se pudieran rotar aunque fuera de mentira sería guay aunque sea tombi"); NOT published yet: waits for his yes.**
+  `tools/site_models.py` (`wings`, `wings-fly`, `tomba-2d`), `site/site.js`.  Only Tomba has the original beside him.  Run: a copy of the published site,
+  Chromium at 1280 and 390 px.  Not run: a real phone, Safari, Firefox.
 - **Website: the standing Tomba of the 3D viewer looked as if sitting (2026-12-27, the user: "El modelo quieto de tombi tiene una postura
   rara en la web", "Está como sentado o algo"); published on gh-pages.**  It was the port's drawing 0, fitted to the sprite from
   the side.  Now Tombi! 2's own standing pose, as its run already is, with the shoulders and arms a little lower ("Bájale un poco los hombros"; `tools/site_models.py` / `.c`).  The game is not touched.  Run: the four trousers on a copy of
