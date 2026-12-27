@@ -2221,7 +2221,9 @@ public class LauncherActivity extends Activity {
                 }
             } else if (pg == PG_IMAGE) {
                 items.add(aspectSeg());
-                items.add(valueRow(R.string.opt_zoom, zoomName(pick("zoom", ZOOM.length)), cycle("zoom", ZOOM.length)));
+                Item zm = valueRow(R.string.opt_zoom, zoomName(pick("zoom", ZOOM.length)), cycle("zoom", ZOOM.length));
+                zm.hint = getString(R.string.opt_zoom_d);   // (the few rooms that keep bars: shims/gpu.c zoom_flat)
+                items.add(zm);
                 items.add(seg(R.string.opt_renderer, new String[]{getString(R.string.renderer_soft), getString(R.string.renderer_gl_short)}, flag("gl", false) ? 1 : 0,
                     new Adjust() { public void by(int d) { prefs.edit().putBoolean("gl", !flag("gl", false)).apply(); } }));
                 if (flag("gl", false)) {   // (OpenGL only)

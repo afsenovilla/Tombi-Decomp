@@ -231,6 +231,7 @@
     <string name="opt_aa">Kantudjævning</string>
     <string name="opt_tf">Teksturfiltrering</string>
     <string name="opt_zoom">Zoom ud (eksperimentel)</string>
+    <string name="opt_zoom_d">Mere billede foroven og i siderne. I nogle få rum kan kameraet ikke flyttes længere væk, og der ses sorte bjælker foroven og forneden.</string>
     <string name="tf_bilinear">Blød</string>
     <string name="tf_3d">Blød, kun 3D</string>
     <string name="fx_needs_gl">CRT-filteret, kantudjævning, teksturfiltrering og RetroArch-shaders kræver OpenGL ES. Med Software-rendereren gør de ingenting: skift rendereren ovenfor til OpenGL ES for at se og bruge dem.</string>

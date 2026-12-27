@@ -583,7 +583,7 @@ static void build_top(void)
 }
 
 /* one side (-1 left, 1 right) for the camera translation tx / tz, distance h and the frame's half width from the
-   camera's axis (half); m: the camera matrix when it is turned about Y, else 0 */
+   camera's axis (half); m: the camera matrix when it is turned, else 0 */
 static void build_side(int side, int tx, int tz, int h, int half, const s16 *m)
 {
     Seg sg[MAXS];
@@ -610,18 +610,20 @@ static void build_side(int side, int tx, int tz, int h, int half, const s16 *m)
         ncol = (need + JX + COLW - 1) / COLW;
         if (ncol > MAXCOL) ncol = MAXCOL;
     } else {
-        /* a camera turned about Y: the columns it takes until the outer line (less its jitter) is past the frame's
-           edge at both depths of the end; none when the end itself is */
-        int zmin = zmax;
+        /* a turned camera: the columns it takes until the outer line (less its jitter) is past the frame's edge at
+           both depths and both heights of the end; none when the end itself is */
+        int zmin = zmax, y0 = sg[0].y0, y1 = sg[0].y1;
         for (int i = 0; i < ns; i++) {
+            y0 = sg[i].y0 < y0 ? sg[i].y0 : y0;
+            y1 = sg[i].y1 > y1 ? sg[i].y1 : y1;
             zmin = sg[i].z0 < zmin ? sg[i].z0 : zmin;
             zmin = sg[i].z1 < zmin ? sg[i].z1 : zmin;
         }
         for (ncol = 0; ncol <= MAXCOL; ncol++) {
             int x = xs + side * (ncol ? ncol * COLW - JX : -2), past = 1;
-            for (int k = 0; k < 2; k++) {
-                int z = k ? zmax : zmin;
-                s32 cx = (m[0] * x + m[2] * z) / 4096 + tx, cz = (m[6] * x + m[8] * z) / 4096 + tz;
+            for (int k = 0; k < 4; k++) {
+                int z = k & 1 ? zmax : zmin, y = k & 2 ? y1 : y0;
+                s32 cx = (m[0] * x + m[1] * y + m[2] * z) / 4096 + tx, cz = (m[6] * x + m[7] * y + m[8] * z) / 4096 + tz;
                 if (cz < 64) return;
                 if (cx * side * h < (half + 2) * cz) past = 0;
             }
@@ -735,7 +737,7 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
     memcpy(&off, tbl + 4, 4);
     const u8 *block = tbl + off;
     if (((u32 *)list)[1] != (u32)(unsigned long)block) return;
-    /* the camera: VIEW_CAMERA (scratchpad 0xC0, MATRIX: m[3][3] s16, t[3] s32 at +0x14) must be unrotated */
+    /* the camera: VIEW_CAMERA (scratchpad 0xC0, MATRIX: m[3][3] s16, t[3] s32 at +0x14): unrotated or turned a little */
     const u8 *cam = (const u8 *)PORT_SPAD(0xC0);
     s16 m[9];
     s32 t[3];
@@ -744,8 +746,8 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
     int turned = 0;
     for (int i = 0; i < 9; i++)
         if (m[i] != ((i % 4) ? 0 : 4096)) turned = 1;
-    /* s14: up to a few degrees about Y */
-    if (turned && (m[1] || m[3] || m[5] || m[7] || m[4] != 4096 || m[0] < 3900 || m[8] < 3900)) return;
+    /* turned: s14 up to a few degrees about Y; every room about X while Up is held, or L1 / R1 with up / down */
+    if (turned && (m[0] < 3000 || m[4] < 3000 || m[8] < 3000)) return;
     int h = (int)(u16)port_gte_cfc2(26), ofx = (int)((s32)port_gte_cfc2(24) >> 16);
     if (h < 64 || h > 4096) h = 544;
     if (ofx < 0 || ofx > 320) ofx = 160;
@@ -758,7 +760,8 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
     key = hsh(key, (u32)port_ws_cull, (u32)t[0]);
     key = hsh(key, (u32)t[2], (u32)(h * 512 + ofx));
     if (port_zoom_top > 0) key = hsh(key, 3, 3);
-    if (turned) key = hsh(key, (u32)(u16)m[0], (u32)(u16)m[2]);
+    if (turned)
+        for (int i = 0; i < 9; i += 3) key = hsh(key, (u32)(u16)m[i] << 16 | (u16)m[i + 1], (u32)(u16)m[i + 2]);
     if (!have_key || key != cur_key) {
         if (!ws_need(WS_GEN, GEN_TABS, WS_NT(GEN_TABS))) return;
         have_key = 1;

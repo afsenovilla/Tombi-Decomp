@@ -6215,6 +6215,24 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     blue): the quilter's canvas holds 264 columns and `mm_canvas` gave up.  Now the canvas is 264 and the last 3
     columns repeat.  The mermaid's room (6:2) and the gears room without exit (16:6) were not in `zoom_flat` (a blue
     / black band above with the option): added.
+- **Sweep of the events and cutscenes at level 4 (2026-12-27).**  A research bot (a local patch, not in the repo) put
+  Tomba on every object of every room the debug select loads, answered the dialogues and saved a picture of each scene, with a new game, with every event
+  completed and with a mix of events (`--zoom-out 64`, 16:9, PAL, i386, software), and in the eight Evil Pig rooms at their highest places too.  Found and fixed:
+  - Trick Village's Evil Pig (14:2): its whirl (type 0x43, 220 rows tall when grown) was freed with over 100 rows of it
+    still in view; its limit goes up with the rows shown (port/fixes.txt), which leaves about what the 4:3 game shows.  Its small shot was already out of view.
+  - The lava cave (14:3) and the flower room (14:5) with Tomba at the top: the hanging rock, the canopy and the two
+    pillars ended in a straight cut under the frame's top.  Only with the zoom on, ws_pigs.c adds the cave's rock once more turned
+    upwards (`COURSES`), the canopy's back row hanging in front of the cut (`HANGS`) and 108 units more of pillar (`LIFTS`).
+  - The Haunted Mansion's side rooms (4:4-4:19, purified 12:4-12:19): the camera tilts while Up is held (and L1 / R1 + up / down), and
+    ws_room3d.c gave up on any camera not turned about Y, so the room stood in a black frame (a thin wedge without the zoom at
+    16:9, wide with it).  Any small turn is taken now: the columns are counted with the whole matrix at both ends of the wall.
+  - Not the zoom's, left: the last room (14:7) ends short at both sides at 32:9 with or without it (the gold hill, the
+    clouds); at 16:9 only a cloud's corner shows, with Tomba thrown to the top left.
+  - Seen and not the zoom's: with a new game an object of 9:0 used outside the level leaves the display on raw VRAM; the same
+    frame without the zoom.
+  - Not covered: what the bot cannot reach by standing on an object (chases, long rides), the other levels, 4:3 / 32:9 but for the fixes.
+- The option's text in both launchers says that in a few rooms the camera cannot move back and black bars show
+  (`zoom_flat`).  The label says "experimental" until the user has seen it on a console.
 - Not done: other camera heights than the start points, object activation windows in Y, the USA lives counter with
   BELOW.  Not loadable from the debug select (crash there without --zoom-out too): Lumberjack Town (11:0), Stonetown
   (16:0), Iron Town (17:0), Civilization Village (18:0), Pig Island Cave end (13:2).

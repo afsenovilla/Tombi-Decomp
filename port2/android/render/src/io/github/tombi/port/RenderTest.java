@@ -321,6 +321,21 @@ public class RenderTest {
         for (int i = 0; i < a.view.items.size(); i++) if (a.getString(R.string.opt_inflives).equals(a.view.items.get(i).label)) a.view.focus = i;
         shot(a, "extras_cheats");   // (the page's other sections)
     }
+    /** Picture > Zoom out: its help line (the few rooms that keep black bars), in every launcher language */
+    @Test
+    public void zoomHint() throws Exception {
+        Application app = RuntimeEnvironment.getApplication();
+        SharedPreferences prefs = app.getSharedPreferences("launcher", 0);
+        prefs.edit().putString("games", "sces01331").putString("g.sces01331.ver", "pal").putString("game", "sces01331").commit();
+        game(app, "sces01331", System.getProperty("pal"), "pal");
+        for (int l = 1; l <= 12; l++) {
+            prefs.edit().putInt("uilang", l).commit();
+            LauncherActivity a = Robolectric.buildActivity(LauncherActivity.class).setup().get();
+            a.view.setScreen(LauncherActivity.LauncherView.MAIN); a.view.openPage(LauncherActivity.LauncherView.PG_IMAGE);
+            for (int i = 0; i < a.view.items.size(); i++) if (a.getString(R.string.opt_zoom).equals(a.view.items.get(i).label)) a.view.focus = i;
+            shot(a, "zoom_hint_" + l);
+        }
+    }
     /** Extras > the Tombi! 2 disc of --tomba3d, --pigs3d and --birds3d (-Ddiscs = a folder with its image): picked, checked, passed to the game */
     @Test
     public void tomba3d() throws Exception {

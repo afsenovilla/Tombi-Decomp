@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Zoom out: every event and cutscene looked at with level 4 (2026-12-27, the user: "Que le falta al zoom out para salir de
+  experimental?"); on master, not released.**  Fixed: Trick Village's whirl vanished in view; the lava
+  cave's ceiling and the flower room's canopy and pillars ended in a straight cut with Tomba at the top; the Haunted
+  Mansion's side rooms stood in a black frame while the camera tilts (Up held; a thin wedge without the zoom too).  The
+  option's text (PC and Android, 12 languages) now says that a few rooms show black bars.  docs/PORT.md "Zoom out (experimental)".  Run: i386 and arm64 code,
+  PAL + USA (the four fixes, same frames), zoom off the same as before in 8 rooms (PAL), OpenGL in two rooms.  Not run: a device, JP.
+  Open: the user's OK on his console, then drop "(experimental)" from both launchers.
 - **Website: the standing Tomba of the 3D viewer looked as if sitting (2026-12-27, the user: "El modelo quieto de tombi tiene una postura
   rara en la web", "Está como sentado o algo"); published on gh-pages.**  It was the port's drawing 0, fitted to the sprite from
   the side.  Now Tombi! 2's own standing pose, as its run already is, with the shoulders and arms a little lower ("Bájale un poco los hombros"; `tools/site_models.py` / `.c`).  The game is not touched.  Run: the four trousers on a copy of
