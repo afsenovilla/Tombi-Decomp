@@ -45,10 +45,10 @@ def models3d():
     """The 3D models that turn under the finger (site.js, .m3d), from the sheets of tools/site_models.py"""
     colours = [("green", "#36961c", T("Green trousers", "Pantalón verde")), ("purple", "#b39ae8", T("Purple trousers", "Pantalón morado")),
                ("grey", "#a9a9ad", T("Grey trousers", "Pantalón gris")), ("red", "#d9390f", T("Red trousers", "Pantalón rojo"))]
-    who = [("tomba", "-run", T("Tomba", "Tombi"), ' data-pants="1"'), ("pig", "-walk", T("Pig", "Cerdo"), ""), ("kokka", "-fly", "Kokka", "")]
+    who = [("tomba", "-run", T("Tomba", "Tombi"), ' data-pants="1" data-fps="24"'), ("pig", "-walk", T("Pig", "Cerdo"), ' data-fps="16"'), ("kokka", "-fly", "Kokka", ' data-fps="20"')]
     on = lambda first: ' class="on" aria-pressed="true"' if first else ' aria-pressed="false"'
     return (f'<div class="m3d" data-base="{PRE}media/m3d/" data-cols="{site_models.COLS}" data-still-turns="{site_models.STILL["turns"]}" '
-            f'data-move-turns="{site_models.MOVE["turns"]}" data-move-steps="{site_models.MOVE["steps"]}">'
+            f'data-move-turns="{site_models.MOVE["turns"]}" data-move-steps="{site_models.MOVE["steps"]}" data-move-files="{site_models.MOVE["files"]}">'
             '<div class="m3d-row">' + "".join(f'<button type="button" data-model="{m}" data-move="{mv}"{p}{on(m == "tomba")}>{n}</button>' for m, mv, n, p in who) + '</div>'
             f'<div class="m3d-stage"><canvas width="400" height="400" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" aria-label="{T("3D model: turn it with the arrow keys", "Modelo 3D: gíralo con las flechas")}"></canvas>'
             f'<p class="m3d-hint">{T("Drag to turn it", "Arrastra para girarlo")}</p></div>'
@@ -96,8 +96,8 @@ def page_home():
            "¿Lo tienes en Steam? Un parcheador hace que se juegue en el port, arrancando desde Steam y con sus logros."),
          T("<a href='steam.html'>How it works</a>", "<a href='steam.html'>Cómo funciona</a>")),
         (T("Widescreen", "Panorámico"),
-         T("16:9, 21:9 and 32:9: the rooms were widened and checked one by one, with more scenery at the sides. An experimental zoom out shows even more (L2 in the game).",
-           "16:9, 21:9 y 32:9: las salas se han ensanchado y revisado una a una, con más escenario a los lados. Alejar cámara, experimental, enseña aún más (L2 en la partida)."),
+         T("16:9, 21:9 and 32:9: the rooms were widened and checked one by one, with more scenery at the sides. An experimental <a href='improvements.html#zoomout'>zoom out</a> shows even more (L2 in the game).",
+           "16:9, 21:9 y 32:9: las salas se han ensanchado y revisado una a una, con más escenario a los lados. <a href='improvements.html#zoomout'>Alejar cámara</a>, experimental, enseña aún más (L2 en la partida)."),
          T("Graphics & performance → Picture", "Gráficos y rendimiento → Imagen")),
         (T("Smooth and sharp", "Fluido y nítido"),
          T("Up to 144 frames per second and 8x internal resolution with OpenGL, at the 50 Hz PAL or the 60 Hz speed.",
@@ -142,8 +142,8 @@ def page_home():
          T("Randomizer · <a href='features.html#randomizer'>what it does</a>", "Randomizer · <a href='features.html#randomizer'>qué hace</a>")),
     ]
     return f"""
-<div class="hero"><div><h1><img class="logo" src="{PRE}logo.png" width="600" height="244" alt="Tombi!"></h1>
-<p class="tag">{T("Tombi! rebuilt as a real program for Windows, Linux, Android and Nintendo 3DS.",
+<div class="hero"><div><h1><img class="logo" src="{PRE}{T("logo_us.png", "logo.png")}" width="{T(512, 600)}" height="{T(199, 244)}" alt="{T("Tomba!", "Tombi!")}"></h1>
+<p class="tag">{T("Tomba! rebuilt as a real program for Windows, Linux, Android and Nintendo 3DS.",
                   "Tombi! reconstruido como un programa de verdad para Windows, Linux, Android y Nintendo 3DS.")}</p>
 <p class="sub">{T("Widescreen, high frame rates, nine languages, achievements, CRT filters, a second-screen panel and your own saves. Free; you bring your own disc.",
                   "Panorámico, más imágenes por segundo, nueve idiomas, logros, filtros CRT, panel de segunda pantalla y tus propias partidas. Gratis; el disco lo pones tú.")}</p>
@@ -164,13 +164,13 @@ def page_home():
 <p><a href="improvements.html">{T("More before-and-after comparisons", "Más comparativas de antes y después")}</a></p></section>
 
 <section><h2>{T("Tomba in 3D", "Tombi en 3D")}</h2>
-<p class="lead">{T("Tomba, the pigs and the Kokka birds can be drawn with Tombi! 2's 3D models, read from your own disc of the second game. An option on trial, off by default.",
+<p class="lead">{T("Tomba, the pigs and the Kokka birds can be drawn with Tomba! 2's 3D models, read from your own disc of the second game. An option on trial, off by default.",
                    "Tombi, los cerdos y los pájaros Kokka se pueden ver con los modelos 3D de Tombi! 2, leídos de tu propio disco del segundo juego. Una opción en pruebas, desactivada por defecto.")}</p>
 <div class="cmp even">{shot("m3d-off", T("The original sprites", "Los sprites originales"))}{shot("m3d-on", T("The same moment in 3D", "El mismo instante en 3D"))}</div>
 <p><a href="features.html#models3d">{T("Turn the models around with your finger", "Gira los modelos con el dedo")}</a></p></section>
 
 <section><h2>{T("Up and running in four steps", "Listo en cuatro pasos")}</h2>
-<p class="lead">{T("You need your own Tombi! disc image.", "Necesitas tu propia imagen de disco de Tombi!")}
+<p class="lead">{T("You need your own Tomba! disc image.", "Necesitas tu propia imagen de disco de Tombi!")}
 <a href="getting-started.html">{T("The full guide", "La guía completa")}</a></p>
 {steps([(T("Download", "Descarga"), T("Pick the file for your system above.", "Elige arriba el archivo de tu sistema.")),
         (T("Open the launcher", "Abre el launcher"), T("One file, no installer.", "Un solo archivo, sin instalador.")),
@@ -183,7 +183,7 @@ def page_home():
 <p><a href="second-screen.html">{T("More about the second screen", "Más sobre la segunda pantalla")}</a></p></div>
 {shot("panel-status", T("The panel's status tab", "La pestaña de estado del panel"), both=True)}</div></section>
 
-<section><h2>{T("Around the world of Tombi!", "Por el mundo de Tombi!")}</h2>
+<section><h2>{T("Around the world of Tomba!", "Por el mundo de Tombi!")}</h2>
 <p class="lead">{T("Straight from the port at 16:9.", "Directamente del port a 16:9.")}</p>
 <div class="gallery">
 {shot("room-blossom", T("Dwarf Village in blossom", "Aldea de los Enanos en flor"))}
@@ -207,7 +207,7 @@ def page_start():
 <h1 class="title">{T("Getting started", "Instalación")}</h1>
 <p class="subtitle">{T("Set up the port on Windows, Linux, Android or Nintendo 3DS.", "Instala el port en Windows, Linux, Android o Nintendo 3DS.")}</p>
 <section class="first"><div class="box"><p><b>{T("Before you start", "Antes de empezar")}</b></p>
-<p>{T("No game data is included. You need an image of your own Tombi! disc: the European release (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1; both hold all nine languages), the American Tomba! (<code>SCUS-94236</code>) or the Japanese Ore! Tomba (<code>SLPS-01144</code>).",
+<p>{T("No game data is included. You need an image of your own Tomba! disc: the American release (<code>SCUS-94236</code>), the European one, called Tombi! (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1; both hold all nine languages), or the Japanese Ore! Tomba (<code>SLPS-01144</code>).",
       "No se incluye ningún dato del juego. Necesitas una imagen de tu propio disco de Tombi!: la versión europea (<code>SCES-01331</code> o <code>SCES-01330</code>, Rev 1; las dos traen los nueve idiomas), el Tomba! americano (<code>SCUS-94236</code>) o el Ore! Tomba japonés (<code>SLPS-01144</code>).")}</p>
 <p>{T("Accepted files: <code>.bin</code> + <code>.cue</code>, <code>.iso</code>, <code>.img</code>, <code>.chd</code>, or a <code>.zip</code> / <code>.7z</code> holding one of them.",
       "Archivos admitidos: <code>.bin</code> + <code>.cue</code>, <code>.iso</code>, <code>.img</code>, <code>.chd</code>, o un <code>.zip</code> / <code>.7z</code> que contenga uno de ellos.")}</p></div>
@@ -424,15 +424,15 @@ def page_features():
                "Todos los eventos, cofres y objetos por zonas, con un color según el progreso, encima del juego o en su propia ventana. Con o sin Randomizer."),
              T("PC: Randomizer (Tomba! USA) · F2 in the game", "PC: Randomizer (Tomba! USA) · F2 en la partida")),
         ]),
-        ("models3d", T("Tombi! 2's 3D models", "Modelos 3D de Tombi! 2"), [
+        ("models3d", T("Tomba! 2's 3D models", "Modelos 3D de Tombi! 2"), [
             (T("Tomba, pigs and Kokka birds in 3D (trial)", "Tombi, cerdos y pájaros Kokka en 3D (prueba)"),
              T("Tomba, the ordinary pigs and the Kokka birds drawn with the second game's 3D models, in the first game's colours; Tomba wears the trousers you put on. Each has its own switch.",
                "Tombi, los cerdos normales y los pájaros Kokka, dibujados con los modelos 3D del segundo juego y los colores del primero; Tombi lleva puesto el pantalón que elijas. Cada uno tiene su interruptor."),
              T("PC: Patches and mods → New logo and 3D models · Android: Extras → New logo and 3D models", "PC: Parches y mods → Logo nuevo y modelos 3D · Android: Extras → Logo nuevo y modelos 3D")),
             (T("Update 3D models", "Actualizar modelos 3D"),
-             T("The models are read from your own Tombi! 2 / Tomba! 2 disc. When a new version of the port brings more of them, this button reads the disc again and adds the missing ones.",
+             T("The models are read from your own Tomba! 2 / Tombi! 2 disc. When a new version of the port brings more of them, this button reads the disc again and adds the missing ones.",
                "Los modelos se leen de tu propio disco de Tombi! 2. Cuando una versión nueva del port trae más, este botón vuelve a leer el disco y añade los que falten."),
-             T("Same place, under the Tombi! 2 disc", "En el mismo sitio, debajo del disco de Tombi! 2")),
+             T("Same place, under the Tomba! 2 disc", "En el mismo sitio, debajo del disco de Tombi! 2")),
         ]),
         ("extras", T("Mods and cut content", "Mods y contenido recortado"), [
             (T("Cheats and helpers", "Trucos y ayudas"),
@@ -444,7 +444,7 @@ def page_features():
                "Mantener X para pasar los textos, Texto instantáneo, Viajar desde cualquier sitio (las Alas de Caridad y Barón, también dentro de los edificios) y Tomba rápido (una historia más corta). Para el disco americano."),
              T("PC: Patches and mods, with Tomba! (USA) picked on the Play page", "PC: Parches y mods, con Tomba! (USA) elegido en la página Jugar")),
             (T("New title logo (experimental)", "Logo nuevo en el título (experimental)"),
-             T("“Tombi! Rewilded”, or “Tomba! Rewilded” with the American disc, in place of the original logo on the Press Start screen.",
+             T("“Tomba! Rewilded”, or “Tombi! Rewilded” with the European disc, in place of the original logo on the Press Start screen.",
                "«Tombi! Rewilded», o «Tomba! Rewilded» con el disco americano, en lugar del logo original en la pantalla de Press Start."),
              T("PC: Patches and mods → New logo and 3D models · Android: Extras → New logo and 3D models", "PC: Parches y mods → Logo nuevo y modelos 3D · Android: Extras → Logo nuevo y modelos 3D")),
             (T("Cut text and extras", "Textos y extras recortados"),
@@ -466,7 +466,8 @@ def page_features():
                      f'<div style="max-width:640px;margin:14px auto 0">'
                      f'{shot("launcher-gfx", T("Graphics & performance in the PC launcher", "Gráficos y rendimiento en el launcher de PC"), both=True)}</div>'
                      f'<div class="pair" style="max-width:none">{shot("zoom-off", T("Iron Castle entrance at 16:9", "Entrada del Castillo de Hierro a 16:9"))}'
-                     f'{shot("zoom-on", T("The same moment with zoom out at level 4", "El mismo instante con Alejar cámara al nivel 4"))}</div>')
+                     f'{shot("zoom-on", T("The same moment with zoom out at level 4", "El mismo instante con Alejar cámara al nivel 4"))}</div>'
+                     f'<p><a href="improvements.html#zoomout">{T("Move the camera yourself, room by room", "Mueve tú la cámara, sala por sala")}</a></p>')
         if i == "filters":
             extra = f'<div style="max-width:640px;margin:14px auto 0">{shot("launcher-fx", T("The Filters page of the PC launcher", "La página Filtros del launcher de PC"), both=True)}</div>'
         if i == "randomizer":
@@ -499,7 +500,7 @@ def ach_list():
         return [(m.group(1), [cstr(p) for p in re.findall(r'((?:"(?:[^"\\]|\\.)*"\s*)+)', m.group(2))])
                 for m in re.finditer(r'/\* (\w+)[^*]*\*/ \{(.*?)\},?\n', s)]
     desc = dict(rows("ach_desc.inc", ""))
-    return [(i, k, v[0], v[4], desc[k][0], desc[k][4]) for i, (k, v) in enumerate(rows("ach_names.inc", "Tombi Express"))]
+    return [(i, k, v[0], v[4], desc[k][0], desc[k][4]) for i, (k, v) in enumerate(rows("ach_names.inc", T("Tomba Express", "Tombi Express")))]
 
 
 # The three groups of the achievements page (the user, 2026-12-18): Steam's own, the timed ones, and the port's new
@@ -520,7 +521,7 @@ def page_achievements():
         i, k, n_en, n_es, d_en, d_es = a
         n, d = T(n_en, n_es), T(d_en, d_es)
         if k.startswith("speed_3h"):
-            d += T(" (Tomba Express on the American disc.)", " (Tomba Express en el disco americano.)")
+            d += T(" (Tombi Express on the European disc.)", " (Tomba Express en el disco americano.)")
         img = f'<img src="{PRE}media/ach/{i + 1:02d}.webp" alt="" width="64" height="64" loading="lazy">'
         if not hidden:
             return f'<li class="ach">{img}<div><b>{e(n)}</b><span>{e(d)}</span></div></li>'
@@ -614,7 +615,7 @@ def page_screens():
   T("Look at your items, sort them, and use or equip one with a tap while the game goes on.",
     "Mira tus objetos, ordénalos, y usa o equipa uno con un toque mientras el juego sigue."), ""),
  (T("Status", "Estado"),
-  T("Vitality, AP, lives, what Tombi has equipped, events completed, play time and your next goal.",
+  T("Vitality, AP, lives, what Tomba has equipped, events completed, play time and your next goal.",
     "Vitalidad, AP, vidas, lo que Tombi lleva equipado, eventos completados, tiempo de juego y tu próximo objetivo."), ""),
  (T("Made for fingers", "Hecho para el dedo"),
   T("Lists scroll under your finger and glide when you let go; buttons work too.",
@@ -703,7 +704,7 @@ def page_3ds():
   T(f'Copy the .3dsx of <a data-asset="-3ds.zip" href="{dl("-3ds.zip")}">the .zip</a> to <code>sdmc:/3ds/</code>.',
     f'Copia el .3dsx de <a data-asset="-3ds.zip" href="{dl("-3ds.zip")}">el .zip</a> a <code>sdmc:/3ds/</code>.')),
  (T("Copy your disc image", "Copia tu imagen de disco"),
-  T("Put your own Tombi! disc image (European release, <code>SCES-01331</code> / <code>SCES-01330</code>; .bin + .cue, .iso or .chd) in <code>sdmc:/3ds/tombi/</code>. Hold SELECT at boot to pick another one.",
+  T("Put the image of your own European disc, Tombi! (<code>SCES-01331</code> / <code>SCES-01330</code>; .bin + .cue, .iso or .chd) in <code>sdmc:/3ds/tombi/</code>. Hold SELECT at boot to pick another one.",
     "Pon tu propia imagen de disco de Tombi! (versión europea, <code>SCES-01331</code> / <code>SCES-01330</code>; .bin + .cue, .iso o .chd) en <code>sdmc:/3ds/tombi/</code>. Mantén SELECT al arrancar para elegir otra.")),
  (T("Start", "Arranca"),
   T("The first time (or with L held at boot) the start screen asks for language, movies, speed and picture.",
@@ -855,6 +856,43 @@ def page_translation():
 <div class="scroll"><table class="wide"><tr><th>{T("Disc", "Disco")}</th><th>{T("Improved", "Mejorada")}</th><th>{T("Why", "Por qué")}</th></tr>{tr}</table></div></section>"""
 
 
+# The zoom out slider: (picture, letterboxed without the zoom?, name, line under it).  One picture per room, the port at
+# level 4: the nearer levels are its own lower middle part, pixel for pixel (compared, 2026-12-27), so site.js only
+# scales it.  The pre-rendered rooms lose their two black bars as soon as the zoom is on.
+ZOOM = [
+    ("zo-castle", 1, ("Iron Castle entrance", "Entrada del Castillo de Hierro"),
+     ("The top of the castle, the flags and the start of the chains: the original picture ends below them, and the port draws the rest.",
+      "Lo alto del castillo, las banderas y el arranque de las cadenas: la imagen original acaba más abajo, y el resto lo dibuja el port.")),
+    ("zo-tower", 1, ("Clock Tower entrance", "Entrada de la Torre del Reloj"),
+     ("The top of the tower and the treetops come into view.", "Asoman lo alto de la torre y las copas de los árboles.")),
+    ("zo-village", 0, ("Village", "Aldea"),
+     ("The first hills of the game, with more scenery loaded on every side.", "Las primeras colinas del juego, con más escenario cargado por todos los lados.")),
+    ("zo-mushroom", 0, ("Mushroom Forest", "Bosque de Setas"),
+     ("The chest on top of the big mushroom, cut off by the edge at the game's own distance.", "El cofre de lo alto de la seta grande, que a la distancia normal queda cortado por el borde.")),
+    ("zo-crossing", 0, ("Y Crossing", "Cruce en Y"),
+     ("The walls down to their edges and the sky above them.", "Los muros hasta el borde y el cielo por encima.")),
+]
+
+
+def zoom_view():
+    tabs = "".join(f'<button type="button"{" class=\"on\"" if i == 0 else ""} data-bars="{bars}" data-img="{PRE}media/{n}.webp" data-where="{T(*where)}">{T(*name)}</button>'
+                   for i, (n, bars, name, where) in enumerate(ZOOM))
+    snaps = "".join(f'<button type="button" data-r="{16 * k}">{k or T("Off", "No")}</button>' for k in range(5))
+    return f"""<section id="zoomout"><h2>{T("Zoom out: move the camera away", "Alejar cámara: échala hacia atrás")} <span class="wip">{T("experimental", "experimental")}</span></h2>
+<p>{T("The same moment at 16:9, from the game's own distance to level 4. Drag the handle: the yellow frame is what you would see without the zoom. In the game, L2 turns it on and off.",
+      "El mismo momento a 16:9, desde la distancia normal del juego hasta el nivel 4. Arrastra el control: el marco amarillo es lo que verías sin alejar la cámara. En la partida, L2 lo activa y lo quita.")}</p>
+<div class="uw zo">
+<div class="uw-tabs">{tabs}</div>
+<div class="uw-stage"><img src="{PRE}media/{ZOOM[0][0]}.webp" width="1600" height="900" loading="lazy" alt="{T("The game with the camera further away", "El juego con la cámara más lejos")}" class="uw-img"><div class="zo-bar t"></div><div class="zo-bar b"></div><div class="uw-frame"></div><span class="uw-label"></span></div>
+<input class="uw-range" type="range" min="0" max="64" value="0" step="1" aria-label="{T("Camera distance", "Distancia de la cámara")}">
+<div class="uw-snaps">{snaps}</div>
+<p class="where uw-where">{T(*ZOOM[0][3])}</p>
+</div>
+<p>{T("A few pre-rendered rooms keep their size, with black bars around: there is nothing drawn for them yet.",
+      "Algunas salas prerrenderizadas mantienen su tamaño, con barras negras alrededor: todavía no tienen nada dibujado.")}</p>
+<p>{T("Turn it on:", "Para activarlo:")} <b>{T("Graphics & performance → Picture → Zoom out", "Gráficos y rendimiento → Imagen → Alejar cámara")}</b>.</p></section>"""
+
+
 def page_graphics():
     pair = lambda a, b, cap: (f'<div class="pair">{shot(a, T("The disc's graphic", "Gráfico del disco"))}'
                               f'{shot(b, T("Redrawn by the port", "Redibujado por el port"))}</div><p class="where">{cap}</p>')
@@ -871,6 +909,7 @@ def page_graphics():
 <p class="subtitle">{T("Things the port improves over the original game, each with its comparison.", "Cosas que el port mejora respecto al juego original, cada una con su comparativa.")}</p>
 <ul class="jump"><li><a href="#backdrops">{T("Wider pre-rendered rooms", "Salas prerrenderizadas más anchas")}</a></li>
 <li><a href="#ultrawide">{T("Ultrawide (work in progress)", "Ultrapanorámico (en desarrollo)")}</a></li>
+<li><a href="#zoomout">{T("Zoom out (experimental)", "Alejar cámara (experimental)")}</a></li>
 <li><a href="#order">{T("Word order", "Orden de las palabras")}</a></li>
 <li><a href="#graphics">{T("Spanish graphics", "Gráficos en español")}</a></li>
 <li><a href="#keys">{T("Keyboard keys on screen", "Teclas del teclado en pantalla")}</a></li></ul>
@@ -897,8 +936,9 @@ def page_graphics():
 <p>{T("Not every room reaches 32:9 yet: in some, the sides still show black or flat colour, and those are being drawn and checked one by one.",
       "Todavía no todas las salas llegan a 32:9: en algunas los lados siguen saliendo negros o de un color plano, y se están dibujando y revisando una a una.")}</p>
 <p>{T("Turn it on:", "Para activarlo:")} <b>{T("Graphics & performance → Picture → 21:9, 32:9 or Auto", "Gráficos y rendimiento → Imagen → 21:9, 32:9 o Auto")}</b>.</p></section>
+{zoom_view()}
 <section id="order"><h2>{T("Word order that fits the language", "Un orden de palabras que encaja con el idioma")}</h2>
-<p>{T("When Tombi gets an item, the game builds the message from two pieces in the English order: the item's name, then the verb. In Spanish that gives \"Campana centenaria Ganada\". The port lets a translation put the verb first, so the improved Spanish translation says \"Obtienes Campana centenaria\". Spanish is the first language to use it; the others will follow.",
+<p>{T("When Tomba gets an item, the game builds the message from two pieces in the English order: the item's name, then the verb. In Spanish that gives \"Campana centenaria Ganada\". The port lets a translation put the verb first, so the improved Spanish translation says \"Obtienes Campana centenaria\". Spanish is the first language to use it; the others will follow.",
       "Cuando Tombi consigue un objeto, el juego monta el mensaje con dos piezas en el orden del inglés: el nombre del objeto y luego el verbo. En español eso da «Campana centenaria Ganada». El port permite que una traducción ponga el verbo delante, así que la traducción mejorada dice «Obtienes Campana centenaria». El español es el primer idioma que lo usa; los demás llegarán.")}</p>
 <div class="pair">{shot("order-disc", T("Disc (Spanish)", "Disco (español)"))}{shot("order-new", T("Port, improved translation", "Port, traducción mejorada"))}</div></section>
 <section id="graphics"><h2>{T("Spanish graphics, drawn by code", "Gráficos en español, dibujados por código")}</h2>
@@ -924,7 +964,7 @@ def page_graphics():
       "Esas palabras no están escritas con una fuente: el disco solo trae los rótulos ya hechos, un juego por idioma. Para escribir «Objetos» el port reúne las letras que dibujó el artista original en los rótulos de los nueve idiomas (la «O b j e» sale del «Objekt» sueco), y las letras que ningún idioma usa se han dibujado a mano con el mismo estilo. El resultado es un alfabeto completo en las dos rotulaciones del menú, la de los tablones y la de las hojas, con tildes, cifras y puntuación: 130 caracteres en cada una.")}</p>
 <p>{T("Try it here: type anything and see it in both letterings.", "Pruébala aquí: escribe lo que quieras y míralo en las dos rotulaciones.")}</p>
 <div class="fontbox"><label for="fonttry">{T("Your text", "Tu texto")}</label>
-<input id="fonttry" type="text" maxlength="40" value="{T("Tombi! 100 % matched", "¡Tombi! Ñu y pingüino")}" autocomplete="off" spellcheck="false">
+<input id="fonttry" type="text" maxlength="40" value="{T("Tomba! 100 % matched", "¡Tombi! Ñu y pingüino")}" autocomplete="off" spellcheck="false">
 <div class="fontout"><figure><div class="plank" data-font-out></div><figcaption>{T("Plank lettering (the tabs)", "Rotulación de los tablones (las pestañas)")}</figcaption></figure>
 <figure><div class="leaf" data-font-out></div><figcaption>{T("Leaf lettering (the buttons)", "Rotulación de las hojas (los botones)")}</figcaption></figure></div></div>
 <p class="where">{T("In the game: PC launcher, Play → Quick options → Select menu labels (game in Spanish) rewrites the five tabs and the three buttons with your own words.",
@@ -947,7 +987,7 @@ def page_graphics():
 def page_faq():
     q = [
         (T("Which discs work?", "¿Qué discos sirven?"),
-         T("<p>The European Tombi! (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1 and Rev 0), the American Tomba! (<code>SCUS-94236</code>) and the Japanese Ore! Tomba (<code>SLPS-01144</code>) on PC, Android and the experimental Switch version; the 3DS takes the European Rev 1 disc. Tombi! 2 is another game.</p>",
+         T("<p>The American Tomba! (<code>SCUS-94236</code>), the European Tombi! (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1 and Rev 0) and the Japanese Ore! Tomba (<code>SLPS-01144</code>) on PC, Android and the experimental Switch version; the 3DS takes the European Rev 1 disc. Tomba! 2 is another game.</p>",
            "<p>El Tombi! europeo (<code>SCES-01331</code> o <code>SCES-01330</code>, Rev 1 y Rev 0), el Tomba! americano (<code>SCUS-94236</code>) y el Ore! Tomba japonés (<code>SLPS-01144</code>) en PC, Android y la versión experimental de Switch; la 3DS usa el disco europeo Rev 1. Tombi! 2 es otro juego.</p>")),
         (T("Do you provide the game?", "¿Dais el juego?"),
          T("<p>No. Nothing of the game is in the downloads or in the repository: the port reads everything from the image of your own disc.</p>",
@@ -980,7 +1020,7 @@ def page_faq():
          T(f"<p>Open an <a href='{REPO}/issues'>issue on GitHub</a> and attach the log: <b>Copy log</b> at the bottom of the PC launcher, or <b>App → View last log</b> on Android. Say which room you were in and what you did.</p>",
            f"<p>Abre una <a href='{REPO}/issues'>incidencia en GitHub</a> y adjunta el registro: <b>Copiar el registro</b> en la parte inferior del launcher de PC, o <b>App → Ver último registro</b> en Android. Di en qué sala estabas y qué hiciste.</p>")),
         (T("Does it cost anything?", "¿Cuesta algo?"),
-         T("<p>No. It is a free project and its source code is open under the MIT licence. Tombi! belongs to its owners; you need your own copy of the game.</p>",
+         T("<p>No. It is a free project and its source code is open under the MIT licence. Tomba! belongs to its owners; you need your own copy of the game.</p>",
            "<p>No. Es un proyecto gratuito y su código fuente es abierto, con licencia MIT. Tombi! pertenece a sus dueños; necesitas tu propia copia del juego.</p>")),
     ]
     return f"""<h1 class="title">FAQ</h1>
@@ -1026,8 +1066,9 @@ def render(slug, title, body):
                   for s, t, _ in PAGES if T(*t))
     twin = slug if all(all(t) for s, t, _ in PAGES if s == slug) else "index"      # a page of one language: the other's home
     other = f'{PRE}{T("es/", "")}{twin}.html'
-    full = ("Tombi! port" if slug == "index" else f"{title} | Tombi! port")
-    desc = T("Tombi! (Tomba!) as a native program for Windows, Linux, Android and Nintendo 3DS: widescreen, high frame rates, nine languages. Free; bring your own disc.",
+    name = T("Tomba! port", "Tombi! port")
+    full = name if slug == "index" else f"{title} | {name}"
+    desc = T("Tomba! (Tombi! in Europe) as a native program for Windows, Linux, Android and Nintendo 3DS: widescreen, high frame rates, nine languages. Free; bring your own disc.",
              "Tombi! (Tomba!) como programa nativo para Windows, Linux, Android y Nintendo 3DS: panorámico, más imágenes por segundo, nueve idiomas. Gratis; el disco lo pones tú.")
     return f"""<!doctype html>
 <html lang="{LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1042,7 +1083,7 @@ def render(slug, title, body):
 <header><div class="wrap"><nav aria-label="{T('Pages', 'Páginas')}">{nav}</nav>
 <a class="lang" href="{other}" lang="{T('es', 'en')}">{T("Español", "English")}</a></div></header>
 <main id="main" class="wrap">{body}</main>
-<footer><div class="wrap"><p>{T("A free, non-commercial project. Tombi! / Tomba! is © Whoopee Camp / Sony Computer Entertainment. No game data is distributed here: you need your own copy of the game.",
+<footer><div class="wrap"><p>{T("A free, non-commercial project. Tomba! / Tombi! is © Whoopee Camp / Sony Computer Entertainment. No game data is distributed here: you need your own copy of the game.",
 "Un proyecto gratuito y sin ánimo de lucro. Tombi! / Tomba! es © Whoopee Camp / Sony Computer Entertainment. Aquí no se distribuye ningún dato del juego: necesitas tu propia copia.")}</p>
 <p>{T("AI tools helped build parts of this project.", "Partes de este proyecto se han hecho con ayuda de herramientas de IA.")} · <a href="{REPO}">GitHub</a> ·
 {T("Source code under the MIT licence", "Código fuente con licencia MIT")}</p></div></footer>
@@ -1064,9 +1105,10 @@ def check(out):
                     print(f"BROKEN {os.path.relpath(os.path.join(d, f), out)}: {ref}")
                     bad += 1
     for n in site_models.SHEETS:                    # (named only in site.js)
-        if not os.path.exists(os.path.join(out, "media", "m3d", n + ".webp")):
-            print(f"MISSING media/m3d/{n}.webp: tools/site_models.py")
-            bad += 1
+        for f in site_models.files(n):
+            if not os.path.exists(os.path.join(out, "media", "m3d", f)):
+                print(f"MISSING media/m3d/{f}: tools/site_models.py")
+                bad += 1
     print("links and pictures: OK" if not bad else f"{bad} broken")
     return bad
 
@@ -1086,7 +1128,7 @@ def main():
     os.makedirs(os.path.join(a.out, "es"), exist_ok=True)
     for f in ("site.css", "site.js"):
         shutil.copy(os.path.join(ROOT, "site", f), a.out)
-    for f in ("logo.png",):
+    for f in ("logo.png", "logo_us.png"):         # Tomba! on the English pages, Tombi! on the Spanish ones (the user, 2026-12-27)
         shutil.copy(os.path.join(ROOT, "docs", f), a.out)
     # the port's own icon (the pig nose on blue: tools/icons/port.png, the PC exe's), also as /favicon.ico
     shutil.copy(os.path.join(ROOT, "tools", "icons", "port.png"), os.path.join(a.out, "favicon.png"))

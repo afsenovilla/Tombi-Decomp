@@ -5,7 +5,7 @@
      MODEL=1 (Tomba), 2 (pig), 3 (Kokka bird), one program each, as the three files share their names.
      site_models DISC CLUTS WIDTH HEIGHT SCALE CX CY PITCH < jobs > pixels
    DISC: the player's Tombi! 2 disc; CLUTS: a file with the sprite's palettes (16 words each); a job is a line
-     POSE_A POSE_B T YAW PALETTE     (the pose T of the way from A to B; YAW in degrees; which of CLUTS)
+     FIRST COUNT AT YAW PALETTE     (AT in the loop of COUNT poses from FIRST on; YAW in degrees; which of CLUTS)
    and gives WIDTH x HEIGHT RGBA pixels, straight alpha.  Tomba's poses under 1000 are the port's drawings (tomba3d_poses.inc) and
    those from 1000 on the second game's own. */
 #include <math.h>
@@ -104,16 +104,34 @@ static void pose_of(int k, Pose *p)
     else if (mine(k)) unpack(p, mine(k), 0);
     p->x = p->y = 0;
 }
-static void draw(int a, int b, float t, float yaw, const unsigned short *clut)
+/* where a loop of poses is at `at`, on a curve through them (Catmull-Rom): the second game's run has only four, and straight
+   lines between those jerk at each one */
+static void on_curve(Pose *o, int first, int count, float at)
 {
-    Pose p, q;
+    int k = (int)at;
+    float t = at - k, w[4] = { ((2 - t) * t - 1) * t / 2, ((3 * t - 5) * t * t + 2) / 2, ((4 - 3 * t) * t + 1) * t / 2, (t - 1) * t * t / 2 };
+    Pose p[4];
+    for (int j = 0; j < 4; j++) pose_of(first + (k + j - 1 + count) % count, &p[j]);
+    memset(o, 0, sizeof *o);
+    for (int i = 0; i < PARTS; i++) {
+        float n = 0;
+        for (int j = 0; j < 4; j++) {
+            float *q = p[j].rot[i], *was = p[j ? j - 1 : 0].rot[i];
+            if (q[0] * was[0] + q[1] * was[1] + q[2] * was[2] + q[3] * was[3] < 0) for (int a = 0; a < 4; a++) q[a] = -q[a];
+            for (int a = 0; a < 4; a++) o->rot[i][a] += w[j] * q[a];
+        }
+        for (int a = 0; a < 4; a++) n += o->rot[i][a] * o->rot[i][a];
+        for (int a = 0; a < 4; a++) o->rot[i][a] /= sqrtf(n);
+    }
+}
+static void draw(int first, int count, float at, float yaw, const unsigned short *clut)
+{
+    Pose p;
     M3 rot[PARTS], base;
     float pos[PARTS][3], turn_y[4] = { cosf(yaw / 2), 0, sinf(yaw / 2), 0 };
-    const Drawn *d = mine(a);
+    const Drawn *d = mine(first);
     int eyes = d ? d->eyes : LIDDED, mouth = d ? d->mouth : NONE, open = d ? d->open : 0;
-    pose_of(a, &p);
-    pose_of(b, &q);
-    mix(&p, &p, &q, t);
+    on_curve(&p, first, count, at);
     matrix(base, turn_y);
     for (int i = 0; i < PARTS; i++) {
         int up = tree[i][0];
@@ -122,6 +140,8 @@ static void draw(int a, int b, float t, float yaw, const unsigned short *clut)
         for (int k = 0; k < 3; k++)
             pos[i][k] = up < 0 ? 0 : pos[up][k] + rot[up][k][0] * tree[i][1] + rot[up][k][1] * tree[i][2] + rot[up][k][2] * tree[i][3];
     }
+    if (count > 1)                                          /* his four-pose gaits: up in each stride, down when the legs pass */
+        for (int i = 0; i < PARTS; i++) pos[i][1] += 7 * cosf(at * 3.14159265f);
     texels = port_tomba3d_texture(clut, clut + 16);
     for (int e = 0; e < PARTS + (popping(eyes) != 0); e++) {
         int i = e < PARTS ? e : 1;
@@ -136,11 +156,11 @@ static void draw(int a, int b, float t, float yaw, const unsigned short *clut)
 }
 static int ready(const char *disc) { port_tomba3d_path = disc; return load() > 0; }
 #elif MODEL == 2
-static void draw(int a, int b, float t, float yaw, const unsigned short *clut)
+static void draw(int first, int count, float at, float yaw, const unsigned short *clut)
 {
     Pose p;
     float rot[PARTS][3][3], pos[PARTS][3];
-    mix(&p, &poses[a], &poses[b], t);
+    mix(&p, &poses[first + (int)at], &poses[first + ((int)at + 1) % count], at - (int)at);
     figure(&p, yaw * 4096 / 6.2831853f, 0, rot, pos);
     list[0].purple = 0;
     texels = port_pigs3d_texture(0, clut);
@@ -156,13 +176,13 @@ static void draw(int a, int b, float t, float yaw, const unsigned short *clut)
 }
 static int ready(const char *disc) { port_pigs3d_path = disc; return load() > 0; }
 #else
-static void draw(int a, int b, float t, float yaw, const unsigned short *clut)       /* a, b: the sprite's drawings (birds3d_map.inc) */
+static void draw(int first, int count, float at, float yaw, const unsigned short *clut)       /* first: the sprite's drawings (birds3d_map.inc) */
 {
     Pose p;
     float v[NUMBERS], rot[PARTS][3][3], pos[PARTS][3];
-    const Line *l = line_of(a), *m = line_of(b);
+    const Line *l = line_of(first + (int)at), *m = line_of(first + ((int)at + 1) % count);
     if (!l || !m) return;
-    between(&p, v, l, m, t);
+    between(&p, v, l, m, at - (int)at);
     v[LOOK] = 0;
     figure(&p, v, yaw * 360 / 6.2831853f, 1, l->place == FOOT, rot, pos);
     texels = port_birds3d_texture(clut);

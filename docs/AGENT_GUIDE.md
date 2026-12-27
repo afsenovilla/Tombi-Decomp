@@ -201,9 +201,14 @@ The players' site is GitHub Pages from the `gh-pages` branch: English at the roo
   `game_usa/fs`); without them a card shows the game's name. They are game graphics: **never commit them to master**; they live only on
   `gh-pages` (the user's decision). Choose shots with the user (real renders, a numbered sheet), like any other UI.
 - The 3D models that turn under the finger (Features, `#models3d`, 2026-12-27): `bash tools/disc_fetch.sh T2_USA`, then `python3
-  tools/site_models.py` (all twelve sheets) -> `media/m3d/*.webp`, and `site_shots.py --only m3d` for the two pictures beside
+  tools/site_models.py` (all the sheets; a moving one is two files) -> `media/m3d/*.webp`, and `site_shots.py --only m3d` for the two pictures beside
   them.  The site gets pictures from every side, never a mesh or a texture (they are Tombi! 2's).  `tools/site_models.c` draws them
   with the port's own code, so after a change to a model make the sheets again; viewer: `.m3d` in `site/site.js`.
+  Tomba's run there is Tombi! 2's own (poses 1024-1027 on a curve), not the port's drawings: those are fitted to the sprite from
+  the side and look stiff from anywhere else.
+- The English pages say Tomba! (logo, titles, texts), the Spanish ones Tombi! (the user, 2026-12-27); the English text says Tombi!
+  only where it means the European disc.  The zoom out slider (`improvements.html#zoomout`, `ZOOM` in `tools/site_build.py`,
+  pictures by `site_shots.py --only zo-castle,...`) scales one level 4 picture per room.
 - Build and check: `python3 tools/site_build.py --check` -> `build/site/` (18 pages; fails on a broken local link).
   Look at it: `python3 -m http.server -d build/site 8765` + Playwright (`require('playwright')`, Chromium is
   installed), at 1280 and 390 px.

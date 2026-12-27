@@ -35,11 +35,12 @@ GIVE = (STAND + ",1700:select+l1+r1:3," + ",".join("%d:down:3" % (1735 + 15 * k)
         + ",1830:right:3,1845:right:3,1860:right:3,1875:right:3,1900:cross:3,1950:triangle:3")
 POPUP = (53, 96, 373, 256)                                          # the 16:9 frame's 4:3 middle, lower part
 WIDE = ["--widescreen", "16:9"]
+ZOOM = WIDE + ["--zoom-out", "64", "--second-screen", "--hud-bottom", "--panel-size", "1240x1080"]      # (no HUD over the picture)
 F43 = (960, 720)
 PROMPTS = (40, 190, 280, 250)                                       # the two "Button X: ..." lines of the load screen
 
 # One run of the game: (key, area (hex), section, extra arguments, pad script, both languages?,
-#                       {frame: (file name, "frame" | "panel" | "pixel", output size[, crop box in frame pixels])})
+#                       {frame: (file name, "frame" | "sharp" | "panel" | "pixel", output size[, crop box in frame pixels])})
 # area None: no debug select, the pad script drives the title screen
 RUNS = [
     ("first43", "0", "1", [], WALK, False, {1600: ("wide-43", "frame", (960, 720))}),
@@ -110,6 +111,12 @@ RUNS = [
     # zoom out (--zoom-out 64, level 4) at the Iron Castle entrance, against the plain frame
     ("zoom-off", "11", "1", WIDE, STAND, False, {1700: ("zoom-off", "frame", (1280, 720))}),
     ("zoom-on", "11", "1", WIDE + ["--zoom-out", "64"], STAND, False, {1700: ("zoom-on", "frame", (1280, 720))}),
+    # the zoom out slider of the Before & after page: level 4 only (tools/site_build.py ZOOM)
+    ("zo-castle", "11", "1", ZOOM, STAND, False, {1700: ("zo-castle", "sharp", (1600, 900))}),
+    ("zo-tower", "10", "4", ZOOM, STAND, False, {1700: ("zo-tower", "sharp", (1600, 900))}),
+    ("zo-village", "0", "1", ZOOM, WALK, False, {1800: ("zo-village", "sharp", (1600, 900))}),
+    ("zo-mushroom", "9", "0", ZOOM, STAND, False, {1700: ("zo-mushroom", "sharp", (1600, 900))}),
+    ("zo-crossing", "12", "1", ZOOM, STAND, False, {1700: ("zo-crossing", "sharp", (1600, 900))}),
     ("blossom", "13", "1", ["--widescreen", "16:9"], STAND, False, {1800: ("room-blossom", "frame", (1280, 720))}),
     ("baccus", "5", "0", ["--widescreen", "16:9"], STAND, False, {1800: ("room-baccus", "frame", (1280, 720))}),
     ("pier", "8", "1", ["--widescreen", "16:9"], STAND, False, {1650: ("room-pier", "frame", (1280, 720))}),
@@ -149,6 +156,8 @@ def run_game(run, es, out, tmp):
             if crop:
                 im = im.crop(crop[0])
             im = im.resize(size, Image.LANCZOS)
+        elif kind == "sharp":                  # the frame's pixels kept crisp, in the display shape
+            im = im.resize((im.width * 6, im.height * 6), Image.NEAREST).resize(size, Image.LANCZOS)
         elif kind == "pixel":                  # a detail, enlarged with hard pixels
             im = im.crop(crop[0]).resize(size, Image.NEAREST)
         dst = os.path.join(out, name + ("-es" if es else "") + ".webp")

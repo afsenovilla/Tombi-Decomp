@@ -54,7 +54,7 @@
 // per unit of it, of the 854 of a 32:9 frame. data-cx: where the 4:3 picture's centre sits in the 32:9 frame (the
 // frame stops at the picture's edges, as the camera does).
 (function () {
-  document.querySelectorAll(".uw").forEach(function (u) {
+  document.querySelectorAll(".uw:not(.zo)").forEach(function (u) {
     var st = u.querySelector(".uw-stage"), img = u.querySelector(".uw-img"), ml = u.querySelector(".uw-mask.l"),
       mr = u.querySelector(".uw-mask.r"), fr = u.querySelector(".uw-frame"), lb = u.querySelector(".uw-label"),
       rg = u.querySelector(".uw-range"), cx = 0.5;
@@ -86,6 +86,43 @@
       };
     });
     img.addEventListener("load", fit); fit(); set(+rg.value);
+  });
+})();
+
+// Before & after: the zoom out slider. The picture is the port at level 4 (256 + 64 rows, the extra ones on top); r rows
+// of zoom show its lower middle part, as the port does. data-bars: a pre-rendered room, which has two black bars of
+// 16 rows until the zoom is on.
+(function () {
+  document.querySelectorAll(".uw.zo").forEach(function (u) {
+    var img = u.querySelector(".uw-img"), fr = u.querySelector(".uw-frame"), lb = u.querySelector(".uw-label"), rg = u.querySelector(".uw-range");
+    var tabs = u.querySelectorAll(".uw-tabs button"), snaps = u.querySelectorAll(".uw-snaps button"), bars = tabs[0].dataset.bars === "1";
+    function set() {
+      var r = +rg.value, k = 256 / (256 + r), near = Math.round(r / 16);
+      img.style.transform = "scale(" + 320 / (256 + r) + ")";
+      fr.style.width = fr.style.height = k * 100 + "%"; fr.style.left = (1 - k) * 50 + "%";
+      fr.style.opacity = Math.min(1, r / 6);
+      lb.textContent = snaps[near].textContent; lb.style.opacity = near ? 1 : 0;
+      u.querySelectorAll(".zo-bar").forEach(function (b) { b.style.opacity = bars ? Math.max(0, 1 - r / 10) : 0; });
+      snaps.forEach(function (b, i) { b.classList.toggle("on", i === near); });
+    }
+    rg.addEventListener("input", set);
+    snaps.forEach(function (b) {
+      b.onclick = function () {
+        var a = +rg.value, z = +b.dataset.r, t0 = performance.now();
+        (function step(t) {
+          var k = Math.max(0, Math.min(1, (t - t0) / 450)); k = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          rg.value = a + (z - a) * k; set(); if (k < 1) requestAnimationFrame(step);
+        })(t0);
+      };
+    });
+    tabs.forEach(function (b) {
+      b.onclick = function () {
+        img.src = b.dataset.img; bars = b.dataset.bars === "1"; u.querySelector(".uw-where").textContent = b.dataset.where;
+        tabs.forEach(function (c) { c.classList.toggle("on", c === b); });
+        set();
+      };
+    });
+    set();
   });
 })();
 
@@ -164,30 +201,37 @@
     still = calm;
     function draw() {
       if (!cur) return;
-      var n = Math.round(angle / 360 * cur.turns) % cur.turns, step = Math.floor(clock * 10) % cur.steps;
+      var n = Math.round(angle / 360 * cur.turns) % cur.turns, step = Math.floor(clock * cur.fps) % cur.steps;
       if (n < 0) n += cur.turns;
       var i = step * cur.turns + n, key = cur.name + i;
       if (key === shown) return;
       shown = key;
       cx.clearRect(0, 0, cv.width, cv.height);
-      cx.drawImage(cur.img, i % cols * cur.w, Math.floor(i / cols) * cur.h, cur.w, cur.h, 0, 0, cur.w, cur.h);
+      var img = cur.imgs[Math.floor(i / cur.each)];
+      i %= cur.each;
+      cx.drawImage(img, i % cols * cur.w, Math.floor(i / cols) * cur.h, cur.w, cur.h, 0, 0, cur.w, cur.h);
       cv.setAttribute("aria-valuenow", Math.round(n * 360 / cur.turns));
     }
     function load() {
       var tab = box.querySelector('[data-model="' + state.model + '"]'), move = state.move ? tab.dataset.move : "";
-      var name = tab.dataset.model + move + (tab.dataset.pants ? "-" + state.pants : ""), img = new Image();
+      var name = tab.dataset.model + move + (tab.dataset.pants ? "-" + state.pants : "");
       var turns = +box.dataset[state.move ? "moveTurns" : "stillTurns"], steps = state.move ? +box.dataset.moveSteps : 1;
+      var files = state.move ? +box.dataset.moveFiles : 1, each = turns * steps / files, imgs = [], left = files;
       asked = name;
       box.classList.add("wait");
-      img.onload = function () {
-        if (asked !== name) return;                     // another one was picked meanwhile
-        cur = { name: name, img: img, turns: turns, steps: steps, w: img.naturalWidth / cols, h: img.naturalHeight / Math.ceil(turns * steps / cols) };
+      function ready() {
+        if (--left || asked !== name) return;           // one more to come, or another model was picked meanwhile
+        cur = { name: name, imgs: imgs, turns: turns, steps: steps, each: each, fps: +tab.dataset.fps, w: imgs[0].naturalWidth / cols, h: imgs[0].naturalHeight / Math.ceil(each / cols) };
         cv.width = cur.w; cv.height = cur.h; shown = "";
         box.classList.remove("wait");
         draw();
-      };
-      img.onerror = function () { if (asked === name) box.classList.remove("wait"); };
-      img.src = box.dataset.base + name + ".webp";
+      }
+      for (var k = 0; k < files; k++) {
+        imgs[k] = new Image();
+        imgs[k].onload = ready;
+        imgs[k].onerror = function () { if (asked === name) box.classList.remove("wait"); };
+        imgs[k].src = box.dataset.base + name + (files > 1 ? "-" + (k + 1) : "") + ".webp";
+      }
     }
     function frame(t) {
       var dt = Math.min(0.1, (t - last) / 1000);

@@ -19,30 +19,29 @@ PORT = os.path.join(ROOT, "build", "port2", "tombi2")
 RT = os.path.join(ROOT, "port2", "runtime")
 TILT = 7                                            # degrees the eye looks down from
 STILL = dict(turns=48, steps=1, size=400)
-MOVE = dict(turns=20, steps=8, size=300)
+MOVE = dict(turns=18, steps=16, size=284, files=2)    # (in two files: a phone does not like one picture of 22 megapixels)
 COLS = 12                                           # pictures in a row of a sheet
 
 # the sprite's palettes in VRAM: Tomba's head and arms, his trousers (Normal, Jumping, Dashing, Flash: DAT_8007A024), the pig's, the bird's
 HEAD, PANTS, PIG, BIRD = 0x7808, {"green": 0x7848, "purple": 0x78C8, "grey": 0x7948, "red": 0x79C8}, 0x7C13, 0x7C0E
 
-def cycle(first, count, steps, turned=False):
-    """`steps` moments of a movement of `count` poses that goes round: (pose, next pose, how far between them)"""
-    out = []
-    for i in range(steps):
-        at = i * count / steps
-        a = int(at)
-        out.append((first + a, first + (a + 1) % count, at - a))
-    return out
-
-# name: (program, palette, poses, sheet shape, degrees the first picture is turned)
+# name: (program, palette, first pose, poses in the loop, sheet shape, degrees the first picture is turned).  Tomba's run is
+# the second game's own, four poses followed on a curve: the port's (drawings 25-40) are fitted to the sprite, and only look
+# right from the side (the user, 2026-12-27: "Tombi en movimiento es súper ortopédico")
 SHEETS = {}
 for _c in PANTS:
-    SHEETS["tomba-" + _c] = (1, _c, [(0, 0, 0)], STILL, 0)
-    SHEETS["tomba-run-" + _c] = (1, _c, cycle(25, 16, MOVE["steps"]), MOVE, 40)
-SHEETS["pig"] = (2, "pig", [(128, 128, 0)], STILL, 40)
-SHEETS["pig-walk"] = (2, "pig", cycle(299, 14, MOVE["steps"]), MOVE, 40)
-SHEETS["kokka"] = (3, "bird", [(0, 0, 0)], STILL, 40)
-SHEETS["kokka-fly"] = (3, "bird", cycle(2, 8, MOVE["steps"]), MOVE, 40)
+    SHEETS["tomba-" + _c] = (1, _c, 0, 1, STILL, 0)
+    SHEETS["tomba-run-" + _c] = (1, _c, 1024, 4, MOVE, 40)
+SHEETS["pig"] = (2, "pig", 128, 1, STILL, 40)
+SHEETS["pig-walk"] = (2, "pig", 299, 14, MOVE, 40)
+SHEETS["kokka"] = (3, "bird", 0, 1, STILL, 40)
+SHEETS["kokka-fly"] = (3, "bird", 2, 8, MOVE, 40)
+
+
+def files(name):
+    """the files of a sheet"""
+    n = SHEETS[name][4].get("files", 1)
+    return [name + ("" if n == 1 else "-%d" % (k + 1)) + ".webp" for k in range(n)]
 
 
 def palettes(tmp):
@@ -79,9 +78,9 @@ def draw(exe, disc, pal, jobs, w, h, scale, cy):
 
 def sheet(name, exe, disc, pal, out, quality):
     from PIL import Image
-    _, _, poses, shape, first = SHEETS[name]
-    turns = shape["turns"]
-    jobs = [(a, b, t, first + k * 360 / turns) for a, b, t in poses for k in range(turns)]
+    _, _, pose, count, shape, first = SHEETS[name]
+    turns, steps = shape["turns"], shape["steps"]
+    jobs = [(pose, count, i * count / steps, first + k * 360 / turns) for i in range(steps) for k in range(turns)]
     # how much room it takes from every side: the axis it turns on stays in the middle of the picture
     box = None
     for px in draw(exe, disc, pal, jobs, 200, 200, 0.2, 0):
@@ -91,12 +90,16 @@ def sheet(name, exe, disc, pal, out, quality):
     half, top, bottom = max(100 - box[0], box[2] - 100) / 0.2, (box[1] - 100) / 0.2, (box[3] - 100) / 0.2
     scale = (shape["size"] - 8) / max(2 * half, bottom - top)
     w, h = (int(n * scale + 8) // 2 * 2 for n in (2 * half, bottom - top))
-    im = Image.new("RGBA", (w * COLS, h * ((len(jobs) + COLS - 1) // COLS)))
-    for i, px in enumerate(draw(exe, disc, pal, jobs, w, h, scale, (top + bottom) / 2)):
-        im.paste(Image.frombytes("RGBA", (w, h), px), (i % COLS * w, i // COLS * h))
-    dst = os.path.join(out, name + ".webp")
-    im.save(dst, "WEBP", quality=quality, alpha_quality=90, method=4)
-    return "%s: %d x %d, %d pictures, %d KB" % (name, w, h, len(jobs), os.path.getsize(dst) // 1024)
+    pictures, names, kb = draw(exe, disc, pal, jobs, w, h, scale, (top + bottom) / 2), files(name), 0
+    each = len(pictures) // len(names)
+    for f, dst in enumerate(names):
+        im = Image.new("RGBA", (w * COLS, h * ((each + COLS - 1) // COLS)))
+        for i, px in enumerate(pictures[f * each:(f + 1) * each]):
+            im.paste(Image.frombytes("RGBA", (w, h), px), (i % COLS * w, i // COLS * h))
+        dst = os.path.join(out, dst)
+        im.save(dst, "WEBP", quality=quality, alpha_quality=90, method=4)
+        kb += os.path.getsize(dst) // 1024
+    return "%s: %d x %d, %d pictures, %d KB" % (name, w, h, len(jobs), kb)
 
 
 def main():
