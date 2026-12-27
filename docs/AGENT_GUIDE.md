@@ -214,7 +214,8 @@ The players' site is GitHub Pages from the `gh-pages` branch: English at the roo
   them.  The site gets pictures from every side, never a mesh or a texture (they are Tombi! 2's).  `tools/site_models.c` draws them
   with the port's own code, so after a change to a model make the sheets again; viewer: `.m3d` in `site/site.js`.
   Tomba's run there is Tombi! 2's own (poses 1024-1027 on a curve) and so is the way he stands (1000), not the port's drawings: those are fitted to the sprite from
-  the side and look stiff from anywhere else.
+  the side and look stiff from anywhere else.  Beside the model stands Tomba's original drawing (`tomba-2d-*.webp`, `--only tomba-2d`): standing,
+  the game's own turn-round (drawings 0-7, mirrored for the other half); running, the side drawings turned as a sheet of card.
 - The English pages say Tomba! (logo, titles, texts), the Spanish ones Tombi! (the user, 2026-12-27); the English text says Tombi!
   only where it means the European disc.  The zoom out slider (`improvements.html#zoomout`, `ZOOM` in `tools/site_build.py`,
   pictures by `site_shots.py --only zo-castle,...`) scales one level 4 picture per room.

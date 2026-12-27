@@ -210,7 +210,12 @@ footer p { margin: 0 0 4px; }
 .m3d-hint { margin: 4px 0 0; font-size: 13.5px; color: var(--dim); pointer-events: none; transition: opacity .3s; }
 .m3d-hint.gone { opacity: 0; }
 .m3d-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 0 0 10px; }
-.m3d-stage + .m3d-row { margin-top: 8px; }
+.m3d-stage { display: flex; justify-content: center; gap: 6px; }
+.m3d-stage figure { margin: 0; flex: 1 1 0; min-width: 0; }
+.m3d-stage figcaption { font-size: 13.5px; color: var(--dim); margin-top: 4px; }
+.m3d.beside canvas { height: clamp(170px, 42vw, 270px); }
+.m3d-old canvas { cursor: default; image-rendering: pixelated; }
+.m3d-hint + .m3d-row { margin-top: 8px; }
 .m3d-row:last-child { margin-bottom: 0; }
 .m3d button { font: 700 15px var(--body); background: var(--panel); color: var(--text); border: 1px solid #3f6b4f; border-radius: 999px; padding: 6px 15px; cursor: pointer; }
 .m3d button.on { background: var(--acc2); color: #1b1400; border-color: var(--acc2); }

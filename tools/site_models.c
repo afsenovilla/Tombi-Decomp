@@ -168,20 +168,56 @@ static void draw(int first, int count, float at, float yaw, const unsigned short
 }
 static int ready(const char *disc) { port_tomba3d_path = disc; return load() > 0; }
 #elif MODEL == 2
+#define WINGED 1000             /* the purple pig that flies in the lava caves: its poses from here on */
+#define WING_SIZE 1.6f
+#define FLIGHT 200              /* from this pose on he flies forward; before it he hovers on the spot */
+
+/* A wing (parts 16 and 17: a flat square, its root at (4, -21) and its tip at the corner across) out to its side and `up` radians
+   over it.  The port's own (pigs3d.c, wings()) are fitted to the sprite, and are not to be seen from some sides. */
+static void wing(int i, float yaw, float lean, float up, float (*rot)[3][3], float (*pos)[3])
+{
+    static const float S = 0.975f, T = 0.223f;
+    float side = i == 16 ? -1 : 1, e[3] = { 0, yaw, lean * 0.4f }, base[3][3], to[3][3], m[3][3];
+    float span[3] = { -0.3f, -sinf(up), side * cosf(up) }, back[3] = { -1, 0.35f, 0 }, n, d;
+    n = sqrtf(span[0] * span[0] + span[1] * span[1] + span[2] * span[2]);
+    for (int k = 0; k < 3; k++) span[k] /= n;
+    d = span[0] * back[0] + span[1] * back[1] + span[2] * back[2];
+    for (int k = 0; k < 3; k++) back[k] -= d * span[k];
+    n = sqrtf(back[0] * back[0] + back[1] * back[1] + back[2] * back[2]);
+    for (int k = 0; k < 3; k++) back[k] /= n;
+    for (int k = 0; k < 3; k++) {
+        float over = span[(k + 1) % 3] * back[(k + 2) % 3] - span[(k + 2) % 3] * back[(k + 1) % 3];
+        to[k][0] = WING_SIZE * (-S * span[k] + T * back[k]);
+        to[k][1] = WING_SIZE * (T * span[k] + S * back[k]);
+        to[k][2] = -WING_SIZE * over;
+    }
+    port_t3d_euler(base, e);
+    port_t3d_mul(m, base, to);
+    memcpy(rot[i], m, sizeof m);
+    for (int a = 0; a < 3; a++) {
+        pos[i][a] = pos[0][a] + rot[0][a][0] * tree[i][1] + rot[0][a][1] * tree[i][2] + rot[0][a][2] * tree[i][3];
+        pos[i][a] -= m[a][0] * 4 + m[a][1] * -21;                       /* the root on the shoulder */
+    }
+}
+
 static void draw(int first, int count, float at, float yaw, const unsigned short *clut)
 {
     Pose p;
-    float rot[PARTS][3][3], pos[PARTS][3];
-    mix(&p, &poses[first + (int)at], &poses[first + ((int)at + 1) % count], at - (int)at);
-    figure(&p, yaw * 4096 / 6.2831853f, 0, rot, pos);
-    list[0].purple = 0;
+    int flies = first >= WINGED, k0 = first % WINGED;
+    float rot[PARTS][3][3], pos[PARTS][3], lean = flies ? k0 >= FLIGHT ? 650 : 0 : 0, beat = at / count * 6.2831853f;
+    if (flies && k0 < FLIGHT) at = 0;                       /* only his wings move */
+    mix(&p, &poses[k0 + (int)at], &poses[k0 + ((int)at + 1) % count], at - (int)at);
+    figure(&p, yaw * 4096 / 6.2831853f, lean, rot, pos);
+    if (flies)
+        for (int i = 16; i < PARTS; i++) wing(i, yaw * 4096 / 6.2831853f, lean, 0.65f + 0.35f * cosf(beat), rot, pos);
+    list[0].purple = (u8)flies;
     texels = port_pigs3d_texture(0, clut);
     for (int k = 0; k < 9; k++) rot[15][k / 3][k % 3] *= FORK_SIZE;
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < (flies ? PARTS : 16); i++) {
         const Mesh *g = &mesh[i];
         for (int f = 0; f < g->n; f++) {
             Face s = g->f[f];
-            for (int j = 0; j < 4; j++) for (int k = 0; k < 3; k++) s.c[j][k] = (u8)(44 + (s.c[j][k] * 3 >> 2));      /* (the first game's light, as port_pigs3d_draw) */
+            for (int j = 0; j < 4; j++) for (int k = 0; k < 3; k++) s.c[j][k] = (u8)(i >= 16 ? 150 : 44 + (s.c[j][k] * 3 >> 2));      /* (the first game's light, as port_pigs3d_draw) */
             face(s.n, s.v, (const u8 (*)[2])s.uv, (const u8 (*)[3])s.c, s.clut + ROW_CLUT, rot[i], pos[i], 1);
         }
     }

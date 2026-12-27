@@ -11,6 +11,12 @@ Update this file whenever something lands or a task is decided. Newest first.
   option's text (PC and Android, 12 languages) now says that a few rooms show black bars.  docs/PORT.md "Zoom out (experimental)".  Run: i386 and arm64 code,
   PAL + USA (the four fixes, same frames), zoom off the same as before in 8 rooms (PAL), OpenGL in two rooms.  Not run: a device, JP.
   Open: the user's OK on his console, then drop "(experimental)" from both launchers.
+- **Website: the winged pig in the 3D viewer, and Tomba's original drawing turning beside his model (2026-12-27, the user: "Mete el cerdo
+  volador también", "Si se pudieran rotar aunque fuera de mentira sería guay aunque sea tombi"); published on gh-pages.**
+  The pig: Still is the lava caves' hover with the body fixed and only the wings moving slowly; Moving is the game's flight (lean 650, a beat of 24 frames).  He
+  rejected an invented flight (bobbing, leaning, wide wing beats): copy what the pigs do in the cave.
+  `tools/site_models.py` (`wings`, `wings-fly`, `tomba-2d`), `site/site.js`.  Only Tomba has the original beside him.  Run: a copy of the published site,
+  Chromium at 1280 and 390 px.  Not run: a real phone, Safari, Firefox.
 - **Website: the standing Tomba of the 3D viewer looked as if sitting (2026-12-27, the user: "El modelo quieto de tombi tiene una postura
   rara en la web", "Está como sentado o algo"); published on gh-pages.**  It was the port's drawing 0, fitted to the sprite from
   the side.  Now Tombi! 2's own standing pose, as its run already is, with the shoulders and arms a little lower ("Bájale un poco los hombros"; `tools/site_models.py` / `.c`).  The game is not touched.  Run: the four trousers on a copy of
