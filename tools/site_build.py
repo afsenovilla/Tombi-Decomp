@@ -858,19 +858,19 @@ def page_translation():
 
 # The zoom out slider: (picture, letterboxed without the zoom?, name, line under it).  One picture per room, the port at
 # level 4: the nearer levels are its own lower middle part, pixel for pixel (compared, 2026-12-27), so site.js only
-# scales it.  The pre-rendered rooms lose their two black bars as soon as the zoom is on.
+# scales it.  The pre-rendered rooms lose their two black bars as soon as the zoom is on.  The Village first, the pre-rendered rooms last (the user).
 ZOOM = [
-    ("zo-castle", 1, ("Iron Castle entrance", "Entrada del Castillo de Hierro"),
-     ("The top of the castle, the flags and the start of the chains: the original picture ends below them, and the port draws the rest.",
-      "Lo alto del castillo, las banderas y el arranque de las cadenas: la imagen original acaba más abajo, y el resto lo dibuja el port.")),
-    ("zo-tower", 1, ("Clock Tower entrance", "Entrada de la Torre del Reloj"),
-     ("The top of the tower and the treetops come into view.", "Asoman lo alto de la torre y las copas de los árboles.")),
     ("zo-village", 0, ("Village", "Aldea"),
      ("The first hills of the game, with more scenery loaded on every side.", "Las primeras colinas del juego, con más escenario cargado por todos los lados.")),
     ("zo-mushroom", 0, ("Mushroom Forest", "Bosque de Setas"),
      ("The chest on top of the big mushroom, cut off by the edge at the game's own distance.", "El cofre de lo alto de la seta grande, que a la distancia normal queda cortado por el borde.")),
     ("zo-crossing", 0, ("Y Crossing", "Cruce en Y"),
      ("The walls down to their edges and the sky above them.", "Los muros hasta el borde y el cielo por encima.")),
+    ("zo-castle", 1, ("Iron Castle entrance", "Entrada del Castillo de Hierro"),
+     ("The top of the castle, the flags and the start of the chains: the original picture ends below them, and the port draws the rest.",
+      "Lo alto del castillo, las banderas y el arranque de las cadenas: la imagen original acaba más abajo, y el resto lo dibuja el port.")),
+    ("zo-tower", 1, ("Clock Tower entrance", "Entrada de la Torre del Reloj"),
+     ("The top of the tower and the treetops come into view.", "Asoman lo alto de la torre y las copas de los árboles.")),
 ]
 
 
