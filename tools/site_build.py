@@ -102,8 +102,8 @@ def page_home():
            "¿Lo tienes en Steam? Un parcheador hace que se juegue en el port, arrancando desde Steam y con sus logros."),
          T("<a href='steam.html'>How it works</a>", "<a href='steam.html'>Cómo funciona</a>")),
         (T("Widescreen", "Panorámico"),
-         T("16:9, 21:9 and 32:9: the rooms were widened and checked one by one, with more scenery at the sides. An experimental <a href='improvements.html#zoomout'>zoom out</a> shows even more (L2 in the game).",
-           "16:9, 21:9 y 32:9: las salas se han ensanchado y revisado una a una, con más escenario a los lados. <a href='improvements.html#zoomout'>Alejar cámara</a>, experimental, enseña aún más (L2 en la partida)."),
+         T("16:9, 21:9 and 32:9: the rooms were widened and checked one by one, with more scenery at the sides. <a href='improvements.html#zoomout'>Zoom out</a> shows even more (L2 in the game).",
+           "16:9, 21:9 y 32:9: las salas se han ensanchado y revisado una a una, con más escenario a los lados. <a href='improvements.html#zoomout'>Alejar cámara</a> enseña aún más (L2 en la partida)."),
          T("Graphics & performance → Picture", "Gráficos y rendimiento → Imagen")),
         (T("Smooth and sharp", "Fluido y nítido"),
          T("Up to 144 frames per second and 8x internal resolution with OpenGL, at the 50 Hz PAL or the 60 Hz speed.",
@@ -303,7 +303,7 @@ def page_features():
             (T("4:3 or square pixels", "4:3 o píxeles cuadrados"),
              T("The picture as on a TV, or with square pixels.", "La imagen como en la tele, o con píxeles cuadrados."),
              T("PC: Graphics & performance → Picture", "PC: Gráficos y rendimiento → Imagen")),
-            (T("Zoom out (experimental)", "Alejar cámara (experimental)"),
+            (T("Zoom out", "Alejar cámara"),
              T("Levels 1 to 4 show more of the world above and at the sides, as if the camera were further away; menus and movies keep their size. The pre-rendered rooms and the top-down maps have the extra picture drawn for it. In the game, L2 turns it on and off.",
                "Los niveles 1 a 4 enseñan más mundo por arriba y por los lados, como si la cámara estuviera más lejos; menús y vídeos mantienen su tamaño. Las salas prerrenderizadas y los mapas vistos desde arriba tienen dibujada la imagen que falta. En la partida, L2 lo activa y lo quita."),
              T("PC: Graphics & performance → Picture → Zoom out · Android: Picture → Zoom out", "PC: Gráficos y rendimiento → Imagen → Alejar cámara · Android: Imagen → Alejar cámara")),
@@ -894,7 +894,7 @@ def zoom_view():
     tabs = "".join(f'<button type="button"{" class=\"on\"" if i == 0 else ""} data-bars="{bars}" data-img="{PRE}media/{n}.webp" data-where="{T(*where)}">{T(*name)}</button>'
                    for i, (n, bars, name, where) in enumerate(ZOOM))
     snaps = "".join(f'<button type="button" data-r="{16 * k}">{k or T("Off", "No")}</button>' for k in range(5))
-    return f"""<section id="zoomout"><h2>{T("Zoom out: move the camera away", "Alejar cámara: échala hacia atrás")} <span class="wip">{T("experimental", "experimental")}</span></h2>
+    return f"""<section id="zoomout"><h2>{T("Zoom out: move the camera away", "Alejar cámara: échala hacia atrás")}</h2>
 <p>{T("The same moment at 16:9, from the game's own distance to level 4. Drag the handle: the yellow frame is what you would see without the zoom. In the game, L2 turns it on and off.",
       "El mismo momento a 16:9, desde la distancia normal del juego hasta el nivel 4. Arrastra el control: el marco amarillo es lo que verías sin alejar la cámara. En la partida, L2 lo activa y lo quita.")}</p>
 <div class="uw zo">
@@ -925,7 +925,7 @@ def page_graphics():
 <p class="subtitle">{T("Things the port improves over the original game, each with its comparison.", "Cosas que el port mejora respecto al juego original, cada una con su comparativa.")}</p>
 <ul class="jump"><li><a href="#backdrops">{T("Wider pre-rendered rooms", "Salas prerrenderizadas más anchas")}</a></li>
 <li><a href="#ultrawide">{T("Ultrawide (work in progress)", "Ultrapanorámico (en desarrollo)")}</a></li>
-<li><a href="#zoomout">{T("Zoom out (experimental)", "Alejar cámara (experimental)")}</a></li>
+<li><a href="#zoomout">{T("Zoom out", "Alejar cámara")}</a></li>
 <li><a href="#order">{T("Word order", "Orden de las palabras")}</a></li>
 <li><a href="#graphics">{T("Spanish graphics", "Gráficos en español")}</a></li>
 <li><a href="#keys">{T("Keyboard keys on screen", "Teclas del teclado en pantalla")}</a></li></ul>

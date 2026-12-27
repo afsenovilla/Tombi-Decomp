@@ -1961,7 +1961,7 @@ int main(int argc, char **argv) {
                     port_ws_auto = 1;
             }
         } else if (!strcmp(a, "--zoom-out") && v) {
-            /* experimental (docs/PORT.md "Zoom out"): ROWS more picture above the frame (and BELOW under it), the
+            /* (docs/PORT.md "Zoom out"): ROWS more picture above the frame (and BELOW under it), the
                frame wider in proportion, so the camera looks further away on the same screen */
             extern int port_zoom_top, port_zoom_bot;
             int t = 0, b = 0;

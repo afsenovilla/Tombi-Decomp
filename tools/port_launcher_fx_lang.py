@@ -7,7 +7,7 @@ Placeholders ({0}) as in English."""
 import i18n
 
 FR = {
-    "l.zoom": "Dézoomer (expérimental)",
+    "l.zoom": "Dézoomer",
     "l.zoomhint": "Plus d'image en haut et sur les côtés, comme si la caméra était plus loin ; l'écran reste rempli. De 1 à 4 : l'intensité. En jeu, L2 (ou la touche A) l'active et le désactive ; s'il est désactivé ici, c'est le niveau 4 qui est utilisé. Dans quelques salles, la caméra ne peut pas reculer et des bandes noires apparaissent en haut et en bas.",
     "nav.fx": "Filtres", "l.subtitles": "Sous-titres dans les vidéos", "l.achievements": "Succès",
     "l.achmake": "Génération des succès, veuillez patienter…",
@@ -70,7 +70,7 @@ FR = {
 }
 
 DE = {
-    "l.zoom": "Herauszoomen (experimentell)",
+    "l.zoom": "Herauszoomen",
     "l.zoomhint": "Mehr Bild oben und an den Seiten, als wäre die Kamera weiter weg; der Bildschirm bleibt gefüllt. 1 bis 4: wie stark. Im Spiel schaltet L2 (oder die Taste A) es ein und aus; ist es hier aus, wird Stufe 4 verwendet. In einigen wenigen Räumen kann die Kamera nicht zurückfahren; dort sind oben und unten schwarze Balken zu sehen.",
     "nav.fx": "Filter", "l.subtitles": "Untertitel in Videos", "l.achievements": "Erfolge",
     "l.achmake": "Die Erfolge werden erstellt, bitte warten…",
@@ -133,7 +133,7 @@ DE = {
 }
 
 IT = {
-    "l.zoom": "Allontana la visuale (sperimentale)",
+    "l.zoom": "Allontana la visuale",
     "l.zoomhint": "Più immagine in alto e ai lati, come se la telecamera fosse più lontana; lo schermo resta pieno. Da 1 a 4: quanto. Nel gioco L2 (o il tasto A) lo attiva e disattiva; se qui è disattivato, usa il livello 4. In poche stanze la telecamera non può allontanarsi e si vedono bande nere sopra e sotto.",
     "nav.fx": "Filtri", "l.subtitles": "Sottotitoli nei filmati", "l.achievements": "Obiettivi",
     "l.achmake": "Generazione degli obiettivi, attendi…",
@@ -196,7 +196,7 @@ IT = {
 }
 
 NL = {
-    "l.zoom": "Uitzoomen (experimenteel)",
+    "l.zoom": "Uitzoomen",
     "l.zoomhint": "Meer beeld boven en aan de zijkanten, alsof de camera verder weg staat; het scherm blijft gevuld. 1 tot 4: hoeveel. In het spel zet L2 (of de A-toets) het aan en uit; staat het hier uit, dan wordt niveau 4 gebruikt. In een paar kamers kan de camera niet verder weg en zie je zwarte balken boven en onder.",
     "nav.fx": "Filters", "l.subtitles": "Ondertiteling bij filmpjes", "l.achievements": "Prestaties",
     "l.achmake": "De prestaties worden gemaakt, even geduld…",
@@ -259,7 +259,7 @@ NL = {
 }
 
 PT = {
-    "l.zoom": "Afastar a câmara (experimental)",
+    "l.zoom": "Afastar a câmara",
     "l.zoomhint": "Mais imagem em cima e dos lados, como se a câmara estivesse mais longe; o ecrã continua cheio. De 1 a 4: quanto. No jogo, L2 (ou a tecla A) liga e desliga; se estiver desligado aqui, usa o nível 4. Em poucas salas a câmara não se pode afastar e aparecem barras pretas em cima e em baixo.",
     "nav.fx": "Filtros", "l.subtitles": "Legendas nos vídeos", "l.achievements": "Conquistas",
     "l.achmake": "A gerar as conquistas, aguarda…",
@@ -322,7 +322,7 @@ PT = {
 }
 
 SV = {
-    "l.zoom": "Zooma ut (experimentell)",
+    "l.zoom": "Zooma ut",
     "l.zoomhint": "Mer bild upptill och på sidorna, som om kameran stod längre bort; skärmen förblir fylld. 1 till 4: hur mycket. I spelet slår L2 (eller A-tangenten) på och av det; är det av här används nivå 4. I några få rum kan kameran inte flyttas bakåt, och då syns svarta fält upptill och nedtill.",
     "nav.fx": "Filter", "l.subtitles": "Undertexter i filmer", "l.achievements": "Prestationer",
     "l.achmake": "Skapar prestationerna, vänta…",
@@ -385,7 +385,7 @@ SV = {
 }
 
 DA = {
-    "l.zoom": "Zoom ud (eksperimentel)",
+    "l.zoom": "Zoom ud",
     "l.zoomhint": "Mere billede foroven og i siderne, som om kameraet var længere væk; skærmen forbliver fyldt. 1 til 4: hvor meget. I spillet slår L2 (eller A-tasten) det til og fra; er det slået fra her, bruges niveau 4. I nogle få rum kan kameraet ikke flyttes længere væk, og der ses sorte bjælker foroven og forneden.",
     "nav.fx": "Filtre", "l.subtitles": "Undertekster i film", "l.achievements": "Præstationer",
     "l.achmake": "Opretter præstationerne, vent venligst…",
@@ -448,7 +448,7 @@ DA = {
 }
 
 PL = {
-    "l.zoom": "Oddal kamerę (eksperymentalne)",
+    "l.zoom": "Oddal kamerę",
     "l.zoomhint": "Więcej obrazu u góry i po bokach, jakby kamera była dalej; ekran pozostaje wypełniony. Od 1 do 4: jak bardzo. W grze L2 (lub klawisz A) włącza to i wyłącza; jeśli tutaj jest wyłączone, używany jest poziom 4. W kilku pomieszczeniach kamera nie może się oddalić i widać czarne pasy u góry i u dołu.",
     "nav.fx": "Filtry", "l.subtitles": "Napisy w filmach", "l.achievements": "Osiągnięcia",
     "l.achmake": "Generowanie osiągnięć, proszę czekać…",
@@ -489,7 +489,7 @@ PL = {
 }
 
 HY = {
-    "l.zoom": "Հեռացնել տեսախցիկը (փորձնական)",
+    "l.zoom": "Հեռացնել տեսախցիկը",
     "l.zoomhint": "Ավելի շատ պատկեր վերևում և կողքերում, կարծես տեսախցիկն ավելի հեռու լինի. էկրանը մնում է լի։ 1-ից 4՝ որքան։ Խաղում L2-ը (կամ A ստեղնը) միացնում և անջատում է այն. եթե այստեղ անջատված է, օգտագործվում է 4-րդ մակարդակը։ Մի քանի սենյակում տեսախցիկը չի կարող հեռանալ, և վերևում ու ներքևում երևում են սև շերտեր։",
     "nav.fx": "Ֆիլտրեր", "l.subtitles": "Ենթագրեր տեսանյութերում", "l.achievements": "Նվաճումներ",
     "l.achmake": "Նվաճումները ստեղծվում են, սպասիր…",

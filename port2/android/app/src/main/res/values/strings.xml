@@ -243,7 +243,7 @@
     <string name="crt_tv">TV (curved)</string>
     <string name="opt_aa">Anti-aliasing</string>
     <string name="opt_tf">Texture filtering</string>
-    <string name="opt_zoom">Zoom out (experimental)</string>
+    <string name="opt_zoom">Zoom out</string>
     <string name="opt_zoom_d">More picture above and at the sides. In a few rooms the camera cannot move back and black bars show above and below.</string>
     <string name="tf_bilinear">Smooth</string>
     <string name="tf_3d">Smooth, 3D only</string>

@@ -396,7 +396,7 @@ public class LauncherActivity extends Activity {
     String crtName(int i) { return getString(new int[]{ R.string.fx_off, R.string.crt_scanlines, R.string.crt_aperture, R.string.crt_tv }[i]); }
     String aaName(int i) { return i == 0 ? getString(R.string.fx_off) : AA[i].toUpperCase(); }
     String tfName(int i) { return getString(new int[]{ R.string.fx_off, R.string.tf_bilinear, R.string.tf_3d }[i]); }
-    // experimental --zoom-out ROWS: more picture above the frame, the frame wider in proportion (docs/PORT.md "Zoom out")
+    // --zoom-out ROWS: more picture above the frame, the frame wider in proportion (docs/PORT.md "Zoom out")
     static final int[] ZOOM = { 0, 16, 32, 48, 64 };
     String zoomName(int i) { return i == 0 ? getString(R.string.fx_off) : String.valueOf(i); }
     void gfxArgs(List<String> a) {

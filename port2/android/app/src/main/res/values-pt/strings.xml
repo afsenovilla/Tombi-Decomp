@@ -230,7 +230,7 @@
     <string name="crt_tv">TV (curva)</string>
     <string name="opt_aa">Antisserrilhado</string>
     <string name="opt_tf">Filtragem de texturas</string>
-    <string name="opt_zoom">Afastar a câmara (experimental)</string>
+    <string name="opt_zoom">Afastar a câmara</string>
     <string name="opt_zoom_d">Mais imagem em cima e dos lados. Em poucas salas a câmara não se pode afastar e aparecem barras pretas em cima e em baixo.</string>
     <string name="tf_bilinear">Suavizado</string>
     <string name="tf_3d">Suavizado, só 3D</string>

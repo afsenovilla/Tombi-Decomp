@@ -231,7 +231,7 @@
     <string name="crt_tv">Телевизор (выпуклый)</string>
     <string name="opt_aa">Сглаживание</string>
     <string name="opt_tf">Фильтрация текстур</string>
-    <string name="opt_zoom">Отдалить камеру (эксперимент)</string>
+    <string name="opt_zoom">Отдалить камеру</string>
     <string name="opt_zoom_d">Больше картинки сверху и по бокам. В нескольких комнатах камера не может отдалиться, и сверху и снизу видны чёрные полосы.</string>
     <string name="tf_bilinear">Мягкая</string>
     <string name="tf_3d">Мягкая, только 3D</string>

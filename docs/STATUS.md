@@ -8,9 +8,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   experimental?"); on master, not released.**  Fixed: Trick Village's whirl vanished in view; the lava
   cave's ceiling and the flower room's canopy and pillars ended in a straight cut with Tomba at the top; the Haunted
   Mansion's side rooms stood in a black frame while the camera tilts (Up held; a thin wedge without the zoom too).  The
-  option's text (PC and Android, 12 languages) now says that a few rooms show black bars.  docs/PORT.md "Zoom out (experimental)".  Run: i386 and arm64 code,
+  option's text (PC and Android, 12 languages) now says that a few rooms show black bars.  docs/PORT.md "Zoom out".  Run: i386 and arm64 code,
   PAL + USA (the four fixes, same frames), zoom off the same as before in 8 rooms (PAL), OpenGL in two rooms.  Not run: a device, JP.
-  Open: the user's OK on his console, then drop "(experimental)" from both launchers.
+  No longer experimental (the user, the same day: "Pues quitamos lo de experimental y lo hacemos una feature entonces?"): the
+  label is gone from both launchers in every language and from the website's texts in `tools/site_build.py`.  The website goes out with
+  the next version, not before (a site built from master carries it).  These fixes have not been seen on a device yet.
 - **Website: the winged pig in the 3D viewer, and Tomba's original drawing turning beside his model (2026-12-27, the user: "Mete el cerdo
   volador también", "Si se pudieran rotar aunque fuera de mentira sería guay aunque sea tombi"); published on gh-pages.**
   The pig: Still is the lava caves' hover with the body fixed and only the wings moving slowly; Moving is the game's flight (lean 650, a beat of 24 frames).  He

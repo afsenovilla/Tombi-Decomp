@@ -230,7 +230,7 @@
     <string name="crt_tv">TV (incurvée)</string>
     <string name="opt_aa">Anticrénelage</string>
     <string name="opt_tf">Filtrage des textures</string>
-    <string name="opt_zoom">Dézoomer (expérimental)</string>
+    <string name="opt_zoom">Dézoomer</string>
     <string name="opt_zoom_d">Plus d\'image en haut et sur les côtés. Dans quelques salles, la caméra ne peut pas reculer et des bandes noires apparaissent en haut et en bas.</string>
     <string name="tf_bilinear">Lissé</string>
     <string name="tf_3d">Lissé, 3D seulement</string>

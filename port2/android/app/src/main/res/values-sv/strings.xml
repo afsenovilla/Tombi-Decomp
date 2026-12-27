@@ -230,7 +230,7 @@
     <string name="crt_tv">TV (buktig)</string>
     <string name="opt_aa">Kantutjämning</string>
     <string name="opt_tf">Texturfiltrering</string>
-    <string name="opt_zoom">Zooma ut (experimentell)</string>
+    <string name="opt_zoom">Zooma ut</string>
     <string name="opt_zoom_d">Mer bild upptill och på sidorna. I några få rum kan kameran inte flyttas bakåt, och då syns svarta fält upptill och nedtill.</string>
     <string name="tf_bilinear">Mjuk</string>
     <string name="tf_3d">Mjuk, bara 3D</string>

@@ -5934,12 +5934,12 @@ Checked: 4:3 at 1 equal to the build before in 87 frames of 25 rooms; 20 rooms a
 a search for narrow gaps over a sweep of 1:1 (none left; the build before has them);
 OpenGL at 5x in 1:0 and 1:1 (32:9 with the zoom; 1:1 at 4:3 too); the arm64 code on the PC = i386, PAL and USA, 40 frames each.  Not run: a device, the JP build.
 
-### Zoom out (experimental): `--zoom-out ROWS[:BELOW]`
+### Zoom out: `--zoom-out ROWS[:BELOW]`
 
 Added 2026-12-16 at the user's request (study: project files `vertical_extend/`).  ROWS more lines of picture above the
 frame (BELOW under it, default 0; each at most 128), and the frame as many times wider (pad = round(((320 + 2 * pad) *
 (rows + ROWS + BELOW) / rows - 320) / 2), rows 256 PAL / 224 NTSC, clamped to 1..267), so the same screen stays filled
-and the camera looks further away.  The PC launcher ("Zoom out (experimental)", Picture card: off, 1..4 = 16, 32, 48,
+and the camera looks further away.  The PC launcher ("Zoom out", Picture card: off, 1..4 = 16, 32, 48,
 64 rows) and the Android launcher (Image page) pass it.  Off: every frame byte-identical (checked on five rooms at
 4:3 and 16:9, 1900 frames each, against the build before).  Not with the 3DS renderer (its wide target is 1024 wide).
 
@@ -6232,7 +6232,7 @@ and the camera looks further away.  The PC launcher ("Zoom out (experimental)", 
     frame without the zoom.
   - Not covered: what the bot cannot reach by standing on an object (chases, long rides), the other levels, 4:3 / 32:9 but for the fixes.
 - The option's text in both launchers says that in a few rooms the camera cannot move back and black bars show
-  (`zoom_flat`).  The label says "experimental" until the user has seen it on a console.
+  (`zoom_flat`).  The label said "experimental" until 2026-12-27.
 - Not done: other camera heights than the start points, object activation windows in Y, the USA lives counter with
   BELOW.  Not loadable from the debug select (crash there without --zoom-out too): Lumberjack Town (11:0), Stonetown
   (16:0), Iron Town (17:0), Civilization Village (18:0), Pig Island Cave end (13:2).
