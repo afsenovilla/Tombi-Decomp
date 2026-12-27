@@ -4,20 +4,20 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
-- **The Japanese game always closed in the 100 Year Old Man's Hut (found 2026-12-27 while checking 0.9.18b); fixed on
-  master, not released.**  The port's generator had no Japanese address for the names of the 13 game files the JP matching link keeps as
+- **The Japanese game always closed in the 100 Year Old Man's Hut (found 2026-12-27 while checking 0.9.18b); fixed,
+  released in v0.9.18b.**  The port's generator had no Japanese address for the names of the 13 game files the JP matching link keeps as
   asm, `updateHoodedOldMan` among them.  docs/JP.md "Native port".  The generated USA and Rev 0 sources do not change, PAL is made another
   way.  Run (JP): the hut's first scene, 59 rooms entered from the debug select (i386; the five more tried that close are DOOR_ROOMS); the arm64 code on the PC gives the
   same pictures as i386 in the hut and in the first village.  Not played: Charles' scene, the
   weapons, the treasure chest and the pole of the same list; a device, Windows.
 - **The 3D Tomba wears the trousers put on (2026-12-27, the user on the released version: "tombi tiene siempre el pantalón verde
-  aunque realmente lleve otro equipado"); on master since 2026-12-27 (the user: "Perfecto palante"), not released.**  He was painted once, green.  Now the model takes its colours from the
+  aunque realmente lleve otro equipado"); released in v0.9.18b (the user: "Perfecto palante").**  He was painted once, green.  Now the model takes its colours from the
   sprite's two palettes, live: the four trousers, and his hair (or all of him) when the game changes it.  docs/PORT.md "The trousers
   and his hair".  Run: PAL, the four put on from the panel's Items tab with the game's own function, i386 = arm64 code on the PC
   (278 of 278 pictures, software renderer); OpenGL 3x with the Flash Pants looked at; USA and Japanese games (i386), two pairs each.
   The hair and the grey body by poking the palettes.  Not run: a device, Windows.
 - **Entering the 100 Year Old Man's Hut from another area closed the game (2026-12-27, the user on v0.9.18a, Retroid Pocket Nova: "El juego se
-  ha colgado"); fixed on master, not released.**  From his log: SIGSEGV in `port_model_seams`, 12 frames after AREA00 came in.  The function (new in
+  ha colgado"); fixed, released in v0.9.18b.**  From his log: SIGSEGV in `port_model_seams`, 12 frames after AREA00 came in.  The function (new in
   0.9.18, joins between polygons; runs with an internal resolution above 1, or with a wide frame / the camera zoomed out) read the
   room's model in a room that has none, through the last room's pointer.  It returns now when the room lists no block (docs/PORT.md "Joins that
   do not close").  Run (area transition from 1:4 to each of the 39 rooms of areas 0-3, 9, 10, at 4x with his zoom options): the build before closes in 0:3 only, i386 and
@@ -83,7 +83,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   Japanese game (attacks, compared with its sprite); the USA game; the arm64 code on the PC (as i386 but for at most 13 points in 30 of 423
   pictures); without the option 402 pictures as before.  Not run: swinging on the Grapple, a device, Windows.
 - **"Update 3D models" in both launchers (2026-12-27, the user: "No se han sustituido los pájaros", "No lo volví a seleccionar no", "Yo metería un
-  botón de actualizar modelos 3D o algo"); on master, not released.**  He had not picked the Tombi! 2 disc again after updating, so
+  botón de actualizar modelos 3D o algo"); released in v0.9.18b.**  He had not picked the Tombi! 2 disc again after updating, so
   BIN/A04.BIN was missing and the bird's option was left out without a word.  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Run: the Android
   launcher through render.py (test tomba3d: old folder, button with and without the image, switch), the PC launcher's 28 tests.  The game itself is
   unchanged; looked at again: 0:0's bird (PAL i386 = the arm64 code on the PC, 21 of 21 pictures), and the arm64 code on OpenGL ES in 0:1.
@@ -1214,6 +1214,8 @@ rejected and the user said to leave it for now. Nothing changed in the generator
 docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without the user asking.
 
 ## Last release
+
+v0.9.18b (2026-12-27, a quick fix on the user's order, built from master 4002e6d; see notes/releases/0.9.18b.md): the crash entering the 100 Year Old Man's Hut (internal resolution above 1x, widescreen or zoom out), the same hut in the Japanese game, 3D Tomba's red trousers, "Update 3D models" in both launchers. Run: PAL, USA, Rev 0 and JP on the PC (i386), PAL and JP with the Android arm64 code on the PC. Not run: a device, Windows itself, Switch, Steam, the arm64 code of USA / Rev 0.
 
 v0.9.18a (2026-12-27, on the user's order, built from master d77b1a7; see notes/releases/0.9.18a.md): the last Evil Pig's fight in every language but English, the 3D models without VRAM readbacks on OpenGL, the 3D Kokka bird (`--birds3d`, off by default), the Wobbly Wharf barrel, the Small Strange Room's sign and bars, the last pig's Spanish name. Windows / Linux exe, Android APK and Switch runs of d77b1a7 green. Run headless, 100 frames a scene: options off, 0:1, 3:4, 4:5 and 9:1 as in v0.9.18 (PAL, USA, i386); the three 3D models at 16:9 in 0:1 and 4:5, i386 = the arm64 code on the PC (PAL, USA), and CI's Linux programs the same (PAL both rooms, USA 0:1); OpenGL (PAL, 0:1) with the models: new way = old way = arm64 code; the Small Strange Room in Spanish at 16:9, i386 = arm64 code. 3DS zip is 0.9.5's build. Website 0.9.18a (gh-pages c6e8e8c). Not run: JP, Rev 0 and SCES-01330 with this build, a device (the frame rate gain is not measured), a Switch, Windows itself, real Steam.
 
