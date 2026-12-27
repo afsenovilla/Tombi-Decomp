@@ -6163,6 +6163,11 @@ and the camera looks further away.  The PC launcher ("Zoom out", Picture card: o
     picture's; the side walls and ivy go on by the strips' own canvas, `CVH`).  Both bars are left out with
     `--widescreen` alone as well (PAL), and the parked pigs go 16 rows higher there.  4:3 without zoom keeps the bars.
     `WS_GEN_VERSION` 33.
+    2026-12-27 (the user, on a handheld with a 4:3 screen and the aspect on Auto): Auto that resolves to no columns
+    (`port_ws_fill43`, 256-line picture only) leaves the bars out too: `ws_fill43` (shims/gpu.c) writes the same 16 rows
+    over and under the picture into the 320-column frame.  A 4:3 chosen by name (`--aspect 4:3`) keeps the disc's bars.
+    The Million Year Old Man's robe ends in a straight hem over the new floor: it is his whole sprite (48 rows, the
+    staff's tip one row under the hem), the same as in his own room (2:4), not a cut.
   - Baccus Pier (8:1 and 8:3, the same picture; `pr_zrows` in ws_backdrop_pier.inc; on, 2026-12-16; rows over the
     frame only: the water layer ends with the picture and the pier is cut there, so the letterbox stays under it).
     Over the picture there is only the canopy, and in it the sun: the glow's centre G = (12, -44) and the rays'
