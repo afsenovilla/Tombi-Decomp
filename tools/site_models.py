@@ -20,7 +20,7 @@ RT = os.path.join(ROOT, "port2", "runtime")
 TILT = 7                                            # degrees the eye looks down from
 STILL = dict(turns=48, steps=1, size=400)
 MOVE = dict(turns=18, steps=16, size=284, files=2)    # (in two files: a phone does not like one picture of 22 megapixels)
-HOVER = dict(turns=36, steps=8, size=284, files=2)    # (one that never stands still)
+HOVER = dict(turns=36, steps=8, size=284, files=2, swing=True)    # (still but for its wings: there and back over the same pictures)
 COLS = 12                                           # pictures in a row of a sheet
 
 # the sprite's palettes in VRAM: Tomba's head and arms, his trousers (Normal, Jumping, Dashing, Flash: DAT_8007A024), the pig's, the bird's
@@ -130,7 +130,7 @@ def sheet(name, exe, disc, pal, out, quality):
     from PIL import Image
     _, _, pose, count, shape, first = SHEETS[name]
     turns, steps = shape["turns"], shape["steps"]
-    jobs = [(pose, count, i * count / steps, first + k * 360 / turns) for i in range(steps) for k in range(turns)]
+    jobs = [(pose, count, i * count / 2 / (steps - 1) if shape.get("swing") else i * count / steps, first + k * 360 / turns) for i in range(steps) for k in range(turns)]
     # how much room it takes from every side: the axis it turns on stays in the middle of the picture
     box = None
     for px in draw(exe, disc, pal, jobs, 200, 200, 0.2, 0):

@@ -231,7 +231,8 @@
     }
     function draw() {
       if (!cur) return;
-      var n = Math.round(angle / 360 * cur.turns) % cur.turns, step = calm && !state.move ? 0 : Math.floor(clock * cur.fps) % cur.steps;
+      var n = Math.round(angle / 360 * cur.turns) % cur.turns, step = calm && !state.move ? 0 : Math.floor(clock * cur.fps) % (cur.swing ? 2 * cur.steps - 2 : cur.steps);
+      if (step >= cur.steps) step = 2 * cur.steps - 2 - step;
       if (n < 0) n += cur.turns;
       var i = step * cur.turns + n, key = cur.name + i;
       if (key === shown) return;
@@ -246,14 +247,14 @@
     function load() {
       var tab = box.querySelector('[data-model="' + state.model + '"]'), move = state.move ? tab.dataset.move : "";
       var name = tab.dataset.model + move + (tab.dataset.pants ? "-" + state.pants : "");
-      var own = state.move ? {} : tab.dataset;          // the flying pig beats its wings on the spot too
+      var own = state.move ? {} : tab.dataset;          // the flying pig moves its wings while still
       var turns = +(own.stillTurns || box.dataset[state.move ? "moveTurns" : "stillTurns"]), steps = +(own.stillSteps || (state.move ? box.dataset.moveSteps : 1));
       var files = +(own.stillFiles || (state.move ? box.dataset.moveFiles : 1)), each = turns * steps / files, imgs = [], drawn = null, left = files + (tab.dataset.pants ? 1 : 0);
       asked = name;
       box.classList.add("wait");
       function ready() {
         if (--left || asked !== name) return;           // one more to come, or another model was picked meanwhile
-        cur = { name: name, imgs: imgs, turns: turns, steps: steps, each: each, fps: +(own.stillFps || tab.dataset.fps), first: +tab.dataset[state.move ? "firstMove" : "first"], w: imgs[0].naturalWidth / cols, h: imgs[0].naturalHeight / Math.ceil(each / cols) };
+        cur = { name: name, imgs: imgs, turns: turns, steps: steps, each: each, swing: own.stillSwing, fps: +(own.stillFps || tab.dataset.fps), first: +tab.dataset[state.move ? "firstMove" : "first"], w: imgs[0].naturalWidth / cols, h: imgs[0].naturalHeight / Math.ceil(each / cols) };
         flat = drawn && drawn.naturalWidth ? drawn : null;
         sizes();
         box.classList.remove("wait");
