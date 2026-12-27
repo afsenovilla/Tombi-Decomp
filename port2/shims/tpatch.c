@@ -217,6 +217,20 @@ static unsigned char *tp_gam_pack(const unsigned char *d, unsigned n, unsigned *
     return out;
 }
 
+#if PORT_VERSION_REV0
+/* The _rev0 patches are compiled from Steam's image, and Limited Run drew letters over the button glyphs of the dialogue
+   fonts it offers (French, German, Italian, Portuguese, Spanish) and saved those languages' MAINn.EXE again: on an
+   original Rev 0 disc these files have other bytes at the same places (docs/REV0.md, "The original disc").  A patch
+   takes them as they are, with the disc's own glyphs; any other source still has to be the exact one. */
+static int tp_steam_edited(const char *name) {
+    size_t l = strlen(name);
+    if (!strncmp(name, "AREA", 4) && l == 19 && !strncmp(name + 6, "/MFNT", 5) && !strcmp(name + 15, ".WFM"))
+        return strchr("FGIPS", name[14]) != 0;
+    return !strncmp(name, "EXE/MAIN", 8) && l == 13 && !strcmp(name + 9, ".EXE") && strchr("12356", name[8]) != 0;
+}
+#else
+static int tp_steam_edited(const char *name) { (void)name; return 0; }
+#endif
 /* returns the number of files installed, -1 on error (nothing installed) */
 int port_tpatch_load(const char *arg) {
     char path[1200], json_sha[48] = "";
@@ -289,6 +303,9 @@ int port_tpatch_load(const char *arg) {
     unsigned *src_size = calloc(n_sources ? n_sources : 1, sizeof *src_size);
     /* (store mode: where each source's entry is, read when a file needs it) */
     unsigned *src_entry = calloc(n_sources ? n_sources : 1, sizeof *src_entry);
+    /* (Rev 0: a source that Steam's image may have edited; 2 = this disc's is known to be another one) */
+    unsigned char *src_edit = calloc(n_sources ? n_sources : 1, 1);
+    int own_sources = 0, own_files = 0;
     int ok = 1, base = tp_nfiles;
     const char *store = port_tpatch_store ? port_tpatch_store : getenv("TOMBI_TPATCH_STORE");
     int made = 0;                       /* the store is there already: nothing is rebuilt */
@@ -330,6 +347,7 @@ int port_tpatch_load(const char *arg) {
         pos += 2 + name_len;
         unsigned want = u32(pbuf + pos);
         pos += 4;
+        src_edit[i] = (unsigned char)tp_steam_edited(name);
         if (store) {
             src_size[i] = want;
             pos += 20;
@@ -342,7 +360,10 @@ int port_tpatch_load(const char *arg) {
             ok = 0;
         } else {
             sha1(src[i], src_size[i], digest);
-            if (memcmp(digest, pbuf + pos, 20)) {
+            if (memcmp(digest, pbuf + pos, 20) && src_edit[i]) {
+                src_edit[i] = 2;
+                own_sources++;
+            } else if (memcmp(digest, pbuf + pos, 20)) {
                 port_printf("[tpatch] source %s: sha1 differs (not the PAL disc SCES-01331, or already patched)\n",
                             name);
                 ok = 0;
@@ -412,8 +433,10 @@ int port_tpatch_load(const char *arg) {
         /* (store mode: the sources this file reads, loaded now and checked as the others are above) */
         /* (no sha1 of a source here: each rebuilt file's own is checked, and hashing 60 MB of sources was most of the
            minutes a store took to make) */
+        int own = 0;                    /* the file is built from a source the disc has with its own bytes */
         #define NEED(s_) do { \
             unsigned s__ = (s_); \
+            if (s__ < n_sources && (src_edit[s__] == 2 || (store && src_edit[s__]))) own = 1; \
             if (store && s__ < n_sources && !src[s__]) { \
                 unsigned q = src_entry[s__], name_len = u16(pbuf + q); \
                 char name[256]; \
@@ -555,7 +578,10 @@ int port_tpatch_load(const char *arg) {
         }
         if (ok && o == f->size) {
             sha1(f->data, f->size, digest);
-            if (memcmp(digest, want, 20)) ok = 0;
+            if (memcmp(digest, want, 20)) {
+                if (own) own_files++;
+                else ok = 0;
+            }
         } else ok = 0;
         if (!ok) {
             port_printf("[tpatch] %s: rebuilt file does not match its sha1 (corrupt .tpatch?)\n", f->path);
@@ -617,6 +643,7 @@ int port_tpatch_load(const char *arg) {
     free(src);
     free(src_size);
     free(src_entry);
+    free(src_edit);
     free(pbuf);
     if (!ok) {
         if ((store || made) && tp_store) {
@@ -627,6 +654,9 @@ int port_tpatch_load(const char *arg) {
         if (!skip) port_printf("[tpatch] %s NOT applied: the game runs with the disc's own text\n", path);
         return -1;
     }
+    if (own_sources || own_files)
+        port_printf("[tpatch] an original Rev 0 disc, not Steam's image: %d source files and %d rebuilt ones with the "
+                    "disc's own button glyphs\n", own_sources, own_files);
     if (tp_npatches < 16) snprintf(tp_names[tp_npatches], sizeof tp_names[0], "%s", path);
     tp_npatches++;
     port_tpatch_count = tp_nfiles;

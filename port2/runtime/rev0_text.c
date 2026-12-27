@@ -11,8 +11,8 @@
  * Rev 1's (checked with tools/wfm_py.py: the same text message for message, glyph numbers aside).  The result is
  * 8 bytes shorter, so it is served in the file's own sectors (shims/tpatch.c port_tpatch_add).
  *
- * Only a file with the exact Rev 0 bytes (sha1) is touched, and not when a text patch already rebuilds it (the
- * patch was made from the disc's own file and wins). */
+ * Only a file with the exact Rev 0 bytes (sha1: Steam's or an original disc's) is touched, and not when a text patch
+ * already rebuilds it (the patch was made from the disc's own file and wins). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,6 +28,11 @@ static const unsigned char MFNT040P_REV0[20] = {0x8c, 0x78, 0x9a, 0x1e, 0x36, 0x
                                                 0xf4, 0x92, 0x77, 0x6f, 0xf3, 0x21, 0x6d, 0x59, 0x8c, 0x19};
 static const unsigned char MFNT040P_FIXED[20] = {0x73, 0xaa, 0x89, 0x0a, 0xc3, 0x67, 0x10, 0x71, 0x85, 0x2f,
                                                  0x7e, 0x1f, 0xad, 0x68, 0xaf, 0x09, 0x6e, 0x40, 0xb2, 0xdf};
+/* the same two on an original Rev 0 disc: PlayStation button glyphs where Steam's image has letters */
+static const unsigned char MFNT040P_ORIG[20] = {0x89, 0xa5, 0x5e, 0xb5, 0x33, 0xe2, 0x27, 0xfa, 0xdf, 0xb2,
+                                                0x8e, 0x1f, 0xda, 0x0e, 0x85, 0x99, 0xe2, 0x84, 0x3c, 0xfe};
+static const unsigned char MFNT040P_ORIG_FIXED[20] = {0x4e, 0x4e, 0x3a, 0x2a, 0xd0, 0x1e, 0xd8, 0xa0, 0x0c, 0x0e,
+                                                      0x3f, 0x74, 0xe8, 0xd4, 0x99, 0xad, 0x3a, 0xba, 0x3a, 0x6b};
 /* "Sino De 1 Milhão dAnos" in a one-line box 192 wide, glyphs of the Rev 0 file (all below its two '#' glyphs, so
    numbered as in Rev 1) */
 static const unsigned short BELL[] = {0xFFFA, 0xC0, 0x1D, 0x8011, 0x8009, 0x800F, 0x8010, 0x8005, 0x8012, 0x8004,
@@ -44,7 +49,8 @@ static void wr16(unsigned char *p, unsigned v) {
 static unsigned char *fix_mfnt040p(const unsigned char *src, unsigned n, unsigned *out_n) {
     unsigned char sum[20];
     port_sha1(src, n, sum);
-    if (memcmp(sum, MFNT040P_REV0, 20)) return 0;
+    int orig = !memcmp(sum, MFNT040P_ORIG, 20);
+    if (!orig && memcmp(sum, MFNT040P_REV0, 20)) return 0;
     unsigned dpt = src[8] | src[9] << 8 | src[10] << 16 | (unsigned)src[11] << 24, cnt = rd16(src + 12);
     if (cnt != 257 || dpt + 2 * cnt > n) return 0;
     unsigned char *out = malloc(n + 64), *w;
@@ -84,7 +90,7 @@ static unsigned char *fix_mfnt040p(const unsigned char *src, unsigned n, unsigne
 #undef START
     *out_n = (unsigned)(w - out);
     port_sha1(out, *out_n, sum);
-    if (memcmp(sum, MFNT040P_FIXED, 20)) {
+    if (memcmp(sum, orig ? MFNT040P_ORIG_FIXED : MFNT040P_FIXED, 20)) {
         port_printf("[port2] rev0 text: the rebuilt AREA04/MFNT040P.WFM is not the expected one: not used\n");
         free(out);
         return 0;

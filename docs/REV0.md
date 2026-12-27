@@ -95,7 +95,7 @@ function (a 32-byte overlay thunk paired with MAIN0's `DecDCTout`, I0NFO2's `top
 - Text patches for Rev 0: the Rev 0 build loads `NAME_rev0.tpatch` / `NAME_rev0.tbtr` when it exists next to the
   requested `.tpatch` / `.tbtr` (or the JSON's compiled twin), so the launchers pass the same names for both revisions.
   They are `tools/tpatch_build.py data_rev0/ patches/NAME.tombipatch.json -o patches/NAME_rev0.tpatch` (pl_test and
-  hy_test need `--max-literal 32768` / `65536`); the `.tbtr` from the language's pack over Rev 0's files
+  hy_test need `--max-literal 32768` / `65536`; es_mejorada `16384`, ru_test `65536`); the `.tbtr` from the language's pack over Rev 0's files
   (`tools/gfx_preview/lang_tbtx.py` build, then `tools/tbtx_recipe.py data_rev0 PACK.tbtx -o patches/NAME_rev0.tbtr`).
   Rebuild them when the JSON changes. The Steam PAL fonts draw the face-button glyphs as letters (A B X Y); `tools/wfm_charmap.json`
   maps those bitmaps to the PlayStation symbols, so `check_text_patch.py` and the patch compiler read Rev 0's texts.
@@ -115,3 +115,33 @@ function (a 32-byte overlay thunk paired with MAIN0's `DecDCTout`, I0NFO2's `top
 - Port fixes it needed: `PORT_VERSION_PAL50` (a 256-line, 50 Hz disc: widescreen column count, title band, backdrop
   rows, play-time ticks), the event-title tables of `port_title_layout` (PAL names, USA ones on USA only), and the
   overlay relocation of round pointers (`0x80130000` is a real pointer into a Rev 0 overlay).
+
+## The original disc
+
+The Rev 0 image this project has is Steam's, and Limited Run edited it: 279 files carry 2024 dates in the image's
+directory, 228 of them with other bytes than a disc of 1998 (`tools/rev0_orig.py`):
+
+- `AREAnn/MFNTnnn[FGIPS].WFM` (85): letters drawn over the PlayStation button glyphs of the dialogue fonts;
+- `AREAnn/CLUTnn.GAM` (122) and the `SYSTEM` font pages (about 20);
+- `SCES_013.30`. `EXE/MAIN1/2/3/5/6.EXE` have the date and no edit was found in them.
+
+A player's own Rev 0 disc (SCES-01330 or SCES-01331, July 1998) has the original files. Up to v0.9.18c every
+`_rev0.tpatch` and the `_rev0.tbtr` recipes checked their sources' sha1 / FNV-1a against Steam's files, so on such a disc
+they were refused ("source AREA00/MFNT000F.WFM: sha1 differs ... NOT applied") and the game ran with the disc's own
+text: no improved Spanish, no Polish / Armenian / Russian, no English cut lines, no Portuguese mansion fix. Since then:
+
+- `tools/tpatch_build.py` and `tools/tbtx_recipe.py` take nothing from an edited file on Rev 0, except to rebuild that
+  same file;
+- `shims/tpatch.c` accepts the disc's own version of the dialogue fonts and `MAINn.EXE` above (`tp_steam_edited`, same
+  size): the rebuilt file then keeps the disc's own button glyphs, which `shims/prompts.c` knows;
+- `runtime/rev0_text.c` knows both versions of `MFNT040P.WFM`.
+
+To test without such a disc, `tools/rev0_orig.py` puts the 1998 files back into Steam's image, taking them from the
+SCES-01330 Rev 1 disc and undoing the letters. It is a reconstruction: no dump of the original disc was at hand to compare it with.
+
+    bash tools/disc_fetch.sh SCES01330
+    python3 -I tools/rev0_orig.py game_rev0/disc.bin game_rev0/fs game_sces01330/fs OUT.bin
+
+Checked on 2026-12-27 against PAL Rev 1 with the same flags, frame by frame (i386): the 96 rooms (16:9, zoom out), title,
+load screen, pause, Select menus, the first talk and event title, 3D Tomba, the three testing languages (arm64 code):
+no difference.

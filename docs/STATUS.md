@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **PAL Rev 0: the text patches load on an original disc too (2026-12-27, the user's photo of the load screen: "Veo que la
+  rev0 se ha pasado por el forro algunas adaptaciones y mejoras"); on master, not released.**  The `_rev0` patches were made
+  from Steam's image, which Limited Run edited, and refused any other Rev 0 disc: the improved Spanish, the testing languages and
+  their graphics, the English cut lines and the Portuguese mansion fix were all missing there.  docs/REV0.md "The
+  original disc"; `tools/rev0_orig.py` rebuilds such a disc for tests.  Run: i386, 96 rooms, menus, title and first talk equal
+  to Rev 1's frame by frame; arm64 code on the PC.  Not run: a device, a real dump of the original disc.
 - **One switch for all of Tombi! 2's 3D models in both launchers (2026-12-27, the user: "Mete todos los modelos 3D en un mismo
   botón"); on master, released in v0.9.18c.**  Setting `models3d` in place of the Tomba's, the pigs' and the birds' switches; on after an update
   when any of the three was.  The port's options stay three.  docs/PORT.md "Tombi! 2's 3D Tomba", Launchers.  Texts in the 12 languages
