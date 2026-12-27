@@ -5,7 +5,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 ## Since v0.8.0
 
 - **The Old Tree Hill's parrot in 3D with `--birds3d` too (2026-12-27); on master, not released (the user: "Dale dale"
-  at the video.**  Tombi! 2's own parrot, mesh unchanged, in the first game's colours and movements; same switch in both launchers (its texts
+  to the video).**  Tombi! 2's own parrot, mesh unchanged, in the first game's colours and movements; same switch in both launchers (its texts
   now name the birds and the parrot in the 12 languages); needs BIN/A07.BIN of the disc, so the models have to be updated once with the
   launcher's button, and until then only the parrot stays a sprite.  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Also looked at: the spiky
   lizard of Phoenix Mountain (layer 2 type 0x28) has no model in the second game, whose Needlegator is another animal (the user: leave it in 2D).
