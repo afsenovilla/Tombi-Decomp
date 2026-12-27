@@ -7029,8 +7029,16 @@ the second game too (the user's choice, 2026-12-26; a made-up one, from the Doka
   `port_weapon_draw`), its triangles made when the list is drawn, once Tomba's hands are known.  Trails, sparks and the icon in the
   corner are the game's.
 
+**The trousers and his hair** (2026-12-27, the user: "tombi tiene siempre el pantalón verde aunque realmente lleve otro equipado").  The
+sprite never changes with the trousers put on; its palettes do: one for the head and arms (the player object's `+08`), one for
+the trousers and legs (`+C4`), picked from `DAT_8007A024` by the Normal, Jumping, Dashing and Flash Pants (green, purple, grey, red); the
+first one by the Jewels of Fire, Water and Wind (hair red, blue, green); both turn grey with the Psychic Fish and when bitten.  The marker
+now carries those two palettes' ids, and `port_tomba3d_texture()` paints the model's palettes from the colours they have in VRAM
+at that moment (`classify()`: each colour of the model's is a place between two tones of the sprite's hair, skin or cloth), so the model changes in
+the same picture as the sprite.  With the Normal Pants the colours are exactly the ones it had before.  The cut of the shorts stays the model's.
+
 Not covered: the top-down towns and the other player types (motocross, turned sprites) keep the sprite; the
-outfits and the Charity Wings are not on the model.
+Charity Wings are not on the model.
 
 ### Tombi! 2's 3D pigs: `--pigs3d TOMBI2_DISC` (port only, opt-in; 2026-12-26)
 

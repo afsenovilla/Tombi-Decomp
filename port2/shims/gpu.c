@@ -1101,7 +1101,7 @@ static void evil5_wall(const u32 *p) {
     }
     busy = 0;
 }
-/* port_t3d_draw (--tomba3d): the parts of a pixel of the triangle being drawn; its uploads are the same every time */
+/* port_t3d_draw (--tomba3d): the parts of a pixel of the triangle being drawn */
 static const float (*t3d_frac)[2];
 static const PortTexRep *t3d_rep;    /* OpenGL: the model's own texture */
 static int t3d_swap, t3d_spun;       /* t3d_spun: hfr.inc leaves the figure where it is, unblended */
@@ -1604,15 +1604,23 @@ static void t3d_tris(const PortT3dTri *t, int n, const unsigned short *tx, int h
     tpg.tp = pd;
     gs.abr = semi_mode;
 }
-static void port_t3d_draw(unsigned list) {
-    const unsigned short *tx;
-    int n;
-    const PortT3dTri *t = port_tomba3d_list(list, &n, &tx);
-    if (t && n) t3d_tris(t, n, tx, PORT_T3D_H);
-}
 /* the sprite's palette is about to be read from vram[]: from the GPU only when it has drawn over it (a palette fade) */
 static void sprite_clut_read(int cx, int cy) {
     if (!t3d_own_texture() || !port_gl_mirror_fresh(cx, cy, 16, 1)) be->vram_read(cx, cy, 16, 1);
+}
+/* --tomba3d: painted with the colours of the two palettes the sprite has at this moment (the trousers he wears) */
+static void port_t3d_draw(unsigned list) {
+    unsigned clut[2];
+    const u16 *pal[2];
+    int n;
+    const PortT3dTri *t = port_tomba3d_list(list, &n, clut);
+    if (!t || !n) return;
+    for (int i = 0; i < 2; i++) {
+        int cx = (int)(clut[i] & 63) * 16, cy = (int)(clut[i] >> 6 & 511);
+        sprite_clut_read(cx, cy);
+        pal[i] = &vram[cy][cx];
+    }
+    t3d_tris(t, n, port_tomba3d_texture(pal[0], pal[1]), PORT_T3D_H);
 }
 /* --pigs3d: painted with the colours of the palette the pig's sprite has at this moment */
 static void port_pig_draw(unsigned list) {

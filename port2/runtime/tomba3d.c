@@ -297,30 +297,52 @@ static int load_texture(const u8 *b, u32 size)
 }
 
 /* ------------------------------------------------------------------ the first game's look */
-/* its sprite's colours, dark to light (measured on the screen) */
-static const u8 HAIR[5][3] = { { 74, 16, 57 }, { 115, 24, 90 }, { 172, 57, 131 }, { 213, 82, 164 }, { 246, 148, 222 } },
-                SKIN[5][3] = { { 131, 65, 41 }, { 172, 98, 57 }, { 213, 148, 82 }, { 238, 180, 106 }, { 255, 222, 164 } },
-                CLOTH[5][3] = { { 8, 57, 0 }, { 8, 98, 0 }, { 24, 131, 0 }, { 49, 156, 0 }, { 65, 205, 0 } };
-
-static u16 recolour(u16 p, int cloth)
+/* The model's palettes are painted with the colours of the two palettes the sprite has at this moment, as the trousers put
+   on in the menu (and what turns his hair or all of him another colour) only change those: five tones of each, dark to
+   light, by their place in the sprite's palettes */
+enum { HAIR, FLESH, CLOTH, AS_IT_IS = 255 };
+static const u8 TONES[3][5] = { { 9, 10, 11, 12, 13 }, { 3, 4, 6, 7, 8 }, { 9, 10, 11, 12, 13 } };
+static struct { u8 kind; short at; } paint[11][16];         /* of each colour of the model's: which tones, and where between them (256ths) */
+static void classify(int row, int i, int cloth)
 {
+    u16 p = tex[CLUTS + row][i];
     int r = (p & 31) << 3, g = (p >> 5 & 31) << 3, b = (p >> 10 & 31) << 3, y = (r * 77 + g * 150 + b * 29) >> 8;
-    int hi = r > g ? r : g, lo = r < g ? r : g, at;
-    const u8 (*k)[3];
+    int hi = r > g ? r : g, lo = r < g ? r : g, at, kind;
     if (b > hi) hi = b;
     if (b < lo) lo = b;
-    if (hi - lo < 24 && !cloth) return p;                       /* greys: the teeth */
-    if (cloth && g <= r + 8) k = CLOTH, at = y * 3;             /* the shorts' torn white seams: the sprite's are plain */
-    else if (g > r) k = CLOTH, at = (g - 72) * 4 * 256 / 80;
-    else if (b >= g) k = HAIR, at = (y - 40) * 4 * 256 / 125;
-    else k = SKIN, at = (y - 40) * 4 * 256 / 190;
-    at = at < 0 ? 0 : at > 1023 ? 1023 : at;
-    u16 o = p & 0x8000;
-    for (int a = 0; a < 3; a++) {
-        int c = k[at >> 8][a] + (((k[(at >> 8) + 1][a] - k[at >> 8][a]) * (at & 255)) >> 8);
-        o |= (u16)((c >> 3) << 5 * a);
-    }
-    return o;
+    paint[row][i].kind = AS_IT_IS;
+    if (cluts[row] == 0x78DF) return;                           /* the open mouth */
+    if (hi - lo < 24 && !cloth) return;                         /* greys: the teeth */
+    if (cloth && g <= r + 8) kind = CLOTH, at = y * 3;          /* the shorts' torn white seams: the sprite's are plain */
+    else if (g > r) kind = CLOTH, at = (g - 72) * 4 * 256 / 80;
+    else if (b >= g) kind = HAIR, at = (y - 40) * 4 * 256 / 125;
+    else kind = FLESH, at = (y - 40) * 4 * 256 / 190;
+    paint[row][i].kind = (u8)kind;
+    paint[row][i].at = (short)(at < 0 ? 0 : at > 1023 ? 1023 : at);
+}
+/* upper, lower: the sprite's palettes, of the head and arms and of the trousers and legs */
+const unsigned short *port_tomba3d_texture(const unsigned short *upper, const unsigned short *lower)
+{
+    static u16 had[2][16];
+    static int painted;
+    if (painted && !memcmp(had[0], upper, 32) && !memcmp(had[1], lower, 32)) return &tex[0][0];
+    painted = 1;
+    memcpy(had[0], upper, 32);
+    memcpy(had[1], lower, 32);
+    for (int row = 0; row < clut_n; row++)
+        for (int i = 0; i < 16; i++) {
+            int kind = paint[row][i].kind, at = paint[row][i].at;
+            if (kind == AS_IT_IS) continue;
+            const u16 *from = kind == CLOTH ? lower : upper;
+            int dark = from[TONES[kind][at >> 8]], light = from[TONES[kind][(at >> 8) + 1]];
+            u16 *to = &tex[CLUTS + row][i], o = *to & 0x8000;
+            for (int a = 0; a < 15; a += 5) {
+                int d = (dark >> a & 31) * 255 / 31, l = (light >> a & 31) * 255 / 31;
+                o |= (u16)(((d + (((l - d) * (at & 255)) >> 8)) >> 3) << a);
+            }
+            *to = o ? o : 0x0421;                               /* (0 would be a hole) */
+        }
+    return &tex[0][0];
 }
 
 /* the face of the first game's, drawn after its sprites: which one goes with which drawing is in tomba3d_poses.inc */
@@ -363,7 +385,7 @@ static float brow(int kind, float u)
     default: return 11.5f + 1.2f * arch;           /* round over each eye: a straight one looks angry */
     }
 }
-static int eye_row = -1, skin_row = -1, cloth_row = -1;
+static int eye_row = -1, skin_row = -1;
 static void draw_face(void)
 {
     static const u8 black[3] = { 16, 8, 16 }, white[3] = { 255, 255, 255 }, tear[3] = { 176, 224, 255 }, tongue[3] = { 131, 32, 24 };
@@ -373,9 +395,11 @@ static void draw_face(void)
     k[TOOTH] = k[0];
     k[2] = rgb15(tongue);
     k[WHITE] = rgb15(white);
-    k[10] = f[10];
-    k[SKIN] = f[SKIN];
     k[4] = rgb15(tear);
+    for (int i = 0; i < 6; i++) if (i != 3) paint[eye_row][i].kind = AS_IT_IS;
+    for (int i = 0; i < 3; i++) paint[skin_row][i].kind = AS_IT_IS;
+    k[10] = f[10], paint[eye_row][10] = paint[skin_row][10];
+    k[SKIN] = f[SKIN], paint[eye_row][SKIN] = paint[skin_row][SKIN];
     f[0] = k[0];
     for (int kind = LIDDED; kind < EYE_KINDS; kind++) {
         face_at(1, kind, &du, &dv);
@@ -558,9 +582,7 @@ static void restyle(void)
                 mesh[HANDS[i]].f[f].uv[j][1] = 68;
             }
     for (int i = 0; i < clut_n; i++)
-        if (cluts[i] != 0x78DF)                                 /* (the open mouth) */
-            for (int k = 0; k < 16; k++) tex[CLUTS + i][k] = recolour(tex[CLUTS + i][k], cluts[i] == 0x795F);
-    cloth_row = clut_row(0x795F);
+        for (int k = 0; k < 16; k++) classify(i, k, cluts[i] == 0x795F);
     /* the open mouth: as big as the first game's, the chin further down */
     for (int f = 0; f < mesh[18].n; f++)
         for (int j = 0; j < 4; j++) {
@@ -794,6 +816,7 @@ static void matrix(M3 o, const float *q)
 #define FAR_AWAY 1500.0f        /* the eye's distance, for a little perspective within the figure */
 static PortT3dTri tris[LISTS][PORT_T3D_TRIS];
 static int tri_n[LISTS];
+static unsigned short tri_clut[LISTS][2];
 static int turn;
 
 static struct {
@@ -808,11 +831,12 @@ static int nearer(const void *a, const void *b)
     return d < 0 ? -1 : d > 0;
 }
 
-const PortT3dTri *port_tomba3d_list(unsigned i, int *n, const unsigned short **t)
+const PortT3dTri *port_tomba3d_list(unsigned i, int *n, unsigned *clut)
 {
     if (i >= LISTS) return 0;
     *n = tri_n[i];
-    *t = &tex[0][0];
+    clut[0] = tri_clut[i][0];
+    clut[1] = tri_clut[i][1];
     return tris[i];
 }
 
@@ -998,6 +1022,8 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
         }
     qsort(t, (size_t)n, sizeof *t, nearer);
     tri_n[turn] = n;
+    tri_clut[turn][0] = *(const unsigned short *)(o + 0x08);        /* the sprite's palettes: src/drawPlayerSpriteDefault.c */
+    tri_clut[turn][1] = *(const unsigned short *)(o + 0xc4);
 
     /* the sprite's own turn (slopes, spins): the same formula as its corners */
     float ang = (float)(*(const int *)(o + 0x8c) & 255) * 16, sn = sine(ang), cs = sine(ang + 1024);

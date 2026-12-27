@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The 3D Tomba wears the trousers put on (2026-12-27, the user on the released version: "tombi tiene siempre el pantalón verde
+  aunque realmente lleve otro equipado"); not released.**  He was painted once, green.  Now the model takes its colours from the
+  sprite's two palettes, live: the four trousers, and his hair (or all of him) when the game changes it.  docs/PORT.md "The trousers
+  and his hair".  Run: PAL, the four put on from the panel's Items tab with the game's own function, i386 = arm64 code on the PC
+  (278 of 278 pictures, software renderer); OpenGL 3x with the Flash Pants looked at; USA and Japanese games (i386), two pairs each.
+  The hair and the grey body by poking the palettes.  Not run: a device, Windows.
 - **The 3D models made Android crawl (2026-12-26, the user on 0.9.18, Retroid Pocket Nova, 4x + crt-royale: "el juego va a pedales");
   released in v0.9.18a.**  From his log: 60 pictures a second on the title, 21-28 in play with `--tomba3d --pigs3d`.  Every model read VRAM back from
   the GPU and rewrote it twice, in the middle of the picture.  On OpenGL each model now has a small texture of its own and nothing is read back
@@ -129,7 +135,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   colours) is `restyle()`, its face `draw_face()`.  Waiting for the user's yes to the
   model before a video of the game or an APK (his choice); with the fitted poses only the PAL i386 and arm64-on-PC runs were made.  Differs from the
   sprite: the hair does not stand on end in the fright, no skeleton in the shock.  Not run: a device, Windows.  Open: top-down towns and motocross keep the
-  sprite; no weapon, outfit or wings on the model.
+  sprite; no wings on the model.
 - **Forest of 100 Flowers: joins between the balloons and a vertical crack (2026-12-25, seen while making the 1.0 video:
   OpenGL, 5x, 32:9); released in v0.9.18.**  Two causes, two files: the parts of turned sprites
   (`runtime/sprite_seams.c`) and the room model's own joins (`runtime/model_seams.c`); docs/PORT.md "Joins of the turned

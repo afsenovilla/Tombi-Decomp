@@ -7,7 +7,8 @@
 #define PORT_T3D_TRIS 1100
 /* x, y: the screen, with the part of a pixel; clut: the row of its palette */
 typedef struct { float x[3], y[3], z; unsigned char rgb[3][3], uv[3][2]; unsigned short clut; } PortT3dTri;
-const PortT3dTri *port_tomba3d_list(unsigned i, int *n, const unsigned short **tex);
+const PortT3dTri *port_tomba3d_list(unsigned i, int *n, unsigned *clut);     /* clut[2]: the sprite's two palettes */
+const unsigned short *port_tomba3d_texture(const unsigned short *upper, const unsigned short *lower);
 int port_tomba3d_hides(void);
 /* --pigs3d (runtime/pigs3d.c): the same drawing, one marker per pig; clut = the palette the sprite would use */
 #define PORT_PIG_MARK 0x00474950u   /* "PIG" */
