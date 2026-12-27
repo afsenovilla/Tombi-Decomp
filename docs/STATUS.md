@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Website: the standing Tomba of the 3D viewer looked as if sitting (2026-12-27, the user: "El modelo quieto de tombi tiene una postura
+  rara en la web", "Está como sentado o algo"); the sheets still have to go to gh-pages.**  It was the port's drawing 0, fitted to the sprite from
+  the side.  Now Tombi! 2's own standing pose, as its run already is (`tools/site_models.py`).  The game is not touched.  Run: the four trousers on a copy of
+  the published site, Chromium at 1280 and 390 px.
 - **Website: Tomba runs as in Tombi! 2, English pages say Tomba!, zoom out slider (2026-12-27, the user: "Tombi en movimiento es súper
   ortopédico", "cuando cambias el idioma de la web el logo debería cambiar a Tomba y los textos también", "molaría meter el zoom out");
   on gh-pages.**  Movement sheets have 16 steps instead of 8.  Before & after, `#zoomout`: ten rooms (the Village first, the two pre-rendered ones last: the user) from no zoom to level 4.  How they

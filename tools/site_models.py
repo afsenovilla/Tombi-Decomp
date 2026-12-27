@@ -26,11 +26,12 @@ COLS = 12                                           # pictures in a row of a she
 HEAD, PANTS, PIG, BIRD = 0x7808, {"green": 0x7848, "purple": 0x78C8, "grey": 0x7948, "red": 0x79C8}, 0x7C13, 0x7C0E
 
 # name: (program, palette, first pose, poses in the loop, sheet shape, degrees the first picture is turned).  Tomba's run is
-# the second game's own, four poses followed on a curve: the port's (drawings 25-40) are fitted to the sprite, and only look
-# right from the side (the user, 2026-12-27: "Tombi en movimiento es súper ortopédico")
+# the second game's own, four poses followed on a curve, and so is the way he stands (its pose 0): the port's (drawings 0, 25-40)
+# are fitted to the sprite, and only look right from the side (the user, 2026-12-27: "Tombi en movimiento es súper ortopédico",
+# "El modelo quieto de tombi tiene una postura rara en la web")
 SHEETS = {}
 for _c in PANTS:
-    SHEETS["tomba-" + _c] = (1, _c, 0, 1, STILL, 0)
+    SHEETS["tomba-" + _c] = (1, _c, 1000, 1, STILL, 50)
     SHEETS["tomba-run-" + _c] = (1, _c, 1024, 4, MOVE, 40)
 SHEETS["pig"] = (2, "pig", 128, 1, STILL, 40)
 SHEETS["pig-walk"] = (2, "pig", 299, 14, MOVE, 40)
