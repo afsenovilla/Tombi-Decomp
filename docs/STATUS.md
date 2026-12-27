@@ -64,11 +64,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   way.  Run (JP): the hut's first scene, 59 rooms entered from the debug select (i386; the five more tried that close are DOOR_ROOMS); the arm64 code on the PC gives the
   same pictures as i386 in the hut and in the first village.  Not played: Charles' scene, the
   weapons, the treasure chest and the pole of the same list; a device, Windows.
-- **The 3D Tomba rides the bike of the Motocross Course (2026-12-27, the user asked for it); on the branch
-  `claude/project-thread-13jbh8`, waiting for his look.**  Twenty drawings of their own, each with its fitted pose (370-389 of `tomba3d_poses.inc`);
+- **The 3D Tomba rides the bike of the Motocross Course (2026-12-27, the user asked for it); on master (the user:
+  "Así va bien"), not released.**  Twenty drawings of their own, each with its fitted pose (370-389 of `tomba3d_poses.inc`);
   docs/PORT.md "On the bike of the Motocross Course".  Run: the race from the talk to past the first fall (PAL, i386 = the arm64 code on the PC in 449 of 450
-  pictures, the other one a loading screen; OpenGL 3x), USA and Japanese games (i386).  Not run: the end
-  of the race, a device, Windows, the arm64 code of the USA / JP games; `--fps` started but nearly no blended picture (OpenGL by software is too slow here).
+  pictures, the other one a loading screen; OpenGL 3x); the USA game from the talk to the goal (i386 = arm64 code on the PC, 450
+  of 450 pictures); the Japanese game to about 15 s of race (i386).  Not run: a device, Windows, the arm64 code of the JP game; `--fps` started but nearly no blended picture (OpenGL by software is too slow here).
 - **The 3D Tomba wears the trousers put on (2026-12-27, the user on the released version: "tombi tiene siempre el pantalón verde
   aunque realmente lleve otro equipado"); released in v0.9.18b (the user: "Perfecto palante").**  He was painted once, green.  Now the model takes its colours from the
   sprite's two palettes, live: the four trousers, and his hair (or all of him) when the game changes it.  docs/PORT.md "The trousers
