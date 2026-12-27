@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Entering the 100 Year Old Man's Hut from another area closed the game (2026-12-27, the user on v0.9.18a, Retroid Pocket Nova: "El juego se
+  ha colgado"); fixed on master, not released.**  From his log: SIGSEGV in `port_model_seams`, 12 frames after AREA00 came in.  The function (new in
+  0.9.18, joins between polygons; runs with an internal resolution above 1, or with a wide frame / the camera zoomed out) read the
+  room's model in a room that has none, through the last room's pointer.  It returns now when the room lists no block (docs/PORT.md "Joins that
+  do not close").  Run (area transition from 1:4 to each of the 39 rooms of areas 0-3, 9, 10, at 4x with his zoom options): the build before closes in 0:3 only, i386 and
+  arm64 code on the PC alike; now all 39 load in both, and in i386 also from 10:0 at 16:9 zoomed out.  USA, i386 and arm64 code: 0:3.  Not run: a device,
+  the OpenGL renderer, the JP and Rev 0 builds.
 - **The 3D models made Android crawl (2026-12-26, the user on 0.9.18, Retroid Pocket Nova, 4x + crt-royale: "el juego va a pedales");
   released in v0.9.18a.**  From his log: 60 pictures a second on the title, 21-28 in play with `--tomba3d --pigs3d`.  Every model read VRAM back from
   the GPU and rewrote it twice, in the middle of the picture.  On OpenGL each model now has a small texture of its own and nothing is read back

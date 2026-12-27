@@ -170,8 +170,11 @@ static void build(const u8 *tbl)
 /* the frame's block list (port_ws_area_model_link): [3] = count, u32 pointers from +4, room for 88 */
 void port_model_seams(char *list, const u8 *tbl)
 {
-    if ((!port_ws_cull && port_internal_res <= 1) || !tbl || tbl[0] < 2) return;
-    int n = tbl[0], cnt = (u8)list[3];
+    /* no block listed: the room may have no model of its own (AREA00 s3, the 100 Year Old Man's Hut), and WMD_DATA then
+       still points at the last room's place in RAM, where anything may be by now: tbl must not be read */
+    int cnt = (u8)list[3];
+    if ((!port_ws_cull && port_internal_res <= 1) || !cnt || !tbl || tbl[0] < 2) return;
+    int n = tbl[0];
     const int32_t *off = (const int32_t *)(tbl + 4);
     u32 key = (u32)n * 2654435761u;
     for (int i = 0; i < n; i++) key = (key ^ (u32)off[i]) * 16777619u;
