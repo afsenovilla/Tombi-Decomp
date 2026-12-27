@@ -57,6 +57,8 @@
     <string name="opt_pigs3d">De 3D-varkens uit Tombi! 2 (proef)</string>
     <string name="opt_birds3d">De 3D-Kokka-vogel uit Tombi! 2 (proef)</string>
     <string name="tomba3d_disc">Disc-image van Tombi! 2</string>
+    <string name="tomba3d_again">modellen ontbreken: werk ze hieronder bij</string>
+    <string name="models3d_update">3D-modellen bijwerken</string>
     <string name="aspect_auto">Auto</string>
     <string name="chip_cut_on">Geschrapte inhoud: aan</string>
     <string name="chip_cut_off">Geschrapte inhoud: uit</string>

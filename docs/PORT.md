@@ -5924,6 +5924,11 @@ by a higher internal resolution.  Two causes in the room's own model:
 Both are laid again as triangles, both ways round, as one more block of the sector's draw list.  Built once per room;
 `PORT_SEAMS_LOG=1` prints how many.  It covers the games whose rooms use the block list (areas 0-3, 7, 9, 10).
 
+Rooms of those areas that have no model of their own list no block (the 100 Year Old Man's Hut, 0:3, a drawn picture).  `WMD_DATA` still
+points at the last room's model there, at memory the new area has overwritten, so nothing may be read from it: with no
+block listed `port_model_seams` returns at once.  Until v0.9.18a it read the table first, and entering the hut from the
+Forest of 100 Flowers closed the game (2026-12-27).
+
 Both run only in wide frames or with an internal resolution above 1: at 4:3 and 1 the picture is the original's.
 Checked: 4:3 at 1 equal to the build before in 87 frames of 25 rooms; 20 rooms at 32:9 with the zoom, before and after;
 a search for narrow gaps over a sweep of 1:1 (none left; the build before has them);
@@ -7101,6 +7106,9 @@ without the option, or when the disc cannot be read, the sprite is drawn.
   `PORT_PIG_LIST` work on it too.
 - Launchers: a third switch under the pigs', from the same folder plus BIN/A04.BIN; a folder extracted before this still gives the 3D Tomba
   and the pigs, and the disc is picked again for the bird.
+  "Update 3D models" (2026-12-27; Android: under the disc's row once it was picked; PC: under its field) reads the files again from the
+  image picked before, or asks for it when it cannot be read (Android remembers it only from this version on), and turns on the models
+  that had no file.  On Android the disc's row says when models are missing, and turning on one without its file does the same as the button.
 
 ### `--cut-content[=LIST]`: one switch per item (2026-11-10)
 

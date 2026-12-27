@@ -58,6 +58,8 @@
     <string name="opt_pigs3d">3D-свиньи из Tombi! 2 (проба)</string>
     <string name="opt_birds3d">3D-птица Кокка из Tombi! 2 (проба)</string>
     <string name="tomba3d_disc">Образ диска Tombi! 2</string>
+    <string name="tomba3d_again">не хватает моделей: обновите их ниже</string>
+    <string name="models3d_update">Обновить 3D-модели</string>
     <string name="aspect_auto">Авто</string>
     <string name="chip_cut_on">Вырезанный контент: вкл.</string>
     <string name="chip_cut_off">Вырезанный контент: выкл.</string>

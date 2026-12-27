@@ -5,11 +5,18 @@ Update this file whenever something lands or a task is decided. Newest first.
 ## Since v0.8.0
 
 - **The 3D Tomba wears the trousers put on (2026-12-27, the user on the released version: "tombi tiene siempre el pantalón verde
-  aunque realmente lleve otro equipado"); not released.**  He was painted once, green.  Now the model takes its colours from the
+  aunque realmente lleve otro equipado"); on master since 2026-12-27 (the user: "Perfecto palante"), not released.**  He was painted once, green.  Now the model takes its colours from the
   sprite's two palettes, live: the four trousers, and his hair (or all of him) when the game changes it.  docs/PORT.md "The trousers
   and his hair".  Run: PAL, the four put on from the panel's Items tab with the game's own function, i386 = arm64 code on the PC
   (278 of 278 pictures, software renderer); OpenGL 3x with the Flash Pants looked at; USA and Japanese games (i386), two pairs each.
   The hair and the grey body by poking the palettes.  Not run: a device, Windows.
+- **Entering the 100 Year Old Man's Hut from another area closed the game (2026-12-27, the user on v0.9.18a, Retroid Pocket Nova: "El juego se
+  ha colgado"); fixed on master, not released.**  From his log: SIGSEGV in `port_model_seams`, 12 frames after AREA00 came in.  The function (new in
+  0.9.18, joins between polygons; runs with an internal resolution above 1, or with a wide frame / the camera zoomed out) read the
+  room's model in a room that has none, through the last room's pointer.  It returns now when the room lists no block (docs/PORT.md "Joins that
+  do not close").  Run (area transition from 1:4 to each of the 39 rooms of areas 0-3, 9, 10, at 4x with his zoom options): the build before closes in 0:3 only, i386 and
+  arm64 code on the PC alike; now all 39 load in both, and in i386 also from 10:0 at 16:9 zoomed out.  USA, i386 and arm64 code: 0:3.  Not run: a device,
+  the OpenGL renderer, the JP and Rev 0 builds.
 - **The 3D models made Android crawl (2026-12-26, the user on 0.9.18, Retroid Pocket Nova, 4x + crt-royale: "el juego va a pedales");
   released in v0.9.18a.**  From his log: 60 pictures a second on the title, 21-28 in play with `--tomba3d --pigs3d`.  Every model read VRAM back from
   the GPU and rewrote it twice, in the middle of the picture.  On OpenGL each model now has a small texture of its own and nothing is read back
@@ -69,6 +76,13 @@ Update this file whenever something lands or a task is decided. Newest first.
   then; fixed with a table.**  Run: PAL i386 thrown ahead, in the air, to the left, diagonally and held spinning (software, OpenGL 4x); the
   Japanese game (attacks, compared with its sprite); the USA game; the arm64 code on the PC (as i386 but for at most 13 points in 30 of 423
   pictures); without the option 402 pictures as before.  Not run: swinging on the Grapple, a device, Windows.
+- **"Update 3D models" in both launchers (2026-12-27, the user: "No se han sustituido los pájaros", "No lo volví a seleccionar no", "Yo metería un
+  botón de actualizar modelos 3D o algo"); on master, not released.**  He had not picked the Tombi! 2 disc again after updating, so
+  BIN/A04.BIN was missing and the bird's option was left out without a word.  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Run: the Android
+  launcher through render.py (test tomba3d: old folder, button with and without the image, switch), the PC launcher's 28 tests.  The game itself is
+  unchanged; looked at again: 0:0's bird (PAL i386 = the arm64 code on the PC, 21 of 21 pictures), and the arm64 code on OpenGL ES in 0:1.
+  tools/objects.py: the game has three of these birds, 0:0, 0:1 and 0:2.  Not run: a device (that Android keeps the permission
+  to the image after a restart), Windows.  Known, test hook only: `tombi2w --window --dump-audio` traps.
 - **Tombi! 2's 3D Kokka bird in the place of the first game's: `--birds3d TOMBI2_DISC` (2026-12-26, the user: "Sustituye también los kokka
   birds, que he visto que en el dos también salen"); off by default, a third switch in both launchers; on master since
   2026-12-26 after the user's look at the video ("Adelante"), released in v0.9.18a.**  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Run: PAL i386 in 0:1 and 0:2 (seated, taking off,

@@ -57,6 +57,8 @@
     <string name="opt_pigs3d">Os porcos 3D de Tombi! 2 (em teste)</string>
     <string name="opt_birds3d">O Kokka bird 3D de Tombi! 2 (em teste)</string>
     <string name="tomba3d_disc">Imagem do disco de Tombi! 2</string>
+    <string name="tomba3d_again">faltam modelos: atualiza-os aqui em baixo</string>
+    <string name="models3d_update">Atualizar os modelos 3D</string>
     <string name="aspect_auto">Auto</string>
     <string name="chip_cut_on">Conteúdo cortado: sim</string>
     <string name="chip_cut_off">Conteúdo cortado: não</string>

@@ -58,6 +58,8 @@
     <string name="opt_pigs3d">Tombi! 2\'s 3D pigs (trial)</string>
     <string name="opt_birds3d">Tombi! 2\'s 3D Kokka bird (trial)</string>
     <string name="tomba3d_disc">Tombi! 2 disc image</string>
+    <string name="tomba3d_again">models missing: update them below</string>
+    <string name="models3d_update">Update 3D models</string>
     <string name="aspect_auto">Auto</string>
     <string name="chip_cut_on">Cut content: on</string>
     <string name="chip_cut_off">Cut content: off</string>

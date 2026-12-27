@@ -57,6 +57,8 @@
     <string name="opt_pigs3d">Die 3D-Schweine aus Tombi! 2 (Versuch)</string>
     <string name="opt_birds3d">Der 3D-Kokka-Vogel aus Tombi! 2 (Versuch)</string>
     <string name="tomba3d_disc">Disc-Abbild von Tombi! 2</string>
+    <string name="tomba3d_again">Modelle fehlen: unten aktualisieren</string>
+    <string name="models3d_update">3D-Modelle aktualisieren</string>
     <string name="aspect_auto">Auto</string>
     <string name="chip_cut_on">Entfernte Inhalte: an</string>
     <string name="chip_cut_off">Entfernte Inhalte: aus</string>
