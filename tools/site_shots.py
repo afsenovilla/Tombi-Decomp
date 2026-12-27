@@ -115,6 +115,12 @@ RUNS = [
     ("zo-castle", "11", "1", ZOOM, STAND, False, {1700: ("zo-castle", "sharp", (1600, 900))}),
     ("zo-tower", "10", "4", ZOOM, STAND, False, {1700: ("zo-tower", "sharp", (1600, 900))}),
     ("zo-village", "0", "1", ZOOM, WALK, False, {1800: ("zo-village", "sharp", (1600, 900))}),
+    ("zo-phoenix", "3", "4", ZOOM + ["--sweep-x", "1500:5:2350", "--sweep-fly", "-600"], STAND, False,      # (half way up)
+     {2300: ("zo-phoenix", "sharp", (1600, 900))}),
+    ("zo-flowers", "1", "0", ZOOM, STAND + ",1600:right:12", False, {1700: ("zo-flowers", "sharp", (1600, 900))}),
+    ("zo-charity", "1", "4", ZOOM, STAND + ",1600:left:25", False, {1700: ("zo-charity", "sharp", (1600, 900))}),
+    ("zo-jungle", "A", "0", ZOOM, STAND + ",1790:right:35", False, {1900: ("zo-jungle", "sharp", (1600, 900))}),
+    ("zo-mansion", "4", "1", ZOOM, STAND + ",1600:right:40", False, {1700: ("zo-mansion", "sharp", (1600, 900))}),
     ("zo-mushroom", "9", "0", ZOOM, STAND, False, {1700: ("zo-mushroom", "sharp", (1600, 900))}),
     ("zo-crossing", "12", "1", ZOOM, STAND, False, {1700: ("zo-crossing", "sharp", (1600, 900))}),
     ("blossom", "13", "1", ["--widescreen", "16:9"], STAND, False, {1800: ("room-blossom", "frame", (1280, 720))}),

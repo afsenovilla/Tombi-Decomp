@@ -6,7 +6,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 - **Website: Tomba runs as in Tombi! 2, English pages say Tomba!, zoom out slider (2026-12-27, the user: "Tombi en movimiento es súper
   ortopédico", "cuando cambias el idioma de la web el logo debería cambiar a Tomba y los textos también", "molaría meter el zoom out");
-  on gh-pages.**  Movement sheets have 16 steps instead of 8.  Before & after, `#zoomout`: five rooms from no zoom to level 4.  How they
+  on gh-pages.**  Movement sheets have 16 steps instead of 8.  Before & after, `#zoomout`: ten rooms (the Village first, the two pre-rendered ones last: the user) from no zoom to level 4.  How they
   are made: docs/AGENT_GUIDE.md section 7.  Run: Chromium at 1280 and as a 390 px phone.  Not run: a real phone, Safari, Firefox.
 - **The Windows / Linux and Android builds in CI take 35 to 63 % of the time they took (2026-12-27, the user: "Que cojones tarda tanto? Casi una hora para una
   release? No usas caché o que?").**  One job per game version, all at once, and one cache of each matching build for the exe, the APK and
