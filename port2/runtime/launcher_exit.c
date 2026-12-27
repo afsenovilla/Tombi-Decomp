@@ -408,6 +408,8 @@ static void tile(int ot, int x, int y, int w, int h, unsigned rgb, int semi) {
     NEXT_PRIM += 0x10;
 }
 static unsigned rgb15(unsigned short v) { return (v & 31) << 3 | ((v >> 5) & 31) << 11 | ((v >> 10) & 31) << 19; }
+/* one flat run in a VRAM colour, for runtime/stats_text.c */
+void port_lx_tile(int ot, int x, int y, int w, int h, unsigned short c) { tile(ot, x, y, w, h, rgb15(c), 0); }
 static void draw_lib(int ot, int k, int x, int y) {
     load_clut();
     if (k < 0 || k >= nlib || !clut_ok) return;

@@ -2728,6 +2728,21 @@ Items / Events / Status / Map, the Triangle item screen with a message, AREA02/0
 Triangle): no `not composed`, no fault, no new stub (AREA06's `X006_area6ScriptOp` stub is there in English too;
 AREA17 section 0 crashes in every language, see above). English, Spanish and Portuguese frames are unchanged.
 
+### Stats after the ending in the game's language (`runtime/stats_text.c`, port only, always on)
+
+Every retail disc shows the screen after the ending (AP, Play Time, Events Found, Events Cleared) in English:
+`drawGameStats` (X013) draws four lists of 8 x 16 glyph sprites, the same in every `X?13`.  `port/fixes.txt` asks
+`port_stats_row` for each list: with `--lang 1`-`8` it is made from the port's own text (the font page the screen uses
+has the whole of Latin-1 on PAL; its a-tilde and a-diaeresis cells are swapped).  The labels keep their right edge
+(x 160); when one would start left of x 16 the labels and the numbers all move right.  English, the USA disc without a
+testing language, the Japanese disc and the demos draw the disc's lists.  Polish needs no letter the page lacks;
+Armenian and Russian take theirs from the memory card font of their graphics pack (`port_tex_patch_data`,
+`shims/gpu.c`) and draw them as flat TILE runs, so without `--gfx-recipe` the labels stay in English.
+
+To reach the screen headless (PAL): the debug area select to area D section 1, then step the scene's object to its 40th
+command: `--poke 2000:800A7332:28:2 --poke 2000:800A7281:0` (USA: `800A6692`, `800A65E1`); it shows from about frame
+2500.  AP is `8009C96C`, the play time `8009C968` in 1/50 s (USA: 0xC98 lower, 1/60 s).
+
 ### Testing languages (Polski, Հայերեն, Русский) in the launchers
 
 Languages the disc does not have run as the English game plus three things (four with a dubbed intro). Both launchers offer them in the game

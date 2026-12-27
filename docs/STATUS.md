@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The stats after the ending in the game's language (2026-12-27, the user: "Las estadísticas post créditos nunca se
+  tradujeron, igual va siendo hora"); on master, not released.**  They were in English on every disc.  Now in the eight other
+  PAL languages, Polish, Armenian and Russian (texts by us, not read by a native speaker); "AP" stays.  docs/PORT.md "Stats
+  after the ending in the game's language", with how to reach the screen headless.  Run:
+  i386 and the arm64 code on the PC, PAL (12 languages) and USA (English + the three testing languages), same pictures; Rev 0
+  on i386, the same pictures as Rev 1; 16:9 and 32:9; OpenGL 3x.  Not run: a device, consoles, the ending
+  reached in play.
 - **One switch for all of Tombi! 2's 3D models in both launchers (2026-12-27, the user: "Mete todos los modelos 3D en un mismo
   botón"); on master, released in v0.9.18c.**  Setting `models3d` in place of the Tomba's, the pigs' and the birds' switches; on after an update
   when any of the three was.  The port's options stay three.  docs/PORT.md "Tombi! 2's 3D Tomba", Launchers.  Texts in the 12 languages

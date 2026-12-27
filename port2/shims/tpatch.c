@@ -284,6 +284,12 @@ int port_tpatch_load(const char *arg) {
         static const char hy[] = "\xD5\x80\xD5\xA1\xD5\xB5";   /* "Հայ" */
         if (title_len >= sizeof hy - 1 && !memcmp(pbuf + pos, hy, sizeof hy - 1)) port_text_armenian = 1;
     }
+    {   /* which testing language it is, for the texts the port writes itself (runtime/stats_text.c) */
+        extern int port_text_testlang;
+        static const char *const names[3] = { "Polski", "\xD5\x80\xD5\xA1\xD5\xB5", "\xD0\xA0\xD1\x83\xD1\x81" };   /* "Հայ", "Рус" */
+        for (int j = 0; j < 3; j++)
+            if (title_len >= 6 && !memcmp(pbuf + pos, names[j], 6)) port_text_testlang = j + 1;
+    }
     pos += title_len;
     unsigned char **src = calloc(n_sources ? n_sources : 1, sizeof *src);
     unsigned *src_size = calloc(n_sources ? n_sources : 1, sizeof *src_size);

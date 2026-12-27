@@ -1980,3 +1980,13 @@ src/x004/updateSceneSequence.c |         switch (e[0]) { |         switch (({ ex
 src/drawWeaponObject.c | extern int angleBetweenPoints(P, P); | extern int angleBetweenPoints(P, P); extern int port_weapon3d_cord(int, int, int, int), port_weapon3d_head(int, int, int, int, int, int);
 src/drawWeaponObject.c | if (otadd((unsigned long *)p, CURRENT_OT + 0x10, D_1F800074, (signed char)o->b0f - 3, 0x9000000) == 0) | if (!port_weapon3d_cord(((unsigned char *)o)[2], t.x, t.y, WEAPON_STATE->b13) && otadd((unsigned long *)p, CURRENT_OT + 0x10, D_1F800074, (signed char)o->b0f - 3, 0x9000000) == 0)
 src/drawWeaponObject.c | if (otadd((unsigned long *)p, CURRENT_OT + 0x10, D_1F800074, (signed char)o->b0f - 4, 0x9000000) == 0) | if (!port_weapon3d_head(((unsigned char *)o)[2], x, y, o->animFrame & 1 ? a1 : a0, D_1F800074 + (signed char)o->b0f - 4, o->b0d >> 7) && otadd((unsigned long *)p, CURRENT_OT + 0x10, D_1F800074, (signed char)o->b0f - 4, 0x9000000) == 0)
+@version pal rev0 usa
+# The stats after the ending (AP / Play Time / Events Found / Events Cleared), in English on every disc: the labels in the
+# game's language (runtime/stats_text.c; the disc's lists with English), the numbers moved with them when they are long
+src/x013/drawGameStats.c | void AddDrawMode(int a, int b); | void AddDrawMode(int a, int b); extern void *port_stats_row(int, void *); extern int port_stats_dx(void);
+src/x013/drawGameStats.c | for (p = D_80118210; | for (p = port_stats_row(0, D_80118210);
+src/x013/drawGameStats.c | for (p = D_80118224; | for (p = port_stats_row(1, D_80118224);
+src/x013/drawGameStats.c | for (p = D_8011825C; | for (p = port_stats_row(2, D_8011825C);
+src/x013/drawGameStats.c | for (p = D_801182A4; | for (p = port_stats_row(3, D_801182A4);
+src/x013/drawGameStats.c | 0xc0, | 0xc0 + port_stats_dx(),
+@version all

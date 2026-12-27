@@ -1759,6 +1759,13 @@ int port_tex_patch_add_mem(const char *name, unsigned char *buf, unsigned n) {
     tex_patch_mem_name = name;
     return 0;
 }
+/* the texels (w x h VRAM words) a loaded pack has for the rect at (x, y), 0 when none has it (runtime/stats_text.c) */
+const u16 *port_tex_patch_data(int x, int y, int w, int h) {
+    for (int i = 0; i < n_tex_patches; i++)
+        if (tex_patches[i].x == x && tex_patches[i].y == y && tex_patches[i].w == w && tex_patches[i].h == h)
+            return tex_patches[i].data;
+    return 0;
+}
 static void tex_patch_parse(const char *path, const u8 *buf, int n, int skip_known);
 static void tex_patch_load_file(const char *path) {
     FILE *f = fopen(path, "rb");
