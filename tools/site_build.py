@@ -46,7 +46,8 @@ def models3d():
     colours = [("green", "#36961c", T("Green trousers", "Pantalón verde")), ("purple", "#b39ae8", T("Purple trousers", "Pantalón morado")),
                ("grey", "#a9a9ad", T("Grey trousers", "Pantalón gris")), ("red", "#d9390f", T("Red trousers", "Pantalón rojo"))]
     who = [("tomba", "-run", T("Tomba", "Tombi"), ' data-pants="1" data-fps="24"'), ("pig", "-walk", T("Pig", "Cerdo"), ' data-fps="16"'),
-           ("wings", "-fly", T("Flying pig", "Cerdo volador"), ' data-fps="16"'), ("kokka", "-fly", "Kokka", ' data-fps="20"')]
+           ("wings", "-fly", T("Flying pig", "Cerdo volador"),
+            f' data-fps="24" data-still-fps="16" data-still-turns="{site_models.HOVER["turns"]}" data-still-steps="{site_models.HOVER["steps"]}" data-still-files="{site_models.HOVER["files"]}"'), ("kokka", "-fly", "Kokka", ' data-fps="20"')]
     on = lambda first: ' class="on" aria-pressed="true"' if first else ' aria-pressed="false"'
     first = lambda name: next(s[5] for n, s in site_models.SHEETS.items() if n in (name, name + "-green"))      # degrees the first picture is turned
     return (f'<div class="m3d" data-base="{PRE}media/m3d/" data-cols="{site_models.COLS}" data-still-turns="{site_models.STILL["turns"]}" '

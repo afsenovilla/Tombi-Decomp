@@ -169,14 +169,55 @@ static void draw(int first, int count, float at, float yaw, const unsigned short
 static int ready(const char *disc) { port_tomba3d_path = disc; return load() > 0; }
 #elif MODEL == 2
 #define WINGED 1000             /* the purple pig that flies in the lava caves: its poses from here on */
+#define WING_SIZE 1.9f
+#define BOB 9
+#define FLIGHT 200              /* from this pose on he flies forward; before it he hovers on the spot */
+
+/* A wing (parts 16 and 17: a flat square, its root at (4, -21) and its tip at the corner across) out to its side and `up` radians
+   over it.  The port's own (pigs3d.c, wings()) are fitted to the sprite from the side, and hardly beat seen from anywhere else. */
+static void wing(int i, float yaw, float lean, float up, float (*rot)[3][3], float (*pos)[3])
+{
+    static const float S = 0.975f, T = 0.223f;
+    float side = i == 16 ? -1 : 1, e[3] = { 0, yaw, lean * 0.4f }, base[3][3], to[3][3], m[3][3];
+    float span[3] = { -0.3f, -sinf(up), side * cosf(up) }, back[3] = { -1, 0.35f, 0 }, n, d;
+    n = sqrtf(span[0] * span[0] + span[1] * span[1] + span[2] * span[2]);
+    for (int k = 0; k < 3; k++) span[k] /= n;
+    d = span[0] * back[0] + span[1] * back[1] + span[2] * back[2];
+    for (int k = 0; k < 3; k++) back[k] -= d * span[k];
+    n = sqrtf(back[0] * back[0] + back[1] * back[1] + back[2] * back[2]);
+    for (int k = 0; k < 3; k++) back[k] /= n;
+    for (int k = 0; k < 3; k++) {
+        float over = span[(k + 1) % 3] * back[(k + 2) % 3] - span[(k + 2) % 3] * back[(k + 1) % 3];
+        to[k][0] = WING_SIZE * (-S * span[k] + T * back[k]);
+        to[k][1] = WING_SIZE * (T * span[k] + S * back[k]);
+        to[k][2] = -WING_SIZE * over;
+    }
+    port_t3d_euler(base, e);
+    port_t3d_mul(m, base, to);
+    memcpy(rot[i], m, sizeof m);
+    for (int a = 0; a < 3; a++) {
+        pos[i][a] = pos[0][a] + rot[0][a][0] * tree[i][1] + rot[0][a][1] * tree[i][2] + rot[0][a][2] * tree[i][3];
+        pos[i][a] -= m[a][0] * 4 + m[a][1] * -21;                       /* the root on the shoulder */
+    }
+}
+
 static void draw(int first, int count, float at, float yaw, const unsigned short *clut)
 {
     Pose p;
     int flies = first >= WINGED, k0 = first % WINGED;
-    float rot[PARTS][3][3], pos[PARTS][3], lean = flies ? 450 : 0;
+    float rot[PARTS][3][3], pos[PARTS][3], lean = flies ? k0 >= FLIGHT ? 850 : 250 : 0, beat = at / count * 6.2831853f;
     mix(&p, &poses[k0 + (int)at], &poses[k0 + ((int)at + 1) % count], at - (int)at);
+    if (flies)                                              /* the legs hang, or trail behind */
+        for (int i = 11; i < 15; i++) if (tree[i][0] < 11) {
+            float v = (k0 >= FLIGHT ? 40 : 25) * 0.0174533f / 2, c = cosf(v), z = sinf(v), *o = p.rot[i];
+            float q[4] = { c * o[0] - z * o[3], c * o[1] - z * o[2], c * o[2] + z * o[1], c * o[3] + z * o[0] };
+            memcpy(o, q, sizeof q);
+        }
     figure(&p, yaw * 4096 / 6.2831853f, lean, rot, pos);
-    if (flies) wings(&p, 1.35f + lean / 2000, 20 + 48 * fabsf(sinf(yaw)), 0, rot, pos);        /* (as the game: closer to each other seen from the side) */
+    if (flies) {
+        for (int i = 16; i < PARTS; i++) wing(i, yaw * 4096 / 6.2831853f, lean, 0.45f + 0.75f * cosf(beat), rot, pos);
+        for (int i = 0; i < PARTS; i++) pos[i][1] += BOB * sinf(beat);          /* up while the wings go down */
+    }
     list[0].purple = (u8)flies;
     texels = port_pigs3d_texture(0, clut);
     for (int k = 0; k < 9; k++) rot[15][k / 3][k % 3] *= FORK_SIZE;

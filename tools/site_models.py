@@ -20,6 +20,7 @@ RT = os.path.join(ROOT, "port2", "runtime")
 TILT = 7                                            # degrees the eye looks down from
 STILL = dict(turns=48, steps=1, size=400)
 MOVE = dict(turns=18, steps=16, size=284, files=2)    # (in two files: a phone does not like one picture of 22 megapixels)
+HOVER = dict(turns=36, steps=8, size=284, files=2)    # (one that never stands still)
 COLS = 12                                           # pictures in a row of a sheet
 
 # the sprite's palettes in VRAM: Tomba's head and arms, his trousers (Normal, Jumping, Dashing, Flash: DAT_8007A024), the pig's, the bird's
@@ -36,7 +37,7 @@ for _c in PANTS:
     SHEETS["tomba-run-" + _c] = (1, _c, 1024, 4, MOVE, 40)
 SHEETS["pig"] = (2, "pig", 128, 1, STILL, 40)
 SHEETS["pig-walk"] = (2, "pig", 299, 14, MOVE, 40)
-SHEETS["wings"] = (2, "winged", 1200, 4, dict(STILL, at=2), 40)      # (from 1000 on: purple and with wings, tools/site_models.c)
+SHEETS["wings"] = (2, "winged", 1126, 10, HOVER, 40)      # (from 1000 on: purple and with wings, tools/site_models.c)
 SHEETS["wings-fly"] = (2, "winged", 1200, 4, MOVE, 40)
 SHEETS["kokka"] = (3, "bird", 0, 1, STILL, 40)
 SHEETS["kokka-fly"] = (3, "bird", 2, 8, MOVE, 40)
@@ -129,7 +130,7 @@ def sheet(name, exe, disc, pal, out, quality):
     from PIL import Image
     _, _, pose, count, shape, first = SHEETS[name]
     turns, steps = shape["turns"], shape["steps"]
-    jobs = [(pose, count, shape.get("at", 0) + i * count / steps, first + k * 360 / turns) for i in range(steps) for k in range(turns)]
+    jobs = [(pose, count, i * count / steps, first + k * 360 / turns) for i in range(steps) for k in range(turns)]
     # how much room it takes from every side: the axis it turns on stays in the middle of the picture
     box = None
     for px in draw(exe, disc, pal, jobs, 200, 200, 0.2, 0):
