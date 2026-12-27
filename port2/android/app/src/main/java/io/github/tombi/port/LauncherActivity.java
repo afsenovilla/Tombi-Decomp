@@ -757,6 +757,8 @@ public class LauncherActivity extends Activity {
         for (String n : WINGS_FILES[which]) if (!new File(wingsDir(which), n).isFile()) return false;
         return true;
     }
+    /** the one switch of Tombi! 2's 3D models; up to 0.9.18b each had its own: on if any of them was */
+    boolean models3d() { return flag("models3d", flag("tomba3d", false) || flag("pigs3d", false) || flag("birds3d", false)); }
     /** the files of one of the models: the common ones and its own (own: "BIN/A00.BIN" of --pigs3d, "BIN/A04.BIN" of --birds3d,
      *  null for --tomba3d); a folder imported before a model existed still gives the others */
     boolean tomba2Ready(String own) {
@@ -877,8 +879,6 @@ public class LauncherActivity extends Activity {
             if (WINGS_SERIAL[which] != null && !WINGS_SERIAL[which].equals(serial)) { msg = getString(R.string.wings_bad, name, WINGS_SERIAL[which], serial == null ? "?" : serial); throw new Exception(msg); }
             if (!missing.isEmpty()) { msg = getString(R.string.wings_missing, name, android.text.TextUtils.join(", ", missing)); throw new Exception(msg); }
             File dir = wingsDir(which);
-            boolean again = which == TOMBA2 && tomba2Ready(null);   // picked before: the models it had no file for are new
-            boolean newPigs = again && !tomba2Ready("BIN/A00.BIN"), newBirds = again && !tomba2Ready("BIN/A04.BIN");
             deleteTree(dir);
             for (String n : WINGS_FILES[which]) {
                 File f = new File(dir, n);
@@ -886,10 +886,7 @@ public class LauncherActivity extends Activity {
                 try (FileOutputStream o = new FileOutputStream(f)) { o.write(got.get(n)); }
             }
             prefs.edit().putString("wings_name" + which, name).putString("wings_uri" + which, u.toString()).apply();
-            if (which == TOMBA2 && !flag("tomba3d", false) && !flag("pigs3d", false) && !flag("birds3d", false))   // (picking the disc is asking for them)
-                prefs.edit().putBoolean("tomba3d", true).putBoolean("pigs3d", true).putBoolean("birds3d", true).apply();
-            if (newPigs) prefs.edit().putBoolean("pigs3d", true).apply();     // (it was picked again for them)
-            if (newBirds) prefs.edit().putBoolean("birds3d", true).apply();
+            if (which == TOMBA2) prefs.edit().putBoolean("models3d", true).apply();   // (picking the disc is asking for them)
             msg = null;
         } catch (Exception e) {
             msg = e.getMessage() != null && !e.getMessage().isEmpty() ? e.getMessage() : String.valueOf(e);
@@ -904,7 +901,7 @@ public class LauncherActivity extends Activity {
             if (fm != null) saveDialog(getString(WINGS_TITLE[which]), fm);
             else {
                 Toast.makeText(LauncherActivity.this, getString(R.string.wings_ok, name, WINGS_FILES[which].length), Toast.LENGTH_LONG).show();
-                if (view != null && which == TOMBA2) view.setScreen(view.screen);   // (its switches may be on now)
+                if (view != null && which == TOMBA2) view.setScreen(view.screen);   // (its switch may be on now)
             }
             if (view != null) view.invalidate();
         } });
@@ -1050,11 +1047,11 @@ public class LauncherActivity extends Activity {
         // the port's own logo on the title screen (runtime/rewilded.c): PAL and USA
         if (flag("rewilded", false) && (palGame() || usaGame())) a.add("--rewilded-logo");
         // Tombi! 2's 3D Tomba (runtime/tomba3d.c), from the files of the player's Tombi! 2 disc (wingsImport)
-        if (flag("tomba3d", false) && tomba2Ready(null)) { a.add("--tomba3d"); a.add(wingsDir(TOMBA2).getAbsolutePath()); }
+        if (models3d() && tomba2Ready(null)) { a.add("--tomba3d"); a.add(wingsDir(TOMBA2).getAbsolutePath()); }
         // its pigs (runtime/pigs3d.c), from the same files
-        if (flag("pigs3d", false) && tomba2Ready("BIN/A00.BIN")) { a.add("--pigs3d"); a.add(wingsDir(TOMBA2).getAbsolutePath()); }
+        if (models3d() && tomba2Ready("BIN/A00.BIN")) { a.add("--pigs3d"); a.add(wingsDir(TOMBA2).getAbsolutePath()); }
         // and its Kokka bird (runtime/birds3d.c)
-        if (flag("birds3d", false) && tomba2Ready("BIN/A04.BIN")) { a.add("--birds3d"); a.add(wingsDir(TOMBA2).getAbsolutePath()); }
+        if (models3d() && tomba2Ready("BIN/A04.BIN")) { a.add("--birds3d"); a.add(wingsDir(TOMBA2).getAbsolutePath()); }
         if (flag("inflives", false)) { a.add("--poke-every"); a.add("50:GAME+20:63:1"); }
         if (flag("infhealth", false)) { a.add("--poke-every"); a.add("1:GAME+10:4:1"); }
         // loading a save keeps the saved vitality (port/fixes.txt memCardFileListStep; PAL and USA refill it, JP never does)
@@ -1868,14 +1865,15 @@ public class LauncherActivity extends Activity {
             return it;
         }
 
-        /** the switch of one of Tombi! 2's models: turned on without its files (none, or a folder from before that model),
-         *  it asks for the disc at once instead of doing nothing in the game */
-        Item model3d(int label, final String key, final String own) {
-            final Item it = toggle(label, key);
+        /** the switch of Tombi! 2's models, all of them (the user, 2026-12-27): turned on without their files (none, or a folder
+         *  from before one of them), it asks for the disc at once instead of doing nothing in the game */
+        Item models3dItem() {
+            final Item it = toggle(R.string.opt_models3d, "models3d", models3d());
+            it.hint = getString(R.string.opt_models3d_d);
             final Adjust flip = it.adj;
             it.adj = new Adjust() { public void by(int d) {
                 flip.by(d);
-                if (flag(key, false) && !tomba2Ready(own) && wingsStatus[TOMBA2] == null) updateModels();
+                if (models3d() && !wingsReady(TOMBA2) && wingsStatus[TOMBA2] == null) updateModels();
             } };
             return it;
         }
@@ -2289,9 +2287,7 @@ public class LauncherActivity extends Activity {
                 rl.hint = getString(R.string.opt_rewilded_d);
                 section(rl, R.string.ex_look);
                 items.add(rl);
-                items.add(model3d(R.string.opt_tomba3d, "tomba3d", null));   // --tomba3d (runtime/tomba3d.c), off by default
-                items.add(model3d(R.string.opt_pigs3d, "pigs3d", "BIN/A00.BIN"));     // --pigs3d (runtime/pigs3d.c), off by default
-                items.add(model3d(R.string.opt_birds3d, "birds3d", "BIN/A04.BIN"));   // --birds3d (runtime/birds3d.c), off by default
+                items.add(models3dItem());   // --tomba3d, --pigs3d and --birds3d (runtime/tomba3d.c, pigs3d.c, birds3d.c), off by default
                 Item t2 = new Item(getString(R.string.tomba3d_disc), new Runnable() { public void run() {
                     if (wingsStatus[TOMBA2] == null) pickWings(TOMBA2); } });
                 t2.sub = wingsValue(TOMBA2);

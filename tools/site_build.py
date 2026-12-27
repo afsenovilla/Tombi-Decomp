@@ -432,8 +432,8 @@ def page_features():
         ]),
         ("models3d", T("Tomba! 2's 3D models", "Modelos 3D de Tombi! 2"), [
             (T("Tomba, pigs and Kokka birds in 3D (trial)", "Tombi, cerdos y pájaros Kokka en 3D (prueba)"),
-             T("Tomba, the ordinary pigs and the Kokka birds drawn with the second game's 3D models, in the first game's colours; Tomba wears the trousers you put on. Each has its own switch.",
-               "Tombi, los cerdos normales y los pájaros Kokka, dibujados con los modelos 3D del segundo juego y los colores del primero; Tombi lleva puesto el pantalón que elijas. Cada uno tiene su interruptor."),
+             T("Tomba, the ordinary pigs and the Kokka birds drawn with the second game's 3D models, in the first game's colours; Tomba wears the trousers you put on. One switch turns them all on.",
+               "Tombi, los cerdos normales y los pájaros Kokka, dibujados con los modelos 3D del segundo juego y los colores del primero; Tombi lleva puesto el pantalón que elijas. Un solo interruptor los activa todos."),
              T("PC: Patches and mods → New logo and 3D models · Android: Extras → New logo and 3D models", "PC: Parches y mods → Logo nuevo y modelos 3D · Android: Extras → Logo nuevo y modelos 3D")),
             (T("Update 3D models", "Actualizar modelos 3D"),
              T("The models are read from your own Tomba! 2 / Tombi! 2 disc. When a new version of the port brings more of them, this button reads the disc again and adds the missing ones.",

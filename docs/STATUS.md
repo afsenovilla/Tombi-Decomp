@@ -4,6 +4,11 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **One switch for all of Tombi! 2's 3D models in both launchers (2026-12-27, the user: "Mete todos los modelos 3D en un mismo
+  botón"); on master, not released.**  Setting `models3d` in place of the Tomba's, the pigs' and the birds' switches; on after an update
+  when any of the three was.  The port's options stay three.  docs/PORT.md "Tombi! 2's 3D Tomba", Launchers.  Texts in the 12 languages
+  and in `tools/site_build.py` (the website goes out with the next version).  Run: test_port_launcher.py, RenderTest's Tombi! 2 disc
+  test with the EU disc (old switches, old folder, button, picking the disc), both pages looked at in Spanish.  Not run: a device.
 - **The Old Tree Hill's parrot in 3D with `--birds3d` too (2026-12-27); on master, not released (the user: "Dale dale"
   to the video).**  Tombi! 2's own parrot, mesh unchanged, in the first game's colours and movements; same switch in both launchers (its texts
   now name the birds and the parrot in the 12 languages); needs BIN/A07.BIN of the disc, so the models have to be updated once with the

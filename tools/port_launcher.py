@@ -636,6 +636,9 @@ def load_settings():
         pass
     if not s.get("hz60_default"):     # 60 Hz became the default: settings saved before (always with hz60) move to it once
         s["hz60"], s["hz60_default"] = True, True
+    old = [bool(s.pop(k)) for k in ("tomba3d", "pigs3d", "birds3d") if k in s]
+    if old and "models3d" not in s:   # each 3D model had its own switch up to 0.9.18b: one for all of them, on if any was
+        s["models3d"] = any(old)
     return s
 
 
@@ -810,12 +813,13 @@ def wings_dirs(s):
 
 
 def tomba2_dir(s, key="tomba3d"):
-    """The folder for --tomba3d / --pigs3d / --birds3d, when it is on and the files of the player's Tombi! 2 disc are there; else None.
+    """The folder for --tomba3d / --pigs3d / --birds3d (key), when the 3D models are on ("models3d", one switch for all of
+    them) and the files of the player's Tombi! 2 disc are there; else None.
     (BIN/A00.BIN is the pigs' alone and BIN/A04.BIN the birds': a folder extracted before them still gives the others;
     BIN/A07.BIN is for the birds' parrot, which stays a sprite without it.)"""
     own = {"pigs3d": "BIN/A00.BIN", "birds3d": "BIN/A04.BIN"}
     names = [n for n in WINGS_DISCS["tomba2"][1] if not n.startswith("BIN/") or n == own.get(key)]
-    ok = s.get(key) and all(os.path.isfile(os.path.join(wings_dir("tomba2"), *n.split("/"))) for n in names)
+    ok = s.get("models3d") and all(os.path.isfile(os.path.join(wings_dir("tomba2"), *n.split("/"))) for n in names)
     return wings_dir("tomba2") if ok else None
 
 
@@ -4893,16 +4897,10 @@ class App(QMainWindow):
             d = wrap_label(tr("l.rewilded.d"), "muted")
             d.setContentsMargins(HINT_INDENT, 0, 0, 0)
             c.addWidget(d)
-        c.addWidget(self.model3d("tomba3d"))   # --tomba3d (port2/runtime/tomba3d.c), a trial, off by default
-        d = wrap_label(tr("l.tomba3d.d"), "muted")
-        d.setContentsMargins(HINT_INDENT, 0, 0, 0)
-        c.addWidget(d)
-        c.addWidget(self.model3d("pigs3d"))   # --pigs3d (port2/runtime/pigs3d.c), from the same disc
-        d = wrap_label(tr("l.pigs3d.d"), "muted")
-        d.setContentsMargins(HINT_INDENT, 0, 0, 0)
-        c.addWidget(d)
-        c.addWidget(self.model3d("birds3d"))   # --birds3d (port2/runtime/birds3d.c), the same
-        d = wrap_label(tr("l.birds3d.d"), "muted")
+        # one switch for all of Tombi! 2's models (the user, 2026-12-27): --tomba3d, --pigs3d and --birds3d; a trial, off by default
+        self.models3d = self.check("models3d", tr("l.models3d"), False)   # (kept: wings_check turns it on)
+        c.addWidget(self.models3d)
+        d = wrap_label(tr("l.models3d.d"), "muted")
         d.setContentsMargins(HINT_INDENT, 0, 0, 0)
         c.addWidget(d)
         c.addSpacing(6)
@@ -5407,12 +5405,6 @@ class App(QMainWindow):
             self.set_edit(key, p)
             self.wings_check(key, disc, extract=True)
 
-    def model3d(self, key):
-        """The switch of one of Tombi! 2's 3D models; kept, wings_check turns the new ones on."""
-        self.models3d = getattr(self, "models3d", {})
-        self.models3d[key] = cb = self.check(key, tr("l." + key), False)
-        return cb
-
     def update_models(self):
         """The button under the Tombi! 2 disc: its files once more from the image in the field, or pick it when it is not there."""
         if os.path.isfile((self.s.get("tomba3d_disc") or "").strip()):
@@ -5428,9 +5420,7 @@ class App(QMainWindow):
         lb = self.wings_lbl.get(key)
         ready = all(os.path.isfile(os.path.join(wings_dir(disc), *n.split("/"))) for n in names)
         msg, level = "", "muted"
-        new = []                    # a folder from before a model, and the player asks for the files: that model goes on
-        if extract and disc == "tomba2" and not ready and tomba2_dir({"tomba3d": True}):
-            new = [k for k in ("pigs3d", "birds3d") if not tomba2_dir({k: True}, k)]
+        new = extract and disc == "tomba2" and not ready   # the player asks for files that were not there: the models go on
         if not ready and not extract and p and os.path.isfile(p):
             extract = True          # the image is still there but a file is missing (a newer build needs more): redo it
         if extract and p and os.path.isfile(p):
@@ -5458,8 +5448,8 @@ class App(QMainWindow):
                     ready = True
                     if disc == "tomba2":
                         self.s["tomba2_serial"] = got
-                        for k in new:
-                            self.models3d[k].setChecked(True)
+                        if new:
+                            self.models3d.setChecked(True)
             except DA.ArchiveError as e:
                 self.archive_error(p, e)
                 msg, level = self.status_msg, "bad"
