@@ -45,14 +45,20 @@ def models3d():
     """The 3D models that turn under the finger (site.js, .m3d), from the sheets of tools/site_models.py"""
     colours = [("green", "#36961c", T("Green trousers", "Pantalón verde")), ("purple", "#b39ae8", T("Purple trousers", "Pantalón morado")),
                ("grey", "#a9a9ad", T("Grey trousers", "Pantalón gris")), ("red", "#d9390f", T("Red trousers", "Pantalón rojo"))]
-    who = [("tomba", "-run", T("Tomba", "Tombi"), ' data-pants="1" data-fps="24"'), ("pig", "-walk", T("Pig", "Cerdo"), ' data-fps="16"'), ("kokka", "-fly", "Kokka", ' data-fps="20"')]
+    who = [("tomba", "-run", T("Tomba", "Tombi"), ' data-pants="1" data-fps="24"'), ("pig", "-walk", T("Pig", "Cerdo"), ' data-fps="16"'),
+           ("wings", "-fly", T("Flying pig", "Cerdo volador"),
+            f' data-fps="32" data-still-fps="9" data-still-swing="1" data-still-turns="{site_models.HOVER["turns"]}" data-still-steps="{site_models.HOVER["steps"]}" data-still-files="{site_models.HOVER["files"]}"'), ("kokka", "-fly", "Kokka", ' data-fps="20"')]
     on = lambda first: ' class="on" aria-pressed="true"' if first else ' aria-pressed="false"'
+    first = lambda name: next(s[5] for n, s in site_models.SHEETS.items() if n in (name, name + "-green"))      # degrees the first picture is turned
     return (f'<div class="m3d" data-base="{PRE}media/m3d/" data-cols="{site_models.COLS}" data-still-turns="{site_models.STILL["turns"]}" '
-            f'data-move-turns="{site_models.MOVE["turns"]}" data-move-steps="{site_models.MOVE["steps"]}" data-move-files="{site_models.MOVE["files"]}">'
-            '<div class="m3d-row">' + "".join(f'<button type="button" data-model="{m}" data-move="{mv}"{p}{on(m == "tomba")}>{n}</button>' for m, mv, n, p in who) + '</div>'
-            f'<div class="m3d-stage"><canvas width="400" height="400" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" aria-label="{T("3D model: turn it with the arrow keys", "Modelo 3D: gíralo con las flechas")}"></canvas>'
-            f'<p class="m3d-hint">{T("Drag to turn it", "Arrastra para girarlo")}</p></div>'
-            f'<div class="m3d-row"><button type="button" data-moves="0"{on(True)}>{T("Still", "Quieto")}</button><button type="button" data-moves="1"{on(False)}>{T("Moving", "En movimiento")}</button></div>'
+            f'data-move-turns="{site_models.MOVE["turns"]}" data-move-steps="{site_models.MOVE["steps"]}" data-move-files="{site_models.MOVE["files"]}" '
+            f'data-cell="{site_models.CELL}" data-pivot-x="{site_models.PIVOT[0]}" data-pivot-y="{site_models.PIVOT[1]}" data-turn="{len(site_models.TURN)}">'
+            '<div class="m3d-row">' + "".join(f'<button type="button" data-model="{m}" data-move="{mv}" data-first="{first(m)}" data-first-move="{first(m + mv)}"{p}{on(m == "tomba")}>{n}</button>' for m, mv, n, p in who) + '</div>'
+            f'<div class="m3d-stage"><figure class="m3d-old"><canvas width="400" height="400"></canvas><figcaption>{T("Original drawing", "Dibujo original")}</figcaption></figure>'
+            f'<figure class="m3d-new"><canvas width="400" height="400" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" aria-label="{T("3D model: turn it with the arrow keys", "Modelo 3D: gíralo con las flechas")}"></canvas><figcaption>{T("3D model", "Modelo 3D")}</figcaption></figure></div>'
+            f'<p class="m3d-hint">{T("Drag to turn it", "Arrastra para girarlo")}</p>'
+            f'<div class="m3d-row"><button type="button" data-moves="0"{on(True)}>{T("Still", "Quieto")}</button><button type="button" data-moves="1"{on(False)}>{T("Moving", "En movimiento")}</button>'
+            f'<button type="button" class="m3d-beside on" aria-pressed="true">{T("Beside the original", "Junto al original")}</button></div>'
             f'<div class="m3d-row m3d-pants">{T("Trousers", "Pantalón")}' + "".join(f'<button type="button" data-colour="{c}" style="--c:{h}" title="{n}" aria-label="{n}"{on(c == "green")}></button>' for c, h, n in colours) + '</div></div>')
 
 
@@ -96,8 +102,8 @@ def page_home():
            "¿Lo tienes en Steam? Un parcheador hace que se juegue en el port, arrancando desde Steam y con sus logros."),
          T("<a href='steam.html'>How it works</a>", "<a href='steam.html'>Cómo funciona</a>")),
         (T("Widescreen", "Panorámico"),
-         T("16:9, 21:9 and 32:9: the rooms were widened and checked one by one, with more scenery at the sides. An experimental <a href='improvements.html#zoomout'>zoom out</a> shows even more (L2 in the game).",
-           "16:9, 21:9 y 32:9: las salas se han ensanchado y revisado una a una, con más escenario a los lados. <a href='improvements.html#zoomout'>Alejar cámara</a>, experimental, enseña aún más (L2 en la partida)."),
+         T("16:9, 21:9 and 32:9: the rooms were widened and checked one by one, with more scenery at the sides. <a href='improvements.html#zoomout'>Zoom out</a> shows even more (L2 in the game).",
+           "16:9, 21:9 y 32:9: las salas se han ensanchado y revisado una a una, con más escenario a los lados. <a href='improvements.html#zoomout'>Alejar cámara</a> enseña aún más (L2 en la partida)."),
          T("Graphics & performance → Picture", "Gráficos y rendimiento → Imagen")),
         (T("Smooth and sharp", "Fluido y nítido"),
          T("Up to 144 frames per second and 8x internal resolution with OpenGL, at the 50 Hz PAL or the 60 Hz speed.",
@@ -297,7 +303,7 @@ def page_features():
             (T("4:3 or square pixels", "4:3 o píxeles cuadrados"),
              T("The picture as on a TV, or with square pixels.", "La imagen como en la tele, o con píxeles cuadrados."),
              T("PC: Graphics & performance → Picture", "PC: Gráficos y rendimiento → Imagen")),
-            (T("Zoom out (experimental)", "Alejar cámara (experimental)"),
+            (T("Zoom out", "Alejar cámara"),
              T("Levels 1 to 4 show more of the world above and at the sides, as if the camera were further away; menus and movies keep their size. The pre-rendered rooms and the top-down maps have the extra picture drawn for it. In the game, L2 turns it on and off.",
                "Los niveles 1 a 4 enseñan más mundo por arriba y por los lados, como si la cámara estuviera más lejos; menús y vídeos mantienen su tamaño. Las salas prerrenderizadas y los mapas vistos desde arriba tienen dibujada la imagen que falta. En la partida, L2 lo activa y lo quita."),
              T("PC: Graphics & performance → Picture → Zoom out · Android: Picture → Zoom out", "PC: Gráficos y rendimiento → Imagen → Alejar cámara · Android: Imagen → Alejar cámara")),
@@ -858,19 +864,29 @@ def page_translation():
 
 # The zoom out slider: (picture, letterboxed without the zoom?, name, line under it).  One picture per room, the port at
 # level 4: the nearer levels are its own lower middle part, pixel for pixel (compared, 2026-12-27), so site.js only
-# scales it.  The pre-rendered rooms lose their two black bars as soon as the zoom is on.
+# scales it.  The pre-rendered rooms lose their two black bars as soon as the zoom is on.  The Village first, the pre-rendered rooms last (the user).
 ZOOM = [
+    ("zo-village", 0, ("Village", "Aldea"),
+     ("The first hills of the game, with more scenery loaded on every side.", "Las primeras colinas del juego, con más escenario cargado por todos los lados.")),
+    ("zo-phoenix", 0, ("Phoenix Mountain", "Montaña del Fénix"),
+     ("Half way up: the rock overhead, with its hollows, shows up to its top step.", "A media subida: la roca de encima, con sus huecos, se ve hasta su escalón más alto.")),
+    ("zo-flowers", 0, ("Forest of 100 Flowers", "Bosque de las 100 flores"),
+     ("The balloon trees go on well above the edge of the screen.", "Los árboles de globos siguen bastante por encima del borde de la pantalla.")),
+    ("zo-charity", 0, ("Charity Square", "Plaza de la caridad"),
+     ("More of the treetops, another dwarf on the left and the stone wall on the right.", "Más copas de los árboles, otro enano a la izquierda y el muro de piedra a la derecha.")),
+    ("zo-mushroom", 0, ("Mushroom Forest", "Bosque de las setas"),
+     ("The chest on top of the big mushroom, cut off by the edge at the game's own distance.", "El cofre de lo alto de la seta grande, que a la distancia normal queda cortado por el borde.")),
+    ("zo-jungle", 0, ("Masakari Jungle", "Jungla Masakari"),
+     ("The palm trees whole, and one more warrior waiting on the right.", "Las palmeras enteras y otro guerrero que espera a la derecha.")),
+    ("zo-mansion", 0, ("Haunted Mansion", "Mansión encantada"),
+     ("The west side: the upper walkway and the grass roofs, before climbing.", "El lado oeste: la pasarela de arriba y los tejados de hierba, antes de subir.")),
+    ("zo-crossing", 0, ("Y Crossing", "Cruce en Y"),
+     ("The walls down to their edges and the sky above them.", "Los muros hasta el borde y el cielo por encima.")),
     ("zo-castle", 1, ("Iron Castle entrance", "Entrada del Castillo de Hierro"),
      ("The top of the castle, the flags and the start of the chains: the original picture ends below them, and the port draws the rest.",
       "Lo alto del castillo, las banderas y el arranque de las cadenas: la imagen original acaba más abajo, y el resto lo dibuja el port.")),
     ("zo-tower", 1, ("Clock Tower entrance", "Entrada de la Torre del Reloj"),
      ("The top of the tower and the treetops come into view.", "Asoman lo alto de la torre y las copas de los árboles.")),
-    ("zo-village", 0, ("Village", "Aldea"),
-     ("The first hills of the game, with more scenery loaded on every side.", "Las primeras colinas del juego, con más escenario cargado por todos los lados.")),
-    ("zo-mushroom", 0, ("Mushroom Forest", "Bosque de Setas"),
-     ("The chest on top of the big mushroom, cut off by the edge at the game's own distance.", "El cofre de lo alto de la seta grande, que a la distancia normal queda cortado por el borde.")),
-    ("zo-crossing", 0, ("Y Crossing", "Cruce en Y"),
-     ("The walls down to their edges and the sky above them.", "Los muros hasta el borde y el cielo por encima.")),
 ]
 
 
@@ -878,7 +894,7 @@ def zoom_view():
     tabs = "".join(f'<button type="button"{" class=\"on\"" if i == 0 else ""} data-bars="{bars}" data-img="{PRE}media/{n}.webp" data-where="{T(*where)}">{T(*name)}</button>'
                    for i, (n, bars, name, where) in enumerate(ZOOM))
     snaps = "".join(f'<button type="button" data-r="{16 * k}">{k or T("Off", "No")}</button>' for k in range(5))
-    return f"""<section id="zoomout"><h2>{T("Zoom out: move the camera away", "Alejar cámara: échala hacia atrás")} <span class="wip">{T("experimental", "experimental")}</span></h2>
+    return f"""<section id="zoomout"><h2>{T("Zoom out: move the camera away", "Alejar cámara: échala hacia atrás")}</h2>
 <p>{T("The same moment at 16:9, from the game's own distance to level 4. Drag the handle: the yellow frame is what you would see without the zoom. In the game, L2 turns it on and off.",
       "El mismo momento a 16:9, desde la distancia normal del juego hasta el nivel 4. Arrastra el control: el marco amarillo es lo que verías sin alejar la cámara. En la partida, L2 lo activa y lo quita.")}</p>
 <div class="uw zo">
@@ -909,7 +925,7 @@ def page_graphics():
 <p class="subtitle">{T("Things the port improves over the original game, each with its comparison.", "Cosas que el port mejora respecto al juego original, cada una con su comparativa.")}</p>
 <ul class="jump"><li><a href="#backdrops">{T("Wider pre-rendered rooms", "Salas prerrenderizadas más anchas")}</a></li>
 <li><a href="#ultrawide">{T("Ultrawide (work in progress)", "Ultrapanorámico (en desarrollo)")}</a></li>
-<li><a href="#zoomout">{T("Zoom out (experimental)", "Alejar cámara (experimental)")}</a></li>
+<li><a href="#zoomout">{T("Zoom out", "Alejar cámara")}</a></li>
 <li><a href="#order">{T("Word order", "Orden de las palabras")}</a></li>
 <li><a href="#graphics">{T("Spanish graphics", "Gráficos en español")}</a></li>
 <li><a href="#keys">{T("Keyboard keys on screen", "Teclas del teclado en pantalla")}</a></li></ul>
@@ -1104,7 +1120,7 @@ def check(out):
                 if not os.path.exists(os.path.normpath(os.path.join(d, ref.split("?")[0]))):
                     print(f"BROKEN {os.path.relpath(os.path.join(d, f), out)}: {ref}")
                     bad += 1
-    for n in site_models.SHEETS:                    # (named only in site.js)
+    for n in list(site_models.SHEETS) + ["tomba-2d-" + c for c in site_models.PANTS]:       # (named only in site.js)
         for f in site_models.files(n):
             if not os.path.exists(os.path.join(out, "media", "m3d", f)):
                 print(f"MISSING media/m3d/{f}: tools/site_models.py")

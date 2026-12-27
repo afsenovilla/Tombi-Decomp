@@ -230,7 +230,8 @@
     <string name="crt_tv">TV (curva)</string>
     <string name="opt_aa">Anti-aliasing</string>
     <string name="opt_tf">Filtro delle texture</string>
-    <string name="opt_zoom">Allontana la visuale (sperimentale)</string>
+    <string name="opt_zoom">Allontana la visuale</string>
+    <string name="opt_zoom_d">Più immagine in alto e ai lati. In poche stanze la telecamera non può allontanarsi e si vedono bande nere sopra e sotto.</string>
     <string name="tf_bilinear">Morbido</string>
     <string name="tf_3d">Morbido, solo 3D</string>
     <string name="fx_needs_gl">Il filtro CRT, l\'antialiasing, il filtraggio delle texture e gli shader di RetroArch richiedono OpenGL ES. Con il renderer Software non hanno effetto: passa qui sopra a OpenGL ES per vederli e usarli.</string>

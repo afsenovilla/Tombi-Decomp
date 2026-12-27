@@ -230,7 +230,8 @@
     <string name="crt_tv">TV (gewölbt)</string>
     <string name="opt_aa">Kantenglättung</string>
     <string name="opt_tf">Texturfilterung</string>
-    <string name="opt_zoom">Herauszoomen (experimentell)</string>
+    <string name="opt_zoom">Herauszoomen</string>
+    <string name="opt_zoom_d">Mehr Bild oben und an den Seiten. In einigen wenigen Räumen kann die Kamera nicht zurückfahren; dort sind oben und unten schwarze Balken zu sehen.</string>
     <string name="tf_bilinear">Weich</string>
     <string name="tf_3d">Weich, nur 3D</string>
     <string name="fx_needs_gl">CRT-Filter, Kantenglättung, Texturfilterung und RetroArch-Shader brauchen OpenGL ES. Mit dem Software-Renderer wirken sie nicht: Stelle oben den Renderer auf OpenGL ES, um sie zu sehen und zu nutzen.</string>

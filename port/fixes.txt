@@ -423,6 +423,11 @@ src/x002/pigGateDiscoveryScene.c | c->y.p.whole++; | { extern int port_zoom_drop
 # places, inside the rows shown from --zoom-out 48 on
 src/x002/spawnPigGateSceneNpcs.c | p->y.p.whole -= 0xf0; | { extern int port_zoom_rows_over(void); p->y.p.whole -= 0xf0 + port_zoom_rows_over(); }
 src/x002/spawnPigGateSceneNpcs.c | p->y.p.whole -= 0x12c; | { extern int port_zoom_rows_over(void); p->y.p.whole -= 0x12c + port_zoom_rows_over(); }
+# Trick Village's Evil Pig (AREA14 s2, the blue cave) with --zoom-out: its whirl (type 0x43, grown to 220 rows) is freed 128 rows over
+# the 4:3 frame, with its lower 40-56 rows still in that frame; zoomed out that was over 100 rows gone at once.  Now the limit goes up
+# with the rows shown.  A whirl that carries Tomba (b6a) keeps the retail limit: it drops him there.  Its small shot (0x4f) needs nothing
+src/x014/updateTrickVillagePigShot.c | CAMERA_SCROLL.minY - 0x80; | CAMERA_SCROLL.minY - 0x80 - (o->b6a ? 0 : port_zoom_top);
+src/x014/updateTrickVillagePigShot.c | CAMERA_SCROLL.minY - 0x78; | CAMERA_SCROLL.minY - 0x78 - (o->b6a ? 0 : port_zoom_top);
 # AREA02 s5: the save sign stands 24 rows lower in the European discs (placement record y 4; USA y -20, the only sign
 # record of the game that differs between them), so its foot went under the picture (16 rows lower there, like the
 # rest of the room): back at the American height

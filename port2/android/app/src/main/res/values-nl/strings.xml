@@ -230,7 +230,8 @@
     <string name="crt_tv">Tv (bol)</string>
     <string name="opt_aa">Anti-aliasing</string>
     <string name="opt_tf">Textuurfiltering</string>
-    <string name="opt_zoom">Uitzoomen (experimenteel)</string>
+    <string name="opt_zoom">Uitzoomen</string>
+    <string name="opt_zoom_d">Meer beeld boven en aan de zijkanten. In een paar kamers kan de camera niet verder weg en zie je zwarte balken boven en onder.</string>
     <string name="tf_bilinear">Zacht</string>
     <string name="tf_3d">Zacht, alleen 3D</string>
     <string name="fx_needs_gl">Het CRT-filter, anti-aliasing, textuurfiltering en RetroArch-shaders hebben OpenGL ES nodig. Met de Software-renderer doen ze niets: zet de renderer hierboven op OpenGL ES om ze te zien en te gebruiken.</string>

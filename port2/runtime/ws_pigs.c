@@ -815,6 +815,92 @@ static void add_tiles(int section)
             }
         }
 }
+/* --zoom-out: rows of hanging rock whose straight top edge the rows over the 4:3 frame show when the camera is up (the
+   lava cave: Tomba on the higher platform).  The row's upper course (palette clut, whole between z0 and z1, its top at ytop or over it) once more over itself, turned upside down so it runs on without
+   a cut at the join, in the colours it has there. */
+static const struct { u8 sec; u16 clut; s16 z0, z1, ytop; } COURSES[] = {
+    {3, 0x7c13, 198, 247, -592},
+};
+static void add_courses(int section)
+{
+    static const u8 UV[4] = {2, 3, 0, 1};      /* turned over: the other two first, or the game culls it */
+    for (unsigned c = 0; c < sizeof COURSES / sizeof COURSES[0]; c++)
+        for (int i = 0; i < poly_count && COURSES[c].sec == section; i++) {
+            const Poly *q = &polys[i];
+            int in = q->nv == 4 && q->clut == COURSES[c].clut, top = 32767;
+            u32 col[4];
+            P3 v[4];
+            for (int j = 0; j < q->nv; j++) {
+                in &= q->v[j].z >= COURSES[c].z0 && q->v[j].z <= COURSES[c].z1;
+                top = q->v[j].y < top ? q->v[j].y : top;
+            }
+            if (!in || top > COURSES[c].ytop) continue;
+            for (int j = 0; j < 4; j++) {
+                const Vx *w = &q->v[UV[j]];
+                v[j].x = w->x;
+                v[j].y = (s16)(2 * top - w->y);
+                v[j].z = w->z;
+                col[j] = q->col[UV[j]];
+                for (int k = 0; k < 4; k++)
+                    if (q->v[k].x == w->x && q->v[k].y == top) col[j] = q->col[k];
+            }
+            emit(q, q, 4, v, UV, col);
+        }
+}
+/* the same for a canopy (the flower room): its back row (whole between z0 and z1) once more as it is, moved by dx, dy, dz:
+   a little nearer, so its ragged lower edge hangs over the straight cut; all in the tone the row has at its top */
+static const struct { u8 sec; s16 z0, z1, dx, dy, dz; u32 tone; } HANGS[] = {
+    {5, 373, 423, 144, -140, -12, 0x2c2c2c},
+    {5, 373, 423, -144, -140, -12, 0x2c2c2c},
+};
+static void add_hangs(int section)
+{
+    static const u8 UV[4] = {0, 1, 2, 3};
+    for (unsigned c = 0; c < sizeof HANGS / sizeof HANGS[0]; c++)
+        for (int i = 0; i < poly_count && HANGS[c].sec == section; i++) {
+            const Poly *q = &polys[i];
+            u32 col[4];
+            P3 v[4];
+            int in = 1;
+            for (int j = 0; j < q->nv; j++) {
+                in &= q->v[j].z >= HANGS[c].z0 && q->v[j].z <= HANGS[c].z1;
+                v[j].x = q->v[j].x + HANGS[c].dx;
+                v[j].y = q->v[j].y + HANGS[c].dy;
+                v[j].z = q->v[j].z + HANGS[c].dz;
+                col[j] = HANGS[c].tone;
+            }
+            if (in) emit(q, q, q->nv, v, UV, col);
+        }
+}
+/* the same for a wall of tiles: its polygons between x0, y0 and x1, y1 (palette clut) once more, dy further up (whole periods
+   of the tiles).  They join the model first, so the sides carry them on too. */
+static const struct { u8 sec; u16 clut; s16 x0, x1, y0, y1, dy; } LIFTS[] = {
+    {5, 0x7813, 0, 108, -556, -448, -108},     /* the flower room's two pillars */
+    {5, 0x7813, 684, 792, -556, -448, -108},
+};
+static void add_lifts(int section)
+{
+    static const u8 UV[4] = {0, 1, 2, 3};
+    int n0 = poly_count;
+    for (unsigned c = 0; c < sizeof LIFTS / sizeof LIFTS[0]; c++)
+        for (int i = 0; i < n0 && LIFTS[c].sec == section; i++) {
+            int in = polys[i].clut == LIFTS[c].clut;
+            P3 v[4];
+            for (int j = 0; j < polys[i].nv; j++)
+                in &= polys[i].v[j].x >= LIFTS[c].x0 && polys[i].v[j].x <= LIFTS[c].x1 && polys[i].v[j].y >= LIFTS[c].y0
+                      && polys[i].v[j].y <= LIFTS[c].y1;
+            if (!in || poly_count >= MAXP) continue;
+            Poly *q = &polys[poly_count++];
+            *q = polys[i];
+            for (int j = 0; j < q->nv; j++) {
+                q->v[j].y = (s16)(q->v[j].y + LIFTS[c].dy);
+                v[j].x = q->v[j].x;
+                v[j].y = q->v[j].y;
+                v[j].z = q->v[j].z;
+            }
+            emit(q, q, q->nv, v, UV, q->col);
+        }
+}
 /* What fills the side: solid rock (WALLS), as if the cave ended there.  A grid of facets in the rock's own texture at
    the room's own scale (tw x th texels from u0, v0: cells of a half or whole tile, so the texture runs on without a
    cut).
@@ -1377,8 +1463,13 @@ static void blocks(char *list, const u8 *tbl, int area, int section)
         cam_y1 = yb;
         find_holes();
         if (walled(0) || walled(1)) add_tiles(section);
+        if (port_zoom_top > 0) add_lifts(section);
         build_side(-1, lo);
         build_side(1, hi);
+        if (port_zoom_top > 0) {
+            add_courses(section);
+            add_hangs(section);
+        }
         trim_model(lo, hi, block + size);
         /* the block: the four kinds, each a count and its packets, then 16 zero bytes */
         u8 *dst = blk;

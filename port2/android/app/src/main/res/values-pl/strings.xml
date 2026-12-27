@@ -230,7 +230,8 @@
     <string name="crt_tv">TV (zakrzywiony)</string>
     <string name="opt_aa">Wygładzanie krawędzi</string>
     <string name="opt_tf">Filtrowanie tekstur</string>
-    <string name="opt_zoom">Oddal kamerę (eksperymentalne)</string>
+    <string name="opt_zoom">Oddal kamerę</string>
+    <string name="opt_zoom_d">Więcej obrazu u góry i po bokach. W kilku pomieszczeniach kamera nie może się oddalić i widać czarne pasy u góry i u dołu.</string>
     <string name="tf_bilinear">Gładkie</string>
     <string name="tf_3d">Gładkie, tylko 3D</string>
     <string name="fx_needs_gl">Filtr CRT, wygładzanie krawędzi, filtrowanie tekstur i shadery RetroArch wymagają OpenGL ES. Z rendererem Software nic nie robią: przełącz renderer powyżej na OpenGL ES, aby je zobaczyć i używać.</string>
