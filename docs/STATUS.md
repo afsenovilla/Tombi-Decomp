@@ -5,11 +5,11 @@ Update this file whenever something lands or a task is decided. Newest first.
 ## Since v0.8.0
 
 - **One switch for all of Tombi! 2's 3D models in both launchers (2026-12-27, the user: "Mete todos los modelos 3D en un mismo
-  botón"); on master, not released.**  Setting `models3d` in place of the Tomba's, the pigs' and the birds' switches; on after an update
+  botón"); on master, released in v0.9.18c.**  Setting `models3d` in place of the Tomba's, the pigs' and the birds' switches; on after an update
   when any of the three was.  The port's options stay three.  docs/PORT.md "Tombi! 2's 3D Tomba", Launchers.  Texts in the 12 languages
-  and in `tools/site_build.py` (the website goes out with the next version).  Run: test_port_launcher.py, RenderTest's Tombi! 2 disc
+  and in `tools/site_build.py` (the website went out with v0.9.18c).  Run: test_port_launcher.py, RenderTest's Tombi! 2 disc
   test with the EU disc (old switches, old folder, button, picking the disc), both pages looked at in Spanish.  Not run: a device.
-- **The Old Tree Hill's parrot in 3D with `--birds3d` too (2026-12-27); on master, not released (the user: "Dale dale"
+- **The Old Tree Hill's parrot in 3D with `--birds3d` too (2026-12-27); on master, released in v0.9.18c (the user: "Dale dale"
   to the video).**  Tombi! 2's own parrot, mesh unchanged, in the first game's colours and movements; same switch in both launchers (its texts
   now name the birds and the parrot in the 12 languages); needs BIN/A07.BIN of the disc, so the models have to be updated once with the
   launcher's button, and until then only the parrot stays a sprite.  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Also looked at: the spiky
@@ -19,7 +19,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   code on the PC gives the same pictures as i386 (parrot and blue bird).  Not run: a device, consoles,
   16:9 and `--fps`, the perched parrot in play (its drawings only one by one).
 - **The Haunted Mansion's blue Kokka bird in 3D with `--birds3d` too (2026-12-27, the user: "Más enemigos", "Ok dale"
-  to the video); on master, not released.**  Tombi! 2's own blue bird, mesh unchanged, in the first game's colours
+  to the video); on master, released in v0.9.18c.**  Tombi! 2's own blue bird, mesh unchanged, in the first game's colours
   and movements; same option and switches, same files of the disc.  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Colours measured on
   the screen against the sprite ("hay que ajustar colores"): for this bird the vertex light is flatter, or its chest is brown and its beak
   yellow.  Run (PAL, i386): 4:0 to 4:3, flying, looking on, diving, bitten, jumped with and thrown,
@@ -27,7 +27,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   Tombi! 2's USA, EU and ES discs give the same pictures.  The Android arm64 code on the PC gives the i386 build's 77 pictures
   in 4:1.  Not run: a device, consoles, 16:9 and `--fps` with this bird.
 - **Zoom out: every event and cutscene looked at with level 4 (2026-12-27, the user: "Que le falta al zoom out para salir de
-  experimental?"); on master, not released.**  Fixed: Trick Village's whirl vanished in view; the lava
+  experimental?"); on master, released in v0.9.18c.**  Fixed: Trick Village's whirl vanished in view; the lava
   cave's ceiling and the flower room's canopy and pillars ended in a straight cut with Tomba at the top; the Haunted
   Mansion's side rooms stood in a black frame while the camera tilts (Up held; a thin wedge without the zoom too).  The
   option's text (PC and Android, 12 languages) now says that a few rooms show black bars.  docs/PORT.md "Zoom out".  Run: i386 and arm64 code,
@@ -65,7 +65,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   same pictures as i386 in the hut and in the first village.  Not played: Charles' scene, the
   weapons, the treasure chest and the pole of the same list; a device, Windows.
 - **The 3D Tomba rides the bike of the Motocross Course (2026-12-27, the user asked for it); on master (the user:
-  "Así va bien"), not released.**  Twenty drawings of their own, each with its fitted pose (370-389 of `tomba3d_poses.inc`);
+  "Así va bien"), released in v0.9.18c.**  Twenty drawings of their own, each with its fitted pose (370-389 of `tomba3d_poses.inc`);
   docs/PORT.md "On the bike of the Motocross Course".  Run: the race from the talk to past the first fall (PAL, i386 = the arm64 code on the PC in 449 of 450
   pictures, the other one a loading screen; OpenGL 3x); the USA game from the talk to the goal (i386 = arm64 code on the PC, 450
   of 450 pictures); the Japanese game to about 15 s of race (i386).  Not run: a device, Windows, the arm64 code of the JP game; `--fps` started but nearly no blended picture (OpenGL by software is too slow here).
@@ -1273,6 +1273,8 @@ rejected and the user said to leave it for now. Nothing changed in the generator
 docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without the user asking.
 
 ## Last release
+
+v0.9.18c (2026-12-27, on the user's order, built from master 9c018fe; see notes/releases/0.9.18c.md): the 3D Tomba on the motocross bike, the blue Kokka bird and the parrot in 3D, one switch for all the 3D models, zoom out no longer experimental and its fixes. Windows / Linux exe, Android APK and Switch runs of 9c018fe green. Run headless on d97179e (the same code; only VERSION and the notes changed after), seven rooms (0:1, 3:4, 4:1, 4:2, 4:5, 6:0, 10:2), a dumped frame every 20: CI's Linux program = the arm64 code on the PC (PAL), 3D models on and off; off = v0.9.18b's Linux program; USA with the models on (CI's Linux program) runs, a few frames looked at. PC launcher tests pass. 3DS zip is 0.9.5's build. Website 0.9.18c (gh-pages 82ac30c). Not run: a device, a Switch console, Windows itself, real Steam; in this check also zoom out, widescreen, OpenGL, JP and Rev 0.
 
 v0.9.18b (2026-12-27, a quick fix on the user's order, built from master 4002e6d; see notes/releases/0.9.18b.md): the crash entering the 100 Year Old Man's Hut (internal resolution above 1x, widescreen or zoom out), the same hut in the Japanese game, 3D Tomba's red trousers, "Update 3D models" in both launchers. Run: PAL, USA, Rev 0 and JP on the PC (i386), PAL and JP with the Android arm64 code on the PC. Not run: a device, Windows itself, Switch, Steam, the arm64 code of USA / Rev 0.
 
