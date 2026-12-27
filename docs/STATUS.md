@@ -4,6 +4,11 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Website: Tombi! 2's 3D models can be turned with a finger (2026-12-27, the user: "No sé si puedes meter un algo para ver los modelos 3D
+  en la propia web"); published on gh-pages.**  Features, `#models3d`: Tomba with the four trousers, the pig and the Kokka bird, still and
+  moving, "Update 3D models", and one moment of the cave 4:5 with sprites and with models (also on the home page).  Pictures from every
+  side, no mesh or texture.  `tools/site_models.py` / `.c`, docs/AGENT_GUIDE.md section 7.  Run: Chromium at 1280 and as a 390 px phone
+  with touch (turning, scrolling the page over it).  Not run: a real phone, Safari, Firefox.
 - **The Japanese game always closed in the 100 Year Old Man's Hut (found 2026-12-27 while checking 0.9.18b); fixed,
   released in v0.9.18b.**  The port's generator had no Japanese address for the names of the 13 game files the JP matching link keeps as
   asm, `updateHoodedOldMan` among them.  docs/JP.md "Native port".  The generated USA and Rev 0 sources do not change, PAL is made another

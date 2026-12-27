@@ -12,6 +12,8 @@ labels (tools/port_launcher.py, the Android app's strings.xml): keep them in ste
 """
 import argparse, html, os, re, shutil, sys
 
+import site_models
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = "https://github.com/afsenovilla/Tombi-Decomp"
 LANG = "en"
@@ -37,6 +39,21 @@ def patcher_tabs():
                   for k, n in tabs)
     return (f'<figure class="shot shottabs"><div class="achtabs" style="justify-content:center;margin-top:0">{btn}</div>'
             f'<img src="{PRE}media/steam-patcher{sfx}.webp" alt="{html.escape(cap)}" loading="lazy"><figcaption>{cap}</figcaption></figure>')
+
+
+def models3d():
+    """The 3D models that turn under the finger (site.js, .m3d), from the sheets of tools/site_models.py"""
+    colours = [("green", "#36961c", T("Green trousers", "Pantalón verde")), ("purple", "#b39ae8", T("Purple trousers", "Pantalón morado")),
+               ("grey", "#a9a9ad", T("Grey trousers", "Pantalón gris")), ("red", "#d9390f", T("Red trousers", "Pantalón rojo"))]
+    who = [("tomba", "-run", T("Tomba", "Tombi"), ' data-pants="1"'), ("pig", "-walk", T("Pig", "Cerdo"), ""), ("kokka", "-fly", "Kokka", "")]
+    on = lambda first: ' class="on" aria-pressed="true"' if first else ' aria-pressed="false"'
+    return (f'<div class="m3d" data-base="{PRE}media/m3d/" data-cols="{site_models.COLS}" data-still-turns="{site_models.STILL["turns"]}" '
+            f'data-move-turns="{site_models.MOVE["turns"]}" data-move-steps="{site_models.MOVE["steps"]}">'
+            '<div class="m3d-row">' + "".join(f'<button type="button" data-model="{m}" data-move="{mv}"{p}{on(m == "tomba")}>{n}</button>' for m, mv, n, p in who) + '</div>'
+            f'<div class="m3d-stage"><canvas width="400" height="400" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" aria-label="{T("3D model: turn it with the arrow keys", "Modelo 3D: gíralo con las flechas")}"></canvas>'
+            f'<p class="m3d-hint">{T("Drag to turn it", "Arrastra para girarlo")}</p></div>'
+            f'<div class="m3d-row"><button type="button" data-moves="0"{on(True)}>{T("Still", "Quieto")}</button><button type="button" data-moves="1"{on(False)}>{T("Moving", "En movimiento")}</button></div>'
+            f'<div class="m3d-row m3d-pants">{T("Trousers", "Pantalón")}' + "".join(f'<button type="button" data-colour="{c}" style="--c:{h}" title="{n}" aria-label="{n}"{on(c == "green")}></button>' for c, h, n in colours) + '</div></div>')
 
 
 def cards(items, cls=""):
@@ -145,6 +162,12 @@ def page_home():
                    "La imagen original 4:3 y el port a 16:9, en el mismo instante.")}</p>
 <div class="cmp">{shot("wide-43", T("Original 4:3", "Original 4:3"))}{shot("wide-169", T("Widescreen 16:9", "Panorámico 16:9"))}</div>
 <p><a href="improvements.html">{T("More before-and-after comparisons", "Más comparativas de antes y después")}</a></p></section>
+
+<section><h2>{T("Tomba in 3D", "Tombi en 3D")}</h2>
+<p class="lead">{T("Tomba, the pigs and the Kokka birds can be drawn with Tombi! 2's 3D models, read from your own disc of the second game. An option on trial, off by default.",
+                   "Tombi, los cerdos y los pájaros Kokka se pueden ver con los modelos 3D de Tombi! 2, leídos de tu propio disco del segundo juego. Una opción en pruebas, desactivada por defecto.")}</p>
+<div class="cmp even">{shot("m3d-off", T("The original sprites", "Los sprites originales"))}{shot("m3d-on", T("The same moment in 3D", "El mismo instante en 3D"))}</div>
+<p><a href="features.html#models3d">{T("Turn the models around with your finger", "Gira los modelos con el dedo")}</a></p></section>
 
 <section><h2>{T("Up and running in four steps", "Listo en cuatro pasos")}</h2>
 <p class="lead">{T("You need your own Tombi! disc image.", "Necesitas tu propia imagen de disco de Tombi!")}
@@ -401,6 +424,16 @@ def page_features():
                "Todos los eventos, cofres y objetos por zonas, con un color según el progreso, encima del juego o en su propia ventana. Con o sin Randomizer."),
              T("PC: Randomizer (Tomba! USA) · F2 in the game", "PC: Randomizer (Tomba! USA) · F2 en la partida")),
         ]),
+        ("models3d", T("Tombi! 2's 3D models", "Modelos 3D de Tombi! 2"), [
+            (T("Tomba, pigs and Kokka birds in 3D (trial)", "Tombi, cerdos y pájaros Kokka en 3D (prueba)"),
+             T("Tomba, the ordinary pigs and the Kokka birds drawn with the second game's 3D models, in the first game's colours; Tomba wears the trousers you put on. Each has its own switch.",
+               "Tombi, los cerdos normales y los pájaros Kokka, dibujados con los modelos 3D del segundo juego y los colores del primero; Tombi lleva puesto el pantalón que elijas. Cada uno tiene su interruptor."),
+             T("PC: Patches and mods → New logo and 3D models · Android: Extras → New logo and 3D models", "PC: Parches y mods → Logo nuevo y modelos 3D · Android: Extras → Logo nuevo y modelos 3D")),
+            (T("Update 3D models", "Actualizar modelos 3D"),
+             T("The models are read from your own Tombi! 2 / Tomba! 2 disc. When a new version of the port brings more of them, this button reads the disc again and adds the missing ones.",
+               "Los modelos se leen de tu propio disco de Tombi! 2. Cuando una versión nueva del port trae más, este botón vuelve a leer el disco y añade los que falten."),
+             T("Same place, under the Tombi! 2 disc", "En el mismo sitio, debajo del disco de Tombi! 2")),
+        ]),
         ("extras", T("Mods and cut content", "Mods y contenido recortado"), [
             (T("Cheats and helpers", "Trucos y ayudas"),
              T("Infinite lives, infinite vitality, start with AP or lives, unlock all 130 events, area select.",
@@ -410,10 +443,6 @@ def page_features():
              T("Hold X to skip text, Instant text, Warp anywhere (Charity Wings and Baron inside buildings too) and Fast Tomba (a shorter story). For the American disc.",
                "Mantener X para pasar los textos, Texto instantáneo, Viajar desde cualquier sitio (las Alas de Caridad y Barón, también dentro de los edificios) y Tomba rápido (una historia más corta). Para el disco americano."),
              T("PC: Patches and mods, with Tomba! (USA) picked on the Play page", "PC: Parches y mods, con Tomba! (USA) elegido en la página Jugar")),
-            (T("Tombi! 2's 3D Tomba, pigs and Kokka bird (trial)", "Tombi, los cerdos y el pájaro Kokka en 3D de Tombi! 2 (prueba)"),
-             T("Tomba, the ordinary pigs and the Kokka birds drawn with the second game's 3D models, in the first game's colours; Tomba wears the trousers you put on. The models are read from your own Tombi! 2 / Tomba! 2 disc.",
-               "Tombi, los cerdos normales y los pájaros Kokka, dibujados con los modelos 3D del segundo juego y los colores del primero; Tombi lleva puesto el pantalón que elijas. Los modelos se leen de tu propio disco de Tombi! 2."),
-             T("PC: Patches and mods → New logo and 3D models · Android: Extras → New logo and 3D models", "PC: Parches y mods → Logo nuevo y modelos 3D · Android: Extras → Logo nuevo y modelos 3D")),
             (T("New title logo (experimental)", "Logo nuevo en el título (experimental)"),
              T("“Tombi! Rewilded”, or “Tomba! Rewilded” with the American disc, in place of the original logo on the Press Start screen.",
                "«Tombi! Rewilded», o «Tomba! Rewilded» con el disco americano, en lugar del logo original en la pantalla de Press Start."),
@@ -443,6 +472,9 @@ def page_features():
         if i == "randomizer":
             extra = (f'<p style="margin-top:14px">{T("Made by Fuzzyness, with a heavily modified version of the original Archipelago world of the Tomba! Randomizer by T4g1. The full credits are on the launcher page.", "Creado por Fuzzyness, con una versión muy modificada del mundo de Archipelago original del Tomba! Randomizer, de T4g1. Los créditos completos están en la página del launcher.")}</p>'
                      f'<div style="max-width:640px;margin:14px auto 0">{shot("launcher-rando", T("The Randomizer page of the PC launcher", "La página Randomizer del launcher de PC"), both=True)}</div>')
+        if i == "models3d":
+            extra = (f'<div class="m3d-two">{models3d()}<div>{shot("m3d-off", T("The original sprites", "Los sprites originales"))}'
+                     f'{shot("m3d-on", T("The same moment with the 3D models", "El mismo instante con los modelos 3D"))}</div></div>')
         if i == "achievements":
             extra = f'<div style="max-width:640px;margin-top:14px">{shot("ach-screen", T("The achievements screen", "La pantalla de logros"), both=True)}</div>'
         if i == "screens":
@@ -1031,6 +1063,10 @@ def check(out):
                 if not os.path.exists(os.path.normpath(os.path.join(d, ref.split("?")[0]))):
                     print(f"BROKEN {os.path.relpath(os.path.join(d, f), out)}: {ref}")
                     bad += 1
+    for n in site_models.SHEETS:                    # (named only in site.js)
+        if not os.path.exists(os.path.join(out, "media", "m3d", n + ".webp")):
+            print(f"MISSING media/m3d/{n}.webp: tools/site_models.py")
+            bad += 1
     print("links and pictures: OK" if not bad else f"{bad} broken")
     return bad
 
