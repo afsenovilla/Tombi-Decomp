@@ -57,6 +57,8 @@
     <string name="opt_pigs3d">3D-grisarna från Tombi! 2 (på prov)</string>
     <string name="opt_birds3d">3D-Kokkafågeln från Tombi! 2 (på prov)</string>
     <string name="tomba3d_disc">Skivavbildning av Tombi! 2</string>
+    <string name="tomba3d_again">modeller saknas: uppdatera dem nedan</string>
+    <string name="models3d_update">Uppdatera 3D-modellerna</string>
     <string name="aspect_auto">Auto</string>
     <string name="chip_cut_on">Bortklippt innehåll: på</string>
     <string name="chip_cut_off">Bortklippt innehåll: av</string>

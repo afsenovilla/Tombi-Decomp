@@ -4892,21 +4892,25 @@ class App(QMainWindow):
             d = wrap_label(tr("l.rewilded.d"), "muted")
             d.setContentsMargins(HINT_INDENT, 0, 0, 0)
             c.addWidget(d)
-        c.addWidget(self.check("tomba3d", tr("l.tomba3d"), False))   # --tomba3d (port2/runtime/tomba3d.c), a trial, off by default
+        c.addWidget(self.model3d("tomba3d"))   # --tomba3d (port2/runtime/tomba3d.c), a trial, off by default
         d = wrap_label(tr("l.tomba3d.d"), "muted")
         d.setContentsMargins(HINT_INDENT, 0, 0, 0)
         c.addWidget(d)
-        c.addWidget(self.check("pigs3d", tr("l.pigs3d"), False))   # --pigs3d (port2/runtime/pigs3d.c), from the same disc
+        c.addWidget(self.model3d("pigs3d"))   # --pigs3d (port2/runtime/pigs3d.c), from the same disc
         d = wrap_label(tr("l.pigs3d.d"), "muted")
         d.setContentsMargins(HINT_INDENT, 0, 0, 0)
         c.addWidget(d)
-        c.addWidget(self.check("birds3d", tr("l.birds3d"), False))   # --birds3d (port2/runtime/birds3d.c), the same
+        c.addWidget(self.model3d("birds3d"))   # --birds3d (port2/runtime/birds3d.c), the same
         d = wrap_label(tr("l.birds3d.d"), "muted")
         d.setContentsMargins(HINT_INDENT, 0, 0, 0)
         c.addWidget(d)
         c.addSpacing(6)
         c.addWidget(wrap_label(tr("l.tomba3ddisc"), "muted"))
         c.addWidget(self.browse_row("tomba3d_disc", lambda: self.pick_wings("tomba3d_disc", "tomba2")))
+        up = QPushButton(tr("b.models3d"))                    # the files again, for the models a new version brings
+        up.clicked.connect(self.update_models)
+        row, _ = hbox(up, None, spacing=10, margins=(0, 4, 0, 0))
+        c.addWidget(row)
         self.edits["tomba3d_disc"].editingFinished.connect(lambda: self.wings_check("tomba3d_disc", "tomba2", extract=True))
         self.wings_lbl["tomba3d_disc"] = lb = wrap_label("", "muted")
         lb.setContentsMargins(HINT_INDENT, 0, 0, 0)
@@ -5402,6 +5406,19 @@ class App(QMainWindow):
             self.set_edit(key, p)
             self.wings_check(key, disc, extract=True)
 
+    def model3d(self, key):
+        """The switch of one of Tombi! 2's 3D models; kept, wings_check turns the new ones on."""
+        self.models3d = getattr(self, "models3d", {})
+        self.models3d[key] = cb = self.check(key, tr("l." + key), False)
+        return cb
+
+    def update_models(self):
+        """The button under the Tombi! 2 disc: its files once more from the image in the field, or pick it when it is not there."""
+        if os.path.isfile((self.s.get("tomba3d_disc") or "").strip()):
+            self.wings_check("tomba3d_disc", "tomba2", extract=True)
+        else:
+            self.pick_wings("tomba3d_disc", "tomba2")
+
     def wings_check(self, key, disc, extract=False):
         """The line under a wings field: extracted and ready, or why not; extract=True pulls the files out of the image
         in the field first (Browse..., or a path typed in)."""
@@ -5410,6 +5427,9 @@ class App(QMainWindow):
         lb = self.wings_lbl.get(key)
         ready = all(os.path.isfile(os.path.join(wings_dir(disc), *n.split("/"))) for n in names)
         msg, level = "", "muted"
+        new = []                    # a folder from before a model, and the player asks for the files: that model goes on
+        if extract and disc == "tomba2" and not ready and tomba2_dir({"tomba3d": True}):
+            new = [k for k in ("pigs3d", "birds3d") if not tomba2_dir({k: True}, k)]
         if not ready and not extract and p and os.path.isfile(p):
             extract = True          # the image is still there but a file is missing (a newer build needs more): redo it
         if extract and p and os.path.isfile(p):
@@ -5437,6 +5457,8 @@ class App(QMainWindow):
                     ready = True
                     if disc == "tomba2":
                         self.s["tomba2_serial"] = got
+                        for k in new:
+                            self.models3d[k].setChecked(True)
             except DA.ArchiveError as e:
                 self.archive_error(p, e)
                 msg, level = self.status_msg, "bad"

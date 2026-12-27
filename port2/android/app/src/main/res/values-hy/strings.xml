@@ -57,6 +57,8 @@
     <string name="opt_pigs3d">Tombi! 2-ի 3D խոզերը (փորձնական)</string>
     <string name="opt_birds3d">Tombi! 2-ի 3D Կոկա թռչունը (փորձնական)</string>
     <string name="tomba3d_disc">Tombi! 2-ի սկավառակի պատկեր</string>
+    <string name="tomba3d_again">մոդելներ են պակասում՝ թարմացրու ներքևում</string>
+    <string name="models3d_update">Թարմացնել 3D մոդելները</string>
     <string name="aspect_auto">Ավտո</string>
     <string name="chip_cut_on">Հանված բովանդակություն՝ միացված</string>
     <string name="chip_cut_off">Հանված բովանդակություն՝ անջատված</string>

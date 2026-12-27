@@ -70,6 +70,13 @@ Update this file whenever something lands or a task is decided. Newest first.
   then; fixed with a table.**  Run: PAL i386 thrown ahead, in the air, to the left, diagonally and held spinning (software, OpenGL 4x); the
   Japanese game (attacks, compared with its sprite); the USA game; the arm64 code on the PC (as i386 but for at most 13 points in 30 of 423
   pictures); without the option 402 pictures as before.  Not run: swinging on the Grapple, a device, Windows.
+- **"Update 3D models" in both launchers (2026-12-27, the user: "No se han sustituido los pájaros", "No lo volví a seleccionar no", "Yo metería un
+  botón de actualizar modelos 3D o algo"); on master, not released.**  He had not picked the Tombi! 2 disc again after updating, so
+  BIN/A04.BIN was missing and the bird's option was left out without a word.  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Run: the Android
+  launcher through render.py (test tomba3d: old folder, button with and without the image, switch), the PC launcher's 28 tests.  The game itself is
+  unchanged; looked at again: 0:0's bird (PAL i386 = the arm64 code on the PC, 21 of 21 pictures), and the arm64 code on OpenGL ES in 0:1.
+  tools/objects.py: the game has three of these birds, 0:0, 0:1 and 0:2.  Not run: a device (that Android keeps the permission
+  to the image after a restart), Windows.  Known, test hook only: `tombi2w --window --dump-audio` traps.
 - **Tombi! 2's 3D Kokka bird in the place of the first game's: `--birds3d TOMBI2_DISC` (2026-12-26, the user: "Sustituye también los kokka
   birds, que he visto que en el dos también salen"); off by default, a third switch in both launchers; on master since
   2026-12-26 after the user's look at the video ("Adelante"), released in v0.9.18a.**  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Run: PAL i386 in 0:1 and 0:2 (seated, taking off,

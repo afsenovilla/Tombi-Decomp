@@ -319,6 +319,39 @@ class TestLauncher(unittest.TestCase):
         self.assertIn("--tomba3d", a)
         self.assertIn(L.tr("l.birds3d"), [c.text() for c in self.w.findChildren(L.QCheckBox)])
 
+    def test_update_models(self):
+        """The button "Update 3D models": a folder from before the Kokka bird gets its file and the bird goes on, what was off stays
+        off; without the image it asks for it."""
+        d = self.launcher("t3dup", {"disc": "{APP}/tombi.bin"})
+        names = L.WINGS_DISCS["tomba2"][1]
+
+        def extract(image, want, out):
+            for n in want:
+                fn = os.path.join(out, *n.split("/"))
+                os.makedirs(os.path.dirname(fn), exist_ok=True)
+                open(fn, "wb").write(b"x")
+            return "SCES-02330", []
+        extract(None, [n for n in names if n != "BIN/A04.BIN"], os.path.join(d, ".wings", "tomba2"))
+        self.w.s["tomba3d"] = True
+        button = [b for b in self.w.findChildren(L.QPushButton) if b.text() == L.tr("b.models3d")][0]
+        image = os.path.join(d, "t2.bin")
+        asked = []
+        self.w._open_file = lambda *a: asked.append(a) or ""
+        button.click()
+        self.assertEqual(len(asked), 1)
+        self.assertNotIn("--birds3d", self.args())
+        open(image, "wb").write(b"x")
+        self.w.s["tomba3d_disc"] = image
+        self.w.disc_image = lambda p: p
+        old, L.extract_disc_files = L.extract_disc_files, extract
+        try:
+            button.click()
+        finally:
+            L.extract_disc_files = old
+        self.assertEqual(len(asked), 1)
+        self.assertIn("--birds3d", self.args())
+        self.assertNotIn("--pigs3d", self.args())
+
     def test_rewilded_logo(self):
         """--rewilded-logo: off by default, a switch on the Mods page."""
         self.launcher("rewilded", {"disc": "{APP}/tombi.bin"})
