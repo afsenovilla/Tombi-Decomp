@@ -5,7 +5,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 ## Since v0.8.0
 
 - **The 3D models made Android crawl (2026-12-26, the user on 0.9.18, Retroid Pocket Nova, 4x + crt-royale: "el juego va a pedales");
-  on master, not released.**  From his log: 60 pictures a second on the title, 21-28 in play with `--tomba3d --pigs3d`.  Every model read VRAM back from
+  released in v0.9.18a.**  From his log: 60 pictures a second on the title, 21-28 in play with `--tomba3d --pigs3d`.  Every model read VRAM back from
   the GPU and rewrote it twice, in the middle of the picture.  On OpenGL each model now has a small texture of its own and nothing is read back
   (docs/PORT.md "Tombi! 2's 3D Tomba").  Also: the `hd_` / `--dump-presents` pictures were black on OpenGL ES.  Run (PAL, OpenGL ES on
   the PC): the same pictures as with the old way in 0:1, 3:2 and 4:5, 1x, 2x, 4x with zoom out, 16:9 and `--fps 100`; the arm64 code on the PC, the same as i386 in 0:1 and
@@ -13,7 +13,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   its palette is no longer read back): as with the old way, i386 = arm64 code.  The models' own work costs that code about 1 ms a picture here (3:4, software renderer).  Not run: a device
   (the gain there is not measured), Windows.
 - **The Wobbly Wharf barrel is there again also after it has rolled into the water (2026-12-26, the user's save: "Where the
-  barrel rolls..." started and never cleared); on master, not released.**  The port's own rule of 2026-12-10 (a broken barrel
+  barrel rolls..." started and never cleared); released in v0.9.18a.**  The port's own rule of 2026-12-10 (a broken barrel
   comes back) stopped once the barrel was in the water: broken once, rolled in later, and the room left before diving to it,
   the barrel was gone and the event could not be cleared.  Its area bit now always reads as clear (`port/fixes.txt`,
   `testAreaFlagBit`), so saves in that state are cleared by diving to the barrel at the wall.  Run with the user's save: without the
@@ -21,7 +21,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   arm64 code: the flags poked and Tomba moved to the barrel, the event clears.  Not run: a device.  A save alone can be
   put right for older versions by clearing bit 6 of GAME + 0x54 and redoing the checksum.
 - **The last Evil Pig's fight stopped for half a minute at a time (2026-12-26, the user, Retroid Pocket Nova, 0.9.16a, Spanish:
-  "Según ha empezado el combate se ha quedado colgado", "Dura como 30 segundos"); fixed on master, not released.**  Every
+  "Según ha empezado el combate se ha quedado colgado", "Dura como 30 segundos"); fixed, released in v0.9.18a.**  Every
   language but English, 0.9.15c to 0.9.18: the fix of `La Torre de flores` (`same_word_moved`, `port2/runtime/lang.c`)
   took `0x80080000`, the end entry of an animation script, for a pointer, so the script never ended and lasted up to
   16383 frames.  416 scripts per language, over the area and system overlays, the attack pose of all eight Evil Pigs
@@ -32,12 +32,12 @@ Update this file whenever something lands or a task is decided. Newest first.
   arm64 code.  Rev 0 (i386 and arm64 code): the last fight, 99 frames.  `La Torre de flores` still right.  Not run: a device,
   the fight played to its end, the other 400 scripts one by one.
 - **The Small Strange Room without its black bars in wide / zoom out (2026-12-26, the user: "Dale", then "Perfe");
-  on master, not released.**  docs/PORT.md "The Small Strange Room".  Run: PAL and
+  released in v0.9.18a.**  docs/PORT.md "The Small Strange Room".  Run: PAL and
   USA, i386 and arm64 code on the PC (same pictures), 16:9, 32:9 (PAL), 64 rows, OpenGL at 16:9; 4:3 as before, 12 other rooms as before.
   The pig gate scene (first part, PAL i386) goes on frame by frame as at 4:3, at 16:9 and with 64 rows.  Not run: a device.  The house with the wall and Baccus Pier keep the bottom bar (the picture's edge cuts bushes / the pier).
 - **es_mejorada: the last Evil Pig has one name, "el verdadero Cerdiablo", and the Small Strange Room's scene is rewritten
   (2026-12-26, the user: "El último cerdiablo es referido como el cerdiablo real o el cerdiablo supremo", "Revisa la versión
-  japonesa e inglesa", "Este diálogo está mal, debería referirse a los cerdiablos en plural"); on master, not released.**  The
+  japonesa e inglesa", "Este diálogo está mal, debería referirse a los cerdiablos en plural"); released in v0.9.18a.**  The
   Japanese says 本当の魔ブタ in the event and in every dialogue; the English "The Real Evil Pig" in the event and "ultimate" in the
   dialogues.  Event title and list, dialogues AREA02 / AREA19 MFNT020S 446-454 and 459, AREA14 MFNT140S 215-226, the friends'
   answers (405, MFNT190S 404, AREA18 222), the port's achievement texts.  The port's name of the achievement too ("Captura al verdadero Cerdiablo",
@@ -46,8 +46,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   seven pigs bagged); with `8009CFF7=6` and `8009CE41=1` too, the scene with the seven friends, up to the last fight.  Run (PAL): both scenes and
   the boss's talk in i386, the first scene (320 of 320 frames) and the talk the same in the arm64 code on the PC (the fight after it
   is not the same from run to run in i386 either); the achievements screen in i386.  The Rev 0 patch is compiled, not run; not run: a device, Windows.
-- **The Small Strange Room's save sign stood too low (2026-12-26, the user: "tiene el cartel de guardado demasiado bajo"); on
-  master, not released.**  It is the European disc's own: its placement record has y 4, the American disc's y -20, and of all the
+- **The Small Strange Room's save sign stood too low (2026-12-26, the user: "tiene el cartel de guardado demasiado bajo")
+  released in v0.9.18a.**  It is the European disc's own: its placement record has y 4, the American disc's y -20, and of all the
   signs of the game it is the only one that differs.  The port puts it at the American height (port/fixes.txt,
   `updateL4Type1AObject`).  Two more things in the same room, only with `--zoom-out`: the bottom black bar is kept over what goes
   on under the picture (the post showed over it; `hl_zoom`, also the house with the wall and Baccus Pier), and the pig figures not yet brought
@@ -65,7 +65,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   pictures); without the option 402 pictures as before.  Not run: swinging on the Grapple, a device, Windows.
 - **Tombi! 2's 3D Kokka bird in the place of the first game's: `--birds3d TOMBI2_DISC` (2026-12-26, the user: "Sustituye también los kokka
   birds, que he visto que en el dos también salen"); off by default, a third switch in both launchers; on master since
-  2026-12-26 after the user's look at the video ("Adelante"), not released yet.**  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Run: PAL i386 in 0:1 and 0:2 (seated, taking off,
+  2026-12-26 after the user's look at the video ("Adelante"), released in v0.9.18a.**  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Run: PAL i386 in 0:1 and 0:2 (seated, taking off,
   hovering, swooping, carrying Tomba, bitten, jumped with and thrown; software and OpenGL 4x; with the 3D Tomba and pigs, 16:9,
   `--fps 100`); the arm64 code on the PC draws the same as i386 (117 of 117 pictures); the USA and Japanese games (i386) in 0:1 and 0:2; without the option, and with
   `--pigs3d` alone, 162 pictures of 0:1 as before; the PC launcher's tests, and the Android launcher through render.py with the USA disc.
@@ -1188,6 +1188,8 @@ rejected and the user said to leave it for now. Nothing changed in the generator
 docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without the user asking.
 
 ## Last release
+
+v0.9.18a (2026-12-27, on the user's order, built from master d77b1a7; see notes/releases/0.9.18a.md): the last Evil Pig's fight in every language but English, the 3D models without VRAM readbacks on OpenGL, the 3D Kokka bird (`--birds3d`, off by default), the Wobbly Wharf barrel, the Small Strange Room's sign and bars, the last pig's Spanish name. Windows / Linux exe, Android APK and Switch runs of d77b1a7 green. Run headless, 100 frames a scene: options off, 0:1, 3:4, 4:5 and 9:1 as in v0.9.18 (PAL, USA, i386); the three 3D models at 16:9 in 0:1 and 4:5, i386 = the arm64 code on the PC (PAL, USA), and CI's Linux programs the same (PAL both rooms, USA 0:1); OpenGL (PAL, 0:1) with the models: new way = old way = arm64 code; the Small Strange Room in Spanish at 16:9, i386 = arm64 code. 3DS zip is 0.9.5's build. Website 0.9.18a (gh-pages c6e8e8c). Not run: JP, Rev 0 and SCES-01330 with this build, a device (the frame rate gain is not measured), a Switch, Windows itself, real Steam.
 
 v0.9.18 (2026-12-26, on the user's order, built from master eb6d9de; see notes/releases/0.9.18.md): Tombi! 2's 3D Tomba, weapons and pigs (`--tomba3d`, `--pigs3d`), the Rewilded title logo (`--rewilded-logo`), all three off by default; the 100 Flowers' joins at high internal resolution; the Armenian name per disc. Windows / Linux exe, Android APK and Switch runs of eb6d9de green. Run headless, 52 frames a scene (0:0, 0:1, 3:2, 3:4, 4:5, 6:0): with the options off, CI's Linux programs = v0.9.17's (PAL, USA); on, the Spanish and USA Tombi! 2 discs give the same frames, PAL = Rev 0; the arm64 code on the PC = i386, options on and off (PAL the six scenes, USA the first four). JP: the start of a game, off = v0.9.17, on looked at. Also 16:9 with the improved Spanish, the Armenian title, OpenGL 2x (one scene). Launcher tests pass; the 3DS zip is 0.9.5's build. Website 0.9.18. Not run: a device, a Switch, Windows itself, real Steam, the 100 Flowers' joins on the final build.
 
