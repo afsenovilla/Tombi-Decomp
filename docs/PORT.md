@@ -7130,7 +7130,14 @@ without the option, or when the disc cannot be read, the sprite is drawn.
   Its colours were measured on the screen against the sprite: `port_birds3d_draw` gives it a flatter vertex light than the red one's.
   Perched, the wings go all the way down (`FOLD` 182, the elbow bent back as much).  Tomba beside a perched one: area 4 section 2 with
   `--poke 1600:800A604E:FC60:2 --poke 1600:800A604A:258:2 --poke 1600:800A6052:168:2`; among flying ones: section 1, `FD20`, `2BC`, `168`.
-- Launchers: a third switch under the pigs', from the same folder plus BIN/A04.BIN; a folder extracted before this still gives the 3D Tomba
+- **The parrot of the Old Tree Hill** (2026-12-27; area 10 section 2, layer 2 type 0x4E, `src/x010/updateParrot.c`): the same option draws the
+  second game's parrot (area A07, mesh group 31, poses group 32, the part tree from BIN/A07.BIN).  It has 9 parts against the Kokka's 16:
+  they are put in the places of the same parts (`PARROT_AT`), with a neck of no length for `BOW` and `LOOK`.  Its drawings are 14-25 of a
+  sprite bank whose first 14 are another character, which keeps its sprite (`runtime/birds3d_parrot.inc`).  Colours: its greens become the
+  sprite's blue, the wings' reds its yellow and the tail its red; the second game's lids are painted open (`open_eyes`), the mesh is not
+  changed.  Without BIN/A07.BIN only the parrot stays a sprite.  To see it: area A section 2 with
+  `--poke F:800A604A:340:2 --poke F:800A604E:FEC0:2 --poke F:800A6052:B4:2` for F = 1602 to 1693 in steps of 13 (Tomba lands under it).
+- Launchers: a third switch under the pigs', from the same folder plus BIN/A04.BIN and BIN/A07.BIN; a folder extracted before this still gives the 3D Tomba
   and the pigs, and the disc is picked again for the bird.
   "Update 3D models" (2026-12-27; Android: under the disc's row once it was picked; PC: under its field) reads the files again from the
   image picked before, or asks for it when it cannot be read (Android remembers it only from this version on), and turns on the models

@@ -746,7 +746,8 @@ public class LauncherActivity extends Activity {
 
     // ---- the Charity Wings glide: the files it needs from the two demo discs, pulled out of the player's images ----
     static final String[][] WINGS_FILES = {{"AREA08/D002.000", "AREA08/D003.GAM", "SYSTEM/A00000.GAM"}, {"TOMBA/A00002.GAM", "TOMBA/AREA01/A007.000", "TOMBA/AREA01/A008.GAM"},
-            {"MAIN.EXE", "CD/TOMBA2.IDX", "CD/TOMBA2.DAT", "CD/TOMBA2.IMG", "BIN/A00.BIN", "BIN/A04.BIN"}};   // 2: any Tombi! 2 disc, for --tomba3d, --pigs3d (A00.BIN) and --birds3d (A04.BIN)
+            {"MAIN.EXE", "CD/TOMBA2.IDX", "CD/TOMBA2.DAT", "CD/TOMBA2.IMG", "BIN/A00.BIN", "BIN/A04.BIN",
+             "BIN/A07.BIN"}};   // 2: any Tombi! 2 disc, for --tomba3d, --pigs3d (A00.BIN) and --birds3d (A04.BIN; A07.BIN: its parrot, a sprite without it)
     static final int TOMBA2 = 2;
     static final String[] WINGS_SERIAL = {"SLPM-80165", "PCPX-96093", null};   // (null: every release has the files)
     static final int[] WINGS_TITLE = {R.string.wings_jp, R.string.wings_p9, R.string.tomba3d_disc};

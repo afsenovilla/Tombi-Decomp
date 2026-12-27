@@ -738,7 +738,7 @@ def extract_main0(image, out):
 WINGS_DISCS = {"jpdemo": ("SLPM-80165", ["AREA08/D002.000", "AREA08/D003.GAM", "SYSTEM/A00000.GAM"]),
                "pre9": ("PCPX-96093", ["TOMBA/A00002.GAM", "TOMBA/AREA01/A007.000", "TOMBA/AREA01/A008.GAM"]),
                # --tomba3d, --pigs3d, --birds3d (port2/runtime/tomba3d.c, pigs3d.c, birds3d.c): any release of Tombi! 2 has these files
-               "tomba2": (None, ["MAIN.EXE", "CD/TOMBA2.IDX", "CD/TOMBA2.DAT", "CD/TOMBA2.IMG", "BIN/A00.BIN", "BIN/A04.BIN"])}
+               "tomba2": (None, ["MAIN.EXE", "CD/TOMBA2.IDX", "CD/TOMBA2.DAT", "CD/TOMBA2.IMG", "BIN/A00.BIN", "BIN/A04.BIN", "BIN/A07.BIN"])}
 
 
 def extract_disc_files(image, names, out_dir):
@@ -811,9 +811,10 @@ def wings_dirs(s):
 
 def tomba2_dir(s, key="tomba3d"):
     """The folder for --tomba3d / --pigs3d / --birds3d, when it is on and the files of the player's Tombi! 2 disc are there; else None.
-    (BIN/A00.BIN is the pigs' alone and BIN/A04.BIN the birds': a folder extracted before them still gives the others.)"""
+    (BIN/A00.BIN is the pigs' alone and BIN/A04.BIN the birds': a folder extracted before them still gives the others;
+    BIN/A07.BIN is for the birds' parrot, which stays a sprite without it.)"""
     own = {"pigs3d": "BIN/A00.BIN", "birds3d": "BIN/A04.BIN"}
-    names = [n for n in WINGS_DISCS["tomba2"][1] if n not in own.values() or n == own.get(key)]
+    names = [n for n in WINGS_DISCS["tomba2"][1] if not n.startswith("BIN/") or n == own.get(key)]
     ok = s.get(key) and all(os.path.isfile(os.path.join(wings_dir("tomba2"), *n.split("/"))) for n in names)
     return wings_dir("tomba2") if ok else None
 

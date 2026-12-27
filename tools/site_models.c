@@ -232,7 +232,7 @@ static void draw(int first, int count, float at, float yaw, const unsigned short
     int rows;
     const Line *l = line_of(RED_BIRD, first + (int)at), *m = line_of(RED_BIRD, first + ((int)at + 1) % count);
     if (!l || !m) return;
-    between(&p, v, l, m, at - (int)at);
+    between(&p, v, b->poses, l, m, at - (int)at);
     v[LOOK] = 0;
     figure(b, &p, v, yaw * 360 / 6.2831853f, 1, l->place == FOOT, rot, pos);
     texels = port_birds3d_texture(0, clut, &rows);
@@ -243,7 +243,7 @@ static void draw(int first, int count, float at, float yaw, const unsigned short
             face(s.n, s.v, (const u8 (*)[2])s.uv, (const u8 (*)[3])s.c, s.clut, rot[i], pos[i], 1);
         }
 }
-static int ready(const char *disc) { port_birds3d_path = disc; return load() > 0; }
+static int ready(const char *disc) { port_birds3d_path = disc; return load(&kinds[RED_BIRD]) > 0; }
 #endif
 
 int main(int c, char **v)

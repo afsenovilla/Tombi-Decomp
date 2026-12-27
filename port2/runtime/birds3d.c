@@ -6,8 +6,10 @@
      - group 21, the model: 17 parts, 16 of them on the figure; 2 / 16 are its heads (eyes open, shut);
      - group 22, the poses: 89, packed as Tomba's, in eleven animations;
      - BIN/A04.BIN: the part tree (parent, x, y, z).
-   and for the Haunted Mansion's blue one (src/x004/updateBlackCrow.c) the big blue bird of the same place (func_8012F41C's other
-   user): group 20 with a part tree of its own, and the same poses.
+   for the Haunted Mansion's blue one (src/x004/updateBlackCrow.c) the big blue bird of the same place (func_8012F41C's other
+   user): group 20 with a part tree of its own, and the same poses;
+   and for the parrot of the Old Tree Hill (src/x010/updateParrot.c) the second game's parrot, set A07 and BIN/A07.BIN: group 31,
+   nine parts, and group 32, fourteen poses.  Its parts are put where a Kokka bird has the same ones.
 
    The game goes on as ever (src/updateRedBird.c).  The bird is known by its sprite bank, and birds3d_map.inc has a line for
    each of its drawings.  A drawing's line is where the figure is half way through that drawing's time; before and after it is on
@@ -33,39 +35,49 @@ static int rd16(const u8 *p) { return (int16_t)(p[0] | p[1] << 8); }
 /* ------------------------------------------------------------------ the model */
 #define PARTS 16
 #define MODELS 17
-#define POSES 89
-#define CLUTS 5
+#define CLUTS 7
 #define ROWS 128                /* the texture: at most this many rows of the page, then a row for each palette */
-enum { RED_BIRD, BLUE_BIRD, KINDS };
+enum { RED_BIRD, BLUE_BIRD, PARROT, KINDS };
 enum { BODY, NECK, HEAD, BEAK, LEGS = 4, FEET = 5, TAIL = 6, WING_A = 8, WING_B = 12, SHUT = 16 };
 typedef struct { float root[3], rot[PARTS][4]; } Pose;     /* rot: quaternions (w, x, y, z) */
 typedef struct {
-    int group, page, row, rows;                    /* the model's file; its texture page and the rows of it that it uses */
-    u16 clut[CLUTS];                               /* belly, plumage and eyes, beak, inside of it, feet */
+    const char *file;                              /* with its part tree */
+    int set, group, moves, count, parts;           /* the set of TOMBA2.IDX; the model, the poses and how many there are of them */
+    int page, row, rows;                           /* its texture page and the rows of it that it uses */
+    u16 clut[CLUTS];                               /* belly, plumage and eyes, beak, inside of it, feet; the parrot's: below */
     short first[12];                               /* the first numbers of its part tree */
     PortT3dFace *mesh[MODELS];
     int faces[MODELS];
     short tree[PARTS][4];
+    Pose *poses;
     u16 tex[ROWS + CLUTS][PORT_T3D_W], colours[CLUTS][16];
     float eyes[3];                                 /* the point between them, from the head's joint */
 } Kind;
 static Kind kinds[KINDS] = {
-    { 21, 0x18, 0, 32, { 0x7963, 0x79A3, 0x6C23, 0x6BE3, 0x6BA3 }, { -1, 0, 0, 0, 0, 47, 0, 0, 1, 4, -34, 0 } },
-    { 20, 0x19, 24, 128, { 0x7867, 0x78A7, 0x7967, 0x7927, 0x78E7 }, { -1, 0, 0, 0, 0, 79, -1, 0, 1, 7, -57, 0 } },
+    { "A04.BIN", 8, 21, 22, 89, 16, 0x18, 0, 32, { 0x7963, 0x79A3, 0x6C23, 0x6BE3, 0x6BA3 }, { -1, 0, 0, 0, 0, 47, 0, 0, 1, 4, -34, 0 } },
+    { "A04.BIN", 8, 20, 22, 89, 16, 0x19, 24, 128, { 0x7867, 0x78A7, 0x7967, 0x7927, 0x78E7 }, { -1, 0, 0, 0, 0, 79, -1, 0, 1, 7, -57, 0 } },
+    { "A07.BIN", 11, 31, 32, 14, 9, 0x19, 0, 48, { 0x7CA7, 0x7C67, 0x7D27, 0x7CE7, 0x7CA7, 0x7C67, 0x7C67 }, { -1, 0, 0, 0, 0, 6, -35, -19, 1, 35, 0, -74 } },
 };
-static Pose *poses;
-static int state;                                  /* 0 not tried, 1 ready, -1 no */
+enum { P_RED, P_GREEN, P_BEAK, P_FEET, P_HEAD, P_WING, P_TAIL };     /* the parrot's palettes; the last three are copies, painted otherwise */
+/* where the parrot's parts go: it has no neck and no tail of their own */
+static const u8 PARROT_AT[9] = { BODY, WING_A, WING_A + 1, LEGS, FEET, HEAD, BEAK, WING_B, WING_B + 1 };
+static int state[KINDS];                           /* 0 not tried, 1 ready, -1 no */
 
 static int load_meshes(Kind *b, const u8 *m, u32 size)
 {
-    if (size < 4 || rd32(m) >> 16 != MODELS) return 0;
-    for (int i = 0; i < MODELS; i++) {
-        if ((b->faces[i] = port_t3d_part(m, size, i, &b->mesh[i])) < 0) return 0;
-        for (int k = 0; k < b->faces[i]; k++) {
-            PortT3dFace *f = &b->mesh[i][k];
+    int whole = b->parts == PARTS, models = whole ? MODELS : b->parts;
+    if (size < 4 || rd32(m) >> 16 != (u32)models) return 0;
+    for (int k = 0; k < models; k++) {
+        int i = whole ? k : PARROT_AT[k];
+        if ((b->faces[i] = port_t3d_part(m, size, k, &b->mesh[i])) < 0) return 0;
+        for (int n = 0; n < b->faces[i]; n++) {
+            PortT3dFace *f = &b->mesh[i][n];
             int row = 0;
             while (row < CLUTS && b->clut[row] != f->clut) row++;
             if (row == CLUTS || (f->page & 31) != b->page) return 0;
+            if (!whole && i == HEAD && row == P_RED) row = P_HEAD;
+            if (!whole && (i == WING_A + 1 || i == WING_B + 1)) row = P_WING;
+            if (!whole && i == BODY && f->v[0][0] < -78 + f->n && f->n == 4) row = P_TAIL;
             f->clut = (u16)(b->rows + row);
             for (int j = 0; j < f->n; j++) {
                 if (f->uv[j][1] < b->row || f->uv[j][1] >= b->row + b->rows) return 0;
@@ -81,23 +93,26 @@ static int load_meshes(Kind *b, const u8 *m, u32 size)
     return 1;
 }
 
-static int load_poses(const u8 *b, u32 size)
+static int load_poses(Kind *to, const u8 *b, u32 size)
 {
-    if (!(poses = calloc(POSES, sizeof *poses))) return 0;
-    for (int k = 0; k < POSES; k++) {
+    Pose *poses = to->poses = calloc((size_t)to->count, sizeof *poses);
+    const u32 n = (u32)to->parts;
+    if (!poses) return 0;
+    for (int k = 0; k < to->count; k++) {
         if (4 * (u32)k + 4 > size) return 0;
         u32 w = rd32(b + 4 * k), o = w & 0xFFFFFF, nib = 0;
-        if (w >> 24 != (0x80 | PARTS) || o + (PARTS * 9 + 10) / 2 > size) return 0;
+        if (w >> 24 != (0x80 | n) || o + (n * 9 + 10) / 2 > size) return 0;
 #define NIB(i) (b[o + (i) / 2] >> ((i) & 1 ? 0 : 4) & 15)
 #define TWELVE() (nib += 3, NIB(nib - 3) << 8 | NIB(nib - 2) << 4 | NIB(nib - 1))
         for (int a = 0; a < 3; a++) {
             int v = TWELVE();
             poses[k].root[a] = (float)(v & 0x800 ? v - 4096 : v);
         }
-        for (int i = 0; i < PARTS; i++) {
+        for (int i = 0; i < PARTS; i++) poses[k].rot[i][0] = 1;
+        for (u32 i = 0; i < n; i++) {
             float t[3];
             for (int a = 0; a < 3; a++) t[a] = (float)TWELVE();
-            port_t3d_turned(poses[k].rot[i], t);
+            port_t3d_turned(poses[k].rot[n == PARTS ? i : PARROT_AT[i]], t);
         }
     }
     return 1;
@@ -105,53 +120,78 @@ static int load_poses(const u8 *b, u32 size)
 
 static int load_tree(Kind *b, const u8 *x, u32 size)
 {
-    for (u32 o = 0; o + 8 * PARTS <= size; o += 4) {
+    for (u32 o = 0; o + 8 * (u32)b->parts <= size; o += 4) {
         int k = 0;
         while (k < 12 && rd16(x + o + 2 * (u32)k) == b->first[k]) k++;
         if (k < 12) continue;
-        for (int i = 0; i < PARTS; i++) {
-            for (int a = 0; a < 4; a++) b->tree[i][a] = (short)rd16(x + o + 8 * i + 2 * a);
-            if (b->tree[i][0] >= i) k = 0;
+        for (int i = 0; i < b->parts; i++) {
+            const u8 *w = x + o + 8 * i;
+            int up = rd16(w), to = b->parts == PARTS ? i : PARROT_AT[i];
+            if (up >= i) {
+                k = 0;
+                break;
+            }
+            b->tree[to][0] = (short)(b->parts == PARTS || up < 0 ? up : PARROT_AT[up]);
+            for (int a = 1; a < 4; a++) b->tree[to][a] = (short)rd16(w + 2 * a);
         }
-        if (k) return 1;
+        if (!k) continue;
+        if (b->parts < PARTS) {                    /* a neck of no length, for the lines' numbers */
+            memcpy(b->tree[NECK], b->tree[HEAD], sizeof b->tree[NECK]);
+            memset(b->tree[HEAD], 0, sizeof b->tree[HEAD]);
+            b->tree[HEAD][0] = NECK;
+        }
+        return 1;
     }
     return 0;
 }
 
-static int load(void)
+/* the parrot of the first game has its eyes wide open: the second game's lids, a disc in the head's piece of the texture, are
+   painted over with the two brightest of its reds, which port_birds3d_texture() makes the white and the pupil */
+#define EYE_WHITE 15
+#define PUPIL 14
+static void open_eyes(Kind *b)
+{
+    for (int y = 24; y < 48; y++)
+        for (int x = 16; x < 88; x++) {
+            u16 *w = &b->tex[y][x / 4];
+            int sh = x % 4 * 4, c = *w >> sh & 15, dx = 2 * x - 157, dy = 2 * y - 65;       /* halves of a texel from its middle */
+            if (!(x < 32 && y >= 32) && !(x >= 72 && y < 40)) continue;
+            if (c > 12) c = 12;
+            if (x >= 72 && dx * dx + dy * dy <= 13 * 13) c = dx >= -10 && dx <= -5 && dy >= -3 && dy <= 3 ? PUPIL : EYE_WHITE;
+            *w = (u16)((*w & ~(15 << sh)) | c << sh);
+        }
+}
+
+static int load(Kind *b)
 {
     unsigned xs = 0, is = 0, ds = 0, gs = 0;
     int ok = 0;
-    u8 *x = port_t3d_file(port_birds3d_path, "BIN", "A04.BIN", &xs), *ix = port_t3d_file(port_birds3d_path, "CD", "TOMBA2.IDX", &is),
+    u8 *x = port_t3d_file(port_birds3d_path, "BIN", b->file, &xs), *ix = port_t3d_file(port_birds3d_path, "CD", "TOMBA2.IDX", &is),
        *d = port_t3d_file(port_birds3d_path, "CD", "TOMBA2.DAT", &ds), *g = port_t3d_file(port_birds3d_path, "CD", "TOMBA2.IMG", &gs);
     u16 (*v)[1024] = calloc(512, sizeof *v);
-    if (x && ix && d && g && v && is >= 9 * 2048) {
-        /* set A04 = the ninth sector */
-        const u8 *w = ix + 8 * 2048;
-        u32 dat = rd32(w + 8), end = rd32(w + 12), n = rd32(w + 16), at[3] = { 0, 0, 0 }, to[3] = { end, end, end };
-        for (int k = 0; k < 3; k++)      /* the blue one, the red one, the poses */
-            for (u32 i = 0; i < n && i < 500; i++) if (rd32(w + 20 + 4 * i) >> 24 == 20 + (u32)k) at[k] = dat + (rd32(w + 20 + 4 * i) & 0xFFFFFF);
-        for (int k = 0; k < 3; k++)
+    if (x && ix && d && g && v && is >= ((unsigned)b->set + 1) * 2048) {
+        const u8 *w = ix + b->set * 2048;          /* a sector for each set */
+        u32 dat = rd32(w + 8), end = rd32(w + 12), n = rd32(w + 16), at[2] = { 0, 0 }, to[2] = { end, end };
+        for (int k = 0; k < 2; k++)                /* the model, the poses */
+            for (u32 i = 0; i < n && i < 500; i++) if (rd32(w + 20 + 4 * i) >> 24 == (u32)(k ? b->moves : b->group)) at[k] = dat + (rd32(w + 20 + 4 * i) & 0xFFFFFF);
+        for (int k = 0; k < 2; k++)
             for (u32 i = 0; i < n && i < 500; i++) {
                 u32 e = dat + (rd32(w + 20 + 4 * i) & 0xFFFFFF);
                 if (e > at[k] && e < to[k]) to[k] = e;
             }
-        ok = at[0] && at[1] && at[2] && end <= ds && rd32(w) < rd32(w + 4) && rd32(w + 4) <= gs && load_poses(d + at[2], to[2] - at[2])
-             && port_t3d_images(g + rd32(w), rd32(w + 4) - rd32(w), v);
-        for (Kind *b = kinds; ok && b < kinds + KINDS; b++) {
-            u32 i = 21 - (u32)b->group;
-            ok = load_tree(b, x, xs) && load_meshes(b, d + at[1 - i], to[1 - i] - at[1 - i]);
-            for (int j = 0; j < b->rows; j++) memcpy(b->tex[j], &v[256 + b->row + j][(b->page & 15) * 64], sizeof b->tex[j]);
-            for (int j = 0; j < CLUTS; j++) memcpy(b->colours[j], &v[b->clut[j] >> 6 & 511][(b->clut[j] & 63) * 16], 32);
-        }
+        ok = at[0] && at[1] && end <= ds && rd32(w) < rd32(w + 4) && rd32(w + 4) <= gs && load_poses(b, d + at[1], to[1] - at[1])
+             && port_t3d_images(g + rd32(w), rd32(w + 4) - rd32(w), v) && load_tree(b, x, xs) && load_meshes(b, d + at[0], to[0] - at[0]);
+        for (int j = 0; ok && j < b->rows; j++) memcpy(b->tex[j], &v[256 + b->row + j][(b->page & 15) * 64], sizeof b->tex[j]);
+        for (int j = 0; ok && j < CLUTS; j++) memcpy(b->colours[j], &v[b->clut[j] >> 6 & 511][(b->clut[j] & 63) * 16], 32);
     }
+    if (ok && b == &kinds[PARROT]) open_eyes(b);
     free(x);
     free(ix);
     free(d);
     free(g);
     free(v);
-    port_printf(ok ? "[port2] birds3d: Tombi! 2's Kokka birds read from %s\n"
-                   : "[port2] birds3d: %s is not a Tombi! 2 disc this can read; the sprites stay\n", port_birds3d_path);
+    port_printf(ok ? "[port2] birds3d: Tombi! 2's %s read from %s\n" : "[port2] birds3d: no %s of Tombi! 2 that this can read in %s; the sprites stay\n",
+                b == &kinds[PARROT] ? "parrot" : "Kokka bird", port_birds3d_path);
     return ok ? 1 : -1;
 }
 
@@ -184,7 +224,17 @@ const unsigned short *port_birds3d_texture(unsigned i, const unsigned short *clu
             int c[3] = { was & 31, was >> 5 & 31, was >> 10 & 31 }, main = 0, from, full, out = 0;
             *to = was;
             if (!was) continue;
-            if (blue && c[2] > c[0] + 2) from = BLUE, full = 19, main = 2;
+            if (b == &kinds[PARROT]) {             /* its own places in its palette; the second game's green is the first's blue */
+                if (k == P_HEAD && j >= PUPIL) {
+                    *to = clut[j == PUPIL ? 1 : 2];
+                    continue;
+                }
+                int green = c[1] > c[0] + 2 || c[1] * 2 > c[0];
+                if (k == P_BEAK) from = 3, full = 31;
+                else if (k == P_FEET) from = c[0] - c[2] < 3 ? 2 : 3, full = 31;
+                else if (k == P_TAIL || !green) from = k == P_WING ? 3 : 7, full = k == P_TAIL ? 29 : 25, main = green;
+                else from = 12, full = 26, main = 1;
+            } else if (blue && c[2] > c[0] + 2) from = BLUE, full = 19, main = 2;
             else if (c[0] - c[2] < 3) from = WHITE, full = 31;
             else if (blue || k >= 2 || c[1] * 2 > c[0]) from = YELLOW, full = k == 4 || !k ? 26 : 30;
             else from = RED, full = 23;
@@ -210,11 +260,15 @@ static const Line RED_LINES[] = {
 #include "birds3d_map.inc"
 }, BLUE_LINES[] = {
 #include "birds3d_blue.inc"
+}, PARROT_LINES[] = {
+#include "birds3d_parrot.inc"
 };
 static const Line *line_of(int kind, int frame)
 {
-    const Line *l = kind == BLUE_BIRD ? BLUE_LINES : RED_LINES;
-    int n = kind == BLUE_BIRD ? (int)(sizeof BLUE_LINES / sizeof *l) : (int)(sizeof RED_LINES / sizeof *l);
+    static const Line *const LINES[KINDS] = { RED_LINES, BLUE_LINES, PARROT_LINES };
+    static const int COUNT[KINDS] = { sizeof RED_LINES / sizeof(Line), sizeof BLUE_LINES / sizeof(Line), sizeof PARROT_LINES / sizeof(Line) };
+    const Line *l = LINES[kind];
+    int n = COUNT[kind];
     for (int i = 0; i < n; i++) if (l[i].frame == frame) return &l[i];
     return 0;
 }
@@ -226,13 +280,14 @@ int port_birds3d_is(const unsigned char *bank)
     static const u8 at[4] = { 3, 6, 7, 8 };
     u32 h = 0;
     int frames = bank ? (u16)rd16(bank + 2) >> 2 : 0;
-    if (frames != 83 && frames != 117) return 0;
+    if (frames != 83 && frames != 117 && frames != 100) return 0;
     for (int k = 0; k < 4; k++) {
         int n = rd16(bank + 4 * at[k]);
         const u8 *q = bank + (u16)rd16(bank + 4 * at[k] + 2);
         for (int i = 0; i < n && i < 30; i++, q += 16) h = (((h * 31 + q[10]) * 31 + q[11]) * 31 + q[14]) * 31 + q[15];
     }
-    return frames == 83 && h == 0xBF3DAA7D ? 1 + RED_BIRD : frames == 117 && h == 0xDCB720DD ? 1 + BLUE_BIRD : 0;
+    return frames == 83 && h == 0xBF3DAA7D ? 1 + RED_BIRD : frames == 117 && h == 0xDCB720DD ? 1 + BLUE_BIRD
+           : frames == 100 && h == 0xE1809BCC ? 1 + PARROT : 0;     /* (its bank is another character's too; only its own drawings have lines) */
 }
 
 /* a turn between two */
@@ -258,7 +313,7 @@ static void mix(Pose *o, const Pose *a, const Pose *b, float t)
 }
 
 /* the pose `k` (in tenths) of a line's round */
-static void posed(Pose *o, const Line *l, float k)
+static void posed(Pose *o, const Pose *poses, const Line *l, float k)
 {
     float at = k / 10;
     while (at < 0) at += l->n;
@@ -268,23 +323,23 @@ static void posed(Pose *o, const Line *l, float k)
 }
 
 /* between two lines */
-static void between(Pose *o, float *v, const Line *a, const Line *b, float t)
+static void between(Pose *o, float *v, const Pose *poses, const Line *a, const Line *b, float t)
 {
     float ka = a->v[K], kb = b->v[K];
     for (int i = 0; i < NUMBERS; i++) v[i] = (float)a->v[i] + (float)(b->v[i] - a->v[i]) * t;
     if (a->first == b->first) {                    /* on round, never back by more than half of it */
         if (kb < ka - a->n * 5) kb += a->n * 10;
-        posed(o, a, ka + (kb - ka) * t);
+        posed(o, poses, a, ka + (kb - ka) * t);
     } else {
         Pose p, q;
-        posed(&p, a, ka);
-        posed(&q, b, kb);
+        posed(&p, poses, a, ka);
+        posed(&q, poses, b, kb);
         mix(o, &p, &q, t);
     }
 }
 
 #define SPREAD 3                /* the pose with the wings held out level */
-static const float SCALE[KINDS] = { 0.25f, 0.125f };     /* pixels per unit of the second game's: the sprites' sizes */
+static const float SCALE[KINDS] = { 0.25f, 0.125f, 0.14f };     /* pixels per unit of the second game's: the sprites' sizes */
 #define FAR_AWAY 1500.0f        /* the eye's distance, for a little perspective within the figure */
 #define BIRDS 16
 static struct Bird {
@@ -321,18 +376,18 @@ static void figure(const Kind *b, const Pose *p, const float *v, float yaw, int 
         float lift = i >= WING_A && (i < WING_B ? mirror : !mirror) ? v[LIFT] / 100 : 0;    /* of the wing on the side it faces */
         if (lift > 0) {                            /* held out, as in the pose with both spread */
             float q[4];
-            blend(q, p->rot[i], poses[SPREAD].rot[i], lift);
+            blend(q, p->rot[i], b->poses[SPREAD].rot[i], lift);
             port_t3d_matrix(r, q);
-        } else if (i == BEAK && v[JAW] < 0) {      /* shut, as in the pose with both wings up */
+        } else if (i == BEAK && v[JAW] < 0 && b->parts == PARTS) {      /* shut, as in the pose with both wings up */
             float q[4];
-            blend(q, p->rot[i], poses[0].rot[i], v[JAW] < -100 ? 1 : v[JAW] / -100);
+            blend(q, p->rot[i], b->poses[0].rot[i], v[JAW] < -100 ? 1 : v[JAW] / -100);
             port_t3d_matrix(r, q);
         } else port_t3d_matrix(r, p->rot[i]);
         if (i == NECK || i == HEAD) {
             about(e, 2, v[i == NECK ? BOW : NOD]);
             port_t3d_mul(r, r, e);
         }
-        if (i == BEAK && v[JAW] > 0) {
+        if (i == BEAK && (v[JAW] > 0 || b->parts < PARTS)) {
             about(e, 2, v[JAW]);
             port_t3d_mul(r, r, e);
         }
@@ -381,10 +436,10 @@ int port_birds3d_draw(void *obj, int xy, int z, int size)
     const short *step = *(const short *const *)(o + 0x24);
     const Line *line, *next;
     struct Bird *s = 0;
-    int kind = port_birds3d_path && state >= 0 ? port_birds3d_is(bank) - 1 : -1;
-    if (kind < 0 || !(line = line_of(kind, step[0]))) return 0;
-    const Kind *b = &kinds[kind];
-    if (!state && (state = load()) < 0) return 0;
+    int kind = port_birds3d_path ? port_birds3d_is(bank) - 1 : -1;
+    if (kind < 0 || state[kind] < 0 || !(line = line_of(kind, step[0]))) return 0;
+    Kind *b = &kinds[kind];
+    if (!state[kind] && (state[kind] = load(b)) < 0) return 0;
     if (!pool && !(pool = calloc(LISTS * PORT_BIRD_TRIS, sizeof *pool))) return 0;
 
     /* this bird's own record */
@@ -417,8 +472,8 @@ int port_birds3d_draw(void *obj, int xy, int z, int size)
     if (!next || next->script != line->script) next = line;
     Pose want;
     float v[NUMBERS], rot[PARTS][3][3], pos[PARTS][3], place;
-    if (dur - left < half) between(&want, v, s->last, line, 0.5f + 0.5f * (float)(dur - left) / (float)half);
-    else between(&want, v, line, next, left < half ? 0.5f * (float)(half - left) / (float)half : 0);
+    if (dur - left < half) between(&want, v, b->poses, s->last, line, 0.5f + 0.5f * (float)(dur - left) / (float)half);
+    else between(&want, v, b->poses, line, next, left < half ? 0.5f * (float)(half - left) / (float)half : 0);
     place = line->place;
     if (s->blend < 1) {
         s->blend += 0.17f;
@@ -478,8 +533,8 @@ int port_birds3d_draw(void *obj, int xy, int z, int size)
                     r->x[j] = p[e[j]][0];
                     r->y[j] = p[e[j]][1];
                     for (int k = 0; k < 3; k++) {              /* the first game's light: less dark under the figure */
-                        int l = kind == BLUE_BIRD ? 84 + (c->c[e[j]][k] * 3 >> 3) : 44 + (c->c[e[j]][k] * 3 >> 2);
-                        if (kind == BLUE_BIRD && l > 140) l = 140;      /* its yellows are flat, and no lighter than its palette */
+                        int l = kind != RED_BIRD ? 84 + (c->c[e[j]][k] * 3 >> 3) : 44 + (c->c[e[j]][k] * 3 >> 2);
+                        if (kind != RED_BIRD && l > 140) l = 140;       /* its yellows are flat, and no lighter than its palette */
                         r->rgb[j][k] = (u8)(l > 255 ? 255 : l);
                     }
                     memcpy(r->uv[j], c->uv[e[j]], 2);
@@ -500,7 +555,8 @@ int port_birds3d_draw(void *obj, int xy, int z, int size)
             t[i].x[j] = (float)sx + x * cs + y * sn;
             t[i].y[j] = (float)sy - x * sn + y * cs;
         }
-    if (getenv("PORT_PIG_LOG")) port_printf("BIRD %d: %p flag %d frame %d at %d,%d size %d turn %d\n", port_frame, obj, o[0x2e], step[0], sx, sy, size, *(const int *)(o + 0x8c) & 255);
+    u16 clut = o[0x0d] & 1 ? *(const u16 *)(o + 8) : (u16)rd16(bank + (u16)rd16(bank + 4 * step[0] + 2) + 2);
+    if (getenv("PORT_PIG_LOG")) port_printf("BIRD %d: %p flag %d frame %d at %d,%d size %d turn %d clut %x\n", port_frame, obj, o[0x2e], step[0], sx, sy, size, *(const int *)(o + 0x8c) & 255, clut);
 
     /* the marker, where the sprite's parts go (runtime/tomba3d.c) */
     int slot = ((signed char)o[0x0f] + (o[0x0b] ? 0 : z)) << 2;
@@ -510,7 +566,7 @@ int port_birds3d_draw(void *obj, int xy, int z, int size)
     list[turn].n = count;
     list[turn].spun = (u8)spun;
     list[turn].kind = (u8)kind;
-    list[turn].clut = o[0x0d] & 1 ? *(const u16 *)(o + 8) : (u16)rd16(bank + (u16)rd16(bank + 4 * step[0] + 2) + 2);
+    list[turn].clut = clut;
     w[0] = *ot | 0x02000000u;
     w[1] = PORT_BIRD_MARK;
     w[2] = (u32)turn;

@@ -4,6 +4,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The Old Tree Hill's parrot in 3D with `--birds3d` too (2026-12-27); on the branch `claude/project-thread-dq8n5g`, waiting for the user's look
+  at the video.**  Tombi! 2's own parrot, mesh unchanged, in the first game's colours and movements; same switch in both launchers (its texts
+  now name the birds and the parrot in the 12 languages); needs BIN/A07.BIN of the disc, so the models have to be updated once with the
+  launcher's button, and until then only the parrot stays a sprite.  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Also looked at: the spiky
+  lizard of Phoenix Mountain (layer 2 type 0x28) has no model in the second game, whose Needlegator is another animal (the user: leave it in 2D).
+  Run: i386 with the PAL, USA and Japanese games in 10:2, and with the USA, EU and ES discs of Tombi! 2 (same pictures); the red bird's 83 pictures and
+  the blue one's 77 as before; OpenGL 4x; test_port_launcher.py; RenderTest's Tombi! 2 disc test.  Not run: a device, consoles,
+  16:9 and `--fps`, the perched parrot in play (its drawings only one by one).
 - **The Haunted Mansion's blue Kokka bird in 3D with `--birds3d` too (2026-12-27, the user: "Más enemigos", "Ok dale"
   to the video); on master, not released.**  Tombi! 2's own blue bird, mesh unchanged, in the first game's colours
   and movements; same option and switches, same files of the disc.  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Colours measured on
