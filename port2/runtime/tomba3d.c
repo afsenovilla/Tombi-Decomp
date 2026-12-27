@@ -649,6 +649,7 @@ static const struct { short frame; signed char x, y, w, h; } DROPS[] = {
 };
 
 typedef struct { short pose, box, arg; u16 dur; } T1Step;
+#define RIDER 345               /* the drawings of the motocross's rider are 370 to 389 here (tools/tomba3d_fit/drawings.py) */
 
 /* the drawing of a frame of the game's table; the burnt ones are others over again.  tint: 1 burnt, 2 struck by lightning */
 static const Drawn *drawing(int frame, int *tint)
@@ -656,6 +657,7 @@ static const Drawn *drawing(int frame, int *tint)
     static const short BURNT[10] = { 283, 284, 285, 286, 287, 288, 289, 47, 48, 49 };
     *tint = 0;
 #if PORT_VERSION_JP
+    if (frame < 370) {
     /* the Japanese game has 366 drawings in another order: {its first, the European one's, how many}, found by comparing the
        two discs' tables (AREA00/A005.000, A004.000).  195-203, attacks in a jump, are nearly 139-147; the others are its own
        (a push, a climb, crawling) and the pose before them stays */
@@ -666,6 +668,7 @@ static const Drawn *drawing(int frame, int *tint)
     while (k < sizeof JP / sizeof JP[0] && (frame < JP[k][0] || frame >= JP[k][0] + JP[k][2])) k++;
     if (k == sizeof JP / sizeof JP[0]) return 0;
     frame += JP[k][1] - JP[k][0];
+    }
 #endif
     if (frame == 339) frame = 338, *tint = 2;
     if (frame >= 346 && frame < 356) frame = BURNT[frame - 346], *tint = 1;
@@ -891,11 +894,11 @@ static int apart(const Pose *a, const Pose *b)
 
 /* what is on the screen now: its drawing's pose, on its way to the next one's in the step's last ticks (to one far from it,
    only half way and in the last two, or it would be there before the drawing is) */
-static int wanted(const u8 *o, int left, Pose *want)
+static int wanted(const u8 *o, int left, int rider, Pose *want)
 {
     const T1Step *e = *(const T1Step *const *)(o + 0x24), *next = e + 1;
     int tint, other, dur = e->dur & 0x3FFF, go = dur < 4 ? dur : 4, still = *(const short *)(o + 0x2c);
-    const Drawn *d = drawing(e->pose, &tint), *n;
+    const Drawn *d = drawing(e->pose + rider, &tint), *n;
     if (!d) return 0;
     st.eyes = d->eyes;
     st.mouth = d->mouth;
@@ -908,7 +911,7 @@ static int wanted(const u8 *o, int left, Pose *want)
         next = (const T1Step *)(uintptr_t)rd32((const u8 *)(e + 1));
         if (next > e || next < e - 24) return 1;
     }
-    if (go > 0 && still >= 0 && still < go && (n = drawing(next->pose, &other)) && n != d) {
+    if (go > 0 && still >= 0 && still < go && (n = drawing(next->pose + rider, &other)) && n != d) {
         Pose to;
         unpack(&to, n, left);
         if (!apart(want, &to)) mix(want, want, &to, (float)(go - still) / (float)go);
@@ -920,18 +923,40 @@ static int wanted(const u8 *o, int left, Pose *want)
 static int attacking(int d) { return d >= 139 && d <= 168; }
 static int throwing(int d) { return (d >= 148 && d <= 150) || (d >= 163 && d <= 165); }
 
+static int draw(const u8 *o, int left, int rider, int sx, int sy, int z, float size, unsigned upper, unsigned lower);
+
 /* the end of drawPlayerSpriteDefault: (sx, sy) = the player's place on the screen, z = its ordering table depth */
 void port_tomba3d_draw(void *obj, int sx, int sy, int z)
 {
     const u8 *o = obj;
     show_all(obj);
     if (!port_tomba3d_hides()) return;
-    int left = (o[0x9d] ? PLAYER_EXT[7] : o[0x2e]) & 1, snap = !st.shown || (unsigned)port_frame - st.frame > 10 || left != st.left;     /* (he turns round in one picture) */
+    draw(o, (o[0x9d] ? PLAYER_EXT[7] : o[0x2e]) & 1, 0, sx, sy, z, 1,
+         *(const unsigned short *)(o + 0x08), *(const unsigned short *)(o + 0xc4));     /* the sprite's palettes: src/drawPlayerSpriteDefault.c */
+}
+
+/* drawObjectSpriteRotScaled: is it Tomba on the bike of the motocross (area 6, src/x006/updateL3Type3BObject.c)?  Then he is drawn
+   here, size / 4096 as big, and 1 is returned.  He has 20 drawings of his own, 25 to 44 of that area's table: RIDER + those
+   in the poses */
+int port_tomba3d_rider(void *obj, int xy, int z, int size)
+{
+    const u8 *o = obj, *bank = *(const u8 *const *)(o + 0x3c);
+    if (o[2] != 0x3b || !bank || !port_tomba3d_path) return 0;
+    int f = **(const u16 *const *)(o + 0x24);
+    if (f < 25 || f > 44 || rd16(bank + 4 * f) != 2) return 0;
+    const u8 *part = bank + (u16)rd16(bank + 4 * f + 2);
+    if ((u16)rd16(part + 2) != 0x7C49 || (u16)rd16(part + 18) != 0x7C09 || !port_tomba3d_hides()) return 0;    /* (his palettes) */
+    return draw(o, o[0x2e] & 1, RIDER, (short)xy, xy >> 16, o[0x0b] ? 0 : z, (float)size / 4096, 0x7C09, 0x7C49);
+}
+
+static int draw(const u8 *o, int left, int rider, int sx, int sy, int z, float size, unsigned upper, unsigned lower)
+{
+    int snap = !st.shown || (unsigned)port_frame - st.frame > 10 || left != st.left;     /* (he turns round in one picture) */
     st.left = left;
     st.frame = (unsigned)port_frame;
     int was = st.drawing;
     Pose want;
-    if (wanted(o, left, &want)) {
+    if (wanted(o, left, rider, &want)) {
         if (snap) st.now = want;
         else                                    /* (a new posture is there at once, as the drawing is; small moves are smoothed; an
                                                    attack is there with the weapon: the cord starts at the hand in the same picture) */
@@ -939,7 +964,7 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
                                          : apart(&st.now, &want) ? 0.85f : 0.5f);
         st.shown = 1;
     }
-    if (!st.shown) return;
+    if (!st.shown) return 0;
 
     /* the parts */
     M3 rot[PARTS];
@@ -1022,19 +1047,25 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
         }
     qsort(t, (size_t)n, sizeof *t, nearer);
     tri_n[turn] = n;
-    tri_clut[turn][0] = *(const unsigned short *)(o + 0x08);        /* the sprite's palettes: src/drawPlayerSpriteDefault.c */
-    tri_clut[turn][1] = *(const unsigned short *)(o + 0xc4);
+    tri_clut[turn][0] = (unsigned short)upper;
+    tri_clut[turn][1] = (unsigned short)lower;
 
     /* the sprite's own turn (slopes, spins): the same formula as its corners */
     float ang = (float)(*(const int *)(o + 0x8c) & 255) * 16, sn = sine(ang), cs = sine(ang + 1024);
+    float ox = 0, oy = 0;
+    if (rider) {                                /* the scaled sprite's parts reach a pixel and a half further forward and up */
+        size *= 1.04f;
+        ox = left ? -0.7f : 0.7f;
+        oy = -0.7f;
+    }
     for (int i = 0; i < n; i++)
         for (int j = 0; j < 3; j++) {
-            float x = t[i].x[j], y = t[i].y[j];
+            float x = t[i].x[j] * size + ox, y = t[i].y[j] * size + oy;
             t[i].x[j] = (float)sx + x * cs + y * sn;
             t[i].y[j] = (float)sy - x * sn + y * cs;
         }
     for (int i = 0; i < 2; i++) {
-        float x = hands.at[i][0], y = hands.at[i][1];
+        float x = hands.at[i][0] * size + ox, y = hands.at[i][1] * size + oy;
         hands.at[i][0] = (float)sx + x * cs + y * sn;
         hands.at[i][1] = (float)sy - x * sn + y * cs;
     }
@@ -1044,13 +1075,14 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
     int at = (((signed char)o[0x0f]) + z) << 2;
     if (at < 0) at = 0;
     u32 *ot = (u32 *)(CURRENT_OT + 0x10 + at), *k = NEXT_PRIM;
-    if ((unsigned)((char *)ot - CURRENT_OT) >= 0xca0) return;
+    if ((unsigned)((char *)ot - CURRENT_OT) >= 0xca0) return 1;
     k[0] = *ot | 0x02000000u;
     k[1] = PORT_T3D_MARK;
     k[2] = (u32)turn;
     *ot = (u32)(uintptr_t)k;
     NEXT_PRIM = k + 3;
     turn = (turn + 1) % LISTS;
+    return 1;
 }
 
 /* the same readers for runtime/pigs3d.c */

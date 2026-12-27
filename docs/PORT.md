@@ -7060,7 +7060,17 @@ now carries those two palettes' ids, and `port_tomba3d_texture()` paints the mod
 at that moment (`classify()`: each colour of the model's is a place between two tones of the sprite's hair, skin or cloth), so the model changes in
 the same picture as the sprite.  With the Normal Pants the colours are exactly the ones it had before.  The cut of the shorts stays the model's.
 
-Not covered: the top-down towns and the other player types (motocross, turned sprites) keep the sprite; the
+**On the bike of the Motocross Course** (area 6 section 0, 2026-12-27).  There he is no player sprite but an object of layer 3
+(type 0x3B, `src/x006/updateL3Type3BObject.c`, its movements started by `motocrossBikeRide` and the jump steps) with 20 drawings
+of his own, 25 to 44 of the area's sprite table 0x36: leaning on the bike, legs in the air, the jump, thrown forward, the
+fall flat on it.  None is one of the biting ones.  Each has its pose, fitted the same way: drawings 370-389 of `tomba3d_poses.inc`
+(`RIDER` = 345 more than the table's; the sprites look left, so `drawings.py` turns them over).  Hook: `port_tomba3d_rider()` in
+`drawObjectSpriteRotScaled` (`port/fixes.txt`; category 3 is drawn there, not by area 6's own drawers), told by the type, the drawing and the
+two palettes 0x7C49 / 0x7C09, which the game fills for the trousers and jewels as elsewhere.  The size is the
+sprite's (`d64` and the distance), a little more because that drawer widens each part by a pixel and a half.
+Test: `--poke 1250:8009C960:6:2 --poke 1250:8009C962:0:2`, cross every 40 frames from 1650 to 2590 for the talk, right held from 2620.
+
+Not covered: the top-down towns and the other player types (turned sprites) keep the sprite; the
 Charity Wings are not on the model.
 
 ### Tombi! 2's 3D pigs: `--pigs3d TOMBI2_DISC` (port only, opt-in; 2026-12-26)

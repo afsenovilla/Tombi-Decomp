@@ -35,7 +35,7 @@ static void put(P *p, const Legs *l)
         for (int k = 0; k < 3; k++) q[1 + k] = t > 1e-6f ? v[k] / t * sinf(t / 2) : 0;
     }
 }
-static float apart(const float (*a)[3], const float (*b)[3])
+static float legs_apart(const float (*a)[3], const float (*b)[3])
 {
     float c = 0;
     static const float W[3] = { 1, 1, 0.6f };
@@ -45,8 +45,8 @@ static float apart(const float (*a)[3], const float (*b)[3])
 static float score(P *p, const Legs *l, const Spr *s, Buf *b, const Legs *nb[2], float nw)
 {
     put(p, l);
-    float c = image_cost(p, s, b) + 5 * apart(l->a[0], l->a[1]);
-    for (int i = 0; i < 2; i++) if (nb[i]) c += nw * (apart(l->a[0], nb[i]->a[0]) + apart(l->a[1], nb[i]->a[1]));
+    float c = image_cost(p, s, b) + 5 * legs_apart(l->a[0], l->a[1]);
+    for (int i = 0; i < 2; i++) if (nb[i]) c += nw * (legs_apart(l->a[0], nb[i]->a[0]) + legs_apart(l->a[1], nb[i]->a[1]));
     M3 rot[NP]; float pos[NP][3]; int done = 0;
     for (int h = 0; h < nh; h++) if (hint[h].frame == s->frame && hint[h].part >= 8) {
         int k = hint[h].part; float w[3], o[2];

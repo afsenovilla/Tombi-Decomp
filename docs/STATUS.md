@@ -59,6 +59,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   way.  Run (JP): the hut's first scene, 59 rooms entered from the debug select (i386; the five more tried that close are DOOR_ROOMS); the arm64 code on the PC gives the
   same pictures as i386 in the hut and in the first village.  Not played: Charles' scene, the
   weapons, the treasure chest and the pole of the same list; a device, Windows.
+- **The 3D Tomba rides the bike of the Motocross Course (2026-12-27, the user asked for it); on the branch
+  `claude/project-thread-13jbh8`, waiting for his look.**  Twenty drawings of their own, each with its fitted pose (370-389 of `tomba3d_poses.inc`);
+  docs/PORT.md "On the bike of the Motocross Course".  Run: the race from the talk to past the first fall (PAL, i386 = the arm64 code on the PC in 449 of 450
+  pictures, the other one a loading screen; OpenGL 3x), USA and Japanese games (i386).  Not run: the end
+  of the race, a device, Windows, the arm64 code of the USA / JP games; `--fps` started but nearly no blended picture (OpenGL by software is too slow here).
 - **The 3D Tomba wears the trousers put on (2026-12-27, the user on the released version: "tombi tiene siempre el pantalón verde
   aunque realmente lleve otro equipado"); released in v0.9.18b (the user: "Perfecto palante").**  He was painted once, green.  Now the model takes its colours from the
   sprite's two palettes, live: the four trousers, and his hair (or all of him) when the game changes it.  docs/PORT.md "The trousers
@@ -203,7 +208,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   widescreen 16:9 was looked at.  Its look (no ponytail or armlet, the sprite's
   colours) is `restyle()`, its face `draw_face()`.  Waiting for the user's yes to the
   model before a video of the game or an APK (his choice); with the fitted poses only the PAL i386 and arm64-on-PC runs were made.  Differs from the
-  sprite: the hair does not stand on end in the fright, no skeleton in the shock.  Not run: a device, Windows.  Open: top-down towns and motocross keep the
+  sprite: the hair does not stand on end in the fright, no skeleton in the shock.  Not run: a device, Windows.  Open: top-down towns keep the
   sprite; no wings on the model.
 - **Forest of 100 Flowers: joins between the balloons and a vertical crack (2026-12-25, seen while making the 1.0 video:
   OpenGL, 5x, 32:9); released in v0.9.18.**  Two causes, two files: the parts of turned sprites

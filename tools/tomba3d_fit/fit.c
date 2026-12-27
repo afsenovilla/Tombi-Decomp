@@ -37,4 +37,4 @@ static P fitone(const Spr*s,int seed){cur_frame=s->frame;rs=seed*7919+17;Buf*b=m
   free(b);return best;}
 int main(int c,char**v){init(getenv("T2_DISC"));sprites();hints("tools/tomba3d_fit/hints.txt");views();library();int part=atoi(v[1]),of=atoi(v[2]);FILE*o=fopen(v[3],"w");
   fprintf(stderr,"lib %d\n",nlib);int k=0;clock_t t0=clock();
-  for(int i=0;i<nspr;i++){int want=c<5;for(int j=4;j<c;j++)if(atoi(v[j])==spr[i].frame)want=1;if(!want||spr[i].frame==339||spr[i].frame>=346||(k++%of)!=part)continue;P p=fitone(&spr[i],spr[i].frame);save(o,spr[i].frame,&p);fprintf(stderr,"%d %.0f  %.1fs\n",spr[i].frame,p.cost,(double)(clock()-t0)/CLOCKS_PER_SEC);}}
+  for(int i=0;i<nspr;i++){int want=c<5;for(int j=4;j<c;j++)if(atoi(v[j])==spr[i].frame)want=1;if(!want||spr[i].frame==339||spr[i].frame>=346&&spr[i].frame<370||(k++%of)!=part)continue;P p=fitone(&spr[i],spr[i].frame);save(o,spr[i].frame,&p);fprintf(stderr,"%d %.0f  %.1fs\n",spr[i].frame,p.cost,(double)(clock()-t0)/CLOCKS_PER_SEC);}}
