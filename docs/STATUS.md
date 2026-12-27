@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The Windows / Linux and Android builds in CI take half the time or less (2026-12-27, the user: "Que cojones tarda tanto? Casi una hora para una
+  release? No usas caché o que?").**  One job per game version, all at once, and one cache of each matching build for the exe, the APK and
+  Switch (they never shared it before).  Times and layout: docs/AGENT_GUIDE.md section 5.  Checked against v0.9.18b's builds: the
+  eight Android game libraries, the four Windows and the four Linux programs have the same code, only the build's date and commit change.
 - **The Japanese game always closed in the 100 Year Old Man's Hut (found 2026-12-27 while checking 0.9.18b); fixed,
   released in v0.9.18b.**  The port's generator had no Japanese address for the names of the 13 game files the JP matching link keeps as
   asm, `updateHoodedOldMan` among them.  docs/JP.md "Native port".  The generated USA and Rev 0 sources do not change, PAL is made another

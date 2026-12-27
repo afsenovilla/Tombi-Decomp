@@ -77,6 +77,9 @@ if(ANDROID AND (PORT2_PREBUILT_GAME OR ANDROID_ABI STREQUAL "arm64-v8a" OR CMAKE
   target_include_directories(port2chd PRIVATE ${CHDR_DIR}/include)
   target_compile_definitions(port2chd PRIVATE ZSTD_DISABLE_ASM)
   target_compile_options(port2chd PRIVATE -fPIC -O2 -w)
+  if(ANDROID_ABI STREQUAL "armeabi-v7a")    # (PORT2_PREBUILT_GAME: A32 code, as in the native build below)
+    target_compile_options(port2chd PRIVATE -marm -fno-omit-frame-pointer)
+  endif()
   add_library(tombidisc SHARED ${CMAKE_CURRENT_SOURCE_DIR}/android/disccheck.c ${CMAKE_CURRENT_SOURCE_DIR}/shims/cd_chd.c
               ${CMAKE_CURRENT_SOURCE_DIR}/third_party/lzma-7z/lzma7z.c
               $<TARGET_OBJECTS:port2chd>)
