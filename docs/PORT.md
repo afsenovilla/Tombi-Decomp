@@ -6985,7 +6985,7 @@ cannot be read, the game draws its sprite.
   That is the software renderer.  On OpenGL the model has a texture of its own (`gpu_gl.c` `port_gl_model_texture`, found again by its
   contents, 64 kept; `PortTexRep.idx` 2, `u_reps` 3 in the shader) and VRAM is not touched, since 2026-12-26: the swap took a `glReadPixels` and
   two uploads into the texture being drawn into for every model of every picture, and at 4x a Snapdragon 8 Gen 2 (the user's Retroid
-  Pocket Nova, 0.9.18, crt-royale) fell from 60 to about 20-28 pictures a second.  The pig's CLUT is read back from the GPU only when the GPU has drawn
+  Pocket Nova, 0.9.18, crt-royale) fell from 60 to about 20-28 pictures a second.  The pig's or bird's CLUT is read back from the GPU only when the GPU has drawn
   over it (`port_gl_mirror_fresh`).  **Never read VRAM back in the middle of a picture on OpenGL**: a PC hardly notices, a handheld does; the
   exit line of `-v` counts readbacks, uploads and model textures.  `PORT_T3D_VRAM=1` (i386 only) forces the swap, to compare; `PORT_GL_ES=1` runs the
   Android path on a PC.

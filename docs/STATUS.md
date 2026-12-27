@@ -9,7 +9,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   the GPU and rewrote it twice, in the middle of the picture.  On OpenGL each model now has a small texture of its own and nothing is read back
   (docs/PORT.md "Tombi! 2's 3D Tomba").  Also: the `hd_` / `--dump-presents` pictures were black on OpenGL ES.  Run (PAL, OpenGL ES on
   the PC): the same pictures as with the old way in 0:1, 3:2 and 4:5, 1x, 2x, 4x with zoom out, 16:9 and `--fps 100`; the arm64 code on the PC, the same as i386 in 0:1 and
-  4:5, and the USA game looked at in both; the software renderer as before.  The models' own work costs that code about 1 ms a picture here (3:4, software renderer).  Not run: a device
+  4:5, and the USA game's arm64 code looked at in the same two rooms; the software renderer as before.  With the 3D Kokka bird merged (0:1, also
+  its palette is no longer read back): as with the old way, i386 = arm64 code.  The models' own work costs that code about 1 ms a picture here (3:4, software renderer).  Not run: a device
   (the gain there is not measured), Windows.
 - **The Wobbly Wharf barrel is there again also after it has rolled into the water (2026-12-26, the user's save: "Where the
   barrel rolls..." started and never cleared); on master, not released.**  The port's own rule of 2026-12-10 (a broken barrel
