@@ -265,6 +265,12 @@ static void ws_backdrop(const Vtx *a, int w, int h, int u, int v, const GpuTex *
 static void ws_backdrop_over(int tx, int u, int v);
 static void ws_backdrop_patch(int tx, int u, int v, int w);
 static int ws_ov_bars;
+/* --aspect auto on a 4:3 display (main.c): no columns to add, but the screen is to be filled, so the Small Strange
+   Room's two black bars are drawn over with the room's own rows there too (ws_fill43); a 4:3 chosen by name keeps the
+   disc's bars */
+int port_ws_fill43;
+static int ws_fill43_frame = -1;
+static void ws_fill43(const Vtx *a, int w, int h, int u, int v, const GpuTex *t);
 static int ws_ov_dy;       /* the picture's first row in the strips laid (rows over it: --zoom-out), else 0 */
 static int ws_band_clip;   /* the sprite's rows down to the room's rows under it (ws_backdrop) */
 static int ws_under_frame = -1,
@@ -1405,6 +1411,8 @@ static int gp0(const u32 *p, int n) {
         if (ws_on && !tex && !semi && (port_zoom_top || ws_ov_bars) && w == 320 && h == 16 && !(p[0] & 0xF8F8F8)
             && ws_ov_frame == port_frame && (ws_ov_bars || (a.y >= ws_ov_y && a.y + h <= ws_ov_y + ws_ov_h)))
             return need;
+        if (!ws_on && !tex && !semi && w == 320 && h == 16 && !(p[0] & 0xF8F8F8) && ws_fill43_frame == port_frame)
+            return need;
         /* the top bar (frame rows 0-15) in every room the rows over the frame are shown: the game's letterbox of a
            224-line room, but those rows are the room's own, shown with the 64 over them (the user, 2026-12-17: a
            black stripe between the rows above and the picture, in the beach and in the 100 Year Old Man's hut) */
@@ -1449,6 +1457,7 @@ static int gp0(const u32 *p, int n) {
                rows under it start) */
             if (ws_band_clip > 0 && h > ws_band_clip) h = ws_band_clip;
         }
+        if (port_ws_fill43 && !ws_on && !port_widescreen && tex && w == 256) ws_fill43(&a, w, h, u, v, &t);
         {   /* (a small menu key drawn bigger, in a 15 x 15 image: prompts.c port_prompt_big_icon) */
             extern int port_prompt_big_icon(int, int, int, int, int, int, int *, int *, const unsigned char **);
             extern unsigned short port_prompt_clut[];
@@ -1989,6 +1998,29 @@ u32 *ClearOTag(u32 *ot, int n) {
 }
 int port_dump_packets;   /* --dump-packets FRAME: print every GP0 packet drawn in that vblank */
 /* GPU DMA linked-list walk: every node is (len << 24 | next), followed by len GP0 words */
+/* the rows of the Small Strange Room (AREA02 s5) that the game's bars hide, written into the 320-column frame just
+   before its picture (ws_backdrop's own rows for the picture's columns; the side strips are not shown) */
+static void ws_fill43(const Vtx *a, int w, int h, int u, int v, const GpuTex *t) {
+    extern const unsigned short *port_ws_backdrop(const unsigned short *, int, int, int, int, int, int, int, int, int,
+                                                  int, int, int, int *);
+    extern const unsigned short *port_ws_band;
+    extern int port_ws_band_dy, port_ws_band_h, port_ws_band_dy2, port_ws_band_h2, port_ws_bars_off;
+    const u16 *g = (const u16 *)port_ram_ptr(PORT_A_GAME);
+    /* (the pad of the zoom out when it is set up but off: the same strips serve when it is turned on) */
+    int P = port_ws_cull > 0 ? port_ws_cull : 53;
+    if (!g || g[0] != 2 || g[1] != 5 || gs.x2 - gs.x1 + 1 != 320 || gs.y2 - gs.y1 + 1 != 256) return;
+    if (!port_ws_backdrop(&vram[0][0], P, a->x - gs.ox, a->y - gs.oy, w, h, u, v, t->tx, t->ty, t->depth, t->cx, t->cy,
+                          &h) || !port_ws_band || !port_ws_bars_off)
+        return;
+    for (int part = 0; part < 2; part++) {
+        const unsigned short *b = port_ws_band + (part ? (size_t)port_ws_band_h * 320 : 0);
+        int y = a->y + (part ? port_ws_band_dy2 : port_ws_band_dy), n = part ? port_ws_band_h2 : port_ws_band_h;
+        if (y < gs.y1) { b += (size_t)(gs.y1 - y) * 320; n -= gs.y1 - y; y = gs.y1; }
+        if (y + n > gs.y2 + 1) n = gs.y2 + 1 - y;
+        if (n > 0) vram_write_rect(gs.x1, y, 320, n, b);
+    }
+    ws_fill43_frame = port_frame;
+}
 /* time spent walking + rasterizing ordering tables (the fps line, shims/psyq.c) */
 unsigned long long port_prof_draw_us;
 /* --widescreen: the side strips of a pre-rendered room picture (runtime/ws_backdrop.c), filled into the wide copy
@@ -2748,8 +2780,8 @@ int port_zoom_base_pad;   /* --zoom-out: the --widescreen pad of the screen with
 static int zoom_cfg_top;  /* --zoom-out's rows (0: off) */
 int port_zoom_user_off;   /* the zoom action (shims/pad.c) or --zoom-start off: no zoom out until it is pressed */
 /* --zoom-out: the rows shown over a picture room's frame (the option's, plus the 16 of the letterbox it uncovers; those
-   16 alone with --widescreen: the Small Strange Room, its only user, shows them), 0 when off.  For the actors the game parks over the frame (runtime/ws_entrance.c) */
-int port_zoom_rows_over(void) { return port_zoom_on && zoom_cfg_top > 0 ? zoom_cfg_top + 16 : port_widescreen > 0 ? 16 : 0; }
+   16 alone with --widescreen or port_ws_fill43: the Small Strange Room, its only user, shows them), 0 when off.  For the actors the game parks over the frame (runtime/ws_entrance.c) */
+int port_zoom_rows_over(void) { return port_zoom_on && zoom_cfg_top > 0 ? zoom_cfg_top + 16 : port_widescreen > 0 || port_ws_fill43 ? 16 : 0; }
 /* zoom_drop_flat: the purified Forest of 100 Flowers' right entrance.  Its model has seven flat grey quads over the trees,
    above the 4:3 frame, that the rows above showed; gp0 does not draw them with the zoom on */
 static void zoom_room(void) {

@@ -370,6 +370,13 @@ def build(data_dir, patch_path, out, max_literal, work=None, log=print, partial=
     # sources: the original of every target, every WFM (the glyph pool) and every file of the same folders
     dirs = {p.split("/")[0] for p, _, _ in targets}
     src_paths = sorted(p for p in before if p.split("/")[0] in dirs or p.upper().endswith(".WFM"))
+    import rev0_orig
+    main0 = os.path.join(data_dir, "EXE", "MAIN0.EXE")
+    if os.path.isfile(main0) and hashlib.sha1(open(main0, "rb").read()).hexdigest() == rev0_orig.REV0_SHA1:
+        # Steam's image and an original Rev 0 disc differ there: only the file a rebuilt one comes from is read, which
+        # shims/tpatch.c (tp_steam_edited) takes with either bytes
+        own = {p for p, _, _ in targets}
+        src_paths = [p for p in src_paths if p in own or not rev0_orig.steam_edited(p)]
     sources = [(p, open(os.path.join(data_dir, *p.split("/")), "rb").read()) for p in src_paths]
     sidx = {p: i for i, (p, _) in enumerate(sources)}
     log("indexing %d source files (%d KB)" % (len(sources), sum(len(b) for _, b in sources) >> 10))

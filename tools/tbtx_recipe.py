@@ -20,11 +20,12 @@ TBTR, little endian:
      0x00..0x7F  n = byte + 1 literal texels, then (n + 1) / 2 bytes of them
      0x80 | s    copy from source s: u8 n - 1, u24 the first texel's index in the source
 """
-import argparse, collections, os, struct, sys
+import argparse, collections, hashlib, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
+import rev0_orig  # noqa: E402
 
 # the files a pack's generator reads, and the same pages of the other languages (their letters and backgrounds)
 SOURCES = (["SYSTEM/A00900.000", "SYSTEM/A00202.000", "SYSTEM/A00204.000", "SYSTEM/A00804.000", "SYSTEM/A00401.000", "SYSTEM/A00400.000",
@@ -73,7 +74,11 @@ def read_pack(b):
 def build(data_dir, pack):
     srcs = []
     usa = os.path.exists(os.path.join(data_dir, "SCUS_942.36"))
+    main0 = os.path.join(data_dir, "EXE", "MAIN0.EXE")
+    rev0 = os.path.exists(main0) and hashlib.sha1(open(main0, "rb").read()).hexdigest() == rev0_orig.REV0_SHA1
     for name in (SOURCES_USA if usa else SOURCES):
+        if rev0 and rev0_orig.steam_edited(name):
+            continue        # other bytes on an original Rev 0 disc than in Steam's image
         raw, page = read_source(data_dir, name)
         srcs.append((name, fnv1a(raw), texels(page)))
     index = collections.defaultdict(list)

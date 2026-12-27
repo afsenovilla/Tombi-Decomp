@@ -11,6 +11,12 @@ Update this file whenever something lands or a task is decided. Newest first.
   i386 and the arm64 code on the PC, PAL (12 languages) and USA (English + the three testing languages), same pictures; Rev 0
   on i386, the same pictures as Rev 1; 16:9 and 32:9; OpenGL 3x.  Not run: a device, consoles, the ending
   reached in play.
+- **PAL Rev 0: the text patches load on an original disc too (2026-12-27, the user's photo of the load screen: "Veo que la
+  rev0 se ha pasado por el forro algunas adaptaciones y mejoras"); on master, not released.**  The `_rev0` patches were made
+  from Steam's image, which Limited Run edited, and refused any other Rev 0 disc: the improved Spanish, the testing languages and
+  their graphics, the English cut lines and the Portuguese mansion fix were all missing there.  docs/REV0.md "The
+  original disc"; `tools/rev0_orig.py` rebuilds such a disc for tests.  Run: i386, 96 rooms, menus, title and first talk equal
+  to Rev 1's frame by frame; arm64 code on the PC.  Not run: a device, a real dump of the original disc.
 - **One switch for all of Tombi! 2's 3D models in both launchers (2026-12-27, the user: "Mete todos los modelos 3D en un mismo
   botón"); on master, released in v0.9.18c.**  Setting `models3d` in place of the Tomba's, the pigs' and the birds' switches; on after an update
   when any of the three was.  The port's options stay three.  docs/PORT.md "Tombi! 2's 3D Tomba", Launchers.  Texts in the 12 languages
@@ -116,6 +122,11 @@ Update this file whenever something lands or a task is decided. Newest first.
   in English and as the disc's own code in tools/psxemu.  The eight fights in Spanish: the same boss trace in i386 and the
   arm64 code.  Rev 0 (i386 and arm64 code): the last fight, 99 frames.  `La Torre de flores` still right.  Not run: a device,
   the fight played to its end, the other 400 scripts one by one.
+- **The Small Strange Room without its black bars on a 4:3 screen with the aspect on Auto (2026-12-27, the user's
+  handheld is 1280x960); on master, not in v0.9.18c.**  docs/PORT.md "The Small Strange Room".  Run: PAL i386 and arm64
+  code on the PC, the pig gate scene's first part at 4:3 Auto, with the zoom out set up but off, and with it on; the
+  picture's own rows as at `--aspect 4:3`, which keeps the bars.  OpenGL in the room; USA (i386, arm64 code) as before.
+  Not run: a device, Rev 0 and the other PAL languages.
 - **The Small Strange Room without its black bars in wide / zoom out (2026-12-26, the user: "Dale", then "Perfe");
   released in v0.9.18a.**  docs/PORT.md "The Small Strange Room".  Run: PAL and
   USA, i386 and arm64 code on the PC (same pictures), 16:9, 32:9 (PAL), 64 rows, OpenGL at 16:9; 4:3 as before, 12 other rooms as before.
