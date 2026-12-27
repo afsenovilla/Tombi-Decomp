@@ -3,6 +3,8 @@
 // (docs/PORT.md "4. Android").
 plugins { id 'com.android.application' }
 
+// -PprebuiltGame: libtombi.so comes from port2/android/game_libs.py --version pal (src/main/jniLibs), not from this build
+def prebuiltGame = project.hasProperty('prebuiltGame')
 def sdl2Source = project.findProperty('sdl2Source') ?: System.getenv('SDL2_SOURCE')
 if (!sdl2Source) throw new GradleException("-Psdl2Source=DIR (an SDL2 2.30.x source tree) is required")
 
@@ -30,7 +32,9 @@ android {
                 // the generator (port2/tools/gen2.py) runs on the host Python with tools/requirements.txt installed
                 if (System.getenv('PORT2_PYTHON')) arguments "-DPython3_EXECUTABLE=${System.getenv('PORT2_PYTHON')}"
                 if (System.getenv('PORT2_W2C_DIR')) arguments "-DPORT2_W2C_DIR=${System.getenv('PORT2_W2C_DIR')}"
-                targets 'main', 'tombi2', 'SDL2', 'tombidisc', 'tombishader'
+                if (prebuiltGame) arguments '-DPORT2_PREBUILT_GAME=ON'
+                targets 'main', 'SDL2', 'tombidisc', 'tombishader'
+                if (!prebuiltGame) targets 'tombi2'
             }
         }
     }

@@ -51,6 +51,9 @@ THEORA = [os.path.join(P2, "third_party", "ogg", "src", f + ".c") for f in ("fra
          [os.path.join(P2, "third_party", "theora", "lib", f + ".c") for f in
           ("bitpack", "decinfo", "decode", "dequant", "fragment", "huffdec", "idct", "info", "internal", "quant", "state")]
 
+# ccache for the bitcode too when the CMake builds use it (CMAKE_C_COMPILER_LAUNCHER, CI)
+LAUNCHER = [os.environ["CMAKE_C_COMPILER_LAUNCHER"]] if os.environ.get("CMAKE_C_COMPILER_LAUNCHER") else []
+
 def compile_all(jobs):
     def run(j):
         src, obj, flags = j
@@ -59,7 +62,7 @@ def compile_all(jobs):
         near = glob.glob(os.path.join(P2, "runtime", "*.h")) + glob.glob(os.path.join(os.path.dirname(src), "*.inc")) + glob.glob(os.path.join(os.path.dirname(src), "*.h"))
         if os.path.exists(obj) and os.path.getmtime(obj) > max(os.path.getmtime(x) for x in [src] + near): return None
         os.makedirs(os.path.dirname(obj), exist_ok=True)
-        r = subprocess.run(flags + ["-c", src, "-o", obj], capture_output=True, text=True)
+        r = subprocess.run(LAUNCHER + flags + ["-c", src, "-o", obj], capture_output=True, text=True)
         return (src + ":\n" + r.stderr[-3000:]) if r.returncode else None
     errs = [e for e in ThreadPoolExecutor(a.j).map(run, jobs) if e]
     for e in errs[:20]: sys.stderr.write(e)

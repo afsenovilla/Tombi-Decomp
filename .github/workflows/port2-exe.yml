@@ -77,6 +77,8 @@ on:
       - tools/icons/**
       - VERSION
       - .github/workflows/port2-exe.yml
+      - .github/actions/game-setup/**
+      - tools/ci_keys.sh
   workflow_dispatch:
 
 permissions:
@@ -91,545 +93,77 @@ env:
   CCACHE_DIR: ${{ github.workspace }}/.ccache
   CCACHE_BASEDIR: ${{ github.workspace }}
   CCACHE_COMPILERCHECK: content
-  CCACHE_MAXSIZE: 400M
+  CCACHE_MAXSIZE: 200M   # (one game program)
   CMAKE_C_COMPILER_LAUNCHER: ccache
   CMAKE_CXX_COMPILER_LAUNCHER: ccache
 
 jobs:
+  # What there is to build (the versions whose disc secret is set) and the cache key of the game programs.
   plan:
     runs-on: ubuntu-24.04
     outputs:
-      game: ${{ steps.key.outputs.game }}
-      full: ${{ steps.key.outputs.full }}
-      fullusa: ${{ steps.key.outputs.fullusa }}
-      fulljp: ${{ steps.key.outputs.fulljp }}
-      fullrev0: ${{ steps.key.outputs.fullrev0 }}
+      ok: ${{ steps.plan.outputs.ok }}
+      versions: ${{ steps.plan.outputs.versions }}
+      game: ${{ steps.plan.outputs.game }}
     steps:
       - uses: actions/checkout@v4
-      - name: Cache keys
-        id: key
-        env:
-          HAVE_USA: ${{ secrets.GAME_FILES_URL_USA != '' }}   # (only whether it is set: the built-game cache holds the USA binary or not)
-          HAVE_JP: ${{ secrets.GAME_FILES_URL_JP != '' }}     # (the same for the JP binary)
-          HAVE_REV0: ${{ secrets.GAME_FILES_URL_REV0 != '' }} # (and the PAL Rev 0 one)
+      - name: Versions and cache key
+        id: plan
+        env:   # (only whether each secret is set)
+          PAL: ${{ secrets.GAME_FILES_URL2 != '' || secrets.GAME_FILES_URL != '' }}
+          USA: ${{ secrets.GAME_FILES_URL_USA != '' }}
+          JP: ${{ secrets.GAME_FILES_URL_JP != '' }}
+          REV0: ${{ secrets.GAME_FILES_URL_REV0 != '' }}
         run: |
-          # full: inputs of tools/build_full.py; fullusa / fulljp: the same for --version usa / jp (build/scus94236/full,
-          # build/slps01144/full); game: those plus the port generator/runtime and the toolchain setup, and whether the
-          # USA / JP disc secrets are there
-          echo "full=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
-          echo "fullusa=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/units.py', 'tools/versions.py', 'tools/version_data.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
-          echo "fulljp=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/units.py', 'tools/versions.py', 'tools/version_data.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
-          echo "fullrev0=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/units.py', 'tools/versions.py', 'tools/version_data.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
-          USA=pal; [ "$HAVE_USA" = true ] && USA=pal-usa; [ "$HAVE_JP" = true ] && USA=$USA-jp; [ "$HAVE_REV0" = true ] && USA=$USA-rev0
-          echo "game=v3-$USA-${{ env.SDL2_VERSION }}-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/areas.py', 'tools/units.py', 'tools/versions.py', 'tools/version_data.py', 'tools/requirements.txt', 'tools/setup_native.sh', 'port2/**', 'port/**', 'tools/extract_data.py', 'THIRD_PARTY_NOTICES.md') }}" >> "$GITHUB_OUTPUT"
+          bash tools/ci_keys.sh >> "$GITHUB_OUTPUT"
+          V='"pal"'
+          for v in usa jp rev0; do n=${v^^}; [ "${!n}" = true ] && V="$V,\"$v\"" || echo "::notice::GAME_FILES_URL_$n secret not set; that game is skipped."; done
+          echo "versions=[$V]" >> "$GITHUB_OUTPUT"
+          [ "$PAL" = true ] || echo "::notice::GAME_FILES_URL secret not set; skipping the port build."
+          echo "ok=$PAL" >> "$GITHUB_OUTPUT"
 
-  game-win:
+  # One job per platform and game version, all at once: tombi-pc[-usa|-jp|-rev0][.exe], each generated from that
+  # version's own disc and matching build (docs/PORT_VERSIONS_PLAN.md).  Built from the owner's own copies; no game
+  # data in the artifacts beyond what a program is compiled from.
+  game:
+    name: game ${{ matrix.platform }} ${{ matrix.version }}
     needs: plan
+    if: needs.plan.outputs.ok == 'true'
     runs-on: ubuntu-24.04
-    outputs:
-      ok: ${{ steps.ok.outputs.ok }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [win, linux]
+        version: ${{ fromJSON(needs.plan.outputs.versions) }}
+    env:
+      V: ${{ matrix.version }}
     steps:
       - uses: actions/checkout@v4
 
-      # The finished game binaries, keyed by every input of the game build (plan job): a push that touches only the
-      # launcher / tools Python reuses them and goes straight to PyInstaller (no disc download, no compile).
-      - name: Restore built game
+      # The finished program, keyed by every input of the game build (tools/ci_keys.sh): a push that touches only the
+      # launcher / tools Python reuses it and goes straight to PyInstaller (no disc download, no compile).
+      - name: Restore the built game
         id: bin
         uses: actions/cache/restore@v4
         with:
-          path: build/win-bin
-          key: tombi-port-game-${{ needs.plan.outputs.game }}
+          path: build/game-bin
+          key: tombi-port-game-${{ matrix.platform }}-${{ matrix.version }}-${{ env.SDL2_VERSION }}-${{ needs.plan.outputs.game }}
 
-      - uses: actions/setup-python@v5
+      - uses: ./.github/actions/game-setup
         if: steps.bin.outputs.cache-hit != 'true'
+        id: setup
         with:
-          python-version: "3.12"
+          version: ${{ matrix.version }}
+          url: ${{ matrix.version == 'pal' && (secrets.GAME_FILES_URL2 || secrets.GAME_FILES_URL) || matrix.version == 'usa' && secrets.GAME_FILES_URL_USA || matrix.version == 'jp' && secrets.GAME_FILES_URL_JP || secrets.GAME_FILES_URL_REV0 }}   # URL2: Dropbox (Drive throttles)
+          packages: ${{ matrix.platform == 'win' && 'gcc-mingw-w64-i686 g++-mingw-w64-i686-posix' || 'gcc-multilib g++-multilib libsdl2-dev libsdl2-2.0-0:i386 patchelf' }}
+          apt-cache: game-${{ matrix.platform }}
 
-      # apt downloads kept across runs (the Azure Ubuntu mirror is at times very slow: the i386 SDL / LLVM set alone
-      # took 30 min on 2026-11-10); apt skips a .deb already in the cache directory
-      - name: Cache apt downloads
-        if: steps.bin.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/apt-cache
-          key: apt-game-win-${{ runner.os }}-v1-${{ hashFiles('.github/workflows/port2-exe.yml') }}
-          restore-keys: apt-game-win-${{ runner.os }}-v1-
-
-      - name: Install toolchain
-        if: steps.bin.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/apt-cache/partial"
-          export APT_CACHE="-o Dir::Cache::archives=$RUNNER_TEMP/apt-cache"
-          sudo apt-get update
-          sudo dpkg --add-architecture i386
-          sudo apt-get update
-          sudo apt-get $APT_CACHE install -y binutils-mipsel-linux-gnu libyaml-dev gcc-mingw-w64-i686 g++-mingw-w64-i686-posix ninja-build cmake ccache gcc-multilib libsdl2-dev libsdl2-2.0-0:i386 patchelf
-          sudo chown -R "$USER" "$RUNNER_TEMP/apt-cache"
-          python3 -m pip install -r tools/requirements.txt
-          python3 -m pip install --no-deps splat64==0.35.2
-          python3 -c "import site,os; open(os.path.join(site.getsitepackages()[0],'pylibyaml.py'),'w').write('# optional accelerator stub\n')"
-          sudo tools/setup_native.sh
-          mkdir -p "$RUNNER_TEMP/sdl"
-          curl -fsSL -o "$RUNNER_TEMP/sdl/sdl.tar.gz" "https://github.com/libsdl-org/SDL/releases/download/release-${SDL2_VERSION}/SDL2-devel-${SDL2_VERSION}-mingw.tar.gz"
-          tar xzf "$RUNNER_TEMP/sdl/sdl.tar.gz" -C "$RUNNER_TEMP/sdl"
-
-      # the disc image stays in the Actions cache (Google Drive throttles repeated downloads; the image never changes)
-      - name: Restore disc image
-        id: disccache1
-        if: steps.bin.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/disccache
-          key: disc-pal-v1
-
-      - name: Fetch game files
-        id: fetch
-        if: steps.bin.outputs.cache-hit != 'true'
-        env:
-          GAME_FILES_URL: ${{ secrets.GAME_FILES_URL2 || secrets.GAME_FILES_URL }}   # URL2: Dropbox (Drive throttles)
-        run: |
-          # The same download as report.yml: a raw disc image (.bin) of your own copy, never committed.
-          if [ -z "$GAME_FILES_URL" ]; then
-            echo "::notice::GAME_FILES_URL secret not set; skipping the port build."
-            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          URL="$(printf '%s' "$GAME_FILES_URL" | tr -d '\r\n"'"'"' ')"
-          URL="$(printf '%s' "$URL" | sed -E 's#(dropbox\.com/.*[?&])dl=0#\1dl=1#')"   # Dropbox share link -> direct download
-          mkdir -p "$RUNNER_TEMP/disccache"
-          if [ -s "$RUNNER_TEMP/disccache/game.bin" ]; then cp "$RUNNER_TEMP/disccache/game.bin" "$RUNNER_TEMP/game.dl"
-          else bash tools/ci_download.sh "$URL" "$RUNNER_TEMP/game.dl" 100000000
-            [ "$(stat -c%s "$RUNNER_TEMP/game.dl")" -lt 100000000 ] || cp "$RUNNER_TEMP/game.dl" "$RUNNER_TEMP/disccache/game.bin"; fi
-          if [ "$(stat -c%s "$RUNNER_TEMP/game.dl")" -lt 100000000 ]; then
-            echo "::error::The port build needs the whole disc image (the generator reads every area and SYSTEM overlay)."; exit 1
-          fi
-          mkdir -p "$RUNNER_TEMP/game"
-          python3 -I tools/isoext.py "$RUNNER_TEMP/game.dl" "$RUNNER_TEMP/game"
-          mkdir -p game/disc/fs
-          cp -r "$RUNNER_TEMP/game"/. game/disc/fs/
-          cp "$(find "$RUNNER_TEMP/game" -iname MAIN0.EXE | head -1)" game/MAIN0.EXE
-          for a in 00 01 02 03 04 05 06 08 09 10 11 13 14 16 17 18 19; do
-            f="$(find "$RUNNER_TEMP/game" -ipath "*AREA$a/X0$a.BIN" | head -1)"
-            mkdir -p "game/AREA$a"; cp "$f" "game/AREA$a/X0$a.BIN"
-          done
-          mkdir -p game/disc/fs/SYSTEM
-          for s in O0PTSUB0 D0SPSUB D0SPSUB2 D0SPSUB3 G0OVER I0NFO I0NFO2 I0NFO3; do
-            f="$(find "$RUNNER_TEMP/game" -ipath "*SYSTEM/$s.BIN" | head -1)"; cp "$f" "game/disc/fs/SYSTEM/$s.BIN"
-          done
-          echo "bec8dc5f4116f5e497f2337eef8c523ff6dee8fc  game/MAIN0.EXE" | sha1sum -c -
-          echo "ok=true" >> "$GITHUB_OUTPUT"
-
-
-      - name: Save disc image
-        if: steps.bin.outputs.cache-hit != 'true' && steps.disccache1.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/disccache
-          key: disc-pal-v1
+      # The extraction the launcher runs once on the player's disc: every file plus manifest.txt, checked against the
+      # manifest (sizes, every sector covered) and against the ISO dump.
       - name: Extract data/ from the disc (the runtime's data path, tools/extract_data.py)
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
+        if: steps.bin.outputs.cache-hit != 'true' && matrix.version == 'pal' && matrix.platform == 'linux'
         run: |
-          # The same extraction the launcher runs once on the player's disc: every file plus manifest.txt.  Checked
-          # against the manifest (sizes, every sector covered) and against the ISO dump above; the exe is run from it
-          # on the Windows job (tombi2 is a Windows build here, so the headless run with --data is a smoke test only).
-          python3 -I tools/extract_data.py "$RUNNER_TEMP/game.dl" "$RUNNER_TEMP/data" --quiet
-          python3 -I tools/extract_data.py --check "$RUNNER_TEMP/data"
-          grep -q "^main0_sha1 bec8dc5f4116f5e497f2337eef8c523ff6dee8fc$" "$RUNNER_TEMP/data/manifest.txt"
-          cmp "$RUNNER_TEMP/data/EXE/MAIN0.EXE" game/MAIN0.EXE
-          cmp "$RUNNER_TEMP/data/AREA00/X000.BIN" game/AREA00/X000.BIN
-
-      # build/full (the matching build) depends only on the decomp sources and the (sha1-checked) retail files:
-      # exact-key cache, no restore-keys (a stale tree must never feed the generator).
-      - name: Restore matching build
-        id: full
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            build/full
-            build/*.EXE
-            build/*.BIN
-            !build/full/tmp
-          key: full-${{ needs.plan.outputs.full }}
-
-      - name: Matching build (retail addresses for the generator)
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true' && steps.full.outputs.cache-hit != 'true'
-        run: python3 tools/build_full.py -j "$(nproc)"
-
-      # a restored (exact-key) build/full is older than this checkout's files: refresh its mtimes for gen_port's stale check
-      - name: Touch restored matching build
-        if: steps.full.outputs.cache-hit == 'true'
-        run: find build/full build -maxdepth 1 -newer /dev/null -prune -o -print >/dev/null; find build/full -type f -exec touch {} +; touch build/*.EXE build/*.BIN 2>/dev/null || true
-
-      - name: Save matching build
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true' && steps.full.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            build/full
-            build/*.EXE
-            build/*.BIN
-            !build/full/tmp
-          key: full-${{ needs.plan.outputs.full }}
-
-      - name: Restore ccache
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: .ccache
-          key: ccache-win-${{ github.sha }}
-          restore-keys: ccache-win-
-
-      - name: Build tombi-pc.exe (the game; CMake target tombi2)
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        run: |
-          cmake -S port2 -B build/port2-win -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/port2/cmake/mingw-i686.cmake" \
-                -DPORT_SDL2_MINGW="$RUNNER_TEMP/sdl/SDL2-${SDL2_VERSION}/i686-w64-mingw32"
-          ninja -C build/port2-win -j "$(nproc)"
-          ccache -s || true
-          cat build/port2-win/gen/report.txt | head -12
-          mkdir -p build/win-bin
-          cp build/port2-win/tombi2.exe build/win-bin/tombi-pc.exe; cp "$RUNNER_TEMP/sdl/SDL2-${SDL2_VERSION}/i686-w64-mingw32/bin/SDL2.dll" build/win-bin/
-          # the 64-bit SDL2, for the launcher itself (press a controller button to bind it)
-          mkdir -p build/win-bin/sdl64; cp "$RUNNER_TEMP/sdl/SDL2-${SDL2_VERSION}/x86_64-w64-mingw32/bin/SDL2.dll" build/win-bin/sdl64/
-          cp "$RUNNER_TEMP/sdl/SDL2-${SDL2_VERSION}/i686-w64-mingw32/share/licenses/SDL2/LICENSE.txt" build/win-bin/SDL2-LICENSE.txt || true
-          ls -l build/win-bin
-
-      # USA (SCUS-94236, docs/USA.md "Native port"): a second game binary, tombi-pc-usa.exe, generated from the USA disc of
-      # the GAME_FILES_URL_USA secret (the same rule as PAL: built from the owner's own copy, no game data in the
-      # artifact beyond what the exe is compiled from). Without the secret the PAL game is built alone.
-      - uses: ./.github/actions/disc-cache     # the USA download stays in the Actions cache
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        with:
-          urls: ${{ secrets.GAME_FILES_URL_USA }}
-          scope: usa
-
-      - name: Fetch the USA disc
-        id: usa
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        env:
-          GAME_FILES_URL_USA: ${{ secrets.GAME_FILES_URL_USA }}
-        run: |
-          if [ -z "$GAME_FILES_URL_USA" ]; then
-            echo "::notice::GAME_FILES_URL_USA secret not set; building the PAL game only."
-            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          URL="$(printf '%s' "$GAME_FILES_URL_USA" | tr -d '\r\n"'"'"' ')"
-          bash tools/ci_download.sh "$URL" "$RUNNER_TEMP/usa.dl" 100000000
-          bash tools/disc_unpack.sh "$RUNNER_TEMP/usa.dl" game_usa/fs
-          rm -f "$RUNNER_TEMP/usa.dl" game_usa/fs.img
-          echo "81cbc79f0230aeb4252e058039f47ac95a777f5a  game_usa/fs/SCUS_942.36" | sha1sum -c -
-          echo "ok=true" >> "$GITHUB_OUTPUT"
-
-      - name: Restore USA matching build
-        id: fullusa
-        if: steps.usa.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            build/scus94236/full
-            !build/scus94236/full/tmp
-          key: fullusa-${{ needs.plan.outputs.fullusa }}
-
-      - name: USA matching build (the generator's symbols, build/scus94236/full)
-        if: steps.usa.outputs.ok == 'true' && steps.fullusa.outputs.cache-hit != 'true'
-        run: python3 tools/build_full.py --version usa -j "$(nproc)"
-
-      - name: Touch restored USA matching build
-        if: steps.usa.outputs.ok == 'true' && steps.fullusa.outputs.cache-hit == 'true'
-        run: find build/scus94236/full -type f -exec touch {} +
-
-      - name: Save USA matching build
-        if: steps.usa.outputs.ok == 'true' && steps.fullusa.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            build/scus94236/full
-            !build/scus94236/full/tmp
-          key: fullusa-${{ needs.plan.outputs.fullusa }}
-
-      - name: Build tombi-pc-usa.exe (the USA game, PORT_VERSION=usa)
-        if: steps.usa.outputs.ok == 'true'
-        run: |
-          cmake -S port2 -B build/port2-scus94236-win -G Ninja -DPORT_VERSION=usa -DCMAKE_TOOLCHAIN_FILE="$PWD/port2/cmake/mingw-i686.cmake" \
-                -DPORT_SDL2_MINGW="$RUNNER_TEMP/sdl/SDL2-${SDL2_VERSION}/i686-w64-mingw32"
-          ninja -C build/port2-scus94236-win -j "$(nproc)"
-          head -12 build/port2-scus94236-win/gen/report.txt || true
-          cp build/port2-scus94236-win/tombi2.exe build/win-bin/tombi-pc-usa.exe
-          port2/ap/build.sh win build/win-bin                 # the randomizer library, for the USA game only (port2/ap)
-          # (nothing may need a MinGW DLL the player does not have)
-          if i686-w64-mingw32-objdump -p build/win-bin/*.exe build/win-bin/*.dll | grep -iE 'DLL Name: (libwinpthread|libgcc|libstdc)'; then exit 1; fi
-          ls -l build/win-bin
-
-      # JP (SLPS-01144, docs/JP.md "Native port"): a second game binary, tombi-pc-jp.exe, generated from the JP disc of
-      # the GAME_FILES_URL_JP secret (the same rule as PAL: built from the owner's own copy, no game data in the
-      # artifact beyond what the exe is compiled from). Without the secret the PAL game is built alone.
-      - uses: ./.github/actions/disc-cache     # the JP download stays in the Actions cache
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        with:
-          urls: ${{ secrets.GAME_FILES_URL_JP }}
-          scope: jp
-
-      - name: Fetch the JP disc
-        id: jp
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        env:
-          GAME_FILES_URL_JP: ${{ secrets.GAME_FILES_URL_JP }}
-        run: |
-          if [ -z "$GAME_FILES_URL_JP" ]; then
-            echo "::notice::GAME_FILES_URL_JP secret not set; the JP game is skipped."
-            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          URL="$(printf '%s' "$GAME_FILES_URL_JP" | tr -d '\r\n"'"'"' ')"
-          bash tools/ci_download.sh "$URL" "$RUNNER_TEMP/jp.dl" 100000000
-          bash tools/disc_unpack.sh "$RUNNER_TEMP/jp.dl" game_jp/fs
-          rm -f "$RUNNER_TEMP/jp.dl" game_jp/fs.img
-          mkdir -p game_jp/SYSTEM; cp game_jp/fs/SLPS_011.44 game_jp/; cp game_jp/fs/SYSTEM/*.BIN game_jp/SYSTEM/   # the flat tree of tools/versions.py
-          echo "07d577698ad31ec1a69b9d7b80a7c3f90b650888  game_jp/SLPS_011.44" | sha1sum -c -
-          echo "ok=true" >> "$GITHUB_OUTPUT"
-
-      - name: Restore JP matching build
-        id: fulljp
-        if: steps.jp.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            build/slps01144/full
-            !build/slps01144/full/tmp
-          key: fulljp-${{ needs.plan.outputs.fulljp }}
-
-      - name: JP matching build (the generator's symbols, build/slps01144/full)
-        if: steps.jp.outputs.ok == 'true' && steps.fulljp.outputs.cache-hit != 'true'
-        run: python3 tools/build_full.py --version jp -j "$(nproc)"
-
-      - name: Touch restored JP matching build
-        if: steps.jp.outputs.ok == 'true' && steps.fulljp.outputs.cache-hit == 'true'
-        run: find build/slps01144/full -type f -exec touch {} +
-
-      - name: Save JP matching build
-        if: steps.jp.outputs.ok == 'true' && steps.fulljp.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            build/slps01144/full
-            !build/slps01144/full/tmp
-          key: fulljp-${{ needs.plan.outputs.fulljp }}
-
-      - name: Build tombi-pc-jp.exe (the JP game, PORT_VERSION=jp)
-        if: steps.jp.outputs.ok == 'true'
-        run: |
-          cmake -S port2 -B build/port2-slps01144-win -G Ninja -DPORT_VERSION=jp -DCMAKE_TOOLCHAIN_FILE="$PWD/port2/cmake/mingw-i686.cmake" \
-                -DPORT_SDL2_MINGW="$RUNNER_TEMP/sdl/SDL2-${SDL2_VERSION}/i686-w64-mingw32"
-          ninja -C build/port2-slps01144-win -j "$(nproc)"
-          head -12 build/port2-slps01144-win/gen/report.txt || true
-          cp build/port2-slps01144-win/tombi2.exe build/win-bin/tombi-pc-jp.exe
-          ls -l build/win-bin
-
-      # PAL Rev 0 (SCES-01330 / SCES-01331 Rev 0, the Steam image, docs/REV0.md): a second game binary, tombi-pc-rev0.exe, generated from the Rev 0 disc of
-      # the GAME_FILES_URL_REV0 secret (the same rule as PAL: built from the owner's own copy, no game data in the
-      # artifact beyond what the exe is compiled from). Without the secret the PAL game is built alone.
-      - uses: ./.github/actions/disc-cache     # the Rev 0 download stays in the Actions cache
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        with:
-          urls: ${{ secrets.GAME_FILES_URL_REV0 }}
-          scope: rev0
-
-      - name: Fetch the Rev 0 disc
-        id: rev0
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        env:
-          GAME_FILES_URL_REV0: ${{ secrets.GAME_FILES_URL_REV0 }}
-        run: |
-          if [ -z "$GAME_FILES_URL_REV0" ]; then
-            echo "::notice::GAME_FILES_URL_REV0 secret not set; the Rev 0 game is skipped."
-            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          URL="$(printf '%s' "$GAME_FILES_URL_REV0" | tr -d '\r\n"'"'"' ')"
-          bash tools/ci_download.sh "$URL" "$RUNNER_TEMP/rev0.dl" 100000000
-          bash tools/disc_unpack.sh "$RUNNER_TEMP/rev0.dl" game_rev0/fs
-          rm -f "$RUNNER_TEMP/rev0.dl" game_rev0/fs.img
-          echo "118459cef9b3747f57b13a498c475ffb8ab512ec  game_rev0/fs/EXE/MAIN0.EXE" | sha1sum -c -
-          echo "ok=true" >> "$GITHUB_OUTPUT"
-
-      - name: Restore Rev 0 matching build
-        id: fullrev0
-        if: steps.rev0.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            build/sces01331r0/full
-            !build/sces01331r0/full/tmp
-          key: fullrev0-${{ needs.plan.outputs.fullrev0 }}
-
-      - name: Rev 0 matching build (the generator's symbols, build/sces01331r0/full)
-        if: steps.rev0.outputs.ok == 'true' && steps.fullrev0.outputs.cache-hit != 'true'
-        run: python3 tools/build_full.py --version rev0 -j "$(nproc)"
-
-      - name: Touch restored Rev 0 matching build
-        if: steps.rev0.outputs.ok == 'true' && steps.fullrev0.outputs.cache-hit == 'true'
-        run: find build/sces01331r0/full -type f -exec touch {} +
-
-      - name: Save Rev 0 matching build
-        if: steps.rev0.outputs.ok == 'true' && steps.fullrev0.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            build/sces01331r0/full
-            !build/sces01331r0/full/tmp
-          key: fullrev0-${{ needs.plan.outputs.fullrev0 }}
-
-      - name: Build tombi-pc-rev0.exe (the Rev 0 game, PORT_VERSION=rev0)
-        if: steps.rev0.outputs.ok == 'true'
-        run: |
-          cmake -S port2 -B build/port2-sces01331r0-win -G Ninja -DPORT_VERSION=rev0 -DCMAKE_TOOLCHAIN_FILE="$PWD/port2/cmake/mingw-i686.cmake" \
-                -DPORT_SDL2_MINGW="$RUNNER_TEMP/sdl/SDL2-${SDL2_VERSION}/i686-w64-mingw32"
-          ninja -C build/port2-sces01331r0-win -j "$(nproc)"
-          head -12 build/port2-sces01331r0-win/gen/report.txt || true
-          cp build/port2-sces01331r0-win/tombi2.exe build/win-bin/tombi-pc-rev0.exe
-          ls -l build/win-bin
-
-      - name: Save ccache
-        if: always() && steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .ccache
-          key: ccache-win-${{ github.sha }}
-
-      - name: Save built game
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/win-bin
-          key: tombi-port-game-${{ needs.plan.outputs.game }}
-
-      - name: Result
-        id: ok
-        run: |
-          if [ "${{ steps.bin.outputs.cache-hit }}" = "true" ] || [ "${{ steps.fetch.outputs.ok }}" = "true" ]; then
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: actions/upload-artifact@v4
-        if: steps.ok.outputs.ok == 'true'
-        with:
-          name: tombi-port-game
-          # (an old cache can hold data-sample, files of the disc: anyone signed in to GitHub can download an artifact)
-          path: |
-            build/win-bin
-            !build/win-bin/data-sample/**
-
-  game-linux:
-    needs: plan
-    runs-on: ubuntu-24.04
-    outputs:
-      ok: ${{ steps.ok.outputs.ok }}
-    steps:
-      - uses: actions/checkout@v4
-
-      # The finished game binaries, keyed by every input of the game build (plan job): a push that touches only the
-      # launcher / tools Python reuses them and goes straight to PyInstaller (no disc download, no compile).
-      - name: Restore built game
-        id: bin
-        uses: actions/cache/restore@v4
-        with:
-          path: build/linux-bin
-          key: tombi-port-game-linux-${{ needs.plan.outputs.game }}
-
-      - uses: actions/setup-python@v5
-        if: steps.bin.outputs.cache-hit != 'true'
-        with:
-          python-version: "3.12"
-
-      # apt downloads kept across runs (the Azure Ubuntu mirror is at times very slow: the i386 SDL / LLVM set alone
-      # took 30 min on 2026-11-10); apt skips a .deb already in the cache directory
-      - name: Cache apt downloads
-        if: steps.bin.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/apt-cache
-          key: apt-game-linux-${{ runner.os }}-v1-${{ hashFiles('.github/workflows/port2-exe.yml') }}
-          restore-keys: apt-game-linux-${{ runner.os }}-v1-
-
-      - name: Install toolchain
-        if: steps.bin.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/apt-cache/partial"
-          export APT_CACHE="-o Dir::Cache::archives=$RUNNER_TEMP/apt-cache"
-          sudo apt-get update
-          sudo dpkg --add-architecture i386
-          sudo apt-get update
-          sudo apt-get $APT_CACHE install -y binutils-mipsel-linux-gnu libyaml-dev gcc-mingw-w64-i686 ninja-build cmake ccache gcc-multilib g++-multilib libsdl2-dev libsdl2-2.0-0:i386 patchelf
-          sudo chown -R "$USER" "$RUNNER_TEMP/apt-cache"
-          python3 -m pip install -r tools/requirements.txt
-          python3 -m pip install --no-deps splat64==0.35.2
-          python3 -c "import site,os; open(os.path.join(site.getsitepackages()[0],'pylibyaml.py'),'w').write('# optional accelerator stub\n')"
-          sudo tools/setup_native.sh
-          mkdir -p "$RUNNER_TEMP/sdl"
-          curl -fsSL -o "$RUNNER_TEMP/sdl/sdl.tar.gz" "https://github.com/libsdl-org/SDL/releases/download/release-${SDL2_VERSION}/SDL2-devel-${SDL2_VERSION}-mingw.tar.gz"
-          tar xzf "$RUNNER_TEMP/sdl/sdl.tar.gz" -C "$RUNNER_TEMP/sdl"
-
-      # the disc image stays in the Actions cache (Google Drive throttles repeated downloads; the image never changes)
-      - name: Restore disc image
-        id: disccache2
-        if: steps.bin.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/disccache
-          key: disc-pal-v1
-
-      - name: Fetch game files
-        id: fetch
-        if: steps.bin.outputs.cache-hit != 'true'
-        env:
-          GAME_FILES_URL: ${{ secrets.GAME_FILES_URL2 || secrets.GAME_FILES_URL }}   # URL2: Dropbox (Drive throttles)
-        run: |
-          # The same download as report.yml: a raw disc image (.bin) of your own copy, never committed.
-          if [ -z "$GAME_FILES_URL" ]; then
-            echo "::notice::GAME_FILES_URL secret not set; skipping the port build."
-            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          URL="$(printf '%s' "$GAME_FILES_URL" | tr -d '\r\n"'"'"' ')"
-          URL="$(printf '%s' "$URL" | sed -E 's#(dropbox\.com/.*[?&])dl=0#\1dl=1#')"   # Dropbox share link -> direct download
-          mkdir -p "$RUNNER_TEMP/disccache"
-          if [ -s "$RUNNER_TEMP/disccache/game.bin" ]; then cp "$RUNNER_TEMP/disccache/game.bin" "$RUNNER_TEMP/game.dl"
-          else bash tools/ci_download.sh "$URL" "$RUNNER_TEMP/game.dl" 100000000
-            [ "$(stat -c%s "$RUNNER_TEMP/game.dl")" -lt 100000000 ] || cp "$RUNNER_TEMP/game.dl" "$RUNNER_TEMP/disccache/game.bin"; fi
-          if [ "$(stat -c%s "$RUNNER_TEMP/game.dl")" -lt 100000000 ]; then
-            echo "::error::The port build needs the whole disc image (the generator reads every area and SYSTEM overlay)."; exit 1
-          fi
-          mkdir -p "$RUNNER_TEMP/game"
-          python3 -I tools/isoext.py "$RUNNER_TEMP/game.dl" "$RUNNER_TEMP/game"
-          mkdir -p game/disc/fs
-          cp -r "$RUNNER_TEMP/game"/. game/disc/fs/
-          cp "$(find "$RUNNER_TEMP/game" -iname MAIN0.EXE | head -1)" game/MAIN0.EXE
-          for a in 00 01 02 03 04 05 06 08 09 10 11 13 14 16 17 18 19; do
-            f="$(find "$RUNNER_TEMP/game" -ipath "*AREA$a/X0$a.BIN" | head -1)"
-            mkdir -p "game/AREA$a"; cp "$f" "game/AREA$a/X0$a.BIN"
-          done
-          mkdir -p game/disc/fs/SYSTEM
-          for s in O0PTSUB0 D0SPSUB D0SPSUB2 D0SPSUB3 G0OVER I0NFO I0NFO2 I0NFO3; do
-            f="$(find "$RUNNER_TEMP/game" -ipath "*SYSTEM/$s.BIN" | head -1)"; cp "$f" "game/disc/fs/SYSTEM/$s.BIN"
-          done
-          echo "bec8dc5f4116f5e497f2337eef8c523ff6dee8fc  game/MAIN0.EXE" | sha1sum -c -
-          echo "ok=true" >> "$GITHUB_OUTPUT"
-
-
-      - name: Save disc image
-        if: steps.bin.outputs.cache-hit != 'true' && steps.disccache2.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/disccache
-          key: disc-pal-v1
-      - name: Extract data/ from the disc (the runtime's data path, tools/extract_data.py)
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        run: |
-          # The same extraction the launcher runs once on the player's disc: every file plus manifest.txt.  Checked
-          # against the manifest (sizes, every sector covered) and against the ISO dump above; the exe is run from it
-          # on the Windows job (tombi2 is a Windows build here, so the headless run with --data is a smoke test only).
-          python3 -I tools/extract_data.py "$RUNNER_TEMP/game.dl" "$RUNNER_TEMP/data" --quiet
+          python3 -I tools/extract_data.py "${{ steps.setup.outputs.image }}" "$RUNNER_TEMP/data" --quiet
           python3 -I tools/extract_data.py --check "$RUNNER_TEMP/data"
           grep -q "^main0_sha1 bec8dc5f4116f5e497f2337eef8c523ff6dee8fc$" "$RUNNER_TEMP/data/manifest.txt"
           cmp "$RUNNER_TEMP/data/EXE/MAIN0.EXE" game/MAIN0.EXE
@@ -639,287 +173,78 @@ jobs:
           cp "$RUNNER_TEMP/data/EXE/MAIN0.EXE" build/data-sample/EXE/
           cp "$RUNNER_TEMP/data/_disc/000000.raw" build/data-sample/_disc/
 
-      # build/full (the matching build) depends only on the decomp sources and the (sha1-checked) retail files:
-      # exact-key cache, no restore-keys (a stale tree must never feed the generator).
-      - name: Restore matching build
-        id: full
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            build/full
-            build/*.EXE
-            build/*.BIN
-            !build/full/tmp
-          key: full-${{ needs.plan.outputs.full }}
-
-      - name: Matching build (retail addresses for the generator)
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true' && steps.full.outputs.cache-hit != 'true'
-        run: python3 tools/build_full.py -j "$(nproc)"
-
-      # a restored (exact-key) build/full is older than this checkout's files: refresh its mtimes for gen_port's stale check
-      - name: Touch restored matching build
-        if: steps.full.outputs.cache-hit == 'true'
-        run: find build/full build -maxdepth 1 -newer /dev/null -prune -o -print >/dev/null; find build/full -type f -exec touch {} +; touch build/*.EXE build/*.BIN 2>/dev/null || true
-
-      - name: Save matching build
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true' && steps.full.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            build/full
-            build/*.EXE
-            build/*.BIN
-            !build/full/tmp
-          key: full-${{ needs.plan.outputs.full }}
-
       - name: Restore ccache
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
+        if: steps.bin.outputs.cache-hit != 'true'
         uses: actions/cache/restore@v4
         with:
           path: .ccache
-          key: ccache-linux-${{ github.sha }}
-          restore-keys: ccache-linux-
+          key: ccache-${{ matrix.platform }}-${{ matrix.version }}-${{ github.sha }}
+          restore-keys: |
+            ccache-${{ matrix.platform }}-${{ matrix.version }}-
+            ccache-${{ matrix.platform }}-
 
-      - name: Build tombi-pc (the Linux game, i386; CMake target tombi2)
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
+      - name: Build the game (Windows, mingw-w64)
+        if: steps.bin.outputs.cache-hit != 'true' && matrix.platform == 'win'
         run: |
-          # The same policy as the Windows exe: MAIN0/X000 bytes are compiled in from the secret's disc image, nothing else.
-          cmake -S port2 -B build/port2 -G Ninja
+          mkdir -p "$RUNNER_TEMP/sdl" build/game-bin; ccache -z
+          curl -fsSL "https://github.com/libsdl-org/SDL/releases/download/release-${SDL2_VERSION}/SDL2-devel-${SDL2_VERSION}-mingw.tar.gz" | tar xz -C "$RUNNER_TEMP/sdl"
+          SDL="$RUNNER_TEMP/sdl/SDL2-${SDL2_VERSION}"
+          S=""; [ "$V" = pal ] || S="-$V"
+          cmake -S port2 -B build/port2-win -G Ninja -DPORT_VERSION="${S#-}" -DCMAKE_TOOLCHAIN_FILE="$PWD/port2/cmake/mingw-i686.cmake" \
+                -DPORT_SDL2_MINGW="$SDL/i686-w64-mingw32"
+          ninja -C build/port2-win -j "$(nproc)"
+          head -12 build/port2-win/gen/report.txt || true
+          cp build/port2-win/tombi2.exe "build/game-bin/tombi-pc$S.exe"
+          if [ "$V" = pal ]; then
+            cp "$SDL/i686-w64-mingw32/bin/SDL2.dll" build/game-bin/
+            mkdir -p build/game-bin/sdl64; cp "$SDL/x86_64-w64-mingw32/bin/SDL2.dll" build/game-bin/sdl64/
+            cp "$SDL/i686-w64-mingw32/share/licenses/SDL2/LICENSE.txt" build/game-bin/SDL2-LICENSE.txt || true
+          fi
+          if [ "$V" = usa ]; then port2/ap/build.sh win build/game-bin; fi    # the randomizer library, for the USA game only (port2/ap)
+          ccache -s || true; ls -lR build/game-bin
+
+      - name: Build the game (Linux, i386)
+        if: steps.bin.outputs.cache-hit != 'true' && matrix.platform == 'linux'
+        run: |
+          mkdir -p build/game-bin; ccache -z
+          S=""; [ "$V" = pal ] || S="-$V"
+          cmake -S port2 -B build/port2 -G Ninja -DPORT_VERSION="${S#-}"
           ninja -C build/port2 -j "$(nproc)"
-          ccache -s || true
-          mkdir -p build/linux-bin
-          cp build/port2/tombi2 build/linux-bin/tombi-pc
-          # bundle the 32-bit libSDL2 next to it (few desktops have libsdl2-2.0-0:i386) and look it up via $ORIGIN
-          cp -L /usr/lib/i386-linux-gnu/libSDL2-2.0.so.0 build/linux-bin/
-          patchelf --set-rpath '$ORIGIN' build/linux-bin/tombi-pc
-          file build/linux-bin/tombi-pc; ldd build/linux-bin/tombi-pc || true
-          build/linux-bin/tombi-pc --headless --test-null
-          build/linux-bin/tombi-pc --headless --frames 200 --data build/data-sample 2>&1 | grep -i 'data:\|warning\|violation' | head -5 || true
-          cp THIRD_PARTY_NOTICES.md build/linux-bin/
-          ls -l build/linux-bin
-
-      # USA (SCUS-94236, docs/USA.md "Native port"): a second game binary, tombi-pc-usa, generated from the USA disc of
-      # the GAME_FILES_URL_USA secret (the same rule as PAL: built from the owner's own copy, no game data in the
-      # artifact beyond what the exe is compiled from). Without the secret the PAL game is built alone.
-      - uses: ./.github/actions/disc-cache     # the USA download stays in the Actions cache
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        with:
-          urls: ${{ secrets.GAME_FILES_URL_USA }}
-          scope: usa
-
-      - name: Fetch the USA disc
-        id: usa
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        env:
-          GAME_FILES_URL_USA: ${{ secrets.GAME_FILES_URL_USA }}
-        run: |
-          if [ -z "$GAME_FILES_URL_USA" ]; then
-            echo "::notice::GAME_FILES_URL_USA secret not set; building the PAL game only."
-            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          URL="$(printf '%s' "$GAME_FILES_URL_USA" | tr -d '\r\n"'"'"' ')"
-          bash tools/ci_download.sh "$URL" "$RUNNER_TEMP/usa.dl" 100000000
-          bash tools/disc_unpack.sh "$RUNNER_TEMP/usa.dl" game_usa/fs
-          rm -f "$RUNNER_TEMP/usa.dl" game_usa/fs.img
-          echo "81cbc79f0230aeb4252e058039f47ac95a777f5a  game_usa/fs/SCUS_942.36" | sha1sum -c -
-          echo "ok=true" >> "$GITHUB_OUTPUT"
-
-      - name: Restore USA matching build
-        id: fullusa
-        if: steps.usa.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            build/scus94236/full
-            !build/scus94236/full/tmp
-          key: fullusa-${{ needs.plan.outputs.fullusa }}
-
-      - name: USA matching build (the generator's symbols, build/scus94236/full)
-        if: steps.usa.outputs.ok == 'true' && steps.fullusa.outputs.cache-hit != 'true'
-        run: python3 tools/build_full.py --version usa -j "$(nproc)"
-
-      - name: Touch restored USA matching build
-        if: steps.usa.outputs.ok == 'true' && steps.fullusa.outputs.cache-hit == 'true'
-        run: find build/scus94236/full -type f -exec touch {} +
-
-      - name: Save USA matching build
-        if: steps.usa.outputs.ok == 'true' && steps.fullusa.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            build/scus94236/full
-            !build/scus94236/full/tmp
-          key: fullusa-${{ needs.plan.outputs.fullusa }}
-
-      - name: Build tombi-pc-usa (the USA game, PORT_VERSION=usa)
-        if: steps.usa.outputs.ok == 'true'
-        run: |
-          cmake -S port2 -B build/port2-scus94236 -G Ninja -DPORT_VERSION=usa
-          ninja -C build/port2-scus94236 -j "$(nproc)"
-          head -12 build/port2-scus94236/gen/report.txt || true
-          cp build/port2-scus94236/tombi2 build/linux-bin/tombi-pc-usa
-          patchelf --set-rpath '$ORIGIN' build/linux-bin/tombi-pc-usa
-          port2/ap/build.sh linux build/linux-bin             # the randomizer library, for the USA game only (port2/ap)
-          build/linux-bin/tombi-pc-usa --headless --test-null
-
-      # JP (SLPS-01144, docs/JP.md "Native port"): a second game binary, tombi-pc-jp, generated from the JP disc of
-      # the GAME_FILES_URL_JP secret (the same rule as PAL: built from the owner's own copy, no game data in the
-      # artifact beyond what the exe is compiled from). Without the secret the PAL game is built alone.
-      - uses: ./.github/actions/disc-cache     # the JP download stays in the Actions cache
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        with:
-          urls: ${{ secrets.GAME_FILES_URL_JP }}
-          scope: jp
-
-      - name: Fetch the JP disc
-        id: jp
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        env:
-          GAME_FILES_URL_JP: ${{ secrets.GAME_FILES_URL_JP }}
-        run: |
-          if [ -z "$GAME_FILES_URL_JP" ]; then
-            echo "::notice::GAME_FILES_URL_JP secret not set; the JP game is skipped."
-            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          URL="$(printf '%s' "$GAME_FILES_URL_JP" | tr -d '\r\n"'"'"' ')"
-          bash tools/ci_download.sh "$URL" "$RUNNER_TEMP/jp.dl" 100000000
-          bash tools/disc_unpack.sh "$RUNNER_TEMP/jp.dl" game_jp/fs
-          rm -f "$RUNNER_TEMP/jp.dl" game_jp/fs.img
-          mkdir -p game_jp/SYSTEM; cp game_jp/fs/SLPS_011.44 game_jp/; cp game_jp/fs/SYSTEM/*.BIN game_jp/SYSTEM/   # the flat tree of tools/versions.py
-          echo "07d577698ad31ec1a69b9d7b80a7c3f90b650888  game_jp/SLPS_011.44" | sha1sum -c -
-          echo "ok=true" >> "$GITHUB_OUTPUT"
-
-      - name: Restore JP matching build
-        id: fulljp
-        if: steps.jp.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            build/slps01144/full
-            !build/slps01144/full/tmp
-          key: fulljp-${{ needs.plan.outputs.fulljp }}
-
-      - name: JP matching build (the generator's symbols, build/slps01144/full)
-        if: steps.jp.outputs.ok == 'true' && steps.fulljp.outputs.cache-hit != 'true'
-        run: python3 tools/build_full.py --version jp -j "$(nproc)"
-
-      - name: Touch restored JP matching build
-        if: steps.jp.outputs.ok == 'true' && steps.fulljp.outputs.cache-hit == 'true'
-        run: find build/slps01144/full -type f -exec touch {} +
-
-      - name: Save JP matching build
-        if: steps.jp.outputs.ok == 'true' && steps.fulljp.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            build/slps01144/full
-            !build/slps01144/full/tmp
-          key: fulljp-${{ needs.plan.outputs.fulljp }}
-
-      - name: Build tombi-pc-jp (the JP game, PORT_VERSION=jp)
-        if: steps.jp.outputs.ok == 'true'
-        run: |
-          cmake -S port2 -B build/port2-slps01144 -G Ninja -DPORT_VERSION=jp
-          ninja -C build/port2-slps01144 -j "$(nproc)"
-          head -12 build/port2-slps01144/gen/report.txt || true
-          cp build/port2-slps01144/tombi2 build/linux-bin/tombi-pc-jp
-          patchelf --set-rpath '$ORIGIN' build/linux-bin/tombi-pc-jp
-          build/linux-bin/tombi-pc-jp --headless --test-null
-          ls -l build/linux-bin
-
-      # PAL Rev 0 (SCES-01330 / SCES-01331 Rev 0, the Steam image, docs/REV0.md): a second game binary, tombi-pc-rev0, generated from the Rev 0 disc of
-      # the GAME_FILES_URL_REV0 secret (the same rule as PAL: built from the owner's own copy, no game data in the
-      # artifact beyond what the exe is compiled from). Without the secret the PAL game is built alone.
-      - uses: ./.github/actions/disc-cache     # the Rev 0 download stays in the Actions cache
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        with:
-          urls: ${{ secrets.GAME_FILES_URL_REV0 }}
-          scope: rev0
-
-      - name: Fetch the Rev 0 disc
-        id: rev0
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
-        env:
-          GAME_FILES_URL_REV0: ${{ secrets.GAME_FILES_URL_REV0 }}
-        run: |
-          if [ -z "$GAME_FILES_URL_REV0" ]; then
-            echo "::notice::GAME_FILES_URL_REV0 secret not set; the Rev 0 game is skipped."
-            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          URL="$(printf '%s' "$GAME_FILES_URL_REV0" | tr -d '\r\n"'"'"' ')"
-          bash tools/ci_download.sh "$URL" "$RUNNER_TEMP/rev0.dl" 100000000
-          bash tools/disc_unpack.sh "$RUNNER_TEMP/rev0.dl" game_rev0/fs
-          rm -f "$RUNNER_TEMP/rev0.dl" game_rev0/fs.img
-          echo "118459cef9b3747f57b13a498c475ffb8ab512ec  game_rev0/fs/EXE/MAIN0.EXE" | sha1sum -c -
-          echo "ok=true" >> "$GITHUB_OUTPUT"
-
-      - name: Restore Rev 0 matching build
-        id: fullrev0
-        if: steps.rev0.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            build/sces01331r0/full
-            !build/sces01331r0/full/tmp
-          key: fullrev0-${{ needs.plan.outputs.fullrev0 }}
-
-      - name: Rev 0 matching build (the generator's symbols, build/sces01331r0/full)
-        if: steps.rev0.outputs.ok == 'true' && steps.fullrev0.outputs.cache-hit != 'true'
-        run: python3 tools/build_full.py --version rev0 -j "$(nproc)"
-
-      - name: Touch restored Rev 0 matching build
-        if: steps.rev0.outputs.ok == 'true' && steps.fullrev0.outputs.cache-hit == 'true'
-        run: find build/sces01331r0/full -type f -exec touch {} +
-
-      - name: Save Rev 0 matching build
-        if: steps.rev0.outputs.ok == 'true' && steps.fullrev0.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            build/sces01331r0/full
-            !build/sces01331r0/full/tmp
-          key: fullrev0-${{ needs.plan.outputs.fullrev0 }}
-
-      - name: Build tombi-pc-rev0 (the Rev 0 game, PORT_VERSION=rev0)
-        if: steps.rev0.outputs.ok == 'true'
-        run: |
-          cmake -S port2 -B build/port2-sces01331r0 -G Ninja -DPORT_VERSION=rev0
-          ninja -C build/port2-sces01331r0 -j "$(nproc)"
-          head -12 build/port2-sces01331r0/gen/report.txt || true
-          cp build/port2-sces01331r0/tombi2 build/linux-bin/tombi-pc-rev0
-          patchelf --set-rpath '$ORIGIN' build/linux-bin/tombi-pc-rev0
-          build/linux-bin/tombi-pc-rev0 --headless --test-null
-          ls -l build/linux-bin
+          head -12 build/port2/gen/report.txt || true
+          B="build/game-bin/tombi-pc$S"
+          cp build/port2/tombi2 "$B"
+          # the 32-bit libSDL2 goes next to it (few desktops have libsdl2-2.0-0:i386), found through $ORIGIN
+          cp -L /usr/lib/i386-linux-gnu/libSDL2-2.0.so.0 build/game-bin/
+          patchelf --set-rpath '$ORIGIN' "$B"
+          file "$B"; ldd "$B" || true
+          "$B" --headless --test-null
+          if [ "$V" = pal ]; then
+            "$B" --headless --frames 200 --data build/data-sample 2>&1 | grep -i 'data:\|warning\|violation' | head -5 || true
+            cp THIRD_PARTY_NOTICES.md build/game-bin/
+          else rm build/game-bin/libSDL2-2.0.so.0; fi                          # (the PAL job's is the one packed)
+          if [ "$V" = usa ]; then port2/ap/build.sh linux build/game-bin; fi   # the randomizer library, for the USA game only (port2/ap)
+          ccache -s || true; ls -l build/game-bin
 
       - name: Save ccache
-        if: always() && steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
+        # always(): a push that cancels this run (concurrency) still keeps what it compiled
+        if: always() && steps.bin.outputs.cache-hit != 'true' && steps.setup.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: .ccache
-          key: ccache-linux-${{ github.sha }}
+          key: ccache-${{ matrix.platform }}-${{ matrix.version }}-${{ github.sha }}
 
-      - name: Save built game
-        if: steps.bin.outputs.cache-hit != 'true' && steps.fetch.outputs.ok == 'true'
+      - name: Save the built game
+        if: steps.bin.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: build/linux-bin
-          key: tombi-port-game-linux-${{ needs.plan.outputs.game }}
-
-      - name: Result
-        id: ok
-        run: |
-          if [ "${{ steps.bin.outputs.cache-hit }}" = "true" ] || [ "${{ steps.fetch.outputs.ok }}" = "true" ]; then
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-          fi
+          path: build/game-bin
+          key: tombi-port-game-${{ matrix.platform }}-${{ matrix.version }}-${{ env.SDL2_VERSION }}-${{ needs.plan.outputs.game }}
 
       - uses: actions/upload-artifact@v4
-        if: steps.ok.outputs.ok == 'true'
         with:
-          name: tombi-port-game-linux
-          path: build/linux-bin
+          name: tombi-port-game-${{ matrix.platform }}-${{ matrix.version }}
+          path: build/game-bin
+          if-no-files-found: error
 
   # The Steam hook (port2/steam/lrg_hook.c, docs/STEAM.md section 7): a version.dll for the game folder of Steam's
   # "Tomba! Special Edition" that starts the port in place of Limited Run's emulator. 64-bit, built with mingw-w64
@@ -951,19 +276,20 @@ jobs:
           path: build/steam/version.dll
 
   launcher:
-    needs: [game-win, steam-hook]
-    if: needs.game-win.outputs.ok == 'true'
+    needs: [game, steam-hook]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
+        id: py
         with:
           python-version: "3.12"
 
       - uses: actions/download-artifact@v4
         with:
-          name: tombi-port-game
+          pattern: tombi-port-game-win-*
+          merge-multiple: true
           path: build/win-bin
 
       - name: Smoke test tombi-pc.exe (fault handlers, headless boot)
@@ -987,7 +313,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .venv
-          key: venv-launcher-win-v1-${{ hashFiles('.github/workflows/port2-exe.yml') }}
+          key: venv-launcher-win-v2-py${{ steps.py.outputs.python-version }}-pyinstaller6.11.1-pyside6.8.1   # (change it with the pip line below)
 
       - name: Build tombi-port.exe
         shell: bash
@@ -1110,19 +436,20 @@ jobs:
           retention-days: 90
 
   launcher-linux:
-    needs: game-linux
-    if: needs.game-linux.outputs.ok == 'true'
+    needs: game
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
+        id: py
         with:
           python-version: "3.12"
 
       - uses: actions/download-artifact@v4
         with:
-          name: tombi-port-game-linux
+          pattern: tombi-port-game-linux-*
+          merge-multiple: true
           path: build/linux-bin
 
       - name: Cache apt downloads
@@ -1137,7 +464,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .venv
-          key: venv-launcher-linux-v1-${{ hashFiles('.github/workflows/port2-exe.yml') }}
+          key: venv-launcher-linux-v2-py${{ steps.py.outputs.python-version }}-pyside6.8.1   # (change it with the pip line below)
 
       - name: Build tombi-port (Linux)
         run: |

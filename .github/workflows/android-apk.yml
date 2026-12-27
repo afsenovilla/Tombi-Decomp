@@ -17,6 +17,8 @@ on:
       - port/fixes.txt
       - config/**
       - .github/workflows/android-apk.yml
+      - .github/actions/game-setup/**
+      - tools/ci_keys.sh
       - VERSION
   workflow_dispatch:
     inputs:
@@ -27,6 +29,7 @@ on:
 
 permissions:
   contents: read
+  actions: read      # (the apk job waits for the libs jobs of its own run)
 
 concurrency:
   group: android-apk-${{ github.ref }}
@@ -36,149 +39,75 @@ env:
   SDL2_VERSION: "2.30.11"
   # ccache for the NDK builds (game_libs.py's CMake and Gradle's externalNativeBuild inherit the environment)
   CCACHE_DIR: ${{ github.workspace }}/.ccache
-  CCACHE_MAXSIZE: 3G   # four games (PAL, USA, JP, PAL Rev 0) x two ABIs: 1G was full and evicting at three
+  CCACHE_MAXSIZE: 900M   # one game, two ABIs and the wasm32 bitcode
   CCACHE_COMPRESS: "1"
   CMAKE_C_COMPILER_LAUNCHER: ccache
   CMAKE_CXX_COMPILER_LAUNCHER: ccache
 
 jobs:
-  apk:
+  # The versions whose disc secret is set, and the cache key of their libraries.
+  plan:
     runs-on: ubuntu-24.04
     outputs:
-      ok: ${{ steps.fetch.outputs.ok }}
+      ok: ${{ steps.plan.outputs.ok }}
+      versions: ${{ steps.plan.outputs.versions }}
+      game: ${{ steps.plan.outputs.game }}
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/disc-cache   # the USA disc stays in the Actions cache between runs (tools/disc_fetch.sh)
-        with:
-          urls: ${{ secrets.GAME_FILES_URL_USA }}
-          scope: usa
-      - uses: ./.github/actions/disc-cache   # the JP disc, the same way
-        with:
-          urls: ${{ secrets.GAME_FILES_URL_JP }}
-          scope: jp
-      - uses: ./.github/actions/disc-cache   # the PAL Rev 0 (Steam) image, the same way
-        with:
-          urls: ${{ secrets.GAME_FILES_URL_REV0 }}
-          scope: rev0
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install toolchain (matching build + generator)
+      - name: Versions and cache key
+        id: plan
+        env:   # (only whether each secret is set)
+          PAL: ${{ secrets.GAME_FILES_URL2 != '' || secrets.GAME_FILES_URL != '' }}
+          USA: ${{ secrets.GAME_FILES_URL_USA != '' }}
+          JP: ${{ secrets.GAME_FILES_URL_JP != '' }}
+          REV0: ${{ secrets.GAME_FILES_URL_REV0 != '' }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y binutils-mipsel-linux-gnu libyaml-dev ninja-build ccache
-          # the arm64-v8a build's wasm32 step (port2/wasm/build.py): clang/lld/llvm 18, wasi-libc, the wasm32 builtins
-          sudo apt-get install -y clang-18 lld-18 llvm-18 wasi-libc libclang-rt-18-dev-wasm32
-          echo "/usr/lib/llvm-18/bin" >> "$GITHUB_PATH"
-          python3 -m pip install -r tools/requirements.txt
-          python3 -m pip install --no-deps splat64==0.35.2
-          python3 -c "import site,os; open(os.path.join(site.getsitepackages()[0],'pylibyaml.py'),'w').write('# optional accelerator stub\n')"
-          sudo tools/setup_native.sh
-          echo "NDK: $ANDROID_NDK_LATEST_HOME"; ls "$ANDROID_HOME/cmake" || true
+          bash tools/ci_keys.sh >> "$GITHUB_OUTPUT"
+          V='"pal"'
+          for v in usa jp rev0; do n=${v^^}; [ "${!n}" = true ] && V="$V,\"$v\"" || echo "::notice::GAME_FILES_URL_$n secret not set; the APK has no library of that game."; done
+          echo "versions=[$V]" >> "$GITHUB_OUTPUT"
+          [ "$PAL" = true ] || echo "::notice::GAME_FILES_URL secret not set; skipping the APK build."
+          echo "ok=$PAL" >> "$GITHUB_OUTPUT"
 
-      # the disc image is kept in the Actions cache: Google Drive refuses downloads for a while after many in a row
-      # (its quota page then arrives instead of the image), and the image never changes
-      - name: Restore disc image
-        id: disccache
+  # One job per game version, all at once: libtombi.so (PAL), libtombi_usa.so, libtombi_jp.so, libtombi_rev0.so for both
+  # ABIs (port2/android/game_libs.py), each generated from that version's own disc and matching build.  Much of a
+  # version is single-threaded (gen2, the one-module clang -O2, wasm2c), so four on one runner only waited for it.
+  libs:
+    name: libs ${{ matrix.version }}
+    needs: plan
+    if: needs.plan.outputs.ok == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.plan.outputs.versions) }}
+    env:
+      V: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # The finished libraries of the same sources (cache hit = nothing below runs; the crash log's build id is then the
+      # commit they were compiled from)
+      - name: Restore the game libraries
+        id: libs
         uses: actions/cache/restore@v4
         with:
-          path: ${{ runner.temp }}/disccache
-          key: disc-pal-v1
+          path: out
+          key: android-libs-${{ matrix.version }}-${{ env.SDL2_VERSION }}-${{ needs.plan.outputs.game }}
 
-      - name: Fetch game files
-        id: fetch
-        env:
-          GAME_FILES_URL: ${{ secrets.GAME_FILES_URL2 || secrets.GAME_FILES_URL }}   # URL2: Dropbox (Drive throttles)
-        run: |
-          # The same download as report.yml / port2-exe.yml: a raw disc image (.bin) of your own copy, never committed.
-          if [ -z "$GAME_FILES_URL" ]; then
-            echo "::notice::GAME_FILES_URL secret not set; skipping the APK build."
-            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          URL="$(printf '%s' "$GAME_FILES_URL" | tr -d '\r\n"'"'"' ')"
-          URL="$(printf '%s' "$URL" | sed -E 's#(dropbox\.com/.*[?&])dl=0#\1dl=1#')"   # Dropbox share link -> direct download
-          mkdir -p "$RUNNER_TEMP/disccache"
-          if [ -s "$RUNNER_TEMP/disccache/game.bin" ]; then cp "$RUNNER_TEMP/disccache/game.bin" "$RUNNER_TEMP/game.dl"
-          else bash tools/ci_download.sh "$URL" "$RUNNER_TEMP/game.dl" 100000000; fi
-          if [ "$(stat -c%s "$RUNNER_TEMP/game.dl")" -lt 100000000 ]; then
-            echo "::error::The port build needs the whole disc image (the generator reads every area and SYSTEM overlay)."; exit 1
-          fi
-          mkdir -p "$RUNNER_TEMP/game"
-          python3 -I tools/isoext.py "$RUNNER_TEMP/game.dl" "$RUNNER_TEMP/game"
-          mkdir -p game/disc/fs
-          cp -r "$RUNNER_TEMP/game"/. game/disc/fs/
-          cp "$(find "$RUNNER_TEMP/game" -iname MAIN0.EXE | head -1)" game/MAIN0.EXE
-          for a in 00 01 02 03 04 05 06 08 09 10 11 13 14 16 17 18 19; do
-            f="$(find "$RUNNER_TEMP/game" -ipath "*AREA$a/X0$a.BIN" | head -1)"
-            mkdir -p "game/AREA$a"; cp "$f" "game/AREA$a/X0$a.BIN"
-          done
-          mkdir -p game/disc/fs/SYSTEM
-          for s in O0PTSUB0 D0SPSUB D0SPSUB2 D0SPSUB3 G0OVER I0NFO I0NFO2 I0NFO3; do
-            f="$(find "$RUNNER_TEMP/game" -ipath "*SYSTEM/$s.BIN" | head -1)"; cp "$f" "game/disc/fs/SYSTEM/$s.BIN"
-          done
-          [ -s "$RUNNER_TEMP/disccache/game.bin" ] || mv "$RUNNER_TEMP/game.dl" "$RUNNER_TEMP/disccache/game.bin"
-          rm -f "$RUNNER_TEMP/game.dl"
-          echo "bec8dc5f4116f5e497f2337eef8c523ff6dee8fc  game/MAIN0.EXE" | sha1sum -c -
-          echo "ok=true" >> "$GITHUB_OUTPUT"
-
-      # build/full: the same exact-key cache as port2-exe.yml (inputs of tools/build_full.py only)
-
-      - name: Save disc image
-        if: steps.fetch.outputs.ok == 'true' && steps.disccache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
+      - uses: ./.github/actions/game-setup
+        if: steps.libs.outputs.cache-hit != 'true'
+        id: setup
         with:
-          path: ${{ runner.temp }}/disccache
-          key: disc-pal-v1
-      - name: Cache key
-        id: key
-        run: |
-          echo "full=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
-          # the USA matching build: the same key as port2-exe.yml (one cache for both workflows)
-          echo "fullusa=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/units.py', 'tools/versions.py', 'tools/version_data.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
-          echo "fulljp=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/units.py', 'tools/versions.py', 'tools/version_data.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
-          echo "fullrev0=v1-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/units.py', 'tools/versions.py', 'tools/version_data.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
-          # the finished USA / JP libraries (both ABIs): everything that feeds the generator, wasm2c and the NDK build
-          echo "usalibs=v1-${SDL2_VERSION}-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'port/**', 'port2/wasm/**', 'port2/runtime/**', 'port2/CMakeLists.txt', 'port2/cmake/**', 'port2/android/game_libs.py', 'tools/**', 'VERSION') }}" >> "$GITHUB_OUTPUT"
-          echo "jplibs=v1-${SDL2_VERSION}-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'port/**', 'port2/wasm/**', 'port2/runtime/**', 'port2/CMakeLists.txt', 'port2/cmake/**', 'port2/android/game_libs.py', 'tools/**', 'VERSION') }}" >> "$GITHUB_OUTPUT"
-          echo "rev0libs=v1-${SDL2_VERSION}-${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'port/**', 'port2/wasm/**', 'port2/runtime/**', 'port2/CMakeLists.txt', 'port2/cmake/**', 'port2/android/game_libs.py', 'tools/**', 'VERSION') }}" >> "$GITHUB_OUTPUT"
-
-      - name: Restore matching build
-        id: full
-        if: steps.fetch.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            build/full
-            build/*.EXE
-            build/*.BIN
-            !build/full/tmp
-          key: full-${{ steps.key.outputs.full }}
-
-      - name: Matching build (retail addresses for the generator)
-        if: steps.fetch.outputs.ok == 'true' && steps.full.outputs.cache-hit != 'true'
-        run: python3 tools/build_full.py -j "$(nproc)"
-
-      - name: Touch restored matching build
-        if: steps.full.outputs.cache-hit == 'true'
-        run: find build/full -type f -exec touch {} +; touch build/*.EXE build/*.BIN 2>/dev/null || true
-
-      - name: Save matching build
-        if: steps.fetch.outputs.ok == 'true' && steps.full.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            build/full
-            build/*.EXE
-            build/*.BIN
-            !build/full/tmp
-          key: full-${{ steps.key.outputs.full }}
+          version: ${{ matrix.version }}
+          url: ${{ matrix.version == 'pal' && (secrets.GAME_FILES_URL2 || secrets.GAME_FILES_URL) || matrix.version == 'usa' && secrets.GAME_FILES_URL_USA || matrix.version == 'jp' && secrets.GAME_FILES_URL_JP || secrets.GAME_FILES_URL_REV0 }}   # URL2: Dropbox (Drive throttles)
+          # the arm64-v8a library's wasm32 step (port2/wasm/build.py): clang/lld/llvm 18, wasi-libc, the wasm32 builtins
+          packages: clang-18 lld-18 llvm-18 wasi-libc libclang-rt-18-dev-wasm32
+          apt-cache: wasm
 
       # WABT's wasm2c (pinned tag in port2/wasm/build.py), built once and cached: the binary and its runtime sources
       - name: Restore wasm2c (WABT)
-        if: steps.fetch.outputs.ok == 'true'
+        if: steps.libs.outputs.cache-hit != 'true'
         id: wabt
         uses: actions/cache/restore@v4
         with:
@@ -187,147 +116,38 @@ jobs:
             build/wasm/wabt-src/wasm2c
           key: wabt-1.0.36-ubuntu-24.04-v1
 
-      - name: SDL2 source (pinned release)
-        if: steps.fetch.outputs.ok == 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/sdlsrc"
-          curl -fsSL -o "$RUNNER_TEMP/sdlsrc/sdl.tar.gz" "https://github.com/libsdl-org/SDL/releases/download/release-${SDL2_VERSION}/SDL2-${SDL2_VERSION}.tar.gz"
-          tar xzf "$RUNNER_TEMP/sdlsrc/sdl.tar.gz" -C "$RUNNER_TEMP/sdlsrc"
-          echo "SDL2_SOURCE=$RUNNER_TEMP/sdlsrc/SDL2-${SDL2_VERSION}" >> "$GITHUB_ENV"
-
       - name: Restore ccache
-        if: steps.fetch.outputs.ok == 'true'
+        if: steps.libs.outputs.cache-hit != 'true'
         uses: actions/cache/restore@v4
         with:
           path: .ccache
-          key: ccache-android-${{ github.sha }}
-          restore-keys: ccache-android-
+          key: ccache-android-${{ matrix.version }}-${{ github.sha }}
+          restore-keys: |
+            ccache-android-${{ matrix.version }}-
+            ccache-android-
 
-      # The finished USA libraries of the same sources (cache hit = the whole step below is skipped)
-      - name: Restore the USA game libraries
-        id: usalibs
-        if: steps.fetch.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            port2/android/app/src/main/jniLibs/*/libtombi_usa.so
-            build/android-usa/*/libtombi_usa.debug.so
-          key: usalibs-${{ steps.key.outputs.usalibs }}
-
-      - name: Restore USA matching build
-        id: fullusa
-        if: steps.fetch.outputs.ok == 'true' && steps.usalibs.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            build/scus94236/full
-            !build/scus94236/full/tmp
-          key: fullusa-${{ steps.key.outputs.fullusa }}
-
-      - name: Restore the JP game libraries
-        id: jplibs
-        if: steps.fetch.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            port2/android/app/src/main/jniLibs/*/libtombi_jp.so
-            build/android-jp/*/libtombi_jp.debug.so
-          key: jplibs-${{ steps.key.outputs.jplibs }}
-
-      - name: Restore JP matching build
-        id: fulljp
-        if: steps.fetch.outputs.ok == 'true' && steps.jplibs.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            build/slps01144/full
-            !build/slps01144/full/tmp
-          key: fulljp-${{ steps.key.outputs.fulljp }}
-
-      - name: Restore the Rev 0 game libraries
-        id: rev0libs
-        if: steps.fetch.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            port2/android/app/src/main/jniLibs/*/libtombi_rev0.so
-            build/android-rev0/*/libtombi_rev0.debug.so
-          key: rev0libs-${{ steps.key.outputs.rev0libs }}
-
-      - name: Restore Rev 0 matching build
-        id: fullrev0
-        if: steps.fetch.outputs.ok == 'true' && steps.rev0libs.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            build/sces01331r0/full
-            !build/sces01331r0/full/tmp
-          key: fullrev0-${{ steps.key.outputs.fullrev0 }}
-
-      # The USA (SCUS-94236) and JP (SLPS-01144) releases as more game libraries, libtombi_usa.so / libtombi_jp.so for
-      # both ABIs (docs/PORT_VERSIONS_PLAN.md U2 / J1, port2/android/game_libs.py), each only with its disc secret.  The
-      # generator takes each version's addresses from its own matching build and disc files (game_usa/fs, game_jp/fs).
-      # They are built in the background (two versions x two ABIs at once) while the PAL wasm2c step and a first Gradle
-      # pass run: much of each chain is single-threaded (gen2, the one-module clang -O2, wasm2c, CMake configure), so
-      # they overlap well on the runner's 4 cores.  "Wait for the USA / JP game libraries" collects them.
-      - name: Start the USA / JP game libraries (background)
-        if: steps.fetch.outputs.ok == 'true'
-        env:
-          GAME_FILES_URL_USA: ${{ secrets.GAME_FILES_URL_USA }}
-          GAME_FILES_URL_JP: ${{ secrets.GAME_FILES_URL_JP }}
-          GAME_FILES_URL_REV0: ${{ secrets.GAME_FILES_URL_REV0 }}
+      - name: Build the game libraries (both ABIs at once)
+        if: steps.libs.outputs.cache-hit != 'true'
         run: |
-          T="$RUNNER_TEMP/libs"; mkdir -p "$T"
-          chain() {   # ver DISC libs-hit full-hit full-dir: disc, matching build, then both ABIs at once
-            local v=$1 disc=$2 libhit=$3 fullhit=$4 full=$5
-            if [ "$libhit" = "true" ]; then echo "$v libraries restored from the cache"; return 0; fi
-            bash tools/disc_fetch.sh "$disc"
-            if [ "$v" = usa ]; then
-              echo "81cbc79f0230aeb4252e058039f47ac95a777f5a  game_usa/fs/SCUS_942.36" | sha1sum -c -
-            elif [ "$v" = rev0 ]; then
-              echo "118459cef9b3747f57b13a498c475ffb8ab512ec  game_rev0/fs/EXE/MAIN0.EXE" | sha1sum -c -
-            else
-              mkdir -p game_jp/SYSTEM; cp game_jp/fs/SLPS_011.44 game_jp/; cp game_jp/fs/SYSTEM/*.BIN game_jp/SYSTEM/   # the flat tree of tools/versions.py
-              echo "07d577698ad31ec1a69b9d7b80a7c3f90b650888  game_jp/SLPS_011.44" | sha1sum -c -
-            fi
-            if [ "$fullhit" = "true" ]; then find "$full" -type f -exec touch {} +
-            else python3 tools/build_full.py --version "$v" -j "$(nproc)"; fi
-            # the cached WABT of the PAL step (build.py builds its own into each --out when missing)
-            if [ -x build/wasm/wabt-build/wasm2c ]; then
-              mkdir -p "build/wasm-$v/wabt-build" "build/wasm-$v/wabt-src"
-              cp build/wasm/wabt-build/wasm2c "build/wasm-$v/wabt-build/"; cp -r build/wasm/wabt-src/wasm2c "build/wasm-$v/wabt-src/"
-            fi
-            python3 port2/android/game_libs.py --version "$v" --abi armeabi-v7a --sdl2 "$SDL2_SOURCE" --ndk "$ANDROID_NDK_LATEST_HOME" -j "$(nproc)" > "$T/$v-armeabi-v7a.log" 2>&1 &
-            local p=$!
-            python3 port2/android/game_libs.py --version "$v" --abi arm64-v8a --sdl2 "$SDL2_SOURCE" --ndk "$ANDROID_NDK_LATEST_HOME" -j "$(nproc)"
-            local r=0; wait $p || r=$?
-            echo "--- armeabi-v7a:"; cat "$T/$v-armeabi-v7a.log"
-            rm -f "game_$v/disc.bin"
-            return $r
-          }
-          ccache -z || true
-          if [ -n "$GAME_FILES_URL_USA" ]; then
-            touch "$T/usa.started"
-            ( ( set -e; chain usa USA "${{ steps.usalibs.outputs.cache-hit }}" "${{ steps.fullusa.outputs.cache-hit }}" build/scus94236/full ) > "$T/usa.log" 2>&1; echo $? > "$T/usa.rc" ) </dev/null >/dev/null 2>&1 &   # (no fd of the step kept open: the step ends at once)
-          else echo "::notice::GAME_FILES_URL_USA secret not set; the APK has no USA game library."; fi
-          if [ -n "$GAME_FILES_URL_JP" ]; then
-            touch "$T/jp.started"
-            ( ( set -e; chain jp JP "${{ steps.jplibs.outputs.cache-hit }}" "${{ steps.fulljp.outputs.cache-hit }}" build/slps01144/full ) > "$T/jp.log" 2>&1; echo $? > "$T/jp.rc" ) </dev/null >/dev/null 2>&1 &
-          else echo "::notice::GAME_FILES_URL_JP secret not set; the APK has no JP game library."; fi
-          if [ -n "$GAME_FILES_URL_REV0" ]; then
-            touch "$T/rev0.started"
-            ( ( set -e; chain rev0 REV0 "${{ steps.rev0libs.outputs.cache-hit }}" "${{ steps.fullrev0.outputs.cache-hit }}" build/sces01331r0/full ) > "$T/rev0.log" 2>&1; echo $? > "$T/rev0.rc" ) </dev/null >/dev/null 2>&1 &
-          else echo "::notice::GAME_FILES_URL_REV0 secret not set; the APK has no PAL Rev 0 game library."; fi
-
-      - name: wasm2c build of the game (arm64-v8a sources)
-        if: steps.fetch.outputs.ok == 'true'
-        run: |
-          python3 port2/wasm/build.py -j "$(nproc)" --until w2c
-          ls -l build/wasm/tombi2.wasm build/wasm/w2c
-          echo "PORT2_W2C_DIR=$PWD/build/wasm/w2c" >> "$GITHUB_ENV"
+          export PATH="/usr/lib/llvm-18/bin:$PATH"; ccache -z
+          curl -fsSL "https://github.com/libsdl-org/SDL/releases/download/release-${SDL2_VERSION}/SDL2-${SDL2_VERSION}.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          if [ "$V" != pal ] && [ -x build/wasm/wabt-build/wasm2c ]; then   # (build.py makes its own in each --out otherwise)
+            mkdir -p "build/wasm-$V/wabt-build" "build/wasm-$V/wabt-src"
+            cp build/wasm/wabt-build/wasm2c "build/wasm-$V/wabt-build/"; cp -r build/wasm/wabt-src/wasm2c "build/wasm-$V/wabt-src/"
+          fi
+          lib() { python3 port2/android/game_libs.py --version "$V" --abi "$1" --sdl2 "$RUNNER_TEMP/SDL2-${SDL2_VERSION}" --ndk "$ANDROID_NDK_LATEST_HOME" -j "$(nproc)"; }
+          lib armeabi-v7a > "$RUNNER_TEMP/armeabi.log" 2>&1 & p=$!
+          r=0; lib arm64-v8a || r=$?
+          wait $p || r=$?
+          echo "::group::armeabi-v7a"; cat "$RUNNER_TEMP/armeabi.log"; echo "::endgroup::"
+          ccache -s || true
+          [ $r = 0 ] || exit $r
+          # laid out as in the repository: the apk job unpacks it over its checkout
+          mkdir -p out; cp --parents port2/android/app/src/main/jniLibs/*/libtombi*.so build/android-$V/*/libtombi*.debug.so out/
+          find out -type f -exec ls -l {} +
 
       - name: Save wasm2c (WABT)
-        if: steps.fetch.outputs.ok == 'true' && steps.wabt.outputs.cache-hit != 'true'
+        if: matrix.version == 'pal' && steps.libs.outputs.cache-hit != 'true' && steps.wabt.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -336,21 +156,65 @@ jobs:
             build/wasm/wabt-src/wasm2c
           key: wabt-1.0.36-ubuntu-24.04-v1
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-libs-${{ matrix.version }}
+          path: out
+          retention-days: 1
+          compression-level: 1
+          if-no-files-found: error
+
+      - name: Save the game libraries
+        if: steps.libs.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: out
+          key: android-libs-${{ matrix.version }}-${{ env.SDL2_VERSION }}-${{ needs.plan.outputs.game }}
+
+      - name: Save ccache
+        # always(): a push that cancels this run (concurrency) still keeps what it compiled
+        if: always() && steps.libs.outputs.cache-hit != 'true' && steps.setup.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-android-${{ matrix.version }}-${{ github.sha }}
+
+  # The app around them.  It starts with the libs jobs and not after them: Gradle and the app's own libraries take
+  # minutes too, and only the packaging needs the game libraries.
+  apk:
+    needs: plan
+    if: needs.plan.outputs.ok == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SDL2 source (pinned release), ccache
+        run: |
+          sudo apt-get update -qq; sudo NEEDRESTART_SUSPEND=1 apt-get install -y -qq ccache > /dev/null
+          curl -fsSL "https://github.com/libsdl-org/SDL/releases/download/release-${SDL2_VERSION}/SDL2-${SDL2_VERSION}.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          echo "SDL2_SOURCE=$RUNNER_TEMP/SDL2-${SDL2_VERSION}" >> "$GITHUB_ENV"
+
+      # (SDL2 and the launcher's libraries: they hardly ever change)
+      - name: ccache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-app-${{ env.SDL2_VERSION }}-${{ hashFiles('port2/android/*.c', 'port2/CMakeLists.txt', 'port2/shims/cd_chd.c', 'port2/third_party/**') }}
+          restore-keys: ccache-app-${{ env.SDL2_VERSION }}-
+
       - uses: actions/setup-java@v4
-        if: steps.fetch.outputs.ok == 'true'
         with:
           distribution: temurin
           java-version: "17"
 
       - uses: gradle/actions/setup-gradle@v4
-        if: steps.fetch.outputs.ok == 'true'
         with:
           gradle-version: "8.5"
 
       # The launcher's fonts: Luckiest Guy (Apache 2.0, in the repo for the PC launcher) and Nunito (SIL OFL 1.1, the variable
       # font from google/fonts at a pinned commit; never committed, .gitignore)
       - name: Launcher fonts (Luckiest Guy, Nunito)
-        if: steps.fetch.outputs.ok == 'true'
         run: |
           GF=https://raw.githubusercontent.com/google/fonts/6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec
           D=port2/android/app/src/main/assets/fonts; mkdir -p "$D"
@@ -363,112 +227,54 @@ jobs:
       # and the graphics recipes of the testing languages for --gfx-recipe (tools/tbtx_recipe.py), with the dubbed
       # audio of their intro movie for --movie-audio (patches/<key>_intro.wav)
       - name: Bundle the text patches (assets/patches)
-        if: steps.fetch.outputs.ok == 'true'
         run: |
           D=port2/android/app/src/main/assets/patches; mkdir -p "$D"
           cp patches/*.tombipatch.json patches/*.tpatch patches/*.tbtr patches/*_intro.wav "$D/"
           ls -l "$D"
 
-      # A first Gradle pass while the USA / JP libraries build: it compiles the PAL libraries of both ABIs (externalNativeBuild).
-      # Its APK is thrown away; "Build the APK" runs Gradle again once every library is there (the native parts are then
-      # up to date, only the packaging runs).
-      - name: PAL libraries (first Gradle pass, alongside the USA / JP builds)
-        if: steps.fetch.outputs.ok == 'true'
-        run: |
-          export PORT2_PYTHON="$(command -v python3)"
-          gradle -p port2/android assembleDebug --no-daemon --stacktrace -Psdl2Source="$SDL2_SOURCE"
+      # A first Gradle pass while the libs jobs run: the Java, the resources and the app's own libraries of both ABIs.  Its
+      # APK is thrown away; "Build the APK" runs Gradle again with the game libraries there (only the packaging then runs).
+      - name: The app without the game libraries (first Gradle pass)
+        run: gradle -p port2/android assembleDebug --no-daemon --stacktrace -PprebuiltGame -Psdl2Source="$SDL2_SOURCE"
 
-      - name: Wait for the USA / JP game libraries
-        id: libs
-        if: steps.fetch.outputs.ok == 'true'
+      - name: Wait for the libs jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          VERSIONS: ${{ join(fromJSON(needs.plan.outputs.versions), ' ') }}
         run: |
-          T="$RUNNER_TEMP/libs"; fail=0
-          for v in usa jp rev0; do
-            if [ ! -f "$T/$v.started" ]; then echo "$v=false" >> "$GITHUB_OUTPUT"; continue; fi
-            while [ ! -f "$T/$v.rc" ]; do sleep 5; done
-            echo "::group::$v game library log"; cat "$T/$v.log"; echo "::endgroup::"
-            if [ "$(cat "$T/$v.rc")" != 0 ]; then echo "::error::the $v game library failed (log above)"; fail=1
-            else echo "$v=true" >> "$GITHUB_OUTPUT"; fi
+          for i in $(seq 360); do   # (an hour at most)
+            have="$(gh api "$RUN/artifacts?per_page=100" --jq '.artifacts[].name' || true)"
+            miss=""; for v in $VERSIONS; do grep -qx "android-libs-$v" <<< "$have" || miss="$miss $v"; done
+            [ -n "$miss" ] || { echo "all there: $VERSIONS"; exit 0; }
+            bad="$(gh api "$RUN/jobs?per_page=100" --jq '.jobs[] | select((.name | startswith("libs ")) and .status == "completed" and .conclusion != "success") | .name' || true)"
+            [ -z "$bad" ] || { echo "::error::failed: $bad"; exit 1; }
+            sleep 10
           done
-          ccache -s || true
-          ls -l port2/android/app/src/main/jniLibs/*/
-          exit $fail
+          echo "::error::no libraries of:$miss"; exit 1
 
-      - name: Save USA matching build
-        if: steps.libs.outputs.usa == 'true' && steps.usalibs.outputs.cache-hit != 'true' && steps.fullusa.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+      - uses: actions/download-artifact@v4
         with:
-          path: |
-            build/scus94236/full
-            !build/scus94236/full/tmp
-          key: fullusa-${{ steps.key.outputs.fullusa }}
-
-      - name: Save the USA game libraries
-        if: steps.libs.outputs.usa == 'true' && steps.usalibs.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            port2/android/app/src/main/jniLibs/*/libtombi_usa.so
-            build/android-usa/*/libtombi_usa.debug.so
-          key: usalibs-${{ steps.key.outputs.usalibs }}
-
-      # The finished JP libraries of the same sources (cache hit = the whole step below is skipped)
-      - name: Save JP matching build
-        if: steps.libs.outputs.jp == 'true' && steps.jplibs.outputs.cache-hit != 'true' && steps.fulljp.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            build/slps01144/full
-            !build/slps01144/full/tmp
-          key: fulljp-${{ steps.key.outputs.fulljp }}
-
-      - name: Save the JP game libraries
-        if: steps.libs.outputs.jp == 'true' && steps.jplibs.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            port2/android/app/src/main/jniLibs/*/libtombi_jp.so
-            build/android-jp/*/libtombi_jp.debug.so
-          key: jplibs-${{ steps.key.outputs.jplibs }}
-
-      - name: Save Rev 0 matching build
-        if: steps.libs.outputs.rev0 == 'true' && steps.rev0libs.outputs.cache-hit != 'true' && steps.fullrev0.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            build/sces01331r0/full
-            !build/sces01331r0/full/tmp
-          key: fullrev0-${{ steps.key.outputs.fullrev0 }}
-
-      - name: Save the Rev 0 game libraries
-        if: steps.libs.outputs.rev0 == 'true' && steps.rev0libs.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            port2/android/app/src/main/jniLibs/*/libtombi_rev0.so
-            build/android-rev0/*/libtombi_rev0.debug.so
-          key: rev0libs-${{ steps.key.outputs.rev0libs }}
+          pattern: android-libs-*
+          merge-multiple: true
+          path: .
 
       - name: Build the APK (debug-signed)
-        if: steps.fetch.outputs.ok == 'true'
+        env:
+          VERSIONS: ${{ needs.plan.outputs.versions }}
         run: |
-          export PORT2_PYTHON="$(command -v python3)"
-          ccache -z || true
-          gradle -p port2/android assembleDebug --no-daemon --stacktrace -Psdl2Source="$SDL2_SOURCE"
-          ccache -s || true
+          gradle -p port2/android assembleDebug --no-daemon --stacktrace -PprebuiltGame -Psdl2Source="$SDL2_SOURCE"
           APK=port2/android/app/build/outputs/apk/debug/app-debug.apk
           ls -l "$APK"
           unzip -l "$APK" | grep -E "\.so$"
           # both ABIs, all four libraries each (a 64-bit-only device loads only lib/arm64-v8a)
           LIBS="libtombi.so libmain.so libSDL2.so libtombidisc.so"
-          [ "${{ steps.libs.outputs.usa }}" = "true" ] && LIBS="$LIBS libtombi_usa.so"   # the USA game library (game_libs.py)
-          [ "${{ steps.libs.outputs.jp }}" = "true" ] && LIBS="$LIBS libtombi_jp.so"     # the JP game library
-          [ "${{ steps.libs.outputs.rev0 }}" = "true" ] && LIBS="$LIBS libtombi_rev0.so" # the PAL Rev 0 (Steam) game library
+          [[ "$VERSIONS" == *usa* ]] && LIBS="$LIBS libtombi_usa.so"   # the USA game library (game_libs.py)
+          [[ "$VERSIONS" == *jp* ]] && LIBS="$LIBS libtombi_jp.so"     # the JP game library
+          [[ "$VERSIONS" == *rev0* ]] && LIBS="$LIBS libtombi_rev0.so" # the PAL Rev 0 (Steam) game library
           for abi in armeabi-v7a arm64-v8a; do for l in $LIBS; do
             unzip -l "$APK" | grep -q " lib/$abi/$l\$" || { echo "::error::the APK has no lib/$abi/$l"; exit 1; }
           done; done
-          REP="$(find port2/android/app/.cxx -name report.txt -path '*gen*' | head -1)"
-          [ -n "$REP" ] && head -12 "$REP"
           mkdir -p dist/android
           cp "$APK" dist/android/tombi-port-android-debug.apk
           # libtombi.so must take the C library's variables from bionic (a stub function named `stderr` made every
@@ -482,8 +288,8 @@ jobs:
           # symbols for offline symbolization of a device crash (llvm-addr2line -fe libtombi.debug.so 0xOFFSET)
           mkdir -p dist/android/symbols
           for abi in armeabi-v7a arm64-v8a; do
-            DBG="$(find port2/android/app/.cxx -path "*$abi*" -name libtombi.debug.so | head -1)"
-            if [ -n "$DBG" ]; then cp "$DBG" "dist/android/symbols/libtombi-$abi.debug.so"; fi
+            DBG="build/android-pal/$abi/libtombi.debug.so"
+            if [ -f "$DBG" ]; then cp "$DBG" "dist/android/symbols/libtombi-$abi.debug.so"; fi
             DBG="build/android-usa/$abi/libtombi_usa.debug.so"
             if [ -f "$DBG" ]; then cp "$DBG" "dist/android/symbols/libtombi_usa-$abi.debug.so"; fi
             DBG="build/android-jp/$abi/libtombi_jp.debug.so"
@@ -502,16 +308,7 @@ jobs:
           cp port2/android/app/src/main/assets/fonts/*-OFL.txt dist/android/
 
       # Optional release signing; without the four secrets the APK stays debug-signed.  Never commit a keystore.
-      - name: Save ccache
-        # always(): a push that cancels this run (concurrency) still keeps what it compiled
-        if: always() && steps.fetch.outputs.ok == 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .ccache
-          key: ccache-android-${{ github.sha }}
-
       - name: Sign with the release keystore (optional)
-        if: steps.fetch.outputs.ok == 'true'
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -533,7 +330,6 @@ jobs:
           echo "signed=true" > dist/android/SIGNED.txt   # (not a dot file: upload-artifact leaves hidden files out)
 
       - uses: actions/upload-artifact@v4
-        if: steps.fetch.outputs.ok == 'true'
         with:
           name: tombi-port-android
           path: dist/android
