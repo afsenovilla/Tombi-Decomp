@@ -216,6 +216,11 @@ static const char fs_src[] =
     "  return floor(t.r * 31.0 + 0.5) + floor(t.g * 31.0 + 0.5) * 32.0 + floor(t.b * 31.0 + 0.5) * 1024.0 + "
         "floor(t.a + 0.5) * 32768.0;\n"
     "}\n"
+    "float mword(float x, float y) {\n"
+    "  vec4 t = texture2D(u_rep, vec2((x + 0.5) / 64.0, (y + 0.5) / 256.0));\n"
+    "  return floor(t.r * 31.0 + 0.5) + floor(t.g * 31.0 + 0.5) * 32.0 + floor(t.b * 31.0 + 0.5) * 1024.0 + "
+        "floor(t.a + 0.5) * 32768.0;\n"
+    "}\n"
     /* (u & ~mask) | off, bit by bit over the 5 window bits */
     "float twin(float u, float mask, float off) {\n"
     "  if (mask < 1.0) return u;\n"
@@ -228,7 +233,12 @@ static const char fs_src[] =
     /* the 15-bit word of texel (u, v) (window applied) of the page / CLUT in tp */
     "float texw(float u, float v, vec4 tp) {\n"
     "  float depth = floor(tp.z / 1024.0), tx = tp.z - depth * 1024.0, ty = tp.w, w;\n"
-    "  if (depth < 0.5) {\n"
+    /* a 3D model: its texels and CLUTs are in a texture of their own (PortTexRep.idx 2) */
+    "  if (u_reps == 3) {\n"
+    "    w = mword(tx + floor(u / 4.0), v);\n"
+    "    float sh = mod(u, 4.0), dv = sh < 0.5 ? 1.0 : sh < 1.5 ? 16.0 : sh < 2.5 ? 256.0 : 4096.0;\n"
+    "    w = mword(tp.x + mod(floor(w / dv), 16.0), tp.y);\n"
+    "  } else if (depth < 0.5) {\n"
     "    w = vword(mod(tx + floor(u / 4.0), 1024.0), mod(ty + v, 512.0));\n"
     "    float sh = mod(u, 4.0), dv = sh < 0.5 ? 1.0 : sh < 1.5 ? 16.0 : sh < 2.5 ? 256.0 : 4096.0;\n"
     "    float idx = mod(floor(w / dv), 16.0);\n"
@@ -555,6 +565,7 @@ static void op_sample_rect(Op *op, int x1, int y1, int x2, int y2) {
     if (y2 > r[3]) r[3] = (short)y2;
 }
 static void op_sample(Op *op, const GpuTex *t) {
+    if (t->rep && t->rep->idx == 2) return;
     int pw = t->depth == 0 ? 64 : t->depth == 1 ? 128 : 256;
     if (!t->rep || !t->rep->idx) op_sample_rect(op, t->tx, t->ty, t->tx + pw - 1, t->ty + 255);
     if (t->depth < 2 && t->cy != PORT_CLUT_Y)
@@ -562,7 +573,8 @@ static void op_sample(Op *op, const GpuTex *t) {
 }
 static u16 *stage;     /* 2048 x 512 x R x R words (uploads, replicated) */
 static u8 *stage8;     /* the same in RGBA8 (readbacks) */
-static unsigned long long stat_draws, stat_ops, stat_ups, stat_up_px;   /* (uploads: VRAM rectangles, texels sent) */
+static unsigned long long stat_draws, stat_ops, stat_ups, stat_up_px,   /* (uploads: VRAM rectangles, texels sent) */
+                          stat_reads, stat_models;
 
 static const GpuState *gs = &port_gs;
 static int same_key(const Key *a, const Key *b) { return memcmp(a, b, sizeof *a) == 0; }
@@ -596,6 +608,35 @@ static void key_rep(Key *k, const PortTexRep *r) {
     k->ridx = r->idx;
 }
 static void submit(void);
+/* which words of vram[] the GPU has drawn over since they were last the same as the texture's, in cells of 16 x 1 (a
+   4-bit CLUT): port_gl_mirror_fresh spares a readback, which stops the CPU until the GPU has caught up */
+static u8 stale[512][64];
+static int stale_last[4];            /* the last rectangle marked, as long as nothing was cleared since */
+static int hfr_swapped;
+static void stale_mark(int x, int y, int w, int h) {
+    if (hfr_swapped || w <= 0 || h <= 0) return;
+    if (stale_last[0] == x && stale_last[1] == y && stale_last[2] == w && stale_last[3] == h) return;
+    stale_last[0] = x;
+    stale_last[1] = y;
+    stale_last[2] = w;
+    stale_last[3] = h;
+    int x2 = x + w > 1024 ? 1023 : x + w - 1,
+        y2 = y + h > 512 ? 511 : y + h - 1;
+    for (int j = y; j <= y2; j++) memset(&stale[j][x >> 4], 1, (size_t)((x2 >> 4) - (x >> 4) + 1));
+}
+/* the rectangle is the same on both sides now: the cells wholly inside it */
+static void stale_clear(int x, int y, int w, int h) {
+    int a = (x + 15) >> 4,
+        b = (x + w) >> 4;
+    if (hfr_swapped || b <= a) return;
+    for (int j = y; j < y + h; j++) memset(&stale[j][a], 0, (size_t)(b - a));
+    stale_last[2] = 0;
+}
+int port_gl_mirror_fresh(int x, int y, int w, int h) {
+    if (!gl_ready || x < 0 || y < 0 || w <= 0 || x + w > 1024 || y + h > 512) return 0;
+    for (int j = y; j < y + h; j++) for (int i = x >> 4; i <= (x + w - 1) >> 4; i++) if (stale[j][i]) return 0;
+    return 1;
+}
 /* x0..y1: the primitive's bounding box.  A textured semi-transparent batch is drawn in two passes (all its opaque
    texels, then all its semi-transparent ones), which reorders overlapping primitives of one batch: a later sprite's
    opaque texels ended under an earlier sprite's blended ones (the HUD "AP" label, raw semi-transparent glyphs
@@ -609,6 +650,7 @@ static GVtx *alloc_vtx(int n, const Key *k, const GpuTex *t, int x0, int y0, int
         op = &ops[n_ops++];
         op->kind = OP_DRAW;
         op->key = *k;
+        if (!k->wide) stale_mark(k->x1, k->y1, k->x2 - k->x1 + 1, k->y2 - k->y1 + 1);
         op->first = n_vtx;
         op->count = 0;
         op->ns = 0;
@@ -793,6 +835,7 @@ static void gl_fill(int x, int y, int w, int h, u16 c) {
     op->r[3] = h;
     op->col = c;
     op->r[4] = 0;
+    stale_mark(x, y, w, h);
 }
 static void gl_ws_fill(int x, int y, int w, int h, u16 c) {
     if (!gl_ready || !wide_fbo) return;
@@ -817,6 +860,7 @@ static void gl_copy(int sx, int sy, int dx, int dy, int w, int h) {
     op->r[3] = dy;
     op->r[4] = w;
     op->r[5] = h;
+    stale_mark(dx, dy, w, h);
 }
 
 /* ------------------------------------------------------------------ submitting the list */
@@ -874,7 +918,7 @@ static void draw_op(const Op *op, int pass) {
                   (float)((k->twoy & k->twmy) * 8));
     p_glUniform1f(u_setmask, k->set_mask ? 1.0f : 0.0f);
     if (u_reps >= 0) {
-        p_glUniform1i(u_reps, !k->rep ? 0 : k->ridx ? 2 : 1);
+        p_glUniform1i(u_reps, !k->rep ? 0 : k->ridx + 1);
         if (k->rep) {
             p_glUniform4f(u_repr, (float)k->rou, (float)k->rov, (float)k->rw, (float)k->rh);
             p_glActiveTexture(GL_TEXTURE0 + 1);
@@ -1007,6 +1051,7 @@ static void gl_vram_written(int x, int y, int w, int h) {
     for (int j = 0; j < h; j++) memcpy(stage + j * w, vram + (y + j) * 1024 + x, (size_t)w * 2);
     p_glBindTexture(GL_TEXTURE_2D, vram_tex);
     upload_stage(x, y, w, h);
+    stale_clear(x, y, w, h);
     stat_ups++;
     stat_up_px += (unsigned long long)w * h * R * R;
 }
@@ -1021,6 +1066,8 @@ static void gl_vram_read(int x, int y, int w, int h) {
     if (w <= 0 || h <= 0) return;
     bind_vram_fbo();
     read_words(x, y, w, h, vram + y * 1024 + x, 1024);
+    stale_clear(x, y, w, h);
+    stat_reads++;
 }
 
 /* --texture-pack (texpack.c): a replacement image as its own texture (nearest: the alpha classes must stay exact) */
@@ -1092,9 +1139,70 @@ unsigned port_gl_map_texture(const u8 *pic, int stride, int w, int h) {
     return maps[i].tex;
 }
 
+/* A 3D model's texture (gpu.c t3d_tris).  Swapping it in and out of the VRAM texture took, for every model of every
+   frame, a readback (the CPU waits until the GPU is done with all it has) and two uploads into the texture being drawn
+   into (a tile-based GPU stores and loads all of it again): at 4x a Snapdragon 8 Gen 2 fell from 60 to about 20 pictures
+   a second.  A texture is found again by its contents: a pig's palettes follow its sprite's, Tomba's never change.  As
+   many are kept as the --fps records still showing may name. */
+#define MODELS 64
+const PortTexRep *port_gl_model_texture(const u16 *words, int h) {
+    static struct { PortTexRep rep; unsigned long long sum; unsigned used; } pool[MODELS];
+    static unsigned now;
+    static u8 px[PORT_MODEL_H][PORT_MODEL_W][4];
+    if (!gl_ready || u_reps < 0 || h <= 0 || h > PORT_MODEL_H) return 0;
+    unsigned long long sum = 14695981039346656037ull + (unsigned)h;
+    for (int i = 0; i < PORT_MODEL_W * h; i += 4) {
+        unsigned long long q;
+        memcpy(&q, words + i, 8);
+        sum = (sum ^ q) * 1099511628211ull;
+        sum ^= sum >> 32;
+    }
+    int at = 0;
+    now++;
+    for (int i = 0; i < MODELS; i++) {
+        if (pool[i].used && pool[i].sum == sum) {
+            pool[i].used = now;
+            return &pool[i].rep;
+        }
+        if (pool[i].used < pool[at].used) at = i;
+    }
+    memset(px, 0, sizeof px);
+    for (int j = 0; j < h; j++) for (int i = 0; i < PORT_MODEL_W; i++) {
+        u16 c = words[j * PORT_MODEL_W + i];
+        px[j][i][0] = (u8)(((c & 31) * 255 + 15) / 31);
+        px[j][i][1] = (u8)((((c >> 5) & 31) * 255 + 15) / 31);
+        px[j][i][2] = (u8)((((c >> 10) & 31) * 255 + 15) / 31);
+        px[j][i][3] = c & 0x8000 ? 255 : 0;
+    }
+    if (pool[at].used) submit();             /* (what waits to be drawn may still use it) */
+    PortTexRep *r = &pool[at].rep;
+    int made = r->gltex != 0;
+    if (!made) p_glGenTextures(1, &r->gltex);
+    p_glBindTexture(GL_TEXTURE_2D, r->gltex);
+    p_glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    if (made)
+        p_glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, PORT_MODEL_W, PORT_MODEL_H, GL_RGBA, GL_UNSIGNED_BYTE, px);
+    else {
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, PORT_MODEL_W, PORT_MODEL_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+    }
+    p_glBindTexture(GL_TEXTURE_2D, vram_tex);
+    r->w = PORT_MODEL_W;
+    r->h = PORT_MODEL_H;
+    r->idx = 2;
+    pool[at].sum = sum;
+    pool[at].used = now;
+    stat_models++;
+    return r;
+}
+
 /* ------------------------------------------------------------------ the --widescreen plane */
 static void gl_ws_copy_down(int wx, int wy, int vx, int vy, int w, int h) {
     if (!gl_ready || !wide_fbo) return;
+    stale_mark(vx, vy, w, h);
     submit();
     p_glBindFramebuffer(GL_FRAMEBUFFER, wide_fbo);
     p_glBindTexture(GL_TEXTURE_2D, vram_tex);
@@ -1472,10 +1580,12 @@ int port_gl_frame_hd(gpu_u8 *rgb, int x, int y, int w, int h, int wide, int *ow,
     if (!gl_ready || R == 1 || (wide && !wide_fbo)) return -1;
     submit();
     bind_target(wide);
-    p_glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    p_glPixelStorei(GL_PACK_ALIGNMENT, 4);
     *ow = w * R;
     *oh = h * R;
-    p_glReadPixels(x * R, y * R, w * R, h * R, GL_RGB, GL_UNSIGNED_BYTE, rgb);
+    /* (RGBA: OpenGL ES reads nothing as RGB, the pictures came out black) */
+    p_glReadPixels(x * R, y * R, w * R, h * R, GL_RGBA, GL_UNSIGNED_BYTE, stage8);
+    for (int i = 0, n = *ow * *oh; i < n; i++) memcpy(rgb + 3 * i, stage8 + 4 * i, 3);
     bind_vram_fbo();
     return 0;
 }
@@ -1489,7 +1599,7 @@ int port_gl_frame_hd(gpu_u8 *rgb, int x, int y, int w, int h, int wide, int *ow,
 #define HFR_SLOTS 4
 static GLuint snapV[HFR_SLOTS], snapVfbo[HFR_SLOTS], snapW[HFR_SLOTS], snapWfbo[HFR_SLOTS];
 static GLuint workV, workVfbo, workW, workWfbo, sv_tex, sv_fbo, sv_wtex, sv_wfbo;
-static int sv_dirty[5], hfr_swapped;
+static int sv_dirty[5];
 /* work_gen: the snapshot the work targets hold, apart from what its replays drew */
 static unsigned snap_gen[HFR_SLOTS], snap_seq, work_gen;
 static void *hfr_fence;                                       /* the GPU work of the last replay */
@@ -1836,8 +1946,8 @@ static void gl_stop(void) {
     }
     if (port_verbose)
         port_printf("[gpu] OpenGL: %llu draw calls, %llu list operations, %llu texture barriers, "
-                    "%llu VRAM uploads (%llu K texels) in %d frames\n",
-                    stat_draws, stat_ops, stat_barriers, stat_ups, stat_up_px >> 10, port_frame);
+                    "%llu VRAM uploads (%llu K texels), %llu readbacks, %llu model textures in %d frames\n",
+                    stat_draws, stat_ops, stat_barriers, stat_ups, stat_up_px >> 10, stat_reads, stat_models, port_frame);
     gl_ready = 0;
 }
 

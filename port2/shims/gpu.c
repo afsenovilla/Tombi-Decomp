@@ -1103,6 +1103,7 @@ static void evil5_wall(const u32 *p) {
 }
 /* port_t3d_draw (--tomba3d): the parts of a pixel of the triangle being drawn; its uploads are the same every time */
 static const float (*t3d_frac)[2];
+static const PortTexRep *t3d_rep;    /* OpenGL: the model's own texture */
 static int t3d_swap, t3d_spun;       /* t3d_spun: hfr.inc leaves the figure where it is, unblended */
 /* executes one command; returns the number of words it used (0 = ignore the rest of the packet) */
 static int gp0(const u32 *p, int n) {
@@ -1183,6 +1184,7 @@ static int gp0(const u32 *p, int n) {
                 }
             }
             t.rep = port_texpack_on && t.cy != PORT_CLUT_Y ? port_texpack_prim(&t, v, nv) : 0;
+            if (t3d_rep) t.rep = t3d_rep;
         }
         if (tex && port_drawdump_path && t.cy != PORT_CLUT_Y) {                     /* --dump-draws (drawdump.c) */
             int u0 = 255,
@@ -1551,16 +1553,29 @@ static void packet(const u32 *p, int n) {
 }
 
 /* --tomba3d (runtime/tomba3d.c), at its marker in the ordering table: its texture and palettes go into the VRAM words
-   (0, 0) .. (63, 98) for the time its triangles take, and what was there comes back */
+   (0, 0) .. (63, 98) for the time its triangles take, and what was there comes back.  OpenGL has it in a texture of its
+   own instead and leaves VRAM alone (gpu_gl.c port_gl_model_texture says why; PORT_T3D_VRAM=1: the VRAM way, to compare
+   on a PC) */
+static int t3d_own_texture(void) {
+    static int own = -1;
+    if (own < 0) {
+        const char *e = getenv("PORT_T3D_VRAM");
+        own = !(e && *e == '1');
+    }
+    return own && be == &port_gpu_gl;
+}
 static void t3d_tris(const PortT3dTri *t, int n, const unsigned short *tx, int h) {
     extern int port_internal_res;
     static u16 was[PORT_PIG_H > PORT_T3D_H ? PORT_PIG_H : PORT_T3D_H][PORT_T3D_W];
     int lean = poly_lean, semi_mode = gs.abr;
     int px = tpg.tx, py = tpg.ty, pd = tpg.tp;
-    be->vram_read(0, 0, PORT_T3D_W, h);
-    for (int j = 0; j < h; j++) memcpy(was[j], &vram[j][0], sizeof was[j]);
-    t3d_swap = 1;
-    vram_write_rect(0, 0, PORT_T3D_W, h, tx);
+    t3d_rep = t3d_own_texture() ? port_gl_model_texture(tx, h) : 0;
+    if (!t3d_rep) {
+        be->vram_read(0, 0, PORT_T3D_W, h);
+        for (int j = 0; j < h; j++) memcpy(was[j], &vram[j][0], sizeof was[j]);
+        t3d_swap = 1;
+        vram_write_rect(0, 0, PORT_T3D_W, h, tx);
+    }
     poly_lean = 0;
     for (int i = 0; i < n; i++, t++) {
         u32 q[9];
@@ -1581,7 +1596,8 @@ static void t3d_tris(const PortT3dTri *t, int n, const unsigned short *tx, int h
     }
     t3d_frac = 0;
     poly_lean = lean;
-    vram_write_rect(0, 0, PORT_T3D_W, h, &was[0][0]);
+    if (!t3d_rep) vram_write_rect(0, 0, PORT_T3D_W, h, &was[0][0]);
+    t3d_rep = 0;
     t3d_swap = 0;
     tpg.tx = px;
     tpg.ty = py;
@@ -1594,6 +1610,10 @@ static void port_t3d_draw(unsigned list) {
     const PortT3dTri *t = port_tomba3d_list(list, &n, &tx);
     if (t && n) t3d_tris(t, n, tx, PORT_T3D_H);
 }
+/* the sprite's palette is about to be read from vram[]: from the GPU only when it has drawn over it (a palette fade) */
+static void sprite_clut_read(int cx, int cy) {
+    if (!t3d_own_texture() || !port_gl_mirror_fresh(cx, cy, 16, 1)) be->vram_read(cx, cy, 16, 1);
+}
 /* --pigs3d: painted with the colours of the palette the pig's sprite has at this moment */
 static void port_pig_draw(unsigned list) {
     unsigned clut;
@@ -1601,7 +1621,7 @@ static void port_pig_draw(unsigned list) {
     const PortT3dTri *t = port_pigs3d_list(list, &n, &clut);
     if (!t || !n) return;
     int cx = (int)(clut & 63) * 16, cy = (int)(clut >> 6 & 511);
-    be->vram_read(cx, cy, 16, 1);
+    sprite_clut_read(cx, cy);
     t3d_spun = port_pigs3d_spun(list);
     t3d_tris(t, n, port_pigs3d_texture(list, &vram[cy][cx]), PORT_PIG_H);
     t3d_spun = 0;
@@ -1614,7 +1634,7 @@ static void port_bird_draw(unsigned list) {
     const PortT3dTri *t = port_birds3d_list(list, &n, &clut);
     if (!t || !n) return;
     int cx = (int)(clut & 63) * 16, cy = (int)(clut >> 6 & 511);
-    be->vram_read(cx, cy, 16, 1);
+    sprite_clut_read(cx, cy);
     t3d_spun = port_birds3d_spun(list);
     t3d_tris(t, n, port_birds3d_texture(&vram[cy][cx]), PORT_BIRD_H);
     t3d_spun = 0;
