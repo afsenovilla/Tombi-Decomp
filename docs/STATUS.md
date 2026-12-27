@@ -5,7 +5,7 @@ Update this file whenever something lands or a task is decided. Newest first.
 ## Since v0.8.0
 
 - **Website: the standing Tomba of the 3D viewer looked as if sitting (2026-12-27, the user: "El modelo quieto de tombi tiene una postura
-  rara en la web", "Está como sentado o algo"); the sheets still have to go to gh-pages.**  It was the port's drawing 0, fitted to the sprite from
+  rara en la web", "Está como sentado o algo"); published on gh-pages.**  It was the port's drawing 0, fitted to the sprite from
   the side.  Now Tombi! 2's own standing pose, as its run already is, with the shoulders and arms a little lower ("Bájale un poco los hombros"; `tools/site_models.py` / `.c`).  The game is not touched.  Run: the four trousers on a copy of
   the published site, Chromium at 1280 and 390 px.
 - **Website: Tomba runs as in Tombi! 2, English pages say Tomba!, zoom out slider (2026-12-27, the user: "Tombi en movimiento es súper
