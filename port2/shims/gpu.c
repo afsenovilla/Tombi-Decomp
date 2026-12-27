@@ -1644,7 +1644,9 @@ static void port_bird_draw(unsigned list) {
     int cx = (int)(clut & 63) * 16, cy = (int)(clut >> 6 & 511);
     sprite_clut_read(cx, cy);
     t3d_spun = port_birds3d_spun(list);
-    t3d_tris(t, n, port_birds3d_texture(&vram[cy][cx]), PORT_BIRD_H);
+    int rows;
+    const u16 *tx = port_birds3d_texture(list, &vram[cy][cx], &rows);
+    t3d_tris(t, n, tx, rows);
     t3d_spun = 0;
 }
 

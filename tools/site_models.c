@@ -180,15 +180,17 @@ static void draw(int first, int count, float at, float yaw, const unsigned short
 {
     Pose p;
     float v[NUMBERS], rot[PARTS][3][3], pos[PARTS][3];
-    const Line *l = line_of(first + (int)at), *m = line_of(first + ((int)at + 1) % count);
+    const Kind *b = &kinds[RED_BIRD];
+    int rows;
+    const Line *l = line_of(RED_BIRD, first + (int)at), *m = line_of(RED_BIRD, first + ((int)at + 1) % count);
     if (!l || !m) return;
     between(&p, v, l, m, at - (int)at);
     v[LOOK] = 0;
-    figure(&p, v, yaw * 360 / 6.2831853f, 1, l->place == FOOT, rot, pos);
-    texels = port_birds3d_texture(clut);
+    figure(b, &p, v, yaw * 360 / 6.2831853f, 1, l->place == FOOT, rot, pos);
+    texels = port_birds3d_texture(0, clut, &rows);
     for (int i = 0; i < PARTS; i++)
-        for (int f = 0; f < faces[i]; f++) {
-            PortT3dFace s = mesh[i][f];
+        for (int f = 0; f < b->faces[i]; f++) {
+            PortT3dFace s = b->mesh[i][f];
             for (int j = 0; j < 4; j++) for (int k = 0; k < 3; k++) s.c[j][k] = (u8)(44 + (s.c[j][k] * 3 >> 2));
             face(s.n, s.v, (const u8 (*)[2])s.uv, (const u8 (*)[3])s.c, s.clut, rot[i], pos[i], 1);
         }

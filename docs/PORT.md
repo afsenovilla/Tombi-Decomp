@@ -7094,7 +7094,7 @@ of sections 0, 1 and 2), in the colours of its sprite.  The disc is the same as 
 without the option, or when the disc cannot be read, the sprite is drawn.
 
 - `runtime/birds3d.c`: the model comes from area A04 of the second game (mesh group 21, poses group 22, the part tree found by its first
-  values in BIN/A04.BIN); group 20 is the blue bird, a bigger body, not used.  The mesh is the disc's, unchanged.  The palettes are
+  values in BIN/A04.BIN); group 20 is the blue bird (below).  The mesh is the disc's, unchanged.  The palettes are
   repainted from the sprite's CLUT at the moment of drawing, so the darker one it has behind Tomba reaches the model.
 - `runtime/birds3d_map.inc`: a line for each of the sprite's drawings, with the poses that stand for it and what is turned besides (the way it
   faces, lean, look, neck and head, beak, wings let down, swung back or one held out, legs drawn up).  A line is where the figure is
@@ -7104,6 +7104,14 @@ without the option, or when the disc cannot be read, the sprite is drawn.
 - Hook: `port/fixes.txt`, one line in `drawObjectSpriteRotatedFT4`, the drawer that only this bird uses; it calls `port_pigs3d_draw`,
   which asks the bird first.  A marker packet and `t3d_tris`, as the pigs.  `PORT_PIG_LOG=1` prints `BIRD` lines, `PORT_PIG_SHOW` /
   `PORT_PIG_LIST` work on it too.
+- **The Haunted Mansion's blue Kokka bird** (2026-12-27; area 4, layer 2 type 0x1E, `src/x004/blackCrow*.c`): the same option draws the
+  second game's blue bird, mesh group 20 of the same A04, with the same poses.  `birds3d.c` has a `Kind` for each bird (mesh, tree, texture
+  rows, palettes, eyes, scale) and knows them by their sprite banks (`port_birds3d_is`).  Its drawings are in `runtime/birds3d_blue.inc`;
+  the scripts of frames 16-23, 44-57, 70-72 and 83-104 are never started by the game's code and stay a sprite.  In flight its wings are longer
+  than the sprite's, because the body is as big as the sprite's and the mesh is not changed.  A negative `JAW` shuts a pose's open beak.
+  Its colours were measured on the screen against the sprite: `port_birds3d_draw` gives it a flatter vertex light than the red one's.
+  Perched, the wings go all the way down (`FOLD` 182, the elbow bent back as much).  Tomba beside a perched one: area 4 section 2 with
+  `--poke 1600:800A604E:FC60:2 --poke 1600:800A604A:258:2 --poke 1600:800A6052:168:2`; among flying ones: section 1, `FD20`, `2BC`, `168`.
 - Launchers: a third switch under the pigs', from the same folder plus BIN/A04.BIN; a folder extracted before this still gives the 3D Tomba
   and the pigs, and the disc is picked again for the bird.
   "Update 3D models" (2026-12-27; Android: under the disc's row once it was picked; PC: under its field) reads the files again from the

@@ -4,6 +4,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The Haunted Mansion's blue Kokka bird in 3D with `--birds3d` too (2026-12-27, the user: "Más enemigos"); on the branch
+  `claude/project-thread-dq8n5g`, waiting for the user's look at the video.**  Tombi! 2's own blue bird, mesh unchanged, in the first game's colours
+  and movements; same option and switches, same files of the disc.  docs/PORT.md "Tombi! 2's 3D Kokka bird".  Colours measured on
+  the screen against the sprite ("hay que ajustar colores"): for this bird the vertex light is flatter, or its chest is brown and its beak
+  yellow.  Run (PAL, i386): 4:0 to 4:3, flying, looking on, diving, bitten, jumped with and thrown,
+  perched, preening, startled, taking off; the red bird's 83 pictures in 0:1 and the mansion without the option as before; the USA and Japanese games in 4:1;
+  Tombi! 2's USA, EU and ES discs give the same pictures.  The Android arm64 code on the PC gives the i386 build's 77 pictures
+  in 4:1.  Not run: a device, consoles, 16:9 and `--fps` with this bird.
 - **Website: Tomba runs as in Tombi! 2, English pages say Tomba!, zoom out slider (2026-12-27, the user: "Tombi en movimiento es súper
   ortopédico", "cuando cambias el idioma de la web el logo debería cambiar a Tomba y los textos también", "molaría meter el zoom out");
   on gh-pages.**  Movement sheets have 16 steps instead of 8.  Before & after, `#zoomout`: five rooms from no zoom to level 4.  How they
