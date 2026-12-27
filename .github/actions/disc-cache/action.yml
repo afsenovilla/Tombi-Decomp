@@ -12,6 +12,10 @@ inputs:
     description: What this job downloads (e.g. the disc input), part of the key so each job keeps its own set
     required: false
     default: ""
+  shared:
+    description: '"true": one entry for every workflow (the same discs under the same scope), not one per workflow'
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -19,7 +23,7 @@ runs:
       shell: bash
       env:
         URLS: ${{ inputs.urls }}
-        SCOPE: ${{ github.workflow }}-${{ inputs.scope }}
+        SCOPE: ${{ inputs.shared == 'true' && 'shared' || github.workflow }}-${{ inputs.scope }}
       run: |
         echo "key=discs-v1-$(printf '%s' "$SCOPE" | tr -c 'A-Za-z0-9_.-' '_')-$(printf '%s' "$URLS" | sha256sum | cut -c1-20)" >> "$GITHUB_OUTPUT"
         echo "DISC_CACHE=$HOME/.disccache" >> "$GITHUB_ENV"

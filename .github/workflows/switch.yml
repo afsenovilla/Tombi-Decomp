@@ -24,6 +24,7 @@ on:
       - src/**
       - VERSION
       - .github/workflows/switch.yml
+      - .github/actions/game-setup/**
   workflow_dispatch:
 
 permissions:
@@ -39,139 +40,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { version: pal, disc: "", full: build/full }
-          - { version: usa, disc: USA, full: build/scus94236/full, sha1: "81cbc79f0230aeb4252e058039f47ac95a777f5a  game_usa/fs/SCUS_942.36" }
-          - { version: jp, disc: JP, full: build/slps01144/full, sha1: "07d577698ad31ec1a69b9d7b80a7c3f90b650888  game_jp/fs/SLPS_011.44" }
-          - { version: rev0, disc: REV0, full: build/sces01331r0/full, sha1: "118459cef9b3747f57b13a498c475ffb8ab512ec  game_rev0/fs/EXE/MAIN0.EXE" }
+        version: [pal, usa, jp, rev0]
+    env:
+      URL: ${{ matrix.version == 'pal' && (secrets.GAME_FILES_URL2 || secrets.GAME_FILES_URL) || matrix.version == 'usa' && secrets.GAME_FILES_URL_USA || matrix.version == 'jp' && secrets.GAME_FILES_URL_JP || matrix.version == 'rev0' && secrets.GAME_FILES_URL_REV0 || '' }}
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/disc-cache   # the USA / JP / Rev 0 disc stays in the Actions cache (tools/disc_fetch.sh)
-        if: matrix.version != 'pal'
-        with:
-          urls: ${{ secrets[format('GAME_FILES_URL_{0}', matrix.disc)] }}
-          scope: ${{ matrix.version }}
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install toolchain (matching build)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y binutils-mipsel-linux-gnu libyaml-dev ninja-build
-          # the wasm32 step (port2/wasm/build.py): clang/lld/llvm 18, wasi-libc, the wasm32 builtins
-          sudo apt-get install -y clang-18 lld-18 llvm-18 wasi-libc libclang-rt-18-dev-wasm32
-          echo "/usr/lib/llvm-18/bin" >> "$GITHUB_PATH"
-          python3 -m pip install -r tools/requirements.txt
-          python3 -m pip install --no-deps splat64==0.35.2
-          python3 -c "import site,os; open(os.path.join(site.getsitepackages()[0],'pylibyaml.py'),'w').write('# optional accelerator stub\n')"
-          sudo tools/setup_native.sh
-
-      - name: Restore disc image
-        id: disccache
-        if: matrix.version == 'pal'
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/disccache
-          key: disc-pal-v1
-
-      - name: Fetch game files
+      - name: Is there a disc for this version?
         id: fetch
-        env:
-          DISC: ${{ matrix.disc }}
-          GAME_URL: ${{ matrix.disc && secrets[format('GAME_FILES_URL_{0}', matrix.disc)] || '' }}
-          GAME_FILES_URL: ${{ secrets.GAME_FILES_URL2 || secrets.GAME_FILES_URL }}
         run: |
-          if [ -n "$DISC" ]; then
-            if [ -z "$GAME_URL" ]; then
-              echo "::notice::GAME_FILES_URL_$DISC secret not set; no game for that disc."
-              echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
-            fi
-            export "GAME_FILES_URL_$DISC=$GAME_URL"
-            bash tools/disc_fetch.sh "$DISC"
-            echo "${{ matrix.sha1 }}" | sha1sum -c -
-            if [ "$DISC" = JP ]; then   # the flat tree of tools/versions.py
-              mkdir -p game_jp/SYSTEM; cp game_jp/fs/SLPS_011.44 game_jp/; cp game_jp/fs/SYSTEM/*.BIN game_jp/SYSTEM/
-            fi
-            echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          if [ -z "$GAME_FILES_URL" ]; then
-            echo "::notice::GAME_FILES_URL secret not set; skipping the Switch build."
-            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          URL="$(printf '%s' "$GAME_FILES_URL" | tr -d '\r\n"'"'"' ')"
-          URL="$(printf '%s' "$URL" | sed -E 's#(dropbox\.com/.*[?&])dl=0#\1dl=1#')"
-          mkdir -p "$RUNNER_TEMP/disccache"
-          if [ -s "$RUNNER_TEMP/disccache/game.bin" ]; then cp "$RUNNER_TEMP/disccache/game.bin" "$RUNNER_TEMP/game.dl"
-          else bash tools/ci_download.sh "$URL" "$RUNNER_TEMP/game.dl" 100000000; fi
-          if [ "$(stat -c%s "$RUNNER_TEMP/game.dl")" -lt 100000000 ]; then
-            echo "::error::The port build needs the whole disc image."; exit 1
-          fi
-          mkdir -p "$RUNNER_TEMP/game"
-          python3 -I tools/isoext.py "$RUNNER_TEMP/game.dl" "$RUNNER_TEMP/game"
-          mkdir -p game/disc/fs
-          cp -r "$RUNNER_TEMP/game"/. game/disc/fs/
-          cp "$(find "$RUNNER_TEMP/game" -iname MAIN0.EXE | head -1)" game/MAIN0.EXE
-          for a in 00 01 02 03 04 05 06 08 09 10 11 13 14 16 17 18 19; do
-            f="$(find "$RUNNER_TEMP/game" -ipath "*AREA$a/X0$a.BIN" | head -1)"
-            mkdir -p "game/AREA$a"; cp "$f" "game/AREA$a/X0$a.BIN"
-          done
-          mkdir -p game/disc/fs/SYSTEM
-          for s in O0PTSUB0 D0SPSUB D0SPSUB2 D0SPSUB3 G0OVER I0NFO I0NFO2 I0NFO3; do
-            f="$(find "$RUNNER_TEMP/game" -ipath "*SYSTEM/$s.BIN" | head -1)"; cp "$f" "game/disc/fs/SYSTEM/$s.BIN"
-          done
-          [ -s "$RUNNER_TEMP/disccache/game.bin" ] || mv "$RUNNER_TEMP/game.dl" "$RUNNER_TEMP/disccache/game.bin"
-          rm -f "$RUNNER_TEMP/game.dl"
-          echo "bec8dc5f4116f5e497f2337eef8c523ff6dee8fc  game/MAIN0.EXE" | sha1sum -c -
-          echo "ok=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$URL" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::no disc secret for ${{ matrix.version }}; that game is skipped."; echo "ok=false" >> "$GITHUB_OUTPUT"; fi
 
-      - name: Save disc image
-        if: matrix.version == 'pal' && steps.fetch.outputs.ok == 'true' && steps.disccache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/disccache
-          key: disc-pal-v1
-
-      # build/full: the same exact-key cache as port2-exe.yml / android-apk.yml
-      - name: Cache key
-        id: key
-        env:
-          EXTRA: ${{ matrix.version != 'pal' && hashFiles('tools/units.py', 'tools/versions.py', 'tools/version_data.py') || '' }}
-        run: echo "full=v1-$EXTRA${{ hashFiles('src/**', 'include/**', 'asm/**', 'config/**', 'tools/build_full.py', 'tools/ncheck.py', 'tools/sysovl.py', 'tools/requirements.txt', 'tools/setup_native.sh') }}" >> "$GITHUB_OUTPUT"
-
-      - name: Restore matching build
-        id: full
+      # toolchain, disc files and matching build: the same as (and one cache with) port2-exe.yml / android-apk.yml
+      - uses: ./.github/actions/game-setup
         if: steps.fetch.outputs.ok == 'true'
-        uses: actions/cache/restore@v4
         with:
-          path: |
-            ${{ matrix.full }}
-            build/*.EXE
-            build/*.BIN
-            !${{ matrix.full }}/tmp
-          key: full${{ matrix.version != 'pal' && format('-switch-{0}', matrix.version) || '' }}-${{ steps.key.outputs.full }}
-
-      - name: Matching build (retail addresses for the generator)
-        if: steps.fetch.outputs.ok == 'true' && steps.full.outputs.cache-hit != 'true'
-        run: python3 tools/build_full.py ${{ matrix.version != 'pal' && format('--version {0}', matrix.version) || '' }} -j "$(nproc)"
-
-      - name: Touch restored matching build
-        if: steps.full.outputs.cache-hit == 'true'
-        run: find ${{ matrix.full }} -type f -exec touch {} +; touch build/*.EXE build/*.BIN 2>/dev/null || true
-
-      - name: Save matching build
-        if: steps.fetch.outputs.ok == 'true' && steps.full.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            ${{ matrix.full }}
-            build/*.EXE
-            build/*.BIN
-            !${{ matrix.full }}/tmp
-          key: full${{ matrix.version != 'pal' && format('-switch-{0}', matrix.version) || '' }}-${{ steps.key.outputs.full }}
+          version: ${{ matrix.version }}
+          url: ${{ env.URL }}
+          # the wasm32 step (port2/wasm/build.py): clang/lld/llvm 18, wasi-libc, the wasm32 builtins
+          packages: clang-18 lld-18 llvm-18 wasi-libc libclang-rt-18-dev-wasm32
+          apt-cache: wasm
 
       # WABT's wasm2c: the same cache as android-apk.yml
       - name: Restore wasm2c (WABT)
@@ -187,6 +75,7 @@ jobs:
       - name: The game as portable C (wasm2c)
         if: steps.fetch.outputs.ok == 'true'
         run: |
+          export PATH="/usr/lib/llvm-18/bin:$PATH"
           if [ "${{ matrix.version }}" = pal ]; then python3 port2/wasm/build.py -j "$(nproc)" --until w2c; exit 0; fi
           v=${{ matrix.version }}
           if [ -x build/wasm/wabt-build/wasm2c ]; then   # (build.py makes its own in each --out otherwise)

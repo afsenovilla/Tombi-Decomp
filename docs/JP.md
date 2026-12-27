@@ -626,8 +626,8 @@ position) read PAL addresses; the panel's JP address column (GAME 0x8009E508, GC
 Launchers and CI: `tools/game_library.py` marks SLPS-01144 supported (`tombi-pc-jp`, `build/port2-slps01144`,
 `saves_jp`, no PAL-only feature), Android `Library.java` gives it `libtombi_jp.so` / `saves_jp`
 (`port2/android/game_libs.py --version jp`); `port2-exe.yml` and `android-apk.yml` build the JP game from the
-`GAME_FILES_URL_JP` secret as they build the USA one from `GAME_FILES_URL_USA` (matching build cached as `fulljp-*`,
-the APK libraries as `jplibs-*`; `versions.txt` of the PC bundles lists `jp`).
+`GAME_FILES_URL_JP` secret as they build the USA one from `GAME_FILES_URL_USA` (matching build cached as `matching-jp-*`,
+the APK libraries as `android-libs-jp-*`; `versions.txt` of the PC bundles lists `jp`).
 
 ## SYSTEM overlays (2026-11-08)
 

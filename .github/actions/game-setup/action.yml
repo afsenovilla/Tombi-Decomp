@@ -1,0 +1,159 @@
+# Everything a job needs before it builds the port for ONE game version: the toolchain, the version's disc files and its
+# matching build (the generator's symbols).  Used by the per-version jobs of port2-exe.yml, android-apk.yml and
+# switch.yml, which therefore share one cache of each matching build (tools/ci_keys.sh; actions/cache also compares the
+# list of paths, so it has to be the same step in all of them).
+name: game-setup
+description: Toolchain, disc files and matching build of one game version
+inputs:
+  version:
+    description: pal, usa, jp or rev0
+    required: true
+  url:
+    description: The GAME_FILES_URL* secret of that version's disc
+    required: true
+  packages:
+    description: More apt packages
+    default: ""
+  apt-cache:
+    description: Name of the cache of apt downloads (one per package list)
+    required: true
+outputs:
+  image:
+    description: The PAL disc image (pal only)
+    value: ${{ steps.disc.outputs.image }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    # apt downloads kept across runs (the Azure Ubuntu mirror is at times very slow: the i386 SDL / LLVM set alone took
+    # 30 min on 2026-11-10); apt skips a .deb already in the cache directory
+    - uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/apt-cache
+        key: apt-${{ inputs.apt-cache }}-v2-${{ hashFiles('.github/actions/game-setup/action.yml') }}
+        restore-keys: apt-${{ inputs.apt-cache }}-v2-
+
+    - name: Install toolchain
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: |
+        mkdir -p "$RUNNER_TEMP/apt-cache/partial"
+        sudo rm -f /var/lib/man-db/auto-update            # (no manual page index)
+        case "$PACKAGES" in *:i386*) sudo dpkg --add-architecture i386;; esac
+        sudo apt-get update -qq
+        sudo NEEDRESTART_SUSPEND=1 apt-get -o Dir::Cache::archives="$RUNNER_TEMP/apt-cache" install -y -qq binutils-mipsel-linux-gnu libyaml-dev ninja-build ccache $PACKAGES > "$RUNNER_TEMP/apt.log" 2>&1 || { tail -40 "$RUNNER_TEMP/apt.log"; exit 1; }
+        sudo chown -R "$USER" "$RUNNER_TEMP/apt-cache"
+        python3 -m pip install -q -r tools/requirements.txt
+        python3 -m pip install -q --no-deps splat64==0.35.2
+        python3 -c "import site,os; open(os.path.join(site.getsitepackages()[0],'pylibyaml.py'),'w').write('# optional accelerator stub\n')"
+        sudo tools/setup_native.sh
+
+    - name: Cache keys
+      id: key
+      shell: bash
+      run: |
+        bash tools/ci_keys.sh | tee -a "$GITHUB_OUTPUT"
+        case "${{ inputs.version }}" in
+          pal) d=build/full;; usa) d=build/scus94236/full;; jp) d=build/slps01144/full;; rev0) d=build/sces01331r0/full;;
+          *) echo "::error::unknown version ${{ inputs.version }}"; exit 1;;
+        esac
+        echo "dir=$d" >> "$GITHUB_OUTPUT"
+
+    # the disc images are kept in the Actions cache: Google Drive refuses downloads for a while after many in a row, and
+    # an image never changes.  One entry per disc for every workflow that uses this action.
+    - name: Restore the PAL image
+      id: palcache
+      if: inputs.version == 'pal'
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ runner.temp }}/disccache
+        key: disc-pal-v1
+    - uses: ./.github/actions/disc-cache
+      if: inputs.version != 'pal'
+      with:
+        urls: ${{ inputs.url }}
+        scope: ${{ inputs.version }}
+        shared: "true"
+
+    - name: Disc files
+      id: disc
+      shell: bash
+      env:
+        URL: ${{ inputs.url }}
+        V: ${{ inputs.version }}
+      run: |
+        # a raw disc image of the owner's own copy, never committed
+        if [ "$V" != pal ]; then
+          D="$(printf '%s' "$V" | tr a-z A-Z)"
+          export "GAME_FILES_URL_$D=$URL"
+          bash tools/disc_fetch.sh "$D"
+          rm -f "game_$V/disc.bin"
+          case "$V" in
+            usa) echo "81cbc79f0230aeb4252e058039f47ac95a777f5a  game_usa/fs/SCUS_942.36" | sha1sum -c -;;
+            rev0) echo "118459cef9b3747f57b13a498c475ffb8ab512ec  game_rev0/fs/EXE/MAIN0.EXE" | sha1sum -c -;;
+            jp) mkdir -p game_jp/SYSTEM; cp game_jp/fs/SLPS_011.44 game_jp/; cp game_jp/fs/SYSTEM/*.BIN game_jp/SYSTEM/   # the flat tree of tools/versions.py
+                echo "07d577698ad31ec1a69b9d7b80a7c3f90b650888  game_jp/SLPS_011.44" | sha1sum -c -;;
+          esac
+          exit 0
+        fi
+        IMG="$RUNNER_TEMP/disccache/game.bin"; mkdir -p "$RUNNER_TEMP/disccache"
+        [ -s "$IMG" ] || bash tools/ci_download.sh "$URL" "$IMG" 100000000
+        if [ "$(stat -c%s "$IMG")" -lt 100000000 ]; then
+          echo "::error::The port build needs the whole disc image (the generator reads every area and SYSTEM overlay)."; exit 1
+        fi
+        mkdir -p game/disc/fs
+        python3 -I tools/isoext.py "$IMG" game/disc/fs
+        cp "$(find game/disc/fs -iname MAIN0.EXE | head -1)" game/MAIN0.EXE
+        for a in 00 01 02 03 04 05 06 08 09 10 11 13 14 16 17 18 19; do
+          mkdir -p "game/AREA$a"; cp "$(find game/disc/fs -ipath "*AREA$a/X0$a.BIN" | head -1)" "game/AREA$a/X0$a.BIN"
+        done
+        echo "bec8dc5f4116f5e497f2337eef8c523ff6dee8fc  game/MAIN0.EXE" | sha1sum -c -
+        echo "image=$IMG" >> "$GITHUB_OUTPUT"
+
+    - name: Save the PAL image
+      if: inputs.version == 'pal' && steps.palcache.outputs.cache-hit != 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ runner.temp }}/disccache
+        key: disc-pal-v1
+
+    # The matching build depends only on the decomp sources and the (sha1-checked) retail files: exact key, no
+    # restore-keys (a stale tree must never feed the generator).
+    - name: Restore the matching build
+      id: full
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          ${{ steps.key.outputs.dir }}
+          build/*.EXE
+          build/*.BIN
+          !${{ steps.key.outputs.dir }}/tmp
+        key: matching-${{ inputs.version }}-${{ steps.key.outputs.full }}
+
+    - name: Matching build (retail addresses for the generator)
+      shell: bash
+      env:
+        V: ${{ inputs.version }}
+      run: |
+        if [ "${{ steps.full.outputs.cache-hit }}" = true ]; then
+          # older than this checkout's files: refresh the times for gen_port's stale check
+          find "${{ steps.key.outputs.dir }}" -type f -exec touch {} +; touch build/*.EXE build/*.BIN 2>/dev/null || true
+        elif [ "$V" = pal ]; then python3 tools/build_full.py -j "$(nproc)"
+        else python3 tools/build_full.py --version "$V" -j "$(nproc)"; fi
+
+    - name: Save the matching build
+      if: steps.full.outputs.cache-hit != 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          ${{ steps.key.outputs.dir }}
+          build/*.EXE
+          build/*.BIN
+          !${{ steps.key.outputs.dir }}/tmp
+        key: matching-${{ inputs.version }}-${{ steps.key.outputs.full }}

@@ -28,9 +28,12 @@ set(GEN ${CMAKE_CURRENT_BINARY_DIR}/gen)
 # port2/wasm/build.py --until w2c (run before Gradle; -DPORT2_W2C_DIR, default build/wasm/w2c), compiled here with the
 # native host (port2/wasm/host*.c: WASI subset, coroutines, GL imports) and runtime/sdl.c.  Same libraries as the
 # armeabi-v7a build: libtombi.so (entry port_main), libmain.so (loader.c), libSDL2.so, libtombidisc.so.
-if(ANDROID AND (ANDROID_ABI STREQUAL "arm64-v8a" OR CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a"))
+# -DPORT2_PREBUILT_GAME=ON (both ABIs; Gradle's -PprebuiltGame): everything but libtombi.so, which port2/android/game_libs.py
+# --version pal has made (or will make) in the app's jniLibs; needs neither the disc nor the matching build.
+option(PORT2_PREBUILT_GAME "Android: build the app's libraries without the game library" OFF)
+if(ANDROID AND (PORT2_PREBUILT_GAME OR ANDROID_ABI STREQUAL "arm64-v8a" OR CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a"))
   set(PORT2_W2C_DIR ${ROOT}/build/wasm/w2c CACHE PATH "wasm2c output of port2/wasm/build.py --until w2c")
-  if(NOT EXISTS ${PORT2_W2C_DIR}/tombi.h)
+  if(NOT PORT2_PREBUILT_GAME AND NOT EXISTS ${PORT2_W2C_DIR}/tombi.h)
     message(FATAL_ERROR "arm64-v8a needs the wasm2c build first: python3 port2/wasm/build.py --until w2c (-DPORT2_W2C_DIR=${PORT2_W2C_DIR})")
   endif()
   set(PORT2_SDL2_SOURCE "" CACHE PATH "SDL2 source tree (Android)")
@@ -43,6 +46,7 @@ if(ANDROID AND (ANDROID_ABI STREQUAL "arm64-v8a" OR CMAKE_ANDROID_ARCH_ABI STREQ
   add_subdirectory(${PORT2_SDL2_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/sdl2 EXCLUDE_FROM_ALL)
   file(GLOB sdlhdrs ${PORT2_SDL2_SOURCE}/include/*.h)
   file(COPY ${sdlhdrs} DESTINATION ${GEN}/sdlinc/SDL2)
+  if(NOT PORT2_PREBUILT_GAME)   # libtombi.so
   file(GLOB PORT2_W2C_SRCS ${PORT2_W2C_DIR}/*.c)
   set(W ${CMAKE_CURRENT_SOURCE_DIR}/wasm)
   add_library(tombi2 SHARED ${PORT2_W2C_SRCS} ${W}/host.c ${W}/host_sdl.c ${W}/host_gl.c ${CMAKE_CURRENT_SOURCE_DIR}/runtime/sdl.c)
@@ -61,15 +65,21 @@ if(ANDROID AND (ANDROID_ABI STREQUAL "arm64-v8a" OR CMAKE_ANDROID_ARCH_ABI STREQ
                        COMMAND ${PORT2_OBJCOPY} --strip-debug $<TARGET_FILE:tombi2>
                        COMMENT "libtombi.so: symbol table kept, DWARF moved to libtombi.debug.so" VERBATIM)
   endif()
+  endif()   # (libtombi.so)
   add_library(main SHARED ${CMAKE_CURRENT_SOURCE_DIR}/android/loader.c)
   target_include_directories(main PRIVATE ${GEN}/sdlinc)
   target_link_libraries(main PRIVATE SDL2 log dl)
-  add_dependencies(main tombi2)
+  if(TARGET tombi2)
+    add_dependencies(main tombi2)
+  endif()
   set(CHDR_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/libchdr)
   add_library(port2chd OBJECT ${CHDR_DIR}/unity.c ${CHDR_DIR}/src/libchdr_codec_avhuff.c)
   target_include_directories(port2chd PRIVATE ${CHDR_DIR}/include)
   target_compile_definitions(port2chd PRIVATE ZSTD_DISABLE_ASM)
   target_compile_options(port2chd PRIVATE -fPIC -O2 -w)
+  if(ANDROID_ABI STREQUAL "armeabi-v7a")    # (PORT2_PREBUILT_GAME: A32 code, as in the native build below)
+    target_compile_options(port2chd PRIVATE -marm -fno-omit-frame-pointer)
+  endif()
   add_library(tombidisc SHARED ${CMAKE_CURRENT_SOURCE_DIR}/android/disccheck.c ${CMAKE_CURRENT_SOURCE_DIR}/shims/cd_chd.c
               ${CMAKE_CURRENT_SOURCE_DIR}/third_party/lzma-7z/lzma7z.c
               $<TARGET_OBJECTS:port2chd>)

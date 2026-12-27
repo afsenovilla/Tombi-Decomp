@@ -1757,9 +1757,9 @@ sha1-compared) still runs before the first Play: it is how the launcher tells a 
 followed by the one-time extraction of the disc into `data/` next to the launcher ("Running without the disc
 image" below), after which the image is no longer needed.
 
-**CI** `.github/workflows/port2-exe.yml`: job `game` (ubuntu, `gcc-mingw-w64-i686`) fetches the owner's disc
-image like `report.yml`, runs `tools/build_full.py` (the generator takes the retail addresses from the
-matching build), cross-builds `tombi2.exe` and uploads it with `SDL2.dll` (artifact `tombi-port-game`); job
+**CI** `.github/workflows/port2-exe.yml`: the `game` jobs (ubuntu, one per platform and game version,
+`gcc-mingw-w64-i686` for Windows; `.github/actions/game-setup`) fetch the owner's disc image like `report.yml`, run `tools/build_full.py` (the generator takes the retail addresses from the
+matching build), cross-build `tombi2.exe` and upload it (artifacts `tombi-port-game-win-<version>`, `SDL2.dll` in the PAL one); job
 `launcher` (windows-latest) runs `tombi2.exe --headless --test-null` on a real Windows, packs the launcher
 with PyInstaller into `tombi-port.exe` (artifact `tombi-port-windows`: `tombi-port.exe`, `tombi2.exe`,
 `SDL2.dll`, `THIRD_PARTY_NOTICES.md`) and uploads `tombi-port.exe` / the Linux `tombi-port` as artifacts `bin-windows-port` / `bin-linux-port`; `release.yml` puts
