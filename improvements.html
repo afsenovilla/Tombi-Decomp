@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Before & after | Tombi! port</title><meta name="description" content="Tombi! (Tomba!) as a native program for Windows, Linux, Android and Nintendo 3DS: widescreen, high frame rates, nine languages. Free; bring your own disc.">
-<meta property="og:title" content="Before & after | Tombi! port"><meta property="og:description" content="Tombi! (Tomba!) as a native program for Windows, Linux, Android and Nintendo 3DS: widescreen, high frame rates, nine languages. Free; bring your own disc.">
+<title>Before & after | Tomba! port</title><meta name="description" content="Tomba! (Tombi! in Europe) as a native program for Windows, Linux, Android and Nintendo 3DS: widescreen, high frame rates, nine languages. Free; bring your own disc.">
+<meta property="og:title" content="Before & after | Tomba! port"><meta property="og:description" content="Tomba! (Tombi! in Europe) as a native program for Windows, Linux, Android and Nintendo 3DS: widescreen, high frame rates, nine languages. Free; bring your own disc.">
 <meta property="og:image" content="https://afsenovilla.github.io/Tombi-Decomp/media/hero.webp"><meta name="theme-color" content="#0c1c13">
-<link rel="alternate" hreflang="es" href="es/improvements.html"><link rel="icon" type="image/png" href="favicon.png?v=d3fe84ae"><link rel="apple-touch-icon" href="favicon.png?v=d3fe84ae">
+<link rel="alternate" hreflang="es" href="es/improvements.html"><link rel="icon" type="image/png" href="favicon.png?v=bce1fee2"><link rel="apple-touch-icon" href="favicon.png?v=bce1fee2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=d3fe84ae"></head><body>
+<link rel="stylesheet" href="site.css?v=bce1fee2"></head><body>
 <a class="skip" href="#main">Skip to the content</a>
 <header><div class="wrap"><nav aria-label="Pages"><a href="index.html">Home</a><a href="getting-started.html">Getting started</a><a href="features.html">Features</a><a href="achievements.html">Achievements</a><a href="second-screen.html">Two screens</a><a href="launchers.html">Launchers</a><a href="controls.html">Controls</a><a href="3ds.html">3DS</a><a href="steam.html">Steam</a><a href="improvements.html" class=on aria-current=page>Before & after</a><a href="faq.html">FAQ</a><a href="decomp.html">Decompilation</a></nav>
 <a class="lang" href="es/improvements.html" lang="es">Español</a></div></header>
@@ -14,6 +14,7 @@
 <p class="subtitle">Things the port improves over the original game, each with its comparison.</p>
 <ul class="jump"><li><a href="#backdrops">Wider pre-rendered rooms</a></li>
 <li><a href="#ultrawide">Ultrawide (work in progress)</a></li>
+<li><a href="#zoomout">Zoom out (experimental)</a></li>
 <li><a href="#order">Word order</a></li>
 <li><a href="#graphics">Spanish graphics</a></li>
 <li><a href="#keys">Keyboard keys on screen</a></li></ul>
@@ -36,8 +37,19 @@
 </div>
 <p>Not every room reaches 32:9 yet: in some, the sides still show black or flat colour, and those are being drawn and checked one by one.</p>
 <p>Turn it on: <b>Graphics & performance → Picture → 21:9, 32:9 or Auto</b>.</p></section>
+<section id="zoomout"><h2>Zoom out: move the camera away <span class="wip">experimental</span></h2>
+<p>The same moment at 16:9, from the game's own distance to level 4. Drag the handle: the yellow frame is what you would see without the zoom. In the game, L2 turns it on and off.</p>
+<div class="uw zo">
+<div class="uw-tabs"><button type="button" class="on" data-bars="1" data-img="media/zo-castle.webp" data-where="The top of the castle, the flags and the start of the chains: the original picture ends below them, and the port draws the rest.">Iron Castle entrance</button><button type="button" data-bars="1" data-img="media/zo-tower.webp" data-where="The top of the tower and the treetops come into view.">Clock Tower entrance</button><button type="button" data-bars="0" data-img="media/zo-village.webp" data-where="The first hills of the game, with more scenery loaded on every side.">Village</button><button type="button" data-bars="0" data-img="media/zo-mushroom.webp" data-where="The chest on top of the big mushroom, cut off by the edge at the game's own distance.">Mushroom Forest</button><button type="button" data-bars="0" data-img="media/zo-crossing.webp" data-where="The walls down to their edges and the sky above them.">Y Crossing</button></div>
+<div class="uw-stage"><img src="media/zo-castle.webp" width="1600" height="900" loading="lazy" alt="The game with the camera further away" class="uw-img"><div class="zo-bar t"></div><div class="zo-bar b"></div><div class="uw-frame"></div><span class="uw-label"></span></div>
+<input class="uw-range" type="range" min="0" max="64" value="0" step="1" aria-label="Camera distance">
+<div class="uw-snaps"><button type="button" data-r="0">Off</button><button type="button" data-r="16">1</button><button type="button" data-r="32">2</button><button type="button" data-r="48">3</button><button type="button" data-r="64">4</button></div>
+<p class="where uw-where">The top of the castle, the flags and the start of the chains: the original picture ends below them, and the port draws the rest.</p>
+</div>
+<p>A few pre-rendered rooms keep their size, with black bars around: there is nothing drawn for them yet.</p>
+<p>Turn it on: <b>Graphics & performance → Picture → Zoom out</b>.</p></section>
 <section id="order"><h2>Word order that fits the language</h2>
-<p>When Tombi gets an item, the game builds the message from two pieces in the English order: the item's name, then the verb. In Spanish that gives "Campana centenaria Ganada". The port lets a translation put the verb first, so the improved Spanish translation says "Obtienes Campana centenaria". Spanish is the first language to use it; the others will follow.</p>
+<p>When Tomba gets an item, the game builds the message from two pieces in the English order: the item's name, then the verb. In Spanish that gives "Campana centenaria Ganada". The port lets a translation put the verb first, so the improved Spanish translation says "Obtienes Campana centenaria". Spanish is the first language to use it; the others will follow.</p>
 <div class="pair"><figure class="shot "><img src="media/order-disc.webp" alt="Disc (Spanish)" loading="lazy"><figcaption>Disc (Spanish)</figcaption></figure><figure class="shot "><img src="media/order-new.webp" alt="Port, improved translation" loading="lazy"><figcaption>Port, improved translation</figcaption></figure></div></section>
 <section id="graphics"><h2>Spanish graphics, drawn by code</h2>
 <p class="lead">Signs the Spanish version left in English, redrawn in Spanish without shipping a single pixel.</p>
@@ -57,7 +69,7 @@
 <p>Those words are not typed with a font: the disc only holds the finished labels, one set per language. To write "Objetos" the port collects the letters the original artist drew across the labels of all nine languages (the "O b j e" come from the Swedish "Objekt"), and the letters no language uses were drawn by hand in the same style. The result is a complete alphabet in the two letterings of the menu, the wooden planks and the leaves, with accents, digits and punctuation: 130 characters each.</p>
 <p>Try it here: type anything and see it in both letterings.</p>
 <div class="fontbox"><label for="fonttry">Your text</label>
-<input id="fonttry" type="text" maxlength="40" value="Tombi! 100 % matched" autocomplete="off" spellcheck="false">
+<input id="fonttry" type="text" maxlength="40" value="Tomba! 100 % matched" autocomplete="off" spellcheck="false">
 <div class="fontout"><figure><div class="plank" data-font-out></div><figcaption>Plank lettering (the tabs)</figcaption></figure>
 <figure><div class="leaf" data-font-out></div><figcaption>Leaf lettering (the buttons)</figcaption></figure></div></div>
 <p class="where">In the game: PC launcher, Play → Quick options → Select menu labels (game in Spanish) rewrites the five tabs and the three buttons with your own words.</p>
@@ -72,7 +84,7 @@
 <div class="pair"><figure class="shot "><img src="media/keys-card-disc.webp" alt="The disc" loading="lazy"><figcaption>The disc</figcaption></figure><figure class="shot "><img src="media/keys-card-new.webp" alt="Port, keyboard keys" loading="lazy"><figcaption>Port, keyboard keys</figcaption></figure></div><p class="where">The memory card screen.</p>
 <p>Turn it on: <b>Controls → Button icons → Keyboard (the keys in use)</b>. With <b>Auto</b> the port switches to the keys whenever the keyboard is the last thing you used.</p>
 </section></main>
-<footer><div class="wrap"><p>A free, non-commercial project. Tombi! / Tomba! is © Whoopee Camp / Sony Computer Entertainment. No game data is distributed here: you need your own copy of the game.</p>
+<footer><div class="wrap"><p>A free, non-commercial project. Tomba! / Tombi! is © Whoopee Camp / Sony Computer Entertainment. No game data is distributed here: you need your own copy of the game.</p>
 <p>AI tools helped build parts of this project. · <a href="https://github.com/afsenovilla/Tombi-Decomp">GitHub</a> ·
 Source code under the MIT licence</p></div></footer>
-<script src="site.js?v=d3fe84ae" defer></script></body></html>
+<script src="site.js?v=bce1fee2" defer></script></body></html>

@@ -161,6 +161,15 @@ footer p { margin: 0 0 4px; }
 .uw-snaps button:first-child { transform: none; } .uw-snaps button:last-child { transform: translateX(-100%); }
 .uw button { font: 700 1rem Nunito, sans-serif; background: #1d3a28; color: #e8f5e9; border: 1px solid #3f6b4f; border-radius: 99px; padding: .3em 1em; cursor: pointer; }
 .uw button.on { background: #ffd54a; color: #1b1400; border-color: #ffd54a; }
+.zo .uw-stage { aspect-ratio: 16 / 9; max-width: 960px; margin: 0 auto; }
+.zo .uw-img { image-rendering: auto; transform-origin: 50% 100%; }
+.zo .uw-frame { top: auto; right: auto; bottom: 0; }
+.zo .uw-label { left: 8px; transform: none; font-size: 1rem; transition: opacity .2s; }
+.zo .uw-range, .zo .uw-snaps { display: block; max-width: 960px; margin-left: auto; margin-right: auto; }
+.zo .uw-snaps { display: flex; justify-content: space-between; height: auto; }
+.zo .uw-snaps button, .zo .uw-snaps button:first-child, .zo .uw-snaps button:last-child { position: static; transform: none; min-width: 3em; }
+.zo-bar { position: absolute; left: 0; right: 0; height: 6.25%; background: #000; }
+.zo-bar.t { top: 0; } .zo-bar.b { bottom: 0; }
 .wip { font-size: .6em; vertical-align: middle; background: #c0392b; color: #fff; border-radius: 99px; padding: .1em .6em; margin-left: .4em; }
 @media (max-width: 700px) { .uw-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .4rem; } .uw-tabs button { flex: none; white-space: nowrap; } .uw-snaps { display: flex; justify-content: space-between; height: auto; } .uw-snaps button, .uw-snaps button:first-child, .uw-snaps button:last-child { position: static; transform: none; } }
 
