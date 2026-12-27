@@ -7032,7 +7032,7 @@ the second game too (the user's choice, 2026-12-26; a made-up one, from the Doka
 **The trousers and his hair** (2026-12-27, the user: "tombi tiene siempre el pantalón verde aunque realmente lleve otro equipado").  The
 sprite never changes with the trousers put on; its palettes do: one for the head and arms (the player object's `+08`), one for
 the trousers and legs (`+C4`), picked from `DAT_8007A024` by the Normal, Jumping, Dashing and Flash Pants (green, purple, grey, red); the
-first one by the Jewels of Fire, Water and Wind (hair red, blue, green); both turn grey with the Psychic Fish and when bitten.  The marker
+first one by the Jewels of Fire, Water and Wind (hair red, blue, green); both turn grey with the Psychic Fish and after biting one kind of enemy (`GCD.bcf06`, src/playerBittenJumpType03.c).  The marker
 now carries those two palettes' ids, and `port_tomba3d_texture()` paints the model's palettes from the colours they have in VRAM
 at that moment (`classify()`: each colour of the model's is a place between two tones of the sprite's hair, skin or cloth), so the model changes in
 the same picture as the sprite.  With the Normal Pants the colours are exactly the ones it had before.  The cut of the shorts stays the model's.
