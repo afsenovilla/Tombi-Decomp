@@ -608,6 +608,15 @@ start of a run; the PAL data.c is unchanged by that.)
 `gen2.emit_data` wrote a dispatch thunk there. The descriptors are now recognised by their pointer table (addresses 0x14
 apart) and that word is always data: 4 words of the JP image, 1 of the USA one, none of PAL.)
 
+(2026-12-27: the 100 Year Old Man's Hut, AREA00 s3, always closed the game, `AnimLoadDuration` out of `updateHoodedOldMan`.
+The full link keeps a unit as asm when its `.rodata` overlaps a data unit, and the port's generator took the names of such a
+unit from nowhere: `HOODED_OLD_MAN_ANIMS` was a stub, `D_801396A0` (its scene scripts) the PAL address. `tools/build_full.py` now
+writes the `.link.o` of these units (and of those whose `.rodata` "has several bases") too, not linked, every name with its address in it (`name__ADDR`, its static tables
+included), and `gen_port.version_objects` reads it like the others. It also puts right names of `updateCharlesTalkScene`,
+`weapon0Swing`, `weapon8to9Swing`, `playerEffect4EStepC`, `bootLogoState`, `treasureChestOpenCarried`, X001's `func_80121314` (turning round a pole) and X004's
+`func_80129CE4`. Run: the first scene in the hut, from its door and from AREA01, i386 and the arm64 code on the PC. The
+others were compared with the disc's bytes, not played.)
+
 Open: the 7 `.rodata overlaps` data units of the JP link (`src/data/slps01144/`:
 freeObjectByLayer, bootLogoState, playerEffect4EStepC, weapon0Swing, weapon8to9Swing, the two treasure chest files,
 updateHoodedOldMan, updateCharlesTalkScene, phoenixSpiritHintWalkC, func_80129CE4); `-v` reports (area / player

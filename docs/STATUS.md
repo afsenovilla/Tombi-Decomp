@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The Japanese game always closed in the 100 Year Old Man's Hut (found 2026-12-27 while checking 0.9.18b); fixed on
+  master, not released.**  The port's generator had no Japanese address for the names of the 13 game files the JP matching link keeps as
+  asm, `updateHoodedOldMan` among them.  docs/JP.md "Native port".  The generated USA and Rev 0 sources do not change, PAL is made another
+  way.  Run (JP): the hut's first scene, 59 rooms entered from the debug select (i386; the five more tried that close are DOOR_ROOMS); the arm64 code on the PC gives the
+  same pictures as i386 in the hut and in the first village.  Not played: Charles' scene, the
+  weapons, the treasure chest and the pole of the same list; a device, Windows.
 - **The 3D Tomba wears the trousers put on (2026-12-27, the user on the released version: "tombi tiene siempre el pantalón verde
   aunque realmente lleve otro equipado"); on master since 2026-12-27 (the user: "Perfecto palante"), not released.**  He was painted once, green.  Now the model takes its colours from the
   sprite's two palettes, live: the four trousers, and his hair (or all of him) when the game changes it.  docs/PORT.md "The trousers

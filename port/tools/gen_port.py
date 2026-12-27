@@ -1120,7 +1120,7 @@ def sources_version(outdir, progs, ovls=(), areas=()):
         ob = objs.get((PV.vprog(prog), u.addr))
         psy = psyms[prog]
         if ob is None:
-            # no linked object (the full link kept the unit as asm: X001/X010 playerStepClingRotating): the names it
+            # no object of the full link (one kept as asm only because its data overlap leaves one too): the names it
             # calls are the program's own symbols (its playerClingJumpRelease was a stub, not X001_playerClingJumpRelease)
             ob = {"U": set(), "D": {}, "A": {}, "L": set()}
             if kind != "base":
@@ -1153,6 +1153,8 @@ def sources_version(outdir, progs, ovls=(), areas=()):
             elif n in psy: refs[n] = psy[n]
             elif n in canon: refs[n] = canon[n]
         for n in ob["L"]:                          # its static tables: where the ELF placed that name (when unique)
+            mm = re.match(r"(\w+?)__([0-9A-F]{8})$", n)
+            if mm: refs[mm.group(1)] = int(mm.group(2), 16); continue      # (a unit the link left out: tools/build_full.py)
             ls = psy.get(" local", {}).get(n, ())
             if len(ls) == 1: refs[n] = next(iter(ls))
         for n, v in ob["A"].items():               # scratchpad names (`.set`): only the ones the file declares

@@ -594,6 +594,8 @@ def analyse(u, game, vram, hdr):
             k = next(i for i in range(len(ours)) if ours[i] != ret[i])
             problems.append("%s (at %08x, %d bytes) bytes differ from the game at %08x" % (sec, b, len(ours), b + k))
     if problems:
+        # (a .rodata the retail link merged with another file's: every name still has one address)
+        u["only_bases"] = all(" has several bases " in x for x in problems)
         print("WARN %s: kept as asm: %s" % (u["src"], "; ".join(problems[:4]))); return False
     return True
 
@@ -665,6 +667,22 @@ def place_bad(u, addrs, end, items, game, vram, hdr, bisect):
     return bad
 
 
+def unlinked_object(u):
+    """<obj>.link.o of a unit kept as asm only because its data overlaps something: not linked, but the port compiles its C
+    and its generator needs the address of every name (gen_port.version_objects; without them HOODED_OLD_MAN_ANIMS of
+    the JP game was linked to a stub).  No link places its static tables either, so their address goes in the name too."""
+    if VER is None: return      # (PAL: the port reads its names another way, gen_port.sources)
+    e = u["elf"]; e.set_align(1)
+    fixed = u["obj"][:-2] + ".link.o"
+    e.save(fixed)
+    ren = ["--redefine-sym=%s=%s__%08X" % (n, n, next(iter(v))) for n, v in sorted(u["syms"].items())]
+    for y in e.syms:
+        sec = e.names[y["shndx"]] if 0 < y["shndx"] < len(e.names) else None
+        if sec in u["place"] and re.match(r"(?:D|DAT|PTR|PTR_DAT|jtbl)_[0-9A-Fa-f]{8}$", y["name"]):
+            ren.append("--redefine-sym=%s=%s__%08X" % (y["name"], y["name"], u["place"][sec] + y["value"]))
+    if ren: run([BIN + "objcopy"] + ren + [fixed])
+
+
 def build_prog(p, units):
     P = PROGS[p]
     vram, end = P["vram"], P["vram"] + P["size"]
@@ -675,14 +693,18 @@ def build_prog(p, units):
     # place C objects
     items = []   # (start, end, kind, payload)
     for u in sorted(units, key=lambda u: u["addr"]):
-        if not analyse(u, game, vram, P["header"]): continue
+        if not analyse(u, game, vram, P["header"]):
+            if u.get("only_bases"): unlinked_object(u)
+            continue
         if u.get("gplaced") and place_bad(u, addrs, end, items, game, vram, P["header"], bisect):
             u["nogref"] = set(u["gplaced"])  # its globals' sections cannot go at their address: back to splat data
             if not analyse(u, game, vram, P["header"]): continue
         ranges = place_ranges(u, addrs, end, game, vram, P["header"], bisect)
         bad = place_bad(u, addrs, end, items, game, vram, P["header"], bisect)
         if bad:
-            print("WARN %s: kept as asm: %s" % (u["src"], bad)); continue
+            print("WARN %s: kept as asm: %s" % (u["src"], bad))
+            unlinked_object(u)
+            continue
         for a, b, s, pad in ranges:
             if b > a: items.append((a, b, "c", (u, s, pad)))
     items.sort()
