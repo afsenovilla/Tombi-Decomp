@@ -5,14 +5,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 ## Since v0.8.0
 
 - **The stats after the ending in the game's language (2026-12-27, the user: "Las estadísticas post créditos nunca se
-  tradujeron, igual va siendo hora"); on master, not released.**  They were in English on every disc.  Now in the eight other
+  tradujeron, igual va siendo hora"); on master, released in v0.9.19.**  They were in English on every disc.  Now in the eight other
   PAL languages, Polish, Armenian and Russian (texts by us, not read by a native speaker); "AP" stays.  docs/PORT.md "Stats
   after the ending in the game's language", with how to reach the screen headless.  Run:
   i386 and the arm64 code on the PC, PAL (12 languages) and USA (English + the three testing languages), same pictures; Rev 0
   on i386, the same pictures as Rev 1; 16:9 and 32:9; OpenGL 3x.  Not run: a device, consoles, the ending
   reached in play.
 - **PAL Rev 0: the text patches load on an original disc too (2026-12-27, the user's photo of the load screen: "Veo que la
-  rev0 se ha pasado por el forro algunas adaptaciones y mejoras"); on master, not released.**  The `_rev0` patches were made
+  rev0 se ha pasado por el forro algunas adaptaciones y mejoras"); on master, released in v0.9.19.**  The `_rev0` patches were made
   from Steam's image, which Limited Run edited, and refused any other Rev 0 disc: the improved Spanish, the testing languages and
   their graphics, the English cut lines and the Portuguese mansion fix were all missing there.  docs/REV0.md "The
   original disc"; `tools/rev0_orig.py` rebuilds such a disc for tests.  Run: i386, 96 rooms, menus, title and first talk equal
@@ -123,7 +123,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   arm64 code.  Rev 0 (i386 and arm64 code): the last fight, 99 frames.  `La Torre de flores` still right.  Not run: a device,
   the fight played to its end, the other 400 scripts one by one.
 - **The Small Strange Room without its black bars on a 4:3 screen with the aspect on Auto (2026-12-27, the user's
-  handheld is 1280x960); on master, not in v0.9.18c.**  docs/PORT.md "The Small Strange Room".  Run: PAL i386 and arm64
+  handheld is 1280x960); on master, released in v0.9.19.**  docs/PORT.md "The Small Strange Room".  Run: PAL i386 and arm64
   code on the PC, the pig gate scene's first part at 4:3 Auto, with the zoom out set up but off, and with it on; the
   picture's own rows as at `--aspect 4:3`, which keeps the bars.  OpenGL in the room; USA (i386, arm64 code) as before.
   Not run: a device, Rev 0 and the other PAL languages.
@@ -1291,6 +1291,8 @@ rejected and the user said to leave it for now. Nothing changed in the generator
 docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without the user asking.
 
 ## Last release
+
+v0.9.19 (2026-12-28, on the user's order, built from master ee09714; see notes/releases/0.9.19.md): the stats after the ending in the game's language, the text patches on an original PAL Rev 0 disc, the Small Strange Room without its bars on a 4:3 screen on Auto. Windows / Linux exe, Android APK and Switch runs of ee09714 green. Run headless on efe79a5 (the same code; only VERSION and the notes changed after), a dumped frame every 40: CI's Linux programs, PAL and USA in six rooms (0:1, 3:4, 4:1, 6:0, 9:1, 10:2) = v0.9.18c's; PAL's = the arm64 code on the PC in the same rooms, the Small Strange Room and the Spanish stats; Rev 0 in 0:1 from Steam's image = from the rebuilt original disc. 3DS zip is 0.9.5's build. Website 0.9.19 (gh-pages 3ae9d01). Not run: a device, a Switch console, Windows itself, real Steam; in this check also OpenGL, JP, the USA / Rev 0 arm64 code.
 
 v0.9.18c (2026-12-27, on the user's order, built from master 9c018fe; see notes/releases/0.9.18c.md): the 3D Tomba on the motocross bike, the blue Kokka bird and the parrot in 3D, one switch for all the 3D models, zoom out no longer experimental and its fixes. Windows / Linux exe, Android APK and Switch runs of 9c018fe green. Run headless on d97179e (the same code; only VERSION and the notes changed after), seven rooms (0:1, 3:4, 4:1, 4:2, 4:5, 6:0, 10:2), a dumped frame every 20: CI's Linux program = the arm64 code on the PC (PAL), 3D models on and off; off = v0.9.18b's Linux program; USA with the models on (CI's Linux program) runs, a few frames looked at. PC launcher tests pass. 3DS zip is 0.9.5's build. Website 0.9.18c (gh-pages 82ac30c). Not run: a device, a Switch console, Windows itself, real Steam; in this check also zoom out, widescreen, OpenGL, JP and Rev 0.
 
