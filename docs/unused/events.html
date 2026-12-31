@@ -16,7 +16,7 @@
 <h1>Events</h1>
 <p class="lead">Event numbers that the retail game never starts, never finishes, or finishes only in code nobody reaches.</p>
 <p class="src">Everything on this page was taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
-<p class="toc"><a href="#s-jungle">Jungle (7)</a><a href="#s-dwarf-village">Dwarf Village (1)</a><a href="#s-other">Other (4)</a><a href="#s-civilization-towns">Civilization towns (11)</a><a href="#s-three-sisters">Three sisters (3)</a><a href="#s-numbers-with-no-trace">Numbers with no trace (1)</a></p>
+<p class="toc"><a href="#s-jungle">Jungle (7)</a><a href="#s-dwarf-village">Dwarf Village (1)</a><a href="#s-other">Other (4)</a><a href="#s-civilization-towns">Civilization towns (11)</a><a href="#s-three-sisters">Three sisters (3)</a><a href="#s-no-title-but-a-hint">No title, but a hint (13)</a><a href="#s-numbers-with-nothing-left">Numbers with nothing left (1)</a></p>
 <section id="s-jungle"><h2>Jungle</h2>
 <article id="event-6" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons-jpdemo/79" title="Run tools/unused_gfx.py to see it"><figcaption>Original icon, Japanese demo</figcaption></figure><figure class="icon" data-icon="event-icons/107" title="Run tools/unused_gfx.py to see it"><figcaption>In the slot now</figcaption></figure></div>
@@ -120,14 +120,14 @@
 <article id="event-32" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons-jpdemo/144" title="Run tools/unused_gfx.py to see it"><figcaption>Original icon, Japanese demo</figcaption></figure><figure class="icon" data-icon="event-icons/172" title="Run tools/unused_gfx.py to see it"><figcaption>In the slot now</figcaption></figure></div>
 <h3><a href="#event-32">Miniature Making Trumpets</a></h3>
-<p class="tags"><span class="tag uncertain" title="It looks unused, but a use our tools cannot see is still possible">Uncertain</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
-<p>The title and its reward (1,000 or 2,000 AP) are set in the retail tables, but no trigger was found.</p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>The title and its reward (1,000 or 2,000 AP) are set in the retail tables, but nothing ever starts it.</p>
 <p class="src">Original icon, Japanese demo: CLUT: <code>0x7854</code> at VRAM (320, 481), DSPCLUT.TIM (block at (288,480)) row 1 column 2 (given by the game's sprite or icon table)</p>
 <p class="src">In the slot now: CLUT: <code>0x7914</code> at VRAM (320, 484), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 4 column 2 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x7854</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>32 (flag byte 0x8009CDC4)</dd>
 <dt>Icon</dt><dd>frame 172</dd>
-<dt>What we checked</dt><dd>No start or completion was found, but the search is not proof.</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Its Japanese hint asks where the coin was blown in from by the wind, and only the Phoenix Mountain list has the title. It may be a coin found in the windy part of the mountain.</p><p>Related: <a href="sprites.html#wind-villagers">Phoenix Mountain villagers: unused gestures</a></p></dd>
 <dt>Notes</dt><dd>The original icon is still in the Japanese demo (shown first). The slot of this event now holds the icon of another event, What the Witch Lost....</dd></dl></article>
 <article id="event-45" data-disc="pal">
@@ -324,14 +324,132 @@
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The letter of event 140, A Letter to the Three Sisters. The Japanese description says it is addressed to them and that its content is strange. Who wrote it is not known.</p><p>Related: <a href="items.html#item-90">Letter</a>, <a href="events.html#event-138">Catch Me If You Can</a>, <a href="events.html#event-139">Three Sisters' Hide and Seek</a></p></dd></dl></article>
 </section>
-<section id="s-numbers-with-no-trace"><h2>Numbers with no trace</h2>
-<article id="event-empty" data-disc="pal">
-<h3><a href="#event-empty">Event numbers with neither title nor text</a></h3>
-<p class="tags"><span class="tag uncertain" title="It looks unused, but a use our tools cannot see is still possible">Uncertain</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
-<p>These numbers have no title in any version that we could read. Most are free slots; a few drive hidden flags of rooms that work.</p>
+<section id="s-no-title-but-a-hint"><h2>No title, but a hint</h2>
+<article id="event-75" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/200" title="Run tools/unused_gfx.py to see it"></figure></div>
+<h3><a href="#event-75">Event 75: Incident! Find the Culprit!</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The name shown here is the one in the PrePre 8 demo, June 1997. Hint in the European game: "Find the stolen Evil Pig Bag."</p>
+<p class="src">Icon CLUT: <code>0x78D4</code> at VRAM (320, 483), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 3 column 2 (given by the game's sprite or icon table)</p>
 <dl>
-<dt>Numbers</dt><dd>48, 66, 68-72, 75, 84, 91-93, 101, 106-110, 117, 122, 130, 131, 136, 137, 141-143, 147-149, 152, 154, 155, 158, 162, 163, 165, 192-199</dd>
-<dt>What we checked</dt><dd>The PAL title table holds 0xFF for them. Whether each one is used as a silent flag was not checked one by one.</dd></dl></article>
+<dt>Event number</dt><dd>75 (flag byte 0x8009CDEF)</dd>
+<dt>Icon</dt><dd>frame 200</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> A theft: somebody takes one of the Evil Pig Bags and Tomba has to find the culprit. The icon is a footprint, the clue to follow.</p></dd></dl></article>
+<article id="event-91" data-disc="pal">
+<h3><a href="#event-91">Event 91: Pig Town</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The name shown here is the one in the PrePre 8 demo, June 1997. Hint in the European game: "Those who are too light will float into the air."</p>
+<dl>
+<dt>Event number</dt><dd>91 (flag byte 0x8009CDFF)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> PrePre 8 calls it Pig Town, a place that is on no disc. The hint about weight goes better with events 136 and 137, so the number may have changed hands.</p><p>Related: <a href="events.html#event-109">Event 109: The Pig Glasses of Pig Town</a>, <a href="events.html#event-136">Event 136: Heavy to the Earth, Light to the Sky</a>, <a href="events.html#event-137">Event 137: What's Inside the Cloud</a>, <a href="rooms.html#pig-island">Pig Island</a></p></dd></dl></article>
+<article id="event-106" data-disc="pal">
+<h3><a href="#event-106">Event 106: The Forest Guide</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The name shown here is the one in the PrePre 8 demo, June 1997. Hint in the European game: "Who's the fastest of them all?" In Japanese: "I won't lose a footrace!"</p>
+<dl>
+<dt>Event number</dt><dd>106 (flag byte 0x8009CE0E)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> A race on foot, perhaps against the forest guide of the old title.</p></dd></dl></article>
+<article id="event-109" data-disc="pal">
+<h3><a href="#event-109">Event 109: The Pig Glasses of Pig Town</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The name shown here is the one in the PrePre 8 demo, June 1997. Hint in the European game: "Glasses that see through everything and anything."</p>
+<dl>
+<dt>Event number</dt><dd>109 (flag byte 0x8009CE11)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> An item: glasses from Pig Town that see through anything. Neither the glasses nor the town are on the disc.</p><p>Related: <a href="events.html#event-91">Event 91: Pig Town</a>, <a href="rooms.html#pig-island">Pig Island</a></p></dd></dl></article>
+<article id="event-117" data-disc="pal">
+<h3><a href="#event-117">Event 117: Where's the Tunnel?</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The name shown here is the one in the PrePre 8 demo, June 1997. Hint in the European game: "Where does the new road lead..."</p>
+<dl>
+<dt>Event number</dt><dd>117 (flag byte 0x8009CE19)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Finding a tunnel that opens a new road. Nothing says which tunnel.</p></dd></dl></article>
+<article id="event-122" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/249" title="Run tools/unused_gfx.py to see it"></figure></div>
+<h3><a href="#event-122">Event 122: Treasure of the Sea Folk</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The name shown here is the one in the PrePre 8 demo, June 1997. Hint in the European game: "Find the thief's treasures!!" In Japanese: "Let's find the pirates' treasure!!"</p>
+<p class="src">Icon CLUT: <code>0x7B14</code> at VRAM (320, 492), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 12 column 2 (given by the game's sprite or icon table)</p>
+<dl>
+<dt>Event number</dt><dd>122 (flag byte 0x8009CE1E)</dd>
+<dt>Icon</dt><dd>frame 249</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> A treasure hunt at sea: pirates in Japanese, a thief in English. The icon is a heap of gold. PrePre 8 has more sea titles that came to nothing: How to Cross the Sea (149), Save the Mermaid King (154) and Where the Undersea Passage Leads (155).</p><p>Related: <a href="events.html#event-empty">32 event numbers with neither title nor hint</a></p></dd></dl></article>
+<article id="event-130" data-disc="pal">
+<h3><a href="#event-130">Event 130: Careful! Fall and You Die</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The name shown here is the one in the PrePre 8 demo, June 1997. The hint is only in the Japanese game: "Make up your mind and cross!" The European game has dots in its place.</p>
+<dl>
+<dt>Event number</dt><dd>130 (flag byte 0x8009CE26)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> A dangerous crossing, where a fall means death. The place is not known.</p><p>Related: <a href="events.html#event-52">No Way Across...</a></p></dd></dl></article>
+<article id="event-136" data-disc="pal">
+<h3><a href="#event-136">Event 136: Heavy to the Earth, Light to the Sky</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The name shown here is the one in the PrePre 8 demo, June 1997. The hint is only in the Japanese game: "Does weight decide the way?" The European game has dots in its place.</p>
+<dl>
+<dt>Event number</dt><dd>136 (flag byte 0x8009CE2C)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> A place where weight decides the way: the heavy go down, the light go up to the sky. Event 137, in the clouds, comes right after it, and the hint of event 91 says that the light ones float.</p><p>Related: <a href="events.html#event-91">Event 91: Pig Town</a>, <a href="events.html#event-137">Event 137: What's Inside the Cloud</a></p></dd></dl></article>
+<article id="event-137" data-disc="pal">
+<h3><a href="#event-137">Event 137: What's Inside the Cloud</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The name shown here is the one in the PrePre 8 demo, June 1997. The hint is only in the Japanese game: "Somebody important in the clouds!?" The European game has dots in its place.</p>
+<dl>
+<dt>Event number</dt><dd>137 (flag byte 0x8009CE2D)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Somebody important lives in the clouds. Event 136, just before it, looks like the way up.</p><p>Related: <a href="events.html#event-136">Event 136: Heavy to the Earth, Light to the Sky</a>, <a href="events.html#event-91">Event 91: Pig Town</a></p></dd></dl></article>
+<article id="event-143" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/205" title="Run tools/unused_gfx.py to see it"></figure></div>
+<h3><a href="#event-143">Event 143: The Crystal Cave</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The name shown here is the one in the PrePre 8 demo, June 1997. Hint in the European game: "Three towns come together when the spell is broken." In Japanese: "The magic fades and the three towns become one."</p>
+<p class="src">Icon CLUT: <code>0x7D92</code> at VRAM (288, 502), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 22 column 0 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x7994</code> for this icon. It is shown here with the right one.</p>
+<dl>
+<dt>Event number</dt><dd>143 (flag byte 0x8009CE33)</dd>
+<dt>Icon</dt><dd>frame 205</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The happy end of the Civilization towns: the spell breaks and the wood, stone and iron towns become one. In June 1997 the number was a crystal cave, so it was given a new meaning later.</p><p>Related: <a href="events.html#event-94">Let's Get Along</a>, <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd>
+<dt>Notes</dt><dd>The slot of this event now holds the icon of another event, Seaweed for Your Health, so its own drawing is lost.</dd></dl></article>
+<article id="event-165" data-disc="pal">
+<h3><a href="#event-165">Event 165: Grand Finale 1</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The name shown here is the one in the PrePre 8 demo, June 1997. Hint in the European game: "We are all happy now!" In Japanese: "Before you know it, everyone is happy!"</p>
+<dl>
+<dt>Event number</dt><dd>165 (flag byte 0x8009CE49)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The ending was going to count as an event. PrePre 8 has three in a row: Grand Finale 1, 2 and 3.</p></dd></dl></article>
+<article id="event-198" data-disc="pal">
+<h3><a href="#event-198">Event 198</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The hint is only in the Japanese game: "A terrible worry that I can't tell anybody..." The European game has dots in its place.</p>
+<dl>
+<dt>Event number</dt><dd>198 (flag byte 0x8009CE6A)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Somebody with a secret problem. The list of PrePre 8 is shorter, so this event was thought of after June 1997.</p><p>Related: <a href="events.html#event-199">Event 199</a></p></dd></dl></article>
+<article id="event-199" data-disc="pal">
+<h3><a href="#event-199">Event 199</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>No final version has a title for it. The hint is only in the Japanese game: "The precious thing I was keeping, lost again." The European game has dots in its place.</p>
+<dl>
+<dt>Event number</dt><dd>199 (flag byte 0x8009CE6B)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> An errand for somebody who loses, once more, what others left in their care. Added after June 1997, like 198.</p><p>Related: <a href="events.html#event-198">Event 198</a></p></dd></dl></article>
+</section>
+<section id="s-numbers-with-nothing-left"><h2>Numbers with nothing left</h2>
+<article id="event-empty" data-disc="pal">
+<h3><a href="#event-empty">32 event numbers with neither title nor hint</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>Empty numbers: no title, no icon, and dots instead of a hint. None of them is a hidden flag. For 26 of them the PrePre 8 demo, June 1997, still has the title that was planned.</p>
+<div class="scroll"><table><tr><th>Number</th><th>Title planned in June 1997</th></tr><tr><td>48</td><td>Joe of the Points?</td></tr><tr><td>66</td><td>The Stolen Island Picture Book</td></tr><tr><td>68</td><td>Secret of the Island, Part 1</td></tr><tr><td>69</td><td>Secret of the Island, Part 2</td></tr><tr><td>70</td><td>Secret of the Island, Part 3</td></tr><tr><td>71</td><td>Secret of the Island, Part 4</td></tr><tr><td>72</td><td>Secret of the Island, Part 5</td></tr><tr><td>84</td><td>I Want Light</td></tr><tr><td>92</td><td>The House of White Smoke</td></tr><tr><td>93</td><td>Let's Learn the Language! III</td></tr><tr><td>101</td><td>How Do I Get It?</td></tr><tr><td>107</td><td>Tasty Fruit, Nasty Fruit</td></tr><tr><td>108</td><td>Challenge! The Great Tree of Courage</td></tr><tr><td>110</td><td>The King's True Nature</td></tr><tr><td>131</td><td>What's in the Shrine?</td></tr><tr><td>141</td><td>When the Snow Falls...</td></tr><tr><td>142</td><td>Riddle of the Poison Cave</td></tr><tr><td>147</td><td>I Have to Stop the Water!</td></tr><tr><td>148</td><td>The Tower Keeper</td></tr><tr><td>149</td><td>How to Cross the Sea</td></tr><tr><td>152</td><td>Find the Glowing Stone</td></tr><tr><td>154</td><td>Save the Mermaid King</td></tr><tr><td>155</td><td>Where the Undersea Passage Leads</td></tr><tr><td>158</td><td>The Golden Corridor</td></tr><tr><td>162</td><td>Riddle of the Graffiti Floor</td></tr><tr><td>163</td><td>The Hidden Entrance</td></tr><tr><td>192</td><td>None: the demo's list is shorter</td></tr><tr><td>193</td><td>None: the demo's list is shorter</td></tr><tr><td>194</td><td>None: the demo's list is shorter</td></tr><tr><td>195</td><td>None: the demo's list is shorter</td></tr><tr><td>196</td><td>None: the demo's list is shorter</td></tr><tr><td>197</td><td>None: the demo's list is shorter</td></tr></table></div>
+<dl>
+<dt>Flag bytes</dt><dd>0x8009CDA4 plus the number</dd>
+<dt>Titles</dt><dd>PrePre 8, TOMBA.EXE; its list is numbered one higher</dd>
+<dt>Why it is unused</dt><dd>Checked one by one in the European game: every call that starts, completes or reads an event, every direct access to the flags, the nine scene scripts and the tables that hold event numbers. Nothing touches any of them, and the same search does find every event that the game uses. The code of the American and Japanese games, the beta and the demos does not name them either.</dd></dl></article>
 </section>
 </main></div>
 <script src="img/manifest.js"></script>

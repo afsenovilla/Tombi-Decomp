@@ -69,7 +69,7 @@
 <dl>
 <dt>Scripts</dt><dd>SLPM_801.65, 31 pointers at 0x80010800</dd>
 <dt>Frames</dt><dd>AREA08/D002.000 +0x3FA28 (106 frames)</dd>
-<dt>Why it is unused</dt><dd>None of the 22 is in any table of the final game. All of them are in the demo's own animation scripts; which of those the demo really plays was not traced. Frames 30, 36, 88 and 95, which survived, are included to complete the animations. What each move is for is our reading of the drawings.</dd></dl></article>
+<dt>Why it is unused</dt><dd>None of the 22 is in any table of the final game. All of them are in the demo's own animation scripts, but the demo never plays them: none of its programs holds the address of the table of those scripts. Frames 30, 36, 88 and 95, which survived, are included to complete the animations. What each move is for is our reading of the drawings.</dd></dl></article>
 <article id="jpdemo-items" data-disc="jpdemo">
 <h3><a href="#jpdemo-items">Item icons that were replaced</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag disc jpdemo" title="Disc it was taken from">Japanese demo <small>SLPM-80165</small></span></p>
@@ -94,7 +94,7 @@
 <div class="pic" data-pic="jpdemo-small-tomba"><div class="shots"></div><div class="missing">Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div><p class="src">Taken from: <span class="tag disc jpdemo" title="Disc it was taken from">Japanese demo <small>SLPM-80165</small></span> <code>SYSTEM/A00012.000</code></p><p class="src">Right CLUT: <code>0x7A52</code> at VRAM (288, 489), SYSTEM/DSPCLUT.TIM row 9 column 0 (same drawing as one that the game shows with this palette)</p><table class="pals"><caption>Palettes (CLUT)</caption><tr><th>CLUT</th><th>VRAM x, y</th><th>File and row</th><th>How we know</th><th>Colours</th></tr><tr data-clut="0x7A52"><td><code>0x7A52</code></td><td>288, 489</td><td>SYSTEM/DSPCLUT.TIM row 9 column 0</td><td>same drawing as one that the game shows with this palette</td><td class="sw"></td></tr></table><details><summary>Where the pixels are (1 part)</summary><div class="scroll"><table><tr><th>Frame</th><th>File</th><th>VRAM page</th><th>u, v</th><th>Size</th><th>Depth</th><th>CLUT</th></tr><tr><td>small Tomba</td><td>SYSTEM/A00012.000</td><td>0, 0</td><td>10, 67</td><td>28 x 36</td><td>4 bpp</td><td><code>0x7A52</code></td></tr></table></div></details></div>
 <dl>
 <dt>Texture</dt><dd>SYSTEM/A00012.000 (10,67) 28x36</dd>
-<dt>Why it is unused</dt><dd>Not on any other disc. Which part of the demo's menu draws it was not traced.</dd>
+<dt>Why it is unused</dt><dd>Not on any other disc. The menu's table of sprites has no piece for it, and no program of the demo has its place in the texture as a fixed number.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Probably the extra-life icon. The Japanese text of item 133 is still called 1UP.</p><p>Related: <a href="items.html#item-placeholders">Empty item slots</a></p></dd></dl></article>
 <article id="jpdemo-notice" data-disc="jpdemo">
 <h3><a href="#jpdemo-notice">Start-up notice</a></h3>

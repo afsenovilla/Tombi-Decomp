@@ -195,6 +195,9 @@ def entry(e, gfx):
     o += [picture(p, gfx, e["build"]) for p in e["pics"]]
     for k in e.get("sounds", ()):
         o.append('<div class="snd" data-snd="%s"><span>Sample %s</span><span class="missing">not generated: run <code>python3 tools/unused_gfx.py</code></span>%s</div>' % (attr(k), k.split(":")[1], source(e["build"], ["SOUND/" + k.split(":")[0]])))
+    if e["table"]:
+        head, rows = e["table"]
+        o.append('<div class="scroll"><table><tr>%s</tr>%s</table></div>' % ("".join("<th>%s</th>" % esc(h) for h in head), "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % esc(c) for c in r) for r in rows)))
     o.append("<dl>")
     for k, v in e["where"]:
         o.append("<dt>%s</dt><dd>%s</dd>" % (esc(k), esc(v)))
@@ -383,7 +386,7 @@ def main(argv):
         with open(os.path.join(out, p + ".html"), "w") as fh:
             fh.write(text)
     names = {p: t for p, t, _ in D.PAGES}
-    idx = [[e["title"], names[e["page"]] + ", " + D.DISCS[e["build"]][1], "%s.html#%s" % (e["page"], e["id"]), " ".join([e["what"], e["evidence"], e["purpose"] or "", " ".join("%s %s" % w for w in e["where"]), e["build"], D.THEORY.get(e["id"], ("", ""))[1]]).replace("`", "")]
+    idx = [[e["title"], names[e["page"]] + ", " + D.DISCS[e["build"]][1], "%s.html#%s" % (e["page"], e["id"]), " ".join([e["what"], e["evidence"], e["purpose"] or "", " ".join("%s %s" % w for w in e["where"]), " ".join(" ".join(r) for r in e["table"][1]) if e["table"] else "", e["build"], D.THEORY.get(e["id"], ("", ""))[1]]).replace("`", "")]
            for e in D.ENTRIES]
     idx += [[f["name"], names["functions"] + ", European game", "functions.html#f-%s" % f["name"], f["note"] + " " + " ".join("0x" + a for _, a in f["at"][:1])] for f in fns]
     with open(os.path.join(out, "search.js"), "w") as fh:

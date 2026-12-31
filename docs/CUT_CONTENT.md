@@ -54,7 +54,7 @@ logo.
 | PrePre9 Tombi animations retail dropped (lift, pull, punches, somersault, carry-walk...) | PCPX-96093 `TOMBA/AREA01/A007.000` (379 frames, 106 not in retail) + 20 orphan scripts in `TOMBA/TOMBA.EXE` 0x80011A50..0x800125E8 with their tick counts (section "PrePre Vol. 9" below). | Gallery / port-only: the frames and SPR parts are on the demo disc (read at run time like the Pre8 title), the scripts give the timing, but no state code and no object they act on survive in Pre9 (placements, pages and code checked: nothing demo-only), so a mechanic cannot be rebuilt. |
 | GoGoCart cacti / sign (AREA06) | VRAM of `A001.GAM` (577,256), (516,256), (581,348); no SPR part nor model polygon; D004.000 has 60 models and `a06AddModelsBySection` uses all 60. | New sprite parts and placement: ours. |
 | AREA17 B201 page (backpack man, strap-shirt big man, bald old man, helmet walker; side view) | **Not a cut-content finding: withdrawn.** The user reports the backpack man in the final game. The same 192 x 256 page is loaded, byte-identical, by AREA10 s0 (B002, VRAM x 384) and s4 (B403, x 640), AREA16 s5/s6 (B501, B601), AREA17 s2/s5 (B201, B501) and AREA18 s1 (B101). Our static checks find no reference to its figures: no SPR table frame of any area list whose parts bound one of them, no WPP bank holding their pixels, no 16-byte part record pointing at them. These checks miss code-built primitives and other drawing paths, so "no static reference" here does not mean unused. The retail section, SPR id and address are not known yet. The B201 page renders with a real palette: AREA11/CLUT02 row 36 (same row in AREA17/CLUT03, AREA17/CLUT06, AREA18/CLUT02; the Male Lumberjack Town Resident's row) colours its side-view man with a backpack exactly like TCRF's colour sprite (all 14 colours in that row; silhouette close, not pixel-exact, TCRF's frame differs). Our identification. | Find the drawing path (dynamic capture in AREA10 s0/s4 or AREA17 s2) before calling any frame unused. |
-| AREA19's own overlay `X019.BIN` (and `X119`..`X819`) | On the disc (`SYSTEM/` and `AREA19/`, 190,180 B, sha1 `94060c10...`) but **never loaded**: none of the nine file tables lists it (notes/cdfiles.md), and AREA19's load lists name `AREA19/X002.BIN`, byte-identical to AREA02's `X002.BIN` (sha1 `646aa8b5...`). JP does the same: AREA19 ships `X02.BIN` and `X19.BIN`, its lists name only `X02`. So the purified village runs AREA02's code; X019 is a separate, dead AREA19 build. | Study what X019 does differently from X002 (its area part, from 0x80115EA4); a port switch to run it would be ours. Unknown cost. |
+| AREA19's own overlay `X019.BIN` (and `X119`..`X819`) | On the disc (`SYSTEM/` and `AREA19/`, 190,180 B, sha1 `94060c10...`) but **never loaded**: none of the nine file tables lists it (notes/cdfiles.md), and AREA19's load lists name `AREA19/X002.BIN`, byte-identical to AREA02's `X002.BIN` (sha1 `646aa8b5...`). Compared with X002 (2026-12-31): its 307 functions are all in X002, 306 with the same code; `updateAreaScroll` is 348 B instead of 644; X002 has 34 more (pig gate, Seven Friends, flower garden). JP does the same: AREA19 ships `X02.BIN` and `X19.BIN`, its lists name only `X02`. So the purified village runs AREA02's code; X019 is a separate, dead AREA19 build. | Study what X019 does differently from X002 (its area part, from 0x80115EA4); a port switch to run it would be ours. Unknown cost. |
 | Small "?" bubble | SPR 0x34 f49; no script, no pointer. | Graphics only. |
 
 ## Lost
@@ -76,7 +76,7 @@ descriptions (DSPSUB#0, 21) and unused event hints (DSPSUB#1, 7) (Possible: unus
 per button config (14), boatman lines (MFNT000 JP #156-158), motocross sign (#159), dwarf woodcutter lines (AREA02/19,
 6), AREA02 group lines (7), Baccus letter (AREA03 #178). New, minor:
 
-- AREA00 JP #111 `ポスト　あけるな！` ("Mailbox: don't open!"): no PAL slot. Unplaced.
+- AREA00 JP #111 `ポスト　あけるな！` ("Mailbox: don't open!"): **in use, not cut** (corrected 2026-12-31): it is sign line (1,30) = `D_80079EBC[1]`, and AREA00 s0 places a subtype-1 sign at (180, -32, 35). PAL's text is "To whom it may concern, please stop stealing my mail!".
 - AREA03 #174 and AREA10 #171 `ポテンシャルが　たりない` ("Not enough potential"): PAL slot is filler. Probably an
   AP/requirement message; not traced to code.
 
@@ -1074,7 +1074,7 @@ The 84 frames these scripts use are exactly the new frames no table reaches; the
   (looking around), **[30] 0x800119FC = 78, 79, 78, 77 (8, 10, 8, 10 ticks, loop): the arm-raised glide**. Retail has eight
   action sets after the walks (item raise 126/65, 70/67, 71/69; 72-74; 75-83 in pairs; 84-86 holds; the two look-around
   idles 87-104; 105-110; 111-125). So all 22 frames have a script in the demo; which of these entries the demo's code
-  asks for was not traced (no static reference to the table found).
+  asks for: none; no program of the demo (exe, X00, INFO, DSPSUB, CA01..CA14) holds the address of the table (2026-12-31).
 
 ### Lost: the top-down Charity Wings glide (JP demo), rebuilt (2026-11-10)
 

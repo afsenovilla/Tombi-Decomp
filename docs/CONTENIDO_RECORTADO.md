@@ -75,7 +75,7 @@ sin usar), variantes de pistas de AREA00 por configuración de botones (14), fra
 cartel de motocross (#159), frases del enano leñador (AREA02/19, 6), frases de grupo de AREA02 (7) y carta de Baccus
 (AREA03 #178). Nuevo, menor:
 
-- AREA00 JP #111 `ポスト　あけるな！` ("Buzón: ¡no abrir!"): sin hueco PAL. Sin ubicar.
+- AREA00 JP #111 `ポスト　あけるな！` ("Buzón: ¡no abrir!"): **en uso, no recortado** (corregido el 2026-12-31): es la línea de cartel (1,30) = `D_80079EBC[1]` y AREA00 s0 coloca un cartel de subtipo 1 en (180, -32, 35). El texto PAL inglés pide que dejen de robar el correo.
 - AREA03 #174 y AREA10 #171 `ポテンシャルが　たりない` ("Potencial insuficiente"): el hueco PAL es relleno.
   Probablemente un aviso de AP/requisito; no rastreado en el código.
 
