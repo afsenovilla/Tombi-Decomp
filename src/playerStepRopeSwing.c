@@ -68,7 +68,7 @@ static __inline__ void anim31(TObj *o)
 }
 
 /* Step 0x32 of the player: swings on a rope. */
-void playerSetMoveAngleFromW7A(TObj *o)
+void playerStepRopeSwing(TObj *o)
 {
     P *p;
     int v;

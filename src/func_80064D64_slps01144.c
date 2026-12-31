@@ -11,7 +11,7 @@ extern void SysDeqIntRP(int, int *);
 extern void SysEnqIntRP(int, int *);
 
 /* Pick-up reward: the Animal Dash. */
-int CdReset(void)
+int func_80064D64(void)
 {
     int *q = &D_8009DDBC;
     int *p;

@@ -13,7 +13,10 @@ Update this file whenever something lands or a task is decided. Newest first.
   old against new: same frames in 12 areas from the debug select (area 11 crashes there before and after), same `--movie`
   frames and `-v -v -v` trace; the tools' tests. Not run: a device, the JP demos and betas as whole builds. Found on the way:
   `psyq.c` used three names by address that the USA build then took for empty stubs (now ThreadCreate, SoundStopAll,
-  GRABBED_OBJECT). After such a rename compare `gen/stubs.c` of every port build with the old one
+  GRABBED_OBJECT). After such a rename compare `gen/stubs.c` of every port build with the old one.
+  The Japanese i386 port too, old against new: same frames for 4150 (title, new game, opening).  Two definitions had got another
+  function's name in their Japanese branch (`updateL5Type09Item`, `playerStepRopeSwing`): a `func_` definition there has the
+  version's own address, so it takes the name of its file.  Not run: the port of Rev 0
 - **dimx's four points on 0.9.17 (Steam forum, 2026-12-26; done 2026-12-31); on master, not released.**
   Scenery that vanished at a section change in wide / zoomed-out frames (`runtime/ws_scenery.c`, docs/PORT.md "Scenery across a section
   change"); the HD movies fill the height and keep their shape at 1:1; the 224-line picture's 4:3 is 4:3 (was 10:7, the same as 1:1); a
