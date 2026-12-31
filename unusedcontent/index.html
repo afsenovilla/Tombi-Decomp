@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tomba! unused content</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="wiki.css?v=69cadd31">
+<link rel="stylesheet" href="wiki.css?v=35f07ae1">
 </head>
 <body data-page="index">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html" class="on" aria-current="page">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html">Debug leftovers</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html" class="on" aria-current="page">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
 <main id="main">
 <h1>Tomba! unused content</h1>
 <p class="lead">Everything found on the discs of Tombi! / Tomba! that the finished game never uses: what it is, where it is and how we know.</p>
@@ -27,14 +27,22 @@
 <a class="card" href="functions.html"><b>Code: every unused function</b><span class="n">582</span><span>The full list from a static scan of the disc: name, address, size and what it does.</span></a>
 <a class="card" href="files.html"><b>Files and data</b><span class="n">6</span><span>Files the game never loads, and tables with entries nothing reads.</span></a>
 <a class="card" href="debug.html"><b>Debug leftovers</b><span class="n">5</span><span>Test menus, flags and the debug font.</span></a>
+<a class="card" href="discs.html"><b>By disc</b><span class="n">5</span><span>Every entry again, sorted by the disc it was taken from.</span></a>
 <a class="card" href="demos.html"><b>Only in the demos</b><span class="n">19</span><span>Art, moves and objects that the 1997-1998 demo discs have and the final game dropped.</span></a>
-</div><section><h2>How sure each entry is</h2><dl class="legend">
+</div><section><h2>Where everything comes from</h2><p>Every entry, picture and sound carries the label of the disc it was taken from.</p><dl class="legend">
+<dt><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></dt><dd><a href="discs.html#d-pal">147 entries</a> and the 582 functions. The finished European game in English. The main source of this index: every section was searched on it.</dd>
+<dt><span class="tag disc jp" title="Disc it was taken from">Japanese game <small>SLPS-01144</small></span></dt><dd><a href="discs.html#d-jp">3 entries</a>. The finished Japanese game. Listed only for what the European disc does not have.</dd>
+<dt><span class="tag disc jpdemo" title="Disc it was taken from">Japanese demo <small>SLPM-80165</small></span></dt><dd><a href="discs.html#d-jpdemo">7 entries</a>. A playable demo given out before the Japanese release.</dd>
+<dt><span class="tag disc pp9" title="Disc it was taken from">PrePre Vol. 9 demo <small>PCPX-96093</small></span></dt><dd><a href="discs.html#d-pp9">3 entries</a>. The demo of the game on the PrePre Vol. 9 sampler disc.</dd>
+<dt><span class="tag disc pp8" title="Disc it was taken from">PrePre Vol. 8 demo <small>PCPX-96084</small></span></dt><dd><a href="discs.html#d-pp8">9 entries</a>. The demo of the game on the PrePre Vol. 8 sampler disc, older than the one of Vol. 9.</dd>
+</dl></section><section><h2>How sure each entry is</h2><dl class="legend">
 <dt><span class="tag verified">Verified unused</span></dt><dd>Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading.</dd>
 <dt><span class="tag inferred">Unused, meaning inferred</span></dt><dd>The facts are checked; what it was for, or part of its look, is our reading.</dd>
 <dt><span class="tag uncertain">Uncertain</span></dt><dd>It looks unused, but a use our tools cannot see is still possible.</dd>
 <dt><span class="tag dropped">Dropped after the demo</span></dt><dd>Present in a demo disc and missing from the finished game.</dd>
 <dt><span class="tag not-unused">Not unused</span></dt><dd>Listed because it is often taken for cut content.</dd>
-</dl></section>
+</dl><p>An entry can also have a <b>Theory</b>: what the thing was for, or which cut event it belonged to. <span class="tag disc-backed">Backed by the disc</span> means that a text, title or script
+on one of the discs says so; <span class="tag guess">Our guess</span> means that nothing confirms it.</p></section>
 <section id="pictures"><h2>Pictures and sounds</h2>
 <p>The pictures, animations and sounds were taken from the discs, each sprite with its own palette, by a script of the <a href="https://github.com/afsenovilla/Tombi-Decomp">Tombi-Decomp</a> project (<code>tools/unused_gfx.py</code>).
 The game, its graphics and its sounds belong to their owners.</p></section>
@@ -45,8 +53,8 @@ Every entry says which file the row comes from and how we know it is the right o
 <p>The European disc (SCES-01331): every program file, the room placement records, the scene scripts, the dialogue banks, the sprite tables of the 20 areas and the sound banks. A thing is listed when no code, table or script reaches it.
 References built at run time are the limit of the method, which is why some entries stay uncertain. The other discs were used to compare and for the demo section.</p></section>
 </main></div>
-<script src="img/manifest.js?v=a1e4189c"></script>
-<script src="search.js?v=71797ade"></script>
-<script src="wiki.js?v=130171af"></script>
+<script src="img/manifest.js?v=2e9e18c6"></script>
+<script src="search.js?v=2660a009"></script>
+<script src="wiki.js?v=1b5b7759"></script>
 </body>
 </html>

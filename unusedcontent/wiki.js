@@ -38,7 +38,7 @@
     });
     document.querySelectorAll('[data-icon]').forEach(function (d) {
       var k = d.dataset.icon.split('/'), m = man[k[0]], src = m && m.icons && m.icons[k[1]];
-      if (src) { d.append(el('img', { src: 'img/' + src, alt: 'Icon', loading: 'lazy' })); d.removeAttribute('title'); }
+      if (src) { d.prepend(el('img', { src: 'img/' + src, alt: 'Icon', loading: 'lazy' })); d.removeAttribute('title'); }
     });
     document.querySelectorAll('[data-snd]').forEach(function (d) {
       var src = (man.sounds || {})[d.dataset.snd];
@@ -74,6 +74,23 @@
     document.addEventListener('click', function (e) { if (!box.contains(e.target) && e.target !== q) close(); });
   }
 
+  /* The buttons that keep only the entries of one disc. */
+  function filter() {
+    var bar = document.querySelector('.filter');
+    if (!bar) return;
+    bar.hidden = false;
+    function show(disc) {
+      bar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.disc === disc)); });
+      document.querySelectorAll('article').forEach(function (a) { a.hidden = !!disc && a.dataset.disc !== disc; });
+      document.querySelectorAll('main > section').forEach(function (s) { s.hidden = !s.querySelector('article:not([hidden])'); });
+    }
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.disc); });
+    window.addEventListener('hashchange', function () {     /* a link to a hidden entry or group shows everything again */
+      var t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (t && t.closest('[hidden]')) { show(''); t.scrollIntoView(); }
+    });
+  }
+
   function start() {
     if (man) pictures();
     var st = document.getElementById('state');
@@ -88,5 +105,6 @@
   }
 
   search();
+  filter();
   start();
 }());
