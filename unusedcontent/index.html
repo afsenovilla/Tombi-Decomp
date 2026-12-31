@@ -36,8 +36,8 @@
 <dt><span class="tag not-unused">Not unused</span></dt><dd>Listed because it is often taken for cut content.</dd>
 </dl></section>
 <section id="pictures"><h2>Pictures and sounds</h2>
-<p>The pictures and animations were drawn from the discs with each sprite's own palette, by a script of the <a href="https://github.com/afsenovilla/Tombi-Decomp">Tombi-Decomp</a> project (<code>tools/unused_gfx.py</code>).
-The game and its graphics belong to their owners. The sound samples are not here: the same script extracts them from your own disc, and the copy of these pages in the project plays them.</p></section>
+<p>The pictures, animations and sounds were taken from the discs, each sprite with its own palette, by a script of the <a href="https://github.com/afsenovilla/Tombi-Decomp">Tombi-Decomp</a> project (<code>tools/unused_gfx.py</code>).
+The game, its graphics and its sounds belong to their owners.</p></section>
 <section><h2>Reading a palette</h2>
 <p>A CLUT is the row of 16 colours a sprite is drawn with. <code>0x780A</code> means VRAM x = (value &amp; 0x3F) x 16 and y = value &gt;&gt; 6, here 160, 480. Each area loads its own rows, so the same drawing takes other colours in another room.
 Every entry says which file the row comes from and how we know it is the right one.</p></section>

@@ -20,36 +20,33 @@
 <section id="s-civilization-towns"><h2>Civilization towns</h2>
 <article id="town-11" data-sure="verified">
 <h3><a href="#town-11">Wood town (Lumberjack Town)</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p>An overhead village with residents who patrol, talk and react to events. The code, dialogue and residents' positions are complete.</p>
 <dl>
 <dt>Room</dt><dd>AREA11 section 0</dd>
 <dt>Code</dt><dd>SYSTEM/I0NFO2.BIN, NPC set 0x0D</dd>
 <dt>Text</dt><dd>MFNT110</dd>
 <dt>Why it is unused</dt><dd>Section 0 of AREA11 has an empty load list, and the map, sprite and palette files it needs are on no disc we have. Entering it from the debug menu crashes the game.</dd>
-<dt>In the native port</dt><dd><code>--civ-test</code> runs a rebuilt version, with maps of our own.</dd>
 <dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CIVILIZATION.md">CIVILIZATION.md</a> (Civilization towns)</dd></dl></article>
 <article id="town-16" data-sure="verified">
 <h3><a href="#town-16">Stone town (Stonetown)</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p>An overhead village with residents who patrol, talk and react to events. The code, dialogue and residents' positions are complete.</p>
 <dl>
 <dt>Room</dt><dd>AREA16 section 0</dd>
 <dt>Code</dt><dd>SYSTEM/I0NFO2.BIN, NPC set 0x0E</dd>
 <dt>Text</dt><dd>MFNT160</dd>
 <dt>Why it is unused</dt><dd>Section 0 of AREA16 has an empty load list, and the map, sprite and palette files it needs are on no disc we have. Entering it from the debug menu crashes the game.</dd>
-<dt>In the native port</dt><dd><code>--civ-test</code> runs a rebuilt version, with maps of our own.</dd>
 <dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CIVILIZATION.md">CIVILIZATION.md</a> (Civilization towns)</dd></dl></article>
 <article id="town-17" data-sure="verified">
 <h3><a href="#town-17">Iron town (Iron Town)</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p>An overhead village with residents who patrol, talk and react to events. The code, dialogue and residents' positions are complete.</p>
 <dl>
 <dt>Room</dt><dd>AREA17 section 0</dd>
 <dt>Code</dt><dd>SYSTEM/I0NFO2.BIN, NPC set 0x0F</dd>
 <dt>Text</dt><dd>MFNT170</dd>
 <dt>Why it is unused</dt><dd>Section 0 of AREA17 has an empty load list, and the map, sprite and palette files it needs are on no disc we have. Entering it from the debug menu crashes the game.</dd>
-<dt>In the native port</dt><dd><code>--civ-test</code> runs a rebuilt version, with maps of our own.</dd>
 <dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CIVILIZATION.md">CIVILIZATION.md</a> (Civilization towns)</dd></dl></article>
 <article id="town-18" data-sure="verified">
 <h3><a href="#town-18">The reunited town of the Village of Civilization</a></h3>
@@ -92,26 +89,24 @@
 <section id="s-closed-areas"><h2>Closed areas</h2>
 <article id="funga-stage" data-sure="verified">
 <h3><a href="#funga-stage">The Funga stage behind the palisade</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p>On the hill of the Noble Tree the path ends at a palisade with a round emblem. Behind it there is a finished place: ground to walk on, torches, drums to bounce on and a straw stand.</p>
 <dl>
 <dt>Room</dt><dd>AREA10 section 2, x 1,300 to 1,920</dd>
 <dt>Gate</dt><dd>layer 4 type 7 subtype 2 at (1288, -187, 180)</dd>
 <dt>Why it is unused</dt><dd>The gate never opens (nothing moves its object) and the camera stops before it, at 1,038; the ground goes on to 1,920. The torches and drums are placed objects of the room.</dd>
 <dt>Notes</dt><dd>The chief's drawings and animations are loaded in this same room (see Sprites), so this is most likely where he was to be met.</dd>
-<dt>In the native port</dt><dd>Opened with <code>--cut-content=funga</code>; what happens there is ours.</dd>
 <dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/STATUS.md">STATUS.md</a> (Funga stage)</dd></dl></article>
 </section>
 <section id="s-objects-and-routes"><h2>Objects and routes</h2>
 <article id="caterpillar-route" data-sure="verified">
 <h3><a href="#caterpillar-route">The green caterpillar's first route</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p>On Wobbly Wharf the caterpillars loop for ever on two lanes. An older routine makes a single trip instead: down from the tree, right, turn, left, and then stop for good.</p>
 <dl>
 <dt>Code</dt><dd>X001 0x801334DC, 1,352 bytes</dd>
 <dt>Room</dt><dd>AREA01 section 2</dd>
 <dt>Why it is unused</dt><dd><code>segmentedCrawlerWander</code> has no reference in PAL, USA or Japan. Its limits are the same as those of the live routine, so it was written for the same room.</dd>
-<dt>In the native port</dt><dd><code>--crawler-patrol</code> runs it.</dd>
 <dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Unused patrol routes)</dd></dl></article>
 <article id="flower-seeker-walk" data-sure="verified">
 <h3><a href="#flower-seeker-walk">The flower-tears seeker leaves</a></h3>
