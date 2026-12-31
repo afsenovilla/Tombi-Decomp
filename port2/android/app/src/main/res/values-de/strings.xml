@@ -45,6 +45,8 @@
     <string name="fps_unlimited">Unbegrenzt</string>
     <string name="opt_showfps">FPS anzeigen</string>
     <string name="opt_fastload">Schnelles Laden</string>
+    <string name="opt_squarepx">Quadratische Pixel im Breitbild</string>
+    <string name="opt_squarepx_d">Aus: Das Bild hat die Form wie auf einem alten Fernseher, wie auf der PlayStation. An: Jeder Pixel des Spiels ist quadratisch.</string>
     <string name="opt_inflives">Unendlich Leben</string>
     <string name="opt_infhealth">Unendlich Energie</string>
     <string name="opt_nosaveheal">Speichern füllt die Energie nicht auf</string>

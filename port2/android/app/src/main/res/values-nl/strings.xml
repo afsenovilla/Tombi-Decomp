@@ -45,6 +45,8 @@
     <string name="fps_unlimited">Onbeperkt</string>
     <string name="opt_showfps">FPS tonen</string>
     <string name="opt_fastload">Snel laden</string>
+    <string name="opt_squarepx">Vierkante pixels in breedbeeld</string>
+    <string name="opt_squarepx_d">Uit: het beeld heeft de vorm van een oude tv, zoals op de PlayStation. Aan: elke pixel van het spel is vierkant.</string>
     <string name="opt_inflives">Oneindig levens</string>
     <string name="opt_infhealth">Oneindige vitaliteit</string>
     <string name="opt_nosaveheal">Opslaan herstelt de vitaliteit niet</string>

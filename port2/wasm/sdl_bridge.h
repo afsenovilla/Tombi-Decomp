@@ -13,6 +13,7 @@ extern int (*port_hv_port_prompt_src)[4], (*port_hv_port_prompt_key)[9];
 #define port_window (*port_hv_port_window)
 #define port_window_scale (*port_hv_port_window_scale)
 #define port_window_square (*port_hv_port_window_square)
+#define port_window_px_lines (*port_hv_port_window_px_lines)
 #define port_window_fullscreen (*port_hv_port_window_fullscreen)
 #define port_window_fit_wide (*port_hv_port_window_fit_wide)
 #define port_window_fill (*port_hv_port_window_fill)
@@ -34,6 +35,8 @@ extern int (*port_hv_port_prompt_src)[4], (*port_hv_port_prompt_key)[9];
 #define port_zoom_bot (*port_hv_port_zoom_bot)
 #define port_zoom_user_off (*port_hv_port_zoom_user_off)
 #define port_zoom_base_pad (*port_hv_port_zoom_base_pad)
+#define port_window_fit_w (*port_hv_port_window_fit_w)
+#define port_no_vsync (*port_hv_port_no_vsync)
 #define port_prompt_src (*port_hv_port_prompt_src)
 #define port_prompt_key (*port_hv_port_prompt_key)
 #endif

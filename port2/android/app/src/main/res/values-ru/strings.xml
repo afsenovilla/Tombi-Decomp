@@ -46,6 +46,8 @@
     <string name="fps_unlimited">Без ограничения</string>
     <string name="opt_showfps">Показывать FPS</string>
     <string name="opt_fastload">Быстрая загрузка</string>
+    <string name="opt_squarepx">Квадратные пиксели в широком формате</string>
+    <string name="opt_squarepx_d">Выключено: форма картинки как на старом телевизоре, как на PlayStation. Включено: каждый пиксель игры квадратный.</string>
     <string name="opt_inflives">Бесконечные жизни</string>
     <string name="opt_infhealth">Бесконечное здоровье</string>
     <string name="opt_nosaveheal">Сохранение не восстанавливает здоровье</string>

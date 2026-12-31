@@ -430,14 +430,16 @@ static void open_text_patches(const char *argv0) {
    W x H screen wants 320 * (W/H) / (4/3) columns: pad = (that - 320) / 2, rounded (16:9 -> 53, 21:9 -> 120,
    32:9 -> 267), 0 below 4:3 (letterboxed), at most 267 (the widest mode tested; wvram allows up to 352) */
 static int port_ws_auto, port_ws_disp_w, port_ws_disp_h;
-/* The 224-line picture (the USA / JP builds, --picture ntsc) is shown with the pixels of a 240-line 4:3 screen and
-   fills the height with its 224 lines, so unpadded it is 10:7 and a W x H screen wants 224 * W / H columns: with PAL's
-   pads the picture came out wider than the display and left bars above and below (16:9 -> 39, 21:9 -> 101, 32:9 -> 238) */
+/* The 224-line picture (the USA / JP builds, --picture ntsc) is 4:3 too, so its pads are PAL's.
+   --pixels square (the default is tv, the shape of a 4:3 TV's dots): the wide frame has square pixels instead, lines *
+   W / H columns (224 lines: 16:9 -> 39, 21:9 -> 101, 32:9 -> 238; PAL's 256: 68, 139 and the 267 limit, which leaves
+   a bar at each side of a 32:9 screen).  Until 2026-12-31 the 224-line picture always had square ones (dimx, Steam forum) */
+static int port_pixels_square;
 static int port_ws_224(void) { return !PORT_VERSION_PAL50 || port_ntsc; }
 /* How many columns to add on each side for a window of that size. */
 int port_ws_pad_for(int W, int H) {
     if (W <= 0 || H <= 0) return 0;
-    double cols = port_ws_224() ? 224.0 * W / H : 320.0 * W * 3.0 / (4.0 * H);
+    double cols = (port_pixels_square ? port_ws_224() ? 224.0 : 256.0 : 240.0) * W / H;
     int pad = (int)((cols - 320.0) / 2.0 + 0.5);
     if (cols <= 320.0 || pad < 0) pad = 0;
     return pad > 267 ? 267 : pad;
@@ -470,7 +472,7 @@ static int usage(const char *argv0) {
     port_printf("usage: %s [--data DIR | --disc Tombi.bin|.cue|.iso] [--lang N] [--cut-content] [--crawler-patrol] "
                 "[--no-save-heal] [--memcard-mono] [--memcard-prop [GAP[,SPACE]]] [--log-anim [FILE]] "
                 "[--log-anim-force CAT:TYPE,...] [--noclip] [--frames N] [--headless] [--window [--scale N] [--fit] "
-                "[--aspect 4:3|square|16:9|21:9|32:9|auto] [--widescreen [16:9|21:9|32:9|auto]] [--display-size WxH] [--zoom-out ROWS[:BELOW] [--zoom-start on|off]] [--rewind-mb N] "
+                "[--aspect 4:3|square|16:9|21:9|32:9|auto] [--widescreen [16:9|21:9|32:9|auto]] [--pixels tv|square] [--display-size WxH] [--zoom-out ROWS[:BELOW] [--zoom-start on|off]] [--rewind-mb N] "
                 "[--fullscreen] [--keys up=Up,cross=X,...] [--pad-map r1=rightshoulder,l2=lefttrigger,...]]\n"
                 "       [--renderer gl|soft] [--internal-res 1..8] [--crt off|scanlines|aperture|tv] [--aa off|fxaa|ssaa] "
                 "[--texture-filter off|bilinear|3d] [--shader PRESET.glslp [--shader-param NAME=VALUE]...] [--dump-window DIR] [--fps N|auto|unlimited] "
@@ -515,6 +517,9 @@ static int usage(const char *argv0) {
                 "  in-between ones interpolated between the 50 Hz logic steps; the game runs at its normal speed (both "
                 "renderers;\n"
                 "  50 or off = one frame per vblank, the default; --fps60 = --fps auto)\n"
+                "  --pixels tv|square (default tv): the wide frame with the pixels of a 4:3 TV, or square ones\n"
+                "  --vsync on|off (default on): off shows each frame at once, without waiting for the display (less "
+                "delay, may tear)\n"
                 "  --dump-textures DIR writes every texture drawn as PNG; --texture-pack DIR (OpenGL) draws the PNGs "
                 "of a pack\n"
                 "  instead (any integer scale; docs/PORT.md \"Texture packs\")\n",
@@ -1912,6 +1917,9 @@ int main(int argc, char **argv) {
         else if (!strcmp(a, "--fit")) {
             extern int port_window_fill;
             port_window_fill = 1;
+        } else if (!strcmp(a, "--vsync") && v) {      /* on (default) / off: the presents do not wait for the display */
+            extern int port_no_vsync;
+            port_no_vsync = !strcmp(argv[++i], "off");
         } else if (!strcmp(a, "--fps60")) {
             extern int port_hfr_fps;
             port_hfr_fps = -1;
@@ -1991,6 +1999,8 @@ int main(int argc, char **argv) {
             else if (!strcmp(as, "32:9"))
                 port_widescreen = 267;
             else if (!strcmp(as, "auto")) port_ws_auto = 1;
+        } else if (!strcmp(a, "--pixels") && v) {   /* tv | square: the pixels of the wide frame (port_ws_pad_for) */
+            port_pixels_square = !strcmp(argv[++i], "square");
         } else if (!strcmp(a, "--widescreen")) {
             /* docs/PORT.md "Widescreen": 16:9, 21:9, 32:9 or auto */
             extern int port_widescreen;
@@ -2386,11 +2396,16 @@ int main(int argc, char **argv) {
         extern int port_widescreen, port_ws_fill43;
         port_widescreen = port_ws_resolve();
         port_ws_fill43 = !port_widescreen && !port_ws_224();   /* (the 224-line picture has no bars) */
-    } else if (port_ws_224()) {     /* the named aspects' pads are PAL's: the same shapes for the 224-line picture */
+    } else if (port_pixels_square) {     /* the named aspects' pads are the TV-shaped ones */
         extern int port_widescreen;
         if (port_widescreen == 53) port_widescreen = port_ws_pad_for(16, 9);
         else if (port_widescreen == 120) port_widescreen = port_ws_pad_for(21, 9);
         else if (port_widescreen == 267) port_widescreen = port_ws_pad_for(32, 9);
+    }
+    {   /* how runtime/sdl.c shows the wide frame (5:3 is the 3DS's top screen, 400 columns of its own square pixels) */
+        extern int port_widescreen, port_window_px_lines;
+        if (port_pixels_square || (port_ws_224() && port_widescreen == 40)) port_window_px_lines = port_ws_224() ? 224 : 256;
+        if (port_pixels_square && port_ws_auto && !port_widescreen) port_window_square = 1;   /* (a 4:3 display) */
     }
     {   /* --zoom-out: the frame as many times wider as it is taller (the same screen shape), at least a column a side
            (the rows above and below live in the wide plane); not with the 3DS renderer (its wide target is 1024) */

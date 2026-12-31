@@ -1128,11 +1128,11 @@ i18n.add({
     "es": {"c.perf": "Velocidad e imágenes por segundo", "c.fps": "Imágenes por segundo", "fps.off": "Igual que el juego", "fps.auto": "Auto (la frecuencia de la pantalla)", "fps.unl": "Sin límite (sin vsync)",
            "l.speedhint": "La velocidad del juego. 50 Hz es la original PAL; 60 Hz juega como las versiones americana y japonesa (la misma lógica, 60 veces por segundo).",
            "l.fpshint": "Por encima de la velocidad del juego, las imágenes intermedias se interpolan entre los pasos del juego, que mantiene su velocidad. Con el dibujado por software cada imagen intermedia cuesta lo que dibujar una.",
-           "l.fastload": "Carga rápida", "l.fastloadhint": "Las salas cargan en uno o dos fotogramas, sin la pantalla NOW LOADING (el juego original tardaba dos o tres segundos por sala)."},
+           "l.sqpix": "Píxeles cuadrados en panorámico", "l.sqpixhint": "Apagado, la imagen tiene la forma de una tele antigua, como en la PlayStation. Encendido, cada píxel del juego es cuadrado.", "l.vsync": "VSync", "l.vsynchint": "Espera a la pantalla antes de mostrar cada imagen, así no se ve partida. Desactivado responde algo antes, pero la imagen puede cortarse al moverse.", "l.fastload": "Carga rápida", "l.fastloadhint": "Las salas cargan en uno o dos fotogramas, sin la pantalla NOW LOADING (el juego original tardaba dos o tres segundos por sala)."},
     "en": {"c.perf": "Speed and frame rate", "c.fps": "Frame rate", "fps.off": "Same as the game", "fps.auto": "Auto (the display's refresh rate)", "fps.unl": "Unlimited (no vsync)",
            "l.speedhint": "How fast the game runs. 50 Hz is the original PAL speed; 60 Hz plays like the US and Japanese versions (the same game logic, 60 times a second).",
            "l.fpshint": "Above the game's speed, the in-between frames are interpolated between the game's steps; the game keeps its speed. With the software renderer each in-between frame costs as much as drawing one.",
-           "l.fastload": "Fast loading", "l.fastloadhint": "Rooms load in a frame or two, without the NOW LOADING screen (the original game took two to three seconds a room)."},
+           "l.sqpix": "Square pixels in widescreen", "l.sqpixhint": "Off, the picture has the shape it had on an old TV, as on the PlayStation. On, every pixel of the game is square.", "l.vsync": "VSync", "l.vsynchint": "Waits for the display before showing each picture, so it is never torn. Off answers a little sooner, but the picture can tear as it moves.", "l.fastload": "Fast loading", "l.fastloadhint": "Rooms load in a frame or two, without the NOW LOADING screen (the original game took two to three seconds a room)."},
 })
 
 # the Controls page redesign: icons combobox, keyboard table, controller table (docs/PORT.md "Launcher")
@@ -1744,6 +1744,10 @@ def build_command(s, civ_play=None):
     fps = s.get("fps") or ("auto" if s.get("fps60") and s.get("experimental") else "off")
     if fps != "off":                       # --fps: interpolated presents (both renderers; the old OpenGL-only 60 fps switch = auto)
         cmd += ["--fps", str(fps)]
+    if s.get("square_pixels"):       # --pixels square: the wide frame with square pixels, not a TV's (runtime/main.c)
+        cmd += ["--pixels", "square"]
+    if not s.get("vsync", True):     # --vsync off: each frame at once, it may tear (runtime/sdl.c)
+        cmd += ["--vsync", "off"]
     if s.get("fast_load"):           # --fast-load: the loader's steps in one go, no NOW LOADING (shims/psyq.c)
         cmd += ["--fast-load"]
     if tomba2_dir(s):                # --tomba3d: Tombi! 2's 3D Tomba (port2/runtime/tomba3d.c)
@@ -4237,6 +4241,9 @@ class App(QMainWindow):
         for b, k in zip(w._grp.buttons(), ("a.tv", "a.sq", "a.w16", "a.w21", "a.w32", "a.auto")):
             b.setToolTip(tr(k))
         c.addWidget(w)
+        c.addSpacing(8)                       # --pixels square (docs/PORT.md "Widescreen")
+        c.addWidget(self.check("square_pixels", tr("l.sqpix"), False))
+        c.addWidget(wrap_label(tr("l.sqpixhint"), "muted"))
         c.addSpacing(8)                       # --zoom-out ROWS (docs/PORT.md "Zoom out")
         t = QLabel(tr("l.zoom")); t.setObjectName("cellTitle"); c.addWidget(t)
         c.addWidget(self.segmented("zoom_out", int, 0, [(tr("fx.off"), 0), ("1", 16), ("2", 32), ("3", 48), ("4", 64)], min_w=44))
@@ -4267,6 +4274,9 @@ class App(QMainWindow):
         c.addWidget(self.segmented("fps", str, default, [(tr("fps.off"), "off"), (tr("a.autos"), "auto"), ("60", "60"), ("90", "90"),
                                                          ("120", "120"), ("144", "144"), (tr("fps.unl").split(" (")[0], "unlimited")]))
         c.addWidget(wrap_label(tr("fps.auto") + " · " + tr("fps.unl") + ". " + tr("l.fpshint"), "muted"))
+        c.addSpacing(10)
+        c.addWidget(self.check("vsync", tr("l.vsync"), True))           # --vsync (runtime/sdl.c)
+        c.addWidget(wrap_label(tr("l.vsynchint"), "muted"))
         c.addSpacing(10)
         c.addWidget(self.check("fast_load", tr("l.fastload"), False))   # --fast-load (shims/psyq.c)
         c.addWidget(wrap_label(tr("l.fastloadhint"), "muted"))

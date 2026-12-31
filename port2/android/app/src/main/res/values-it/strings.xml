@@ -45,6 +45,8 @@
     <string name="fps_unlimited">Illimitato</string>
     <string name="opt_showfps">Mostra FPS</string>
     <string name="opt_fastload">Caricamento rapido</string>
+    <string name="opt_squarepx">Pixel quadrati in widescreen</string>
+    <string name="opt_squarepx_d">Disattivato, l\'immagine ha la forma che aveva su un vecchio televisore, come sulla PlayStation. Attivato, ogni pixel del gioco è quadrato.</string>
     <string name="opt_inflives">Vite infinite</string>
     <string name="opt_infhealth">Vita infinita</string>
     <string name="opt_nosaveheal">Salvare non ripristina la vita</string>
