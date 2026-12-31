@@ -69,24 +69,24 @@ E("green-guide", "sprites", C, "Second Haunted Mansion guide, with a green sombr
    ("Scripts", "X004 0x80135364..0x80135403")],
   ["green-guide"], purpose="The ten-entry table suggests the guide was once chosen by a number, 0 or 1. This is our reading; no code for the choice is left.")
 E("whelk", "sprites", T, "Whelk", "verified",
-  "A white and red spiral shell walking on purple tentacles, for the underwater room of the jungle: 13 frames with a crawl, two more loops and three held poses, one of them inside the shell.",
+  "A white and red spiral shell walking on purple tentacles, for the flooded Trick Village (AREA10): 13 frames with a crawl, two more loops and three held poses, one of them inside the shell.",
   "The room's fish handler (`updateFlyingBug`, a misleading name) picks its animations from `D_8012F3A8[subtype]`, which has two entries: the striped fish and the needle fish. "
   "Those are also the only subtypes the rooms place (7 and 8 times). The whelk's own table at `0x80132A08` sits right before the fish tables and nothing points at it.",
   [("Sprite table", "SPR 0x35 of AREA10 load lists 4 and 8, frames 0-12"), ("Animation table", "X010 0x80132A08 (6 entries)"), ("Scripts", "X010 0x80132A54..0x80132AF7"),
-   ("Texture", "AREA10/B300.GAM"), ("Rooms", "AREA10 sections 3 and 7")],
-  ["whelk"], docs=("community claim", CUT), purpose="An enemy of the underwater room. The community already listed it as cut; this is the proof.")
+   ("Texture", "AREA10/B300.GAM"), ("Room", "Trick Village, AREA10 section 3 (flooded) and 7 (after the Evil Pig is caught, without water)")],
+  ["whelk"], docs=("community claim", CUT), purpose="An enemy of the flooded Trick Village. The community already listed it as cut; this is the proof.")
 E("puffer-fish", "sprites", T, "Puffer fish", "verified",
-  "A purple and grey puffer fish with red spikes, from the same underwater room as the whelk: swim loop, turn and defeated pose.",
+  "A purple and grey puffer fish with red spikes, from the flooded Trick Village, like the whelk: swim loop, turn and defeated pose.",
   "Same case as the whelk: its animation table at `0x80132A48` follows the two fish that are used, and no pointer or code reaches it. The fish handler's table stops at two kinds.",
   [("Sprite table", "SPR 0x35 of AREA10 load lists 4 and 8, frames 34-43 and 48"), ("Animation table", "X010 0x80132A48 (3 entries)"), ("Scripts", "X010 0x80132BE0..0x80132C3B"),
-   ("Texture", "AREA10/B300.GAM"), ("Rooms", "AREA10 sections 3 and 7")],
+   ("Texture", "AREA10/B300.GAM"), ("Room", "Trick Village, AREA10 section 3 (flooded) and 7 (after the Evil Pig is caught, without water)")],
   ["puffer-fish"], docs=("community claim", CUT))
 E("small-fish", "sprites", T, "Shoal of small fish in four colours", "verified",
-  "Tiny orange, green, blue and pink fish with a three-frame swim loop each, drawn for the underwater room of the jungle.",
+  "Tiny orange, green, blue and pink fish with a three-frame swim loop each, drawn for the flooded Trick Village (AREA10).",
   "The four loops hang from a four-entry table at `0x80131C50`. No pointer in the data and no address in the code of X010 or MAIN0 reaches the table or the loops.",
   [("Sprite table", "SPR 0x33 of AREA10 load list 0, frames 78-89"), ("Animation table", "X010 0x80131C50..0x80131C5C"), ("Scripts", "X010 0x80131FCC..0x8013204B"),
    ("Texture", "resident only in load lists 4 and 8")],
-  ["small-fish"], purpose="Background life for the underwater room, one loop per colour.")
+  ["small-fish"], purpose="Background life for the flooded Trick Village, one loop per colour.")
 E("electric-eel", "sprites", T, "Electric eel", "verified",
   "A small black eel, three frames, the last one held.",
   "Its only pointer is the table cell `0x80131CE8`, which nothing reads. The item Electric Eel (108) does not use it either: that item borrows the generic berry sprite.",
@@ -591,9 +591,9 @@ TH("item-placeholders", "disc", "The Japanese names give some of them away: an e
 # creatures and scenery
 TH("green-guide", "guess", "A second guide to choose from, or one for another part of the mansion: the ten-entry table suggests that the guide was once picked by a number, 0 or 1.", ("mansion-sombrero",), None)
 TH("mansion-sombrero", "guess", "A second worker with the same lines and moves. The green guide of the same mansion is another sombrero copy of a brown-hat character, so there may have been a pair of each.", ("green-guide",))
-TH("whelk", "guess", "An enemy of the jungle's underwater room, able to hide in its shell.", ("puffer-fish", "small-fish"), None)
-TH("puffer-fish", "guess", "An enemy of the jungle's underwater room: it has a defeated pose. The room only keeps two kinds of fish.", ("whelk", "small-fish"))
-TH("small-fish", "guess", "Living background for the same underwater room, one loop per colour.", ("whelk", "puffer-fish"), None)
+TH("whelk", "guess", "An enemy of the flooded Trick Village, able to hide in its shell.", ("puffer-fish", "small-fish"), None)
+TH("puffer-fish", "guess", "An enemy of the flooded Trick Village: it has a defeated pose. The village only keeps two kinds of fish.", ("whelk", "small-fish"))
+TH("small-fish", "guess", "Living background for the same flooded village, one loop per colour.", ("whelk", "puffer-fish"), None)
 TH("jellyfish octopus", "guess", "A way to come down and stand on the ground. In the game both only fly, so probably an attack or a rest that was dropped.", ("jellyfish", "octopus"), None)
 TH("wind-villagers", "guess", "More lively conversations: talking and waving while the wind blows. In the game these villagers keep one pose while they talk.")
 TH("hop-plant-tuft", "guess", "Decoration for Phoenix Mountain, to show that the wind blows.")
