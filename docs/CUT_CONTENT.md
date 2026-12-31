@@ -307,6 +307,21 @@ binaries, **[I]** inferred. Nothing here is restored in the port.
 - Restorable: nothing is missing. The beta's title for the event, "The Million Tower" (docs/BETA_980203.md), refers to this
   million-AP gate [I].
 
+### Place names of the save list, room by room (2026-12-31)
+
+A save stores only the area and the section; the list looks the name up in `MEMCARD_LOCATION_STRINGS[area][section]` (its own
+strings, not the signs' dialogue). PAL: `SYSTEM/DnSPSUB2.BIN`, one per language. USA: the single `SYSTEM/DSPSUB2.BIN` (table at
+0x800F5C10, glyph = ASCII + 0x4A). The PAL and USA English tables hold the same 136 names in the same order, except "Keyhole Room",
+which is "Large Keyhole Room" in the USA [V]. Checked by forcing a save (PAL i386 build, English, every room that loads; USA only 13:0,
+13:1, 9:1, 6:0 and 9:6). What does not fit the room:
+- **13:1** (the ending's hut) shows "Evil Pig Area One": area 13 has one name only, so the index runs into area 14's list [V].
+- **9:1** (the beach with the cave) shows "Mansion"; the JP table has 屋敷 there too [V].
+- **Names with no playable room**: "Lumberjack Town", "Stonestown", "Iron Town" (cut towns; their rooms crash from the debug select) and
+  area 15's "Village of All Beginnings" (JP ？？？？？).
+- **JP table only, not seen on screen** (a forced save does not show its row in the JP build): area 2 has one more 森の地下迷宮, so 2:5
+  would read "Underground Maze"; area 4 has one more 泣きの部屋 at index 11, so 4:11 on would be one name off; area 3 has an
+  extra かくれ里; 6:1 is モトクロスコース (PAL "The Mermaid's Singing Rock"); 2:1 is ドワーフの広場 (PAL "Dwarf Elder's Hut").
+
 ### Builds: code present in one build only
 - **USA (SCUS-94236) vs PAL** [V]: `tools/xmatch.py` + `tools/fn_vs_pal.py` over the USA exe and all 17 `SYSTEM/Xnn.BIN`
   (base 0x800E8028, the same as PAL). Every gap piece of >= 300 B with similarity < 40 is a data block (the shared handler

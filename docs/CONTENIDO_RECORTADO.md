@@ -321,6 +321,21 @@ Solo analisis estatico: escaneres desechables y desensamblado (capstone), sin co
 - Restaurable: no falta nada. El titulo del evento en la beta, "The Million Tower" (docs/BETA_980203.md), alude a esta
   puerta del millon de PA [I].
 
+### Nombres de lugar de la lista de guardado, sala por sala (2026-12-31)
+
+Una partida guarda solo el area y la seccion; la lista busca el nombre en `MEMCARD_LOCATION_STRINGS[area][section]` (textos propios, no
+los de los carteles). PAL: `SYSTEM/DnSPSUB2.BIN`, uno por idioma. USA: un unico `SYSTEM/DSPSUB2.BIN` (tabla en 0x800F5C10, glifo = ASCII +
+0x4A). Las tablas en ingles PAL y USA tienen los mismos 136 nombres en el mismo orden, salvo "Keyhole Room", que en la USA es "Large
+Keyhole Room" [V]. Comprobado forzando un guardado (PAL i386, ingles, todas las salas que cargan; USA solo 13:0, 13:1, 9:1, 6:0 y 9:6). Lo
+que no encaja con la sala:
+- **13:1** (la choza del final) sale "Evil Pig Area One": el area 13 solo tiene un nombre y el indice cae en la lista del area 14 [V].
+- **9:1** (la playa con la cueva) sale "Mansion"; la tabla JP tambien pone 屋敷 [V].
+- **Nombres sin sala jugable**: "Lumberjack Town", "Stonestown", "Iron Town" (pueblos recortados; sus salas fallan desde el selector) y
+  "Village of All Beginnings" del area 15 (JP ？？？？？).
+- **Solo en la tabla JP, no visto en pantalla** (el guardado forzado no muestra su fila en la version JP): el area 2 tiene un 森の地下迷宮 de
+  mas, asi que 2:5 diria "Laberinto subterraneo"; el area 4 tiene un 泣きの部屋 de mas en el indice 11, asi que desde 4:11 iria todo
+  corrido uno; el area 3 tiene un かくれ里 de mas; 6:1 es モトクロスコース (PAL "The Mermaid's Singing Rock"); 2:1 es ドワーフの広場.
+
 ### Versiones: codigo presente en una sola
 - **USA (SCUS-94236) frente a PAL** [V]: pasamos `tools/xmatch.py` + `tools/fn_vs_pal.py` por el exe USA y los 17 `SYSTEM/Xnn.BIN` (base
   0x800E8028, la misma que PAL). Todas las piezas de >= 300 B con similitud < 40 son bloques de datos. **No hay codigo exclusivo de USA en los
