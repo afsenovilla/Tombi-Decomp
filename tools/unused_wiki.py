@@ -3,6 +3,8 @@
 
   python3 tools/unused_wiki.py          write the pages
   python3 tools/unused_wiki.py --check  only check the data (ids, picture names, links)
+  python3 tools/unused_wiki.py --site DIR   write the public copy (gh-pages `unusedcontent/`, docs/AGENT_GUIDE.md section 7): no pictures
+                                            or sounds, links to the repository, and a chooser for the visitor's own pictures
 
 Input: tools/unused_wiki_data.py (the entries), docs/unused/tables/gfx.json (where each picture is, tools/unused_gfx.py --meta) and
 docs/unused/tables/functions.json (tools/unused_functions.py).  The pages hold no game graphics: they show docs/unused/img/ when
@@ -11,6 +13,7 @@ import html
 import json
 import os
 import re
+import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +21,7 @@ sys.path.insert(0, HERE)
 import unused_wiki_data as D    # noqa: E402
 
 OUT = os.path.join(os.path.dirname(HERE), "docs", "unused")
+REPO = "https://github.com/afsenovilla/Tombi-Decomp"
 SURE = {"verified": "Verified unused", "inferred": "Unused, meaning inferred", "uncertain": "Uncertain", "dropped": "Dropped after the demo", "not unused": "Not unused"}
 SURE_TIP = {"verified": "Checked in the disc's code and data: nothing reaches it", "inferred": "The facts are checked; what it was for, or part of its look, is our reading",
             "dropped": "Present in a demo disc and missing from the finished game", "uncertain": "It looks unused, but a use our tools cannot see is still possible", "not unused": "Listed because it is often taken for cut content"}
@@ -59,7 +63,7 @@ def shell(page, title, lead, body):
 </head>
 <body data-page="%s">
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="bar"><a class="home" href="index.html">Tombi! unused content</a>
+<header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
 <div class="cols"><nav aria-label="Sections">%s</nav>
@@ -73,7 +77,7 @@ def shell(page, title, lead, body):
 <script src="wiki.js"></script>
 </body>
 </html>
-""" % (attr(title if page == "index" else title + " - Tombi! unused content"), page, nav, esc(title), esc(lead), body)
+""" % (attr(title if page == "index" else title + " - Tomba! unused content"), page, nav, esc(title), esc(lead), body)
 
 
 def picture(pid, gfx):
@@ -181,7 +185,7 @@ def index_body(fns):
 <p>This repository ships no game graphics or audio. The pages say where everything is (file, position, size, colour depth and palette), and a script draws it from your own disc:</p>
 <pre>python3 tools/unused_gfx.py</pre>
 <p>It needs Python with Pillow and the European disc extracted as the <a href="../../README.md">README</a> explains. The demo pictures appear when those discs are there too (<code>tools/disc_fetch.sh</code>). Reload the page afterwards.</p>
-<p id="state" class="note"></p></section>
+<p id="state" class="note" data-none="Pictures have not been generated on this computer yet."></p></section>
 <section><h2>Reading a palette</h2>
 <p>A CLUT is the row of 16 colours a sprite is drawn with. <code>0x780A</code> means VRAM x = (value &amp; 0x3F) x 16 and y = value &gt;&gt; 6, here 160, 480. Each area loads its own rows, so the same drawing takes other colours in another room.
 Every entry says which file the row comes from and how we know it is the right one.</p></section>
@@ -189,6 +193,32 @@ Every entry says which file the row comes from and how we know it is the right o
 <p>The European disc (SCES-01331): every program file, the room placement records, the scene scripts, the dialogue banks, the sprite tables of the 20 areas and the sound banks. A thing is listed when no code, table or script reaches it.
 References built at run time are the limit of the method, which is why some entries stay uncertain. The other discs were used to compare and for the demo section.</p></section>""")
     return "\n".join(o)
+
+
+SITE_PICTURES = """<section><h2>Pictures and sounds</h2>
+<p>This page has no graphics or audio from the game, because they belong to its owners. It says where everything is (file, position, size, colour depth and palette), and a script from the
+<a href="%s">Tombi-Decomp</a> project draws it from your own disc:</p>
+<ol><li>Download the project and extract your European disc, as its <a href="%s/blob/master/README.md">README</a> explains.</li>
+<li>Run <code>python3 tools/unused_gfx.py</code>. It needs Python with Pillow and writes to <code>docs/unused/img</code>.</li>
+<li>Choose that folder here to see the pictures on this page. They stay in your browser and are not sent anywhere.</li></ol>
+<p><label class="pick">Choose the img folder<input type="file" id="folder" webkitdirectory multiple></label> <button id="forget" type="button" hidden>Remove my pictures</button></p>
+<p id="state" class="note" data-none="No pictures loaded in this browser."></p></section>""" % (REPO, REPO)
+
+
+def site_page(page, text):
+    """A page of the public copy: links to the repository, no img/ folder, not for search engines."""
+    text = re.sub(r'href="\.\./\.\./([^"]+)"', r'href="%s/blob/master/\1"' % REPO, text)
+    text = re.sub(r'href="\.\./([^"]+)"', r'href="%s/blob/master/docs/\1"' % REPO, text)
+    text = text.replace('<script src="img/manifest.js"></script>\n', "").replace("<body ", '<body data-site="1" ')
+    text = text.replace('<link rel="stylesheet"', '<meta name="robots" content="noindex">\n<link rel="stylesheet"')
+    text = text.replace('Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.',
+                        'No picture here: it belongs to the game. <a href="index.html#pictures">See it from your own disc</a>.')
+    text = text.replace('not generated: run <code>python3 tools/unused_gfx.py</code>', 'not here: <a href="index.html#pictures">hear it from your own disc</a>')
+    text = text.replace(' title="Run tools/unused_gfx.py to see it"', "")
+    if page == "index":
+        text, n = re.subn(r"<section><h2>Pictures and sounds</h2>.*?</section>", lambda m: SITE_PICTURES.replace("<section>", '<section id="pictures">'), text, flags=re.S)
+        assert n == 1
+    return text
 
 
 def check(gfx, fns):
@@ -220,17 +250,24 @@ def main(argv):
     check(gfx, fns)
     if "--check" in argv:
         return 0
-    pages = {"index": shell("index", "Tombi! unused content", "Everything found on the discs of Tombi! / Tomba! that the finished game never uses: what it is, where it is and how we know.", index_body(fns))}
+    pages = {"index": shell("index", "Tomba! unused content", "Everything found on the discs of Tombi! / Tomba! that the finished game never uses: what it is, where it is and how we know.", index_body(fns))}
     for p, t, lead in D.PAGES:
         pages[p] = shell(p, t, lead, functions_page(fns) if p == "functions" else section_page(p, gfx))
+    out = OUT
+    if "--site" in argv:
+        out = argv[argv.index("--site") + 1]
+        os.makedirs(out, exist_ok=True)
+        for f in ("wiki.css", "wiki.js"):
+            shutil.copyfile(os.path.join(OUT, f), os.path.join(out, f))
+        pages = {p: site_page(p, text) for p, text in pages.items()}
     for p, text in pages.items():
-        with open(os.path.join(OUT, p + ".html"), "w") as fh:
+        with open(os.path.join(out, p + ".html"), "w") as fh:
             fh.write(text)
     names = {p: t for p, t, _ in D.PAGES}
     idx = [[e["title"], names[e["page"]], "%s.html#%s" % (e["page"], e["id"]), " ".join([e["what"], e["evidence"], e["purpose"] or "", " ".join("%s %s" % w for w in e["where"])]).replace("`", "")]
            for e in D.ENTRIES]
     idx += [[f["name"], names["functions"], "functions.html#f-%s" % f["name"], f["note"] + " " + " ".join("0x" + a for _, a in f["at"][:1])] for f in fns]
-    with open(os.path.join(OUT, "search.js"), "w") as fh:
+    with open(os.path.join(out, "search.js"), "w") as fh:
         fh.write("window.UNUSED_INDEX = [\n" + ",\n".join(json.dumps(x) for x in idx) + "\n];\n")
     print("%d pages, %d entries, %d functions" % (len(pages), len(D.ENTRIES), len(fns)))
     return 0

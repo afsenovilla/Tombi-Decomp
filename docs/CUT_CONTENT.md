@@ -61,7 +61,7 @@ logo.
 
 | Find | Why |
 |---|---|
-| **Top-down Charity Wings glide** (JP demo SLPM-80165 / PrePre 9): Tomba frames 77-79 with the arm raised + the feather item sprite | No script of the demo plays it; rebuilt as a reconstruction (section "Lost: the top-down Charity Wings glide" below, `tools/wings_glide.py`; in the port `--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR` (its own switch; the side-view wings use plays PrePre 9's orphan script 0x800124A8, frames 282-284, with the feather in the raised fist: a second reconstruction), the Tomba frames from the JP demo and the feather from PrePre 9, docs/PORT.md): the spin order and timing are ours, the pixels and positions are the disc's. |
+| **Top-down Charity Wings glide** (JP demo SLPM-80165 / PrePre 9): Tomba frames 77-79 with the arm raised + the feather item sprite | The demo keeps Tomba's script (0x800119FC, last entry of its player table; no code asking for it found), not the feather's; rebuilt as a reconstruction (section "Lost: the top-down Charity Wings glide" below, `tools/wings_glide.py`; in the port `--wings-glide JPDEMO_DIR --wings-pre9 PRE9_DIR` (its own switch; the side-view wings use plays PrePre 9's orphan script 0x800124A8, frames 282-284, with the feather in the raised fist: a second reconstruction), the Tomba frames from the JP demo and the feather from PrePre 9, docs/PORT.md): the feather's spin and the timing are ours, the pixels and positions are the disc's. |
 | Civilization towns (AREA11/16/17/18 top-down sections) | Owned by docs/CIVILIZATION.md (`--civ-test`): code in I0NFO2 is complete, but the sections' load lists are empty and their map / SPR / palette files are on no disc. 63 lines (class B*). |
 | Growing golden flower frames (AREA02 SPR 0x3B f27-32) | The rectangles they point at are empty in PAL VRAM: the art is not on the disc. |
 | Tunnel glyph sheet: Maya-style numerals 1-9 (dots and bars), shell/eye 0, "=" 10, ten boxed 24x24 symbols (sun, bird, moon, framed star, bow, crossed arrows, gear, ring of small rings, grid, mound) | `AREA02/B301.000` (GRPX 256x256 words at VRAM (768,0), AREA02 section 3 = top-down tunnels), 4 bpp at (832,72) 240x72 (page 13, u 0..239, v 72..143), CLUT `AREA02/CLUT04` row 22 col 7 = (240,502), word 0x7D8F. Same pixels in US and PAL (identical file) and JP (different file, same block); not in any `SYSTEM/` reload copy, not in the PrePre8 data, beta disc not checked (not local). No static reference found: the CLUT word occurs nowhere in AREA02 code/data, and no part of the tunnel SPR banks (D305) samples v 72..143. **Checked in the port: never drawn.** `--dump-draws` over 13 headless runs from the debug select into AREA02 section 3 (walks covering player x 982..1677, y -80..-729 of the tunnel network, the exit into AREA01 section 3, and `D_800A60A3` poked to 1/3/4 to force the alternative backdrop sets of `tunnelSelectBackdropPieces`): 5508 distinct textured primitives in section 3, none sample page 13 at v 72..143 (page-13 use there is only v 0..56 and 146..158) and none use CLUT (240,502). `tunnelSelectBackdropPieces` (I0NFO3) only picks backdrop piece pointers (table entries 0..20 by camera x, or entry 0x5C/0x60 for `D_800A60A3`), so it cannot reach the block by itself. **Full sweep with `--noclip`** (port debug flag, docs/PORT.md): five headless serpentine walks over the whole section (player x 90..1750, the clamp of the section, i.e. past the x<0x99 exits; y -157..-1567, past the map's -0x540 and the lowest exit at -0x4FE; rows 118 px apart, camera x 199..1400+ so all 21 backdrop strips, camera y down from its top clamp -52), one per backdrop value `D_800A60A3` = 0..4 forced inside `tunnelSelectBackdropPieces` (a `--poke-every` of 0x800A60A3 does not stick: the hook read 0 every frame, so the earlier 1/3/4 runs most likely drew the default set): 2318 distinct textured primitives with the default set (0 and 4), 202 with 1/2 (entry 0x5C), 212 with 3 (entry 0x60); page 13 again only at v 0..55 and 146..157, no CLUT (240,502). With `--noclip` the trigger tiles and exits are off, so tunnel event scenes are not part of this sweep (the earlier 13 runs covered the reachable ones). **Backdrop data decoded:** the RAM block `tunnelSelectBackdropPieces` reads (0x1DC40 bytes, header of 24 piece offsets 0x64..0x1DC40) is a list of textured polys (CLUT word, tpage word, colour+GP0 code 0x24/0x2C, then x,y,z,u,v per vertex): 882 polys, tpages 0x0C/0x0D/0x0E/0x4D, 16 CLUTs (0x784E..0x7DCF), none 0x7D8F; page 13 only at v 0..31 and 144..159. **Static re-check:** 0x7D8F as a 16-bit word is absent from MAIN0 and every overlay except one false hit (X010 0x37608 is `j 0x8011F63C`); the tpage-13 4 bpp + UV pattern (hi 0x000D/2D/4D/6D, v 72..143, u<240) and GP0 0xE1 page-13 words hit only MIPS instructions in MAIN0/X001/X006; the AREA02 file hits (B001/B101/B200 GRPX pixels, D004/D304 compressed streams) are not references. No reference found. Unused art of a cut symbol/number puzzle; layout, code and the Japanese hint text (a cut "graffiti floor" contraption with dot-and-bar base-20 numerals): see "Tunnel glyph sheet (AREA02/B301): layout, code and text" below. |
@@ -1060,17 +1060,16 @@ The 84 frames these scripts use are exactly the new frames no table reaches; the
   `AREA08/D103.000`; the sets differ per area). By md5 / silhouette against every retail table: 67 identical, 17
   retouched, **22 in no retail table**: 25-29, 31-35, 77-85, 89, 96-97. Retail frames 106-126 (item held overhead,
   crouch, throw / raise in three directions, scream) are later additions.
-- Demo player animation block, `SLPM_801.65` 0x80010800 (retail: MAIN0 `MAP_PLAYER_*` 0x800106B4, 37 pointers): **21
-  pointers** = idle 5 (one held frame each, 101-105: the demo idle does not animate), walk 5 (frames 0-24, identical
-  scripts to retail), button-A walk 5 (demo frames 37-76 by 8; retail renumbered them to 25-64), then only **two action
-  sets of three directions**: 25/26, 27/28, 29/30 (6 ticks then a 60-tick hold: raise the arms and keep them up, the
-  demo's item pick-up) and 31/32, 33/34, 35/36 (16/16, hold). Retail has eight action sets after the walks (item raise
-  126/65, 70/67, 71/69; 72-74; 75-83 in pairs; 84-86 holds; the two look-around idles 87-104; 105-110; 111-125).
-  So the demo frames 25-35 are the **first drawing of the item pick-up**, redrawn in retail as 65-74 / 126; they were
-  used in the demo, not orphaned.
-- Demo frames 77-85, 89 and 96-97 are in no player script of the demo (the exe block above is the only player table;
-  the script tables inside the AREA08 overlay `INFO.BIN` belong to the area's NPCs and index their own sprite sets, so
-  they say nothing about Tomba's frames). They are unused top-down art, like the side-view orphans, with no script.
+- Demo player animation block, `SLPM_801.65` 0x80010800 (retail: MAIN0 `MAP_PLAYER_*` 0x800106B4, 37 pointers): **31
+  pointers** (0x80010800..0x80010878; corrected 2026-12-31, an earlier note stopped at 21): idle 5 (one held frame each,
+  101-105: the demo idle does not animate), walk 5 (frames 0-24, identical scripts to retail), button-A walk 5 (demo
+  frames 37-76 by 8; retail renumbered them to 25-64), then action sets of three directions: [15-17] 25/26, 27/28, 29/30
+  (6 ticks then a 60-tick hold), [18-20] 31/32, 33/34, 35/36 (16/16, hold), [21-23] 80/81, 82/83, 84/85 (8/40, bending
+  down), [24-26] 86-87-86, 88-89-88, 90-91-90 (4/8/4, nod), and [27] 92-94, [28] 95-96-95-97-95, [29] 98-99-98-100-98
+  (looking around), **[30] 0x800119FC = 78, 79, 78, 77 (8, 10, 8, 10 ticks, loop): the arm-raised glide**. Retail has eight
+  action sets after the walks (item raise 126/65, 70/67, 71/69; 72-74; 75-83 in pairs; 84-86 holds; the two look-around
+  idles 87-104; 105-110; 111-125). So all 22 frames have a script in the demo; which of these entries the demo's code
+  asks for was not traced (no static reference to the table found).
 
 ### Lost: the top-down Charity Wings glide (JP demo), rebuilt (2026-11-10)
 
@@ -1078,7 +1077,7 @@ How it was put together, step by step, so it can be redone (`tools/wings_glide.p
 
 1. **The Tomba frames.** The demo's overhead set (`AREA08/D002.000` +0x3FA28, 106 frames; SPR parts `AREA08/D003.GAM`
    table at +0; palette rows 0/1 of `AREA08/CLUT01.GAM`) has frames 77, 78, 79 with the right arm raised overhead: in
-   no table and in no player script of the demo, and not in retail (retail's 127-frame set redrew the item moves as
+   the last entry of the demo's player table (script 0x800119FC, 78-79-78-77 at 8/10/8/10 ticks; found 2026-12-31) and not in retail (retail's 127-frame set redrew the item moves as
    65-74 and 126). Rendered with each part's own CLUT row like the side view (two parts per frame, torso and legs).
 2. **The feather.** Retail draws the Charity Wings item from the resident item table (`SPR_DATA[4]`, kind 0x34, PAL
    `SYS/LD0SYS.BIN` record of AREA00 list 0): item descriptor 7 (`tools/sprclut.py items`) -> anim set 0x80012214 ->
@@ -1096,8 +1095,9 @@ How it was put together, step by step, so it can be redone (`tools/wings_glide.p
    pixel (the user's call, after trying 2 px inside and 0).
 4. **The rotor.** The three feather frames read as phases of one turn: 159 flat, 160 angled, 161 edge-on; mirroring
    160 and 159 gives the other half (retail's missing 162 is exactly the mirrored 160). Cycle of 8 phases at 70 ms;
-   Tomba cycles 77-78-79-78 at half that rate; the figure floats +-2 px (sine over 32 steps). The spin order, the
-   timings and the float are ours: the demo leaves no script for this sequence.
+   Tomba cycles 77-78-79-78 at half that rate; the figure floats +-2 px (sine over 32 steps). The spin and the float are ours.  Tomba's order is the
+   demo's script 0x800119FC (found 2026-12-31), slower than this first version: 36 ticks a cycle; the index's GIF
+   (`tools/unused_gfx.py wings-glide`) uses it, `tools/wings_glide.py` and the port keep the first timing.
 
 What is from the disc: every pixel, the hand and quill positions, the palette. What is a reconstruction: the spin
 order, the speeds, the float. Output of the tool: `wings_glide_x5.gif`, `wings_glide_1x.gif`, `wings_glide_steps.png`
