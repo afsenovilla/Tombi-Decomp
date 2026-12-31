@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def gam_unpack(d):
+    """Unpacks a .GAM file."""
     size, p, out, left, flags = struct.unpack_from("<I", d, 4)[0], 8, bytearray(), 0, 0
     while len(out) < size:
         if not left:
@@ -37,6 +38,7 @@ def gam_unpack(d):
 
 
 def read(path):
+    """Reads a file, unpacked when it is a .GAM."""
     d = open(path, "rb").read()
     return gam_unpack(d) if d[:4] == b"GAM\0" else d
 
@@ -45,12 +47,14 @@ NARGS = (1, 0, 0, 0, 2, 1, 2, 1, 2, 0, 0, 0)   # control codes 0xFFF2.. (tools/w
 
 
 class Bank:
+    """A text file inside another."""
     def __init__(self, d, o):
         self.d, self.o = d, o
         self.dpt = struct.unpack_from("<I", d, o + 8)[0]
         self.nd, self.ng = struct.unpack_from("<HH", d, o + 12)
 
     def glyph(self, i):
+        """Glyph number i."""
         d, o = self.d, self.o
         gp = struct.unpack_from("<H", d, o + 144 + 2 * i)[0]
         h, w = struct.unpack_from("<HH", d, o + gp + 2)
@@ -58,6 +62,7 @@ class Bank:
         return "%d:%d:%s" % (h, w, hashlib.sha1(img).hexdigest()[:12])
 
     def dialogue(self, k):
+        """Glyph numbers of text k."""
         d, b = self.d, self.o + self.dpt
         p, out = b + struct.unpack_from("<H", d, b + 2 * k)[0], []
         while p + 2 <= len(d):
@@ -74,6 +79,7 @@ class Bank:
 
 
 def banks(d):
+    """Text files inside some data."""
     o, out = d.find(b"WFM3"), []
     while o >= 0:
         if o + 144 <= len(d):
@@ -83,6 +89,7 @@ def banks(d):
 
 
 def main():
+    """Writes which character each glyph of the American disc is."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pal")
     ap.add_argument("usa")

@@ -29,6 +29,7 @@ final class PadMap {
     static final int ACT = 19;
     static final int[] ACT_BITS = {0x10000, 0x20000, 0x40000};
 
+    /** The buttons that do an action when the player has not changed them. */
     static String[] defaults(int t) {
         switch (NAMES[t]) {
             case "select": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_SELECT, "k" + KeyEvent.KEYCODE_BACK};
@@ -53,6 +54,7 @@ final class PadMap {
 
     final String[][] src = new String[NAMES.length][];
 
+    /** Reads the button mapping from its saved text. */
     PadMap(String saved) {
         for (int t = 0; t < NAMES.length; t++) src[t] = defaults(t);
         if (saved == null) return;
@@ -76,6 +78,7 @@ final class PadMap {
         }
     }
 
+    /** Index of an action by its name. */
     static int index(String name) { for (int t = 0; t < NAMES.length; t++) if (NAMES[t].equals(name)) return t; return -1; }
 
     /** the saved form: only the targets that differ from their defaults */
@@ -88,6 +91,7 @@ final class PadMap {
         }
         return b.toString();
     }
+    /** Joins the buttons of an action in one text. */
     static String join(String[] a) { StringBuilder b = new StringBuilder(); for (String s : a) { if (b.length() > 0) b.append(';'); b.append(s); } return b.toString(); }
 
     /** a controller's event (the launcher's capture and TombiActivity both test this) */
@@ -108,14 +112,17 @@ final class PadMap {
     private final float[] axis = new float[64];
     private int lastTargets;   // bit t: target t held (PS1 bits are built from it)
 
+    /** Notes that a button goes down or up. */
     boolean key(int code, boolean down) {
         if (code < 0 || code >= keyDown.length) return false;
         keyDown[code] = down;
         return true;
     }
+    /** Notes the position of the sticks. */
     void motion(MotionEvent e) {
         for (int a = 0; a < axis.length; a++) axis[a] = e.getAxisValue(a);
     }
+    /** Checks if a button or a direction of a stick is held. */
     private boolean held(String s) {
         try {
             if (s.startsWith("k")) { int c = Integer.parseInt(s.substring(1)); return c >= 0 && c < keyDown.length && keyDown[c]; }
@@ -146,7 +153,9 @@ final class PadMap {
     // ---- names for the launcher ----
     /** the translatable words of the source names: {d-pad prefix, axis prefix, unbound} (launcher: string resources) */
     static final String[] WORDS_EN = {"DPAD ", "Axis ", "(none)"}, WORDS_ES = {"CRUCETA ", "Eje ", "(sin asignar)"};
+    /** Name of a button for the player, in Spanish or English. */
     static String srcName(String s, boolean es) { return srcName(s, es ? WORDS_ES : WORDS_EN); }
+    /** Name of a button for the player, with the words given. */
     static String srcName(String s, String[] w) {
         try {
             if (s.startsWith("k")) {
@@ -162,6 +171,7 @@ final class PadMap {
         } catch (Exception ignored) { }
         return s;
     }
+    /** Names of all the buttons of an action. */
     String describe(int t, String[] w) {
         if (src[t].length == 0) return w[2];
         List<String> out = new ArrayList<>();

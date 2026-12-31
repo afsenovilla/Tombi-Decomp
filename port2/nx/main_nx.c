@@ -50,6 +50,7 @@ static int next_program(const char *path, const char *args) {
 /* (the pause menu's "back to the launcher") */
 void port_nx_restart(void) { next_program(home_path, ""); }
 
+/* Path of a file in the folder of the saves. */
 static const char *saves_file(const char *name) {
     static char p[200];
     snprintf(p, sizeof p, DIR_SD "/saves%s%s/%s", PORT_NX_VER == NX_PAL ? "" : "_", PORT_NX_VER == NX_PAL ? "" : nx_ver_key[PORT_NX_VER], name);
@@ -62,6 +63,7 @@ int port_nx_docked(void) { return appletGetOperationMode() == AppletOperationMod
 alignas(16) u8 __nx_exception_stack[0x8000];
 u64 __nx_exception_stack_size = sizeof __nx_exception_stack;
 extern const u8 __start__;
+/* Writes a crash to the log. */
 void __libnx_exception_handler(ThreadExceptionDump *c) {
     const u64 base = (u64)&__start__;
     fprintf(stderr, "[nx] CRASH 0x%x: pc 0x%llx lr 0x%llx far 0x%llx sp 0x%llx\n", (unsigned)c->error_desc,
@@ -85,6 +87,7 @@ void __libnx_exception_handler(ThreadExceptionDump *c) {
 static Framebuffer fb;
 static int fb_w, fb_h;
 static SDL_Surface *canvas;
+/* Opens the screen for the menu, in the console's current size. */
 static void screen_open(void) {
     const int docked = port_nx_docked();
     fb_w = docked ? 1920 : 1280;
@@ -93,11 +96,13 @@ static void screen_open(void) {
     framebufferMakeLinear(&fb);
     canvas = SDL_CreateRGBSurfaceWithFormat(0, fb_w, fb_h, 32, SDL_PIXELFORMAT_RGBA32);
 }
+/* Closes the screen of the menu. */
 static void screen_close(void) {
     framebufferClose(&fb);
     SDL_FreeSurface(canvas);
     canvas = NULL;
 }
+/* Shows the menu's picture on the screen. */
 static void screen_show(void) {
     u32 stride;
     u8 *d = framebufferBegin(&fb, &stride);
@@ -211,8 +216,11 @@ static int menu(void) {
 /* ---- the port's command line */
 static char *args[96];
 static int nargs;
+/* Adds an argument to the game's command line. */
 static void arg(const char *a) { if (nargs < 94) args[nargs++] = strdup(a); }
+/* Adds an option and its value to the game's command line. */
 static void arg2(const char *a, const char *b) { arg(a); arg(b); }
+/* Adds an option with a number to the game's command line. */
 static void argn(const char *a, int n) {
     char b[16];
     snprintf(b, sizeof b, "%d", n);
@@ -290,6 +298,7 @@ static void game_args(int low) {   /* as the Android launcher's buildArgs / gfxA
     }
 }
 
+/* Start of the Switch version: shows the menu and then runs the game. */
 int main(int argc, char **argv) {
     mkdir("sdmc:/switch", 0777);
     mkdir(DIR_SD, 0777);

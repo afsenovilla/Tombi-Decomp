@@ -38,10 +38,12 @@ def _func(exe):
 
 
 def _w(x):
+    """32-bit number as bytes."""
     return struct.pack("<I", x)
 
 
 def _u(b, o):
+    """Reads a 32-bit number."""
     return struct.unpack_from("<I", b, o)[0]
 
 
@@ -165,6 +167,7 @@ def adjust(exe, d0, d1):
 
 
 def check(root):
+    """Checks that every executable of a folder can be changed."""
     ok = True
     for n in range(9):
         p = os.path.join(root, "MAIN%d.EXE" % n)

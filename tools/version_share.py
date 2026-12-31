@@ -72,6 +72,7 @@ def parse_branches(body):
 
 
 def join_branches(branches, pal):
+    """Joins the versions of a function in one source with #if."""
     t = []
     for i, (ser, text) in enumerate(branches):
         t.append(("#if" if i == 0 else "#elif") + " defined(VERSION_%s)" % ser)
@@ -84,6 +85,7 @@ def join_branches(branches, pal):
 
 
 def directives(lines):
+    """Header lines of a source, by kind."""
     out = {}
     for l in lines:
         m = re.match(r"//\s*(%s)\s+(.*)$" % "|".join(DIRECTIVES), l)
@@ -122,6 +124,7 @@ def suffix_names(text, ver):
 
 
 class Share:
+    """Joins or separates the sources of a version and the PAL ones."""
     def __init__(self, ver):
         os.chdir(ROOT)
         self.ver, self.serial = ver, VERSIONS[ver]["serial"]
@@ -145,6 +148,7 @@ class Share:
                     self.pairs[k] = (f[2].lower(), int(f[3], 16), old[2] if old else "func_%s_%s" % (f[1], ver), old[3] if old else 0)
 
     def write(self, path, text):
+        """Writes a file, or says that it would."""
         print(("would write " if DRY else "wrote ") + os.path.relpath(path, ROOT))
         if not DRY: open(path, "w").write(text)
 
@@ -175,6 +179,7 @@ class Share:
         return True
 
     def fold(self, vfile):
+        """Joins a version's file into the PAL one."""
         text = open(vfile, errors="replace").read()
         lines = text.split("\n")
         m = _HDR.match(lines[0])
@@ -197,6 +202,7 @@ class Share:
         if not DRY: os.unlink(vfile)
 
     def version_only(self, key, size, body, dirs, name):
+        """Makes a source that only a version uses."""
         prog, addr = key
         name = suffix_names(name, self.ver)
         # the function itself is version-only even when its address happens to be a PAL name too
@@ -213,6 +219,7 @@ class Share:
         return path
 
     def asm(self):
+        """Lists the functions that are still assembly."""
         rep = json.load(open("build/%s/report.json" % self.ver))
         matched, addr_of = set(), {}
         names = {}
@@ -254,6 +261,7 @@ class Share:
 
 
 def main():
+    """Command line entry."""
     args = [a for a in sys.argv[1:] if a != "--dry-run"]
     if len(args) < 2 or args[0] not in ("fold", "asm"): sys.exit(__doc__)
     s = Share(canon(args[1]))

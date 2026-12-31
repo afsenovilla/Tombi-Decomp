@@ -33,6 +33,7 @@ def sil(ch, height, deg=0, k=8, bold=0):
     return {(x, y) for y in range(sm.height) for x in range(sm.width) if sm.getpixel((x, y)) >= 128}
 
 def holes_of(body):
+    """Holes inside a letter's shape."""
     xs = [p[0] for p in body]; ys = [p[1] for p in body]
     x0, x1, y0, y1 = min(xs)-1, max(xs)+1, min(ys)-1, max(ys)+1
     out = set(); st = [(x0, y0)]
@@ -52,6 +53,7 @@ BEN = [[(0, 3), (5.4, 3), (5.4, 20), (0, 20)],
        [(0, 10.6), (15, 10.6), (15, 15.6), (0, 15.6)]]
 
 def logo_letter(ch, fam, deg):
+    """Draws a letter of the "loading" picture that the disc does not have."""
     if ch == 'Բ': return C._poly_letter(BEN, deg, fam, shade=False)
     if ch == 'Ł':        # literally LOADING's L (the disc's own pixels), with a stroke across its stem
         m = dict(L['L']); a, b = (0.9, 12.2), (9.6, 2.3)
@@ -95,6 +97,7 @@ def band_grid(ch):
     return rows
 
 def bands(key, load, save, extra):
+    """Builds the words for loading and saving of a language."""
     for ch in set(load + save):
         if ch not in G.GRIDS and ch not in G.CUT and ch not in G.ACCENT:
             G.GRIDS[ch] = extra.get(ch) or band_grid(ch); G.WIDE.add(ch)
@@ -148,6 +151,7 @@ def palettes(S):
     P_LOAD = [None]+[((c&31)*255//31, ((c>>5)&31)*255//31, ((c>>10)&31)*255//31) for c in (struct.unpack_from('<H', raw, 71*128+32+2*i)[0] for i in range(1, 16))]
     P_CG = vp(S+"/v1/vram.bin", 304, 499); P_TA = vp(S+"/v2/vram.bin", 352, 509)
 def png(g, pal, sc=3, bg=None):
+    """Picture of a grid of colour numbers."""
     im = Image.new("RGBA", (len(g[0]), len(g)), bg or (0, 0, 0, 0))
     for y, r in enumerate(g):
         for x, v in enumerate(r):
@@ -155,6 +159,7 @@ def png(g, pal, sc=3, bg=None):
     if not bg: im = im.crop(im.getbbox())
     return im.resize((im.width*sc, im.height*sc), Image.NEAREST)
 def rect_grid(rect):
+    """Colour numbers of a VRAM rectangle."""
     x, y, w, h, ws = rect
     return [[(ws[r*w + i//4] >> (4*(i % 4))) & 15 for i in range(w*4)] for r in range(h)]
 
@@ -181,6 +186,7 @@ LANGS = {
              [('Р', 'yellow', -4), (c('A1'), 'red', 0), ('З', 'green', 4), (d('O'), 'orange', -5), ('К', 'blue', 5), ('!', 'pink', 4)]]),
 }
 def build(key):
+    """Builds a language's pictures."""
     sp = LANGS[key]
     l, s = bands(key, *sp['bands'])
     return dict(loading=png(loading(sp['loading']), P_LOAD), load=png(rect_grid(l), P_CG), save=png(rect_grid(s), P_CG),

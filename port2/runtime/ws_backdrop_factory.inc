@@ -50,7 +50,9 @@ static short *lf_T;
 static int *lf_Z;
 static int lf_wd;
 
+/* Returns the canvas pixel at strip column j, row y. */
 static int *lf_px(int j, int y) { return lf_cv[(size_t)y * lf_pad + j]; }
+/* Writes a colour in a canvas pixel. */
 static void lf_set(int j, int y, Rgb c)
 {
     int *p = lf_px(j, y);
@@ -58,6 +60,7 @@ static void lf_set(int j, int y, Rgb c)
     p[1] = c.g;
     p[2] = c.b;
 }
+/* qsort order for ints. */
 static int lf_cmp(const void *a, const void *b) { return *(const int *)a - *(const int *)b; }
 
 /* the foliage mask (lf_fm), the foliage's colour ramp by luminance (lf_ramp) and the source windows of the quilt
@@ -65,6 +68,7 @@ static int lf_cmp(const void *a, const void *b) { return *(const int *)a - *(con
 static int (*lf_sources__sum)[3];
 static int (*lf_sources__cnt);
 static int (*lf_sources__srt);
+/* Lists the pieces of the picture that can be used to continue the walls. */
 static void lf_sources(void)
 {
     static const short RECT[4][4] = {
@@ -360,6 +364,7 @@ static u16 lf_fix[PH][2];
 /* the lit sand (a texel 12 rows further down) with the tone the picture's sand has on row y in front of the door
    (the open door's columns 311-317, clean sand; the door is in pic as an over piece), per channel */
 static int lf_lt[3], (*lf_dt)[3];
+/* Measures the light of the doorway row by row. */
 static void lf_door_tone(void)
 {
     int n = 0;
@@ -387,12 +392,14 @@ static void lf_door_tone(void)
         for (int k = 0; k < 3; k++) lf_dt[y][k] = s[k] / m;
     }
 }
+/* Gives a colour the doorway's light at row y. */
 static Rgb lf_door(Rgb c, int y)
 {
     Rgb o = { clampi(c.r * lf_dt[y][0] / lf_lt[0], 0, 255), clampi(c.g * lf_dt[y][1] / lf_lt[1], 0, 255),
               clampi(c.b * lf_dt[y][2] / lf_lt[2], 0, 255) };
     return o;
 }
+/* Prepares the correction of the picture's own edge pixels. */
 static void lf_fix_make(void)
 {
     memset(lf_fix, 0, sizeof lf_fix);
@@ -424,12 +431,14 @@ static void lf_fix_make(void)
    sand has no drawing, only grain), each row's tone moved onto the last row's; the first copy crosses over from the
    frame's last rows turned over in 3 rows, and to the second copy in 3 more (a straight seam showed). */
 static int lf_zpad;
+/* Reads the picture with its strips as one wide image. */
 static Rgb lf_zf(int x, int y)
 {
     x = clampi(x, -lf_zpad, PW + lf_zpad - 1);
     if (x >= 0 && x < PW) return rgb15(pic[y][x]);
     return rgb15(strip[(size_t)y * 2 * lf_zpad + (x < 0 ? lf_zpad + x : lf_zpad + x - PW)]);
 }
+/* Tells whether a colour is the sky's blue. */
 static int lf_zsky(Rgb c) { return c.b > 150 && c.b > c.r + 80; }
 static int lf_zblue(int y, Rgb *B)                       /* the clear blue of row y: its sky texels without cloud */
 {
@@ -464,6 +473,7 @@ static Rgb lf_zsand(int x, int t, int r, const Rgb *S)   /* copy t's row r at co
     c.b += S[LF_ZS - 1].b - S[r].b;
     return c;
 }
+/* Draws the rows above and below the Lumberjack Factory for the camera zoomed out. */
 static void lf_zrows(int pad)
 {
     const int zw = PW + 2 * pad;
@@ -513,6 +523,7 @@ static void lf_zrows(int pad)
             else hl_xc[q][x] = t;
         }
 }
+/* Draws the side strips of the Lumberjack Factory. */
 static void gen_lf(int pad)
 {
     if (!ws_need_gen_lf()) return;

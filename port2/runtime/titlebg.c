@@ -72,6 +72,7 @@ const char *port_early_title_dir;
 static unsigned char *et_page;
 static unsigned short et_pal[256];
 static int et_tried, et_frame = -100;
+/* Reads a file of the early title. */
 static unsigned char *et_read(const char *dir, const char *sub, const char *name, long *len) {
     char path[1024];
     FILE *f;
@@ -89,6 +90,7 @@ static unsigned char *et_read(const char *dir, const char *sub, const char *name
     fclose(f);
     return file_buf;
 }
+/* Loads the files of the early title. */
 static int et_load(void) {
     static const char *subs[] = {"/", "/SYSTEM/", "/TOMBA/SYSTEM/", "/fs/TOMBA/SYSTEM/"};
     unsigned char *gam = 0, *pal = 0;
@@ -144,6 +146,7 @@ static int et_load(void) {
                 port_early_title_dir);
     return et_page != 0;
 }
+/* Copies the early title to VRAM. */
 static void et_apply(void) {
     typedef struct {
         short x, y, w, h;
@@ -156,6 +159,7 @@ static void et_apply(void) {
     LoadImage(&r, (unsigned *)px);
     LoadImage(&c, (unsigned *)et_pal);
 }
+/* Shows the early title while the title screen is open. */
 static void port_early_title_frame(void) {
     if (!port_early_title_dir || !et_load()) return;      /* its own option, not tied to --cut-content */
     if (port_frame - et_frame > 2) et_apply();       /* first title frame (again after the game reloaded A00200) */
@@ -180,8 +184,10 @@ void *port_title_bg_take(void) {
     if (m && port_frame - mark_frame > 2) m = mark = 0;
     return m;
 }
+/* Forgets where the title's background starts in the drawing list. */
 void port_title_bg_done(void) { mark = 0; }
 
+/* Loads the wide background of the title. */
 static int load(void) {
     if (!tried) {
         int n;
@@ -199,6 +205,7 @@ static int load(void) {
 #include "title_wide.inc"
 static unsigned short *gen_cache, gen_clut[256];
 static int gen_w, gen_h, gen_pad, gen_ok, gen_frame = -100;
+/* Makes the sides of the title's background from the picture itself. */
 static const unsigned short *gen_pixels(const unsigned short *vr, int w, int h, int pad) {
     const unsigned short *clut = vr + 511 * 1024 + 128;
     const unsigned *run = TW_RUNS;

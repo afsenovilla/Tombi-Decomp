@@ -59,12 +59,15 @@ def check_card(tc, path):
 
 
 def save_bytes(c, name):
+    """Contents of a save."""
     b = S.find_save(c, name)
     return b"".join(c[x * S.BLOCK:(x + 1) * S.BLOCK] for x in S.chain(c, b))
 
 
 class TestSaveImport(unittest.TestCase):
+    """Tests of importing saves."""
     def setUp(self):
+        """Creates a test card."""
         self.d = tempfile.mkdtemp()
         self.saves = os.path.join(self.d, "saves")
         os.makedirs(self.saves)
@@ -79,11 +82,13 @@ class TestSaveImport(unittest.TestCase):
                     shutil.copyfile(p, os.path.join(self.saves, n))
 
     def tearDown(self):
+        """Checks that the original files did not change."""
         for p, h in self.orig.items():
             self.assertEqual(hashlib.sha1(open(p, "rb").read()).hexdigest(), h, "source card changed: " + p)
         shutil.rmtree(self.d)
 
     def mcs(self, name, **kw):
+        """Writes a test save."""
         p = os.path.join(self.d, name)
         open(p, "wb").write(fake_save(**kw))
         return p
@@ -99,6 +104,7 @@ class TestSaveImport(unittest.TestCase):
                     open(path, "wb").write(c)
 
     def test_import_conflict_overwrite(self):
+        """A save is replaced only when asked to."""
         self.clear_slot0()
         a = self.mcs("a.mcs", slot=0, area=5, minutes=83, fill=1)
         lines, _ = S.import_file(a, self.c0)
@@ -161,6 +167,7 @@ class TestSaveImport(unittest.TestCase):
                          fake_save(slot=0, blocks=4, fill=5)[S.FRAME:])
 
     def test_no_room_even_after_replacing(self):
+        """A card without room gives an error."""
         c = S.blank_card()
         S.insert_save(c, fake_save(slot=0)[:S.FRAME], fake_save(slot=0)[S.FRAME:])
         for k in range(1, 15):
@@ -239,6 +246,7 @@ class TestSaveImport(unittest.TestCase):
         check_card(self, self.c0)
 
     def test_new_slot_not_offered(self):
+        """A new slot is not offered when there is none."""
         c = S.blank_card()
         for k in range(15):
             fs = fake_save(slot=k)
@@ -253,6 +261,7 @@ class TestSaveImport(unittest.TestCase):
         self.assertEqual(open(self.c0, "rb").read(), bytes(c))
 
     def test_backups_keep_last_5(self):
+        """Only the last five backups are kept."""
         open(self.c0, "wb").write(S.blank_card())
         for k in range(8):
             S.import_file(self.mcs("x.mcs", slot=0, fill=k), self.c0, overwrite=True)
@@ -261,6 +270,7 @@ class TestSaveImport(unittest.TestCase):
         self.assertTrue(all(f.endswith(".mcd") for f in bk))
 
     def test_whole_card_backup(self):
+        """Importing a whole card keeps a backup."""
         open(self.c0, "wb").write(S.blank_card())
         full = os.path.join(self.d, "full.mcr")
         c = S.blank_card()
@@ -272,6 +282,7 @@ class TestSaveImport(unittest.TestCase):
         self.assertEqual(open(self.c0, "rb").read(), bytes(c))
 
     def test_cli_overwrite(self):
+        """The command line replaces only when asked to."""
         self.clear_slot0()
         a = self.mcs("a.mcs", slot=0, fill=1)
         S.import_file(a, self.c0)

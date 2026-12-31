@@ -39,7 +39,9 @@ static const unsigned short BELL[] = {0xFFFA, 0xC0, 0x1D, 0x8011, 0x8009, 0x800F
                                       0x8005, 0x801A, 0x8005, 0x802B, 0x8009, 0x801E, 0x801C, 0x8026, 0x8010, 0x8005,
                                       0x800C, 0x800B, 0x800F, 0x8010, 0x8001, 0xFFFD, 0xFFFE};
 
+/* Reads a 16-bit value from a text bank. */
 static unsigned rd16(const unsigned char *p) { return p[0] | p[1] << 8; }
+/* Writes a 16-bit value to a text bank. */
 static void wr16(unsigned char *p, unsigned v) {
     p[0] = (unsigned char)v;
     p[1] = (unsigned char)(v >> 8);
@@ -98,6 +100,7 @@ static unsigned char *fix_mfnt040p(const unsigned char *src, unsigned n, unsigne
     return out;
 }
 
+/* First revision of the European disc: corrects the text banks that differ. */
 void port_rev0_text_fixes(void) {
     static const char *const paths[] = {"AREA04/MFNT040P.WFM", "AREA12/MFNT040P.WFM"};
     for (int i = 0; i < 2; i++) {
@@ -118,5 +121,6 @@ void port_rev0_text_fixes(void) {
     }
 }
 #else
+/* Other versions: nothing to correct. */
 void port_rev0_text_fixes(void) {}
 #endif

@@ -79,6 +79,7 @@ class Image:
             raise ValueError("%s: not an ISO9660 image" % os.path.basename(path))
 
     def close(self):
+        """Closes the image."""
         self.f.close()
 
     def user(self, lba, count=1):
@@ -99,6 +100,7 @@ class Image:
         return self.SYNC + hdr + b"\0\0\x08\0\0\0\x08\0" + self.user(lba) + b"\0" * 280
 
     def submode(self, lba):
+        """Kind of a sector (data, sound or movie)."""
         if not self.raw:
             return 0x08
         self.f.seek(lba * 2352 + 18)
@@ -109,6 +111,7 @@ class Image:
         out = []
 
         def walk(lba, size, pre):
+            """Lists the files of a disc folder, going into its subfolders."""
             data = self.user(lba, (size + 2047) // 2048)
             p = 0
             while p < size:
@@ -133,6 +136,7 @@ class Image:
 
 
 def bcd(x):
+    """Turns a number into BCD."""
     return (x // 10) << 4 | x % 10
 
 
@@ -231,6 +235,7 @@ def boot_exe(img, files):
 
 
 def write_manifest(out_dir, man):
+    """Writes the data folder's list of files."""
     tmp = os.path.join(out_dir, MANIFEST + ".part")
     with open(tmp, "w", encoding="ascii", newline="\n") as o:
         o.write("tombi-data 1\n# one-time extraction of the player's own disc for the native port (tools/extract_data.py)\n")
@@ -282,6 +287,7 @@ def manifest_sha1(data_dir):
 
 
 def check(data_dir):
+    """Checks that a data folder is complete."""
     man = read_manifest(data_dir)
     if not man:
         print("%s: no manifest" % data_dir)
@@ -310,6 +316,7 @@ def describe(man):
 
 
 def main(argv):
+    """Command line entry."""
     quiet = "--quiet" in argv
     argv = [a for a in argv if a != "--quiet"]
     if len(argv) == 3 and argv[1] == "--check":
@@ -320,6 +327,7 @@ def main(argv):
     last = [-1]
 
     def progress(done, total, path):
+        """Prints the percentage."""
         pct = done * 100 // max(1, total)
         if pct != last[0] and not quiet:
             last[0] = pct

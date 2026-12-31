@@ -36,6 +36,7 @@ for k in T:
     import civ_rebuild as CR
     L = json.load(open(CR.LAYOUT, encoding="utf-8"))
     pg = np.hstack([CR.page8(n, L) for n in T[k]["pages"]])
+    # Turns 15-bit colours into RGB.
     def rgb(words): c = ch(words); return np.clip(np.round(c * 255 / 31), 0, 255).astype(np.uint8)
     pals = [("custom FMV-derived", rgb(t))] + [("%s 0x%X s%d" % (where(r[1])[0][0], where(r[1])[2], r[2]), rgb(window(r[1], r[2]))) for r in rows[:2]]
     H, Wd = pg.shape; im = Image.new("RGB", (Wd, (H + 14) * 3), (20, 20, 20)); dr = ImageDraw.Draw(im)

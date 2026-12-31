@@ -11,6 +11,7 @@ _DEFAULT, _USER = None, None
 
 
 def default_path():
+    """Path of the names that come with the tool."""
     for base in (os.path.join(getattr(sys, "_MEIPASS", ""), "labels"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "labels")):
         p = os.path.join(base, "labels.json")
         if os.path.isfile(p):
@@ -19,11 +20,13 @@ def default_path():
 
 
 def user_path():
+    """Path of the user's names."""
     base = os.environ.get("APPDATA") if os.name == "nt" else os.path.join(os.path.expanduser("~"), ".config")
     return os.path.join(base or os.path.expanduser("~"), "TombiTools", "labels.json")
 
 
 def _read(p):
+    """Reads a file of names."""
     try:
         with open(p, encoding="utf-8") as f:
             d = json.load(f)
@@ -33,12 +36,14 @@ def _read(p):
 
 
 def _norm(v):
+    """Brings an entry to its full form."""
     if isinstance(v, str):
         return {"name": v, "note": ""}
     return {"name": str(v.get("name", "")), "note": str(v.get("note", ""))}
 
 
 def _load():
+    """Loads both files, once."""
     global _DEFAULT, _USER
     if _DEFAULT is None:
         _DEFAULT = _read(default_path())
@@ -47,6 +52,7 @@ def _load():
 
 
 def reload():
+    """Forgets what was loaded."""
     global _DEFAULT, _USER
     _DEFAULT = _USER = None
 
@@ -59,11 +65,13 @@ def get(id):
 
 
 def name(id, default=""):
+    """Name of a thing, or a default."""
     v = get(id)
     return v["name"] if v and v["name"] else default
 
 
 def note(id):
+    """Note of a thing."""
     v = get(id)
     return v["note"] if v else ""
 
@@ -85,6 +93,7 @@ def set(id, nm, nt=""):
 
 
 def save():
+    """Saves the user's names."""
     p = user_path()
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8") as f:
@@ -92,6 +101,7 @@ def save():
 
 
 def export_user(path):
+    """Saves a copy of the user's names."""
     _load()
     with open(path, "w", encoding="utf-8") as f:
         json.dump(dict(sorted(_USER.items())), f, indent=1, ensure_ascii=False)

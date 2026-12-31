@@ -35,11 +35,16 @@ w2c_tombi port_w2c_inst;
 static w2c_tombi ainst;              /* the audio callback's instance (host_sdl.c port_sound_pull) */
 #define inst port_w2c_inst
 #define MEM WMEM
+/* Real pointer to an address of the game's memory. */
 static inline uint8_t *P(u32 a) { return MEM + a; }
+/* Writes a 32-bit value to the game's memory. */
 static inline void W32(u32 a, u32 v) { memcpy(P(a), &v, 4); }
+/* Writes a 64-bit value to the game's memory. */
 static inline void W64(u32 a, u64 v) { memcpy(P(a), &v, 8); }
+/* Reads a 32-bit value from the game's memory. */
 static inline u32 R32(u32 a) { u32 v; memcpy(&v, P(a), 4); return v; }
 static pthread_t game_thread;
+/* Checks if this is the thread that runs the game. */
 int port_host_on_game_thread(void) { return pthread_equal(pthread_self(), game_thread); }
 
 /* ------------------------------------------------------------------------------------------- coroutines */
@@ -99,6 +104,7 @@ static struct { void *sp; u32 key, ssp; void *stack; } ctx[NCTX];
 static int cur_ctx, nctx = 1;            /* [0] = the main thread */
 static int on_host;                      /* port_host_call is running a function on the main stack */
 static void co_entry(void) { w2c_tombi_port_thread_entry_wasm(&inst); fprintf(stderr, "[wasm] coroutine returned\n"); exit(3); }
+/* Changes from one of the game's tasks to another. */
 void w2c_port_ctx_switch(struct w2c_port *unused, u32 save, u32 to) {
     (void)unused;
     int from = cur_ctx, n;
@@ -151,6 +157,7 @@ u32 w2c_port_ctx_save(struct w2c_port *unused, u32 buf, u32 cap) {
     ctx_saved_len = k;
     return k;
 }
+/* Goes back to a saved state of the tasks (save states). */
 void w2c_port_ctx_load(struct w2c_port *unused, u32 buf, u32 len) {
     (void)unused; (void)len;
     u32 count = R32(buf), k = 4;
@@ -188,7 +195,9 @@ static int werr(int e) {
     case EINVAL: return 28; case EIO: return 29; case EISDIR: return 31; case ENOENT: return 44; case ENOSPC: return 51;
     case ENOTDIR: return 54; case ENOTEMPTY: return 55; case EPERM: return 63; case ESPIPE: return 70; default: return 29; }
 }
+/* The host's file for a file number of the game, or -1. */
 static int hfd(u32 fd) { return fd < 256 ? fdmap[fd] : -1; }
+/* Reads a path from the game's memory and adds the folder it starts from. */
 static char *path_of(u32 p, u32 len) { static char buf[3][4200]; static int k; char *b = buf[k++ % 3];
     if (len > 4096) len = 4096; memcpy(b, P(p), len); b[len] = 0; return b; }
 #define WASI(name) u32 w2c_wasi__snapshot__preview1_##name(struct w2c_wasi__snapshot__preview1 *u_
@@ -210,6 +219,7 @@ WASI(fd_fdstat_get), u32 fd, u32 buf) { int h = hfd(fd); struct stat st; if (h <
 WASI(fd_fdstat_set_flags), u32 fd, u32 fl) { (void)fd; (void)fl; return 0; }
 WASI(fd_prestat_get), u32 fd, u32 buf) { if (fd != 3) return 8; W32(buf, 0); W32(buf + 4, 1); return 0; }
 WASI(fd_prestat_dir_name), u32 fd, u32 p, u32 len) { if (fd != 3 || len < 1) return 8; P(p)[0] = '/'; return 0; }
+/* Reads or writes a file for the game, with the buffers that it gives. */
 static u32 rw(u32 fd, u32 iovs, u32 n, u32 out, int wr) {
     int h = hfd(fd); if (h < 0) return 8;
     struct iovec v[64]; if (n > 64) n = 64;
@@ -223,6 +233,7 @@ WASI(fd_seek), u32 fd, u64 off, u32 whence, u32 out) { int h = hfd(fd); if (h < 
     off_t r = lseek(h, (off_t)(int64_t)off, whence == 0 ? SEEK_SET : whence == 1 ? SEEK_CUR : SEEK_END);
     if (r < 0) return werr(errno); W64(out, (u64)r); return 0; }
 WASI(fd_readdir), u32 fd, u32 buf, u32 len, u64 cookie, u32 out) { (void)fd; (void)buf; (void)len; (void)cookie; W32(out, 0); return 52; }
+/* Writes the data of a file as the game's C library expects them. */
 static void put_filestat(u32 buf, struct stat *st) {
     memset(P(buf), 0, 64); W64(buf, st->st_dev); W64(buf + 8, st->st_ino);
     P(buf)[16] = S_ISDIR(st->st_mode) ? 3 : S_ISREG(st->st_mode) ? 4 : S_ISLNK(st->st_mode) ? 7 : 2;
@@ -269,7 +280,9 @@ WASI(poll_oneoff), u32 in, u32 outp, u32 n, u32 nev) {
 WASI(sched_yield)) { return 0; }
 WASI(random_get), u32 buf, u32 len) { for (u32 i = 0; i < len; i++) P(buf)[i] = (u8)rand(); return 0; }
 
+/* Ends the program, on the main thread. */
 static void exit_h(void *a) { exit(*(int *)a); }
+/* The game asks to end the program. */
 void w2c_wasi__snapshot__preview1_proc_exit(struct w2c_wasi__snapshot__preview1 *u_, u32 code) {
     (void)u_; int c = (int)code; fflush(stdout); fflush(stderr);
     port_host_call(exit_h, &c);          /* (exit handlers: SDL_Quit, the Android loader's at_exit) */
@@ -285,7 +298,9 @@ void port_w2c_trap(wasm_rt_trap_t t) {
 /* the audio callback's instance: the same memory and table, its own shadow stack (rt_wasm.c audio_stack) */
 w2c_tombi *port_host_audio_instance(void) { return &ainst; }
 
+/* An address just below the current stack. */
 __attribute__((noinline)) static uintptr_t below_sp(void) { volatile char c; return (uintptr_t)&c; }
+/* Runs the game's start function. */
 static void start_h(void *u) { (void)u; w2c_tombi_0x5Fstart(&inst); }
 /* the game: argv as the PC build's.  Android: libmain.so (port2/android/loader.c) calls it on SDL's main thread. */
 __attribute__((visibility("default"))) int port_main(int argc, char **argv) {

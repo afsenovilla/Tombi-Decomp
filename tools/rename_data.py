@@ -48,11 +48,13 @@ TWIN_CSV = os.path.join(ROOT, "notes", "data_names_d0spsub3.csv")
 OVL_ID = re.compile(r"\b(?:D|DAT|PTR)_(80[01][0-9a-fA-F]{5})\b")
 GAME = {}
 def game(p):
+    """Contents of a program, read once."""
     if p not in GAME:
         f = os.path.join(ROOT, PROG[p][0]); GAME[p] = open(f, "rb").read() if os.path.exists(f) else None
     return GAME[p]
 
 def obj_syms(obj, addr, size, prog):
+    """Addresses of the symbols that a function uses."""
     g = game(prog)
     if g is None: return {}
     _, vram, hdr = PROG[prog]
@@ -75,6 +77,7 @@ for h in os.listdir(os.path.join(ROOT, "include", "tomba")):
             H.add(mm.group(1))
 changed = skipped = 0
 def walk():
+    """Lists the source files to change."""
     if SYSMODE or AREAMODE:
         dp = os.path.join(ROOT, "src", PROGMODE.lower()); yield dp, os.listdir(dp); return
     for dp, dn, fn in os.walk(os.path.join(ROOT, "src")): yield dp, fn
@@ -88,6 +91,7 @@ def rename_sys_twin(stem, txt, used, idmap):
     if not os.path.exists(tp): return
     ttxt = open(tp, errors="surrogateescape").read()
     def mask(s):
+        """Source without the comments that do not matter."""
         s = re.sub(r"^//\s*(FUNC|MATCHING)\b.*$", "", s, flags=re.M)
         return OVL_ID.sub("@", s)
     if mask(txt) != mask(ttxt): print("TWIN?", tp, "differs from the D0SPSUB source"); return

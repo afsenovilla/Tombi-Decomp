@@ -56,7 +56,9 @@ static int it_state;   /* 0 not loaded, 1 ok, -1 file missing / another overlay 
 static u8 it_cat[256]; /* category of an item (0xFF none) */
 static char it_reason_txt[4][96];
 
+/* Pointer to an address of the item menu's program. */
 static const u8 *s3(u32 a) { return it_ovl + (a - OVL_BASE); }
+/* Reads the item menu's program from the disc. */
 static void it_load(void) {
     it_state = -1;
     it_ovl = port_cd_read_named(PA_F_SUB3, &it_ovl_n);
@@ -198,6 +200,7 @@ static int it_cond(int item) {
     }
     return r;
 }
+/* Checks if an item is in one of the game's lists. */
 static int in_list(u32 a, int item) {
     for (const u8 *q = s3(a); rd16(q, 0) != -1 && q < s3(S3_END); q += 2) if (rd16(q, 0) == item) return 1;
     return 0;
@@ -252,6 +255,7 @@ static int it_in_use(int item) {
 /* ---- the list: the inventory grouped as the menu's sort lays it out */
 static u8 it_items[256], it_icat[256];
 static int it_n;
+/* Builds the list of the player's items. */
 static void it_build(void) {
     int md = G_INV_MODE & 0x7FFF,
         cnt = G_INV_COUNT,
@@ -280,6 +284,7 @@ static void it_build(void) {
         }
     }
 }
+/* Name of a category of items. */
 static const char *cat_name(int c) {
     switch (c) {
     case 0: return T("Keys", "Llaves");
@@ -290,6 +295,7 @@ static const char *cat_name(int c) {
     default: return T("Other", "Otros");
     }
 }
+/* Name of an item. */
 static const char *it_name(int item, char *b, int n) {
     if (item >= 0 && item < 200 && item_name[item]) return item_name[item];
     snprintf(b, n, T("Item %d", "Objeto %d"), item);
@@ -310,6 +316,7 @@ static int it_sel,
            it_wsel;
 static char it_msg[96];
 static int it_msg_t, it_msg_bad;
+/* Shows a short message. */
 static void it_say(int bad, const char *s) {
     snprintf(it_msg, sizeof it_msg, "%s", s);
     it_msg_t = port_frame;
@@ -329,6 +336,7 @@ static int it_dests(u8 (*d)[3]) {
     }
     return n;
 }
+/* Area and room of a destination of the wings. */
 static int dest_of(int r, int b, int *area, int *sec) {
     u32 p = rd32(s3(S3_DEST), 4 * r) + 2 * b;
     if (p < OVL_BASE || p + 2 > S3_END) return 0;
@@ -481,6 +489,7 @@ static int warp_row(const u8 *dd, int w, const char **an, const char **rn) {
     if (!*an) *an = "?";
     return 4 + text_lines(8, w, 3, *an) * 10 + (*rn ? text_lines(16, w, 3, *rn) * 16 : 0);
 }
+/* Draws the list of places to fly to. */
 static void it_page_warp(int x, int y, int w, int h) {
     u8 d[81][3];
     int n = it_dests(d),
@@ -545,6 +554,7 @@ static const char *it_status(int item, int *bad) {
     *bad = 1;
     return it_reason(item);
 }
+/* Text of the button for an item. */
 static const char *it_act_name(int k, int item) {
     return it_warp >= 0     ? T("Fly", "Volar")
          : it_icat[k] == 1 ? T("Equip", "Equipar")
@@ -584,6 +594,7 @@ static void plank_h(int x, int y, int w, int h) {
 /* the action: a plank twice as high, its label in the 24 px event-title letters when they have all of it (their own
    colours; shaded when the item cannot be used now), else the 16 px font pixel doubled with the dark rim */
 #define IT_BIG 48
+/* Draws a large button. */
 static void it_btn_big(int x, int y, int w, const char *s, int st, int id) {
     plank_h(x, y, w, IT_BIG);
     hot(x, y, w, IT_BIG, id);
@@ -602,6 +613,7 @@ static void it_btn_big(int x, int y, int w, const char *s, int st, int id) {
         pa_outline = o;
     }
 }
+/* Draws the outline of a rectangle. */
 static void it_frame(int x, int y, int w, int h, int t, u32 c) {
     pa_fill(x, y, w, t, c);
     pa_fill(x, y + h - t, w, t, c);
@@ -639,6 +651,7 @@ static void it_badges(int x, int y, int s, int item) {   /* on an icon drawn at 
     if (it_in_use(item)) it_badge_use(x + 16 * s - 11, y - 4);
     if (s3(S3_NCLUT)[item] & 0x80) it_badge_n(x + 16 * s + 4, y + 16 * s + 3, G_QTY(item));
 }
+/* Draws the page of the items. */
 static void page_items(int play) {
     int W = pa_cw,
         H = pa_ch,
@@ -788,6 +801,7 @@ static void it_warp_go(void) {
     it_rq = RQ_WARP;
     it_warp = -1;
 }
+/* Handles a button on the page of the items. */
 static void items_action(int a) {
     if (it_warp >= 0) {
         if (a == IN_UP) {
@@ -818,6 +832,7 @@ static void items_action(int a) {
     if (it_sel >= it_n) it_sel = it_n - 1;
     it_follow = 1;
 }
+/* Handles a touch on the page of the items. */
 static void items_hit(int id) {
     if ((id & ~0xFF) == HS_ITEM) {
         int k = id & 0xFF;

@@ -23,6 +23,7 @@ int port_frame, PLAYER_ANIM_TABLE[90];
 char *CURRENT_OT;
 void *NEXT_PRIM;
 unsigned char *PLAYER_EXT;
+/* The port's log function, for this program. */
 void port_printf(const char *f, ...)
 {
     va_list a;
@@ -31,7 +32,9 @@ void port_printf(const char *f, ...)
     va_end(a);
 }
 #if MODEL == 2
+/* Stand-in: no birds in this program. */
 int port_birds3d_is(const unsigned char *b) { (void)b; return 0; }
+/* Stand-in: no birds in this program. */
 int port_birds3d_draw(void *o, int xy, int z, int s) { (void)o, (void)xy, (void)z, (void)s; return 0; }
 #endif
 
@@ -42,6 +45,7 @@ static float *depth;
 static unsigned char *big;
 static const unsigned short *texels;
 
+/* Draws a triangle with its texture and depth. */
 static void triangle(float (*p)[3], const unsigned char (*uv)[2], const unsigned char (*rgb)[3], int clut)
 {
     int w = W * SS, h = H * SS;
@@ -93,11 +97,13 @@ static void face(int n, short (*v)[3], const unsigned char (*uv)[2], const unsig
 static const Drawn MINE[] = {
 #include "../port2/runtime/tomba3d_poses.inc"
 };
+/* Finds a pose made for the website. */
 static const Drawn *mine(int k)
 {
     for (unsigned i = 0; i < sizeof MINE / sizeof MINE[0]; i++) if (MINE[i].frame == k) return &MINE[i];
     return 0;
 }
+/* Fills in a pose by its number. */
 static void pose_of(int k, Pose *p)
 {
     if (k >= 1000) *p = poses[k - 1000];
@@ -129,6 +135,7 @@ static void on_curve(Pose *o, int first, int count, float at)
 #define STANDS 1000
 #define RELAX 26                /* degrees */
 #define LOWER 5
+/* Draws the player's model. */
 static void draw(int first, int count, float at, float yaw, const unsigned short *clut)
 {
     Pose p;
@@ -166,6 +173,7 @@ static void draw(int first, int count, float at, float yaw, const unsigned short
         }
     }
 }
+/* Loads the player's model. */
 static int ready(const char *disc) { port_tomba3d_path = disc; return load() > 0; }
 #elif MODEL == 2
 #define WINGED 1000             /* the purple pig that flies in the lava caves: its poses from here on */
@@ -200,6 +208,7 @@ static void wing(int i, float yaw, float lean, float up, float (*rot)[3][3], flo
     }
 }
 
+/* Draws the pigs' model. */
 static void draw(int first, int count, float at, float yaw, const unsigned short *clut)
 {
     Pose p;
@@ -222,6 +231,7 @@ static void draw(int first, int count, float at, float yaw, const unsigned short
         }
     }
 }
+/* Loads the pigs' model. */
 static int ready(const char *disc) { port_pigs3d_path = disc; return load() > 0; }
 #else
 static void draw(int first, int count, float at, float yaw, const unsigned short *clut)       /* first: the sprite's drawings (birds3d_map.inc) */
@@ -243,9 +253,11 @@ static void draw(int first, int count, float at, float yaw, const unsigned short
             face(s.n, s.v, (const u8 (*)[2])s.uv, (const u8 (*)[3])s.c, s.clut, rot[i], pos[i], 1);
         }
 }
+/* Loads the birds' model. */
 static int ready(const char *disc) { port_birds3d_path = disc; return load(&kinds[RED_BIRD]) > 0; }
 #endif
 
+/* Draws the frames that the website's model view needs. */
 int main(int c, char **v)
 {
     static unsigned short cluts[64][16];

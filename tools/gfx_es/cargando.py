@@ -28,9 +28,11 @@ K = 8                     # supersampling
 
 
 def _letters(raw):
+    """Cuts the letters out of the "loading" picture."""
     px = [[(raw[y*128+(x >> 1)] >> (4*(x & 1))) & 15 for x in range(PW)] for y in range(PH)]
 
     def comp(seed):
+        """Connected pixels that start at a point."""
         st = [seed]; seen = {seed}
         while st:
             a, b = st.pop()
@@ -41,6 +43,7 @@ def _letters(raw):
         return seen
 
     def auto_holes(c):
+        """Holes inside a letter."""
         xs = [p[0] for p in c]; ys = [p[1] for p in c]
         x0, x1, y0, y1 = min(xs)-1, max(xs)+1, min(ys)-1, max(ys)+1
         out = {(x0, y0)}; st = [(x0, y0)]
@@ -52,6 +55,7 @@ def _letters(raw):
         return {(x, y) for x in range(x0, x1+1) for y in range(y0, y1+1) if (x, y) not in out and (x, y) not in c}
 
     def near(p, cols, rad=3):
+        """Distance to the nearest pixel of some colours."""
         x, y = p; best = 99
         for yy in range(y-rad, y+rad+1):
             for xx in range(x-rad, x+rad+1):
@@ -59,6 +63,7 @@ def _letters(raw):
         return best
 
     def grab(seed, keep=None):
+        """Cuts out one letter."""
         c = comp(seed)
         if keep: c = {p for p in c if keep(p)}
         allp = c | auto_holes(c)
@@ -76,6 +81,7 @@ def _letters(raw):
 
 
 def _shade(m, fill, shd):
+    """Recolours a letter with a fill and a shadow."""
     cols = {}
     for v in m.values(): cols[v] = cols.get(v, 0) + 1
     old = sorted((c for c in cols if c not in (2, 9)), key=lambda c: -cols[c])
@@ -84,15 +90,18 @@ def _shade(m, fill, shd):
     return {p: mp.get(v, v) for p, v in m.items()}
 
 
+# Scales a list of points.
 def _P(*pts): return [(x*K, y*K) for x, y in pts]
 
 
 def _bez(p0, p1, p2, n=12):
+    """Points of a Bezier curve."""
     return [((1-t)**2*p0[0]+2*(1-t)*t*p1[0]+t*t*p2[0], (1-t)**2*p0[1]+2*(1-t)*t*p1[1]+t*t*p2[1])
             for t in [i/n for i in range(n+1)]]
 
 
 def _ss_mask(draw_fn, w, h, shear=0.0):
+    """Draws a shape at a large size and reduces it."""
     from PIL import Image, ImageDraw
     im = Image.new('L', (w*K, h*K), 0); draw_fn(ImageDraw.Draw(im))
     if shear: im = im.transform(im.size, Image.AFFINE, (1, shear, -shear*h*K, 0, 1, 0), Image.BICUBIC)
@@ -101,6 +110,7 @@ def _ss_mask(draw_fn, w, h, shear=0.0):
 
 
 def _colour(body, holes, fill, shd):
+    """Colours a shape."""
     m = {}
     for (x, y) in body:
         n4 = [(x+1, y), (x-1, y), (x, y+1), (x, y-1)]
@@ -113,6 +123,7 @@ def _colour(body, holes, fill, shd):
 
 
 def _despike(body):
+    """Removes loose pixels from a shape's edge."""
     for _ in range(2):
         body = {p for p in body if sum((p[0]+a, p[1]+b) in body for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 2}
     return body
@@ -141,6 +152,7 @@ def _upscale(m, sc):
 
 
 def _rot_mask(pts, deg, k=8):
+    """Rotates a shape."""
     from PIL import Image, ImageDraw
     W0 = max(x for x, y in pts)+1; H0 = max(y for x, y in pts)+1
     im = Image.new('L', (W0*k, H0*k), 0); d = ImageDraw.Draw(im)
@@ -153,12 +165,14 @@ def _rot_mask(pts, deg, k=8):
 
 
 def _orange_streak(m):
+    """Adds the orange streak of the original letters."""
     for (x, y), v in list(m.items()):
         if v == 8 and m.get((x-1, y)) == 9: m[(x, y)] = 12
     return m
 
 
 def _big_c(G):
+    """Builds the big C from the G."""
     top = {(x, y): v for (x, y), v in G.items() if y <= 8}
     c = dict(top); c.update({(x, 17-y): v for (x, y), v in top.items()})
     c = {p: {6: 8, 15: 12}.get(v, v) for p, v in c.items()}
@@ -167,11 +181,14 @@ def _big_c(G):
 
 
 def _big_r():
+    """Builds the big R."""
     def draw(d):
+        """Draws the R's outline."""
         d.rectangle(_P((1, 0.5), (6.5, 20)), 255)
         d.rounded_rectangle(_P((1, 0.3), (15.5, 12.2)), radius=5.8*K, fill=255)
         d.polygon(_P(*(_bez((6.5, 10), (11.5, 12), (16.5, 20)) + _bez((11.3, 20), (8.8, 14.6), (6.5, 14)))), 255)
 
+    # Draws the R's hole.
     def hole(d): d.rounded_rectangle(_P((6.3, 4), (11, 8.5)), radius=1.9*K, fill=255)
     body = _ss_mask(draw, 18, 21, shear=-0.12); hh = _ss_mask(hole, 18, 21, shear=-0.12)
     body = _despike(body - hh); hh = {p for p in hh if p not in body}
@@ -256,6 +273,7 @@ R_GRID = [
 
 
 def _grid(rows):
+    """Builds a letter from rows of characters."""
     return {(x, y): int(c, 16) for y, r in enumerate(rows) for x, c in enumerate(r) if c != '.'}
 
 
@@ -582,12 +600,14 @@ def _arch(n):
 
 
 def _fill(rows, fam):
+    """Colours a letter drawn with characters."""
     f, s = FAM[fam]
     return {(x, y): (f if ch == 'F' else s if ch == 'S' else int(ch, 16)) for y, r in enumerate(rows)
             for x, ch in enumerate(r) if ch != '.'}
 
 
 def _norm(m):
+    """Moves a letter to position 0, 0."""
     x0 = min(p[0] for p in m); y0 = min(p[1] for p in m)
     return {(x-x0, y-y0): v for (x, y), v in m.items()}
 
@@ -628,6 +648,7 @@ def _turn_px(m, deg):
 
 
 def _family(m):
+    """Colour family of a letter."""
     cnt = {}
     for v in m.values():
         if v in FAM_OF: cnt[v] = cnt.get(v, 0) + 1
@@ -656,6 +677,7 @@ S_WIDTH = 4.4
 
 
 def _s_letter(deg, fam):
+    """Draws an S."""
     from PIL import Image, ImageDraw
     import math
     k = 8; W, H = 30, 34; ox, oy = 8, 8
@@ -686,6 +708,7 @@ N_POLY = [[(1.4, 0), (5, 0), (6.4, 15.4), (-2.4, 15.4)], [(1.4, 0), (5.4, 0), (1
 
 
 def _poly_letter(polys, deg, fam, shade=True):
+    """Draws a letter from polygons."""
     from PIL import Image, ImageDraw
     import math
     k = 8; a = math.radians(deg); ca, sa = math.cos(a), math.sin(a)
@@ -851,6 +874,7 @@ def image_v2(raw, lang=5):
 
 
 def image(raw, lang=5):
+    """Builds the picture in a language."""
     return image_v2(raw, lang) if VERSION == 2 else image_v1(raw)
 
 
@@ -861,6 +885,7 @@ def key(raw):
 
 
 def build(raw, lang=5):
+    """Builds the picture as VRAM words."""
     g = image(raw, lang)
     w, h = len(g[0]), len(g)
     words = []

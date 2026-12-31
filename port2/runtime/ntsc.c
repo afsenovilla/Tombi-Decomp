@@ -33,6 +33,7 @@ static const struct { unsigned char area; short pal[8]; short y; } pal_apd_fix[]
     { 16, { 0x0303, 0x0246, 0x0002, 0x0096, 0x0096, 0, 0, 0 }, 0x00ae },
 };
 
+/* Changes the place of an object, to correct the European version or to match the American one. */
 void port_ntsc_apd_rec(void *rec) {
     short *r = (short *)rec;
     unsigned i;

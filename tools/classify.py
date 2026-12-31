@@ -5,6 +5,7 @@ Output: notes/todo_match3.csv (prog,address,size,name,estado=status,motivo=reaso
 import csv, os, re, struct
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def img(p):
+    """Contents of a program and the offset of its addresses."""
     if p == "MAIN0":
         d = open(R + "/game/MAIN0.EXE", "rb").read(); return d, 0x800 - struct.unpack("<I", d[0x18:0x1c])[0]
     return open(R + "/game/AREA00/X000.BIN", "rb").read(), -0x800E8028

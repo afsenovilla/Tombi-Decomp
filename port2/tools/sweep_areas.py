@@ -91,6 +91,7 @@ def run_room(exe, area, section, frames, data, disc, outdir, pad, game=0x8009C96
 
 
 def main():
+    """Runs the port in every area and reports the ones that fail."""
     a = sys.argv[1:]
     exe = None; frames = 3600; jobs = 4; data = disc = outdir = None; pad = PAD
     rooms = []

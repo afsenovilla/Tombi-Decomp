@@ -266,6 +266,7 @@ def _cover(pts):
 
 
 def _grow(m, corners=False):
+    """Makes a mask one pixel bigger."""
     n = m.copy()
     n[1:] |= m[:-1]; n[:-1] |= m[1:]; n[:, 1:] |= m[:, :-1]; n[:, :-1] |= m[:, 1:]
     if corners:
@@ -274,6 +275,7 @@ def _grow(m, corners=False):
 
 
 def _flood(ok, *seeds):
+    """Fills from some points."""
     m = np.zeros(ok.shape, bool)
     for x, y in seeds: m[y, x] = ok[y, x]
     while True:
@@ -283,6 +285,7 @@ def _flood(ok, *seeds):
 
 
 def _box(shape, *boxes):
+    """Mask made of rectangles."""
     m = np.zeros(shape, bool)
     for x0, y0, x1, y1 in boxes: m[y0:y1, x0:x1] = True
     return m
@@ -404,6 +407,7 @@ def _sheets(old, is_pal, tm=False):
 
 
 def page(old_page, clut, is_pal):
+    """Logo page with the Armenian title."""
     old = logo_ru._rgba(old_page, clut)
     new = _sheets(old, is_pal, True)[1]
     out = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
@@ -415,8 +419,10 @@ def page(old_page, clut, is_pal):
 
 
 def rects(old_page, clut_file, is_pal):
+    """Rectangles of the page that change."""
     return logo_ru.rects(old_page, clut_file, is_pal, page)
 
 
 def card_rects(pages, logo, logo_clut_file, is_pal):
+    """Rectangles of the title card that change."""
     return logo_ru.card_rects(pages, logo, logo_clut_file, is_pal, _sheets)

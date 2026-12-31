@@ -63,6 +63,7 @@ int port_ws_walkin_step(void)
 extern int port_zoom_rows_over(void);
 static int zd_dy, zd_k, zd_frames, zd_total;
 
+/* Works out how far up to park the entrance's objects, so the zoomed out view does not show them. */
 int port_zoom_park_dy(void)
 {
     zd_k = 0;

@@ -48,6 +48,7 @@ import re, struct, sys
 
 
 class SubscreenError(Exception):
+    """Error in the subscreen's texts."""
     pass
 
 
@@ -97,6 +98,7 @@ def usa_small_chars(spec):
 
 
 def usa_small_encode(text, chars):
+    """Turns a text into the American small font's glyphs."""
     out = []
     for c in text:
         o = ord(c)
@@ -159,6 +161,7 @@ def apply_card_usa(data, spec, chars):
     end = struct.pack("<2h", -3, -1)
 
     def enc(text):
+        """Turns a text into bytes."""
         text = text[:-1] if text.endswith("\n") else text
         out = b""
         for part in re.split(r"(\{(?:0x[0-9A-Fa-f]+|\d+)\})", text):
@@ -220,10 +223,12 @@ def apply_card_usa(data, spec, chars):
 
 
 def _glyph_ok(x):
+    """Tells whether a glyph number is valid."""
     return 0 <= x <= 90 or x >= USA_NEW
 
 
 def _glyph_ch(x):
+    """Character of a glyph."""
     if USA:
         if x >= USA_NEW:
             return next((c for c, g in CHARS.items() if g == x), "?")
@@ -263,6 +268,7 @@ def apply_status(exe, labels):
 
 
 def encode(text):
+    """Turns a text into glyphs."""
     out = []
     for c in text:
         o = ord(c)
@@ -348,6 +354,7 @@ def _base(d, anchor):
 
 
 def _is_str(d, o):
+    """Tells whether there is a text at an offset."""
     if o & 1 or o + 2 > len(d):
         return False
     n = 0
@@ -369,6 +376,7 @@ def _blank(d, o):
 
 
 def _strend(d, o):
+    """End of a text."""
     while struct.unpack_from("<h", d, o)[0] != -1:
         o += 2
     return o + 2
@@ -446,6 +454,7 @@ def apply_event_names(data, names):
 
 
 def decode_body(b):
+    """Turns bytes into text."""
     g = struct.unpack_from("<%dh" % (len(b) // 2), b)
     return "".join(_glyph_ch(x) for x in g if x != -1)
 
@@ -455,6 +464,7 @@ def _share_room(pools, olds, news, over):
     of them together are still too small, the new strings that gain a word by it lose the line break before their end (it
     moves the pen after the last letter: nothing is drawn there), from the last one back and no more of them than needed."""
     def place(short):
+        """Finds room for the texts that do not fit in their place."""
         free, outs, moved, where, late = [], [], {}, {}, []
         for start, stop, pool in pools:
             out = bytearray()
@@ -578,6 +588,7 @@ def apply_font(data, records):
 
 
 def apply_places(data, names):
+    """Changes the names of the places."""
     import memcard_text as MC
     d = bytearray(data)
     enc = {}
@@ -671,6 +682,7 @@ def _prune_glyphs(w):
     rebuilt from the kept glyphs, words renumbered."""
     import wfm_py as W
     def walk(words, fn):
+        """Goes through a text's words, calling a function for each glyph."""
         out, i = [], 0
         while i < len(words):
             v = words[i]
@@ -684,6 +696,7 @@ def _prune_glyphs(w):
         return out
     ng, used = len(w.glyphs), set()
     def mark(v):
+        """Notes that a glyph is used."""
         if W.GLYPH_BASE <= v < W.GLYPH_BASE + ng:
             used.add(v - W.GLYPH_BASE)
         elif 0xC000 <= v < 0xF000 and (v & 0xFFF) < ng:
@@ -696,6 +709,7 @@ def _prune_glyphs(w):
         return w
     new = {o: n for n, o in enumerate(keep)}
     def remap(v):
+        """New number of a glyph."""
         if W.GLYPH_BASE <= v < W.GLYPH_BASE + ng:
             return W.GLYPH_BASE + new[v - W.GLYPH_BASE]
         if 0xC000 <= v < 0xF000 and (v & 0xFFF) < ng:

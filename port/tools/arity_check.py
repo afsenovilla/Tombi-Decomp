@@ -13,12 +13,14 @@ GEN = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build", "port", 
 
 
 def strip(s):
+    """Takes the comments and texts out of a source."""
     s = re.sub(r"/\*.*?\*/", " ", s, flags=re.S)
     s = re.sub(r"//[^\n]*", " ", s)
     return re.sub(r'"(?:[^"\\]|\\.)*"', '""', s)
 
 
 def nparams(p):
+    """How many parameters a function has."""
     p = p.strip()
     if p in ("", "void"): return 0
     if "..." in p: return -1

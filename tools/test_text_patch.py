@@ -12,7 +12,9 @@ DISC = os.path.join(os.path.dirname(HERE), "game", "disc", "Tombi.bin")
 
 
 class Offline(unittest.TestCase):
+    """Tests that do not need the disc."""
     def test_merge_and_ppf_roundtrip(self):
+        """Patches are joined, and a PPF is read as it was written."""
         a = {"format": P.FORMAT, "version": 1, "edits": {"X/A.WFM": {"0": "a", "1": "b"}}}
         b = {"format": P.FORMAT, "version": 1, "verbFirst": True, "edits": {"X/A.WFM": {"1": "c"}, "Y/B.WFM": {"2": "d"}}}
         m, w = P.merge([a, b])
@@ -34,12 +36,15 @@ class Offline(unittest.TestCase):
 
 
 def free_gb():
+    """Free space of the temporary folder."""
     return shutil.disk_usage(tempfile.gettempdir()).free / 2 ** 30
 
 
 @unittest.skipUnless(os.path.isfile(DISC), "needs game/disc/Tombi.bin")
 class Files(unittest.TestCase):
+    """Tests with extracted files."""
     def test_make_apply_files(self):
+        """A patch is made and applied to files."""
         tmp = tempfile.mkdtemp(prefix="tp_")
         try:
             proj = C.Project(C.Source(DISC))
@@ -62,7 +67,9 @@ class Files(unittest.TestCase):
 
 @unittest.skipUnless(os.path.isfile(DISC) and C.have_mkpsxiso() and free_gb() > 3, "needs game/disc/Tombi.bin, mkpsxiso, 3 GB free")
 class Disc(unittest.TestCase):
+    """Tests with a disc image."""
     def test_make_apply(self):
+        """A patch is made and applied to a disc."""
         tmp = tempfile.mkdtemp(prefix="tp_")
         try:
             proj = C.Project(C.Source(DISC))

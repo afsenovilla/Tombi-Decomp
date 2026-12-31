@@ -29,6 +29,7 @@ static struct {
     int frame;
 } trace[TRACE_N];
 static volatile unsigned trace_n;
+/* Notes the last thing that the game was doing. */
 void port_trace(const char *what, int arg) {
     unsigned i = trace_n % TRACE_N;
     trace[i].what = what;
@@ -37,6 +38,7 @@ void port_trace(const char *what, int arg) {
     __sync_synchronize();
     trace_n++;
 }
+/* Gives the last thing that the game was doing. */
 const char *port_trace_last(int *arg, int *frame) {
     unsigned n = trace_n;
     if (!n) return 0;
@@ -45,6 +47,7 @@ const char *port_trace_last(int *arg, int *frame) {
     if (frame) *frame = trace[i].frame;
     return trace[i].what;
 }
+/* Writes the last things that the game was doing. */
 static void trace_print(void) {
     unsigned n = trace_n,
              from = n > TRACE_N ? n - TRACE_N : 0;
@@ -56,6 +59,7 @@ static void trace_print(void) {
     port_printf("\n");
 }
 
+/* Writes where each task is waiting. */
 static void yield_sites_print(void) {
     for (int n = 1; n <= 8; n++) {
         if (!port_thread_used(n)) continue;
@@ -84,6 +88,7 @@ static void report_stuck(int secs) {
     port_printf("\n");
     port_flush_log();
 }
+/* Writes where the game has stopped. */
 static void report(unsigned long eip, unsigned long esp, unsigned long ebp) {
     unsigned long off;
     const char *sym = port_sym_near((void *)eip, &off);
@@ -117,6 +122,7 @@ static unsigned progress_sig(void) {
     }
     return h;
 }
+/* Writes that the game runs but does not go on. */
 static void report_progress(int frames, unsigned switches) {
     port_printf("[port2] watchdog: no game progress for %d s (frame %d: %d vblanks ran, %u task switches, every task "
                 "yields from the same place and every DrawOTag draws the same list, signature %08x); thread %d;",
@@ -170,6 +176,7 @@ static int wd_tick(void) {
 
 #ifdef _WIN32
 static HANDLE game_thread;
+/* Windows: thread that notices when the game stops. */
 static DWORD WINAPI wd_main(void *arg) {
     (void)arg;
     /* this thread's log lines bypass the CRT stream: no lock to wait for */
@@ -190,6 +197,7 @@ static DWORD WINAPI wd_main(void *arg) {
     }
     return 0;
 }
+/* Windows: starts the thread that watches the game. */
 void port_watchdog_start(void) {
     DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &game_thread, 0, FALSE,
                     DUPLICATE_SAME_ACCESS);
@@ -200,6 +208,7 @@ void port_watchdog_start(void) {
         port_printf("[port2] watchdog: CreateThread failed (%lu)\n", GetLastError());
 }
 #elif defined(__3DS__)
+/* 3DS: not used. */
 void port_watchdog_start(void) { (void)wd_tick; }
 #else
 static pthread_t game_thread;
@@ -216,6 +225,7 @@ static void on_usr1(int sig, siginfo_t *info, void *ucv) {
 #endif
     port_log_direct--;
 }
+/* Linux: thread that notices when the game stops. */
 static void *wd_main(void *arg) {
     (void)arg;
     for (;;) {
@@ -228,6 +238,7 @@ static void *wd_main(void *arg) {
     }
     return 0;
 }
+/* Linux: starts the thread that watches the game. */
 void port_watchdog_start(void) {
     struct sigaction sa;
     memset(&sa, 0, sizeof sa);

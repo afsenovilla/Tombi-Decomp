@@ -4,6 +4,7 @@
 #include "common.h"
 #include "game.h"
 
+/* Points the shared "extra data" pointer at this object's own data and prepares it on the first call. */
 static __inline__ void initObjectAC(GameObject *o)
 {
     D_8009B6A0 = (ObjectAC *)&o->unkAC;

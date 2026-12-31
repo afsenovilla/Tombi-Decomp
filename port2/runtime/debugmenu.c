@@ -85,6 +85,7 @@ static int door_room(int a, int s) {
     return 0;
 }
 
+/* Checks if an object is the player while they go through walls. */
 int port_debug_noclip_obj(const void *o) { return port_debug_noclip && (const u8 *)o == PLAYER; }
 static int wall_frame = -100,
            wall_h,
@@ -104,6 +105,7 @@ int port_debug_wall(const void *o, int r) {
     return r;
 }
 
+/* The game's main task. */
 static u8 *task_main(void) { return *(u8 **)PORT_SPAD(0x1D4); }
 /* the main task's state words (+0x48) say gameplay: 1, 1, then not 3 or 7 (7: the area transition a warp starts) */
 static int in_gameplay(void) {
@@ -126,7 +128,9 @@ enum { L_NOCLIP, L_FLY, L_HP, L_AP, L_LIVES, L_MAXHP, L_ITEM, L_WEAPON, L_EVENT,
 /* the lines of this build: --cut-content reads PAL addresses and is off in another release's build (main.c), so
    its line (the last) is PAL-only */
 #define N_LINES (PORT_VERSION_PAL || PORT_VERSION_REV0 ? L_COUNT : L_CUT)
+/* Text of an option that is on or off. */
 static const char *onoff(int v) { return v ? "ON" : "OFF"; }
+/* Writes a line of the debug menu. */
 static void line_text(int i, char *b, int n) {
     extern int port_cut_content;
     static const char *speed_names[] = {"NORMAL", "SLOW 1/2", "FAST"};
@@ -184,6 +188,7 @@ static void line_text(int i, char *b, int n) {
         break;
     }
 }
+/* Goes round a list of n entries. */
 static int wrap(int v, int n) { return (v % n + n) % n; }
 /* Left / Right on line i: d steps (wrapping) */
 static void adjust(int i, int d) {
@@ -503,6 +508,7 @@ static void text(int x, int y, const char *s, u16 col) {
 }
 /* the overlay font for runtime/colview.c (the exit labels) */
 void port_debug_text(int x, int y, const char *s, u16 col) { text(x, y, s, col); }
+/* Draws the debug menu. */
 void port_debug_draw(void) {
     char b[64];
     const u16 white = 0x7FFF,

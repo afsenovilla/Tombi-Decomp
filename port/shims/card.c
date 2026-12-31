@@ -27,16 +27,20 @@ int OpenEvent(u32 desc, int spec, int mode, void *func) {
         if (!events[i].used) { events[i].used = 1; events[i].desc = desc; events[i].spec = spec; events[i].pending = 0; return 0xF1000000 | i; }
     return 0xF1000000 | (desc & 0xFF);
 }
+/* BIOS call: closes an event. */
 int CloseEvent(int ev) { int i = ev & 0xFF; if ((ev & 0xFFFFFF00u) == 0xF1000000u && i < NEV) events[i].used = 0; return 1; }
+/* BIOS call: checks if an event has happened, and clears it. */
 int TestEvent(int ev) {
     int i = ev & 0xFF;
     if ((ev & 0xFFFFFF00u) != 0xF1000000u || i >= NEV || !events[i].used || !events[i].pending) return 0;
     events[i].pending = 0;
     return 1;
 }
+/* BIOS call: marks the events of that kind as happened. */
 void DeliverEvent(u32 desc, u32 spec) {
     for (int i = 0; i < NEV; i++) if (events[i].used && events[i].desc == desc && events[i].spec == spec) events[i].pending = 1;
 }
+/* BIOS call: marks the events of that kind as not happened. */
 void UnDeliverEvent(u32 desc, u32 spec) {
     for (int i = 0; i < NEV; i++) if (events[i].used && events[i].desc == desc && events[i].spec == spec) events[i].pending = 0;
 }
@@ -49,6 +53,7 @@ static u8 cards[2][CARD_SIZE];
 static int card_loaded[2];
 const char *port_save_dir;                 /* --save-dir; 0 = directory of the disc image */
 static char card_path[2][1024];
+/* Folder that holds the disc image. */
 static const char *disc_dir_from(const char *disc, char *buf, int n) {
     int len = 0; while (disc[len]) len++;
     while (len > 0 && disc[len - 1] != '/') len--;
@@ -56,7 +61,9 @@ static const char *disc_dir_from(const char *disc, char *buf, int n) {
     memcpy(buf, disc, len); buf[len] = 0;
     return buf;
 }
+/* Check byte of a frame of the memory card. */
 static u8 frame_sum(const u8 *f) { u8 x = 0; for (int i = 0; i < FRAME - 1; i++) x ^= f[i]; return x; }
+/* Makes an empty memory card. */
 static void format_card(u8 *c) {
     memset(c, 0, CARD_SIZE);
     c[0] = 'M'; c[1] = 'C'; c[FRAME - 1] = frame_sum(c);
@@ -71,12 +78,14 @@ static void format_card(u8 *c) {
     for (int i = 36; i < 56; i++) memset(c + i * FRAME, 0xFF, FRAME);   /* broken-sector replacement data */
     c[63 * FRAME] = 'M'; c[63 * FRAME + 1] = 'C'; c[63 * FRAME + FRAME - 1] = frame_sum(c + 63 * FRAME);
 }
+/* Saves a memory card to its file. */
 static void card_flush(int n) {
     int fd = port_create(card_path[n]);
     if (fd < 0) { port_printf("[port] cannot write memory card %s\n", card_path[n]); return; }
     port_write(fd, cards[n], CARD_SIZE);
     port_close(fd);
 }
+/* Gives the contents of a memory card, read from its file the first time. */
 static u8 *card(int n) {
     if (n < 0 || n > 1) return 0;
     if (card_loaded[n]) return cards[n];
@@ -112,6 +121,7 @@ static int parse_name(const char *s, const char **name) {
     *name = s + 5;
     return s[2] == '1' ? 1 : 0;
 }
+/* Compares the name in a frame of the directory with a file name. */
 static int name_eq(const u8 *dirname, const char *name) {
     for (int i = 0; i < 20; i++) {
         char a = (char)dirname[i], b = name[i];
@@ -133,7 +143,9 @@ static int find_file(const u8 *c, const char *name) {
     for (int b = 1; b < 16; b++) if (DIR(c, b)[0] == 0x51 && name_eq(DIR(c, b) + 0x0A, name)) return b;
     return -1;
 }
+/* Size of the save that a frame of the directory describes. */
 static u32 dir_size(const u8 *f) { return f[4] | (f[5] << 8) | (f[6] << 16) | ((u32)f[7] << 24); }
+/* Next block of a save, or -1 at the end. */
 static int dir_next(const u8 *f) { int n = f[8] | (f[9] << 8); return n == 0xFFFF ? -1 : n + 1; }
 
 /* ================================================================== low-level card calls + their events */
@@ -141,28 +153,47 @@ static void card_done(void) {
     DeliverEvent(0xF0000011u, 4);          /* HwCARD: I/O end */
     DeliverEvent(0xF4000001u, 4);          /* SwCARD: I/O end */
 }
+/* Number of the memory card (0 or 1) of a port. */
 static int chan_card(int chan) { return (chan >> 4) & 1; }
+/* BIOS call: asks if the card is there. The answer comes as an event. */
 void _card_info(int chan) { card(chan_card(chan)); card_done(); }
+/* BIOS call: reads the directory of the card. */
 void _card_load(int chan) { card(chan_card(chan)); card_done(); }
+/* BIOS call: marks the card as already seen. */
 void _card_clear(int chan) { card(chan_card(chan)); card_done(); }
+/* BIOS call: state of the card. Always ready here. */
 int _card_status(int chan) { return 1; }
+/* BIOS call: waits for the card. Always ready here. */
 int _card_wait(int chan) { return 1; }
+/* BIOS call: the port in use. */
 int _card_chan(void) { return 0; }
+/* BIOS call: not needed here. */
 void _new_card(void) {}
+/* BIOS call: formats the card. */
 int _card_format(int chan) { int n = chan_card(chan); format_card(card(n)); card_flush(n); card_done(); return 1; }
+/* BIOS call: sets up the memory cards. Not needed here. */
 void InitCARD(int v) {}
+/* BIOS call: starts the memory cards. Not needed here. */
 int StartCARD(void) { return 1; }
+/* BIOS call: stops the memory cards. Not needed here. */
 int StopCARD(void) { return 1; }
+/* BIOS call: stops the memory cards. Not needed here. */
 int StopCARD2(void) { return 1; }
+/* BIOS call: sets up the save files. Not needed here. */
 void _bu_init(void) {}
+/* Psy-Q libcard: a fix for the console's BIOS. Not needed here. */
 void _patch_card2(void) {}
+/* Psy-Q libcard: a fix for the console's BIOS. Not needed here. */
 void _patch_card(void) {}
+/* BIOS call: reads a frame of the card. */
 int _card_read(int chan, int block, void *buf) { u8 *c = card(chan_card(chan)); if (!c) return 0; memcpy(buf, c + block * FRAME, FRAME); card_done(); return 1; }
+/* BIOS call: writes a frame of the card. */
 int _card_write(int chan, int block, const void *buf) { int n = chan_card(chan); u8 *c = card(n); if (!c) return 0; memcpy(c + block * FRAME, buf, FRAME); card_flush(n); card_done(); return 1; }
 
 /* ================================================================== BIOS file system on the cards */
 #define NFD 8
 static struct { int used, card, head, mode; u32 pos; } fds[NFD];
+/* BIOS call: opens a save of the memory card. */
 int open(const char *path, int mode) {
     const char *name; int n = parse_name(path, &name);
     u8 *c = card(n);
@@ -199,7 +230,9 @@ int open(const char *path, int mode) {
         if (!fds[i].used) { fds[i].used = 1; fds[i].card = n; fds[i].head = head; fds[i].mode = mode; fds[i].pos = 0; return i; }
     return -1;
 }
+/* BIOS call: closes a save. */
 int close(int fd) { if (fd < 0 || fd >= NFD || !fds[fd].used) return -1; fds[fd].used = 0; return fd; }
+/* BIOS call: moves the reading place of a save. */
 int lseek(int fd, int ofs, int whence) {
     if (fd < 0 || fd >= NFD || !fds[fd].used) return -1;
     u32 size = dir_size(DIR(cards[fds[fd].card], fds[fd].head));
@@ -227,8 +260,11 @@ static int file_xfer(int fd, u8 *buf, int len, int write_) {
     if (write_) card_flush(n);
     return len;
 }
+/* BIOS call: reads from a save. */
 int read(int fd, void *buf, int len) { return file_xfer(fd, buf, len, 0); }
+/* BIOS call: writes to a save. */
 int write(int fd, const void *buf, int len) { return file_xfer(fd, (u8 *)buf, len, 1); }
+/* BIOS call: deletes a save. */
 int erase(const char *path) {
     const char *name; int n = parse_name(path, &name);
     u8 *c = card(n);
@@ -245,6 +281,7 @@ int erase(const char *path) {
     if (port_verbose) port_printf("[port] card %d: erased %s\n", n + 1, name);
     return 1;
 }
+/* BIOS call: formats a memory card. */
 int format(const char *path) {
     const char *name; int n = parse_name(path, &name);
     u8 *c = card(n);
@@ -255,6 +292,7 @@ int format(const char *path) {
 }
 struct DIRENTRY { char name[20]; int attr; int size; struct DIRENTRY *next; int head; char system[4]; };
 static struct { int card, block; char pat[21]; } dirwalk;
+/* Fills the entry of the next save that matches the search. */
 static struct DIRENTRY *dir_fill(struct DIRENTRY *d) {
     u8 *c = cards[dirwalk.card];
     for (; dirwalk.block < 16; dirwalk.block++) {
@@ -270,6 +308,7 @@ static struct DIRENTRY *dir_fill(struct DIRENTRY *d) {
     }
     return 0;
 }
+/* BIOS call: looks for the first save that matches a name. */
 struct DIRENTRY *firstfile(const char *path, struct DIRENTRY *d) {
     const char *name; int n = parse_name(path, &name);
     if (!card(n)) return 0;
@@ -277,6 +316,7 @@ struct DIRENTRY *firstfile(const char *path, struct DIRENTRY *d) {
     int i = 0; for (; i < 20 && name[i]; i++) dirwalk.pat[i] = name[i]; dirwalk.pat[i] = 0;
     return dir_fill(d);
 }
+/* BIOS call: looks for the next save that matches. */
 struct DIRENTRY *nextfile(struct DIRENTRY *d) { return dir_fill(d); }
 /* the game calls firstfile by its retail address name */
 struct DIRENTRY *psyq_8005ba74(const char *path, struct DIRENTRY *d) __attribute__((alias("firstfile")));

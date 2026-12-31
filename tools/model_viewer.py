@@ -18,6 +18,7 @@ from i18n import tr
 
 
 def _gl_available():
+    """Loads OpenGL, or None when it cannot be used."""
     if os.environ.get("TOMBI_NOGL"):
         return None
     try:
@@ -29,6 +30,7 @@ def _gl_available():
 
 
 class ModelViewer(ttk.Frame):
+    """Control that shows 3D models."""
     def __init__(self, parent, say=None):
         super().__init__(parent)
         self.say = say or (lambda s: None)
@@ -75,7 +77,9 @@ class ModelViewer(ttk.Frame):
             outer = self
 
             class GLView(glmod.OpenGLFrame):
+                """OpenGL area of the viewer."""
                 def initgl(s):
+                    """Prepares OpenGL when the area appears."""
                     try:
                         outer._initgl()
                         outer._gl_ready = True
@@ -84,6 +88,7 @@ class ModelViewer(ttk.Frame):
                         outer._gl_failed(e)
 
                 def redraw(s):
+                    """Draws the model with OpenGL."""
                     try:
                         outer._draw_gl(max(1, s.winfo_width()), max(1, s.winfo_height()))
                     except Exception as e:
@@ -98,12 +103,14 @@ class ModelViewer(ttk.Frame):
         self._bind(self.surface)
 
     def _gl_failed(self, e):
+        """Changes to software drawing after an OpenGL error."""
         if self.gl is None:
             return
         self.say("OpenGL: %r -> software" % (e,))
         self.after(10, lambda: (self._make_surface(None), self.redraw()))
 
     def backend(self):
+        """Name of the way of drawing in use."""
         return tr("m.gl") if self.gl is not None else tr("m.soft")
 
     # ---- input
@@ -123,10 +130,12 @@ class ModelViewer(ttk.Frame):
         w.bind("<Configure>", lambda e: self.redraw())
 
     def _press(self, e):
+        """Mouse button pressed."""
         self._pos = (e.x, e.y)
         self._moved = False
 
     def _motion(self, e, mode):
+        """Mouse dragged: turns or moves the camera."""
         dx, dy = e.x - self._pos[0], e.y - self._pos[1]
         self._moved = True
         self._pos = (e.x, e.y)
@@ -137,6 +146,7 @@ class ModelViewer(ttk.Frame):
         self.redraw(fast=True)
 
     def _release(self, e=None):
+        """Mouse button released: a click selects an object."""
         if e is not None and not getattr(self, "_moved", True) and e.num == 1:
             self._click(e.x, e.y)
         self.redraw()
@@ -146,11 +156,13 @@ class ModelViewer(ttk.Frame):
         return {k for k, v in self.lay.items() if v.get()}
 
     def _objs_changed(self):
+        """Refreshes when the objects are shown or hidden."""
         self.sel = None
         self._say_obj()
         self.redraw()
 
     def _build_layer_checks(self):
+        """Creates a check box for each layer."""
         for w in self.layfr.winfo_children():
             w.destroy()
         self.lay = {}
@@ -160,6 +172,7 @@ class ModelViewer(ttk.Frame):
             tk.Checkbutton(self.layfr, text=tr("m.layer", L), variable=self.lay[L], command=self._objs_changed, fg="#%02x%02x%02x" % tuple(int(v * 200) for v in c)).pack(side="left")
 
     def _say_obj(self):
+        """Shows the selected object's details."""
         self.side.configure(state="normal")
         self.side.delete("1.0", "end")
         if self.v["objects"].get() and self.mesh:
@@ -167,6 +180,7 @@ class ModelViewer(ttk.Frame):
         self.side.configure(state="disabled")
 
     def _click(self, x, y):
+        """Selects the object under the mouse."""
         if not (self.v["objects"].get() and self.mesh and self.mesh.objs):
             return
         w, h = max(8, self.surface.winfo_width()), max(8, self.surface.winfo_height())
@@ -175,15 +189,18 @@ class ModelViewer(ttk.Frame):
         self.redraw()
 
     def _hover(self, e):
+        """Shows the object under the mouse."""
         if self.v["objects"].get() and self.mesh and self.mesh.objs and e.state & 0x700 == 0:
             o = MV.pick_object(self.mesh.objs, self.cam, max(8, self.surface.winfo_width()), max(8, self.surface.winfo_height()), e.x, e.y, self._layers())
             self.info.set(o["label"] if o else tr("m.info", self.mesh.name, self.mesh.tris, self.backend()))
 
     def _zoom(self, s):
+        """Changes the zoom."""
         self.cam.zoom(s)
         self.redraw(fast=True)
 
     def _key(self, e):
+        """Moves the camera with the keys."""
         k = e.keysym.lower()
         d = {"w": (1, 0, 0), "s": (-1, 0, 0), "d": (0, 1, 0), "a": (0, -1, 0), "e": (0, 0, 1), "q": (0, 0, -1)}.get(k)
         if d:
@@ -206,17 +223,20 @@ class ModelViewer(ttk.Frame):
         self.redraw()
 
     def reset(self):
+        """Puts the camera at its start."""
         if self.mesh:
             self.cam.reset(self.mesh.center, self.mesh.radius)
             self.redraw()
 
     def pick_bg(self):
+        """Asks for the background colour."""
         c = colorchooser.askcolor(color="#%02x%02x%02x" % self.bg, parent=self)[0]
         if c:
             self.bg = tuple(int(x) for x in c)
             self.redraw()
 
     def opts(self):
+        """Drawing options chosen in the window."""
         o = {k: v.get() for k, v in self.v.items()}
         o["bg"] = self.bg
         o["layers"] = self._layers()
@@ -245,6 +265,7 @@ class ModelViewer(ttk.Frame):
             self._idle = self.after(250, self.redraw)
 
     def _draw_soft(self, w, h, k):
+        """Draws without OpenGL."""
         from PIL import Image, ImageTk
         rw, rh = max(8, int(w * k)), max(8, int(h * k))
         im = Image.fromarray(MV.render(self.mesh, self.cam, rw, rh, self.opts()))
@@ -254,6 +275,7 @@ class ModelViewer(ttk.Frame):
         self.surface.configure(image=self._photo)
 
     def _initgl(self):
+        """Sets up OpenGL."""
         from OpenGL import GL as g
         g.glEnable(g.GL_DEPTH_TEST)
         g.glDisable(g.GL_CULL_FACE)
@@ -262,6 +284,7 @@ class ModelViewer(ttk.Frame):
         self._glstate = None
 
     def _upload(self, g):
+        """Sends the model to the graphics card."""
         for t in getattr(self, "_texs", []):
             g.glDeleteTextures([t])
         self._texs, self._gparts = [], []
@@ -285,6 +308,7 @@ class ModelViewer(ttk.Frame):
         self._glstate = self.mesh
 
     def _draw_gl(self, w, h):
+        """Draws with OpenGL."""
         from OpenGL import GL as g
         if self._glstate is not self.mesh:
             if self.mesh is None:

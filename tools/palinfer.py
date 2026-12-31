@@ -16,14 +16,17 @@ import vram
 
 
 class Guess:
+    """Palette proposed for a page, with the reason."""
     def __init__(self, ref, method, label, votes=0):
         self.ref, self.method, self.label, self.votes = ref, method, label, votes
 
     def __repr__(self):
+        """Text for debugging."""
         return "Guess(%s, %s, %s, %d)" % (self.ref and self.ref.key(), self.method, self.label, self.votes)
 
 
 def _w2rgb(w):
+    """Turns a 15-bit colour into RGB."""
     return ((w & 31) << 3, (w >> 5 & 31) << 3, (w >> 10 & 31) << 3)
 
 
@@ -83,6 +86,7 @@ def sprite_votes(core):
 
 
 def _ref_for(core, cx, cy, ld):
+    """Reference of the palette at a place in VRAM."""
     order = []
     if ld and ld != "SYS" and ld in core.lists:
         order = [(ld, k) for k in range(len(core.lists[ld]))]
@@ -244,6 +248,7 @@ def infer(core, name, ld, idx, use_match=False):
 
 
 def _infer(core, name, ld, idx, use_match):
+    """Looks for the palette of a page."""
     p = core.page_info(name, ld, idx)
     d = core.get(name)
     g = embedded(core, name, d, p["w"], p["h"])
@@ -380,8 +385,10 @@ def _fill_missing(core, ref, pages):
 
 
 def votes_names(core, pg):
+    """Names of the pages of a list."""
     return [r["name"] for r in pg]
 
 
 def backdrop_lists(core):
+    """System load lists that hold a background."""
     return [k for k in range(9, len(core.lists["SYS"])) if backdrop(core, k)]

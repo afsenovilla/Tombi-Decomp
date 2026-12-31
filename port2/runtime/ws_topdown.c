@@ -80,7 +80,9 @@ typedef struct {
 static Slot slots[SLOTS];
 static int slot_next;
 
+/* Reads a little-endian 32-bit number. */
 static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
+/* Reads a little-endian 16-bit number. */
 static u16 rd16(const u8 *p) { return (u16)(p[0] | p[1] << 8); }
 
 /* uploads batch k's pieces of the picture into the game's VRAM rects (first saving what the game put there) */
@@ -131,6 +133,7 @@ static void strips(Slot *s, int k, int kv)
 /* shims/gpu.c, at a marker packet in DrawOTag: id = slot * 32 + batch, batch = (kv + 2) * 5 + k + 2 (the pica path:
    kv = 0, so batch 10 + k + 2), batch 31 = put the game's VRAM back */
 #define BATCH_END 31
+/* Marks a cached map tile as used in this frame. */
 static void mark(u32 id)
 {
     Slot *s = &slots[(id >> 5) % SLOTS];
@@ -226,6 +229,7 @@ extern int port_gte_dx, port_gte_dy;              /* runtime/gte.c */
 extern int port_zoom_top, port_zoom_bot;          /* shims/gpu.c (--zoom-out) */
 extern int port_ws_frame_rows(void);              /* shims/gpu.c: the frame buffer's rows (256 PAL) */
 static int td_seq, td_hook_seq = -100, td_K, td_T, td_pw, td_ph, td_dx, td_dy, td_cull = -1, td_slack;
+/* Before a top-down room is drawn: moves the view so that the wide picture shows more map. */
 void port_ws_topdown_begin(void)
 {
     int pad = port_widescreen, dx = 0, dy = 0;
@@ -256,6 +260,7 @@ void port_ws_topdown_begin(void)
     port_gte_dy = dy;
     if (td_cull > 0) port_ws_cull = td_cull + (dx < 0 ? -dx : dx);
 }
+/* After a top-down room is drawn: puts the view back. */
 void port_ws_topdown_end(void) { port_gte_dx = port_gte_dy = 0; }
 /* fixes.txt drawObject, around drawObjectSprite: the autumn Dwarf Village's foreground balloons are cut-outs that end at
    the picture's right edge, so past it a character's shadow (type 0x19) lay on top of the balloon the drawn margin goes
@@ -263,7 +268,9 @@ void port_ws_topdown_end(void) { port_gte_dx = port_gte_dy = 0; }
    the edge too: its POLY_FT4 packets (x0 y0 at +8, then 8 bytes per corner: x y u v) are cut there. */
 #define TGD_BALLOON_TOP 389               /* picture row */
 static char *shadow_from;
+/* Notes where the shadow's drawing packets start. */
 void port_ws_shadow_begin(void) { shadow_from = NEXT_PRIM; }
+/* Moves the shadow's packets with the map in top-down rooms. */
 void port_ws_shadow_end(int type)
 {
     if (type != 0x19 || port_widescreen <= 0 || td_hook_seq < td_seq - 1 || !l_ok || TGL_TABS[l_t].runs != TGD_RUNS) return;
@@ -285,6 +292,7 @@ void port_ws_shadow_end(int type)
 /* fixes.txt drawMessageBox: a balloon that follows its speaker (openMessageBox's anim, +0x2E, nonzero: the game
    places it from the speaker's world position each frame) moves with the scene, so the tail stays on the speaker */
 int port_ws_balloon_dx(const void *o) { return *(const s16 *)((const char *)o + 0x2E) ? port_gte_dx : 0; }
+/* Vertical shift for a speech balloon in a top-down room. */
 int port_ws_balloon_dy(const void *o) { return *(const s16 *)((const char *)o + 0x2E) ? port_gte_dy : 0; }
 
 /* fixes.txt, at the end of the map draw (inside its `o->b6b != 0`): n = the game's SPRT count, row_off = picture row

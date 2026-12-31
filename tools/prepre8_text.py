@@ -43,6 +43,7 @@ DLG_BLOCKS = [0x933CC, 0x94860, 0x96674, 0x9B930, 0x9CDC4]
 
 
 def ev_map():
+    """Characters of the event font."""
     m = {i: c for i, c in enumerate(EV_SYM)}
     m.update({0x3E + i: c for i, c in enumerate(HIRA)})
     m.update({0x75 + i: c for i, c in enumerate(KATA)})
@@ -53,6 +54,7 @@ def ev_map():
 
 
 def dlg_map(labelled):
+    """Characters of the dialogue font."""
     m = {i: c for i, c in enumerate(DLG_SYM)}
     m.update({0x31 + i: c for i, c in enumerate(HIRA)})
     m.update({0x68 + i: c for i, c in enumerate(KATA)})
@@ -63,6 +65,7 @@ def dlg_map(labelled):
 
 
 def join(chars):
+    """Joins the letters with their marks."""
     out = []
     for c in chars:
         if c == "゛" and out and out[-1] in DAKU:
@@ -75,6 +78,7 @@ def join(chars):
 
 
 def table_end(d, s):
+    """End of a text table."""
     o = s
     while d[o + 2] in (10, 12, 18) and d[o + 3] in (10, 12):
         o += 5
@@ -108,6 +112,7 @@ def strings(d, start, end, m):
 
 
 def main():
+    """Prints the build's texts."""
     d = open(sys.argv[1], "rb").read()
     raw = "--raw" in sys.argv
     print("== event titles (table 0x%X)" % EV_TABLE)

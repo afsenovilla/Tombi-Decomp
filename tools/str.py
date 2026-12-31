@@ -73,6 +73,7 @@ _BIAS = _CL_OFF + 128.5
 
 
 def _term(j, val):
+    """Value of a coefficient's contribution."""
     b = _BIAS if j == 0 else 0.0     # j = 0 only ever comes from the DC value (AC runs start at zigzag index 1)
     t = tuple([val * x + b for x in _BASIS[j]])
     if len(_TERM) > 40000: _TERM.clear()
@@ -165,14 +166,17 @@ def decode_ycc(bs, w, h):
 
 
 class Bits:
+    """Reads the bits of a movie frame."""
     def __init__(self, data):
         if len(data) & 1: data += b"\0"
         self.w = struct.unpack("<%dH" % (len(data) // 2), data) + (0, 0, 0)
         self.p = 0
     def peek16(self):
+        """Looks at the next 16 bits."""
         p = self.p; i = p >> 4; v = (self.w[i] << 16) | self.w[i + 1]
         return (v >> (16 - (p & 15))) & 0xFFFF
     def get(self, n):
+        """Reads n bits."""
         p = self.p; i = p >> 4; v = (self.w[i] << 32) | (self.w[i + 1] << 16) | self.w[i + 2]
         self.p = p + n
         return (v >> (48 - (p & 15) - n)) & ((1 << n) - 1)
@@ -184,6 +188,7 @@ DC_CHR = ((2, 0), (2, 1), (2, 2), (3, 6), (4, 14), (5, 30), (6, 62), (7, 126), (
 
 
 def dc_size(br, tab):
+    """Reads the size code of a block's first value."""
     pk = br.peek16()
     for size, (l, c) in enumerate(tab):
         if pk >> (16 - l) == c:
@@ -267,7 +272,9 @@ def decode_frame(bs, w, h):
 
 
 def write_png(path, w, h, rgb):
+    """Writes an RGB image as a PNG file."""
     raw = b"".join(b"\0" + rgb[y * w * 3:(y + 1) * w * 3] for y in range(h))
+    # One chunk of a PNG file.
     def ch(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
     with open(path, "wb") as f:
         f.write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw, 6)) + ch(b"IEND", b""))
@@ -288,6 +295,7 @@ def frames(img, lba, size):
 
 
 def str_files(img):
+    """Movies of a disc image."""
     from audio import iso_files
     return {p: v for p, v in iso_files(img).items() if p.startswith("MOVIE/") and p.endswith(".STR")}
 
@@ -355,6 +363,7 @@ def movie_pcm(img, lba, size):
 
 
 def have_jpeg():
+    """Tells whether JPEG pictures can be made."""
     try:
         import PIL.Image, PIL.JpegImagePlugin  # noqa: F401
         return True
@@ -388,7 +397,9 @@ def write_avi(img, lba, size, out, log=print, label="", quality=90):
     ba = 2 * nch                       # block align
     log("video %s: %d frames %dx%d, %d sectors = %d per frame -> %.3f fps, audio %.2f s (%.1f s to decode)" %
         (label, nf, w, h, ns, spf, fps, len(pcm) / float(ba * rate), time.time() - t0))
+    # One chunk of an AVI file.
     def ck(tag, data): return tag + struct.pack("<I", len(data)) + data + (b"\0" if len(data) & 1 else b"")
+    # A list of chunks of an AVI file.
     def lst(tag, body): return b"LIST" + struct.pack("<I", len(body) + 4) + tag + body
     maxjpg = 0; idx = []; total = 0
     with open(out, "wb") as f:
@@ -400,11 +411,13 @@ def write_avi(img, lba, size, out, log=print, label="", quality=90):
         ap = 0                              # audio bytes written
         last = None; shown = 0; fr_n = 0; t1 = time.time()
         def put_audio(upto):
+            """Writes the sound up to a point."""
             nonlocal ap
             upto = min(len(pcm), upto - upto % ba)
             if upto > ap:
                 data = pcm[ap:upto]; idx.append((b"01wb", 0x10, f.tell() - base, len(data))); f.write(ck(b"01wb", data)); ap = upto
         def put_frame(jb):
+            """Writes a picture."""
             nonlocal maxjpg, fr_n
             idx.append((b"00dc", 0x10, f.tell() - base, len(jb))); f.write(ck(b"00dc", jb)); maxjpg = max(maxjpg, len(jb)); fr_n += 1
             put_audio(int(round(fr_n * rate / fps)) * ba)
@@ -439,6 +452,7 @@ def write_avi(img, lba, size, out, log=print, label="", quality=90):
 
 
 def export_all(img, out, log=print, mp4=True, avi=True, only=None):
+    """Extracts every movie."""
     vd = os.path.join(out, "video"); os.makedirs(vd, exist_ok=True)
     nmp4 = navi = 0
     for p, (lba, size) in sorted(str_files(img).items()):
@@ -455,6 +469,7 @@ def export_all(img, out, log=print, mp4=True, avi=True, only=None):
 
 
 def main():
+    """Command line entry."""
     a = sys.argv[1:]
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     if len(a) >= 2 and a[0] == "info":

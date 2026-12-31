@@ -49,6 +49,7 @@ extern const char *port_ws_room3d_rooms;  /* --ws-room3d-rooms A:S,A:S,... or al
 static const struct { u8 area, sec, approved; } ROOMS[] = {
     {18, 1, 1},        /* the Y crossing */
 };
+/* Tells whether a room gets the extra floor. */
 static int room_enabled(int area, int sec)
 {
     for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++) {
@@ -106,6 +107,7 @@ static int cam_x, cam_y, cam_z, cam_h;    /* the camera's translation and projec
 
 static const u8 RING3[3] = {0, 1, 2}, RING4[4] = {0, 1, 3, 2};
 
+/* Absolute value. */
 static int iabs(int a) { return a < 0 ? -a : a; }
 static s32 rdiv(s64 n, s64 d)             /* n / d rounded to nearest, d != 0 */
 {
@@ -155,7 +157,9 @@ static int parse(const u8 *b)
     return (int)(p - b);
 }
 
+/* Tells whether two vertices are at the same place. */
 static int same_pos(const Vx *a, const Vx *b) { return a->x == b->x && a->y == b->y && a->z == b->z; }
+/* Tells whether a polygon has a vertex at that place. */
 static int has_vertex(const Poly *q, const Vx *a)
 {
     for (int j = 0; j < q->nv; j++)
@@ -184,6 +188,7 @@ static int facing(const s32 *x, const s32 *y, const s32 *z)
     s64 d = ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
     return d < 0 ? -1 : d > 0;
 }
+/* Tells whether a polygon faces the camera. */
 static int facing_poly(const Poly *p)
 {
     s32 x[3], y[3], z[3];
@@ -343,6 +348,7 @@ static u32 lat(int ix, int iz)
     h ^= h >> 12;
     return h & 255;
 }
+/* Light of the floor at a position, blended from its surroundings. */
 static int floor_light(int x, int z, int d, int w)
 {
     int fx = (x + 8192) * 256 / 48, fz = (z + 8192) * 256 / 40;
@@ -355,6 +361,7 @@ static int floor_light(int x, int z, int d, int w)
     int amp = d >= w ? 256 : d * 256 / (w > 0 ? w : 1);
     return 256 + n * FLOOR_SWING / 128 * amp / 256;
 }
+/* Multiplies a colour's brightness by a light level. */
 static u32 lit_col(u32 col, int k)
 {
     u32 o = col & 0xFF000000u;
@@ -365,6 +372,7 @@ static u32 lit_col(u32 col, int k)
     return o;
 }
 
+/* Integer square root. */
 static int isqrt32(s64 v)
 {
     s64 r = 0;
@@ -625,6 +633,7 @@ static void build_side(int side, int half)
 /* called from port_ws_area_model_link with the game's block list of this frame (list[3] = count, u32 pointers from
    +4, room for 88) and the area model's table */
 static void blocks(char *list, const u8 *tbl, int area, int section);
+/* Adds the extra floor to the list of room blocks to draw, and frees it when the room changes. */
 void port_ws_floor3d_blocks(char *list, const u8 *tbl, int area, int section)
 {
     if (ws_heap_failed) return;
@@ -632,6 +641,7 @@ void port_ws_floor3d_blocks(char *list, const u8 *tbl, int area, int section)
     blocks(list, tbl, area, section);
     ws_free(WS_GEN);
 }
+/* Builds and adds the extra floor pieces of the current room. */
 static void blocks(char *list, const u8 *tbl, int area, int section)
 {
     if (!port_ws_cull || !tbl || !room_enabled(area, section)) return;

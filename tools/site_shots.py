@@ -134,6 +134,7 @@ LAUNCHER_PAGES = ["play", "gfx", "fx", "controls"]
 
 
 def run_game(run, es, out, tmp):
+    """Takes the pictures of the game."""
     from PIL import Image
     key, area, sec, extra, pad, _, shots = run
     d = os.path.join(tmp, key + ("-es" if es else ""))
@@ -191,6 +192,7 @@ ASSET_RUNS = [
 
 
 def run_assets(run, out, tmp):
+    """Takes the pictures of the redrawn graphics."""
     import struct
     from PIL import Image
     area, pad, frame, sprites = run
@@ -319,6 +321,7 @@ POP_TEXT = {False: "Bring back the frog to the Ol' Pond.|Frog Friend", True: "Ll
 
 
 def ach_shots(out, tmp):
+    """Takes the pictures of the achievements."""
     from PIL import Image
     d = os.path.join(tmp, "ach")
     saves, icons = os.path.join(d, "s"), os.path.join(d, "icons")
@@ -507,12 +510,14 @@ KEY_SCENES = [
 
 
 def key_shots(out, tmp, jobs=4):
+    """Takes the pictures of the keyboard symbols."""
     from PIL import Image
     if not os.path.exists(PORT_USA) or not os.path.isdir(os.path.join(ROOT, "data_usa")):
         print("keys: needs build/port2-scus94236/tombi2 and data_usa/ (the English pictures)", file=sys.stderr)
         return []
 
     def one(job):
+        """Takes one picture of the keyboard symbols."""
         scene, ver, style = job
         frame, extra = dict(KEY_SCENES)[scene][ver]
         d = os.path.join(tmp, f"keys-{scene}-{ver}-{style}")
@@ -546,6 +551,7 @@ def models3d_shots(out, tmp):
         return []
 
     def one(name):
+        """Takes one picture of the game."""
         d = os.path.join(tmp, name)
         os.makedirs(os.path.join(d, "f"))
         cmd = ["xvfb-run", "-a", PORT, "--data", os.path.join(ROOT, "data"), "--window", "--renderer", "gl", "--internal-res", "4",
@@ -573,6 +579,7 @@ def models3d_shots(out, tmp):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "site", "media"))
     ap.add_argument("--only", help="comma-separated run keys (%s, keys, assets, fonts, 3ds, ach, m3d, patcher, launcher)" % ", ".join(r[0] for r in RUNS))

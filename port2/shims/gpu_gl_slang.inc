@@ -11,6 +11,7 @@
    What a pass can ask for: MVP, SourceSize, OriginalSize, OutputSize, FinalViewportSize, FrameCount, the sizes and
    textures Source, Original, OriginalHistoryN, PassOutputN, PassFeedbackN, aliases, aliasFeedback, the LUTs. */
 typedef struct { char *s; size_t n, cap; } SlBuf;
+/* Appends text to a growing buffer. */
 static void sl_put(SlBuf *b, const char *s, size_t n) {
     if (b->n + n + 1 > b->cap) {
         size_t c = (b->n + n + 1) * 2;
@@ -23,11 +24,14 @@ static void sl_put(SlBuf *b, const char *s, size_t n) {
     b->n += n;
     b->s[b->n] = 0;
 }
+/* Appends a string to a growing buffer. */
 static void sl_puts(SlBuf *b, const char *s) { sl_put(b, s, strlen(s)); }
+/* Tells whether a path has an extension. */
 static int sl_ends(const char *path, const char *ext) {
     size_t n = strlen(path), e = strlen(ext);
     return n > e && !strcmp(path + n - e, ext);
 }
+/* Skips blanks. */
 static const char *sl_ws(const char *p) {
     while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
     return p;
@@ -102,6 +106,7 @@ static void sl_stages(const char *src, SlBuf *vs, SlBuf *fs) {
 #define SL_MAXV 32
 typedef struct { char inst[4][32]; int n_inst; char out[SL_MAXV][64]; } SlInfo;   /* the blocks' instance names; the vertex outputs by location */
 static const char *const sl_uints[] = { "FrameCount", "Rotation", "TotalSubFrames", "CurrentSubFrame", "FrameTimeDelta", 0 };
+/* Length of the word at a position. */
 static size_t sl_word(const char *p) { size_t n = 0; while (sh_isw(p[n])) n++; return n; }
 
 /* one stage's text -> plain GLSL */
@@ -270,16 +275,19 @@ static const char sl_head_old[] =
    in texelFetch / textureSize / textureLodOffset, in an array size and on preprocessor lines that test a value.  No
    type checker: enough for the presets that need it (only tried when the text as written does not compile). */
 typedef struct { const char *p; int n; } SlName;
+/* Tells whether a word is an integer type. */
 static int sl_is_int_type(const char *p, size_t n) {
     static const char *const t[] = { "int", "uint", "ivec2", "ivec3", "ivec4", "uvec2", "uvec3", "uvec4", 0 };
     for (int i = 0; t[i]; i++) if (strlen(t[i]) == n && !strncmp(p, t[i], n)) return 1;
     return 0;
 }
+/* Tells whether a name is an integer variable or type. */
 static int sl_known_int(const SlName *v, int nv, const char *p, size_t n) {
     if (sl_is_int_type(p, n)) return 1;
     for (int i = 0; i < nv; i++) if ((size_t)v[i].n == n && !strncmp(v[i].p, p, n)) return 1;
     return 0;
 }
+/* Tells whether a character ends an expression. */
 static int sl_delim(const char *p, int in_def) {
     return *p == ',' || *p == ';' || *p == '{' || *p == '}' || *p == '?' || *p == ':' || (*p == '\n' && in_def)
         || (p[0] == '&' && p[1] == '&') || (p[0] == '|' && p[1] == '|');
@@ -310,6 +318,7 @@ static int sl_beside_float(const char *s, const char *p, size_t w, const SlName 
     }
     return 0;
 }
+/* Turns whole numbers into decimals where old GLSL versions need them. */
 static void sl_float_literals(const char *s, SlBuf *out) {
     static SlName v[256], ci[64], fl[256];
     int nv = 0, nci = 0, nfl = 0;
@@ -510,12 +519,14 @@ enum { SLU_MVP, SLU_SIZE, SLU_OUT, SLU_FINAL, SLU_COUNT, SLU_ONE, SLU_INT0, SLU_
 #define SLT_FB 100
 #define SLT_HIST 200
 #define SLT_LUT 300
+/* Adds a uniform to the list a pass has to set. */
 static void sl_add(ShPass *ps, GLint loc, int kind, int idx) {
     if (loc < 0 || ps->sl_nu >= SL_MAXU) return;
     ps->sl_u[ps->sl_nu].loc = loc;
     ps->sl_u[ps->sl_nu].kind = (short)kind;
     ps->sl_u[ps->sl_nu++].idx = (short)idx;
 }
+/* Looks up a member of the shader's uniform blocks by name. */
 static void sl_member(ShPass *ps, const char *name, int kind, int idx) {
     char b[160];
     for (int k = 0; k < ps->sl_ninst; k++) {
@@ -534,6 +545,7 @@ static int sl_texture(ShPass *ps, const char *name, int idx) {
     sl_member(ps, b, SLU_SIZE, idx);
     return ps->sl_nu > n0;
 }
+/* Finds every built-in uniform a slang pass uses. */
 static void sl_locations(int i) {
     ShPass *ps = &shp[i];
     char b[160];
@@ -598,6 +610,7 @@ static GLuint sl_black_tex(void) {   /* (feedback before there is a frame) */
     }
     return sl_black;
 }
+/* Returns the texture behind a slang name, with its size. */
 static GLuint sl_tex(int idx, int *w, int *h) {
     if (idx >= SLT_LUT) {
         *w = sh_lut[idx - SLT_LUT].w;

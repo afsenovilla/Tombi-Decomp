@@ -33,6 +33,7 @@ NAME = "libtombi.so" if PAL else "libtombi_%s.so" % ver
 
 
 def sh(cmd, **kw):
+    """Shows a command and runs it. Stops the build if it fails."""
     print("+", " ".join(cmd), flush=True)
     subprocess.run(cmd, check=True, **kw)
 

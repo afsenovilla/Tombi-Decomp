@@ -67,6 +67,7 @@ public class TombiActivity extends SDLActivity {
     /* registered by libtombi.so (runtime/sdl.c, --dualshock): the left stick as the pad's analog bytes, 0..255 */
     static native void nativePadStick(int lx, int ly);
 
+    /** The game's command line, sent by the launcher. */
     @Override
     protected String[] getArguments() {
         String[] a = getIntent() != null ? getIntent().getStringArrayExtra(EXTRA_ARGS) : null;
@@ -95,6 +96,7 @@ public class TombiActivity extends SDLActivity {
         out.add("--launcher-exit");   // the pause menu / title QUIT entries: back here (quitToLauncher)
         return out.toArray(new String[0]);
     }
+    /** Checks if the game was started as with a DualShock. */
     private boolean dualshock() {
         String[] a = getIntent() != null ? getIntent().getStringArrayExtra(EXTRA_ARGS) : null;
         if (a != null) for (String s : a) if ("--dualshock".equals(s)) return true;
@@ -118,7 +120,9 @@ public class TombiActivity extends SDLActivity {
         } catch (Throwable ignored) { }
         return "playstation";   // no controller (touch): the game's own glyphs
     }
+    /** The button of the controller that does each action, for the icons in the game. */
     static String promptMap(PadMap pm) { return promptMap(pm, false); }
+    /** Same, by position or by the letter written on the buttons. */
     static String promptMap(PadMap pm, boolean labels) {
         String[] ps = {"cross", "circle", "square", "triangle"};
         StringBuilder b = new StringBuilder();
@@ -130,9 +134,11 @@ public class TombiActivity extends SDLActivity {
         }
         return b.toString();
     }
+    /** Swaps the letters of the buttons as on a Nintendo controller. */
     static String labelToPos(String v) {
         switch (v) { case "a": return "b"; case "b": return "a"; case "x": return "y"; case "y": return "x"; default: return v; }
     }
+    /** Name of a controller button for the icons in the game. */
     static String promptSrc(String s) {
         if (s.equals("k" + KeyEvent.KEYCODE_BUTTON_A)) return "a";
         if (s.equals("k" + KeyEvent.KEYCODE_BUTTON_B)) return "b";
@@ -172,11 +178,13 @@ public class TombiActivity extends SDLActivity {
         } catch (Throwable ignored) { }
     }
 
+    /** Checks if the launcher asked for the second screen's panel. */
     private boolean panelWanted() {
         for (String s : getArguments()) if ("--second-screen".equals(s)) return true;
         return false;
     }
 
+    /** Starts the game and writes to the log if it fails. */
     @Override
     protected void onCreate(Bundle b) {
         final Context app = getApplicationContext();
@@ -190,6 +198,7 @@ public class TombiActivity extends SDLActivity {
         }
     }
 
+    /** Starts the game: log, controller, sound, touch buttons and second screen. */
     private void onCreateLogged(final Context app, Bundle b) {
         // the log first (CrashLog): a fresh tombi.log, its dir handed to libmain.so (loaded by super.onCreate, whose
         // JNI_OnLoad opens it), Java exceptions and a blocked UI thread written into it
@@ -293,6 +302,7 @@ public class TombiActivity extends SDLActivity {
             if ((p >> i & 1) != 0) try { nativePanelKey(PadMap.PANEL_ACTION[i - PadMap.PS1]); } catch (UnsatisfiedLinkError ignored) { }
         return true;
     }
+    /** Sends the keys and buttons to the exit dialog or to the game. */
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
@@ -315,6 +325,7 @@ public class TombiActivity extends SDLActivity {
         }
         return super.dispatchKeyEvent(e);
     }
+    /** Opens or closes the exit dialog. */
     @Override
     public void onBackPressed() {
         if (quitDialog != null && quitDialog.showing()) quitDialog.cancel(); else confirmQuit();
@@ -326,6 +337,7 @@ public class TombiActivity extends SDLActivity {
        stays held; the game keeps running behind it, as it did behind the old AlertDialog */
     private SelvaDialog quitDialog;
     private final java.util.HashSet<Integer> dialogKeys = new java.util.HashSet<>();
+    /** Asks if the player wants to leave the game. */
     void confirmQuit() {
         if (isFinishing() || (quitDialog != null && quitDialog.showing())) return;
         android.content.Context c = LauncherActivity.uiContext(this);   // in the launcher's language
@@ -368,16 +380,19 @@ public class TombiActivity extends SDLActivity {
         Immersive.hideBars(getWindow());
     }
     private final Runnable rehide = new Runnable() { public void run() { immersive(); } };
+    /** Hides the system bars again when the window gets the focus. */
     @Override
     public void onWindowFocusChanged(boolean f) {
         super.onWindowFocusChanged(f);
         if (f) immersive();
     }
+    /** Hides the system bars when the game comes back. */
     @Override
     protected void onResume() {
         super.onResume();
         immersive();
     }
+    /** Hides the system bars again if they appear. */
     @Override
     public void onSystemUiVisibilityChange(int v) {
         if ((v & (View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION))
@@ -386,11 +401,13 @@ public class TombiActivity extends SDLActivity {
             ui.postDelayed(rehide, 1500);   // after a moment, as SDL does (no hide loop while the player swipes)
         }
     }
+    /** Deletes the mark that says the game is in the background. */
     @Override
     protected void onStart() {
         super.onStart();
         try { CrashLog.file(getApplicationContext(), CrashLog.BACKGROUND).delete(); } catch (Throwable ignored) { }
     }
+    /** Leaves a mark that says the game went to the background. */
     @Override
     protected void onStop() {
         try { if (!isFinishing()) CrashLog.writeMarker(getApplicationContext(), CrashLog.BACKGROUND, "stop " + System.currentTimeMillis() + "\n"); } catch (Throwable ignored) { }
@@ -402,6 +419,7 @@ public class TombiActivity extends SDLActivity {
         if (a == null) return;
         a.ui.post(new Runnable() { public void run() { a.quitGame("game menu"); } });
     }
+    /** Reads the sticks and the analogue triggers. */
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent e) {
         if (pad != null && e.getActionMasked() == MotionEvent.ACTION_MOVE && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
@@ -428,6 +446,7 @@ public class TombiActivity extends SDLActivity {
         @Override public void onInputDeviceChanged(int id) { }
         @Override public void onInputDeviceRemoved(int id) { if (touchAuto && !gamepadConnected()) touchShow(); }   // the controller went away
     };
+    /** Adds the touch buttons, if the launcher asked for them. */
     private void setupTouch(Context app) {
         String mode = getIntent() != null ? getIntent().getStringExtra(EXTRA_TOUCH) : null;
         if (mode == null) mode = "off";   // only when the launcher asks for them (its other runs, e.g. the shader preview still, never)
@@ -470,9 +489,11 @@ public class TombiActivity extends SDLActivity {
         touch.releaseAll();
         touch.setVisibility(View.GONE);
     }
+    /** Shows the touch buttons. */
     private void touchShow() {
         if (touch != null && touch.getVisibility() != View.VISIBLE) touch.setVisibility(View.VISIBLE);
     }
+    /** Shows the touch buttons when the player touches the screen. */
     @Override
     public boolean dispatchTouchEvent(MotionEvent e) {
         // shown at the finger's down, before the dispatch picks the touch targets: this finger already presses a button
@@ -480,6 +501,7 @@ public class TombiActivity extends SDLActivity {
                 && (quitDialog == null || !quitDialog.showing()) && !gamepadConnected()) touchShow();
         return super.dispatchTouchEvent(e);
     }
+    /** Lets go of all the touch buttons. */
     @Override
     protected void onPause() {
         if (touch != null) touch.releaseAll();   // no button stays held while away
@@ -497,6 +519,7 @@ public class TombiActivity extends SDLActivity {
 
     /* "se cuelga y se cierra": the UI thread blocked (an ANR) leaves its stack in the log every 5 s (at most 4 times) */
     private volatile long uiTick;
+    /** Watches the interface's thread and writes to the log if it stops. */
     private void startUiWatchdog(final Context app) {
         uiTick = android.os.SystemClock.uptimeMillis();
         final Runnable tick = new Runnable() { @Override public void run() { uiTick = android.os.SystemClock.uptimeMillis(); } };
@@ -519,6 +542,7 @@ public class TombiActivity extends SDLActivity {
         w.start();
     }
 
+    /** Shows or hides the panel when the second screen changes. */
     private void updatePanel() {
         if (dm == null || isFinishing()) return;
         try {
@@ -539,6 +563,7 @@ public class TombiActivity extends SDLActivity {
         }
     }
 
+    /** Closes the panel and ends the game. */
     @Override
     protected void onDestroy() {
         boolean finishing = isFinishing();
@@ -558,8 +583,10 @@ public class TombiActivity extends SDLActivity {
     /** The panel on the secondary display: polls the native buffer ~30 times a second and draws it scaled to fit.
      *  Not focusable, so the game keeps the controller and the keys. */
     static class PanelPresentation extends Presentation {
+        /** The window of the panel on the second screen. */
         PanelPresentation(Context c, Display d) { super(c, d); }
 
+        /** Sets up the window so that it does not take the focus from the game. */
         @Override
         protected void onCreate(Bundle b) {
             super.onCreate(b);
@@ -585,14 +612,18 @@ public class TombiActivity extends SDLActivity {
             @Override public void run() { poll(); postDelayed(this, 33); }
         };
 
+        /** The view that shows the panel's picture. */
         PanelView(Context c) { super(c); setBackgroundColor(Color.rgb(0x60, 0x50, 0x48)); }
 
         // the canvas follows the view's size (the display's, 1240 x 1080 on the Thor: canvas 413 x 360, k = 3)
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) { super.onSizeChanged(w, h, ow, oh); layoutSent = false; }
 
+        /** Starts to ask for the panel's picture. */
         @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); post(tick); }
+        /** Stops asking for the panel's picture. */
         @Override protected void onDetachedFromWindow() { removeCallbacks(tick); super.onDetachedFromWindow(); }
 
+        /** Asks the game for the panel's picture and shows it if it has changed. */
         private void poll() {
             if (!nativeReady) return;
             try {
@@ -617,6 +648,7 @@ public class TombiActivity extends SDLActivity {
         private boolean pinching;
         private float pinchDist;
 
+        /** Sends the touches on the panel to the game. */
         @Override
         public boolean onTouchEvent(android.view.MotionEvent e) {
             int a = e.getActionMasked();
@@ -646,6 +678,7 @@ public class TombiActivity extends SDLActivity {
             return true;
         }
 
+        /** Draws the panel's picture, scaled by whole numbers. */
         @Override
         protected void onDraw(Canvas c) {
             if (bmp == null) return;

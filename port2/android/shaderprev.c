@@ -71,6 +71,7 @@ static int gl_es = 1;
 static GLuint bprog, vbo, vram_tex;   /* (vram_tex: the port binds it back after a shader frame; 0 here) */
 static char *log_out;
 static size_t log_cap, log_len;
+/* Writes to Android's log. */
 static void port_printf(const char *fmt, ...) {
     char b[1024];
     va_list ap;
@@ -96,6 +97,7 @@ int port_n_shader_params;
    whoever links this file sets tombi_shader_png */
 #ifdef TOMBI_SHADER_JNI
 static JNIEnv *jenv;
+/* Reads a PNG with Android's own decoder. */
 unsigned char *port_png_rgba(const char *path, int *w, int *h) {
     JNIEnv *env = jenv;
     if (!env) return 0;
@@ -124,10 +126,14 @@ unsigned char *port_png_rgba(const char *path, int *w, int *h) {
 }
 #else
 unsigned char *(*tombi_shader_png)(const char *path, int *w, int *h);
+/* Reads a PNG with the decoder that the PC test gives. */
 unsigned char *port_png_rgba(const char *path, int *w, int *h) { return tombi_shader_png ? tombi_shader_png(path, w, h) : 0; }
 #endif
+/* Not used here: always fails. */
 int port_gpu_write_png(const char *p, const u8 *rgb, int w, int h) { (void)p; (void)rgb; (void)w; (void)h; return -1; }
+/* Draws to the default surface: there is no VRAM here. */
 static void __attribute__((unused)) bind_vram_fbo(void) { glBindFramebuffer(GL_FRAMEBUFFER, 0); }
+/* Draws a textured rectangle. */
 static void quad_draw(float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1) {
     float q[24] = { x0, y1, u0, v0,  x1, y1, u1, v0,  x0, y0, u0, v1,   x1, y1, u1, v0,  x1, y0, u1, v1,  x0, y0, u0, v1 };
     glBindBuffer(GL_ARRAY_BUFFER, vbo);

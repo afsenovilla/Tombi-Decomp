@@ -10,11 +10,17 @@
 #include "port_runtime.h"
 
 extern int port_in_game;
+/* Reads a byte of the game's memory. */
 static inline uint8_t psx_mod_read_byte(uint32_t a) { uint8_t *p = port_ram_ptr(a); return p ? *p : 0; }
+/* Reads a 16-bit value of the game's memory. */
 static inline uint16_t psx_mod_read_half(uint32_t a) { uint8_t *p = port_ram_ptr(a); return p ? (uint16_t)(p[0] | p[1] << 8) : 0; }
+/* Reads a 32-bit value of the game's memory. */
 static inline uint32_t psx_mod_read_word(uint32_t a) { uint8_t *p = port_ram_ptr(a); return p ? (uint32_t)p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24 : 0; }
+/* Writes a byte of the game's memory. */
 static inline void psx_mod_write_byte(uint32_t a, uint8_t v) { uint8_t *p = port_ram_ptr(a); if (p) *p = v; }
+/* Writes a 16-bit value of the game's memory. */
 static inline void psx_mod_write_half(uint32_t a, uint16_t v) { uint8_t *p = port_ram_ptr(a); if (p) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); } }
+/* Writes a 32-bit value of the game's memory. */
 static inline void psx_mod_write_word(uint32_t a, uint32_t v) { uint8_t *p = port_ram_ptr(a); if (p) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24); } }
 /* a native pointer into RAM / the scratchpad -> its retail address (0 for anything else) */
 static inline uint32_t port_retail_of(const void *q)
@@ -31,11 +37,13 @@ static inline uint32_t psx_mod_read_ptr(uint32_t a)
     if ((v >> 24) == 0x80u || (v >> 20) == 0x1F8u) return v;
     return v ? port_retail_of((const void *)(uintptr_t)v) : 0;
 }
+/* Writes a pointer of the game, given by its original address. */
 static inline void psx_mod_write_ptr(uint32_t a, uint32_t retail)
 {
     void *n = retail ? port_ram_ptr(retail) : 0;
     psx_mod_write_word(a, (uint32_t)(uintptr_t)n);
 }
+/* Checks if a game is in progress. */
 static inline int psx_mod_game_started(void) { return port_in_game; }
 
 /* the few registers the recomp's instruction hooks read or write */

@@ -38,7 +38,9 @@ static void rrect(Cv *c, int x0, int y0, int x1, int y1, int r, Rgb col) {
         put(c, x, y, col, in * 255 / 16);
     }
 }
+/* Finds the picture of a letter. */
 static const LfGlyph *glyph(const LfFont *f, unsigned char ch) { return ch < 32 ? 0 : &f->g[ch - 32]; }
+/* Width of a text in pixels. */
 static int text_w(int font, const char *s) {
     const LfFont *f = &lf_fonts[font]; int w = 0;
     for (; *s; s++) { const LfGlyph *g = glyph(f, (unsigned char)*s); if (g) w += g->adv; }
@@ -70,8 +72,10 @@ static void text(Cv *c, int x, int y, int font, const char *s, Rgb col) {   /* (
 #define C_WHITE  RGB(255, 255, 255)
 
 static const int START_X0 = 12, START_Y0 = 176, START_X1 = 308, START_Y1 = 222;
+/* Place of the Start button, for the touch screen. */
 void lui_start_rect(int *x0, int *y0, int *x1, int *y1) { *x0 = START_X0; *y0 = START_Y0; *x1 = START_X1; *y1 = START_Y1; }
 
+/* Draws the launcher on both screens. */
 void lui_draw(unsigned char *top, unsigned char *bot, const LuiState *s) {
     static const char *lab[4] = { "Language", "Movies", "Speed", "Picture" };
     const char *val[4] = { s->lang, s->movies ? "Play" : "Skip", s->hz == 50 ? "50 Hz" : "60 Hz",

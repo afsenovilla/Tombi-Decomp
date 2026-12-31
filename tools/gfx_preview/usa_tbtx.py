@@ -44,6 +44,7 @@ def build(out, LANG, data=None, patch=None):
     lcell = lambda u, v: [[li(u + c, v + r) for c in range(8)] for r in range(16)]
 
     def letter(ch):
+        """Letter of the list font."""
         if ch == "?":                    # not in the list font: the English strip's own (its 10th cell, UV table of
             hud = A.read_resource(HUD, data)   # SCUS_942.36 at 0x6F496, as runtime/launcher_exit.c reads it)
             exe = rd("SCUS_942.36"); u, v = exe[0x6F496 + 2 * 9], exe[0x6F496 + 2 * 9 + 1]
@@ -111,6 +112,7 @@ def build(out, LANG, data=None, patch=None):
         DOT = ([0, 0, 0, 1, 3, 0, 0, 0], [0, 0, 0, 1, 3, 0, 0, 0])
 
         def marked(b, mark, small):
+            """Letter with an accent."""
             rows = [r for r in b if any(r)]; top = next(i for i, r in enumerate(b) if any(r))
             o = [[0] * 8 for _ in range(16)]
             if small:                                   # the mark over the letter, which keeps its height
@@ -168,11 +170,13 @@ def build(out, LANG, data=None, patch=None):
         ink = lambda v: v in (1, 2)
 
         def scell(ch):
+            """Letter of the small font."""
             g = struct.unpack("<h", SS.usa_small_encode(ch, {}))[0] - 90
             return [[(lambda v: v if ink(v) else 0)((fp[(8 * (g // 16) + r) * 128 + (((g % 16) * 8 + c) >> 1)] >> (4 * (c & 1))) & 15)
                      for c in range(8)] for r in range(8)]
 
         def squeeze(rows, n):
+            """Removes n rows from a letter."""
             rows = [list(r) for r in rows]
             for _ in range(n):
                 k = min(range(1, len(rows) - 1), key=lambda i: (sum(a != c for a, c in zip(rows[i], rows[i - 1])), abs(i - len(rows) // 2)))
@@ -182,12 +186,14 @@ def build(out, LANG, data=None, patch=None):
         S_DOT = ([0, 0, 0, 1, 2, 0, 0, 0], [0] * 8)
 
         def s_mark(ch, mark):
+            """Small font: letter with an accent."""
             rows = [r for r in scell(ch) if any(r)]
             room = 8 - len(mark)
             body = squeeze(rows, max(0, len(rows) - room))
             return [list(r) for r in mark] + [[0] * 8] * (room - len(body)) + body
 
         def s_tail(ch):
+            """Small font: letter with a tail."""
             c = scell(ch); rows = [r for r in c if any(r)]; top = next(i for i, r in enumerate(c) if any(r))
             body = squeeze(rows, 1) if top + len(rows) >= 8 else rows
             foot = max(x for x in range(8) if body[-1][x] == 1)
@@ -196,6 +202,7 @@ def build(out, LANG, data=None, patch=None):
             return out + [[0] * 8] * (8 - len(out))
 
         def s_stroke(ch, stem):
+            """Small font: letter with a stroke."""
             c = scell(ch)
             for (x, y), v in {(stem + 2, 2): 2, (stem + 1, 3): 1, (stem - 2, 5): 1 if stem >= 2 else 0}.items():
                 if 0 <= x < 8 and v: c[y][x] = v
@@ -244,6 +251,7 @@ def build(out, LANG, data=None, patch=None):
         op = rd("SYSTEM/A00029A.000")
 
         def ocell(ch):
+            """Letter of the outline font."""
             g = ord(ch) - 32 if ord(ch) < 64 else ord(ch) - 33
             u, v = (8 * g, 0) if g < 31 else (8 * (g - 31), 16) if g < 62 else (8 * (g - 62), 32)
             return [[(op[(v + r) * 128 + ((u + c) >> 1)] >> (4 * ((u + c) & 1))) & 15 for c in range(8)] for r in range(16)]
@@ -295,6 +303,7 @@ def build(out, LANG, data=None, patch=None):
         TFILL = (1, 2, 3, 4, 5)
 
         def tcell(ch):
+            """Letter of the title font."""
             g = ord(ch) - 32 if ord(ch) < 64 else ord(ch) - 33
             u, v = (8 * g, 152) if g < 31 else (8 * (g - 31), 168) if g < 62 else (8 * (g - 62), 184)
             return [[(tp[(v + r) * 128 + ((u + c) >> 1)] >> (4 * ((u + c) & 1))) & 15 for c in range(8)] for r in range(16)]
@@ -364,6 +373,7 @@ def build(out, LANG, data=None, patch=None):
             return rim(o, 14)
 
         def t_stroke():
+            """Title font: L with a stroke."""
             o = fill_of("L")
             for x, y in ((3, 8), (4, 7), (5, 6), (0, 9)): o[y][x] = 1
             return rim(o, 14)

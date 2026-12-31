@@ -114,6 +114,7 @@ i18n.add({
 
 
 def set_icon(root, name):
+    """Sets the window's icon."""
     base = [os.path.join(getattr(sys, "_MEIPASS", ""), "icons"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons")]
     for d in base:
         ico, png = os.path.join(d, name + ".ico"), os.path.join(d, name + ".png")
@@ -133,6 +134,7 @@ def set_icon(root, name):
 
 
 def checker(w, h, s=8):
+    """Chequered background for transparent pictures."""
     im = Image.new("RGB", (w, h), (200, 200, 200))
     px = Image.new("RGB", (s, s), (160, 160, 160))
     for y in range(0, h, s):
@@ -143,6 +145,7 @@ def checker(w, h, s=8):
 
 
 class App:
+    """The graphics editor's window."""
     def __init__(self, root, path=None):
         self.root = root
         self.core = None
@@ -176,6 +179,7 @@ class App:
                 self.show(self.item, keep=True)
 
     def _build(self):
+        """Creates the window's controls."""
         r = self.root
         r.title(tr("title"))
         self.npanel = None          # the "Sin nombre" panel is built again with the new language (tools/names_panel.py)
@@ -280,15 +284,18 @@ class App:
         self.refresh_status()
 
     def say(self, t):
+        """Shows a text in the status bar."""
         self.status_text = t
         self.status.set(t)
 
     def refresh_status(self):
+        """Shows the open file and the number of edits."""
         if self.core:
             n = len(self.core.edits)
             self.say((tr("l.opened", os.path.basename(self.core.disc.path)) + "   " + tr("l.edits", n)) if n else tr("l.opened", os.path.basename(self.core.disc.path)))
 
     def lock(self, on):
+        """Disables the buttons while something is running."""
         self.busy = on
         for b in self.buttons:
             b.state(["disabled"] if on else ["!disabled"])
@@ -301,17 +308,20 @@ class App:
             self.open_path(p)
 
     def ask_open_folder(self):
+        """Asks for a folder and opens it."""
         p = filedialog.askdirectory(title=tr("b.openfolder"))
         if p:
             self.open_path(p)
 
     def open_path(self, path):
+        """Opens a disc or a folder in the background."""
         self.say(tr("l.loading"))
         self.lock(True)
         self.root.update_idletasks()
         res = {}
 
         def job():
+            """Worker thread: opens the files."""
             try:
                 res["core"] = G.Core(path)
             except Exception as e:
@@ -319,6 +329,7 @@ class App:
             res['done'] = True
 
         def done():
+            """Runs when the files are open."""
             self.lock(False)
             if "err" in res:
                 self.say(res["err"].splitlines()[0] if res["err"] else "")
@@ -348,6 +359,7 @@ class App:
             self._insert("", n)
 
     def _insert(self, parent, n):
+        """Adds an entry to the tree."""
         iid = self.tree.insert(parent, "end", text=self.node_text(n), open=bool(n.get("open")))
         self.node_of[iid] = n
         if n["children"]:
@@ -358,6 +370,7 @@ class App:
             self.tree.insert(iid, "end", text="…")
 
     def node_text(self, n):
+        """Text of a tree entry."""
         import labels
         if n["item"] and n["item"][0] == "unnamed":
             import names_panel
@@ -388,12 +401,14 @@ class App:
         self.npanel.show(key)
 
     def hide_names(self):
+        """Hides the panel for naming things."""
         if getattr(self, "npanel", None) is not None and self.npanel.winfo_ismapped():
             self.npanel.pack_forget()
             self.tb.pack(fill="x")
             self.cf.pack(fill="both", expand=True)
 
     def on_renamed(self, key):
+        """Updates the tree after a name changes."""
         for iid, n in self.node_of.items():
             if n["item"] and n["item"][0] == "unnamed" and n["item"][1] == key:
                 self.tree.item(iid, text=self.node_text(n))
@@ -420,6 +435,7 @@ class App:
         note.grid(row=2, column=1, padx=8, pady=2)
 
         def ok(_=None):
+            """Saves the name and note."""
             labels.set(n["id"], nv.get(), note.get("1.0", "end"))
             self.tree.item(sel[0], text=self.node_text(n))
             top.destroy()
@@ -432,12 +448,14 @@ class App:
         top.bind("<Escape>", lambda e: top.destroy())
 
     def export_labels(self):
+        """Saves the names to a file."""
         import labels
         p = filedialog.asksaveasfilename(title=tr("lb.export"), defaultextension=".json", initialfile="labels.json", filetypes=[("JSON", "*.json")])
         if p:
             self.say(tr("lb.exported", labels.export_user(p), p))
 
     def import_labels(self):
+        """Loads names from a file."""
         import labels
         p = filedialog.askopenfilename(title=tr("lb.import"), filetypes=[("JSON", "*.json")])
         if p:
@@ -447,6 +465,7 @@ class App:
                 self.fill_tree()
 
     def on_open_node(self, _):
+        """Fills an entry of the tree when it is opened."""
         iid = self.tree.focus()
         n = self.node_of.get(iid)
         if n and n["lazy"] and not n.get("_loaded"):
@@ -479,12 +498,14 @@ class App:
         self.mview.show(*item[1:])
 
     def hide_model(self):
+        """Hides the 3D model view."""
         if getattr(self, "mview", None) is not None and self.mview.winfo_ismapped():
             self.mview.pack_forget()
             self.tb.pack(fill="x")
             self.cf.pack(fill="both", expand=True)
 
     def on_select(self, _):
+        """Shows the selected entry."""
         sel = self.tree.selection()
         n = self.node_of.get(sel[0]) if sel else None
         if n and n["item"] and n["item"][0] == "model3d":
@@ -533,6 +554,7 @@ class App:
             self.generate_composed(area, sec, then=lambda: self.show_composed(item))
 
     def composed_all(self):
+        """Generates every composed room."""
         import gfx_composed as GC
         if not self.core:
             messagebox.showinfo(tr("info"), tr("d.openfirst"))
@@ -561,6 +583,7 @@ class App:
         self.lock(True)
 
         def job():
+            """Worker thread: generates the rooms."""
             try:
                 res["r"] = GC.generate(img, exe, area, sec, jobs=1 if area is not None else min(4, os.cpu_count() or 1),
                                        progress=lambda d, t: prog.__setitem__(slice(0, 2), [d, t]))
@@ -569,6 +592,7 @@ class App:
             res["done"] = True
 
         def tick():
+            """Shows the progress until it ends."""
             if not res.get("done"):
                 self.say(tr("l.composing", *prog))
                 self.root.after(300, tick)
@@ -601,6 +625,7 @@ class App:
             self.say(s.pal_note)
 
     def edit_ref(self):
+        """Palette that the colour controls edit."""
         s = self.surf
         if not s:
             return None
@@ -611,6 +636,7 @@ class App:
         return s.pal
 
     def fill_palettes(self):
+        """Fills the list of palettes."""
         self.pal_list.delete(*self.pal_list.get_children())
         self.pal_refs, self._pal_imgs, self._lazy = {}, [], {}
         s = self.surf
@@ -638,12 +664,14 @@ class App:
             self._select_quiet(cur)
 
     def _select_quiet(self, iid):
+        """Selects a palette without reacting to it."""
         self._quiet = True
         self.pal_list.selection_set(iid)
         self.pal_list.see(iid)
         self.root.after(50, lambda: setattr(self, "_quiet", False))
 
     def on_open_group(self, _):
+        """Fills a group of palettes when it is opened."""
         g = self.pal_list.focus()
         fn = self._lazy.pop(g, None)
         if not fn:
@@ -660,6 +688,7 @@ class App:
                 self.pal_refs[iid] = ref
 
     def strip(self, ref):
+        """Small picture with a palette's colours."""
         cols = self.core.pal_rgb(ref)
         step = 1 if len(cols) <= 16 else 4
         cols = cols[::step]
@@ -671,6 +700,7 @@ class App:
         return ph
 
     def update_pal_now(self):
+        """Shows the palette in use."""
         s = self.surf
         self.pal_now.delete("all")
         if not s or s.bpp == 16 or not s.pal:
@@ -684,6 +714,7 @@ class App:
         self.pal_name.set(tr("l.nowpal", self.core._ref_label(s.pal) + (tr("l.autotag") if s.pal == s.inferred else "")))
 
     def on_pick_palette(self, _):
+        """Uses the selected palette."""
         if getattr(self, "_quiet", False) or not self.surf:
             return
         sel = self.pal_list.selection()
@@ -696,6 +727,7 @@ class App:
             self.update_pal_now()
 
     def cycle_palette(self, d):
+        """Changes to the next or previous palette."""
         if not self.surf or self.surf.bpp == 16 or not self.pal_refs:
             return "break"
         order = [i for i in self._leaves() if i in self.pal_refs]
@@ -708,12 +740,14 @@ class App:
         return "break"
 
     def _leaves(self, p=""):
+        """Every palette of the list."""
         out = []
         for c in self.pal_list.get_children(p):
             out += self._leaves(c) if self.pal_list.get_children(c) else [c]
         return out
 
     def redraw(self):
+        """Draws the picture."""
         s = self.surf
         if not s:
             return
@@ -729,6 +763,7 @@ class App:
         self.draw_overlay()
 
     def draw_overlay(self):
+        """Draws the rectangles and the selection."""
         self.canvas.delete("ov")
         s = self.surf
         if not s:
@@ -745,6 +780,7 @@ class App:
             self.canvas.create_rectangle(x * k, y * k, (x + w) * k, (y + h) * k, outline="#ff40ff", dash=(4, 3), width=2, tags="ov")
 
     def update_sel(self):
+        """Shows the selection's size."""
         s = self.surf
         if self.region:
             self.sel_var.set(tr("l.sel", "%d,%d %dx%d" % tuple(self.region)))
@@ -755,10 +791,12 @@ class App:
             self.sel_var.set(tr("l.nosel"))
 
     def set_zoom(self):
+        """Changes the zoom."""
         self.scale = int(self.zoom.get()[1:])
         self.redraw()
 
     def toggle_rects(self):
+        """Shows or hides the rectangles."""
         self.show_rects = self.rects_var.get()
         self.draw_overlay()
 
@@ -767,6 +805,7 @@ class App:
         return int(self.canvas.canvasx(e.x) // self.scale), int(self.canvas.canvasy(e.y) // self.scale)
 
     def on_press(self, e):
+        """Mouse button pressed on the picture."""
         s = self.surf
         if not s:
             return
@@ -794,6 +833,7 @@ class App:
         self.update_sel()
 
     def on_drag(self, e):
+        """Mouse dragged on the picture."""
         s = self.surf
         if not s or s.is_clut or getattr(self, "_drag0", None) is None or (s.selected and self.show_rects):
             return
@@ -806,6 +846,7 @@ class App:
         self.update_sel()
 
     def on_release(self, e):
+        """Mouse button released."""
         self._drag0 = None
 
     # ---- palette editing
@@ -826,6 +867,7 @@ class App:
         self.show_colour()
 
     def show_colour(self):
+        """Shows the selected colour."""
         ref = self.edit_ref()
         if not ref:
             return
@@ -834,6 +876,7 @@ class App:
         self.col_var.set(tr("l.colour", i, w, "%d,%d,%d" % G.word_to_rgb(w), 1 if w & 0x8000 else 0))
 
     def on_swatch(self, e):
+        """Selects a colour."""
         ref = self.edit_ref()
         if not ref:
             return
@@ -851,6 +894,7 @@ class App:
         self.after_edit()
 
     def make_transparent(self):
+        """Makes the selected colour transparent."""
         ref = self.edit_ref()
         if ref and self.confirm_shared(ref):
             self.core.set_word(ref, min(self.sw_sel, ref.n - 1), 0)
@@ -873,12 +917,14 @@ class App:
         return True
 
     def after_edit(self):
+        """Refreshes the window after an edit."""
         self.redraw()
         self.draw_swatches()
         self.fill_palettes()
         self.refresh_status()
 
     def revert(self):
+        """Discards the changes of the palette."""
         ref = self.edit_ref()
         if not self.core or not ref:
             return
@@ -897,6 +943,7 @@ class App:
         return self.surf
 
     def target_region(self, sel):
+        """Part of the picture that an action applies to."""
         s = self.surf
         if not sel:
             return None, tr("l.nosel").split(": ")[-1]
@@ -908,6 +955,7 @@ class App:
         return "none", ""
 
     def export(self, sel):
+        """Saves the picture or the selection as PNG."""
         s = self.need_surface()
         if not s:
             return
@@ -925,6 +973,7 @@ class App:
                 messagebox.showerror(tr("error"), str(e))
 
     def import_(self, sel):
+        """Loads a PNG over the picture or the selection."""
         s = self.need_surface()
         if not s:
             return
@@ -950,12 +999,14 @@ class App:
         self.refresh_status()
 
     def undo(self):
+        """Undoes the last edit."""
         if self.core and self.core.undo():
             if self.surf:
                 self.show(self.item, keep=True)
             self.refresh_status()
 
     def preview(self):
+        """Shows the edits as they look in the game."""
         if not self.core:
             messagebox.showinfo(tr("info"), tr("d.openfirst"))
             return
@@ -974,6 +1025,7 @@ class App:
         tk.Label(top, image=top._ph).pack()
 
     def help(self):
+        """Shows the help."""
         messagebox.showinfo(tr("b.help"), tr("help"))
 
     # ---- mods and disc
@@ -998,6 +1050,7 @@ class App:
         messagebox.showinfo(tr("info"), tr("d.modsaved", p, ", ".join(files), os.path.basename(p)))
 
     def load_mod(self):
+        """Loads a saved mod."""
         if not self.core:
             messagebox.showinfo(tr("info"), tr("d.openfirst"))
             return
@@ -1015,6 +1068,7 @@ class App:
         messagebox.showinfo(tr("info"), tr("d.modloaded", n))
 
     def generate(self):
+        """Makes a disc or a mod with the edits."""
         if not self.core:
             messagebox.showinfo(tr("info"), tr("d.openfirst"))
             return
@@ -1035,6 +1089,7 @@ class App:
         res = {}
 
         def job():
+            """Worker thread: makes the disc."""
             try:
                 if not self.core.have_mkpsxiso() or not self.core.disc.image:
                     d = os.path.splitext(out)[0] + "_files"
@@ -1047,6 +1102,7 @@ class App:
             res['done'] = True
 
         def done():
+            """Runs when the disc is made."""
             self.lock(False)
             if "err" in res:
                 self.say(tr("d.isofail"))
@@ -1061,6 +1117,7 @@ class App:
         self.poll(res, done)
 
     def on_close(self):
+        """Asks before closing with unsaved edits."""
         if self.core and len(self.core.edits) and len(self.core.edits) != self.saved_edits:
             if not messagebox.askyesno(tr("warning"), tr("d.unsaved", len(self.core.edits))):
                 return
@@ -1070,6 +1127,7 @@ class App:
 
 
 def main():
+    """Opens the editor."""
     import multiprocessing
     multiprocessing.freeze_support()      # the composed room views use worker processes (frozen exe: tools/gfx_composed.py)
     root = tk.Tk()

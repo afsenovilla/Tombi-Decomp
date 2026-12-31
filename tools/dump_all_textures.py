@@ -32,11 +32,13 @@ ITEMS = range(0, 0xA0)
 
 
 def rooms():
+    """Every area and section of the game."""
     import port_mods as M
     return [(a, s) for a, n in M.ROOM_COUNTS for s in range(n) if (a, s) not in M.DOOR_ROOMS]
 
 
 def room_args(a, s):
+    """Port options that open a room."""
     return SELECT + ["--poke", "1250:8009C960:%X:2" % a, "--poke", "1250:8009C962:%X:2" % s]
 
 
@@ -90,6 +92,7 @@ class Merger:
         self.index = open(os.path.join(out, "textures.jsonl"), "a", encoding="utf-8")
 
     def merge(self, d, label):
+        """Adds a run's textures to the common set, without repeating them."""
         new = 0
         try:
             lines = open(os.path.join(d, "textures.jsonl"), encoding="utf-8").read().splitlines()
@@ -116,10 +119,12 @@ class Merger:
         return new
 
     def close(self):
+        """Closes the index file."""
         self.index.close()
 
 
 def _run(exe, label, args, frames, data, disc, tmp):
+    """Runs the port in one room and dumps its textures."""
     d = tempfile.mkdtemp(prefix="run", dir=tmp)
     cmd = [exe, "--headless", "--frames", str(frames), "--dump-textures", d] + args
     if data:
@@ -176,10 +181,12 @@ PLAYER_WPP = ()          # filled from the dump (_player_files)
 
 
 def zona(a):
+    """Folder name of an area."""
     return "%02d %s" % (a, ZONAS.get(a, "Area %02d" % a))
 
 
 def _fnv(b, h=0xCBF29CE484222325):
+    """64-bit FNV-1a hash."""
     for x in b:
         h = ((h ^ x) * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF
     return h
@@ -296,6 +303,7 @@ def _decode(words, ww, part_w, part_h, ox, oy, depth, pal=None):
 
 
 def _clut_words(A, name, first, n):
+    """Colours of a palette file."""
     import struct
     d = A.read_resource(name)
     if not d or len(d) < (first + n) * 2:
@@ -304,6 +312,7 @@ def _clut_words(A, name, first, n):
 
 
 def _grey(n):
+    """Palette of greys with n colours."""
     return [0] + [((i * 31 // (n - 1)) * 0x421) | 0x8000 * 0 for i in range(1, n)]
 
 
@@ -820,12 +829,14 @@ def dump_static(out, data, log=print, progress=None, capture=None, make_capture=
     pending, uses = {}, {}       # page key -> (folder, prefix, w, h, rows, meta, depth, palette is real); page key -> [(palette, shape)]
 
     def uphash(nm, w, h):
+        """Hash of a texture page as it is loaded."""
         if (nm, w, h) not in hcache:
             d = vram.resource(nm)
             hcache[(nm, w, h)] = _fnv(d[:w * h * 2]) if d and len(d) >= w * h * 2 else None
         return hcache[(nm, w, h)]
 
     def emit(parts_dir, prefix, key, w, h, rows, meta):
+        """Writes a texture and its entry in the index."""
         nonlocal n
         page_dir[key] = (list(parts_dir), prefix)
         rel = "/".join(safe(x) for x in parts_dir) + "/" + safe(prefix).replace("__", "_") + "__r%016x.png" % key
@@ -1036,6 +1047,7 @@ def dump_static(out, data, log=print, progress=None, capture=None, make_capture=
 
 
 def _base(nm):
+    """File name without its extension."""
     return nm.rsplit(".", 1)[0]
 
 
@@ -1181,6 +1193,7 @@ disco tal cual y no se pueden reemplazar con este volcado (usa --dump-textures j
 
 
 def default_exe():
+    """Finds the port's program."""
     try:
         import port_launcher
         p = port_launcher.game_binary()
@@ -1196,6 +1209,7 @@ def default_exe():
 
 
 def main(argv=None):
+    """Command line entry."""
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=None, help="extracted disc folder (default: data/ of the checkout)")

@@ -28,6 +28,7 @@ typedef struct { Ft4 p; int l, t, w, h; } Part;            /* as drawn; its plac
 static Part part[PARTS];
 static int part_n;
 
+/* Starts a new sprite made of several parts. */
 void port_seams_begin(void) { part_n = 0; }
 
 /* a part that went into the ordering table: its packet, and fp of the drawer's loop (size at -2, place at 2) */
@@ -42,7 +43,9 @@ void port_seams_part(const void *prim, const u8 *fp)
     q->h = fp[-1];
 }
 
+/* Absolute value. */
 static int iabs(int v) { return v < 0 ? -v : v; }
+/* Point between two others, rounded. */
 static int mix(int a, int b, int n, int d) { return a + ((b - a) * n * 2 + (b < a ? -d : d)) / (d * 2); }
 
 /* the strip from p's edge (its right one, down: its bottom one) to the edge q begins with, between lo and hi in the

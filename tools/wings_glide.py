@@ -41,11 +41,13 @@ SPIN_STEPS = 32          # frames of the GIF (one float cycle)
 
 
 def unpack(path):
+    """Reads a file, unpacked when it is a .GAM."""
     d = open(path, "rb").read()
     return A.gam_unpack(d) if d[:4] == b"GAM\0" else d
 
 
 def rgb(v):
+    """Turns a 15-bit colour into RGB."""
     return tuple(A.rgb555(v))
 
 
@@ -61,6 +63,7 @@ def topdown_frames(fs):
     pals = {}
 
     def pal(r):
+        """Colours of a palette."""
         if r not in pals:
             pals[r] = [(0, 0, 0, 0)] + [rgb(v) + (255,) for v in struct.unpack_from("<15H", clut, (r * 256 + 1) * 2)]
         return pals[r]
@@ -126,6 +129,7 @@ def quill(im):
 
 
 def main(argv):
+    """Draws the player gliding with the wings."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--demo", default=os.path.join(os.path.dirname(HERE), "game_jp_demo", "fs"))
     ap.add_argument("--out", default="out")
@@ -144,6 +148,7 @@ def main(argv):
     W, H = 72, 84
 
     def frame(step, z):
+        """One frame of the animation."""
         f = TOMBA_FRAMES[(step // 2) % len(TOMBA_FRAMES)]
         ft = cycle[step % len(cycle)]
         bob = round(FLOAT_PX * math.sin(2 * math.pi * step / SPIN_STEPS))

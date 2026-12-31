@@ -75,6 +75,7 @@ static unsigned voice_clock;
 static const int adpcm_f0[5] = { 0, 60, 115, 98, 122 },
                  adpcm_f1[5] = { 0, 0, -52, -55, -60 };
 
+/* Unpacks a block of 28 samples. */
 static void decode_block(Voice *v) {
     const u8 *blk = spu_ram + (v->cur & (SPU_RAM_SIZE - 16));
     int shift = blk[0] & 15,
@@ -110,6 +111,7 @@ static inline __attribute__((always_inline)) void env_tick(Voice *v, int exp, in
     if (v->env_level > 0x7FFF) v->env_level = 0x7FFF;
     if (v->env_level < 0) v->env_level = 0;
 }
+/* Moves the volume envelope of a voice one step. */
 static inline void env_step(Voice *v) {
     u16 a1 = v->adsr1,
         a2 = v->adsr2;
@@ -141,6 +143,7 @@ static inline void env_step(Voice *v) {
     }
 }
 
+/* Starts a voice. */
 static void voice_key_on(Voice *v, u32 addr, u16 pitch, u16 adsr1, u16 adsr2, int vl, int vr) {
     v->start = v->cur = addr & (SPU_RAM_SIZE - 8);
     v->loop = v->start;
@@ -158,6 +161,7 @@ static void voice_key_on(Voice *v, u32 addr, u16 pitch, u16 adsr1, u16 adsr2, in
     v->age = ++voice_clock;
     decode_block(v);
 }
+/* Lets a voice fade out. */
 static void voice_key_off(Voice *v) {
     if (v->env_phase != ENV_OFF) {
         v->env_phase = ENV_RELEASE;
@@ -222,6 +226,7 @@ static int rev_rd(int units, int back) {
     }
     return rev_buf[a >> 1];
 }
+/* Writes a sample in the reverb's memory. */
 static void rev_wr(int units, int val) {
     int a = (int)rev_pos + units * 8;
     if (a >= (int)rev_bytes) a -= (int)rev_bytes;
@@ -234,6 +239,7 @@ static void rev_wr(int units, int val) {
 }
 #define RV(i) ((int)(s16)rev[i])
 #define RA(i) ((int)rev[i])
+/* Limits a value to 16 bits. */
 static int clamp16(long long v) { return v > 32767 ? 32767 : v < -32768 ? -32768 : (int)v; }
 static void rev_step(int in_l, int in_r) {          /* one 22.05 kHz reverb cycle */
     int Lin = (RV(R_vLIN) * in_l) >> 15,
@@ -280,6 +286,7 @@ static void rev_step(int in_l, int in_r) {          /* one 22.05 kHz reverb cycl
     rev_pos += 2;
     if (rev_pos >= rev_bytes) rev_pos = 0;
 }
+/* Selects a reverb type. */
 static void rev_set_mode(int mode, int clear) {
     if (mode < 0 || mode > 9) return;
     rev_mode = mode;
@@ -324,12 +331,14 @@ static unsigned long long samples_total;        /* samples rendered since the st
 static const int xa_f0[4] = { 0, 60, 115, 98 },
                  xa_f1[4] = { 0, 0, -52, -55 };
 
+/* Adds a stereo sample to the streamed sound's queue. */
 static void xa_push(int l, int r) {
     if (xa_w - xa_r >= XA_FIFO) xa_r++;             /* full (the mixer is not consuming): drop the oldest */
     xa_fifo[xa_w % XA_FIFO][0] = l;
     xa_fifo[xa_w % XA_FIFO][1] = r;
     xa_w++;
 }
+/* Decodes one unit of XA sound. */
 static void xa_unit(const u8 *grp, int u, int ch, s16 *out) {
     int h = grp[4 + u],
         shift = h & 15,
@@ -351,6 +360,7 @@ static void xa_unit(const u8 *grp, int u, int ch, s16 *out) {
     xa_s1[ch] = s1;
     xa_s2[ch] = s2;
 }
+/* Decodes a sector of XA sound. */
 static void xa_sector(int coding, const u8 *payload) {
     if (coding & 0x30) {
         if (!xa_8bit_warned++) port_printf("[port] sound: 8-bit XA audio (coding %02x) is not supported\n", coding);
@@ -377,6 +387,7 @@ static void xa_sector(int coding, const u8 *payload) {
     xa_sectors++;
     xa_ended = 0;
 }
+/* Empties the streamed sound. */
 static void xa_reset(void) {
     xa_w = xa_r = 0;
     xa_primed = 0;
@@ -420,6 +431,7 @@ static void xa_next(int *l, int *r) {
         if (xa_w - xa_r) xa_r++;
     }
 }
+/* Gives the mixer a sector of XA sound. */
 void port_sound_xa_sector(int coding, const unsigned char *payload) {
     LOCK();
     xa_sector(coding, payload);
@@ -440,6 +452,7 @@ void port_sound_xa_pcm(const short *pcm, int frames, int ch, int rate) {
     xa_ended = 0;
     UNLOCK();
 }
+/* Stops the streamed sound. */
 void port_sound_xa_reset(void) {
     LOCK();
     xa_reset();
@@ -447,6 +460,7 @@ void port_sound_xa_reset(void) {
 }
 void port_sound_xa_end(void) { xa_ended = 1; }       /* the stream stopped: what is queued plays out */
 void port_sound_cd_mute(int mute) { cd_muted = mute; }
+/* Returns how many XA sectors were played and how often the queue ran dry. */
 int port_sound_xa_stats(int *underruns) {
     *underruns = xa_underruns;
     return xa_sectors;
@@ -573,6 +587,7 @@ static void mix_voices(s16 *out, int n) {
         out[2 * i + 1] = r > 32767 ? 32767 : r < -32768 ? -32768 : r;
     }
 }
+/* Mixes n samples of voices, reverb and streamed sound. */
 static void mix(s16 *out, int n) {
     const int half = port_sound_half;
     if ((port_sound_dry || !rev_on) && n <= 2048) {
@@ -659,6 +674,7 @@ const char *port_audio_path;          /* --dump-audio PATH */
 static FILE *audio_fd;
 static int audio_failed;
 static u32 audio_bytes;
+/* Fills in the header of a WAV file. */
 static void wav_header(u8 *h, u32 data) {
     static const u8 t[44] = { 'R','I','F','F',0,0,0,0,'W','A','V','E','f','m','t',' ',16,0,0,0,1,0,2,0,
                               0x44,0xAC,0,0, 0x10,0xB1,2,0, 4,0,16,0, 'd','a','t','a',0,0,0,0 };
@@ -673,6 +689,7 @@ static void wav_header(u8 *h, u32 data) {
         h[28 + i] = bps >> (8 * i);
     }
 }
+/* Closes the sound recording, completing its header. */
 void port_audio_close(void) {
     LOCK();
     if (audio_fd) {
@@ -705,6 +722,7 @@ static u8 vab_store[NVAB][0x20 + 0x800 + 128 * 0x200 + 0x200];
 #define PROG(vb, p) ((vb)->hdr + 0x20 + (p) * 16)
 #define TONE(vb, t) ((vb)->hdr + 0x20 + 0x800 + (t) * 32)
 
+/* Psy-Q libspu: place of the sound memory for the next transfer. */
 void SpuSetTransferStartAddr(u32 a) { spu_xfer_addr = a & (SPU_RAM_SIZE - 1); }
 u32 SpuRead(u8 *p, u32 n) {           /* 0x80077260: really the main RAM -> sound RAM transfer (_spu_write) */
     if (n > 0x7EFF0) n = 0x7EFF0;
@@ -713,8 +731,10 @@ u32 SpuRead(u8 *p, u32 n) {           /* 0x80077260: really the main RAM -> soun
     UNLOCK();
     return n;
 }
+/* Psy-Q libspu: checks if the transfer has ended. Here it always has. */
 int SpuIsTransferCompleted(int f) { return 1; }
 
+/* Psy-Q libsnd: opens a sound bank whose samples are already in the sound memory. */
 short SsVabFakeHead(u8 *h, short vabid, u32 sbaddr) {
     int id = vabid;
     if (h[0] != 'p' || h[1] != 'B' || h[2] != 'A' || h[3] != 'V') return -1;
@@ -745,9 +765,12 @@ short SsVabFakeHead(u8 *h, short vabid, u32 sbaddr) {
         port_printf("[port] sound: VAB %d: %d programs, %d VAGs at SPU %05x..%05x\n", id, ps, vs, sbaddr, a);
     return id;
 }
+/* Psy-Q libsnd: second half of SsVabFakeHead. */
 short SsVabFakeBody(short id) { return id; }
+/* Psy-Q libsnd: closes a sound bank. */
 void SsVabClose(short id) { if (id >= 0 && id < NVAB) vabs[id].used = 0; }
 
+/* Playing speed of a note. */
 static u16 note_pitch(int note, int fine, int center, int shift) {
     /* 0x1000 plays the sample at 44.1 kHz on its center note; fine and shift in 1/128 semitone */
     static const u16 semi[12] = { 0x1000, 0x10F3, 0x11F6, 0x1306, 0x1428, 0x155B, 0x16A0, 0x17F9, 0x1966, 0x1AE9,
@@ -822,6 +845,7 @@ static int read_delta(Seq *s) {      /* _SsReadDeltaValue: a MIDI variable-lengt
     } while (b & 0x80);
     return v * 10;
 }
+/* Sets a sequence's tempo. */
 static void seq_set_tempo(Seq *s, int bpm, int at_open) {
     s->bpm = bpm;
     int x = s->res * bpm * 10;
@@ -831,6 +855,7 @@ static void seq_set_tempo(Seq *s, int bpm, int at_open) {
     } else s->step = x / (TICK_HZ * 60);     /* _SsSndTempo / the tempo meta event: truncated */
     if (s->step <= 0) s->step = 1;
 }
+/* Goes back to the start of a song. */
 static void seq_rewind(Seq *s) {
     s->pos = s->start;
     s->status = 0;
@@ -846,6 +871,7 @@ static void seq_rewind(Seq *s) {
         s->ch[c].prog = c;
     }
 }
+/* Opens a SEQ music sequence; returns its number. */
 static short seq_open(u8 *d, short vab) {
     int id;
     if (d[0] != 'p' || d[1] != 'Q' || d[2] != 'E' || d[3] != 'S') return -1;
@@ -871,6 +897,7 @@ static short seq_open(u8 *d, short vab) {
                     "bank %d\n", id, d, s->res, tempo, bpm, s->step, vab);
     return id;
 }
+/* Turns off the notes of a song. */
 static void seq_notes_off(int id, int now) {
     for (int k = 0; k < NVOICES; k++)
         if (voices[k].owner == id) {
@@ -906,6 +933,7 @@ static Voice *alloc_voice(int prior) {
     }
     return best;
 }
+/* A song starts a note. */
 static void seq_note_on(int id, Seq *s, int c, int key, int vel) {
     Vab *vb = (s->vab >= 0 && s->vab < NVAB && vabs[s->vab].used) ? &vabs[s->vab] : 0;
     if (!vb) return;
@@ -944,6 +972,7 @@ static void seq_note_on(int id, Seq *s, int c, int key, int vel) {
                         samples_total);
     }
 }
+/* A song ends a note. */
 static void seq_note_off(int id, int c, int key) {
     for (int k = 0; k < NVOICES; k++)
         if (voices[k].owner == id && voices[k].ch == c && voices[k].key == key && voices[k].env_phase != ENV_RELEASE)
@@ -1059,12 +1088,14 @@ static void seq_tick(int id, Seq *s) {
     }
     s->delta = acc - s->step;
 }
+/* Stops a sequence and its notes. */
 static void seq_stop(int id) {
     if (id < 0 || id >= NSEQ) return;
     seqs[id].playing = 0;
     seq_notes_off(id, 0);
 }
 
+/* Psy-Q libsnd: opens a song. */
 short SsSeqOpen(u8 *d, short vab) {
     int rm = d && d[0] == 'p' && d[1] == 'Q' && d[2] == 'E' && d[3] == 'S' ? remaster_attach(d) : -1;
     LOCK();
@@ -1074,6 +1105,7 @@ short SsSeqOpen(u8 *d, short vab) {
     UNLOCK();
     return id;
 }
+/* Psy-Q libsnd: plays a song. */
 void SsSeqPlay(short id, char mode, short loops) {
     if (port_verbose) port_printf("[port] sound: SsSeqPlay(%d, %d, %d)\n", id, mode, loops);
     if (id < 0 || id >= NSEQ || !seqs[id].used) return;
@@ -1086,11 +1118,13 @@ void SsSeqPlay(short id, char mode, short loops) {
     } else if (mode == 0) s->playing = 0;                      /* SSPLAY_PAUSE */
     UNLOCK();
 }
+/* Psy-Q libsnd: stops a song. */
 void SsSeqStop(short id) {
     LOCK();
     seq_stop(id);
     UNLOCK();
 }
+/* Psy-Q libsnd: closes a song. */
 void SsSeqClose(short id) {
     LOCK();
     seq_stop(id);
@@ -1101,6 +1135,7 @@ void SsSeqClose(short id) {
     }
     UNLOCK();
 }
+/* Psy-Q libsnd: volume of a song. */
 void SsSeqSetVol(short id, short l, short r) {
     if (id < 0 || id >= NSEQ) return;
     l = l < 0 ? 0 : l > 127 ? 127 : l;
@@ -1111,12 +1146,14 @@ void SsSeqSetVol(short id, short l, short r) {
     seq_apply_vol(id, &seqs[id]);
     UNLOCK();
 }
+/* Psy-Q libsnd: returns a sequence's volume. */
 void SsSeqGetVol(short id, short *l, short *r) {
     if (id >= 0 && id < NSEQ) {
         *l = seqs[id].vol_l;
         *r = seqs[id].vol_r;
     }
 }
+/* Psy-Q libsnd: checks if a song is still playing. */
 short SsIsEos(short id, short sep) { return id >= 0 && id < NSEQ && seqs[id].playing; }
 void SsSetMVol(short l, short r) {   /* libsnd: the SPU main volume, 0x81 * vol */
     l = l < 0 ? 0 : l > 127 ? 127 : l;
@@ -1124,6 +1161,7 @@ void SsSetMVol(short l, short r) {   /* libsnd: the SPU main volume, 0x81 * vol 
     main_l = 0x81 * l;
     main_r = 0x81 * r;
 }
+/* Psy-Q libsnd: sets how many voices the music can use. */
 char SsSetReservedVoice(char n) {
     if (n <= 0 || n > NVOICES) return -1;
     max_voice = n;
@@ -1176,6 +1214,7 @@ short SsUtKeyOnV(short voice, short vabid, short prog, short tone, short note, s
                     prog, tone, note, voll, volr, l, r);
     return voice;
 }
+/* Psy-Q libsnd: turns a voice off. */
 short SsUtKeyOffV(short voice) {
     if (voice < 0 || voice >= NVOICES) return -1;
     LOCK();
@@ -1183,6 +1222,7 @@ short SsUtKeyOffV(short voice) {
     UNLOCK();
     return 0;
 }
+/* Psy-Q libsnd: changes the note of a voice. */
 short SsUtChangePitch(short voice, short vabid, short prog, short old_note, short old_fine, short new_note,
                       short new_fine) {
     if (voice < 0 || voice >= NVOICES || vabid < 0 || vabid >= NVAB || !vabs[vabid].used) return -1;
@@ -1192,12 +1232,14 @@ short SsUtChangePitch(short voice, short vabid, short prog, short old_note, shor
     voices[voice].pitch = note_pitch(new_note, new_fine, ta[4], ta[5]);
     return 0;
 }
+/* Psy-Q libspu: turns voices on or off. */
 void SpuSetKey(int on, u32 bits) {
     LOCK();
     for (int k = 0; k < NVOICES; k++)
         if ((bits & (1u << k)) && !on) voice_key_off(&voices[k]);
     UNLOCK();
 }
+/* Psy-Q libspu: state of all the voices. */
 int SpuGetAllKeysStatus(u8 *st) {
     for (int k = 0; k < NVOICES; k++)
         st[k] = voices[k].env_phase == ENV_OFF ? 0 : voices[k].env_phase == ENV_RELEASE ? 2 : 1;
@@ -1219,6 +1261,7 @@ typedef struct {
     SpuVol depth;
     int delay, feedback;
 } SpuReverb;
+/* Psy-Q libspu: sets the main volume and the CD's. */
 void SpuSetCommonAttr(SpuCommon *a) {
     u32 m = a->mask ? a->mask : ~0u;
     if (m & 0x01) main_l = a->mvol.left & 0x7FFF;      /* SPU_COMMON_MVOLL */
@@ -1233,6 +1276,7 @@ void SpuSetCommonAttr(SpuCommon *a) {
         port_printf("[port] sound: SpuSetCommonAttr mask %x: main %d/%d cd %d/%d\n", a->mask, main_l, main_r, cd_l,
                     cd_r);
 }
+/* Psy-Q libspu: sets the reverb's type and strength. */
 long SpuSetReverbModeParam(SpuReverb *a) {
     u32 m = a->mask ? a->mask : ~0u;
     LOCK();
@@ -1261,6 +1305,7 @@ long SpuSetReverbModeParam(SpuReverb *a) {
     UNLOCK();
     return 0;
 }
+/* Psy-Q libspu: sets the reverb's volume. */
 long SpuSetReverbDepth(SpuReverb *a) {
     u32 m = a->mask ? a->mask : ~0u;
     if (m & 2) rev_vol_l = a->depth.left;
@@ -1268,19 +1313,23 @@ long SpuSetReverbDepth(SpuReverb *a) {
     if (port_verbose) port_printf("[port] sound: reverb depth %d/%d\n", rev_vol_l, rev_vol_r);
     return 0;
 }
+/* Psy-Q libspu: selects the voices with reverb. */
 u32 SpuSetReverbVoice(int on_off, u32 bits) {
     if (on_off == 8) rev_voices = bits & 0xFFFFFF;      /* SPU_BIT */
     else if (on_off) rev_voices |= bits & 0xFFFFFF;
     else rev_voices &= ~bits;
     return rev_voices;
 }
+/* Psy-Q libspu: turns the reverb on or off. */
 int SpuSetReverb(int on) {
     if (on == 2) return rev_on;                         /* SPU_CHECK */
     rev_on = on != 0;
     if (port_verbose) port_printf("[port] sound: reverb %s\n", rev_on ? "on" : "off");
     return rev_on;
 }
+/* Psy-Q libspu: reserves the reverb's memory (always there). */
 u32 SpuReserveReverbWorkArea(int on) { return on; }
+/* Psy-Q libspu: empties the reverb's memory. */
 u32 SpuClearReverbWorkArea(int mode) {
     LOCK();
     memset(rev_buf, 0, sizeof rev_buf);
@@ -1289,15 +1338,21 @@ u32 SpuClearReverbWorkArea(int mode) {
 }
 /* initialisation the game's SoundInit runs (libsnd / libspu internals that have nothing to set up here) */
 void _SsInit(void) {}
+/* Psy-Q libspu: start without a reset (nothing to do). */
 void SpuInitHot(void) {}
+/* Psy-Q libsnd: starts the sound clock (nothing to do). */
 void SsStart(void) {}
 void SetFogNear(long a, long h) {}  /* 800635e8: depth cueing, which the GTE shim does not model */
 void _SpuInit(int hot) {}
+/* Psy-Q libspu: closes the sound (nothing to do). */
 void SpuQuit(void) {}
+/* Psy-Q libsnd: gives the memory for sequences (the port has its own). */
 void SsSetTableSize(void *table, short s_max, short t_max) {}
+/* Psy-Q libsnd: sets the sound clock's rate (only logged). */
 void SsSetTickMode(int mode) {
     if (port_verbose) port_printf("[port] sound: SsSetTickMode(%d) (the sequencer ticks at %d Hz)\n", mode, TICK_HZ);
 }
+/* Psy-Q libsnd: automatic note off (not used). */
 void SsSetAutoKeyOffMode(short mode) {}
 
 /* ---------------------------------------------------------------------------------- the sample clock */
@@ -1310,6 +1365,7 @@ int port_sound_samples_last_second(void) {
     samples_second = 0;
     return n;
 }
+/* Writes mixed samples to the sound recording. */
 static void wav_out(const s16 *buf, int n) {
     if (port_audio_path && !audio_fd && !audio_failed) {
         audio_fd = fopen(port_audio_path, "wb");
@@ -1340,6 +1396,7 @@ void port_sound_effect(const short *pcm, unsigned frames, unsigned rate) {
     fx_pcm = pcm;
     UNLOCK();
 }
+/* Mixes the port's own sound effect over the game's sound. */
 static void fx_mix(s16 *dst, int n) {
     const s16 *pcm = fx_pcm;
     if (!pcm || !fx_rate) return;
@@ -1382,6 +1439,7 @@ static void render(s16 *dst, int n) {
         samples_total += k << port_sound_half;
     }
 }
+/* Says whether the sound system asks for samples by itself. */
 void port_sound_pulled(int on) { pulled = on; }
 /* A mixer thread (the Old 3DS: n3ds/pica_c3d.c starts it on the second core): it keeps a ring of mixed samples ahead of
    the device, a piece at a time under the device lock, and the device's callback only copies.  The callback runs on

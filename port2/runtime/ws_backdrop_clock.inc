@@ -85,6 +85,7 @@ typedef long long ck_i64;
 #define CK_VBY 3
 #define CK_LAM 923    /* the rib's other edge: the same curve at 0.923 of the distance */
 
+/* Finds the picture colour nearest to c, for the clock room. */
 static u16 ck_quant(Rgb c)
 {
     int r = clampi(c.r + 4, 0, 255) >> 3,
@@ -118,6 +119,7 @@ static Rgb ck_t(int m, int y)
     m = clampi(m, 0, CK_W - 1);
     return rgb15(ck_src[clampi(y, 0, CK_H - 1)][ck_side ? CK_W - 1 - m : m]);
 }
+/* Reads the picture at a fractional position with bilinear filtering. */
 static Rgb ck_bil(int m16, int y16)
 {
     int m, y, fx, fy;
@@ -137,12 +139,14 @@ static Rgb ck_bil(int m16, int y16)
     o.b = ((a.b * (256 - fx) + b.b * fx) * (256 - fy) + (c.b * (256 - fx) + d.b * fx) * fy + 32768) >> 16;
     return o;
 }
+/* 64-bit division that rounds down. */
 static ck_i64 ck_fdiv(ck_i64 a, ck_i64 b)
 {
     ck_i64 q = a / b;
     if ((a % b != 0) && ((a < 0) != (b < 0))) q--;
     return q;
 }
+/* Integer square root of a 64-bit number. */
 static unsigned ck_isqrt(unsigned long long v)
 {
     unsigned long long root = 0,
@@ -195,6 +199,7 @@ static Rgb (*ck_pr);
 static short (*ck_pl);
 static int (*ck_profile__acc)[4];
 static Rgb (*ck_profile__raw);
+/* Averages the picture's rows along the perspective lines into one brightness profile of the wall. */
 static void ck_profile(void)
 {
     int (*const acc)[4] = ck_profile__acc;
@@ -264,6 +269,7 @@ static void ck_profile(void)
 /* the ray through (d2 half columns from the vanishing column, row y16): its place in the profile (16.16 quarter
    rows) */
 static ck_i64 ck_ppos(int d2, int y16) { return (CK_VY16 + ck_fdiv((ck_i64)(y16 - CK_VY16) * 479, d2)) * 4; }
+/* Reads the wall's profile at a fractional position. */
 static Rgb ck_pget(ck_i64 p)
 {
     int b = clampi((int)(p >> 16), 0, CK_PB - 2),
@@ -311,6 +317,7 @@ static int ck_gin(const CkGrain *G, int x, int y) /* plaster and nothing else? *
     if (G == &ck_gu) return v16 < CK_V(-440) && (y << 16) > ck_arch((ck_i64)(479 - 2 * m) << 15) + 3 * 65536;
     return v16 > CK_V(-231) && v16 < CK_V(101);
 }
+/* Takes the fine grain of the picture (each pixel minus its surroundings) for the strips. */
 static void ck_grain_make(CkGrain *G)
 {
     G->x0 = G == &ck_gu && ck_side ? CK_W - 2 - G->w : G == &ck_gu ? 2 : G->x0;
@@ -341,6 +348,7 @@ static void ck_grain_make(CkGrain *G)
             grain_px[2] = (short)(c.b - b / n);
         }
 }
+/* Grain to add at a strip pixel, taken from random blocks of the sample. */
 static Rgb ck_grain(const CkGrain *G, int X, int y)
 {
     int u = ck_side ? X : 4080 - X,
@@ -426,6 +434,7 @@ static int ck_pw(int d2, int v16)
     }
     return share;
 }
+/* Colour of the wall at a strip pixel: the profile followed along the perspective line, plus the grain. */
 static Rgb ck_ray(int X, int d2, int y16, int v16)
 {
     ck_i64 p = ck_ppos(d2, y16);
@@ -523,6 +532,7 @@ static Rgb ck_wall(int X, int y16)
     }
     return ck_wall0(X, y16);
 }
+/* Reads a strip canvas pixel, held inside the canvas. */
 static Rgb ck_cv_px(const Rgb *cv, int pad, int X, int y)
 {
     return cv[(size_t)clampi(y, 0, CK_H - 1) * pad + clampi(X, 1, pad) - 1];
@@ -869,6 +879,7 @@ static u16 ck_fw(int pad, int x, int y) /* the frame's texel at the picture's co
     if (x >= CK_W) return ck_ext[(size_t)y * 2 * pad + (x - CK_W < pad ? pad + x - CK_W : 2 * pad - 1)];
     return ck_src[y][x];
 }
+/* Draws the rows above the clock room's picture for the camera zoomed out. */
 static void ck_top_make(int pad)
 {
     int tw = CK_W + 2 * pad,
@@ -969,6 +980,7 @@ static Rgb ck_fwl(int pad, int p8, int y) /* the frame's row y at the picture's 
         b = rgb15(ck_fw(pad, (p8 >> 8) + 1, y));
     return mix(a, b, p8 & 255);
 }
+/* Colour of the floorboards below the picture. */
 static Rgb ck_floor(int x, int y)
 {
     static const int joint[2][2] = { { 2924, 2942 }, { 3014, 3034 } }; /* the cross joints (rows x 10) */
@@ -1018,6 +1030,7 @@ static Rgb ck_floor(int x, int y)
     }
     return c;
 }
+/* Draws the rows below the clock room's picture for the camera zoomed out. */
 static void ck_bot_make(int pad)
 {
     int tw = CK_W + 2 * pad;

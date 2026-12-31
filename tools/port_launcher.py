@@ -327,6 +327,7 @@ def game_binary(sha1=None):
 
 
 def settings_file():
+    """Path of the launcher's settings."""
     return os.path.join(app_dir(), "tombi-port.json")
 
 
@@ -336,6 +337,7 @@ CURRENT = {"data": "data", "sha1": ""}
 
 
 def current_sha1():
+    """SHA-1 of the current game's executable."""
     return CURRENT.get("sha1") or GL.PAL_SHA1
 
 
@@ -390,6 +392,7 @@ def civ_stamp():
 
 
 def civ_ready():
+    """Tells whether the Village of Civilization files are made and up to date."""
     d = civ_dir()
     try:
         ok = open(os.path.join(d, "stamp.txt"), encoding="utf-8").read().strip() == civ_stamp()
@@ -415,6 +418,7 @@ def civ_generate(log):
         buf = ""
 
         def write(self, t):
+            """Sends the complete lines to the log."""
             self.buf += t
             *lines, self.buf = self.buf.split("\n")
             for line in lines:
@@ -422,6 +426,7 @@ def civ_generate(log):
                     log(line)
 
         def flush(self):
+            """Nothing to do; print() expects it."""
             pass
     with contextlib.redirect_stdout(W()):
         maps, wfm = os.path.join(d, "maps"), os.path.join(d, "wfm")
@@ -523,6 +528,7 @@ def import_translation(src, d=None):
 
 
 def remove_translation(d=None):
+    """Deletes the translation made with the disc's texts."""
     for f in translation_files(d):
         if f:
             os.remove(f)
@@ -628,6 +634,7 @@ def translation_native(s):
 
 
 def load_settings():
+    """Reads the settings, with defaults for what is missing."""
     s = M.default_settings()
     s.update({"disc": "", "savedir": "", "scale": 2, "fullscreen": False, "renderer": "gl", "patch_on": False, "patch": bundled_patch() or ""})
     try:
@@ -643,6 +650,7 @@ def load_settings():
 
 
 def save_settings(s):
+    """Writes the settings."""
     try:
         json.dump(s, open(settings_file(), "w", encoding="utf-8"), indent=1)
     except OSError:
@@ -681,6 +689,7 @@ def iso_dir(image):
     ss, uo = (2352, 24) if raw else (2048, 0)
 
     def sec(n, cnt=1):
+        """Reads sectors of the disc image."""
         b = []
         for i in range(cnt):
             f.seek((n + i) * ss + uo)
@@ -693,6 +702,7 @@ def iso_dir(image):
     found = {}
 
     def walk(lba, size, pre):
+        """Lists the files of a disc folder, going into its subfolders."""
         data = sec(lba, (size + 2047) // 2048)
         p = 0
         while p < size:
@@ -797,6 +807,7 @@ def extract_archive_files(path, names, out_dir):
 
 
 def wings_dir(key):
+    """Folder for the character wings of a disc."""
     return os.path.join(app_dir(), ".wings", key)
 
 
@@ -1284,6 +1295,7 @@ TK_TO_SDL = {"Return": "Return", "BackSpace": "Backspace", "space": "Space", "Ta
 
 
 def sdl_key_name(keysym):
+    """SDL name of a key."""
     if keysym in TK_TO_SDL:
         return TK_TO_SDL[keysym]
     if len(keysym) == 1 and keysym.isascii() and keysym.isalnum():
@@ -1377,6 +1389,7 @@ def art_dir(t):
     S = 54
 
     def img(fn, draw, w=S, h=S):
+        """Draws a small picture and saves it for the style sheet."""
         im = QImage(w, h, QImage.Format_ARGB32_Premultiplied)
         im.fill(Qt.transparent)
         p = QPainter(im)
@@ -1387,6 +1400,7 @@ def art_dir(t):
 
     def switch(fill, edge, knob, on):         # 40 x 22, square like the game's windows
         def draw(p):
+            """Draws the check box."""
             p.setRenderHint(QPainter.Antialiasing, False)
             p.fillRect(0, 0, 120, 66, QColor(edge))
             p.fillRect(6, 6, 108, 54, QColor(fill))
@@ -1394,7 +1408,9 @@ def art_dir(t):
         return draw
 
     def radio(fill, edge, dot):
+        """Creates the drawing of a radio button."""
         def draw(p):
+            """Draws the radio button."""
             p.setPen(QPen(QColor(edge), 3.2))
             p.setBrush(QColor(fill))
             p.drawEllipse(QRectF(2.5, 2.5, S - 5, S - 5))
@@ -1405,7 +1421,9 @@ def art_dir(t):
         return draw
 
     def arrow(col):
+        """Creates the drawing of a list's arrow."""
         def draw(p):
+            """Draws the arrow."""
             pen = QPen(QColor(col), 5)
             pen.setCapStyle(Qt.RoundCap)
             pen.setJoinStyle(Qt.RoundJoin)
@@ -1433,6 +1451,7 @@ def art_dir(t):
 
 
 def launcher_qss(t):
+    """Style sheet of the launcher."""
     fam = LL.load_fonts()["title"]
     title = tr("c.library") + tr("c.quick")            # Luckiest Guy where it has the language's letters
     tfont = 'font-family: "%s"; font-weight: 400' % fam if fam and LL.has_title_glyphs(title) else "font-weight: 800"
@@ -1531,6 +1550,7 @@ QDialog, QMessageBox { background: %(card)s; }
 
 
 def launcher_palette(t):
+    """Qt colours of the launcher."""
     p = QPalette()
     for role, key in ((QPalette.Window, "bg"), (QPalette.WindowText, "text"), (QPalette.Base, "input"),
                       (QPalette.AlternateBase, "card"), (QPalette.Text, "text"), (QPalette.Button, "input"),
@@ -1554,6 +1574,7 @@ def flag_pixmap(n, w=24, h=16):
     p.scale(k, k)
 
     def fill(x0, y0, x1, y1, c):
+        """Fills a rectangle."""
         p.fillRect(QRectF(x0, y0, x1 - x0, y1 - y0), QColor(c))
     if n == 0:        # United Kingdom (simplified)
         fill(0, 0, w, h, "#012169")
@@ -1631,6 +1652,7 @@ def flag_pixmap(n, w=24, h=16):
 
 
 def window_icon():
+    """Icon of the window."""
     for d in (os.path.join(getattr(sys, "_MEIPASS", ""), "icons"), os.path.join(ROOT, "tools", "icons")):
         for name in ("launcher", "port", "gfx"):
             for ext in ((".ico", ".png") if os.name == "nt" else (".png", ".ico")):
@@ -1662,6 +1684,7 @@ def cut_offered():
 
 
 def cut_args(s, offered=None):
+    """Port options for the cut content that is on."""
     offered = list(CUT_ITEMS) if offered is None else offered
     items = [k for k in cut_items(s) if k in offered]
     if not items:
@@ -1867,6 +1890,7 @@ class WheelGuard(QObject):
     """Comboboxes and spin boxes inside the scrolled pages change only when focused: a wheel over them scrolls the page."""
 
     def eventFilter(self, obj, e):
+        """Stops the mouse wheel from changing lists by accident."""
         if e.type() == QEvent.Wheel and isinstance(obj, (QComboBox, QAbstractSpinBox)) and not obj.hasFocus() \
                 and obj.window() is self.parent():         # (the save editor's widgets keep their own behaviour)
             w = obj.parentWidget()
@@ -1889,18 +1913,22 @@ class KeyButton(QPushButton):
         self.clicked.connect(lambda: self.app._key_begin(self.b))
 
     def event(self, e):
+        """Takes the key that is being assigned to a button."""
         if e.type() == QEvent.KeyPress and self.app.key_capture == self.b:
             self.app._key_press(self.b, e)
             return True
         return super().event(e)
 
     def focusOutEvent(self, e):
+        """Stops waiting for a key when the focus leaves."""
         super().focusOutEvent(e)
         self.app._key_end(self.b)
 
 
 class Swatch(QPushButton):
+    """Button that shows a colour."""
     def set_color(self, rgb):
+        """Changes the colour shown."""
         c = QColor("#%06x" % rgb)
         fg = "#000000" if c.lightness() > 140 else "#ffffff"
         self.setStyleSheet("QPushButton { background: %s; color: %s; border: 1px solid rgba(0,0,0,60); }" % (c.name(), fg))
@@ -1915,6 +1943,7 @@ class GlyphPreview(QWidget):
         self.setFixedSize(12 * 7 * 3 + 40, 16 * 7 * 3 + 20)
 
     def paintEvent(self, _e):
+        """Paints the flag with rounded corners."""
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         path = QPainterPath()
@@ -1949,6 +1978,7 @@ class PadListener:
         self.sdl, self.failed, self.pads = None, False, {}
 
     def _load(self):
+        """Loads SDL to listen to the controllers."""
         if self.sdl or self.failed:
             return self.sdl
         import ctypes, ctypes.util
@@ -1978,6 +2008,7 @@ class PadListener:
         return self.sdl
 
     def available(self):
+        """Tells whether the controllers can be read."""
         return self._load() is not None
 
     def close(self):
@@ -2071,14 +2102,17 @@ class PadView(QWidget):
         self._cache = None
 
     def sizeHint(self):
+        """Qt: preferred size."""
         return QSize(660, 300)
 
     def _geom(self):
+        """Scale and position of the controller's drawing."""
         cw, ch = self.width(), self.height()
         s = min(cw / self.PAD_W, ch / self.PAD_H, 1.3)
         return s, (cw - self.PAD_W * s) / 2, (ch - self.PAD_H * s) / 2
 
     def paintEvent(self, _e):
+        """Paints the controller with its buttons."""
         t = self.app.t
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
@@ -2207,6 +2241,7 @@ class PadView(QWidget):
                 p.drawRoundedRect(r, 4, 4)
 
     def _button_at(self, pos):
+        """Button at a position."""
         x, y = pos.x(), pos.y()
         for b, (kind, x0, y0, x1, y1) in self.spots.items():
             if kind == "oval":
@@ -2221,6 +2256,7 @@ class PadView(QWidget):
         return None
 
     def mouseMoveEvent(self, e):
+        """Highlights the button under the mouse."""
         b = self._button_at(e.position())
         if b != self.hot:
             self.hot = b
@@ -2228,12 +2264,14 @@ class PadView(QWidget):
             self.update()
 
     def leaveEvent(self, _e):
+        """Removes the highlight."""
         if self.hot:
             self.hot = None
             self.setCursor(Qt.ArrowCursor)
             self.update()
 
     def mousePressEvent(self, e):
+        """Selects the button and waits for its new assignment."""
         b = self._button_at(e.position())
         if b:
             self.app._pad_select(b)
@@ -2245,6 +2283,7 @@ class PadView(QWidget):
 
 
 def wrap_label(text, name=None, sel=False):
+    """Creates a text that wraps."""
     lb = QLabel(text)
     lb.setWordWrap(True)
     if name:
@@ -2255,6 +2294,7 @@ def wrap_label(text, name=None, sel=False):
 
 
 def hbox(*widgets, spacing=8, margins=(0, 0, 0, 0), stretch_last=False):
+    """Puts some controls in a row."""
     w = QWidget()
     lay = QHBoxLayout(w)
     lay.setContentsMargins(*margins)
@@ -2287,6 +2327,7 @@ class TileGrid(QWidget):
         self._place(4)
 
     def _place(self, cols):
+        """Places the tiles in some columns."""
         cols = max(1, min(cols, len(self.tiles)))
         if cols == self.cols:
             return
@@ -2303,6 +2344,7 @@ class TileGrid(QWidget):
         return QSize(self.tiles[0].width() if self.tiles else 0, m.height())
 
     def resizeEvent(self, e):
+        """Changes the number of columns with the width."""
         w = self.tiles[0].width() if self.tiles else 1
         cols = self.cols
         self._place((e.size().width() + self.GAP) // (w + self.GAP))
@@ -2332,6 +2374,7 @@ def svg_path(d):
     c2 = None                                   # last cubic's second control point (for S)
 
     def num():
+        """Next number of the drawing's path."""
         nonlocal i
         i += 1
         return float(toks[i - 1])
@@ -2424,11 +2467,13 @@ class GameTile(QAbstractButton):
             self.setFocusPolicy(Qt.NoFocus)
 
     def resizeEvent(self, e):
+        """Keeps the picture's proportions."""
         super().resizeEvent(e)
         if self.mode == "frame":
             self.setFixedHeight(int(self.width() * 0.58) + 78)
 
     def contextMenuEvent(self, e):
+        """Opens the game's menu."""
         if self.d.get("add") or self.mode == "banner":
             return
         from PySide6.QtWidgets import QMenu
@@ -2438,6 +2483,7 @@ class GameTile(QAbstractButton):
             QTimer.singleShot(0, lambda s=self.d.get("serial", ""): self.a.remove_game(s))
 
     def _font(self, pt, weight=QFont.Normal):
+        """Font of a size and weight."""
         f = QFont(self.font())
         f.setPointSizeF(pt)
         f.setWeight(weight)
@@ -2485,6 +2531,7 @@ class GameTile(QAbstractButton):
         adds from the other PAL disc (game_library.PORT_EXTRA_FLAGS, same size); returns the right end"""
         w = round(h * 1.5)
         def row(ns):
+            """Paints a row of flags."""
             nonlocal x
             for n in ns:
                 pm = GameTile._flag_cache.get((n, w, h))
@@ -2503,6 +2550,7 @@ class GameTile(QAbstractButton):
         return x
 
     def _status(self, p, x, y, t, color_text):
+        """Paints the line with the game's state."""
         dot = DOT.get(self.d.get("level"), DOT["info"])
         p.setPen(Qt.NoPen)
         p.setBrush(QColor(dot))
@@ -2512,6 +2560,7 @@ class GameTile(QAbstractButton):
         p.drawText(QPointF(x + 15, y + 4), self.d.get("status", ""))
 
     def paintEvent(self, _e):
+        """Paints the game's tile."""
         t = self.a.t
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
@@ -2725,6 +2774,7 @@ class GameTile(QAbstractButton):
             p.drawRect(r.adjusted(1, 1, -1, -1) if self.mode == "row" else QRect(1, 1, r.width() - 2, r.height() - 80))
 
     def _fill_soft(self, p, r, radius, t):
+        """Fills a rounded rectangle with a soft gradient."""
         g = QLinearGradient(r.topLeft(), r.bottomRight())
         g.setColorAt(0, QColor(t["accent_soft"]))
         g.setColorAt(1, QColor(t["card"]))
@@ -2733,6 +2783,7 @@ class GameTile(QAbstractButton):
         p.fillPath(path, g)
 
     def _check(self, p, c, t):
+        """Paints the mark of the chosen game."""
         p.setPen(QPen(QColor("#ffffff"), 2))
         p.setBrush(QColor(t["accent"]))
         p.drawEllipse(c, 11, 11)
@@ -2754,6 +2805,7 @@ class GameTile(QAbstractButton):
             f = self._font(pt, weight)
         return f
 class App(QMainWindow):
+    """The launcher's window."""
     def __init__(self):
         super().__init__()
         self.s = load_settings()
@@ -2796,12 +2848,14 @@ class App(QMainWindow):
             self._check_updates(False)
 
     def _check_updates(self, manual):
+        """Looks for a new version in the background."""
         if manual:
             self.update_note = tr("l.updchecking")
             self.rebuild()
         threading.Thread(target=lambda: self.later(self._got_update, newer_release(), manual), daemon=True).start()
 
     def _got_update(self, info, manual):
+        """Shows the result of looking for a new version."""
         if info:
             self.update_info, self.update_note = info, ""
         elif manual:
@@ -2822,6 +2876,7 @@ class App(QMainWindow):
             pass
 
     def _apply_theme(self):
+        """Applies the launcher's colours."""
         self.t = THEME
         self.setPalette(launcher_palette(self.t))
         self.setStyleSheet(launcher_qss(self.t))
@@ -2838,6 +2893,7 @@ class App(QMainWindow):
         return val
 
     def setv(self, key, val):
+        """Changes a setting and saves it."""
         self.s[key] = val
         if key in ("renderer", "scale", "fullscreen", "internal_res", "aspect", "hz60"):
             self._refresh()
@@ -2860,15 +2916,19 @@ class App(QMainWindow):
             pass
 
     def info(self, text):
+        """Shows a message."""
         QMessageBox.information(self, tr("title"), text)
 
     def error(self, text):
+        """Shows an error message."""
         QMessageBox.critical(self, tr("title"), text)
 
     def warning(self, text):
+        """Shows a warning."""
         QMessageBox.warning(self, tr("title"), text)
 
     def ask(self, text):
+        """Asks a yes/no question."""
         return QMessageBox.question(self, tr("title"), text, QMessageBox.Yes | QMessageBox.No) == QMessageBox.Yes
 
     # ---- layout helpers
@@ -2918,12 +2978,14 @@ class App(QMainWindow):
         return lay
 
     def show_page(self, name):
+        """Shows one of the pages."""
         self.page = name
         self.stack.setCurrentWidget(self.pages[name])
         for n, b in self.nav.items():
             b.setChecked(n == name)
 
     def check(self, key, text, default=False):
+        """Creates a switch for a setting."""
         cb = LL.SwitchRow(text, art_dir(self.t), left=True)
         cb.setChecked(self.v(key, bool, default))
         cb.toggled.connect(lambda on, key=key: self.setv(key, on))
@@ -2937,6 +2999,7 @@ class App(QMainWindow):
         return cb
 
     def radios(self, lay, key, kind, default, items):
+        """Creates a group of options for a setting."""
         cur = self.v(key, kind, default)
         grp = QButtonGroup(lay.parentWidget() or self)
         out = []
@@ -2967,6 +3030,7 @@ class App(QMainWindow):
                 b.setMinimumWidth(min_w)
 
             def clicked(_=False, b=b, val=val):
+                """Chooses the option that was clicked."""
                 for x in grp.buttons():
                     x.setChecked(x is b)
                 self.setv(key, val)
@@ -2978,6 +3042,7 @@ class App(QMainWindow):
         return w
 
     def browse_row(self, key, command):
+        """Creates a field with a button to choose a file."""
         e = QLineEdit(self.v(key, str, ""))
         e.textChanged.connect(lambda t, key=key: self.setv(key, t))
         b = QPushButton(tr("b.browse"))
@@ -2988,12 +3053,14 @@ class App(QMainWindow):
         return w
 
     def set_edit(self, key, text):
+        """Changes a field and its setting."""
         self.s[key] = text
         e = self.edits.get(key)
         if e is not None:
             e.setText(text)
 
     def info_button(self, title, text):
+        """Creates a button that explains an option."""
         b = QToolButton()
         b.setObjectName("info")
         b.setText("ⓘ")
@@ -3018,6 +3085,7 @@ class App(QMainWindow):
             self._extracting(self.ext_pct)
 
     def _build(self, check=True):
+        """Creates the window's pages."""
         self.setWindowTitle(tr("title") + "  [" + VERSION_TAG + "]")
         self.edits = {}
         self._load_skin()
@@ -3178,6 +3246,7 @@ class App(QMainWindow):
         cb.setToolTip(tr("l.uilang"))
 
         def chosen(i):
+            """Changes the launcher's language."""
             code = codes[i]
             if code != i18n.current():
                 i18n.set_language(code)
@@ -3203,6 +3272,7 @@ class App(QMainWindow):
         ex.setChecked(self.experimental)
 
         def toggled(on):
+            """Shows or hides the experimental options."""
             self.s["experimental"] = on
             QTimer.singleShot(0, self.rebuild)
         ex.toggled.connect(toggled)
@@ -3287,6 +3357,7 @@ class App(QMainWindow):
         c = self.card(f, tr("c.options"), spacing=12)
 
         def cell(title):
+            """Creates a column with a title."""
             box = QWidget()
             lay = QVBoxLayout(box)
             lay.setContentsMargins(0, 0, 0, 0)
@@ -3312,6 +3383,7 @@ class App(QMainWindow):
             self.test_hint.setVisible(bool(cur))
 
             def pick_usa_lang(i):
+                """Chooses the texts for the American game."""
                 self.setv("test_lang", ids[i])
                 self.test_hint.setVisible(bool(ids[i]))
             self.lang_cb.activated.connect(pick_usa_lang)
@@ -3340,6 +3412,7 @@ class App(QMainWindow):
             self.test_hint.setVisible(bool(test_lang(self.s)))
 
             def pick_lang(i):
+                """Chooses the game's language."""
                 test = isinstance(ids[i], str)
                 self.setv("test_lang", ids[i] if test else "")
                 self.setv("lang", 0 if test else ids[i])
@@ -3390,6 +3463,7 @@ class App(QMainWindow):
         f.addStretch(1)
 
     def _build_saves(self, f):
+        """Creates the saves' options."""
         c = self.card(f, tr("c.saves"), spacing=6)
         c.addWidget(wrap_label(tr("l.savedir"), "muted"))
         c.addWidget(self.browse_row("savedir", self.pick_savedir))
@@ -3407,6 +3481,7 @@ class App(QMainWindow):
         return g
 
     def cur_entry(self):
+        """Current game of the library."""
         es = self.entries()
         for e in es:
             if e.get("serial") == self.s.get("game"):
@@ -3485,6 +3560,7 @@ class App(QMainWindow):
         return out
 
     def _tile_data(self, e):
+        """What a game's tile shows."""
         text, level = self.game_status(e)
         return dict(serial=e.get("serial", ""), title=self.game_name(e), short=(GL.version_of(e.get("sha1")) or {}).get("title") or self.game_name(e),
                     sub=self.game_sub(e), flags=self.game_flags(e), extra_flags=self.game_extra_flags(e), status=text, level=level, art=self.game_art(e),
@@ -3544,6 +3620,7 @@ class App(QMainWindow):
                         ([self._steam_tile("grid")] if self.steam_images() else []))
 
     def _tile(self, e, mode):
+        """Creates a game's tile."""
         t = GameTile(self, self._tile_data(e), mode)
         t.clicked.connect(lambda _=False, s=e.get("serial", ""): self.select_game(s))
         t.setToolTip("%s\n%s\n%s" % (self.game_name(e), e.get("image") or "", os.path.join(app_dir(), e.get("data") or "data")))
@@ -3551,6 +3628,7 @@ class App(QMainWindow):
         return t
 
     def _add_tile(self, mode):
+        """Creates the tile for adding a game."""
         t = GameTile(self, dict(add=True, title=tr("b.addgame"), sub=tr("l.addgame")), mode)
         t.clicked.connect(self.add_game)
         return t
@@ -3578,12 +3656,14 @@ class App(QMainWindow):
         return [p for p in self._steam_cars if os.path.normcase(os.path.abspath(p)) not in known]
 
     def _steam_tile(self, mode):
+        """Creates the tile for importing the Steam edition."""
         t = GameTile(self, dict(add=True, steam=True, title=tr("b.steamimport"), sub=tr("l.steamimport")), mode)
         t.clicked.connect(self.import_steam)
         t.setToolTip("\n".join(self.steam_images()))
         return t
 
     def import_steam(self):
+        """Adds the discs of the Steam edition."""
         ps = self.steam_images()
         if not ps:
             return
@@ -3593,6 +3673,7 @@ class App(QMainWindow):
         self.queue_images(ps)
 
     def select_game(self, serial):
+        """Changes the current game."""
         if serial == self.s.get("game") and self.cur_entry() is not None and self.cur_entry().get("serial") == serial:
             return
         if self.extracting:
@@ -3605,6 +3686,7 @@ class App(QMainWindow):
         self.rebuild()
 
     def add_game(self):
+        """Asks for a disc and adds it."""
         p = self._open_file(tr("b.addgame"), "Disc image (*.bin *.cue *.iso *.img *.chd *.car *.zip *.7z);;All (*)")
         if p:
             self.add_image(p)
@@ -3618,6 +3700,7 @@ class App(QMainWindow):
         self.say(tr("s.checking"), "busy")
 
         def work():
+            """Worker thread: identifies the disc."""
             try:
                 img = self.disc_image(p)
                 info = GL.identify_image(img)
@@ -3651,6 +3734,7 @@ class App(QMainWindow):
             threading.Thread(target=work, daemon=True).start()
 
     def app_events(self):
+        """Lets the window refresh during a long task."""
         QApplication.processEvents()
 
     # ---- a disc inside a .zip / .7z (tools/disc_archive.py): unpacked once next to the launcher (.unpack/), used by
@@ -3672,6 +3756,7 @@ class App(QMainWindow):
         last = [-1]
 
         def prog(done, total):
+            """Shows the progress."""
             pct = done * 100 // max(1, total)
             if progress and pct != last[0]:
                 last[0] = pct
@@ -3728,6 +3813,7 @@ class App(QMainWindow):
         self._next_queued()
 
     def _next_queued(self):
+        """Adds the next disc of the queue."""
         if not getattr(self, "add_queue", None):
             if getattr(self, "steam_lang", None) and not getattr(self, "direct", False):
                 if self._adding or self.extracting:
@@ -3743,6 +3829,7 @@ class App(QMainWindow):
         self._adding = True
 
         def work():
+            """Worker thread: identifies the disc."""
             try:
                 info = GL.identify_image(p)
             except (OSError, ValueError, struct.error):
@@ -3751,6 +3838,7 @@ class App(QMainWindow):
         threading.Thread(target=work, daemon=True).start()
 
     def _queued_identified(self, p, info):
+        """Adds a disc of the queue once it is identified."""
         self._adding = False
         if info and info["version"] and info["version"]["supported"]:
             self._added(p, info)
@@ -3764,6 +3852,7 @@ class App(QMainWindow):
                    "spanish": ("PAL", 5), "latam": ("PAL", 5), "portuguese": ("PAL", 6), "brazilian": ("PAL", 6)}
 
     def apply_steam_lang(self, steam_lang):
+        """Uses the language chosen in Steam."""
         want = self.STEAM_LANGS.get((steam_lang or "").lower())
         if not want:
             return
@@ -3791,10 +3880,12 @@ class App(QMainWindow):
         return bool(self.s.get("steam_direct")) and not ctrl
 
     def steam_direct(self):
+        """Starts the game directly when Steam opens the launcher."""
         self.direct = True
         self._direct_try()
 
     def _direct_try(self):
+        """Starts the game as soon as it is ready."""
         busy = getattr(self, "add_queue", None) or getattr(self, "_adding", False) or self.extracting
         if not busy and getattr(self, "steam_lang", None):
             self.apply_steam_lang(self.steam_lang)
@@ -3819,6 +3910,7 @@ class App(QMainWindow):
             self.showMinimized()
 
     def _added(self, p, info):
+        """Adds an identified disc to the library."""
         if not info["version"]:
             msg = tr("s.notgame", os.path.basename(p), info["serial"] or "?", info["name"] or tr("lib.unknown"))
             self.say(msg, "bad")
@@ -3931,6 +4023,7 @@ class App(QMainWindow):
         self.say(tr("s.trimported", translation_title() or os.path.basename(f), app_dir()), "ok")
 
     def remove_translation(self):
+        """Asks and deletes the translation."""
         if QMessageBox.question(self, tr("b.removetr"), tr("q.removetr")) != QMessageBox.Yes:
             return
         try:
@@ -3970,11 +4063,13 @@ class App(QMainWindow):
         lay.addWidget(active)
 
         def shown_modes():
+            """Kinds of translation that can be chosen."""
             spanish = self.s.get("lang") == 5
             have = any(translation_files())
             return [x for x in modes if (x != "bundled" or spanish) and (x != "translation" or have)]
 
         def chosen(i):
+            """Changes the translation used."""
             m = shown_modes()[i]
             if m == "none":
                 self.s["patch_on"] = False
@@ -4026,6 +4121,7 @@ class App(QMainWindow):
                 pass
 
     def clear_patch(self):
+        """Stops using a text patch."""
         self.s["patch_on"] = False
         self._sync_patch_choice()
 
@@ -4056,6 +4152,7 @@ class App(QMainWindow):
         swatches = []
 
         def redraw():
+            """Shows the chosen colours."""
             for i, (bd, bl) in enumerate(swatches):
                 bd.set_color(st["cols"][i][0])
                 bl.set_color(st["cols"][i][1])
@@ -4065,6 +4162,7 @@ class App(QMainWindow):
             preview.update()
 
         def pick(i, j):
+            """Asks for one of the colours."""
             c = QColorDialog.getColor(QColor("#%06x" % st["cols"][i][j]), d)
             if c.isValid():
                 cur = list(st["cols"][i])
@@ -4084,17 +4182,20 @@ class App(QMainWindow):
             swatches.append((bd, bl))
 
         def on_preset(i):
+            """Uses a ready-made set of colours."""
             p = PC.PRESETS[i]
             st["sym"], st["cols"] = p[3], list(p[4])
             redraw()
 
         def on_sym(i):
+            """Changes the kind of symbols."""
             st["sym"] = PC.SYMS[i]
             redraw()
         pcb.activated.connect(on_preset)
         scb.activated.connect(on_sym)
 
         def ok():
+            """Saves the button symbols."""
             self.s["prompt_colors"] = PC.to_arg(st["sym"], st["cols"])
             self.v("prompts_style", str, "auto")
             self.s["prompts_style"] = "custom"
@@ -4110,6 +4211,7 @@ class App(QMainWindow):
         d.exec()
 
     def _build_gfx(self, f):
+        """Creates the picture options."""
         g = QGridLayout()
         g.setHorizontalSpacing(14)
         g.setVerticalSpacing(14)
@@ -4339,11 +4441,13 @@ class App(QMainWindow):
         return [x for x in (self.s.get("shader_favs") or []) if isinstance(x, str) and x != "off"]
 
     def _sh_name(self, choice):
+        """Name of a shader."""
         if choice.startswith("cur:"):
             return tr("sh." + choice[4:])
         return SHP.preset_name(choice.replace("\\", "/").rsplit("/", 1)[-1])
 
     def _sh_fav_build(self, cur):
+        """Creates the tiles of the favourite shaders."""
         for tb in self.sh_fav_tiles.values():
             self.sh_grid.removeWidget(tb)
             tb.deleteLater()
@@ -4369,6 +4473,7 @@ class App(QMainWindow):
         self.sh_fav_btn.setText(tr("b.shunfav" if cur in favs else "b.shfav"))
 
     def _sh_fav_toggle(self):
+        """Adds the shader to the favourites, or removes it."""
         cur = self.v("shader", str, "off")
         if cur == "off":
             return
@@ -4381,26 +4486,31 @@ class App(QMainWindow):
         self._sh_sync()
 
     def _sh_pick(self, choice):
+        """Chooses a shader."""
         self.s["shader"] = choice
         self.s["shader_on"] = True     # (choosing one turns the switch on)
         self._sh_sync()
 
     def _sh_switch(self, on):
+        """Turns the shader on or off."""
         self.s["shader_on"] = bool(on)
         if on and self.v("shader", str, "off") == "off":   # nothing chosen yet: the first recommended one
             self.s["shader"] = "cur:" + SHP.CURATED_IDS[0]
         self._sh_sync()
 
     def _sh_all_picked(self, i):
+        """Chooses a shader from the full list."""
         p = self.sh_all.itemData(i)
         if p:
             self._sh_pick(p)
 
     def _sh_user_params(self, choice=None):
+        """Values that the user changed in a shader."""
         choice = choice or self.v("shader", str, "off")
         return dict((self.s.get("shader_params") or {}).get(choice) or {})
 
     def _sh_build_params(self):
+        """Creates the sliders of the shader's values."""
         self.sh_params_widgets = {}
         while self.sh_params.count():
             it = self.sh_params.takeAt(0)
@@ -4435,6 +4545,7 @@ class App(QMainWindow):
             lab.setToolTip(name)
 
             def moved(k, name=name, lo=lo, hi=hi, n=n, vl=vl):
+                """Changes a value of the shader."""
                 x = round(lo + (hi - lo) * k / n, 6)
                 vl.setText("%g" % x)
                 sp = self.s.setdefault("shader_params", {})
@@ -4448,22 +4559,26 @@ class App(QMainWindow):
             r += 1
 
     def _sh_reset(self):
+        """Puts the shader's values back to their defaults."""
         sp = self.s.setdefault("shader_params", {})
         sp.pop(self.v("shader", str, "off"), None)
         self._sh_build_params()
         self._sh_preview_want(self._sh_eff(), big=True)
 
     def _sh_download(self, _checked=False, hari=False):
+        """Downloads a shader pack."""
         self.sh_dl_btn.setEnabled(False)
         self.sh_hari_btn.setEnabled(False)
         self.sh_dl_bar.setVisible(True)
         self.sh_dl_bar.setRange(0, 0)
 
         def prog(done, total):
+            """Shows the progress of the download."""
             mb = "%.1f MB" % (done / 1e6)
             self.later(self._sh_dl_progress, done, total, tr("s.shdl", mb if not total else "%d %%" % (done * 100 // total)))
 
         def work():
+            """Worker thread: downloads the pack."""
             try:
                 (SHP.download_hari if hari else SHP.download_pack)(app_dir(), prog)
                 n = len(SHP.list_presets(app_dir()))
@@ -4473,12 +4588,14 @@ class App(QMainWindow):
         threading.Thread(target=work, daemon=True).start()
 
     def _sh_dl_progress(self, done, total, text):
+        """Updates the download's bar."""
         if total:
             self.sh_dl_bar.setRange(0, 1000)
             self.sh_dl_bar.setValue(int(done * 1000 / total))
         self.sh_dl_lbl.setText(text)
 
     def _sh_dl_done(self, text):
+        """Runs when the download ends."""
         self.sh_dl_btn.setEnabled(True)
         self.sh_hari_btn.setEnabled(True)
         self.sh_dl_bar.setVisible(False)
@@ -4490,6 +4607,7 @@ class App(QMainWindow):
         return ["--data", data_dir()] if data_ready() else []
 
     def _sh_preview_want(self, choice, big):
+        """Asks for the preview of a shader."""
         params = self._sh_user_params(choice) if big else {}
         key = SHP.preview_key(choice, params)
         out = os.path.join(SHP.previews_dir(app_dir()), key + ".png")
@@ -4503,6 +4621,7 @@ class App(QMainWindow):
         self._sh_preview_next()
 
     def _sh_preview_next(self):
+        """Makes the next preview of the queue."""
         if self.sh_prev_busy or not self.sh_prev_jobs:
             return
         exe = game_binary()
@@ -4516,6 +4635,7 @@ class App(QMainWindow):
         pdir = SHP.previews_dir(app_dir())
 
         def work():
+            """Worker thread: runs the port to draw the preview."""
             ok = False
             try:
                 os.makedirs(pdir, exist_ok=True)
@@ -4535,6 +4655,7 @@ class App(QMainWindow):
         threading.Thread(target=work, daemon=True).start()
 
     def _sh_preview_done(self, choice, big, out):
+        """Runs when a preview is made."""
         self.sh_prev_busy = False
         if out:
             self._sh_show_preview(choice, big, out)
@@ -4543,6 +4664,7 @@ class App(QMainWindow):
         self._sh_preview_next()
 
     def _sh_show_preview(self, choice, big, path):
+        """Shows a preview."""
         pm = QPixmap(path)
         if pm.isNull():
             return
@@ -4688,6 +4810,7 @@ class App(QMainWindow):
         return g
 
     def eventFilter(self, obj, e):
+        """Escape stops the assignment of a key."""
         if e.type() == QEvent.KeyPress and e.key() == Qt.Key_Escape and getattr(obj, "_pad_button", None) \
                 and getattr(self, "pad_listen", None):
             self._pad_listen_end()
@@ -4700,6 +4823,7 @@ class App(QMainWindow):
         return False
 
     def _prompts_sync(self):
+        """Refreshes the button symbol options."""
         k = self.s.get("prompts_style")
         keys = [x for x, _ in PROMPT_STYLES]
         try:
@@ -4719,6 +4843,7 @@ class App(QMainWindow):
         return k
 
     def _keys_sync(self):
+        """Refreshes the keys' buttons and marks the repeated ones."""
         used = {}
         for b in M.BUTTONS + M.ACTIONS:
             k = self.key_vals[b].strip().lower()
@@ -4738,6 +4863,7 @@ class App(QMainWindow):
         self.key_warn.setVisible(bool(clash))
 
     def _key_begin(self, b):
+        """Waits for a key for a button."""
         if b == "start":
             return
         if self.key_capture and self.key_capture != b:
@@ -4747,11 +4873,13 @@ class App(QMainWindow):
         self._keys_sync()
 
     def _key_end(self, b):
+        """Stops waiting for a key."""
         if self.key_capture == b:
             self.key_capture = None
             self._keys_sync()
 
     def _key_press(self, b, e):
+        """Assigns the key that was pressed."""
         if e.key() == Qt.Key_Escape:
             self._key_end(b)
             return
@@ -4763,6 +4891,7 @@ class App(QMainWindow):
         self._keys_sync()
 
     def _keys_restore(self):
+        """Puts the default keys back."""
         self.key_capture = None
         for b in self.key_vals:
             self.key_vals[b] = M.DEFAULT_KEYS[b]
@@ -4774,12 +4903,14 @@ class App(QMainWindow):
         return tr("src." + k) if k in PAD_SRC_KEYS else k
 
     def _padmap_chosen(self, b, cb):
+        """Assigns the controller button chosen in the list."""
         self._pad_listen_end()
         lab = cb.currentText()
         self.pad_vals[b] = next((k for k in PAD_SRC_KEYS if lab == tr("src." + k)), lab)
         self._padmap_sync()
 
     def _padmap_sync(self):
+        """Refreshes the controller's lists and marks the repeated buttons."""
         used = {}
         for b in M.BUTTONS + M.ACTIONS:
             k = self.pad_vals[b]
@@ -4802,12 +4933,14 @@ class App(QMainWindow):
         self.pad_view.update()
 
     def _padmap_restore(self):
+        """Puts the default controller buttons back."""
         self._pad_listen_end()
         for b in self.pad_vals:
             self.pad_vals[b] = PAD_DEFAULTS[b]
         self._padmap_sync()
 
     def _pad_select(self, b, focus=True):
+        """Selects a button of the controller's drawing."""
         self.pad_capture = b
         if focus:
             self.pad_cbs[b].setFocus()
@@ -4825,6 +4958,7 @@ class App(QMainWindow):
         self.pad_view.update()
 
     def _pad_listen_end(self):
+        """Stops waiting for a controller button."""
         if getattr(self, "pad_listen", None):
             self.pad_listen = None
             self._pad_timer.stop()
@@ -4832,6 +4966,7 @@ class App(QMainWindow):
         PAD_LISTEN.close()
 
     def _pad_listen_tick(self):
+        """Looks whether a controller button was pressed."""
         b = getattr(self, "pad_listen", None)
         try:
             if not b or not self.pad_view.isVisible():
@@ -4859,10 +4994,12 @@ class App(QMainWindow):
         self._padmap_sync()
 
     def _pad_key_text(self, b):
+        """Short name of the controller button assigned."""
         k = self.pad_vals[b]
         return PAD_SHORT.get(k, k) or tr("pad.nokey")
 
     def _build_mods(self, f):
+        """Creates the extras' options."""
         self.wings_lbl = {}              # the lines under the fields of the other discs (wings_check)
         if has("patch"):
             c = self.card(f, tr("c.patch"))
@@ -4957,6 +5094,7 @@ class App(QMainWindow):
                 bl.addLayout(g)
 
                 def fill_sections(_=None):
+                    """Fills the list of sections of the chosen area."""
                     i = self.area_cb.currentIndex()
                     a = M.ROOM_COUNTS[i][0]
                     self.s["area"] = a
@@ -5090,6 +5228,7 @@ class App(QMainWindow):
         c.addWidget(row)
         sub.append(row)
         def sync(_=False):
+            """Enables the controls that depend on a switch."""
             for w in sub:
                 w.setEnabled(on.isChecked())
         on.toggled.connect(sync)
@@ -5102,13 +5241,16 @@ class App(QMainWindow):
         f.addStretch(1)
 
     def rando_options(self):
+        """Options of the randomizer as a number."""
         return sum(bit for bit, cb in self.rd_opts if cb.isChecked())
 
     def rando_opts_changed(self, _=False):
+        """Saves the randomizer's options."""
         st = self.TR.read_settings(app_dir())
         self.TR.write_settings(app_dir(), self.rando_options(), st["seed"], st["seed_options"])
 
     def rando_generate(self, seed=None):
+        """Creates a seed."""
         TR = self.TR
         if seed is None:
             t = self.rd_seed.text().strip()
@@ -5135,11 +5277,13 @@ class App(QMainWindow):
         self.rando_show(TR.read_settings(app_dir()))
 
     def rando_clear(self):
+        """Stops using a seed."""
         self.rd_seed.setText("")
         self.TR.write_settings(app_dir(), self.rando_options(), 0, 0)
         self.rando_show(self.TR.read_settings(app_dir()))
 
     def rando_open_folder(self):
+        """Opens the folder with the seeds."""
         p = os.path.join(app_dir(), self.TR.SPOILER_FOLDER)
         if not os.path.isdir(p):
             p = app_dir()
@@ -5149,6 +5293,7 @@ class App(QMainWindow):
             subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", p])
 
     def rando_show(self, st):
+        """Shows the seed in use."""
         TR = self.TR
         if st["seed"]:
             names = [tr(k).split(" (")[0] for bit, k in ((1, "rd.o.open"), (2, "rd.o.baron"), (4, "rd.o.parasol"))
@@ -5171,11 +5316,13 @@ class App(QMainWindow):
             self.rd_spoiler_btn.setText(tr("rd.sp.show"))
 
     def rando_toggle_spoiler(self):
+        """Shows or hides the spoiler."""
         show = not self.rd_spoiler.isVisible()
         self.rd_spoiler.setVisible(show)
         self.rd_spoiler_btn.setText(tr("rd.sp.hide" if show else "rd.sp.show"))
 
     def rando_open_spoiler(self):
+        """Opens the spoiler file."""
         p = self.rd_spoiler_path
         if not p or not os.path.isfile(p):
             return
@@ -5185,6 +5332,7 @@ class App(QMainWindow):
             subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", p])
 
     def rando_pw_changed(self, t):
+        """Notes the server's password; saves it only when asked to."""
         self.ap_pw = t
         if self.s.get("ap_pw_keep"):
             self.s["ap_password"] = t
@@ -5269,10 +5417,12 @@ class App(QMainWindow):
         self.play()
 
     def play_normal(self):
+        """Starts the normal game."""
         self.civ_play = None
         self.play()
 
     def _build_log(self, f):
+        """Creates the state and log."""
         c = self.card(f, tr("c.status"))
         self.log_status = wrap_label(self.status_msg, sel=True)
         c.addWidget(self.log_status)
@@ -5310,10 +5460,12 @@ class App(QMainWindow):
         save_settings(self.s)
 
     def _open_file(self, title, filt):
+        """Asks for a file."""
         p, _ = QFileDialog.getOpenFileName(self, title, "", filt)
         return p
 
     def _pick_dir(self):
+        """Asks for a folder."""
         return QFileDialog.getExistingDirectory(self)
 
     def pick_disc(self):
@@ -5321,6 +5473,7 @@ class App(QMainWindow):
         self.add_game()
 
     def pick_patch(self):
+        """Asks for a text patch."""
         p = self._open_file(tr("c.patch"), "Text patch (*.tombipatch.json);;JSON (*.json);;All (*)")
         if p:
             self.s["patch"] = p
@@ -5471,9 +5624,11 @@ class App(QMainWindow):
             lb.style().polish(lb)
 
     def texture_dump_dir(self):
+        """Folder of the dumped textures."""
         return os.path.join(os.path.dirname(os.path.abspath(data_dir())), "texture_dump")
 
     def open_texture_dump(self):
+        """Opens that folder."""
         p = self.texture_dump_dir()
         try:
             if os.name == "nt":
@@ -5494,14 +5649,17 @@ class App(QMainWindow):
         self.dumpall_open.hide()
 
         def msg(text):
+            """Shows a line about the dump."""
             self.dumpall_msg.setText(text)
             self.dumpall_msg.show()
 
         def progress(i, n):
+            """Shows the progress of the dump."""
             pct = i * 100 // max(1, n)
             self.later(lambda: (msg(tr("s.dumpall", pct)), self.dumpall_bar.setValue(pct)))
 
         def work():
+            """Worker thread: dumps every texture."""
             try:
                 total = DT.dump_static(out, data_dir(), log=lambda *a: None, progress=progress)
                 self.later(lambda: (msg(tr("s.dumpallok", total, out)), self.dumpall_open.show()))
@@ -5511,11 +5669,13 @@ class App(QMainWindow):
         threading.Thread(target=work, daemon=True).start()
 
     def pick_texpack(self):
+        """Asks for the folder of a texture pack."""
         p = self._pick_dir()
         if p:
             self.set_edit("texpack", p)
 
     def pick_savedir(self):
+        """Asks for the folder of the saves."""
         p = self._pick_dir()
         if p:
             self.set_edit("savedir", p)
@@ -5545,6 +5705,7 @@ class App(QMainWindow):
         t = QTimer(dlg)
 
         def tick():
+            """Closes the dialog when the program ends."""
             if p.poll() is not None:
                 t.stop()
                 dlg.close()
@@ -5560,12 +5721,14 @@ class App(QMainWindow):
         return os.path.join(d, "tombi_mc0.mcd")
 
     def _save_busy(self):
+        """Warns when the game is running; the saves cannot be touched then."""
         if self.proc and self.proc.poll() is None:
             self.warning(tr("s.saverun"))
             return True
         return False
 
     def import_save(self):
+        """Imports a save from a file."""
         import save_import as SI
         if self._save_busy():
             return
@@ -5611,6 +5774,7 @@ class App(QMainWindow):
         return "replace" if b is rep else "slot" if oth is not None and b is oth else None
 
     def export_save(self):
+        """Saves a copy of the memory card."""
         import save_import as SI
         if self._save_busy():
             return
@@ -5638,6 +5802,7 @@ class App(QMainWindow):
             self.error(tr("s.saveerr", e))
 
     def editor_open(self):
+        """Tells whether the save editor is open."""
         try:
             return self.editor is not None and self.editor.isVisible()
         except RuntimeError:            # the Qt object is gone
@@ -5665,9 +5830,11 @@ class App(QMainWindow):
             return
 
         def guard():
+            """Reason why the editor cannot save now, or None."""
             return tr("s.editrun") if self.proc and self.proc.poll() is None else None
 
         def closed():
+            """Runs when the editor is closed."""
             self.editor = None
         try:
             # the active text patch: the editor shows its item names (Spanish improved translation: Mangual...)
@@ -5693,6 +5860,7 @@ class App(QMainWindow):
         self.say(tr("s.checking"), "busy")
 
         def work():
+            """Worker thread: extracts the game."""
             img = image
             try:
                 if archive:
@@ -5748,6 +5916,7 @@ class App(QMainWindow):
         self._extracting(0)
 
         def work():
+            """Worker thread: puts the original files back and applies the translation."""
             try:
                 DP.restore(ddir)       # a text patch in an old data/: originals back before (re)extracting
             except OSError:
@@ -5755,6 +5924,7 @@ class App(QMainWindow):
             last = [-1]
 
             def progress(done, total, path):
+                """Shows the progress of the extraction."""
                 pct = done * 100 // max(1, total)
                 if pct != last[0]:
                     last[0] = pct
@@ -5794,15 +5964,18 @@ class App(QMainWindow):
             pass
 
     def command(self):
+        """Command line that starts the port."""
         self.collect()
         self.cmd_s = dict(self.s, civ_play=self.civ_play)     # civ_play: transient, never saved
         cmd, self.gfx_note = build_command(self.s, self.civ_play)
         return cmd
 
     def _show_cmd(self, cmd):
+        """Shows the command line."""
         self.cmd_text.setPlainText(subprocess.list2cmdline(cmd))
 
     def play(self):
+        """Starts the game."""
         if self.editor_open():          # the game would read (and write) the card the editor holds
             self.warning(tr("s.editopen"))
             self.editor.raise_()
@@ -5863,6 +6036,7 @@ class App(QMainWindow):
         self.poll_timer.start(250)
 
     def poll(self):
+        """Reads the port's log and notices when it ends."""
         if not self.proc:
             return
         try:
@@ -5904,9 +6078,11 @@ class App(QMainWindow):
         self.say(tr("s.civgen", civ_dir()), "busy")
 
         def log(line):
+            """Adds a line to the log."""
             self.later(self.log_text.appendPlainText, line)
 
         def done(err):
+            """Runs when the village's files are made."""
             self.play_btn.setEnabled(True)
             if err:
                 self.say(tr("s.civgenfail", err), "bad")
@@ -5915,6 +6091,7 @@ class App(QMainWindow):
             self.play()
 
         def work():
+            """Worker thread: makes the village's files."""
             err = None
             try:
                 civ_generate(log)
@@ -5952,10 +6129,12 @@ class App(QMainWindow):
         self.say(tr("s.copied", len(text.splitlines())), "info")
 
     def stop(self):
+        """Stops the game."""
         if self.proc and self.proc.poll() is None:
             self.proc.terminate()
 
     def closeEvent(self, e):
+        """Closes the editor before the launcher."""
         if self.editor_open():
             self.editor.close()         # asks about unsaved edits; No keeps both windows open
             if self.editor_open():
@@ -5967,6 +6146,7 @@ class App(QMainWindow):
 
 
 def make_app(argv=None):
+    """Creates the Qt application."""
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication.instance() or QApplication(argv if argv is not None else sys.argv)
     app.setStyle(QStyleFactory.create("Fusion"))
@@ -5987,6 +6167,7 @@ def make_app(argv=None):
 
 
 def main():
+    """Opens the launcher."""
     app = make_app()
     w = App()
     a = sys.argv[1:]

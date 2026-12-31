@@ -9,6 +9,7 @@ import csv, os, re, shutil, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 args = sys.argv[1:]
 def opt(n, d):
+    """Value of a command line option."""
     return args[args.index(n) + 1] if n in args else d
 MAXSZ = int(opt("--max-size", 400)); LIMIT = int(opt("--limit", 100000))
 WORK = opt("--work", "/opt/psyq/auto"); BATCH = 60
@@ -24,6 +25,7 @@ typedef void code(void);
 """
 
 def decomp_blocks():
+    """Splits Ghidra's decompiled C into functions."""
     out = {}
     for prog, fn in (("MAIN0", "MAIN0_EXE"), ("X000", "X000_BIN")):
         t = open("%s/game/out/%s_decomp.c" % (ROOT, fn), errors="replace").read()
@@ -32,6 +34,7 @@ def decomp_blocks():
     return out
 
 def make_c(addr, prog, size, body, flags):
+    """Writes a source file to try for a function, with its declarations."""
     ids = set(re.findall(r"\b(DAT_[0-9a-f]+|PTR_\w+|FUN_[0-9a-f]+|thunk_FUN_[0-9a-f]+|s_\w+_[0-9a-f]+|_DAT_[0-9a-f]+)\b", body))
     decl = []
     for i in sorted(ids):
@@ -43,6 +46,7 @@ def make_c(addr, prog, size, body, flags):
     return hdr + PRELUDE + "\n".join(decl) + "\n\n" + body + "\n"
 
 def main():
+    """Tries Ghidra's C for the small functions that are not matched yet."""
     todo = [r for r in csv.DictReader(open(ROOT + "/notes/todo_match.csv"))
             if int(r["size"]) <= MAXSZ]
     have = set()

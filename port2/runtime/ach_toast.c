@@ -41,11 +41,14 @@ typedef struct {
 static Toast q[NQ];
 static int q_head, q_n;
 static volatile int q_lock;
+/* Takes the lock of the queue. */
 static void lock(void) { while (__sync_lock_test_and_set(&q_lock, 1)); }
+/* Lets go of the lock of the queue. */
 static void unlock(void) { __sync_lock_release(&q_lock); }
 
 int port_toast_off;                          /* --no-achievement-popup (the Steam patcher's option) */
 
+/* Adds an achievement pop-up to the queue. */
 void port_toast_push(const char *title, const char *name, const unsigned char *icon, int iw, int ih) {
     Toast t;
     if (port_toast_off) return;
@@ -66,6 +69,7 @@ void port_toast_push(const char *title, const char *name, const unsigned char *i
     unlock();
     free(t.icon);
 }
+/* Takes the next pop-up out of the queue. */
 static int pop(Toast *t) {
     int ok = 0;
     lock();
@@ -103,7 +107,9 @@ const char *port_toast_title(const char *steam_lang) {
 /* ---- the sound: a RIFF WAVE file's bytes, 16-bit PCM, mono or stereo, any rate */
 static short *snd;
 static unsigned snd_frames, snd_rate;
+/* Reads a 32-bit value from a file. */
 static uint32_t rd32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
+/* Loads the pop-up's sound from a WAV file in memory. */
 int port_toast_sound_wav(const unsigned char *d, long n) {
     int ch = 0, bits = 0, fmt = 0;
     unsigned rate = 0;
@@ -138,11 +144,13 @@ int port_toast_sound_wav(const unsigned char *d, long n) {
 }
 /* a sound made by the port (achievements.c, ach_sound.inc), when no file gave one */
 int port_toast_has_sound(void) { return snd != 0; }
+/* Sets the pop-up's sound from samples. */
 void port_toast_sound_set(short *pcm, unsigned frames, unsigned rate) {
     snd = pcm;
     snd_frames = frames;
     snd_rate = rate;
 }
+/* Loads the pop-up's sound from a WAV file. */
 int port_toast_sound_file(const char *path) {
     FILE *f = fopen(path, "rb");
     long n;
@@ -163,6 +171,7 @@ int port_toast_sound_file(const char *path) {
 /* ---- --toast-test FRAME:TITLE|NAME[|ICON] */
 static int test_frame = -1;
 static char test_spec[512];
+/* Shows a pop-up at a frame (tests). */
 int port_toast_test(const char *spec) {
     const char *c = strchr(spec, ':');
     if (!c) return 0;
@@ -170,6 +179,7 @@ int port_toast_test(const char *spec) {
     snprintf(test_spec, sizeof test_spec, "%s", c + 1);
     return 1;
 }
+/* Makes the pop-up of the test. */
 static void test_push(void) {
     char title[320] = "", name[192] = "", icon_path[256] = "";
     unsigned char icon[64 * 64 * 4];
@@ -209,6 +219,7 @@ static float S;
 static int IW, IH;
 static float *L;                             /* premultiplied RGBA, IW x IH */
 
+/* Keeps a value inside its limits. */
 static float clampf(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
 /* coverage of pixel (x, y) by a rounded rectangle (design units, relative to the box's top-left) */
 static float rrect(int px, int py, float x0, float y0, float x1, float y1, float r) {
@@ -270,6 +281,7 @@ static int utf8_get(const char **s) {
     *s = (const char *)p;
     return c;
 }
+/* Writes a letter as UTF-8. Returns its length. */
 static int utf8_put(char *o, int c) {
     if (c < 0x80) return o[0] = (char)c, 1;
     if (c < 0x800) return o[0] = (char)(0xC0 | c >> 6), o[1] = (char)(0x80 | (c & 63)), 2;
@@ -278,6 +290,7 @@ static int utf8_put(char *o, int c) {
     return o[0] = (char)(0xF0 | c >> 18), o[1] = (char)(0x80 | (c >> 12 & 63)), o[2] = (char)(0x80 | (c >> 6 & 63)),
            o[3] = (char)(0x80 | (c & 63)), 4;
 }
+/* Writes a text in capitals. */
 static void upper(char *o, int cap, const char *s) {
     int n = 0;
     while (*s && n + 5 < cap) {
@@ -350,6 +363,7 @@ static int wrap_lines(const char *t, int sz, float maxw, char (*ln)[256], int ma
     }
     return ln[0][0] ? n + 1 : 0;
 }
+/* Width of the longest line. */
 static float widest(char (*ln)[256], int n, int sz) {
     float w = 0;
     for (int k = 0; k < n; k++) {
@@ -361,6 +375,7 @@ static float widest(char (*ln)[256], int n, int sz) {
 static unsigned char *img;
 static int img_w, img_h;
 
+/* Draws the pop-up at the size of the picture. */
 static int draw(const Toast *t, int pic_h) {
     S = pic_h / 1080.0f * K;
     IW = (int)((BOX_W + 2 * PAD) * S + 0.999f);
@@ -481,6 +496,7 @@ static Toast cur;
 static int cur_on, cur_drawn_h;
 static unsigned long long t0;
 
+/* Curve of the pop-up's movement, which goes a little too far and comes back. */
 static float back_out(float t) {
     const float s = 1.9f;
     t -= 1;

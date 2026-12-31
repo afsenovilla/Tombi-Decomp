@@ -21,10 +21,15 @@ d = open(sys.argv[1], 'rb').read()
 SP = d[0x200000:]
 
 
+# Reads a byte of the memory dump.
 def r8(a): return d[a - 0x80000000]
+# Reads a 16-bit value of the memory dump.
 def r16(a): return struct.unpack('<H', d[a - 0x80000000:a - 0x80000000 + 2])[0]
+# Reads a 16-bit value with sign.
 def s16(a): v = r16(a); return v - 0x10000 if v >= 0x8000 else v
+# Reads a 32-bit value of the memory dump.
 def r32(a): return struct.unpack('<I', d[a - 0x80000000:a - 0x80000000 + 4])[0]
+# Reads a 32-bit value of the scratchpad.
 def sp32(o): return struct.unpack('<I', SP[o:o + 4])[0]
 
 
@@ -44,6 +49,7 @@ else:
     X0, X1, Y0, Y1 = x0 - 64, x1 + 64, -1600, 200; marks = args
 img = Image.new('RGB', (X1 - X0, Y1 - Y0), (20, 20, 30))
 dr = ImageDraw.Draw(img)
+# Place of a point in the picture.
 def P(x, y): return (x - X0, y - Y0)
 for yy in range(Y0 - Y0 % 100, Y1, 100):
     dr.line([P(X0, yy), P(X1, yy)], fill=(40, 40, 60)); dr.text(P(X0 + 2, yy), str(yy), fill=(90, 90, 120))

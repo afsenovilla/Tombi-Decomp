@@ -26,6 +26,7 @@ typedef uint32_t u32;
 extern char *CURRENT_OT;
 extern void *NEXT_PRIM;
 
+/* Reads a 32-bit value from a file. */
 static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
 
 enum { GRAPPLE, JACK, KINDS };
@@ -35,6 +36,7 @@ enum { GRAPPLE, JACK, KINDS };
 #define TIP 122
 /* the ends of the pin's six spikes stand out this much more: at the sprites' size they would not show */
 #define SPIKE 1.22f
+/* Checks if a point belongs to the ball's spikes. */
 static int spike(const short *v)
 {
     int x = v[0] - 38;
@@ -66,11 +68,13 @@ static u16 tex[PORT_WPN_H][PORT_T3D_W];
 static const float SIZE[KINDS] = { 0.165f, 0.17f }, MIDDLE[KINDS] = { 55, 44 },
                    WIDE[KINDS] = { 1.45f, 1 };       /* (the hook is thicker, as the sprite's) */
 
+/* Turns a 24-bit colour into 15 bits. */
 static u16 rgb15(const u8 *c) { return (u16)(c[0] >> 3 | c[1] >> 3 << 5 | c[2] >> 3 << 10); }
 
 /* a spike of the pin is one flat blade given twice, for its two sides, and is lost to sight from its edge: every second one is
    turned a quarter round the spike, so that the two cross */
 static float root(float a);
+/* Turns a face of a spike so that it is seen from the side. */
 static void cross(PortT3dFace *f)
 {
     int t = spike(f->v[0]) ? 0 : spike(f->v[1]) ? 1 : 2;
@@ -119,6 +123,7 @@ static int take(const u8 *m, u32 size, int i, int kind)
     return 1;
 }
 
+/* Copies the pieces of the weapon's texture. */
 static void paint(u16 (*v)[1024])
 {
     for (int i = 0; i < PIECES; i++)
@@ -145,6 +150,7 @@ static void paint(u16 (*v)[1024])
     for (int k = 0; k < 16; k++) tex[PORT_WPN_H - 1][k] = rgb15(CORD);
 }
 
+/* Loads the weapon from the files of Tomba! 2. */
 static int load(const char *disc)
 {
     u16 (*v)[1024] = calloc(512, sizeof *v);                    /* (1 MB: not a static, the 3DS build has no room for it) */
@@ -172,6 +178,7 @@ static int load(const char *disc)
     port_printf("[port2] weapons3d: %s\n", ok ? "Tombi! 2's hook and pin read" : "not found on that disc; the sprites stay");
     return ok ? 1 : -1;
 }
+/* Loads the weapon the first time. Returns whether it can be used. */
 static int ready(void)
 {
     const char *disc = port_tomba3d_disc();
@@ -231,6 +238,7 @@ int port_weapon3d_head(int type, int x, int y, int ang, int depth, int semi)
     return 1;
 }
 
+/* Square root, without the maths library. */
 static float root(float a)
 {
     union { float f; u32 i; } u = { a };
@@ -246,6 +254,7 @@ static u8 light(const float *n)
     float k = l > 0 ? (-0.35f * n[0] - 0.70f * n[1] - 0.62f * n[2]) / l : 0;
     return (u8)(k > 0 ? 100 + 76 * k : 100 + 48 * k);
 }
+/* Writes a corner of a triangle. */
 static void put(PortT3dTri *t, int j, const float *p, const float *side, int u, int v)
 {
     t->x[j] = p[0];
@@ -254,11 +263,13 @@ static void put(PortT3dTri *t, int j, const float *p, const float *side, int u, 
     t->uv[j][0] = (u8)u;
     t->uv[j][1] = (u8)v;
 }
+/* Checks if a triangle faces the camera. */
 static int seen(const float *a, const float *b, const float *c)
 {
     return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0;
 }
 
+/* Makes the triangles of a thrown weapon. */
 static int weapon(PortT3dTri *t, const Shot *s)
 {
     /* it turns slowly round its own length */
@@ -362,12 +373,14 @@ static int cord(PortT3dTri *t, const Shot *s, int room)
     return n;
 }
 
+/* Sorts the triangles by distance. */
 static int nearer(const void *a, const void *b)
 {
     float d = ((const PortT3dTri *)b)->z - ((const PortT3dTri *)a)->z;
     return d < 0 ? -1 : d > 0;
 }
 
+/* The triangles of a weapon that has been asked for. */
 const PortT3dTri *port_weapon3d_list(unsigned i, int *n, const unsigned short **t)
 {
     if (i >= LISTS) return 0;
@@ -382,4 +395,5 @@ const PortT3dTri *port_weapon3d_list(unsigned i, int *n, const unsigned short **
     *t = &tex[0][0];
     return tris[i];
 }
+/* Checks if a weapon turns as it flies. */
 int port_weapon3d_spun(unsigned i) { return i < LISTS && shot[i].spun; }

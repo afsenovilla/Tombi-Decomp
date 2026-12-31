@@ -1,4 +1,4 @@
-// Crea funciones en las direcciones (hex, una por linea) del fichero dado como argumento.
+// Creates functions at the addresses (hex, one per line) of the file given as argument.
 // @category Tombi
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;

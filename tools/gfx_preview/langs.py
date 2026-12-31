@@ -7,6 +7,7 @@ S = sys.argv[1]
 raw = open("/home/user/Tombi-Decomp/data/SYSTEM/A00900.000", "rb").read()
 pal = [None]+[((c&31)*255//31, ((c>>5)&31)*255//31, ((c>>10)&31)*255//31) for c in (struct.unpack_from('<H', raw, 71*128+32+2*i)[0] for i in range(1, 16))]
 def png(g):
+    """Picture of a grid of colour numbers."""
     im = Image.new("RGBA", (len(g[0]), len(g)))
     for y, r in enumerate(g):
         for x, v in enumerate(r):

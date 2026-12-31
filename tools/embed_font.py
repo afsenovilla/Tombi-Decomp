@@ -12,6 +12,7 @@ import sys
 
 
 def main():
+    """Writes a font file as a C array."""
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     d = open(sys.argv[1], "rb").read()

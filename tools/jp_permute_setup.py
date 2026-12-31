@@ -15,6 +15,7 @@ sys.path.insert(0, ROOT + "/tools")
 
 
 def main():
+    """Prepares a folder for the permuter with a function."""
     src, prog, name, out = sys.argv[1:5]
     import jpcheck, build_report as BR
     NC = jpcheck.load_ncheck()

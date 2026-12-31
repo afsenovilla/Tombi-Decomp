@@ -40,6 +40,7 @@ OVERLAY_BASE = 0x800E8028
 
 
 def clut_word(x, y):
+    """Number of the palette at a place in VRAM."""
     return (x >> 4) & 0x3F | (y & 0x1FF) << 6
 
 
@@ -57,6 +58,7 @@ class _Mem:
                 self.ov = None
 
     def _at(self, a, n):
+        """File and offset of an address."""
         o = a - self.base + 0x800
         if 0x800 <= o and o + n <= len(self.d):
             return self.d, o
@@ -65,23 +67,28 @@ class _Mem:
         raise KeyError(hex(a))
 
     def u8(self, a):
+        """Byte at an address."""
         b, o = self._at(a, 1)
         return b[o]
 
     def u16(self, a):
+        """Unsigned 16-bit number at an address."""
         b, o = self._at(a, 2)
         return struct.unpack_from("<H", b, o)[0]
 
     def s16(self, a):
+        """Signed 16-bit number at an address."""
         b, o = self._at(a, 2)
         return struct.unpack_from("<h", b, o)[0]
 
     def u32(self, a):
+        """32-bit number at an address."""
         b, o = self._at(a, 4)
         return struct.unpack_from("<I", b, o)[0]
 
 
 def _reader(fs=None):
+    """Function that reads the disc's files."""
     if fs is None:
         import area000 as A
         fs = A.FS
@@ -155,6 +162,7 @@ def strip_owner(recs, clut):
 
 
 def main(argv=None):
+    """Command line entry."""
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("items",))

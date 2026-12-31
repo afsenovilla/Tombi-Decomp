@@ -101,10 +101,12 @@ class Extractor:
             self._env = True
 
     def files(self):
+        """Step: extracts the disc's files."""
         self._setup()
         self.log(tr("ex.donefs", self.fs))
 
     def sprites(self):
+        """Step: extracts the pages and sprites."""
         self._setup()
         import area000 as A, wpp
         n = 0
@@ -115,6 +117,7 @@ class Extractor:
                 if not f.endswith(".000"): continue
                 path = os.path.join(d, f)
                 if not wpp.is_wpp(A.rel_name(path)): continue
+                # Options for the functions that expect a command line.
                 class Args: pass
                 a = Args(); a.file, a.out, a.clut, a.row, a.x0, a.auto = path, os.path.join(self.out, "sprites", area, f[:-4]), None, 0, 0, True
                 wpp.cmd_unpack(a); n += 1
@@ -126,6 +129,7 @@ class Extractor:
             st["tables"], st["frames_total"], st["parts_total"], st["tables_deduplicated"], os.path.join(self.out, "spr")))
 
     def _spr(self, dst):
+        """Extracts the sprites with their palettes."""
         import vram
         if not vram.A.load_lists():
             raise RuntimeError("the load lists (SYS/LD0*.BIN) and the disc image are needed")
@@ -133,6 +137,7 @@ class Extractor:
         self._usage = usage
 
     def animations(self):
+        """Step: extracts the animations."""
         self._setup()
         import anim
         d = os.path.join(self.out, "anim")
@@ -140,12 +145,14 @@ class Extractor:
         self.log(tr("ex.animations", n, d))
 
     def screens(self):
+        """Step: extracts the full screen pictures."""
         self._setup()
         import screens
         n = screens.export_screens(os.path.join(self.out, "screens"))
         self.log(tr("ex.screens", n, os.path.join(self.out, "screens")))
 
     def vram(self):
+        """Step: extracts the VRAM pages of each area."""
         self._setup()
         import vram, tempfile, shutil
         if self._usage is None:   # page colouring needs the palettes the SPR parts use: replay the SPR cuts into a scratch dir
@@ -172,6 +179,7 @@ class Extractor:
         dst = os.path.join(self.out, "skies")
         os.makedirs(dst, exist_ok=True)
         done = [0]
+        # Logs the progress.
         def prog(i, n): self.log(tr("ex.skiesprog", i, n))
         res = capture.rooms(dst, exe=exe, disc=self.img, log=lambda m: None, progress=prog)
         for a, s, st, info in res:      # a room without sky leaves no file: rooms/rooms3d simply have no backdrop there
@@ -186,6 +194,7 @@ class Extractor:
         room.SKY_DIR = d if os.path.isdir(d) else None
 
     def rooms(self):
+        """Step: draws the rooms' maps."""
         self._setup()
         import room
         self._sky_dir()
@@ -193,6 +202,7 @@ class Extractor:
         self.log(tr("ex.donerooms", room.export_rooms(os.path.join(self.out, "rooms"), log=lambda m: None), os.path.join(self.out, "rooms")))
 
     def rooms3d(self):
+        """Step: draws the 3D rooms."""
         self._setup()
         import room
         self._sky_dir()
@@ -200,17 +210,23 @@ class Extractor:
         self.log(tr("ex.donerooms3d", room.export_glb(os.path.join(self.out, "rooms3d"), log=lambda m: None), os.path.join(self.out, "rooms3d")))
 
     def _audio(self, **kw):
+        """Extracts the sound asked for."""
         self._setup()
         import audio
         kw = dict(dict(banks=False, music=False, xa=False, fmt=self.audio_format), **kw)
         audio.export_all(self.img, self.out, log=self.log, **kw)
 
+    # Step: extracts the sound effects.
     def banks(self): self._audio(banks=True)
+    # Step: extracts the music sequences.
     def music(self): self._audio(music=True)
+    # Step: records the music.
     def music_audio(self): self._audio(music_audio=True)
+    # Step: extracts the movies' and voices' sound.
     def movie_audio(self): self._audio(xa=True)
 
     def videos(self):
+        """Step: extracts the movies."""
         self._setup()
         import importlib
         strmod = importlib.import_module("str")
@@ -224,6 +240,7 @@ class Extractor:
                 self.log(tr("ex.videoframes", name, d))
 
     def run(self, steps=None):
+        """Runs the chosen steps."""
         for k in (steps or STEP_KEYS):
             if k not in STEP_KEYS: raise ValueError("unknown step %r (valid: %s)" % (k, ", ".join(STEP_KEYS)))
             getattr(self, k)()
@@ -262,9 +279,11 @@ def gui():
         if g not in groups: groups.append(g)
 
     def put(msg):
+        """Sends a line to the window's log."""
         q.put(str(msg))
 
     def build():
+        """Creates the window's controls."""
         for w in root.winfo_children(): w.destroy()
         root.title(tr("ex.title"))
         frm = ttk.Frame(root, padding=12); frm.grid(sticky="nsew")
@@ -304,6 +323,7 @@ def gui():
         log.configure(state="normal"); log.insert("end", "".join(m + "\n" for m in st["log"])); log.see("end"); log.configure(state="disabled")
 
     def pump():
+        """Shows the log lines that the worker sent."""
         try:
             while True:
                 m = q.get_nowait()
@@ -321,6 +341,7 @@ def gui():
         root.after(100, pump)
 
     def work(img, out, steps, vf, af):
+        """Worker thread: runs the extraction."""
         try:
             ex = Extractor(img, out, log=put, video_frames=vf, audio_format=af)
             for i, k in enumerate(steps, 1):
@@ -331,6 +352,7 @@ def gui():
             import traceback; put(traceback.format_exc()); put("__END__: " + str(e))
 
     def start(everything):
+        """Starts the extraction with the window's options."""
         img, out = img_v.get().strip(), out_v.get().strip()
         steps = STEP_KEYS if everything else [k for k in STEP_KEYS if vars_[k].get()]
         if not os.path.isfile(img): messagebox.showwarning(tr("ex.missing"), tr("ex.pickimage")); return
@@ -347,6 +369,7 @@ def gui():
 
 
 def main():
+    """Command line entry, or the window without arguments."""
     if len(sys.argv) == 1:
         try:
             return gui()

@@ -179,6 +179,7 @@ static u32 hsh(u32 a, u32 b, u32 c)
     h ^= h >> 15;
     return h;
 }
+/* Absolute value. */
 static int iabs(int a) { return a < 0 ? -a : a; }
 static int isqrt(int v)                   /* the integer square root, bit by bit */
 {
@@ -232,6 +233,7 @@ static int parse(const u8 *b)
    is now: the room's own texture.  Such a polygon is a cut-out (a cloud layer, a fringe): fine where the model has
    something behind it, not as the look of a new facet. */
 extern const unsigned short *port_gpu_vram(int x, int y, int w, int h);
+/* Marks the polygons whose texture has transparent pixels. */
 static void find_holes(void)
 {
     const unsigned short *vr = port_gpu_vram(0, 0, 1024, 512);
@@ -264,7 +266,9 @@ static void find_holes(void)
     }
 }
 
+/* Tells whether two vertices are at the same place. */
 static int same_pos(const Vx *a, const Vx *b) { return a->x == b->x && a->y == b->y && a->z == b->z; }
+/* Tells whether a polygon has a vertex at that place. */
 static int has_vertex(const Poly *q, const Vx *a)
 {
     for (int j = 0; j < q->nv; j++)
@@ -341,6 +345,7 @@ static int covered(int x, int y, int z, int cx)
 /* side -1 / +1; lim = the camera limit on that side (the world x at the screen's centre); the first x a 4:3 frame can
    never show at depth z, and the wide frame's edge there */
 static int x_never(int side, int lim, int z) { return lim + side * (160 * (z + H) / H + 3); }
+/* World x that the wide picture reaches at depth z. */
 static int x_wide(int side, int lim, int z) { return lim + side * ((160 + port_ws_cull + 3) * (z + H) / H + 2); }
 /* x if no 4:3 frame can show it, else the first x none can (x_never) */
 static int x_start(int side, int lim, int x, int z)
@@ -636,6 +641,7 @@ static int fit(int i)
     return i >= 0 && i < end_edge_count && 2 * end_edges[i].wd >= colw && end_edges[i].wd <= 2 * colw
            && !polys[end_edges[i].poly].holes;
 }
+/* Finds a neighbouring polygon whose texture can be used at the edge. */
 static int tex_edge(int k, u32 h, int want_nv)
 {
     int best = -1, start = (int)(h % 5u) - 2;
@@ -800,6 +806,7 @@ static const struct { u8 sec, n; u16 clut; s16 x0, x1, dx; } TILES[] = {
     {6, 1, 0x7952, 481, 653, 172},
     {6, 1, 0x7952, 558, 686, 128},
 };
+/* Repeats the listed floor and wall pieces past the room's edge. */
 static void add_tiles(int section)
 {
     int n0 = poly_count;
@@ -821,6 +828,7 @@ static void add_tiles(int section)
 static const struct { u8 sec; u16 clut; s16 z0, z1, ytop; } COURSES[] = {
     {3, 0x7c13, 198, 247, -592},
 };
+/* Adds the listed rows of wall blocks past the room's edge. */
 static void add_courses(int section)
 {
     static const u8 UV[4] = {2, 3, 0, 1};      /* turned over: the other two first, or the game culls it */
@@ -853,6 +861,7 @@ static const struct { u8 sec; s16 z0, z1, dx, dy, dz; u32 tone; } HANGS[] = {
     {5, 373, 423, 144, -140, -12, 0x2c2c2c},
     {5, 373, 423, -144, -140, -12, 0x2c2c2c},
 };
+/* Adds the pieces that hang from the ceiling past the room's edge. */
 static void add_hangs(int section)
 {
     static const u8 UV[4] = {0, 1, 2, 3};
@@ -878,6 +887,7 @@ static const struct { u8 sec; u16 clut; s16 x0, x1, y0, y1, dy; } LIFTS[] = {
     {5, 0x7813, 0, 108, -556, -448, -108},     /* the flower room's two pillars */
     {5, 0x7813, 684, 792, -556, -448, -108},
 };
+/* Raises copies of the listed pieces to cover the space above. */
 static void add_lifts(int section)
 {
     static const u8 UV[4] = {0, 1, 2, 3};
@@ -1082,6 +1092,7 @@ static void build_pile(int w, int side, int lim, int y0, int y1)
             }
         }
 }
+/* Builds one rock wall as a mesh of vertices past the room's edge. */
 static void build_wall(int w, int side, int lim, int d)
 {
     static Wv g[WROWS + 1][WCOLS + 1];
@@ -1376,6 +1387,7 @@ static void build_side(int side, int lim)
 /* called from port_ws_area_model_link with the game's block list of this frame (list[3] = count, u32 pointers from
    +4, room for 88) and the area model's table */
 static void blocks(char *list, const u8 *tbl, int area, int section);
+/* Adds the extra scenery of the Evil Pigs' rooms to the list of blocks to draw. */
 void port_ws_pigs_blocks(char *list, const u8 *tbl, int area, int section)
 {
     if (ws_heap_failed) return;
@@ -1383,6 +1395,7 @@ void port_ws_pigs_blocks(char *list, const u8 *tbl, int area, int section)
     blocks(list, tbl, area, section);
     ws_free(WS_GEN);
 }
+/* Builds and adds the extra pieces of the current Evil Pig room. */
 static void blocks(char *list, const u8 *tbl, int area, int section)
 {
     /* the room the camera range below is of, and that range (lo..hi along x, ylo..yhi along y) */

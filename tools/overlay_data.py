@@ -23,6 +23,7 @@ HDR_END = 0x800E9ECC             # first stub; the header table is the first 4*(
 
 
 def overlay_path(arg):
+    """Path of an overlay by its number."""
     if os.path.isfile(arg):
         return arg
     n = int(re.search(r"(\d+)", arg).group(1)) % 100
@@ -34,10 +35,12 @@ def overlay_path(arg):
 
 
 def prog_of(path):
+    """Number of an overlay by its path."""
     return re.search(r"X(0\d\d)\.BIN", path).group(1)
 
 
 class Ctx:
+    """An overlay with its functions and the data between them."""
     def __init__(self, path):
         self.path = path
         self.d = open(path, "rb").read()
@@ -70,12 +73,15 @@ class Ctx:
             self.sym.setdefault(a, n)
 
     def word(self, a):
+        """32-bit word at an address."""
         return struct.unpack_from("<I", self.d, a - BASE)[0]
 
     def in_ov(self, a):
+        """Tells whether an address is inside the overlay."""
         return BASE <= a < self.end
 
     def name(self, a):
+        """Name of the function at an address."""
         if a in self.sym:
             return self.sym[a]
         # inside a function: name+off
@@ -159,6 +165,7 @@ def classify(c, lo, hi):
 
 
 def cmd_summary(args):
+    """Command "summary": how much data each overlay has."""
     names = args.names or ["X%03d" % n for n in (0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 16, 17, 18, 19)]
     print("%-5s %8s %8s %8s %8s %8s %8s %5s" % ("prog", "size", "hdr+stub", "code", "gap data", "tail", "strings", "funcs"))
     for nme in names:
@@ -174,6 +181,7 @@ def cmd_summary(args):
 
 
 def cmd_dump(args):
+    """Command "dump": prints the data."""
     c = Ctx(overlay_path(args.name))
     for s, e in c.gaps():
         if e - s < args.min:
@@ -191,6 +199,7 @@ def cmd_dump(args):
 
 
 def cmd_header(args):
+    """Command "header": prints the overlay's first table."""
     c = Ctx(overlay_path(args.name))
     n = c.word(BASE)
     print("count word = %d; table at 0x%08X (file 0x4)" % (n, BASE + 4))
@@ -212,6 +221,7 @@ def cmd_header(args):
 
 
 def cmd_strings(args):
+    """Command "strings": prints the texts."""
     c = Ctx(overlay_path(args.name))
     for s, e in c.gaps():
         for k, a, b, t in classify(c, s, e):
@@ -221,6 +231,7 @@ def cmd_strings(args):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("summary"); p.add_argument("names", nargs="*"); p.set_defaults(f=cmd_summary)

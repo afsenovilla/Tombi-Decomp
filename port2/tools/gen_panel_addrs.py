@@ -117,6 +117,7 @@ ADDRS = [
 
 
 def provides(path):
+    """Reads the addresses that a linker script gives."""
     out = {}
     for m in re.finditer(r"PROVIDE\((\w+) = 0x([0-9A-Fa-f]+)\);", open(path).read()):
         out.setdefault(m.group(1), int(m.group(2), 16))
@@ -124,6 +125,7 @@ def provides(path):
 
 
 def main():
+    """Writes the table of game addresses that the panel uses, for every version."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", nargs=2, metavar=("PAL_DATA", "USA_FS"))
     ap.add_argument("--pal-full", default=os.path.join(ROOT, "build", "full"))

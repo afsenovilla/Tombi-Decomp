@@ -55,7 +55,9 @@ static void ref_tex_upload(int slot, const u32 *rgba, int busy) {
     (void)busy;
     for (int j = 0; j < z; j++) memcpy(&atlas[pica_slot_atlas(slot)][ay + j][ax], rgba + j * z, (size_t)z * 4);
 }
+/* Limits a value to 0-255. */
 static inline u8 sat(int v) { return v < 0 ? 0 : v > 255 ? 255 : (u8)v; }
+/* Reference renderer: computes one pixel as the 3DS GPU would. */
 static inline void ref_frag(const PState *s, int x, int y, int r, int g, int b, int u, int v) {
     u32 c = 0xFF000000u | (u32)r | ((u32)g << 8) | ((u32)b << 16);
     if (s->tex >= 0) {
@@ -208,17 +210,21 @@ static void ref_tris(const PState *s, const PV *v, int n) {
     REF_T(s->wide, 0);
     for (int i = 0; i + 2 < n; i += 3) ref_tri(s, &v[i], &v[i + 1], &v[i + 2]);
 }
+/* Reference renderer: fills a rectangle. */
 static void ref_fill(int x, int y, int w, int h, u32 c) {
     REF_T(0, 1);
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) rt[(y + j) & 511][(x + i) & 1023] = c;
 }
+/* Reference renderer: reads pixels back. */
 static void ref_read(int x, int y, int w, int h, u32 *d, int stride) {
     for (int j = 0; j < h; j++) memcpy(d + (size_t)j * stride, &rt[y + j][x], (size_t)w * 4);
 }
+/* Reference renderer: writes pixels. */
 static void ref_write(int x, int y, int w, int h, const u32 *s, int stride) {
     REF_T(0, 2);
     for (int j = 0; j < h; j++) memcpy(&rt[y + j][x], s + (size_t)j * stride, (size_t)w * 4);
 }
+/* Reference renderer: reserves its picture and texture pages. */
 static int ref_start(void) {
     if (!rt) rt = calloc(512, sizeof *rt);
     for (int i = 0; i < 3; i++) if (!atlas[i]) atlas[i] = calloc(PICA_ATLAS, sizeof *atlas[i]);
@@ -230,34 +236,42 @@ static int ref_start(void) {
     return rt && atlas[0] && atlas[1] ? 0 : -1;
 }
 static u32 c15to32_(u16 c);
+/* Reference renderer: reserves the wide picture. */
 static int ref_wide_start(void) {
     if (!wrt) wrt = calloc(512, sizeof *wrt);
     return wrt ? 0 : -1;
 }
+/* Reference renderer: fills the wide picture. */
 static void ref_wide_fill(int x, int y, int w, int h, u32 c) {
     REF_T(1, 3);
     for (int j = 0; j < h; j++)
         for (int i = 0; i < w; i++) wrt[(y + j) & 511][(x + i) & 1023] = c;
 }
+/* Reference renderer: writes pixels in the wide picture. */
 static void ref_wide_write(int x, int y, int w, int h, const u16 *s, int stride) {
     REF_T(1, 4);
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) wrt[y + j][x + i] = c15to32_(s[j * stride + i]);
 }
+/* Reference renderer: copies the wide picture's middle to the normal one. */
 static void ref_wide_down(int wx, int wy, int x, int y, int w, int h) {
     REF_T(0, 5);
     for (int j = 0; j < h; j++) memcpy(&rt[y + j][x], &wrt[wy + j][wx], (size_t)w * 4);
 }
+/* Reference renderer: reads the wide picture. */
 static void ref_wide_read(int x, int y, int w, int h, u32 *d, int stride) {
     for (int j = 0; j < h; j++) memcpy(d + (size_t)j * stride, &wrt[y + j][x], (size_t)w * 4);
 }
+/* Reference renderer: reserves the second eye's picture. */
 static int ref_eye_start(void) {
     if (!ert) ert = calloc(512, sizeof *ert);
     return ert ? 0 : -1;
 }
+/* Reference renderer: fills the second eye's picture. */
 static void ref_eye_fill(int x, int y, int w, int h, u32 c) {
     for (int j = 0; j < h; j++)
         for (int i = 0; i < w; i++) ert[(y + j) & 511][(x + i) & 1023] = c;
 }
+/* Reference renderer: copies a cell between texture slots. */
 static void ref_cell_copy(int ds, int dc, int ss, int sc, int busy) {
     int dx, dy, sx, sy;
     (void)busy;
@@ -270,6 +284,7 @@ static void ref_cell_copy(int ds, int dc, int ss, int sc, int busy) {
     for (int j = 0; j < 32; j++)
         memcpy(&atlas[pica_slot_atlas(ds)][dy + j][dx], &atlas[pica_slot_atlas(ss)][sy + j][sx], 32 * 4);
 }
+/* Reference renderer: writes the changed cells of a texture slot. */
 static void ref_cell_upload(int slot, const u32 *rgba, unsigned long long mask, int busy) {
     int ax, ay;
     (void)busy;
@@ -316,7 +331,9 @@ static inline u32 c15to32(u16 c) {
     return ((r << 3) | (r >> 2)) | (((g << 3) | (g >> 2)) << 8) | (((b << 3) | (b >> 2)) << 16)
            | (c & 0x8000 ? 0xFF000000u : 0);
 }
+/* Turns a 15-bit colour into 32 bits. */
 static u32 c15to32_(u16 c) { return c15to32(c); }
+/* Turns a 32-bit colour into 15 bits. */
 static inline u16 c32to15(u32 c) {
     return (u16)((((c & 255) * 31 + 127) / 255) | ((((c >> 8) & 255) * 31 + 127) / 255) << 5
                  | ((((c >> 16) & 255) * 31 + 127) / 255) << 10
@@ -483,6 +500,7 @@ static int nbv,
            bv_room = MAX_PV;
 static PState bst;
 static unsigned long long st_batches, st_tris, st_decodes, st_readbacks, st_rb_tex, st_rb_host, st_rb_px;
+/* Sends the triangles collected so far to the graphics chip. */
 static void flush(void) {
     if (!nbv) return;
     if (pica_dry) {
@@ -548,6 +566,7 @@ static void pend_flush(int x, int y, int w, int h) {   /* those this rectangle t
             i--;
         }
 }
+/* Adds a rectangle to the list of areas still to be copied to VRAM. */
 static void pend_add(int x, int y, int w, int h) {
     for (int i = 0; i < npend; i++) {
         /* inside one that waits */
@@ -574,6 +593,7 @@ static void pend_add(int x, int y, int w, int h) {
     pend[npend].h = h;
     npend++;
 }
+/* Returns room for n vertices, sending the batch first when the state changes or it is full. */
 static PV *batch(const PState *s, int n) {
     if (nbv
         && (nbv + n > bv_room || s->tex != bst.tex || s->mod != bst.mod || s->atest != bst.atest
@@ -641,6 +661,7 @@ static void sync_pages(int x, int y, int w, int h) {
     for (int pj = y >> 8; pj <= (y + h - 1) >> 8; pj++) for (int pi = x >> 6; pi <= (x + w - 1) >> 6; pi++)
         if (x <= pi * 64 && x + w >= pi * 64 + 64 && y <= pj * 256 && y + h >= pj * 256 + 256) page_drawn[pj][pi] = 0;
 }
+/* Limits a rectangle to VRAM. */
 static void clip_rect(int *x, int *y, int *w, int *h) {
     *x &= 1023;
     *y &= 511;
@@ -662,6 +683,7 @@ static void pica_vram_written(int x, int y, int w, int h) {
     pages_bump(x, y, w, h);
     cells_clean(x, y, w, h);
 }
+/* Brings an area drawn by the chip back to the CPU's VRAM. */
 static void pica_vram_read(int x, int y, int w, int h) {
     clip_rect(&x, &y, &w, &h);
     if (w <= 0 || h <= 0) return;
@@ -743,6 +765,7 @@ static unsigned src_hash(int x, int y, int w, int h) {   /* a block's words in v
     }
     return hsh;
 }
+/* Hash of a texture's palette. */
 static unsigned clut_hash(const GpuTex *t) {
     if (t->depth == 2 || t->cy == PORT_CLUT_Y) return 0;
     const u16 *vram = port_vram();
@@ -751,6 +774,7 @@ static unsigned clut_hash(const GpuTex *t) {
         h = (h ^ vram[t->cy * 1024 + ((t->cx + i) & 1023)]) * 16777619u;
     return h;
 }
+/* Turns a VRAM colour into a texture pixel, with its semi-transparency mark. */
 static inline u32 texel(u16 c) {
     return !c ? 0 : (c15to32(c) & 0x00FFFFFFu) | ((u32)(c & 0x8000 ? A_SEMI : A_OPAQUE) << 24);
 }
@@ -855,6 +879,7 @@ static void decode(const GpuTex *t, int tw, int bx, int by, int z) {   /* the bl
 static u32 cellh[SLOTS][64];
 static unsigned char cellok[SLOTS];
 static unsigned long long st_cells_copied, st_cells_decoded;
+/* Hashes the cells of a texture page, to see which changed. */
 static void cell_hashes(const GpuTex *t, int bx, int by, u32 *h) {
     const u16 *vram = port_vram();
     for (int c = 0; c < 64; c++) {
@@ -907,6 +932,7 @@ static unsigned present_no;
    batches each): the classes are kept for the 64 parts of each block, and a primitive looks at the parts its texels
    are in (all of them with a texture window, which maps texels elsewhere). */
 static unsigned char slot_kinds[SLOTS][64];
+/* Tells whether the texture cells a primitive uses have solid, semi-transparent or empty pixels. */
 static int prim_kinds(int slot, int u0, int v0, int u1, int v1, int bx, int by) {
     const unsigned char *kc = slot_kinds[slot];
     const int z = pica_slot_size(slot),
@@ -949,6 +975,7 @@ int pica_n128x;
 /* the blocks that took a slot used in the same frame (the frame's textures do not fit the slots), counted by page,
    CLUT and size, for the device's log (pica_thrash_report) */
 static struct { int tx, ty, cx, cy, depth, z, n; } thr[32]; static int nthr;
+/* Counts the textures that are decoded again and again, for the log. */
 static void thrash_note(const GpuTex *t, int z, int bx, int by) {
     (void)bx;
     (void)by;
@@ -991,6 +1018,7 @@ static int ws_res;   /* the two last 256 slots hold a top-down room's side strip
 static unsigned ws_seen;
 static struct { int n; struct { int tx, ty, u0, v0, w, h, sx, slot; } e[16]; } wso;
 static void ws_release(void);
+/* Finds the slot that holds a texture, decoding it when needed. */
 static int tex_slot(const GpuTex *t, int u0, int v0, int u1, int v1, int *obx, int *oby) {
     if (wso.n && t->depth == 1)   /* a side strip's SPRT: its piece in the strips' slot */
         for (int k = 0; k < wso.n; k++)
@@ -1277,6 +1305,7 @@ found:
    (the camera moved), only the cells it is in, and the strip SPRTs read their slot while pica_ws_strips is on. */
 static u32 *ws_buf[2];                   /* the two slots' texels, 256 x 256 */
 static struct { const unsigned char *pic; int col, row, w, h, sx, cx, cy; unsigned ch; } ws_key[2][16];
+/* Frees a slot that the side strips are about to use. */
 static void ws_slot_free(int i) {
     if (slots[i].live) {
         Slot *o = &slots[i];
@@ -1295,11 +1324,13 @@ static void ws_slot_free(int i) {
     cellok[i] = 0;
     if (memo.slot == i) memo.ok = 0;
 }
+/* Gives back the slots used by the side strips. */
 static void ws_release(void) {
     for (int s = 0; s < 2; s++) ws_slot_free(PICA_N256 - 2 + s);
     ws_res = 0;
     memset(ws_key, 0, sizeof ws_key);
 }
+/* Loads the side strips' pictures into their own texture slot. */
 void pica_ws_strips(int side, int n, const PicaStrip *e) {
     const int slot = PICA_N256 - 2 + (side & 1);
     wso.n = 0;
@@ -1371,6 +1402,7 @@ void pica_ws_strips(int side, int n, const PicaStrip *e) {
     }
     memo.ok = 0;
 }
+/* Ends the use of the side strips' texture. */
 void pica_ws_strips_end(void) {
     wso.n = 0;
     memo.ok = 0;
@@ -1381,6 +1413,7 @@ static PState base_state(void) {
     PState s = { -1, 0, AT_OFF, -1, gs->x1, gs->y1, gs->x2, gs->y2, gs->wide };
     return s;
 }
+/* Fills in a vertex. */
 static void put(PV *p, int x, int y, int r, int g, int b, int u, int v) {
     /* (a: what an untextured pixel's alpha is, bit 15 clear) */
     p->x = (float)x;
@@ -1459,12 +1492,14 @@ static int kx1 = 0,
            ky1 = 0,
            kx2 = 1023,
            ky2 = 511;
+/* Works out how far outside the screen a vertex may be before the triangle has to be cut. */
 static void clip_sides(void) {
     kx1 = pica_gpu_clips & 1 ? -30000 : 0;
     ky1 = pica_gpu_clips & 2 ? -30000 : 0;
     kx2 = pica_gpu_clips & 4 ? 30000 : 1023;
     ky2 = pica_gpu_clips & 8 ? 30000 : 511;
 }
+/* Cuts triangles that reach outside the area the chip can draw. */
 static int clip_tris(const PV *v, int n, PV *out) {
     const float X1 = pica_gpu_clips & 1 ? -1e9f : 0.0f,
                 Y1 = pica_gpu_clips & 2 ? -1e9f : 0.0f;
@@ -1522,6 +1557,7 @@ static int clip_tris(const PV *v, int n, PV *out) {
     }
     return m;
 }
+/* Draws a list of triangles: solid part and semi-transparent part. */
 static void emit(const PV *v0, int n, const GpuTex *tex, int semi, int raw) {
     PState s = base_state();
     PV cl[30], vv[30];
@@ -1645,6 +1681,7 @@ static void emit_in(PV *v, int n, const GpuTex *tex, int semi, int raw, int u0, 
     s.blend = gs->abr;
     memcpy(batch(&s, n), v, n * sizeof *v);
 }
+/* Marks the area that some vertices cover as drawn. */
 static void bbox_drawn(const PV *v, int n) {
     if (bulk_area()) return;
     float x1 = v[0].x,
@@ -1739,6 +1776,7 @@ static void tri_drawn(const PV *v) {
         }
     }
 }
+/* 3DS renderer: draws a triangle. */
 static void pica_tri(const GpuVtx *a, const GpuVtx *b, const GpuVtx *c, int shade, const GpuTex *tex, int semi,
                      int raw) {
     if (pica_dry == 1) return;
@@ -1799,6 +1837,7 @@ static inline void quad_put(PV *d, const GpuVtx *g, int shade, int du, int dv) {
         memcpy(&d[k].r, &col, 4);
     }
 }
+/* 3DS renderer: draws a quad. */
 static int pica_quad(const GpuVtx *g, int shade, const GpuTex *tex, int semi, int raw) {
     if (pica_dry == 1) return 1;
     for (int i = 0; i < 4; i++) if (g[i].x < kx1 || g[i].x > kx2 || g[i].y < ky1 || g[i].y > ky2) return 0;
@@ -1859,6 +1898,7 @@ static int pica_quad(const GpuVtx *g, int shade, const GpuTex *tex, int semi, in
     }
     return 1;
 }
+/* 3DS renderer: draws a rectangle. */
 static void pica_rect(int x, int y, int w, int h, u32 col, const GpuTex *tex, int u0, int v0, int semi, int raw) {
     if (pica_dry == 1) return;
     int r = col & 255,
@@ -2010,6 +2050,7 @@ static void pica_fill(int x, int y, int w, int h, u16 c) {
         j += hh;
     }
 }
+/* 3DS renderer: copies a rectangle of VRAM. */
 static void pica_copy(int sx, int sy, int dx, int dy, int w, int h) {
     static u16 *tmp;
     if (!tmp) tmp = malloc(1024 * 512 * 2);
@@ -2022,6 +2063,7 @@ static void pica_copy(int sx, int sy, int dx, int dy, int w, int h) {
         for (int i = 0; i < w; i++) vram[((dy + j) & 511) * 1024 + ((dx + i) & 1023)] = tmp[j * w + i];
     put_rect(dx, dy, w, h);
 }
+/* End of a drawing list: sends what is collected. */
 static void pica_list_end(void) { flush(); }
 /* the end of a drawn ordering table (gpu.c DrawOTag): the frame's drawing is handed to the GPU now, so it runs while
    the program waits for the vblank and runs the game, not from the present on (a 3DS waited 2.5 to 7 ms a frame for
@@ -2036,10 +2078,12 @@ static void pica_ws_fill(int x, int y, int w, int h, u16 c) {
     flush();
     dev->wide_fill(x, y, w, h, c15to32(c));
 }
+/* 3DS renderer: writes pixels in the wide picture. */
 static void pica_ws_upload(int wx, int wy, int w, int h, const u16 *src, int stride) {
     flush();
     dev->wide_write(wx, wy, w, h, src, stride);
 }
+/* 3DS renderer: copies part of the wide picture to VRAM. */
 static void pica_ws_copy_down(int wx, int wy, int vx, int vy, int w, int h) {
     flush();
     /* (a host write waiting for this rectangle goes first, as before a primitive) */
@@ -2072,12 +2116,14 @@ static void pica_ws_copy_down(int wx, int wy, int vx, int vy, int w, int h) {
     if (!bulk_note(vx, vy, vx + w - 1, vy + h - 1)) pages_drawn(vx, vy, vx + w - 1, vy + h - 1);
     bulk_memo.ok = 0;
 }
+/* 3DS renderer: reads pixels from the wide picture. */
 static void pica_ws_read(int wx, int wy, int w, int h, u16 *dst, int stride) {
     flush();
     if (!dev->wide_read) return;
     dev->wide_read(wx, wy, w, h, stage, w);
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) dst[j * stride + i] = c32to15(stage[j * w + i]);
 }
+/* 3DS renderer: shows the wide picture. */
 static int pica_ws_present(int wx, int wy, int w, int h) {
     flush();
     frame_clock = use_clock;
@@ -2085,6 +2131,7 @@ static int pica_ws_present(int wx, int wy, int w, int h) {
     clock_hist[present_no & 63] = use_clock;
     return dev->wide_present ? dev->wide_present(wx, wy, w, h) : 0;
 }
+/* Reserves the 3DS renderer's memory and starts the chip. */
 static int pica_start(void) {
     if (!stage) stage = malloc(1024 * 512 * 4);
     if (!dec) dec = malloc(256 * 256 * 4);
@@ -2118,6 +2165,7 @@ static int pica_start(void) {
     pend_now = getenv("PICA_WRITE_NOW") != 0;
     return 0;
 }
+/* Stops the 3DS renderer and logs its counters. */
 static void pica_stop(void) {
     port_printf(
         "[gpu] pica: decodes: %llu texels written, %llu CLUT changed, %llu/%llu/%llu took a slot (256/128/64), "
@@ -2139,6 +2187,7 @@ static void pica_stop(void) {
         "(%llu for textures, %llu for the host: %llu pixels)\n",
         st_batches, st_tris, st_decodes, st_readbacks, st_rb_tex, st_rb_host, st_rb_px);
 }
+/* 3DS renderer: shows the normal picture. */
 static int pica_present(int dx, int dy, int dw, int dh, int masked) {
     flush();
 

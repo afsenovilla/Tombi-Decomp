@@ -33,6 +33,7 @@ def lists(names):
 
 
 def _wfm_entries(data):
+    """Finds the records that load text files."""
     for o in range(0, len(data) - ENTRY.size + 1, 4):
         i, slot, typ, ptr, size, pad, flags = ENTRY.unpack_from(data, o)
         if (typ & 0xf0) == 0xd0 and ptr == 0 and pad == 0 and i >= 0 and size > 0:

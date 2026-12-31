@@ -10,6 +10,7 @@ src = open(sys.argv[1], encoding="utf-8").read()
 
 
 def body(name):
+    """Contents of a C table by its name."""
     m = re.search(r"\b%s\[\] = \{(.*?)\n?\};" % re.escape(name), src, re.S)
     if not m:
         sys.exit("inc2py: no table " + name)
@@ -17,25 +18,30 @@ def body(name):
 
 
 def strings(name):
+    """Strings of a C table."""
     return [bytes(s, "utf-8").decode("unicode_escape").encode("latin-1").decode("utf-8")
             for s in re.findall(r'"((?:[^"\\]|\\.)*)"', body(name))]
 
 
 def num(t):
+    """Reads a C number."""
     t = t.strip()
     return int(t, 16) if t.lower().startswith(("0x", "-0x")) else int(t)
 
 
 def rows(name):
+    """Rows of numbers of a C table."""
     return [tuple(num(x) for x in r.split(",")) for r in re.findall(r"\{([^{}\"]*)\}", body(name))]
 
 
 def flat(name):
+    """Numbers of a one-dimensional C table."""
     b = body(name).strip()
     return [num(x) for x in b.split(",") if x.strip()]
 
 
 def items():
+    """Rows of the item table."""
     out = []
     for r in re.findall(r"\{\s*(\d+),\s*(0x[0-9A-Fa-f]+|\d+),\s*(\d+),\s*\"((?:[^\"\\]|\\.)*)\"\s*\}", body("kItems")):
         out.append((int(r[0]), num(r[1]), int(r[2]), r[3]))

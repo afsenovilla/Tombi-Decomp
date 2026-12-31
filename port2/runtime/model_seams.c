@@ -41,11 +41,14 @@ static u32 cur_key;
 static Sliver *sl;
 static int sl_n;
 
+/* Checks if two points are the same. */
 static int same(const Vx *a, const Vx *b) { return a->x == b->x && a->y == b->y && a->z == b->z; }
+/* Checks if two points are almost the same. */
 static int close_to(const Vx *a, const Vx *b)
 {
     return abs(a->x - b->x) <= NEAR && abs(a->y - b->y) <= NEAR && abs(a->z - b->z) <= NEAR;
 }
+/* Number for the place of a point, to find it fast. */
 static u32 place(const Vx *a) { return (u32)a->x * 73856093u ^ (u32)a->y * 19349663u ^ (u32)a->z * 83492791u; }
 
 /* every edge of the model -> e[], the ones two polygons use marked, and its undrawn slivers -> sl[]; the count of
@@ -126,11 +129,13 @@ static u32 lay(Gt4 *q, const Sliver *s)
     return n;
 }
 
+/* Adds a thin triangle that covers a crack. */
 static void add(const Edge *a, const Vx *b0, const Vx *b1)
 {
     sl[sl_n++] = (Sliver){a->clut, a->tpage, {a->v[0], a->v[1]}, {*b0, *b1}, {a->col[0], a->col[1]}, a->sector};
 }
 
+/* Finds the cracks of a model and the triangles that cover them. */
 static void build(const u8 *tbl)
 {
     Edge *e = malloc(MAXE * sizeof *e);

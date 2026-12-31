@@ -54,6 +54,7 @@ namespace {
 
 #include "tomba_archipelago_data.inc"
 
+/* Writes a log line. */
 void log(const std::string& line) {
     std::fprintf(stdout, "archipelago: %s\n", line.c_str());
     std::fflush(stdout);
@@ -65,22 +66,33 @@ void log(const std::string& line) {
 // read from the game as they are (0x800xxxxx).
 // ======================================================================
 
+/* Turns an offset in RAM into a console address. */
 uint32_t ram(uint32_t a) { return a < 0x00200000u ? (a | 0x80000000u) : a; }
+/* Reads a byte of the game's memory. */
 uint8_t rd8(uint32_t a) { return psx_mod_read_byte(ram(a)); }
+/* Reads a 16-bit number of the game's memory. */
 uint16_t rd16(uint32_t a) { return (uint16_t)(rd8(a) | (rd8(a + 1) << 8)); }
+/* Reads a 32-bit number of the game's memory. */
 uint32_t rd32(uint32_t a) { return (uint32_t)rd16(a) | ((uint32_t)rd16(a + 2) << 16); }
+/* Writes a byte of the game's memory. */
 void wr8(uint32_t a, uint8_t v) { psx_mod_write_byte(ram(a), v); }
+/* Writes a 16-bit number in the game's memory. */
 void wr16(uint32_t a, uint16_t v) { wr8(a, (uint8_t)v); wr8(a + 1, (uint8_t)(v >> 8)); }
+/* Writes a 32-bit number in the game's memory. */
 void wr32(uint32_t a, uint32_t v) { wr16(a, (uint16_t)v); wr16(a + 2, (uint16_t)(v >> 16)); }
+/* Reads a block of the game's memory. */
 std::vector<uint8_t> rdblock(uint32_t a, size_t n) {
     std::vector<uint8_t> out(n);
     for (size_t i = 0; i < n; ++i) out[i] = rd8(a + (uint32_t)i);
     return out;
 }
+/* Writes a block of the game's memory. */
 void wrblock(uint32_t a, const std::vector<uint8_t>& data) {
     for (size_t i = 0; i < data.size(); ++i) wr8(a + (uint32_t)i, data[i]);
 }
+/* Tells whether any bit of a mask is set. */
 bool get_flag(uint32_t a, uint8_t mask) { return (rd8(a) & mask) != 0; }
+/* Sets or clears the bits of a mask. */
 void set_flag(uint32_t a, uint8_t mask, bool set = true) {
     uint8_t v = rd8(a);
     uint8_t n = set ? (uint8_t)(v | mask) : (uint8_t)(v & ~mask);
@@ -212,8 +224,10 @@ struct Tables {
             unpurified[Section{ r.area, r.section }] = Section{ r.base_area, r.base_section };
     }
 };
+/* Lookup tables by name and by id, built once. */
 const Tables& T() { static Tables t; return t; }
 
+/* Section by its name. */
 Section sec(const char* name) {
     auto it = T().section_by_name.find(name);
     if (it == T().section_by_name.end()) { log(std::string("unknown section ") + name); return Section{}; }
@@ -224,7 +238,9 @@ Section get_unpurified(Section s) {
     auto it = T().unpurified.find(s);
     return it == T().unpurified.end() ? s : it->second;
 }
+/* Tells whether two sections are the same place, purified or not. */
 bool equals(Section a, Section b) { return get_unpurified(a) == get_unpurified(b); }
+/* Name under which a section is stored on the server. */
 std::string network_key(Section s) {
     char buf[16];
     std::snprintf(buf, sizeof(buf), "0x%02x-0x%02x", s.area, s.section);
@@ -233,8 +249,10 @@ std::string network_key(Section s) {
 
 // locations.get_name, helpers.Cleared
 std::string get_name(const std::string& name, const std::string& region) { return name + " (" + region + ")"; }
+/* Name of the location for clearing an event. */
 std::string Cleared(const std::string& event) { return event + " Cleared"; }
 
+/* Item by its name, or null. */
 const ItemRow* item(const char* name) {
     auto it = T().item_by_name.find(name);
     return it == T().item_by_name.end() ? nullptr : it->second;
@@ -256,11 +274,13 @@ std::string g_death_from;
 bool g_death_pending = false;
 uint64_t g_session = 0;                             // bumped by reset_session
 
+/* A yes/no setting of the seed. */
 bool slot_bool(const char* key) {
     std::lock_guard<std::mutex> lock{ g_mutex };
     auto it = g_slot_data.find(key);
     return it != g_slot_data.end() && tombaap::json::parse(it->second).truthy();
 }
+/* A setting of the seed. */
 tombaap::json::Value slot_value(const char* key) {
     std::lock_guard<std::mutex> lock{ g_mutex };
     auto it = g_slot_data.find(key);
@@ -271,6 +291,7 @@ tombaap::json::Value slot_value(const char* key) {
 // SHA-1, for popup glyph fingerprints (handlers/font.py uses hashlib.sha1)
 // ======================================================================
 
+/* SHA-1 of some bytes, as text. */
 std::string sha1_hex(const std::vector<uint8_t>& data) {
     uint32_t h[5] = { 0x67452301u, 0xEFCDAB89u, 0x98BADCFEu, 0x10325476u, 0xC3D2E1F0u };
     std::vector<uint8_t> m = data;
@@ -334,6 +355,7 @@ constexpr const char* GLYPHS_FILE = "tomba_popup_glyphs.txt";
 
 using Charmap = std::map<uint32_t, uint16_t>;
 
+/* Hand-made table of letters for an area's popup font. */
 Charmap hand_charmap(uint8_t area, bool* found = nullptr) {
     for (const AreaCharmap& a : kCharmaps) {
         if (a.area != area) continue;
@@ -345,6 +367,7 @@ Charmap hand_charmap(uint8_t area, bool* found = nullptr) {
     if (found) *found = false;
     return {};
 }
+/* Table of letters used when an area has none. */
 Charmap default_charmap() { return hand_charmap(kDefaultCharmapArea); }
 
 struct Evidence { std::vector<int> unique, shared; };
@@ -356,12 +379,14 @@ struct FontMapper {
     std::vector<std::string> font_key;
     Charmap charmap;
 
+    /* What is known about a character's glyph. */
     std::vector<std::pair<std::string, Evidence>>& entry_list(uint32_t character) {
         for (auto& k : known)
             if (k.first == character) return k.second;
         known.emplace_back(character, std::vector<std::pair<std::string, Evidence>>{});
         return known.back().second;
     }
+    /* Evidence for one glyph of a character, created when missing. */
     Evidence& entry(uint32_t character, const std::string& fingerprint) {
         auto& list = entry_list(character);
         for (auto& e : list)
@@ -369,6 +394,7 @@ struct FontMapper {
         list.emplace_back(fingerprint, Evidence{});
         return list.back().second;
     }
+    /* Reads a comma-separated list of areas. */
     static std::vector<int> areas(const std::string& csv) {
         std::vector<int> out;
         std::stringstream ss(csv);
@@ -377,6 +403,7 @@ struct FontMapper {
             if (!part.empty()) out.push_back(std::atoi(part.c_str()));
         return out;
     }
+    /* Adds evidence for a glyph. */
     void merge(uint32_t character, const std::string& fingerprint,
                const std::vector<int>& unique, const std::vector<int>& shared) {
         Evidence& e = entry(character, fingerprint);
@@ -403,6 +430,7 @@ struct FontMapper {
         }
     }
 
+    /* Writes the learned glyphs to their file. */
     void save() {
         std::ofstream out(GLYPHS_FILE, std::ios::trunc);
         out << "# Popup glyphs learned by the Archipelago client: character (hex), fingerprint,\n";
@@ -420,6 +448,7 @@ struct FontMapper {
         }
     }
 
+    /* How sure a glyph is. */
     static int score(const Evidence& e) { return STRONG * (int)e.unique.size() + (int)e.shared.size(); }
 
     // FontMapper.read_font: a fingerprint per glyph ("" for none)
@@ -460,6 +489,7 @@ struct FontMapper {
         return true;
     }
 
+    /* Table of letters for the popup font that is loaded. */
     Charmap get_charmap(uint32_t wfm_address, uint8_t area_id) {
         std::vector<uint8_t> header = rdblock(wfm_address + 14, 2);
         std::vector<uint8_t> more = rdblock(wfm_address + WFM_HEADER_SIZE, 8);
@@ -513,6 +543,7 @@ struct FontMapper {
         return result;
     }
 
+    /* Learns glyphs from a font whose table of letters is known. */
     void learn(const std::vector<std::string>& fingerprints, const Charmap& hand, uint8_t area_id) {
         std::map<uint16_t, int> users;
         for (auto& h : hand) users[h.second]++;
@@ -572,6 +603,7 @@ constexpr size_t MAX_EVENT_MESSAGE_SIZE = 32, MAX_EVENT_MESSAGE_LINE_SIZE = 17;
 constexpr uint16_t EVENT_CUBE_TYPE = 0x7D16;
 constexpr uint32_t ENTITY_SIZE = 0xD4;
 
+/* Glyph of a character in the event title font. */
 uint8_t event_glyph(char c) {
     static const std::map<char, uint8_t> glyphs = {
         {'a',0x0D},{'b',0x31},{'c',0x13},{'d',0x0F},{'e',0x14},{'f',0x2D},{'g',0x20},{'h',0x18},
@@ -689,13 +721,17 @@ struct Game {
 
     // ---------------- game_state.py ----------------
 
+    /* Tells whether the on-screen display is visible. */
     bool is_hud_visible() { return rd8(A::HUD_VISIBILITY) == 0x01 && rd8(A::HUD_VISIBILITY_TIMER) == 0x01; }
+    /* Tells whether the player can open the inventory. */
     bool inventory_accessible() { return rd8(A::INVENTORY_ACCESSIBLE) != 0x00; }
+    /* The game's third state number, limited to the known values. */
     uint8_t game_state_3() {
         uint8_t s = rd8(A::GAME_STATE_3);
         return s <= 0x07 ? s : 0x07;   // unknown values read as LOADING
     }
 
+    /* What the game is doing: title, playing, menu and so on. */
     GameState get_status() {
         uint8_t s1 = rd8(A::GAME_STATE_1);
         if (s1 < 0x01 || s1 > 0x04) s1 = 0x04;
@@ -714,19 +750,26 @@ struct Game {
         if (s1 == 0x02) return GameState::OPTIONS;
         return GameState::TITLE;
     }
+    /* Tells whether a state means that the player is playing. */
     static bool is_playing(GameState s) {
         return s == GameState::PLAYING || s == GameState::NO_HUD || s == GameState::DIALOGS;
     }
+    /* Tells whether the player is playing. */
     bool is_playing() { return is_playing(get_status()); }
+    /* Tells whether a state means that the menu is open. */
     static bool is_in_menu(GameState s) { return s == GameState::IN_MENU; }
+    /* Tells whether the menu is open. */
     bool is_in_menu() { return is_in_menu(get_status()); }
+    /* Tells whether a game is loaded. */
     bool has_game_in_progress() { GameState s = get_status(); return is_in_menu(s) || is_playing(s); }
 
+    /* Notices the changes of state, such as closing the menu. */
     void update_status() {
         GameState status = get_status();
         if (is_playing(status) && is_in_menu(previous_status)) on_close_menu();
         previous_status = status;
     }
+    /* Runs when the menu is closed. */
     void on_close_menu() {
         if (slot_bool("entrance_randomization")) {
             const ItemRow* wings = item(I::CHARITY_WINGS);
@@ -736,21 +779,28 @@ struct Game {
 
     // ---------------- game.py ----------------
 
+    /* Plays a sound effect. */
     void play_sfx(uint8_t id) { wr8(A::PLAY_SFX, id); }
+    /* Reads the flags of the custom commands. */
     uint8_t get_command(uint8_t mask = 0xFF) { return rd8(A::CUSTOM_COMMAND) & mask; }
+    /* Asks the game's patch for a custom command. */
     void set_command(uint8_t mask) { wr8(A::CUSTOM_COMMAND, (uint8_t)(rd8(A::CUSTOM_COMMAND) | mask)); }
+    /* Changes the music. */
     void set_music(uint8_t id) { wr8(A::PARAM_A0, id); set_command(Cmd::SET_MUSIC); }
 
+    /* Number of received items stored in the save; false when not patched. */
     bool get_saved_index(uint32_t& index) {
         if (!is_patched()) return false;
         index = ((uint32_t)rd8(A::ARCHIPELAGO_RECEIVED_INDEX) << 8) | rd8(A::ARCHIPELAGO_RECEIVED_INDEX + 1);
         return true;
     }
+    /* Stores the number of received items in the save. */
     void set_saved_index(uint32_t index) {
         wr8(A::ARCHIPELAGO_RECEIVED_INDEX, (uint8_t)(index >> 8));
         wr8(A::ARCHIPELAGO_RECEIVED_INDEX + 1, (uint8_t)index);
     }
 
+    /* Prepares a new game for the seed's settings. */
     void on_new_game_start() {
         if (slot_bool("open_world")) open_world_start();
         if (!slot_bool("entrance_randomization")) return;
@@ -820,6 +870,7 @@ struct Game {
     }
     static constexpr uint32_t A_ABILITIES = 0x09BCEC;
 
+    /* Opens the first gates for the open world setting. */
     void open_world_start() {
         log("Open world: opening the start gates");
         for (uint8_t id : slot_event_ids("open_world_cleared_events")) {
@@ -842,6 +893,7 @@ struct Game {
         give_open_world_abilities();
     }
 
+    /* Applies the game's patches when they are needed. */
     void patch_game() {
         // Clear the Fog set as the new game is made, before its first room
         // loads: set later (open_world_start), the first room has already
@@ -851,6 +903,7 @@ struct Game {
         if (is_in_menu()) check_inventory_patch();
     }
 
+    /* Keeps the menu's changes in place while it is open. */
     void check_inventory_patch() {
         if (!is_in_menu()) return;
         if (rd8(A::GAME_STATE_4) != 0x03) return;
@@ -860,6 +913,7 @@ struct Game {
         wr8(A::PATCH_FLOWER_TEARS, 0x00);
     }
 
+    /* Notices when the player enters another section. */
     void update_section() {
         Section new_section{ rd8(A::SELECTED_AREA), rd8(A::SELECTED_SECTION) };
         GameState status = get_status();
@@ -880,11 +934,15 @@ struct Game {
 
     // ---------------- patcher.py ----------------
 
+    /* Writes instructions in the game's memory. */
     static void write_code(uint32_t address, const uint32_t* words, size_t count) {
         for (size_t i = 0; i < count; ++i) psx_mod_write_code_word(ram(address + (uint32_t)(i * 4)), words[i]);
     }
+    /* Tells whether there is nothing left to patch. */
     bool is_patched_or_unloaded() { return tombi_host_patched() != 0; }
+    /* Tells whether the game is patched. */
     bool is_patched() { return tombi_host_patched() != 0; }
+    /* Applies the custom code, once. */
     bool patcher_patch_game() {
         if (is_patched_or_unloaded()) return false;
         log("Patching custom methods...");
@@ -902,6 +960,7 @@ struct Game {
         log("Game patched");
         return true;
     }
+    /* Turns on the change that clears the fog. */
     void patch_clear_the_fog() {
         tombi_host_fog(1);
         return;
@@ -932,7 +991,9 @@ struct Game {
     static bool is_leaf_butterfly_row(const LocationRow& r) {
         return r.trigger_address && std::strncmp(r.name, "Leaf Butterfly ", 15) == 0;
     }
+    /* Tells whether the leaf butterflies are part of the seed. */
     bool butterflies_randomized() { return slot_value("leaf_butterflies_randomized").as_int(1) != 0; }
+    /* How many leaf butterflies the seed asks for. */
     int butterflies_required() {
         int64_t n = slot_value("leaf_butterflies_required").as_int(29);
         return n >= 0 && n <= 29 ? (int)n : 29;
@@ -940,6 +1001,7 @@ struct Game {
 
     static constexpr int GAME_BUTTERFLIES = 29;
     static constexpr uint32_t A_BUTTERFLY_CAGE = 0x09C217;
+    /* How many butterflies are in the cage. */
     int butterflies_in_cage() { return std::max(rd8(A_BUTTERFLY_CAGE) - 1, 0); }
     int butterflies_lent = 0;
     int butterflies_with_loan = 0;   // held once lent: still that many on leaving = not handed in
@@ -960,6 +1022,7 @@ struct Game {
         set_item_amount(it->game_id, get_item_amount(it->game_id) + amount);
     }
 
+    /* Keeps the butterfly cage in step with the received ones. */
     void update_butterflies() {
         const ItemRow* lb = item(I::LEAF_BUTTERFLY);
         if (!lb) return;
@@ -988,8 +1051,10 @@ struct Game {
         log("Leaf Butterflies: " + std::to_string(held) + " held, " + std::to_string(total - held) + " in the cage, " +
             std::to_string(required) + " needed: the rest lent for the hand-in");
     }
+    /* Tells whether a location is in the seed and not checked yet. */
     bool is_missing(const LocationRow& r) { return in_slot(r) && !sent.count(r.id); }
 
+    /* Reports locations as checked. */
     void check_locations(const std::vector<int64_t>& raw) {
         std::vector<int64_t> ids;
         for (int64_t id : raw)
@@ -1004,15 +1069,18 @@ struct Game {
             if (it != T().location_by_id.end()) handle_location(it->second->name);
         }
     }
+    /* Location by its name, or null. */
     const LocationRow* location(const std::string& name) {
         auto it = T().location_by_name.find(name);
         if (it == T().location_by_name.end()) { log("unknown location " + name); return nullptr; }
         return it->second;
     }
+    /* Reports one location and marks it in the game. */
     void check_row(const LocationRow& r) {
         check_locations({ r.id });
         if (r.at_address) set_flag(r.at_address, r.at_mask);
     }
+    /* Reports a location by its name and region. */
     void check(const std::string& location_name, const std::string& region_name) {
         if (const LocationRow* r = location(get_name(location_name, region_name))) check_row(*r);
     }
@@ -1028,11 +1096,13 @@ struct Game {
                 check_locations({ r->id });
             }
     }
+    /* Tells whether a location was checked. */
     bool is_checked(const std::string& location_name, const std::string& region_name) {
         const LocationRow* r = location(get_name(location_name, region_name));
         return r && sent.count(r->id);
     }
 
+    /* Looks for newly checked locations in the game's memory. */
     void update_locations() {
         if (!has_game_in_progress()) return;
         for (const LocationRow& r : kLocations) {
@@ -1058,15 +1128,18 @@ struct Game {
         }
     }
 
+    /* Runs what follows from checking a location. */
     void handle_location(const std::string& name) {
         if (name == get_name(L::GOLDEN_FRUIT, R::BACCUS_VILLAGE)) on_golden_fruit();
         else if (name == get_name(L::CAMPFIRE, R::FOREST_OF_100_FLOWERS)) on_campfire();
     }
     // The bucket of water can no longer be had once the campfire is out
     void on_campfire_extinguished() { check(L::FILL_THE_BUCKET, R::WATCH_TOWER); }
+    /* Runs when the campfire's food is taken. */
     void on_campfire() {
         if (is_cleared(E::SOMETHINGS_COOKIN)) clear(E::SOMETHINGS_COOKIN);
     }
+    /* Runs when the golden fruit is taken. */
     void on_golden_fruit() {
         check(L::SOME_CHEESE_PLEASE_1, R::BACCUS_VILLAGE);
         check(L::SOME_CHEESE_PLEASE_2, R::BACCUS_VILLAGE);
@@ -1074,30 +1147,38 @@ struct Game {
 
     // ---------------- events.py ----------------
 
+    /* Finds an event's number by its name. */
     bool event_id(const std::string& name, uint8_t& id) {
         auto it = T().event_id_by_name.find(name);
         if (it == T().event_id_by_name.end()) { log("unknown event " + name); return false; }
         id = it->second;
         return true;
     }
+    /* State of an event. */
     uint8_t get_event_state(const std::string& name) {
         uint8_t id;
         if (!event_id(name, id)) return STARTED;
         uint8_t v = event_states[id];
         return (v == UNDISCOVERED || v == STARTED || v == CLEARED) ? v : STARTED;
     }
+    /* Changes the state of an event; silent leaves out the notice. */
     void set_event_state(const std::string& name, uint8_t status, bool silent = false) {
         uint8_t id;
         if (event_id(name, id)) event_commands.push_back({ id, status, silent });
     }
+    /* Marks an event as cleared. */
     void clear(const std::string& name, bool silent = false) { set_event_state(name, CLEARED, silent); }
+    /* Marks an event as not found. */
     void forget(const std::string& name) { set_event_state(name, UNDISCOVERED); }
+    /* Marks an event as started. */
     void start(const std::string& name, bool silent = false) { set_event_state(name, STARTED, silent); }
+    /* Tells whether an event is cleared. */
     bool is_cleared(const std::string& name) {
         const LocationRow* r = location(Cleared(name));
         return r && sent.count(r->id);
     }
 
+    /* Applies a queued change of event state. */
     void apply_event_state(const EventCommand& c) {
         const char* name = T().event_name_by_id.at(c.id);
         uint8_t previous = get_event_state(name);
@@ -1105,10 +1186,12 @@ struct Game {
         if (c.status != UNDISCOVERED && previous != c.status && !c.silent) print_event(name, c.status == CLEARED);
     }
 
+    /* Notices the events that changed, and applies the queued changes. */
     void update_events() {
         check_game_event_updates();
         handle_event_commands();
     }
+    /* Compares the events' states with the last ones. */
     void check_game_event_updates() {
         std::array<uint8_t, 0xFF> old_states = event_states;
         std::vector<uint8_t> now = rdblock(A::EVENT_FLAGS, 0xFF);
@@ -1132,6 +1215,7 @@ struct Game {
         }
         events_initialized = true;
     }
+    /* Applies the queued event changes when the game allows it. */
     void handle_event_commands() {
         if (is_playing() || !events_initialized) {
             std::vector<EventCommand> commands;
@@ -1140,24 +1224,29 @@ struct Game {
         }
     }
 
+    /* Reacts to an event's new value. */
     void handle_event_value(const std::string& name, uint8_t value) {
         // Softlock when all dwarves are saved but the language is not learned
         if (name == E::SAVE_THE_DWARVES && value == 0x08) clear(E::BEGINNERS_DWARF_LANGUAGE);
     }
 
+    /* Starts the beginner's dwarf language event. */
     void start_beginner_dwarf_language() {
         start(E::BEGINNERS_DWARF_LANGUAGE);
         wr8(0x09C214, 0x05);   // event giver state, so it starts properly
     }
+    /* Clears the "I can't swim" event. */
     void clear_i_cant_swim() {
         clear(E::I_CANT_SWIM);
         wr8(0x09C3E0, 0x04);   // the river can be reached
     }
+    /* Clears the "Save the dwarves" event. */
     void clear_save_the_dwarves() {
         clear(E::SAVE_THE_DWARVES);
         wr8(0x09C244, 0x01);
     }
 
+    /* Reports the locations that an event gives. */
     void handle_event(const std::string& n) {
         if (n == E::HIDE_AND_GO_SEEK) {
             // Take Out stays open: tomba_yan.c keeps Yan in the mansion's
@@ -1234,6 +1323,7 @@ struct Game {
         }
     }
 
+    /* Reports the end of the game, once. */
     void on_victory() {
         if (won) return;
         won = true;
@@ -1243,10 +1333,13 @@ struct Game {
 
     // ---------------- door.py / warp.py ----------------
 
+    /* Opens a door. */
     void open(const Door& d) { set_flag(d.address, d.mask, true); }
 
+    /* Tells whether the 100 Flowers forest is purified. */
     bool is_purified_forest_of_100_flowers() { return get_flag(A::PURIFICATION_FLAGS, 0x01); }
 
+    /* Runs what has to happen when the player leaves a section. */
     void handle_leaving(Section left, Section to) {
         if (left == sec("FOREST_OF_ALL_BEGINNING_PART_1")) {
             // Put the blue apple back
@@ -1299,6 +1392,7 @@ struct Game {
         }
     }
 
+    /* Repairs a wrong value of the "Save the dwarves" event. */
     void repair_save_the_dwarves() {
         uint8_t dw = rd8(A::EVENT_FLAGS + 0x11);
         if (dw == CLEARED) {
@@ -1425,6 +1519,7 @@ struct Game {
             log("Checks the server is missing: " + std::to_string(sent.size() - before) + " new, " + std::to_string(again) + " sent again");
     }
 
+    /* Runs what has to happen when the player enters a section. */
     void handle_entering(Section s, Section coming_from) {
         (void)coming_from;
         repair_save_the_dwarves();
@@ -1488,12 +1583,14 @@ struct Game {
     // ---------------- transition.py ----------------
 
     static constexpr int MAX_ENTRANCE = 0x1F;
+    /* Tells whether an area and section exist. */
     static bool known_section(int64_t area, int64_t section) {
         for (const SectionRow& r : kSections)
             if (r.area == area && r.section == section) return true;
         return false;
     }
 
+    /* Changes where a section's exits lead, for the entrance randomizer. */
     bool update_transitions(Section s) {
         // section key -> [(entrance id, (area, section, spawn))], in order
         std::vector<std::pair<std::string, std::vector<std::pair<int, std::array<uint8_t, 3>>>>> pairings;
@@ -1550,21 +1647,28 @@ struct Game {
 
     // ---------------- inventory.py ----------------
 
+    /* Number of different items in the inventory. */
     uint8_t get_inventory_counter() { return rd8(A::INVENTORY_COUNTER); }
+    /* How many of an item the player has. */
     uint8_t get_item_amount(uint8_t game_id) { return rd8(A::INVENTORY_ITEM_AMOUNT + game_id); }
+    /* Changes how many of an item the player has. */
     void set_item_amount(uint8_t game_id, int amount) {
         wr8(A::INVENTORY_ITEM_AMOUNT + game_id, (uint8_t)std::max(0, std::min(amount, 99)));
     }
+    /* Changes the weapon in use. */
     void equip_weapon(uint8_t weapon) { wr8(A::TOMBA_WEAPON, weapon); }
 
+    /* Queues an item to give. */
     void give_item(const ItemRow* it) {
         given_items.push_back(it);
         update_given_items();
     }
+    /* Gives the next queued item. */
     void update_given_items() {
         if (!given_items.empty() && receive_item(given_items.front(), Origin{})) given_items.pop_front();
     }
 
+    /* Notices changes in the inventory. */
     void update_inventory() {
         int new_size = get_inventory_counter();
         if (get_status() == GameState::TITLE) {
@@ -1578,6 +1682,7 @@ struct Game {
         update_given_items();
     }
 
+    /* Runs when the inventory has changed. */
     void on_inventory_updated() {
         // The first guide interaction tells a new game
         if (rd8(0x09C212) != 0x00) return;
@@ -1638,6 +1743,7 @@ struct Game {
         return true;
     }
 
+    /* Shows the message for a received item. */
     void notify_acquired(const ItemRow* it, const Origin& origin) {
         std::string message = std::string("Found ") + it->name;
         if (origin.from_server && origin.sender != tombaap::our_name()) {
@@ -1649,6 +1755,7 @@ struct Game {
         play_sfx(SFX::ACQUIRED);
     }
 
+    /* Takes an item out of the inventory. */
     void remove_item(const ItemRow* it, int amount = 1) {
         uint8_t counter = get_inventory_counter();
         std::vector<uint8_t> stack = rdblock(A::INVENTORY_STACK, INVENTORY_STACK_SIZE);
@@ -1679,6 +1786,7 @@ struct Game {
         wr8(A::INVENTORY_COUNTER, counter);
     }
 
+    /* Gives the items that need more than adding them to the inventory. */
     bool receive_special(const ItemRow* it, const Origin& origin) {
         std::string n = it->name;
         if (n == I::ONE_UP) add_life();
@@ -1692,12 +1800,15 @@ struct Game {
 
     // ---------------- player.py ----------------
 
+    /* Adds a life, up to 99. */
     void add_life() { wr8(A::LIVES, (uint8_t)std::min(rd8(A::LIVES) + 1, 99)); }
+    /* Changes the vitality. */
     void set_pv(uint8_t amount) {
         wr8(A::PV_CURRENT_DISPLAY, amount);
         wr8(A::PV_CURRENT_REAL, amount);
         wr8(A::PV_CURRENT_COPY, amount);
     }
+    /* Raises the maximum vitality. */
     void add_vitality() {
         uint8_t golden_bowl = rd8(A::GOLDEN_BOWL_STATUS);
         uint8_t pv_max = rd8(A::PV_MAX);
@@ -1710,15 +1821,18 @@ struct Game {
         wr8(A::PV_MAX, pv_max);
         set_pv(pv_max);
     }
+    /* Fills the vitality. */
     void heal() {
         set_pv(rd8(A::PV_MAX));
         wr8(A::TOMBA_STATE, 0x00);
     }
+    /* Raises a colour's experience to the maximum. */
     void set_max_xp(uint32_t level_address, uint32_t bar_address) {
         wr8(level_address, 0x09);
         wr8(bar_address, 0x3C);
     }
 
+    /* Shares the player's death and applies those of others. */
     void update_deathlink() {
         if (!is_playing() || game_state_3() != 0x01) return;
         int current = rd8(A::LIVES);
@@ -1743,6 +1857,7 @@ struct Game {
 
     // ---------------- pickup.py ----------------
 
+    /* Runs what has to happen when an item is picked up. */
     void handle_pickup(const std::string& n) {
         if (n == I::FLOWER_SEEDS) {
             if (get_event_state(E::FLOWER_SEEDS) == UNDISCOVERED) start(E::FLOWER_SEEDS);
@@ -1791,6 +1906,7 @@ struct Game {
 
     // ---------------- found.py ----------------
 
+    /* Looks for items picked up in the game. */
     void update_found_items() {
         if (!is_patched()) return;
         if (get_command(Cmd::POP_STACK)) return;   // not popped yet
@@ -1807,6 +1923,7 @@ struct Game {
         }
         if (on_item_get(it->second)) set_command(Cmd::POP_STACK);
     }
+    /* Decides whether a picked up item is given or sent. */
     bool on_item_get(const ItemRow* it) {
         if (it->behavior == BEHAVIOR_ORIGINAL) return receive_item(it, Origin{});
         if (it->behavior == BEHAVIOR_HANDLER) {
@@ -1827,6 +1944,7 @@ struct Game {
 
     // ---------------- client.py process_items_received ----------------
 
+    /* Gives the items received from the server that the save does not have yet. */
     void process_items_received() {
         uint32_t index;
         if (!get_saved_index(index)) return;
@@ -1865,9 +1983,11 @@ struct Game {
     static constexpr uint32_t POPUP_SIZES = 0x07D05C;
     static constexpr int CHARACTER_WIDTH = 0x08;
 
+    /* Tells whether there is a text file at an address. */
     bool wfm_has_magic(uint32_t address) {
         return rd8(address) == 'W' && rd8(address + 1) == 'F' && rd8(address + 2) == 'M' && rd8(address + 3) == '3';
     }
+    /* Finds the popup's text file in memory. */
     bool wfm_load() {
         wfm_address = rdp(WFM_POPUP_PTR) & 0x0FFFFFFFu;
         if (!wfm_has_magic(wfm_address)) return false;
@@ -1875,9 +1995,11 @@ struct Game {
         wfm_dialog_table = wfm_address + wfm_dialog_table_offset;
         return true;
     }
+    /* Address of one text of the popup file. */
     uint32_t wfm_dialog_entry(uint32_t dialog_index) {
         return wfm_dialog_table + rd16(wfm_dialog_table + dialog_index);
     }
+    /* Writes a message in the popup file. */
     void wfm_write_message(const Charmap& charmap, uint32_t address, const std::vector<uint32_t>& message) {
         uint16_t size = (uint16_t)((message.size() + 2) * CHARACTER_WIDTH);
         wr16(address, 0xFFFA);
@@ -1894,6 +2016,7 @@ struct Game {
         wr16(address + index, 0xFFFD);
         wr16(address + index + 2, 0xFFFE);
     }
+    /* Tells whether a popup can be shown now. */
     bool has_free_slot() {
         // Both: every popup uses the same text entry, so rewriting it under a
         // shown popup changes its text and box
@@ -1911,6 +2034,7 @@ struct Game {
         borrowed = false;
         return true;
     }
+    /* Logs why a message has to wait. */
     void waiting(const std::string& reason) {
         if (reason != wait_reason) {
             wait_reason = reason;
@@ -1919,15 +2043,18 @@ struct Game {
         }
     }
 
+    /* Shows the queued messages. */
     void update_messages() {
         update_wfm();
         update_event();
     }
+    /* Shows the next popup, and restores the text that the last one borrowed. */
     void update_wfm() {
         if (borrowed) restore_borrowed();
         if (wfm_queue.empty()) return;
         if (print_now(wfm_queue.front())) wfm_queue.pop_front();
     }
+    /* Shows the next event title. */
     void update_event() {
         if (!is_playing()) return;
         if (event_queue.empty()) return;
@@ -1938,6 +2065,7 @@ struct Game {
             event_queue.pop_front();
         }
     }
+    /* Queues an event title. */
     void print_event(const std::string& message, bool is_cleared) {
         event_queue.emplace_back(message, is_cleared);
         update_event();
@@ -1945,17 +2073,20 @@ struct Game {
     // A popup is one line: a longer text (names come from the server, of any
     // length) goes in several, and never writes past the text it borrows
     static constexpr size_t POPUP_CHARS = 37, POPUP_LINES = 3;
+    /* Queues a popup, split when it is too long. */
     void queue_popup(const std::string& message) {
         if (code_points(message).size() <= POPUP_CHARS) { wfm_queue.push_back(message); return; }
         size_t n = 0;
         for (const std::string& line : wrap(message, POPUP_CHARS))
             if (n++ < POPUP_LINES) wfm_queue.push_back(line);
     }
+    /* Shows a popup as soon as it is possible. */
     void print(const std::string& message) {
         queue_popup(message);
         update_wfm();
     }
 
+    /* Shows a popup now; false when it cannot be shown. */
     bool print_now(const std::string& text) {
         if (!is_playing()) { waiting("game not in play (menu, cutscene or loading)"); return false; }
         if (section.area == 0xFF) { waiting("area not known yet"); return false; }
@@ -2069,6 +2200,7 @@ struct Game {
 
     unsigned tick = 0;
 
+    /* Runs the periodic work, each part at its own pace. */
     void on_tick() {
         // Periodic handlers, in the Python client's order and about its pace
         // (one tick is 100 ms)
@@ -2097,6 +2229,7 @@ int major_of(const std::string& v) { return std::atoi(v.c_str()); }
 
 }   // namespace
 
+/* Names of the settings to ask the server for. */
 std::vector<std::string> slot_data_keys() {
     return {
         "bell_warp", "keep_blackjack", "emulator", "optional_randomized",
@@ -2111,6 +2244,7 @@ std::vector<std::string> slot_data_keys() {
     };
 }
 
+/* Forgets everything about the current seed. */
 void reset_session() {
     std::lock_guard<std::mutex> lock{ g_mutex };
     g_slot_data.clear();
@@ -2180,6 +2314,7 @@ static void drain_events() {
     }
 }
 
+/* Once per frame: takes the server's events and runs the game side. */
 void on_vblank() {
     // Every frame, so a refusal is seen and a room generated as "Tomba!"
     // (before the rename) gets its second try without anyone looking.
@@ -2291,6 +2426,7 @@ void on_vblank() {
     }
 }
 
+/* One line about the session, for the launcher. */
 std::string summary() {
     if (!psx_mod_game_started()) drain_events();
     std::lock_guard<std::mutex> lock{ g_mutex };
@@ -2390,6 +2526,7 @@ extern "C" int tomba_ap_bonus_chests_randomized(void) {
 extern "C" int tomba_ap_butterflies_randomized(void) {
     return tomba_ap_game::slot_value("leaf_butterflies_randomized").as_int(1) != 0;
 }
+/* How many leaf butterflies the seed asks for, for the game's C code. */
 extern "C" int tomba_ap_butterflies_required(void) {
     int64_t n = tomba_ap_game::slot_value("leaf_butterflies_required").as_int(29);
     return n >= 0 && n <= 29 ? (int)n : 29;

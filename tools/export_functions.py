@@ -10,6 +10,7 @@ import sys
 
 
 def main():
+    """Writes the function list from Ghidra's export as CSV."""
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     text = open(sys.argv[1], encoding="utf-8", errors="replace").read()

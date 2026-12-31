@@ -31,8 +31,11 @@ unsigned port_ap_bunk_flowers = 5;   /* Bunk Flowers the Phoenix needs (5: vanil
 unsigned port_ap_chicks = 4;         /* Chicks the 100 Year Old Man needs (4: vanilla) */
 int port_ap_coconut_missing;         /* the Coconut Tree's Bomb stays while its check is missing */
 
+/* Real pointer to an address of the game. */
 static uint8_t *R(uint32_t a) { return (uint8_t *)port_ram_ptr(a); }
+/* Reads a 32-bit little-endian number. */
 static uint32_t rd32le(const uint8_t *p) { return (uint32_t)p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
+/* Writes a 32-bit little-endian number. */
 static void wr32le(uint8_t *p, uint32_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24); }
 
 /* ---------------------------------------------------------------------------------------------- the game's hooks */
@@ -194,10 +197,12 @@ int port_ap_monkey_dash_mask(void) { return AP_ON && rd8a(0x8009C225u) < 0x0B ? 
 
 /* tomba_masakari_swim.c: swimming learned before Charles' lesson (event 0x08 cleared, jungle stage not 4) */
 int port_ap_swim_first(void) { return AP_ON && rd8a(0x8009BCC8u) == 10 && EV(0x08) == 0xFF && rd8a(0x8009C3E0u) != 4; }
+/* Checks if Charles has to stay so that the player can learn to swim. */
 int port_ap_charles_stays(void)
 {
     return port_ap_swim_first() && (psx_mod_read_half(0x8009BCCAu) == 0 || rd8a(0x8009C3E0u) >= 2);
 }
+/* Stage of the river, when swimming comes first. */
 int port_ap_river_stage(int stage) { return port_ap_swim_first() ? 4 : stage; }
 
 /* tomba_baron_walk.c: Tomba's walk to Baron keeps the ground an NPC pushes back */
@@ -225,25 +230,38 @@ int port_ap_yom_op(int op, int arg, int program)
 
 /* ------------------------------------------------------------------------------------------------- host table */
 static uint8_t h_read8(uint32_t a) { return psx_mod_read_byte(a); }
+/* For the client: writes a byte of the game's memory. */
 static void h_write8(uint32_t a, uint8_t v) { psx_mod_write_byte(a, v); }
+/* For the client: reads a pointer of the game. */
 static uint32_t h_read_ptr(uint32_t a) { return psx_mod_read_ptr(a); }
+/* For the client: writes a pointer of the game. */
 static void h_write_ptr(uint32_t a, uint32_t retail) { psx_mod_write_ptr(a, retail); }
 static int h_game_started(void) { return 1; }   /* RAM is the game's from the first vblank on */
 static void h_log(const char *line) { fprintf(stderr, "%s\n", line); fflush(stderr); }
+/* For the client: checks if the game has been changed for the randomizer. */
 static int h_patched(void) { return port_ap_patched; }
+/* For the client: notes that the game has been changed for the randomizer. */
 static void h_set_patched(void) { port_ap_patched = 1; }
+/* For the client: turns on the start without fog. */
 static void h_set_clear_fog(int on) { port_ap_fog = on != 0; }
+/* For the client: rules of the Charity Wings. */
 static void h_warp(unsigned flags) { port_warp_rules_apply(flags); }
+/* For the client: how many Bunk Flowers the game asks for. */
 static void h_bunk(unsigned n) { port_ap_bunk_flowers = n; }
+/* For the client: how many chicks the 100 Year Old Man asks for. */
 static void h_chicks(unsigned n) { port_ap_chicks = n; }
+/* For the client: whether the coconut is missing. */
 static void h_coconut(int missing) { port_ap_coconut_missing = missing; }
+/* For the client: which sprite each pickup shows. */
 static void h_sprites(const uint32_t *a, const uint8_t *m, const uint16_t *s, const uint8_t *v, unsigned n)
 {
     extern void port_ap_sprites_set(const uint32_t *, const uint8_t *, const uint16_t *, const uint8_t *, unsigned);
     port_ap_sprites_set(a, m, s, v, n);   /* runtime/fuzzy_ap_sprites.c */
 }
 
+/* For the client: reads a file of the disc. */
 static unsigned char *h_read_file(const char *path, unsigned *size) { return port_cd_read_named(path, size); }
+/* For the client: frees a file that was read. */
 static void h_free_file(void *p) { free(p); }
 
 static const tombi_ap_host k_host = {
@@ -268,6 +286,7 @@ __declspec(dllimport) unsigned long __stdcall GetModuleFileNameA(void *, char *,
 #define AP_LIB "libtombi_ap.so"
 #endif
 
+/* Opens the library of the Archipelago client. */
 static void *ap_open(void)
 {
 #if defined(__wasm__) || defined(__3DS__)
@@ -296,12 +315,14 @@ static void *ap_open(void)
 /* at exit, before the libraries unload: Windows ends the client's network thread first, and the library's own
    clean-up then waited for it for ever (seen with no server to reach: the closed game's process stayed) */
 #if !defined(__wasm__) && !defined(__3DS__)
+/* Closes the connection at the end of the game. */
 static void ap_stop(void)
 {
     ap_api->stop();
 }
 #endif
 
+/* Runs the Archipelago client on every frame. */
 void port_ap_vblank(void)
 {
     if (!ap_mode || ap_failed) return;
@@ -326,6 +347,7 @@ void port_ap_vblank(void)
 /* for the option hooks and the tracker: the library's answers (vanilla values while it is not loaded) */
 const tombi_ap_api *port_ap_api(void) { return ap_api; }
 
+/* Reads the options of Archipelago. Returns 1 if the option was one of them. */
 int port_ap_arg(const char *a)
 {
     if (!strcmp(a, "--archipelago")) { ap_mode = 1; return 1; }

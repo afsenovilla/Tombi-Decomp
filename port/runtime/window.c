@@ -25,6 +25,7 @@ extern void port_pipe_audio_fd(int fd);   /* sound.c */
 
 static char viewer_path[512];
 
+/* Opens the window. */
 void port_window_start(const char *argv0) {
     const char *path = port_window_viewer;
     if (!path) {
@@ -52,6 +53,7 @@ void port_window_start(const char *argv0) {
 
 /* save states keep this run's viewer */
 void port_window_fds_get(int *v, int *a, int *p) { *v = fd_video; *a = fd_audio; *p = fd_pad; }
+/* Sets the pipes used by the window's program. */
 void port_window_fds_set(int v, int a, int p) { fd_video = v; fd_audio = a; fd_pad = p; }
 
 /* called by gpu.c with the displayed frame */

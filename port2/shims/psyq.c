@@ -51,6 +51,7 @@ unsigned long long port_prof_wait_us, port_prof_present_us, port_prof_panel_us, 
 static unsigned vb_hist[12];
 static unsigned long long vb_last_us, vb_max_us;
 static unsigned long long vb_total_n, vb_total_t0;
+/* Which bar of the table a frame time belongs to. */
 static int vb_bucket(unsigned long long us) {
     unsigned ms = (unsigned)((us + 500) / 1000);   /* nearest ms */
     return ms < 10 ? 0 : ms < 15 ? 1 : ms < 18 ? 2 : ms < 20 ? 3 : ms < 22 ? 4 : ms < 25 ? 5 : ms < 30 ? 6
@@ -58,6 +59,7 @@ static int vb_bucket(unsigned long long us) {
 }
 static const char *const vb_names[12] = { "<10", "10-14", "15-17", "18-19", "20-21", "22-24", "25-29", "30-39",
                                           "40-59", "60-99", "100-199", ">=200" };
+/* Writes the table of frame times to the log. */
 static void vb_hist_print(const char *when) {
     char line[320];
     int n = 0;
@@ -112,6 +114,7 @@ int port_play_time_tick(void)
     return 0;
 }
 
+/* Calls a function given by its address in the original game. */
 static void call_psx(void *fn) { ((void (*)(void))fn)(); }
 
 /* --poke FRAME:ADDR:VALUE[:SIZE]: write RAM at the start of vblank FRAME (test setups, e.g. the debug area select
@@ -127,6 +130,7 @@ static struct {
 static int game_start_frame = -1;
 extern int port_in_game;
 static int n_pokes;
+/* Reads a hexadecimal number. */
 static u32 hexval(const char **p) {
     u32 v = 0;
     const char *h = *p;
@@ -173,6 +177,7 @@ static u32 poke_addr(const char **p, int *ok) {
     *p = e;
     return a;
 }
+/* Adds a value to write to memory at a frame, once or every few frames (--poke). */
 void port_poke_add_every(const char *s, int every) {
     if (n_pokes == 32) return;
     int f = 0, ok;
@@ -198,10 +203,12 @@ void port_poke_add_every(const char *s, int every) {
     }
     n_pokes++;
 }
+/* Adds a value to write to memory at a frame (--poke). */
 void port_poke_add(const char *s) { port_poke_add_every(s, 0); }
 /* --dump-ram FRAME:PATH: write the 2 MB of RAM, then the 1 KB scratchpad, at the start of vblank FRAME */
 static int dump_ram_frame;
 static const char *dump_ram_path;
+/* Adds a frame at which the memory is saved to a file. */
 void port_dump_ram_add(const char *s) {
     int f = 0;
     while (*s >= '0' && *s <= '9') f = f * 10 + *s++ - '0';
@@ -222,6 +229,7 @@ static void dump_ram(void) {      /* the 2 MB of RAM in retail order, then the 1
 /* --menu FRAME:N (debug): open the in-game menu screen N at that vblank as the save point / pause menu would
    (4 = save, 5 = load), if the game task is in plain gameplay then */
 static int menu_frame, menu_id;
+/* Adds a frame at which the game's menu is opened (tests). */
 void port_menu_add(const char *s) {
     int f = 0;
     while (*s >= '0' && *s <= '9') f = f * 10 + *s++ - '0';
@@ -230,6 +238,7 @@ void port_menu_add(const char *s) {
     menu_id = 0;
     while (*s >= '0' && *s <= '9') menu_id = menu_id * 10 + *s++ - '0';
 }
+/* Opens the game's menu from the command line (tests). */
 static void menu_open(void) {
     extern void openMenuScreen(short), gameMainTask(void);
     u32 task = 0;
@@ -265,6 +274,7 @@ static void menu_open(void) {
    It runs from the game loop (port/fixes.txt gameMainTask -> port_title_tick), not from the vblank: spawning the
    banner objects in the middle of a frame corrupted the object lists (side-view areas crashed in drawPlayerSprite). */
 static int title_frame, title_id, title_start, title_due, movie_frame, movie_id;
+/* Test aid: adds an event title to show at a frame ("FRAME:..."). */
 void port_title_add(const char *s) {
     int f = 0;
     while (*s >= '0' && *s <= '9') f = f * 10 + *s++ - '0';
@@ -286,6 +296,7 @@ static signed char civ_title_recs[64 * 4 + 4];
 /* word lengths of text 90 per language (BFGIHSPWD), '/' = line break */
 static const char *const civ_title90[9] = {
     "3 5/5", "3 5/10", "14/6", "8/10/4", "8/6 5", "10 2/4 5", "10 2/4 5", "6 1/12", "6 3/3 5 4" };
+/* Text of an event that only the port adds; 0 for the game's own events. */
 signed char *port_civ_title(int event_id, unsigned char **src, signed char *p) {
     extern unsigned char D_80080410[];
     extern int port_lang;
@@ -390,6 +401,7 @@ enum { TT_G, TT_X, TT_Y, TT_HAS, TT_BG, TT_BX, TT_BY, TT_FLAG, PORT_TT_N };
 #define TT_TAIL 0xFFF1
 /* 310 px: the widest original line ("Fruta deliciosa", 15 letters + 1 space) */
 #define TT_MAXCOL 31
+/* Counts the words of a title until its end mark. */
 static int tt_words(const unsigned short *w, int max) {
     int n = 0;
     while (n < max && w[n] != 0xFFFF && w[n] != 0xFFFE) n++;
@@ -459,6 +471,7 @@ static void tt_place(int n, const short *gap, short *px, short *py, int maxcol) 
 #define D_800804E0 D_800774F8
 #define D_800804EC D_80077508
 #endif
+/* Works out how an event's title is split into lines and where they go. */
 int port_title_layout(int completed, const signed char *p, const unsigned char *src, short *out) {
     extern unsigned short D_800804E0[];
     extern struct {
@@ -547,6 +560,7 @@ int port_title_layout(int completed, const signed char *p, const unsigned char *
                     nb, completed == 1 ? "" : " (not completed)", n);
     return n;
 }
+/* Shows the test titles when their frame comes. */
 void port_title_tick(void) {
     if (!title_due) return;
     title_due = 0;
@@ -580,6 +594,7 @@ void port_movie_add(const char *s) {
 /* --test-item FRAME:ID[:B] (debug): the item popup printInfoMessage(ID, B) (B = 0 obtained by default) at that
    vblank */
 static int item_frame, item_id, item_b;
+/* Test aid: adds an item to give at a frame. */
 void port_test_item_add(const char *s) {
     int f = 0;
     while (*s >= '0' && *s <= '9') f = f * 10 + *s++ - '0';
@@ -593,6 +608,7 @@ void port_test_item_add(const char *s) {
 /* --test-message FRAME:K:L (debug): the message box showMessageBox(K, L) at that vblank (screenshots of the
    button prompts, docs/PORT.md "Button prompts") */
 static int msg_frame, msg_k, msg_l;
+/* Test aid: adds a message to show at a frame. */
 void port_test_message_add(const char *s) {
     int f = 0;
     while (*s >= '0' && *s <= '9') f = f * 10 + *s++ - '0';
@@ -603,6 +619,7 @@ void port_test_message_add(const char *s) {
     while (*s >= '0' && *s <= '9') msg_k = msg_k * 10 + *s++ - '0';
     if (*s++ == ':') while (*s >= '0' && *s <= '9') msg_l = msg_l * 10 + *s++ - '0';
 }
+/* Forgets the values to write to memory. */
 void port_poke_reset(void) {
     n_pokes = 0;
     dump_ram_path = 0;
@@ -612,6 +629,7 @@ void port_poke_reset(void) {
     item_frame = 0;
     msg_frame = 0;
 }
+/* Work of the port on every frame. */
 void port_vblank(void) {
     /* (--frameskip test: every other frame) */
     {
@@ -917,50 +935,77 @@ void port_vblank(void) {
     }
 }
 
+/* BIOS call: turns the interrupts off. Not needed here. */
 int EnterCriticalSection(void) { return 1; }
+/* BIOS call: turns the interrupts on. Not needed here. */
 void ExitCriticalSection(void) {}
 /* OpenEvent/CloseEvent/TestEvent/DeliverEvent: shims/card.c (the memory card is the only event source) */
 int EnableEvent(int ev) { return 1; }
+/* BIOS call: turns an event off. */
 int DisableEvent(int ev) { return 1; }
+/* BIOS call: waits for an event. Here it never has to wait. */
 int WaitEvent(int ev) { return 1; }
+/* BIOS call: makes a task. */
 int OpenTh(void *fn, u32 sp, u32 gp) { return port_thread_open(fn); }
+/* BIOS call: changes to another task. */
 int ChangeTh(int h) {
     port_thread_change(h);
     return 1;
 }
+/* BIOS call: ends a task. */
 int CloseTh(int h) {
     port_thread_close(h);
     return 1;
 }
+/* BIOS call: clears the instruction cache. Not needed here. */
 void FlushCache(void) {}
+/* Value of the gp register. Not used here. */
 u32 GetGp(void) { return 0; }
+/* BIOS call: adds an interrupt handler. Not used here. */
 void SysEnqIntRP(int p, void *q) {}
+/* BIOS call: removes an interrupt handler. Not used here. */
 void SysDeqIntRP(int p, void *q) {}
+/* BIOS call: how the timers clear their interrupt. Not used here. */
 int ChangeClearRCnt(int t, int m) { return 0; }
+/* BIOS call: how the controllers clear their interrupt. Not used here. */
 int ChangeClearPAD(int v) { return 0; }
 int SetVideoMode(int m) { return 1; /* PAL */ }
+/* BIOS call: sets the memory for malloc. Not used here. */
 void InitHeap(void *p, u32 n) {}
+/* Psy-Q libetc: sets up the interrupts. Not needed here. */
 int ResetCallback(void) { return 0; }
+/* Psy-Q libetc: stops the interrupts. Not needed here. */
 int StopCallback(void) { return 0; }
+/* Psy-Q libetc: starts the interrupts again. Not needed here. */
 int RestartCallback(void) { return 0; }
+/* Psy-Q libetc: sets the function to call on every frame. */
 int VSyncCallback(void (*f)(void)) {
     if (f && port_verbose) port_printf("[port] VSyncCallback(%p) registered\n", (void *)f);
     vsync_cb = f;
     return 0;
 }
+/* Psy-Q libetc: sets one of the functions to call on every frame. */
 int VSyncCallbacks(int n, void (*f)(void)) {
     if (n == 0) vsync_cb = f;
     return 0;
 }
+/* Psy-Q libetc: function to call when a transfer ends. Not used here. */
 int DMACallback(int ch, void *f) { return 0; }
+/* Psy-Q libetc: function to call on an interrupt. Not used here. */
 int InterruptCallback(int n, void *f) { return 0; }
+/* Psy-Q libcd: lets go of the CD. Not needed here. */
 int CdRemove(void) { return 0; }
+/* Psy-Q libpad: internal. Not needed here. */
 int _padChkVsync(void) { return 0; }
+/* Function of the original game that is not needed here. */
 void FUN_8006bac4(void) {}
+/* BIOS call: lets go of the CD. Not needed here. */
 void _96_remove(void) {}
+/* BIOS call: starts the CD file system (not needed here). */
 void _96_init(void) {}
 void __main(void) {}   /* crt0 constructor hook: nothing to run */
 
+/* Psy-Q libetc: waits for the next frame, or tells how many have passed. */
 int VSync(int mode) {
     static int last;
     port_trace("VSync", mode);
@@ -989,6 +1034,7 @@ void port_gte_mtc2(int r, unsigned long v);
 unsigned long port_gte_mfc2(int r);
 void port_gte_op(unsigned long op);
 #define PK(a, b) (((u32)(u16)(a)) | ((u32)(u16)(b) << 16))
+/* Loads a matrix into the geometry engine. */
 static void load_matrix(int base, MATRIX *m) {
     port_gte_ctc2(base, PK(m->m[0][0], m->m[0][1]));
     port_gte_ctc2(base + 1, PK(m->m[0][2], m->m[1][0]));
@@ -996,6 +1042,7 @@ static void load_matrix(int base, MATRIX *m) {
     port_gte_ctc2(base + 3, PK(m->m[2][0], m->m[2][1]));
     port_gte_ctc2(base + 4, (u16)m->m[2][2]);
 }
+/* Psy-Q libgte: sets up the geometry engine. */
 void InitGeom(void) {
     port_gte_ctc2(29, 0x155);
     port_gte_ctc2(30, 0x100);
@@ -1003,24 +1050,32 @@ void InitGeom(void) {
     port_gte_ctc2(27, -0x1062);
     port_gte_ctc2(28, 0x1400000);
 }
+/* Psy-Q libgte: sets the distance to the screen. */
 void SetGeomScreen(int h) { port_gte_ctc2(26, h); }
+/* Psy-Q libgte: sets the centre of the picture. */
 void SetGeomOffset(int x, int y) {
     port_gte_ctc2(24, x << 16);
     port_gte_ctc2(25, y << 16);
 }
+/* Psy-Q libgte: sets the rotation matrix. */
 void SetRotMatrix(MATRIX *m) { load_matrix(0, m); }
+/* Psy-Q libgte: sets the light matrix. */
 void SetLightMatrix(MATRIX *m) { load_matrix(8, m); }
+/* Psy-Q libgte: sets the light colour matrix. */
 void SetColorMatrix(MATRIX *m) { load_matrix(16, m); }
+/* Psy-Q libgte: sets the translation. */
 void SetTransMatrix(MATRIX *m) {
     port_gte_ctc2(5, m->t[0]);
     port_gte_ctc2(6, m->t[1]);
     port_gte_ctc2(7, m->t[2]);
 }
+/* Psy-Q libgte: sets the ambient colour. */
 void SetBackColor(int r, int g, int b) {
     port_gte_ctc2(13, r << 4);
     port_gte_ctc2(14, g << 4);
     port_gte_ctc2(15, b << 4);
 }
+/* Psy-Q libgte: sets the colour of the fog. */
 void SetFarColor(int r, int g, int b) {
     port_gte_ctc2(21, r << 4);
     port_gte_ctc2(22, g << 4);
@@ -1029,6 +1084,7 @@ void SetFarColor(int r, int g, int b) {
 
 /* rsin/rcos: 4096 = 1.0 over a 4096-step circle; table built once with a Taylor series (no libm) */
 static s16 sintab[1025];
+/* Builds the sine table the first time. */
 static void sin_init(void) {
     if (sintab[1024]) return;
     for (int i = 0; i <= 1024; i++) {
@@ -1042,6 +1098,7 @@ static void sin_init(void) {
         sintab[i] = (s16)(s * 4096.0 + 0.5);
     }
 }
+/* Psy-Q libgte: sine (4096 = a full turn). */
 int rsin(int a) {
     sin_init();
     a &= 4095;
@@ -1050,7 +1107,9 @@ int rsin(int a) {
     if (a < 3072) return -sintab[a - 2048];
     return -sintab[4096 - a];
 }
+/* Psy-Q libgte: cosine (4096 = a full turn). */
 int rcos(int a) { return rsin(a + 1024); }
+/* Psy-Q libgte: angle of a vector. */
 int ratan2(int y, int x) {
     /* binary search on the angle: monotone in the first octant */
     int neg_y = y < 0,
@@ -1074,6 +1133,7 @@ int ratan2(int y, int x) {
     if (neg_y) a = -a;
     return a;
 }
+/* Square root of a whole number. */
 static u32 isqrt(u32 v) {
     u32 r = 0,
         b = 1u << 30;
@@ -1087,9 +1147,11 @@ static u32 isqrt(u32 v) {
     }
     return r;
 }
+/* Psy-Q libgte: square root. */
 int SquareRoot0(int v) { return isqrt((u32)v); }
 int csqrt(int v) { return (int)isqrt((u32)v << 12 >> 0) ; }  /* fixed 20.12 */
 
+/* Psy-Q libgte: turns a matrix around the X axis. */
 MATRIX *RotMatrixX(int r, MATRIX *m) {
     int s = rsin(r),
         c = rcos(r);
@@ -1101,6 +1163,7 @@ MATRIX *RotMatrixX(int r, MATRIX *m) {
     }
     return m;
 }
+/* Psy-Q libgte: turns a matrix around the Y axis. */
 MATRIX *RotMatrixY(int r, MATRIX *m) {
     int s = rsin(r),
         c = rcos(r);
@@ -1112,6 +1175,7 @@ MATRIX *RotMatrixY(int r, MATRIX *m) {
     }
     return m;
 }
+/* Psy-Q libgte: turns a matrix around the Z axis. */
 MATRIX *RotMatrixZ(int r, MATRIX *m) {
     int s = rsin(r),
         c = rcos(r);
@@ -1123,6 +1187,7 @@ MATRIX *RotMatrixZ(int r, MATRIX *m) {
     }
     return m;
 }
+/* Psy-Q libgte: makes a rotation matrix from three angles. */
 MATRIX *RotMatrix(SVECTOR *r, MATRIX *m) {
     /* Psy-Q RotMatrix: M = Rx * Ry * Rz applied as rotate Z, then Y, then X */
     int sx = rsin(r->vx),
@@ -1180,6 +1245,7 @@ VECTOR *ApplyMatrix(MATRIX *m, SVECTOR *v, VECTOR *r) {
     r->vz = (m->m[2][0] * x + m->m[2][1] * y + m->m[2][2] * z) >> 12;
     return r;
 }
+/* Psy-Q libgte: multiplies a matrix by a vector, with a 16-bit result. */
 SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *r) {
     VECTOR t;
     ApplyMatrix(m, v, &t);
@@ -1188,6 +1254,7 @@ SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *r) {
     r->vz = t.vz;
     return r;
 }
+/* Psy-Q libgte: multiplies a matrix by a 32-bit vector. */
 VECTOR *ApplyMatrixLV(MATRIX *m, VECTOR *v, VECTOR *r) {
     load_matrix(0, m);
     long long x = v->vx,
@@ -1198,6 +1265,7 @@ VECTOR *ApplyMatrixLV(MATRIX *m, VECTOR *v, VECTOR *r) {
     r->vz = (s32)((m->m[2][0] * x + m->m[2][1] * y + m->m[2][2] * z) >> 12);
     return r;
 }
+/* Psy-Q libgte: turns a vector with the current rotation matrix. */
 VECTOR *ApplyRotMatrix(SVECTOR *v, VECTOR *r) {
     port_gte_mtc2(0, PK(v->vx, v->vy));
     port_gte_mtc2(1, (u16)v->vz);
@@ -1207,6 +1275,7 @@ VECTOR *ApplyRotMatrix(SVECTOR *v, VECTOR *r) {
     r->vz = (s32)port_gte_mfc2(27);
     return r;
 }
+/* Psy-Q libgte: projects a point to the screen. */
 int RotTransPers(SVECTOR *v, s32 *sxy, s32 *p, s32 *flag) {
     port_gte_mtc2(0, PK(v->vx, v->vy));
     port_gte_mtc2(1, (u16)v->vz);
@@ -1220,10 +1289,12 @@ int RotTransPers(SVECTOR *v, s32 *sxy, s32 *p, s32 *flag) {
 /* ================================================================== libcd (reads the user's disc image) */
 static FILE *cd_fp;
 static int cd_raw;
+/* Reads at a place of a file. */
 static int port_pread(FILE *f, void *buf, int n, long long off) {
     if (fseeko(f, off, SEEK_SET)) return -1;
     return (int)fread(buf, 1, n, f);
 }
+/* Error number of the last file call. */
 static int port_last_error(void) { return errno; }
 static int cd_pos;                     /* next LBA */
 static void *cd_ready_cb, *cd_sync_cb, *cd_read_cb;
@@ -1233,15 +1304,18 @@ static u8 cd_filter_file, cd_filter_chan;
 /* A `.cue` names the data track's `.bin` (FILE "name" BINARY, relative to the cue): resolve it, else
    the path is the image itself. */
 static char cd_bin_path[1024];
+/* Compares two file names without case. */
 static int cd_ieq(const char *a, const char *b) {
     while (*a && *b && (*a | 32) == (*b | 32)) a++, b++;
     return !*a && !*b;
 }
+/* Tells whether a name has an ending, without case. */
 static int cd_iends(const char *a, const char *e) {
     size_t n = strlen(a),
            m = strlen(e);
     return n >= m && cd_ieq(a + n - m, e);
 }
+/* Looks for the disc's image when the name in the .cue does not exist. */
 static const char *cd_cue_fallback(const char *dir, const char *cuename, const char *want) {
     static char found[512];
     char stem[512], only[512] = "";
@@ -1275,6 +1349,7 @@ static const char *cd_cue_fallback(const char *dir, const char *cuename, const c
     }
     return 0;
 }
+/* Finds the image file named in a .cue file. */
 static const char *cd_resolve_cue(const char *path) {
     int n = 0;
     while (path[n]) n++;
@@ -1355,10 +1430,12 @@ int port_trace_cd;                     /* --trace-cd: every Setloc and read */
    pictures before they were taken (seen on i386 with --skip-movies).  4096 steps in a row at most. */
 int port_fast_load;
 static int cdl_s0 = -1, cdl_s1 = -1, cdl_run;
+/* Notes the loading state, to measure waits. */
 void port_cdl_mark(int s0, int s1) {
     cdl_s0 = s0 & 0xFFFF;
     cdl_s1 = s1 & 0xFFFF;
 }
+/* Tells whether a loading wait can be cut short with fast loading. */
 int port_cdl_wait(int s0, int s1) {
     if (port_fast_load && cdl_s0 != 6 && ((s0 & 0xFFFF) != cdl_s0 || (s1 & 0xFFFF) != cdl_s1) && ++cdl_run < 4096)
         return 0;
@@ -1385,11 +1462,13 @@ static int cd_nranges;
 static char cd_data_dir[1024];
 static int cd_data;                    /* 1: reads come from the data/ folder, not from cd_fp */
 static int cd_data_open_count;
+/* Full path of a file of the data folder. */
 static const char *port_data_fullpath(const char *rel) {
     static char buf[2048];
     snprintf(buf, sizeof buf, "%s/%s", cd_data_dir, rel);
     return buf;
 }
+/* Finds the extracted file that holds a disc sector. */
 static CdRange *cd_range_of(int lba) {
     int lo = 0,
         hi = cd_nranges - 1;
@@ -1404,6 +1483,7 @@ static CdRange *cd_range_of(int lba) {
 /* at most 8 files open at a time (the game alternates between a handful: the area, the load lists, a movie) */
 static CdRange *cd_open_ranges[8];
 static int cd_open_next;
+/* Opens that file, closing the one unused for longest when too many are open. */
 static FILE *cd_range_file(CdRange *r) {
     if (r->fp) return r->fp;
     CdRange *old = cd_open_ranges[cd_open_next];
@@ -1421,6 +1501,7 @@ static FILE *cd_range_file(CdRange *r) {
     cd_data_open_count++;
     return r->fp;
 }
+/* Uses a folder of extracted files instead of a disc image. */
 int port_cd_open_data(const char *dir) {
     snprintf(cd_data_dir, sizeof cd_data_dir, "%s", dir);
     FILE *f = fopen(port_data_fullpath("manifest.txt"), "rb");
@@ -1511,6 +1592,7 @@ int port_cd_open_data(const char *dir) {
     }
     return 0;
 }
+/* Reads a sector from the extracted files. */
 static int cd_data_read_sector(int lba, u8 *d, int bytes) {
     CdRange *r = cd_range_of(lba);
     if (!r) return -2;                                     /* outside every range */
@@ -1636,6 +1718,7 @@ int port_tpatch_sector(int lba, unsigned char *d, int bytes);              /* sh
 unsigned char *port_tpatch_named(const char *path, unsigned *size);
 extern int port_tpatch_count;
 static int cd_read_sectors_base(int lba, int count, void *dst, int bytes);
+/* Reads sectors of the disc. */
 int port_cd_read_sectors(int lba, int count, void *dst, int bytes) {
     if (!port_tpatch_count) return cd_read_sectors_base(lba, count, dst, bytes);
     /* text patches in memory: their sectors from the rebuilt files, runs of the others from the disc / data */
@@ -1652,6 +1735,7 @@ int port_cd_read_sectors(int lba, int count, void *dst, int bytes) {
     }
     return 0;
 }
+/* Reads sectors from the image or the extracted files, without patches. */
 static int cd_read_sectors_base(int lba, int count, void *dst, int bytes) {
     u8 *d = dst;
     if (cd_data) {
@@ -1774,6 +1858,7 @@ static int cd_dir_find(int lba, int size, const char *name, int *elba, int *esiz
     }
     return 0;
 }
+/* Reads a whole file of the disc by name, with the patches applied. */
 unsigned char *port_cd_read_named(const char *path, unsigned *size) {
     *size = 0;
     {
@@ -1861,11 +1946,17 @@ int port_cd_file_place(const char *path, int *lba_out, int *size_out) {
     *size_out = sz;
     return 1;
 }
+/* Turns a two-digit BCD byte into a number. */
 static int bcd(u8 b) { return (b >> 4) * 10 + (b & 15); }
+/* Turns a CD time into a sector number. */
 static int loc_to_lba(const u8 *p) { return (bcd(p[0]) * 60 + bcd(p[1])) * 75 + bcd(p[2]) - 150; }
+/* Psy-Q libcd: sets up the CD. Always works here. */
 int CdInit(void) { return 1; }
+/* Psy-Q libcd: resets the CD. Always works here. */
 int CdReset(int m) { return 1; }
+/* Psy-Q libcd: state of the CD. */
 int CdStatus(void) { return 0x02; }
+/* Psy-Q libcd: the current mode of the CD. */
 int CdMode(void) { return cd_mode; }
 /* Setloc parameters come from FILE_LINKS (cdLoadTask: &FILE_LINKS + id * 8, the id of a load record): a position
    beyond the image means a garbage record (on Linux the game never asks past lba 178339), so say where the
@@ -1888,6 +1979,7 @@ static void cd_check_loc(const u8 *param, int lba) {
         port_printf("FILE_LINKS[%u] (a load record with that file id is garbage: KUSEG/page-0 reads?)\n", off / 8);
     else port_printf("the parameter is at %p, not in FILE_LINKS (a corrupt CdlLOC)\n", param);
 }
+/* Psy-Q libcd: sends a command to the CD. */
 int CdControl(u8 com, u8 *param, u8 *result) {
     port_trace("CdControl", com);
     if ((com == 2 /* Setloc */ || com == 0x15 || com == 0x16) && param) {
@@ -1909,23 +2001,30 @@ int CdControl(u8 com, u8 *param, u8 *result) {
     if ((com == 6 /* ReadN */ || com == 0x1B /* ReadS */) && cd_ready_cb) cd_readn();
     return 1;
 }
+/* Psy-Q libcd: sends a command to the CD without waiting for the answer. */
 int CdControlF(u8 com, u8 *param) { return CdControl(com, param, 0); }
+/* Psy-Q libcd: sends a command to the CD and waits for its end. */
 int CdControlB(u8 com, u8 *param, u8 *result) { return CdControl(com, param, result); }
+/* Psy-Q libcd: a command is always finished at once. */
 int CdSync(int mode, u8 *result) {
     if (result) result[0] = 0x02;
     return 2; /* CdlComplete */
 }
+/* Psy-Q libcd: checks if data are ready. Always ready here. */
 int CdReady(int mode, u8 *result) { return 2; }
+/* Psy-Q libcd: function to call when a command ends. */
 void *CdSyncCallback(void *f) {
     void *o = cd_sync_cb;
     cd_sync_cb = f;
     return o;
 }
+/* Psy-Q libcd: function to call when data are ready. */
 void *CdReadyCallback(void *f) {
     void *o = cd_ready_cb;
     cd_ready_cb = f;
     return o;
 }
+/* Psy-Q libcd: function to call when a read ends. */
 void *CdReadCallback(void *f) {
     void *o = cd_read_cb;
     cd_read_cb = f;
@@ -1944,6 +2043,7 @@ static int cd_reads, cd_sectors;
    StoreImage buffer), 24 KB more.  Without a patch nothing changes. */
 extern char *SEQ_DATA[];
 static u8 cd_seq_keep[16][0x3000];
+/* Keeps a copy of the music sequence that a text patch would overwrite. */
 static void cd_keep_seq(u8 *buf, int n) {
     u8 (*keep)[0x3000] = cd_seq_keep;
     if (!port_tpatch_count || n <= 8 || n > (int)sizeof cd_seq_keep[0] || memcmp(buf, "pQES", 4)) return;
@@ -1955,6 +2055,7 @@ static void cd_keep_seq(u8 *buf, int n) {
                 port_printf("[port] cd: sequence %d kept out of the area's memory (%d bytes)\n", k, n);
         }
 }
+/* After a read into game memory: applies what depends on the loaded file. */
 static void cd_after_read(u8 *buf, int n) {
     u8 *lo = (u8 *)port_ram,
        *hi = lo + (PORT_OVL_END - 0x80000000u);
@@ -1969,6 +2070,7 @@ static void cd_after_read(u8 *buf, int n) {
         port_relocate_overlay(buf, n);
     }
 }
+/* Psy-Q libcd: reads sectors. */
 int CdRead(int sectors, u32 *buf, int mode) {
     int bytes = (mode & 0x20) ? 2340 : 2048;
     port_trace("CdRead", sectors);
@@ -1994,6 +2096,7 @@ int CdRead(int sectors, u32 *buf, int mode) {
 static u8 cd_sector_buf[2340];
 static u8 *cd_gs_first;
 static int cd_gs_bytes;
+/* Psy-Q libcd: copies data out of the sector buffer. */
 int CdGetSector(void *madr, int size) {
     if (size < 0 || size > (int)sizeof cd_sector_buf / 4) size = sizeof cd_sector_buf / 4;
     memcpy(madr, cd_sector_buf, (size_t)size * 4);
@@ -2001,6 +2104,7 @@ int CdGetSector(void *madr, int size) {
     cd_gs_bytes += size * 4;
     return 1;
 }
+/* Runs a continuous read, one sector at a time, with the game's callbacks. */
 static void cd_readn(void) {
     int n = 0,
         bytes = (cd_mode & 0x20) ? 2340 : 2048;
@@ -2022,9 +2126,13 @@ static void cd_readn(void) {
     cd_sectors += n;
     if (cd_gs_first) cd_after_read(cd_gs_first, cd_gs_bytes);
 }
+/* Psy-Q libcd: waits for a read. Here it is always done. */
 int CdReadSync(int mode, u8 *result) { return 0; }
+/* Psy-Q libcd: stops a read. Not needed here. */
 int CdReadBreak(void) { return 0; }
+/* Psy-Q libcd: volume of the CD sound. Not used here. */
 int CdMix(void *att) { return 1; }
+/* How many reads and sectors have been read. */
 int port_cd_stats(int *sectors) {
     *sectors = cd_sectors;
     return cd_reads;
@@ -2058,6 +2166,7 @@ typedef struct {
 #define ST_SLOT 2016
 static StHEADER *st_ring;
 static int st_ring_n;
+/* Address of a slot of the movie buffer. */
 static u8 *st_slot(int i) { return (u8 *)st_ring + st_ring_n * 32 + i * ST_SLOT; }
 /* the writer's slot, the slot of the frame it assembles, the reader's slot */
 static int st_wr, st_frame_start, st_rd;
@@ -2103,6 +2212,7 @@ static int mov_audio_n;
 static int st_repl = -1;               /* the entry of the stream that is playing, -1: the disc's audio */
 static long long st_repl_num;          /* the stream's audio time so far, in frames * rate of the replacement */
 static int st_repl_pos;
+/* Adds a replacement sound track for a movie ("MOVIE=FILE"). */
 int port_movie_audio_add(const char *spec) {
     const char *eq = strchr(spec, '=');
     if (!eq || eq == spec || !eq[1] || mov_audio_n >= MOVIE_AUDIO_MAX) return 0;
@@ -2153,6 +2263,7 @@ static int cd_named_range(const char *path, int *lba, int *sectors) {
 }
 /* the same for the rest of the port (runtime/movie_subs.c) */
 int port_cd_file_range(const char *path, int *lba, int *sectors) { return cd_named_range(path, lba, sectors); }
+/* Reads a little-endian 32-bit number of a WAV file. */
 static unsigned wav_u32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
 /* IMA ADPCM (WAV format 0x11, 4 bits a sample: a quarter of the PCM's size, the quality of the disc's own XA audio):
    every block starts with a 4-byte header per channel (the first sample, the step index), then 4 bytes per channel
@@ -2165,6 +2276,7 @@ static const short ima_step[89] = {
     544,   598,   658,   724,   796,   876,   963,   1060,  1166,  1282,  1411,  1552,  1707,  1878,  2066,
     2272,  2499,  2749,  3024,  3327,  3660,  4026,  4428,  4871,  5358,  5894,  6484,  7132,  7845,  8630,
     9493,  10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767};
+/* Decodes the sound of an IMA ADPCM WAV file. */
 static s16 *ima_decode(const u8 *d, unsigned bytes, int ch, int align, int *frames) {
     const int spb = (align / ch - 4) * 2 + 1;
     const unsigned blocks = bytes / align;
@@ -2329,6 +2441,7 @@ static void mov_audio_sector(int coding) {
     if (n - have > 0) port_sound_xa_pcm(0, n - have, 2, rate);
     st_repl_pos = end;
 }
+/* Logs a movie sector. */
 static void st_log_sector(const StHEADER *h) {
     if (port_verbose >= 2 || port_trace_cd)
         port_printf("[port] st: lba %d frame %u chunk %u/%u %ux%u v%u q%u size %u (frame %d)\n", st_lba - 1,
@@ -2456,10 +2569,12 @@ void port_st_vblank(void) {
 /* --skip-movies (1): every movie; --skip-intro (2): those before the game starts; --logo-only (3): every movie but
    the first stream of the session, the developer's logo (LOGO.STR, 6.7 s) */
 static int st_count;
+/* Tells whether the current movie has to be skipped. */
 static int st_skipped(void) {
     return port_skip_all || port_skip_movies == 1 || (port_skip_movies == 2 && !port_in_game)
            || (port_skip_movies == 3 && st_count > 1);
 }
+/* Psy-Q libcd: starts reading a movie. */
 int CdRead2(int mode) {
     u8 param = (u8)mode;
     st_count++;
@@ -2517,15 +2632,18 @@ void port_st_stop(void) {
     st_active = 0;
     port_sound_xa_end();
 }
+/* Stops the movie. */
 static void st_stop(void) { port_st_stop(); }
 /* a movie stream is running (gpu.c: --zoom-out stays off over a movie) */
 int port_movie_streaming(void) { return st_active; }
 void StClearRing(void);
+/* Psy-Q libcd: memory for the video stream. Not needed here. */
 void StSetRing(void *a, int n) {
     st_ring = (StHEADER *)a;
     st_ring_n = n;
     StClearRing();
 }
+/* Psy-Q libcd: empties the memory of the video stream. Not needed here. */
 void StClearRing(void) {
     if (st_ring) for (int i = 0; i < st_ring_n; i++) st_ring[i].id = 0;
     st_wr = st_frame_start = st_rd = 0;
@@ -2535,6 +2653,7 @@ void StClearRing(void) {
     st_chunk_expect = 0;
     st_last.addr = 0;
 }
+/* Psy-Q libcd: lets go of the memory of the video stream. Not needed here. */
 void StUnSetRing(void) {
     /* the ending movie: the port's own card after its last (runtime/movie_subs.c); a movie the player skipped has
        MOVIE_SKIP_REQUEST set (moviePlayerTask) */
@@ -2544,6 +2663,7 @@ void StUnSetRing(void) {
     st_stop();
     port_endcard_hold(skipped);
 }
+/* Psy-Q libcd: sets up a video stream. */
 void StSetStream(int mode, u32 start, u32 end, void *f1, void *f2) {
     (void)mode;
     st_mask = 1;
@@ -2552,11 +2672,13 @@ void StSetStream(int mode, u32 start, u32 end, void *f1, void *f2) {
     st_cb_ready = (void (*)(void))f1;
     st_cb_end = (void (*)(void))f2;
 }
+/* Psy-Q libcd: sets which part of the movie is wanted. */
 void StSetMask(u32 mask, u32 start, u32 end) {
     st_mask = (int)mask;
     st_start_frame = start;
     st_end_frame = end;
 }
+/* Returns a made-up header that tells the game that the movie is over. */
 static int st_end_header(void **a, void **b) {
     fake_st_header.frameCount = 0x7FFFFFFF;
     fake_st_header.width = 320;
@@ -2566,6 +2688,7 @@ static int st_end_header(void **a, void **b) {
     if (st_cb_end) st_cb_end();
     return 0;
 }
+/* Psy-Q libcd: gives the next frame of the video stream. */
 int StGetNext(void **a, void **b) {
     if (st_skipped() || !st_ring) {
         if (port_verbose) port_printf("[port] movie skipped (StGetNext reports the last frame)\n");
@@ -2604,6 +2727,7 @@ int StGetNext(void **a, void **b) {
         port_vblank_nested--;
     }
 }
+/* Psy-Q libcd: gives back a frame of the video stream. */
 int StFreeRing(void *base) {
     if (!st_ring || base == (void *)fake_st_frame) return 0;
     int i = (int)(((u8 *)base - st_slot(0)) / ST_SLOT);

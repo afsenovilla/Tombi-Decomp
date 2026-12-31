@@ -31,6 +31,7 @@ for f in EXTRA: nb.setdefault(f,[g if g in EXTRA else -1 for g in (f-1,f+1)])
 # 370-389 here and in tomba3d_poses.inc.  They face left on the disc: turned over, as the poses are kept
 RIDER=345
 def rider():
+    """Draws the player's frames when riding."""
     import vram,area000
     from PIL import Image
     x=open('game/AREA06/X006.BIN','rb').read(); base=0x800E8028

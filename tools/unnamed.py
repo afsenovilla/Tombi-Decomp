@@ -40,10 +40,12 @@ TABLE_MAX = 0x100       # entries, unless another table starts first
 
 
 def rel(p):
+    """Path relative to the repository, with forward slashes."""
     return os.path.relpath(p, ROOT).replace(os.sep, "/")
 
 
 def read_head(path, n=12):
+    """First lines of a file."""
     try:
         with open(path, errors="replace") as f:
             return [next(f) for _ in range(n)]
@@ -54,6 +56,7 @@ def read_head(path, n=12):
 
 
 def note_of(lines):
+    """Note with the probable purpose of a function."""
     for l in lines:
         m = re.match(r"//\s*probably:\s*(.*)", l)
         if m:
@@ -103,6 +106,7 @@ def scope_files(prog):
 
 
 def find_callers(entries):
+    """Finds which functions call each one."""
     by_scope = {}
     for e in entries:
         by_scope.setdefault("MAIN0" if e["prog"] in ("MAIN0", "X000") else e["prog"], []).append(e)
@@ -133,6 +137,7 @@ def find_twins(entries):
 
 
 def _bin(path, skip=0):
+    """Contents of a binary file."""
     try:
         return open(path, "rb").read()[skip:]
     except OSError:
@@ -303,6 +308,7 @@ def load(path=None):
 
 
 def key_of(e):
+    """Identifier of a function: program and address."""
     return "%s:%s" % (e["prog"], e["address"])
 
 
@@ -352,6 +358,7 @@ def write_user(path, names, entries):
 
 
 def main(argv=None):
+    """Command line entry."""
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join(ROOT, "notes", "unnamed.json"))

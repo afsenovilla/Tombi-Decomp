@@ -28,6 +28,7 @@ static RMutex lock;
 static volatile int running, quit;
 static void (*callback)(void *, unsigned char *, int);
 
+/* Thread that fills the sound buffers. */
 static void audio_thread(void *u) {
     (void)u;
     while (!quit) {
@@ -47,6 +48,7 @@ static void audio_thread(void *u) {
     }
 }
 
+/* Opens the sound. "cb" gives the samples. */
 int port_nx_audio_open(void (*cb)(void *, unsigned char *, int)) {
     static const u8 channels[2] = {0, 1};
     const size_t size = (BUFS * BUF_BYTES + 0xFFF) & ~(size_t)0xFFF;
@@ -93,9 +95,13 @@ no_service:
     fprintf(stderr, "[nx] no sound: 0x%x\n", (unsigned)r);
     return 0;
 }
+/* Stops the sound or lets it go on. */
 void port_nx_audio_pause(int on) { running = !on; }
+/* Holds the sound thread while the data change. */
 void port_nx_audio_lock(void) { rmutexLock(&lock); }
+/* Lets the sound thread go on. */
 void port_nx_audio_unlock(void) { rmutexUnlock(&lock); }
+/* Closes the sound. */
 void port_nx_audio_close(void) {
     if (!pool) return;
     quit = 1;

@@ -157,6 +157,7 @@ static void (APIENTRY *p_glDeleteSync)(void *);
 #undef GLF_LOAD
 #define GLF_LOAD(ret, name, args) if (!port_gl_has(#name)) { port_printf("[gpu] OpenGL: no %s\n", #name); return -1; }
 #define SDL_GL_GetProcAddress(name) (port_gl_has(name) ? port_gl_import(name) : (void *)0)
+/* Returns a GL function by name for the shared code, or 0. */
 static void *port_gl_import(const char *name) {
     if (!strcmp(name, "glTextureBarrier") || !strcmp(name, "glTextureBarrierNV")) return (void *)glTextureBarrier;
     if (!strcmp(name, "glFenceSync")) return (void *)glFenceSync;
@@ -165,6 +166,7 @@ static void *port_gl_import(const char *name) {
     return 0;
 }
 #endif
+/* Looks up the GL functions the renderer uses. */
 static int gl_load(void) {
     GL_FUNCS(GLF_LOAD)
     p_glTextureBarrier = (void (APIENTRY *)(void))SDL_GL_GetProcAddress("glTextureBarrier");
@@ -425,6 +427,7 @@ static const char pfs_src[] =
     "  gl_FragColor = vec4(sqrt(clamp(o, 0.0, 1.0)), 1.0);\n"
     "}\n";
 
+/* Compiles a shader; logs the error when it fails. */
 static GLuint compile(GLenum kind, const char *src, const char *what) {
     const char *parts[2];
     int es = 0;
@@ -450,6 +453,7 @@ static GLuint compile(GLenum kind, const char *src, const char *what) {
     }
     return s;
 }
+/* Builds a shader program from its two parts. */
 static GLuint link(const char *vs, const char *fs, const char *what) {
     GLuint v = compile(GL_VERTEX_SHADER, vs, what),
            f = compile(GL_FRAGMENT_SHADER, fs, what);
@@ -516,6 +520,7 @@ static int gl_ready, check_mask_semi_warned;
    leaves sampling a texture that is also the render target undefined; the PS1 reads what was drawn before) */
 static int dirty_any, dirty_x1, dirty_y1, dirty_x2, dirty_y2;
 static unsigned long long stat_barriers;
+/* Adds a rectangle to the area drawn since the last barrier. */
 static void dirty_add(int x1, int y1, int x2, int y2) {
     if (!dirty_any) {
         dirty_x1 = x1;
@@ -530,9 +535,11 @@ static void dirty_add(int x1, int y1, int x2, int y2) {
     if (x2 > dirty_x2) dirty_x2 = x2;
     if (y2 > dirty_y2) dirty_y2 = y2;
 }
+/* Tells whether a rectangle touches the area drawn since the last barrier. */
 static int dirty_hits(int x1, int y1, int x2, int y2) {
     return dirty_any && x1 <= dirty_x2 && x2 >= dirty_x1 && y1 <= dirty_y2 && y2 >= dirty_y1;
 }
+/* Asks for a barrier when a texture is read from an area just drawn. */
 static void barrier_if(int x1, int y1, int x2, int y2) {
     if (!dirty_hits(x1, y1, x2, y2)) return;
     if (port_verbose && stat_barriers < 40)
@@ -564,6 +571,7 @@ static void op_sample_rect(Op *op, int x1, int y1, int x2, int y2) {
     if (x2 > r[2]) r[2] = (short)x2;
     if (y2 > r[3]) r[3] = (short)y2;
 }
+/* Notes which VRAM area a drawing operation reads. */
 static void op_sample(Op *op, const GpuTex *t) {
     if (t->rep && t->rep->idx == 2) return;
     int pw = t->depth == 0 ? 64 : t->depth == 1 ? 128 : 256;
@@ -577,7 +585,9 @@ static unsigned long long stat_draws, stat_ops, stat_ups, stat_up_px,   /* (uplo
                           stat_reads, stat_models;
 
 static const GpuState *gs = &port_gs;
+/* Tells whether two operations need the same GL state. */
 static int same_key(const Key *a, const Key *b) { return memcmp(a, b, sizeof *a) == 0; }
+/* Fills in the GL state that an operation needs. */
 static void make_key(Key *k, int semi, int tex, int raw, int prim) {
     memset(k, 0, sizeof *k);
     k->semi = semi ? 1 : 0;
@@ -599,6 +609,7 @@ static void make_key(Key *k, int semi, int tex, int raw, int prim) {
     k->prim = prim;
     k->wide = gs->wide && wide_fbo;
 }
+/* Adds the replacement texture to an operation's state. */
 static void key_rep(Key *k, const PortTexRep *r) {
     k->rep = r->gltex;
     k->rou = r->ou;
@@ -613,6 +624,7 @@ static void submit(void);
 static u8 stale[512][64];
 static int stale_last[4];            /* the last rectangle marked, as long as nothing was cleared since */
 static int hfr_swapped;
+/* Marks an area of the CPU's VRAM copy as out of date. */
 static void stale_mark(int x, int y, int w, int h) {
     if (hfr_swapped || w <= 0 || h <= 0) return;
     if (stale_last[0] == x && stale_last[1] == y && stale_last[2] == w && stale_last[3] == h) return;
@@ -632,6 +644,7 @@ static void stale_clear(int x, int y, int w, int h) {
     for (int j = y; j < y + h; j++) memset(&stale[j][a], 0, (size_t)(b - a));
     stale_last[2] = 0;
 }
+/* Tells whether the CPU's copy of a VRAM area is up to date. */
 int port_gl_mirror_fresh(int x, int y, int w, int h) {
     if (!gl_ready || x < 0 || y < 0 || w <= 0 || x + w > 1024 || y + h > 512) return 0;
     for (int j = y; j < y + h; j++) for (int i = x >> 4; i <= (x + w - 1) >> 4; i++) if (stale[j][i]) return 0;
@@ -670,6 +683,7 @@ static GVtx *alloc_vtx(int n, const Key *k, const GpuTex *t, int x0, int y0, int
     n_vtx += n;
     return v;
 }
+/* Fills in a vertex for GL. */
 static void set_vtx(GVtx *o, float x, float y, int r, int g, int b, float u, float v, const GpuTex *t) {
     o->x = x;
     o->y = y;
@@ -710,6 +724,7 @@ static void set_lim(GVtx *v, int n, int u0, int v0, int u1, int v1, int sprite) 
    lines along dialogue box borders and under text rows). */
 #define POLY_SHIFT ((0.5f - 1.0f / 64.0f) / (float)R)
 
+/* GL renderer: queues a triangle. */
 static void gl_tri(const GpuVtx *a, const GpuVtx *b, const GpuVtx *c, int shade, const GpuTex *tex, int semi, int raw) {
     Key k;
     (void)shade;
@@ -771,6 +786,7 @@ static void gl_tri(const GpuVtx *a, const GpuVtx *b, const GpuVtx *c, int shade,
         set_lim(v, 3, u0, v0, u1, v1, sprite);
     }
 }
+/* GL renderer: queues a rectangle. */
 static void gl_rect(int x, int y, int w, int h, u32 col, const GpuTex *tex, int u0, int v0, int semi, int raw) {
     Key k;
     if (!gl_ready) return;
@@ -805,6 +821,7 @@ static void gl_rect(int x, int y, int w, int h, u32 col, const GpuTex *tex, int 
     set_vtx(v + 5, xa, yb, r, g, b, ua, vb, tex);
     if (tex) set_lim(v, 6, u0, v0, u0 + w - 1, v0 + h - 1, 1);
 }
+/* GL renderer: queues a line. */
 static void gl_line(int x0, int y0, u32 c0, int x1, int y1, u32 c1, int shade, int semi) {
     Key k;
     if (!gl_ready) return;
@@ -824,6 +841,7 @@ static void gl_line(int x0, int y0, u32 c0, int x1, int y1, u32 c1, int shade, i
         v[1].x += 0.75f;
     }
 }
+/* GL renderer: queues a fill. */
 static void gl_fill(int x, int y, int w, int h, u16 c) {
     if (!gl_ready) return;
     if (n_ops >= MAX_OPS) submit();
@@ -837,6 +855,7 @@ static void gl_fill(int x, int y, int w, int h, u16 c) {
     op->r[4] = 0;
     stale_mark(x, y, w, h);
 }
+/* GL renderer: queues a fill of the wide frame buffer. */
 static void gl_ws_fill(int x, int y, int w, int h, u16 c) {
     if (!gl_ready || !wide_fbo) return;
     if (n_ops >= MAX_OPS) submit();
@@ -849,6 +868,7 @@ static void gl_ws_fill(int x, int y, int w, int h, u16 c) {
     op->col = c;
     op->r[4] = 1;
 }
+/* GL renderer: queues a VRAM copy. */
 static void gl_copy(int sx, int sy, int dx, int dy, int w, int h) {
     if (!gl_ready) return;
     if (n_ops >= MAX_OPS) submit();
@@ -872,10 +892,12 @@ static void bind_target(int wide) {
     p_glUseProgram(prog);
     p_glUniform1f(u_hw, wide ? 1024.0f : 512.0f);
 }
+/* Selects VRAM as the drawing target. */
 static void bind_vram_fbo(void) {
     bound_wide = -1;
     bind_target(0);
 }
+/* Sets the GL blending for one of the console's semi-transparency modes. */
 static void set_blend(const Key *k, int pass) {
     if (k->semi && pass != 1) {
         p_glEnable(GL_BLEND);
@@ -904,6 +926,7 @@ static void set_blend(const Key *k, int pass) {
     } else
         p_glDisable(GL_BLEND);
 }
+/* Runs one queued operation. */
 static void draw_op(const Op *op, int pass) {
     const Key *k = &op->key;
     int w = k->x2 - k->x1 + 1,
@@ -931,6 +954,7 @@ static void draw_op(const Op *op, int pass) {
     if (!k->wide) dirty_add(k->x1, k->y1, k->x2, k->y2);
     stat_draws++;
 }
+/* Sends every queued operation to the graphics card. */
 static void submit(void) {
     if (!gl_ready || !n_ops) {
         n_vtx = n_ops = 0;
@@ -985,6 +1009,7 @@ static void submit(void) {
     bind_vram_fbo();
     n_vtx = n_ops = 0;
 }
+/* End of a drawing list: sends what is queued. */
 static void gl_list_end(void) {
     submit();
     p_glFlush();
@@ -1039,6 +1064,7 @@ static void read_words(int x, int y, int w, int h, u16 *dst, int stride) {
                          | (((s[2] * 31 + 127) / 255) << 10) | (s[3] >= 128 ? 0x8000 : 0));
     }
 }
+/* Sends an area written by the CPU to the GL copy of VRAM. */
 static void gl_vram_written(int x, int y, int w, int h) {
     if (!gl_ready) return;
     submit();
@@ -1055,6 +1081,7 @@ static void gl_vram_written(int x, int y, int w, int h) {
     stat_ups++;
     stat_up_px += (unsigned long long)w * h * R * R;
 }
+/* Brings an area of the GL VRAM back to the CPU. */
 static void gl_vram_read(int x, int y, int w, int h) {
     if (!gl_ready) return;
     submit();
@@ -1094,6 +1121,7 @@ unsigned port_gl_rep_texture(const u8 *rgba, int w, int h) {
 #ifndef GL_LUMINANCE
 #define GL_LUMINANCE 0x1909
 #endif
+/* Uploads the panel's map picture as a texture; returns its number. */
 unsigned port_gl_map_texture(const u8 *pic, int stride, int w, int h) {
     static struct { GLuint tex; const u8 *pic; int w, h; u8 *copy; } maps[2];
     static int last;
@@ -1145,6 +1173,7 @@ unsigned port_gl_map_texture(const u8 *pic, int stride, int w, int h) {
    a second.  A texture is found again by its contents: a pig's palettes follow its sprite's, Tomba's never change.  As
    many are kept as the --fps records still showing may name. */
 #define MODELS 64
+/* Turns a 3D model's texture into a GL texture, kept for the next time. */
 const PortTexRep *port_gl_model_texture(const u16 *words, int h) {
     static struct { PortTexRep rep; unsigned long long sum; unsigned used; } pool[MODELS];
     static unsigned now;
@@ -1209,6 +1238,7 @@ static void gl_ws_copy_down(int wx, int wy, int vx, int vy, int w, int h) {
     p_glCopyTexSubImage2D(GL_TEXTURE_2D, 0, vx * R, vy * R, wx * R, wy * R, w * R, h * R);
     bind_vram_fbo();
 }
+/* GL renderer: writes pixels in the wide frame buffer. */
 static void gl_ws_upload(int wx, int wy, int w, int h, const u16 *src, int stride) {
     if (!gl_ready || !wide_fbo || w <= 0 || h <= 0) return;
     submit();
@@ -1217,6 +1247,7 @@ static void gl_ws_upload(int wx, int wy, int w, int h, const u16 *src, int strid
     upload_stage(wx, wy, w, h);
     p_glBindTexture(GL_TEXTURE_2D, vram_tex);
 }
+/* GL renderer: reads pixels from the wide frame buffer. */
 static void gl_ws_read(int wx, int wy, int w, int h, u16 *dst, int stride) {
     if (!gl_ready || !wide_fbo || w <= 0 || h <= 0) return;
     submit();
@@ -1236,6 +1267,7 @@ int port_crt, port_aa;
 static GLuint fxprog, pprog, pp_tex, pp_fbo;
 static GLint fx_rect, fx_px, pp_mode, pp_rect, pp_px, pp_out;
 static int pp_w, pp_h;
+/* Draws one textured rectangle. */
 static void quad_draw(float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1) {
     float q[24] = { x0, y1, u0, v0,  x1, y1, u1, v0,  x0, y0, u0, v1,   x1, y1, u1, v0,  x1, y0, u1, v1,  x0, y0, u0, v1 };
     p_glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -1362,6 +1394,7 @@ typedef struct {
     int w, h;
 } OverlayTex;
 static OverlayTex fps_tex, subs_tex, toast_tex, am_tex;
+/* Draws an overlay picture at a given size in the window. */
 static void overlay_draw_sized(OverlayTex *o, const unsigned char *px, int w, int h, int changed, int x, int y, int dw,
                                int dh, int W, int H) {
     if (!o->tex) {
@@ -1407,6 +1440,7 @@ static void overlay_draw_sized(OverlayTex *o, const unsigned char *px, int w, in
     p_glDisable(GL_BLEND);
     p_glBindTexture(GL_TEXTURE_2D, vram_tex);
 }
+/* Draws an overlay picture in the window. */
 static void overlay_draw(OverlayTex *o, const unsigned char *px, int w, int h, int changed, int x, int y, int W, int H) {
     overlay_draw_sized(o, px, w, h, changed, x, y, w, h, W, H);
 }
@@ -1416,6 +1450,7 @@ static int dump_window_due(void) {
     extern int port_dump_every, port_dump_from;
     return port_dump_window_dir && port_dump_every > 0 && port_frame % port_dump_every == 0 && port_frame >= port_dump_from;
 }
+/* Writes the window's contents to a file, when it was asked for. */
 static void dump_window(int W, int H, const char *suffix) {
     extern const char *port_dump_window_dir;
     extern int port_gpu_write_png(const char *, const u8 *, int, int);
@@ -1437,6 +1472,7 @@ static void dump_window(int W, int H, const char *suffix) {
 /* PORT_DUMP_POST_VARIANTS=1 with --dump-window (testing): the same frame also through every --crt / --aa fxaa
    combination, window_NNNNNN_crtC_aaA.png, so the options can be compared on one game state */
 static void blit(GLuint tex, float u0, float v0, float u1, float v1, int dh, int W, int H, int tw, int th, int lines);
+/* Debug aid: writes the same frame with several picture filters. */
 static void dump_post_variants(GLuint tex, float u0, float v0, float u1, float v1, int dh, int W, int H, int tw, int th,
                                int lines) {
     static int on = -1;
@@ -1457,6 +1493,7 @@ static void dump_post_variants(GLuint tex, float u0, float v0, float u1, float v
     port_aa = sa;
     p_glClear(GL_COLOR_BUFFER_BIT);
 }
+/* Draws the overlays (frame counter, messages, touch buttons) and shows the frame. */
 static void overlay_swap(int W, int H) {
     extern const unsigned char *port_fps_overlay(int, int *, int *, int *);
     extern const unsigned char *port_subs_overlay(int, int, int *, int *, int *);
@@ -1496,6 +1533,7 @@ static void overlay_swap(int W, int H) {
     if (dump_window_due()) dump_window(W, H, "");
     port_window_gl_swap();
 }
+/* Starts showing a frame: window size and queued work. */
 static int present_begin(int *W, int *H) {
     if (!gl_ready || !port_window) return 0;
     submit();
@@ -1509,6 +1547,7 @@ static int present_begin(int *W, int *H) {
     p_glClear(GL_COLOR_BUFFER_BIT);
     return 1;
 }
+/* GL renderer: shows the game's picture in the window. */
 static int gl_present(int dx, int dy, int dw, int dh, int masked) {
     int W, H;
     if (!present_begin(&W, &H)) return 0;
@@ -1521,6 +1560,7 @@ static int gl_present(int dx, int dy, int dw, int dh, int masked) {
     overlay_swap(W, H);
     return 1;
 }
+/* GL renderer: shows the wide picture in the window. */
 static int gl_ws_present(int wx, int wy, int w, int h) {
     extern int port_window_fit_wide;
     int W, H;
@@ -1543,6 +1583,7 @@ static int gl_ws_present(int wx, int wy, int w, int h) {
    Windows build with the OpenGL renderer. */
 static GLuint frame_tex;
 static int frame_w, frame_h;
+/* GL renderer: shows a 24-bit picture (movies). */
 static int gl_present_rgb(const gpu_u8 *rgb, int w, int h) {
     int W, H;
     if (!present_begin(&W, &H)) return 0;
@@ -1606,6 +1647,7 @@ static void *hfr_fence;                                       /* the GPU work of
 /* a snapshot or work target the GPU had no memory for (6x/8x: 216 / 384 MiB each with the wide plane): --fps stops
    interpolating instead of drawing from an empty target */
 static int hfr_oom;
+/* Creates a texture with its frame buffer; returns 0 on failure. */
 static void new_target(int w, int h, GLuint *tex, GLuint *fb) {
     while (p_glGetError() != GL_NO_ERROR) {}
     p_glGenTextures(1, tex);
@@ -1707,6 +1749,7 @@ int port_gl_hfr_begin(int slot, const short (*wr)[5], int n) {
     bind_vram_fbo();
     return 1;
 }
+/* Ends the drawing of an extra in-between frame and restores the real targets. */
 void port_gl_hfr_end(void) {
     if (!hfr_swapped) return;
     submit();
@@ -1938,6 +1981,7 @@ static int gl_start(void) {
     if (port_shader_preview) sh_preview_run();   /* (writes the picture and exits) */
     return 0;
 }
+/* Frees everything the GL renderer created. */
 static void gl_stop(void) {
     if (!gl_ready) return;
     if (hfr_fence) {

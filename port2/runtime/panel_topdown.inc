@@ -9,6 +9,7 @@
 static const struct {
     u8 area, sec;
 } td_secs[] = { {2, 0}, {5, 0}, {5, 2}, {8, 0}, {8, 2}, {19, 0}, {19, 2} };
+/* Finds the data of a room that is seen from above. */
 static int td_section(int a, int s) {
     for (unsigned i = 0; i < sizeof td_secs / sizeof td_secs[0]; i++)
         if (td_secs[i].area == a && td_secs[i].sec == s) return 1;

@@ -300,6 +300,7 @@ def build_area_wfm(data, area, out_wfm, lang="S"):
 
 
 def sector_limit(data, path):
+    """How many bytes a file can have without moving the next one."""
     for line in open(os.path.join(data, "manifest.txt"), encoding="utf-8"):
         p = line.split()
         if p and p[0] == "file" and p[-1] == path:
@@ -308,6 +309,7 @@ def sector_limit(data, path):
 
 
 def build(data, out, lang=5, cap=None):
+    """Builds a data folder with the village's test texts."""
     limit = sector_limit(data, WFM)
     if cap: limit = min(limit, cap)
     used, files = [], None
@@ -369,6 +371,7 @@ def build_all_wfm(data, out_dir):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out")
     ap.add_argument("--data", default=os.path.join(os.path.dirname(HERE), "data"))

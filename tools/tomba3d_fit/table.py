@@ -2,6 +2,7 @@
 table.py --faces = the eyes and mouths below for the C tools."""
 import math,os,re,sys
 def rng(t):
+    """Numbers of a list such as "1,4-6"."""
     o=set()
     for x in t.split(','):
         a,_,b=x.partition('-'); o|=set(range(int(a),int(b or a)+1))
@@ -25,6 +26,7 @@ if sys.argv[1]=='--back':
         o.append(' '.join([str(v[0])]+['%.4f'%(x/127) for x in v[6:66]]+['%g'%(x/8) for x in v[4:6]]+['0'])+'\n')
     open(sys.argv[2],'w').write(''.join(o)); sys.exit()
 
+# Multiplies two rotations.
 def mul(a,b): return [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]]
 def arms(P,nbr):
     """The drawings do not say how an arm is turned about its own bone, and what the fit chose changed from one to the next: the

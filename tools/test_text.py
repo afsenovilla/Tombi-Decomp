@@ -12,7 +12,9 @@ DISC = os.path.join(os.path.dirname(HERE), "game", "disc", "Tombi.bin")
 
 @unittest.skipUnless(os.path.isfile(DISC), "needs game/disc/Tombi.bin")
 class VerbFirst(unittest.TestCase):
+    """Tests of the verb-first item messages."""
     def test_patch_all_executables(self):
+        """Every executable can be changed."""
         import verb_order as V
         src = C.Source(DISC)
         proj = C.Project(src)
@@ -30,6 +32,7 @@ class VerbFirst(unittest.TestCase):
             self.assertTrue(all(FUNC_LO <= i < FUNC_HI for i, (x, y) in enumerate(zip(old, data)) if x != y))
 
     def test_width_follows_verb(self):
+        """The box's width follows the verb."""
         import verb_order as V
         src = C.Source(DISC)
         proj = C.Project(src)

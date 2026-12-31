@@ -32,6 +32,7 @@ QUIT_OFF, QUIT_MAGIC, QUIT_ROOM = 0x300, b"PQLX", 0x60       # "pauseQuit", in t
 
 
 class PauseError(Exception):
+    """Error in the pause menu's texts."""
     pass
 
 
@@ -43,6 +44,7 @@ def _base(exe):
 
 
 def encode(text, lang=5, strip=None):
+    """Turns a text into the pause menu's letters."""
     strip = strip or STRIPS.get(lang)
     if strip is None:
         raise PauseError("no glyph strip known for MAIN%d" % lang)
@@ -58,6 +60,7 @@ def encode(text, lang=5, strip=None):
 
 
 def decode(b, lang=5):
+    """Turns the pause menu's letters into text."""
     strip = STRIPS.get(lang) or STRIPS[5]
     rev = {v: k for k, v in PORT_EXTRA.get(lang, {}).items()}
     return "".join(strip[c] if c < len(strip) else rev.get(c, "{%02X}" % c) for c in b)
@@ -149,6 +152,7 @@ def apply_strip(exe, spec, lang):
 
 
 def apply(exe, spec, lang=5):
+    """Changes the pause menu's texts in the program."""
     if spec.get("pauseStrip"):
         return apply_strip(exe, spec, lang)
     d = bytearray(exe)

@@ -15,11 +15,13 @@ void main() {}
 
 
 def put(path, data):
+    """Writes a file."""
     with open(path, "wb" if isinstance(data, bytes) else "w") as f:
         f.write(data)
 
 
 def make_pack(app):
+    """Creates a small shader pack."""
     root = S.pack_dir(app)
     for d in ("crt/shaders", "blurs/shaders", "pixel-art-scaling", "interpolation"):
         os.makedirs(os.path.join(root, d), exist_ok=True)
@@ -38,14 +40,18 @@ def make_pack(app):
 
 
 class Test(unittest.TestCase):
+    """Tests of the shader presets."""
     def setUp(self):
+        """Creates the test's folder."""
         self.tmp = tempfile.TemporaryDirectory()
         self.app = self.tmp.name
 
     def tearDown(self):
+        """Deletes the test's folder."""
         self.tmp.cleanup()
 
     def test_ready_and_list(self):
+        """The pack is found and listed."""
         self.assertFalse(S.pack_ready(self.app))
         make_pack(self.app)
         self.assertTrue(S.pack_ready(self.app))
@@ -53,6 +59,7 @@ class Test(unittest.TestCase):
                                                     "crt/zfast_crt_geo_svideo.glslp"])
 
     def test_parameters(self):
+        """The shaders' values are read."""
         make_pack(self.app)
         p = S.parameters([os.path.join(S.pack_dir(self.app), "blurs/kawase_glow.glslp")])
         self.assertEqual([x[0] for x in p], ["GLOW", "dummy"])
@@ -64,6 +71,7 @@ class Test(unittest.TestCase):
                              ("GLOW", "Glow strength (again)", 0.9, 0.0, 1.0, 0.05)])
 
     def test_join_and_port_preset(self):
+        """Paths are joined and a preset is written for the port."""
         root = make_pack(self.app)
         self.assertEqual(S.port_preset(self.app, "off"), (None, []))
         self.assertEqual(S.port_preset(self.app, "crt/crt-1tap.glslp", {"SCANLINE_WEIGHT": 4}),
@@ -86,6 +94,7 @@ class Test(unittest.TestCase):
         self.assertEqual(S.port_preset(self.app, "cur:royale"), (None, []))   # not in this pack
 
     def test_download_unpacks(self):
+        """A downloaded pack is unpacked."""
         src = tempfile.mkdtemp(dir=self.app)
         make_pack(src)
         z = os.path.join(self.app, "pack.zip")
@@ -102,6 +111,7 @@ class Test(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.app, "shaders", "evil.txt")))
 
     def test_commands(self):
+        """The previews' commands are right."""
         self.assertEqual(S.preview_cmd("t", ["--data", "d"], None, [], "s.png", "o.png", (64, 48))[-2:],
                          ["--shader-preview", "s.png:o.png:64x48"])
         c = S.preview_cmd("t", ["--data", "d"], "p.glslp", ["--shader-param", "A=1"], "s.png", "o.png")
@@ -113,6 +123,7 @@ class Test(unittest.TestCase):
         """a slang preset: the first of a key twice in one file, a parameter in an #include, a heading, the parts hidden"""
         with tempfile.TemporaryDirectory() as app:
             def put(rel, txt):
+                """Writes a file of the pack."""
                 f = os.path.join(S.pack_dir(app), rel)
                 os.makedirs(os.path.dirname(f), exist_ok=True)
                 with open(f, "w") as fh:

@@ -58,6 +58,7 @@ static int test_frame = -1, test_sel;
 static unsigned long long test_mask;
 static int test_masked, test_w;
 static char dump_dir[256];
+/* Opens the achievement menu at a frame, with chosen achievements unlocked (tests). */
 int port_am_test(const char *spec) {
     char *e;
     test_frame = (int)strtol(spec, &e, 10);
@@ -66,8 +67,11 @@ int port_am_test(const char *spec) {
     if (*e == ':') test_w = (int)strtol(e + 1, &e, 10);
     return test_frame >= 0;
 }
+/* Sets the folder where the menu's pictures are saved (tests). */
 void port_am_dump_set(const char *dir) { snprintf(dump_dir, sizeof dump_dir, "%s", dir); }
+/* Checks if an achievement is unlocked, or shown as unlocked in a test. */
 static int unl(int i) { return test_masked ? i < 64 && (test_mask >> i & 1) : port_ach_unlocked(i); }
+/* Gives the progress of an achievement. */
 static void progress(int i, int *cur, int *max, int *ev, int *st) {
     port_ach_progress(i, cur, max, ev, st);
     if (test_masked && *max > 0 && unl(i)) *cur = *max;
@@ -120,12 +124,15 @@ static int available(void) {
     return pa_ok && pa_font_ok;
 #endif
 }
+/* Checks if the achievement menu can be opened. */
 int port_am_entry(void) {
     static int known = -1;
     if (known < 0 && !port_ach_is_off()) known = available();
     return known > 0;
 }
+/* Checks if the achievement menu is open. */
 int port_am_is_open(void) { return open_; }
+/* Opens the achievement menu. */
 void port_am_open(void) {
     if (!port_am_entry()) return;
     open_ = 1;
@@ -137,11 +144,13 @@ void port_am_open(void) {
     rep_btn = 0;
     if (port_verbose) port_printf("[ach-menu] open (frame %d)\n", port_frame);
 }
+/* Closes the achievement menu. */
 static void close_(void) {
     open_ = 0;
     swallow = 0xffff;   /* the button that closed it does not reach the menu under it */
     if (port_verbose) port_printf("[ach-menu] closed (frame %d)\n", port_frame);
 }
+/* Moves the cursor over the achievements. */
 static void move(int d) {
     int n = port_ach_count(), s = sel + d;
     if (d == 1 || d == -1) {   /* left / right: along the row, not round to the next one */
@@ -241,8 +250,11 @@ static const u32 C_DARK = RGB(40, 24, 16), C_EDGE = RGB(170, 130, 110), C_WHITE 
                  C_PINK = RGB(248, 200, 192), C_BROWN = RGB(96, 56, 30),
                  C_MAT = RGB(64, 40, 28);
 #define SUB 64, 0
+/* Draws the stone background of the game's menu. */
 static void stone(int x, int y, int w, int h) { pa_tile(x, y, w, h, SUB, 152, 0, 80, 56, 288, 480); }
+/* Draws a window of the game's menu. */
 static void window_(int x, int y, int w, int h) { pa_nine(x, y, w, h, SUB, 0, 216, 248, 32, 8, 288, 487, 0); }
+/* Draws a wooden plank of the game's menu. */
 static void plank(int x, int y, int w) {
     pa_tile(x + 4, y, w - 8, 24, SUB, 193, 128, 31, 24, 288, 481);
     pa_spr(x, y, SUB, 184, 128, 4, 24, 288, 481, 0);
@@ -264,6 +276,7 @@ static int base_of(int c) {
     static const char B[64 + 1] = "AAAAAAACEEEEIIII" "DNOOOOO.OUUUUY.s" "aaaaaaaceeeeiiii" "dnooooo.ouuuuy.y";
     return c >= 0xC0 && B[c - 0xC0] != '.' ? (unsigned char)B[c - 0xC0] : 0;
 }
+/* Measures the letters of the small font. */
 static void g8_measure(void) {
     static int done;
     if (done) return;
@@ -312,6 +325,7 @@ static void sign(int x, int y, int c, u32 body) {
 }
 /* '¿' and '¡' where the 8 px font lacks them: the '?' and '!' turned half round */
 static int turned(int c) { return (c == 0xBF || c == 0xA1) && g8_w[c] < 0 && g8_w[c == 0xBF ? '?' : '!'] > 0; }
+/* Draws the Spanish opening marks, which are other letters turned round. */
 static void turned_draw(int x, int y, int c, u32 body, u32 edge) {
     static u32 buf[24 * 24];
     char one[2] = { (char)(c == 0xBF ? '?' : '!'), 0 };
@@ -346,6 +360,7 @@ static void turned_draw(int x, int y, int c, u32 body, u32 edge) {
                 pa_put(X, Y, buf[j * 24 + i]);
             }
 }
+/* Width of a text in the small font. */
 static int t8_w(const char *s) {
     int w = 0;
     for (; *s; s++) {
@@ -355,6 +370,7 @@ static int t8_w(const char *s) {
     }
     return w > 0 ? w - 1 - (pa_outline != 0) : 0;
 }
+/* Draws a text in the small font. */
 static void t8(int x, int y, const char *s, u32 body, u32 edge) {
     for (; *s; s++) {
         int c = (unsigned char)*s;
@@ -616,6 +632,7 @@ static int plaque_h(int i, int w, int bs) {
            wrap(0, 0, 8, w, 10, desc, 0, 0, 0, 1) * 10 + 6 + foot;
 }
 
+/* Draws the achievement menu. */
 static void render(void) {
     int W = cw, H = ch, N = port_ach_count(), got = 0;
     char b[400], nm[200];
@@ -944,10 +961,13 @@ static void render(void) {
 static u32 *ready;           /* the finished doubled canvas */
 static int ready_w, ready_h, ready_a = 255;
 static volatile int seq, lock_;
+/* Takes the lock of the picture. */
 static void lk(void) { while (__sync_lock_test_and_set(&lock_, 1)); }
+/* Lets go of the lock of the picture. */
 static void ulk(void) { __sync_lock_release(&lock_); }
 extern int port_gpu_display_h(void);
 
+/* Saves the menu's picture to a file (tests). */
 static void dump(void) {
     char p[300];
     snprintf(p, sizeof p, "%s/am_%06d.ppm", dump_dir, port_frame);
@@ -966,6 +986,7 @@ static void dump(void) {
     fclose(f);
 }
 
+/* Work of the achievement menu on every frame: buttons, scroll and drawing. */
 void port_am_vblank(void) {
     if (test_frame >= 0 && port_frame >= test_frame) {
         test_frame = -1;

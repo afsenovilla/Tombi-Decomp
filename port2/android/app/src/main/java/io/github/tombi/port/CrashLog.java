@@ -27,11 +27,15 @@ import java.util.Locale;
 final class CrashLog {
     static final String LOG = "tombi.log", PREV = "tombi.prev.log", RUNNING = "running", CRASHED = "crashed",
             CLEAN = "clean", BACKGROUND = "background";   // an intentional end (quit to launcher, Back) / the game was in the background
+    /** Not used: every method here is static. */
     private CrashLog() { }
 
+    /** Folder where the logs are kept. */
     static File dir(Context c) { return c.getFilesDir(); }
+    /** A file of the logs' folder. */
     static File file(Context c, String name) { return new File(dir(c), name); }
 
+    /** Adds a line to the log, with the time. */
     static synchronized void append(Context c, String line) {
         try {
             FileOutputStream o = new FileOutputStream(file(c, LOG), true);
@@ -42,6 +46,7 @@ final class CrashLog {
         } catch (Throwable ignored) { }
     }
 
+    /** Writes a small file that tells how the last run went. */
     static void writeMarker(Context c, String name, String text) {
         try { FileOutputStream o = new FileOutputStream(file(c, name)); try { o.write(text.getBytes("UTF-8")); } finally { o.close(); } }
         catch (Throwable ignored) { }
@@ -54,8 +59,10 @@ final class CrashLog {
         try { new FileOutputStream(log).close(); } catch (Throwable ignored) { }
     }
 
+    /** Text of an error with its call stack. */
     static String stack(Throwable t) { StringWriter w = new StringWriter(); t.printStackTrace(new PrintWriter(w)); return w.toString(); }
 
+    /** Data of the device and the app, for the log. */
     static String deviceInfo(Context c) {
         StringBuilder b = new StringBuilder();
         b.append("device: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" (").append(Build.DEVICE)
@@ -72,6 +79,7 @@ final class CrashLog {
         return b.toString();
     }
 
+    /** Lists the device's screens, for the log. */
     static String displays(Context c) {
         StringBuilder b = new StringBuilder("displays:");
         try {
@@ -117,8 +125,10 @@ final class CrashLog {
             return (!cr.exists() || cr.lastModified() < upd) && (!ru.exists() || ru.lastModified() < upd);
         } catch (Throwable t) { return false; }
     }
+    /** Deletes the markers of the last run. */
     static void clearMarkers(Context c) { file(c, CRASHED).delete(); file(c, RUNNING).delete(); file(c, CLEAN).delete(); file(c, BACKGROUND).delete(); }
 
+    /** Reads a marker; null when it is not there. */
     static String readMarker(Context c, String name) {
         File f = file(c, name);
         if (!f.exists()) return null;
@@ -126,6 +136,7 @@ final class CrashLog {
         return new String(b, Charset.forName("UTF-8")).trim();
     }
 
+    /** Reads the last bytes of a file. */
     static byte[] readTailBytes(File f, int max) {
         try {
             RandomAccessFile r = new RandomAccessFile(f, "r");

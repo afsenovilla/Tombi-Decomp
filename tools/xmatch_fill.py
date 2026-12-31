@@ -43,6 +43,7 @@ def pal_bytes(mod, a, s, cache={}):
 
 
 def main():
+    """Fills the gaps in the list of functions found."""
     src, dst = sys.argv[1], sys.argv[2]
     rows = list(csv.DictReader(open(src)))
     n0 = len(rows)
@@ -149,6 +150,7 @@ def target_modules(ver):
 
 
 def add_syms(ver, new, wrong=()):
+    """Adds the new functions to the symbol files."""
     from versions import VERSIONS, canon
     ver = canon(ver)
     targets = {f: (prog, vram, start) for prog, (_, f, vram, start) in VERSIONS[ver]["progs"].items()}
@@ -173,6 +175,7 @@ def add_syms(ver, new, wrong=()):
         blk = next((i for i, l in enumerate(lines) if l.startswith("// BEGIN jp_globals")), len(lines))
         lines, tail = lines[:blk], lines[blk:]
         def at(l):
+            """Address of a symbol line."""
             m = re.match(r"\s*\w+\s*=\s*0x([0-9A-Fa-f]+);", l)
             return int(m.group(1), 16) if m else None
         lines = [l for l in lines if at(l) not in bad.get(prog, ())]
@@ -190,6 +193,7 @@ def add_syms(ver, new, wrong=()):
                                                                          " identical" if r["identical"] == "1" else ""))
             n_add += 1
         def key(l):
+            """Address of a symbol line, or -1, for sorting."""
             m = re.match(r"\s*\w+\s*=\s*0x([0-9A-Fa-f]+);", l)
             return int(m.group(1), 16) if m else -1
         open(p, "w").write("\n".join(sorted(lines, key=key) + tail) + "\n")

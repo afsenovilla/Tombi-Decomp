@@ -115,7 +115,9 @@ static int parse(const u8 *tbl, Poly *ps, int s)
     return np;
 }
 
+/* Tells whether two vertices are at the same place. */
 static int same_pos(const Vx *a, const Vx *b) { return a->x == b->x && a->y == b->y && a->z == b->z; }
+/* Tells whether a polygon has a vertex at that place. */
 static int has_vertex(const Poly *q, const Vx *a)
 {
     for (int j = 0; j < q->nv; j++)
@@ -366,6 +368,7 @@ static float hump(float d, float period)                            /* 0 at d = 
     t = t < 0.5f ? 2 * t : 2 - 2 * t;
     return t * t * (3 - 2 * t);
 }
+/* Height of the waves added at a distance d past the room's edge. */
 static float wave(float d, float z)
 {
     if (d <= 0 || cur_props_only || cur_line) return 0;               /* (a wall of strata runs level) */
@@ -742,6 +745,7 @@ static const struct { u8 area, section, ends, props_only, whole; s16 line, from;
     {10, 1, 2, 1, 0, 0},   /* Masakari River and the purified one: the cliff right of the waterfall */
     {10, 5, 2, 1, 0, 0},
 };
+/* Which ends of the room are continued (bit 0 = left, bit 1 = right). */
 static int room_ends(int area, int section)
 {
     if (port_ws_edge >= 2) return 3;
@@ -749,6 +753,7 @@ static int room_ends(int area, int section)
         if (ROOMS[i].area == area && ROOMS[i].section == section) return ROOMS[i].ends;
     return 0;
 }
+/* Tells whether only the room's objects are repeated, not its ground. */
 static int room_props_only(int area, int section)
 {
     for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++)
@@ -756,18 +761,21 @@ static int room_props_only(int area, int section)
     return 0;
 }
 
+/* Tells whether the room's edge is continued in a straight line. */
 static int room_line(int area, int section)
 {
     for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++)
         if (ROOMS[i].area == area && ROOMS[i].section == section) return ROOMS[i].line;
     return 0;
 }
+/* Position from which the room's edge is continued. */
 static int room_from(int area, int section)
 {
     for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++)
         if (ROOMS[i].area == area && ROOMS[i].section == section) return ROOMS[i].from;
     return 0;
 }
+/* Tells whether the room is repeated whole. */
 static int room_whole(int area, int section)
 {
     for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++)

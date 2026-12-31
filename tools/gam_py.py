@@ -18,11 +18,13 @@ MINLEN, WINDOW, MAXLEN = 5, 255, 255
 
 
 def unpack(d):
+    """Unpacks a .GAM file."""
     import area000
     return area000.gam_unpack(d)
 
 
 def encode(data):
+    """Packs data as a .GAM file."""
     n = len(data)
     out = bytearray(b"GAM\0" + struct.pack("<I", n))
     idx = {}                       # 5 byte key -> positions (ascending)
@@ -30,6 +32,7 @@ def encode(data):
     i = 0
 
     def add(p):
+        """Remembers the position of a group of bytes."""
         if p + MINLEN <= n:
             idx.setdefault(data[p:p + MINLEN], []).append(p)
 
@@ -82,6 +85,7 @@ def pack(data, orig=None):
 
 
 def main():
+    """Checks the packer with the disc's files."""
     import area000
     root = sys.argv[2] if len(sys.argv) > 2 else area000.FS
     tot = same = 0

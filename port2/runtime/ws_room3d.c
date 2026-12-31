@@ -76,6 +76,7 @@ static const struct { u8 area, sec, approved; } ROOMS[] = {
     {4, 17, 1},        /* Thief's Room Two (s15's model, pink) */
     {4, 18, 1},        /* Thief's Room Three (s15's model, green) */
 };
+/* Tells whether a 3D room gets the extra top. */
 static int room_enabled(int area, int sec)
 {
     for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++) {
@@ -188,7 +189,9 @@ static int parse(const u8 *b)
     return (int)(p - b);
 }
 
+/* Tells whether two vertices are at the same place. */
 static int same_pos(const Vx *a, const Vx *b) { return a->x == b->x && a->y == b->y && a->z == b->z; }
+/* Tells whether a polygon has a vertex at that place. */
 static int has_vertex(const Poly *q, const Vx *a)
 {
     for (int j = 0; j < q->nv; j++)
@@ -345,6 +348,7 @@ static int tile_of(const Poly *tex, int *tile)
     }
     return tile[1] - tile[0] >= 16 && tile[3] - tile[2] >= 16;
 }
+/* Adds one new polygon with the texture and light of an existing one. */
 static void facet(const P3 *v, int nv, const Poly *src, const Poly *tex, const int *tile, int ref, u32 seed)
 {
     int own_tile[4];
@@ -521,6 +525,7 @@ static int cut_corner(int side, int end, int xs, Seg *sg, int ns, P3 *c)
 typedef struct { P3 a, b; int poly; } Top;               /* a left of b */
 static Top tops[MAXT];
 static int top_count;
+/* Height of the highest point of the room's model. */
 static int model_top(void)
 {
     int y = 32767;
@@ -529,6 +534,7 @@ static int model_top(void)
             if (!(polys[i].cmd & 2) && polys[i].v[j].y < y) y = polys[i].v[j].y;
     return y;
 }
+/* Adds an edge to the list of the model's top edges. */
 static void add_top(P3 a, P3 b, int poly)
 {
     if (top_count >= MAXT || a.x == b.x) return;
@@ -536,6 +542,7 @@ static void add_top(P3 a, P3 b, int poly)
     tops[top_count].b = a.x < b.x ? b : a;
     tops[top_count++].poly = poly;
 }
+/* Position of a vertex some rows above a top edge, with a little variation. */
 static P3 top_vertex(const P3 *e, int row)
 {
     P3 r = *e;
@@ -546,6 +553,7 @@ static P3 top_vertex(const P3 *e, int row)
     }
     return r;
 }
+/* Builds the rows of rock above the model's top edges. */
 static void build_top(void)
 {
     int y = model_top(), own = top_count, tile[4];
@@ -722,6 +730,7 @@ static void build_side(int side, int tx, int tz, int h, int half, const s16 *m)
 /* called from port_ws_area_model_link with the game's block list of this frame (list[3] = count, u32 pointers from
    +4, room for 88) and the area model's table */
 static void blocks(char *list, const u8 *tbl, int area, int section);
+/* Adds the room's extra pieces to the list of blocks to draw. */
 void port_ws_room3d_blocks(char *list, const u8 *tbl, int area, int section)
 {
     if (ws_heap_failed) return;
@@ -729,6 +738,7 @@ void port_ws_room3d_blocks(char *list, const u8 *tbl, int area, int section)
     blocks(list, tbl, area, section);
     ws_free(WS_GEN);
 }
+/* Builds and adds the extra pieces of the current 3D room. */
 static void blocks(char *list, const u8 *tbl, int area, int section)
 {
     if (!port_ws_cull || !tbl || !room_enabled(area, section)) return;

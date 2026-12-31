@@ -24,6 +24,7 @@ ROOTS = {"backdrop", "build_cached", "port_ws_backdrop", "main", "tw_main", "im_
 
 
 def load(p):
+    """Source with its included files."""
     out = []
     for l in open(p):
         m = re.match(r'\s*#include\s+"(ws_backdrop[^"]*\.inc)"', l)
@@ -32,6 +33,7 @@ def load(p):
 
 
 def strip(t):
+    """Removes comments, strings and preprocessor lines."""
     t = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), t, flags=re.S)
     t = re.sub(r"//[^\n]*", "", t)
     t = re.sub(r'"(\\.|[^"\\])*"', '""', t)
@@ -40,6 +42,7 @@ def strip(t):
 
 
 def functions(t):
+    """Functions of a C source with their bodies."""
     funcs = {}; depth = 0; cur = None; body = []; last = None; paren = 0; sig = None
     toks = re.findall(r"[A-Za-z_]\w*|\{|\}|\(|\)|;|=", t)
     for k, s in enumerate(toks):
@@ -66,6 +69,7 @@ def functions(t):
 
 
 def main():
+    """Checks that each function reserves the tables that it uses."""
     raw = load(os.path.join(RT, "ws_backdrop.c"))
     t = strip(raw)
     funcs = functions(t)

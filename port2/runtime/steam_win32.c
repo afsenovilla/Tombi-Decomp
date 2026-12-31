@@ -53,6 +53,7 @@ void port_toast_push(const char *title, const char *name, const unsigned char *i
 const char *port_toast_title(const char *steam_lang);
 int port_toast_sound_wav(const unsigned char *d, long n);
 
+/* Writes a line to the log. */
 static void say(const char *fmt, ...) {
     char b[700];
     va_list ap;
@@ -89,6 +90,7 @@ static void load_sound(const wchar_t *steam_dir) {
 
 /* runtime/ach_icons.c: Steam's own picture of an achievement, for the achievements screen and the pop-up */
 void port_ach_art_steam(const char *id, const unsigned char *rgba, unsigned w, unsigned h);
+/* Our name for an achievement of Steam. */
 static const char *port_id(const char *api) {
     for (int i = 0; i < NMAP; i++)
         if (!strcmp(MAP[i][1], api)) return MAP[i][0];
@@ -143,6 +145,7 @@ static void toast(void *stats, void *utils, FnGetCallback get_cb, FnFreeLastCall
 static char steam_lang[32] = "english";
 static void *steam_utils;
 
+/* Thread that gives the achievements on Steam. */
 static DWORD WINAPI steam_thread(LPVOID unused) {
     FnCreateInterface create;
     FnGetCallback get_cb;

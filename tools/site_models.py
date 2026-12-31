@@ -111,6 +111,7 @@ def drawings(pal, out):
 
 
 def build(tmp, model):
+    """Compiles the drawing program for a model."""
     exe = os.path.join(tmp, "m%d" % model)
     more = {1: [], 2: ["tomba3d.c"], 3: ["tomba3d.c", "pigs3d.c"]}[model]
     subprocess.run(["gcc", "-w", "-O2", "-DMODEL=%d" % model, "-I" + os.path.join(ROOT, "port2", "include"), "-I" + RT,
@@ -120,6 +121,7 @@ def build(tmp, model):
 
 
 def draw(exe, disc, pal, jobs, w, h, scale, cy):
+    """Runs the drawing program."""
     r = subprocess.run([exe, disc, pal, str(w), str(h), "%f" % scale, "0", "%f" % cy, str(TILT)], stdout=subprocess.PIPE,
                        stderr=subprocess.DEVNULL, input="".join("%d %d %f %f 0\n" % j for j in jobs).encode(), check=True)
     n = w * h * 4
@@ -127,6 +129,7 @@ def draw(exe, disc, pal, jobs, w, h, scale, cy):
 
 
 def sheet(name, exe, disc, pal, out, quality):
+    """Saves a model's frames as one picture."""
     from PIL import Image
     _, _, pose, count, shape, first = SHEETS[name]
     turns, steps = shape["turns"], shape["steps"]
@@ -153,6 +156,7 @@ def sheet(name, exe, disc, pal, out, quality):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "site", "media", "m3d"))
     ap.add_argument("--disc2", default=os.path.join(ROOT, "game_t2_usa", "fs"))

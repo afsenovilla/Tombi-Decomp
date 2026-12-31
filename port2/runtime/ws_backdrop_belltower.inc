@@ -24,6 +24,7 @@
 #define BT_B10 324
 #define BT_YC10 2161
 
+/* Brightness of a 15-bit picture colour. */
 static int bt_lum(u16 c) { return lum(rgb15(c)); }
 static u16 bt_e(int side, int i, int y) { return pic[y][side ? PW - 1 - i : i]; } /* i columns in from the edge */
 static int bt_ell(int dx, int y) /* inside the floor's disc, dx columns from column 159 */
@@ -32,6 +33,7 @@ static int bt_ell(int dx, int y) /* inside the floor's disc, dx columns from col
               d = y * 10 - BT_YC10;
     return x * x * BT_B10 * BT_B10 + d * d * BT_A10 * BT_A10 < (long long)BT_A10 * BT_A10 * BT_B10 * BT_B10;
 }
+/* Distance in pixels from the middle of the picture to strip column X. */
 static int bt_dx(int side, int X) { return (side ? 160 : 159) + X; }
 /* the lit face's far edge (m x 256): the shaft, the capital's shelf (rows 114-134) and the foot, which widen as the
    inner face's outline does (4 / 6.5 / 15 columns at rows 122 / 136 / 178, x 1.25 for the nearer face) */
@@ -97,6 +99,7 @@ static int bt_row(int side, int y) /* the row whose texels stand for row y */
     }
     return yr;
 }
+/* Tells whether two rows of the tower's face have similar brightness and can be used for each other. */
 static int bt_same(int side, int yr, int yy)
 {
     if (yy < 0 || yy > bt_last[side] || bt_mu[side][yy] < 0) return 0;
@@ -213,6 +216,7 @@ static u8 (*bt_stone__st)[PW];
 static int (*bt_stone__si)[PW + 1];
 static int (*bt_stone__sl)[PW + 1];
 static int (*bt_stone__sa)[2 * PW + 1];
+/* Marks the tower's stone pixels in the picture and counts them, for quick checks of whole blocks. */
 static void bt_stone(void)
 {
     u8 (*const stone)[PW] = bt_stone__st;
@@ -295,7 +299,9 @@ static void bt_stone(void)
         bt_g0 = ndev && dev && b ? clampi((int)(a * 256 * 256 / b * ndev / dev), 32, BT_GAIN) : BT_GAIN / 2;
     }
 }
+/* Tells whether a strip pixel is covered by the tower's face. */
 static int bt_face_need(int X, int y) { return X >= 1 && y >= 0 && y < PH && X * 256 - 128 < bt_far256(y) + 256; }
+/* Picks the piece of the picture that continues one block of the tower's face. */
 static void bt_tex_block(int side, int Xa, int ya)
 {
     int need = 0,
@@ -419,6 +425,7 @@ static void bt_ramp(void)
             bt_rs[i] = d < 64 ? bt_rs[i + d < 64 && have[i + d] ? i + d : i - d] : bt_e(0, 0, 0);
         }
 }
+/* Colour of the tower's face at a strip pixel, with its light corrected to continue the picture. */
 static u16 bt_face_col(int side, int X, int y)
 {
     int luma, tex, gain, light;
@@ -451,11 +458,13 @@ static u16 bt_face_col(int side, int X, int y)
 /* --- the shaded face under the lit one's lower edge: the stone's texture in the light the three edge columns have on
    that face per row (the rows where they are that face: bt_d0..bt_d1; below them the last rows' light) */
 static int bt_d0[2], bt_d1[2];
+/* Tells whether a picture edge pixel belongs to the dark base of the tower. */
 static int bt_is_dark(int side, int i, int y)
 {
     u16 c = bt_e(side, i, y);
     return bt_lum(c) < 130 && r5(c) >= b5(c) && !bt_ell((side ? 160 : 159) - i, y);
 }
+/* Finds the first and last rows of the dark base at each edge. */
 static void bt_dark_rows(int side)
 {
     bt_d0[side] = bt_d1[side] = -1;
@@ -535,6 +544,7 @@ static int bt_sky0[PH + 1];
 static u16 *bt_o; /* the canvas: columns X 0..bt_ow-1 */
 static int bt_need(int X, int y) { return X >= 1 && y >= 0 && y < PH && X * 256 + 384 > bt_far256(y); }
 static u8 (*bt_mask__o)[PW];
+/* Marks the pixels of the picture that show the sky and the landscape behind the tower. */
 static void bt_mask(void)
 {
     u8 (*const o)[PW] = bt_mask__o;
@@ -587,6 +597,7 @@ static void bt_sky_rows(void)
     for (int y = PH - 2; y >= 0; y--)
         if (!bt_skym[y]) bt_skym[y] = bt_skym[y + 1];
 }
+/* Sorts the landscape pixels by kind and collects their colours and the sky's row averages. */
 static void bt_lists(void)
 {
     int ns = 0;
@@ -629,17 +640,21 @@ static u16 bt_pick(int k, int t, u32 h, int spread)
     i = clampi(t, 0, 255) * (n - 1) / 255 + (int)(h % (u32)(2 * j + 1)) - j;
     return (u16)bt_cl[k][clampi(i, 0, n - 1)];
 }
+/* Sky colour at a panorama position, with a light dither between rows. */
 static u16 bt_sky_col(int u, int y)
 {
     int j = (int)(hash3(u, y, 0x5C) & 3);
     return bt_skym[clampi(y + (j == 0 ? -1 : j == 3 ? 1 : 0), 0, PH - 1)];
 }
+/* Fractal noise: three sizes of noise added together. */
 static int bt_fbm(int x, int y, int sx, int sy, int seed)
 {
     return (noise(x, y, sx, sy, seed) * 8 + noise(x, y, sx / 2, sy / 2, seed + 1) * 4 +
             noise(x, y, sx / 4, sy / 4, seed + 2) * 2 + noise(x, y, sx / 8 + 1, sy / 8 + 1, seed + 3)) / 15;
 }
+/* Row of the top of the distant hills at a panorama column. */
 static int bt_crest(int u) { return BT_HZ - noise(u, 0, 96, 1, 0xA1) * 10 / 255 - noise(u, 0, 27, 1, 0xA2) * 3 / 255; }
+/* Row where the ground starts at a panorama column. */
 static int bt_ground(int u) { return 151 + noise(u, 0, 15, 1, 0xA3) * 2 / 255; }
 /* the clouds: two rows of puffs (round, 7 to 19 columns in radius, one to a cell of BT_PC columns) riding on a slow
    line, the nearer row lower and in front, and the bank solid under the nearer row's line.  A puff is white on top
@@ -681,6 +696,7 @@ static int bt_cov(int u, int y, int *shade_o)
     *shade_o = shade;
     return best;
 }
+/* Colour of the clouds at a panorama position, or none where the sky is clear. */
 static u16 bt_cloud(int u, int y)
 {
     u32 h = hash3(u, y, 0xC7);
@@ -734,6 +750,7 @@ static u16 bt_back(int u, int y)
 /* the bushes on the meadow, far to near: one to a cell of the ground at most */
 #define BT_CA 640
 #define BT_CB 640
+/* Places the bushes of the landscape on one side. */
 static void bt_bushes(int side, int pad)
 {
     int u0 = pcol(side, side ? 1 : pad) - 40,
@@ -900,11 +917,15 @@ static u16 btx_f(int pad, int x, int y)      /* the frame's texel at the picture
     if (x >= PW) return strip[(size_t)y * 2 * pad + (x - PW < pad ? pad + x - PW : 2 * pad - 1)];
     return pic[y][x];
 }
+/* Tells whether a colour is the sky's blue. */
 static int btx_sky_c(Rgb c) { return c.b > c.r + 40; }
+/* Tells whether a colour is the gold of the pillars' trim. */
 static int btx_gold_c(Rgb c) { return c.r > c.b + 40 && c.b < 70; }
+/* Packs a colour into 15 bits. */
 static u16 btx_15(Rgb c) { return (u16)(clampi(c.r, 0, 255) >> 3 | (clampi(c.g, 0, 255) >> 3) << 5 | (clampi(c.b, 0, 255) >> 3) << 10); }
 /* the column on row m of the line that passes column x, k rows over the picture */
 static int btx_line(int x, int k, int m) { return 160 + fdiv((x - 160) * (BX_VY + m) + (BX_VY - k) / 2, BX_VY - k); }
+/* Sky colour of a pixel above the picture. */
 static u16 btx_sky(int pad, int x, int k)
 {
     for (int n = 0; n < 4; n++) {
@@ -945,6 +966,7 @@ static int btx_edge256(int e, int y)
                      row[4] = { 0, 100, 100, 0 };
     return 160 * 256 + (int)((long long)at[e] * (BX_VY + y) / (BX_VY + row[e]));
 }
+/* Colour of a tower pillar at a pixel above the picture. */
 static u16 btx_pillar(int pad, int side, int x, int k)
 {
     int m = (k - 1) % 44,
@@ -961,6 +983,7 @@ static u16 btx_pillar(int pad, int side, int x, int k)
     c.b = c.b * bx_gain[side] / 256;
     return btx_15(c);
 }
+/* Measures the picture's sky, pillars and edges before the rows above and below are drawn. */
 static void btx_measure(void)
 {
     u16 best = pic[0][60];
@@ -1012,6 +1035,7 @@ static void btx_measure(void)
             }
     }
 }
+/* Draws the rows above and below the bell tower's picture, and their side parts, for the camera zoomed out. */
 static void btx_build(int pad)
 {
     free(bt_xs);

@@ -18,20 +18,25 @@ JAVA = os.path.join(HERE, "..", "port2", "android", "app", "src", "main", "java"
 
 
 def smooth(shape,sy,sx,seed):
+    """Smooth noise that repeats at its edges."""
     r=np.random.RandomState(seed).rand(*shape); f=np.fft.fft2(r)
     ky=np.fft.fftfreq(shape[0])[:,None]; kx=np.fft.fftfreq(shape[1])[None]
     g=np.fft.ifft2(f*np.exp(-2*(np.pi**2)*((ky*sy)**2+(kx*sx)**2))).real
     g-=g.mean(); return g/g.std()
 def ramp(v,cols):
+    """Colours of a ramp by a value from 0 to 1."""
     cols=np.array(cols,float); i=np.clip(np.floor(v*len(cols)),0,len(cols)-1).astype(int); return cols[i]
 BAY=(np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])+.5)/16-.5
+# Dither pattern.
 def dith(h,w,a): return np.tile(BAY,(h//4+1,w//4+1))[:h,:w]*a
 
 def stone(W=80,H=56,n=17,seed=21):
+    """Draws the stone background."""
     rs=np.random.RandomState(seed); P=rs.rand(n,2)*[W,H]
     yy,xx=np.mgrid[0:H*2,0:W*2]/2+.25
     wx=smooth((H*2,W*2),9,9,seed+1)*1.3; wy=smooth((H*2,W*2),9,9,seed+2)*1.3
     def dist(P,X,Y):
+        """Distance to the nearest points, with the picture's edges joined."""
         dx=X[...,None]-P[:,0]; dy=Y[...,None]-P[:,1]
         dx=(dx+W/2)%W-W/2; dy=(dy+H/2)%H-H/2; return dx,dy
     for _ in range(5):                          # even the cells out
@@ -57,6 +62,7 @@ def stone(W=80,H=56,n=17,seed=21):
     return np.dstack([out,np.full((H,W),255)]).astype('uint8')
 
 def bar(W=512,H=24,seed=2):
+    """Draws the wooden bar."""
     y,x=np.mgrid[0:H,0:W].astype(float)
     bend=smooth((H,W),6,34,seed)*1.1
     for kx,ky in((132,9),(330,14),(455,8)):      # knots: the grain goes round them
@@ -82,6 +88,7 @@ def bar(W=512,H=24,seed=2):
     return np.dstack([c,al]).astype('uint8')
 
 def window():
+    """Draws the window's frame."""
     y,x=np.mgrid[0:24,0:24]+.5
     r=7.6; qx=np.abs(x-12)-(12-r); qy=np.abs(y-12)-(12-r)
     d=r-(np.hypot(np.maximum(qx,0),np.maximum(qy,0))+np.minimum(np.maximum(qx,qy),0))   # depth from the edge
@@ -92,6 +99,7 @@ def window():
     return out
 
 def leaf():
+    """Draws the leaf."""
     S=8; W,H=56,40
     Y,X=np.mgrid[0:H*S,0:W*S]/S+.5/S
     img=np.zeros((H*S,W*S,4))
@@ -131,15 +139,19 @@ def leaf():
 
 
 def down(lab,S,cols):
+    """Reduces a large drawing to 24x24 by the most frequent colour."""
     h=lab.reshape(24,S,24,S).transpose(0,2,1,3).reshape(24,24,-1); n=len(cols)
     cnt=np.stack([(h==i).sum(-1) for i in range(n)],-1).astype(float); return np.array(cols)[cnt.argmax(-1)]
 def frame(c):
+    """Draws a box's frame."""
     y,x=np.mgrid[0:24,0:24]; e=np.minimum(np.minimum(x,23-x),np.minimum(y,23-y)); f=e==0
     k=(np.minimum(x,23-x)+np.minimum(y,23-y))
     out=np.dstack([c,np.full((24,24),255)]); out[f|(k<2),:3]=(18,14,12); out[k<1]=0; return out.astype('uint8')
 def bg():
+    """Draws the green background of the faces."""
     y,x=np.mgrid[0:24,0:24]; return ramp(np.clip(.75-(y/30),0,.99),[(18,92,30),(26,112,38),(36,134,46)])
 def disc(mood):
+    """Draws a face for a mood."""
     S=8; y,x=np.mgrid[0:24*S,0:24*S]/S+.5/S; X,Y=x-12,y-12; r=np.hypot(X,Y); a=np.degrees(np.arctan2(-Y,X))%180
     cols=[None,(38,30,54),(150,158,190),(190,198,222),(220,226,240),(250,252,255),(196,176,226),(158,208,226),(236,196,216),(255,255,255),(200,30,40),(110,14,30),(255,140,150),(122,130,164)]
     b=bg(); lab=np.zeros(r.shape,int)
@@ -179,6 +191,7 @@ def pack(pics):
 
 
 def main(argv):
+    """Command line entry: saves the pieces or a sheet with all of them."""
     pics = pieces()
     if len(argv) > 1:
         im = Image.new("RGB", (1560, 500), (58, 46, 44))

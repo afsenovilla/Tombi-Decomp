@@ -42,10 +42,12 @@ FOREIGN_MACROS = {"near", "far", "small", "min", "max", "IN", "OUT", "OPTIONAL",
 
 
 def git(*a, check=True):
+    """Output of a git command."""
     return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, check=check).stdout
 
 
 def git_bytes(*a):
+    """Output of a git command, as bytes."""
     r = subprocess.run(["git", *a], cwd=ROOT, capture_output=True)
     return r.stdout if r.returncode == 0 else None
 
@@ -77,12 +79,14 @@ def c_string_bytes(body):
 
 
 class Tok:
+    """A word of C code with its place."""
     __slots__ = ("kind", "text", "line", "depth", "func", "guard")
 
     def __init__(self, kind, text, line):
         self.kind, self.text, self.line, self.depth, self.func, self.guard = kind, text, line, 0, -1, False
 
     def key(self):
+        """What has to be equal in two words."""
         return (self.kind, self.text)
 
 
@@ -223,6 +227,7 @@ _ccmds = None
 
 
 def compile_commands():
+    """Commands with which the port is compiled."""
     global _ccmds
     if _ccmds is None:
         p = os.path.join(ROOT, "build/port2/compile_commands.json")
@@ -247,6 +252,7 @@ def compile_commands():
 
 
 def compile_command(path):
+    """Command for one file."""
     full = os.path.join(ROOT, path)
     for c in compile_commands():
         if c["file"] == full:
@@ -313,6 +319,7 @@ def check_tokens(path, old_src, new_src, macros):
 # --- the object check --------------------------------------------------------------------------------------------
 
 def includes_of(path, src):
+    """Files that a source includes."""
     return re.findall(r'^\s*#\s*include\s+"([^"]+)"', src, re.M)
 
 
@@ -343,6 +350,7 @@ def sources_using(changed, base):
 def object_fingerprint(obj, renames):
     """Section contents (no debug info), relocations and symbols of an object file, renames applied."""
     def run(*a):
+        """Runs a command."""
         return subprocess.run(a, capture_output=True, text=True, check=True).stdout
     s = run("objdump", "-s", obj)
     keep, cur = [], None
@@ -364,6 +372,7 @@ def object_fingerprint(obj, renames):
 
 
 def compile_one(cmd, src_root, out):
+    """Compiles a file to an object."""
     args = list(cmd["arguments"])
     i = args.index("-o"); args[i + 1] = out
     full = cmd["file"]
@@ -375,6 +384,7 @@ def compile_one(cmd, src_root, out):
 
 
 def check_objects(changed, base, renames_by_file):
+    """Compares the compiled code of the files that changed."""
     srcs = sources_using(changed, base)
     if not srcs:
         return []
@@ -408,6 +418,7 @@ def check_objects(changed, base, renames_by_file):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--base", default="origin/master")
     ap.add_argument("--no-objects", action="store_true", help="the token check only")

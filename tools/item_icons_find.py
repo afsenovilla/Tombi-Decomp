@@ -27,6 +27,7 @@ STRIDES = [w * 2 for w in (32, 48, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320
 
 
 def rgb(v):
+    """Turns a 15-bit colour into RGBA."""
     return ((v & 31) * 255 // 31, (v >> 5 & 31) * 255 // 31, (v >> 10 & 31) * 255 // 31, 0 if v == 0 else 255)
 
 
@@ -77,6 +78,7 @@ def demo_cluts(data):
 
 
 def demo_files(root):
+    """Files of a demo disc, unpacked."""
     for dp, _, fn in os.walk(root):
         for f in sorted(fn):
             p = os.path.join(dp, f)
@@ -119,6 +121,7 @@ def find(cells, files, min_rows):
 
 
 def draw(out, rel, d, st, hits, cells, pals, names, disc_pals=None):
+    """Draws the icons found in a file."""
     from PIL import Image, ImageDraw
     tag = rel.replace(os.sep, "_").replace("~", "_unpacked")
     h = len(d) // st
@@ -170,6 +173,7 @@ def draw(out, rel, d, st, hits, cells, pals, names, disc_pals=None):
 
 
 def main(argv):
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("demo")
     ap.add_argument("--pal", default=os.path.join(os.path.dirname(HERE), "game", "disc", "fs"))

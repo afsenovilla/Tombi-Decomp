@@ -19,12 +19,14 @@ static double as_sin(double x) {   /* |x| <= pi / 2 */
     for (int k = 1; k < 12; k++) r += t *= -x * x / ((2 * k) * (2 * k + 1));
     return r;
 }
+/* Square root, without the maths library. */
 static double as_sqrt(double x) {
     double r = x > 1 ? x : 1;
     if (x <= 0) return 0;
     for (int k = 0; k < 60; k++) r = 0.5 * (r + x / r);
     return r;
 }
+/* Loudest value of two channels. */
 static float as_absmax(const float *a, const float *b, int n) {
     float m = 0;
     for (int k = 0; k < n; k++) {
@@ -38,7 +40,9 @@ static float as_absmax(const float *a, const float *b, int n) {
 #define AS_RATE 44100
 #define AS_LEN (AS_RATE * 22 / 10)
 
+/* Reads a 16-bit value from a file. */
 static unsigned as_u16(const unsigned char *p) { return p[0] | p[1] << 8; }
+/* Reads a 32-bit value from a file. */
 static unsigned as_u32(const unsigned char *p) { return as_u16(p) | as_u16(p + 2) << 16; }
 
 /* SPU ADPCM -> float samples (+1 guard sample); *ls / *le = loop start / end, -1 when it plays once */
@@ -139,6 +143,7 @@ static int as_env(float *e, int cap, unsigned a1, unsigned a2, int n_on) {
     return t;
 }
 
+/* Makes the achievement's tune with the samples of the game. */
 static short *ach_sound_render(unsigned *frames) {
     /* (start, end in 1/960 s: the ticks of the 120 bpm, 480 per beat SEQ the sound was made as; program, key, velocity) */
     static const struct { unsigned short t, end; unsigned char prog, key, vel; } NT[] = {

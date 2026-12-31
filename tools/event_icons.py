@@ -44,14 +44,17 @@ REC_101 = bytes.fromhex("0808 5478 1f08 0000 0817 1810")   # PAL frame 101 part 
 
 
 def _u16(d, o):
+    """Reads a 16-bit number."""
     return struct.unpack_from("<H", d, o)[0]
 
 
 def _u32(d, o):
+    """Reads a 32-bit number."""
     return struct.unpack_from("<I", d, o)[0]
 
 
 def _read(path):
+    """Reads a file of the disc, unpacked when it is a .GAM."""
     d = open(path, "rb").read()
     if path.upper().endswith(".GAM"):
         try:
@@ -82,10 +85,12 @@ def _bank_start(d, i):
 
 
 def rgb(v):
+    """Turns a 15-bit colour into RGBA."""
     return ((v & 31) * 255 // 31, (v >> 5 & 31) * 255 // 31, (v >> 10 & 31) * 255 // 31, 0 if v == 0 else 255)
 
 
 class Disc:
+    """A disc with its event icons, tables and palettes."""
     def __init__(self, name):
         self.name, fs = name, FS[name]
         self.fs = fs
@@ -141,6 +146,7 @@ class Disc:
         self._find_clut()
 
     def _find_tables(self):
+        """Finds the icon tables in the program."""
         d, f0 = self.dsp, self.f101
         recs = [m.start() for m in re.finditer(re.escape(struct.pack("<H", f0)) + b"\x00\x00\x00\x00", d)
                 if _u16(d, m.start() + 8) == f0 + 1 and _u16(d, m.start() + 16) == f0 + 2]
@@ -188,6 +194,7 @@ class Disc:
         return best
 
     def _find_clut(self):
+        """Finds the icons' palettes."""
         pal = open(os.path.join(FS["pal"], "SYSTEM/D0SPSUB.BIN"), "rb").read()
         blk = pal[PAL_CLUT_OFF:PAL_CLUT_OFF + 48 * 31 * 2]
         self.clut, self.clut_src, self.clut_x, self.clut_w = None, None, 288, 48
@@ -204,17 +211,20 @@ class Disc:
             self.clut_x, self.clut_w = 384, 640
 
     def palette(self, cw):
+        """Colours of a palette by its number."""
         x, y = (cw & 63) * 16 - self.clut_x, (cw >> 6) - 480
         if not (0 <= x <= self.clut_w - 16 and 0 <= (y * self.clut_w + x + 16) * 2 <= len(self.clut)):
             return [0x2108 * (i > 0) + 0x0842 * i for i in range(16)]       # outside the block: grey ramp
         return [_u16(self.clut, (y * self.clut_w + x + i) * 2) for i in range(16)]
 
     def frame_parts(self, f):
+        """Pieces that an icon is made of."""
         c, o = struct.unpack_from("<hh", self.bank, self.bank_off + 4 * f)
         p0 = self.bank_off + o
         return [self.bank[p0 + 16 * k:p0 + 16 * k + 16] for k in range(c)]
 
     def pix(self, u, v):
+        """Pixel of the icons' page."""
         b = self.page[self.org + v * self.stride + u // 2]
         return b >> 4 * (u & 1) & 15
 
@@ -227,6 +237,7 @@ class Disc:
         return [[rgb(P[self.pix(u + x, v + y)]) for x in range(w)] for y in range(h)], cw, (u, v)
 
     def icon_index(self, f, cw=None):
+        """Icon number that a frame shows."""
         p = self.frame_parts(f)[0]
         u, v, w, h = p[0], p[1], p[10], p[11]
         return tuple(self.pix(u + x, v + y) for y in range(h) for x in range(w))
@@ -240,6 +251,7 @@ class Disc:
 
 
 def unused_events():
+    """Events that the game never uses."""
     p = os.environ.get("UNUSED_EVENTS")
     if p and os.path.exists(p):
         return {int(l.split()[0]) for l in open(p, encoding="utf-8").read().splitlines()[8:] if l.strip()[:1].isdigit()}
@@ -261,6 +273,7 @@ def event_names(disc):
 
 
 def classify(D, unused):
+    """Lists the icons with the events that use them."""
     ev, order = D.events_of(), set(D.order or [])
     rows = []
     for f in range(D.f101, D.nframes):
@@ -272,6 +285,7 @@ def classify(D, unused):
 
 
 def cmd_list(name):
+    """Prints the icons of a disc."""
     D, un = Disc(name), unused_events()
     nm = event_names(name) if name == "pal" else {}
     print("%s: page %s (+%d, stride %d)  sprites %s @%d (%d frames, dummy = %d)  icons @0x%X base 0x%08X (%d events)  "
@@ -286,6 +300,7 @@ def cmd_list(name):
 
 
 def _sheet(cells, out, cols=10, scale=3):
+    """Draws a sheet of icons."""
     from PIL import Image, ImageDraw
     cw, ch = 140, 64
     im = Image.new("RGBA", (cols * cw, ((len(cells) + cols - 1) // cols) * ch + 4), (36, 36, 48, 255))
@@ -305,6 +320,7 @@ def _sheet(cells, out, cols=10, scale=3):
 
 
 def cmd_sheet(name, out):
+    """Saves the sheet of a disc's icons."""
     D, un = Disc(name), unused_events()
     nm = event_names(name) if name == "pal" else {}
     cells = []

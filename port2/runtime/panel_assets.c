@@ -37,6 +37,7 @@ static u16 *vram;       /* 1024 x 512, malloc'd when the panel starts */
 
 /* little-endian reads at byte offset o */
 static unsigned rd32(const u8 *d, unsigned o) { return d[o] | d[o + 1] << 8 | d[o + 2] << 16 | (u32)d[o + 3] << 24; }
+/* Reads a 16-bit value from a file. */
 static unsigned rd16(const u8 *d, unsigned o) { return d[o] | d[o + 1] << 8; }
 
 /* `GAM\0`, u32 size, then 16-bit flag words (bit 0 first; 1 = copy: back offset byte, length byte) */
@@ -189,6 +190,7 @@ static inline int clipped(int x, int y) {
     return x < pa_clip_x0 || y < pa_clip_y0 || x >= pa_clip_x1 || y >= pa_clip_y1 ||
            (unsigned)x >= (unsigned)pa_cw || (unsigned)y >= (unsigned)pa_ch;
 }
+/* Writes a pixel, if it is inside the drawing area. */
 void pa_put(int x, int y, u32 c) { if (!clipped(x, y)) pa_cv[y * pa_cw + x] = c; }
 /* c over the canvas pixel with alpha a (0..255) */
 void pa_blend(int x, int y, u32 c, int a) {
@@ -207,6 +209,7 @@ void pa_blend(int x, int y, u32 c, int a) {
     #undef DIV255
     *p = 0xFF000000u | bb << 16 | g << 8 | r;
 }
+/* Fills a rectangle. */
 void pa_fill(int x, int y, int w, int h, u32 c) {
     for (int j = y; j < y + h; j++) for (int i = x; i < x + w; i++) pa_put(i, j, c);
 }
@@ -325,6 +328,7 @@ static struct {
     u32 *pix;
 } tc[TC_N];
 static unsigned tc_clock, tc_bytes;
+/* Fills a rectangle with a repeated piece of the game's graphics. */
 void pa_tile(int x, int y, int W, int H, int tx, int ty, int u, int v, int w, int h, int cx, int cy) {
     int old_clip_x0 = pa_clip_x0,
         old_clip_y0 = pa_clip_y0,
@@ -437,8 +441,11 @@ int pa_event_icon(int x, int y, int e, int flags) {
            (clut_word & 63) * 16, clut_word >> 6, flags);
     return ev_icon[e].w;
 }
+/* Height of the icon of an event. */
 int pa_event_icon_h(int e) { return pa_ok && icons_ok && e >= 0 && e < NEV_ICONS ? ev_icon[e].h : 0; }
+/* Width of the icon of an event. */
 int pa_event_icon_w(int e) { return pa_ok && icons_ok && e >= 0 && e < NEV_ICONS ? ev_icon[e].w : 0; }
+/* Draws the icon of an item. */
 void pa_item_icon(int x, int y, int n, int flags) {
     if (!pa_ok || !icons_ok || n < 0 || n >= 200) return;
     pa_spr(x, y, 192, 0, n % 15 * 16 + 8, n / 15 * 16 + 8, 16, 16, 304, 480 + item_clut[n], flags);
@@ -657,6 +664,7 @@ static void load_wfm(const char *name) {
     if (used) font_blobs[nblobs++] = d;
     else free(d);
 }
+/* Loads the game's fonts. */
 static void load_fonts(void) {
 #if PORT_VERSION_USA
     {   /* the banks of AREA01 (dialogue + titles), AREA02, AREA00, then the other areas until the letters are there */
@@ -880,6 +888,7 @@ static const Glyph *find_glyph(int k, int c) {
     if (k == 2) return find_glyph(1, c);
     return NULL;
 }
+/* Width of a space, by the size of the font. */
 static int space_w(int k) { return k == 0 ? 4 : k == 1 ? 5 : 10; }
 /* 1 when every letter of s has a glyph of its own in the h px font (the 24 px font does not borrow the 16 px one
    here) */
@@ -945,6 +954,7 @@ static void glyph(int x, int y, const Glyph *g, int k, u32 body, u32 edge) {
 }
 /* text in the game's glyphs; h = 8, 16 or 24 (event titles); (x, y) = top left; returns the end x */
 extern u32 pa_outline;
+/* Draws a text. */
 int pa_text(int x, int y, int h, const char *s, u32 body, u32 edge) {
     int k = height_index(h);
     if (k < 0) return x;
@@ -983,6 +993,7 @@ int pa_text(int x, int y, int h, const char *s, u32 body, u32 edge) {
 /* the same with the game's 1 px dark outline (light text over wood, green or the side map); pa_outline != 0 makes
    pa_text / pa_text_fit draw it too */
 u32 pa_outline;
+/* Draws a text with an outline. */
 int pa_text_ol(int x, int y, int h, const char *s, u32 body, u32 edge, u32 outline) {
     u32 o = pa_outline;
     pa_outline = outline;
@@ -1008,6 +1019,7 @@ int pa_text_fit(int x, int y, int h, int w, const char *s, u32 body, u32 edge) {
     return x;
 }
 
+/* Loads the graphics of the panel, once. */
 void pa_init(void) {
     static int done;
     if (done) return;

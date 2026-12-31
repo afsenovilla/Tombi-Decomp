@@ -10,6 +10,7 @@ from multiprocessing import Pool
 mod = importlib.import_module(sys.argv[1])
 
 def work(a):
+    """Applies a file's changes one by one and keeps those that leave the code the same."""
     f, inc, tmp = a
     if not objcmp.NC: objcmp.init()
     orig = subprocess.run(["git", "show", "HEAD:" + f], capture_output=True, cwd=ROOT).stdout

@@ -15,11 +15,14 @@ except ImportError:
 
 @unittest.skipIf(E is None, "PySide6 not installed")
 class TestEditorGui(unittest.TestCase):
+    """Tests of the save editor."""
     @classmethod
     def setUpClass(cls):
+        """Creates the application once for every test."""
         cls.app = E.make_app(["test"])
 
     def setUp(self):
+        """Opens the editor with test files."""
         self.d = tempfile.mkdtemp()
         E.CFG = os.path.join(self.d, "cfg.json")
         self.p = os.path.join(self.d, "card.mcd")
@@ -29,10 +32,12 @@ class TestEditorGui(unittest.TestCase):
         self.w.show()
 
     def tearDown(self):
+        """Closes the editor."""
         self.w.clean = bytes(self.w.card.data) if self.w.card else None
         self.w.close()
 
     def test_edit_undo_save(self):
+        """A value is changed, undone and saved."""
         w = self.w
         self.assertTrue(w.open_card(self.p))
         self.assertFalse(w.dirty())
@@ -65,6 +70,7 @@ class TestEditorGui(unittest.TestCase):
         self.assertEqual(open(self.p, "rb").read(), fake_card())
 
     def test_untouched_roundtrip_and_ui(self):
+        """A card opened without changes stays the same."""
         w = self.w
         w.open_card(self.p)
         w.set_lang("es")
@@ -75,6 +81,7 @@ class TestEditorGui(unittest.TestCase):
         self.assertEqual(open(out, "rb").read(), fake_card())
 
     def test_bad_file(self):
+        """A wrong file gives an error."""
         bad = os.path.join(self.d, "x.mcd")
         open(bad, "wb").write(b"nope")
         self.assertFalse(self.w.open_card(bad))
@@ -90,6 +97,7 @@ class TestItemIconsAndNames(unittest.TestCase):
     """Item id -> what the Items list draws (subScreenDrawItemIcon) and shows (ITEM_NAME_STRINGS[ITEM_NAME_INDEX[id]])."""
 
     def test_icon_spec(self):
+        """Each item gets its icon."""
         cl = bytes(160)
         self.assertEqual(E.item_icon_spec(0, cl), ((192, 0), 8, 8, 0x7813))
         self.assertEqual(E.item_icon_spec(14, cl), ((192, 0), 232, 8, 0x7813))
@@ -115,6 +123,7 @@ class TestItemIconsAndNames(unittest.TestCase):
         self.assertEqual((len(names), names[0], names[12], names[159]), (160, "It000", "It012", "It159"))
 
     def test_patch_names(self):
+        """The names of the translation are used."""
         p = os.path.join(ROOT, "patches", "es_mejorada.tombipatch.json")
         if not os.path.isfile(p):
             self.skipTest("no bundled patch")

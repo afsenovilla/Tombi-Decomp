@@ -11,6 +11,7 @@ BASE = 0x00100000
 
 
 def syms(elf, nm):
+    """Reads the symbols of the program, sorted by address."""
     out = subprocess.run([nm, "-n", elf], capture_output=True, text=True).stdout
     s = []
     for l in out.split("\n"):
@@ -21,12 +22,14 @@ def syms(elf, nm):
 
 
 def near(s, a):
+    """Names the symbol that holds an address."""
     if not s: return ""
     i = bisect.bisect_right([x for x, _ in s], a) - 1
     return "%s+0x%x" % (s[i][1], a - s[i][0]) if i >= 0 else ""
 
 
 def main():
+    """Checks the relocations of a 3DSX file against the symbols of its ELF."""
     f = open(sys.argv[1], "rb").read()
     s = syms(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "arm-none-eabi-nm") if len(sys.argv) > 2 else []
     magic, hsize, rsize, ver, flags, code, ro, data, bss = struct.unpack_from("<4sHHIIIIII", f, 0)

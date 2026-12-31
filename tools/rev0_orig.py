@@ -24,12 +24,14 @@ MAINN = re.compile(r"EXE/MAIN[12356]\.EXE$")                 # saved again by Li
 
 
 def steam_edited(path):
+    """Tells whether the Steam edition changed a file."""
     p = path.upper()
     return bool(FONT.match(p) or MAINN.match(p) or re.match(r"AREA\d\d/CLUT\d\d\.GAM$", p) or p == "SCES_013.30"
                 or (p.startswith("SYSTEM/") and p[7:] in PAGES))
 
 
 def _tables():
+    """Tables for the sectors' error codes."""
     edc, f, b = [], [0] * 256, [0] * 256
     for i in range(256):
         e = i
@@ -45,6 +47,7 @@ EDC, GF, GB = _tables()
 
 
 def _ecc(s, major, minor, mult, inc):
+    """Error correction code of a sector."""
     size, p, q = major * minor, bytearray(major), bytearray(major)
     for m in range(major):
         i, a, b = (m >> 1) * mult + (m & 1), 0, 0
@@ -71,6 +74,7 @@ def seal(s):
 
 
 def glyph_places(d):
+    """Places of the glyphs in a text file."""
     out = []
     for i in range(struct.unpack_from("<H", d, 14)[0]):
         o = struct.unpack_from("<H", d, 144 + 2 * i)[0]
@@ -82,6 +86,7 @@ def glyph_places(d):
 def originals(rev0_fs, rev1_fs):
     """{path: original bytes} of the edited files whose bytes differ from Steam's"""
     def read(root, p):
+        """Reads a file of a folder."""
         return open(os.path.join(root, *p.split("/")), "rb").read()
     paths = [os.path.relpath(os.path.join(d, f), rev0_fs).replace(os.sep, "/") for d, _, fs in os.walk(rev0_fs) for f in fs]
     paths = sorted(p for p in paths if steam_edited(p) and not MAINN.match(p))
@@ -110,6 +115,7 @@ def originals(rev0_fs, rev1_fs):
 
 
 def main():
+    """Rebuilds the original Rev 0 files from the Steam image."""
     if len(sys.argv) != 5:
         sys.exit(__doc__)
     image, rev0_fs, rev1_fs, out = sys.argv[1:]
@@ -118,10 +124,12 @@ def main():
     n = 0
     with open(image, "rb") as f, open(out, "r+b") as w:
         def sector(i):
+            """Reads a raw sector."""
             f.seek(i * 2352)
             return f.read(2352)
 
         def walk(lba, size, pre):
+            """Lists the files of a disc folder, going into its subfolders."""
             d, o = b"".join(sector(lba + i)[24:2072] for i in range((size + 2047) // 2048)), 0
             while o < len(d):
                 if not d[o]:

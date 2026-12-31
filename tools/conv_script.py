@@ -9,18 +9,21 @@ T = {"char": ("uchar", 1), "unsigned char": ("uchar", 1), "short": ("short", 2),
 FIELD = {0x88: ("state", "uchar"), 0x89: ("cmpFlag", "uchar"), 0x8a: ("pc", "ushort"), 0x8c: ("sp", "ushort")}
 
 def field(off):
+    """Name of the script field at an offset."""
     if off in FIELD: return FIELD[off]
     if 0x1190 <= off < 0x11b0 and off % 4 == 0: return ("arg[%d]" % ((off - 0x1190) // 4), "int")
     if 0x1090 <= off < 0x1190 and off % 4 == 0: return ("vars[%d]" % ((off - 0x1090) // 4), "int")
     return None
 
 def conv_text(s, direct):
+    """Changes the offsets of a script context into its fields."""
     vs = set(re.findall(r"\b(\w+) = SCRIPT_CTX;", s))
     if not vs: return None
     for v in vs:  # declarations
         s = re.sub(r"\b(?:unsigned char|char) \*%s\b" % v, "ScriptCtx *" + v, s)
     for v in vs:
         def mk(m):
+            """Replaces one access."""
             ct = m.group(1).strip(); off = int(m.group(2), 0)
             f = field(off)
             if f is None or ct not in T: return m.group(0)

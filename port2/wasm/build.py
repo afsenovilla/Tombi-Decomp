@@ -32,8 +32,10 @@ ap.add_argument("--version", default=os.environ.get("PORT_VERSION", ""), help="g
 a = ap.parse_args()
 OUT = os.path.abspath(a.out); GEN = os.path.join(OUT, "gen"); OBJ = os.path.join(OUT, "obj")
 STEPS = ["sources", "compile", "link", "ir", "w2c", "native"]
+# Checks if a step of the build was asked for.
 def want(step): return STEPS.index(a.start) <= STEPS.index(step) <= STEPS.index(a.stop)
 def sh(cmd, **kw):
+    """Shows a command and runs it. Stops the build if it fails."""
     print("+", " ".join(cmd) if isinstance(cmd, list) and len(" ".join(cmd)) < 300 else str(cmd)[:300], flush=True)
     subprocess.run(cmd, check=True, **kw)
 ENV = dict(os.environ, PORT2_ARCH="wasm", PORT_VERSION=a.version)
@@ -55,7 +57,9 @@ THEORA = [os.path.join(P2, "third_party", "ogg", "src", f + ".c") for f in ("fra
 LAUNCHER = [os.environ["CMAKE_C_COMPILER_LAUNCHER"]] if os.environ.get("CMAKE_C_COMPILER_LAUNCHER") else []
 
 def compile_all(jobs):
+    """Compiles the files that have changed, several at a time."""
     def run(j):
+        """Compiles one file, if it is out of date."""
         src, obj, flags = j
         # (stale too when a .inc or .h next to it changed: runtime/ws_backdrop.c includes ws_backdrop_rooms.inc, shims/gpu.c
         # gpu_backend.h (PORT_CLUT_ROWS), ...; and runtime/*.h, which the shims include: gpu.c takes sizes from tomba3d.h)
@@ -161,6 +165,7 @@ if want("native"):
                                                    "-I" + HERE, "-I" + os.path.join(P2, "include"), "-w"])]
     deps = [os.path.abspath(__file__)] + [os.path.join(HERE, f) for f in os.listdir(HERE) if f.endswith(".h")]
     def run(j):
+        """Compiles one file of the host side, if it is out of date."""
         s_, f_ = j
         o = os.path.join(nobj, os.path.basename(s_) + ".o")
         if os.path.exists(o) and os.path.getmtime(o) > max([os.path.getmtime(s_)] + [os.path.getmtime(x) for x in deps]): return o, None

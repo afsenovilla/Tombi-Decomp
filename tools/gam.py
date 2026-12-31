@@ -34,6 +34,7 @@ PACKED = os.path.join(ROOT, "build", "gam_out")
 
 
 def binary():
+    """Path of the compressor program, compiled when needed."""
     exe = os.path.join(TT, "tombatools")
     srcs = [os.path.join(d, f) for d, _, fs in os.walk(TT) for f in fs
             if f.endswith(".go") or f in ("go.mod", "go.sum")]
@@ -45,10 +46,12 @@ def binary():
 
 
 def run(args):
+    """Runs the compressor."""
     return subprocess.run([binary()] + args, cwd=TT, capture_output=True, text=True)
 
 
 def gam_files(path):
+    """Lists the .GAM files of a path."""
     path = os.path.abspath(path)
     if os.path.isfile(path):
         return [path]
@@ -56,17 +59,20 @@ def gam_files(path):
 
 
 def rel(path, ext):
+    """Output name of a file, with another extension."""
     base = FS if os.path.abspath(path).startswith(FS + os.sep) else os.path.dirname(os.path.abspath(path))
     return os.path.splitext(os.path.relpath(os.path.abspath(path), base))[0] + ext
 
 
 def unpack_one(src, dst):
+    """Unpacks one file."""
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     r = run(["gam", "unpack", src, dst])
     return r.returncode == 0
 
 
 def pack_one(src, dst, orig=None, no_pad=False):
+    """Packs one file, to the original's size when it is given."""
     os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
     args = ["gam", "pack"] + (["--no-pad"] if no_pad else []) + (["--orig", orig] if orig else []) + [src, dst]
     r = run(args)
@@ -76,6 +82,7 @@ def pack_one(src, dst, orig=None, no_pad=False):
 
 
 def cmd_unpack(a):
+    """Command "unpack"."""
     files = gam_files(a.path)
     out = os.path.abspath(a.out)
     with ThreadPoolExecutor(os.cpu_count() or 2) as ex:
@@ -88,6 +95,7 @@ def cmd_unpack(a):
 
 
 def cmd_pack(a):
+    """Command "pack"."""
     first = a.paths[0] if a.paths else UNPACKED
     if os.path.isfile(first):
         if len(a.paths) != 2:
@@ -99,6 +107,7 @@ def cmd_pack(a):
     orig_dir = os.path.abspath(a.orig_dir) if a.orig_dir else None
 
     def one(f):
+        """Packs one file of the list."""
         r = os.path.splitext(os.path.relpath(f, root))[0] + ".GAM"
         orig = os.path.join(orig_dir, r) if orig_dir and os.path.isfile(os.path.join(orig_dir, r)) else None
         return f, pack_one(f, os.path.join(out, r), orig, a.no_pad)
@@ -110,14 +119,17 @@ def cmd_pack(a):
 
 
 def same(a, b):
+    """Tells whether two files are equal."""
     return os.path.exists(b) and open(a, "rb").read() == open(b, "rb").read()
 
 
 def cmd_check(a):
+    """Command "check": unpacks and packs every file and compares."""
     files = gam_files(a.path)
     binary()
 
     def one(f):
+        """Checks one file."""
         tmp = tempfile.mkdtemp(prefix="gam_rt_")
         try:
             ung, out = os.path.join(tmp, "x.UNGAM"), os.path.join(tmp, "x.GAM")
@@ -152,6 +164,7 @@ def cmd_check(a):
 
 
 def main():
+    """Command line entry."""
     argv = sys.argv[1:]
     if "--check" in argv:  # `gam.py --check [PATH]` is the same as `gam.py check [PATH]`
         argv.remove("--check")

@@ -29,10 +29,12 @@ UI_NAMES = {0: "UI 0", 1: "TRY", 2: "AGAIN"}
 
 
 class CoreError(Exception):
+    """Error with a translated message."""
     pass
 
 
 def err(key, *a):
+    """Creates an error with a translated message."""
     return CoreError(tr(key, *a))
 
 
@@ -96,6 +98,7 @@ class Disc:
         return open(self.ensure(name), "rb").read()
 
     def _env(self):
+        """Tells the other tools which files to use."""
         os.environ["TOMBI_FS"] = self.fs
         if self.image:
             os.environ["TOMBI_IMG"] = self.image
@@ -110,6 +113,7 @@ class Disc:
         A._orig_read_resource = orig
 
         def read_resource(name, fs=None):
+            """Reads a file of the disc, with any of its extensions."""
             for ext in ("", ".GAM", ".000"):
                 if os.path.isfile(os.path.join(A.FS, name + ext)) or (self.layout and (name + ext) in self.layout):
                     self.ensure(name + ext)
@@ -123,11 +127,13 @@ class Disc:
             setattr(A, fn, (lambda o: (lambda fs=None: o(A.FS)))(o))
 
     def close(self):
+        """Deletes the temporary folder."""
         if self.tmp and os.path.isdir(self.tmp):
             shutil.rmtree(self.tmp, ignore_errors=True)
 
 
 def hashlib_md5(words):
+    """Hash of a list of colours."""
     import hashlib
     return hashlib.md5(struct.pack("<%dH" % len(words), *words)).hexdigest()[:8]
 
@@ -149,6 +155,7 @@ def decode_plane(data, w_words, h, bpp):
 
 
 def encode_plane(plane, bpp):
+    """Packs a picture's colour numbers."""
     if bpp == 8:
         return bytes(plane)
     if bpp == 4:
@@ -157,10 +164,12 @@ def encode_plane(plane, bpp):
 
 
 def rgb_to_word(r, g, b):
+    """Packs a colour into 15 bits."""
     return (r * 31 + 127) // 255 | ((g * 31 + 127) // 255) << 5 | ((b * 31 + 127) // 255) << 10
 
 
 def word_to_rgb(w):
+    """Turns a 15-bit colour into RGB."""
     import vram
     return tuple(vram.RGB[w & 0x7FFF])
 
@@ -174,19 +183,24 @@ class PalRef:
         self.file, self.off, self.n = file, off, n
 
     def key(self):
+        """File, position and size that identify a palette."""
         return (self.file, self.off, self.n)
 
     def __eq__(self, o):
+        """Two references are equal when they point at the same palette."""
         return isinstance(o, PalRef) and self.key() == o.key()
 
     def __hash__(self):
+        """Hash by the palette's place."""
         return hash(self.key())
 
     def __repr__(self):
+        """Text for debugging."""
         return "PalRef(%r, %d, %d)" % self.key()
 
 
 class Rect:
+    """A named rectangle of a page."""
     def __init__(self, label, x, y, w, h, pal=None, group="", item=None):
         self.label, self.x, self.y, self.w, self.h, self.pal, self.group, self.item = label, x, y, w, h, pal, group, item
 
@@ -238,6 +252,7 @@ class Core:
         return d
 
     def get(self, key):
+        """Current contents of a file, with the edits."""
         return self.edits.get(key) if key in self.edits else self.original(key)
 
     def edit(self, changes):
@@ -263,6 +278,7 @@ class Core:
         return True
 
     def undo(self):
+        """Undoes the last edit."""
         if not self.undo_stack:
             return False
         for k, v in self.undo_stack.pop().items():
@@ -274,10 +290,12 @@ class Core:
         return True
 
     def revert(self, key):
+        """Discards the edits of a file."""
         if key in self.edits:
             self.edit({key: self.original(key)})
 
     def edited(self):
+        """Edited files."""
         return sorted(self.edits)
 
     # ---- load list catalogue
@@ -285,15 +303,18 @@ class Core:
         return "SYSTEM" if ld == "SYS" else "AREA" + ld[2:]
 
     def sys_list_no(self, lst):
+        """Number of a system load list."""
         if getattr(self, "_sysno", None) is None:
             self._sysno = {id(l): k for k, l in enumerate(self.lists["SYS"])}
         return self._sysno.get(id(lst))
 
     def backdrop(self, k):
+        """Background picture number k."""
         import palinfer
         return palinfer.backdrop(self, k)
 
     def grpx(self, lst):
+        """Palettes that a load list pairs with its pages."""
         pr = self.vram.pair_cluts(lst)
         out = []
         k = self.sys_list_no(lst)
@@ -353,6 +374,7 @@ class Core:
         return ws
 
     def pal_rgb(self, ref):
+        """Colours of a palette."""
         import vram
         return [bytes(vram.RGB[w & 0x7FFF]) for w in self.pal_words(ref)]
 
@@ -366,6 +388,7 @@ class Core:
         return self.set_word(ref, i, v)
 
     def set_word(self, ref, i, v):
+        """Changes one colour of a palette."""
         if ref.file.startswith("capture:"):
             raise err("c.capro")
         d = bytearray(self.get(ref.file))
@@ -443,6 +466,7 @@ class Core:
             seen.add(s.inferred)
 
         def add(label, items):
+            """Adds a group of palettes, without repeating."""
             items = [(l, r) for l, r in items if r not in seen]
             seen.update(r for l, r in items)
             if items:
@@ -480,6 +504,7 @@ class Core:
         add(tr("pg.resident"), res)
 
         def disc():
+            """Palettes of the whole disc."""
             out, names = [], set()
             for l in self.lists:
                 for lst in self.lists[l]:
@@ -494,6 +519,7 @@ class Core:
         return groups
 
     def _ref_label(self, ref):
+        """Name to show for a palette."""
         return "%s  %s" % (ref.file.rsplit("/", 1)[-1], "w%d" % ref.off)
 
     # ---- surfaces
@@ -557,9 +583,11 @@ class Core:
         return PalRef(key, 0, n)
 
     def _cap_scan(self, n):
+        """No captured palettes in this case."""
         return []
 
     def _page_surface(self, name, ld, idx, crop=None, pal=None, title=None):
+        """Creates the editable picture of a texture page."""
         p = dict(self.page_info(name, ld, idx))
         cbpp, cents = self.captured_page(name) if crop is None and pal is None else (None, [])
         if cbpp and cbpp != p["bpp"]:
@@ -632,6 +660,7 @@ class Core:
         return out
 
     def _screen_surface(self, name):
+        """Creates the picture of a full screen."""
         if name == "title_screen":      # composed, read only: edit title_landscape / title_logo_page
             return ComposedSurface(self, name, self.title_screen())
         if name.startswith("backdrop_L"):
@@ -663,6 +692,7 @@ class Core:
         return s
 
     def _backdrop_surface(self, k):
+        """Creates the picture of a background."""
         bd = self.backdrop(k)
         if not bd:
             raise err("c.badkind", "backdrop_L%d" % k)
@@ -704,6 +734,7 @@ class Core:
         return self.disc.image if self.disc.image and os.path.isfile(self.disc.image) else None
 
     def composed_exe(self):
+        """Path of the game's executable for composing rooms."""
         return self.disc.ensure("EXE/MAIN0.EXE")
 
     def _composed_surface(self, area, section, kind):
@@ -717,6 +748,7 @@ class Core:
         return ComposedSurface(self, "room_%02d_%d_%s" % (area, section, kind), Image.open(p).convert("RGBA"))
 
     def _composed_nodes(self, N):
+        """Tree entries of the composed rooms."""
         import gfx_composed as GC
         out = []
         for a, n in GC.rooms():
@@ -730,6 +762,7 @@ class Core:
         return N(tr("t.composed"), children=out)
 
     def _clut_surface(self, name):
+        """Creates the editable picture of a palette file."""
         p = self.page_info(name)
         s = Surface(self, name, 16)
         s.layers = [(name, 0, p["w"], p["h"])]
@@ -742,6 +775,7 @@ class Core:
         return s
 
     def _wpp_surface(self, name, n):
+        """Creates the picture of one frame of a WPP file."""
         man, files, frames = self.wpp(name)
         key = "%s#%d" % (name, n)
         s = Surface(self, "%s  #%d" % (name, n), 4)
@@ -835,11 +869,13 @@ class Core:
         N = lambda text, item=None, children=None, lazy=None, id=None: dict(text=text, item=item, children=children or [], lazy=lazy, id=id)
 
         def owner_kids(owner):
+            """Tree entries of an owner's animations."""
             ow = self.anim_owner(owner)[0]
             return [N("%02d  %s" % (a["id"], a["name"]), ("anim", owner, a["id"]), id="anim:%s:%d" % (owner, a["id"]))
                     for a in ow["animations"] if a.get("alias_of") is None and a.get("renderable", True)]
 
         def area_kids(area):
+            """Tree entries of an area's objects."""
             import labels
             out = []
             for ow in anim.object_owners(self.disc.raw, area):
@@ -855,6 +891,7 @@ class Core:
         return out
 
     def wpp(self, name):
+        """Reads a WPP file, once."""
         if name not in self._wpp:
             import wpp
             d = self.vram.resource(name)
@@ -865,6 +902,7 @@ class Core:
         return self._wpp[name]
 
     def wpp_palette(self, name, n):
+        """Palette of a WPP frame."""
         import wpp
         man, files, frames = self.wpp(name)
         info = wpp.frame_palettes(name, frames).get("frame_%04d.4bpp" % n)
@@ -893,6 +931,7 @@ class Core:
         return out
 
     def ui_rects(self):
+        """Rectangles of the on-screen display's page."""
         out = []
         for i, u, v, w, h, cx, cy in self.ui_table():
             ref = self.clut_lookup(cx, cy, 16, [("AR00", 1), ("SYS", 0), ("SYS", 8)])
@@ -973,6 +1012,7 @@ class Core:
                                           N(tr("t.m.objs"), children=objs)])
 
     def _sprite_nodes(self):
+        """Tree entries of the sprites."""
         import wpp
         N = lambda text, item=None, children=None, lazy=None, id=None: dict(text=text, item=item, children=children or [], lazy=lazy, id=id)
         out = []
@@ -987,6 +1027,7 @@ class Core:
         return out
 
     def _frame_nodes(self, nm):
+        """Tree entries of a WPP file's frames."""
         man, files, frames = self.wpp(nm)
         out = []
         for k in sorted(frames):
@@ -1004,6 +1045,7 @@ class Core:
                 "model3d": lambda: ("room:%s:%d" % item[2:4]) if item[1] == "room" else "obj:%s:%d:%d" % item[2:5]}[k]() if k in ("page", "screen", "ui", "wppframe", "clut", "anim", "model3d") else None
 
     def item_name(self, item):
+        """Name of a tree entry."""
         return ":".join(str(x) for x in (item[0],) + tuple(item[1:2]))
 
     # ---- mods
@@ -1044,6 +1086,7 @@ class Core:
         return files
 
     def write_rgba(self, path, key, w, h):
+        """Writes a 16-bit picture as RGBA."""
         from PIL import Image
         import vram
         ws = struct.unpack("<%dH" % (w * h), self.get(key)[:w * h * 2])
@@ -1112,6 +1155,7 @@ class Core:
         return res
 
     def write_files(self, out_dir):
+        """Writes the edited files to a folder."""
         files = self.changed_files()
         for name, data in files.items():
             p = os.path.join(out_dir, *name.split("/"))
@@ -1120,6 +1164,7 @@ class Core:
         return sorted(files)
 
     def have_mkpsxiso(self):
+        """Tells whether the tools for making a disc are installed."""
         import mkdisc
         try:
             mkdisc.tool("mkpsxiso")
@@ -1189,6 +1234,7 @@ class Surface:
         self.multi_pal = False     # rects carry their own palettes (captured from the game): render each with it
 
     def apply_choice(self):
+        """Applies the palette that the user chose for this picture."""
         c = self.core.pal_choice.get(self.key)
         if c and self.bpp != 16 and c.n == (16 if self.bpp == 4 else 256):
             self.pal = c
@@ -1204,11 +1250,13 @@ class Surface:
             self.core.pal_choice[self.key] = ref
 
     def candidates(self):
+        """Palettes that this picture could use."""
         if self.bpp == 16:
             return []
         return self.core.palette_candidates(self.bpp, self.ld, self.idx)
 
     def _layer_planes(self):
+        """Contents of each layer of the picture."""
         out = []
         for lay in self.layers:
             name, x0, w, h = lay[:4]
@@ -1334,6 +1382,7 @@ class Surface:
         return im
 
     def export_png(self, path, region=None, ref=None):
+        """Saves the picture as PNG."""
         im = self.indexed(region, ref)
         if self.bpp == 16:
             im.save(path)
@@ -1343,6 +1392,7 @@ class Surface:
         return path
 
     def export_bytes(self, region=None, ref=None):
+        """Picture as PNG bytes."""
         b = io.BytesIO()
         im = self.indexed(region, ref)
         im.save(b, "PNG", transparency=im.info.get("transparency")) if self.bpp != 16 else im.save(b, "PNG")
@@ -1428,10 +1478,12 @@ class Surface:
         return rep
 
     def _check0(self, ws, warn):
+        """Warns when colour 0 is not transparent."""
         if ws and ws[0] != 0:
             warn.append(tr("w.index0"))
 
     def hit(self, x, y):
+        """Rectangle at a position."""
         for r in reversed(self.rects):
             if r.x <= x < r.x + r.w and r.y <= y < r.y + r.h:
                 return r
@@ -1449,6 +1501,7 @@ class ComposedSurface(Surface):
         self.opaque = True
 
     def render(self, ref=None, region=None):
+        """Draws the picture with a palette."""
         im = self.image
         if region:
             x, y, w, h = region
@@ -1456,9 +1509,11 @@ class ComposedSurface(Surface):
         return im
 
     def indexed(self, region=None, ref=None):
+        """Picture with its palette, for exporting."""
         return self.render(None, region).convert("RGB")
 
     def import_png(self, path, region=None, ref=None):
+        """Composed pictures cannot be imported."""
         raise err("c.composedro")
 
 
@@ -1533,6 +1588,7 @@ def _walk(nodes, depth=0, out=None):
 
 
 def main(argv=None):
+    """Command line entry."""
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="c", required=True)
@@ -1551,6 +1607,7 @@ def main(argv=None):
 
 
 def _main(core, a):
+    """Runs one command."""
     if a.c == "list":
         print("\n".join(_walk(core.tree())))
         return 0

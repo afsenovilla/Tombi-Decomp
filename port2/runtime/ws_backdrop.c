@@ -117,6 +117,8 @@ static int ws_need_gen_vb(void);
 #define WS_GEN_VERSION 33u
 #ifndef WS_BACKDROP_MAIN
 #include "ws_cache.h"
+/* Returns a number made from this file's build date and time, so strips cached by another build are not
+   reused. */
 static unsigned wsc_version(void)
 {
     static unsigned v;
@@ -126,11 +128,13 @@ static unsigned wsc_version(void)
     }
     return v;
 }
+/* Loads a room's finished strips from the cache; returns 0 when they have to be drawn. */
 static int wsc_get(const char *tag, int area, int sec, int pad, u32 sum, u32 flags, const WsCPart *p, int np)
 {
     WsCKey k = { tag, area, sec, pad, sum, flags, wsc_version() };
     return ws_cache_get(&k, p, np);
 }
+/* Saves a room's finished strips in the cache. */
 static void wsc_put(const char *tag, int area, int sec, int pad, u32 sum, u32 flags, const WsCPart *p, int np)
 {
     WsCKey k = { tag, area, sec, pad, sum, flags, wsc_version() };
@@ -140,9 +144,11 @@ static void wsc_put(const char *tag, int area, int sec, int pad, u32 sum, u32 fl
     while (i < p[0].n && !b[i]) i++;
     if (i < p[0].n) ws_cache_put(&k, p, np);
 }
+/* Adds bytes to the hash that identifies a cached strip. */
 static u32 wsc_hash(u32 h, const void *p, size_t n) { return ws_cache_hash(h, p, n); }
 #else
 typedef struct { void *p; size_t n; } WsCPart;
+/* Loads a room's finished strips from the cache; this variant is for builds without ws_cache.c. */
 static int wsc_get(const char *tag, int area, int sec, int pad, u32 sum, u32 flags, const WsCPart *p, int np)
 {
     (void)tag;
@@ -155,6 +161,7 @@ static int wsc_get(const char *tag, int area, int sec, int pad, u32 sum, u32 fla
     (void)np;
     return 0;
 }
+/* Saves a room's finished strips; this variant is for builds without ws_cache.c. */
 static void wsc_put(const char *tag, int area, int sec, int pad, u32 sum, u32 flags, const WsCPart *p, int np)
 {
     (void)tag;
@@ -166,6 +173,7 @@ static void wsc_put(const char *tag, int area, int sec, int pad, u32 sum, u32 fl
     (void)p;
     (void)np;
 }
+/* Adds bytes to a hash (own copy for builds without ws_cache.c). */
 static u32 wsc_hash(u32 h, const void *p, size_t n)
 {
     const u8 *b = (const u8 *)p;
@@ -196,9 +204,13 @@ static u32 strip_sum;
 int port_ws_backdrop_on = 1;
 static int enabled = -1;                /* 0 off, 1 the approved rooms, 2 mirror (AREA02 s5), 3 every room */
 
+/* Red part of a 15-bit colour (0-31). */
 static int r5(u16 c) { return c & 31; }
+/* Green part of a 15-bit colour (0-31). */
 static int g5(u16 c) { return (c >> 5) & 31; }
+/* Blue part of a 15-bit colour (0-31). */
 static int b5(u16 c) { return (c >> 10) & 31; }
+/* Tells whether a 15-bit colour is one of the ivy's greens. */
 static int is_ivy(u16 c)
 {
     int r = r5(c),
@@ -216,12 +228,14 @@ static int pingpong(int i, int n)
 #define BAND 56
 #define IVY 24
 #define MFLOOR 176
+/* Reads the picture m pixels in from its left or right edge, with the row held inside the picture. */
 static u16 at(int side, int y, int m)
 {
     if (y < 0) y = 0;
     if (y >= PH) y = PH - 1;
     return pic[y][side ? PW - 1 - m : m];
 }
+/* Fills the side strips by mirroring the picture's edges. */
 static void build_mirror(int pad)
 {
     if (!ws_need_build_mirror()) return;
@@ -253,6 +267,7 @@ static int fdiv(int a, int b)
     if ((a % b != 0) && ((a < 0) != (b < 0))) q--;
     return q;
 }
+/* Remainder that is never negative, for tiling to the left of 0. */
 static int fmodi(int a, int b) { return a - fdiv(a, b) * b; }
 /* a 32-bit hash of three integers (the position hashes) */
 static u32 hash3(int a, int b, int c)
@@ -312,12 +327,15 @@ static int noise(int x, int y, int sx, int sy, int seed)
     }
 }
 
+/* Brightness of a colour, 0-255. */
 static int lum(Rgb c) { return (c.r * 3 + c.g * 6 + c.b) / 10; }
+/* Turns a 15-bit colour into 8 bits per channel. */
 static Rgb rgb15(u16 c)
 {
     Rgb o = { r5(c) << 3, g5(c) << 3, b5(c) << 3 };
     return o;
 }
+/* Blends two colours; t = 0 gives a, 256 gives b. */
 static Rgb mix(Rgb a, Rgb b, int t)
 {
     Rgb o = { a.r + (b.r - a.r) * t / 256, a.g + (b.g - a.g) * t / 256, a.b + (b.b - a.b) * t / 256 };
@@ -340,6 +358,8 @@ static void up_w(int t, int *w)
     for (int i = 0; i < 4; i++) w[i] = (int)((3 * cr[i] - 2 * bs[i]) / 65536);
     w[t < 128 ? 1 : 2] += 256 - (w[0] + w[1] + w[2] + w[3]);
 }
+/* Enlarges a 4x4 block of pixels at a sub-pixel position with a sharp filter, held between the nearest
+   colours. */
 static Rgb up_sharp(Rgb (*t)[4], int fx, int fy)
 {
     int wx[4], wy[4], v[3] = { 0, 0, 0 },
@@ -406,6 +426,8 @@ static void dir_median(const Rgb *src, Rgb *dst, int w, int h, int wrap, int kee
    the caller puts a grain of the strip's own texel size there. */
 #define UP_FLAT 26
 #define UP_FEAT 64
+/* Enlarges a 4x4 block like up_sharp, with weights that follow the local detail; reports how flat the block
+   is. */
 static Rgb up_adapt(Rgb (*t)[4], int fx, int fy, int *flat)
 {
     long long one = 1 << 24;
@@ -444,6 +466,7 @@ static Rgb up_adapt(Rgb (*t)[4], int fx, int fy, int *flat)
     sharp = up_sharp(t, fx, fy);
     return mix(o, sharp, k);
 }
+/* Multiplies a colour's brightness by k/256. */
 static Rgb scale(Rgb a, int k)
 {
     Rgb o = { a.r * k / 256, a.g * k / 256, a.b * k / 256 };
@@ -453,13 +476,16 @@ static Rgb scale(Rgb a, int k)
 /* --- ramps: the samples sorted by (luminance, colour) - a total order, so any qsort gives the same bins */
 static u32 (*samp);
 static int nsamp;
+/* qsort order for the colour samples: by brightness, then by colour. */
 static int samp_cmp(const void *a, const void *b)
 {
     u32 x = *(const u32 *)a,
         y = *(const u32 *)b;
     return x < y ? -1 : x > y;
 }
+/* Adds a picture colour to the sample list used to build a ramp. */
 static void samp_add(u16 c) { if (nsamp < PW * PH) samp[nsamp++] = (u32)lum(rgb15(c)) << 16 | (c & 0x7FFF); }
+/* Sorts the collected samples into a dark-to-light colour ramp and empties the list. */
 static void ramp_make(Ramp *rp)
 {
     memset(rp, 0, sizeof *rp);
@@ -530,21 +556,25 @@ static u8 lum_tone[256];                /* luminance -> tone on R_floor */
 static int pic_lum[2][3], pic_dev[2][3];
 enum { REG_WALL, REG_FLOOR, REG_IVY, REG_NONE };
 
+/* Tells whether a colour is clearly green (leaves). */
 static int green(u16 c)
 {
     Rgb k = rgb15(c);
     return k.g >= k.r + 16 && k.g >= k.b + 16;
 }
+/* Tells whether a colour leans to green. */
 static int greenish(u16 c)
 {
     Rgb k = rgb15(c);
     return k.g >= k.r + 8 && k.g >= k.b + 8;
 }
+/* Tells whether a colour leans to brown (stems, wood). */
 static int brownish(u16 c)
 {
     Rgb k = rgb15(c);
     return k.r >= k.b + 16 && k.g < k.r + 8;
 }
+/* Tells whether a colour belongs to the stone wall: mid brightness and not green. */
 static int wall_px(u16 c)
 {
     Rgb k = rgb15(c);
@@ -586,6 +616,7 @@ static int isqrt_i(int v)
     return root;
 }
 
+/* Measures the picture's stone wall, mortar, ivy and floor, and keeps their colours for the redrawn strips. */
 static void analyse(void)
 {
     /* brick faces: the wall beside the arch on both sides (no ivy, no mortar, no roots) */
@@ -813,7 +844,9 @@ static void analyse(void)
 static Rgb *cv;
 static u8 *occ;                         /* occ: leaf coverage (for the wall's shadow) */
 static int cw;
+/* Returns the canvas pixel at column X (from 1) and row y, or 0 outside it. */
 static Rgb *px_at(int X, int y) { return (X >= 1 && X <= cw && y >= 0 && y < CVH) ? &cv[(size_t)y * cw + X - 1] : 0; }
+/* Writes a canvas pixel when it is inside. */
 static void put(int X, int y, Rgb c)
 {
     Rgb *p = px_at(X, y);
@@ -840,14 +873,17 @@ static void put(int X, int y, Rgb c)
    wall show from x 22), at x 19.5, where the room's mirror of the right corner about the door's axis (x 23.5) would
    be too; its foot passes x 0 at row 187.6, under the ivy that drapes onto the floor down to row ~194 there. */
 static const int CORNER16[2] = { 19 * 16 + 8, 296 * 16 + 8 };
+/* Distance from the vanishing point to the room's corner on one side, in 1/16 pixel. */
 static int DC16(int side) { return side ? CORNER16[1] - VPX16 : VPX16 - CORNER16[0]; }
 /* column centre */
 static int DE16(int side, int X) { return side ? (PW - 1) * 16 + 8 + X * 16 - VPX16 : VPX16 - 8 + X * 16; }
 /* per strip column 0..cw+1: scale (x 256), U (back-wall px x 16) */
 static int *S256, *WU16;
+/* Perspective scale of canvas column X. */
 static int s_at(int X) { return S256[clampi(X, 0, cw + 1)]; }
 /* the ivy's size: as the picture's own at the edge, growing outwards */
 static int ivy_s(int X) { return s_at(X) * 256 / s_at(1); }
+/* Precomputes the perspective scale and wall position of every canvas column on one side. */
 static void persp_cols(int side)
 {
     for (int X = 0; X <= cw + 1; X++) {
@@ -862,6 +898,7 @@ static int wall_y16(int side, int X, int yb16)
     (void)side;
     return VPY16 + (int)((long long)(yb16 - VPY16) * s_at(X) / 256);
 }
+/* Turns a screen row into the row of the undistorted wall at column X, in 1/16 pixel. */
 static int wall_yb16(int side, int X, int y16)
 {
     (void)side;
@@ -909,6 +946,7 @@ static int wall_light(int side, int X, int y, int foot16)
     return k;
 }
 
+/* Draws the stone wall and the floor in perspective on one side's strip. */
 static void draw_wall(int side)
 {
     for (int X = 1; X <= cw; X++) {
@@ -1027,6 +1065,7 @@ static void draw_floor(int side)
 typedef struct { short x16, y16; u8 rx, ry, ang, tone, layer; } Leaf;
 static Leaf *leaves;
 static int nleaves, capleaves;
+/* Adds an ivy leaf to the list to draw, when it is near the canvas. */
 static void leaf_add(int x16, int y16, int rx, int ry, int ang, int tone, int layer)
 {
     if (x16 < -64 || x16 > (cw + 6) * 16 || y16 < -64 || y16 > (CVH + 4) * 16) return;
@@ -1174,6 +1213,7 @@ static void grow(int side, Rng *r, int x16, int y16, int dir, int len, int drift
     }
 }
 
+/* Grows the ivy's stems and leaves over the strip. */
 static void grow_ivy(int side)
 {
     Rgb sc = C_stem,
@@ -1273,6 +1313,7 @@ static int npal;
 static u16 (*qcache);
 static u8 (*qhave);
 static u8 (*pal_make__seen);
+/* Collects the picture's own colours, so the strips use no others. */
 static void pal_make(void)
 {
     u8 (*const seen) = pal_make__seen;
@@ -1288,6 +1329,7 @@ static void pal_make(void)
             }
         }
 }
+/* Finds the picture colour nearest to c. */
 static u16 quant(Rgb c)
 {
     /* rounded */
@@ -1381,6 +1423,7 @@ static void sr_under(int side, int pad);
 static void sr_zrows(int pad);                           /* (ws_backdrop_rooms2.inc) */
 static u16 *hl_xs;                                       /* (the rows kept for --zoom-out: defined with the hall's) */
 static int hl_xs_pad;
+/* Redraws the side strips of the Small Strange Room (wall, floor and ivy) in perspective. */
 static void build_redraw(int pad)
 {
     if (!ws_need_build_redraw()) return;
@@ -1482,31 +1525,37 @@ static int ws_need_grab(void)
     static const WsTab t[] = { WS_T(pic, PH), WS_T(pic_ov, PH) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that pr_take() uses. Returns 0 if there is no memory. */
 static int ws_need_pr_take(void)
 {
     static const WsTab t[] = { WS_T(pr_W, PH), WS_T(pr_ray, PH) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that en_take() uses. Returns 0 if there is no memory. */
 static int ws_need_en_take(void)
 {
     static const WsTab t[] = { WS_T(en_bk, PH), WS_T(pic, PH), WS_T(pic_ov, PH) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that tw_take() uses. Returns 0 if there is no memory. */
 static int ws_need_tw_take(void)
 {
     static const WsTab t[] = { WS_T(tw_pic, TW_H) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that mm_take() uses. Returns 0 if there is no memory. */
 static int ws_need_mm_take(void)
 {
     static const WsTab t[] = { WS_T(mm_src, MM_NPH) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that im_take() uses. Returns 0 if there is no memory. */
 static int ws_need_im_take(void)
 {
     static const WsTab t[] = { WS_T(im_src, PH) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that ic_take() uses. Returns 0 if there is no memory. */
 static int ws_need_ic_take(void)
 {
     static const WsTab t[] = { WS_T(ic_l, IC_H), WS_T(ic_p, IC_H), WS_T(ic_k, IC_H), WS_T(ic_grow, IC_H),
@@ -1514,11 +1563,13 @@ static int ws_need_ic_take(void)
         WS_T(ic_measure__ok, IC_H), WS_T(ic_measure__srt, PW), WS_T(ic_measure__cnt, 256) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that ck_take() uses. Returns 0 if there is no memory. */
 static int ws_need_ck_take(void)
 {
     static const WsTab t[] = { WS_T(ck_src, CK_H) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that lk_build() uses. Returns 0 if there is no memory. */
 static int ws_need_lk_build(void)
 {
     static const WsTab t[] = { WS_T(mb_ii, 4), WS_T(mm_src, MM_NPH), WS_T(mb_band__dt, PH), WS_T(mq_l, PH),
@@ -1529,6 +1580,7 @@ static int ws_need_lk_build(void)
         WS_T(mb_band__tf, PH), WS_T(mq_quilt__picks, 512), WS_T(mq_by, MQ_NB), WS_T(mq_bx, MQ_NB) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that is_build() uses. Returns 0 if there is no memory. */
 static int ws_need_is_build(void)
 {
     static const WsTab t[] = { WS_T(mb_ii, 4), WS_T(mm_src, MM_NPH), WS_T(mb_band__dt, PH), WS_T(mq_l, PH),
@@ -1539,6 +1591,7 @@ static int ws_need_is_build(void)
         WS_T(mb_band__tf, PH), WS_T(mq_quilt__picks, 512), WS_T(mq_by, MQ_NB), WS_T(mq_bx, MQ_NB) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that is_build_up() uses. Returns 0 if there is no memory. */
 static int ws_need_is_build_up(void)
 {
     static const WsTab t[] = { WS_T(mb_ii, 4), WS_T(mm_src, MM_NPH), WS_T(mb_band__dt, PH), WS_T(mq_l, PH),
@@ -1549,22 +1602,26 @@ static int ws_need_is_build_up(void)
         WS_T(mb_band__tf, PH), WS_T(mq_quilt__picks, 512), WS_T(mq_by, MQ_NB), WS_T(mq_bx, MQ_NB) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that main() uses. Returns 0 if there is no memory. */
 static int ws_need_main(void)
 {
     static const WsTab t[] = { WS_T(tw_pic, TW_H), WS_T(im_src, PH), WS_T(pic, PH), WS_T(en_bk, PH),
         WS_T(pic_ov, PH) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that tw_main() uses. Returns 0 if there is no memory. */
 static int ws_need_tw_main(void)
 {
     static const WsTab t[] = { WS_T(tw_pic, TW_H) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that im_main() uses. Returns 0 if there is no memory. */
 static int ws_need_im_main(void)
 {
     static const WsTab t[] = { WS_T(im_src, PH) };
     return ws_need(WS_ROOM, t, WS_NT(t));
 }
+/* Makes room for the tables that tw_build() uses. Returns 0 if there is no memory. */
 static int ws_need_tw_build(void)
 {
     static const WsTab t[] = { WS_T(tw_analyse__cnt, 5), WS_T(tw_rgb, TW_H), WS_T(tw_analyse__sl, TW_H + 1),
@@ -1577,6 +1634,7 @@ static int ws_need_tw_build(void)
         WS_T(tw_ol, TW_OLW) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that mm_build() uses. Returns 0 if there is no memory. */
 static int ws_need_mm_build(void)
 {
     static const WsTab t[] = { WS_T(mb_ii, 4), WS_T(mm_src, MM_NPH), WS_T(mb_band__dt, PH), WS_T(mq_l, PH),
@@ -1592,17 +1650,20 @@ static int ws_need_mm_build(void)
         WS_T(mp_lt, MQ_NB), WS_T(mq_bx, MQ_NB) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that im_gen() uses. Returns 0 if there is no memory. */
 static int ws_need_im_gen(void)
 {
     static const WsTab t[] = { WS_T(im_src, PH), WS_T(im_qc, 32768), WS_T(im_qh, 32768) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that ic_gen() uses. Returns 0 if there is no memory. */
 static int ws_need_ic_gen(void)
 {
     static const WsTab t[] = { WS_T(ic_l, IC_H), WS_T(ic_p, IC_H), WS_T(ic_k, IC_H), WS_T(ic_grow, IC_H),
         WS_T(ic_sky, IC_H), WS_T(ic_cr, 256) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that ck_gen() uses. Returns 0 if there is no memory. */
 static int ws_need_ck_gen(void)
 {
     static const WsTab t[] = { WS_T(ck_src, CK_H), WS_T(ck_qc, 32768), WS_T(ck_qh, 32768), WS_T(ck_gu.g, 58 * 62),
@@ -1611,17 +1672,20 @@ static int ws_need_ck_gen(void)
         WS_T(ck_gen__ln, CK_H) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that build_redraw() uses. Returns 0 if there is no memory. */
 static int ws_need_build_redraw(void)
 {
     static const WsTab t[] = { WS_T(samp, PW * PH), WS_T(pic, PH), WS_T(qcache, 32768), WS_T(pal_make__seen, 32768),
         WS_T(qhave, 32768), WS_T(edge_depth, 2), WS_T(floor_tone, 2), WS_T(edge_tone, 2), WS_T(edge_ivy, 2) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that build_mirror() uses. Returns 0 if there is no memory. */
 static int ws_need_build_mirror(void)
 {
     static const WsTab t[] = { WS_T(pic, PH) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_a5() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_a5(void)
 {
     static const WsTab t[] = { WS_T(samp, PW * PH), WS_T(A5_rrow, 2), WS_T(pic, PH), WS_T(qcache, 32768),
@@ -1630,6 +1694,7 @@ static int ws_need_gen_a5(void)
         WS_T(A5_sta, 257) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_bt() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_bt(void)
 {
     static const WsTab t[] = { WS_T(bt_stone__sa, PH + 1), WS_T(bt_stone__si, PH + 1), WS_T(bt_stone__sl, PH + 1),
@@ -1638,6 +1703,7 @@ static int ws_need_gen_bt(void)
         WS_T(bt_dl, 2), WS_T(bt_rd, 2), WS_T(bt_tone, 2), WS_T(bt_mu, 2), WS_T(bt_gp, 2) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_cb() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_cb(void)
 {
     static const WsTab t[] = { WS_T(vb_quilt__err, 320 * 128), WS_T(pic, PH), WS_T(qcache, 32768),
@@ -1646,6 +1712,7 @@ static int ws_need_gen_cb(void)
         WS_T(cb_ftone__d, PH), WS_T(vb_quilt__pm, VB_MAXH) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_cv() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_cv(void)
 {
     static const WsTab t[] = { WS_T(vb_quilt__err, 320 * 128), WS_T(pic, PH), WS_T(qcache, 32768),
@@ -1656,12 +1723,14 @@ static int ws_need_gen_cv(void)
         WS_T(rq_quilt__ev, VB_MAXH), WS_T(rq_quilt__em, VB_MAXH) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_en() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_en(void)
 {
     static const WsTab t[] = { WS_T(pic, PH), WS_T(en_bk, PH), WS_T(pic_ov, PH), WS_T(en_tp, 3), WS_T(qcache, 32768),
         WS_T(pal_make__seen, 32768), WS_T(qhave, 32768), WS_T(en_vp, 3) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_gr() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_gr(void)
 {
     static const WsTab t[] = { WS_T(gr_raw, PH), WS_T(gr_alb, PH), WS_T(gr_light__C, PH + 1),
@@ -1670,6 +1739,7 @@ static int ws_need_gen_gr(void)
         WS_T(gr_bd, GR_NC) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_hl() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_hl(void)
 {
     static const WsTab t[] = { WS_T(hl_gsrc, PH), WS_T(hl_dn, PH), WS_T(hl_rho, 3), WS_T(hl_la, HL_NJ), WS_T(hl_tb, HL_NJ),
@@ -1681,6 +1751,7 @@ static int ws_need_gen_hl(void)
         WS_T(hl_light__qs, HL_NJ), WS_T(hl_light__fa, HL_NJ), WS_T(hl_light__q, HL_NJ), WS_T(hl_light__fb, HL_NJ) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_kt() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_kt(void)
 {
     static const WsTab t[] = { WS_T(pic, PH), WS_T(qcache, 32768), WS_T(pal_make__seen, 32768), WS_T(qhave, 32768),
@@ -1688,6 +1759,7 @@ static int ws_need_gen_kt(void)
         WS_T(kt_analyse__raw, PH) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_lf() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_lf(void)
 {
     static const WsTab t[] = { WS_T(pic, PH), WS_T(lf_fm, LF_D), WS_T(lf_sources__srt, LF_NS), WS_T(lf_sl, LF_NS),
@@ -1695,6 +1767,7 @@ static int ws_need_gen_lf(void)
         WS_T(lf_sources__cnt, 256) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_pr() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_pr(void)
 {
     static const WsTab t[] = { WS_T(pr_W, PH), WS_T(pr_S, PH), WS_T(pr_D, PH), WS_T(pr_B, PH), WS_T(pr_C, PH),
@@ -1708,6 +1781,7 @@ static int ws_need_gen_pr(void)
         WS_T(rq_quilt__ev, VB_MAXH), WS_T(rq_quilt__em, VB_MAXH) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_rw() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_rw(void)
 {
     static const WsTab t[] = { WS_T(rw_alb, PH), WS_T(rw_light__S, PH + 1), WS_T(rw_light__C, PH + 1),
@@ -1717,6 +1791,7 @@ static int ws_need_gen_rw(void)
         WS_T(rq_quilt__ev, VB_MAXH), WS_T(rq_quilt__em, VB_MAXH), WS_T(vb_E, VB_MAXH), WS_T(rw_join__jd, PH) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_st() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_st(void)
 {
     static const WsTab t[] = { WS_T(st_light__C, PH + 1), WS_T(st_light__S, PH + 1), WS_T(vb_quilt__err, 320 * 128),
@@ -1727,6 +1802,7 @@ static int ws_need_gen_st(void)
         WS_T(rq_quilt__ev, VB_MAXH), WS_T(rq_quilt__em, VB_MAXH) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_th() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_th(void)
 {
     static const WsTab t[] = { WS_T(th_plaster_light__M, PH), WS_T(vb_quilt__err, 320 * 128), WS_T(th_raw, PH),
@@ -1736,6 +1812,7 @@ static int ws_need_gen_th(void)
         WS_T(th_D, 2), WS_T(th_join__jd, PH), WS_T(vb_quilt__pm, VB_MAXH), WS_T(th_dj, 2) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_up() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_up(void)
 {
     static const WsTab t[] = { WS_T(up_alb, PH), WS_T(up_alf, PH), WS_T(up_light__C, PH + 1),
@@ -1746,6 +1823,7 @@ static int ws_need_gen_up(void)
         WS_T(up_join__jd, PH) };
     return ws_need(WS_GEN, t, WS_NT(t));
 }
+/* Makes room for the tables that gen_vb() uses. Returns 0 if there is no memory. */
 static int ws_need_gen_vb(void)
 {
     static const WsTab t[] = { WS_T(samp, PW * PH), WS_T(vb_quilt__err, 320 * 128), WS_T(pic, PH),
@@ -1828,6 +1906,7 @@ static const struct { short area, sec; } N3DS_OFF[] = {
     { 16, 4 },   /* the green tower: 0.3-0.4 s on a PC and 10.8 MB */
 };
 #endif
+/* Tells whether the strips of a room are on, from the option that lists the rooms. */
 static int room_enabled(const Room *r)
 {
     const char *l = port_ws_backdrop_rooms;
@@ -1849,6 +1928,7 @@ static int room_enabled(const Room *r)
     return enabled == 3 || r->approved;
 }
 
+/* Creates the side strips of the current room, choosing the method that belongs to it. */
 static void build(int pad)
 {
     free(strip);
@@ -1867,10 +1947,13 @@ static u16 tex8(const u16 *vram, int tx, int u, int v, int cx, int cy)
     return vram[(size_t)(cy & 511) * 1024 + ((cx + (u & 1 ? w >> 8 : w & 255)) & 1023)];
 }
 #ifndef WS_BACKDROP_MAIN
+/* Tells whether the engine room uses the GL version of its strips. */
 static int en_gl(void) { return ws_gl(); }
 #else
+/* Tells whether the strips being shown are the GL version (standalone tool build). */
 static int en_gl(void) { return shown_gl; }
 #endif
+/* Copies the room's picture out of VRAM and returns its hash. */
 static u32 grab(const u16 *vram, int cx, int cy)
 {
     if (!ws_need_grab()) return 0;
@@ -1917,6 +2000,7 @@ static u16 *en_zb;                                        /* (en_zoom's rows) */
 static u16 *kt_zb;                                        /* (kt_zoom's) */
 static unsigned char *kt_zf, *kt_zm;
 static int en_zb_pad;
+/* Frees every strip and forgets the current room. */
 static void backdrop_reset(void)
 {
     free(strip);
@@ -2049,6 +2133,7 @@ static u16 en_zs(int pad, int x, int r)                   /* the scene at pictur
     x = clampi(x, -pad, PW + pad - 1);
     return x < 0 ? strip[(size_t)r * 2 * pad + pad + x] : x >= PW ? strip[(size_t)r * 2 * pad + pad + x - PW] : pic[r][x];
 }
+/* Colour of one pixel of the engine room above the picture, for the camera zoomed out. */
 static u16 en_ztop(int pad, int x, int y)
 {
     static const short RR[][3] = { { 0, 24, 20 }, { 52, 72, 13 }, { 140, 159, 10 }, { 271, 299, 4 }, { 0, PW - 1, 7 } };
@@ -2087,6 +2172,7 @@ static u16 en_ztop(int pad, int x, int y)
         return en_zs(pad, cx, r);
     }
 }
+/* Colour of one pixel of the engine room below the picture, for the camera zoomed out. */
 static u16 en_zbot(int pad, int x, int y)
 {
     int c, r;
@@ -2097,6 +2183,7 @@ static u16 en_zbot(int pad, int x, int y)
     if (c >= 259 && c <= 298) c = 299 + (298 - c) % 21;
     return en_zs(pad, c, r);
 }
+/* Returns the engine room's rows above and below the picture for the current zoom, building them when needed. */
 static const u16 *en_zoom(int pad, int *rows)
 {
     int n = 16 - ((PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top),
@@ -2160,6 +2247,7 @@ static u32 kt_zb_sum;
 static unsigned char *kt_zf;                              /* per column: 1 a string on rows 0-5 */
 static unsigned char *kt_zm;                              /* per column: the median luminance around it, top; bottom */
 static int kt_zl(int pad, int x, int r) { return lum(rgb15(en_zs(pad, x, r))); }
+/* Finds the list entry that column c belongs to; -1 when none. */
 static int kt_under(const KtBand *b, int n, int c)
 {
     for (int i = 0; i < n; i++)
@@ -2180,6 +2268,7 @@ static u16 kt_grain(int pad, int cx, int x, int y, int top)
     }
     return en_zs(pad, c2, r);
 }
+/* Colour of one pixel of the Witch's Hut kitchen above the picture. */
 static u16 kt_ztop(int pad, int x, int y)
 {
     u32 h = hash3(x, y, 0x4a);
@@ -2214,6 +2303,7 @@ static u16 kt_ztop(int pad, int x, int y)
     if (kt_zf[pad + cx]) return en_zs(pad, cx, (int)(h % 6));
     return kt_grain(pad, cx, x, y, 1);
 }
+/* Colour of one pixel of the Witch's Hut kitchen below the picture. */
 static u16 kt_zbot(int pad, int x, int y)
 {
     u32 h = hash3(x, y, 0x4c);
@@ -2230,6 +2320,7 @@ static u16 kt_zbot(int pad, int x, int y)
     if (kt_under(KT_F, 2, cx)) cx = cx < 0 ? -105 + (int)((h >> 8) % 20) : 433 - (int)((h >> 8) % 20);
     return kt_grain(pad, cx, x, y, 0);
 }
+/* Returns the kitchen's rows above and below the picture for the current zoom, building them when needed. */
 static const u16 *kt_zoom(int pad, int *rows)
 {
     int n = 16 - ((PORT_VERSION_PAL50 ? 0 : 16) - port_zoom_top),
@@ -2379,6 +2470,7 @@ const u16 *port_ws_backdrop(const u16 *vram, int pad, int x, int y, int w, int h
     ws_free(WS_GEN);
     return ws_heap_failed ? 0 : s;
 }
+/* Recognises the room by its picture in VRAM and returns the strips to draw at its sides, or 0. */
 static const u16 *backdrop(const u16 *vram, int pad, int x, int y, int w, int h, int u, int v, int tx, int ty,
                            int depth, int cx, int cy, int *rows)
 {
@@ -2573,6 +2665,7 @@ int port_ws_island_fg(int tpage, int clut, int uv)
     return 0;
 }
 #else
+/* Test program: builds a room's strips from a VRAM dump and writes the result as an image. */
 int main(int argc, char **argv)
 {
     if (!ws_need_main()) return 0;

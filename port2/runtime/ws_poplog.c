@@ -128,6 +128,7 @@ void port_sweep_add(const char *s)
         if (*s == ',') s++;
     }
 }
+/* Test aid: moves the player along a listed path, one step per frame, to look for objects that pop in. */
 void port_sweep_vblank(void)
 {
     if (sw_frame < 0 || port_frame < sw_frame || sw_index >= sw_count) return;

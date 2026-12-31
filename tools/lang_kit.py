@@ -33,10 +33,12 @@ ES_PATCH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 
 
 def tid(text):
+    """Short identifier of a text."""
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
 
 
 def project():
+    """Opens the game's texts."""
     return C.Project(C.Source(DATA))
 
 
@@ -56,14 +58,17 @@ def english(proj):
 
 
 def is_title(path):
+    """Tells whether a file holds the events' titles."""
     return os.path.basename(path).upper().startswith("CFNT")
 
 
 def cmd_export(a):
+    """Command "export": writes the texts to translate."""
     proj = project()
     es = json.load(open(ES_PATCH, encoding="utf-8"))["edits"] if os.path.isfile(ES_PATCH) else {}
 
     def spanish(path, idx):
+        """Spanish text of an entry."""
         s = path[:-5] + "S.WFM"
         if s not in proj.src.files:
             return ""
@@ -88,6 +93,7 @@ def cmd_export(a):
 
 
 def configured(patch_path):
+    """Opens the project with a patch's settings."""
     import check_text_patch as K
     patch = json.load(open(patch_path, encoding="utf-8"))
     proj = project()
@@ -99,6 +105,7 @@ def configured(patch_path):
 
 
 def cmd_check(a):
+    """Command "check": checks a translation."""
     K, proj, _ = configured(a.patch)
     tr = json.load(open(a.translated, encoding="utf-8"))
     by = {k: (t, uses) for k, t, uses in english(proj)}
@@ -120,6 +127,7 @@ def cmd_check(a):
 
 
 def cmd_merge(a):
+    """Command "merge": puts a translation in a patch."""
     proj = project()
     by = {k: uses for k, t, uses in english(proj)}
     s = open(a.patch, encoding="utf-8").read()
@@ -253,6 +261,7 @@ def _desc_texts(proj):
 
 
 def cmd_descs_export(a):
+    """Command that writes the item descriptions to translate."""
     proj = project()
     items, seen = [], set()
     for key, texts in _desc_texts(proj).items():
@@ -313,6 +322,7 @@ def cmd_descs_check(a):
 
 
 def cmd_descs_merge(a):
+    """Command that puts the translated descriptions in a patch."""
     proj = project()
     s = open(a.patch, encoding="utf-8").read()
     menus = json.loads(s).get("menus") or {}
@@ -340,6 +350,7 @@ def cmd_card(a):
     L = MC.Layout(data)
 
     def text_at(addr):
+        """Text at an address of the program."""
         o, g = addr - L.base, []
         while True:
             v = struct.unpack_from("<H", data, o)[0]
@@ -422,6 +433,7 @@ def cmd_places(a):
 
 
 def cmd_left(a):
+    """Command "left": lists what is not translated yet."""
     proj = project()
     edits = json.load(open(a.patch, encoding="utf-8")).get("edits") or {}
     todo = [(k, uses) for k, t, uses in english(proj) if not all(str(i) in edits.get(p, {}) for p, i in uses)]
@@ -431,6 +443,7 @@ def cmd_left(a):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("export"); e.add_argument("out"); e.add_argument("--chunks", type=int, default=12)

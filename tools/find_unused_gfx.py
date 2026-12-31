@@ -46,16 +46,20 @@ class Blob:
         self.d, self.base = d, base
 
     def inside(self, a, n=1):
+        """Tells whether n bytes at an address are inside the program."""
         return self.base <= a and a - self.base + n <= len(self.d)
 
     def u16(self, a):
+        """16-bit number at an address."""
         return struct.unpack_from("<H", self.d, a - self.base)[0]
 
     def u32(self, a):
+        """32-bit number at an address."""
         return struct.unpack_from("<I", self.d, a - self.base)[0]
 
 
 def main0_blob():
+    """Contents of the main program."""
     d = open(os.path.join(A.FS, "EXE", "MAIN0.EXE"), "rb").read()
     taddr = struct.unpack_from("<I", d, 0x18)[0]
     return Blob(d[0x800:], taddr)
@@ -110,6 +114,7 @@ def referenced_frames(blob, skip=frozenset()):
 
 
 def tombi_frames():
+    """Frames that the player's animations use."""
     import anim
     try:
         out = set()
@@ -138,6 +143,7 @@ def area_tables(area):
 
 
 def frame_empty(fr):
+    """Tells whether a frame draws nothing."""
     return not any(p[8] and p[9] for p in fr)
 
 
@@ -389,6 +395,7 @@ def find_spr_tables(d, min_frames=4):
 
 
 def disc_files(img):
+    """Files of a disc image by name."""
     import jp_text, gam_py
     files = jp_text.read_disc(img)
     out = {}
@@ -406,6 +413,7 @@ def disc_files(img):
 
 
 def pal_files():
+    """Files of the PAL disc by name."""
     out = {}
     for dp, _dn, fns in os.walk(A.FS):
         for fn in fns:
@@ -426,6 +434,7 @@ def frame_key(b):
 
 
 def compare_jp(jp_img, log=print):
+    """Compares the Japanese disc's pictures with the PAL ones."""
     log("reading PAL files ...")
     pal = pal_files()
     log("reading JP disc ...")
@@ -452,6 +461,7 @@ def compare_jp(jp_img, log=print):
 
 
 def parse_spr_bytes(d, off, n):
+    """Reads the frames of a sprite table."""
     out = []
     for f in range(n):
         c, o = struct.unpack_from("<HH", d, off + 4 * f)
@@ -460,6 +470,7 @@ def parse_spr_bytes(d, off, n):
 
 
 def compose(v, parts, plane=None, base=0):
+    """Draws a frame from its pieces."""
     import vram
     from PIL import Image
     items = []
@@ -771,6 +782,7 @@ def write_index(out_dir, res, stats, vr, jp, notes=None):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--areas", default=None)

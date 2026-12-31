@@ -49,6 +49,7 @@ AS = ["mipsel-linux-gnu-as", "-EL", "-march=r3000", "-mtune=r3000", "-no-pad-sec
 
 
 def run(cmd, **kw):
+    """Runs a command; an error stops the script."""
     return subprocess.run(cmd, check=True, capture_output=True, text=True, **kw)
 
 
@@ -61,6 +62,7 @@ from units import version_lines, version_source, version_sources as jpdemo_sourc
 
 
 def _jpdemo_compile(job):
+    """Compiles one function for the Japanese builds' report."""
     src, out, name, inc, serial = job[:5]
     tsize = job[5] if len(job) > 5 else 0
     NC = _jpdemo_compile.__dict__.setdefault("nc", {})
@@ -232,6 +234,7 @@ def jpdemo_data(progs, units, addrs, out_dir, ver="slpm80165"):
 
 
 def jpdemo_main(ver="slpm80165"):
+    """Writes the progress report of a Japanese build."""
     os.chdir(ROOT)
     names = {p: v[0] for p, v in VERSIONS[ver]["progs"].items()}
     progs = [p for p in names if os.path.exists("config/%s/%s.yaml" % (ver, p))]
@@ -295,6 +298,7 @@ def jpdemo_main(ver="slpm80165"):
 
 
 def main():
+    """Writes the progress report."""
     if "--version" in ARGS:
         v = canon(ARGS[ARGS.index("--version") + 1])
         if v != REFERENCE: return jpdemo_main(v)

@@ -52,6 +52,7 @@ GAME_N = 44
 
 
 class Ins:
+    """An instruction of an event script."""
     __slots__ = ("off", "op", "name", "ops", "size", "args")
 
     def __init__(self, off, op, name, ops, size, args=None):
@@ -59,6 +60,7 @@ class Ins:
 
 
 def load(path):
+    """Reads a script file."""
     d = open(path, "rb").read()
     if d[:4] != b"W\x00S\x00":
         raise ValueError("%s: not a WSS file" % path)
@@ -146,6 +148,7 @@ def linear(code):
 
 
 def fmt_ins(ins):
+    """Text of an instruction."""
     if ins.name == "ARGS":
         return "ARGS " + ", ".join(("r%02X" % v) if k == "v" else str(v) for k, v in ins.args)
     if not ins.ops:
@@ -173,6 +176,7 @@ def calls(seq):
 
 
 def info(path, extra_entries=()):
+    """Reads a script and finds the code that can run."""
     d, ent, code = load(path)
     seen, entries = walk(code, ent, (0,) + tuple(extra_entries))
     lin = linear(code)
@@ -180,6 +184,7 @@ def info(path, extra_entries=()):
 
 
 def entry_of(ent, off):
+    """Entry that an offset belongs to."""
     best = None
     for e, v in enumerate(ent):
         if v and v - 1 <= off and (best is None or v - 1 > ent[best] - 1):
@@ -188,6 +193,7 @@ def entry_of(ent, off):
 
 
 def cmd_dis(path):
+    """Command "dis": prints the script."""
     d, ent, code, seen, entries, lin = info(path)
     starts = {v - 1: e for e, v in enumerate(ent) if v}
     for off in sorted(lin):
@@ -199,6 +205,7 @@ def cmd_dis(path):
 
 
 def cmd_summary(paths):
+    """Command "summary"."""
     for p in paths:
         d, ent, code, seen, entries, lin = info(p)
         defined = [e for e, v in enumerate(ent) if v]
@@ -221,6 +228,7 @@ def cmd_summary(paths):
 
 
 def norm(path):
+    """Text of the script without offsets, for comparing."""
     d, ent, code = load(path)
     lin = linear(code)
     starts = {v - 1: e for e, v in enumerate(ent) if v}
@@ -262,6 +270,7 @@ def sem(path):
 
 
 def cmd_sem(path):
+    """Command "sem": prints what the script does."""
     for key, live, off in sem(path):
         print("%s %04X  %s" % (" " if live else "!", off, key))
 
@@ -281,6 +290,7 @@ def cmd_semdiff(a, b, n_b=None):
 
 
 def cmd_diff(a, b):
+    """Command "diff": compares two scripts."""
     for l in difflib.unified_diff(norm(a), norm(b), a, b, lineterm="", n=2):
         print(l)
 

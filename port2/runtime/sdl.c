@@ -75,9 +75,11 @@ void port_audio_lock(void) {
         __atomic_sub_fetch(&lock_wanted, 1, __ATOMIC_SEQ_CST);
     }
 }
+/* Lets the sound thread go on. */
 void port_audio_unlock(void) {
     if (dev) SDL_UnlockAudioDevice(dev);
 }
+/* Lets the sound thread work if it is waiting (3DS). */
 void port_audio_yield(void) {
 #ifdef __3DS__
     if (dev && lock_wanted) {
@@ -257,6 +259,7 @@ void port_window_start(void) {
                 port_window_square ? "square pixels" : "4:3", dev ? ", audio 44.1 kHz (device pulls the mixer)" : "");
 }
 
+/* Closes the window, on the main thread. */
 static void window_stop_h(void *u) {
     (void)u;
 #ifdef __3DS__
@@ -299,6 +302,7 @@ static void window_stop_h(void *u) {
     dev = 0;
     glctx = 0;
 }
+/* Closes the window. */
 void port_window_stop(void) { port_host_call(window_stop_h, 0); }
 
 /* the OpenGL backend (shims/gpu_gl.c): a context on the window, or on a hidden one in headless mode */
@@ -313,6 +317,7 @@ static void gl_es_attributes(void) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
 }
+/* Opens a window for OpenGL. */
 int port_window_gl_start(void) {
     if (!win) {
         SDL_SetMainReady();
@@ -346,6 +351,7 @@ int port_window_gl_start(void) {
     }
     return 0;
 }
+/* Gives the size of the window in pixels, on the main thread. */
 static void gl_size_h(void *a) {
     int **p = a;
     if (win)
@@ -353,15 +359,18 @@ static void gl_size_h(void *a) {
     else
         *p[0] = *p[1] = 0;
 }
+/* Size of the window in pixels. */
 void port_window_gl_size(int *w, int *h) {
     int *p[2] = { w, h };
     port_host_call(gl_size_h, p);
 }
+/* Shows the finished picture, on the main thread. */
 static void gl_swap_h(void *u) {
     (void)u;
     pump();
     SDL_GL_SwapWindow(win);
 }
+/* Shows the finished picture. */
 void port_window_gl_swap(void) {
     if (!win || win_hidden) return;
     port_host_call(gl_swap_h, 0);
@@ -391,6 +400,7 @@ static SDL_Scancode keymap[N_TARGETS][2] = {
     { SDL_SCANCODE_A, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_E, SDL_SCANCODE_UNKNOWN },               /* zoom, turbo */
     { SDL_SCANCODE_UNKNOWN, SDL_SCANCODE_UNKNOWN },                                                    /* rewind: unbound */
 };
+/* Buttons of the console for a key. */
 static unsigned key_mask(SDL_Scancode k) {
     unsigned m = 0;
     if (k == SDL_SCANCODE_UNKNOWN) return 0;
@@ -402,6 +412,7 @@ static unsigned key_mask(SDL_Scancode k) {
    0x100 + the scancode for a key without one (arrows, Return...; also every key before SDL_Init, when SDL has no
    keymap yet); 0 = no key */
 extern int port_prompt_key[9];
+/* Tells the button icons which key does each action. */
 static void keys_to_prompts(void) {
     /* keymap rows of cross, circle, square, triangle, start, up, down, left, right */
     static const int row[9] = { 12, 11, 13, 10, 1, 2, 4, 5, 3 };
@@ -456,12 +467,14 @@ static CtrlBind cbind[64];
 extern int port_dualshock;
 #endif
 static int ncbind;
+/* Adds a button of the controller for an action. */
 static void cbind_add(int kind, int idx, int dir, unsigned bit) {
     if (ncbind < 64) {
         CtrlBind b = { (unsigned char)kind, (unsigned char)idx, (unsigned char)dir, bit };
         cbind[ncbind++] = b;
     }
 }
+/* Sets the usual buttons of the controller. */
 static void cbind_defaults(void) {
     static const struct { int b; unsigned short m; } d[] = {
         { SDL_CONTROLLER_BUTTON_DPAD_UP, P_UP }, { SDL_CONTROLLER_BUTTON_DPAD_DOWN, P_DOWN }, { SDL_CONTROLLER_BUTTON_DPAD_LEFT, P_LEFT },
@@ -500,11 +513,13 @@ static void cbind_defaults(void) {
    bN (raw joystick button), aN+ / aN- (raw axis), hN.M (raw hat N, direction mask M: 1 up 2 right 4 down 8 left) */
 static const char *pad_map_spec;
 static void cbind_apply_map(void);
+/* Sets the player's own button mapping. */
 void port_window_pad_map(const char *spec) {
     pad_map_spec = spec;
     cbind_apply_map();
     port_printf("[port2] --pad-map: %d controller bindings\n", ncbind);
 }
+/* Reads the player's own button mapping. */
 static void cbind_apply_map(void) {
     char buf[512];
     cbind_defaults();
@@ -604,6 +619,7 @@ static unsigned ctrl_state(void) {
    keyboard's key caps (not on Android, whose launcher picks the style) */
 extern int port_prompt_option, port_prompt_style, port_prompt_src[4], port_prompt_map_fixed;
 static int kb_last;
+/* Tells the button icons which button does each action. */
 static void prompts_update(void) {
     static const unsigned short face[4] = { P_CROSS, P_CIRCLE, P_SQUARE, P_TRI };
 #ifdef __3DS__
@@ -678,6 +694,7 @@ static void prompts_update(void) {
                 port_prompt_src[0], port_prompt_src[1], port_prompt_src[2], port_prompt_src[3], port_prompt_key[0],
                 port_prompt_key[1], port_prompt_key[2], port_prompt_key[3]);
 }
+/* Writes the new controller to the log and looks at what it can do. */
 static void ctrl_opened(void) {
     SDL_Joystick *j = SDL_GameControllerGetJoystick(ctrl);
     char *map = SDL_GameControllerMapping(ctrl);
@@ -691,6 +708,7 @@ static void ctrl_opened(void) {
 /* --dualshock: the left stick for the pad's analog bytes (shims/pad.c): a 15 % dead zone, full deflection from 90 %
    (a real stick seldom reaches the ends, where the game reads the d-pad bits) */
 extern int port_dualshock, port_pad_lx, port_pad_ly;
+/* Turns a position of the stick into the console's, without the centre's noise. */
 static int stick_byte(int v) {
     float f = v / 32767.0f, a = f < 0 ? -f : f;
     if (a < 0.15f) return 0x80;
@@ -699,6 +717,7 @@ static int stick_byte(int v) {
     int r = (int)(a * 127.5f + 0.5f);
     return f < 0 ? (0x80 - r < 0 ? 0 : 0x80 - r) : (0x7F + r > 0xFF ? 0xFF : 0x7F + r);
 }
+/* Reads the controller. */
 static void ctrl_update(void) {
     unsigned m = ctrl_state();
     if ((m & ~ctrl_down) && kb_last) {   /* a button after the keyboard: the controller's icons again */
@@ -720,6 +739,7 @@ static void android_rumble(int small, int big);
 #ifndef PORT2_WASM_HOST   /* (port2/wasm: these live in the wasm module, port2/wasm/sdl_bridge.h) */
 int port_rumble_pct = 100;
 #endif
+/* Vibration with the strength that the player chose. */
 static int rumble_scale(int v) {
     v = v * port_rumble_pct / 100;
     return v < 0 ? 0 : v > 255 ? 255 : v;
@@ -727,6 +747,7 @@ static int rumble_scale(int v) {
 typedef struct {
     int small, big;
 } RumbleArgs;
+/* Makes the controller vibrate, on the main thread. */
 static void rumble_h(void *a) {
     RumbleArgs *r = (RumbleArgs *)a;
     int big = rumble_scale(r->big);
@@ -743,16 +764,19 @@ static void rumble_h(void *a) {
     int small = r->small ? rumble_scale(255) : 0;
     SDL_GameControllerRumble(ctrl, (Uint16)(big * 257), (Uint16)(small * 257), small || big ? 2000 : 0);
 }
+/* Makes the controller vibrate. */
 void port_window_rumble(int small, int big) {
     if (!win || (port_rumble_pct <= 0 && (small || big))) return;
     RumbleArgs a = { small, big };
     port_host_call(rumble_h, &a);
 }
 
+/* Handles the window's messages, on the main thread. */
 static void pump_h(void *u) {
     (void)u;
     pump();
 }
+/* Handles the window's messages: keys, controllers, size and closing. */
 static void pump(void) {
 #ifdef __3DS__   /* the bottom screen's touches to the panel (n3ds/pica_c3d.c) */
     {
@@ -885,6 +909,7 @@ static void pump(void) {
 int port_window_fit_wide;        /* the frame being shown is a --widescreen one (320 + 2 * pad wide) */
 int port_window_fill;            /* --fit: fill the screen with a non-integer scale (keeps the aspect) */
 #endif
+/* Place and size of the picture inside the window. */
 void port_window_fit(int W, int H, int h, int *x, int *y, int *w, int *hh) {
     extern int port_widescreen;
     /* the NTSC picture's 224 lines (--picture ntsc) are 224 of the 240 a 4:3 NTSC screen shows: 320 wide either way */
@@ -927,6 +952,7 @@ typedef struct {
     SDL_Texture *tex;
     int w, h;
 } SoftOverlay;
+/* Draws a picture on top of the game, at a given size. */
 static void overlay_soft_sized(SoftOverlay *o, const unsigned char *px, int w, int h, int changed, int x, int y, int dw,
                                int dh) {
     if (!o->tex || o->w != w || o->h != h) {
@@ -942,9 +968,11 @@ static void overlay_soft_sized(SoftOverlay *o, const unsigned char *px, int w, i
     SDL_Rect r = { x, y, dw, dh };
     SDL_RenderCopy(ren, o->tex, NULL, &r);
 }
+/* Draws a picture on top of the game. */
 static void overlay_soft(SoftOverlay *o, const unsigned char *px, int w, int h, int changed, int x, int y) {
     overlay_soft_sized(o, px, w, h, changed, x, y, w, h);
 }
+/* Draws the frame counter, the subtitles, the pop-ups and the menus. */
 static void overlays_soft(int ix, int iy, int iw, int ih) {
     extern const unsigned char *port_fps_overlay(int, int *, int *, int *);
     extern const unsigned char *port_subs_overlay(int, int, int *, int *, int *);
@@ -985,6 +1013,7 @@ typedef struct {
     const unsigned char *px;
     int w, h;
 } FrameArgs;
+/* Shows a frame, on the main thread. */
 static void window_frame_h(void *a) {
     const unsigned char *rgb = ((FrameArgs *)a)->px;
     int w = ((FrameArgs *)a)->w,
@@ -1021,6 +1050,7 @@ static void window_frame_h(void *a) {
     }
     SDL_RenderPresent(ren);
 }
+/* Shows a frame. */
 void port_window_frame(const unsigned char *rgb, int w, int h) {
     if (!win) return;
     FrameArgs a = { rgb, w, h };
@@ -1059,6 +1089,7 @@ static void refresh_h(void *a) {
     *(int *)a = !win || win_hidden || SDL_GetWindowDisplayMode(win, &m) < 0 ? 0
                 : m.refresh_rate > 0 && m.refresh_rate <= 360 ? m.refresh_rate : 0;
 }
+/* Refresh rate of the screen. */
 int port_window_refresh(void) {
     int r;
     port_host_call(refresh_h, &r);
@@ -1093,6 +1124,7 @@ static void panel_window_frame_h(void *a) {
     SDL_UnlockSurface(sf);
     SDL_UpdateWindowSurface(pwin);
 }
+/* Shows the panel in its own window or on the second screen. */
 void port_panel_window_frame(const unsigned char *rgba, int w, int h) {
 #ifdef __3DS__   /* the bottom screen, through the citro3d renderer (n3ds/pica_c3d.c) */
     {
@@ -1111,6 +1143,7 @@ void port_panel_window_frame(const unsigned char *rgba, int w, int h) {
    press counts until the next vblank reads it, like the keys */
 #include <jni.h>
 #include <SDL2/SDL_system.h>
+/* Java gives the state of the controller. */
 static void JNICALL n_pad_state(JNIEnv *env, jclass c, jint buttons) {
     (void)env;
     (void)c;
@@ -1125,6 +1158,7 @@ static void JNICALL n_pad_stick(JNIEnv *env, jclass c, jint lx, jint ly) {
     port_pad_lx = lx < 0 ? 0 : lx > 255 ? 255 : lx;
     port_pad_ly = ly < 0 ? 0 : ly > 255 ? 255 : ly;
 }
+/* Gives Java the function of the controller. */
 static void android_pad_register_h(void *u) {
     (void)u;
     JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
@@ -1162,5 +1196,6 @@ static void android_rumble(int small, int big) {
     (*env)->DeleteLocalRef(env, cls);
     (*env)->DeleteLocalRef(env, act);
 }
+/* Gives Java the function of the controller, on the main thread. */
 static void android_pad_register(void) { port_host_call(android_pad_register_h, 0); }
 #endif

@@ -69,6 +69,7 @@ def common(a, i, b, j):
 
 
 class Index:
+    """Finds pieces of the new file in the original ones."""
     def __init__(self, files):
         self.files = files            # [(path, bytes)]
         self.h = {}
@@ -77,6 +78,7 @@ class Index:
                 self.h.setdefault(b[o:o + K], []).append((si, o))
 
     def delta(self, new, prefer=None):
+        """Describes a file with pieces of the originals."""
         ops, lit, i = [], bytearray(), 0
         while i < len(new):
             best = None
@@ -127,6 +129,7 @@ def wfm_glyphs(b):
 
 
 def glyph_rows(b, o, w, h):
+    """Pixels of a glyph by rows."""
     px = []
     for x in b[o:o + (w * h + 1) // 2]:
         px += (x & 15, x >> 4)
@@ -189,6 +192,7 @@ class Glyphs:
         return op
 
     def _explain(self, new, o, w, h, prefer):
+        """Describes a glyph with pieces of other glyphs."""
         spec = []
         for R in glyph_rows(new, o, w, h):
             nz = [c for c, x in enumerate(R) if x]
@@ -270,6 +274,7 @@ def copy_disc_runs(entries, sources, found):
 
 
 def op_len(op):
+    """Bytes that an instruction produces."""
     return op[3] if op[0] == 0 else len(op[1]) if op[0] == 1 else (op[1] * op[2] + 1) // 2
 
 
@@ -352,6 +357,7 @@ def build_from_disc(image, patch_path, out, max_literal=16384, log=print, progre
 
 
 def build(data_dir, patch_path, out, max_literal, work=None, log=print, partial=False):
+    """Compiles a text patch."""
     import data_patch as DP
     patch = json.load(open(patch_path, encoding="utf-8"))
     tmp = work or tempfile.mkdtemp(prefix="tpatch_")
@@ -470,6 +476,7 @@ def build(data_dir, patch_path, out, max_literal, work=None, log=print, partial=
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("data", help="pristine data/ folder (tools/extract_data.py) of the PAL disc SCES-01331, or the disc image itself")
     ap.add_argument("patch", help="*.tombipatch.json")

@@ -7,16 +7,19 @@ h = open(S + "/tombi_gfx.html", encoding="utf-8").read()
 uri = lambda b, mime: "data:%s;base64,%s" % (mime, base64.b64encode(b).decode())
 
 def still(path):
+    """Reads a capture as PNG text."""
     im = Image.open(path).convert("RGB"); b = io.BytesIO(); im.save(b, "PNG", optimize=True)
     return uri(b.getvalue(), "image/png")
 
 def row(key, word, src, cap, alt):
+    """One row of the page: the word before and after."""
     return ('<div class="row big"><div class="lab"><span class="k">%s</span><span class="w">%s</span></div>'
             '<figure class="new shot"><img src="%s" alt="%s"><figcaption>%s</figcaption></figure></div>' % (key, word, src, alt, cap))
 
 webp = lambda n: uri(open(S + "/" + n + ".webp", "rb").read(), "image/webp")
 frame = lambda d, n: sorted(glob.glob("%s/%s/frame_*.png" % (S, d)))[n]
 def rows(k, note, title, load, talk, event, options=None):
+    """Rows of one language."""
     return "".join([
         '<p class="sub">%s</p>' % note,
         row("Title screen", title[0], webp(k + "_title"), "Animated: the menu turns through its three entries and back (%s)" % title[1], "Title screen, the menu turning"),

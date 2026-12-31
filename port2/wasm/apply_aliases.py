@@ -14,6 +14,7 @@ for l in open(ld_path):
 # names __main_argc_argv on wasm32
 amap.setdefault("main", ("__main_argc_argv", 0))
 def resolve(n):
+    """Follows an alias to the real symbol, adding up the offsets."""
     off, seen = 0, set()
     while n in amap and n not in seen:
         seen.add(n); t, o = amap[n]; off += o; n = t

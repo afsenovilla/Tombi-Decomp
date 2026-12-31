@@ -117,6 +117,7 @@ static const char *disc_name(const char *n) {
 }
 static unsigned char *files[sizeof AIP_FILES / sizeof AIP_FILES[0]];
 static unsigned file_n[sizeof AIP_FILES / sizeof AIP_FILES[0]];
+/* Reads one of the disc's graphics files, once. */
 static const unsigned char *aip_file(int i, unsigned *n) {
     if (!files[i]) files[i] = pa_read(disc_name(AIP_FILES[i]), &file_n[i]);
     *n = file_n[i];
@@ -128,6 +129,7 @@ static unsigned c16(unsigned w) {   /* a PS1 colour as 0xAABBGGRR (5 -> 8 bits a
     r = r << 3 | r >> 2, g = g << 3 | g >> 2, b = b << 3 | b >> 2;
     return 0xFF000000u | b << 16 | g << 8 | r;
 }
+/* Reads a 16-bit value from a file. */
 static unsigned rd16(const unsigned char *d, unsigned word) { return d[word * 2] | d[word * 2 + 1] << 8; }
 
 /* ---- the sprite of one picture, before scaling: RGBA (0xAABBGGRR) at sp, spw x sph */
@@ -204,6 +206,7 @@ static const char *const DAB[] = {
     "........88887783............356777763..",
     ".....68888777778...........9677678873..",
 };
+/* Builds the frame of the player doing the "dab", from the drawing above and the game's colours. */
 static int dab_frame(void) {
     unsigned cn;
     const unsigned char *c = 0;
@@ -471,6 +474,7 @@ static int logo_classes(unsigned char *cls, int *w, int *h) {
     for (int y = 0; y < *h; y++) memmove(cls + y * LW, cls + (y + y0) * LW + x0, (size_t)*w);
     return 1;
 }
+/* Draws the game's logo at the size of the icon, with its halo and its dark lines. */
 static void make_word(void) {
     static unsigned char cls[LW * LH];
     static unsigned char flat[3][WH * WW];   /* rim + all (the halo), dark lines, colour */
@@ -530,6 +534,7 @@ static const unsigned char PINK[5][3] = { {248, 90, 138}, {251, 150, 184}, {252,
                                           {247, 128, 170} };
 static const unsigned char SILVER[5][3] = { {150, 156, 178}, {190, 194, 210}, {196, 200, 216}, {110, 116, 140},
                                             {182, 186, 204} };
+/* Paints the background of an icon. */
 static void background(int seed, const unsigned char (*pal)[3]) {
     for (int i = 0; i < S * S; i++)
         art_px[i * 4] = pal[0][0], art_px[i * 4 + 1] = pal[0][1], art_px[i * 4 + 2] = pal[0][2], art_px[i * 4 + 3] = 255;
@@ -581,6 +586,7 @@ static void put_sprite(int k, int x0, int y0, int sx, int sy, int flip) {
     }
 }
 
+/* Loads the sprite of an icon from the disc's files. */
 static int load_sprite(const Icon *ic) {
     memset(sp, 0, sizeof sp);
     spw = sph = 0;
@@ -760,6 +766,7 @@ static void gold_frame(void) {   /* the double gold frame, lit from the top left
             else if (d == 7 || d == 8) metal(2, d == 7 ? t : t / 2, c), mix(x, y, c, 255);
         }
 }
+/* Draws the icon of the Tomba Club. */
 static void club_art(int i) {
     static unsigned char m[S * S];
     static const unsigned char gold[3] = { 255, 206, 60 }, pale[3] = { 255, 244, 190 };
@@ -931,6 +938,7 @@ static void started_art(int i) {
     }
 }
 
+/* The picture of an achievement: Steam's own if there is one, or the one drawn here. */
 const unsigned char *port_ach_art(int i) {
     if (i < 0 || i >= NART) return 0;
     if (steam_art[i]) return steam_art[i];
@@ -1010,10 +1018,12 @@ const unsigned char *port_ach_art(int i) {
 
 /* ---- --ach-icons-dump DIR */
 static char dump_dir[512];
+/* Sets the folder where the icons are saved (tests). */
 int port_ach_icons_dump_set(const char *dir) {
     snprintf(dump_dir, sizeof dump_dir, "%s", dir);
     return 1;
 }
+/* Saves the icons after some frames, when a folder was given (tests). */
 void port_ach_icons_tick(void) {
     static int frames;
     if (!dump_dir[0] || ++frames < 30) return;

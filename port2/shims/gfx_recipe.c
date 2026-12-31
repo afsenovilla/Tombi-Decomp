@@ -36,9 +36,12 @@ extern int port_tex_patch_add_mem(const char *name, unsigned char *buf, unsigned
 
 #define RECIPE_MAX_SRC 64
 
+/* Reads a little-endian 32-bit number. */
 static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
+/* Reads a little-endian 16-bit number. */
 static u32 rd16(const u8 *p) { return p[0] | p[1] << 8; }
 
+/* FNV-1a hash of some bytes. */
 static u32 fnv1a(const u8 *d, unsigned n) {
     u32 h = 2166136261u;
     while (n--) h = (h ^ *d++) * 16777619u;

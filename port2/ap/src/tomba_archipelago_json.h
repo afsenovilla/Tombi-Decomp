@@ -24,6 +24,7 @@ struct Value {
     std::vector<Value> items;                               // Array
     std::vector<std::pair<std::string, Value>> members;     // Object, in order
 
+    /* Value of an object's member, or null. */
     const Value* find(const std::string& key) const {
         for (const auto& m : members)
             if (m.first == key) return &m.second;
@@ -40,6 +41,7 @@ struct Value {
             default:           return false;
         }
     }
+    /* Value as a whole number, or a default. */
     int64_t as_int(int64_t fallback = 0) const {
         if (type == Type::Number)   // (a server's number may be anything: out of range or NaN is no number of ours)
             return number > -9.0e15 && number < 9.0e15 ? (int64_t)number : fallback;
@@ -54,9 +56,11 @@ struct Parser {
     const char* end;
     int depth = 0;
 
+    /* Skips blanks. */
     void skip() {
         while (p < end && (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')) ++p;
     }
+    /* Reads a fixed word such as "true". */
     bool literal(const char* word) {
         const char* q = p;
         for (; *word; ++word, ++q)
@@ -64,6 +68,7 @@ struct Parser {
         p = q;
         return true;
     }
+    /* Adds a character to a string as UTF-8. */
     static void put_utf8(std::string& out, uint32_t c) {
         if (c < 0x80) out += (char)c;
         else if (c < 0x800) { out += (char)(0xC0 | (c >> 6)); out += (char)(0x80 | (c & 0x3F)); }
@@ -75,6 +80,7 @@ struct Parser {
             out += (char)(0x80 | ((c >> 6) & 0x3F)); out += (char)(0x80 | (c & 0x3F));
         }
     }
+    /* Reads four hexadecimal digits. */
     bool hex4(uint32_t& out) {
         if (end - p < 4) return false;
         out = 0;
@@ -88,6 +94,7 @@ struct Parser {
         }
         return true;
     }
+    /* Reads a string. */
     bool string(std::string& out) {
         if (p >= end || *p != '"') return false;
         ++p;
@@ -124,6 +131,7 @@ struct Parser {
         ++p;
         return true;
     }
+    /* Reads any JSON value. */
     bool value(Value& v) {
         if (++depth > 64) return false;
         skip();
@@ -182,6 +190,7 @@ struct Parser {
 };
 }
 
+/* Reads a JSON text. */
 inline Value parse(const std::string& text) {
     detail::Parser parser{ text.data(), text.data() + text.size() };
     Value v;

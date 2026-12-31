@@ -58,17 +58,20 @@ def parse_wmd_demo(d):
 
 
 def rd(path):
+    """Reads a file, unpacked when it is a .GAM."""
     d = open(path, "rb").read()
     return gam_py.unpack(d) if d[:4] == b"GAM\0" else d
 
 
 def put(v, path, x, y):
+    """Loads a file into the picture of VRAM."""
     d = rd(path)
     w = len(d) // 512
     v.load(x, y, w, 256, d, os.path.basename(path))
 
 
 def context(area_dir, n, area="AREA00"):
+    """Prepares VRAM as the demo does for a section."""
     v = V.Vram()
     for f, x, y in AREA_LIST:
         p = os.path.join(area_dir, f)
@@ -88,6 +91,7 @@ def context(area_dir, n, area="AREA00"):
 
 
 def main():
+    """Draws the demo's rooms."""
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     fs, out = sys.argv[1], sys.argv[2]

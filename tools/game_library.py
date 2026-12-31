@@ -85,15 +85,18 @@ OTHER_DISCS = {"SCUS-94454": "Tomba! 2 (USA)", "SCES-02005": "Tombi! 2 (PAL)", "
 
 
 def version_of(sha1):
+    """Information about a game version by its executable's SHA-1."""
     return VERSIONS.get(sha1 or "")
 
 
 def features(sha1):
+    """What the port can do with a version."""
     v = version_of(sha1)
     return v["features"] if v else frozenset()
 
 
 def has(sha1, feature):
+    """Tells whether a version has a feature."""
     return feature in features(sha1)
 
 
@@ -104,6 +107,7 @@ def text_patches(sha1):
 
 
 def binary_name(sha1, windows=None):
+    """Name of the port's program for a version."""
     v = version_of(sha1)
     if not v or not v["binary"]:
         return None
@@ -256,6 +260,7 @@ class DirSource:
         self.d = d
 
     def read(self, name):
+        """Reads a file of an extracted folder."""
         with open(os.path.join(self.d, *name.split("/")), "rb") as f:
             return f.read()
 
@@ -267,14 +272,17 @@ class ImageSource:
         self.files = {p.upper(): (lba, size) for p, lba, size in self.img.files()}
 
     def read(self, name):
+        """Reads a file of a disc image."""
         lba, size = self.files[name.upper()]
         return self.img.user(lba, (size + 2047) // 2048)[:size]
 
     def close(self):
+        """Closes the image."""
         self.img.close()
 
 
 def _c8(v):
+    """Turns a 5-bit colour value into 8 bits."""
     return (v << 3) | (v >> 2)
 
 
@@ -287,6 +295,7 @@ def _clut(b):
 
 
 def _page(src, page, clut, wpx=256):
+    """Texture page as RGBA with one of its palettes."""
     d = src.read(page)
     if page.upper().endswith(".GAM"):
         d = gam_unpack(d)
@@ -340,6 +349,7 @@ def _compose(rows, sprites, w, h):
 
 
 def _logo(src, sha1):
+    """Draws the version's title logo from the disc."""
     v = version_of(sha1)
     if not v:
         raise ValueError("unknown version")
@@ -377,8 +387,10 @@ def title_rgba(src, sha1, logo=True):
 
 
 def png(w, h, rgba):
+    """Writes RGBA pixels as PNG bytes."""
     raw = b"".join(b"\0" + rgba[y * w * 4:(y + 1) * w * 4] for y in range(h))
     def chunk(t, b):
+        """One chunk of a PNG file."""
         return struct.pack(">I", len(b)) + t + b + struct.pack(">I", zlib.crc32(t + b) & 0xFFFFFFFF)
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
             + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
@@ -412,6 +424,7 @@ def make_art(src, sha1, out_dir):
 
 
 def main(argv):
+    """Command line entry: says which version a disc is."""
     if len(argv) < 2:
         print(__doc__)
         return 2
@@ -436,6 +449,7 @@ def main(argv):
 
 
 def _report(argv, p, info, src):
+    """Prints a version's information."""
     if not info:
         print("%s: no data manifest" % p)
         return 1

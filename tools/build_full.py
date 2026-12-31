@@ -116,6 +116,7 @@ DATA_SECS = (".rodata", ".data", ".bss", ".sdata", ".sbss", ".rdata")
 
 
 def run(cmd, **kw):
+    """Runs a command and stops with its output when it fails."""
     r = subprocess.run(cmd, capture_output=True, text=True, **kw)
     if r.returncode:
         sys.exit("command failed: %s\n%s" % (" ".join(cmd[:6]), (r.stdout + r.stderr)[-3000:]))
@@ -146,13 +147,16 @@ class Elf:
                                   type=info & 15, shndx=shndx, off=sy[4] + 16 * k))
 
     def _str(self, base, off):
+        """String at an offset of the object file."""
         e = self.d.index(b"\0", base + off)
         return self.d[base + off:e].decode()
 
     def size(self, name):
+        """Size of a section."""
         return self.sh[self.idx[name]][5] if name in self.idx else 0
 
     def data(self, name):
+        """Contents of a section."""
         s = self.sh[self.idx[name]]
         return bytes(self.d[s[4]:s[4] + s[5]]) if s[1] != 8 else bytes(s[5])
 
@@ -169,25 +173,30 @@ class Elf:
         return out
 
     def undefine(self, sym):
+        """Turns a symbol into an external one."""
         sym["shndx"] = 0
         struct.pack_into("<IIBBH", self.d, sym["off"] + 4, 0, 0, (sym["bind"] << 4), 0, 0)
 
     def set_align(self, align=1):
+        """Changes the alignment of the sections that are loaded."""
         for i, s in enumerate(self.sh):
             if s[2] & 2:  # SHF_ALLOC
                 s[8] = align
                 struct.pack_into("<10I", self.d, self.shoff + 40 * i, *s)
 
     def save(self, path):
+        """Writes the object file."""
         open(path, "wb").write(self.d)
 
 
 def sext16(x):
+    """Sign-extends a 16-bit number."""
     x &= 0xFFFF
     return x - 0x10000 if x & 0x8000 else x
 
 
 def W(b, o):
+    """Reads a 32-bit word."""
     return struct.unpack_from("<I", b, o)[0]
 
 
@@ -284,6 +293,7 @@ def as_word(text):
 
 
 def read_auto_syms(p):
+    """Reads the addresses that splat gave to the undefined symbols."""
     out = {}
     for k in ("funcs", "syms"):
         f = os.path.join(OUT, "undefined_%s_auto.%s.txt" % (k, p))
@@ -345,12 +355,14 @@ def name_ok(prog, name, addr):
 
 
 def _init_nc():
+    """Loads ncheck.py's compile functions."""
     src = open(os.path.join(ROOT, "tools", "ncheck.py")).read().replace("\nmain()\n", "\n")
     NC.update({"__file__": os.path.join(ROOT, "tools", "ncheck.py"), "__name__": "ncheck_mod"})
     exec(compile(src, "ncheck", "exec"), NC)
 
 
 def _compile(job):
+    """Compiles one source file (worker process)."""
     path, flags, out, inc = job
     if not NC: _init_nc()
     d = tempfile.mkdtemp(dir=os.path.join(OUT, "tmp"))
@@ -375,6 +387,7 @@ def _compile(job):
 
 
 def compile_all():
+    """Compiles every source file in parallel."""
     _init_nc()
     inc = os.path.join(OUT, "inc")
     shutil.rmtree(inc, ignore_errors=True); os.makedirs(inc)
@@ -410,6 +423,7 @@ def compile_all():
 
 
 def compile_jobs(units, jobs):
+    """Compiles a list of files and returns those that worked."""
     with Pool(JOBS) as pool:
         res = pool.map(_compile, jobs)
     ok = []
@@ -482,6 +496,7 @@ def analyse(u, game, vram, hdr):
     problems = []
 
     def infer(sec, base, retail):
+        """Works out the address of each symbol from the original code."""
         rel = e.relocs(sec)
         ours = e.data(sec)
         for i, (off, ty, sym) in enumerate(rel):
@@ -518,6 +533,7 @@ def analyse(u, game, vram, hdr):
                 and not any(off + 4 > lim - b for off, _, _ in e.relocs(sec)))
 
     def masked_equal(sec, b):
+        """Compares a section with the original, leaving out the relocated parts."""
         ours, ret = bytearray(e.data(sec)), bytearray(gb(b, e.size(sec)))
         for off, ty, _ in e.relocs(sec):
             m = {2: 0xFFFFFFFF, 4: 0x3FFFFFF, 5: 0xFFFF, 6: 0xFFFF}.get(ty, 0)
@@ -684,6 +700,7 @@ def unlinked_object(u):
 
 
 def build_prog(p, units):
+    """Links one program from its matched functions and the assembly of the rest."""
     P = PROGS[p]
     vram, end = P["vram"], P["vram"] + P["size"]
     game = open(os.path.join(ROOT, P["game"]), "rb").read()
@@ -832,6 +849,7 @@ def build_prog(p, units):
 
 
 def report(p, out, game, order, ncfun, nunits):
+    """Prints a program's SHA-1 and how much of it comes from C."""
     P = PROGS[p]
     data = open(out, "rb").read()
     sha = hashlib.sha1(data).hexdigest()
@@ -914,12 +932,14 @@ def name_audit(p):
 
 
 def _vlines():
+    """Version lines of the source files, read once."""
     import units as U
     if "v" not in _vlines.__dict__: _vlines.v = U.version_lines(SERIAL)
     return _vlines.v
 
 
 def main():
+    """Builds every program and compares it with the original."""
     os.chdir(ROOT)
     if "--version" in ARGS:
         from versions import canon, REFERENCE

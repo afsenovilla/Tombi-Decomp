@@ -101,10 +101,12 @@ UNUSED_EVENTS = {6, 18, 45, 52, 59, 60, 61, 74, 76, 77, 83, 89}
 
 
 class SaveError(Exception):
+    """Error with a message for the user."""
     pass
 
 
 def xor(b):
+    """Check byte of a card's frame."""
     x = 0
     for c in b:
         x ^= c
@@ -157,9 +159,11 @@ class Card:
         return out
 
     def saves(self):
+        """Saves of the game on the card."""
         return [Save(self, b, n) for b, n, _ in self.directory() if any(n.startswith(p) for p in PRODUCTS)]
 
     def to_bytes(self):
+        """Contents of the file to write."""
         d = bytes(self.data)
         if self.kind == "mcs":
             b = self.saves()[0].block if self.saves() else 1
@@ -167,6 +171,7 @@ class Card:
         return self.pre + d + self.post
 
     def save(self, out=None, backup=True):
+        """Writes the card, keeping a backup."""
         out = out or self.path
         if os.path.abspath(out) == os.path.abspath(self.path) and backup and os.path.exists(out):
             shutil.copy2(out, out + ".bak")
@@ -176,6 +181,7 @@ class Card:
 
 
 def _blank_card():
+    """Creates an empty memory card."""
     c = bytearray(CARD_SIZE)
     c[0:2] = b"MC"; c[0x7F] = xor(c[:0x7F])
     for i in range(1, 16):
@@ -194,6 +200,7 @@ FW_DIGIT0 = 0x824F        # Shift-JIS fullwidth '0'
 
 
 class Save:
+    """A save of the game."""
     def __init__(self, card, block, name):
         self.card, self.block, self.name = card, block, name
         self.base = block * BLOCK
@@ -211,23 +218,29 @@ class Save:
 
     @property
     def raw(self):
+        """Bytes of the save."""
         return self.card.data[self.base:self.base + SAVE_LEN]
 
     @property
     def header(self):
+        """Header of the save."""
         return bytes(self.card.data[self.base:self.base + 0x200])
 
     def title(self):
+        """Title that the console shows."""
         return bytes(self.header[4:68]).split(b"\0")[0].decode("shift_jis", "replace")
 
     def game_ofs(self, o):
+        """Position of a value on the card."""
         return self.base + GAME_OFS + o
 
     def checksum_ok(self):
+        """Tells whether the checksum is right."""
         g = self.card.data[self.game_ofs(0):self.game_ofs(GAME_LEN)]
         return xor(g[:-1]) == g[-1]
 
     def fix_checksum(self):
+        """Computes the checksum again."""
         g = self.card.data[self.game_ofs(0):self.game_ofs(GAME_LEN)]
         self.card.data[self.game_ofs(GAME_LEN - 1)] = xor(g[:-1])
 
@@ -237,6 +250,7 @@ class Save:
         return struct.unpack_from(fmt, self.card.data, self.game_ofs(o))[0]
 
     def set(self, name, value, check=True):
+        """Changes a value."""
         o, fmt, lo, hi, _ = FIELDS[name]
         if name == "time":
             hi = time_max(self.hz)
@@ -253,17 +267,21 @@ class Save:
         self.fix_checksum()
 
     def event(self, i):
+        """State of an event."""
         return self.card.data[self.game_ofs(EVENTS_OFS + i)]
 
     def set_event(self, i, v):
+        """Changes the state of an event."""
         if self.event(i) != v:
             self.card.data[self.game_ofs(EVENTS_OFS + i)] = v & 0xFF
             self.fix_checksum()
 
     def item(self, i):
+        """How many of an item there are."""
         return self.card.data[self.game_ofs(ITEMS_OFS + i)]
 
     def inventory(self):
+        """Items in the order of the inventory."""
         n = struct.unpack_from("<H", self.card.data, self.game_ofs(INV_COUNTER))[0]
         return list(self.card.data[self.game_ofs(INV_OFS):self.game_ofs(INV_OFS + min(n, 256))])
 
@@ -315,6 +333,7 @@ class Save:
                 struct.pack_into(">H", d, b + o, FW_DIGIT0 + v)
 
     def summary(self):
+        """One line about the save."""
         h, m, _ = self.hms()
         return "%s slot %02d  %s  %d:%02d  AP %d  HP %d/%d  lives %d  area %d/%d  checksum %s" % (
             self.region, self.slot, self.title(), h, m, self.get("ap"), self.get("health"),
@@ -329,6 +348,7 @@ EVENT_TITLE_TABLE = 0x80080410     # PAL MAIN0: event id -> CFNT999 title index 
 
 
 def _clean(s):
+    """Text without tags or extra spaces."""
     import re
     s = re.sub(r"\{[^}]*\}", "", s)
     return " ".join(s.split())
@@ -423,6 +443,7 @@ def _pick(card, slot):
 
 
 def main(argv):
+    """Command line entry."""
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["list", "show", "set", "roundtrip"])

@@ -7,6 +7,7 @@
 #define K 300
 typedef struct { long off; double sc, c6, c9, c12, md, u9; } Hit;
 typedef struct { Hit h[K]; int n; } Top;
+/* Adds a hit to the list of the best, one per zone. */
 static void push(Top *t, Hit x) {
   for (int i = 0; i < t->n; i++)  // suppression: one hit per 256-word neighbourhood
     if (labs(t->h[i].off - x.off) < 256) { if (x.sc > t->h[i].sc) t->h[i] = x; return; }
@@ -14,6 +15,7 @@ static void push(Top *t, Hit x) {
   int m = 0; for (int i = 1; i < K; i++) if (t->h[i].sc < t->h[m].sc) m = i;
   if (x.sc > t->h[m].sc) t->h[m] = x;
 }
+/* Goes through the data looking for the palette nearest to the target. */
 int main(int argc, char **argv) {
   FILE *f = fopen(argv[1], "rb"); fseek(f, 0, 2); long N = ftell(f) / 2; fseek(f, 0, 0);
   uint16_t *w = malloc(N * 2); fread(w, 2, N, f); fclose(f);

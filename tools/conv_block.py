@@ -18,6 +18,7 @@ FSIGN = {"unsigned char": (1, 0), "short": (2, 1), "unsigned short": (2, 0), "in
 
 
 def base_of(off):
+    """Field that contains an offset."""
     c = [x for x in fields if x[0] <= off]
     if not c: return None
     fo, n, sz, ft = c[-1]
@@ -26,6 +27,7 @@ def base_of(off):
 
 
 def lval(off, sig, ctype):
+    """C expression for an offset of the structure."""
     b = base_of(off)
     if b is None: return None
     e, ft, delta = b
@@ -39,16 +41,19 @@ ONLY = None  # dict token name -> direct-only flag (None = all, DIRECT global)
 
 
 def direct_ok(off, btype, st, ar):
+    """Tells whether a field can be used without a cast."""
     if st: return False
     b = base_of(off)
     return b is not None and b[2] == 0 and FSIGN.get(b[1]) == SCAL.get(btype)
 
 
 def tokens(path):
+    """Names of a file that belong to the block."""
     return sorted(set(re.findall(TOK, open(path, errors='surrogateescape').read())))
 
 
 def conv(path):
+    """Changes a file's loose symbols into the structure's fields."""
     s = open(path, errors="surrogateescape").read()
     decl = {}  # name -> (ctype, isarray, sig, off)
     out = []
@@ -83,6 +88,7 @@ def conv(path):
     body = "\n".join(out)
 
     def rep(m):
+        """Replaces one use of a symbol."""
         nm = m.group(1)
         if nm not in decl: return m.group(0)
         ctype, isarr, sig, off = decl[nm]

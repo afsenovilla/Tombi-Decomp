@@ -5,13 +5,16 @@ Prints identical / changed / added (only in A) / removed (only in B) with size a
 --struct: only compare names and sizes (different regions). Changed PS-X EXEs get a byte-range diff summary."""
 import sys, os, hashlib
 def tree(root):
+    """Files of a folder."""
     r = {}
     for dp, _, fs in os.walk(root):
         for f in fs:
             p = os.path.join(dp, f); r[os.path.relpath(p, root).upper()] = p
     return r
+# SHA-1 of a file.
 def sha1(p): return hashlib.sha1(open(p, "rb").read()).hexdigest()
 def ranges(a, b, gap=16):
+    """Ranges of bytes that differ."""
     out = []; n = min(len(a), len(b)); i = 0
     while i < n:
         if a[i] != b[i]:

@@ -36,6 +36,7 @@ static ChdTrack tracks[99];
 static int track_count, total_sectors;
 static FILE *chd_fp;   /* the image when it was opened from a descriptor (chd_open_file never closes it) */
 
+/* Closes the CHD disc image. */
 void port_chd_close(void) {
     if (chd) chd_close(chd);
     chd = 0;
@@ -48,6 +49,7 @@ void port_chd_close(void) {
     total_sectors = 0;
 }
 
+/* Opens a CHD disc image and reads its track list. */
 int port_chd_open(const char *path, int *sectors, char *err, int errlen) {
     port_chd_close();
     chd_error open_err = chd_open(path, CHD_OPEN_READ, NULL, &chd);
@@ -125,6 +127,7 @@ int port_chd_open(const char *path, int *sectors, char *err, int errlen) {
     return 0;
 }
 
+/* Reads one raw sector from the CHD. */
 int port_chd_read_raw(int lba, unsigned char *out) {
     if (!chd || lba < 0) return -1;
     const ChdTrack *t = 0;
@@ -166,16 +169,19 @@ int port_chd_read_raw(int lba, unsigned char *out) {
     return 0;
 }
 #else
+/* Reports that this build has no CHD support. */
 int port_chd_open(const char *path, int *sectors, char *err, int errlen) {
     (void)path;
     (void)sectors;
     snprintf(err, errlen, "this build has no .chd support");
     return -1;
 }
+/* No CHD support in this build: always fails. */
 int port_chd_read_raw(int lba, unsigned char *out) {
     (void)lba;
     (void)out;
     return -1;
 }
+/* No CHD support in this build: nothing to close. */
 void port_chd_close(void) {}
 #endif

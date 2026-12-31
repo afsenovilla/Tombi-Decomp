@@ -12,6 +12,7 @@ void port_gte_rtps(void);
 void port_gte_rtpt(void);
 void port_gte_nccs(void);
 void port_gte_ncct(void);
+/* Writes a GTE data register. */
 static inline __attribute__((always_inline)) void port_gte_mtc2_i(int r, unsigned long v) {
     int *gd = port_gte_D;
     switch (r) {
@@ -26,6 +27,7 @@ static inline __attribute__((always_inline)) void port_gte_mtc2_i(int r, unsigne
     default: gd[r] = (int)v;
     }
 }
+/* Reads a GTE data register. */
 static inline __attribute__((always_inline)) unsigned long port_gte_mfc2_i(int r) {
     int *gd = port_gte_D;
     switch (r) {
@@ -40,12 +42,14 @@ static inline __attribute__((always_inline)) unsigned long port_gte_mfc2_i(int r
     default: return (unsigned)gd[r];
     }
 }
+/* Writes a GTE control register. */
 static inline __attribute__((always_inline)) void port_gte_ctc2_i(int r, unsigned long v) {
     if (r == 31) { port_gte_FLAG = v & 0x7FFFF000u; if (port_gte_FLAG & 0x7F87E000u) port_gte_FLAG |= 0x80000000u; return; }
     if (r == 4 || r == 12 || r == 20 || r == 26 || r == 27 || r == 29 || r == 30) v = (unsigned long)(int)(short)v;
     if (r == 26) v &= 0xFFFF;
     port_gte_C[r] = (int)v;
 }
+/* Reads a GTE control register. */
 static inline __attribute__((always_inline)) unsigned long port_gte_cfc2_i(int r) { return r == 31 ? port_gte_FLAG : (unsigned)port_gte_C[r]; }
 /* AVSZ3 / AVSZ4: MAC0 = ZSF * the sum of the last SZ values, OTZ = that / 4096 limited to 0 .. 0xFFFF (flag bit 18) */
 static inline __attribute__((always_inline)) void port_gte_avsz_i(int zsf, unsigned sum) {
@@ -56,6 +60,7 @@ static inline __attribute__((always_inline)) void port_gte_avsz_i(int zsf, unsig
     else if (o > 0xFFFF) { gd[7] = 0xFFFF; port_gte_FLAG = (1u << 18) | 0x80000000u; }
     else { gd[7] = (int)o; port_gte_FLAG = 0; }
 }
+/* Runs a GTE command. */
 static inline __attribute__((always_inline)) void port_gte_op_i(unsigned long op) {
     int *gd = port_gte_D;
     switch (op & 0x3F) {

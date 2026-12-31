@@ -8,6 +8,7 @@ v = open(S+"/v2/vram.bin", "rb").read()
 pal = [None]+[((c&31)*255//31, ((c>>5)&31)*255//31, ((c>>10)&31)*255//31) for c in (struct.unpack_from("<H", v, 2*(509*1024+352+i))[0] for i in range(1, 16))]
 gam = A.read_resource("SYSTEM/A10003", "/home/user/Tombi-Decomp/data")
 def img(L, sc=3, bg=None):
+    """Picture of the "try again" words in a language."""
     x, y, w, h, ws = M.build(gam, L)[0]; im = Image.new("RGBA", (w*4, h), bg or (0, 0, 0, 0))
     for i, wd in enumerate(ws):
         for k in range(4):

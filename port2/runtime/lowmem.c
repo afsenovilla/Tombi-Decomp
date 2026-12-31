@@ -79,6 +79,7 @@ void port_low_second(char *buf, int size) {
     for (int i = 0; i < low_nsites; i++) low_sites[i].seen = low_sites[i].n;
     inside = 0;
 }
+/* Counts a fixed access to a low address, by the place in the code. */
 static void low_tally(unsigned long eip, unsigned long fault, int op, int len) {
     int i;
     low_total++;
@@ -99,6 +100,7 @@ static void low_tally(unsigned long eip, unsigned long fault, int op, int len) {
                     off, fault, op, len, port_frame);
     }
 }
+/* Writes how many reads and writes to low addresses were fixed. */
 void port_low_report(void) {
     static int done;
     if (!low_total || done) return; /* once: a fault inside the exit path re-entered it (AREA11 wrote 1 GB) */
@@ -222,6 +224,7 @@ static int div_len(const unsigned char *p) {
 static int exec_calls;
 static unsigned long exec_addr[16];
 static int exec_n;
+/* Finds the port's function when the game jumps to one of its own addresses. */
 void *port_exec_from_ram(unsigned long eip, unsigned long fault) {
     if (eip != fault || !port_is_ram_ptr((void *)eip)) return 0;
     u32p retail = 0x80000000u + (u32p)(eip - (unsigned long)port_ram);
@@ -238,10 +241,12 @@ void *port_exec_from_ram(unsigned long eip, unsigned long fault) {
     }
     return fn;
 }
+/* How many times the game has jumped to one of its own addresses. */
 int port_exec_from_ram_calls(void) { return exec_calls; }
 
 #ifdef _WIN32
 extern char __ImageBase[];
+/* Writes the return addresses found on the stack to the log. */
 void port_dump_stack(unsigned long esp) {
     const unsigned long *sp = (const unsigned long *)esp;
     IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(__ImageBase + ((IMAGE_DOS_HEADER *)__ImageBase)->e_lfanew);
@@ -255,6 +260,7 @@ void port_dump_stack(unsigned long esp) {
             n++;
         }
 }
+/* Windows: fixes an access to a low address or a division by zero, or reports the crash. */
 static LONG WINAPI on_exception(EXCEPTION_POINTERS *ep) {
     CONTEXT *c = ep->ContextRecord;
     EXCEPTION_RECORD *rec = ep->ExceptionRecord;
@@ -322,6 +328,7 @@ static LONG WINAPI on_exception(EXCEPTION_POINTERS *ep) {
     fflush(stderr);
     return EXCEPTION_CONTINUE_SEARCH;
 }
+/* Windows: sets the handler of memory errors. */
 void port_lowmem_install(void) {
     low_scratch = VirtualAlloc(0, 4096, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
     if (!low_scratch) port_printf("[port2] no executable scratch page: null-pointer accesses will crash\n");
@@ -330,6 +337,7 @@ void port_lowmem_install(void) {
 #elif defined(__arm__)
 #include "lowmem_arm.inc"
 #else
+/* Writes the return addresses found on the stack to the log. */
 void port_dump_stack(unsigned long esp) {
     const unsigned long *sp = (const unsigned long *)esp;
     extern char __executable_start[], etext[];
@@ -341,6 +349,7 @@ void port_dump_stack(unsigned long esp) {
             n++;
         }
 }
+/* Linux: fixes an access to a low address, or reports the crash. */
 static void on_segv(int sig, siginfo_t *info, void *ucv) {
     ucontext_t *uc = ucv;
     unsigned long eip = uc->uc_mcontext.gregs[REG_EIP],
@@ -396,6 +405,7 @@ static void on_segv(int sig, siginfo_t *info, void *ucv) {
     signal(sig, SIG_DFL);
     raise(sig);
 }
+/* Linux: gives a division by zero the result that the console gives. */
 static void on_fpe(int sig, siginfo_t *info, void *ucv) {
     ucontext_t *uc = ucv;
     unsigned char *p = (unsigned char *)uc->uc_mcontext.gregs[REG_EIP];
@@ -409,6 +419,7 @@ static void on_fpe(int sig, siginfo_t *info, void *ucv) {
     (void)info;
 }
 static unsigned char alt_stack[65536];
+/* Linux: sets the handlers of memory errors and divisions. */
 void port_lowmem_install(void) {
     low_scratch = mmap(0, 4096, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (low_scratch == MAP_FAILED) {

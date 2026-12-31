@@ -36,6 +36,7 @@ F = lambda s, b=False: ImageFont.truetype(FB if b else FR, s)
 # ------------------------------------------------------------------ surviving sprite pages (4 bpp part, first 64 words)
 W={'A06100':448,'A07600':320,'A08000':448}
 def page(n):
+    """Texture page of the disc as rows of colour numbers."""
     d=A.read_resource('SYSTEM/'+n); w=W[n]
     return [[(d[y*w*2+x//2]>>((x&1)*4))&15 for x in range(256)] for y in range(256)]
 def _clip_figure(p, bb):
@@ -82,6 +83,7 @@ SUB_EVIDENCE = {
 
 
 def comps(p):
+    """Separates a page into its sprites."""
     m=[[1 if p[y][x] else 0 for x in range(256)] for y in range(256)]
     seen=[[0]*256 for _ in range(256)]; out=[]
     for y in range(256):
@@ -199,12 +201,14 @@ AREAS={
  ),
 }
 def wrap(dr,t,f,w):
+    """Splits a text into lines that fit a width."""
     out=[];cur=''
     for word in t.split():
         if dr.textlength(cur+' '+word,font=f)>w and cur: out.append(cur);cur=word
         else: cur=(cur+' '+word).strip()
     return out+[cur]
 def arrow(dr,x,y,d,col):
+    """Draws an arrow."""
     L=50;h=18
     dx,dy={'L':(-1,0),'R':(1,0),'U':(0,-1),'D':(0,1)}[d]
     x2,y2=x+dx*L,y+dy*L
@@ -213,10 +217,12 @@ def arrow(dr,x,y,d,col):
     dr.polygon([(x2+dx*h,y2+dy*h),(x2+px*h,y2+py*h),(x2-px*h,y2-py*h)],fill=col)
     return x2+dx*h,y2+dy*h
 def explicado_es(area,out):
+    """Draws the Spanish sheet that explains a town."""
     C=AREAS[area]; var=T.CUT[area]
     actors,props=T.npc_set(var); rects=T.trigger_rects(area)
     p=page(C['atlas']); cs=comps(p)
     def sprite(sub):
+        """Picture of a character."""
         if C['sub'][sub] is None: return lost_marker(SC)
         pal=clut_row(*sub_pal(C,sub))
         b=cs[C['sub'][sub]]; w,h=b[2]-b[0]+1,b[3]-b[1]+1
@@ -251,6 +257,7 @@ def explicado_es(area,out):
         dr.line([ox+gx,top,ox+gx,top+TH],fill=(196,186,158))
     for gy in range(0,TH,int(32*SC)):
         dr.line([ox,top+gy,ox+TW,top+gy],fill=(196,186,158))
+    # Turns a map position into a picture position.
     def P(x,y): return ox+(x-x0)*SC, top+(y-y0)*SC
     draw_perimeter_on(dr,area,lambda u,v:P(u-128,v+40),5,3)
     roof=[(150,70,50),(120,90,60),(90,90,110),(140,60,70),(110,80,50)]
@@ -349,10 +356,12 @@ for _a, _e in EN.items():
     _C = AREAS_EN[_a]; _C['title'] = _e['title']; _C['cap'] = _e['cap']; _C['legend'] = _e['legend']
     _C['exits'] = [(p, d, l) for (p, d, _), l in zip(_C['exits'], _e['exits'])]
 def explicado_en(area,out):
+    """Draws the English sheet that explains a town."""
     C=AREAS_EN[area]; var=T.CUT[area]
     actors,props=T.npc_set(var); rects=T.trigger_rects(area)
     p=page(C['atlas']); cs=comps(p)
     def sprite(sub):
+        """Picture of a character."""
         if C['sub'][sub] is None: return lost_marker(SC)
         pal=clut_row(*sub_pal(C,sub))
         b=cs[C['sub'][sub]]; w,h=b[2]-b[0]+1,b[3]-b[1]+1
@@ -387,6 +396,7 @@ def explicado_en(area,out):
         dr.line([ox+gx,top,ox+gx,top+TH],fill=(196,186,158))
     for gy in range(0,TH,int(32*SC)):
         dr.line([ox,top+gy,ox+TW,top+gy],fill=(196,186,158))
+    # Turns a map position into a picture position.
     def P(x,y): return ox+(x-x0)*SC, top+(y-y0)*SC
     draw_perimeter_on(dr,area,lambda u,v:P(u-128,v+40),5,3)
     roof=[(150,70,50),(120,90,60),(90,90,110),(140,60,70),(110,80,50)]
@@ -451,6 +461,7 @@ TCRF_NAMES = {
 
 
 def _name_legends():
+    """Adds the names published by TCRF to the legends."""
     for a, names in TCRF_NAMES.items():
         actors, _ = T.npc_set(T.CUT[a])
         for tab, es in ((AREAS, True), (AREAS_EN, False)):
@@ -473,6 +484,7 @@ SRC={11:dict(step='topdownSectionStepC',stepa='0x800E8D98',set='0D',lst='0x80100
   es='AREA17 sección 0 (pueblo de los Hombres de hierro, recortado)',en='AREA17 section 0 (Iron Men village, cut)')}
 S=2; RED=(220,30,30); MAG=(170,40,190); GRN=(20,170,40); BLU=(40,120,255); YEL=(240,190,0)
 def overlay(img,dr,var,area,px0,py0,sprites=None):
+    """Draws the characters and triggers over a map, in Spanish."""
     P=lambda x,y:((x+128-px0)*S,(y-40-py0)*S)
     actors,props=T.npc_set(var)
     for i,(a,b,c,d) in enumerate(T.trigger_rects(area)):
@@ -499,6 +511,7 @@ def overlay(img,dr,var,area,px0,py0,sprites=None):
         dr.text((bx,by),str(i+1),font=F(22,True),fill=(255,255,255),anchor='mm')
     return P
 def esquema_es(area,out):
+    """Draws the Spanish plan of a town."""
     C=AREAS[area]; var=T.CUT[area]; Q=SRC[area]; NH=len(T.trigger_rects(area))
     # left: AREA08 s0
     s=T.section_data(8,0); rw,rh,clut,pix=T.parse_tim(s['tim'])
@@ -519,6 +532,7 @@ def esquema_es(area,out):
     draw_perimeter_on(d1,area,lambda x,y:((x-px0)*S,(y-py0)*S),6,3)
     p=page(C['atlas']); cs=comps(p)
     def spr(sub):
+        """Picture of a character."""
         if C['sub'][sub] is None: return lost_marker(S)
         pal=clut_row(*sub_pal(C,sub))
         bb=cs[C['sub'][sub]]; w,h=bb[2]-bb[0]+1,bb[3]-bb[1]+1
@@ -548,6 +562,7 @@ def esquema_es(area,out):
     D.text((rx,y+34),'Muñecos: SYSTEM/%s, paletas reales del juego (ver abajo)'%C['atlas'],font=F(24,True),fill=(170,30,30))
     y+=100; f=F(25)
     def para(t,yy,x=M,w=Wt-2*M,font=f,col=(30,30,30)):
+        """Writes a paragraph; returns the next row."""
         for ln in wrap(D,t,font,w): D.text((x,yy),ln,font=font,fill=col); yy+=33
         return yy
     D.text((M,y),'Qué significa cada marca',font=F(32,True),fill=(20,20,20)); y+=48
@@ -582,6 +597,7 @@ def esquema_es(area,out):
     for t in src: y=para('• '+t,y)+4
     im=im.crop((0,0,Wt,y+30)); im.save(out); print(out,im.size)
 def overlay_en(img,dr,var,area,px0,py0,sprites=None):
+    """Draws the characters and triggers over a map, in English."""
     P=lambda x,y:((x+128-px0)*S,(y-40-py0)*S)
     actors,props=T.npc_set(var)
     for i,(a,b,c,d) in enumerate(T.trigger_rects(area)):
@@ -608,6 +624,7 @@ def overlay_en(img,dr,var,area,px0,py0,sprites=None):
         dr.text((bx,by),str(i+1),font=F(22,True),fill=(255,255,255),anchor='mm')
     return P
 def esquema_en(area,out):
+    """Draws the English plan of a town."""
     C=AREAS_EN[area]; var=T.CUT[area]; Q=SRC[area]; NH=len(T.trigger_rects(area))
     # left: AREA08 s0
     s=T.section_data(8,0); rw,rh,clut,pix=T.parse_tim(s['tim'])
@@ -628,6 +645,7 @@ def esquema_en(area,out):
     draw_perimeter_on(d1,area,lambda x,y:((x-px0)*S,(y-py0)*S),6,3)
     p=page(C['atlas']); cs=comps(p)
     def spr(sub):
+        """Picture of a character."""
         if C['sub'][sub] is None: return lost_marker(S)
         pal=clut_row(*sub_pal(C,sub))
         bb=cs[C['sub'][sub]]; w,h=bb[2]-bb[0]+1,bb[3]-bb[1]+1
@@ -657,6 +675,7 @@ def esquema_en(area,out):
     D.text((rx,y+34),'Figures: SYSTEM/%s, real in-game palettes (see below)'%C['atlas'],font=F(24,True),fill=(170,30,30))
     y+=100; f=F(25)
     def para(t,yy,x=M,w=Wt-2*M,font=f,col=(30,30,30)):
+        """Writes a paragraph; returns the next row."""
         for ln in wrap(D,t,font,w): D.text((x,yy),ln,font=font,fill=col); yy+=33
         return yy
     D.text((M,y),'What each mark means',font=F(32,True),fill=(20,20,20)); y+=48
@@ -704,6 +723,7 @@ TOWNS={
    src="topdownSectionStepE (I0NFO2 0x800E9040), destinos MAIN0 0x80079A48"),
 }
 def perspectiva(area,lang,outd):
+    """Draws a town in perspective."""
     t=TOWNS[area]; var=T.CUT[area]; actors,props=T.npc_set(var); houses=T.trigger_rects(area)
     P=lambda x,y: T.world_to_px(x,y)
     W,H=t['size']; HH=60
@@ -715,6 +735,7 @@ def perspectiva(area,lang,outd):
     if pr: W,H=max(W,pr[1]),max(H,pr[2])
     cu,cv_,cz=(U0+W)/2,H+700,520; pitch=math.radians(36)
     def raw(u,v,z=0):
+        """Projects a point, before scaling."""
         dy=cv_-v; dz=z-cz
         yc=dy*math.cos(pitch)-dz*math.sin(pitch); zc=dy*math.sin(pitch)+dz*math.cos(pitch)
         return ((u-cu)/yc,-zc/yc)
@@ -723,6 +744,7 @@ def perspectiva(area,lang,outd):
     BX,BY,BW,BH=40,110,1320,900; s=min(BW/(x1-x0),BH/(y1-y0))
     ox=BX+(BW-(x1-x0)*s)/2; oy=BY+(BH-(y1-y0)*s)/2
     def proj(u,v,z=0):
+        """Projects a point to the picture."""
         a,b=raw(u,v,z); return (ox+(a-x0)*s, oy+(b-y0)*s)
     im=Image.new('RGB',(1400,1500),(250,247,240)); d=ImageDraw.Draw(im,'RGBA')
     F=lambda n,b=False: ImageFont.truetype(FB if b else FR,n)
@@ -830,6 +852,7 @@ PAL_STATUS_ES = {
 
 
 def plan_blocks_es(area, W, H, frames):
+    """Spanish texts of a plan's legend."""
     I = PLAN_INFO[area]; E = PLAN_ES[area]
     return [
         ('Lugar', [E['place'] + '.', 'Una sección vista desde arriba recortada: el código y las posiciones sobreviven en I0NFO2, la lista de carga está vacía.',
@@ -853,6 +876,7 @@ def plan_blocks_es(area, W, H, frames):
 
 
 def plan_legend(area, plan_png, size, frames, lang='en'):
+    """Adds the legend to a plan."""
     I = PLAN_INFO[area]; W, H = size
     blocks = plan_blocks_es(area, W, H, frames) if lang == 'es' else [
         ('Place', [I['place'] + '.', 'A cut top-down section: the code and placements survive in I0NFO2, the load list is empty.',
@@ -961,6 +985,7 @@ def draw_perimeter_on(dr, area, f, w=3, wb=2):
 
 
 def draw_perimeter(im, area, px0, py0):
+    """Draws the limit of the walkable area."""
     draw_perimeter_on(ImageDraw.Draw(im), area, lambda x, y: (x - px0, y - py0), 3, 2)
 
 
@@ -1209,6 +1234,7 @@ def _sil(w, h, col=(150, 150, 150)):
 
 
 def _dashed_rect(dr, box, col, w=3, dash=8):
+    """Draws a dashed rectangle."""
     x0, y0, x1, y1 = box
     for (a, b, c, d) in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)):
         L = math.hypot(c - a, d - b); n = max(1, int(L // (2 * dash)))
@@ -1218,6 +1244,7 @@ def _dashed_rect(dr, box, col, w=3, dash=8):
 
 
 def _dashed_line(dr, a, b, col, w=2, dash=7):
+    """Draws a dashed line."""
     L = math.hypot(b[0] - a[0], b[1] - a[1]); n = int(L // (2 * dash)) + 1
     for k in range(n):
         t0 = 2 * k * dash / L if L else 0; t1 = min(1, (2 * k + 1) * dash / L) if L else 0
@@ -1253,6 +1280,7 @@ COND16 = {8: ('sólo aparece tras el 1er avance', 'only after the first mileston
 
 
 def personajes(area, lang, out):
+    """Draws the sheet of a town's characters."""
     es = lang == 'es'; L = 0 if es else 1; HL = 'C' if es else 'H'
     var = T.CUT[area]; actors, props = T.npc_set(var); rects = T.trigger_rects(area)
     props0 = props[0] if props else []; exits = PERS_EXITS[area]
@@ -1352,6 +1380,7 @@ def personajes(area, lang, out):
     ex = []
     for k, (r, des, den) in enumerate(exits):
         def rng(lo, hi, ax):
+            """Describes a range of positions as text."""
             if lo is None: return '%s < %d' % (ax, hi)
             if hi is None: return '%s > %d' % (ax, lo)
             return '%s %d..%d' % (ax, lo, hi)
@@ -1388,6 +1417,7 @@ def personajes(area, lang, out):
     notes.append(('Fuentes' if es else 'Sources', src))
     NW = max(PW + AX, 1000); fN = F(19); fNb = F(23, True)
     def notes_h():
+        """Height of the notes."""
         h = 0
         for t, items in notes:
             h += 38
@@ -1451,6 +1481,7 @@ def personajes(area, lang, out):
     # labels: houses, exits, props (fixed), then resident bubbles avoiding them
     fixed = []; R = 17
     def put_label(x, y, text, font, fg, bg, border, anchor_xy=None):
+        """Writes a label where it does not cover another."""
         tw = dr.textlength(text, font=font); hgt = font.size + 8
         bx = (x - 4, y - 3, x + tw + 4, y + hgt - 3)
         dr.rectangle(bx, fill=bg, outline=border, width=2); dr.text((x, y), text, font=font, fill=fg)
@@ -1469,6 +1500,7 @@ def personajes(area, lang, out):
         if B_[1] - A_[1] < 40: cy_ = A_[1] - 40
         keep = [(b[0], b[1] - 2 * R - 12, b[2], b[3]) for b in sbox if b] + fixed
         def clash(lx, ly):
+            """How many labels a position would cover."""
             bb = (lx - 6, ly - 5, lx + tw + 6, ly + th_ + 4)
             return sum(1 for b in keep if not (b[2] < bb[0] or b[0] > bb[2] or b[3] < bb[1] or b[1] > bb[3]))
         best = None
@@ -1502,6 +1534,7 @@ def personajes(area, lang, out):
         fixed.append(bx)
     pos = [[(sbox[i][0] + sbox[i][2]) / 2, sbox[i][1] - R - 8] for i in range(len(actors))]
     def hit(c, b, pad=3):
+        """Tells whether a circle touches a box."""
         return b[0] - R - pad < c[0] < b[2] + R + pad and b[1] - R - pad < c[1] < b[3] + R + pad
     for it in range(400):
         moved = False
@@ -1591,6 +1624,7 @@ def personajes(area, lang, out):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lang", default="all", choices=("es", "en", "all"))
     ap.add_argument("--area", default="all", choices=("11", "16", "17", "18", "all"))

@@ -58,16 +58,19 @@ static const PackFont pack_ru = { 128, 96, 64, 32,
     "БГДЁЖЗИЙЛПУФЦЧШЩЪЫЬЭЮЯ__________" "бвгдёжзийклмнптфцчшщъыьэюя" };
 #endif
 
+/* Reads the next letter of a UTF-8 text. */
 static unsigned utf8(const char **s) {
     unsigned c = (unsigned char)*(*s)++;
     if (c >= 0xC0) c = (c & 31) << 6 | ((unsigned char)*(*s)++ & 63);   /* (two bytes: all of the above) */
     return c;
 }
+/* How many letters a text has. */
 static int length(const char *s) {
     int n = 0;
     for (; *s; n++) utf8(&s);
     return n;
 }
+/* Place of a letter in a font. */
 static int pack_cell(const PackFont *f, unsigned c) {
     const char *s = f->order;
     for (int i = 0; *s; i++) if (utf8(&s) == c) return i;
@@ -81,6 +84,7 @@ static unsigned latin_twin(unsigned c) {
     return c;
 }
 
+/* The font for a language that the game does not have. */
 static const PackFont *pack(void) { return port_text_testlang == 2 ? &pack_hy : port_text_testlang == 3 ? &pack_ru : 0; }
 /* the three labels, 0 = the disc's */
 static const char *const *table(void) {
@@ -92,6 +96,7 @@ static const char *const *table(void) {
     if (f && !port_tex_patch_data(f->x, f->y, f->w, f->h)) return 0;
     return test_labels[port_text_testlang - 1];
 }
+/* How far to move the texts of the final screen to the side. */
 int port_stats_dx(void) {
     const char *const *t = table();
     int x0 = MARGIN;

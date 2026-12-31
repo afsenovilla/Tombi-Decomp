@@ -50,6 +50,7 @@ def tool(name):
 
 
 def run(cmd, quiet=True):
+    """Runs a program and stops when it fails."""
     r = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if r.returncode:
@@ -74,6 +75,7 @@ def dump_layout(disc, work):
 
 
 def make_project(xml, dump, fs, out_bin, out_cue, project):
+    """Writes the project for building the disc."""
     tree = ET.parse(xml)
     root = tree.getroot()
     root.set("image_name", out_bin)
@@ -84,6 +86,7 @@ def make_project(xml, dump, fs, out_bin, out_cue, project):
     stats = {"fs": 0, "dump": 0, "missing": []}
 
     def walk(el, rel):
+        """Goes through the project's folders."""
         for ch in el:
             if ch.tag == "dir":
                 walk(ch, rel + [ch.get("name")])
@@ -106,6 +109,7 @@ def make_project(xml, dump, fs, out_bin, out_cue, project):
 
 
 def build(a):
+    """Builds a disc image."""
     work = os.path.abspath(a.work)
     os.makedirs(work, exist_ok=True)
     dump, xml = dump_layout(a.disc, work)
@@ -147,6 +151,7 @@ def relayout(a, dump, out_bin):
 
 
 def sha1(path):
+    """SHA-1 of a file."""
     h = hashlib.sha1()
     with open(path, "rb") as f:
         for blk in iter(lambda: f.read(1 << 22), b""):
@@ -173,6 +178,7 @@ def diff_sectors(a, b, limit=20):
 
 
 def check(a):
+    """Checks that a disc built without changes equals the original."""
     tmp = tempfile.mkdtemp(prefix="mkdisc_check_")
     try:
         a.out = os.path.join(tmp, "Tombi.bin")
@@ -190,6 +196,7 @@ def check(a):
 
 
 def main():
+    """Command line entry."""
     argv = sys.argv[1:]
     if "--check" in argv:
         argv.remove("--check")

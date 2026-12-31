@@ -24,10 +24,12 @@ FILES = {0: ["MFNT000S", "MFNT001S"], 1: ["MFNT010S"], 7: ["MFNT010S"], 12: ["MF
 
 
 def files_of(a):
+    """Text files that an area loads."""
     return FILES.get(a, ["MFNT%02d0S" % a])
 
 
 def call_refs(path, with_addr=False):
+    """Finds the text numbers that a program passes to the text functions."""
     d = open(path, "rb").read()
     n = len(d) // 4
     w = struct.unpack("<%dI" % n, d[:n * 4])
@@ -68,6 +70,7 @@ WSS_VAR = collections.Counter()      # op 0x85 / cmd 4 with a variable (k or dx)
 
 
 def wss_refs(path):
+    """Finds the text numbers used in an area's event scripts."""
     d = open(path, "rb").read()
     out = set()
     for m in re.finditer(rb"\x05([\x01-\x08])", d):
@@ -130,6 +133,7 @@ def _split_args(t, i):
 
 
 def _strip(t):
+    """Removes the comments from C code."""
     t = re.sub(r"/\*.*?\*/", " ", t, flags=re.S)
     return re.sub(r"//[^\n]*", "", t)
 
@@ -256,6 +260,7 @@ def table_vals(name, kind, text, idxs, rowsz=None):
 
 
 def width_of(decl_text, name):
+    """Size in bytes of a variable by its declaration."""
     m = re.search(r"extern\s+(unsigned\s+char|short|unsigned\s+short|char|int)\s+%s((?:\s*\[[^\]]*\])+)" % re.escape(name), decl_text)
     if not m:
         return 2, [None]
@@ -283,6 +288,7 @@ def seq_msg_args(ovl):
 
 
 def seq_args(ovl, ops):
+    """Text numbers in the arguments of an area's object sequences."""
     import objects
     tab, n = objects.SEQ_TABLES[ovl][:2]
     out = set()
@@ -309,6 +315,7 @@ def sign_pairs():
     cfg = {2: 0x80079E8C, 3: 0x80079E98, 4: 0x80079EA4, 6: 0x80079EB0}
 
     def pairs(sub):
+        """Text table and number that a sub-event shows."""
         t, o = T[sub]
         if sub in cfg:
             return {(t, struct.unpack("<H", read_mem("main", cfg[sub] + 2 * b, 2))[0]) for b in range(BTN)}
@@ -336,6 +343,7 @@ def resolve_all():
     allf = sorted({f for a in range(20) for f in files_of(a)})
 
     def put(kind, k, dx, how, where):
+        """Notes that a text is used, by whom and where."""
         for fl in (allf if feeds(kind) is None else ffiles(kind, where)):
             if dx is not None and (k, dx) not in refs[fl] or refs[fl].get((k, dx)) == "maybe":
                 refs[fl][(k, dx)] = how
@@ -442,6 +450,7 @@ def resolve_all():
 
 
 def resolve_report(only=None):
+    """Prints who uses each text."""
     import objects
     orig = collections.defaultdict(set)                       # exactly what the plain scan (main()) sees
     for p in sorted(glob.glob(FS + "/AREA*/X0??.BIN")):
@@ -529,6 +538,7 @@ def resolve_report(only=None):
 
 
 def main():
+    """Command line entry."""
     if "--resolve" in sys.argv:
         return resolve_report(set(a for a in sys.argv[1:] if not a.startswith("--")))
     want = set(a.split("/")[-1] for a in sys.argv[1:] if not a.startswith("--"))

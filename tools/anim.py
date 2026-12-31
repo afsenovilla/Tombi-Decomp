@@ -73,14 +73,17 @@ class Exe:
         self.ov = reader("AREA00/X000.BIN")
 
     def u16(self, a):
+        """16-bit number at an address of the overlay."""
         o = a - self.base + 0x800
         return struct.unpack_from("<H", self.d, o)[0]
 
     def u32(self, a):
+        """32-bit number at an address of the overlay."""
         o = a - self.base + 0x800
         return struct.unpack_from("<I", self.d, o)[0]
 
     def table(self):
+        """Addresses of every animation script of the executable."""
         o = TABLE_ADDR - OVERLAY_BASE
         return list(struct.unpack_from("<%dI" % N_ANIMS, self.ov, o))
 
@@ -116,6 +119,7 @@ def decode_script(exe, start, starts=()):
 
 
 def catalog(reader=None):
+    """Lists the player's animations: id, name, script and frames."""
     exe = Exe(reader)
     tab = exe.table()
     firsts = {}
@@ -145,6 +149,7 @@ class Sprites:
         parts = vram.parse_spr(spr)
         blob = A.read_resource(A.find_clut(TOMBI_WPP)["name"])
         def pal_of(r):
+            """Palette of a sprite record as RGBA colours."""
             p = [(0, 0, 0, 0)] + [tuple(A.rgb555(v)) + (255,) for v in struct.unpack_from("<15H", blob, (r * 256 + 1) * 2)]
             # 21 frames (roll land, victory pose...) point at rows 16/17, empty in the disc's CLUT file (the game fills them at
             # run time from rows 0/1): draw them with the rows they copy, instead of black
@@ -180,10 +185,12 @@ class Sprites:
             self.off.append((ox, oy))
 
     def frame(self, i):
+        """Picture and offset of frame i."""
         return self.img[i], self.off[i]
 
 
 def bounds(spr, frames):
+    """Box that holds every frame of a list."""
     x0 = y0 = 1 << 20
     x1 = y1 = -(1 << 20)
     for f in set(frames):
@@ -217,6 +224,7 @@ def timeline(an):
 
 
 def gif_frames(spr, an, zoom=2, tick=TICK_MS, bg=(40, 40, 56, 255)):
+    """Pictures and durations of an animation, for a GIF."""
     box = bounds(spr, an["frames"])
     ims, durs = [], []
     for k, fr, t in timeline(an):
@@ -226,11 +234,13 @@ def gif_frames(spr, an, zoom=2, tick=TICK_MS, bg=(40, 40, 56, 255)):
 
 
 def save_gif(spr, an, path, zoom=2, tick=TICK_MS):
+    """Writes an animation as a GIF."""
     ims, durs = gif_frames(spr, an, zoom, tick)
     ims[0].save(path, save_all=True, append_images=ims[1:], duration=durs, loop=0, disposal=2)
 
 
 def strip(spr, an, zoom=2, bg=(40, 40, 56, 255)):
+    """Puts an animation's frames side by side in one picture."""
     box = bounds(spr, an["frames"])
     cells = [compose(spr, e["frame"], box, zoom, bg) for e in an["entries"]]
     w, h = cells[0].size
@@ -300,12 +310,14 @@ def owner_source(ow):
 
 
 def anim_json(ow, an):
+    """Description of an animation as a dictionary."""
     return dict(id=an["id"], name=an["name"], script=an["start"], alias_of=an.get("alias_of"), table=an.get("table"), index=an.get("index"),
                 frames=an["frames"], durations=[max(e["dur"], 1) for e in an["entries"]], loop=an["loop"], end=an["end"], signal=an["signal"],
                 ticks=an["ticks"], renderable=an.get("renderable", True))
 
 
 def export(out, zoom=2, tick=TICK_MS, reader=None, log=print, owner="all"):
+    """Writes every animation (GIFs, strips and JSON) to a folder."""
     os.makedirs(out, exist_ok=True)
     n = 0
     meta = []
@@ -336,6 +348,7 @@ def export(out, zoom=2, tick=TICK_MS, reader=None, log=print, owner="all"):
 
 
 def cmd_list(a):
+    """Command "list": prints the animations of an owner."""
     cats = catalog_all(owner=a.owner)
     if not cats:
         print("no owner %r (try: list --owner all)" % a.owner, file=sys.stderr)
@@ -360,6 +373,7 @@ def cmd_list(a):
 
 
 def main(argv=None):
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("list")

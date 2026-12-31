@@ -29,7 +29,9 @@ extern void *NEXT_PRIM;
 
 const char *port_birds3d_path;
 
+/* Reads a 32-bit value from a file. */
 static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
+/* Reads a 16-bit value with sign from a file. */
 static int rd16(const u8 *p) { return (int16_t)(p[0] | p[1] << 8); }
 
 /* ------------------------------------------------------------------ the model */
@@ -63,6 +65,7 @@ enum { P_RED, P_GREEN, P_BEAK, P_FEET, P_HEAD, P_WING, P_TAIL };     /* the parr
 static const u8 PARROT_AT[9] = { BODY, WING_A, WING_A + 1, LEGS, FEET, HEAD, BEAK, WING_B, WING_B + 1 };
 static int state[KINDS];                           /* 0 not tried, 1 ready, -1 no */
 
+/* Reads the 3D parts of a bird. */
 static int load_meshes(Kind *b, const u8 *m, u32 size)
 {
     int whole = b->parts == PARTS, models = whole ? MODELS : b->parts;
@@ -93,6 +96,7 @@ static int load_meshes(Kind *b, const u8 *m, u32 size)
     return 1;
 }
 
+/* Reads the poses of a bird. */
 static int load_poses(Kind *to, const u8 *b, u32 size)
 {
     Pose *poses = to->poses = calloc((size_t)to->count, sizeof *poses);
@@ -118,6 +122,7 @@ static int load_poses(Kind *to, const u8 *b, u32 size)
     return 1;
 }
 
+/* Finds how the parts of a bird are joined. */
 static int load_tree(Kind *b, const u8 *x, u32 size)
 {
     for (u32 o = 0; o + 8 * (u32)b->parts <= size; o += 4) {
@@ -149,6 +154,7 @@ static int load_tree(Kind *b, const u8 *x, u32 size)
    painted over with the two brightest of its reds, which port_birds3d_texture() makes the white and the pupil */
 #define EYE_WHITE 15
 #define PUPIL 14
+/* Changes the texture so that the bird's eyes are open. */
 static void open_eyes(Kind *b)
 {
     for (int y = 24; y < 48; y++)
@@ -162,6 +168,7 @@ static void open_eyes(Kind *b)
         }
 }
 
+/* Loads a bird from the files of Tomba! 2. */
 static int load(Kind *b)
 {
     unsigned xs = 0, is = 0, ds = 0, gs = 0;
@@ -203,6 +210,7 @@ static int turn;
 
 /* spun: turned over since the picture before (--fps: a straight line between the two would fold it up) */
 int port_birds3d_spun(unsigned i) { return i < LISTS && list[i].spun; }
+/* The triangles of a bird that has been asked for. */
 const PortT3dTri *port_birds3d_list(unsigned i, int *n, unsigned *clut)
 {
     if (i >= LISTS || !pool) return 0;
@@ -263,6 +271,7 @@ static const Line RED_LINES[] = {
 }, PARROT_LINES[] = {
 #include "birds3d_parrot.inc"
 };
+/* Which pose goes with a frame of the game's sprite. */
 static const Line *line_of(int kind, int frame)
 {
     static const Line *const LINES[KINDS] = { RED_LINES, BLUE_LINES, PARROT_LINES };
@@ -302,6 +311,7 @@ static void blend(float *o, const float *p, const float *q, float t)
     for (int k = 0; k < 4; k++) o[k] *= len;
 }
 
+/* Mixes two poses. */
 static void mix(Pose *o, const Pose *a, const Pose *b, float t)
 {
     for (int k = 0; k < 3; k++) o->root[k] = a->root[k] + (b->root[k] - a->root[k]) * t;
@@ -350,6 +360,7 @@ static struct Bird {
     Pose now, from;
 } birds[BIRDS];
 
+/* Sorts the triangles by distance. */
 static int nearer(const void *a, const void *b)
 {
     float d = ((const PortT3dTri *)b)->z - ((const PortT3dTri *)a)->z;
@@ -364,6 +375,7 @@ static void about(float (*o)[3], int a, float angle)
     port_t3d_euler(o, e);
 }
 
+/* Places the parts of a bird for a pose and makes its triangles. */
 static void figure(const Kind *b, const Pose *p, const float *v, float yaw, int mirror, int sits, float (*rot)[3][3], float (*pos)[3])
 {
     float base[3][3], lean[3][3], legs[3][3];

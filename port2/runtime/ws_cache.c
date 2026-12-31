@@ -13,6 +13,7 @@
 int port_ws_cache = -1;                                  /* (-1: not set on the command line: PORT_WS_CACHE, else 2) */
 int ws_cache_last;
 
+/* Adds bytes to an FNV-1a hash. */
 unsigned ws_cache_hash(unsigned h, const void *p, size_t n)
 {
     const unsigned char *b = (const unsigned char *)p;
@@ -60,6 +61,7 @@ static int head_of(const WsCKey *k, const WsCPart *parts, int np, Head *h)
     }
     return 1;
 }
+/* Total size of a cache entry's parts. */
 static size_t total(const WsCPart *parts, int np)
 {
     size_t bytes = 0;
@@ -77,6 +79,7 @@ static size_t total(const WsCPart *parts, int np)
 static struct { Head h; unsigned char *d; size_t n; unsigned long long used; } mem[WSC_NMEM];
 static size_t mem_bytes;
 static unsigned long long mem_tick;
+/* Frees one entry of the memory cache. */
 static void mem_drop(int i)
 {
     free(mem[i].d);
@@ -84,6 +87,7 @@ static void mem_drop(int i)
     mem[i].d = 0;
     mem[i].n = 0;
 }
+/* Keeps an entry in the memory cache, making room when it is full. */
 static void mem_put(const Head *h, const WsCPart *parts, int np)
 {
     size_t n = total(parts, np);
@@ -120,6 +124,7 @@ static void mem_put(const Head *h, const WsCPart *parts, int np)
     mem[slot].used = ++mem_tick;
     mem_bytes += n;
 }
+/* Copies an entry out of the memory cache; returns 0 when it is not there. */
 static int mem_get(const Head *h, const WsCPart *parts, int np)
 {
     for (int i = 0; i < WSC_NMEM; i++)
@@ -167,6 +172,7 @@ static int replace(const char *tmp, const char *dst)
     return renameat(AT_FDCWD, tmp, AT_FDCWD, dst);
 #endif
 }
+/* Reads an entry from the cache folder; returns 0 when it is missing or does not match. */
 static int disk_get(const Head *h, const WsCPart *parts, int np)
 {
     char path[1200];
@@ -198,6 +204,7 @@ static int disk_get(const Head *h, const WsCPart *parts, int np)
         port_printf("[ws] cache: %s does not match (another key, short or corrupt): made again\n", path);
     return ok;
 }
+/* Writes an entry to the cache folder, through a temporary file. */
 static void disk_put(const Head *h, const WsCPart *parts, int np)
 {
     static int warned;
@@ -234,6 +241,7 @@ static void disk_put(const Head *h, const WsCPart *parts, int np)
     if (!ok && !warned++) port_printf("[ws] cache: cannot write %s (strips made again next time)\n", path);
 }
 
+/* Loads finished strips from memory or disk; returns 0 when they have to be drawn. */
 int ws_cache_get(const WsCKey *k, const WsCPart *parts, int np)
 {
     Head h;
@@ -250,6 +258,7 @@ int ws_cache_get(const WsCKey *k, const WsCPart *parts, int np)
     }
     return 0;
 }
+/* Saves finished strips in memory and on disk. */
 void ws_cache_put(const WsCKey *k, const WsCPart *parts, int np)
 {
     Head h;

@@ -53,6 +53,8 @@ static void bend(u8 *o, u8 *link, u8 *link2, int dir, int bend_step)
     }
 }
 
+/* One step of the wooden branch: waits for weight on it, bends its linked objects (one or two) and starts
+   again. */
 static void wooden_branch_step(u8 *o, int two_links)
 {
     u8 step_state = F8(o, ST);
@@ -92,11 +94,13 @@ static void wooden_branch_step(u8 *o, int two_links)
     }
 }
 
+/* Wooden branch that bends two linked objects. */
 void func_80132BB8(void *o)
 {
     wooden_branch_step(o, 1);
 }
 
+/* Wooden branch that bends one linked object. */
 void func_80132DD0(void *o)
 {
     wooden_branch_step(o, 0);

@@ -5,6 +5,7 @@ import menu as M
 from PIL import Image
 G = M.G
 def uri(im):
+    """Picture as text for a web page."""
     b = io.BytesIO(); im.save(b, "PNG"); return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
 CODE = {2: "fr", 3: "de", 4: "it", 5: "nl", 6: "es", 7: "pt", 8: "sv", 9: "da"}
 SLOTS = [("tab", "item", "Tab: items"), ("tab", "event", "Tab: events"), ("tab", "status", "Tab: status"), ("tab", "map", "Tab: map"),
@@ -12,6 +13,7 @@ SLOTS = [("tab", "item", "Tab: items"), ("tab", "event", "Tab: events"), ("tab",
 es_a = Image.open(S + "/v4/frame_001950.png").convert("RGB"); es_b = Image.open(S + "/v5/frame_001950.png").convert("RGB")
 ES_BOX = {("tab", "item"): (8, 24, 72, 48), ("leaf", "use"): (4, 50, 60, 89)}
 def menu_html(n):
+    """Menu rows of an option."""
     ch = {(f, s): (t, w) for f, s, t, w in M.CHANGES.get(n, [])}
     out = ""
     for font, slot, title in SLOTS:
@@ -38,6 +40,7 @@ def menu_html(n):
 <figure><img src="{uri(a)}" alt="{disc}"><figcaption>Disc</figcaption></figure></div>'''
     return out
 def menu_new(key):
+    """Menu rows with the new texts."""
     out = ""
     for font, slot, title in SLOTS:
         text = M.NEW[key][(font, slot)]; word = text.replace("|", " ")

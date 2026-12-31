@@ -143,6 +143,7 @@ static const MbBand IS_U[2] = {
     { 16, IS_UT + 2, MC_ANY, 0, 36, 18, 100, 0, 0, 6, 3, 6, 12, 10, 6, 4, 8, 1, 1, 0, 16, 1, 0, 0, 0 },           /* the crown */
     { IS_UT - 2, 190, MC_ANY, 0, 200, IS_UT - 2, 188, 0, 0, 24, 2, 4, 18, 14, 8, 4, 4, 1, 1, 0, 16, 1, 0, 0, 0 }, /* the cap */
 };
+/* Draws the sky above the Lake island screen's strips. */
 static void is_gen_up(Rgb clear)
 {
     mb_band(0, &IS_U[0], 0);
@@ -254,6 +255,7 @@ static void is_build_up(int w)
 /* is_build / is_build_up through the cache (ws_cache), keyed by the whole mosaic and the CLUT (is_pic is no heap
    table: nothing of the generator's is needed when the strips are in the cache) */
 static u32 is_key;
+/* Loads the Lake island's side strips from the cache. */
 static int is_cached(const u16 *vram, int w)
 {
     WsCPart parts[2];
@@ -292,6 +294,7 @@ static int is_cached(const u16 *vram, int w)
     wsc_put("is", 9, 1, is_pad, is_key, (u32)w, parts, 2);
     return 1;
 }
+/* Loads the Lake island's upper rows from the cache. */
 static void is_cached_up(int w)
 {
     WsCPart entry = { is_ext[0], (size_t)IS_LA * w * 2 };

@@ -46,6 +46,7 @@ FONTS = {"Nunito.ttf": GF + "nunito/Nunito%5Bwght%5D.ttf"}
 
 
 def fetch(url, dst):
+    """Downloads a file if it is not there yet."""
     if os.path.isfile(dst) and os.path.getsize(dst) > 0: return dst
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     print("download", url, flush=True)
@@ -55,6 +56,7 @@ def fetch(url, dst):
 
 
 def sh(cmd, **kw):
+    """Shows a command and runs it. Stops if it fails."""
     print("+", " ".join(cmd)[:300], flush=True)
     return subprocess.run(cmd, check=True, **kw)
 

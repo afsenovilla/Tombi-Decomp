@@ -26,6 +26,7 @@ MOVIE_TASK = 0x8001D6A4     # moviePlayerTask (psx_tomba name)        # instruct
 
 
 def bcd(b):
+    """Turns a BCD number into a normal one."""
     return (b >> 4) * 10 + (b & 15)
 
 
@@ -79,6 +80,7 @@ class _Card:
         self.seen = False
 
     def files(self):
+        """Files of the memory card."""
         out = []
         for i in range(1, 16):
             e = self.img[i * 128:(i + 1) * 128]
@@ -96,10 +98,12 @@ class _Card:
         return out
 
     def _name(self, c, a):
+        """File name without its device."""
         n = c.cstr(a)
         return n.split(":", 1)[1] if ":" in n else n
 
     def _dirent(self, c, buf):
+        """Writes a directory entry for the game."""
         if not self.found:
             return 0
         name, size, _ = self.found.pop(0)
@@ -107,6 +111,7 @@ class _Card:
         return buf
 
     def call(self, c, num, a0, a1, a2):
+        """Runs a BIOS call about the memory card."""
         import fnmatch
         if num == 0x32:                                 # open(name, mode)
             name = self._name(c, a0)
@@ -147,6 +152,7 @@ class _Card:
 
 
 class Machine:
+    """The emulated console with the game loaded."""
     def __init__(self, exe=None, disc=None, names=None, card=None, boot=None, build=None):
         """build: a builds.PROFILES key (None / "pal" = retail PAL MAIN0, exactly as before profiles existed)."""
         self.cpu = c = _cpu.CPU()
@@ -247,6 +253,7 @@ class Machine:
         a = open(main0, "rb").read()
 
         def words(d, o, n=12):
+            """Instructions without the parts that change between builds."""
             out = []
             for (w,) in struct.iter_unpack("<I", d[o:o + 4 * n]):
                 op = w >> 26
@@ -335,11 +342,13 @@ class Machine:
         return path, lba, size, self.read_sectors(lba, (size + 2047) // 2048)[:size]
 
     def disc(self):
+        """Opens the disc the first time."""
         if self._disc is None:
             self._disc = open(self.disc_path, "rb")
         return self._disc
 
     def read_sectors(self, lba, n):
+        """Reads sectors of the disc."""
         f = self.disc()
         if self._layout is None:        # raw 2352 byte sectors (Tombi.bin) or a cooked 2048 byte image (.iso)
             f.seek(16 * 2352 + 25)
@@ -352,6 +361,7 @@ class Machine:
         return bytes(out)
 
     def fn(self, name):
+        """Address of a function by its name."""
         a = self.names.get(name)
         if not a:
             raise KeyError(name)
@@ -363,7 +373,9 @@ class Machine:
         R = self.cpu.R
 
         def ret(v):
+            """Creates a replacement that returns a value."""
             def f(c):
+                """Returns the value."""
                 c.R[2] = v & 0xFFFFFFFF
             return f
 
@@ -408,6 +420,7 @@ class Machine:
             # the game then clears it (_card_clear) and asks again, as on hardware
             def card_op(name):
                 def f(c):
+                    """Memory card replacement: says that the command is running."""
                     k = self.card
                     k.pending = 0x2000 if name == "_card_info" and not k.seen else 4
                     k.seen = k.seen or name == "_card_info"
@@ -427,6 +440,7 @@ class Machine:
                     h[a] = f
         if self.pad_buf is None:            # libpad: PadInitDirect(buf1, buf2) tells where the pad data goes
             def pad_init_direct(c):
+                """Replacement for PadInitDirect."""
                 self.pad_buf = c.R[4]
                 if self.pad is not None:
                     self.set_pad(self.pad)
@@ -438,6 +452,7 @@ class Machine:
         mt = prof.movie_task or (self.names.get("moviePlayerTask") or [None])[0]
         if mt:
             def movie(c):
+                """Replacement for the movies: skips them."""
                 if prof.movie_state:
                     c.w8(prof.movie_state, 0)
                 c.pc_override = self.fn("exitTask")
@@ -530,6 +545,7 @@ class Machine:
     CD_SECTORS_PER_VBLANK = 8
 
     def vblank(self):
+        """Runs what happens at each vertical blank."""
         self.vblanks += 1
         c = self.cpu
         if self.cd_reading and self.cd_ready_cb:
@@ -572,30 +588,35 @@ class Machine:
         return struct.unpack("<4h", self.cpu.read(a, 8))
 
     def h_load_image(self, c):
+        """Replacement for LoadImage."""
         x, y, w, h = self._rect(c.R[4])
         if w > 0 and h > 0:
             self.gpu.load_image(x & 0x3FF, y & 0x1FF, w, h, c.read(c.R[5], w * h * 2))
         c.R[2] = 0
 
     def h_store_image(self, c):
+        """Replacement for StoreImage."""
         x, y, w, h = self._rect(c.R[4])
         if w > 0 and h > 0:
             c.write(c.R[5], self.gpu.store_image(x & 0x3FF, y & 0x1FF, w, h))
         c.R[2] = 0
 
     def h_move_image(self, c):
+        """Replacement for MoveImage."""
         x, y, w, h = self._rect(c.R[4])
         if w > 0 and h > 0:
             self.gpu.move(x, y, c.R[5] & 0x3FF, c.R[6] & 0x1FF, w, h)
         c.R[2] = 0
 
     def h_clear_image(self, c):
+        """Replacement for ClearImage."""
         x, y, w, h = self._rect(c.R[4])
         r, g, b = c.R[5] & 0xFF, c.R[6] & 0xFF, c.R[7] & 0xFF
         self.gpu.fill(x, y, w, h, _gpu.rgb15(r | g << 8 | b << 16))
         c.R[2] = 0
 
     def parse_drawenv(self, a):
+        """Reads a DRAWENV structure."""
         d = self.cpu.read(a, 28)
         cx, cy, cw, ch, ox, oy, twx, twy, tww, twh, tpage = struct.unpack_from("<11h", d, 0)
         dtd, dfe, isbg, r, g, b = d[22], d[23], d[24], d[25], d[26], d[27]
@@ -603,6 +624,7 @@ class Machine:
                     isbg=isbg, rgb=(r, g, b))
 
     def apply_drawenv(self, e):
+        """Applies a drawing environment."""
         g = self.gpu
         cx, cy, cw, ch = e["clip"]
         g.clip = (cx, cy, cx + cw - 1, cy + ch - 1)
@@ -615,12 +637,14 @@ class Machine:
             g.fill(cx, cy, cw, ch, _gpu.rgb15(r | gg << 8 | b << 16))
 
     def h_put_drawenv(self, c):
+        """Replacement for PutDrawEnv."""
         e = self.parse_drawenv(c.R[4])
         self.drawenv = e
         self.apply_drawenv(e)
         c.R[2] = c.R[4]
 
     def h_put_dispenv(self, c):
+        """Replacement for PutDispEnv."""
         d = c.read(c.R[4], 20)
         x, y, w, h, sx, sy, sw, sh = struct.unpack_from("<8h", d, 0)
         self.dispenv = dict(disp=(x, y, w, h), screen=(sx, sy, sw, sh), isinter=d[16], isrgb24=d[17])
@@ -651,6 +675,7 @@ class Machine:
         return out
 
     def draw_packets(self, pk):
+        """Draws the packets of a frame."""
         env = dict(self.drawenv) if self.drawenv else None
         self.frames.append((env, pk, self.dispenv, getattr(self, "walk_marks", None), getattr(self, "walk_head", 0)))
         del self.frames[:-self.keep_frames]
@@ -661,15 +686,18 @@ class Machine:
             self.on_draw(self, pk)
 
     def h_draw_otag(self, c):
+        """Replacement for DrawOTag."""
         self.draw_packets(self.walk_ot(c.R[4]))
 
     def h_draw_otag_env(self, c):
+        """Replacement for DrawOTagEnv."""
         e = self.parse_drawenv(c.R[5])
         self.drawenv = e
         self.apply_drawenv(e)
         self.draw_packets(self.walk_ot(c.R[4]))
 
     def h_draw_prim(self, c):
+        """Replacement for DrawPrim."""
         o = c.R[4]
         tag = c.r32(o)
         n = tag >> 24
@@ -678,6 +706,7 @@ class Machine:
             self.gpu.run_packets([w])
 
     def h_clear_otag(self, c):
+        """Replacement for ClearOTag."""
         ot, n = c.R[4], c.R[5]
         self.ot_info = (ot & 0xFFFFFF, n, 0)
         for i in range(n - 1):
@@ -686,6 +715,7 @@ class Machine:
         c.R[2] = ot
 
     def h_clear_otagr(self, c):
+        """Replacement for ClearOTagR."""
         ot, n = c.R[4], c.R[5]
         self.ot_info = (ot & 0xFFFFFF, n, 1)      # (address, entries, reversed)
         o = _cpu.phys(ot)
@@ -697,6 +727,7 @@ class Machine:
         c.R[2] = ot
 
     def h_vsync(self, c):
+        """Replacement for VSync."""
         mode = _cpu.s32(c.R[4])
         if mode < 0:
             c.R[2] = self.vblanks
@@ -709,6 +740,7 @@ class Machine:
         c.R[2] = self.vblanks
 
     def h_vsync_callback(self, c):
+        """Replacement for VSyncCallback."""
         self.vsync_cb = c.R[4] or None
         c.R[2] = 0
 
@@ -726,17 +758,20 @@ class Machine:
         c.R[2] = 1
 
     def h_cd_ready_callback(self, c):
+        """Replacement for CdReadyCallback."""
         old = self.cd_ready_cb or 0
         self.cd_ready_cb = c.R[4] or None
         c.R[2] = old
 
     def h_cd_get_sector(self, c):
+        """Replacement for CdGetSector."""
         n = 4 * c.R[5]
         c.write(c.R[4], self.cd_sector[self.cd_pos:self.cd_pos + n])
         self.cd_pos += n
         c.R[2] = 1
 
     def h_cd_read(self, c):
+        """Replacement for CdRead."""
         n, buf = c.R[4], c.R[5]
         data = self.read_sectors(self.loc, n)
         c.write(buf, data)
@@ -746,6 +781,7 @@ class Machine:
         c.R[2] = 1
 
     def h_printf(self, c):
+        """Replacement for printf."""
         if self.verbose:
             print("printf:", c.cstr(c.R[4]).rstrip())
         c.R[2] = 0
@@ -755,6 +791,7 @@ class Machine:
                   "drawenv", "dispenv", "opened", "pad", "pad_buf", "pad_word", "cd_ready_cb", "cd_reading", "cd_sector", "cd_pos")
 
     def save_state(self, path):
+        """Saves the emulated console's state."""
         import pickle
         c = self.cpu
         st = {k: getattr(self, k, None) for k in self.STATE_KEYS}
@@ -766,6 +803,7 @@ class Machine:
             pickle.dump(st, f)
 
     def load_state(self, path):
+        """Restores a state saved by save_state."""
         import pickle
         import numpy as np
         with open(path, "rb") as f:

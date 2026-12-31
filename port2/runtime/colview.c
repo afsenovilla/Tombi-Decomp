@@ -59,6 +59,7 @@ static Cam cam, cam_was;               /* this tick's and the previous one's */
 static int was_ok;                     /* cam_was is the same room's previous tick */
 static s32 back_h, back_y, back_d;     /* what add3 draws was this far away a tick before (the boxes; 0 the room) */
 
+/* Reads the game's camera. */
 static void cam_load(void) {
     const u8 *c = (const u8 *)PORT_SPAD(CV_VIEW_CAMERA);
     for (int i = 0; i < 9; i++) cam.m[i / 3][i % 3] = *(const s16 *)(c + 2 * i);
@@ -119,6 +120,7 @@ static Seg *add3(Seg *s, int *n, int hx, s32 h0, s32 y0, s32 h1, s32 y1, s32 d, 
 /* the column x..x+1 of piece i of the WHM: flat ones that go on from the column before lengthen its line, so a floor
    is a few fills and not one per column (--fps draws them on every present) */
 static struct { Seg *q; s32 x, y; } run[32];
+/* Adds a line of the collision map to the list to draw. */
 static void add_col(Seg *s, int *n, int hx, int i, s32 x, s32 y0, s32 y1, s32 d, u16 c) {
     int m = *n;
     Seg *q = add3(s, &m, hx, x, y0, x + 1, y1, d, c),
@@ -142,13 +144,16 @@ static void add_col(Seg *s, int *n, int hx, int i, s32 x, s32 y0, s32 y1, s32 d,
 #define C_BLOCK 0x03FF
 #define C_OTHER 0x4210
 
+/* Whole part of a position. */
 static s32 whole(const void *p) { return *(const s32 *)p >> 16; }
 
+/* Checks if the player is in a room of the game. */
 static int in_gameplay(void) {
     u8 *task = *(u8 **)PORT_SPAD(0x1D4);     /* the running task (debugmenu.c task_main) */
     return task && port_is_ram_ptr(task);
 }
 
+/* Collects the collision lines and boxes around the camera. */
 void port_colview_tick(void) {
     if (!port_show_collision) return;
     int fill = cur ^ 1, n = 0;                 /* the buffer filled this frame */
@@ -342,6 +347,7 @@ static void line(int x0, int y0, int x1, int y1, u16 c) {
     }
 }
 
+/* Moves a corner back by a part of a change, rounded. */
 static int moved(int at, int b, float back) {
     float v = b * back;
     return at + (int)(v < 0 ? v - 0.5f : v + 0.5f);

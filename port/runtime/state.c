@@ -29,6 +29,7 @@ extern int port_audio_pipe_fd_get(void); extern void port_audio_pipe_fd_set(int)
 extern void port_realtime_reset(void);
 extern int port_argc; extern char **port_argv;
 
+/* Adds a saved state to make, from the command line. */
 void port_save_add(const char *s) {
     if (n_saves >= MAX_SAVES) port_fatal("--save: too many");
     int f = 0;
@@ -36,11 +37,13 @@ void port_save_add(const char *s) {
     if (*s != ':') port_fatal("--save FRAME:PATH");
     saves[n_saves].frame = f; saves[n_saves].path = s + 1; saves[n_saves].done = 0; n_saves++;
 }
+/* Forgets the saved states to make. */
 void port_save_reset(void) { n_saves = 0; }
 
 /* writable mappings of the binary from /proc/self/maps: "start-end perms ..." lines with rw and an address in
    [0x08000000, 0x1F800000): below that are the PS1 KUSEG mirrors, above it the scratchpad, RAM and the stack */
 typedef struct { u32 start, end; } Region;
+/* Lists the memory that a saved state has to keep. */
 static int regions(Region *r, int max) {
     static char buf[16384];
     int fd = port_open("/proc/self/maps");
@@ -85,6 +88,7 @@ static u32 layout_hash(const Region *r, int n) {
     return h;
 }
 
+/* Saves the state of the game to a file. */
 static void save_state(const char *path) {
     Region r[32]; int n = regions(r, 32);
     int fd = port_create(path);
@@ -102,6 +106,7 @@ static void save_state(const char *path) {
     port_printf("[port] frame %d: state saved to %s (%d regions)\n", port_frame, path, n + 2);
 }
 
+/* Loads the state of the game from a file. */
 static void load_state(const char *path) {
     Region r[32]; int n = regions(r, 32);
     int fd = port_open(path);

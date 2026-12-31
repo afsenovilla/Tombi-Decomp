@@ -27,6 +27,7 @@ RELMASK = {"R_MIPS_26": 0x3FFFFFF, "R_MIPS_HI16": 0xFFFF, "R_MIPS_LO16": 0xFFFF,
 
 
 def text_and_relocs(obj, tmp):
+    """Code and relocations of an object file."""
     subprocess.run(["mipsel-linux-gnu-objcopy", "-O", "binary", "-j", ".text", obj, tmp], check=True)
     b = open(tmp, "rb").read()
     rel = {}
@@ -37,6 +38,7 @@ def text_and_relocs(obj, tmp):
 
 
 def main():
+    """Finds the demo's functions that are equal to known ones."""
     os.chdir(ROOT)
     ver = version_arg(sys.argv)
     src = {(p.lower(), u.addr): u for p, us in U.units().items() for u in us if u.file}

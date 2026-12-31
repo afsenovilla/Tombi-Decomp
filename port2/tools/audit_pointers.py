@@ -43,6 +43,7 @@ JR_RA = 0x03E00008
 
 
 def read_int_pairs(path):
+    """Reads a file with a pair of hexadecimal numbers on each line."""
     return [tuple(int(x, 16) for x in l.split()) for l in open(path) if l.strip()]
 
 
@@ -79,10 +80,12 @@ class Tables:
         self.sym_addrs = sorted(self.syms)
 
     def is_code(self, a):
+        """Checks if an address is inside a function."""
         i = bisect.bisect_right(self.code_starts, a) - 1
         return i >= 0 and self.code[i][0] <= a < self.code[i][1]
 
     def in_ranges(self, p, a):
+        """Checks if an address is inside one of the data ranges of a program."""
         for s, e in self.ranges.get(p, ()):
             if s <= a < e: return True
         return False
@@ -121,10 +124,12 @@ class Prog:
         self.switch_files = {}
 
     def word(self, a):
+        """Reads the 32-bit value at an address of the program."""
         o = a - self.base
         return int.from_bytes(self.blob[o:o + 4], "little") if 0 <= o and o + 4 <= len(self.blob) else None
 
     def unit_at(self, a):
+        """Finds the unit that holds an address."""
         i = bisect.bisect_right(self.starts, a) - 1
         if i >= 0 and self.units[i].addr <= a < self.units[i].addr + self.units[i].size: return self.units[i]
         return None
@@ -174,6 +179,7 @@ class Prog:
         return False
 
     def has_switch(self, u):
+        """Checks if the source of a unit has a switch."""
         if not u or not u.file: return False
         if u.file not in self.switch_files:
             t = open(u.file, errors="replace").read()
@@ -182,6 +188,7 @@ class Prog:
 
 
 class Audit:
+    """Looks for pointers to the original game's addresses that the port still holds."""
     def __init__(self, gen, show_all=False):
         self.T = Tables(gen)
         self.U = UN.units()
@@ -381,6 +388,7 @@ class Audit:
         ranges = T.ranges.get(p) if p != "MAIN0" else T.code
         if not ranges: return
         def ptr_like(v):
+            """Checks if a value looks like a pointer to a function or to named data."""
             if v in self.starts_all: return True
             if v in T.syms and not (v & 0xFFFF) == 0: return True
             return False
@@ -425,6 +433,7 @@ KINDS = ["ok", "nonative", "label-jtbl", "label", "gap", "thunk-data", "intable"
 
 
 def main():
+    """Runs the audit and writes the report."""
     args = sys.argv[1:]
     gen = os.path.join(ROOT, "build", "port2", "gen"); outp = None; show_all = False; progs = []
     while args:

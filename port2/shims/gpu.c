@@ -48,9 +48,11 @@ const PortTexRep *port_rewilded_rep(const GpuTex *t, int u, int v, int w, int h)
 static u16 vram_store[512][1024];
 static u16 (*vram)[1024] = vram_store;
 static int gpu_prims, gpu_lists;
+/* How many drawing commands have been drawn. */
 int port_gpu_packets(void) { return gpu_prims; }
 unsigned port_ot_signature;          /* hash of the packets of the last DrawOTag (watchdog.c) */
 int port_gpu_lists(void) { return gpu_lists; }
+/* The port's VRAM. */
 u16 *port_vram(void) { return &vram[0][0]; }
 
 /* ------------------------------------------------------------------ backend selection */
@@ -75,6 +77,7 @@ void port_gpu_start(void) {
 /* runtime/ws_backdrop.c (how a stretched quad samples its texture) */
 int port_gpu_is_gl(void) { return port_gpu_be == &port_gpu_gl; }
 void port_hfr_report(void);
+/* Stops the renderer and writes its final reports. */
 void port_gpu_stop(void) {
     port_hfr_report();
     if (gpu_started && port_gpu_be->stop) port_gpu_be->stop();
@@ -87,6 +90,7 @@ GpuState port_gs = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1023, 511, 0, 0, 0, 0 };
 /* texture page base in VRAM (x multiple of 64, y 0/256); depth 0 = 4-bit CLUT, 1 = 8-bit, 2 = 15-bit */
 static struct { int tx, ty, tp; } tpg;
 
+/* GPU command: texture page, transparency and dithering. */
 static void set_drawmode(u32 w) {
     tpg.tx = (w & 15) * 64;
     tpg.ty = ((w >> 4) & 1) * 256;
@@ -96,6 +100,7 @@ static void set_drawmode(u32 w) {
     gs.dither = (w >> 9) & 1;
     gs.dfe = (w >> 10) & 1;
 }
+/* Sets the texture page from a drawing command. */
 static void set_texpage16(u32 t) { set_drawmode((gs.dither << 9) | (gs.dfe << 10) | (t & 0x1FF)); }
 
 /* ================================================================== the software backend (port_gpu_soft) */
@@ -181,6 +186,7 @@ int port_primlog_on;
 static FILE *primlog_f;
 static int primlog_f0, primlog_f1,
            primlog_last = -1;
+/* Debug aid: logs a drawing command that falls in the watched area. */
 static void port_primlog(int tpage, int clut, int u0, int v0, int u1, int v1, int x0, int y0, int x1, int y1, int kind)
 {
     if (port_frame < primlog_f0 || port_frame > primlog_f1) return;
@@ -191,6 +197,7 @@ static void port_primlog(int tpage, int clut, int u0, int v0, int u1, int v1, in
     fprintf(primlog_f, "%d %04x %04x %d %d %d %d %d %d %d %d\n", kind, tpage & 0xffff, clut & 0xffff, u0, v0, u1, v1,
             x0, y0, x1, y1);
 }
+/* Reads the area to watch from the PORT_PRIMLOG environment variable. */
 void port_primlog_init(void)
 {
     const char *e = getenv("PORT_PRIMLOG");
@@ -211,18 +218,21 @@ static void ws_mirror_write(int x, int y, int w, int h);
 /* runtime/ws_topdown.c on OpenGL: where the next port_strip_n sprites (an overhead map's strips) take their texels */
 const PortTexRep *port_strip_rep[PORT_STRIPS];
 int port_strip_n, port_strip_i;
+/* Writes one pixel, with the mask bit and the semi-transparency of the console's GPU. */
 static inline void plot(int x, int y, u16 c, int semi) {
     u16 *d = tgt + y * tgt_stride + x;
     if (gs.check_mask && (*d & 0x8000)) return;
     if (semi) c = blend(*d, c, gs.abr);
     *d = c | (gs.set_mask ? 0x8000 : 0);
 }
+/* Turns a 24-bit colour into the console's 15 bits. */
 static inline u16 rgb24to15(u32 c) {
     return (u16)(((c >> 3) & 31) | (((c >> 11) & 31) << 5) | (((c >> 19) & 31) << 10));
 }
 
 /* texel fetch for the current primitive's page/CLUT; returns 0 for "transparent" (raw 0x0000) */
 static int tp_x, tp_y, tp_depth, clut_x, clut_y;
+/* Reads a texture pixel, with the texture window applied. */
 static inline u16 texel(int u, int v) {
     u &= 255;
     v &= 255;
@@ -241,6 +251,7 @@ static inline u16 texel(int u, int v) {
     }
     return vram[(tp_y + v) & 511][(tp_x + u) & 1023];
 }
+/* Multiplies a texture colour by the polygon's colour. */
 static inline u16 modulate(u16 t, int r, int g, int b) {
     int tr = ((t & 31) * r) >> 7,
         tg = (((t >> 5) & 31) * g) >> 7,
@@ -250,6 +261,7 @@ static inline u16 modulate(u16 t, int r, int g, int b) {
     if (tb > 31) tb = 31;
     return (u16)(tr | (tg << 5) | (tb << 10) | (t & 0x8000));
 }
+/* Selects the texture page and palette for the software renderer. */
 static void soft_use_texture(const GpuTex *t) {
     tp_x = t->tx;
     tp_y = t->ty;
@@ -278,6 +290,7 @@ static int ws_under_frame = -1,
 static int ws_ov_frame = -1,
            ws_ov_bx, ws_ov_y, ws_ov_h, ws_ov_sd;   /* the strips laid this frame (ws_backdrop) */
 
+/* Software renderer: draws a triangle. */
 static void soft_tri(const Vtx *a, const Vtx *b, const Vtx *c, int shade, const GpuTex *texp, int semi, int raw) {
     int tex = texp != 0;
     if (tex) soft_use_texture(texp);
@@ -403,6 +416,7 @@ static void soft_rect(int x0, int y0, int w, int h, u32 col, const GpuTex *texp,
         }
     }
 }
+/* Software renderer: draws a line. */
 static void soft_line(int x0, int y0, u32 c0, int x1, int y1, u32 c1, int shade, int semi) {
     int dx = x1 - x0,
         dy = y1 - y0,
@@ -423,21 +437,27 @@ static void soft_line(int x0, int y0, u32 c0, int x1, int y1, u32 c1, int shade,
         plot(x, y, rgb24to15(c), semi);
     }
 }
+/* Software renderer: fills a rectangle of VRAM. */
 static void soft_fill(int x, int y, int w, int h, u16 c) {
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) vram[(y + j) & 511][(x + i) & 1023] = c;
 }
+/* Software renderer: copies a rectangle of VRAM. */
 static void soft_copy(int sx, int sy, int dx, int dy, int w, int h) {
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
         vram[(dy + j) & 511][(dx + i) & 1023] = vram[(sy + j) & 511][(sx + i) & 1023];
 }
+/* Software renderer: nothing to start. */
 static int soft_start(void) { return 0; }
+/* Renderer call that the software renderer does not need. */
 static void soft_nop_rect(int x, int y, int w, int h) {
     (void)x;
     (void)y;
     (void)w;
     (void)h;
 }
+/* Renderer call that the software renderer does not need. */
 static void soft_nop(void) { }
+/* Software renderer: nothing to do, the window shows VRAM itself. */
 static int soft_present(int dx, int dy, int dw, int dh, int masked) {
     (void)dx;
     (void)dy;
@@ -464,6 +484,7 @@ static void hfr_upload(int x, int y, int w, int h, int wide);
 static void hfr_wsdown(int wx, int wy, int vx, int vy, int w, int h);
 static void tex_patch_pre(int x, int y, int w, int h);
 static void tex_patch_idle(void);
+/* GPU command: fill a rectangle. */
 static void fill(u32 col, u32 xy, u32 wh) {
     int x = xy & 0x3F0,
         y = (xy >> 16) & 0x1FF,
@@ -477,6 +498,7 @@ static void fill(u32 col, u32 xy, u32 wh) {
         ws_fill(x, y, w, h, rgb24to15(col));
     }
 }
+/* GPU command: copy a rectangle inside VRAM. */
 static void copy(u32 s, u32 d, u32 wh) {
     int sx = s & 1023,
         sy = (s >> 16) & 511,
@@ -535,6 +557,7 @@ static void steam_square_colour(int x, int y, int w, int h) {
                 vram_write_rect(x + i, y + j, 1, 1, &pink);
     }
 }
+/* After a picture is loaded into VRAM, changes the button symbols it contains. */
 static void prompt_upload(int x, int y, int w, int h) {
     if (x + w <= 1024) steam_square_colour(x, y, w, h);
     /* runtime/subscreen_es.c */
@@ -578,6 +601,7 @@ static int ws_area(void) {                 /* (only at a displayed x: a 320-wide
     for (int i = 0; i < ws_ndispx; i++) if (ws_dispx[i] == gs.x1) shown = 1;
     return shown && gs.x2 - gs.x1 + 1 == 320 && gs.y2 - gs.y1 + 1 >= 200 && (be == &port_gpu_soft || be->ws_present);
 }
+/* Before a drawing packet: moves the clip area to the wide frame buffer when it belongs to the wide picture. */
 static void ws_begin(void) {
     ws_on = ws_area();
     if (!ws_on) return;
@@ -609,6 +633,7 @@ static void ws_begin(void) {
     tgt_stride = WS_STRIDE;
     gs.wide = 1;
 }
+/* After a drawing packet: puts the clip area back. */
 static void ws_end(void) {
     if (!ws_on) return;
     if (gs.x1 == ws_base(ws_ax)) gs.x1 = ws_saved[0];           /* (an E3/E4 inside the packet keeps its new value) */
@@ -633,6 +658,7 @@ static void ws_sync_down(void) {
     for (int j = 0; j < ws_ah; j++)
         memcpy(&vram[(ws_ay + j) & 511][ws_ax], &wvram[(ws_ay + j - WSS) & 511][ws_base(ws_ax) + port_widescreen], 320 * 2);
 }
+/* Copies what is written in VRAM to the wide frame buffer too. */
 static void ws_mirror_write(int x, int y, int w, int h) {
     for (int k = 0; k < ws_nareas; k++) {
         int ax = ws_areas[k].x,
@@ -660,6 +686,7 @@ static void ws_mirror_write(int x, int y, int w, int h) {
 /* a GP0 02 / isbg / ClearImage fill that covers a whole display buffer clears the wide copy too */
 /* AREA02 s4: the game's clear colour (15-bit), drawn under the room's picture; -1 = no */
 static int ws_under = -1;
+/* Fills the wide frame buffer when the game clears the screen. */
 static void ws_fill(int x, int y, int w, int h, u16 c) {
     if (!port_widescreen || w < 320 || h < 200) return;
     {   /* the Million-Year-Old Man's room (AREA02 s4) clears to grey 424242.  That grey is part of the picture: 16 of
@@ -707,6 +734,7 @@ int port_stereo_sh; /* the same as the backend's sh of a rectangle or a line (st
 /* a run of sprites, rectangles and fills keeps the shift of its first: a tile map, a menu's pieces, a top-down room's
    picture are runs of them side by side, which shifts by their places apart opened one-pixel gaps between */
 static int st_run;
+/* Stereo 3D: tells whether a drawing command starts a new depth. */
 static int st_new_depth(unsigned c) {
     int flat = c == 0x02 || (c >= 0x60 && c < 0x80);
     if (c >= 0xE0 || c < 0x02 || (c > 0x02 && c < 0x20)) return 0;   /* (the environment: the run goes on) */
@@ -725,6 +753,7 @@ static float st_s = 16.0f,
              st_zf = 550.0f;
 #define STH 8192
 static struct { short x, y; unsigned short z, ok; } sth[2][STH];
+/* Stereo 3D: hash of a screen position. */
 static unsigned sth_hash(int x, int y) {
     return ((unsigned)(x & 0x7FF) * 73856093u ^ (unsigned)(y & 0x7FF) * 19349663u) & (STH - 1);
 }
@@ -761,6 +790,7 @@ static int st_lookup(int x, int y) {   /* the shift of a vertex at this screen p
     }
     return -9999;
 }
+/* Reads a packet's vertex and applies the drawing offset and the wide picture's shift. */
 static void vertex(Vtx *o, u32 w) {
     o->x = sx11(w) + gs.ox;
     o->y = sx11(w >> 16) + gs.oy;
@@ -774,6 +804,7 @@ static void vertex(Vtx *o, u32 w) {
         if (s != -9999) o->sh = s;
     }
 }
+/* Reads a packet's colour. */
 static void color(Vtx *o, u32 c) {
     o->r = c & 255;
     o->g = (c >> 8) & 255;
@@ -793,6 +824,7 @@ static void ws_full_height(int *y, int *h) {
     }
     if (*y + *h >= B - 40 && *y + *h < B + port_zoom_bot) *h = B + port_zoom_bot - *y;
 }
+/* Widens a rectangle that covers the whole 4:3 screen to the wide picture. */
 static void ws_full_width_rect(int *x, int *y, int *w, int *h) {
     int L = ws_ax + ws_dx,
         R = L + 320;
@@ -804,6 +836,7 @@ static void ws_full_width_rect(int *x, int *y, int *w, int *h) {
     }
     if (*x + *w < R + port_widescreen) *w = R + port_widescreen - *x;
 }
+/* Widens a quad that covers the whole 4:3 screen to the wide picture. */
 static void ws_full_width_quad(Vtx *v) {
     int L = ws_ax + ws_dx,
         R = L + 320,
@@ -872,6 +905,7 @@ static int ws_layout_active(void) { return ws_on && port_ws_layout_frame == port
    Kept per frame parity: the ordering table built in one frame is drawn in the next. */
 static struct { const char *lo, *hi; int mode; } ws_marks[2][16];
 static int ws_nmarks[2], ws_marks_frame[2];
+/* Marks a range of drawing packets with how the wide picture must treat it. */
 void port_ws_mark(const void *lo, const void *hi, int mode) {
     int b = port_frame & 1,
         k;
@@ -938,6 +972,7 @@ static int ws_layout_place(int x0, int x1, int y0, int clut, int *tile) {
     else if (chrome && x0 < b && x1 > b) *tile = 1;
     return 0;
 }
+/* Limits the drawing to a range of columns, or restores the previous limits. */
 static void ws_layout_clip(int on, int c0, int c1, int *save) {
     if (on) {
         save[0] = gs.x1;
@@ -955,6 +990,7 @@ static int unknown_cmds;
    the backend.  The general decoder below spends four times the instructions on it, and an Old 3DS a third of a
    drawn frame.  Returns the words used, 0: not taken (the general decoder then does it, the same way). */
 static int poly_lean;
+/* Draws a polygon packet when nothing special applies to it. */
 static int poly_fast(const u32 *p, int n, u32 cmd) {
     const int shade = cmd & 0x10,
               quad = cmd & 8,
@@ -1029,6 +1065,7 @@ static int poly_fast(const u32 *p, int n, u32 cmd) {
    flat patch.  It gets the texels the same quad has in every other crown. */
 static int canopy_quad_on;  /* set each vblank (port_gpu_vblank) */
 static int gp0(const u32 *p, int n);
+/* Recognises the canopy's quads by their texture position. */
 static int canopy_quad(const u32 *p) {
     static const u16 uv[4] = { 208 << 8 | 95, 239 << 8 | 95, 208 << 8 | 56, 239 << 8 | 56 };
     u32 q[9];
@@ -1042,6 +1079,7 @@ static int canopy_quad(const u32 *p) {
    one of the last wall quad seen: the purified mansion has another), the texture laid by the screen from their common corner. */
 static int inlet_on;        /* set each vblank (port_gpu_vblank) */
 static int inlet_clut;
+/* Recognises the inlet's quads by their texture and palette. */
 static int inlet_quad(const u32 *p) {
     int g = p[0] >> 28 & 1, st = 2 + g, c = g ? 3 : 2;      /* the common corner: the side's 4th vertex, the surface's 3rd */
     int cx = (short)p[1 + c * st], cy = (short)(p[1 + c * st] >> 16), hi = inlet_clut == 0x7C4F;
@@ -1065,6 +1103,7 @@ static int inlet_quad(const u32 *p) {
 }
 static int evil5_wall_on;   /* set each vblank (port_gpu_vblank) */
 static int gp0(const u32 *p, int n);
+/* Draws the wall of an Evil Pig's room again where the wide picture shows a gap. */
 static void evil5_wall(const u32 *p) {
     static int busy;
     int clut = p[2] >> 16, front = clut == 0x7C92 || clut == 0x7D12;
@@ -1550,6 +1589,7 @@ static int gp0(const u32 *p, int n) {
     return 0;
 }
 
+/* Runs the GPU commands of one packet. */
 static void packet(const u32 *p, int n) {
     while (n > 0) {
         ws_begin();
@@ -1573,6 +1613,7 @@ static int t3d_own_texture(void) {
     }
     return own && be == &port_gpu_gl;
 }
+/* Draws a list of 3D model triangles with their own texture. */
 static void t3d_tris(const PortT3dTri *t, int n, const unsigned short *tx, int h) {
     extern int port_internal_res;
     static u16 was[PORT_PIG_H > PORT_T3D_H ? PORT_PIG_H : PORT_T3D_H][PORT_T3D_W];
@@ -1673,15 +1714,21 @@ static void port_weapon_draw(unsigned list) {
 /* ------------------------------------------------------------------ libgpu API */
 /* retail consoles: 1 MB VRAM GPU */
 int GetGraphType(void) { return 0; }
+/* Psy-Q libgpu: debug level (always 0). */
 int GetGraphDebug(void) { return 0; }
+/* Psy-Q libgpu: messages of the library. Not used here. */
 int SetGraphDebug(int l) { return 0; }
+/* Psy-Q libgpu: resets the GPU. Not needed here. */
 int ResetGraph(int mode) { return 0; }
 static int disp_mask;
+/* Psy-Q libgpu: turns the picture on or off. */
 void SetDispMask(int m) { disp_mask = m; }
+/* Psy-Q libgpu: waits for the drawing. Here it is always done. */
 int DrawSync(int mode) {
     port_trace("DrawSync", mode);
     return 0;
 }
+/* Psy-Q libgpu: function to call when the drawing ends. Not used here. */
 void *DrawSyncCallback(void *f) { return 0; }
 
 /* DRAWENV: RECT clip; s16 ofs[2]; RECT tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; DR_ENV dr_env (cur_drawenv
@@ -1718,15 +1765,18 @@ void *PutDrawEnv(void *env) {
     }
     return env;
 }
+/* Psy-Q libgpu: gives the current drawing settings. */
 void *GetDrawEnv(void *env) {
     memcpy(env, cur_drawenv, sizeof cur_drawenv);
     return env;
 }
+/* Psy-Q libgpu: sets the part of VRAM that is shown. */
 void *PutDispEnv(void *env) {
     memcpy(cur_dispenv, env, sizeof cur_dispenv);
     if (port_widescreen) ws_note_disp(((RECT *)env)->x & 1023);
     return env;
 }
+/* Psy-Q libgpu: gives the current display settings. */
 void *GetDispEnv(void *env) {
     memcpy(env, cur_dispenv, sizeof cur_dispenv);
     return env;
@@ -1761,6 +1811,7 @@ static u32 tex_patch_used;
 static const u8 *tex_patch_mem;
 static unsigned tex_patch_mem_n;
 static const char *tex_patch_mem_name;
+/* Adds a texture patch that is already in memory. */
 int port_tex_patch_add_mem(const char *name, unsigned char *buf, unsigned n) {
     if (tex_patch_mem || tex_patch_loaded) return -1;
     tex_patch_mem = buf;
@@ -1776,6 +1827,7 @@ const u16 *port_tex_patch_data(int x, int y, int w, int h) {
     return 0;
 }
 static void tex_patch_parse(const char *path, const u8 *buf, int n, int skip_known);
+/* Loads a texture patch file. */
 static void tex_patch_load_file(const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f) {
@@ -1787,6 +1839,7 @@ static void tex_patch_load_file(const char *path) {
     fclose(f);
     tex_patch_parse(path, buf, n, 0);
 }
+/* Reads the pictures of a texture patch into the list. */
 static void tex_patch_parse(const char *path, const u8 *buf, int n, int skip_known) {
     int before = n_tex_patches,
         skipped = 0;
@@ -1838,11 +1891,13 @@ static void tex_patch_parse(const char *path, const u8 *buf, int n, int skip_kno
         port_printf("[gpu] %s: %d texture patches (%d left to --patch-tex)\n", path, n_tex_patches - before, skipped);
     else port_printf("[gpu] %s: %d texture patches\n", path, n_tex_patches - before);
 }
+/* Loads every texture patch that was asked for. */
 static void tex_patch_load(void) {
     tex_patch_loaded = 1;
     for (int i = 0; i < port_patch_tex_count; i++) tex_patch_load_file(port_patch_tex_paths[i]);
     if (tex_patch_mem) tex_patch_parse(tex_patch_mem_name, tex_patch_mem, (int)tex_patch_mem_n, 1);
 }
+/* Tells whether two rectangles overlap. */
 static int rect_overlap(int ax, int ay, int aw, int ah, int bx, int by, int bw, int bh) {
     return !(ax >= bx + bw || ax + aw <= bx || ay >= by + bh || ay + ah <= by);
 }
@@ -1932,6 +1987,7 @@ static void tex_patch_apply(int x, int y, int w, int h) {
 }
 /* --widescreen: set while an area's block hook runs again for the side strips (main0_handwritten.c) */
 int port_ws_dry;
+/* Psy-Q libgpu: copies pixels from memory to VRAM. */
 int LoadImage(RECT *r, u32 *p) {
     if (r->w <= 0 || r->h <= 0 || port_ws_dry) return 0;
     tex_patch_pre(r->x, r->y, r->w, r->h);
@@ -1940,6 +1996,7 @@ int LoadImage(RECT *r, u32 *p) {
     prompt_upload(r->x, r->y, r->w, r->h);
     return 0;
 }
+/* Psy-Q libgpu: copies pixels from VRAM to memory. */
 int StoreImage(RECT *r, u32 *p) {
     u16 *d = (u16 *)p;
     if (r->w <= 0 || r->h <= 0) return 0;
@@ -1957,6 +2014,7 @@ u16 LoadClut(u32 *clut, int x, int y) {
     LoadImage(&r, clut);
     return (u16)((y << 6) | ((x >> 4) & 0x3F));
 }
+/* Psy-Q libgpu: loads a palette of 16 colours. Returns its number. */
 u16 LoadClut2(u32 *clut, int x, int y) {
     RECT r;
     r.x = x;
@@ -1966,6 +2024,7 @@ u16 LoadClut2(u32 *clut, int x, int y) {
     LoadImage(&r, clut);
     return (u16)((y << 6) | ((x >> 4) & 0x3F));
 }
+/* Psy-Q libgpu: copies a rectangle inside VRAM. */
 int MoveImage(RECT *r, int x, int y) {
     if (r->w <= 0 || r->h <= 0 || port_ws_dry) return 0;
     tex_patch_pre(x & 1023, y & 511, r->w, r->h);
@@ -1974,6 +2033,7 @@ int MoveImage(RECT *r, int x, int y) {
     if (hfr_rec) hfr_copy(r->x & 1023, r->y & 511, x & 1023, y & 511, r->w, r->h);
     return 0;
 }
+/* Psy-Q libgpu: fills a rectangle of VRAM with a colour. */
 int ClearImage(RECT *r, u8 R, u8 G, u8 B) {
     u16 c = (R >> 3) | ((G >> 3) << 5) | ((B >> 3) << 10);
     if (r->w <= 0 || r->h <= 0) return 0;
@@ -1984,13 +2044,16 @@ int ClearImage(RECT *r, u8 R, u8 G, u8 B) {
     ws_fill(r->x & 1023, r->y & 511, r->w, r->h, c);
     return 0;
 }
+/* Psy-Q libgpu: fills a rectangle of VRAM with a colour. */
 int ClearImage2(RECT *r, u8 R, u8 G, u8 B) { return ClearImage(r, R, G, B); }
+/* Psy-Q libgpu: empties a drawing list that is drawn from the end to the start. */
 u32 *ClearOTagR(u32 *ot, int n) {
     /* port_otlink: below 16 MB (port_prelude.h) */
     for (int i = n - 1; i > 0; i--) ot[i] = (u32)&ot[i - 1] & 0xFFFFFF;
     ot[0] = 0xFFFFFF;
     return ot;
 }
+/* Psy-Q libgpu: empties a drawing list that is drawn from the start to the end. */
 u32 *ClearOTag(u32 *ot, int n) {
     for (int i = 0; i < n - 1; i++) ot[i] = (u32)&ot[i + 1] & 0xFFFFFF;
     ot[n - 1] = 0xFFFFFF;
@@ -2192,6 +2255,7 @@ static void ws_title_bg(u32 *ot) {
    background (ordering table slots 0..99, drawn first: the area overlay's sky / scenery) is done, before the room;
    read back from the drawing area and handed to the panel.  Off: one flag test per ordering table. */
 int port_panel_sky_req;
+/* Gives the second screen's panel the sky's picture. */
 static void sky_grab(void) {
     extern void port_panel_sky_take(const unsigned short *vr, int x, int y, int w, int h);
     int w = gs.x2 - gs.x1 + 1,
@@ -2210,6 +2274,7 @@ int port_frameskip, port_skip_draw;
 unsigned long long port_frames_skipped;
 static struct { int x, y, skipped; } fs_buf[4];
 static int fs_n;
+/* Remembers whether the drawing of a frame buffer was skipped. */
 static void fs_mark(int x, int y, int skipped) {
     for (int i = 0; i < fs_n; i++)
         if (fs_buf[i].x == x && fs_buf[i].y == y) {
@@ -2225,6 +2290,7 @@ static void fs_mark(int x, int y, int skipped) {
     fs_buf[fs_n].skipped = skipped;
     fs_n++;
 }
+/* Tells whether the frame buffer at a position was skipped. */
 static int fs_skipped(int x, int y) {
     for (int i = 0; i < fs_n; i++) if (fs_buf[i].x == x && fs_buf[i].y == y) return fs_buf[i].skipped;
     return 0;
@@ -2418,10 +2484,12 @@ void DrawOTag(u32 *ot) {
     port_prof_draw_us += port_time_us() - t0;
     if (port_verbose > 1) port_printf("[port] DrawOTag %p: %d packets\n", ot, n);
 }
+/* Psy-Q libgpu: sets the drawing settings and draws a drawing list. */
 void DrawOTagEnv(u32 *ot, void *env) {
     PutDrawEnv(env);
     DrawOTag(ot);
 }
+/* Psy-Q libgpu: draws one primitive. */
 void DrawPrim(void *p) {
     u32 *w = p;
     if (w[0] >> 24) {
@@ -2434,17 +2502,21 @@ void DrawPrim(void *p) {
 u32 get_mode(int dfe, int dtd, u16 tpage) {
     return 0xE1000000u | (dtd ? 0x200 : 0) | (dfe ? 0x400 : 0) | (tpage & 0x9FF);
 }
+/* GPU command for the top left corner of the drawing area. */
 u32 get_cs(s16 x, s16 y) {
     x = x < 0 ? 0 : x > 1023 ? 1023 : x;
     y = y < 0 ? 0 : y > 1023 ? 1023 : y;
     return 0xE3000000u | ((y & 0x3FF) << 10) | (x & 0x3FF);
 }
+/* GPU command for the bottom right corner of the drawing area. */
 u32 get_ce(s16 x, s16 y) {
     x = x < 0 ? 0 : x > 1023 ? 1023 : x;
     y = y < 0 ? 0 : y > 1023 ? 1023 : y;
     return 0xE4000000u | ((y & 0x3FF) << 10) | (x & 0x3FF);
 }
+/* GPU command for the drawing offset. */
 u32 get_ofs(s16 x, s16 y) { return 0xE5000000u | ((y & 0x7FF) << 11) | (x & 0x7FF); }
+/* GPU command for the texture window. */
 u32 get_tw(RECT *r) {
     if (!r) return 0;
     u32 a = (-r->w & 0xFF) >> 3,
@@ -2454,20 +2526,24 @@ u32 get_tw(RECT *r) {
     return 0xE2000000u | (d << 15) | (c << 10) | (b << 5) | a;
 }
 typedef struct { u32 tag; u32 code[2]; } DR_MODE;
+/* Psy-Q libgpu: makes a primitive that changes the drawing mode. */
 void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, RECT *tw) {
     p->tag = (p->tag & 0xFFFFFF) | (2u << 24);
     p->code[0] = get_mode(dfe, dtd, tpage);
     p->code[1] = get_tw(tw);
 }
 typedef struct { u32 tag; u32 code[1]; } DR_AREA;
+/* Psy-Q libgpu: makes a primitive that changes the drawing area. */
 void SetDrawArea(DR_AREA *p, RECT *r) {
     p->tag = (p->tag & 0xFFFFFF) | (2u << 24);
     p->code[0] = get_cs(r->x, r->y);
 }
+/* Psy-Q libgpu: makes a primitive that changes the drawing offset. */
 void SetDrawOffset(DR_AREA *p, u16 *ofs) {
     p->tag = (p->tag & 0xFFFFFF) | (1u << 24);
     p->code[0] = get_ofs(ofs[0], ofs[1]);
 }
+/* Psy-Q libgpu: makes a primitive that changes the texture window. */
 void SetTexWindow(DR_AREA *p, RECT *tw) {
     p->tag = (p->tag & 0xFFFFFF) | (1u << 24);
     p->code[0] = get_tw(tw);
@@ -2486,6 +2562,7 @@ int port_dump_from;                     /* --dump-from N: no frame dumps before 
 int port_dump_vram;
 
 static u32 crc_tab[256];
+/* Check sum used by the PNG files. */
 static u32 crc32(u32 c, const u8 *p, int n) {
     if (!crc_tab[1])
         for (u32 i = 0; i < 256; i++) {
@@ -2497,12 +2574,14 @@ static u32 crc32(u32 c, const u8 *p, int n) {
     while (n--) c = crc_tab[(c ^ *p++) & 255] ^ (c >> 8);
     return ~c;
 }
+/* Writes a 32-bit number, high byte first. */
 static void be32(u8 *p, u32 v) {
     p[0] = v >> 24;
     p[1] = v >> 16;
     p[2] = v >> 8;
     p[3] = v;
 }
+/* Writes one chunk of a PNG file. */
 static void chunk(FILE *fd, const char *type, const u8 *data, u32 n) {
     u8 h[8];
     be32(h, n);
@@ -2520,6 +2599,7 @@ static void chunk(FILE *fd, const char *type, const u8 *data, u32 n) {
 /* grown for the --internal-res frames */
 static u8 *png_buf, *raw_rows;
 static size_t png_cap;
+/* Writes an RGB image as a PNG file. */
 static int write_png(const char *path, const u8 *rgb, int w, int h) {
     size_t need = (size_t)(w * 3 + 1) * h;
     if (need > png_cap) {
@@ -2578,6 +2658,7 @@ static int write_png(const char *path, const u8 *rgb, int w, int h) {
 /* the displayed frame as RGB (window presents of the software path, frame dumps): allocated the first time it is used,
    so it is not in the program image of a build that never uses it (the 3DS draws with the pica backend) */
 static u8 *frame_rgb_buf;
+/* Returns the buffer for the 24-bit picture, reserving it the first time. */
 static u8 *frame_rgb_get(void)
 {
     if (!frame_rgb_buf && !(frame_rgb_buf = malloc((size_t)1024 * 512 * 3))) {
@@ -2670,6 +2751,7 @@ int port_gpu_overlay_fill(int x, int y, int w, int h, u16 c) {
         be->fill((d->x + x) & 1023, (d->y + y) & 511, w, h, c);
     return 1;
 }
+/* Ends the drawing of an overlay. */
 void port_gpu_overlay_end(void) {
     if (be->list_end) be->list_end();
 }
@@ -2690,6 +2772,7 @@ int port_gpu_overlay_rows(int *top) {
     if (wide) h += WSZ;
     return h > 512 ? 512 : h;
 }
+/* Builds the file name of a dump for the current frame. */
 static void path_for(char *buf, const char *kind) {
     snprintf(buf, 512, "%s/%s%06d.png", port_dump_dir, kind, port_frame);
 }
@@ -2745,6 +2828,7 @@ static void present_window(void) {
 
 /* runtime/panel.c (--second-screen / --dump-panel): its PNG dumps */
 int port_gpu_write_png(const char *path, const u8 *rgb, int w, int h) { return write_png(path, rgb, w, h); }
+/* Makes a folder. */
 void port_mkdir(const char *dir) {
 #ifdef _WIN32
     _mkdir(dir);
@@ -2757,7 +2841,9 @@ void port_mkdir(const char *dir) {
    vblank, or with --fps in every present (hfr.inc: the game flips right after the vblank, so what the vblank drew into
    was never presented).  back: how far an interpolated picture is behind the displayed frame, 0..1 */
 extern int port_show_collision, port_debug_menu;
+/* Tells whether a debug overlay is shown. */
 static int overlays_on(void) { return port_show_collision || port_debug_menu; }
+/* Draws the collision view and the debug menu over the picture. */
 static void draw_overlays(float back) {
     extern void port_colview_draw(float back);
     extern void port_debug_draw(void);
@@ -2827,7 +2913,9 @@ static void zoom_room(void) {
        (HUD, titles) take port_widescreen then: port_prelude.h PORT_WS_HUD */
     port_ws_cull = play_off ? pad : port_widescreen;
 }
+/* Updates the camera zoom for the current room. */
 void port_zoom_update(void) { zoom_room(); }
+/* Once per frame: updates the zoom, shows the picture and writes the dumps that were asked for. */
 void port_gpu_vblank(void) {
     zoom_room();
     {

@@ -39,13 +39,16 @@ class Index:
 
     @staticmethod
     def _area(c, area):
+        """Keeps the captured commands of one area."""
         return c if area is None else [d for d in c if d.area == area]
 
     def at(self, box, area=None):
+        """Captured commands that draw a rectangle."""
         u, v, w, h = box
         return self._area(self.by_box.get((u, v, w, h), []) + self.by_box.get((u, v, w + 1, h + 1), []), area)
 
     def sized(self, w, h, area=None):
+        """Captured commands of a size."""
         return self._area(self.by_size.get((w, h), []) + self.by_size.get((w + 1, h + 1), []), area)
 
 
@@ -99,6 +102,7 @@ def vram_box(v, tp, u, vv, w, h):
 
 
 def plane_box(plane, u, vv, w, h):
+    """Cuts a rectangle out of a picture."""
     rows, pw, ph = plane
     out = bytearray()
     for j in range(h):
@@ -108,11 +112,13 @@ def plane_box(plane, u, vv, w, h):
 
 
 def vram_rgba(w):
+    """RGBA of a 15-bit colour."""
     import vram
     return vram.RGBA[w]
 
 
 def part_box(p):
+    """Rectangle of the page that a sprite piece uses."""
     us = (p[0], p[3], p[6], p[10])
     vs = (p[1], p[4], p[7], p[11])
     return min(us), min(vs), max(us) - min(us) + 1, max(vs) - min(vs) + 1
@@ -129,6 +135,7 @@ class Recorder:
         vram.render_part = self.hook
 
     def hook(self, v, p, base, plane=None):
+        """Notes each piece as it is drawn."""
         r = self.orig(v, p, base, plane)
         if self.log is not None:
             vm = self.vram
@@ -156,6 +163,7 @@ class Recorder:
 
 
 def measure_anims(core, idx, res, samples):
+    """Compares the animations' colours with the captured ones."""
     import anim, animobj
     rec = Recorder()
     # Tombi: WPP frames + palette row 0 of the area CLUT, part boxes of SPR 0x30 (the frame plane is the uploaded texture)
@@ -221,6 +229,7 @@ def measure_anims(core, idx, res, samples):
 
 
 def add_sprite(res, idx, cat, name, parts, area, samples, image=None):
+    """Adds the result of one sprite."""
     verdicts = []
     for part in parts:
         box, depth, tex, ws = part[:4]
@@ -260,6 +269,7 @@ def add_sprite(res, idx, cat, name, parts, area, samples, image=None):
 
 
 def measure_wpp(core, idx, res, samples):
+    """Compares the WPP pictures with the captured ones."""
     import vram
     for name in sorted({n for ld, lists in core.lists.items() for lst in lists for r in lst for n in [r["name"]] if (r["kind"] & 0xF0) == 0x60 and n.endswith(".000")}):
         try:
@@ -302,6 +312,7 @@ def measure_wpp(core, idx, res, samples):
 
 
 def measure_ui(core, idx, res, samples):
+    """Compares the on-screen display with the captured one."""
     s = core._page_surface("SYSTEM/A10003.GAM", "SYS", 0)
     for r in s.rects:
         ws = tuple(core.pal_words(r.pal)) if r.pal else (0,) * 16
@@ -370,6 +381,7 @@ def measure_pages(core, truth, res, samples):
 
 
 def main(argv=None):
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--capture", default=GC.default_store())
     ap.add_argument("--disc", default=os.path.join(os.path.dirname(HERE), "game", "disc", "fs"))
@@ -417,6 +429,7 @@ def main(argv=None):
 
 
 def sheet(samples, path, n=40):
+    """Draws a sheet with samples of the differences."""
     from PIL import Image, ImageDraw
     rows = []
     for cat in ("anim", "wpp", "ui"):

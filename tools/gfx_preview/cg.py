@@ -7,6 +7,7 @@ v = open(S+"/v1/vram.bin", "rb").read()
 pal = [None]+[((c&31)*255//31, ((c>>5)&31)*255//31, ((c>>10)&31)*255//31) for c in (struct.unpack_from("<H", v, 2*(499*1024+304+i))[0] for i in range(1, 16))]
 p4 = open("/home/user/Tombi-Decomp/data/SYSTEM/A00400.000", "rb").read()
 def png(rect):
+    """Picture of a VRAM rectangle, as PNG text."""
     x, y, w, h, ws = rect; im = Image.new("RGBA", (w*4, h))
     for i, wd in enumerate(ws):
         for k in range(4):

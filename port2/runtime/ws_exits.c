@@ -112,6 +112,7 @@ int port_ws_balloon_left(int left, int w, int sx, int m)
    Tomba near the camera count from this one until then, or they would drag him along (about 130 units to the right in
    the Village at 21:9 when the zoom was turned off) */
 static int held[2], held_room = -1;
+/* Area and section as one number, or -1 when there is no room. */
 static int room_key(void)
 {
     int area, sec;
@@ -180,6 +181,7 @@ int port_ws_script_visible(int visible, int x)
 /* the pad when Tomba may walk past the 4:3 limit on that side (right: 1 / left: 0; -1: either): a moved exit there, or
    WALK; else 0.  Plus, on one side, the units a view limit holds the camera in (Tomba walks as far as on 4:3) */
 static int side_margin(int right);
+/* Extra pixels that can be shown on one side before the room's exit. */
 int port_ws_side_margin(int right)
 {
     int m = side_margin(right);
@@ -218,6 +220,7 @@ static int side_margin(int right)
     }
     return pad;
 }
+/* Extra pixels on the side that the player is at. */
 int port_ws_player_margin(void) { return port_ws_side_margin(-1); }
 
 /* getCollisionPlaneAt (fixes.txt): past the opened edge the column of the edge pixel x goes on.  Repeated as it is,
@@ -260,6 +263,7 @@ static int walk_lane(int d)               /* a WALK side of this room whose lane
             return 1;
     return 0;
 }
+/* Column of the height map to use for x past the map's edge, so that the ground goes on. */
 short port_ws_whm_x(short x, short d, short minx, short maxx)
 {
     port_ws_whm_rep = 0;
@@ -296,10 +300,12 @@ short port_ws_whm_x(short x, short d, short minx, short maxx)
 /* the flattened columns port_ws_whm_col hands out, 16 in turn: a piece count, then up to 32 pieces of 4 halfwords */
 static unsigned short ring[16][1 + 32 * 4];
 static int ring_next;
+/* Tells whether a pointer is one of the copied height map columns. */
 int port_ws_whm_is_copy(const void *p)
 {
     return (const char *)p >= (const char *)ring && (const char *)p < (const char *)(ring + 16);
 }
+/* Returns a copy of a height map column adjusted to the place past the edge. */
 char *port_ws_whm_col(char *col, int x)
 {
     const unsigned short *column = (const unsigned short *)col;
@@ -359,6 +365,7 @@ char *port_ws_whm_col(char *col, int x)
     return (char *)copy;
 }
 
+/* Tells whether v is between a and b. */
 static int in(int v, int a, int b) { return v >= a && v <= b; }
 
 /* tryStartItemInteraction(o, mode, exit): 1 = not yet (Tomba is in the 4:3 box of a moved exit, not in the moved

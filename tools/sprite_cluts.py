@@ -67,6 +67,7 @@ def reachable(roots, ovs, src=SRC):
     order = [o for o in ovs if o != "MAIN0"] + ["MAIN0"]
 
     def resolve(ident):
+        """Finds a function by its name or address."""
         m = _ADDRN.match(ident)
         for ov in order:
             if m and (ov, int(m.group(1), 16)) in byaddr:
@@ -126,6 +127,7 @@ def scan(src=SRC):
 
 
 def _scan_text(t):
+    """Finds the palettes that a source file sets."""
     slots = set()
     idents = set(_VAR.findall(t))           # `o->d3c = t;`: the slot load is on the line that sets t
     for line in t.splitlines():

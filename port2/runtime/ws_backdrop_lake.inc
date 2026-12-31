@@ -115,6 +115,7 @@ static int lk_isle(const u16 *vram, int x, int y, Rgb *o) /* the island's texel 
     *o = rgb15(t);
     return 1;
 }
+/* Draws the join between the Lake beach's sea, island and sky and its strips. */
 static void lk_bridge(const u16 *vram)
 {
     static int e[PH][3], sm[PH][3], ok[PH];

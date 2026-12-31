@@ -28,6 +28,7 @@ BLOCKS = {"GCD": (0x8009CD00, 0x400), "GV2": (0x8009D2A0, 0x40), "GV6": (0x8009D
 
 
 def rd(path):
+    """Contents of a file of the repository."""
     return open(os.path.join(ROOT, path), "rb").read()
 
 
@@ -37,18 +38,21 @@ class Image:
         self.b, self.vram, self.off = rd(path), vram, off
 
     def words(self, a, size):
+        """Words of a program at an address."""
         o = a - self.vram + self.off
         if o < 0 or o + size > len(self.b): return None
         return struct.unpack("<%dI" % (size // 4), self.b[o:o + size])
 
 
 def yaml_img(ver_dir, prog):
+    """Reads where a program's code is from its splat file."""
     y = open("%s/config/%s/%s.yaml" % (ROOT, ver_dir, prog)).read()
     tp = re.search(r"target_path:\s*(\S+)", y).group(1)
     vram = int(re.search(r"vram:\s*(0x[0-9A-Fa-f]+)", y).group(1), 16)
     return Image(tp, vram, 0x800 if prog == VER else 0)
 
 
+# Sign-extends a 16-bit number.
 def sx(v): return v - 0x10000 if v & 0x8000 else v
 
 
@@ -103,6 +107,7 @@ def load_pal_funcs():
 
 
 def jp_symbol_files():
+    """Symbol files of the Japanese build, by program."""
     return {os.path.basename(p)[13:-4]: p for p in sorted(glob.glob(ROOT + "/config/%s/" % VER + "symbol_addrs_*.txt"))
             if not p.endswith("manual.txt")}
 
@@ -126,6 +131,7 @@ def jp_pairs():
 
 
 def main():
+    """Finds the addresses of the global variables in the Japanese build."""
     write = "--write" in sys.argv
     extra = []
     palsyms = load_pal_names()

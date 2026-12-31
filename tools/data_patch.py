@@ -32,6 +32,7 @@ GFX_TBTX = "port_gfx_es.tbtx"     # tools/gfx_es: graphic redraws for the port (
 
 
 class PatchError(Exception):
+    """Error for a patch that cannot be applied."""
     pass
 
 
@@ -48,6 +49,7 @@ def disc_sha1(path, chunk=1 << 22):
 
 
 def file_sha1(path):
+    """SHA-1 of a file."""
     return hashlib.sha1(open(path, "rb").read()).hexdigest()
 
 
@@ -85,6 +87,7 @@ def restore(data_dir):
 
 
 def _write(path, data):
+    """Writes a file through a temporary one."""
     with open(path + ".part", "wb") as o:
         o.write(data)
     os.replace(path + ".part", path)
@@ -190,6 +193,7 @@ def apply(data_dir, patch_path, disc=None, disc_hash=None, force=False, log=prin
 
 
 def main(argv):
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("apply"); a.add_argument("data"); a.add_argument("patch"); a.add_argument("--disc"); a.add_argument("--force", action="store_true")

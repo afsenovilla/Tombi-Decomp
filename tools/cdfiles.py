@@ -34,6 +34,7 @@ def layout_from_image(path):
     ss, uo = (2352, 24) if raw else (2048, 0)
 
     def sec(n, cnt=1):
+        """Reads sectors of the disc image."""
         b = []
         for i in range(cnt):
             f.seek((n + i) * ss + uo)
@@ -47,6 +48,7 @@ def layout_from_image(path):
     out = {}
 
     def walk(lba, size, pre):
+        """Lists the files of a disc folder, going into its subfolders."""
         data = sec(lba, (size + 2047) // 2048)
         p = 0
         while p < size:
@@ -75,6 +77,7 @@ def layout_from_image(path):
 
 
 def load_layout(path):
+    """Reads the disc's file list from a JSON file or an image."""
     if path.endswith(".json"):
         return {k: tuple(v) for k, v in json.load(open(path)).items()}
     return layout_from_image(path)
@@ -86,25 +89,30 @@ def tsize(name, size):
 
 
 def bcd(x):
+    """Turns a number into BCD."""
     return (x // 10) << 4 | x % 10
 
 
 def unbcd(x):
+    """Turns a BCD number into a normal one."""
     return (x >> 4) * 10 + (x & 15)
 
 
 def enc_loc(lba):
+    """Turns a sector number into minutes, seconds and frames."""
     a = lba + 150
     return bytes([bcd(a // 4500), bcd(a // 75 % 60), bcd(a % 75), 0])
 
 
 def dec_loc(b):
+    """Turns minutes, seconds and frames into a sector number; None when not valid."""
     if b[3] or any((x & 15) > 9 or (x >> 4) > 9 for x in b[:3]):
         return None
     return (unbcd(b[0]) * 60 + unbcd(b[1])) * 75 + unbcd(b[2]) - 150
 
 
 def read_exe(path):
+    """Reads a PlayStation executable."""
     d = open(path, "rb").read()
     if d[:8] != b"PS-X EXE":
         sys.exit("%s: not a PS-X EXE" % path)
@@ -146,6 +154,7 @@ def resolve(d, ref, extra=()):
 
 
 def names_source(args, exe):
+    """Where to take the files' names from."""
     p = args.names
     if p and os.path.isdir(p):
         p = os.path.join(p, os.path.basename(exe))
@@ -153,6 +162,7 @@ def names_source(args, exe):
 
 
 def cmd_dump(a):
+    """Command "dump": prints the file table of an executable."""
     ref = layout_from_image(a.ref)
     d = read_exe(a.exe)
     rows = resolve(d, ref)
@@ -165,6 +175,7 @@ def cmd_dump(a):
 
 
 def cmd_check(a):
+    """Command "check": compares the table with the disc."""
     ref = layout_from_image(a.ref)
     lay = load_layout(a.image)
     bad_total = 0
@@ -209,6 +220,7 @@ def update_bytes(exe_bytes, names_bytes, ref, lay):
 
 
 def cmd_update(a):
+    """Command "update": writes the disc's positions in the table."""
     ref = layout_from_image(a.ref)
     lay = load_layout(a.layout)
     d = read_exe(a.exe)
@@ -221,6 +233,7 @@ def cmd_update(a):
 
 
 def main():
+    """Command line entry."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("dump"); s.add_argument("exe"); s.add_argument("--ref", default=REF)

@@ -52,6 +52,7 @@ CHARMAP_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wfm_cha
 
 
 class WfmError(Exception):
+    """Error in a text file."""
     pass
 
 
@@ -60,6 +61,7 @@ class UnknownGlyph(WfmError):
 
 
 def glyph_key(height, width, image):
+    """Key that identifies a glyph's drawing."""
     return "%d:%d:%s" % (height, width, hashlib.sha1(bytes(image)).hexdigest()[:12])
 
 
@@ -67,6 +69,7 @@ _charmap = None
 
 
 def charmap():
+    """Table of which character each drawing is."""
     global _charmap
     if _charmap is None:
         cands = [CHARMAP_PATH, os.path.join(getattr(sys, "_MEIPASS", ""), "wfm_charmap.json")]
@@ -80,6 +83,7 @@ def charmap():
 
 
 class Glyph:
+    """A letter's drawing."""
     __slots__ = ("clut", "height", "width", "hand", "image", "char")
 
     def __init__(self, clut, height, width, hand, image):
@@ -95,6 +99,7 @@ class Glyph:
         return px[:self.width * self.height]
 
     def raw(self):
+        """Glyph as bytes."""
         return struct.pack("<4H", self.clut, self.height, self.width, self.hand) + self.image
 
 
@@ -106,14 +111,17 @@ class Dialogue:
 
 
 class Wfm:
+    """A text file: its glyphs and dialogues."""
     pass
 
 
 def _image_size(w, h):
+    """Bytes of a glyph's picture."""
     return 0 if not w or not h else (w * h + 1) // 2
 
 
 def decode(data):
+    """Reads a text file."""
     if data[:4] != MAGIC:
         raise WfmError("not a WFM3 file")
     pad, dpt, nd, ng = struct.unpack_from("<IIHH", data, 4)
@@ -186,6 +194,7 @@ def encode(w, share=False):
 # ---- characters <-> glyphs ----------------------------------------------------------------------------------------
 
 def _charindex(glyphs):
+    """Glyphs by their character."""
     idx = {}
     for i, g in enumerate(glyphs):
         if g.char:
@@ -253,6 +262,7 @@ def split_title_tail(words):
 
 
 def words_to_text(w, words, font):
+    """Turns a dialogue's words into text."""
     if font and font[0] == TITLE_HEIGHT:
         tl = split_title_tail(words)
         if tl is not None:
@@ -348,6 +358,7 @@ def text_to_words(w, text, font, pool=None):
 
 
 def borrow(w, ch, font, pool):
+    """Adds to the file a letter taken from other files."""
     g = pool.find(ch, font) if pool else None
     if g is None:
         raise UnknownGlyph(tr("wf.noglyph", repr(ch), ord(ch)))
@@ -384,6 +395,7 @@ def set_font(patch, folder=None):
 
 
 def _font_glyph(h, ch, cells, advance, rows):
+    """Makes a glyph from a font file's rows."""
     g = _glyph_from_pixels(cells, h, 4 * cells, 0, [int(v, 16) for r in rows for v in r], ch)
     g.width = advance            # the bitmap keeps its rows of whole VRAM words; only the advance is the letter's
     return g
@@ -410,17 +422,20 @@ class GlyphPool:
         self.by = {}
 
     def add(self, w):
+        """Adds a file's letters to the set."""
         for g in w.glyphs:
             if g.char and g.width and g.height:
                 self.by.setdefault(g.char, {}).setdefault(g.height, {}).setdefault(g.clut, g)
 
     def get(self, ch, h, clut):
+        """Letter of a size and colour."""
         c = self.by.get(ch, {}).get(h)
         if not c:
             return None
         return c.get(clut) or next(iter(c.values()))
 
     def find(self, ch, font):
+        """Letter of a font, built from others when it is missing."""
         h, clut = font
         return self.get(ch, h, clut) or self._synth(ch, h, clut)
 
@@ -652,6 +667,7 @@ class GlyphPool:
     _pixel = False
 
     def _pixel_font(self):
+        """Font used for the letters that the disc does not have."""
         if GlyphPool._pixel is False:
             GlyphPool._pixel = None
             here = os.path.dirname(os.path.abspath(__file__))
@@ -669,6 +685,7 @@ class GlyphPool:
         return GlyphPool._pixel
 
     def _synth_armenian(self, ch, h, clut):
+        """Builds an Armenian letter."""
         ref = self.get("a", h, clut)
         if ref is None or h not in (8, 16, TITLE_HEIGHT):
             return None
@@ -880,6 +897,7 @@ def shift_glyphs(w, shifts):
 
 
 def _glyph_from_pixels(clut, h, wd, hand, px, ch):
+    """Makes a glyph from its pixels."""
     if len(px) % 2:
         px = px + [0]
     img = bytes(px[i] | (px[i + 1] << 4) for i in range(0, len(px), 2))
@@ -889,6 +907,7 @@ def _glyph_from_pixels(clut, h, wd, hand, px, ch):
 
 
 def _compose_accent(cap, low, low_acc, ch, clut):
+    """Builds a capital with an accent from other letters."""
     wd, h = cap.width, cap.height
     cp, lp, ap = cap.pixels(), low.pixels(), low_acc.pixels()
     rows = lambda p, r: p[r * wd:(r + 1) * wd]
@@ -908,6 +927,7 @@ def _compose_accent(cap, low, low_acc, ch, clut):
 # ---- self test ----------------------------------------------------------------------------------------------------
 
 def check(path):
+    """Checks that files are the same after decoding and encoding them."""
     files = [path] if os.path.isfile(path) else sorted(
         os.path.join(d, f) for d, _, fs in os.walk(path) for f in fs if f.upper().endswith(".WFM"))
     ok = textok = 0

@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def load_ncheck():
+    """Loads ncheck.py's functions."""
     s = open(ROOT + "/tools/ncheck.py").read().replace("\nmain()\n", "\n")
     NC = {"__file__": ROOT + "/tools/ncheck.py", "__name__": "ncheck_mod"}
     exec(compile(s, "ncheck", "exec"), NC)
@@ -23,6 +24,7 @@ STRICT = False  # keep branch targets (a wrong branch destination otherwise pass
 
 
 def dump(o, norm):
+    """Disassembly of an object file; norm leaves out the names."""
     out = subprocess.run(["mipsel-linux-gnu-objdump", "-dr", o], capture_output=True, text=True).stdout
     L = []
     for l in out.splitlines()[3:]:
@@ -54,6 +56,7 @@ def dump(o, norm):
 
 
 def check(src, prog=None, norm=False, target=None):
+    """Compiles a source and compares it with the original function."""
     NC = load_ncheck()
     NC["EXTRA_CPP"] = ["-DVERSION_SLPS_01144", "-DSKIP_ASM"]
     t = open(src).read()
@@ -88,6 +91,7 @@ def check(src, prog=None, norm=False, target=None):
 
 
 def main(argv):
+    """Command line entry."""
     global STRICT
     norm = "--norm" in argv
     STRICT = "--strict" in argv

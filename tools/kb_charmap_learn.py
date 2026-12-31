@@ -18,6 +18,7 @@ import wfm_py as W
 
 
 def main():
+    """Learns which character each glyph is, from the port's fonts."""
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     out, argv = sys.argv[1], sys.argv[2:]
@@ -25,6 +26,7 @@ def main():
     orig = W.GlyphPool._synth
 
     def synth(self, ch, h, clut):
+        """Notes each glyph as it is made."""
         g = orig(self, ch, h, clut)
         if g is not None and h == 16:
             seen[W.glyph_key(g.height, g.width, g.image)] = ch

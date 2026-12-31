@@ -6,6 +6,7 @@ import tombi_save as T
 
 
 def fake_card():
+    """Creates a test card."""
     c = T._blank_card()
     f = bytearray(T.FRAME)
     f[0] = 0x51; struct.pack_into("<I", f, 4, T.BLOCK); f[8] = f[9] = 0xFF
@@ -47,11 +48,13 @@ class TestUsaSave(unittest.TestCase):
     """USA saves (docs/SAVE_FORMAT.md "USA saves"): same GAME block, 60 Hz play time, other title offsets"""
 
     def setUp(self):
+        """Creates the test's files."""
         self.d = tempfile.mkdtemp()
         self.p = os.path.join(self.d, "usa.mcd")
         open(self.p, "wb").write(fake_usa_card(slot=2, time=60 * (3600 + 23 * 60 + 5), lives=3, level=1))
 
     def test_layout(self):
+        """The American save is read."""
         c = T.Card(self.p)
         self.assertEqual(c.to_bytes(), c.orig)
         s = c.saves()[0]
@@ -63,6 +66,7 @@ class TestUsaSave(unittest.TestCase):
         self.assertEqual(T.layout("BISLPS-01144TOMBA-00")["hz"], 60)
 
     def test_edit_title(self):
+        """The save's title follows its data."""
         c = T.Card(self.p)
         s = c.saves()[0]
         s.set("time", 60 * (12 * 3600 + 34 * 60)); s.set("lives", 9); s.set("level", 7)
@@ -93,12 +97,15 @@ class TestUsaSave(unittest.TestCase):
 
 
 class TestSave(unittest.TestCase):
+    """Tests of the saves."""
     def setUp(self):
+        """Creates the test's files."""
         self.d = tempfile.mkdtemp()
         self.p = os.path.join(self.d, "card.mcd")
         open(self.p, "wb").write(fake_card())
 
     def test_roundtrip(self):
+        """A card is the same after reading and writing it."""
         c = T.Card(self.p)
         self.assertEqual(c.to_bytes(), c.orig)
         s = c.saves()[0]
@@ -106,6 +113,7 @@ class TestSave(unittest.TestCase):
         self.assertTrue(s.checksum_ok())
 
     def test_gme_roundtrip(self):
+        """A .gme card is the same after reading and writing it."""
         g = os.path.join(self.d, "card.gme")
         open(g, "wb").write(b"123-456-STD" + bytes(0xF40 - 11) + fake_card())
         c = T.Card(g)
@@ -113,6 +121,7 @@ class TestSave(unittest.TestCase):
         self.assertEqual(len(c.saves()), 1)
 
     def test_edit(self):
+        """The save's values can be changed."""
         c = T.Card(self.p)
         s = c.saves()[0]
         s.set("ap", 123456); s.set("lives", 7); s.set("time", 5 * 180000 + 33 * 3000)
@@ -132,6 +141,7 @@ class TestSave(unittest.TestCase):
             s2.set("ap", 10 ** 8)
 
     def test_backup(self):
+        """Saving keeps a backup."""
         c = T.Card(self.p)
         c.saves()[0].set("ap", 5)
         c.save()
@@ -139,6 +149,7 @@ class TestSave(unittest.TestCase):
         self.assertEqual(open(self.p + ".bak", "rb").read(), fake_card())
 
     def test_real_cards(self):
+        """Real cards can be read."""
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
         for n in ("tombi_mc0.mcd", "tombi_mc1.mcd"):
             p = os.path.join(root, n)

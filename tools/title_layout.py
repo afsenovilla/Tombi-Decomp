@@ -72,6 +72,7 @@ def read_lists(data, off, counts):
 
 
 def counts_of(wfm):
+    """Number of words of each title."""
     return [len(d.words) for d in wfm.dialogues[FIRST:]]
 
 
@@ -174,6 +175,7 @@ _ATOM = re.compile(r"\{[A-Za-z0-9]+(?::\d+| +-?\d+)*\}| |[^\r\n]")
 
 
 def is_title_file(path):
+    """Tells whether a file holds the events' titles."""
     return os.path.basename(path).upper().startswith("CFNT999")
 
 
@@ -224,6 +226,7 @@ class Layout:
         self.recs = {k: self.lists[j][1] for k, j in self.at.items()}
 
     def lines(self, k):
+        """Lines in which a title is shown."""
         r = self.recs.get(k)
         r = visible(r) if r else r
         return records_to_lines(r) if r else None
@@ -354,6 +357,7 @@ def subset_lists(data, counts, ref, min_anchor=2):
             continue
         A, B = len(keys), len(run)
         def w(i, j):
+            """Cost of using a record for a title."""
             r = run[j][1]
             return 0 if len(r) != counts[i] else (100 if r == ref.get(keys[i]) else 1)
         best = [[0] * (B + 1) for _ in range(A + 1)]
@@ -388,6 +392,7 @@ HEADER = 0x800
 
 
 def exe_name(lang):
+    """Executable of a language."""
     return "EXE/MAIN%d.EXE" % LANG_N.index(lang)
 
 

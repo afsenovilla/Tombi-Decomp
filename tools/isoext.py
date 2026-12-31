@@ -7,11 +7,13 @@ f = open(img, "rb")
 f.seek(16 * 2352 + 25)
 SS, UO = (2352, 24) if f.read(5) == b"CD001" else (2048, 0)   # raw MODE2/2352 or a 2048-byte ISO
 def sec(n, cnt=1):
+    """Reads sectors of the image."""
     b = b""
     for i in range(cnt):
         f.seek((n + i) * SS + UO); b += f.read(2048)
     return b
 def walk(lba, size, path):
+    """Extracts the files of a disc folder, going into its subfolders."""
     d = sec(lba, (size + 2047) // 2048); i = 0
     while i < size:
         l = d[i]

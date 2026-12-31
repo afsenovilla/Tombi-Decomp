@@ -53,6 +53,7 @@ static int nrec;
 static const char *ovl_names[64];
 static int novl;
 
+/* Number of a program in the list, added if it is new. */
 static int ovl_id(const char *n) {
     for (int i = 0; i < novl; i++) if (!strcmp(ovl_names[i], n)) return i;
     if (novl < 64) ovl_names[novl] = n;
@@ -87,12 +88,14 @@ static unsigned retail(const void *p) {
                         *r = (const unsigned char *)port_ram;
     return (b >= r && b < r + 0x200000) ? 0x80000000u + (unsigned)(b - r) : 0;
 }
+/* The current area and room in one number. */
 static unsigned room(void) {
     unsigned short *g = port_ram_ptr(PORT_A_GAME);
     return (unsigned)g[0] << 8 | (g[1] & 0xFF);
 }
 
 static void summary(void);
+/* Asks for the summary at the end of the game, once. */
 static void setup(void) {
     static int done;
     if (done) return;
@@ -114,6 +117,7 @@ static struct {
     unsigned addr;
     int combo;
 } forced[256];
+/* Reads which objects to force into a state (tests). */
 void port_log_anim_force(const char *spec) {
     while (spec && *spec && nforce < 16) {
         unsigned c, t;
@@ -125,6 +129,7 @@ void port_log_anim_force(const char *spec) {
         if (spec) spec++;
     }
 }
+/* Forces the state of an object that matches. */
 static void force_step(unsigned char *o) {
     int k;
     for (k = 0; k < nforce; k++) if ((o[0x1C] & 0x7F) == force[k].cat && o[2] == force[k].type) break;
@@ -146,6 +151,7 @@ static void force_step(unsigned char *o) {
                 o[2], o[4], o[5]);
 }
 
+/* Notes that an object starts an animation. */
 void port_anim_note(void *obj, int where) {
     if (!port_log_anim || !obj) return;
     setup();
@@ -171,6 +177,7 @@ void port_anim_note(void *obj, int where) {
         }
 }
 
+/* Notes that an object with an animation is drawn. */
 void port_anim_draw(void *obj) {
     if (!port_log_anim || !obj) return;
     setup();
@@ -190,6 +197,7 @@ void port_anim_draw(void *obj) {
         }
 }
 
+/* Sorts the records by program and address. */
 static int cmp(const void *x, const void *y) {
     const Rec *a = x, *b = y;
     if (a->ovl != b->ovl) return strcmp(ovl_names[a->ovl], ovl_names[b->ovl]);
@@ -197,6 +205,7 @@ static int cmp(const void *x, const void *y) {
     if (a->kind != b->kind) return a->kind - b->kind;
     return a->val < b->val ? -1 : a->val > b->val;
 }
+/* Writes the list of the animations seen. */
 static void summary(void) {
     Rec *v = malloc(sizeof(Rec) * (nrec + 1));
     int n = 0, hits = 0;

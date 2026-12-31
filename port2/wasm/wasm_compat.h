@@ -6,6 +6,7 @@
 #include <wasi/api.h>
 /* main.c's raw log write: syscall(SYS_write, 2, buf, n) -> WASI fd_write (never the game's Psy-Q `write`) */
 #define SYS_write 4
+/* Stands in for the system's write call. */
 static inline long port_wasm_syscall_write(long nr, long fd, const void *b, long n) {
     (void)nr; __wasi_ciovec_t v = { (const uint8_t *)b, (size_t)n }; size_t w = 0;
     return __wasi_fd_write((__wasi_fd_t)fd, &v, 1, &w) ? -1 : (long)w;

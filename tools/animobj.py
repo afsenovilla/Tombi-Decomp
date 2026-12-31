@@ -27,6 +27,7 @@ ZERO_REGS = set()
 
 
 def overlay_bytes(ovl, reader=None):
+    """Contents of an area's overlay, from the disc reader or the extracted files."""
     if reader:
         return reader("AREA%02d/X0%02d.BIN" % (ovl, ovl))
     return open(os.path.join(A.FS, "AREA%02d" % ovl, "X0%02d.BIN" % ovl), "rb").read()
@@ -36,6 +37,7 @@ _md = None
 
 
 def _cs():
+    """MIPS disassembler, created the first time."""
     global _md
     if _md is None:
         import capstone
@@ -45,6 +47,7 @@ def _cs():
 
 
 class Overlay:
+    """An area's overlay with its functions and the animations that each one uses."""
     def __init__(self, ovl, reader=None):
         self.ovl = ovl
         self.d = overlay_bytes(ovl, reader)
@@ -77,6 +80,7 @@ class Overlay:
         return sorted(sizes.items())
 
     def size_of(self, addr):
+        """Size of a function."""
         for a, s in self.funcs:
             if a == addr:
                 return s
@@ -85,12 +89,15 @@ class Overlay:
         return min(0x800, (nxt[0] - addr) if nxt else 0x400)
 
     def u16(self, a):
+        """16-bit number at an address of the overlay."""
         return struct.unpack_from("<H", self.d, a - BASE)[0]
 
     def u32(self, a):
+        """32-bit number at an address of the overlay."""
         return struct.unpack_from("<I", self.d, a - BASE)[0]
 
     def inside(self, a, n=1):
+        """Tells whether n bytes at an address are inside the overlay."""
         return BASE <= a and a - BASE + n <= len(self.d)
 
     def scan(self, addr):
@@ -136,12 +143,14 @@ class Overlay:
         return r
 
     def reach_w1e(self, funcs):
+        """Animation numbers that a group of functions sets."""
         out = set()
         for f in funcs:
             out |= self.w1e.get(f, set())
         return sorted(v for v in out if 0 <= v < 32)
 
     def is_func(self, a):
+        """Tells whether an address is the start of a function."""
         return a in self.fstarts
 
     def reach(self, addr, depth=CALL_DEPTH):
@@ -248,6 +257,7 @@ _ovs = {}
 
 
 def overlay(ovl, reader=None):
+    """The overlay of an area, analysed once."""
     if (ovl, id(reader)) not in _ovs:
         _ovs[(ovl, id(reader))] = Overlay(ovl, reader)
         if not ZERO_REGS:
@@ -270,6 +280,7 @@ def all_starts(ov):
 
 
 def _next_start(ov, c):
+    """Start of the function after an address."""
     import bisect
     st = all_starts(ov)
     i = bisect.bisect_right(st, c)
@@ -320,6 +331,7 @@ def spr_table(ld, idx, kind):
 
 
 def table_frames(ld, idx, kind):
+    """Number of frames of a sprite table."""
     d = spr_table(ld, idx, kind)
     return struct.unpack_from("<H", d, 2)[0] // 4 if d else 0
 
@@ -394,6 +406,7 @@ class SprFrames:
             self.imgs[fi] = (im, (-ox, -oy))
 
     def frame(self, i):
+        """Picture of frame i, or None."""
         return self.imgs.get(i)
 
 
@@ -401,6 +414,7 @@ _sprc = {}
 
 
 def spr_frames(ld, idx, kind, bases=(), clut=None):
+    """Frames of a sprite, decoded once per palette."""
     k = (ld, idx, kind, tuple(bases), clut)
     if k not in _sprc:
         _sprc[k] = SprFrames(ld, idx, kind, bases, clut)
@@ -427,10 +441,12 @@ def pick_source(ld, rooms, kinds, frames_per_script):
 
 
 def handler_label(hname, addr):
+    """Short name for an object's handler."""
     return hname.split(">")[-1] if hname.split(">")[-1][:1].isalpha() else "func_%08X" % addr
 
 
 def owner_id(area, hname):
+    """Identifier of an animation owner: area and handler."""
     import re
     n = hname
     return "a%02d_%s" % (area, re.sub(r"[^a-z0-9]+", "_", n.lower()).strip("_"))

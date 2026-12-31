@@ -38,6 +38,7 @@ def png_rgba(w, h, rows):
 
 
 def png_rgb(w, h, rows):
+    """PNG bytes of an RGB picture."""
     raw = b"".join(b"\0" + r for r in rows)
     return (b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) +
             _chunk(b"IDAT", zlib.compress(raw, 6)) + _chunk(b"IEND", b""))
@@ -63,10 +64,12 @@ RGBA = [RGB[v] + (b"\0" if v == 0 else b"\xff") for v in range(65536)]
 
 
 def words_to_rgb(ws):
+    """RGB of some 15-bit colours."""
     return b"".join(map(RGB.__getitem__, ws))
 
 
 def words_to_rgba(ws):
+    """RGBA of some 15-bit colours."""
     return b"".join(map(RGBA.__getitem__, ws))
 
 
@@ -90,6 +93,7 @@ class Vram:
         self._pal = {}
 
     def copy(self):
+        """Copy of the picture of VRAM."""
         o = Vram()
         o.d[:] = self.d
         o.m_any[:] = self.m_any
@@ -114,6 +118,7 @@ class Vram:
 
     @property
     def nib(self):
+        """VRAM as 4-bit pixels."""
         if self._nib is None:
             n = bytearray(len(self.d) * 2)
             n[0::2] = self.d.translate(_LO)
@@ -122,6 +127,7 @@ class Vram:
         return self._nib
 
     def words(self, x, y, n):
+        """Reads n words of VRAM."""
         a = y * VW + x
         return struct.unpack_from("<%dH" % n, self.d, a * 2)
 
@@ -138,6 +144,7 @@ class Vram:
         return p
 
     def snapshot_png(self):
+        """Whole VRAM as PNG bytes."""
         ws = memoryview(self.d).cast("H")
         rows = []
         for y in range(VH):
@@ -150,6 +157,7 @@ _RES = {}
 
 
 def resource(name):
+    """Reads a file of the disc, once."""
     if name not in _RES:
         try:
             _RES[name] = A.read_resource(name)
@@ -159,6 +167,7 @@ def resource(name):
 
 
 def is_grpx(r):
+    """Tells whether a load record is a picture."""
     return (r["kind"] & 0xF0) == 0x10 and r["type"] != 0xFFFFFFFF
 
 
@@ -205,6 +214,7 @@ def page_bpp(name):
 
 
 def place(v, r, paired8=False):
+    """Loads a record's picture into VRAM."""
     d = resource(r["name"])
     w, h = r["w"], r["h"]
     if d is None or w <= 0 or len(d) < w * h * 2:
@@ -227,6 +237,7 @@ SCREEN_SKIP = ("SYSTEM/A00006", "SYSTEM/A00007")
 
 
 def area_lists(ld):
+    """Load lists of an area."""
     return A.load_lists()[ld]
 
 
@@ -237,6 +248,7 @@ def resident(v):
 
 
 def first_area_clut(ld):
+    """First palette file of an area."""
     for lst in A.load_lists()[ld][1:]:
         for r in lst:
             if r["name"].rsplit("/", 1)[-1].startswith("CLUT"):
@@ -279,6 +291,7 @@ def parse_spr(d):
 
 
 def part_size(p):
+    """Size of a sprite piece."""
     return p[8], p[9]
 
 
@@ -391,6 +404,7 @@ def score_candidate(v, ps, base, relaxed=False):
 
 
 def sample_parts(parts, n):
+    """Some different pieces of a sprite."""
     uniq = {}
     for p in parts:
         uniq[(p[0], p[1], p[3], p[4], p[5], p[6], p[7], p[8], p[9])] = p
@@ -498,6 +512,7 @@ def sys_lists_for(ld, idx):
     L = A.load_lists()
 
     def ov(lst):
+        """Overlays that a load list loads."""
         return {r["name"].rsplit("/", 1)[-1] for r in lst if (r["kind"] & 0xF0) == 0xF0 and r["name"].endswith(".BIN")}
     mine = (ov(L[ld][0]) | ov(L[ld][idx])) - {"O0PTSUB0.BIN", "D0SPSUB.BIN", "D0SPSUB2.BIN", "D0SPSUB3.BIN", "G0OVER.BIN"}
     out = [k for k, lst in enumerate(L["SYS"]) if k >= 9 and (ov(lst) & mine) and any(is_grpx(r) for r in lst)]
@@ -506,6 +521,7 @@ def sys_lists_for(ld, idx):
 
 
 def ctx_get(ld, idx, k=None):
+    """VRAM as an area leaves it, made once."""
     key = (ld, idx, k)
     if key not in _CTX:
         _CTX[key] = area_context(ld, idx, extra=(k,) if k is not None else ())
@@ -619,6 +635,7 @@ def _truth_part(v, p, base, plane):
     fx, fy = (u1 < u0), (v2 < v0)
 
     def cut(d):
+        """Cuts a texture without the extra row and column."""
         ox = 1 if fx and d.w > box[2] else 0
         oy = 1 if fy and d.h > box[3] else 0
         t = bytes(d.tex)
@@ -728,16 +745,19 @@ def compose_rgba(items):
 
 
 def write(path, data):
+    """Writes a file."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as f:
         f.write(data)
 
 
 def area_name(ld):
+    """Folder name of a load list."""
     return "SYSTEM" if ld == "SYS" else "AREA" + ld[2:]
 
 
 class Stats(Counter):
+    """Counters of what was extracted."""
     pass
 
 
@@ -923,6 +943,7 @@ def page_drawn(d, w, h, rects, bpp=4, pal=None, alpha=None):
 
 
 def wpp_plane_of(plane_frames, fi):
+    """Picture of a WPP frame."""
     if plane_frames is None:
         return None
     return plane_frames[fi] if fi < len(plane_frames) else ([], 0, 0)
@@ -1015,6 +1036,7 @@ def page_rows_8(d, w, h):
 
 
 def page_rows_4(d, w, h):
+    """Rows of a 4-bit page."""
     n = bytearray(w * h * 4)
     n[0::2] = bytes(d[:w * h * 2]).translate(_LO)
     n[1::2] = bytes(d[:w * h * 2]).translate(_HI)
@@ -1022,6 +1044,7 @@ def page_rows_4(d, w, h):
 
 
 def page_rows_16(d, w, h):
+    """Rows of a 16-bit page."""
     ws = memoryview(bytes(d[:w * h * 2])).cast("H")
     return [words_to_rgb(ws[y * w:(y + 1) * w]) for y in range(h)]
 
@@ -1038,6 +1061,7 @@ def swatch(d, w, h, cell=4):
 
 
 def clut_word(x, y):
+    """Number of the palette at a place in VRAM."""
     return (x // 16) | (y << 6)
 
 
@@ -1129,6 +1153,7 @@ def export_all(out, log=print):
 
 
 def stats_only():
+    """Counts the pictures without extracting them."""
     st = Counter()
     for ld, lists in A.load_lists().items():
         for idx, lst in enumerate(lists):
@@ -1144,6 +1169,7 @@ def stats_only():
 
 
 def main(argv=None):
+    """Command line entry."""
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--all", metavar="OUT", help="export every load list to OUT/spr and OUT/screens")

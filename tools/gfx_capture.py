@@ -29,6 +29,7 @@ FRAMES = 3900
 
 
 class Draw:
+    """One textured drawing command captured from the port."""
     __slots__ = ("area", "section", "frame", "tx", "ty", "depth", "kind", "semi", "cx", "cy", "u", "v", "w", "h",
                  "tpage", "clut", "sx", "sy", "sw", "sh", "pal", "tex", "raw", "_key", "count")
 
@@ -51,6 +52,7 @@ class Draw:
 
     @property
     def bpp(self):
+        """Bits per pixel."""
         return (4, 8, 16)[self.depth]
 
     def key(self):
@@ -75,6 +77,7 @@ class Draw:
         return b"".join(map(vram.RGBA.__getitem__, self.words()))
 
     def image(self):
+        """Picture that the command draws."""
         from PIL import Image
         return Image.frombytes("RGBA", (self.w, self.h), self.rgba())
 
@@ -84,6 +87,7 @@ class Draw:
         return self.tx + self.u // d, self.ty + self.v, (self.u + self.w + d - 1) // d - self.u // d
 
     def label(self):
+        """Text that describes the command."""
         return "%dx%d  %dbpp  page %d,%d  uv %d,%d  clut %d,%d" % (self.w, self.h, self.bpp, self.tx, self.ty, self.u, self.v, self.cx, self.cy)
 
 
@@ -109,6 +113,7 @@ def parse(data):
 
 
 def load(path):
+    """Reads a capture file."""
     with open(path, "rb") as f:
         return parse(f.read())
 
@@ -127,6 +132,7 @@ def merge(draws):
 
 
 def save(path, draws):
+    """Writes a capture file."""
     tmp = path + ".tmp"
     with gzip.open(tmp, "wb", compresslevel=6) as f:
         for d in draws:
@@ -194,6 +200,7 @@ class Truth:
         return c[0]
 
     def parts(self, area, box, cx, cy):
+        """Commands that draw a given piece of a sprite."""
         u, v, w, h = box
         return (self.by_part.get((area, u, v, w + 1, h + 1, cx, cy)) or []) + (self.by_part.get((area, u, v, w, h, cx, cy)) or [])
 
@@ -273,6 +280,7 @@ def rooms():
 
 
 def _run(exe, args, data, disc, frames, log):
+    """Runs the port and captures what it draws."""
     fd, path = tempfile.mkstemp(suffix=".drw")
     os.close(fd)
     cmd = [exe, "--headless", "--skip-movies", "--frames", str(frames), "--dump-draws", path] + args
@@ -291,6 +299,7 @@ def _run(exe, args, data, disc, frames, log):
 
 
 def run(exe, out, data=None, disc=None, only=None, jobs=4, log=print):
+    """Captures every room of the game."""
     jobs_l = [("title", [], 1500)] if not only else []
     for a, s in rooms():
         if only and not any(o == a or o == (a, s) for o in only):
@@ -309,6 +318,7 @@ def run(exe, out, data=None, disc=None, only=None, jobs=4, log=print):
 
 
 def main(argv=None):
+    """Command line entry."""
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="c", required=True)

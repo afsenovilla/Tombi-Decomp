@@ -22,6 +22,7 @@ _RGBA = None
 
 
 def _rgba_lut():
+    """Table that turns 15-bit colours into RGBA."""
     global _RGBA
     if _RGBA is None:
         import vram as V
@@ -30,15 +31,18 @@ def _rgba_lut():
 
 
 class Mesh:
+    """A 3D model ready to draw."""
     def __init__(self, name, parts, glb=None, center=None, radius=1.0):
         self.name, self.parts, self.glb_fn, self.center, self.radius = name, parts, glb, center, radius
         self.objs = []          # placed objects (room_objects), only for rooms
 
     @property
     def tris(self):
+        """Number of triangles."""
         return sum(len(p["idx"]) for p in self.parts if p["kind"] == "model")
 
     def glb(self, objects=False, layers=None):
+        """Model as a GLB file."""
         g = self.glb_fn() if self.glb_fn else None
         return add_glb_objects(g, self.objs, layers) if g and objects and self.objs else g
 
@@ -97,6 +101,7 @@ def sky_part(sky, model):
 
 
 def _finish(name, v, pk, sky, glb):
+    """Builds the mesh from its polygons and sky."""
     part = build_part(v, pk)
     parts = [part]
     if sky is not None and len(part["pos"]):
@@ -107,6 +112,7 @@ def _finish(name, v, pk, sky, glb):
 
 
 def ld_name(ld):
+    """Name of a load list."""
     return "AREA" + ld[2:] if ld.startswith("AR") else ld
 
 
@@ -123,6 +129,7 @@ def rooms():
 
 
 def load_room(ld, idx, sky=True):
+    """Loads a room's model."""
     import area000 as A, vram as V, room as R
     lst = A.load_lists()[ld][idx]
     rec = [r for r in lst if r["kind"] == 0x50 and r["name"].startswith("AREA")][0]
@@ -140,6 +147,7 @@ def load_room(ld, idx, sky=True):
 
 
 def has_sky(ld, idx):
+    """Tells whether a room has a sky."""
     import room as R
     try:
         return bool(R.find_sky(ld, idx))
@@ -174,6 +182,7 @@ def objects():
 
 
 def load_object(ld, idx, k):
+    """Loads one object's model."""
     import vram as V, room as R
     b = _obj_blob(ld, idx)
     n = struct.unpack_from("<I", b)[0]
@@ -213,6 +222,7 @@ def room_objects(ld, idx):
 
 
 def object_layers(objs):
+    """Layers that a list of objects uses."""
     return sorted({o["layer"] for o in objs})
 
 
@@ -276,6 +286,7 @@ def add_glb_objects(glb, objs, layers=None):
     if not use:
         return glb
     def add_view(data, target):
+        """Adds data to the GLB file."""
         while len(blob) % 4:
             blob.append(0)
         js["bufferViews"].append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(data), "target": target})
@@ -322,6 +333,7 @@ class Camera:
         self.reset(np.zeros(3), 1.0)
 
     def reset(self, center=None, radius=None):
+        """Puts the camera in front of the model."""
         if center is not None:
             self.c0, self.r0 = np.array(center, np.float64), float(radius)
         self.target = self.c0.copy()
@@ -329,10 +341,12 @@ class Camera:
         self.dist = self.r0 / math.tan(math.radians(self.fov) / 2) * 0.85
 
     def eye(self):
+        """Position of the camera."""
         cp = math.cos(self.pitch)
         return self.target + self.dist * np.array([math.sin(self.yaw) * cp, math.sin(self.pitch), math.cos(self.yaw) * cp])
 
     def axes(self):
+        """Directions of the camera: forward, right and up."""
         f = self.target - self.eye()
         f /= np.linalg.norm(f)
         r = np.cross(f, [0, 1, 0])
@@ -340,6 +354,7 @@ class Camera:
         return f, r, np.cross(r, f)
 
     def view(self):
+        """Camera matrix."""
         f, r, u = self.axes()
         e = self.eye()
         m = np.eye(4)
@@ -348,9 +363,11 @@ class Camera:
         return m
 
     def clip(self):
+        """Nearest and farthest distances drawn."""
         return self.r0 * 0.005, self.r0 * 60
 
     def proj(self, aspect):
+        """Projection matrix."""
         n, f = self.clip()
         t = 1 / math.tan(math.radians(self.fov) / 2)
         m = np.zeros((4, 4))
@@ -358,18 +375,22 @@ class Camera:
         return m
 
     def orbit(self, dx, dy):
+        """Turns the camera round the model."""
         self.yaw -= dx * 0.008
         self.pitch = max(-1.5, min(1.5, self.pitch + dy * 0.008))
 
     def pan(self, dx, dy, h):
+        """Moves the camera sideways."""
         _, r, u = self.axes()
         k = 2 * self.dist * math.tan(math.radians(self.fov) / 2) / max(1, h)
         self.target = self.target - r * dx * k + u * dy * k
 
     def zoom(self, steps):
+        """Moves the camera nearer or farther."""
         self.dist = max(self.r0 * 0.02, min(self.r0 * 40, self.dist * 0.88 ** steps))
 
     def fly(self, fwd, right, up):
+        """Moves the camera freely."""
         f, r, u = self.axes()
         self.target = self.target + (f * fwd + r * right + u * up) * self.dist * 0.05
 
@@ -515,6 +536,7 @@ i18n.add({
 
 
 def main(argv=None):
+    """Command line entry."""
     a = list(argv if argv is not None else sys.argv[1:])
     objs, layers = False, None
     for x in list(a):

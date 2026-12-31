@@ -38,6 +38,7 @@ def disc_ink(table, pages, cleans, fn, ch):
 
 
 def extra_ink(fn, ch):
+    """Drawing of a letter that the disc does not have."""
     tbl = E.TAB if fn == "tab" else E.LEAF
     if ch not in tbl:
         return None
@@ -46,6 +47,7 @@ def extra_ink(fn, ch):
 
 
 def ink_of(table, pages, cleans, fn, ch):
+    """Pixels of a letter."""
     if ch in ACCENTS:
         base, mark = ACCENTS[ch]
         ink = ink_of(table, pages, cleans, fn, base)
@@ -89,6 +91,7 @@ def outline(pen, ink):
 
 
 def build_font(table, pages, cleans, fn, out_dir):
+    """Builds a font file from the letters."""
     from fontTools.fontBuilder import FontBuilder
     from fontTools.pens.ttGlyphPen import TTGlyphPen
     chars = sorted(set(table["fonts"][fn]["glyphs"]) | set(E.TAB if fn == "tab" else E.LEAF))
@@ -117,6 +120,7 @@ def build_font(table, pages, cleans, fn, out_dir):
 
 
 def main(argv):
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=os.path.join(os.path.dirname(HERE), "data"))
     ap.add_argument("--disc")

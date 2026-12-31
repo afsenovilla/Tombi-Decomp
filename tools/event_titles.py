@@ -19,6 +19,7 @@ SEQ = bytes(range(10))
 
 
 def files_of(path):
+    """Text files of a path."""
     if os.path.isfile(path):
         yield os.path.basename(path), open(path, "rb").read()
         return
@@ -57,6 +58,7 @@ def tables(d, exe=True):
 
 
 def main():
+    """Command line entry: lists the events' titles."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("path")
     ap.add_argument("--pal", help="PAL MAIN0.EXE (title table at RAM 0x80080410)")

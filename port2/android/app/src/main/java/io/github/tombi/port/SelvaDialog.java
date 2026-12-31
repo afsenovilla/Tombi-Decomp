@@ -38,6 +38,7 @@ final class SelvaDialog extends View {
     StaticLayout body;
     boolean stacked;
 
+    /** Loads the fonts of the dialog. */
     SelvaDialog(Context c) {
         super(c);
         Typeface n = font(c, "fonts/Nunito.ttf", 800);
@@ -46,6 +47,7 @@ final class SelvaDialog extends View {
         setVisibility(GONE);
     }
 
+    /** Loads a font of the app with a given weight. */
     static Typeface font(Context c, String path, int weight) {
         try {
             if (weight > 0 && Build.VERSION.SDK_INT >= 26)
@@ -72,6 +74,7 @@ final class SelvaDialog extends View {
         invalidate();
     }
 
+    /** Checks if the dialog is open. */
     boolean showing() { return getVisibility() == VISIBLE; }
 
     /** closes the dialog and runs button i's action (which may show another dialog) */
@@ -80,6 +83,7 @@ final class SelvaDialog extends View {
         Runnable a = i >= 0 && i < acts.length ? acts[i] : null;
         if (a != null) a.run();
     }
+    /** Closes the dialog as with its cancel button. */
     void cancel() { choose(cancel); }
 
     /** a key pressed while shown (always consumed).  A held key's repeats move the focus but never choose, so
@@ -106,6 +110,7 @@ final class SelvaDialog extends View {
         return true;
     }
 
+    /** Handles the finger on the buttons. */
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         float x = (e.getX() - ox) / s, y = (e.getY() - oy) / s;
@@ -134,11 +139,13 @@ final class SelvaDialog extends View {
     // ---- drawing ----
     static final float W = 840, PAD = 44, BTN_H = 62, BTN_GAP = 22;
 
+    /** Sets the font, the size and the colour of the text. */
     void text(Typeface tf, float size, int color) {
         p.setTypeface(tf); p.setTextSize(size); p.setColor(color); p.setLetterSpacing(0);
         p.setTextAlign(Paint.Align.CENTER); p.setStyle(Paint.Style.FILL);
     }
 
+    /** Splits the message into lines with that size of text. */
     @SuppressWarnings("deprecation")
     StaticLayout layoutBody(float size) {
         tp.setTypeface(nunito); tp.setTextSize(size); tp.setColor(Skin.INK);
@@ -146,6 +153,7 @@ final class SelvaDialog extends View {
         return new StaticLayout(msg, tp, (int) (W - 2 * PAD), Layout.Alignment.ALIGN_CENTER, 1.15f, 0, false);
     }
 
+    /** Draws the dialog. */
     @Override
     protected void onDraw(Canvas c) {
         int w = getWidth(), h = getHeight();

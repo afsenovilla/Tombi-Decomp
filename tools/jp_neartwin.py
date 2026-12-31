@@ -19,11 +19,13 @@ PAD = [(r"&\s*0x(10|20|40|80)\b", lambda m: "& 0x%s00" % m.group(1)), (r"&\s*0x(
 
 
 def pad(t):
+    """Changes the button names to those of the Japanese build."""
     for rx, f in PAD: t = re.sub(rx, f, t)
     return t
 
 
 def novib(t):
+    """Removes the vibration calls, which the Japanese build does not have."""
     out = []
     for l in t.split("\n"):
         if re.search(r"startPadVibration|\bb1a4\b|\.bb0\s*=\s*0\s*;", l):
@@ -93,6 +95,7 @@ def candidates(minr=0.85):
 
 
 def build_text(t, name, new, prog, addr, size):
+    """Text of the new source file."""
     head = [l for l in t.split("\n")[:12] if re.match(r"//\s*(FLAGS|CC|HEADERS|AS|ASPSX)\b", l)]
     body = "\n".join(l for l in t.split("\n") if not re.match(r"//\s*(FUNC|MATCHING|VERSION|FLAGS|CC|HEADERS|AS|ASPSX)\b", l))
     body = re.sub(r"\b%s\b" % re.escape(name), new, body)
@@ -101,6 +104,7 @@ def build_text(t, name, new, prog, addr, size):
 
 
 def main():
+    """Tries the C of nearly equal functions."""
     install, lim = "--install" in sys.argv, (int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 10 ** 9)
     c = candidates()[:lim]
     print("candidates (PAL C of a different size):", len(c))

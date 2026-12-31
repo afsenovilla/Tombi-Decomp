@@ -125,9 +125,11 @@ static void st_icon(int x, int y, int bw, int bh, int e, int sc, int f) {
     if (h <= 0) h = 16;
     pa_event_icon(x + (bw - w * sc) / 2, y + (bh - h * sc) / 2, e, PA_OUTLINE | st_scale_flag(sc) | f);
 }
+/* Draws an item with its outline. */
 static void st_item(int x, int y, int item, int sc) {
     if (item >= 0) pa_item_icon(x, y, item, PA_OUTLINE | st_scale_flag(sc));
 }
+/* Draws a label. */
 static void st_label(int x, int y, const char *s) { pa_text(x, y, 16, s, C_RED, C_REDE); }
 
 /* ---- the page: 2 x 2 windows */
@@ -218,6 +220,7 @@ static void page_status_small(void) {
     }
 }
 
+/* Draws the page of the player's state. */
 static void page_status(void) {
     if (pa_ch < 280) {
         page_status_small();

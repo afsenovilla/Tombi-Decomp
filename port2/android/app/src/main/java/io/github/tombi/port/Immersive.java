@@ -7,8 +7,10 @@ import android.view.WindowManager;
  *  the game (TombiActivity), its second-screen panel and the touch-controls editor. Kept out of TombiActivity so the
  *  launcher's process never loads SDLActivity for it. */
 final class Immersive {
+    /** Not used: every method here is static. */
     private Immersive() { }
 
+    /** Hides the system bars of a window. */
     static void hideBars(android.view.Window w) {
         if (w == null) return;
         try {

@@ -4,18 +4,22 @@
    drawing hides (most have one leg behind the other) follows the other leg. */
 #include "fit.h"
 static unsigned rs = 1;
+/* Random number from 0 to 1. */
 static float rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return (float)(rs & 0xffffff) / 16777216.f; }
+/* Random number near 0, with a bell shape. */
 static float gau(void) { return (rnd() + rnd() + rnd() - 1.5f) * 1.6f; }
 /* turns in degrees round x (out to the side), y (on the bone), z (forward and back) of the hip, knee and ankle; the right leg's are
    mirrored, so that both have the same limits */
 typedef struct { float a[2][3][3]; } Legs;
 static const float LIM[3][3][2] = { { { -8, 45 }, { -38, 8 }, { -112, 50 } }, { { 0, 0 }, { 0, 0 }, { 0, 100 } }, { { -10, 10 }, { -18, 8 }, { -48, 62 } } };
 static const int FIRST[2] = { 9, 12 };
+/* Keeps the legs' angles inside their limits. */
 static void clampl(Legs *l)
 {
     for (int s = 0; s < 2; s++) for (int j = 0; j < 3; j++) for (int k = 0; k < 3; k++)
         l->a[s][j][k] = fmaxf(LIM[j][k][0], fminf(LIM[j][k][1], l->a[s][j][k]));
 }
+/* Reads the legs' angles of a pose. */
 static void take(const P *p, Legs *l)
 {
     for (int s = 0; s < 2; s++) for (int j = 0; j < 3; j++) {
@@ -25,6 +29,7 @@ static void take(const P *p, Legs *l)
     }
     clampl(l);
 }
+/* Writes the legs' angles in a pose. */
 static void put(P *p, const Legs *l)
 {
     for (int s = 0; s < 2; s++) for (int j = 0; j < 3; j++) {
@@ -35,6 +40,7 @@ static void put(P *p, const Legs *l)
         for (int k = 0; k < 3; k++) q[1 + k] = t > 1e-6f ? v[k] / t * sinf(t / 2) : 0;
     }
 }
+/* Cost of the legs going through each other. */
 static float legs_apart(const float (*a)[3], const float (*b)[3])
 {
     float c = 0;
@@ -42,6 +48,7 @@ static float legs_apart(const float (*a)[3], const float (*b)[3])
     for (int j = 0; j < 3; j++) for (int k = 0; k < 3; k++) { float d = (a[j][k] - b[j][k]) / 57.29578f; c += W[j] * d * d; }
     return c;
 }
+/* Cost of some legs for a sprite. */
 static float score(P *p, const Legs *l, const Spr *s, Buf *b, const Legs *nb[2], float nw)
 {
     put(p, l);
@@ -60,6 +67,7 @@ static float score(P *p, const Legs *l, const Spr *s, Buf *b, const Legs *nb[2],
 }
 static Legs lib[2400];
 static int nlib;
+/* Fits only the legs of the poses. */
 int main(int c, char **v)
 {
     static P in[400]; static u8 have[400]; static Legs was[400]; static int nbr[400][2];

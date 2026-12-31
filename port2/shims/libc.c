@@ -14,7 +14,9 @@ extern char *getenv(const char *);
 typedef unsigned int size_t_;
 /* names the game's sources use for the same retail routines */
 void *mcpy(void *d, const void *s, size_t_ n) { return memcpy(d, s, n); }
+/* Psy-Q's own name for memset. */
 void *memset_(void *d, int c, size_t_ n) { return memset(d, c, n); }
+/* Fills memory with a byte. */
 void *memfill(void *d, int c, size_t_ n) { return memset(d, c, n); }
 
 static unsigned long rand_next = 0x24040001;   /* Psy-Q rand(): same LCG */
@@ -22,8 +24,10 @@ int rand(void) {
     rand_next = rand_next * 1103515245 + 12345;
     return (rand_next >> 16) & 0x7FFF;
 }
+/* Sets the seed of the game's random numbers. */
 void srand(unsigned int s) { rand_next = s; }
 
+/* The game's printf: goes to the log when it is verbose. */
 int printf(const char *f, ...) {
     char out_buf[1024];
     va_list ap;
@@ -33,10 +37,12 @@ int printf(const char *f, ...) {
     if (port_verbose) fprintf(stderr, "[game] %s", out_buf);
     return len;
 }
+/* The game's puts: goes to the log when it is verbose. */
 int puts(const char *s) {
     if (port_verbose) fprintf(stderr, "[game] %s\n", s);
     return 0;
 }
+/* The game's putchar: goes to the log when it is verbose. */
 int putchar(int c) {
     if (port_verbose) fputc(c, stderr);
     return c;
@@ -53,6 +59,7 @@ static void psx_bcopy(const void *s, void *d, unsigned int n) {
     unsigned char *dst = d;
     while (n--) *dst++ = *src++;
 }
+/* Copies memory (the source comes first). */
 void bcopy(const void *s, void *d, unsigned int n) { psx_bcopy(s, d, n); }
 void bzero(void *d, unsigned int n) { memset(d, 0, n); }      /* (not in the Windows CRT) */
 void FUN_8005bd24(const void *s, void *d, unsigned int n)

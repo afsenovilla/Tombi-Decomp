@@ -52,8 +52,11 @@ int port_text_cross(unsigned pressed, unsigned held)
 #define SCAN_HI 0x80120000u
 #define BARON_FROM_WINGS 0x950u /* Baron's list follows the Wings' list */
 
+/* Reads a byte of the game's memory. */
 static uint8_t rd8(uint32_t a) { uint8_t *p = port_ram_ptr(a); return p ? *p : 0; }
+/* Reads a 32-bit value of the game's memory. */
 static uint32_t rd32(uint32_t a) { uint8_t *p = port_ram_ptr(a); return p ? (uint32_t)p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24 : 0; }
+/* Writes a byte of the game's memory. */
 static void wr8(uint32_t a, uint8_t v) { uint8_t *p = port_ram_ptr(a); if (p) *p = v; }
 
 typedef struct Edit {
@@ -121,6 +124,7 @@ static const Edit k_baron_edits[] = {
 
 static uint32_t s_found; /* Wings list address of the loaded menu, or 0 */
 
+/* Checks if a list of the menu is at an address, changed or not. */
 static int is_list(uint32_t at, const uint8_t *list, unsigned size, const Edit *edits, unsigned n_edits)
 {
     for (unsigned i = 0; i < size; ++i) {
@@ -136,12 +140,14 @@ static int is_list(uint32_t at, const uint8_t *list, unsigned size, const Edit *
     return 1;
 }
 
+/* Checks if the menu's lists are at an address. */
 static int lists_at(uint32_t wings)
 {
     return is_list(wings, k_wings, sizeof k_wings, k_wings_edits, N_WINGS_EDITS) &&
            is_list(wings + BARON_FROM_WINGS, k_baron, sizeof k_baron, k_baron_edits, N_BARON_EDITS);
 }
 
+/* Changes the lists for the options that are on. */
 static void patch(uint32_t at, const Edit *edits, unsigned n, unsigned flags)
 {
     for (unsigned e = 0; e < n; ++e)
@@ -149,6 +155,7 @@ static void patch(uint32_t at, const Edit *edits, unsigned n, unsigned flags)
             wr8(at + edits[e].offset, edits[e].patched);
 }
 
+/* Looks for the menu's lists in memory. */
 static uint32_t find_lists(void)
 {
     for (uint32_t a = SCAN_LO; a < SCAN_HI; a += 4)   /* the list starts with "03 00 09 01 b3 00 ff 00" */
@@ -184,6 +191,7 @@ int tomba_ap_active(void) { return port_ap_active; }
 extern void port_ap_vblank(void), port_tracker_vblank(void);
 extern int port_ap_arg(const char *a);
 
+/* Runs the mods on every frame. */
 void port_fuzzy_vblank(void)
 {
     port_ap_vblank();   /* runtime/fuzzy_ap.c: nothing unless --archipelago / --solo-randomizer / --check-tracker */

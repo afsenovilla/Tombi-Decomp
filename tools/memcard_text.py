@@ -38,14 +38,17 @@ ICON_SIG2 = struct.pack("<4h", 8, 16, 304, 496)            # ... w 8, h 16, clut
 
 
 class MemcardError(Exception):
+    """Error in the memory card screen's texts."""
     pass
 
 
 def _h(d, o):
+    """Reads a 16-bit number."""
     return struct.unpack_from("<H", d, o)[0]
 
 
 class Layout:
+    """Finds the texts and tables of the memory card program."""
     def __init__(self, data):
         d = self.d = bytes(data)
         starts = set(o for o in range(4, len(d) - 2, 2) if _h(d, o - 2) == 0xFFFF and _h(d, o) != 0xFFFF)
@@ -95,9 +98,11 @@ class Layout:
             raise MemcardError("icon part list not found")
 
     def off(self, a):
+        """File offset of an address."""
         return a - self.base
 
     def string(self, a):
+        """Glyphs of a text."""
         o, g = self.off(a), []
         while True:
             c = _h(self.d, o + 2 * len(g))
@@ -118,6 +123,7 @@ CHARS = {}     # a patch's own letters -> glyph ("cardChars" of the file's spec:
 
 
 def encode(text):
+    """Turns a text into glyphs."""
     out, i = [], 0
     while i < len(text):
         m = re.match(r"\{(0x[0-9A-Fa-f]+|\d+)\}", text[i:])
@@ -145,6 +151,7 @@ def encode(text):
 
 
 def decode(glyphs):
+    """Turns glyphs into a text."""
     s = []
     for c in glyphs:
         if c == 0xFFFF:
@@ -163,6 +170,7 @@ def decode(glyphs):
 
 
 def _pack(g):
+    """Glyphs as bytes."""
     return struct.pack("<%dH" % len(g), *g)
 
 
@@ -256,6 +264,7 @@ def _repack_locations(L, d, locs):
 
 
 def dump(data):
+    """Prints the program's texts."""
     L = Layout(data)
     print("base %08X  messages @%X  place names %d  font @%X  icon parts @%X" % (
         L.base, L.msg, len(L.locations), L.font, L.icon))
@@ -268,6 +277,7 @@ def dump(data):
 
 
 def main(argv):
+    """Command line entry."""
     if len(argv) == 3 and argv[1] == "dump":
         dump(open(argv[2], "rb").read())
         return 0

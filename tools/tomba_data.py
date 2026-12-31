@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PT = os.environ.get("PSX_TOMBA", os.path.join(os.path.dirname(ROOT), "hansbonini", "psx_tomba"))
 args = sys.argv[1:]
 def opt(n, d):
+    """Value of a command line option."""
     if n in args:
         i = args.index(n); v = args[i + 1]; del args[i:i + 2]; return v
     return d
@@ -26,6 +27,7 @@ else:
     TEXT = open(os.path.join(ROOT, BIN), "rb").read(); LOAD = 0x800E8028
 
 def build(src, flags, d):
+    """Compiles a source file."""
     subprocess.run([GCC + "/cpp", "-undef", "-D__GNUC__=2", "-DMIPSEL", "-I" + PT + "/include", "-I" + PT + "/include/psyq", "-I" + ROOT + "/include/tomba/psyq", "-D_LANGUAGE_C", "-DSKIP_ASM", src, d + "/a.i"], check=True, capture_output=True)
     subprocess.run([GCC + "/cc1", "-quiet", "-w", "-funsigned-char"] + flags.split() + [d + "/a.i", "-o", d + "/a.s"], check=True, capture_output=True)
     mas = subprocess.run([sys.executable, "/opt/maspsx/maspsx.py", "--aspsx-version=2.86", "--expand-div"], input=open(d + "/a.s").read(), check=True, capture_output=True, text=True).stdout
@@ -43,6 +45,7 @@ def build(src, flags, d):
     return open(d + "/t.bin", "rb").read(), rel, syms
 
 def pattern(code, rels, base):
+    """Code with the parts that the linker fills in left out."""
     mask = bytearray(b"\xff" * len(code))
     for off, ty, sym in rels:
         o = off - base

@@ -61,6 +61,7 @@ def translate_gte_define(d):
     arg = lambda t: "(%s)" % ops[int(t.strip()[1:])]
     c, tmp, cnt = [], {}, [0]
     def newtmp(r):
+        """Gives a new temporary variable for a register."""
         tmp[r] = "_t%d" % cnt[0]; cnt[0] += 1
         return tmp[r]
     for ins in re.split(r"[;\n]", code.replace("\\n", "\n")):
@@ -70,6 +71,7 @@ def translate_gte_define(d):
         a = [x.strip() for x in rest.replace("\t", " ").split(",")]
         mm = lambda x: re.match(r"(-?\w+)\(\s*(%\d|\$\w+)\s*\)", x.replace(" ", ""))
         def addr(x):
+            """C expression for the address of a memory operand."""
             q = mm(x); base = arg(q.group(2)) if q.group(2).startswith("%") else tmp[q.group(2)]
             return "((unsigned char *)%s + %s)" % (base, q.group(1))
         reg = lambda x: int(x.strip().lstrip("$"))
@@ -259,6 +261,7 @@ def make_includes(outdir):
     """OUTDIR/inc: include/ with upper-case aliases (the game was built on DOS); OUTDIR/inc24 / inc26: the same with
     the `// HEADERS tomba24` / `tomba26` set overlaid onto tomba/ (as tools/ncheck.py does).  Symlinks only."""
     def link(src, dst):
+        """Makes a symbolic link, in place of any old one."""
         if os.path.lexists(dst): os.remove(dst)
         os.symlink(src, dst)
     for name, overlay in (("inc", None), ("inc24", "tomba24"), ("inc26", "tomba26")):
@@ -518,11 +521,13 @@ def area_plan(U, areas, ovls=()):
     import units as UN
     blob = {}
     def data(p):
+        """Reads the file of a program, once."""
         if p not in blob:
             fn = os.path.join(ROOT, UN.BINS[p][0])
             blob[p] = open(fn, "rb").read() if os.path.exists(fn) else None
         return blob[p]
     def same(p, a, n):
+        """Checks if two programs hold the same bytes at an address."""
         x, y = data("X000"), data(p)
         o = a - OVL_BASE
         return x is not None and y is not None and o + n <= len(y) and x[o:o + n] == y[o:o + n]
@@ -564,6 +569,7 @@ def area_plan(U, areas, ovls=()):
 
 
 def sources(outdir, progs, ovls=(), areas=()):
+    """Writes the sources of the port, with the changes that the PC needs."""
     if not PV.PAL: return sources_version(outdir, progs, ovls, areas)
     FIXES.update(load_fixes())
     from units import units, defined_name
@@ -700,6 +706,7 @@ def sources(outdir, progs, ovls=(), areas=()):
             defs += "".join("#define %s %s_%s\n" % (n, prog, n) for n in sorted(ovl_names[prog])
                             if re.search(r"\b%s\b" % re.escape(n), src))
         def addr_of(n, ren=ren, area=area, prog=prog):
+            """Address of a name, by the current program and area."""
             a = ren.get(n)
             if a is None and area: a = asyms[prog].get(n)
             if a is None: a = prov.get(prog, {}).get(n)
@@ -765,7 +772,9 @@ def sources(outdir, progs, ovls=(), areas=()):
         a = canon.get(n)
         if a is not None and k > 0: arity_addr[a] = max(arity_addr.get(a, 0), k)
     def fallback_for(table, arity=arity_addr):
+        """Makes the function that gives how many arguments a name takes."""
         def fb(n):
+            """How many arguments a name takes, by its address."""
             if isinstance(n, int): return arity.get(n, 0)      # an address (forward_short_calls' by_addr)
             a = table.get(n)
             if a is None:
@@ -970,6 +979,7 @@ def vdefined_name(path, stem, macro):
 
 
 def _nm(paths, nm="mipsel-linux-gnu-nm"):
+    """Lists the symbols of many object files."""
     out = ""
     for i in range(0, len(paths), 400):
         out += subprocess.run([nm, "-A"] + paths[i:i + 400], capture_output=True, text=True).stdout
@@ -1241,7 +1251,9 @@ def sources_version(outdir, progs, ovls=(), areas=()):
     for a, k in native_arity(out_texts, {n: a for n, a in native_addr.items()}).items():
         arity_addr[a] = max(arity_addr.get(a, 0), k)
     def fallback_for(table, arity=arity_addr):
+        """Makes the function that gives how many arguments a name takes."""
         def fb(n):
+            """How many arguments a name takes, by its address."""
             if isinstance(n, int): return arity.get(n, 0)      # an address (forward_short_calls' by_addr)
             a = table.get(n)
             if a is None:
@@ -1388,6 +1400,7 @@ def volatile_aliases(txt, addr_of=None):
     names = set(n for g in groups.values() if len(g) > 1 for n in g)
     if not names: return txt
     def fix(m):
+        """Changes the declaration of the names that need it."""
         decl = m.group(0)
         hit = [n for n in names if re.search(r"\b%s\b" % re.escape(n), decl)]
         if not hit: return decl
@@ -1399,6 +1412,7 @@ def volatile_aliases(txt, addr_of=None):
             return " ".join(fix1(spec.rstrip() + " " + d.strip() + ";", hit) for d in [parts[0][m0.start():]] + parts[1:])
         return fix1(decl, hit)
     def fix1(decl, hit):
+        """Changes one declaration."""
         for n in hit:
             decl = re.sub(r"(?<![\w*])(\*?\s*)\b(%s)\b(?=\s*(?:\[[^\]]*\])*\s*[;,=])" % re.escape(n),
                           lambda k: k.group(1) + "volatile " + k.group(2), decl)
@@ -1439,6 +1453,7 @@ def _blank_versions(s):
 
 
 def _nparams(p):
+    """How many parameters are in a list, or -1 when it is open."""
     p = p.strip()
     if p in ("", "void"): return 0
     if "..." in p: return -1
@@ -1455,6 +1470,7 @@ _KEYWORDS = ("return", "else", "case", "do", "goto")
 
 
 def _global_defs(texts):
+    """Finds the functions and variables that the sources define."""
     out = {}
     for f, t in texts.items():
         for m in re.finditer(r"^[A-Za-z_][\w \t\*]*?\b(\w+)\s*\(([^;{)]*(?:\([^)]*\)[^;{)]*)*)\)\s*\{", _blank(t), re.M):
@@ -1586,6 +1602,7 @@ def handwritten_ovl_funcs():
 
 
 def link(outdir, nm, objlist):
+    """Writes the tables that join the compiled port with the game's data."""
     import bisect
     syms = {}
     for l in open(os.path.join(outdir, "symaddr.txt")):
@@ -1594,6 +1611,7 @@ def link(outdir, nm, objlist):
     starts = [c[0] for c in code]
 
     def is_code(a):
+        """Checks if an address is inside a function."""
         i = bisect.bisect_right(starts, a) - 1
         return i >= 0 and code[i][0] <= a < code[i][1]
     native_by_addr = {}
@@ -1631,6 +1649,7 @@ def link(outdir, nm, objlist):
     asm_alias = dict(l.rstrip("\n").split(" ", 1) for l in open(os.path.join(outdir, "asm_aliases.txt")) if l.strip())
 
     def addr_of(n):
+        """Address of a symbol, by its table or by its name."""
         if n in syms: return syms[n]
         m = re.match(r"(?:func|FUN|D|DAT|jtbl|LAB|PTR|PTR_DAT)_([0-9A-Fa-f]{8})$", n)
         if not m:   # typed aliases of an address in the area C: D_1F8002DCx, DAT_1f800310p, D_8009C960A ...

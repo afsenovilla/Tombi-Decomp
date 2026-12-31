@@ -52,6 +52,7 @@ static Rgb (*kt_pr)[PH], (*kt_pl)[PH]; /* ... along the rafter's / the log's dir
 static Rgb (*kt_fl)[PH];               /* ... the floor's (8 columns) */
 static Rgb (*kt_pan);                   /* the cupboard panel's tone per row */
 
+/* Reads the picture i pixels in from an edge. */
 static Rgb kt_px(int side, int i, int y)
 {
     return rgb15(pic[clampi(y, 0, PH - 1)][clampi(side ? PW - 1 - i : i, 0, PW - 1)]);
@@ -153,6 +154,7 @@ static Rgb kt_grit(int wx, int y, int x0, int y0, int w, int h, Rgb t, int seed)
 #define KT_TH_Y 0
 #define KT_TH_W 37
 #define KT_TH_H 17
+/* Colour of the thatched roof at a strip pixel. */
 static Rgb kt_thatch(int side, int X, int y, Rgb t)
 {
     return kt_grit(side ? PW - 1 + X : -X, y, KT_TH_X, KT_TH_Y, KT_TH_W, KT_TH_H, t, 71 + side);
@@ -191,6 +193,7 @@ static Rgb kt_floor(int side, int X, int y, Rgb t)
     return kt_gain(src, target, local, 60, 560);
 }
 
+/* Average of a column of colours between two rows. */
 static Rgb kt_avg(const Rgb *p, int y0, int y1)
 {
     int r = 0,
@@ -213,6 +216,7 @@ static Rgb kt_avg(const Rgb *p, int y0, int y1)
 /* the edges' profiles: the tone per row at each edge (kt_prof) and of the floor (kt_fl), along the rafter's and the
    log's lines (kt_pr, kt_pl), and the cupboard panel's (kt_pan) */
 static Rgb (*kt_analyse__raw);
+/* Measures the kitchen's rows at both edges. */
 static void kt_analyse(void)
 {
     Rgb (*const raw) = kt_analyse__raw;
@@ -311,7 +315,9 @@ static Rgb kt_roof(int side, int X, int y)
     }
 }
 
+/* Tells whether a colour is the kitchen's purple. */
 static int kt_purple(Rgb c) { return c.b > c.g + 30 && c.r > c.g + 10; }
+/* Tells whether a colour is one of the hanging leaves. */
 static int kt_leaf(Rgb c) { return c.g + 30 >= c.r && c.g >= c.b + 40 && lum(c) > 90; }
 #define KT_GX 302 /* the whole grape: columns 302-311, rows 97-105 */
 #define KT_GY 97
@@ -458,16 +464,19 @@ static const u32 *kt_runs(const u32 *w, int rows, int cols, void (*fn)(int, int,
         }
     return w;
 }
+/* Callback that writes a decoded colour into the side strips. */
 static void kt_put_strip(int r, int c, u16 col, void *ctx)
 {
     int pad = *(int *)ctx, side = r >= PH, y = side ? r - PH : r, X = c + 1;
     if (X <= pad) strip[(size_t)y * 2 * pad + (side ? pad + (X - 1) : pad - X)] = col;
 }
+/* Callback that writes a decoded colour into the corrections of the picture itself. */
 static void kt_put_fix(int r, int c, u16 col, void *ctx)
 {
     (void)ctx;
     kt_fix[r][c] = (u16)(col | 0x8000);
 }
+/* Draws the side strips of the Witch's Hut kitchen. */
 static void gen_kt(int pad)
 {
     u32 h = 2166136261u;

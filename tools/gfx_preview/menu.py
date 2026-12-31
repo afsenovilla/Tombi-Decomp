@@ -66,6 +66,7 @@ def font_glyph(font, ch, bold=False):
     return out, max(p[0] for p in ink) + 2 + f["gap"] + (1 if font == "leaf" else 0) - bold      # a texel more between letters: an OCR pass reads them better
 
 def original(font, slot, n):
+    """Original letter of the menu font."""
     r = G.FONTS[font]["slots"][slot]
     return [[G.texel(pages[n], r[0] + x, r[1] + y) for x in range(r[2])] for y in range(r[3])]
 
@@ -104,6 +105,7 @@ def compose(font, slot, n, text):
     return g, widest, r[2]
 
 def png(grid, pal, sc=4):
+    """Picture of a grid of colour numbers."""
     im = Image.new("RGB", (len(grid[0]), len(grid)))
     for y, row in enumerate(grid):
         for x, t in enumerate(row): im.putpixel((x, y), pal.get(t, (255, 0, 255)))

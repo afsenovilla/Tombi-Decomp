@@ -47,6 +47,7 @@ AREA02S1_LEFT = "canopy:0-78;trunks:78-108;fence:108-138;ledge:138-156;bank:156-
 
 
 def lum(a):
+    """Brightness of a picture."""
     return a[..., 0] * 0.299 + a[..., 1] * 0.587 + a[..., 2] * 0.114
 
 
@@ -74,10 +75,12 @@ def groups(row, x0, x1):
 
 
 def gsteps(g):
+    """Largest step between neighbouring rows."""
     return np.abs(np.diff(g, axis=0)).max(axis=1) if len(g) > 1 else np.zeros(1)
 
 
 def parse_bands(spec):
+    """Reads the list of bands to measure."""
     out = []
     for part in spec.split(';'):
         f = part.split(':')
@@ -89,6 +92,7 @@ def parse_bands(spec):
 
 
 def measure(img, pad, side, bands, y0=0, rows=False, out=sys.stdout):
+    """Measures how much the join with the side strips shows."""
     a = np.asarray(img.convert('RGB'), dtype=np.float64)
     if side == 'left':
         a = a[:, ::-1]
@@ -140,6 +144,7 @@ def measure(img, pad, side, bands, y0=0, rows=False, out=sys.stdout):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('img')
     ap.add_argument('--pad', type=int, required=True)

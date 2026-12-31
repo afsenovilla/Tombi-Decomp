@@ -34,10 +34,12 @@ PAL_FS = os.path.join(ROOT, "game/disc/fs")
 
 
 def off(v):
+    """File offset of an address of the executable."""
     return v - 0x80010000 + 0x800
 
 
 def names(img, exe):
+    """Names of the disc's files by their place and size."""
     lay = C.layout_from_image(img)
     byk = {(l, C.tsize(n, s)): n for n, (l, s) in lay.items()}
     out = {}
@@ -49,6 +51,7 @@ def names(img, exe):
 
 
 def parse_list(exe, v, nm):
+    """Reads a load list of the executable."""
     o, recs = off(v), []
     while True:
         fid, slot, kind, dest, arg, w, h, typ = struct.unpack_from("<hBBIIhhI", exe, o)
@@ -73,6 +76,7 @@ def area_lists(img, fs):
 
 
 def cmd_lists(a):
+    """Command that prints the areas' load lists."""
     L = area_lists(a.image, a.fs)
     want = [int(x) for x in a.areas] or list(L)
     for ar in want:
@@ -84,6 +88,7 @@ def cmd_lists(a):
 
 
 def wfm_blocks(fs):
+    """Goes through the text files of the disc."""
     import wfm_py
     for dp, _, fl in sorted(os.walk(fs)):
         for n in sorted(fl):
@@ -106,10 +111,12 @@ def wfm_blocks(fs):
 
 
 def glyph_key(g):
+    """Key that identifies a glyph's drawing."""
     return (g.height, tuple(g.pixels()))
 
 
 def cmd_text(a):
+    """Command that extracts the beta's texts."""
     import wfm_py
     pal = [wfm_py.decode(open(p, "rb").read()) for p in sorted(glob.glob(os.path.join(PAL_FS, "*", "*B.WFM")))]
     M = {}
@@ -148,6 +155,7 @@ def cmd_text(a):
 
 
 def cmd_tim8(a):
+    """Command that saves the 8-bit pictures."""
     for dp, _, fl in sorted(os.walk(a.fs)):
         for n in sorted(fl):
             if n.endswith((".STR", ".WVD", ".DAT", ".VB", ".VH", ".SEQ")):
@@ -173,6 +181,7 @@ def cmd_tim8(a):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("lists")

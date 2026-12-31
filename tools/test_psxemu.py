@@ -16,39 +16,63 @@ BASE = 0x80010000
 
 
 def R(op, rs, rt, rd, sa, f):
+    """Encodes a register instruction."""
     return op << 26 | rs << 21 | rt << 16 | rd << 11 | sa << 6 | f
 
 
 def I(op, rs, rt, imm):
+    """Encodes an instruction with a constant."""
     return op << 26 | rs << 21 | rt << 16 | (imm & 0xFFFF)
 
 
+# Encodes addiu.
 def addiu(rt, rs, imm): return I(9, rs, rt, imm)
+# Encodes lui.
 def lui(rt, imm): return I(15, 0, rt, imm)
+# Encodes ori.
 def ori(rt, rs, imm): return I(13, rs, rt, imm)
+# Encodes addu.
 def addu(rd, rs, rt): return R(0, rs, rt, rd, 0, 0x21)
+# Encodes subu.
 def subu(rd, rs, rt): return R(0, rs, rt, rd, 0, 0x23)
+# Encodes slt.
 def slt(rd, rs, rt): return R(0, rs, rt, rd, 0, 0x2A)
+# Encodes sra.
 def sra(rd, rt, sa): return R(0, 0, rt, rd, sa, 3)
+# Encodes mult.
 def mult(rs, rt): return R(0, rs, rt, 0, 0, 0x18)
+# Encodes div.
 def div(rs, rt): return R(0, rs, rt, 0, 0, 0x1A)
+# Encodes mflo.
 def mflo(rd): return R(0, 0, 0, rd, 0, 0x12)
+# Encodes mfhi.
 def mfhi(rd): return R(0, 0, 0, rd, 0, 0x10)
+# Encodes jr.
 def jr(rs): return R(0, rs, 0, 0, 0, 8)
+# Encodes beq.
 def beq(rs, rt, off): return I(4, rs, rt, off)
+# Encodes bne.
 def bne(rs, rt, off): return I(5, rs, rt, off)
+# Encodes sw.
 def sw(rt, off, rs): return I(0x2B, rs, rt, off)
+# Encodes lw.
 def lw(rt, off, rs): return I(0x23, rs, rt, off)
+# Encodes lb.
 def lb(rt, off, rs): return I(0x20, rs, rt, off)
+# Encodes lhu.
 def lhu(rt, off, rs): return I(0x25, rs, rt, off)
+# Encodes lwl.
 def lwl(rt, off, rs): return I(0x22, rs, rt, off)
+# Encodes lwr.
 def lwr(rt, off, rs): return I(0x26, rs, rt, off)
+# Encodes jal.
 def jal(t): return 3 << 26 | ((t >> 2) & 0x3FFFFFF)
 NOP = 0
 RA = 31
 
 
 def run(words, regs=None, data=None):
+    """Runs some instructions and returns the processor."""
     c = C.CPU()
     c.write(BASE, struct.pack("<%dI" % len(words), *words))
     if data:
@@ -64,7 +88,9 @@ def run(words, regs=None, data=None):
 
 
 class CpuTest(unittest.TestCase):
+    """Tests of the processor."""
     def test_alu(self):
+        """Sums, subtractions and comparisons."""
         c = run([lui(8, 0x1234), ori(8, 8, 0x5678), addiu(9, 0, -1), addu(10, 8, 9), slt(11, 9, 0), sra(12, 9, 4), jr(RA), NOP])
         self.assertEqual(c.R[8], 0x12345678)
         self.assertEqual(c.R[9], 0xFFFFFFFF)
@@ -80,12 +106,14 @@ class CpuTest(unittest.TestCase):
         self.assertEqual(c.R[8], 0xFFFFFFFF)
 
     def test_jal_ra(self):
+        """Calls and returns."""
         sub = BASE + 0x40
         c = run([addiu(29, 29, -8), sw(RA, 0, 29)] + [jal(sub + 8), NOP, lw(RA, 0, 29), addiu(29, 29, 8), jr(RA), NOP] + [NOP] * 10
                 + [jr(RA), addiu(9, 0, 2)])
         self.assertEqual(c.R[9], 2)
 
     def test_mult_div(self):
+        """Multiplications and divisions."""
         c = run([addiu(8, 0, -7), addiu(9, 0, 2), mult(8, 9), mflo(10), mfhi(11), div(8, 9), mflo(12), mfhi(13), jr(RA), NOP])
         self.assertEqual(C.s32(c.R[10]), -14)
         self.assertEqual(c.R[11], 0xFFFFFFFF)
@@ -93,6 +121,7 @@ class CpuTest(unittest.TestCase):
         self.assertEqual(C.s32(c.R[13]), -1)
 
     def test_loads_unaligned(self):
+        """Unaligned loads."""
         a = 0x80100000
         c = run([lui(4, 0x8010), lb(8, 3, 4), lhu(9, 2, 4), addiu(10, 0, 0), lwl(10, 4, 4), lwr(10, 1, 4), jr(RA), NOP],
                 data={a: bytes([0x11, 0x22, 0x33, 0x84, 0x55, 0x66, 0x77, 0x88])})
@@ -101,11 +130,13 @@ class CpuTest(unittest.TestCase):
         self.assertEqual(c.R[10], 0x55843322)
 
     def test_scratchpad_and_mirror(self):
+        """Scratchpad and mirrored addresses."""
         c = run([lui(4, 0x1F80), addiu(8, 0, 0x55), sw(8, 0x10, 4), lui(5, 0xA000), sw(8, 0x100, 5), jr(RA), NOP])
         self.assertEqual(c.r32(0x1F800010), 0x55)
         self.assertEqual(c.r32(0x80000100), 0x55)
 
     def test_recompile_on_write(self):
+        """Code that is written again is translated again."""
         c = run([addiu(8, 0, 1), jr(RA), NOP])
         self.assertEqual(c.R[8], 1)
         c.write(BASE, struct.pack("<I", addiu(8, 0, 2)))
@@ -116,7 +147,9 @@ class CpuTest(unittest.TestCase):
 
 
 class GteTest(unittest.TestCase):
+    """Tests of the geometry processor."""
     def test_rtps_identity(self):
+        """Projection without rotation."""
         g = T.GTE()
         g.write_ctrl(0, 0x1000)
         g.write_ctrl(2, 0x1000)
@@ -134,6 +167,7 @@ class GteTest(unittest.TestCase):
         self.assertEqual(g.read_data(19), 1000)
 
     def test_nclip_avsz3(self):
+        """Side of a triangle and average depth."""
         g = T.GTE()
         g.write_data(12, 0)
         g.write_data(13, 10)
@@ -148,7 +182,9 @@ class GteTest(unittest.TestCase):
 
 
 class GpuTest(unittest.TestCase):
+    """Tests of the graphics chip."""
     def test_sprite_4bpp_clut(self):
+        """A sprite with 16 colours."""
         gp = G.GPU()
         gp.vram[0, 0:16] = range(16)            # CLUT at (0,0): index i -> word i
         gp.vram[0, 64] = 0x3210                 # 4bpp texels 0,1,2,3 at page x 64
@@ -160,12 +196,14 @@ class GpuTest(unittest.TestCase):
         self.assertEqual(gp.vram[11, 100], 7)
 
     def test_flat_triangle(self):
+        """A triangle of one colour."""
         gp = G.GPU()
         gp.gp0_packet([0x200000F8, 0, 10, 10 << 16])
         self.assertEqual(int(gp.vram[1, 1]), 31)
 
 
 class TestRooms(unittest.TestCase):
+    """Tests of the rooms' pictures."""
     def test_ot_depth_marks(self):
         """walk_ot records the ordering table slot of every primitive (depth 0 = farthest = drawn first): used to split the sky / HUD layers."""
         from psxemu import machine as M

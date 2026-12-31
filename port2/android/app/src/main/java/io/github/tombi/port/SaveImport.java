@@ -24,6 +24,7 @@ final class SaveImport {
     /** per release (tools/save_import.py PRODUCT_HZ / PRODUCT_SLOT_OFS, docs/SAVE_FORMAT.md): play-time vblanks per
      *  second (50 PAL, 60 USA / JP) and the title offset of the slot number (-1: not known) */
     static int hz(String nm) { return nm.startsWith("BASCUS-94236") || nm.startsWith("BISLPS-01144") || nm.startsWith("BISCPS-99999") ? 60 : 50; }
+    /** Place of the slot number in a save of this version, or -1 if it is not one. */
     static int slotOfs(String nm) { return nm.startsWith("BESCES-0133") ? 0x16 : nm.startsWith("BASCUS-94236") ? 0x14 : -1; }
 
     static class Fail extends Exception { Fail(String m) { super(m); } }
@@ -31,6 +32,7 @@ final class SaveImport {
     /** result of an import: lines to show, plus a warning (null if none) */
     static final class Result { final List<String> lines = new ArrayList<>(); String warn; }
 
+    /** Reads a whole file, up to a limit. */
     static byte[] readAll(InputStream in, int max) throws IOException {
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         byte[] b = new byte[16384];
@@ -39,18 +41,26 @@ final class SaveImport {
         return o.toByteArray();
     }
 
+    /** Reads a byte. */
     static int u8(byte[] a, int o) { return a[o] & 0xFF; }
+    /** Reads a 16-bit value. */
     static int u16(byte[] a, int o) { return u8(a, o) | u8(a, o + 1) << 8; }
+    /** Writes a 16-bit value. */
     static void p16(byte[] a, int o, int v) { a[o] = (byte) v; a[o + 1] = (byte) (v >> 8); }
+    /** Writes a 32-bit value. */
     static void p32(byte[] a, int o, int v) { p16(a, o, v); p16(a, o + 2, v >> 16); }
+    /** Checks if a text is at that place. */
     static boolean at(byte[] a, int o, String s) {
         if (a.length < o + s.length()) return false;
         for (int i = 0; i < s.length(); i++) if (a[o + i] != (byte) s.charAt(i)) return false;
         return true;
     }
+    /** Writes the check byte of a frame of the memory card. */
     static void fixFrame(byte[] c, int o) { int x = 0; for (int i = 0; i < 127; i++) x ^= c[o + i]; c[o + 127] = (byte) x; }
+    /** Copies a part of the data. */
     static byte[] slice(byte[] a, int o, int n) { byte[] r = new byte[n]; System.arraycopy(a, o, r, 0, n); return r; }
 
+    /** Makes an empty memory card. */
     static byte[] blankCard() {
         byte[] c = new byte[CARD];
         c[0] = 'M'; c[1] = 'C'; fixFrame(c, 0);
@@ -60,6 +70,7 @@ final class SaveImport {
         return c;
     }
 
+    /** Reads the file name in a frame of the directory. */
     static String name(byte[] f, int o) {
         StringBuilder s = new StringBuilder();
         for (int i = 10; i < 30 && f[o + i] != 0; i++) s.append((char) (f[o + i] & 0x7F));
@@ -76,10 +87,12 @@ final class SaveImport {
             return s.toString().trim();
         } catch (Exception e) { return ""; }
     }
+    /** Checks if a save belongs to this game. */
     static boolean isTombi(String n) {
         for (String p : TOMBI) if (n.startsWith(p)) return true;
         return n.contains("TOMBA");
     }
+    /** Names of the saves on a memory card. */
     static List<String> list(byte[] c) {
         List<String> r = new ArrayList<>();
         for (int i = 1; i < 16; i++) if (u8(c, i * FRAME) == 0x51) r.add(name(c, i * FRAME) + "  " + title(c, i * BLOCK));
@@ -119,9 +132,12 @@ final class SaveImport {
         }
         return b;
     }
+    /** Reads a file. */
     static byte[] readFile(File f) throws IOException { FileInputStream in = new FileInputStream(f); try { return readAll(in, 1 << 20); } finally { in.close(); } }
+    /** Writes a file. */
     static void write(File f, byte[] d) throws IOException { FileOutputStream o = new FileOutputStream(f); try { o.write(d); } finally { o.close(); } }
 
+    /** Reads a memory card, or makes an empty one if there is none. */
     static byte[] readCard(File f) throws IOException {
         byte[] c = f.exists() ? readFile(f) : null;
         return c == null || c.length != CARD || !at(c, 0, "MC") ? blankCard() : c;
@@ -188,6 +204,7 @@ final class SaveImport {
         for (int i = 1; i < 16; i++) if (u8(c, i * FRAME) == 0x51 && name(c, i * FRAME).equals(nm)) return i;
         return -1;
     }
+    /** The free blocks of a memory card. */
     static List<Integer> free(byte[] c) {
         List<Integer> r = new ArrayList<>();
         for (int i = 1; i < 16; i++) { int t = u8(c, i * FRAME); if (t == 0 || (t >= 0xA0 && t <= 0xA3)) r.add(i); }
@@ -237,11 +254,13 @@ final class SaveImport {
      *  get ("NN"), null when the card has no room or no free slot */
     static final class Conflict extends Fail {
         final File dest; final String existing, incoming, newSlot;
+        /** The memory card already has a save in that place. */
         Conflict(File dest, String existing, String incoming, String newSlot, boolean es) {
             super(es ? "Ya hay una partida «" + existing + "» en la tarjeta"
                      : "The memory card already holds the save “" + existing + "”");
             this.dest = dest; this.existing = existing; this.incoming = incoming; this.newSlot = newSlot;
         }
+        /** The question for the player when the save is already there. */
         String question(boolean es) {
             return es ? "Ya hay una partida «" + existing + "» en la tarjeta. ¿Reemplazarla?\n\nPartida importada: «" + incoming + "»"
                         + (newSlot != null ? "\n\nO guárdala en otra ranura: Ranura " + newSlot + "." : "")

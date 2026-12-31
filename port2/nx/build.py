@@ -30,6 +30,7 @@ VERSION = open(os.path.join(ROOT, "VERSION")).read().strip()
 RES = os.path.join(P2, "android", "app", "src", "main", "res")
 for d in (GEN, OBJ): os.makedirs(d, exist_ok=True)
 def sh(cmd):
+    """Runs a command. Stops the build and shows its output if it fails."""
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode: sys.exit(" ".join(cmd)[:400] + "\n" + (r.stdout + r.stderr)[-6000:])
     return r.stdout
@@ -88,6 +89,7 @@ def stale(o, cmd):   # (the .d file: the headers a file includes; the .cmd file:
         return any(os.path.getmtime(d) > os.path.getmtime(o) for d in deps)
     except OSError: return True
 def run(j):
+    """Compiles one file, if it is out of date."""
     s, f = j
     o = os.path.join(OBJ, os.path.basename(s) + ".o")
     cmd = CC + f + ["-c", s, "-o", o]

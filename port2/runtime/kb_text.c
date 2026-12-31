@@ -188,6 +188,7 @@ static const Rule RULES_D[] = {
     {0, 0}};
 static const Rule RULES_NONE[] = {{0, 0}};
 
+/* The rules that change button names into key names, for the game's language. */
 static const Rule *rules_for_lang(void) {
 #if PORT_VERSION_JP
     return 0;
@@ -207,7 +208,9 @@ static const Rule *rules_for_lang(void) {
 #endif
 }
 
+/* Reads a 16-bit value from a text bank. */
 static unsigned rd16(const unsigned char *p) { return p[0] | p[1] << 8; }
+/* Reads a 32-bit value from a text bank. */
 static unsigned rd32(const unsigned char *p) { return rd16(p) | rd16(p + 2) << 16; }
 
 /* ---- the bank's glyphs as characters (cached per bank) ---- */
@@ -217,6 +220,7 @@ static unsigned cache_sum;
 static unsigned short glyph_ch[MAX_GLYPHS];
 static unsigned char glyph_used[MAX_GLYPHS];   /* by the dialogue being rewritten */
 
+/* Finds which letter each glyph of a text bank is. */
 static int bank_chars(const unsigned char *bank) {
     unsigned ng = rd16(bank + 14), sum = ng;
     if (ng > MAX_GLYPHS) return 0;
@@ -250,7 +254,9 @@ typedef struct {
 static unsigned short text[MAX_TEXT], out_text[MAX_TEXT];
 static Op ops[MAX_OPS];
 
+/* Checks if a letter is one of the direction buttons. */
 static int is_arrow(unsigned c) { return c == 0x2B88 || c == 0x2B89 || c == 0x2B8A || c == 0x2B8B || c == 0x2B07; }
+/* Checks if a letter is one of the four round buttons. */
 static int is_face(unsigned c) { return c == 0x2715 || c == 0x25CB || c == 0x25A1 || c == 0x25B3; }
 /* the port_prompt_key index of a button / arrow glyph's character, -1 none */
 static int key_of(unsigned c) {
@@ -266,6 +272,7 @@ static int key_of(unsigned c) {
     }
     return -1;
 }
+/* Checks if a letter is a space or a new line. */
 static int is_sep(unsigned c) { return c == ' ' || c == NL; }
 /* Latin-1, the Polish letters of Latin Extended-A (capital first in a pair, but Ł Ń Ź Ż: 0x141 0x143 0x179 0x17B are
    capitals at odd codes), Armenian (capitals 0x531..0x556, small + 0x30) and Russian */
@@ -275,6 +282,7 @@ static int ext_upper(unsigned c) {
     if (c >= 0x14A && c <= 0x177) return !(c & 1);
     return 0;
 }
+/* Turns a letter into a small one. */
 static unsigned fold(unsigned c) {
     if ((c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xDE && c != 0xD7)) return c + 32;
     if (ext_upper(c)) return c + 1;
@@ -283,12 +291,15 @@ static unsigned fold(unsigned c) {
     if (c == 0x401) return 0x451;
     return c;
 }
+/* Checks if a letter is a capital. */
 static int is_upper(unsigned c) { return fold(c) != c; }
+/* Checks if it is a letter. */
 static int is_letter(unsigned c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xFF && c != 0xD7 && c != 0xF7)
            || (c >= 0x100 && c <= 0x17F) || (c >= 0x531 && c <= 0x556) || (c >= 0x561 && c <= 0x587)
            || (c >= 0x410 && c <= 0x44F) || c == 0x401 || c == 0x451;
 }
+/* Turns a letter into a capital. */
 static unsigned upper(unsigned c) {
     if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xFE && c != 0xF7)) return c - 32;
     if (c >= 0x101 && c <= 0x17E && ext_upper(c - 1)) return c - 1;
@@ -337,6 +348,7 @@ static int match(int n, int i, const char *pat, int *nl, unsigned short *caps, i
     return j;
 }
 
+/* Applies the rules to a text. Returns its new length. */
 static int apply_rules(int n, const Rule *rules, int second, int force) {
     int o = 0, i = 0, changed = 0;
     while (i < n) {
@@ -387,6 +399,7 @@ enum { MAX_WORDS = 4096, BOX_MAX = 312 };
 static unsigned short copies[4][MAX_WORDS];
 static int next_copy;
 
+/* How many values follow a control code of the texts. */
 static int args_of(unsigned v) {
     if (v == 0xFFFA || v == 0xFFF6 || v == 0xFFF8) return 2;
     if (v == 0xFFF7 || v == 0xFFF9 || v == 0xFFF2) return 1;
@@ -472,6 +485,7 @@ static int rewrite(const unsigned char *p, const unsigned char *bank, unsigned n
     return 1;
 }
 
+/* Changes the button names of a message into key names, when the player uses the keyboard. */
 int port_kb_text(int words) {
     if (port_prompt_style != 8 || !words) return words;
     const Rule *rules = rules_for_lang();

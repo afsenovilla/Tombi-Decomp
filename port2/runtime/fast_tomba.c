@@ -58,6 +58,7 @@ static int s_skip_pauses = 1;
 static int s_fast_sleeps = 0;
 static uint32_t s_cutscene_speed = 4; /* 0 = host speed */
 
+/* Ends a waiting loop of the scripts at once. */
 static void dec_loop(struct CPUState* cpu, uint32_t pc) {
     (void)pc;
     if (!s_skip_pauses || (int32_t)cpu->gpr[REG_V0] <= 1)
@@ -93,6 +94,7 @@ static void dec_loop(struct CPUState* cpu, uint32_t pc) {
 
 static int s_skip_scenes = 1;
 
+/* Checks if the current script holds these commands at a place. */
 static int script_matches(uint32_t pos, const uint8_t* sig, uint32_t len) {
     uint32_t base = psx_mod_read_ptr(SCRIPT_BASE);
     if (pos < len || (base >> 24) != 0x80u)
@@ -103,6 +105,7 @@ static int script_matches(uint32_t pos, const uint8_t* sig, uint32_t len) {
     return 1;
 }
 
+/* Ends the current wait of a script. */
 static void end_sleep(void) {
     uint32_t limit = psx_mod_read_word(SLEEP_LIMIT);
     if (limit > 0)
@@ -121,6 +124,7 @@ static const uint8_t k_wise_man_leap[] = {
     0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x81, 0x2C, 0x46,
 };
 
+/* Shortens the wise man's jump. */
 static void skip_wise_man_leap(uint32_t pos) {
     if (!script_matches(pos, k_wise_man_leap, sizeof k_wise_man_leap))
         return;
@@ -155,6 +159,7 @@ static const struct { const uint8_t* sig; uint32_t len; } k_plain_waits[] = {
     { k_landed_wait, sizeof k_landed_wait },
 };
 
+/* Skips the waits of the scripts in the list. */
 static void skip_plain_waits(uint32_t pos) {
     for (unsigned i = 0; i < sizeof k_plain_waits / sizeof *k_plain_waits; ++i)
         if (script_matches(pos, k_plain_waits[i].sig, k_plain_waits[i].len)) {
@@ -180,6 +185,7 @@ static const uint8_t k_opening_wrap_up[] = {
     0x05, 0x02, 0x01, 0x05, 0x00, 0x00, 0x00, 0x01, 0x04, 0x00, 0x00, 0x00, 0x92,
 };
 
+/* Skips the scene at the start of the game. */
 static void skip_opening_scene(uint32_t pos) {
     if (pos != sizeof k_opening_start || psx_mod_read_byte(0x8009BCC8u) != 0 ||
         psx_mod_read_byte(0x8009BCCAu) != 0 ||
@@ -221,6 +227,7 @@ static const uint8_t k_puppy_done[] = {
     0x07, 0x00, 0x00, 0x00, 0x01, 0x01, 0x00, 0x00, 0x00, 0x92,
 };
 
+/* Skips the walk of the puppy. */
 static void skip_puppy_walk(uint32_t pos) {
     if (pos != PUPPY_SLEEP_POS || psx_mod_read_byte(0x8009BCC8u) != 1 ||
         psx_mod_read_byte(0x8009BCCAu) != PUPPY_SECTION ||
@@ -280,6 +287,7 @@ extern int tomba_ap_active(void);
 static void give_countable(uint8_t id);
 static void clear_event(uint32_t flag, uint32_t found_ap, uint32_t clear_ap);
 
+/* Skips the scene of the lost child. */
 static void skip_lost_child(uint32_t pos) {
     if (pos != LOST_CHILD_SLEEP_POS || psx_mod_read_byte(0x8009BCC8u) != LOST_CHILD_AREA ||
         tomba_ap_active() || psx_mod_read_byte(EVENT_LOST_CHILD) == 0xFFu ||
@@ -321,6 +329,7 @@ static void lost_child_parent_leaves(void) {
  * else that is saved. Var 0x38 is set as soon as the event is cleared. */
 #define VAR_GATHERING_DONE 0x8009C244u
 
+/* Skips the scene in which the dwarfs come together. */
 static void skip_dwarf_gathering(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(0x8009BCC8u) != LOST_CHILD_AREA ||
         psx_mod_read_byte(EVENT_LOST_CHILD) != 0xFFu ||
@@ -342,6 +351,7 @@ static void shorten_sleep(uint32_t speed) {
     psx_mod_write_word(SLEEP_COUNT, next);
 }
 
+/* Runs on every wait of a script and skips the scenes that are known. */
 static void sleep_tick(struct CPUState* cpu, uint32_t pc) {
     (void)cpu;
     (void)pc;
@@ -401,6 +411,7 @@ static void sleep_tick(struct CPUState* cpu, uint32_t pc) {
 
 extern int tomba_ap_active(void);
 
+/* Gives the player one more of an item that is counted. */
 static void give_countable(uint8_t id) {
     uint8_t count = psx_mod_read_byte(INV_COUNT);
     uint8_t amount = psx_mod_read_byte(INV_AMOUNT + id);
@@ -426,6 +437,7 @@ static void give_countable(uint8_t id) {
 #define VITALITY_MAX 0x8009BCE8u
 #define AP_HUD_DIGITS 0x800B07ACu
 
+/* Gives the player adventure points. */
 static void add_ap(uint32_t points) {
     uint32_t old = psx_mod_read_word(AP_COUNT);
     uint32_t ap = old + points;
@@ -449,6 +461,7 @@ static void add_ap(uint32_t points) {
     }
 }
 
+/* Skips the scene in which the player says that they can not swim. */
 static void skip_i_cant_swim(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != 0 ||
         psx_mod_read_byte(EVENT_NEW_GAME) == 0 ||
@@ -478,6 +491,7 @@ static void skip_i_cant_swim(void) {
 #define EVENT_CLEAR_FOG 0x8009C10Eu
 #define CLEAR_FOG_FOUND_AP 500u
 
+/* Gives the event that clears the fog without its scene. */
 static void grant_clear_fog(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != 0)
         return;
@@ -496,6 +510,7 @@ static void grant_clear_fog(void) {
 #define BRANCH_TIPS 0x8009C36Du
 #define BRANCH_TIPS_DONE 2u
 
+/* Skips the advice on the branches. */
 static void skip_branch_tips(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != 0)
         return;
@@ -519,6 +534,7 @@ static void skip_branch_tips(void) {
 #define CUTSCENE_FLAG_A7 0x8009BCA7u
 #define TOMBA_STATE 0x800A539Cu
 
+/* Skips the talk of the man on the roof. */
 static void skip_roof_man(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != 0 ||
         psx_mod_read_byte(SECTION) != 0 ||
@@ -556,6 +572,7 @@ static int actor_live(uint32_t o) {
 #define MONKEY_TYPE 0x15u
 #define MONKEY_ON_PIG 99u
 
+/* Puts the monkey in its last place. */
 static void put_monkey_up(void) {
     for (uint32_t o = OBJECT_POOL_LO; o < OBJECT_POOL_HI; o += 4) {
         if (psx_mod_read_byte(o + 2) != MONKEY_TYPE ||
@@ -581,6 +598,7 @@ static void put_monkey_up(void) {
     }
 }
 
+/* Skips the jumps of the monkey. */
 static void skip_monkey_hop(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != 0 ||
         psx_mod_read_byte(SECTION) != 0 ||
@@ -621,6 +639,7 @@ static void skip_monkey_hop(void) {
 #define ROOM_FLAGS 0x8009BCECu
 
 
+/* Marks an event as cleared and gives its points. */
 static void clear_event(uint32_t flag, uint32_t found_ap, uint32_t clear_ap) {
     uint8_t state = psx_mod_read_byte(flag);
     if (state == EVENT_CLEARED)
@@ -629,6 +648,7 @@ static void clear_event(uint32_t flag, uint32_t found_ap, uint32_t clear_ap) {
     psx_mod_write_byte(flag, EVENT_CLEARED);
 }
 
+/* Takes all the items of a kind from the player. */
 static void take_all(uint8_t id) {
     uint8_t count = psx_mod_read_byte(INV_COUNT);
     psx_mod_write_byte(INV_AMOUNT + id, 0);
@@ -643,6 +663,7 @@ static void take_all(uint8_t id) {
     }
 }
 
+/* Finds an object by its type. Returns 0 if there is none. */
 static uint32_t find_object(uint8_t type) {
     for (uint32_t o = OBJECT_POOL_LO; o < OBJECT_POOL_HI; o += 4)
         if (psx_mod_read_byte(o + 2) == type && actor_live(o) &&
@@ -651,6 +672,7 @@ static uint32_t find_object(uint8_t type) {
     return 0;
 }
 
+/* Skips the talk of the old man at the start. */
 static void skip_old_man(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != 0 ||
         psx_mod_read_byte(SECTION) != HUT_SECTION || tomba_ap_active())
@@ -717,6 +739,7 @@ static void skip_old_man(void) {
 #define TEXT_BOX_OPEN 1u
 #define TEXT_BOX_CLOSED 2u
 
+/* Closes the message about the fog. */
 static void close_fog_box(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != 0 ||
         psx_mod_read_word(FOG_MESSAGE_LOAD) != FOG_MESSAGE_LOAD_INSTRUCTION ||
@@ -773,12 +796,14 @@ static void close_fog_box(void) {
 #define DWARF_WAIT_INSTRUCTION 0x2402003Cu  /* addiu v0,zero,60 */
 #define DWARF_FOREST 1u
 
+/* Gives the control back to the player after a scene. */
 static void release_cutscene_flags(void) {
     psx_mod_write_byte(CUTSCENE_FLAG_A6, 0);
     psx_mod_write_byte(CUTSCENE_FLAG_A7, 0);
     psx_mod_write_byte(CUTSCENE_FLAG_AA, 0);
 }
 
+/* Removes the stops of the scenes in the Dwarf Forest. */
 static void dwarf_forest_locks(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != DWARF_FOREST ||
         psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0)
@@ -819,6 +844,7 @@ static void dwarf_forest_locks(void) {
 #define TOWER_GROW_END_INSTRUCTION 0x3C020059u  /* lui v0,0x59 (> 89) */
 #define TOWER_GROW_LAST 88
 
+/* Skips the scene of the sparkles in the tower of flowers. */
 static void flower_tower_sparkles(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != DWARF_FOREST ||
         psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
@@ -862,6 +888,7 @@ static void flower_tower_sparkles(void) {
 #define POUT_EVENT 0x8009C1BCu /* event 0xB0 */
 #define POUT_ACTOR_TYPE 0x32u
 
+/* Checks if the character of the scene is leaving. */
 static void pout_actor_leaves(void) {
     for (uint32_t a = OBJECT_POOL_LO; a < OBJECT_POOL_HI; a += 4) {
         uint8_t mode = psx_mod_read_byte(a);
@@ -877,6 +904,7 @@ static void pout_actor_leaves(void) {
     }
 }
 
+/* Removes the stop of the guard who gets angry. */
 static void pout_guard_lock(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != POUT_AREA ||
         psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
@@ -918,6 +946,7 @@ static void pout_guard_lock(void) {
 #define NPC_WAIT_STEP 3u
 #define EVENT_FLAGS 0x8009C10Cu
 
+/* Removes the stops of the characters' events. */
 static void npc_event_lock(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
         psx_mod_read_word(NPC_FIND_CODE) != NPC_FIND_INSTRUCTION ||
@@ -950,6 +979,7 @@ static void npc_event_lock(void) {
 #define MOUSE_WAIT_INSTRUCTION 0x2402014Au  /* addiu v0,zero,330 */
 #define MOUSE_WAIT_STEP 0x0Au
 
+/* Removes the stop of the scene with the mouse and the cheese. */
 static void cheese_mouse_lock(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
         psx_mod_read_word(MOUSE_EVENT_CODE) != MOUSE_EVENT_INSTRUCTION ||
@@ -986,6 +1016,7 @@ static void cheese_mouse_lock(void) {
 #define EVENT_TO_PHOENIX 0x8009C126u      /* event 0x1A */
 #define TO_PHOENIX_CLEAR_AP 1000u
 
+/* Shortens the scene of the elder on Phoenix Mountain. */
 static void phoenix_elder(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
         psx_mod_read_word(ELDER_FIND_CODE) != ELDER_FIND_INSTRUCTION ||
@@ -1045,6 +1076,7 @@ static void actor_remove(uint32_t a) {
     psx_mod_write_half(a + 0x12, (uint16_t)(psx_mod_read_half(a + 0x12) + 1500u));
 }
 
+/* Shortens the scene of the Master of the Skies. */
 static void master_of_skies(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
         psx_mod_read_word(MASTER_FIND_CODE) != MASTER_FIND_INSTRUCTION ||
@@ -1099,6 +1131,7 @@ static void master_of_skies(void) {
 #define FIRE_GIVE_STEP 16u
 #define FIRE_FREE_STEP 25u
 
+/* Shortens the scene of the fire pig's bag. */
 static void fire_pig_bag(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
         psx_mod_read_word(FIRE_FIND_CODE) != FIRE_FIND_INSTRUCTION ||
@@ -1140,6 +1173,7 @@ static void fire_pig_bag(void) {
 #define EVENT_HAUNTED_PIG_BAG 0x8009C1BAu     /* event 0xAE */
 #define HAUNTED_WAIT_STEP 3u
 
+/* Shortens the scene of the bag of the haunted mansion's pig. */
 static void haunted_pig_bag(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
         psx_mod_read_byte(EVENT_HAUNTED_PIG_BAG) != 1 ||
@@ -1189,12 +1223,14 @@ static void haunted_pig_bag(void) {
 #define TOMBA_RIDE_FLAG 0x800A5436u /* tested by the banner end */
 #define TOMBA_RIDE_MODE 0x800A5444u
 
+/* Checks if the code of Charles's scenes is loaded. */
 static int charles_code_loaded(void) {
     return psx_mod_read_word(CHARLES_TEXT_CODE) == CHARLES_TEXT_INSTRUCTION &&
            psx_mod_read_word(CHARLES_FIND_CODE) == CHARLES_FIND_INSTRUCTION &&
            psx_mod_read_word(CHARLES_BOX2_CODE) == CHARLES_BOX2_INSTRUCTION;
 }
 
+/* Shortens Charles's messages. */
 static void charles_text(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
         !charles_code_loaded())
@@ -1233,6 +1269,7 @@ static void charles_text(void) {
 #define CHARLES_CLEAR_PANTS_CODE 0x8012C3F4u
 #define CHARLES_CLEAR_PANTS_INSTRUCTION 0x240400ADu
 
+/* Shortens the scene of Charles's trousers. */
 static void charles_pants(void) {
     if (!psx_mod_game_started() ||
         psx_mod_read_word(CHARLES_PARASOL_CODE) != CHARLES_PARASOL_INSTRUCTION ||
@@ -1301,6 +1338,7 @@ static void banner_lock(struct CPUState* cpu, uint32_t pc) {
 #define EVENT_WHATS_UNDERWATER 0x8009C1A5u /* event 0x99 */
 #define DIVE_LESSON_AP 2000u
 
+/* Skips the diving lesson. */
 static void dive_lesson(struct CPUState* cpu, uint32_t pc) {
     (void)pc;
     if (s_skip_scenes &&
@@ -1320,6 +1358,7 @@ static void dive_lesson(struct CPUState* cpu, uint32_t pc) {
 #define VAR_FISH_FOOD_TAKEN 0x8009C48Au    /* var 0x27E */
 #define FISH_FOOD_AP 1000u
 
+/* Finds the diving lesson in the loaded area. */
 static void dive_lesson_find(void) {
     if (!psx_mod_game_started() ||
         psx_mod_read_word(DIVE_LESSON_EVENT_LOAD) != DIVE_LESSON_EVENT_LOAD_INSTRUCTION ||
@@ -1352,6 +1391,7 @@ static void dive_lesson_find(void) {
 #define TOMBA_POSITION 0x800A53D8u              /* pointer; +2 = x */
 #define SMALL_KEY_TOMBA_X 159
 
+/* Shortens the scene of the small key. */
 static void small_key(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
         psx_mod_read_byte(VAR_SMALL_KEY_DONE) != 0 ||
@@ -1414,6 +1454,7 @@ static void small_key(void) {
 
 static int s_big_key_exits_off;
 
+/* Checks if the painting is in the room. */
 static int painting_present(void) {
     for (uint32_t o = OBJECT_POOL_LO; o < OBJECT_POOL_HI; o += 4)
         if (psx_mod_read_byte(o) == 1 && psx_mod_read_byte(o + 1) == 1 &&
@@ -1422,6 +1463,7 @@ static int painting_present(void) {
     return 0;
 }
 
+/* Turns the room's exits on again if the skipped scene left them off. */
 static void big_key_exit_repair(void) {
     if (psx_mod_read_byte(ROOM_EXITS_ON) != 0 ||
         psx_mod_read_byte(EVENT_PAINTING_BIG_KEY) != EVENT_CLEARED ||
@@ -1438,6 +1480,7 @@ static void big_key_exit_repair(void) {
     }
 }
 
+/* Shortens the scene of the big key's panels. */
 static void big_key_panels(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != BIG_KEY_AREA ||
         psx_mod_read_word(BIG_KEY_INSERT_CODE) != BIG_KEY_INSERT_INSTRUCTION ||
@@ -1562,6 +1605,7 @@ static void yom_free_tomba(void) {
 #define DOOR_TICK_CODE 0x8011B1ECu
 #define DOOR_TICK_INSTRUCTION 0x2442FFFFu       /* addiu v0,v0,-1 */
 
+/* Shortens the doors that open in a scene. */
 static void event_doors(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
         psx_mod_read_word(DOOR_CLEAR_WAIT_CODE) != DOOR_CLEAR_WAIT_INSTRUCTION ||
@@ -1588,6 +1632,7 @@ static void event_doors(void) {
     }
 }
 
+/* Shortens the scenes of the 1,000 Year Old Man. */
 static void thousand_year_old_man(void) {
     if (!psx_mod_game_started() ||
         psx_mod_read_word(YOM_PROGRAM_CODE) != YOM_PROGRAM_INSTRUCTION ||
@@ -1666,6 +1711,7 @@ static void thousand_year_old_man(void) {
 
 static int s_skip_logos = 1;
 
+/* Skips the logos at the start. */
 static void skip_logos(void) {
     uint32_t task = psx_mod_read_word(BOOT_TASK + 0x0C);
     uint16_t state = psx_mod_read_half(BOOT_TASK + 0x48);
@@ -1692,6 +1738,7 @@ static void skip_logos(void) {
 
 static int16_t s_emote_timer;
 
+/* Skips the player's gestures at the doors. */
 static void door_emotes(void) {
     uint8_t state = psx_mod_read_byte(TOMBA_STATE + 1), sub = psx_mod_read_byte(TOMBA_STATE + 2);
     if (!psx_mod_game_started() || psx_mod_read_byte(TOMBA_STATE) != 1 ||
@@ -1734,6 +1781,7 @@ static void door_emotes(void) {
 #define AREA_CLEAR_TICK_CODE 0x80115880u
 #define AREA_CLEAR_TICK_INSTRUCTION 0x96020048u /* lhu v0,0x48(s0) */
 
+/* Shortens the scene in which a pig is caught. */
 static void pig_capture(void) {
     if (!psx_mod_game_started())
         return;
@@ -1787,6 +1835,7 @@ static void pig_capture(void) {
 #define ARRIVAL_WAIT_CODE 0x8012D724u
 #define ARRIVAL_WAIT_INSTRUCTION 0x240300C8u  /* addiu v1,zero,200 */
 
+/* Shortens the flight with the Master of the Skies. */
 static void master_of_skies_flight(void) {
     if (!psx_mod_game_started())
         return;
@@ -1834,6 +1883,7 @@ static void master_of_skies_flight(void) {
 #define MONKEY_ITEM_CODE 0x80126DE0u
 #define MONKEY_ITEM_INSTRUCTION 0x2404009Fu  /* addiu a0,zero,0x9F */
 
+/* Shortens the scene of the monkey that swims. */
 static void swimming_monkey(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
         psx_mod_read_word(MONKEY_EVENT_CODE) != MONKEY_EVENT_INSTRUCTION ||
@@ -1918,6 +1968,7 @@ static const NpcWait k_npc_waits[] = {
 };
 #define NPC_TYPE 0x32u
 
+/* Shortens the waits of the characters' events. */
 static void npc_event_waits(void) {
     if (!psx_mod_game_started() ||
         (!psx_mod_read_byte(CUTSCENE_FLAG_A6) && !psx_mod_read_byte(CUTSCENE_FLAG_A7) &&
@@ -1961,6 +2012,7 @@ static void npc_event_waits(void) {
 #define FOOD_DRIVE_SPEED 0x18000
 #define FOOD_CART_TYPE 0x1Bu
 
+/* Shortens the ride of the event about food for fuel. */
 static void food_for_fuel_drive(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(FOOD_SCENE_VAR) != 4 ||
         psx_mod_read_word(FOOD_DRIVE_CODE) != FOOD_DRIVE_INSTRUCTION ||
@@ -2009,6 +2061,7 @@ static void food_for_fuel_drive(void) {
 #define SWIM_LESSON_CLEAR_STEP 13u
 #define SWIM_LESSON_WAIT_STEP 14u
 
+/* Skips the swimming lesson. */
 static void skip_swim_lesson(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(CUTSCENE_FLAG_A7) == 0 ||
         psx_mod_read_word(SWIM_LESSON_WAIT_CODE) != SWIM_LESSON_WAIT_INSTRUCTION ||
@@ -2054,6 +2107,7 @@ static const EntryScroll k_entry_scrolls[] = {
 #define AREA_STATE 0x800A38B8u
 #define CAMERA_Y 0x1F8000F2u
 
+/* Skips the camera movements on entering some rooms. */
 static void entry_scrolls(void) {
     if (!psx_mod_game_started())
         return;
@@ -2088,6 +2142,7 @@ static void entry_scrolls(void) {
 #define BOAT_ARRIVE_INSTRUCTION 0x284201C2u /* slti v0,v0,450 */
 #define BOAT_FAST_SPEED (-1024)
 
+/* Shortens the boat ride. */
 static void boat_ride(void) {
     if (!psx_mod_game_started() || !psx_mod_read_byte(CUTSCENE_FLAG_A7) ||
         psx_mod_read_word(BOAT_SPEED_CODE) != BOAT_SPEED_INSTRUCTION ||
@@ -2120,6 +2175,7 @@ static void boat_ride(void) {
 #define MANSION_EVENT_INSTRUCTION 0x2404001Cu /* addiu a0,zero,0x1C */
 #define CAMERA_PAN_Y 0x1F8000E6u
 
+/* Skips the camera movement of the mansion. */
 static void mansion_pan(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != MANSION_PAN_AREA ||
         psx_mod_read_byte(AREA_STATE + 6) != 4 ||
@@ -2164,6 +2220,7 @@ static const SceneController k_scene_controllers[] = {
 };
 #define SCENE_CONTROLLER_TYPE 0x04u
 
+/* Shortens the scenes that a controller object runs. */
 static void scene_controllers(void) {
     if (!psx_mod_game_started() || !psx_mod_read_byte(CUTSCENE_FLAG_A7))
         return;
@@ -2196,6 +2253,7 @@ static void scene_controllers(void) {
 #define VILLAGE_EXIT_FADE_CODE 0x80116684u
 #define VILLAGE_EXIT_FADE_INSTRUCTION 0x2402003Cu  /* addiu v0,zero,60 */
 
+/* Shortens the scene on leaving the village. */
 static void village_exit(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(AREA) != VILLAGE_EXIT_AREA ||
         psx_mod_read_word(VILLAGE_EXIT_EVENT_CODE) != VILLAGE_EXIT_EVENT_INSTRUCTION ||
@@ -2226,6 +2284,7 @@ static void village_exit(void) {
 #define STORMY_TOMBA_STATE 0x0Bu
 #define BANNER_SHOWING 0x8009BCBCu
 
+/* Shortens the scene of the stormy pig's bag. */
 static void stormy_pig_bag(void) {
     if (!psx_mod_game_started() || psx_mod_read_byte(TOMBA_STATE) != 5 ||
         psx_mod_read_byte(TOMBA_STATE + 1) != STORMY_TOMBA_STATE ||
@@ -2258,6 +2317,7 @@ static void stormy_pig_bag(void) {
 #define VILLAGER_FREE_CODE 0x800ECCD4u
 #define VILLAGER_FREE_INSTRUCTION 0xA020BCAAu /* sb zero,BCAA */
 
+/* Removes the stop of a villager's event. */
 static void villager_event_hold(void) {
     if (!psx_mod_game_started() ||
         psx_mod_read_word(VILLAGER_HOLD_CODE) != VILLAGER_HOLD_INSTRUCTION ||
@@ -2321,6 +2381,7 @@ static int banner_letters_holding(void) {
 }
 
 
+/* Shortens the scene of the 1,000,000 Year Old Man. */
 static void million_year_old_man(void) {
     if (!psx_mod_game_started() ||
         psx_mod_read_word(MILLION_WAIT_LOAD_CODE) != MILLION_WAIT_LOAD_INSTRUCTION ||
@@ -2378,6 +2439,7 @@ static uint8_t s_black_bag_step = 0xFF;
 static int s_black_bag_seen;
 static int16_t s_black_bag_start;
 
+/* Shortens the scene of the black bag. */
 static void black_bag_scene(void) {
     if (!psx_mod_game_started() || !psx_mod_read_byte(CUTSCENE_FLAG_A7) ||
         psx_mod_read_word(BLACK_BAG_EVENT_CODE) != BLACK_BAG_EVENT_INSTRUCTION ||
@@ -2470,6 +2532,7 @@ static void black_bag_scene(void) {
 #define GREETING_FREE_CODE 0x8011E758u
 #define GREETING_FREE_INSTRUCTION 0xA020BCA7u  /* sb zero,BCA7 */
 
+/* Shortens the greeting on entering an area. */
 static void area_greeting(void) {
     if (!psx_mod_game_started() || !psx_mod_read_byte(CUTSCENE_FLAG_A7) ||
         psx_mod_read_word(GREETING_LOCK_CODE) != GREETING_LOCK_INSTRUCTION ||
@@ -2533,6 +2596,7 @@ static int s_holds_all; /* debug: "event_holds all": untested rows too */
 static unsigned s_hold_hits[sizeof k_event_holds / sizeof *k_event_holds]; /* debug */
 static unsigned s_hold_cuts[sizeof k_event_holds / sizeof *k_event_holds];
 
+/* Lets the player move in the places where a scene stops them. */
 static void event_hold(struct CPUState* cpu, uint32_t pc) {
     if (!s_skip_scenes || s_holds_off)
         return;
@@ -2584,6 +2648,7 @@ static int s_probe_on;
 static uint32_t s_probe_obj[HOLD_PROBES][4];
 static unsigned s_probe_hits[HOLD_PROBES];
 
+/* Notes which code is stopping the player (tests). */
 static void hold_probe(struct CPUState* cpu, uint32_t pc) {
     if (!s_probe_on)
         return;
@@ -2600,6 +2665,7 @@ static void hold_probe(struct CPUState* cpu, uint32_t pc) {
     }
 }
 
+/* Command that turns hold_probe on or off. */
 static int cmd_hold_probe(const char* args, char* out, int cap) {
     if (args && strcmp(args, "on") == 0) s_probe_on = 1;
     if (args && strcmp(args, "off") == 0) s_probe_on = 0;
@@ -2615,6 +2681,7 @@ static int cmd_hold_probe(const char* args, char* out, int cap) {
     return 0;
 }
 
+/* Runs all the shortcuts on every frame. */
 static void ft_vblank(void) {
     if (s_skip_logos)
         skip_logos();
@@ -2672,6 +2739,7 @@ static void ft_vblank(void) {
  * are called from the game C (port/fixes.txt) with the values the recomp read from registers. */
 int port_fast_tomba;
 
+/* Chooses which shortcuts are on. */
 void port_ft_configure(int on, int cutscenes, int speed)
 {
     port_fast_tomba = on;
@@ -2682,6 +2750,7 @@ void port_ft_configure(int on, int cutscenes, int speed)
     s_cutscene_speed = (uint32_t)speed;
 }
 
+/* Runs the shortcuts, when they are on. */
 void port_ft_vblank(void) { if (port_fast_tomba) ft_vblank(); }
 
 /* execCoreOpcode opLoop (op 0x11): value = the counter before its decrement */

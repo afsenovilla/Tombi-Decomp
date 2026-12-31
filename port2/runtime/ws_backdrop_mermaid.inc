@@ -76,7 +76,9 @@ static u8 (*mm_qh);
 static Rgb *mm_cv;
 static int mm_cw;
 
+/* Reads the picture of the current phase, held inside it. */
 static Rgb mm_px(int x, int y) { return rgb15(mm_src[mm_ph][clampi(y, 0, PH - 1)][clampi(x, 0, mm_w - 1)]); }
+/* Finds the picture colour nearest to c. */
 static u16 mm_quant(Rgb c)
 {
     int r = clampi(c.r + 4, 0, 255) >> 3,
@@ -123,6 +125,7 @@ static int mm_canvas(int pad) /* the canvas and the bands' maps for strips of pa
     for (int i = 1; i < MB_NMAP; i++) mb_map[i] = mb_map[0] + (size_t)i * PH * mb_tw;
     return 1;
 }
+/* Frees the canvas and the maps used while drawing. */
 static void mm_canvas_free(void)
 {
     free(mm_cv);
@@ -130,11 +133,14 @@ static void mm_canvas_free(void)
     mm_cv = 0;
     mb_map[0] = 0;
 }
+/* Returns a canvas pixel of one side. */
 static Rgb *mm_at(int side, int X, int y) { return &mm_cv[((size_t)side * PH + y) * mm_cw + X - 1]; }
+/* Writes a canvas pixel when it is inside. */
 static void mm_put(int side, int X, int y, Rgb c)
 {
     if (X >= 1 && X <= mm_cw && y >= 0 && y < PH) *mm_at(side, X, y) = c;
 }
+/* Distance between two colours, weighted for the eye. */
 static int mm_d2(Rgb a, Rgb b)
 {
     int r = a.r - b.r,
@@ -145,6 +151,7 @@ static int mm_d2(Rgb a, Rgb b)
 
 /* --- bands */
 enum { MC_ANY, MC_SEA, MC_SAND, MC_SKY };
+/* Tells whether a colour belongs to a class (sea, sand and so on). */
 static int mm_is(int cls, Rgb c)
 {
     return cls == MC_SEA    ? c.b > c.r
@@ -206,11 +213,13 @@ static int (*mq_bp);
 typedef struct {
     short y0, y1, BW, BH, OV, OT, dy, step, wl, pre, strict;
 } MqBand;
+/* Reads the source pixel that a quilt map gives for a strip pixel. */
 static Rgb mq_tx(const int *map, int X, int y)
 {
     int m = map[y * mq_tw + X - 1];
     return mq_s[m / MQ_SW][m % MQ_SW];
 }
+/* Reads a pixel already known: from the picture, or from the part of the strip done so far. */
 static int mq_get(int side, const int *map, int wx, int y, Rgb *c)
 {
     if (y < 0 || y >= PH) return 0;
@@ -226,6 +235,7 @@ static int mq_get(int side, const int *map, int wx, int y, Rgb *c)
         return 1;
     }
 }
+/* Same as mq_get, on the picture with its light evened out. */
 static int mq_getl(int side, const int *map, int wx, int y, Rgb *c)
 {
     if (wx >= 0 && wx < mq_sw)
@@ -239,6 +249,7 @@ static int mq_getl(int side, const int *map, int wx, int y, Rgb *c)
 }
 /* the cheapest path through e: n steps of m places each (vert: a step is a row, a place a column) */
 static int (*mq_cut__E)[MQ_MB];
+/* Finds the path of least difference through the overlap of two pieces, so the join does not show. */
 static void mq_cut(int e[MQ_MB][MQ_MB], int n, int m, int vert, int *path)
 {
     int (*const E)[MQ_MB] = mq_cut__E;
@@ -268,6 +279,7 @@ static void mq_cut(int e[MQ_MB][MQ_MB], int n, int m, int vert, int *path)
 #define MQ_PL 24    /* the pre columns: from up to OV + MQ_PL columns in */
 #define MQ_PJ 40000 /* a step of their place between two rows costs this */
 #define MQ_PRE0 4
+/* Extra cost of using a piece again soon. */
 static int mq_prec(int pre, int j) { return j < MQ_PRE0 ? 40000 * (MQ_PRE0 - j) : pre * (j - MQ_PRE0); }
 static int (*mq_quilt__e)[MQ_MB];
 static int (*mq_quilt__errs);
@@ -279,6 +291,7 @@ typedef struct {
     Rgb c, l;
 } MqOv;
 static MqOv (*mq_quilt__ov);
+/* Fills a band of the strip with overlapping pieces of the picture; map receives where each pixel came from. */
 static void mq_quilt(int side, const MqBand *b, int seed, int *map)
 {
     int (*const e)[MQ_MB] = mq_quilt__e,
@@ -534,6 +547,7 @@ static int (*mb_band__jc)[3];
 static Rgb (*mb_band__dt)[MQ_SW + 8];
 static Rgb (*mb_band__sh)[MQ_SW];
 static u8 (*mb_band__shk)[MQ_SW];
+/* Fills one band of the strip with pieces of the picture and corrects its light row by row. */
 static void mb_band(int side, const MbBand *b, int slot)
 {
     int (*const tn)[3] = mb_band__tn,
@@ -726,6 +740,7 @@ static const MbBand MM2_B[5] = {
     { 0, MM2_HZ, MC_SKY, 20, 200, 0, MM2_HZ, 0, 0, 400, 6, 6, 24, 24, 12, 8, 12, 4, 4, 2, 16, 0, 0, 0 },
     { MM2_HZ, PH, MC_SEA, 10, 318, MM2_HZ, 213, 212, 2, 20, 1, 8, 16, 7, 8, 3, 1, 1, 2, 0, 16, 30, 0, 0, 1 },   /* (the wave quads end at column 317) */
 };
+/* Tells whether a colour is rock rather than sea. */
 static int mm2_rock(Rgb c) { return c.r >= c.b; }
 /* the cut rocks: closed with their own texels, quilted in blocks that move as one piece (mq_quilt), so their outlines
    are the picture's own texels' */
@@ -743,6 +758,7 @@ static int m2_fe16(int X)
     return (X > 24 ? (X - 24) * (X - 24) * 16 / 80 : 0) + (X > 40 ? (X - 40) * (X - 40) * 4 : 0);
 }
 static int (*mm2_gen__map);
+/* Draws the strips of the Mermaid's Singing Rock second screen. */
 static void mm2_gen(void)
 {
     int (*const map) = mm2_gen__map;
@@ -881,6 +897,7 @@ static int mp_lip(int u) { return u <= 56 ? MP_LIP : MP_LIP - (u - 56) * 15 / 32
 static int mp_rock(Rgb c) { return c.r >= c.b; }
 /* the far outline: its column (x 16) on row y; a smooth curve through MP_OL (one point per 16 rows, from row -16) */
 static const short MP_OL[] = { 0, 192, 368, 480, 560, 624, 672, 712, 736, 736, 704, 648, 592, 768, 816, 816, 816, 816 };
+/* Row of the rock's outline at y, smoothed, in 1/16 pixel. */
 static int mp_ol16(int y)
 {
     int i = y / 16,
@@ -934,6 +951,7 @@ static Rgb mp_toned(Rgb c, Rgb d, int X) /* c with the join's tone d, fading out
     return (Rgb){ clampi(c.r + d.r * w / 256, 0, 255), clampi(c.g + d.g * w / 256, 0, 255),
                   clampi(c.b + d.b * w / 256, 0, 255) };
 }
+/* Empties the quilt map and the row corrections. */
 static void mp_clear(int *map)
 {
     memset(mq_k, 0, (sizeof *mq_k * (PH)));
@@ -942,6 +960,7 @@ static void mp_clear(int *map)
     mq_nx = MP_NX;
 }
 static int (*mp_gen__map);
+/* Draws the rock's strip in the Mermaid's Singing Rock. */
 static void mp_gen(void)
 {
     int (*const map) = mp_gen__map;
@@ -1155,6 +1174,7 @@ static Rgb mp_px(int X, int y, int ol)
     }
 }
 static int (*mm1_gen__sand)[3];
+/* Draws the strips of the Mermaid's Singing Rock first screen. */
 static void mm1_gen(void)
 {
     /* the sand at the edge against the sand copied next to it, per row (x 16; above the foot's underside: fading
@@ -1370,6 +1390,7 @@ static u16 m1_w(int pad, int x, int y) /* the frame's texel at the picture's col
 #define M1_SJ 330
 #define M1_AE (MM_W + 64) /* the arch's last column on these rows, in the right extension */
 static int m1_sky_ok(int pad, int sx) { return sx >= -pad && (sx < M1_SW || sx >= M1_AE) && sx < MM_W + pad; }
+/* Sky colour of a pixel above the first screen's picture. */
 static u16 m1_sky(int pad, int x, int k)
 {
     int m = (k - 1) % (2 * M1_SR),
@@ -1397,7 +1418,9 @@ static int m1_gain(int t256) /* the rock's light t rows under its outline (x 256
 {
     return t256 <= 6 * 256 ? 371 : t256 >= 18 * 256 ? 256 : 371 - (t256 - 6 * 256) * 115 / (12 * 256);
 }
+/* Row where the rock's outline starts at column x, in 1/256 pixel. */
 static int m1_top256(int x) { return x >= M1_AX && x < M1_AX + (int)(sizeof m1_ol / sizeof *m1_ol) ? m1_ol[x - M1_AX] : 0; }
+/* Draws the rows above the first screen for the camera zoomed out. */
 static void mm1_top(int pad)
 {
     int tw = MM_W + 2 * pad,
@@ -1470,6 +1493,7 @@ static void mm1_top(int pad)
    closed with its own rows turned over, a column aside every 2 rows, fading out in 14-34 rows (a smooth noise
    along the columns sets where).  Then the picture's CLUT, which gives the flat tones back. */
 #define M2_TR 38
+/* Reads the second screen's picture with its strips as one wide image. */
 static Rgb m2_f(int pad, int x, int y)
 {
     x = clampi(x, -pad, PW + pad - 1);
@@ -1487,6 +1511,7 @@ static u16 m2_cloud(const u16 *vram, int x, int j)
     else c = j < 48 ? tex8(vram, 256, 64 + x - 256, 40 + j, 128, 511) : 0;
     return c && lum(rgb15(c)) >= 150 ? c : 0;            /* (its sky-toned texels: not cloud) */
 }
+/* Draws the rows above the second screen for the camera zoomed out. */
 static void mm2_top(const u16 *vram, int pad)
 {
     int tw = PW + 2 * pad,

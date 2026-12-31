@@ -72,11 +72,13 @@ static int ov(int ax, int ay, int aw, int ah, int bx, int by, int bw, int bh) {
 static int inside(int ax, int ay, int aw, int ah, int bx, int by, int bw, int bh) {   /* a inside b */
     return ax >= bx && ay >= by && ax + aw <= bx + bw && ay + ah <= by + bh;
 }
+/* Frees an upload record. */
 static void up_kill(Up *u) {
     u->live = 0;
     free(u->data);
     u->data = 0;
 }
+/* Returns a free upload record. */
 static Up *up_new(void) {
     for (int i = 0; i < n_ups; i++)
         if (!ups[i].live) return &ups[i];
@@ -174,6 +176,7 @@ static u64 clut_hash(const u16 *vram, int cx, int cy, int n) {
 
 /* ------------------------------------------------------------------ PNG out (RGBA8, fixed-Huffman deflate) */
 static u32 crc_tab[256];
+/* Check sum used by the PNG files. */
 static u32 crc32(u32 c, const u8 *p, size_t n) {
     if (!crc_tab[1])
         for (u32 i = 0; i < 256; i++) {
@@ -185,6 +188,7 @@ static u32 crc32(u32 c, const u8 *p, size_t n) {
     while (n--) c = crc_tab[(c ^ *p++) & 255] ^ (c >> 8);
     return ~c;
 }
+/* Writes a 32-bit number, high byte first. */
 static void be32(u8 *p, u32 v) {
     p[0] = (u8)(v >> 24);
     p[1] = (u8)(v >> 16);
@@ -299,6 +303,7 @@ static size_t deflate_fixed(const u8 *in, size_t n, u8 *out) {
     if (w.nb) putb(&w, 0, 8 - w.nb);
     return w.n;
 }
+/* Writes an RGBA image as a PNG file. */
 static int write_png_rgba(const char *path, const u8 *rgba, int w, int h) {
     size_t stride = (size_t)w * 4 + 1,
            total = stride * h;
@@ -369,6 +374,7 @@ static int getb(BitR *r, int n) {
 }
 /* a canonical Huffman code: the number of codes of each length, the symbols in code order */
 typedef struct { short count[16], sym[320]; } Huff;
+/* Builds a Huffman table for reading PNG files. */
 static void huff_build(Huff *h, const u8 *len, int n) {
     short offs[16];
     memset(h->count, 0, sizeof h->count);
@@ -379,6 +385,7 @@ static void huff_build(Huff *h, const u8 *len, int n) {
     for (int i = 0; i < n; i++)
         if (len[i]) h->sym[offs[len[i]]++] = (short)i;
 }
+/* Reads a Huffman code. */
 static int huff_dec(BitR *r, const Huff *h) {
     int code = 0,
         first = 0,
@@ -517,9 +524,11 @@ static u8 *inflate_z(const u8 *in, size_t n, size_t outcap, size_t *outn) {
     *outn = dst_len;
     return dst;
 }
+/* Reads a big-endian 32-bit number. */
 static u32 rd32(const u8 *p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }
 /* read_png_rgba of a palette PNG (colour type 3): its indices, w * h bytes (caller frees) */
 static u8 *png_last_idx;
+/* Reads a PNG file as RGBA. */
 static u8 *read_png_rgba(const char *path, int *pw, int *ph) {
     free(png_last_idx);
     png_last_idx = 0;
@@ -694,6 +703,7 @@ typedef struct { u64 key; char *path; int state; PortTexRep rep; u8 *idx; int iw
 static PackEnt *pack_ents;
 static u32 pack_cap, pack_count;
 static int pack_scanned, pack_has_sub;
+/* Finds a texture of the pack by its key. */
 static PackEnt *pack_find(u64 key) {
     if (!pack_cap) return 0;
     u32 slot_mask = pack_cap - 1,
@@ -704,6 +714,7 @@ static PackEnt *pack_find(u64 key) {
     }
     return 0;
 }
+/* Adds a texture to the pack's table. */
 static void pack_add(u64 key, const char *path) {
     if (pack_count * 2 >= pack_cap) {
         /* grow (double) and re-insert the old entries */
@@ -851,6 +862,7 @@ static int dumped_add(u64 h) {                       /* 1 when new */
     dumped_n++;
     return 1;
 }
+/* Creates a folder. */
 static void mkdir1(const char *p) {
 #ifdef _WIN32
     _mkdir(p);
@@ -997,6 +1009,7 @@ static const PortTexRep *use(u64 key, int ou, int ov, int w, int h) {
 typedef struct { u64 key; int state, iw, ih, s; u8 *idx, *ov; PortTexRep rep; } AnyPage;
 static AnyPage any_pg[1024];
 static struct { u64 k; PortTexRep rep; } any_var[4096];
+/* qsort order for the crops: by key. */
 static int crop_cmp(const void *a, const void *b) {
     u64 x = ((const Crop *)a)->key,
         y = ((const Crop *)b)->key;
@@ -1341,6 +1354,7 @@ const PortTexRep *port_texpack_prim(const GpuTex *t, const GpuVtx *v, int n) {
     if (v1 > v0) v1--;
     return port_texpack_box(t, u0, v0, u1, v1);
 }
+/* Closes the texture dump's index and frees the pack. */
 void port_texpack_stop(void) {
     if (index_f) {
         fclose(index_f);

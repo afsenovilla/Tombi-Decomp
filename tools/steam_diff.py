@@ -22,6 +22,7 @@ import area000  # noqa: E402
 
 
 def tree(root):
+    """Files of a folder."""
     out = {}
     for dp, _, fs in os.walk(root):
         for f in fs:
@@ -31,6 +32,7 @@ def tree(root):
 
 
 def load(p):
+    """Contents of a file, unpacked."""
     d = open(p, "rb").read()
     return area000.gam_unpack(d) if d[:4] == b"GAM\0" else d
 
@@ -51,6 +53,7 @@ def glyphs(d):
 
 
 def classify(a, b):
+    """Says in what two files differ."""
     if a == b:
         return "recompressed", ""
     if len(a) != len(b):
@@ -88,6 +91,7 @@ def classify(a, b):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser()
     ap.add_argument("retail")
     ap.add_argument("steam")

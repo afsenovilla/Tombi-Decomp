@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include "port_runtime.h"
 
+/* Real pointer to an address of the game, or 0 if it is not in memory. */
 void *port_ram_ptr(u32p a) {
     if (0xA0000000u <= a && a < 0xA0200000u) a -= 0x20000000u;
     if (0x80000000u <= a && a < 0x80200000u) return (unsigned char *)port_ram + (a - 0x80000000u);
@@ -34,6 +35,7 @@ static int sysovl_index(u32p id) {
     for (int i = 0; port_ovls[i].name; i++) if (port_ovls[i].id == id) return i;
     return -1;
 }
+/* The game area whose code and data are loaded. */
 int port_current_area(void) {
     for (int i = 0; i < port_areas_count; i++) {
         const PortArea *a = &port_areas[i];
@@ -42,6 +44,7 @@ int port_current_area(void) {
     }
     return -1;
 }
+/* Name of the program that is loaded in the overlay area. */
 const char *port_resident_overlay(void) {
     int s = sysovl_index(port_x000_image[0]);
     if (s >= 0) return port_ovls[s].name;
@@ -97,6 +100,7 @@ static const PortFunc *funcmap_find(u32p addr) {
     }
     return 0;
 }
+/* Finds the function of an area at an address. */
 static void *areamap_find(int area, u32p addr) {
     int lo = 0, hi = port_areamap_count - 1;
     while (lo <= hi) {
@@ -110,6 +114,7 @@ static void *areamap_find(int area, u32p addr) {
     }
     return 0;
 }
+/* Finds the function of a menu program at an address. */
 static void *ovlmap_find(u32p id, u32p addr) {
     int lo = 0, hi = port_ovlmap_count - 1;
     while (lo <= hi) {
@@ -127,6 +132,7 @@ static void *ovlmap_find(u32p id, u32p addr) {
    frame began (the region was overwritten by a task or a buffer, not swapped by a CD read) */
 static unsigned char *ovl_snap;
 static int ovl_diff(void);
+/* Keeps a copy of the loaded program, to see later if it has changed. */
 void port_ovl_snapshot(void) {
     if (!port_verbose) return;
     if (!ovl_snap) ovl_snap = malloc(PORT_OVL_END - PORT_OVL_BASE);
@@ -136,6 +142,7 @@ void port_ovl_snapshot(void) {
     }
     memcpy(ovl_snap, port_ram_ptr(PORT_OVL_BASE), PORT_OVL_END - PORT_OVL_BASE);
 }
+/* First place where the loaded program has changed, for the report. */
 static int ovl_diff(void) {
     if (!ovl_snap) return 0;
     const u32p *now = port_ram_ptr(PORT_OVL_BASE),
@@ -163,7 +170,9 @@ static int ovl_diff(void) {
 static int missing_calls;
 static u32p missing_addr[64];
 static int missing_n;
+/* Used in place of a function that the port does not have: returns 0. */
 static int port_missing(void) { return 0; }
+/* Notes a function that the port does not have. */
 static void note_missing(u32p addr, const char *who) {
     missing_calls++;
     for (int i = 0; i < missing_n; i++) if (missing_addr[i] == addr) return;
@@ -184,7 +193,9 @@ static void note_missing(u32p addr, const char *who) {
         ovl_diff();
     }
 }
+/* How many calls went to functions that the port does not have. */
 int port_missing_calls(void) { return missing_calls; }
+/* Checks if a function is one that the port does not have. */
 int port_is_missing(void *fn) { return fn == (void *)port_missing; }
 
 #define CACHE 1024
@@ -192,6 +203,7 @@ static struct {
     u32p addr, key;
     void *fn;
 } cache[CACHE];
+/* Finds the function for a call to an address, or stops with an error. */
 void *port_resolve_call(u32p addr) {
     u32p id = port_x000_image[0];
     int s = sysovl_index(id);
@@ -239,6 +251,7 @@ static const PortAddr *addr_find(const PortAddr *t, int n, u32p addr) {
     }
     return 0;
 }
+/* Where the code of the loaded program is. */
 static const PortOvlCode *ovlcode_for(void) {
     u32p id = port_x000_image[0];
     if (sysovl_index(id) >= 0) {
@@ -252,7 +265,9 @@ static const PortOvlCode *ovlcode_for(void) {
         if (port_ovlcode[i].kind == 0 && (int)port_ovlcode[i].key == a) return &port_ovlcode[i];
     return 0;
 }
+/* Where the code of the loaded program is. */
 const PortOvlCode *port_ovl_code_ranges(void) { return ovlcode_for(); }
+/* Checks if an address is inside the code. */
 static int in_ranges(const PortOvlCode *c, u32p a) {
     int lo = 0, hi = c->n - 1;
     while (lo <= hi) {
@@ -263,7 +278,9 @@ static int in_ranges(const PortOvlCode *c, u32p a) {
     }
     return 0;
 }
+/* Checks if an address is inside the code of a program. */
 int port_ovl_in_ranges(const PortOvlCode *c, u32p a) { return in_ranges(c, a); }
+/* Checks if an address is the start of a function. */
 static int in_starts(const PortOvlCode *c, u32p a) {
     int lo = 0, hi = c->nstarts - 1;
     while (lo <= hi) {
@@ -276,6 +293,7 @@ static int in_starts(const PortOvlCode *c, u32p a) {
     }
     return 0;
 }
+/* Changes the addresses in a program that has just been loaded. */
 void port_relocate_overlay(void *dst, int bytes) {
     u32p base = 0x80000000u + (u32p)((unsigned char *)dst - (unsigned char *)port_ram);
     int ovl = base >= PORT_OVL_BASE && base < PORT_OVL_END;

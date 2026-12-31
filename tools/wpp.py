@@ -23,6 +23,7 @@ import area000 as A
 
 
 def wpp_decode(it):
+    """Unpacks a frame."""
     out, p, n = bytearray(), 0, len(it)
     while p < n:
         c = it[p]
@@ -40,6 +41,7 @@ def wpp_decode(it):
 
 
 def wpp_encode(d):
+    """Packs a frame."""
     toks, i, n = [], 0, len(d)
     while i < n:
         j = i
@@ -61,11 +63,13 @@ def wpp_encode(d):
 
 
 def frame_dims(o):
+    """Size of a frame."""
     w, h = struct.unpack_from("<HH", o)
     return w * 4, h
 
 
 def frame_png(o, pal):
+    """Picture of a frame."""
     w, h = struct.unpack_from("<HH", o)
     rows = []
     for y in range(h):
@@ -77,11 +81,13 @@ def frame_png(o, pal):
 
 
 def is_wpp(nm):
+    """Record of a file when it is a WPP; None otherwise."""
     r = A.get_rec(nm)
     return r if r and (r[1] & 0xF0) == 0x60 else None
 
 
 def unpack_wpp(d, nm, rec):
+    """Splits a WPP file into its frames."""
     man, files = A.unpack_bytes(d, nm, rec)
     frames = {}
     for pt in man["parts"]:
@@ -96,6 +102,7 @@ def unpack_wpp(d, nm, rec):
 
 
 def pack_wpp(man, files):
+    """Joins the frames again."""
     f = dict(files)
     for pt in man["parts"]:
         for s in pt["sections"]:
@@ -105,6 +112,7 @@ def pack_wpp(man, files):
 
 
 def palette(nm, clut, row, x0):
+    """Palette of a WPP file."""
     cr = {"name": clut, "w": 256} if clut else A.find_clut(nm)
     if not cr:
         return bytes(range(0, 256, 16)) * 3, "grey"
@@ -183,6 +191,7 @@ def frame_palettes(nm, files):
 
 
 def cmd_info(a):
+    """Command "info"."""
     for p in a.files:
         d = open(p, "rb").read()
         nm = A.rel_name(p)
@@ -197,6 +206,7 @@ def cmd_info(a):
 
 
 def cmd_unpack(a):
+    """Command "unpack"."""
     d = open(a.file, "rb").read()
     nm = A.rel_name(a.file)
     rec = is_wpp(nm)
@@ -228,6 +238,7 @@ def cmd_unpack(a):
 
 
 def cmd_pack(a):
+    """Command "pack"."""
     man = json.load(open(os.path.join(a.dir, "manifest.json")))
     files = {s["file"]: open(os.path.join(a.dir, s["file"]), "rb").read() for p in man["parts"] for s in p["sections"]}
     out = pack_wpp(man, files)
@@ -238,6 +249,7 @@ def cmd_pack(a):
 
 
 def cmd_check(paths):
+    """Checks that every file is the same after unpacking and packing it."""
     todo = []
     for p in paths or [A.FS]:
         if os.path.isdir(p):
@@ -264,6 +276,7 @@ def cmd_check(paths):
 
 
 def main():
+    """Command line entry."""
     if len(sys.argv) > 1 and sys.argv[1] == "--check":
         return cmd_check(sys.argv[2:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

@@ -25,6 +25,7 @@ class Rng:
         self.s = (seed * 0x9E3779B97F4A7C15 + 0x632BE59BD9B4E019) & M64
 
     def next(self):
+        """Next random number."""
         self.s = (self.s + 0x9E3779B97F4A7C15) & M64
         z = self.s
         z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & M64
@@ -32,15 +33,18 @@ class Rng:
         return z ^ (z >> 31)
 
     def below(self, n):
+        """Random number below n."""
         return self.next() % n if n else 0
 
     def shuffle(self, v):
+        """Shuffles a list."""
         for i in range(len(v), 1, -1):
             j = self.below(i)
             v[i - 1], v[j] = v[j], v[i - 1]
 
 
 class Logic:
+    """The randomizer's rules for a configuration."""
     def __init__(self, cfg):
         self.cfg = cfg
         self.row_by_name = [-1] * len(D.LOCATION_NAMES)
@@ -51,6 +55,7 @@ class Logic:
         self.reached = []
 
     def eval(self, n):
+        """Tells whether a rule is met with the items collected so far."""
         op, a, b = D.NODES[n]
         if op == 0:
             return True
@@ -68,6 +73,7 @@ class Logic:
         return False
 
     def sweep(self, base, placed):
+        """Collects everything that can be reached."""
         cfg = self.cfg
         self.counts = list(base)
         self.region = [0] * len(D.REGIONS)
@@ -93,6 +99,7 @@ class Logic:
 
 
 def _start_counts(cfg):
+    """Items that the player starts with."""
     start = [0] * len(D.SYMBOLS)
     for s in cfg["start"]:
         start[s] += 1
@@ -100,6 +107,7 @@ def _start_counts(cfg):
 
 
 def _fill_once(cfg, rng):
+    """Places the items; None when it does not work out."""
     locs = cfg["locs"]
     start = _start_counts(cfg)
     placed = [-1] * len(locs)
@@ -167,6 +175,7 @@ def _fill_once(cfg, rng):
 
 
 class Seed:
+    """A seed with its placed items."""
     def __init__(self, seed, options):
         self.seed, self.options = seed, options
         self.cfg = D.CONFIGS[options & (len(D.CONFIGS) - 1)]
@@ -185,20 +194,24 @@ def generate(seed, options):
 
 
 def _where(l):
+    """Text with a location and its region."""
     name, region = D.LOCATION_NAMES[l[0]], "(%s)" % D.REGIONS[l[2]]
     return name if name.endswith(region) else "%s %s" % (name, region)
 
 
 def playthrough(cfg, placed):
+    """Shortest list of items needed to finish the game."""
     locs = cfg["locs"]
     start = _start_counts(cfg)
     logic = Logic(cfg)
     n = len(locs)
 
     def masked(use):
+        """Placed items without the ones left out."""
         return [placed[i] if placed[i] >= 0 and (not locs[i][1] or use[i]) else -1 for i in range(n)]
 
     def spheres_of(use, all_items):
+        """Items that can be reached at each step."""
         spheres, have = [], [0] * n
         while True:
             logic.sweep(start, masked(have))
@@ -268,14 +281,17 @@ def spoiler(s):
 
 
 def random_seed():
+    """Picks a random seed number."""
     return random.SystemRandom().randint(1, 999999999)
 
 
 def seed_stem(seed, options):
+    """File name of a seed."""
     return "seed%09d-options%d" % (seed, options)
 
 
 def spoiler_path(folder, seed, options):
+    """Path of a seed's spoiler file."""
     return os.path.join(folder, SPOILER_FOLDER, seed_stem(seed, options) + "-spoiler.txt")
 
 
@@ -319,6 +335,7 @@ def read_settings(folder):
 
 
 def write_settings(folder, options, seed, seed_options):
+    """Saves the options and the seed."""
     with open(os.path.join(folder, SETTINGS_FILE), "w", encoding="utf-8", newline="\n") as f:
         f.write("# Solo Randomizer, written by the launcher's Randomizer page.\n")
         f.write("# options: 1 open world, 2 start with Baron, 4 start with Funky Parasol\n")

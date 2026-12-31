@@ -41,14 +41,17 @@ def first_code(prog):
 
 
 def path(prog):
+    """Path of a program's file."""
     return os.path.join(ROOT, "game", OVERLAYS[prog])
 
 
 def load(prog):
+    """Contents of a program's file."""
     return open(path(prog), "rb").read()
 
 
 def words(d):
+    """Splits bytes into 32-bit words."""
     return struct.unpack("<%dI" % (len(d) // 4), d[:len(d) // 4 * 4])
 
 
@@ -77,6 +80,7 @@ def valid(w):
 
 
 def is_prologue(w):
+    """Tells whether an instruction reserves stack, as functions do at their start."""
     return (w & 0xFFFF8000) == 0x27BD8000  # addiu sp,sp,-N
 
 
@@ -161,6 +165,7 @@ def masks(W):
 
 
 class Image:
+    """An area's overlay with its words, calls and references."""
     def __init__(self, prog):
         self.prog = prog
         self.d = load(prog)
@@ -179,6 +184,7 @@ class Image:
         self.datarefs = {(w - lo) // 4 for w in W if lo <= w < hi and w % 4 == 0}
 
     def plausible(self, c, nwords):
+        """Tells whether a position can be the start of a function."""
         W = self.W
         if c in self.calls or c in self.datarefs: return True
         if nwords <= 4: return False
@@ -239,6 +245,7 @@ _MAIN0 = None
 
 
 def prog_words(prog, addr, size):
+    """Instructions of a program at an address."""
     global _MAIN0
     if prog == "MAIN0":
         if _MAIN0 is None: _MAIN0 = open(os.path.join(ROOT, "game", "MAIN0.EXE"), "rb").read()
@@ -251,6 +258,7 @@ def prog_words(prog, addr, size):
 
 
 def names_x000():
+    """Names of X000's functions by address."""
     return {int(r["address"], 16): r["name"] for r in csv.DictReader(open(os.path.join(ROOT, "notes", "names_x000.csv")))}
 
 
@@ -271,6 +279,7 @@ def analyse(progs):
         occ = [False] * im.n
 
         def claim(c, L, info):
+            """Marks a range of words as belonging to a function; False when it is taken."""
             if any(occ[c:c + L]): return False
             for i in range(c, c + L): occ[i] = True
             taken[c] = (c + L, info)
@@ -406,10 +415,12 @@ def functions(prog, fixed=None):
 
 
 def ghidra(prog):
+    """Functions of a program in Ghidra's export."""
     return [(int(r["address"], 16), int(r["size"])) for r in csv.DictReader(open(os.path.join(ROOT, "notes", "functions_%s.csv" % prog.lower())))]
 
 
 def cmd_check():
+    """Compares the functions found here in X000 with Ghidra's."""
     mine = functions("X000")
     gh = ghidra("X000")
     ms, gs = dict(mine), dict(gh)
@@ -459,6 +470,7 @@ def _nc():
 
 
 def _inc():
+    """Makes a temporary include folder for compiling."""
     import shutil, tempfile
     inc = tempfile.mkdtemp()
     for f in os.listdir(os.path.join(ROOT, "include")):
@@ -520,6 +532,7 @@ def sym_map(code, rels, tb, ob):
 
 
 def cmd_twins(progs):
+    """Looks for matched functions of other overlays that also match in these ones."""
     import shutil, subprocess
     res = analyse(progs)
     NC = _nc(); inc = _inc()

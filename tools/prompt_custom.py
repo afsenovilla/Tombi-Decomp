@@ -32,10 +32,12 @@ DEFAULT = "a=181818:FFFFFF,b=181818:FFFFFF,x=181818:FFFFFF,y=181818:FFFFFF,sym=n
 
 
 def to_arg(sym, cols):
+    """Writes the symbols and colours as an option."""
     return ",".join("%s=%06X:%06X" % (POS[i], d, l) for i, (d, l) in enumerate(cols)) + ",sym=" + sym
 
 
 def from_arg(s):
+    """Reads the symbols and colours of an option."""
     sym, cols = "nintendo", [(0x181818, 0xFFFFFF)] * 4
     cols = list(cols)
     for part in (s or "").split(","):
@@ -60,14 +62,17 @@ FONT6 = {"A": [0x0C, 0x12, 0x21, 0x21, 0x3F, 0x21, 0x21, 0x21], "B": [0x3E, 0x21
 
 
 def _rgb(c):
+    """Separates a colour into its channels."""
     return ((c >> 16) & 255, (c >> 8) & 255, c & 255)
 
 
 def _q(c):
+    """Rounds a colour to 5 bits per channel."""
     return tuple((v & 248) | (v >> 5) for v in c)   # 5 bits per channel, expanded as the port GPU does
 
 
 def _mix(a, b, t):
+    """Blends two colours."""
     return tuple(x + (y - x) * t // 100 for x, y in zip(a, b))
 
 
@@ -81,6 +86,7 @@ def glyph(pos, sym, disc, letter):
     mark = [[False] * 12 for _ in range(16)]
 
     def put(x, y):
+        """Marks a pixel."""
         if 0 <= x < 12 and 0 <= y < 16:
             mark[y][x] = True
     if sym == "ps":

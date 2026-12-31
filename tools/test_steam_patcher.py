@@ -12,7 +12,9 @@ GAMEDEF = '﻿<?xml version="1.0" encoding="utf-8"?>\n<carbon version="1" packag
 
 
 class Patcher(unittest.TestCase):
+    """Tests of the Steam patcher."""
     def setUp(self):
+        """Creates a test game."""
         warnings.simplefilter("ignore", ResourceWarning)   # the one-line writes of this made-up folder
         self.tmp = tempfile.TemporaryDirectory()
         t = self.tmp.name
@@ -33,13 +35,16 @@ class Patcher(unittest.TestCase):
         open(os.path.join(self.payload, "TombiPort", "patches", "es_mejorada.tombipatch.json"), "w").write("{}")
 
     def tearDown(self):
+        """Deletes the test game."""
         self.tmp.cleanup()
 
     def read(self, *p):
+        """Reads a file of the test game."""
         with open(os.path.join(self.game, *p), "rb") as f:
             return f.read()
 
     def test_patch_restore(self):
+        """The game is patched and restored."""
         self.assertEqual(SP.state(self.game), ("original", ""))
         self.assertEqual(SP.app_id(self.game), 4242)
         SP.patch(self.game, self.payload)
@@ -60,6 +65,7 @@ class Patcher(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.game, "TombiPort")))
 
     def test_options(self):
+        """The options are saved."""
         o = {"wide": True, "spanish": True, "gfx": True, "videos": "subs", "res": 4, "prompts": "xbox", "lang": "sv", "fixvid": True, "ach": False, "fastload": False,
              "crt": "tv", "aa": "ssaa", "tf": "3d", "fps": "off", "shader": "off"}
         SP.patch(self.game, self.payload, o)
@@ -77,6 +83,7 @@ class Patcher(unittest.TestCase):
         self.assertEqual(SP.get_options(self.game), o2)
 
     def test_fixed_video_job(self):
+        """The corrected video is prepared."""
         SP.patch(self.game, self.payload, {"wide": False, "videos": "hd", "fixvid": True})
         self.assertEqual(SP.pregen_jobs(self.game), [])               # no Limited Run movie in this folder
         os.makedirs(os.path.join(self.game, "assets", "videos"))
@@ -90,6 +97,7 @@ class Patcher(unittest.TestCase):
         self.assertEqual(SP.pregen_jobs(self.game), [])               # (no port exe here for the rooms either)
 
     def test_earlier_bridge_undone(self):
+        """An earlier patch is removed."""
         open(os.path.join(self.game, "Tomba_LRG.exe"), "wb").write(self.lrg)
         open(os.path.join(self.game, "Tomba.exe"), "wb").write(b"MZ bridge \0TOMBI_STEAM_BRIDGE 1\0")
         os.makedirs(os.path.join(self.game, "TombiPort"))
@@ -102,6 +110,7 @@ class Patcher(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.game, "TombiPort", "tombi-port.exe")))
 
     def test_broken_and_refusals(self):
+        """A damaged or wrong folder is refused."""
         SP.patch(self.game, self.payload)
         for f in ("tombi-pc-rev0.exe", "tombi-pc-usa.exe"):
             os.remove(os.path.join(self.game, "TombiPort", f))
@@ -122,6 +131,7 @@ class Patcher(unittest.TestCase):
             SP.patch(self.game, self.payload)
 
     def test_tidy(self):
+        """Old files are deleted."""
         port = os.path.join(self.game, "TombiPort")
         for sub in ("data-scus94236", "data-sces01330rev0", "library", "saves/rev0", "saves/saves_rev0"):
             os.makedirs(os.path.join(port, sub))
@@ -137,6 +147,7 @@ class Patcher(unittest.TestCase):
                                 "tombi-pc-rev0.exe", "tombi-pc-usa.exe", "tombi-port.log"])   # saves and logs kept
 
     def test_rooms_match_the_port(self):
+        """The list of rooms is the port's."""
         src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "port2", "runtime", "ws_backdrop.c")
         if not os.path.isfile(src):
             self.skipTest("no port2/runtime/ws_backdrop.c")
@@ -150,6 +161,7 @@ class Patcher(unittest.TestCase):
 
     @unittest.skipIf(os.name == "nt", "a shell script stands in for the port")
     def test_pregenerate(self):
+        """The files are prepared."""
         SP.patch(self.game, self.payload, {"wide": True, "spanish": True, "gfx": True, "res": 4, "prompts": "auto"})
         os.makedirs(os.path.join(self.game, "assets", "data"))
         open(os.path.join(self.game, "assets", "data", "t_data_e.car"), "wb").write(b"disc")
@@ -180,6 +192,7 @@ class Patcher(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(old, "scene_04.rgba")))   # (the old ones deleted first)
 
     def test_libraries(self):
+        """Steam's libraries are read."""
         root = os.path.join(self.tmp.name, "steam")
         os.makedirs(os.path.join(root, "steamapps"))
         open(os.path.join(root, "steamapps", "libraryfolders.vdf"), "w").write(
@@ -255,6 +268,7 @@ class Patcher(unittest.TestCase):
 
 
 class Texts(unittest.TestCase):
+    """Tests of the texts."""
     def test_translations(self):
         """every language has the English keys (brand names apart) and the same placeholders; the pick follows
         TOMBA_PATCHER_LANG and falls back to English"""

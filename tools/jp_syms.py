@@ -31,6 +31,7 @@ GENERIC = re.compile(r"(func|FUN|sub|LAB)_[0-9A-Fa-f]{8}(_\w+)?$")
 
 
 def extract():
+    """Extracts the programs of both discs."""
     import cdfiles, jp_text
     d = jp_text.read_disc(os.path.join(JP, "disc", "tomba_jp.bin"))
     for tag, (f, _, _, _) in PROGS.items():
@@ -39,6 +40,7 @@ def extract():
 
 
 def symfile(name):
+    """Reads a symbol file."""
     out = []
     p = os.path.join(ROOT, "config", "slps01144", "symbol_addrs_%s.txt" % name)
     for l in open(p):
@@ -48,6 +50,7 @@ def symfile(name):
 
 
 def prep(d):
+    """Prepares the programs for comparing."""
     os.makedirs(d, exist_ok=True)
     for tag, (f, vram, start, syms) in PROGS.items():
         rows = []
@@ -85,16 +88,19 @@ def pal_side():
 
 
 def symfile_pal(p):
+    """Reads a PAL symbol file."""
     for l in open(p):
         m = re.match(r"\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+);.*type:func.*size:0x([0-9A-Fa-f]+)", l)
         if m: yield int(m.group(2), 16), m.group(1), int(m.group(3), 16), 0
 
 
 def jals(fb):
+    """Addresses that a function calls."""
     return [((w & 0x3FFFFFF) << 2) | 0x80000000 for w in words(fb) if w >> 26 == 3]
 
 
 def load_jp(outdir):
+    """Functions of the Japanese build."""
     res = {}
     for tag, (f, vram, start, _) in PROGS.items():
         p = os.path.join(outdir, tag + ".funcs.csv")
@@ -114,6 +120,7 @@ def load_jp(outdir):
 
 
 def match(outdir, md, csvp):
+    """Pairs the functions of both builds."""
     pal = pal_side()
     named = [p for p in pal if not GENERIC.match(p[1])]
     print("PAL functions %d, with real name %d" % (len(pal), len(named)))
@@ -174,6 +181,7 @@ def match(outdir, md, csvp):
         if not new: break
     # pass 5: structural similarity (opcode/funct 4-grams, Dice) for the rest: JP code that is a variant of a PAL function
     def shape(seq): return [(w >> 26) << 6 | ((w & 0x3F) if w >> 26 == 0 else 0) for w in seq]
+    # Counts a function's groups of four instructions.
     def grams(sh): return collections.Counter(tuple(sh[i:i + 4]) for i in range(len(sh) - 3))
     pg = {id(p): grams(shape(p[4])) for p in named if p[3] >= 32}
     post = collections.defaultdict(list)
@@ -204,8 +212,10 @@ def match(outdir, md, csvp):
     # callee-name signature (set of already-named callees, resolved through result on the JP side and the PAL symbols).
     # Both use ALL PAL modules: code moves between overlays across builds.
     pnm = {(p[0], p[2]): p[1] for p in named}
+    # Names of the functions that a PAL function calls.
     def pcallees(p): return {pnm.get((p[0], c)) or pnm.get(("main0", c)) for c in p[6]} - {None}
     def jcallees(f):
+        """Names of the functions that a Japanese function calls."""
         out = set()
         for c in f[5]:
             t = jp_by_addr.get(c)

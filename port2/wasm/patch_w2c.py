@@ -11,6 +11,7 @@ d = sys.argv[1]
 p = os.path.join(d, "tombi-impl.h")
 s = open(p).read()
 def rep(old, new):
+    """Replaces a text of the generated code. Stops if it is not there."""
     global s
     if old not in s: sys.exit("patch_w2c: pattern not found: " + old[:80])
     s = s.replace(old, new, 1)
@@ -49,6 +50,7 @@ nfix = 0
 # another export of the same function (wasi-libc's ftello is an alias of __ftello, which wasm2c names 0x5F_ftello)
 defined = set(re.findall(r"\b(w2c_tombi_\w+)\(w2c_tombi\*", s))
 def resolve(target):
+    """Name of a function in the generated code."""
     for cand in ("w2c_tombi_" + target, "w2c_tombi_0x5F_" + target, "w2c_tombi_0x5F0x5F_" + target):
         if cand in defined: return cand
     tails = [n for n in defined if n.endswith("_" + target) and not n.endswith("_bitcast_invalid")]
@@ -58,6 +60,7 @@ for f in sorted(os.listdir(d)):
     if not f.endswith(".c"): continue
     fp = os.path.join(d, f); c = open(fp).read()
     def fix(m):
+        """Rewrites one function so that it calls its real target."""
         global nfix
         ret, name, target, params = m.group(1), m.group(2), m.group(3), m.group(4)
         target_fn = resolve(target)

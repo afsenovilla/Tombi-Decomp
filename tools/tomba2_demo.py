@@ -27,6 +27,7 @@ CODE = ["TOMBA2/MAIN.EXE", "TOMBA2/BIN/A00.BIN", "TOMBA2/BIN/SOP.BIN", "TOMBA2/B
 
 
 def t1_funcs():
+    """Functions of the first game."""
     out = []
     for f in sorted(os.listdir(os.path.join(ROOT, "config"))):
         if not f.endswith(".yaml"): continue
@@ -53,10 +54,12 @@ LIBRX = re.compile(r"^(_?[pP]ad|_dir|sio|setRC2wait|chkRC2wait|intrMask|(Set|Get
 LIBX = set()
 
 
+# Tells whether a function belongs to the console's library.
 def is_lib(name, lib): return name in lib or bool(LIBRX.match(name))
 
 
 def lib_names():
+    """Names of the library's functions."""
     try:
         import units as U
         lib = set()
@@ -69,16 +72,19 @@ def lib_names():
 
 
 def load(path):
+    """Contents of a program, without its header."""
     b = open(path, "rb").read()
     return b[0x800:] if b[:8] == b"PS-X EXE" else b
 
 
 def cmd_code(fs, MIN=48):
+    """Command "code": looks for the first game's functions."""
     funcs = t1_funcs(); lib = lib_names()
     print("T1 functions with size (all modules): %d" % len(funcs))
     seen = {}
     for f in funcs: seen.setdefault(f[4], f)
     funcs = list(seen.values())
+    # Groups of three instructions of a function.
     def sh(seq): return {tuple(seq[k:k + 3]) for k in range(len(seq) - 2)}
     idx, psh = collections.defaultdict(list), []
     for n, f in enumerate(funcs):
@@ -138,6 +144,7 @@ def cmd_reverse(fs, MIN=32):
     (MAIN.EXE + BIN overlays), windows cut at prologues as in `code`. Prints the band histogram and the best ones."""
     funcs = [f for f in t1_funcs() if f[3] >= MIN]; lib = lib_names()
     funcs = [f for f in funcs if not is_lib(f[1], lib)]
+    # Groups of three instructions of a function.
     def sh(seq): return {tuple(seq[k:k + 3]) for k in range(len(seq) - 2)}
     pieces = []
     for rel in CODE[:7]:
@@ -167,6 +174,7 @@ def cmd_reverse(fs, MIN=32):
 
 
 def files_under(dirs, skip=()):
+    """Files of some folders."""
     for d in dirs:
         for r, _, fs in os.walk(d):
             for f in fs:
@@ -175,10 +183,12 @@ def files_under(dirs, skip=()):
 
 
 def interesting(blk):
+    """Tells whether a block has enough different bytes to compare."""
     return len(set(blk)) >= 12
 
 
 def cmd_blocks(fs, dirs, B=64):
+    """Command "blocks": looks for equal blocks of data."""
     idx = {}
     for p in files_under(dirs, skip=(".c", "/out/", ".cue")):
         if p.upper().endswith((".BIN",)) and os.path.getsize(p) > 50_000_000: continue  # disc images
@@ -199,10 +209,12 @@ def cmd_blocks(fs, dirs, B=64):
 
 
 def strs(b, n=6):
+    """Texts of a file."""
     return set(m.group().decode() for m in re.finditer(rb"[\x20-\x7e]{%d,}" % n, b))
 
 
 def cmd_strings(fs, dirs):
+    """Command "strings": looks for texts that are only in the demo."""
     t1 = set()
     for p in files_under(dirs, skip=(".c", "/out/")):
         if os.path.getsize(p) > 50_000_000: continue
@@ -215,6 +227,7 @@ def cmd_strings(fs, dirs):
 
 
 def cmd_entropy(fs):
+    """Command "entropy": how compressed each file is."""
     for p in sorted(files_under([fs])):
         b = open(p, "rb").read(min(os.path.getsize(p), 4 << 20)); c = collections.Counter(b)
         e = -sum(v / len(b) * math.log2(v / len(b)) for v in c.values())

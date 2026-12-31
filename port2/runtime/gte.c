@@ -29,17 +29,20 @@ u32 port_gte_FLAG;
 #define M16LO(r) ((s16)(C[r] & 0xFFFF))
 #define M16HI(r) ((s16)((u32)C[r] >> 16))
 
+/* Reads a matrix from the control registers. */
 static void mat(int base, s16 m[3][3]) {
     m[0][0] = M16LO(base); m[0][1] = M16HI(base); m[0][2] = M16LO(base + 1);
     m[1][0] = M16HI(base + 1); m[1][1] = M16LO(base + 2); m[1][2] = M16HI(base + 2);
     m[2][0] = M16LO(base + 3); m[2][1] = M16HI(base + 3); m[2][2] = M16LO(base + 4);
 }
 
+/* Keeps a value inside its limits and notes it in the flags. */
 static s32 clampf(s64 v, s32 lo, s32 hi, u32 flag) {
     if (v < lo) { FLAG |= flag; return lo; }
     if (v > hi) { FLAG |= flag; return hi; }
     return (s32)v;
 }
+/* Copies the results to the 16-bit registers, kept inside their limits. */
 static void set_ir(int lm) {
     s32 lo = lm ? 0 : -0x8000;
     IR1 = clampf(MAC1, lo, 0x7FFF, 1u << 24);
@@ -51,6 +54,7 @@ static void set_ir(int lm) {
    drawn, so the frame keeps inside the map picture at its edges; 0 otherwise (identity) */
 int port_gte_dx, port_gte_dy;   /* (dy: --zoom-out on a top-down map, runtime/ws_topdown.c) */
 
+/* Keeps a 32-bit value inside its limits and notes it in the flags. */
 static inline s32 clamp32(s32 v, s32 lo, s32 hi, u32 flag) {
     if (v < lo) { FLAG |= flag; return lo; }
     if (v > hi) { FLAG |= flag; return hi; }
@@ -67,6 +71,7 @@ static inline s32 sum3_12(s32 a, s32 b, s32 c) {
    (the matrix and the vector are the registers' packed halves), the third in one SMLALxy; then the sum's floor / 4096,
    which is what sum3_12 makes of the same three products (port2/tools/gte_arm_test.c checks them equal, in qemu) */
 #define GTE_ARM 1
+/* Two products added to a 64-bit sum, with one ARM instruction. */
 static inline __attribute__((always_inline)) s64 gte_smlald(s64 acc, u32 a, u32 b) {
     u32 lo = (u32)acc, hi = (u32)((unsigned long long)acc >> 32);
     __asm__("smlald %0, %1, %2, %3" : "+r"(lo), "+r"(hi) : "r"(a), "r"(b));
@@ -166,6 +171,7 @@ static inline void set_ir0(void) {   /* set_ir(1) */
     r2 = (s32)(gte_smlaltb(gte_smlald(0, ((u32)C[(b) + 1] >> 16) | ((u32)C[(b) + 2] << 16), xy), (u32)C[(b) + 2], zz) >> 12); \
     r3 = (s32)(gte_smlalbb(gte_smlald(0, (u32)C[(b) + 3], xy), (u32)C[(b) + 4], zz) >> 12); } while (0)
 #endif
+/* Works out the lit colour of one point. */
 static void ncc(int n) {
 #ifdef GTE_ARM
     { s32 r1, r2, r3; GTE_ROWS(8, (u32)D[n * 2], (u32)D[n * 2 + 1], r1, r2, r3); MAC1 = r1; MAC2 = r2; MAC3 = r3; }
@@ -194,6 +200,7 @@ static void ncc(int n) {
     D[22] = R | (G << 8) | (B << 16) | (rgbc & 0xFF000000u);
 }
 
+/* Multiplies a chosen matrix by a chosen vector and adds a vector. */
 static void mvmva(u32 op) {
     int sf = (op >> 19) & 1, mx = (op >> 17) & 3, v = (op >> 15) & 3, cv = (op >> 13) & 3, lm = (op >> 10) & 1;
     s16 m[3][3]; mat(mx == 0 ? 0 : mx == 1 ? 8 : 16, m);
@@ -214,6 +221,7 @@ static void mvmva(u32 op) {
     set_ir(lm);
 }
 
+/* Runs a command of the geometry engine. */
 void port_gte_op(unsigned long op) {
     FLAG = 0;
     switch (op & 0x3F) {
@@ -247,11 +255,16 @@ void port_gte_op(unsigned long op) {
 /* the commands one by one (include/port_gte_inline.h: the 3DS's game code calls these straight, the command being a
    constant there, instead of port_gte_op's switch) */
 static inline void flag_fold(void) { if (FLAG & 0x7F87E000u) FLAG |= 0x80000000u; }
+/* Projects one point. */
 void port_gte_rtps(void) { FLAG = 0; rtp(0, 1, -1); flag_fold(); }
+/* Projects three points. */
 void port_gte_rtpt(void) { FLAG = 0; D[16] = D[19]; rtp(0, 0, 0); rtp(1, 0, 1); rtp(2, 1, 2); flag_fold(); }
+/* Works out the lit colour of one point. */
 void port_gte_nccs(void) { FLAG = 0; ncc(0); flag_fold(); }
+/* Works out the lit colour of three points. */
 void port_gte_ncct(void) { FLAG = 0; ncc(0); ncc(1); ncc(2); flag_fold(); }
 
+/* Writes a data register of the geometry engine. */
 void port_gte_mtc2(int r, unsigned long v) {
     switch (r) {
     case 15: D[12] = D[13]; D[13] = D[14]; D[14] = (s32)v; D[15] = (s32)v; break;  /* SXYP pushes */
@@ -266,6 +279,7 @@ void port_gte_mtc2(int r, unsigned long v) {
     }
 }
 
+/* Reads a data register of the geometry engine. */
 unsigned long port_gte_mfc2(int r) {
     switch (r) {
     case 1: case 3: case 5: case 8: case 9: case 10: case 11: return (unsigned long)(s32)(s16)D[r];
@@ -280,6 +294,7 @@ unsigned long port_gte_mfc2(int r) {
     }
 }
 
+/* Writes a control register of the geometry engine. */
 void port_gte_ctc2(int r, unsigned long v) {
     if (r == 31) { FLAG = v & 0x7FFFF000u; if (FLAG & 0x7F87E000u) FLAG |= 0x80000000u; return; }
     if (r == 4 || r == 12 || r == 20 || r == 26 || r == 27 || r == 29 || r == 30) v = (unsigned long)(s32)(s16)v;
@@ -287,8 +302,10 @@ void port_gte_ctc2(int r, unsigned long v) {
     C[r] = (s32)v;
 }
 
+/* Reads a control register of the geometry engine. */
 unsigned long port_gte_cfc2(int r) { return r == 31 ? FLAG : (u32)C[r]; }
 
+/* Stops on a geometry instruction that was not translated. */
 void port_gte_unsupported(const char *ins) { port_fatal("GTE macro instruction not translated: %s", ins); }
 
 /* the rewind action (runtime/rewind.c): the registers (the game keeps matrices and offsets in them across frames) */

@@ -14,6 +14,7 @@ m.render = False
 t0 = m.frame_count
 print("title at", t0, file=out, flush=True)
 def log(tag=""):
+    """Writes the player's place and state."""
     c = m.cpu
     hp = c.r32(0x800A6038 + 0x40)
     px = c.r16(hp + 2) if 0x80000000 <= hp < 0x80200000 else -1
@@ -22,6 +23,7 @@ def log(tag=""):
     py = py - 0x10000 if py >= 0x8000 else py
     print(m.frame_count - t0, px, py, "%04x" % (m.pad or 0), tag, file=out, flush=True)
 def play(script):
+    """Runs the emulator with a list of button presses."""
     for buttons, n in script:
         m.set_pad(buttons)
         for _ in range(n):

@@ -19,11 +19,13 @@ _cur = "en"
 
 
 def add(cats):
+    """Adds translated texts to the catalogue."""
     for lang, d in cats.items():
         CAT.setdefault(lang, {}).update(d)
 
 
 def settings_path():
+    """Path of the tools' settings file."""
     if os.name == "nt":
         base = os.environ.get("APPDATA") or os.path.expanduser("~")
     else:
@@ -32,6 +34,7 @@ def settings_path():
 
 
 def load_settings():
+    """Reads the settings."""
     try:
         return json.load(open(settings_path(), encoding="utf-8"))
     except (OSError, ValueError):
@@ -39,6 +42,7 @@ def load_settings():
 
 
 def save_settings(**kw):
+    """Changes some settings and saves them."""
     s = load_settings()
     s.update(kw)
     try:
@@ -50,6 +54,7 @@ def save_settings(**kw):
 
 
 def system_language():
+    """Language of the system."""
     code = ""
     try:
         if os.name == "nt":
@@ -76,10 +81,12 @@ def system_language():
 
 
 def current():
+    """Language in use."""
     return _cur
 
 
 def set_language(lang, save=True):
+    """Changes the language."""
     global _cur
     if lang in LANGS:
         _cur = lang
@@ -95,6 +102,7 @@ def init():
 
 
 def tr(key, *args):
+    """Text in the current language."""
     s = CAT.get(_cur, {}).get(key) or CAT["en"].get(key) or CAT["es"].get(key) or key
     if args:
         try:
@@ -116,6 +124,7 @@ def selector(parent, on_change):
     cb.pack(side="left")
 
     def chosen(_=None):
+        """Changes to the language chosen in the list."""
         code = var.get().rsplit("(", 1)[1].rstrip(")")
         if code != _cur:
             set_language(code)

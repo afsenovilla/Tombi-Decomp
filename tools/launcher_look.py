@@ -20,6 +20,7 @@ def load_fonts():
     """{"title": family, "text": family}; the system's own fonts where a file is missing."""
     if not _fonts:
         def add(n):
+            """Loads a font file; returns its family."""
             i = QFontDatabase.addApplicationFont(os.path.join(FONTS, n))
             f = QFontDatabase.applicationFontFamilies(i) if i >= 0 else []
             return f[0] if f else None
@@ -36,6 +37,7 @@ def has_title_glyphs(text):
 
 
 def title_font(px, text=""):
+    """Font for the titles."""
     f = QFont()
     fam = load_fonts()["title"]
     if fam and has_title_glyphs(text):
@@ -102,6 +104,7 @@ class StoneRoot(QWidget):
         self.skin, self.leaf, self.bar, self.field = skin, None, None, None
 
     def paintEvent(self, _e):
+        """Paints the window's stone background."""
         p = QPainter(self)
         p.drawTiledPixmap(self.rect(), self.skin.stone)
         if self.field is not None:
@@ -111,6 +114,7 @@ class StoneRoot(QWidget):
         p.end()
 
     def place(self):
+        """Puts the leaf on the bar."""
         if self.leaf is not None and self.bar is not None:
             b = self.bar.geometry()
             self.leaf.move(self.width() - self.leaf.width() - 26, b.bottom() + 1 - self.leaf.height() - 1)
@@ -118,6 +122,7 @@ class StoneRoot(QWidget):
         self.update()
 
     def resizeEvent(self, e):
+        """Places the leaf again when the size changes."""
         super().resizeEvent(e)
         self.place()
 
@@ -133,10 +138,12 @@ class PlankTab(QPushButton):
         self.setAttribute(Qt.WA_Hover)
 
     def need(self, px):
+        """Width that a tab's text needs."""
         t = self.text().replace("&&", "&")
         return QFontMetricsF(title_font(px, t)).horizontalAdvance(t) + 22
 
     def paintEvent(self, _e):
+        """Paints a tab."""
         p = QPainter(self)
         on, h = self.isChecked(), 24 * PX
         y = self.height() - h if on else 0
@@ -171,9 +178,11 @@ class TabRow(QWidget):
         self.setFixedHeight(24 * PX + self.DROP)
 
     def shown(self):
+        """Tabs that are not hidden."""
         return [t for t in self.tabs if not t.isHidden()]
 
     def lay(self):
+        """Places the tabs in one or more rows."""
         ts, w, gap = self.shown(), self.width(), 4
         if not ts or w < 50:
             return
@@ -202,6 +211,7 @@ class TabRow(QWidget):
             self.updateGeometry()
 
     def resizeEvent(self, e):
+        """Places the tabs again when the size changes."""
         super().resizeEvent(e)
         self.lay()
 
@@ -214,6 +224,7 @@ class Card(QFrame):
         self.setObjectName("card")
 
     def paintEvent(self, _e):
+        """Paints a window of the game's style."""
         p = QPainter(self)
         self.skin.window(p, self.rect())
         p.end()
@@ -227,6 +238,7 @@ class PlankBar(QFrame):
         self.setObjectName("bar")
 
     def paintEvent(self, _e):
+        """Paints the wooden bar."""
         p = QPainter(self)
         r, t = self.rect(), self.skin.bar
         h, k = t.height(), t.height() // 2
@@ -252,10 +264,12 @@ class Face(QWidget):
         self.setFixedSize(72, 72)
 
     def set_level(self, level):
+        """Changes the face by the level of the message."""
         self.level = level
         self.update()
 
     def paintEvent(self, _e):
+        """Paints the face."""
         p = QPainter(self)
         p.drawPixmap(0, 0, self.skin.faces[self.MOOD.get(self.level, 0)])
         p.end()
@@ -271,10 +285,12 @@ class LeafButton(QPushButton):
         self.setAttribute(Qt.WA_Hover)
 
     def focusInEvent(self, e):
+        """Notes whether the focus came from the keyboard."""
         self.key_focus = e.reason() in (Qt.TabFocusReason, Qt.BacktabFocusReason)
         super().focusInEvent(e)
 
     def paintEvent(self, _e):
+        """Paints a button."""
         p = QPainter(self)
         off = 3 if self.isDown() else 0
         p.drawPixmap(0, off, self.skin.leaf)
@@ -318,29 +334,37 @@ class SwitchRow(QCheckBox):
         self.setSizePolicy(sp)
 
     def _text_h(self, w):
+        """Height of the text for a width."""
         room = QRectF(0, 0, max(40, w - self.W - self.GAP), 4000)
         return QFontMetricsF(self.font()).boundingRect(room, Qt.TextWordWrap, self.text()).height()
 
     def hasHeightForWidth(self):
+        """Qt: the height depends on the width."""
         return True
 
     def heightForWidth(self, w):
+        """Qt: height for a width."""
         return max(26, int(self._text_h(w) + 5))
 
     def _natural(self):
+        """Width with the text in one line."""
         return int(QFontMetricsF(self.font()).horizontalAdvance(self.text())) + self.W + self.GAP + 3
 
     def sizeHint(self):
+        """Qt: preferred size."""
         w = self._natural() if self.left else 260
         return QSize(w, self.heightForWidth(w))
 
     def minimumSizeHint(self):
+        """Qt: smallest size."""
         return QSize(min(180, self._natural()), 26)
 
     def hitButton(self, pos):
+        """Qt: the whole control reacts to clicks."""
         return self.rect().contains(pos)
 
     def paintEvent(self, _e):
+        """Paints the check box and its text."""
         p = QPainter(self)
         p.setPen(self.palette().color(self.foregroundRole()))
         p.setFont(self.font())
@@ -372,39 +396,50 @@ class Flow(QLayout):
             self.addWidget(w)
 
     def addItem(self, i):
+        """Qt layout: adds a control."""
         self.items.append(i)
 
     def count(self):
+        """Qt layout: number of controls."""
         return len(self.items)
 
     def itemAt(self, i):
+        """Qt layout: control i."""
         return self.items[i] if 0 <= i < len(self.items) else None
 
     def takeAt(self, i):
+        """Qt layout: removes control i."""
         return self.items.pop(i) if 0 <= i < len(self.items) else None
 
     def expandingDirections(self):
+        """Qt layout: does not take more room than it needs."""
         return Qt.Orientation(0)
 
     def hasHeightForWidth(self):
+        """Qt: the height depends on the width."""
         return True
 
     def heightForWidth(self, w):
+        """Qt: height for a width."""
         return self._lay(QRect(0, 0, w, 0), False)
 
     def setGeometry(self, r):
+        """Qt: places the controls in a rectangle."""
         super().setGeometry(r)
         self._lay(r, True)
 
     def sizeHint(self):
+        """Qt: preferred size."""
         s = [i.sizeHint() for i in self.items if not i.isEmpty()]
         return QSize(sum(q.width() for q in s) + self.gap * max(0, len(s) - 1), max([q.height() for q in s] or [0]))
 
     def minimumSize(self):
+        """Qt: smallest size."""
         s = [i.minimumSize() for i in self.items if not i.isEmpty()]
         return QSize(max([q.width() for q in s] or [0]), max([q.height() for q in s] or [0]))
 
     def _lay(self, r, place):
+        """Places the controls in lines, or only measures them."""
         x, y, line = r.x(), r.y(), 0
         for i in self.items:
             if i.isEmpty():
@@ -420,6 +455,7 @@ class Flow(QLayout):
 
 
 def flow(*widgets, margins=(0, 0, 0, 0)):
+    """Control that places others in lines."""
     w = QWidget()
     lay = Flow(*widgets)
     lay.setContentsMargins(0, 0, 0, 0)

@@ -56,6 +56,7 @@ void port_rock_pad(unsigned short *b) {
     if (phase) *b = 0;
 }
 
+/* Work of the port's own rock on every frame. */
 void port_rock_tick(char *o) {
     short *ox = (short *)(o + 0x12), *oy = (short *)(o + 0x16), *oz = (short *)(o + 0x1A);
     short *scale = (short *)(o + 0x74);

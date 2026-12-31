@@ -61,6 +61,7 @@ static int have_ref, going_back, back_steps;
 static unsigned long long kept_bytes;
 static int rows_dirty[512][2];   /* VRAM rows to upload again after a restore: [y] = {x0, x1} in pixels */
 
+/* Adds a block of memory to what is kept to go back in time. */
 void port_rw_add(void *p, unsigned long n, int kind, const char *name) {
     if (!p || !n) return;
     if (nreg == MAXREG) {
@@ -77,6 +78,7 @@ void port_rw_add(void *p, unsigned long n, int kind, const char *name) {
     nreg++;
 }
 
+/* Lists all the memory that has to be kept. */
 static void setup(void) {
     extern void port_threads_rw(void), port_psyq_rw(void), port_gpu_rw(void), port_sound_rw(void), port_card_rw(void),
         port_gte_rw(void), port_libc_rw(void), port_leftovers_rw(void);
@@ -141,6 +143,7 @@ static size_t unpack(unsigned char *dst, size_t n, const unsigned char *s) {
     return k;
 }
 
+/* Forgets the oldest moment. */
 static void drop_oldest(void) {
     kept_bytes -= rlen[rfirst];
     rfirst = (rfirst + 1) % MAXREC;
@@ -182,6 +185,7 @@ static unsigned char *ring_place(size_t len) {
     return ring + at;
 }
 
+/* Stops the sound while its memory is copied. */
 static void lock_for(int kind, int *locked) {
     if ((kind & PORT_RW_LOCKED) && !*locked) {
         port_audio_lock();

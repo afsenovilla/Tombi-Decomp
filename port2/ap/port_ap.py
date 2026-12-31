@@ -19,14 +19,17 @@ os.makedirs(OUT, exist_ok=True)
 
 
 def read(name):
+    """Reads a source file of the recomp."""
     return open(os.path.join(SRC, name), encoding="utf-8").read()
 
 
 def write(name, text):
+    """Writes an output file."""
     open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n").write(text)
 
 
 def rep(text, old, new, count=1, name=""):
+    """Replaces a text that must appear exactly count times; stops otherwise."""
     n = text.count(old)
     if n != count:
         sys.exit("port_ap: %s: %r found %d times, expected %d" % (name, old[:70], n, count))

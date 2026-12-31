@@ -32,9 +32,11 @@ GAME_NAMES = {"exitTask", "titleSequenceTask", "moviePlayerTask", "joypadInit", 
 
 
 class Profile(dict):
+    """Files and addresses of a build of the game."""
     __getattr__ = dict.get
 
     def path(self, key):
+        """Full path of one of the build's files."""
         p = self.get(key)
         if p is None:
             return None
@@ -71,6 +73,7 @@ PROFILES = {
 
 
 def get(build):
+    """Profile of a build."""
     if isinstance(build, Profile):
         return build
     try:

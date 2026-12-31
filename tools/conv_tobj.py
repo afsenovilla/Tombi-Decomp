@@ -36,14 +36,17 @@ def access(v, off, ctype):
     return "(*(%s*)&%s)" % (ctype, base)
 
 def convert(s, vars_, allow=None):
+    """Changes the offsets of some variables into object fields."""
     for v in vars_:
         V = re.escape(v)
         def m1(m):
+            """Replaces an access with a cast."""
             if allow is not None and (v, int(m.group(2), 0)) not in allow: return m.group(0)
             r = access(v, int(m.group(2), 0), MAC[m.group(1)])
             return r if r else m.group(0)
         s = re.sub(r"\b(U8F|U8|S8|U16|S16|S32|PTR)\(%s, *(0x[0-9a-fA-F]+|\d+)\)" % V, m1, s)
         def m2(m):
+            """Replaces an access without a cast."""
             if allow is not None and (v, int(m.group(2), 0)) not in allow: return m.group(0)
             r = access(v, int(m.group(2), 0), m.group(1))
             return r if r else m.group(0)
@@ -51,6 +54,7 @@ def convert(s, vars_, allow=None):
     return s
 
 def tvars(s):
+    """Variables of a file that point to objects."""
     vs = set()
     for m in re.finditer(r"\bTObj\s*\*([^;(){]*)[;,)=]", s):
         pass
@@ -59,12 +63,14 @@ def tvars(s):
     return sorted(vs)
 
 def work(a):
+    """Converts a file and keeps the change only when the code stays the same."""
     f, inc, tmp = a
     if not objcmp.NC: objcmp.init()
     orig = open(f, errors="surrogateescape").read()
     if not re.search(r"\b(U8F|U8|S8|U16|S16|S32|PTR)\(\w+, *0x|\)\s*\+ *0x", orig): return f, False
     vs = tvars(orig)
     def attempt(vlist):
+        """Tries the change with some of the variables."""
         new = convert(orig, vlist)
         if new == orig: return None
         open(f, "w", errors="surrogateescape").write(new)

@@ -171,6 +171,7 @@ TEXT = {   # English; the other languages in tools/steam_patcher_text.py, shown 
 
 
 def _text(path, n=-1, enc="utf-8"):
+    """Reads the start of a text file."""
     with open(path, encoding=enc, errors="replace") as f:
         return f.read(n)
 
@@ -200,6 +201,7 @@ _UI = None
 
 
 def tr(key, *a):
+    """Text in the user's language."""
     global _UI
     if _UI is None:
         from steam_patcher_text import TEXTS
@@ -208,6 +210,7 @@ def tr(key, *a):
 
 
 class PatchError(Exception):
+    """Error that stops the patcher, with its message."""
     pass
 
 
@@ -247,6 +250,7 @@ def libraries(root):
 
 
 def is_game_dir(d):
+    """Tells whether a folder holds the Steam edition."""
     try:
         return os.path.isfile(os.path.join(d, "Tomba.exe")) and \
             PACKAGE in _text(os.path.join(d, "gamedef.xml"), 400, "utf-8-sig")
@@ -272,6 +276,7 @@ def app_id(d):
 
 
 def find_installs():
+    """Looks for the game in Steam's libraries."""
     seen, out = set(), []
     for root in steam_roots():
         for lib in libraries(root):
@@ -313,6 +318,7 @@ def state(d):
 
 
 def describe(d):
+    """Text with the state of an installation."""
     st, detail = state(d)
     return tr("st." + st, detail)
 
@@ -365,6 +371,7 @@ def _undo_bridge(d):
 
 
 def patch(d, payload=None, options=None):
+    """Installs the port in the game's folder."""
     payload = payload or payload_dir()
     hook, port_src = os.path.join(payload, HOOK), os.path.join(payload, PORT_DIR)
     if _mark_version(hook, HOOK_MARK) is None:
@@ -494,6 +501,7 @@ def pregen_jobs(d, options=None):
 
 
 def _run_job(args, cwd, procs, lock, stop):
+    """Runs the port to prepare some files."""
     env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
     with lock:
         if stop.is_set():
@@ -529,6 +537,7 @@ def pregenerate(d, options=None, progress=None, stop=None, workers=None):
     n = workers or max(1, min(4, (os.cpu_count() or 2) // 2))
 
     def one(job):
+        """Runs one job and counts it."""
         ok = _run_job(job[1], os.path.join(d, PORT_DIR), procs, lock, stop)
         if job[3]:                               # a file made under another name: in place only when whole
             try:
@@ -662,6 +671,7 @@ def shader_settings(d):
 
 
 def save_shader_settings(d, s):
+    """Saves the shader options."""
     path = os.path.join(d, PORT_DIR, SHADER_SETTINGS)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:
@@ -694,6 +704,7 @@ def shader_preview_game(d):
 
 
 def shader_source_cmd(game, out_dir):
+    """Command that saves the frame used for the previews."""
     exe, disc, saves, extra, _size = game
     return [exe, "--disc", disc, "--headless", "--save-dir", saves, "--cache-dir", saves] + extra + \
         ["--frames", str(SHP.SOURCE_FRAME), "--skip-movies", "--poke", "900:IS_DEBUG_MODE_ENABLED:1",
@@ -726,6 +737,7 @@ def shader_preview(d, choice, params, out):
 
 
 def restore(d, remove_port=False):
+    """Puts the original game back."""
     hook = os.path.join(d, HOOK)
     if _mark_version(hook, HOOK_MARK) is not None:
         try:
@@ -738,6 +750,7 @@ def restore(d, remove_port=False):
 
 
 def is_admin():
+    """Tells whether the program has administrator rights."""
     try:
         return bool(ctypes.windll.shell32.IsUserAnAdmin())
     except (AttributeError, OSError):
@@ -774,6 +787,7 @@ def flag_pixmap(code, QPixmap, QPainter, QColor, QRect, Qt, w=24, h=16):
     W, H = w * k, h * k
 
     def rect(x0, y0, x1, y1, col):
+        """Fills a rectangle."""
         p.fillRect(QRect(round(x0 * W), round(y0 * H), round(x1 * W) - round(x0 * W), round(y1 * H) - round(y0 * H)),
                    QColor(col))
     if code == "fr":
@@ -888,12 +902,14 @@ class ShadersTab:
         self.param_timer.timeout.connect(lambda: self.want(self.eff(), True))
 
     def _title(self, text):
+        """Creates a title."""
         from PySide6.QtWidgets import QLabel
         t = QLabel(text)
         t.setStyleSheet("font-weight: 600; margin-top: 6px;")
         return t
 
     def _tile(self, choice, text, tip):
+        """Creates a shader's tile."""
         from PySide6.QtCore import QSize, Qt
         from PySide6.QtWidgets import QToolButton
         tb = QToolButton()
@@ -913,6 +929,7 @@ class ShadersTab:
         return tb
 
     def _build_body(self, b):
+        """Creates the shader options."""
         from PySide6.QtCore import Qt
         from PySide6.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QLabel, QPushButton
         b.setContentsMargins(0, 0, 0, 0)
@@ -978,6 +995,7 @@ class ShadersTab:
         return self.path.text()
 
     def port(self):
+        """Folder of the port inside the game."""
         return os.path.join(self.d(), PORT_DIR)
 
     def choice(self):
@@ -993,6 +1011,7 @@ class ShadersTab:
         self.loaded_for = self.d()
 
     def enable(self, ok):
+        """Enables the shader options."""
         self.enabled = ok
         self.body.setEnabled(ok)
         self.on_box.setEnabled(ok)
@@ -1008,6 +1027,7 @@ class ShadersTab:
         self._fit()
 
     def _fit(self):
+        """Adjusts the window's height."""
         from PySide6.QtCore import QTimer
         if self.base_h is None:
             return
@@ -1015,15 +1035,18 @@ class ShadersTab:
         QTimer.singleShot(0, lambda: self.window.resize(self.window.width(), self.base_h + (SH_EXTRA_H if tall else 0)))
 
     def ready(self):
+        """Tells whether there is a game with the shader pack."""
         return bool(self.d()) and SHP.pack_ready(self.port())
 
     def save(self):
+        """Saves the options."""
         try:
             save_shader_settings(self.d(), self.settings)
         except OSError:
             pass             # (not patched yet and no write permission: kept for this session; Patch writes the ini)
 
     def sync(self):
+        """Refreshes the controls."""
         ready = self.ready()
         on = self.on and self.cur != "off"
         self.on_box.blockSignals(True)
@@ -1069,11 +1092,13 @@ class ShadersTab:
         self.want(self.eff(), True)
 
     def name(self, choice):
+        """Name of a shader."""
         if choice.startswith("cur:"):
             return tr("sh." + choice[4:])
         return SHP.preset_name(choice.rsplit("/", 1)[-1])
 
     def _favs_build(self):
+        """Creates the tiles of the favourite shaders."""
         from PySide6.QtCore import Qt
         for tb in self.fav_tiles.values():
             self.fav_grid.removeWidget(tb)
@@ -1092,6 +1117,7 @@ class ShadersTab:
         self.fav_btn.setText(tr("sh.unfav" if self.cur in favs else "sh.addfav"))
 
     def fav_toggle(self):
+        """Adds the shader to the favourites, or removes it."""
         if self.cur == "off":
             return
         favs = self.settings["favs"]
@@ -1100,6 +1126,7 @@ class ShadersTab:
         self.sync()
 
     def pick(self, choice):
+        """Chooses a shader."""
         self.cur, self.on = choice, True       # (choosing one turns the switch on)
         self.settings["sel"] = choice
         self.save()
@@ -1110,6 +1137,7 @@ class ShadersTab:
         return self.cur if self.on else "off"
 
     def switch(self, on):
+        """Turns the shader on or off."""
         self.on = bool(on)
         if on and self.cur == "off":              # nothing chosen yet: the first recommended one
             self.cur = self.settings["sel"] = "cur:" + SHP.CURATED_IDS[0]
@@ -1117,14 +1145,17 @@ class ShadersTab:
         self.sync()
 
     def _all_picked(self, i):
+        """Chooses a shader from the full list."""
         p = self.all.itemData(i)
         if p:
             self.pick(p)
 
     def user_params(self, choice=None):
+        """Values that the user changed in a shader."""
         return dict(self.settings["params"].get(choice or self.cur) or {})
 
     def _params_build(self):
+        """Creates the sliders of the shader's values."""
         from PySide6.QtCore import Qt
         from PySide6.QtWidgets import QLabel, QSlider
         while self.params.count():
@@ -1162,6 +1193,7 @@ class ShadersTab:
             lab.setMaximumWidth(250)
 
             def moved(k, pname=pname, lo=lo, hi=hi, n=n, vl=vl):
+                """Changes a value of the shader."""
                 x = round(lo + (hi - lo) * k / n, 6)
                 vl.setText("%g" % x)
                 self.settings["params"].setdefault(self.cur, {})[pname] = x
@@ -1174,6 +1206,7 @@ class ShadersTab:
             r += 1
 
     def reset_params(self):
+        """Puts the shader's values back to their defaults."""
         self.settings["params"].pop(self.cur, None)
         self.save()
         self._params_build()
@@ -1194,9 +1227,11 @@ class ShadersTab:
         self.bar.setRange(0, 0)
 
         def prog(done, total):
+            """Notes the progress of the download."""
             self.inbox.append(("prog", done, total))
 
         def work():
+            """Worker thread: downloads the shaders."""
             try:
                 (SHP.download_hari if hari else SHP.download_pack)(port, prog)
                 _let_users_write(os.path.join(port, "shaders"))
@@ -1206,6 +1241,7 @@ class ShadersTab:
         threading.Thread(target=work, daemon=True).start()
 
     def _poll(self):
+        """Shows what the worker threads have sent."""
         while self.inbox:
             m = self.inbox.pop(0)
             if m[0] == "prog":
@@ -1245,6 +1281,7 @@ class ShadersTab:
         self._next()
 
     def _next(self):
+        """Makes the next preview of the queue."""
         if self.busy or not self.jobs:
             return
         choice, big, params, out = self.jobs.pop(0)
@@ -1252,6 +1289,7 @@ class ShadersTab:
         d = self.d()
 
         def work():
+            """Worker thread: draws the preview."""
             try:
                 ok = shader_preview(d, choice, params, out)
             except (OSError, subprocess.SubprocessError):
@@ -1260,6 +1298,7 @@ class ShadersTab:
         threading.Thread(target=work, daemon=True).start()
 
     def show_preview(self, choice, big, path):
+        """Shows a preview."""
         from PySide6.QtCore import QRect, Qt
         from PySide6.QtGui import QIcon, QPixmap
         pm = QPixmap(path)
@@ -1276,6 +1315,7 @@ class ShadersTab:
 
 
 def gui(start_dir=None, pregen_now=False):
+    """Opens the patcher's window."""
     from PySide6.QtCore import QRect, Qt, QTimer
     from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPainter, QPixmap
     from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
@@ -1325,6 +1365,7 @@ def gui(start_dir=None, pregen_now=False):
         return b
 
     def with_info(widget, key, indent=0):
+        """Adds a control with a button that explains it."""
         row = QHBoxLayout()
         row.setSpacing(6)
         if indent:
@@ -1398,6 +1439,7 @@ def gui(start_dir=None, pregen_now=False):
         return None
 
     def finish(key):
+        """Pushes a page's controls to the top."""
         pages[key].setRowStretch(pages[key].rowCount(), 1)
 
     cw, ces, cgfx = QCheckBox(tr("o.wide")), QCheckBox(tr("o.es")), QCheckBox(tr("o.gfx"))
@@ -1439,11 +1481,13 @@ def gui(start_dir=None, pregen_now=False):
     finish("videos")
 
     def fix_shown():
+        """Shows the video option that only applies to one choice."""
         for x in (cfix, fix_i):
             x.setVisible(cvid.currentData() == "hd")
     cvid.currentIndexChanged.connect(lambda _i: fix_shown())
 
     def wide_combo(cb):
+        """Gives a list a minimum width."""
         cb.setMinimumWidth(200)
         return cb
     cres = QComboBox()
@@ -1487,6 +1531,7 @@ def gui(start_dir=None, pregen_now=False):
     v.addLayout(btns)
 
     def refresh(msg=None):
+        """Shows the state of the chosen folder."""
         d = path.text()
         ok = bool(d) and is_game_dir(d)
         st = state(d)[0] if ok else ""
@@ -1519,6 +1564,7 @@ def gui(start_dir=None, pregen_now=False):
             c.setEnabled(ok)
 
     def pick():
+        """Asks for the game's folder."""
         d = QFileDialog.getExistingDirectory(w, tr("pick"), path.text() or "")
         if d:
             path.setText(os.path.normpath(d))
@@ -1535,10 +1581,12 @@ def gui(start_dir=None, pregen_now=False):
             over = False
 
             def keyPressEvent(self, e):
+                """Ignores Escape while it works."""
                 if e.key() != Qt.Key_Escape:
                     super().keyPressEvent(e)
 
             def closeEvent(self, e):
+                """Does not close while it works."""
                 e.accept() if self.over else e.ignore()
         dlg = Busy(tr("pregen"), None, 0, jobs, w)
         dlg.setWindowTitle(tr("title"))
@@ -1552,6 +1600,7 @@ def gui(start_dir=None, pregen_now=False):
         stop, st = threading.Event(), {"done": 0, "result": None}
 
         def work():
+            """Worker thread: prepares the files."""
             try:
                 st["result"] = pregenerate(d, progress=lambda k, n: st.update(done=k), stop=stop)
             except OSError:
@@ -1560,6 +1609,7 @@ def gui(start_dir=None, pregen_now=False):
         timer = QTimer(w)
 
         def tick():
+            """Updates the progress bar."""
             dlg.setValue(min(st["done"], jobs - 1) if st["result"] is None else jobs)
             dlg.setLabelText(tr("pregen.n", st["done"], jobs))
             if st["result"] is not None:
@@ -1573,6 +1623,7 @@ def gui(start_dir=None, pregen_now=False):
         timer.start(200)
 
     def done_patch(failed, total):
+        """Shows the result."""
         refresh()
         msg = tr("ok.patch")
         if failed:
@@ -1580,6 +1631,7 @@ def gui(start_dir=None, pregen_now=False):
         QMessageBox.information(w, tr("title"), msg)
 
     def run(action):
+        """Installs or removes the port."""
         d = path.text()
         try:
             o = {"wide": cw.isChecked(), "spanish": ces.isChecked(), "gfx": cgfx.isChecked(),
@@ -1630,6 +1682,7 @@ def gui(start_dir=None, pregen_now=False):
 
 
 def main(argv=None):
+    """Command line entry."""
     a = list(sys.argv[1:] if argv is None else argv)
     payload = None
     if "--payload" in a:
@@ -1686,12 +1739,14 @@ def main(argv=None):
 
 
 def _pregen_cli(d):
+    """Prepares the files from the command line."""
     if not is_game_dir(d):
         print(tr("notgame"), file=sys.stderr)
         return 1
     last = [-1]
 
     def show(k, n):
+        """Prints the progress."""
         if n and k != last[0]:
             last[0] = k
             print(tr("pregen.n", k, n), flush=True)

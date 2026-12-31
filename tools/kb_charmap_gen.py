@@ -14,6 +14,7 @@ EXTRA = {"16:8:5bbc493da5f2": ",", "16:8:2860d21b1678": "ú", "16:8:38db49f3a561
 
 
 def main():
+    """Writes the C table of the characters used by the keyboard texts."""
     table = {}
     for name in ("wfm_charmap.json", "wfm_charmap_usa.json"):
         for k, v in json.load(open(os.path.join(ROOT, "tools", name), encoding="utf-8")).items():

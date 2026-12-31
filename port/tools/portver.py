@@ -175,6 +175,7 @@ def install():
     if not hasattr(UM, "_pal_units"):
         UM._pal_units = UM.units
         def vunits(ver=None):
+            """The units of a version of the game."""
             if ver is not None: return UM._pal_units(ver)
             return version_units()
         UM.units = vunits
@@ -203,6 +204,7 @@ def install():
         AR.FIRST.update((p, v[2]) for p, v in SO.SYSOVL.items())
         _orig = AR.prog_words
         def prog_words(prog, addr, size):
+            """Reads the instructions of a function from a program."""
             if prog == "MAIN0":
                 d = open(MAIN_EXE, "rb").read()
                 o = 0x800 + addr - MAIN_LOAD
@@ -217,6 +219,7 @@ def header_h():
     """gen/port_version.h: the layout constants and retail addresses the runtime needs, per version"""
     syms = full_syms()
     def a(n, pal):
+        """Address in this version of something known by its PAL address."""
         if PAL: return pal
         if n not in syms:
             if 0x1F800000 <= pal < 0x1F800400: return pal      # the scratchpad: the same layout in every release

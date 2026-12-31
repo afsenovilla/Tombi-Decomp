@@ -75,7 +75,9 @@ public class LauncherActivity extends Activity {
     static final String[] UI_LANG_NAME = {null, "English", "Español", "Français", "Deutsch", "Italiano", "Nederlands", "Português", "Svenska", "Dansk", "Polski", "Հայերեն", "Русский"};
     Resources uiRes;
 
+    /** Index of the launcher's language in UI_LANGS (0 = the device's). */
     int uiLangIdx() { return prefs == null ? 0 : clamp(prefs.getInt("uilang", 0), UI_LANGS.length); }
+    /** Name of a launcher language, as shown in the options. */
     String uiLangName(int i) { return i == 0 ? getString(R.string.uilang_auto) : UI_LANG_NAME[i]; }
     /** c with the launcher's language, for the other screens (TouchEditActivity, the question in the game) */
     static Context uiContext(Context c) {
@@ -85,6 +87,7 @@ public class LauncherActivity extends Activity {
         cfg.setLocale(new Locale(UI_LANGS[i]));
         return c.createConfigurationContext(cfg);
     }
+    /** Loads the texts in the language chosen for the launcher. */
     void applyUiLang() {
         String c = UI_LANGS[uiLangIdx()];
         if (c.isEmpty()) { uiRes = null; return; }
@@ -92,14 +95,17 @@ public class LauncherActivity extends Activity {
         cfg.setLocale(new Locale(c));
         uiRes = createConfigurationContext(cfg).getResources();
     }
+    /** Gives the resources in the chosen language, once they are loaded. */
     @Override
     public Resources getResources() { Resources r = uiRes; return r != null ? r : super.getResources(); }
+    /** Loads the chosen language again when the device's settings change. */
     @Override
     public void onConfigurationChanged(Configuration c) {   // orientation / screen size (configChanges): rebuild for the new metrics
         super.onConfigurationChanged(c);
         if (uiRes != null) applyUiLang();
     }
 
+    /** Opens the launcher: crash log, settings, native library, games and view. */
     @Override
     protected void onCreate(Bundle b) {
         // a launcher crash (menus, button mapping...) into tombi.log + the "crashed" marker: the crash card next time
@@ -142,6 +148,7 @@ public class LauncherActivity extends Activity {
         return m.matches() ? new int[]{Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)),
                                        m.group(4).isEmpty() ? 0 : m.group(4).charAt(0)} : null;
     }
+    /** Checks if version a is newer than version b. */
     static boolean newer(int[] a, int[] b) {
         for (int i = 0; i < 4; i++) if (a[i] != b[i]) return a[i] > b[i];
         return false;
@@ -159,9 +166,11 @@ public class LauncherActivity extends Activity {
     }
     long updLast;     // when the last check started
     String updNote;   // the result of the last "Check for updates now" (the row's status)
+    /** Changes the text of the update row, from any thread. */
     void updateNote(final String t) {
         runOnUiThread(new Runnable() { public void run() { updNote = t; if (view != null) { view.build(); view.invalidate(); } } });
     }
+    /** Asks GitHub in the background if there is a newer version. "manual" shows the answer always. */
     void checkUpdate(final boolean manual) {
         final String cur = version().substring(1);
         updLast = System.currentTimeMillis();
@@ -195,6 +204,7 @@ public class LauncherActivity extends Activity {
             } catch (Throwable t) { if (manual) updateNote(getString(R.string.upd_failed)); }
         } }, "tombi-update").start();
     }
+    /** Opens the page of the new version in the browser. */
     void openUpdatePage() {
         try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(updateUrl))); }
         catch (Throwable t) { status(updateUrl); }
@@ -206,6 +216,7 @@ public class LauncherActivity extends Activity {
             if (view != null) { view.build(); view.invalidate(); }
         } });
     }
+    /** Ends a failed update and, if asked, opens the download page instead. */
     void updateFailed(final boolean page) {
         runOnUiThread(new Runnable() { public void run() {
             updateBusy = null;
@@ -213,6 +224,7 @@ public class LauncherActivity extends Activity {
             if (page) openUpdatePage();
         } });
     }
+    /** Downloads and installs the new version, or opens its page when it has no APK. */
     void openUpdate() {
         if (updateBusy != null) return;                    // already downloading
         if (updateApk == null) { openUpdatePage(); return; }
@@ -232,6 +244,7 @@ public class LauncherActivity extends Activity {
             }
         } }, "tombi-update-get").start();
     }
+    /** Downloads the APK of the new version to a file and shows the progress. */
     void downloadUpdate(String url, java.io.File to, String ver) throws Exception {
         java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
         h.setConnectTimeout(15000); h.setReadTimeout(30000);
@@ -275,6 +288,7 @@ public class LauncherActivity extends Activity {
             se.commit(android.app.PendingIntent.getActivity(this, id, back, fl).getIntentSender());
         } finally { se.close(); }
     }
+    /** Gets the answer of the Android installer. */
     @Override
     protected void onNewIntent(Intent in) {
         super.onNewIntent(in);
@@ -291,6 +305,7 @@ public class LauncherActivity extends Activity {
         updateFailed(st != android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED);   // cancelled by the player: just the row again
     }
 
+    /** Hides the system bars, checks for updates (once an hour at most) and refreshes the screen. */
     @Override
     protected void onResume() {
         super.onResume();
@@ -319,6 +334,7 @@ public class LauncherActivity extends Activity {
             Toast.makeText(this, R.string.log_copied, Toast.LENGTH_SHORT).show();
         } catch (Throwable t) { Toast.makeText(this, String.valueOf(t), Toast.LENGTH_LONG).show(); }
     }
+    /** Shares the log with another app. */
     void shareReport() {
         try {
             Intent i = new Intent(Intent.ACTION_SEND);
@@ -328,6 +344,7 @@ public class LauncherActivity extends Activity {
             startActivity(Intent.createChooser(i, getString(R.string.log_share)));
         } catch (Throwable t) { Toast.makeText(this, String.valueOf(t), Toast.LENGTH_LONG).show(); }
     }
+    /** Asks where to save the log. */
     void exportReport() {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -336,6 +353,7 @@ public class LauncherActivity extends Activity {
         try { startActivityForResult(i, REQ_EXPORT); }
         catch (ActivityNotFoundException e) { Toast.makeText(this, getString(R.string.log_export_fail, String.valueOf(e.getMessage())), Toast.LENGTH_LONG).show(); }
     }
+    /** Writes the log to the file that the player chose. */
     void writeExport(Uri u) {
         try {
             OutputStream o = getContentResolver().openOutputStream(u);
@@ -345,12 +363,14 @@ public class LauncherActivity extends Activity {
         } catch (Throwable t) { Toast.makeText(this, getString(R.string.log_export_fail, String.valueOf(t.getMessage())), Toast.LENGTH_LONG).show(); }
     }
 
+    /** Hides the system bars again when the window gets the focus. */
     @Override
     public void onWindowFocusChanged(boolean f) {
         super.onWindowFocusChanged(f);
         if (f) immersive();
     }
 
+    /** Hides the system bars. */
     void immersive() {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
@@ -364,26 +384,34 @@ public class LauncherActivity extends Activity {
     }
     /** the testing language chosen (its patch name), null for a language of the disc */
     String testPatch() { int n = LANG_N[langIdx()]; return n < 0 ? TEST_PATCH[-n - 1] : null; }
+    /** Name of a game language, marked when it is still being tested. */
     String langName(int i) { return LANG_N[i] < 0 ? getString(R.string.lang_testing, LANG_NAME[i]) : LANG_NAME[i]; }
     /** the USA game's language: 0 English, k the k-th testing language (assets/patches/<TEST_PATCH[k - 1]>_usa.tpatch /
      *  .tbtr, made from the same translations by tools/usa_text.py and tools/gfx_preview/usa_tbtx.py) */
     boolean usaGame() { Library.Version v = ver(); return v != null && "usa".equals(v.key); }
+    /** Index of the language chosen for the American disc (0 = English). */
     int usaLangIdx() { return clamp(prefs.getInt("lang_usa", 0), TEST_PATCH.length + 1); }
+    /** Name of a language of the American disc. */
     String usaLangName(int k) {
         if (k == 0) return LANG_NAME[0];
         for (int i = 0; i < LANG_N.length; i++) if (LANG_N[i] == -k) return langName(i);
         return LANG_NAME[0];
     }
+    /** Index of the chosen aspect ratio. */
     int aspectIdx() { return clamp(prefs.getInt("aspect", 0), ASPECTS.length); }
     static final int[] RUMBLE = { 0, 25, 50, 75, 100, 125, 150, 200 };   // --rumble steps, %
+    /** Index of the chosen vibration strength. */
     int rumbleIdx() { return clamp(prefs.getInt("rumble", 4), RUMBLE.length); }
     static final String[] TOUCH = { "auto", "on", "off" };   // TombiActivity.EXTRA_TOUCH
     int touchIdx() { return clamp(prefs.getInt("touch", 2), TOUCH.length); }   // "off" until the player picks them (the user, 2026-12-17)
     static final int[] TOUCH_ALPHA = { 20, 30, 40, 50, 60, 70, 80, 100 };   // TombiActivity.EXTRA_TOUCH_ALPHA, %
     static final int[] TOUCH_SIZE = { 70, 80, 90, 100, 110, 120, 135, 150 };   // TombiActivity.EXTRA_TOUCH_SIZE, %
     static final int TOUCH_SIZE_DEFAULT = 3;
+    /** Index of the chosen size of the touch buttons. */
     int touchSizeIdx() { int i = prefs.getInt("touch_size", TOUCH_SIZE_DEFAULT); return i >= 0 && i < TOUCH_SIZE.length ? i : TOUCH_SIZE_DEFAULT; }
+    /** Index of the chosen opacity of the touch buttons. */
     int touchAlphaIdx() { return clamp(prefs.getInt("touch_alpha", 4), TOUCH_ALPHA.length); }
+    /** Name of a vibration strength. */
     String rumbleName(int i) { return RUMBLE[i] == 0 ? getString(R.string.rumble_off) : RUMBLE[i] + " %"; }
     // --fps (shims/hfr.inc): presents per second, the in-between ones interpolated; the game keeps its 50 Hz speed.
     // "off" = one frame per vblank (the default); the old "fps60" switch counts as auto
@@ -391,14 +419,21 @@ public class LauncherActivity extends Activity {
     // OpenGL only: --internal-res and the graphics options --crt / --aa / --texture-filter (docs/PORT.md "Graphics options")
     static final int[] IRES = { 1, 2, 3, 4 };
     static final String[] CRT = { "off", "scanlines", "aperture", "tv" }, AA = { "off", "fxaa", "ssaa" }, TF = { "off", "bilinear", "3d" };
+    /** Reads an option that is an index, kept below n. */
     int pick(String key, int n) { return clamp(prefs.getInt(key, 0), n); }
+    /** Name of an internal resolution. */
     String iresName(int i) { return i == 0 ? getString(R.string.ires_orig) : IRES[i] + "x"; }
+    /** Name of a CRT filter. */
     String crtName(int i) { return getString(new int[]{ R.string.fx_off, R.string.crt_scanlines, R.string.crt_aperture, R.string.crt_tv }[i]); }
+    /** Name of an antialiasing mode. */
     String aaName(int i) { return i == 0 ? getString(R.string.fx_off) : AA[i].toUpperCase(); }
+    /** Name of a texture filter. */
     String tfName(int i) { return getString(new int[]{ R.string.fx_off, R.string.tf_bilinear, R.string.tf_3d }[i]); }
     // --zoom-out ROWS: more picture above the frame, the frame wider in proportion (docs/PORT.md "Zoom out")
     static final int[] ZOOM = { 0, 16, 32, 48, 64 };
+    /** Name of a zoom out level. */
     String zoomName(int i) { return i == 0 ? getString(R.string.fx_off) : String.valueOf(i); }
+    /** Adds the arguments of the graphics options to the game's command line. */
     void gfxArgs(List<String> a) {
         if (pick("zoom", ZOOM.length) > 0) { a.add("--zoom-out"); a.add(String.valueOf(ZOOM[pick("zoom", ZOOM.length)])); }
         // the option off: level 4 set up but not shown until the zoom action (L2 by default, PadMap "zoom") turns it on
@@ -417,6 +452,7 @@ public class LauncherActivity extends Activity {
     // ---- RetroArch shaders (Shaders.java; docs/PORT.md "RetroArch shaders") ----
     Shaders shaders;
     String shBusy, shErr;   // the download row's status while it works / after it failed
+    /** The shader collection, opened the first time it is needed. */
     Shaders shaders() { if (shaders == null) shaders = new Shaders(getFilesDir()); return shaders; }
     /** the chosen preset: "" (none), "cur:<id>" or a pack-relative .glslp / .slangp; "" while the pack is missing */
     String shaderSel() {
@@ -430,7 +466,9 @@ public class LauncherActivity extends Activity {
     String shaderChoice() { return shaderOn() ? shaderSel() : ""; }
     /** choosing a preset turns the switch on */
     void shaderSet(String p) { prefs.edit().putString("shader", p).putBoolean("shader_on", true).apply(); }
+    /** The player's own values for the parameters of a shader. */
     java.util.Map<String, Double> shaderUser(String choice) { return Shaders.parseUser(prefs.getString("shp:" + choice, "")); }
+    /** Name of a shader, as shown in the options. */
     String shaderName(String choice) {
         if (choice.isEmpty()) return getString(R.string.sh_none);
         Shaders.Pick c = Shaders.pick(choice);
@@ -454,6 +492,7 @@ public class LauncherActivity extends Activity {
             if (!x.isEmpty() && !r.contains(x) && !shaders().files(x).isEmpty()) r.add(x);
         return r;
     }
+    /** Adds a shader to the favourites, or takes it out. */
     void shaderFavToggle(String choice) {
         List<String> f = new ArrayList<>();
         for (String x : prefs.getString("sh_favs", "").split("\n")) if (!x.isEmpty() && !f.contains(x)) f.add(x);
@@ -462,6 +501,7 @@ public class LauncherActivity extends Activity {
         for (String x : f) { if (b.length() > 0) b.append('\n'); b.append(x); }
         prefs.edit().putString("sh_favs", b.toString()).apply();
     }
+    /** Shows the progress or the error of the shader download, from any thread. */
     void shaderRefresh(final String busy, final String err) {
         runOnUiThread(new Runnable() { public void run() {
             shBusy = busy; shErr = err;
@@ -505,6 +545,7 @@ public class LauncherActivity extends Activity {
     boolean shPrevRunning;
     /** the file name of a preview: the choice and the user's values for it */
     int shPrevW = 660, shPrevH = 495;   // the preview's size: the panel's on this screen, in screen pixels
+    /** Name of the file that keeps the preview of a shader with its current values. */
     String shPrevKey(String choice) {
         // (r2: the engine at full precision on GL ES, 2026-12-18: the green previews drawn before are redrawn)
         String id = choice + "\n" + prefs.getString("shp:" + choice, "") + "\n" + shPrevW + "x" + shPrevH + "\nr2";
@@ -518,6 +559,7 @@ public class LauncherActivity extends Activity {
         String n = choice.isEmpty() ? "none" : choice.replaceAll("[^A-Za-z0-9]+", "_");
         return (n.length() > 40 ? n.substring(n.length() - 40) : n) + "_" + h;
     }
+    /** Checks if there is a picture of the game for the shader previews. */
     boolean shPrevSource() { return ShaderPreview.source(getFilesDir()).isFile(); }
     /** previews on the Filters page: the shader pack there, OpenGL ES on (else the page says the filters need it) */
     boolean shPrevOn() { return flag("gl", false) && shaders().ready(); }
@@ -610,6 +652,7 @@ public class LauncherActivity extends Activity {
             Toast.makeText(this, R.string.sh_prev_make_sub, Toast.LENGTH_SHORT).show();
         } catch (Throwable t) { CrashLog.append(this, "launcher: preview still: " + CrashLog.stack(t)); }
     }
+    /** Index of the chosen frame rate. */
     int fpsIdx() { return clamp(prefs.getInt("fps", flag("fps60", false) ? 1 : 0), FPS.length); }
     /** "off" = the game's own rate: 60 for the USA / Japanese game and for PAL with the 60 Hz switch on, else 50 */
     String fpsName(int i) { return i == 0 ? (palGame() && !flag("hz60", false) ? "50 (PAL)" : "60 (NTSC)") : i == 1 ? "Auto" : i == FPS.length - 1 ? getString(R.string.fps_unlimited) : FPS[i]; }
@@ -622,6 +665,7 @@ public class LauncherActivity extends Activity {
             if (v != null && v.hasVibrator()) TombiActivity.vibrate(v, amp, 250);
         } catch (Throwable ignored) { }
     }
+    /** Index of the chosen button icons. */
     int promptIdx() { return clamp(prefs.getInt("prompts", 0), PROMPTS.length); }
 
     // ---- custom button icons: --prompts custom --prompt-colors (shims/prompts.c; tools/prompt_custom.py is the PC copy) ----
@@ -645,17 +689,23 @@ public class LauncherActivity extends Activity {
     static final int[] PC_PALETTE = {0x000000, 0x181818, 0x404040, 0x828282, 0xC8C8C8, 0xFFFFFF, 0xFFEFDE, 0xC8281E,
         0x7A1E1E, 0xF08030, 0xF5C518, 0xF2C230, 0x8CD040, 0x3CB043, 0x2E8B4E, 0x20A0A0, 0x40C8F0, 0x2F6FD6, 0x1E3FB0,
         0x5B3F9E, 0xB8A8E0, 0xFF8484, 0xE040A0, 0x8B5A2B};
+    /** Colour of one of the custom button icons. */
     int pcCol(int i) { return prefs.getInt("pc_c" + i, PC_PRESET_COLS[0][i]) & 0xFFFFFF; }
+    /** Index of the symbols of the custom button icons. */
     int pcSym() { return clamp(prefs.getInt("pc_sym", 1), PC_SYMS.length); }
+    /** Index of the preset of the custom button icons. */
     int pcPreset() { return clamp(prefs.getInt("pc_preset", 0), PC_PRESET_COLS.length); }
     /* any change here selects the custom style ("Iconos de botones" = Personalizado) */
     void pcSet(int i, int rgb) { prefs.edit().putInt("pc_c" + i, rgb & 0xFFFFFF).putInt("prompts", PROMPTS.length - 1).apply(); }
+    /** Chooses the symbols of the custom icons, and turns the custom icons on. */
     void pcSetSym(int s) { prefs.edit().putInt("pc_sym", s).putInt("prompts", PROMPTS.length - 1).apply(); }
+    /** Applies a preset of colours and symbols to the custom icons. */
     void pcApplyPreset(int n) {
         SharedPreferences.Editor e = prefs.edit().putInt("pc_preset", n).putInt("pc_sym", PC_PRESET_SYM[n]).putInt("prompts", PROMPTS.length - 1);
         for (int i = 0; i < 8; i++) e.putInt("pc_c" + i, PC_PRESET_COLS[n][i]);
         e.apply();
     }
+    /** The custom icons, written as an argument for the game. */
     String pcArg() {
         StringBuilder b = new StringBuilder();
         for (int pos = 0; pos < 4; pos++)
@@ -666,6 +716,7 @@ public class LauncherActivity extends Activity {
         "D6666666666D", "C6666666666C", "B6666666666B", ".C66666666C.", ".EC666666CE.", "...BCDDCB..."};
     static final int[][] PC_FONT6 = {{0x0C, 0x12, 0x21, 0x21, 0x3F, 0x21, 0x21, 0x21}, {0x3E, 0x21, 0x21, 0x3E, 0x21, 0x21, 0x21, 0x3E},
         {0x21, 0x33, 0x1E, 0x0C, 0x0C, 0x1E, 0x33, 0x21}, {0x21, 0x33, 0x1E, 0x0C, 0x0C, 0x0C, 0x0C, 0x0C}};   // A B X Y
+    /** Mixes two colours, t per cent of the second. */
     static int pcMix(int a, int b, int t) {
         int o = 0;
         for (int k = 0; k < 24; k += 8) { int x = a >> k & 255, y = b >> k & 255; o |= (x + (y - x) * t / 100) << k; }
@@ -717,6 +768,7 @@ public class LauncherActivity extends Activity {
         }
         return out;
     }
+    /** Changes the hue, the saturation and the brightness of a colour. */
     static int pcHsv(int rgb, int dh, int ds, int dv) {
         float[] h = new float[3];
         Color.colorToHSV(0xFF000000 | rgb, h);
@@ -752,7 +804,9 @@ public class LauncherActivity extends Activity {
     static final String[] WINGS_SERIAL = {"SLPM-80165", "PCPX-96093", null};   // (null: every release has the files)
     static final int[] WINGS_TITLE = {R.string.wings_jp, R.string.wings_p9, R.string.tomba3d_disc};
     volatile String[] wingsStatus = new String[3];   // while checking an image (shown as the row's value)
+    /** Folder with the files taken from another disc (demos or Tomba! 2). */
     File wingsDir(int which) { return new File(new File(filesDir(), "wings"), which == 0 ? "jpdemo" : which == 1 ? "pre9" : "tomba2"); }
+    /** Checks if all the files taken from that disc are there. */
     boolean wingsReady(int which) {
         for (String n : WINGS_FILES[which]) if (!new File(wingsDir(which), n).isFile()) return false;
         return true;
@@ -773,6 +827,7 @@ public class LauncherActivity extends Activity {
         if (which == TOMBA2 && tomba2Ready(null)) return getString(R.string.tomba3d_again);
         return getString(R.string.wings_notset);
     }
+    /** Asks for the image of the disc with the extra content. */
     void pickWings(int which) {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -914,11 +969,14 @@ public class LauncherActivity extends Activity {
             return ds != null && ds.length > 0;
         } catch (Throwable t) { return false; }
     }
+    /** Checks if the second screen's panel is on. */
     boolean secondScreenOn() { return flag("secondscreen", hasSecondDisplay()); }
     /* the game's HUD on the panel instead of the top screen (--hud-bottom): default on with a secondary display */
     boolean hudBottomOn() { return flag("hudbottom", hasSecondDisplay()); }
+    /** Returns v, or 0 when it is not below n. */
     static int clamp(int v, int n) { return v < 0 || v >= n ? 0 : v; }
 
+    /** The app's folder: the external one if there is one. */
     File filesDir() {
         File f = getExternalFilesDir(null);
         return f != null ? f : getFilesDir();
@@ -926,6 +984,7 @@ public class LauncherActivity extends Activity {
 
     // ---- the selected game of the library (Library.java) ----
     Library.Game game() { return lib == null ? null : lib.selected(); }
+    /** Version of the chosen game. */
     Library.Version ver() { Library.Game g = game(); return g == null ? null : g.ver; }
     /** the PAL game, Rev 1 or Rev 0 (or none yet): every option; another version shows only the options its port has
      *  (USA: no disc languages, translations, 50/60 Hz switch, glide; JP: also no panel, cut content, button icons) */
@@ -936,8 +995,11 @@ public class LauncherActivity extends Activity {
         String d = getApplicationInfo().nativeLibraryDir;
         return d == null || !new File(d).isDirectory() || new File(d, v.lib).isFile();
     }
+    /** Disc image of the chosen game, when it is an old import that kept it. */
     File discFile() { Library.Game g = game(); return g == null ? null : g.legacyDisc(); }
+    /** Checks if the chosen game can be played. */
     boolean ready() { Library.Game g = game(); return g != null && g.ready() && libPresent(g.ver); }
+    /** Checks if the improved translation is on. */
     boolean textPatchOn() { return flag("textpatch", LANG_N[langIdx()] == 5); }
 
     /** files/patches/<name>, (re)extracted from the APK's assets/patches (the files are small; copying each time keeps
@@ -950,6 +1012,7 @@ public class LauncherActivity extends Activity {
             copyAsset(name.substring(0, dot) + "_rev0" + name.substring(dot));
         return copyAsset(name);
     }
+    /** Copies a patch of the app to a file that the game can open. */
     File copyAsset(String name) {
         File f = new File(new File(filesDir(), "patches"), name);
         try {
@@ -972,6 +1035,7 @@ public class LauncherActivity extends Activity {
         "Your own translation file"); passed first, tombi2 then skips a later text patch that rebuilds the same files */
     File translationFile() { return new File(filesDir(), "translation.tpatch"); }
 
+    /** Builds the game's command line from the launcher's options. */
     String[] buildArgs() {
         List<String> a = new ArrayList<>();
         File disc = discFile();
@@ -1140,6 +1204,7 @@ public class LauncherActivity extends Activity {
         } catch (Throwable t) { CrashLog.append(this, "launcher: killStaleGame: " + t); }
     }
 
+    /** Starts the chosen game, or says why it can not start. */
     void play() {
         Library.Game g = game();
         if (g != null && g.ver != null && (!g.ver.supported() || !libPresent(g.ver))) {
@@ -1186,6 +1251,7 @@ public class LauncherActivity extends Activity {
      *  on; true when that run was started (play() again from onResume when it ends).  Tried once per launcher run. */
     static final String ACH_SCENES_DONE = "done_7";   // = ach_scenes.c SCENES_DONE
     boolean achScenesPending, achScenesTried;
+    /** Folder with the pictures of the achievements of a game. */
     File achScenesDir(Library.Game g) {
         String sub = g != null && g.ver != null && g.ver.saveSub != null ? g.ver.saveSub : "saves";
         return new File(new File(filesDir(), sub), "ach_scenes");
@@ -1202,6 +1268,7 @@ public class LauncherActivity extends Activity {
         achScenesTried = false;
         if (makeAchScenes(g, args)) achScenesPending = false;
     }
+    /** Makes the pictures of the achievements before the first game, if they are missing. */
     boolean makeAchScenes(Library.Game g, String[] args) {
         if (achScenesTried || !java.util.Arrays.asList(args).contains("--achievements")) return false;
         if (new File(achScenesDir(g), ACH_SCENES_DONE).isFile()) return false;
@@ -1231,6 +1298,7 @@ public class LauncherActivity extends Activity {
         return v.title + " (" + getResources().getStringArray(R.array.lib_regions)[v.region] + ")";
     }
 
+    /** Version of the app, as text. */
     String version() {
         try {
             String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
@@ -1250,6 +1318,7 @@ public class LauncherActivity extends Activity {
         catch (ActivityNotFoundException e) { status(getString(R.string.disc_nosaf)); }
     }
 
+    /** Name of a file that the player chose. */
     String displayName(Uri u) {
         Cursor c = getContentResolver().query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null);
         if (c != null) try { if (c.moveToFirst() && c.getString(0) != null) return c.getString(0); } finally { c.close(); }
@@ -1289,8 +1358,10 @@ public class LauncherActivity extends Activity {
     static native byte[][] nativeReadFiles(String image, String[] paths);
     volatile boolean native7z;                         // UNZIPPING a .7z: the progress comes from un7z.c
 
+    /** Cancels the import of the disc. */
     void requestCancel() { cancelImport = true; if (nativeOk) try { nativeCancel(); } catch (Throwable ignored) { } }
 
+    /** Size of a file that the player chose. */
     long sizeOf(Uri u) {
         try (Cursor c = getContentResolver().query(u, new String[]{android.provider.OpenableColumns.SIZE}, null, null, null)) {
             if (c != null && c.moveToFirst() && !c.isNull(0)) return c.getLong(0);
@@ -1301,6 +1372,7 @@ public class LauncherActivity extends Activity {
     /** The game's data, extracted on the device (docs/PORT.md "4. Android"): internal files/data with the manifest the
      *  port's --data mode reads; files/data.tmp while extracting (renamed when complete). */
     File dataDir() { Library.Game g = game(); return g != null ? g.data() : new File(getFilesDir(), "data"); }
+    /** Checks if the files of the chosen game have been extracted. */
     boolean dataReady() { Library.Game g = game(); return g != null && g.extracted(); }
 
     /** The picked .bin/.iso/.chd (a .cue alongside is ignored: the data track is the image) is read in place through
@@ -1486,6 +1558,7 @@ public class LauncherActivity extends Activity {
         }
     }
 
+    /** Ends a failed disc import, shows the error and writes it to the log. */
     void fail(String msg) { phase = IDLE; result = -1; status(msg); CrashLog.append(this, "disc import failed: " + msg); }
     /** an archive without a disc image: why, naming the archive (and the game, for its loose files) */
     void noImage(DiscArchive.Result zr, String name) {
@@ -1497,6 +1570,7 @@ public class LauncherActivity extends Activity {
         else fail(getString(zr.archiveInside ? R.string.disc_zip_nested : R.string.disc_zip_noimage, name));
     }
 
+    /** Deletes a folder and all that it holds. */
     static void deleteTree(File f) {
         if (f == null || !f.exists()) return;
         File[] k = f.listFiles();
@@ -1543,6 +1617,7 @@ public class LauncherActivity extends Activity {
         d.mkdirs();
         return new File(d, "tombi_mc0.mcd");
     }
+    /** Asks for a save file to import. */
     void pickSaveImport() {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -1550,6 +1625,7 @@ public class LauncherActivity extends Activity {
         try { startActivityForResult(i, REQ_SAVE_IMPORT); }
         catch (ActivityNotFoundException e) { Toast.makeText(this, String.valueOf(e.getMessage()), Toast.LENGTH_LONG).show(); }
     }
+    /** Asks where to save a copy of the memory card. */
     void pickSaveExport() {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -1566,6 +1642,7 @@ public class LauncherActivity extends Activity {
         try { startActivityForResult(i, REQ_TRANSLATION); }
         catch (ActivityNotFoundException e) { Toast.makeText(this, String.valueOf(e.getMessage()), Toast.LENGTH_LONG).show(); }
     }
+    /** Imports a translation patch made by the player. */
     void doTranslationImport(Uri u) {
         try {
             InputStream in = getContentResolver().openInputStream(u);
@@ -1595,9 +1672,11 @@ public class LauncherActivity extends Activity {
     void dialog(String title, String msg, String[] btns, Runnable[] acts, int cancel) {
         dlg.show(title, msg, btns, acts, cancel);
     }
+    /** Shows a message with an OK button. */
     void saveDialog(String title, String msg) {
         dialog(title, msg, new String[]{"OK"}, new Runnable[]{null}, 0);
     }
+    /** Checks if the launcher is in Spanish. */
     boolean uiSpanish() { return getResources().getConfiguration().locale.getLanguage().equals("es"); }
 
     /* Import save: a single save whose name is already on the card asks right away (replace it / save it to another
@@ -1619,6 +1698,7 @@ public class LauncherActivity extends Activity {
                 new String[]{getString(R.string.save_import_go), getString(R.string.cancel)},
                 new Runnable[]{new Runnable() { public void run() { runSaveImport(raw, cardFile(), false, false); } }, null}, 1);
     }
+    /** Asks what to do when the imported save is already on the memory card. */
     void askReplace(final byte[] raw, final SaveImport.Conflict c) {
         List<String> b = new ArrayList<>();
         List<Runnable> a = new ArrayList<>();
@@ -1632,6 +1712,7 @@ public class LauncherActivity extends Activity {
         a.add(null);
         dialog(getString(R.string.save_import), c.question(uiSpanish()), b.toArray(new String[0]), a.toArray(new Runnable[0]), b.size() - 1);
     }
+    /** Imports a save to the memory card and shows the result. */
     void runSaveImport(byte[] raw, File dest, boolean overwrite, boolean newSlot) {
         try {
             SaveImport.Result r = SaveImport.importBytes(raw, dest, uiSpanish(), overwrite, newSlot);
@@ -1646,6 +1727,7 @@ public class LauncherActivity extends Activity {
             saveDialog(getString(R.string.save_import), getString(R.string.save_fail, String.valueOf(e.getMessage())));
         }
     }
+    /** Writes the memory card to the file that the player chose. */
     void doSaveExport(Uri u) {
         try {
             byte[] c = SaveImport.exportCard(cardFile());
@@ -1658,6 +1740,7 @@ public class LauncherActivity extends Activity {
         }
     }
 
+    /** Gets the file that the player chose and goes on with what was asked. */
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
@@ -1688,20 +1771,24 @@ public class LauncherActivity extends Activity {
         }
     }
 
+    /** Shows a line of status. */
     void status(String s) { importStatus = s; if (view != null) view.postInvalidate(); }
 
+    /** Sends a key or a button to the open dialog, to the button mapping or to the launcher. */
     @Override
     public boolean onKeyDown(int code, KeyEvent e) {
         if (dlg != null && dlg.showing()) return dlg.key(code, e.getRepeatCount());
         if (view.capture >= 0) return view.captureKey(code, e, true);
         return view.key(code) || super.onKeyDown(code, e);
     }
+    /** Same as onKeyDown when the key goes up. */
     @Override
     public boolean onKeyUp(int code, KeyEvent e) {
         if (dlg != null && dlg.showing()) return true;
         if (view.capture >= 0 || view.swallowUp == code) return view.captureKey(code, e, false);
         return super.onKeyUp(code, e);
     }
+    /** Handles the sticks and the wheel of the mouse. */
     @Override
     public boolean onGenericMotionEvent(MotionEvent e) {
         if (dlg != null && dlg.showing()) return true;
@@ -1726,6 +1813,7 @@ public class LauncherActivity extends Activity {
         int rail = -1;    // the tabs (MAIN): the page this one opens
         String shader;    // the Filters page: the RetroArch preset this row shows (its description is the help line)
         String hint;      // the help line instead of that description
+        /** A row or button of a screen, with its text and what it does. */
         Item(String l, Runnable a) { label = l; act = a; }
     }
     interface Adjust { void by(int d); }
@@ -1760,8 +1848,10 @@ public class LauncherActivity extends Activity {
         VelocityTracker vt;
         final OverScroller scroller = new OverScroller(getContext());
 
+        /** Checks if the current list is longer than the screen. */
         boolean scrolls() { return (screen == PADMAP || screen == MAIN && page != PG_PLAY) && listMax > 0; }
 
+        /** Scrolls the list with the wheel of the mouse. */
         boolean wheel(float v) {
             if (!scrolls() || v == 0) return false;
             scroller.forceFinished(true);
@@ -1771,6 +1861,7 @@ public class LauncherActivity extends Activity {
             return true;
         }
 
+        /** Moves the list on after the finger lets go. */
         @Override
         public void computeScroll() {
             if (scroller.computeScrollOffset()) {
@@ -1791,6 +1882,7 @@ public class LauncherActivity extends Activity {
         float VH = 720;   // the canvas height in the 1280-wide space: 720, more on a screen taller than 16:9 (MAIN only)
         final RectF tmp = new RectF();
 
+        /** Loads the fonts and pictures of the launcher. */
         LauncherView(Context c) {
             super(c);
             title = Skin.titleFont(c);
@@ -1800,6 +1892,7 @@ public class LauncherActivity extends Activity {
 
         boolean confirmWipe, wipeSaves;
 
+        /** Changes to another screen of the launcher. */
         void setScreen(int sc) {
             confirmWipe = false;
             padStatus = null; capture = -1;
@@ -1817,6 +1910,7 @@ public class LauncherActivity extends Activity {
             invalidate();
         }
 
+        /** Text of an option that is on or off. */
         String onoff(boolean b) { return getString(b ? R.string.on : R.string.off); }
 
         /** the library: focus on a card selects that game */
@@ -1844,6 +1938,7 @@ public class LauncherActivity extends Activity {
             }
             return best;
         }
+        /** Logo of a game, read from the files taken from its disc. */
         android.graphics.Bitmap logoOf(Library.Game g) {
             if (g == null) return null;
             // (a card without one is asked again once its logo.png exists: the disc added again while the launcher runs)
@@ -1857,7 +1952,9 @@ public class LauncherActivity extends Activity {
 
         /** the row starts a section of the page, with this title over it */
         void section(Item it, int title) { it.head = getString(title); it.gap = 52; }
+        /** A row that turns an option on and off. */
         Item toggle(int label, final String key) { return toggle(label, key, false); }
+        /** A row that turns an option on and off, with its default value. */
         Item toggle(int label, final String key, final boolean def) {
             final Item it = new Item(getString(label), null);
             it.check = flag(key, def) ? 1 : 0;
@@ -1878,6 +1975,7 @@ public class LauncherActivity extends Activity {
             return it;
         }
 
+        /** Builds the rows of the current screen from the options. */
         void build() {
             items.clear();
             if (screen == MAIN) {   // the rail, then the page's rows (buildPage)
@@ -1933,6 +2031,7 @@ public class LauncherActivity extends Activity {
             if (focus >= items.size()) focus = 0;
         }
 
+        /** Builds the screen of the custom button icons. */
         void buildCustom() {
             final String[] presets = getResources().getStringArray(R.array.pc_presets);
             Item pr = new Item(getString(R.string.pc_preset), null);
@@ -1966,6 +2065,7 @@ public class LauncherActivity extends Activity {
             items.add(new Item(getString(R.string.back), new Runnable() { public void run() { setScreen(MAIN); } }));
         }
 
+        /** Builds the screen that edits the colour of one button icon. */
         void buildColor() {
             final int idx = pcEdit;
             final int c = pcCol(idx);
@@ -2008,12 +2108,14 @@ public class LauncherActivity extends Activity {
                 case PG_EXTRAS: return R.string.rail_extras; case PG_FX: return R.string.rail_fx; case PG_DISC: return R.string.rail_disc; default: return R.string.rail_app;
             }
         }
+        /** Title of a page of options. */
         int pageTitle(int pg) {
             switch (pg) {
                 case PG_IMAGE: return R.string.cat_image; case PG_PAD: return R.string.cat_pad; case PG_EXTRAS: return extrasMore ? R.string.cut_more_title : R.string.page_extras;
                 case PG_FX: return R.string.cat_fx; case PG_DISC: return R.string.cat_disc; default: return R.string.cat_launchdbg;
             }
         }
+        /** How many buttons the side bar has. */
         int railCount() { int n = 0; for (Item it : items) if (it.rail >= 0) n++; return n; }
         /** the tabs: open a page, the focus on its first row */
         void openPage(int pg) {
@@ -2025,14 +2127,17 @@ public class LauncherActivity extends Activity {
             focus = Math.min(railCount(), items.size() - 1);
             invalidate();
         }
+        /** A row that shows all its choices side by side. */
         Item seg(int label, String[] opts, int sel, Adjust adj) {
             Item it = new Item(getString(label), null);
             it.opts = opts; it.sel = sel; it.adj = adj;
             return it;
         }
+        /** Goes round the choices of an option that is an index. */
         Adjust cycle(final String key, final int n) {
             return new Adjust() { public void by(int d) { prefs.edit().putInt(key, (pick(key, n) + d + n) % n).apply(); } };
         }
+        /** A row that shows its value between two arrows. */
         Item valueRow(int label, String value, Adjust adj) {
             Item it = new Item(getString(label), null);
             it.value = value; it.adj = adj;
@@ -2114,6 +2219,7 @@ public class LauncherActivity extends Activity {
                 items.add(rg);
             }
         }
+        /** Opens a page of the filters and shaders. */
         void fxOpen(int sub, String folder) {
             fxSub = sub; if (folder != null) shFolder = folder;
             listScroll = 0; followFocus = true; scroller.forceFinished(true);
@@ -2126,10 +2232,12 @@ public class LauncherActivity extends Activity {
             if (fxSub == 2) { String f = shFolder; fxOpen(1, null); focusLabel(f); }
             else { int was = fxSub; fxOpen(0, null); focusLabel(getString(was == 3 ? R.string.sh_params : was == 4 ? R.string.sh_fav : R.string.sh_all)); }
         }
+        /** Puts the focus on the row with that text. */
         void focusLabel(String label) {
             for (int i = 0; i < items.size(); i++) if (items.get(i).rail < 0 && label != null && label.equals(items.get(i).label)) { focus = i; break; }
             invalidate();
         }
+        /** Builds the inner pages of the shaders: folders, presets, favourites and parameters. */
         void fxSubPage() {
             final String cur = shaderSel().isEmpty() ? "cur:" + Shaders.CURATED.get(0).id : shaderSel();
             if (fxSub == 1) {   // the pack's folders, each with its number of presets
@@ -2352,6 +2460,7 @@ public class LauncherActivity extends Activity {
                 items.add(new Item(getString(R.string.quit), new Runnable() { public void run() { finish(); } }));
             }
         }
+        /** The row that chooses the aspect ratio. */
         Item aspectSeg() {
             String[] names = new String[ASPECTS.length];
             for (int i = 0; i < names.length; i++) names[i] = aspectName(i);
@@ -2359,6 +2468,7 @@ public class LauncherActivity extends Activity {
                 prefs.edit().putInt("aspect", (aspectIdx() + d + ASPECTS.length) % ASPECTS.length).apply(); } });
         }
 
+        /** Name of an aspect ratio. */
         String aspectName(int i) { return i == 0 ? getString(R.string.aspect_auto) : ASPECTS[i]; }
 
         // ---- input ----
@@ -2433,6 +2543,7 @@ public class LauncherActivity extends Activity {
             return true;
         }
 
+        /** Does what a row does when it is pressed. */
         void activate(Item it) {
             if (it.actFirst && it.act != null) it.act.run();
             else if (it.adj != null) it.adj.by(1);
@@ -2440,6 +2551,7 @@ public class LauncherActivity extends Activity {
             invalidate();
         }
 
+        /** Handles the finger: presses, drags and scrolls. */
         @Override
         public boolean onTouchEvent(MotionEvent e) {
             if (capture >= 0) { if (e.getActionMasked() == MotionEvent.ACTION_UP) endCapture(null); return true; }
@@ -2512,6 +2624,7 @@ public class LauncherActivity extends Activity {
             p.setTextAlign(Paint.Align.CENTER); p.setStyle(Paint.Style.FILL);
         }
 
+        /** Base line of a text centred in a box. */
         float midBase(RectF r) { return r.centerY() - (p.descent() + p.ascent()) / 2; }
 
         /** t at x, centred in r's height, in the current paint, shrunk to at most maxW wide (the translations differ
@@ -2522,6 +2635,7 @@ public class LauncherActivity extends Activity {
             canvas.drawText(t, x, midBase(r), p);
             p.setTextSize(sz);
         }
+        /** Draws a text, smaller if it is wider than its place. */
         void drawFitAt(String t, float x, float base, float maxW) {
             float sz = p.getTextSize(), w = p.measureText(t);
             if (w > maxW && maxW > 0) p.setTextSize(sz * maxW / w);
@@ -2549,6 +2663,7 @@ public class LauncherActivity extends Activity {
             sk.window(canvas, s, tmp);
             titleAt(t, 640, 80, 40, 1140, Paint.Align.CENTER);
         }
+        /** Draws the frame and the background of a value. */
         void field(RectF r) {
             p.setStyle(Paint.Style.FILL);
             p.setColor(Skin.INK); canvas.drawRect(r.left - 4, r.top - 4, r.right + 4, r.bottom + 4, p);
@@ -2574,6 +2689,7 @@ public class LauncherActivity extends Activity {
             return sk;
         }
 
+        /** Draws the current screen. */
         @Override
         protected void onDraw(Canvas c) {
             canvas = c;
@@ -2601,7 +2717,9 @@ public class LauncherActivity extends Activity {
             for (int i = 0; i < items.size(); i++) drawn[i] = new RectF(items.get(i).r);
         }
 
+        /** Game shown in a row. */
         Library.Game gameOf(Item it) { return it.game >= 0 && it.game < games.size() ? games.get(it.game) : null; }
+        /** Checks if that game is the chosen one. */
         boolean isSel(Library.Game g) { Library.Game s = game(); return g != null && s != null && g.id.equals(s.id); }
         /** status line of a card: ready / no data / not supported / not in this APK */
         String statusOf(Library.Game g) {
@@ -2609,6 +2727,7 @@ public class LauncherActivity extends Activity {
             if (!libPresent(g.ver)) return getString(R.string.lib_nolib);
             return g.ready() ? getString(R.string.lib_ready) : getString(R.string.disc_missing);
         }
+        /** Checks if that game can be played. */
         boolean okOf(Library.Game g) { return g.ready() && libPresent(g.ver); }
 
         /** the game's logo (from the player's disc) fitted in r, centred; the name in the title font without one */
@@ -2728,15 +2847,19 @@ public class LauncherActivity extends Activity {
             canvas.drawRect(x + 0.5f, y + 0.5f, x + w - 0.5f, y + h - 0.5f, p);
             p.setStyle(Paint.Style.FILL);
         }
+        /** Fills a part of a flag, given as fractions of its size. */
         void box(float x, float y, float w, float h, float x0, float y0, float x1, float y1, int c) {
             p.setColor(c); canvas.drawRect(x + w * x0, y + h * y0, x + w * x1, y + h * y1, p);
         }
+        /** Draws a flag with three vertical stripes. */
         void vert(float x, float y, float w, float h, int a, int b, int c) {
             box(x, y, w, h, 0, 0, 1 / 3f, 1, a); box(x, y, w, h, 1 / 3f, 0, 2 / 3f, 1, b); box(x, y, w, h, 2 / 3f, 0, 1, 1, c);
         }
+        /** Draws a flag with three horizontal stripes. */
         void horiz(float x, float y, float w, float h, int a, int b, int c) {
             box(x, y, w, h, 0, 0, 1, 1 / 3f, a); box(x, y, w, h, 0, 1 / 3f, 1, 2 / 3f, b); box(x, y, w, h, 0, 2 / 3f, 1, 1, c);
         }
+        /** Draws a flag with a Nordic cross. */
         void nordic(float x, float y, float w, float h, int bg, int cross) {
             box(x, y, w, h, 0, 0, 1, 1, bg); box(x, y, w, h, 0, 0.4f, 1, 0.6f, cross); box(x, y, w, h, 0.29f, 0, 0.46f, 1, cross);
         }
@@ -2752,6 +2875,7 @@ public class LauncherActivity extends Activity {
             }
             return f.length > 0 ? x - 5 : x;
         }
+        /** Width of the flags of a game. */
         float flagsWidth(Library.Game g, float h) {
             int n = Library.flagsOf(g.serial).length, e = Library.extraFlagsOf(g.serial).length;
             return n == 0 ? 0 : n * (h * 1.5f + 5) - 5 + (e == 0 ? 0 : h * 0.9f + 6 + e * (h * 1.5f + 5));
@@ -3212,6 +3336,7 @@ public class LauncherActivity extends Activity {
             canvas.save(); canvas.translate(70, top + (672 - top - l.getHeight()) / 2); l.draw(canvas); canvas.restore();
         }
 
+        /** Draws a letter of the game's font, point by point. */
         void glyphAt(Paint px, int[] g, float x0, float y0, float sc) {
             for (int y = 0; y < 16; y++) for (int x = 0; x < 12; x++) {
                 int c = g[y * 12 + x];
@@ -3231,7 +3356,9 @@ public class LauncherActivity extends Activity {
             if (capture >= 0 && bDownAt != 0) { swallowUp = KeyEvent.KEYCODE_BUTTON_B; endCapture(null); }
         } };
 
+        /** Words used to name the buttons of a controller. */
         String[] padWords() { return new String[]{getString(R.string.pad_dpad) + " ", getString(R.string.pad_axis) + " ", getString(R.string.pad_none)}; }
+        /** Waits for the button that the player wants for an action. */
         void startCapture(int t) {
             capture = t; bDownAt = 0; padStatus = null;
             java.util.Arrays.fill(axisSeen, false);
@@ -3288,6 +3415,7 @@ public class LauncherActivity extends Activity {
             return true;
         }
 
+        /** Draws the screen that maps the buttons. */
         void drawPadMap() {
             panel(getString(R.string.pad_title));
             float top = 98, bottom = 624, rowH = 46;
@@ -3371,7 +3499,9 @@ public class LauncherActivity extends Activity {
             canvas.save(); canvas.translate(x, r.centerY() - l.getHeight() / 2f); l.draw(canvas); canvas.restore();
         }
 
+        /** Draws a text on several lines, centred. */
         float wrapped(String t, float top) { return wrapped(t, top, 900); }
+        /** Draws a text on several lines of that width, centred. */
         float wrapped(String t, float top, int width) {
             @SuppressWarnings("deprecation")
             StaticLayout l = new StaticLayout(t, tp, width, Layout.Alignment.ALIGN_CENTER, 1.1f, 0, false);
@@ -3411,6 +3541,7 @@ public class LauncherActivity extends Activity {
             canvas.drawText(mb, 640, top + 78, p);
         }
 
+        /** How many files of the disc have been extracted. */
         String extractDetail() {
             int c = nativeOk ? nativeExtractCount() : 0;
             return getString(R.string.disc_extract_files, (c >>> 16) & 0xFFFF, c & 0xFFFF);

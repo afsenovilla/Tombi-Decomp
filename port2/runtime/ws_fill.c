@@ -50,6 +50,7 @@ static const u8 *model_of(int type, int sub)
     return 0;
 }
 
+/* Draws one filling object from the table as if it were a game object. */
 static void draw_fill(const Fill *f, int cam)
 {
     static uint32_t copy[OBJ_SIZE / 4];

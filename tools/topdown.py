@@ -63,11 +63,13 @@ def i0nfo2():
 
 
 def main0():
+    """Contents of the main program."""
     return open(os.path.join(FS, "EXE", "MAIN0.EXE"), "rb").read() if os.path.exists(os.path.join(FS, "EXE", "MAIN0.EXE")) \
         else open(os.path.join(ROOT, "game", "MAIN0.EXE"), "rb").read()
 
 
 def u32(d, base, a):
+    """32-bit number at an address."""
     return struct.unpack_from("<I", d, a - base)[0]
 
 
@@ -111,6 +113,7 @@ def section_data(area, sec):
 
 
 def parse_grid(d):
+    """Reads a map's grid."""
     w, h = struct.unpack_from("<HH", d)
     return w, h, d[4:4 + 0x4000]
 
@@ -179,6 +182,7 @@ class Canvas:
         self.px = bytearray(bytes(bg) * (w * h))
 
     def put(self, x, y, c, a=1.0):
+        """Changes a pixel."""
         if 0 <= x < self.w and 0 <= y < self.h:
             i = (y * self.w + x) * 3
             if a >= 1:
@@ -187,17 +191,20 @@ class Canvas:
                 self.px[i:i + 3] = bytes(int(self.px[i + k] * (1 - a) + c[k] * a) for k in range(3))
 
     def rect(self, x0, y0, x1, y1, c, fill=False, a=1.0):
+        """Draws a rectangle."""
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
                 if fill or y in (y0, y1) or x in (x0, x1):
                     self.put(x, y, c, a)
 
     def line(self, x0, y0, x1, y1, c):
+        """Draws a line."""
         n = max(abs(x1 - x0), abs(y1 - y0), 1)
         for i in range(n + 1):
             self.put(x0 + (x1 - x0) * i // n, y0 + (y1 - y0) * i // n, c)
 
     def png(self, scale=1):
+        """Picture as PNG bytes."""
         rows = []
         for y in range(self.h):
             r = self.px[y * self.w * 3:(y + 1) * self.w * 3]
@@ -214,6 +221,7 @@ def world_to_px(x, y):
 
 
 def draw_grid(cv, w, h, cells, alpha=0.45):
+    """Draws the grid over the map."""
     for cy in range(h):
         for cx in range(w):
             v = cells[cy * w + cx] if cy * w + cx < len(cells) else 0
@@ -225,6 +233,7 @@ def draw_grid(cv, w, h, cells, alpha=0.45):
 
 
 def marker(cv, x, y, c, r=4, cross=False):
+    """Draws a mark on the map."""
     px, py = world_to_px(x, y)
     cv.rect(px - r, py - r, px + r, py + r, c)
     cv.rect(px - r + 1, py - r + 1, px + r - 1, py + r - 1, (0, 0, 0))
@@ -255,12 +264,14 @@ def trigger_rects(area, d=None):
 
 
 def draw_rooms(cv, area):
+    """Draws the areas that lead to other rooms."""
     for x0, y0, x1, y1 in trigger_rects(area):
         a, b = world_to_px(x0, y0), world_to_px(x1, y1)
         cv.rect(a[0], a[1], b[0], b[1], (80, 160, 255))
 
 
 def draw_npcs(cv, var):
+    """Draws the characters."""
     actors, props = npc_set(var)
     for lst in props:
         for p in lst:
@@ -276,6 +287,7 @@ def draw_npcs(cv, var):
 
 
 def render(area, sec, out, grid=False, scale=1):
+    """Saves the picture of a map."""
     s = section_data(area, sec)
     if s["tim"] is None or s["grid"] is None:
         raise SystemExit("AREA%02d section %d has no map (empty load list or not a top-down section)" % (area, sec))
@@ -299,6 +311,7 @@ def render(area, sec, out, grid=False, scale=1):
 
 
 def cmd_grid(area, sec, out, scale=2):
+    """Command "grid": saves the grid of a map."""
     s = section_data(area, sec)
     gw, gh, cells = parse_grid(s["grid"])
     cv = Canvas(gw * 8, gh * 8)
@@ -311,6 +324,7 @@ def cmd_grid(area, sec, out, scale=2):
 
 
 def plan(area, out, base=None, scale=1):
+    """Saves the plan of a town."""
     var = CUT.get(area) or TOPDOWN.get((area, 0))
     actors, props = npc_set(var)
     pts = [world_to_px(a["x"], a["y"]) for a in actors] + [world_to_px(p["x"], p["y"]) for l in props for p in l]
@@ -352,6 +366,7 @@ def cmd_lists():
 
 
 def cmd_info(area, sec):
+    """Command "info": prints the data of a map."""
     s = section_data(area, sec)
     gw, gh, cells = parse_grid(s["grid"])
     w, h, clut, pix = parse_tim(s["tim"])
@@ -370,6 +385,7 @@ def cmd_info(area, sec):
 
 
 def cmd_npcs(which=None):
+    """Command "npcs": prints the characters."""
     d = i0nfo2()
     for var in sorted(NPC_SETS):
         if which is not None and var != which:
@@ -404,6 +420,7 @@ DEFS = [  # name, address, kind ('obj' = {u8 box[4]; u16 w1e; s16 spad; void **a
 
 
 def cmd_defs():
+    """Command "defs": prints the characters' definitions."""
     d = i0nfo2()
     exe = main0()
 
@@ -415,6 +432,7 @@ def cmd_defs():
         return None
 
     def valid(a):
+        """Tells whether an address can be read."""
         return word(a) is not None
 
     for name, addr, kind, n in DEFS:
@@ -439,6 +457,7 @@ def cmd_defs():
 
 
 def cmd_warps():
+    """Command "warps": prints the doors."""
     exe = main0()
     tab = [struct.unpack_from("<I", exe, 0x80079A48 - MAIN0_BASE + 4 * a)[0] for a in range(20)]
     for area in (5, 8, 11, 16, 17, 18, 19):
@@ -461,11 +480,13 @@ def cmd_warps():
 
 
 def parse_as(s):
+    """Reads "area:section"."""
     a, b = s.split(":")
     return int(a), int(b)
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("lists")

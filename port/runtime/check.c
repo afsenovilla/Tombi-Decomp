@@ -11,16 +11,19 @@ static u8 before[PSX_RAM_SIZE], after_interp[PSX_RAM_SIZE];
 static u8 spad_before[0x400], spad_interp[0x400];
 static int calls, bad;
 
+/* Copies memory in words of 32 bits. */
 static void copy(void *d, const void *s, unsigned n) {
     u32 *a = d; const u32 *b = s;
     for (unsigned i = 0; i < n / 4; i++) a[i] = b[i];
 }
+/* First byte that differs between two blocks, or -1. */
 static int first_diff(const u8 *a, const u8 *b, unsigned n) {
     for (unsigned i = 0; i < n; i++) if (a[i] != b[i]) return (int)i;
     return -1;
 }
 
 typedef u64 (*Fn8)(u32, u32, u32, u32, u32, u32, u32, u32);
+/* Runs a function in the interpreter and as compiled code, and compares the results. */
 static u64 check_entry(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7) {
     u32 args[8] = { a0, a1, a2, a3, a4, a5, a6, a7 };
     extern u32 port_mips_call(u32 entry, const u32 *args);
@@ -47,7 +50,9 @@ static u64 check_entry(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u
     port_check_addr = addr;
     return rn;
 }
+/* The function to run instead when an address is the one being compared. */
 void *port_check_hook(u32 a) { return a == port_check_addr && a ? (void *)check_entry : 0; }
+/* Writes how many calls were compared. */
 void port_check_report(void) {
     if (port_check_addr) port_printf("[check] %08x: %d calls compared, %d differences\n", port_check_addr, calls, bad);
 }

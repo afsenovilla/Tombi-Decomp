@@ -15,6 +15,7 @@ typedef unsigned char u8; typedef signed char s8; typedef unsigned long long u64
    is served from the KSEG0 view, which is always mapped.  The KUSEG mirror is not (Windows keeps its own memory
    there), so an interpreted access there must never touch host memory; the count shows in port_low_report. */
 unsigned long port_interp_kuseg;
+/* Real address for an address that the game uses. */
 static inline u32 ma(u32 a) { if (a - 0x10000u < 0x1F0000u) { port_interp_kuseg++; a |= 0x80000000u; } return a; }
 #define MA(a) ma(a)
 
@@ -56,20 +57,25 @@ int port_is_lib_addr(u32 a) {
     }
     return 0;
 }
+/* Checks if an address is a library function that the port does not have. */
 static int is_lib_without_shim(u32 a) { return port_is_lib_addr(a) && !native_for(a); }
 
+/* MIPS instruction: loads the high part of an unaligned word. */
 static u32 lwl(u32 a, u32 rt) {
     u32 w = *(u32 *)MA(a & ~3u); int s = a & 3;
     return (rt & (0x00FFFFFFu >> (s * 8))) | (w << (24 - s * 8));
 }
+/* MIPS instruction: loads the low part of an unaligned word. */
 static u32 lwr(u32 a, u32 rt) {
     u32 w = *(u32 *)MA(a & ~3u); int s = a & 3;
     return (rt & (0xFFFFFF00u << (24 - s * 8))) | (w >> (s * 8));
 }
+/* MIPS instruction: stores the high part of an unaligned word. */
 static void swl(u32 a, u32 rt) {
     u32 *p = (u32 *)MA(a & ~3u); int s = a & 3;
     *p = (*p & (0xFFFFFF00u << (s * 8))) | (rt >> (24 - s * 8));
 }
+/* MIPS instruction: stores the low part of an unaligned word. */
 static void swr(u32 a, u32 rt) {
     u32 *p = (u32 *)MA(a & ~3u); int s = a & 3;
     *p = (*p & (0x00FFFFFFu >> (24 - s * 8))) | (rt << (s * 8));
@@ -269,9 +275,11 @@ u32 port_mips_call(u32 entry, const u32 *args) {
 /* entry from native code: the call thunk / SIGSEGV path stores the retail address in port_mips_pending and jumps
    here with the caller's return address and arguments on the stack (cdecl) */
 u32 port_mips_pending;
+/* Start of a function that runs in the MIPS interpreter. */
 u32 port_mips_entry(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7) {
     u32 args[8] = {a0, a1, a2, a3, a4, a5, a6, a7};
     u32 pc = port_mips_pending;
     return port_mips_call(pc, args);
 }
+/* How many calls ran in the MIPS interpreter. */
 int port_mips_calls(void) { return calls_interp; }

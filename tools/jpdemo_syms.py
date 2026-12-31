@@ -25,6 +25,7 @@ GAME_END = {"slpm80165": 0x80051000, "x00": 0xFFFFFFFF}
 
 
 def main():
+    """Writes the symbol files of a demo."""
     ver = version_arg(sys.argv)
     # file (as passed to xmatch) -> (symbol file, vram of xmatch offset 0, first offset of the program)
     TARGETS = {f: (prog, vram, start) for prog, (_, f, vram, start) in VERSIONS[ver]["progs"].items()}

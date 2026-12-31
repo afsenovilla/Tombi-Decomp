@@ -20,6 +20,7 @@ typedef struct {
     unsigned long long n;
     unsigned char b[64];
 } Sha1;
+/* Rotates a 32-bit number to the left. */
 static unsigned rol(unsigned x, int k) { return x << k | x >> (32 - k); }
 /* one 64-byte block into the state */
 static void sha1_block(Sha1 *s, const unsigned char *p) {
@@ -61,6 +62,7 @@ static void sha1_block(Sha1 *s, const unsigned char *p) {
     s->h[3] += d;
     s->h[4] += e;
 }
+/* SHA-1 of some bytes. */
 static void sha1(const unsigned char *p, unsigned n, unsigned char out[20]) {
     Sha1 s = { { 0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0 }, 0, { 0 } };
     unsigned i, rest_len = n;
@@ -144,17 +146,21 @@ static unsigned char *slurp(const char *path, long *n) {
     fclose(f);
     return file_buf;
 }
+/* Reads a little-endian 32-bit number. */
 static unsigned u32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
+/* Reads a little-endian 16-bit number. */
 static unsigned u16(const unsigned char *p) { return p[0] | p[1] << 8; }
 
 /* ---- GAM files taken unpacked (the USA disc: its text banks are sections of GAM-packed area containers,
    tools/usa_text.py cmd_tpatch).  A name ending in "|gam": as a source, the file unpacked; as a rebuilt file, the
    operations make the unpacked bytes and the game gets them packed again under the name without the suffix. */
 extern unsigned char *port_gam_unpack(const unsigned char *d, unsigned n, unsigned *out_n);
+/* Tells whether a patch entry is the unpacked content of a .GAM file. */
 static int tp_is_gam(const char *name) {
     size_t l = strlen(name);
     return l > 4 && !strcmp(name + l - 4, "|gam");
 }
+/* Reads the original file that a patch entry changes. */
 static unsigned char *tp_read_source(const char *name, unsigned *size) {
     extern unsigned char *port_cd_read_named(const char *path, unsigned *size);
     if (!tp_is_gam(name)) return port_cd_read_named(name, size);
@@ -229,6 +235,7 @@ static int tp_steam_edited(const char *name) {
     return !strncmp(name, "EXE/MAIN", 8) && l == 13 && !strcmp(name + 9, ".EXE") && strchr("12356", name[8]) != 0;
 }
 #else
+/* Tells whether the Steam edition changed that file (this build: never). */
 static int tp_steam_edited(const char *name) { (void)name; return 0; }
 #endif
 /* returns the number of files installed, -1 on error (nothing installed) */
@@ -720,6 +727,7 @@ int port_tpatch_sector(int lba, unsigned char *d, int bytes) {
 #if PORT_VERSION_JP      /* (no text patches there, and its table has another name) */
 void port_tpatch_fix_links(void) {}
 #else
+/* Updates the game's file table with the patched files' sizes. */
 void port_tpatch_fix_links(void) {
     extern struct {
         unsigned char m, s, f, pad;
@@ -763,6 +771,7 @@ int port_pause_strip;
 unsigned char *port_pause_quit[2];   /* the 4th Start menu entry and its question (runtime/launcher_exit.c), or 0 */
 unsigned char *port_tpatch_named(const char *path, unsigned *size);
 #if PORT_VERSION_PAL || PORT_VERSION_USA || PORT_VERSION_REV0
+/* Points the pause menu at the patch's texts. */
 void port_tpatch_install_pause(void) {
     typedef struct {
         short x, y;
@@ -819,6 +828,7 @@ void port_tpatch_install_pause(void) {
                 port_pause_quit[0] ? " (with the entry that leaves the game)" : "");
 }
 #else
+/* Nothing to do in this version. */
 void port_tpatch_install_pause(void) {}
 #endif
 /* The Status page's words that are sprite frames ("Next", "Normal", the bitten states...) of a language the disc lacks:
@@ -829,6 +839,7 @@ short *port_status_label[64];
 /* where the list font is from a word sprite's place: strings are drawn 16 px lower than sprites; PAL has the font on
    the next texture page, the USA disc on the sprites' own page */
 const int port_status_dy = 16, port_status_dp = PORT_VERSION_USA ? 0 : 1;
+/* Points the status screen at the patch's texts. */
 void port_tpatch_install_status(void) {
     unsigned n = 0;
 #if PORT_VERSION_USA
@@ -860,7 +871,9 @@ void port_tpatch_install_status(void) {
 /* a file rebuilt by the port itself (runtime/rev0_text.c), served in its own place on the disc like a patch's: it
    must not need more sectors than the original.  data is kept (malloc'd).  0: not added */
 int port_cd_file_place(const char *path, int *lba, int *size);
+/* SHA-1 of some bytes, for the other files. */
 void port_sha1(const void *p, unsigned n, unsigned char out[20]) { sha1(p, n, out); }
+/* Adds a text patch, from a file or from memory. */
 int port_tpatch_add(const char *path, unsigned char *data, unsigned size) {
     int lba = 0, orig = 0;
     if (tp_nfiles >= (int)(sizeof tp_files / sizeof tp_files[0]) || strlen(path) >= sizeof tp_files[0].path) return 0;

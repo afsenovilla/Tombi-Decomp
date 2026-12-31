@@ -1,6 +1,6 @@
-// Aplica nombres desde un CSV address,name,... (p. ej. notes/names_main0.csv)
-// Uso: Script Manager > Create New Script (Java) con nombre ImportNames.
-// Pide el CSV (names_main0.csv para MAIN0.EXE, names_x000.csv para X000.BIN)
+// Applies the names of a CSV file address,name,... (such as notes/names_main0.csv)
+// Use: Script Manager > Create New Script (Java), named ImportNames.
+// It asks for the CSV (names_main0.csv for MAIN0.EXE, names_x000.csv for X000.BIN)
 // @category Tombi
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
@@ -16,7 +16,7 @@ public class ImportNames extends GhidraScript {
         String[] args = getScriptArgs();
         File f = args.length > 0 ? new File(args[0]) : askFile("CSV address,name,...", "Importar");
         BufferedReader in = new BufferedReader(new FileReader(f));
-        in.readLine(); // cabecera
+        in.readLine(); // header
         String line;
         int ok = 0, fail = 0;
         while ((line = in.readLine()) != null) {

@@ -40,6 +40,7 @@ static void port_log_write_raw(const char *s, int n) {
 #elif !defined(_WIN32)
 #include <unistd.h>
 #include <sys/syscall.h>
+/* Checks if the log is written without buffers. */
 static int log_is_direct(void) { return port_log_direct > 0; }
 /* (the raw syscall: `write` is the game's Psy-Q stub in this binary, gen/stubs.c, not libc's) */
 static void port_log_write_raw(const char *s, int n) {
@@ -55,6 +56,7 @@ int port_log_is_direct(void);
 void port_log_write_raw(const char *s, int n);
 #define log_is_direct port_log_is_direct
 #endif
+/* Writes a formatted text to the log. */
 void port_printf(const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
@@ -92,6 +94,7 @@ static void exit_h(void *u) {
     (void)u;
     exit(1);
 }
+/* Writes an error and ends the program. */
 void port_fatal(const char *fmt, ...) {
     port_exit_status = 1;
     va_list ap;
@@ -107,6 +110,7 @@ static int stub_count;
 static const char *stub_names[64];
 static int stub_hits[64];
 static int stub_n;
+/* Counts a call to a function that the port does not have. */
 void port_stub_hit(const char *name) {
     stub_count++;
     for (int i = 0; i < stub_n; i++)
@@ -120,6 +124,7 @@ void port_stub_hit(const char *name) {
     }
     if (stub_n <= 64) fprintf(stderr, "[port2] stub: %s (frame %d)\n", name, port_frame);
 }
+/* Writes the functions that were missing or ran in the interpreter. */
 void port_stub_report(void) {
     extern int port_missing_calls(void);
     if (!stub_count && !port_missing_calls()) {
@@ -133,6 +138,7 @@ void port_stub_report(void) {
     if (port_exec_from_ram_calls())
         port_printf("[port2] %d calls into RAM dispatched through the fault handler\n", port_exec_from_ram_calls());
 }
+/* Writes what is left of the log. */
 void port_flush_log(void) { fflush(stderr); }
 /* (on the thread's own stack: SDL_Quit and the exit handlers may call Java on Android, threads.c port_host_call) */
 static void quit_h(void *a) {
@@ -142,6 +148,7 @@ static void quit_h(void *a) {
     port_window_stop();
     exit(code);
 }
+/* Ends the program, from the main thread. */
 void port_quit(int code) {
     port_host_call(quit_h, &code);
     exit(code);
@@ -153,11 +160,13 @@ unsigned long long port_time_us(void) {
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (unsigned long long)ts.tv_sec * 1000000ull + ts.tv_nsec / 1000;
 }
+/* Waits some microseconds. */
 void port_sleep_us(unsigned long long us) {
     struct timespec ts = { us / 1000000ull, (us % 1000000ull) * 1000 };
     while (nanosleep(&ts, &ts) && errno == EINTR) ;
 }
 #endif
+/* Waits until a time, in microseconds. */
 void port_sleep_until_us(unsigned long long deadline) {
     unsigned long long now = port_time_us();
     if (deadline > now) port_sleep_us(deadline - now);
@@ -365,6 +374,7 @@ int port_tpatch_load(const char *path);
    improved translation a launcher passes.
    --no-translation-file: not looked for (the PC launcher, which applies the JSON to data/ itself). */
 static int port_no_translation_file;
+/* Opens the player's own translation file, if there is one. */
 static int open_translation_file(const char *argv0) {
     static const char *names[2] = { "translation.tpatch", "translation.tombipatch.json" };
     char dirs[2][1100] = { "", "" };
@@ -388,6 +398,7 @@ static int open_translation_file(const char *argv0) {
     }
     return 0;
 }
+/* Opens the text patches. */
 static void open_text_patches(const char *argv0) {
     int own = port_no_translation_file ? 0 : open_translation_file(argv0);
     for (int i = 0; i < port_text_patch_n; i++) port_tpatch_load(port_text_patches[i]);
@@ -423,6 +434,7 @@ static int port_ws_auto, port_ws_disp_w, port_ws_disp_h;
    fills the height with its 224 lines, so unpadded it is 10:7 and a W x H screen wants 224 * W / H columns: with PAL's
    pads the picture came out wider than the display and left bars above and below (16:9 -> 39, 21:9 -> 101, 32:9 -> 238) */
 static int port_ws_224(void) { return !PORT_VERSION_PAL50 || port_ntsc; }
+/* How many columns to add on each side for a window of that size. */
 int port_ws_pad_for(int W, int H) {
     if (W <= 0 || H <= 0) return 0;
     double cols = port_ws_224() ? 224.0 * W / H : 320.0 * W * 3.0 / (4.0 * H);
@@ -430,6 +442,7 @@ int port_ws_pad_for(int W, int H) {
     if (cols <= 320.0 || pad < 0) pad = 0;
     return pad > 267 ? 267 : pad;
 }
+/* Works out the aspect ratio, from the options or from the screen. */
 static int port_ws_resolve(void) {
     int W = port_ws_disp_w, H = port_ws_disp_h;
     const char *src = "--display-size";
@@ -452,6 +465,7 @@ static int port_ws_resolve(void) {
     return pad;
 }
 
+/* Shows the options of the program. */
 static int usage(const char *argv0) {
     port_printf("usage: %s [--data DIR | --disc Tombi.bin|.cue|.iso] [--lang N] [--cut-content] [--crawler-patrol] "
                 "[--no-save-heal] [--memcard-mono] [--memcard-prop [GAP[,SPACE]]] [--log-anim [FILE]] "
@@ -532,6 +546,7 @@ static unsigned char port_civ_buf[sizeof port_civ_recs];
    (192, 480)): port_civ_fig(11, 0), frame order from the worker's GIFs (port_civ_worker below). Boxes from
    tools/civ_sheets.py comps(); no pixels. */
 int port_civ_fig(int area, int sub);
+/* The figure of the Village of Civilization's worker. */
 int port_civ_spr(void) { return port_civ_fig(11, 0); }
 /* Real sprites of AREA16 subtypes 0..2 and AREA17 subtype 0 (docs/CIVILIZATION.md): one standing figure of the
    surviving page (w1e 1 = VRAM x 64, boxes from tools/civ_sheets.py comps()) with its real CLUT row (VRAM
@@ -565,6 +580,7 @@ static const struct port_civ_part port_civ_iron[30] = {
 static const struct { unsigned char area, sub, first, n, row; const struct port_civ_part *t; } port_civ_anim[] = {
     {11, 0, 0, 30, 4, port_civ_worker}, {16, 0, 30, 27, 21, port_civ_woman}, {16, 1, 60, 27, 37, port_civ_boy},
     {17, 0, 0, 30, 1, port_civ_iron}};
+/* Writes one part of a figure into its table. */
 static void port_civ_put_part(unsigned char *e, const struct port_civ_part *q, unsigned clut) {
     int u0 = q->flip ? q->u + q->w - 1 : q->u,
         u1 = q->flip ? q->u - 1 : q->u + q->w;
@@ -631,6 +647,7 @@ static unsigned char *port_civ_gam(const char *name, unsigned *n) {
     *n = unpacked_size;
     return unpacked;
 }
+/* Builds the figure of the fortune teller. */
 static int port_civ_teller(void) {
     static unsigned char *t;
     unsigned nb, nc, ns, f, k;
@@ -690,6 +707,7 @@ static int port_civ_teller(void) {
     free(s);
     return (int)(long)t;
 }
+/* Gives the figure of a character whose graphics table is lost. */
 int port_civ_fig(int area, int sub) {
     int i, f, a, k = -1;
     if (area == 11 && sub == 4) return port_civ_teller();
@@ -745,6 +763,7 @@ int port_civ_line = -1;   /* --civ-line N: bank-4 line shown by every set-0D res
    when it closes (TalkStep state 2, the game's own path), 0 = done. */
 static int port_civ_tq[3], port_civ_tn, port_civ_ti, port_civ_tev;
 static short port_civ_tpos[6];
+/* Checks if the player talks to the fortune teller. */
 short port_civ_teller_talk(void *o, void *pos) {
     extern void *port_ram_ptr(unsigned);
     extern void *showMessageBoxDirect(int, int, void *);
@@ -763,6 +782,7 @@ short port_civ_teller_talk(void *o, void *pos) {
     *(int *)((char *)o + 0x90) = (int)(long)showMessageBoxDirect(3, 16, port_civ_tpos);
     return 1;
 }
+/* Shows the fortune teller's next message. */
 int port_civ_teller_next(void *o) {
     extern void *port_ram_ptr(unsigned);
     extern void *showMessageBoxDirect(int, int, void *);
@@ -777,6 +797,7 @@ int port_civ_teller_next(void *o) {
     return port_civ_ti >= port_civ_tn && port_civ_tev == 1 ? (port_civ_tn = port_civ_ti = 0, 2) : 1;
 }
 static unsigned char *port_civ_wfm_buf;
+/* Loads the texts of the restored characters when the area changes. */
 void port_civ_wfm_swap(void) {
     /* --civ-wfm FILE (AREA11's bank) or DIR (DIR/civ_MFNTnn0<L>.WFM of the current town and --lang) */
     extern void *port_ram_ptr(unsigned);
@@ -824,6 +845,7 @@ void port_civ_wfm_swap(void) {
     }
     *(unsigned char **)port_ram_ptr(0x1F800398u) = port_civ_wfm_buf;
 }
+/* The current area. */
 static int port_civ_cur_area(void) {
     extern void *port_ram_ptr(unsigned);
     return *(unsigned short *)port_ram_ptr(PORT_A_GAME);
@@ -856,6 +878,7 @@ static int port_title_quit_index = -1;   /* b69 of the QUIT entry, -1: none */
    port_title_dots draws the two dots over it (titleDrawMenuCarousel, port/fixes.txt) */
 static short title_list[200];
 static unsigned char title_umlaut[200];
+/* Plain letter for a letter with two dots, because the title's font has no accents. */
 static int title_base(int c, int *um) {
     *um = 1;
     switch (c) {
@@ -925,6 +948,7 @@ static int rl_shown(int A, const short *g, int a, int b, int d) {
     }
     return n;
 }
+/* Left and right edge of a part of a title. Returns 0 if it does not fit. */
 static int rl_span(int A, const short *g, int a, int b, int d, int r, int *x0, int *x1) {
     *x0 = 0x7FFF;
     *x1 = -0x7FFF;
@@ -950,6 +974,7 @@ int port_title_cyl_hidden(int x0, int x1) {
     if (rl_rest < rl_nent - 1 && x0 < port_title_x1 + 20 && x1 > port_title_x1 + 4) return 1;  /* the right arrow */
     return 0;
 }
+/* Places the letters of a title that is too long for its curve. */
 const short *port_title_relayout(const short *s, int angle, const unsigned char *font) {
     extern int MulNegSin(int a, int b);
     extern unsigned char port_title_angles[];
@@ -1060,6 +1085,7 @@ const short *port_title_relayout(const short *s, int angle, const unsigned char 
    OPTIONS_FONT); a rect 4 px up-left of a label is that label's box: the label's width plus 4 px each side. */
 static struct { short x, y, w; } opt_lab[24];
 static int opt_nlab;
+/* Notes the size of a label of the options and centres it. */
 void port_opt_label(int x, int y, const short *s, const unsigned char *font) {
     int w = 0, i;
     if (!s || !font) return;
@@ -1076,6 +1102,7 @@ void port_opt_label(int x, int y, const short *s, const unsigned char *font) {
     opt_lab[i].y = (short)y;
     opt_lab[i].w = (short)w;
 }
+/* Width of the box around a label of the options. */
 int port_opt_box(int x, int y, int w) {
     for (int i = 0; i < opt_nlab; i++)
         if (opt_lab[i].x == x + 4 && opt_lab[i].y == y + 4 && opt_lab[i].w > 0) return opt_lab[i].w + 8;
@@ -1090,6 +1117,7 @@ int port_opt_box(int x, int y, int w) {
    arrow's end) so that the numbers stay at 0x100 when they can.  Returns 0 (draw as retail) when a string has no
    colon.  x0 / xc / xn: word, colon and number x; n0 / n1: the glyphs of each word. */
 int port_adj_x0, port_adj_xc, port_adj_xn, port_adj_n[2];
+/* Places the words, colons and numbers of the screen position menu. */
 int port_adj_layout(const short *a, const short *b, const unsigned char *font) {
     const short *s[2] = {a, b};
     int w[2], maxw = 0, cw = 8;
@@ -1116,12 +1144,14 @@ int port_adj_layout(const short *a, const short *b, const unsigned char *font) {
     if (port_adj_xn < 0x100) port_adj_xn = 0x100;
     return 1;
 }
+/* Draws the two dots over the letters that need them. */
 void port_title_dots(const short *s, int idx, int pal) {
     extern void port_lx_title_dots(int c, int idx, int pal);
     if (port_title_hide) return;
     if (s >= rl_list && s < rl_list + 256 && rl_um[s - rl_list]) port_lx_title_dots(*s, idx, pal);
     else if (s >= title_list && s < title_list + 200 && title_umlaut[s - title_list]) port_lx_title_dots(*s, idx, pal);
 }
+/* Adds the debug menu to the list of the title. */
 void port_title_debug_list(short **ps, unsigned char **ppal) {
     short *list = title_list;
     static unsigned char pal[200];
@@ -1192,6 +1222,7 @@ int port_title_quit_go(int b69) {
     port_lx_title_open();
     return 1;
 }
+/* Starts the debug menu from the title. */
 void port_title_debug_go(void) {
     if (port_civ_maps_dir) port_civ_test = 1;
     port_printf("[port] --title-debug: DEBUG chosen, the area select opens%s\n",
@@ -1268,6 +1299,7 @@ static const char *const port_dbg_sec[2][20][20] = { {
    "Castillo (cuelgue)", "Castillo (bloqueo)", "Castillo (bloqueo)" },
  { "Aldea Civilizacion", "Cruce en Y", "Cabana de la bruja" },
  { "Cabana del jefe enano", "Cabana del jefe enano 2", "Aldea oculta" } } };
+/* Draws the names of the area and the room in the debug area select. */
 void port_debug_select_names(int area, int sec) {
     extern void fontDebugPrintf(short, short, short, char *);
     static char b[2][48];
@@ -1285,6 +1317,7 @@ void port_debug_select_names(int area, int sec) {
 static int port_civ_map_w, port_civ_map_h;   /* rebuilt picture size in px (0: the stand-in AREA08 one) */
 #define PORT_CIV_PAD_PRE (64 * 1024)
 #define PORT_CIV_PAD_POST (1024 * 1024)
+/* Reads a whole file. */
 static void *port_civ_slurp(const char *path) {
     FILE *f = fopen(path, "rb");
     long n;
@@ -1309,14 +1342,17 @@ static void *port_civ_slurp(const char *path) {
    black) is shown while Tomba is inside a house (port_civ_room_pixels, topdownRefreshMap rule in fixes.txt). */
 int port_civ_collision;
 static void *port_civ_tim_out, *port_civ_tim_in;
+/* Name of the picture of the village's map. */
 static const char *port_civ_tim_name(int in) {
     return port_civ_collision ? (in ? "map8F_in_cells.tim" : "map8F_cells.tim") : (in ? "map8F_in.tim" : "map8F.tim");
 }
+/* Pixels of a room of the restored village. */
 unsigned long *port_civ_room_pixels(int room) {
     void *t = room ? port_civ_tim_in : port_civ_tim_out;
     if (!port_civ_test || !t) return 0;
     return (unsigned long *)((char *)t + 0x220);
 }
+/* Loads the maps of the restored village. */
 void port_civ_maps(void) {
     extern void *port_ram_ptr(unsigned);
     char path[1024];
@@ -1374,6 +1410,7 @@ unsigned long *port_civ_clamp_strip(unsigned long *base, unsigned long *s, int s
    ymax about H - 112); spawn at the bottom exit of AREA17 (the way in from Civilization Town) */
 static short port_civ_lim[4], port_civ_campos[8];
 static int port_civ_spawn_set, port_civ_spawn_x, port_civ_spawn_y;
+/* Place where the player starts in the restored village. */
 static void port_civ_default_spawn(int *x, int *y) {
     if (port_civ_spawn_set) {
         *x = port_civ_spawn_x;
@@ -1398,6 +1435,7 @@ static void port_civ_default_spawn(int *x, int *y) {
     *x = 60;
     *y = 468;
 }
+/* Limits of the camera in the restored village. */
 short *port_civ_limits(short *row) {
     memcpy(port_civ_lim, row, sizeof port_civ_lim);
     port_civ_maps();   /* size of the rebuilt picture (loads the files once) */
@@ -1412,6 +1450,7 @@ short *port_civ_limits(short *row) {
     }
     return port_civ_lim;
 }
+/* Start of the camera in the restored village. */
 short *port_civ_cam(short *row) {
     int x, y;
     memcpy(port_civ_campos, row, sizeof port_civ_campos);
@@ -1427,6 +1466,7 @@ short *port_civ_cam(short *row) {
     return port_civ_campos;
 }
 static short port_civ_row_buf[4];
+/* Start of the player in the restored village. */
 short *port_civ_row(short *row) {
     int x, y;
     memcpy(port_civ_row_buf, row, sizeof port_civ_row_buf);
@@ -1435,6 +1475,7 @@ short *port_civ_row(short *row) {
     port_civ_row_buf[1] = y;
     return port_civ_row_buf;
 }
+/* The list of characters of the restored village. */
 int port_civ_list(void) {
     memcpy(port_civ_buf, port_civ_recs, sizeof port_civ_recs);
     /* each town's surviving page (file id, VRAM x 64) and its area CLUT block: Stonetown SYSTEM/A07600 (320 words) +
@@ -1498,9 +1539,11 @@ int port_cc_boatman = 3;  /* AREA00 boatman: extra lines (7,3..5) still to show 
 /* --cut-content berries: objects spawnItemFromEntry made (table drops) that initItemObject has not set up yet */
 static void *port_cc_drops[16];
 static unsigned port_cc_drop_n, port_cc_rng = 0x7a3b1c9u;
+/* Notes that an object leaves the restored item. */
 void port_cc_drop_mark(void *o) {
     if (port_cut_content & 8) port_cc_drops[port_cc_drop_n++ & 15] = o;
 }
+/* Checks if an object leaves the restored item, and forgets it. */
 int port_cc_drop_take(void *o) {
     int i;
     for (i = 0; i < 16; i++)
@@ -1541,6 +1584,7 @@ static const struct port_cc_save port_cc_saves[] = {
 };
 static void *port_cc_chain_obj;
 static unsigned short port_cc_chain_k, port_cc_chain_l;
+/* Creates an object of the restored content. */
 static void port_cc_spawn(unsigned char *o, int sub, int dx, int dy, int dz, const char *what) {
     extern char *allocObjectLayer4(void);
     unsigned char *n = (unsigned char *)allocObjectLayer4();
@@ -1560,6 +1604,7 @@ static void port_cc_spawn(unsigned char *o, int sub, int dx, int dy, int dz, con
         port_printf("[port] --cut-content: %s sign spawned at %d,%d,%d\n", what, *(short *)(n + 0x12),
                     *(short *)(n + 0x16), *(short *)(n + 0x1a));
 }
+/* Restored content: changes the signs of a room. */
 void port_cc_sign(void *obj, int area, int section) {
     unsigned char *o = obj;
     int i;
@@ -1583,6 +1628,7 @@ void port_cc_sign(void *obj, int area, int section) {
             port_cc_spawn(o, 0x40 + i, s->dx, s->dy, 0, s->what);
     }
 }
+/* Restored content: chooses the text of a sign. */
 void port_cc_sign_text(void *obj, int area, int bceed, int ev49, unsigned short *text, unsigned short *opt) {
     unsigned char *o = obj;
     if (!(port_cut_content & 4)) return;
@@ -1600,6 +1646,7 @@ void port_cc_sign_text(void *obj, int area, int bceed, int ev49, unsigned short 
         port_cc_chain_l = 7;
     }
 }
+/* Restored content: shows the next message of a sign. */
 void *port_cc_sign_next(void *obj) {
     extern void *showMessageBox(short, short, int, int);
     if (!(port_cut_content & 4) || obj != port_cc_chain_obj) return 0;
@@ -1620,6 +1667,7 @@ void *port_cc_sign_next(void *obj) {
 /* Nintendo 3DS: port2/n3ds/main_3ds.c is the entry point (the SD card's paths, the log file) and calls this */
 #define main port_main
 #endif
+/* Start of the port: reads the options, loads the game and runs it. */
 int main(int argc, char **argv) {
     extern void port_pad_script(const char *), port_poke_add(const char *), port_poke_add_every(const char *, int),
         port_menu_add(const char *), port_title_add(const char *), port_dump_ram_add(const char *);

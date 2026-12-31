@@ -86,6 +86,7 @@ static int in_gameplay(void) { return G_TIME != 0; }
 #define OVL_BASE PORT_OVL_BASE
 static const struct { u8 area, n; } rooms[] = {{0, 6}, {1, 5}, {2, 6}, {3, 6}, {4, 20}, {5, 4}, {6, 3}, {8, 4}, {9, 7},
     {10, 9}, {11, 5}, {13, 2}, {14, 8}, {16, 7}, {17, 11}, {18, 3}, {19, 3}};
+/* How many rooms an area has. */
 static int nsections(int a) {
     for (unsigned i = 0; i < sizeof rooms / sizeof rooms[0]; i++) if (rooms[i].area == a) return rooms[i].n;
     return 0;
@@ -121,7 +122,9 @@ static char *ev_name[EVENTS], *area_name[12], *room_name[12][24], *a14_area[24],
    (panel_givers.h) */
 static int es_improved;
 
+/* Reads a 32-bit value from a program. */
 static u32 rd32(const u8 *d, unsigned o) { return d[o] | d[o + 1] << 8 | d[o + 2] << 16 | (u32)d[o + 3] << 24; }
+/* Reads a 16-bit value with sign from a program. */
 static s16 rd16(const u8 *d, unsigned o) { return (s16)(d[o] | d[o + 1] << 8); }
 
 typedef struct {
@@ -129,6 +132,7 @@ typedef struct {
     unsigned n;
     u32 base;
 } Ovl;
+/* Checks if an address is inside a program read from the disc. */
 static int in_ovl(const Ovl *o, u32 a) { return a >= o->base && a < o->base + o->n; }
 /* the sub-screen string (16-bit glyph codes, -1 ends it, -3 a space) at overlay address a as Latin-1 text,
    malloc'd; NULL when outside the overlay or blank */
@@ -202,11 +206,13 @@ static u32 map_table(const Ovl *o0, const Ovl *on, u32 T) {
     return best < 0 ? 0 : on->base + (u32)best + (T - o0->base - s0);
 }
 
+/* Loads what the panel needs, once. */
 void port_panel_init(void) {
     if (loaded) return;
     load_tables();
     pa_init();
 }
+/* Reads the names of the events, items and places from the disc. */
 static void load_tables(void) {
     char name[32];
     unsigned n0,
@@ -339,6 +345,7 @@ static const u32 C_PINK = RGB(248, 200, 192),
 
 /* the sub-screen's pieces: page (64, 0) = SYSTEM/A10301.000, CLUT rows of D0SPSUB's block at (288, 480) */
 #define SUB 64, 0
+/* Draws the stone background of the game's menu. */
 static void stone(int x, int y, int w, int h) { pa_tile(x, y, w, h, SUB, 152, 0, 80, 56, 288, 480); }
 /* cream window */
 static void window_(int x, int y, int w, int h) { pa_nine(x, y, w, h, SUB, 0, 216, 248, 32, 8, 288, 487, 0); }
@@ -368,6 +375,7 @@ static const u8 fruit_digit_u[10] = { 0, 16, 24, 40, 56, 72, 88, 104, 120, 0 };
    row at v 136 and 16 alone at (112, 144), 16 wide each (two digits from 10 on) but the 1: 8 wide at u 16
    (fruit_digit_w), drawn 4 px in; u, v of hp's cell, -1 when out of range */
 static int fruit_digit_w(int hp) { return hp == 1 ? 8 : 16; }
+/* Number of the health fruit that goes with the player's health. */
 static int fruit_digit(int hp, int *u, int *v) {
     if (hp < 0 || hp > 16) return -1;
     if (hp <= 7) {
@@ -426,6 +434,7 @@ static void face_f(int x, int y, int f) {
     pa_drop_mask = 1u << 3 | 1u << 6;
     pa_spr(x, y, SUB, 8, 8, 24, 24, 288, 482, PA_CUTBOX | PA_OUTLINE | f);
 }
+/* Draws the player's face. */
 static void face(int x, int y) { face_f(x, y, 0); }
 /* map markers: drawn at an integer scale sc (1..3: every texel an sc x sc block of canvas pixels, the canvas itself
    shown at an integer scale), never resampled */
@@ -462,6 +471,7 @@ static void line(int x0, int y0, int x1, int y1, int t, u32 c) {   /* pixel-art 
         }
     }
 }
+/* Draws a round dot. */
 static void dot(int cx, int cy, int r, u32 c) {
     for (int j = -r; j <= r; j++)
         for (int i = -r; i <= r; i++)
@@ -477,6 +487,7 @@ static int es(void) { return port_lang == 5; }
    Swedish and Danish from panel_lang.inc (tools/panel_lang.py), found by the pair's text (a string the table lacks
    stays English).  The last answers are kept by the literals' addresses. */
 #include "panel_lang.inc"
+/* Translates a word of the panel to the game's language. */
 static const char *panel_tr(const char *en, const char *sp)
 {
     static const signed char column[9] = { -1, 2, 3, 4, 5, -1, 6, 7, 8 };   /* port_lang -> panel_lang_rows column */
@@ -512,6 +523,7 @@ static int page;
 /* --panel-no-map (an Old 3DS's default: the area map's tiles are more than it has time for): no map tab, and no
    "show on the map" under an event; the status, events and items tabs stay */
 int port_panel_no_map;
+/* Name of a page of the panel. */
 static const char *page_name(int p) {
     return p == PAGE_MAP      ? T("Status", "Estado")
          : p == PAGE_EVENTS ? T("Events", "Eventos")
@@ -526,6 +538,7 @@ static struct {
     int id;
 } hs[64];
 static int nhs;
+/* Notes an area that answers to the finger. */
 static void hot(int x, int y, int w, int h, int id) {
     if (nhs < 64) {
         hs[nhs].x = (short)x;
@@ -555,6 +568,7 @@ static Scroll *scr_live[4];
 static int nscr_live;
 static Scroll *scr_cur;                             /* the one the finger is on */
 static float scr_max(const Scroll *s) { return s->total > s->vh ? (float)(s->total - s->vh) : 0; }
+/* Keeps a scroll inside its limits. */
 static void scr_clamp(Scroll *s) {
     float mx = scr_max(s);
     if (s->off > mx) {
@@ -566,6 +580,7 @@ static void scr_clamp(Scroll *s) {
         s->vel = 0;
     }
 }
+/* Puts a scroll back at the top. */
 static void scr_reset(Scroll *s) {
     s->off = s->vel = s->prev = 0;
     s->drag = -1;
@@ -609,6 +624,7 @@ static void scr_bar(const Scroll *s, int x) {   /* the thin indicator at x (3 px
     pa_fill(x, s->vy, 3, s->vh, RGB(110, 84, 70));
     pa_fill(x, s->vy + (int)((s->vh - bh) * (mx > 0 ? s->off / mx : 0)), 3, bh, RGB(255, 224, 96));
 }
+/* Checks if any list is moving. */
 static int scr_busy(void) {
     for (int i = 0; i < nscr_live; i++) if (scr_live[i]->drag == 1 || scr_live[i]->vel) return 1;
     return 0;
@@ -658,6 +674,7 @@ static int scr_touch(int x, int y, int action) {
 /* the header (stone, title plank, tabs, the pink page) is the same picture frame after frame: drawn once per title /
    tab names / canvas size and copied afterwards (it was the dearest part of a frame: ~2.5 ms of pa_spr on the PC) */
 static void header_draw(const char *title);
+/* Draws the header of a page, from a kept copy if nothing has changed. */
 static void header(const char *title) {
     static u32 *hc;
     static char hk[256];
@@ -683,6 +700,7 @@ static void header(const char *title) {
     hn = nhs;
     strcpy(hk, k);
 }
+/* Draws the header of a page. */
 static void header_draw(const char *title) {
     int W = pa_cw;
     stone(0, 0, W, pa_ch);
@@ -712,6 +730,7 @@ static int map_mark_link = -1,
 static int map_ev_marks;
 /* panel_events.inc: 0 none, 1 an event in progress there, 2 all completed */
 static int ev_link_state(int link);
+/* Draws the map of the current room. */
 static void draw_map(int x, int y, int w, int h, int link) {
     window_(x, y, w, h);
     int mx = x + 7,
@@ -844,6 +863,7 @@ static int fmt_ap(char *b, int n, u32 v) {   /* 1,234,567 (English) / 1 234 567 
     b[o] = 0;
     return o;
 }
+/* Counts the events that have started and the ones that are done. */
 static int count_events(int *started, int *done) {
     int s = 0,
         d = 0;
@@ -858,6 +878,7 @@ static int count_events(int *started, int *done) {
     if (done) *done = d;
     return s + d;
 }
+/* Title of an event. */
 static const char *ev_title(int e, char *b, int n) {
     if (e >= 0 && e < EVENTS && ev_name[e]) return ev_name[e];
     snprintf(b, n, T("Event %d", "Evento %d"), e);
@@ -870,6 +891,7 @@ const char *port_panel_event_title(int e) {
 }
 /* the k-th event of the menu's order (all ids when D0SPSUB could not be read) */
 static int ev_count(void) { return ev_norder ? ev_norder : EVENTS; }
+/* Event at a place of the game's own order. */
 static int ev_id(int k) { return ev_norder ? ev_order[k] : k; }
 static int ev_hidden_now(int e);   /* panel_events.inc: hidden by the player (panel_hidden.txt) */
 static int ev_pins(int *ids);      /* panel_events.inc: the pinned events (panel_pins.txt), at most 4 */
@@ -884,6 +906,7 @@ static void page_map(int play, int link) {
     pa_text(20, 70, 16, T("Waiting for the game...", "Esperando a la partida..."), C_MUTED, C_EDGE);
 }
 
+/* Names of the area and the room where the player is. */
 static void room_names(int play, int area, int sec, int link, const char **an, const char **rn) {
     *an = *rn = NULL;
     if (!play) return;
@@ -902,6 +925,7 @@ static void room_names(int play, int area, int sec, int link, const char **an, c
    (the last one shrinks to fit only when the text runs past it); centred when center.  Returns the lines drawn
    (wrap_dry: counted, nothing drawn). */
 static int wrap_dry;
+/* Draws a text on several lines. */
 static int text_wrap(int x, int y, int h, int w, int lh, int maxl, int center, const char *s, unsigned body,
                      unsigned edge) {
     char ln[256];
@@ -1010,6 +1034,7 @@ static void layout(void) {
         ph = ch;
     }
 }
+/* Makes the panel's picture larger, by whole numbers. */
 static void upscale(void) {
     /* (the scaled frame, 14.4 MB: only where it is shown or dumped; the 3DS shows the canvas itself, and on an Old 3DS
        those megabytes were most of its 20 MB heap) */
@@ -1037,6 +1062,7 @@ static void port_panel_pinch_canvas(float f, int x, int y) {
 static pthread_mutex_t mtx = PTHREAD_MUTEX_INITIALIZER;
 static u32 out[CW_MAX * CH_MAX];
 static int out_w, out_h, out_seq, registered;
+/* Java asks for the panel's picture. */
 static jint JNICALL n_frame(JNIEnv *env, jclass c, jobject buf, jintArray dims, jint seq) {
     (void)c;
     jint r = 0;
@@ -1059,6 +1085,7 @@ static jint JNICALL n_frame(JNIEnv *env, jclass c, jobject buf, jintArray dims, 
     pthread_mutex_unlock(&mtx);
     return r;
 }
+/* Java gives the size of the second screen. */
 static void JNICALL n_layout(JNIEnv *env, jclass c, jint w, jint h) {
     (void)env;
     (void)c;
@@ -1083,6 +1110,7 @@ static void JNICALL n_key(JNIEnv *env, jclass c, jint a) {
     (void)c;
     if (a > 0 && a < 16) inq_push(0, a, 0, 0);
 }
+/* Gives Java the functions of the panel. */
 static void android_register_h(void *u) {
     (void)u;
     JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
@@ -1120,6 +1148,7 @@ static pthread_mutex_t inq_mtx = PTHREAD_MUTEX_INITIALIZER;
 #define INQ_LOCK()
 #define INQ_UNLOCK()
 #endif
+/* Adds a touch or a button to the queue. */
 static void inq_push(int kind, int a, int x, int y) {
     INQ_LOCK();
     if (inq_n < 64) {
@@ -1131,6 +1160,7 @@ static void inq_push(int kind, int a, int x, int y) {
     }
     INQ_UNLOCK();
 }
+/* Handles the touches and buttons that are waiting. */
 static void inq_run(void) {
     INQ_LOCK();
     for (int i = 0; i < inq_n; i++) {
@@ -1146,10 +1176,12 @@ static void inq_run(void) {
 /* port_panel_canvas_out: the host shows the canvas itself and scales it (the wasm2c build on Android: TombiActivity's
    Presentation takes canvas pixels, as the 32-bit build's n_frame gives them, and sends touches in canvas pixels) */
 int port_panel_canvas_out;
+/* A finger touches, moves over or leaves the panel. */
 void port_panel_touch(int x, int y, int action) {
     int k = pk && !port_panel_canvas_out ? pk : 1;
     inq_push(1, action, x / k, y / k);
 }
+/* A button of the panel is pressed. */
 void port_panel_key(int a) { inq_push(0, a, 0, 0); }
 /* PC: the mouse wheel */
 void port_panel_pinch(float f, int x, int y) {
@@ -1164,12 +1196,14 @@ static const char *panel_script;
 static int hold_x,
            hold_y,
            hold_at = -1;
+/* Sets the touches and buttons of a test. */
 void port_panel_input_script(const char *s) { panel_script = s; }
 /* touches due at a later vblank (drag@) */
 static struct {
     int f, a, x, y;
 } sl[80];
 static int nsl;
+/* Adds a touch of the test for a later frame. */
 static void script_later(int f, int a, int x, int y) {
     if (nsl < 80) {
         sl[nsl].f = f;
@@ -1179,6 +1213,7 @@ static void script_later(int f, int a, int x, int y) {
         nsl++;
     }
 }
+/* Runs the test's touches and buttons of this frame. */
 static void script_step(void) {
     for (int i = 0; i < nsl;) if (sl[i].f <= port_frame) {
         inq_push(1, sl[i].a, sl[i].x, sl[i].y);
@@ -1272,6 +1307,7 @@ static void pw_job(void) {
         n = 0;
     }
 }
+/* 3DS: starts the drawing thread the first time. Returns whether it works. */
 static int n3ds_worker_ok(void) {
     static int st;                        /* 0 not tried, 1 running, -1 none */
     if (!st) st = port_n3ds_worker_start(pw_job) ? 1 : -1;
@@ -1438,6 +1474,7 @@ void port_panel_size(int w, int h) {
    port/fixes.txt) with the frame, the room and Tombi's position: where an event really happens, for the panel's table
    */
 int port_log_events;
+/* Writes a change of an event to the log. */
 void port_event_log(const char *what, int e, int before) {
     if (!port_log_events || e < 0 || e > 255) return;
     port_printf("[event] frame %d: %s %d (0x%02X) %d -> %d at area %d section %d, x %d y %d\n",

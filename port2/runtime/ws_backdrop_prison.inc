@@ -47,13 +47,16 @@ static const short UP_NL[][4] = { { 18, 66, 60, 172 }, { 262, 300, 78, 184 }, { 
 static const u8 UP_FB[UP_F1 - UP_F0] = {                 /* the dark face: its columns on each row (x < this) */
     1, 2, 3, 3, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 17, 18, 18,
     18, 19, 19, 20, 20, 20, 21, 21, 22, 22, 23, 24, 24, 27, 28, 28, 28, 28, 28, 28 };
+/* Tells whether a point is inside one of n boxes. */
 static int up_in(const short (*t)[4], int n, int x, int y)
 {
     for (int i = 0; i < n; i++)
         if (x >= t[i][0] && x < t[i][1] && y >= t[i][2] && y < t[i][3]) return 1;
     return 0;
 }
+/* Tells whether a point is in an area that must not be copied. */
 static int up_ex(int x, int y) { return up_in(UP_EX, 2, x, y); }
+/* Tells whether a point is on the front face of the lower rock. */
 static int up_face(int x, int y) { return y >= UP_F0 && y < UP_F1 && x >= 0 && x < UP_FB[y - UP_F0]; }
 static short (*up_lf)[PW];   /* the rock's light (0: no rock texel near) */
 static Rgb (*up_alb)[PW];    /* the picture's texels over their light (x 128) */
@@ -67,6 +70,7 @@ static int up_fq;            /* 1: the dark face is being quilted */
 static int up_ls[PH];        /* the wall's smooth light at the left edge (17 x 17) */
 /* the band being quilted: its source rows, their least light */
 static int up_y0, up_y1, up_lm;
+/* Tells whether a picture pixel can be used as a source. */
 static int up_ok(int x, int y)
 {
     /* (the face's own texels: its even lower part, the rim left out) */
@@ -74,6 +78,7 @@ static int up_ok(int x, int y)
     return x >= 0 && x < PW && y >= up_y0 && y < up_y1 && up_lf[y][x] >= up_lm && !up_ex(x, y) &&
            !up_in(cur_side ? UP_NS : UP_NL, 3, x, y);
 }
+/* Reads a picture pixel with its light taken out, when it can be used as context. */
 static int up_ctx(int side, int x, int y, Rgb *c)
 {
     if (up_fq) {
@@ -94,6 +99,7 @@ static int up_ctx(int side, int x, int y, Rgb *c)
    (up_fl, up_alf) */
 static int (*up_light__S)[PW + 1];
 static int (*up_light__C)[PW + 1];
+/* Measures the light over the picture's wall. */
 static void up_light(void)
 {
     int (*const S)[PW + 1] = up_light__S,
@@ -237,6 +243,7 @@ static int up_wob16(int X)
    the wall between X UP_FA and UP_FZ (up_fw) */
 #define UP_FA 14
 #define UP_FZ 46
+/* Row of the lower rock's top edge at strip column X, in 1/16 pixel. */
 static int up_fo16(int X)
 {
     int run = X < 20 ? X : 20,
@@ -272,6 +279,7 @@ static int up_fall(int side, int X, int y) /* the candle's falloff (x 256) */
         dx = candle_x + X;
     return 102 + (int)((long long)154 * (S2 + candle_x * candle_x + dy * dy) / (S2 + dx * dx + dy * dy));
 }
+/* Light that a strip pixel should have. */
 static int up_want(int side, int X, int y)
 {
     int light = side ? up_le[y] : up_row(X, y);
@@ -289,6 +297,7 @@ static int up_fw(int X) /* how much of the face is left at column X (0..256) */
     int w = clampi((X - UP_FA) * 256 / (UP_FZ - UP_FA), 0, 256);
     return 256 - w * w / 256 * (3 * 256 - 2 * w) / 256;
 }
+/* Colour of the rock's front face at a strip pixel, with its light. */
 static Rgb up_flit(int X, int y, Rgb a)
 {
     int depth16 = y * 16 + 16 - up_fo16(X),
@@ -312,7 +321,9 @@ static Rgb up_flit(int X, int y, Rgb a)
    under it in its column (rows 70-72 and 78-80), on the strip's rock; it follows the strata (up_wob16) and ends as
    the picture's own line does at x 56-69 (weaker over a dozen columns, gone by X UP_LZ) */
 #define UP_LZ 23
+/* How strongly the light line shows at column X (256 = full). */
 static int up_lenv(int X) { return X <= 9 ? 256 : X >= UP_LZ ? 0 : (UP_LZ - X) * 256 / (UP_LZ - 9); }
+/* Draws the line of light that runs into the left strip. */
 static void up_line(void)
 {
     for (int X = 1; X <= vb_ow && X < UP_LZ; X++) {
@@ -382,6 +393,7 @@ static int up_hp(int x, int y) /* the picture's luminance less its 9 x 9 mean, l
     return lum(rgb15(pic[y][x])) - (n ? s / n : 0);
 }
 static int (*up_join__jd)[2][3];
+/* Smooths the difference between the strip and the picture along the join. */
 static void up_join(int side)
 {
     int (*const jd)[2][3] = up_join__jd;
@@ -423,6 +435,7 @@ static void up_join(int side)
    moved about the mean of its 9 x 9 surroundings, so the light stays as made */
 static short (*up_contrast__lm)[UP_CW];
 static short (*up_contrast__hp)[32];
+/* Gives the strip's rows the picture's contrast. */
 static void up_contrast(int side)
 {
     static int gain256[PH];

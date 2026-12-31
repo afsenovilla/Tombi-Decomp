@@ -59,6 +59,7 @@ def build(page, lang=5):
     idx = lambda u, v: (page[v*384+(u >> 1)] >> (4*(u & 1))) & 15
 
     def tomask(v0, u0=168, w=40):
+        """Reads a letter of the page as rows of characters."""
         m = []
         for r in range(16):
             s = ''
@@ -72,6 +73,7 @@ def build(page, lang=5):
         return m
 
     def render(m):
+        """Turns rows of characters into colour numbers."""
         w = len(m[0]); out = []
         end = max(x for r in m for x, ch in enumerate(r) if ch in '#+') + 1          # the band stops at the shadow
         ink = lambda a, b: 0 <= b < len(m) and 0 <= a < w and m[b][a] in '#+'
@@ -89,6 +91,7 @@ def build(page, lang=5):
     masks = {v0: tomask(v0) for v0 in (120, 136)}
 
     def letter(ch):
+        """Drawing of a letter."""
         if ch in GRIDS: return GRIDS[ch]
         v0, a, b = CUT[ch]
         return [r[a:b+1].replace('?', '#') for r in masks[v0][4:14]]

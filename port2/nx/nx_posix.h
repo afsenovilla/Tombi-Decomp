@@ -17,6 +17,7 @@
 
 #define NX_ROOT_FD 0x7000   /* the preopen: no descriptor of newlib's */
 
+/* Turns a path into one that the console understands. */
 static inline const char *nx_path(const char *p) {
     static char buf[4][1100];
     static int k;
@@ -26,6 +27,7 @@ static inline const char *nx_path(const char *p) {
     else snprintf(b, sizeof buf[0], "sdmc:/%s", strcmp(p, ".") ? p : "");
     return b;
 }
+/* Reads into several buffers, one after the other. */
 static inline ssize_t nx_readv(int fd, const struct iovec *v, int n) {
     ssize_t t = 0;
     for (int i = 0; i < n; i++) {
@@ -40,6 +42,7 @@ static inline ssize_t nx_readv(int fd, const struct iovec *v, int n) {
     }
     return t;
 }
+/* Writes several buffers, one after the other. */
 static inline ssize_t nx_writev(int fd, const struct iovec *v, int n) {
     ssize_t t = 0;
     for (int i = 0; i < n; i++) {

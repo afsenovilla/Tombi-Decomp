@@ -35,6 +35,7 @@ SIGN_CFG = {2: 0x80079E8C, 3: 0x80079E98, 4: 0x80079EA4, 6: 0x80079EB0}
 
 
 class Entry:
+    """One text of the game with every place where it appears."""
     __slots__ = ("eid", "cat", "group", "kind", "targets", "key", "label", "note", "jp")
 
     def __init__(self, eid, cat, group, kind, targets, key, label="", note=""):
@@ -42,10 +43,12 @@ class Entry:
         self.label, self.note, self.jp = label, note, None
 
     def __repr__(self):
+        """Text for debugging."""
         return "<Entry %s %s>" % (self.eid, self.cat)
 
 
 def lang_n(letter):
+    """Number of a language in the game."""
     return LANG_ORDER.index(letter)
 
 
@@ -55,15 +58,18 @@ def wfm_path(path, letter):
 
 
 def _menu_file(tmpl, letter):
+    """Name of a menu file in a language."""
     return tmpl.replace("{n}", str(lang_n(letter)))
 
 
 def _ok_place(t):
+    """Tells whether a text looks like a place's name."""
     letters = sum(c.isalpha() for c in t)
     return letters >= 3 and re.fullmatch(r"[\w \n¿?¡!.,'\-]+", t) is not None
 
 
 class Catalog:
+    """Every text of the game in a language, sorted by kind."""
     def __init__(self, source, lang="S", base_patch=None, improved=None, log=lambda *a: None):
         """source: text_core.Source; lang: the PAL language letter edited; base_patch: the translation being edited (a patch
         dict, None = a new one); improved: the improved-translation patch dict shown beside (Spanish), or None."""
@@ -94,6 +100,7 @@ class Catalog:
         self.extra = {k: v for k, v in patch.items() if k in ("title", "author", "notes", "portGfx")}
 
     def to_patch(self, title=None, author=None):
+        """Changes as a text patch."""
         p = TP.make(self.proj, author if author is not None else self.extra.get("author", ""),
                     title if title is not None else self.extra.get("title", ""), self.extra.get("notes", ""))
         # every edit of the project, also one equal to the disc text that came with the loaded patch (an event title kept
@@ -109,6 +116,7 @@ class Catalog:
         return p
 
     def n_changed(self):
+        """Number of changed texts."""
         return sum(1 for e in self.entries if e.kind != "jp" and self.changed(e))
 
     # ---- disc files
@@ -288,6 +296,7 @@ class Catalog:
         by_key = {}
 
         def add(key, cat, group, path, idx, label):
+            """Adds a place where a text appears."""
             e = by_key.get(key)
             if e is None:
                 e = Entry("w%d" % len(self.entries), cat, group, "wfm", [], key, label)
@@ -376,12 +385,14 @@ class Catalog:
 
     @staticmethod
     def _spec_get(menus, f, sec, key):
+        """Text of a menu in a patch."""
         v = ((menus or {}).get(f) or {}).get(sec, {}).get(key)
         if sec == "title" and isinstance(v, dict):
             v = v.get("text")
         return v
 
     def original(self, e, letter=None):
+        """Original text of an entry."""
         if e.kind == "wfm":
             p, i = e.targets[0]
             p = wfm_path(p, letter) if letter else p
@@ -394,6 +405,7 @@ class Catalog:
         return self._menu_targets(e, letter)[0]
 
     def text(self, e):
+        """Current text of an entry."""
         if e.kind == "wfm":
             return self.proj.text(*e.targets[0])
         if e.kind == "jp":
@@ -434,12 +446,14 @@ class Catalog:
             return None
 
     def changed(self, e):
+        """Tells whether an entry was changed."""
         if e.kind == "jp":
             return False
         o = self.original(e)
         return C.norm(self.text(e)) != C.norm(o or "")
 
     def set_text(self, e, text):
+        """Changes an entry's text."""
         if e.kind == "jp":
             return
         if e.kind == "wfm":
@@ -577,6 +591,7 @@ class Catalog:
         return out
 
     def _check_desc(self, f, sec, i, text, orig):
+        """Looks for problems in an item's description."""
         import check_text_patch as K
         import text_preview as P
         w = self._desc_bank(f, sec)
@@ -598,6 +613,7 @@ class Catalog:
         return out
 
     def _desc_bank(self, f, sec):
+        """Texts of the descriptions."""
         if (f, sec) not in self._files:
             self.menu_items(self.lang)
         v = self._files.get((f, sec))
@@ -663,6 +679,7 @@ class JpIndex:
 
     @classmethod
     def build(cls, jp_disc, pal_disc):
+        """Pairs the Japanese texts with the European ones."""
         import jp_text as J
         r = J.align_disc(jp_disc, pal_disc, "B")
         lines, solo = {}, []
@@ -687,11 +704,13 @@ class JpIndex:
         return cls(lines, solo)
 
     def save(self, path):
+        """Saves the pairs."""
         json.dump({"version": self.VERSION, "lines": self.lines, "solo": self.solo}, open(path, "w", encoding="utf-8"),
                   ensure_ascii=False)
 
     @classmethod
     def load(cls, path):
+        """Loads saved pairs; None when they are of another version."""
         d = json.load(open(path, encoding="utf-8"))
         if d.get("version") != cls.VERSION:
             raise ValueError("old cache")
@@ -699,6 +718,7 @@ class JpIndex:
 
 
 def main():
+    """Command line entry."""
     if len(sys.argv) >= 3 and sys.argv[1] == "stats":
         cat = Catalog(C.Source(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else "S")
         import collections

@@ -548,6 +548,7 @@ static const u8 *l_tim;
 static u32 l_key;
 static int l_need, l_ok;
 static unsigned l_t;
+/* Forgets the extended tile table. */
 static void tgl_reset(void)
 {
     l_tim = 0;
@@ -561,6 +562,7 @@ static int tgl_max(int pw, int ph)
         if (TGL_TABS[t].w == pw && TGL_TABS[t].h == ph) return TGL_TABS[t].m;
     return 0;
 }
+/* Makes a copy of the room's tile texture with the extra tiles that the wide map needs. */
 static const u8 *tgl_extend(const u8 *tim, const u8 *pic, int stride, int pw, int ph, int need)
 {
     const unsigned NT = sizeof TGL_TABS / sizeof TGL_TABS[0];

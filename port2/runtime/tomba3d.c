@@ -47,10 +47,13 @@ static u8 *slurp(FILE *f, long off, long n)
     }
     return b;
 }
+/* Reads a 32-bit value from a file. */
 static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
+/* Reads a 16-bit value with sign from a file. */
 static int rd16(const u8 *p) { return (int16_t)(p[0] | p[1] << 8); }
 
 typedef struct { FILE *f; int raw; } Iso;
+/* Reads a part of a disc image. */
 static u8 *iso_read(Iso *d, u32 lba, u32 size)
 {
     u32 n = (size + 2047) / 2048;
@@ -89,6 +92,7 @@ static int iso_find(Iso *d, u32 lba, u32 size, const char *name, u32 *olba, u32 
     free(b);
     return ok;
 }
+/* Reads a file of the disc of Tomba! 2. */
 static u8 *disc_file(const char *path, const char *dir, const char *name, u32 *size)
 {
     char p[1200];
@@ -148,6 +152,7 @@ static int clut_n, state;      /* state: 0 not tried, 1 ready, -1 no */
 #define SHADE 88                /* what is kept of the model's painted light, of 128, and what is added to it */
 #define LIGHT 38
 
+/* Row of a palette in the texture, added if it is new. */
 static int clut_row(u16 id)
 {
     for (int i = 0; i < clut_n; i++) if (cluts[i] == id) return i;
@@ -156,6 +161,7 @@ static int clut_row(u16 id)
     return clut_n++;
 }
 
+/* Reads the faces of a 3D part. */
 int port_t3d_part(const u8 *m, unsigned size, int i, PortT3dFace **out)
 {
     if (size < 4 || i < 0 || (u32)i >= rd32(m) >> 16 || size < 8 + 4 * (u32)i) return -1;
@@ -190,6 +196,7 @@ int port_t3d_part(const u8 *m, unsigned size, int i, PortT3dFace **out)
     return nt + nq;
 }
 
+/* Reads the 3D parts of the player. */
 static int load_meshes(const u8 *m, u32 size)
 {
     if (size < 4 + 4 * MODELS || rd32(m) >> 16 != MODELS) return 0;
@@ -218,6 +225,7 @@ static int load_meshes(const u8 *m, u32 size)
 #ifdef T3D_FIT
 static Pose *poses;
 static int pose_n;
+/* Reads the poses of the player. */
 static int load_poses(const u8 *b, u32 size)
 {
     poses = calloc(POSES, sizeof *poses);
@@ -240,6 +248,7 @@ static int load_poses(const u8 *b, u32 size)
 }
 #endif
 
+/* Reads from the program how the parts are joined. */
 static int load_exe(const u8 *x, u32 size)
 {
     static const short TREE0[8] = { -1, -10, 23, 0, 0, 5, -51, 0 };
@@ -282,6 +291,7 @@ static int load_images(const u8 *b, u32 size, u16 (*v)[1024])
     }
     return 1;
 }
+/* Reads the player's texture. */
 static int load_texture(const u8 *b, u32 size)
 {
     u16 (*v)[1024] = calloc(512, sizeof *v);                    /* (1 MB: not a static, the 3DS build has little room) */
@@ -351,13 +361,17 @@ enum { LIDDED, WIDE, POP, CRY, SQUINT, SHUT, JOY, FROWN, EYE_KINDS };        /* 
 enum { NONE, SMALL, GRIN, LAUGH, OPEN, TEETH, BARE = 8, BGRIN = GRIN + BARE, BLAUGH, BOPEN };        /* the mouth: as a rule he has
                         none; OPEN = the second game's open head, with two fangs; TEETH = with the whole row; B... = without any */
 
+/* Turns a 24-bit colour into 15 bits. */
 static u16 rgb15(const u8 *c) { return (u16)(c[0] >> 3 | c[1] >> 3 << 5 | c[2] >> 3 << 10); }
+/* Writes a point of the texture. */
 static void dot(int u, int v, int c)
 {
     u8 *q = &((u8 *)tex)[v * 128 + u / 2];
     *q = (u8)(u & 1 ? (*q & 15) | c << 4 : (*q & 240) | c);
 }
+/* Checks if the mouth is open. */
 static int open_head(int mouth) { return (mouth & 7) >= OPEN; }
+/* Checks if the eyes come out of the head. */
 static int popping(int eyes) { return eyes == WIDE || eyes == POP; }
 #define TOOTH 1                 /* colours: white with the skin's palette, black with the eyes' (a mouth without teeth) */
 #define WHITE 5
@@ -386,6 +400,7 @@ static float brow(int kind, float u)
     }
 }
 static int eye_row = -1, skin_row = -1;
+/* Draws the eyes and mouths that the game does not have. */
 static void draw_face(void)
 {
     static const u8 black[3] = { 16, 8, 16 }, white[3] = { 255, 255, 255 }, tear[3] = { 176, 224, 255 }, tongue[3] = { 131, 32, 24 };
@@ -485,6 +500,7 @@ static void draw_face(void)
 /* the eyes that pop out: a ball for each, over the head's own flat ones */
 static Face ball_faces[2 * 5 * 10];
 static const Mesh balls = { ball_faces, 2 * 5 * 10 };
+/* Builds the round eyes. */
 static void make_balls(void)
 {
     static const float RING[6] = { 0, 22, 45, 70, 95, 125 };
@@ -600,6 +616,7 @@ static void restyle(void)
 
 #define HEAD 1.08f              /* the first game's is bigger; the rest is as the second game has it */
 
+/* Loads the player's 3D model. */
 static int load(void)
 {
     u32 xs = 0, is = 0, ds = 0, gs = 0, ok = 0;
@@ -681,6 +698,7 @@ static const Drawn *drawing(int frame, int *tint)
     return 0;
 }
 
+/* Reads a pose, turned round when the player looks to the left. */
 static void unpack(Pose *o, const Drawn *d, int left)
 {
     static const u8 OTHER[PARTS] = { 0, 1, 5, 6, 7, 2, 3, 4, 8, 12, 13, 14, 9, 10, 11 };
@@ -735,6 +753,7 @@ static void mix_arm(Pose *r, const Pose *a, const Pose *b, float t, int first)
         turn_by(up, up, r->rot[i]);
     }
 }
+/* Mixes two poses. */
 static void mix(Pose *o, const Pose *a, const Pose *b, float t)
 {
     Pose r;
@@ -762,6 +781,7 @@ static void mix(Pose *o, const Pose *a, const Pose *b, float t)
 
 /* ------------------------------------------------------------------ one frame */
 typedef float M3[3][3];
+/* Multiplies two matrices. */
 static void mul(M3 o, M3 a, M3 b)
 {
     M3 r;
@@ -774,6 +794,7 @@ static int whole(float a)                           /* floor */
     int i = (int)a;
     return (float)i > a ? i - 1 : i;
 }
+/* Sine, without the maths library. */
 static float sine(float a)
 {
     static float tab[4097];
@@ -805,6 +826,7 @@ static void turned(float *q, const float *r)
     q[3] = z * C + w * c;
 }
 #endif
+/* Turns a rotation into a matrix. */
 static void matrix(M3 o, const float *q)
 {
     float w = q[0], x = q[1], y = q[2], z = q[3];
@@ -828,12 +850,14 @@ static struct {
     unsigned frame;
 } st;
 
+/* Sorts the triangles by distance. */
 static int nearer(const void *a, const void *b)
 {
     float d = ((const PortT3dTri *)b)->z - ((const PortT3dTri *)a)->z;
     return d < 0 ? -1 : d > 0;
 }
 
+/* The triangles of a player that has been asked for. */
 const PortT3dTri *port_tomba3d_list(unsigned i, int *n, unsigned *clut)
 {
     if (i >= LISTS) return 0;
@@ -843,6 +867,7 @@ const PortT3dTri *port_tomba3d_list(unsigned i, int *n, unsigned *clut)
     return tris[i];
 }
 
+/* Checks if the 3D model takes the place of the sprite. */
 int port_tomba3d_hides(void)
 {
     if (!port_tomba3d_path) return 0;
@@ -850,10 +875,12 @@ int port_tomba3d_hides(void)
     return state > 0;
 }
 
+/* The disc of Tomba! 2, when its models are in use. */
 const char *port_tomba3d_disc(void) { return port_tomba3d_hides() ? port_tomba3d_path : 0; }
 
 /* the middle of each hand on the screen, for the weapons' cord */
 static struct { float at[2][2]; int frame; } hands = { { { 0 } }, -1 };
+/* Place of the player's hand on the screen. */
 int port_tomba3d_hand(float *x, float *y)
 {
     float best = 0;
@@ -920,7 +947,9 @@ static int wanted(const u8 *o, int left, int rider, Pose *want)
     return 1;
 }
 
+/* Checks if the pose is one of an attack. */
 static int attacking(int d) { return d >= 139 && d <= 168; }
+/* Checks if the pose is one of a throw. */
 static int throwing(int d) { return (d >= 148 && d <= 150) || (d >= 163 && d <= 165); }
 
 static int draw(const u8 *o, int left, int rider, int sx, int sy, int z, float size, unsigned upper, unsigned lower);
@@ -949,6 +978,7 @@ int port_tomba3d_rider(void *obj, int xy, int z, int size)
     return draw(o, o[0x2e] & 1, RIDER, (short)xy, xy >> 16, o[0x0b] ? 0 : z, (float)size / 4096, 0x7C09, 0x7C49);
 }
 
+/* Makes the triangles of the player for a pose. */
 static int draw(const u8 *o, int left, int rider, int sx, int sy, int z, float size, unsigned upper, unsigned lower)
 {
     int snap = !st.shown || (unsigned)port_frame - st.frame > 10 || left != st.left;     /* (he turns round in one picture) */
@@ -1093,8 +1123,11 @@ u8 *port_t3d_file(const char *path, const char *dir, const char *name, unsigned 
     if (b) *size = n;
     return b;
 }
+/* Reads the pictures of a file into a texture. */
 int port_t3d_images(const u8 *b, unsigned size, u16 (*v)[1024]) { return load_images(b, size, v); }
+/* Sine, for the other models. */
 float port_t3d_sine(float a) { return sine(a); }
+/* Multiplies two matrices, for the other models. */
 void port_t3d_mul(float (*o)[3], float (*a)[3], float (*b)[3]) { mul(o, a, b); }
 void port_t3d_euler(float (*o)[3], const float *r)  /* RotMatrix: X * Y * Z, 4096 = a turn */
 {

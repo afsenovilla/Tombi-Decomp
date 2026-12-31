@@ -17,6 +17,7 @@ import usa_compare as U  # noqa: E402
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("usfs")
     ap.add_argument("usdisc")

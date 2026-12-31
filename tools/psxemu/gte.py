@@ -8,11 +8,13 @@ M = 0xFFFFFFFF
 
 
 def s16(v):
+    """Reads a number as signed 16 bits."""
     v &= 0xFFFF
     return v - 0x10000 if v & 0x8000 else v
 
 
 def s32(v):
+    """Reads a number as signed 32 bits."""
     v &= M
     return v - 0x100000000 if v & 0x80000000 else v
 
@@ -21,6 +23,7 @@ _UNR = [max(0, (0x40000 // (i + 0x100) + 1) // 2 - 0x101) for i in range(0x101)]
 
 
 def _divide(h, sz3):
+    """The GTE's own division."""
     if h < sz3 * 2:
         z = 0
         while z < 16 and not (sz3 << z) & 0x8000:
@@ -36,6 +39,7 @@ def _divide(h, sz3):
 
 
 class GTE:
+    """The console's geometry processor."""
     def __init__(self):
         self.d = [0] * 32
         self.c = [0] * 32
@@ -52,11 +56,13 @@ class GTE:
             return d[14]
         if r in (28, 29):
             def c(v):
+                """Limits a colour value to 5 bits."""
                 return max(0, min(0x1F, s16(v) >> 7))
             return c(d[9]) | c(d[10]) << 5 | c(d[11]) << 10
         return d[r] & M
 
     def write_data(self, r, v):
+        """Writes a data register."""
         v &= M
         d = self.d
         if r == 15:
@@ -83,6 +89,7 @@ class GTE:
         d[r] = v
 
     def read_ctrl(self, r):
+        """Reads a control register."""
         c = self.c
         if r in (26, 27, 29, 30):
             if r == 26:
@@ -98,6 +105,7 @@ class GTE:
         return c[r] & M
 
     def write_ctrl(self, r, v):
+        """Writes a control register."""
         v &= M
         if r == 31:
             self.flag = v & 0x7FFFF000
@@ -112,12 +120,14 @@ class GTE:
         return [m[0:3], m[3:6], m[6:9]]
 
     def _vec(self, n):
+        """Input vector n."""
         d = self.d
         if n == 3:
             return [s16(d[9]), s16(d[10]), s16(d[11])]
         return [s16(d[n * 2]), s16(d[n * 2] >> 16), s16(d[n * 2 + 1])]
 
     def _mac(self, i, v):
+        """Checks the limits of a MAC register."""
         if v > 0x7FFFFFFFFFF:
             self.flag |= 1 << (31 - i)
         elif v < -0x80000000000:
@@ -125,6 +135,7 @@ class GTE:
         return v
 
     def _ir(self, i, v, lm):
+        """Limits an IR register."""
         lo = 0 if lm else -0x8000
         if i == 0:
             if v < 0:
@@ -143,6 +154,7 @@ class GTE:
         return v
 
     def _set_mac123(self, v, sf, lm):
+        """Stores a result in MAC1-3 and IR1-3."""
         d = self.d
         for i in range(3):
             m = self._mac(i + 1, v[i]) >> sf
@@ -151,6 +163,7 @@ class GTE:
         return v
 
     def _push_color(self):
+        """Adds a colour to the queue."""
         d = self.d
         cols = []
         for i in range(3):
@@ -167,6 +180,7 @@ class GTE:
         d[22] = cols[0] | cols[1] << 8 | cols[2] << 16 | code << 24
 
     def _push_z(self, v):
+        """Adds a depth to the queue."""
         d = self.d
         if v < 0:
             self.flag |= 1 << 18
@@ -177,6 +191,7 @@ class GTE:
         d[16], d[17], d[18], d[19] = d[17], d[18], d[19], v
 
     def _rtp(self, n, sf, lm, last):
+        """Projects one vertex."""
         d, c = self.d, self.c
         rt = self._mat(0)
         tr = [s32(c[5]), s32(c[6]), s32(c[7])]
@@ -234,6 +249,7 @@ class GTE:
         self._push_color()
 
     def _color_mul(self, sf, lm, depth):
+        """Multiplies the light by the colour."""
         d, c = self.d, self.c
         rgb = [d[6] & 0xFF, (d[6] >> 8) & 0xFF, (d[6] >> 16) & 0xFF]
         ir = [s16(d[9]), s16(d[10]), s16(d[11])]
@@ -360,6 +376,7 @@ class GTE:
         # unknown commands: ignored
 
     def _otz(self, v):
+        """Stores the average depth."""
         if v < 0:
             self.flag |= 1 << 18
             v = 0

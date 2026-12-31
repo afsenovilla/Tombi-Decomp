@@ -46,12 +46,14 @@ typedef void *PSync;
 GL_LIST(DECL)
 GL_OPT(DECL)
 
+/* Finds an OpenGL function by its name. */
 static void *lookup(const char *name) {
     char n[96]; void *p = SDL_GL_GetProcAddress(name);
     if (!p) { snprintf(n, sizeof n, "%sEXT", name); p = SDL_GL_GetProcAddress(n); }
     if (!p) { snprintf(n, sizeof n, "%sARB", name); p = SDL_GL_GetProcAddress(n); }
     return p;
 }
+/* Loads all the OpenGL functions of the list. */
 int port_host_gl_load(void) {
 #define LOAD(ret, name, args) q_##name = (ret (APIENTRY *) args)lookup(#name);
     GL_LIST(LOAD)
@@ -60,6 +62,7 @@ int port_host_gl_load(void) {
     return 0;     /* (gpu_gl.c asks port_gl_has for each one and reports what is missing) */
 }
 #define PW struct w2c_port *u_
+/* Tells the game if an OpenGL function is there. */
 u32 w2c_port_port_gl_has(PW, u32 name) {
     (void)u_; const char *n = (const char *)wptr(name);
 #define HAS(ret, nm, args) if (!strcmp(n, #nm)) return q_##nm != 0;
@@ -68,11 +71,13 @@ u32 w2c_port_port_gl_has(PW, u32 name) {
     if (!strcmp(n, "glTextureBarrierNV")) return q_glTextureBarrier != 0;
     return 0;
 }
+/* Copies a text of OpenGL to the game's memory. */
 void w2c_port_port_gl_string(PW, u32 name, u32 buf, u32 cap) {
     (void)u_; const char *s = q_glGetString ? (const char *)q_glGetString(name) : 0;
     char *b = (char *)wptr(buf); if (!cap) return;
     snprintf(b, cap, "%s", s ? s : "");
 }
+/* Gives the game an attribute of the OpenGL window. The next one asks for an extension. */
 u32 w2c_port_SDL_GL_GetAttribute(PW, u32 attr, u32 out) {
     (void)u_; int v = 0; int r = SDL_GL_GetAttribute((SDL_GLattr)attr, &v); wput32(out, (u32)v); return (u32)r;
 }
@@ -80,6 +85,7 @@ u32 w2c_port_SDL_GL_ExtensionSupported(PW, u32 name) { (void)u_; return SDL_GL_E
 
 #define I(x) ((GLint)(x))
 #define F(x) (x)
+/* The OpenGL functions that the game calls: each one passes its arguments to the real one. */
 u32 w2c_port_glGetError(PW) { (void)u_; return q_glGetError(); }
 void w2c_port_glGetIntegerv(PW, u32 e, u32 p) { (void)u_; q_glGetIntegerv(e, (GLint *)wptr(p)); }
 void w2c_port_glEnable(PW, u32 e) { (void)u_; q_glEnable(e); }
@@ -95,12 +101,15 @@ void w2c_port_glBlendColor(PW, f32 r, f32 g, f32 b, f32 a) { (void)u_; q_glBlend
 void w2c_port_glGenTextures(PW, u32 n, u32 p) { (void)u_; q_glGenTextures(I(n), (GLuint *)wptr(p)); }
 void w2c_port_glBindTexture(PW, u32 t, u32 x) { (void)u_; q_glBindTexture(t, x); }
 void w2c_port_glTexParameteri(PW, u32 t, u32 p, u32 v) { (void)u_; q_glTexParameteri(t, p, I(v)); }
+/* Passes the call on, with the pixels taken from the game's memory. */
 void w2c_port_glTexImage2D(PW, u32 t, u32 l, u32 ifmt, u32 w, u32 h, u32 b, u32 f, u32 ty, u32 px) {
     (void)u_; q_glTexImage2D(t, I(l), I(ifmt), I(w), I(h), I(b), f, ty, wptr(px));
 }
+/* Passes the call on, with the pixels taken from the game's memory. */
 void w2c_port_glTexSubImage2D(PW, u32 t, u32 l, u32 x, u32 y, u32 w, u32 h, u32 f, u32 ty, u32 px) {
     (void)u_; q_glTexSubImage2D(t, I(l), I(x), I(y), I(w), I(h), f, ty, wptr(px));
 }
+/* More OpenGL functions that only pass the call on. */
 void w2c_port_glCopyTexSubImage2D(PW, u32 t, u32 l, u32 xo, u32 yo, u32 x, u32 y, u32 w, u32 h) {
     (void)u_; q_glCopyTexSubImage2D(t, I(l), I(xo), I(yo), I(x), I(y), I(w), I(h));
 }
@@ -117,6 +126,7 @@ void w2c_port_glGenBuffers(PW, u32 n, u32 p) { (void)u_; q_glGenBuffers(I(n), (G
 void w2c_port_glBindBuffer(PW, u32 t, u32 b) { (void)u_; q_glBindBuffer(t, b); }
 void w2c_port_glBufferData(PW, u32 t, u32 size, u32 data, u32 usage) { (void)u_; q_glBufferData(t, (GLsizeiptr)(int32_t)size, wptr(data), usage); }
 u32 w2c_port_glCreateShader(PW, u32 t) { (void)u_; return q_glCreateShader(t); }
+/* Passes the source of a shader on, with the pointers changed to real ones. */
 void w2c_port_glShaderSource(PW, u32 s, u32 n, u32 strs, u32 lens) {
     (void)u_; const GLchar *p[16]; GLint l[16]; int k = (int)n > 16 ? 16 : (int)n;
     for (int i = 0; i < k; i++) { p[i] = (const GLchar *)wptr(wget32(strs + 4 * i)); if (lens) l[i] = (GLint)wget32(lens + 4 * i); }
@@ -143,6 +153,7 @@ void w2c_port_glVertexAttrib4f(PW, u32 i, f32 a, f32 b, f32 c, f32 d) { (void)u_
 void w2c_port_glGenerateMipmap(PW, u32 t) { (void)u_; q_glGenerateMipmap(t); }
 void w2c_port_glEnableVertexAttribArray(PW, u32 i) { (void)u_; q_glEnableVertexAttribArray(i); }
 void w2c_port_glDisableVertexAttribArray(PW, u32 i) { (void)u_; q_glDisableVertexAttribArray(i); }
+/* More OpenGL functions that only pass the call on. */
 void w2c_port_glVertexAttribPointer(PW, u32 i, u32 n, u32 t, u32 norm, u32 stride, u32 off) {
     (void)u_; q_glVertexAttribPointer(i, I(n), t, (GLboolean)norm, I(stride), (const void *)(uintptr_t)off);
 }
@@ -150,11 +161,13 @@ void w2c_port_glActiveTexture(PW, u32 t) { (void)u_; q_glActiveTexture(t); }
 void w2c_port_glTextureBarrier(PW) { (void)u_; if (q_glTextureBarrier) q_glTextureBarrier(); }
 /* GLsync handles: 1..16 */
 static PSync syncs[17];
+/* Makes a fence and gives the game a small number for it. */
 u32 w2c_port_glFenceSync(PW, u32 cond, u32 flags) {
     (void)u_;
     for (u32 i = 1; i < 17; i++) if (!syncs[i]) { syncs[i] = q_glFenceSync(cond, flags); return syncs[i] ? i : 0; }
     return 0;
 }
+/* Waits for a fence, by its number. */
 u32 w2c_port_glClientWaitSync(PW, u32 s, u32 flags, u64 timeout) {
     (void)u_; if (s < 1 || s > 16 || !syncs[s]) return 0x911D;   /* GL_WAIT_FAILED */
     return q_glClientWaitSync(syncs[s], flags, timeout);

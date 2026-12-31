@@ -19,10 +19,12 @@ static void putr(int X, int y, Rgb c, int r)
         rg[(size_t)y * cw + X - 1] = (u8)r;
     }
 }
+/* Region number of a canvas pixel; 0 outside it. */
 static int reg_at(int X, int y) { return (X >= 1 && X <= cw && y >= 0 && y < PH) ? rg[(size_t)y * cw + X - 1] : 0; }
 
 /* samples of the texels in picture box [x0, x1) x [y0, y1) that pass pred (0: all) */
 typedef int (*Pred)(u16 c);
+/* Adds the pixels of a box of the picture that pass a test to the sample list. */
 static void samp_box(int x0, int x1, int y0, int y1, Pred pred)
 {
     for (int y = clampi(y0, 0, PH); y < clampi(y1, 0, PH); y++)
@@ -35,11 +37,13 @@ static void samp_edges(int x0, int x1, int y0, int y1, Pred pred)
     samp_box(x0, x1, y0, y1, pred);
     samp_box(PW - x1, PW - x0, y0, y1, pred);
 }
+/* Same as samp_box, with the columns counted from one edge. */
 static void samp_side(int side, int x0, int x1, int y0, int y1, Pred pred)
 {
     if (side) samp_box(PW - x1, PW - x0, y0, y1, pred);
     else samp_box(x0, x1, y0, y1, pred);
 }
+/* Average colour of a ramp. */
 static Rgb ramp_mean(const Ramp *rp)
 {
     Rgb s = { 0, 0, 0 };
@@ -57,11 +61,13 @@ static Rgb ramp_mean(const Ramp *rp)
 /* luminance statistics: trimmed mean and deviation (x 16) of a histogram (the lightest and darkest 10 % left out, so a
    barrel or a sign by the edge does not set the level) */
 typedef struct { int h[256], n; } Hist;
+/* Adds a brightness to a histogram. */
 static void hist_add(Hist *h, int l)
 {
     h->h[clampi(l, 0, 255)]++;
     h->n++;
 }
+/* Mean and spread of a histogram, without its darkest and lightest tenth. */
 static void hist_stat(const Hist *h, int *mean16, int *dev16)
 {
     int lo = h->n / 10,
@@ -93,6 +99,7 @@ typedef int (*PicReg)(int side, int x, int y);
 #define NREG 12
 static Hist (*balance_regions__hp);
 static Hist (*balance_regions__hs);
+/* Gives each region of the strip the brightness and contrast that it has in the picture. */
 static void balance_regions(int side, PicReg pic_reg, int both)
 {
     Hist (*const hp) = balance_regions__hp,
@@ -146,6 +153,7 @@ static void emit(int side)
             strip[(size_t)y * 2 * cw + (side ? cw + (X - 1) : cw - X)] = quant(c);
         }
 }
+/* Creates an empty canvas pad columns wide; returns 0 without memory. */
 static int canvas_open(int pad)
 {
     pal_make();
@@ -163,6 +171,7 @@ static int canvas_open(int pad)
     }
     return 1;
 }
+/* Frees the canvas. */
 static void canvas_close(void)
 {
     free(cv);
@@ -171,6 +180,7 @@ static void canvas_close(void)
     cv = 0;
     rg = occ = 0;
 }
+/* Empties the canvas. */
 static void canvas_clear(void)
 {
     memset(cv, 0, (size_t)cw * PH * sizeof *cv);
@@ -285,6 +295,7 @@ static Rgb A5_skyc;
 
 static int a5x(int side, int i) { return side ? PW - 1 - i : i; }      /* picture column i in from the edge */
 static Rgb a5p(int side, int i, int y) { return rgb15(pic[clampi(y, 0, PH - 1)][clampi(a5x(side, i), 0, PW - 1)]); }
+/* Tells whether a colour is leaf green. */
 static int a5_green(Rgb k) { return k.g >= k.r + 6 && k.g >= k.b + 16; }
 /* stepping stones, plants, shadows, barrels (in the wall) */
 static int a5_obj(Rgb k)
@@ -292,8 +303,11 @@ static int a5_obj(Rgb k)
     int l = lum(k);
     return k.r > k.g + 30 || k.g > k.r + 8 || l < 110 || k.r > k.b + 60;
 }
+/* Tells whether a colour is sky. */
 static int a5_sky(Rgb k) { return lum(k) > 170 && k.b + 24 >= k.g && k.g < k.r + 24 && !(k.g > k.r + 8); }
+/* Tells whether a colour is light wood (fence planks). */
 static int a5_plank(Rgb k) { return lum(k) > 120 && k.r >= k.b + 30 && k.g >= k.b + 20 && k.r < k.g + 40; }
+/* Tells whether a colour is the orange of the path. */
 static int a5_orange(Rgb k) { return k.r >= k.g + 30 && k.g >= k.b + 20; }
 
 /* a ramp from any number (>= 1) of samples */
@@ -327,6 +341,7 @@ static void ramp_any(Ramp *rp)
 }
 /* the ramp of row y: the texels of columns [i0, i1) from the edge that pass pred (widened to +-3 rows if too few) */
 typedef int (*A5Pred)(int side, int i, int y);
+/* Makes a colour ramp from the picture's pixels around row y. */
 static void a5_row_ramp(Ramp *rp, int side, int y, int i0, int i1, A5Pred pred)
 {
     for (int d = 0; d <= 3; d++) {
@@ -341,28 +356,35 @@ static void a5_row_ramp(Ramp *rp, int side, int y, int i0, int i1, A5Pred pred)
 }
 /* the picture's sunlit fence stretch (x 250-260 and 269-291: no post, trunk, pipe or object) */
 static int a5_fence_col(int x) { return (x >= 250 && x < 261) || (x >= 269 && x < 292); }
+/* Tells whether a pixel is part of the fence's rail. */
 static int pu_rail(u16 c) { return a5_plank(rgb15(c)) || lum(rgb15(c)) >= 150; }
+/* Tells whether a pixel is a gap between the planks. */
 static int pu_gap(u16 c)
 {
     Rgb k = rgb15(c);
     return !a5_plank(k) && !(k.b > k.r + 8) && lum(k) < 150;
 }
+/* Tells whether a pixel is part of a fence post. */
 static int pu_post(u16 c)
 {
     Rgb k = rgb15(c);
     return k.r > k.g + 8 && k.r > k.b + 24 && lum(k) < 175;
 }
+/* Tells whether a pixel is brightly lit and not a leaf. */
 static int pu_lit(u16 c)
 {
     Rgb k = rgb15(c);
     return lum(k) >= 150 && !a5_green(k);
 }
+/* Pixel test: the path. */
 static int pr_path(int side, int i, int y)
 {
     Rgb k = a5p(side, i, y);
     return a5_orange(k) || (y < 190 && !a5_green(k) && lum(k) > 120);
 }
+/* Pixel test: brightly lit. */
 static int pr_lit(int side, int i, int y) { return pu_lit(pic[y][a5x(side, i)]); }
+/* Pixel test: the stone wall, without the objects in front of it. */
 static int pr_wall(int side, int i, int y) { return !a5_obj(a5p(side, i, y)); }
 /* (lit: no shadows of objects) */
 static int pr_orange(int side, int i, int y)
@@ -370,6 +392,7 @@ static int pr_orange(int side, int i, int y)
     Rgb k = a5p(side, i, y);
     return a5_orange(k) && lum(k) >= 128;
 }
+/* Pixel test: the sky. */
 static int pr_sky(int side, int i, int y) { return a5_sky(a5p(side, i, y)); }
 
 /* Otsu's threshold of a luminance histogram */
@@ -407,6 +430,7 @@ static int otsu(const int *h)
 #define A5_SW 70
 static u8 (*a5_stones__m)[77][A5_SW];
 static short (*a5_stones__stk);
+/* Finds the stones of the wall in the picture. */
 static void a5_stones(void)
 {
     u8 (*const m)[77][A5_SW] = a5_stones__m;
@@ -482,6 +506,7 @@ static void a5_stones(void)
     }
 }
 
+/* Measures the picture's sky, trees, fence, wall and path colours. */
 static void a5_analyse(void)
 {
     for (int s = 0; s < 2; s++) {
@@ -699,6 +724,7 @@ static int a5_tw(const A5Tree *t, int rel)
     if (rel >= t->h) return t->wmax * 16;
     return t->wmax * isqrt_i(rel * 256 / t->h) * (rel < 3 ? 2 + rel : 5) / 5;   /* a rounded cone */
 }
+/* Colour of a tree at brightness v, by the tree's kind. */
 static Rgb a5_tcol(const A5Tree *t, int v)
 {
     if (t->kind == 2) return ramp(&A5_rnear, v);
@@ -708,6 +734,7 @@ static Rgb a5_tcol(const A5Tree *t, int v)
         return t->kind == 0 ? mix(c, A5_skyc, 40) : c;
     }
 }
+/* Draws a clump of leaves. */
 static void a5_clump(const A5Tree *t, int side, int x16, int y16, int rx, int ry, int base, int seed, int dir)
 {
     int R = (rx > ry ? rx : ry) / 16 + 2,
@@ -736,6 +763,7 @@ static void a5_clump(const A5Tree *t, int side, int x16, int y16, int rx, int ry
             }
         }
 }
+/* Draws one tree. */
 static void a5_tree(const A5Tree *t, int side)
 {
     int xs = t->cx * 16 + 8;
@@ -800,6 +828,7 @@ static void a5_tree(const A5Tree *t, int side)
         }
     }
 }
+/* Places and draws the trees behind the wall. */
 static void a5_wood(int side)
 {
     A5Tree tr[96];
@@ -895,6 +924,7 @@ static int a5_post_at(int side, int wx)                  /* the column (0..4, sc
     }
     return -1;
 }
+/* Draws the wooden fence. */
 static void a5_fence(int side)
 {
     static const int lit[A5_POSTW] = { 18, 90, 205, 225, 120 };   /* across a post, as the picture's (x 263-267) */
@@ -940,6 +970,7 @@ static void a5_fence(int side)
 typedef struct { short y0, hs, jh, x0, x1, slant; Rgb c; } A5Slot;
 static A5Slot *a5s;
 static int a5ns, a5cap;
+/* Adds a stone to the wall's list; returns its number. */
 static int a5_new(int y0, int hs, int jh, int x0, int len, Rgb c, int slant)
 {
     if (a5ns >= a5cap) {
@@ -970,6 +1001,7 @@ static Rgb a5_stone_col(u32 h)                          /* a stone colour of the
 #define A5_BLUE(c) ((c).b > (c).r + 6)
 #define A5_WSX 21
 #define A5_BLUE(c) ((c).b > (c).r + 6)
+/* Draws the stone wall with stones like the picture's. */
 static void a5_wall(int side)
 {
     enum { Y0 = A5_STONE0, Y1 = A5_STONE1 };            /* stone rows 106..184 */
@@ -1308,6 +1340,7 @@ static void a5_ground(int side)
             putr(X, y, ramp(&A5_rrow[side][y], a5_rank(wx, y * 3, 4, 4, 731, 60)), A5_PATH);
     }
 }
+/* Row of the bushes' top at a strip column. */
 static int a5_bush_top(int side, int wx, int X)
 {
     int best = PH + 20,
@@ -1330,6 +1363,7 @@ static int a5_bush_top(int side, int wx, int X)
     if (X <= 14 && A5_btop[side] < PH) best += (A5_btop[side] - best) * (15 - X) / 14;
     return best;
 }
+/* Draws the bushes in front of the wall. */
 static void a5_bushes(int side)
 {
     for (int X = 1; X <= cw; X++) {
@@ -1425,6 +1459,7 @@ static void a5_match(int reg, int x0, int x1, int y0, int y1, int (*pred)(Rgb))
                 ds / 16);
 #endif
 }
+/* Tells whether a colour leans to green. */
 static int a5_greenish(Rgb k) { return k.g > k.r && k.g > k.b + 8; }
 /* the tone per row next to the join matched to the picture's last columns, fading out over n columns */
 static void a5_seam(int side, int y0, int y1, int n)
@@ -1473,6 +1508,7 @@ static int a5_fine(const Rgb *b, int w, int h, int x0, int x1)
         }
     return n ? (int)(s * 16 / 9 / n) : 0;
 }
+/* Blurs an image with a small box. */
 static void a5_box(const Rgb *in, Rgb *out, int w, int h)
 {
     for (int y = 0; y < h; y++)
@@ -1577,6 +1613,7 @@ static void a5_soften_reg(int side, int y0, int y1, int reg, int px0, int px1, i
     free(b1);
     free(b2);
 }
+/* Softens the rows y0 to y1 of the strip so they match the picture's sharpness. */
 static void a5_soften(int side, int y0, int y1)
 {
     int h = y1 - y0,
@@ -1677,6 +1714,7 @@ static int v_cherry(void)
         }
     return n * 10 > 44 * 160 * 6;
 }
+/* Tells whether the village drawn is not the one with cherry blossom. */
 static int v_not_cherry(void) { return !v_cherry(); }
 
 /* ================================================================== AREA02 s1: the Dwarf Village with the balloon
@@ -1849,19 +1887,23 @@ static int vb_excl(int x, int y)
 
 /* --- the canvas in picture columns: wx < 0 (left strip) or >= PW (right strip); X = 1.. outwards, up to vb_ow */
 static int vb_X(int side, int wx) { return side ? wx - (PW - 1) : -wx; }
+/* Tells whether a world column and row fall inside the strip's canvas. */
 static int vb_in(int side, int wx, int y)
 {
     int X = vb_X(side, wx);
     return X >= 1 && X <= vb_ow && y >= 0 && y < PH;
 }
+/* Returns the strip pixel at a world column, or 0. */
 static Rgb *vb_px(int side, int wx, int y)
 {
     return vb_in(side, wx, y) ? &cv[(size_t)y * vb_ow + vb_X(side, wx) - 1] : 0;
 }
+/* Region number at a world column. */
 static int vb_reg(int side, int wx, int y)
 {
     return vb_in(side, wx, y) ? rg[(size_t)y * vb_ow + vb_X(side, wx) - 1] : 0;
 }
+/* Writes a colour and region at a world column. */
 static void vb_put(int side, int wx, int y, Rgb c, int r)
 {
     if (vb_in(side, wx, y)) {
@@ -1884,6 +1926,7 @@ static int vb_get(int side, int wx, int y, Rgb *c)
     *c = *vb_px(side, wx, y);
     return 1;
 }
+/* Distance between two colours, weighted for the eye. */
 static int vb_d2(Rgb a, Rgb b)
 {
     int r = a.r - b.r,
@@ -1915,6 +1958,7 @@ static int vb_srow(const VbBand *b, int y)               /* a row of the band's 
 /* the band's horizontal period next to the edge (autocorrelation of each row's luminance minus its mean over the
    window's columns), 0 if none is clear */
 static int (*vb_period__L)[40];
+/* Finds the distance at which a band of the picture repeats. */
 static int vb_period(int side, const VbBand *b)
 {
     int x0 = b->sx0,
@@ -1963,6 +2007,7 @@ static int vb_period(int side, const VbBand *b)
 #define VB_MAXH 128
 #define VB_MAXW 40
 static int (*vb_E)[VB_MAXW];
+/* Finds the path of least difference through the overlap of two pieces. */
 static void vb_cutpath(int e[VB_MAXH][VB_MAXW], int rows, int w, int vert, int *path)
 {
     /* n steps, m positions each */
@@ -1998,6 +2043,7 @@ static short vb_hs[PW];                                  /* the picture's outlin
    grass (green or dark), PH when the column is grass down to the bottom, -1 when it cannot be told (an object, a texel
    not made yet) */
 static int vb_grass(Rgb k) { return (k.g > k.r + 8 && k.g > k.b + 8) || lum(k) < 60; }
+/* Finds where the house ends in a column. */
 static int vb_hcol(int side, int wx)
 {
     int run = 0,
@@ -2036,6 +2082,7 @@ static u16 *vb_bad;                                      /* per picture row, a r
                                                             not hold (vb_excl and not vb_hole): row y, columns [0, x) at
                                                             y * (PW + 1) + x */
 static void vb_quilt_run(int side, const VbBand *b, int seed);
+/* Fills a band of the strip with overlapping pieces of the picture. */
 static void vb_quilt(int side, const VbBand *b, int seed)
 {
     u8 *m = (u8 *)malloc((size_t)PW * PH);
@@ -2054,6 +2101,7 @@ static void vb_quilt(int side, const VbBand *b, int seed)
 }
 #define VB_SR(y) ((y) >= -PH && (y) < 2 * PH ? vb_sr[(y) + PH] : vb_srow(b, y))
 #define VB_EX(x, y) (vb_exmap && (unsigned)(x) < PW && (unsigned)(y) < PH ? vb_exmap[(y) * PW + (x)] : vb_excl(x, y))
+/* Runs vb_quilt's placement for one band, one piece after another. */
 static void vb_quilt_run(int side, const VbBand *b, int seed)
 {
     int W = b->B + b->OV,
@@ -2521,6 +2569,7 @@ static long long vb_fit(const int *L, int apply)
     }
     return tot;
 }
+/* Measures the light around the tree's blossom. */
 static void vb_light(void)
 {
     static const short LX[6] = { -32, 0, 32, 64, 96, 128 },
@@ -2567,6 +2616,7 @@ static Rgb vb_at_lum(const Ramp *rp, int l)
         return b > a ? mix(rp->bin[i], rp->bin[i + 1], (l - a) * 256 / (b - a)) : rp->bin[i];
     }
 }
+/* Moves a colour along its ramp by dl of brightness. */
 static Rgb vb_shift(const Ramp *rp, Rgb c, int dl)
 {
     int l = lum(c);
@@ -2730,6 +2780,7 @@ static void vb_sphere(int side, const VbN *n)
             }
         }
 }
+/* Picks one of three blossom colours by its share in the picture. */
 static int vb_cls(u32 h)
 {
     int a = (int)(h & 255),
@@ -2737,6 +2788,7 @@ static int vb_cls(u32 h)
     while (c < 2 && VB_share[c + 1] <= a) c++;
     return c;
 }
+/* qsort order for the blossoms: the far ones first. */
 static int vb_ncmp(const void *a, const void *b)
 {
     const VbN *p = a,
@@ -2796,6 +2848,7 @@ static int vb_fits(int side, const VbN *n, int front)
     return 1;
 }
 static VbN (*vb_s);
+/* Adds a blossom clump to the list when there is room and it fits. */
 static int vb_add(int side, int n, VbN t, int front, int filler)
 {
     int dir = side ? 2 : -2;
@@ -2872,6 +2925,7 @@ static void vb_draw_all(int side, int n)
     free(vb_id);
     vb_id = 0;
 }
+/* Places the clumps of the tree's crown. */
 static void vb_canopy(int side)
 {
     int n = 0,
@@ -2942,6 +2996,7 @@ static void vb_canopy(int side)
     qsort(vb_s, (size_t)n, sizeof vb_s[0], vb_ncmp);
     vb_draw_all(side, n);
 }
+/* Places the clumps in front of the crown. */
 static void vb_front(int side)
 {
     int n = 0,
@@ -3005,6 +3060,7 @@ static void vb_front(int side)
 #define VB_EDGE_X2 66
 #define VB_EDGE_Y2 502
 #define VB_EDGE_R2 100
+/* Places the clumps that cover the join with the picture (left side only). */
 static void vb_edge(int side)
 {
     int R16 = VB_EDGE_R2 * 8,
@@ -3077,6 +3133,7 @@ static void vb_edge(int side)
     }
 }
 
+/* Measures the picture's blossom and sky colours. */
 static void vb_analyse(void)
 {
     int cnt[3] = { 0, 0, 0 },
@@ -3109,6 +3166,7 @@ static void vb_analyse(void)
     for (int c = 0; c < 3; c++) VB_share[c + 1] = VB_share[c] + (n ? cnt[c] * 256 / n : 85);
     vb_light();
 }
+/* Draws the side strips of the Dwarf Village with cherry blossom. */
 static void gen_vb(int pad)
 {
     if (!ws_need_gen_vb()) return;
@@ -3201,6 +3259,7 @@ static const VbBand CB_BANDS[2][9] = {
    last one (easing out over 8 columns), so the join is neither a tone step nor a line (the picture's last columns are
    often a little darker: the strip goes on from them and lightens as the picture does inwards) */
 static int (*cb_tone__d)[2][3];
+/* Matches the strip's row colours to the picture's between two rows. */
 static void cb_tone(int side, int y0, int y1)
 {
     int (*const d)[2][3] = cb_tone__d;
@@ -3252,6 +3311,7 @@ static void cb_tone(int side, int y0, int y1)
    strip's own outline by column CB_WN: no notch or step in the outline on the join */
 #define CB_WN 12
 #define CB_WNL 8
+/* Follows the ground's slope at the edge, so that the strip continues it. */
 static void cb_warp(int side)
 {
     int h[4],
@@ -3298,6 +3358,7 @@ static void cb_warp(int side)
 #define CB_FN 20
 #define CB_FH 12
 static int (*cb_ftone__d)[2][3];
+/* Matches the floor's row colours to the picture's. */
 static void cb_ftone(int side, int y0, int y1)
 {
     int (*const d)[2][3] = cb_ftone__d;
@@ -3373,6 +3434,7 @@ static void cb_ftone(int side, int y0, int y1)
 /* the left strip's front outline: the picture's valley at the edge (its height there) for a few columns, up its
    other flank by column 14, then the bush mass at the picture's height (its left bushes' tops, rows ~196-207) */
 static int cb_h0 = 213;
+/* Row the ground should reach at column X, with its tolerance; -1 when free. */
 static int cb_otgt(int side, int X, int *tol)
 {
     if (side) return -1;
@@ -3395,6 +3457,7 @@ static int cb_otgt(int side, int X, int *tol)
 #define CB_CY 184
 #define CB_BLOB 40
 #define CB_RIM 8
+/* Removes loose spots left in the strip's lower part. */
 static void cb_clean(const Rgb *und)
 {
     int w = vb_ow,
@@ -3578,6 +3641,7 @@ static void cb_clean(const Rgb *und)
     free(cm);
     free(gr);
 }
+/* Draws the side strips of the Dwarf Village with the balloons. */
 static void gen_cb(int pad)
 {
     if (!ws_need_gen_cb()) return;
@@ -3657,6 +3721,7 @@ static const VbBand CV_BANDS[2][8] = {
 #define CV_TN 40
 #define CV_TR 16
 static int (*cv_tone__jd)[2][3];
+/* Matches the brightness and contrast of the cave strip's rows to the picture's. */
 static void cv_tone(int side, int y0, int y1)
 {
     static int mp[PH], dp[PH], ms[PH], ds[PH];
@@ -3744,6 +3809,7 @@ static void cv_tone(int side, int y0, int y1)
 static void cv_zrows(int pad);                           /* (ws_backdrop_rooms2.inc) */
 static u16 *hl_xs;                                       /* (the rows kept for --zoom-out: defined with the hall's) */
 static int hl_xs_pad;
+/* Draws the side strips of the cave with the brick tower. */
 static void gen_cv(int pad)
 {
     if (!ws_need_gen_cv()) return;
@@ -3794,11 +3860,13 @@ static int st_y16(int x) { return 3258 - fdiv(880 * x, ST_PX); }     /* the rail
 static int st_t16(int x, int y) { return y * 16 + 8 - st_y16(x); }   /* rows (x 16) below it */
 /* the stringer's lower edge (x 16) below it: 73.3 - 0.013 x rows (the band widens towards the bottom left) */
 static int st_h16(int x) { return 1173 + fdiv(-215 * x, 1024); }
+/* Tells whether a point is on the staircase. */
 static int st_band(int x, int y)
 {
     int t = st_t16(x, y);
     return t >= -16 && t < st_h16(x) + 16;
 }
+/* Tells whether a point is on or near the staircase, where the wall must not be copied. */
 static int st_exf(int x, int y)
 {
     int t = st_t16(x, y);
@@ -3835,6 +3903,7 @@ static short (*st_lf)[PW];                              /* the wall's light (0: 
 static int st_le[PH], st_amb;
 static int (*st_light__S)[PW + 1];
 static int (*st_light__C)[PW + 1];
+/* Measures the light over the brick wall. */
 static void st_light(void)
 {
     int (*const S)[PW + 1] = st_light__S,
@@ -3902,6 +3971,7 @@ static int st_want(int side, int X, int y)               /* the light wanted at 
 /* (the marble's shading is not periodic: where the copies change from k to k + 1 times four steps, the stringer's
    face showed a step of tone every 90 columns; the 45 columns before it cross over to the next copy) */
 #define ST_XF 45
+/* Blends two periods of the staircase, so that the repeat does not show. */
 static Rgb st_xfade(int side, int x, int y, int k, int xs, Rgb c)
 {
     int room = side ? 300 - xs : xs - 8,
@@ -4005,6 +4075,7 @@ static void st_join(int side)                            /* the wall at the join
             }
     }
 }
+/* Draws the side strips of the brick wall with the staircase. */
 static void gen_st(int pad)
 {
     if (!ws_need_gen_st()) return;
@@ -4078,6 +4149,7 @@ static void gen_st(int pad)
 #define TH_NKP 34                                         /* ... in the plaster's rows (texels magnified less) */
 #define TH_PL0 38                                         /* the plaster's rows (nearest texels both ways) */
 #define TH_PL1 132
+/* Tells whether a wall row is plaster rather than brick. */
 static int th_plaster(int j) { return j >= TH_PL0 && j < TH_PL1; }
 #define TH_NO 400                                         /* rectified columns outwards (tables) */
 static u16 (*th_p0)[PW];                                 /* the picture as shown (th_shown; pic holds the rectified
@@ -4088,8 +4160,11 @@ static int (*th_dj)[PH];                                  /* side's rectified pi
                                                             this much lower (1/256 row; th_register) */
 static const VbBox TH_EXCL[] = { { 15, 66, 58, 203 }, { 262, 66, 305, 203 }, { 0, 0, 0, 0 } };   /* the arches */
 static const VbBox TH_NONE[] = { { 0, 0, 0, 0 } };
+/* Tells whether a picture pixel is marked as not to be copied. */
 static int th_exf(int x, int y) { return th_m[y][x]; }
+/* Distance from the vanishing point to the picture's edge, in 1/16 pixel. */
 static int th_de16(int side) { return side ? (PW - 1) * 16 - TH_VX16 : TH_VX16; }
+/* Precomputes the wall distance shown by each strip column. */
 static void th_table(int side)
 {
     long long de = (long long)th_de16(side),
@@ -4098,6 +4173,7 @@ static void th_table(int side)
     for (int k = 1; k <= TH_NK; k++) D[k] = D[k - 1] - D[k - 1] * 16 / de;
     for (int k = 1; k <= TH_NO; k++) D[-k] = D[-k + 1] + D[-k + 1] * 16 / (de - 16);
 }
+/* Tells whether a picture pixel is outside, or in an area that must not be copied. */
 static int th_bad(int x, int y)
 {
     if (x < 0 || x >= PW || y < 0 || y >= PH) return 1;
@@ -4121,6 +4197,7 @@ static int th_bil(const u16 (*src)[PW], long long xf, long long yf, Rgb *o)
     *o = mix(a, b, fy);
     return 1;
 }
+/* Packs a colour into 15 bits with rounding. */
 static u16 th_15(Rgb c)
 {
     return (u16)(clampi((c.r + 4) >> 3, 0, 31) | clampi((c.g + 4) >> 3, 0, 31) << 5 | clampi((c.b + 4) >> 3, 0,
@@ -4215,6 +4292,7 @@ static const VbBand TH_BANDS[TH_NB] = {                   /* the left side (the 
     { 166, 203, 162, 203, 0, 214, 6, 3, 4, 0, 0, 3, 0, 0, 0, TH_Q },
     { 203, PH, 200, PH, 0, 214, 6, 3, 3, 0, 0, 4, 0, 0, 0, TH_Q } };    /* the floor */
 static int (*th_join__jd)[2][3];
+/* Smooths the difference between the strip and the picture along the join. */
 static void th_join(int side)
 {
     int (*const jd)[2][3] = th_join__jd;
@@ -4259,6 +4337,7 @@ static void th_join(int side)
    next to the edge; the strip's local light (luminance over 7 x 7) is pulled towards the edge's light of its row (the
    picture's 13 columns at the edge, rows +- 6), keeping 1/5 of its own variation; the grain stays */
 static int (*th_plaster_light__M)[TH_NO + 2];
+/* Matches the plaster's light to the picture's. */
 static void th_plaster_light(int side)
 {
     static int T[PH];
@@ -4355,6 +4434,7 @@ static int th_prof(int w, int j16)                        /* the sum over the ed
     return s;
 }
 static int (*th_register__P)[TH_RGN * 16];
+/* Lines up the brick courses of the strip with the picture's. */
 static void th_register(void)
 {
     static int d[PH], ok[PH];
@@ -4598,6 +4678,7 @@ static void hl_kj(int s, long long x, long long y, long long *ko, long long *jo)
     xr = hx * (x * (vy - y) + (vx - x) * (HL_JR - y)) / (hx * (vy - y) + (vx - x) * (HL_JR - hy));
     *ko = hx * xr / (hx - xr);
 }
+/* Band of the wall that row j belongs to; -1 when none. */
 static int hl_band(int j)
 {
     for (int i = 0; i < HL_NB; i++) if (j >= HL_BANDS[i].j0 && j < HL_BANDS[i].j1) return i;
@@ -4606,6 +4687,7 @@ static int hl_band(int j)
 /* rectified column of side s's rectified picture column c and back (oriented like vb_quilt's picture: the right side
    mirrored) */
 static int hl_k(int s, int c) { return (s ? PW - 1 - c : c) + HL_KMIN; }
+/* Picture column of wall column k on one side. */
 static int hl_c(int s, int k) { return s ? PW - 1 - (k - HL_KMIN) : k - HL_KMIN; }
 static int hl_mode;                     /* the read: 0 bilinear, 2 the strips' (up_sharp) */
 /* bilinear: the picture (screen) at (x, y) (1/256), 0 when a tap is out or on a vase */
@@ -4653,7 +4735,9 @@ static int hl_bil(long long x, long long y, Rgb *o)
 #define HL_DNT 9
 static u16 (*hl_dn)[PW];
 static int hl_wdn;
+/* Brightness of a picture pixel, held inside it. */
 static int hl_rl(int j, int c) { return lum(rgb15(pic[clampi(j, 0, PH - 1)][clampi(c, 0, PW - 1)])); }
+/* Cleans the picture's dither from the wall before it is enlarged. */
 static void hl_denoise(void)
 {
     for (int j = 0; j < PH; j++)
@@ -4688,6 +4772,7 @@ static void hl_denoise(void)
             hl_dn[j][c] = vert ? pic[j + id[2] - 2][c] : pic[j][c + id[2] - 2];
         }
 }
+/* Reads the cleaned picture at a fractional position. */
 static int hl_dn_at(int s, long long k, long long j, Rgb *o)
 {
     long long c256 = s ? (long long)(PW - 1) * 256 - (k - HL_KMIN * 256) : k - HL_KMIN * 256;
@@ -4721,6 +4806,7 @@ static int hl_at(int s, long long k, long long j, Rgb *o)
     if (hl_mode == 2 && hl_wdn > 0 && hl_dn_at(s, k, j, &d)) *o = mix(*o, d, hl_wdn);
     return 1;
 }
+/* Undoes the perspective of one side wall into a flat texture. */
 static void hl_rectify(int s)
 {
     for (int j = 0; j < PH; j++)
@@ -4760,6 +4846,7 @@ static void hl_rectify(int s)
         }
     }
 }
+/* Tells whether a picture pixel is marked as not to be copied. */
 static int hl_exf(int x, int y) { return hl_m[y][x]; }
 /* the handrail's lower edge (its shadow on the slats) is no line along the wall: it is all but level on the screen
    (left: row 146.28 at the edge, rising 0.032 a column inwards; right: 146.35, 0.029; the handrail's top and the
@@ -4898,6 +4985,7 @@ static int (*hl_light__qs)[3];
 static int (*hl_light__fa)[3];
 static int (*hl_light__fb)[3];
 static short (*hl_light__tmp)[HL_NU][3];
+/* Measures the light along one side wall. */
 static void hl_light(int s)
 {
     int P = HL_UPER[s],
@@ -5270,6 +5358,7 @@ static int hl_rh(int s, int n, long long u, long long jq, int c)
     int b = hl_rho[t][r1][i][c] + (hl_rho[t][r1][i + 1][c] - hl_rho[t][r1][i][c]) * fx / 256;
     return a + (b - a) * fy / 256;
 }
+/* Colour of the repeating wall unit at a wall position. */
 static int hl_unit(int s, long long kg, long long jq, Rgb *o)
 {
     long long kq = kg * HL_KS / 256,
@@ -5424,6 +5513,7 @@ static long long hl_ang(long long n, long long d)
     }
     return (lo + hi) / 2;
 }
+/* Reads the original picture i pixels in from an edge. */
 static u16 hl_px(int s, int i, int r)
 {
     return hl_p0[clampi(r, 0, PH - 1)][clampi(s ? PW - 1 - i : i, 0, PW - 1)];
@@ -5538,6 +5628,7 @@ static void hl_zrows(int s, int pad)
         }
     }
 }
+/* Draws the side strips of the Iron Castle hall. */
 static void gen_hl(int pad)
 {
     if (!ws_need_gen_hl()) return;

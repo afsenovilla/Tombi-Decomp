@@ -30,6 +30,7 @@ OVERRIDES = {"8:8:b610f5095df5": "z",   # 8 px lowercase z (azul, Pez)
 
 
 def main():
+    """Writes which character each glyph of the disc is."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("src", nargs="?", default=os.path.join(ROOT, "build", "wfm"))
     p.add_argument("-o", "--out", default=os.path.join(ROOT, "tools", "wfm_charmap.json"))

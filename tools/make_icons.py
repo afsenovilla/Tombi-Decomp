@@ -65,6 +65,7 @@ GFX = [   # palette with colour dots and a paintbrush
 
 
 def render(rows):
+    """Draws an icon from rows of characters."""
     im = Image.new("RGBA", (16, 16))
     for y, r in enumerate(rows):
         for x, c in enumerate(r):
@@ -73,6 +74,7 @@ def render(rows):
 
 
 def write_ico(path, im16, sizes=(16, 32, 48, 256)):
+    """Writes an icon file with several sizes."""
     pngs = []
     for s in sizes:
         b = io.BytesIO()

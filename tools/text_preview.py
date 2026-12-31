@@ -31,6 +31,7 @@ BG, BOX_FILL, BOX_EDGE, RED = (34, 34, 40, 255), (20, 28, 92, 255), (214, 220, 2
 
 
 def psx_rgba(c):
+    """RGBA of a 15-bit colour."""
     return ((c & 31) << 3, ((c >> 5) & 31) << 3, ((c >> 10) & 31) << 3, 255)
 
 
@@ -48,16 +49,19 @@ def glyph_image(g):
 
 
 class Page:
+    """One page of a dialogue."""
     def __init__(self):
         self.lines = [[]]      # lists of glyph objects
         self.corner = []       # glyphs drawn in the box corner (flags 0xC: no advance)
         self.glyphs = 0
 
     def width(self, i):
+        """Width of a line."""
         return sum(g.width for g in self.lines[i])
 
 
 def paginate(wfm, words):
+    """Splits a dialogue into its pages."""
     pages, box, cur = [], None, Page()
     gcount = len(wfm.glyphs)
     i = 0

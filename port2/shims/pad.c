@@ -67,6 +67,7 @@ static int num(const char **p, int base) {
    launcher's level, or 4 = 64 rows when its option is off: main.c --zoom-start off); bit 1 turbo: fast forward while
    held (shims/psyq.c port_turbo); bit 2 rewind: back in time while held (runtime/rewind.c) */
 int port_turbo;
+/* Runs the port's own button actions, such as the camera zoom and fast forward. */
 static void port_actions_step(unsigned a) {
     static unsigned held;
     extern int port_zoom_on, port_zoom_user_off;
@@ -82,6 +83,7 @@ static void port_actions_step(unsigned a) {
     port_rewind_held = (a & 4) != 0;
     held = a;
 }
+/* Reads the button presses given on the command line. */
 void port_pad_script(const char *s) {
     while (*s && n_script < MAX_SCRIPT) {
         int start_frame = num(&s, 10),
@@ -136,6 +138,7 @@ void port_pad_script(const char *s) {
     }
 }
 
+/* Gives the game the state of the controllers for this frame. */
 void port_pad_vblank(void) {
     unsigned actions = 0;
     if (n_script) {
@@ -221,6 +224,7 @@ int port_pad_read_libetc(void) {
     u16 b = port_pad_buttons[0];
     return ((b & 0xFF) << 8) | (b >> 8);
 }
+/* Psy-Q libpad: sets the memory for the state of the controllers. */
 void PadInitDirect(u8 *a, u8 *b) {
     if (port_verbose) port_printf("[port] PadInitDirect(%p, %p) frame %d\n", a, b, port_frame);
     rx_buf[0] = a;
@@ -228,16 +232,20 @@ void PadInitDirect(u8 *a, u8 *b) {
     if (a) a[0] = 0xFF;
     if (b) b[0] = 0xFF;
 }
+/* Psy-Q libpad: starts reading the controllers. */
 void PadStartCom(void) {
     if (port_verbose) port_printf("[port] PadStartCom frame %d\n", port_frame);
     started = 1;
 }
+/* Psy-Q libpad: stops reading the controllers. */
 void PadStopCom(void) {
     if (port_verbose) port_printf("[port] PadStopCom frame %d\n", port_frame);
     started = 0;
 }
+/* Psy-Q libpad: internal. Not needed here. */
 int PadChkVsync(void) { return 0; }
 int PadGetState(int port) { return port == 0 ? 6 /* PadStateStable */ : 0 /* PadStateDiscon */; }
+/* Psy-Q libpad: tells the kind of controller. */
 int PadInfoMode(int port, int term, int offs) {
     if (port_verbose > 1 && port == 0 && rx_buf[0])
         port_printf("[pad] frame %d: game reads %04x\n", port_frame, (~(rx_buf[0][2] | rx_buf[0][3] << 8)) & 0xFFFF);
@@ -249,12 +257,18 @@ int PadInfoMode(int port, int term, int offs) {
     if (term == 1) return 4;      /* InfoModeCurID: standard digital pad */
     return 0;                      /* no analog modes, no actuators */
 }
+/* Psy-Q libpad: tells what the vibration motors can do. */
 int PadInfoAct(int port, int act, int term) { return 0; }
+/* Psy-Q libpad: tells which motors can run together. */
 int PadInfoComb(int port, int a, int b) { return 0; }
+/* Psy-Q libpad: sets the memory for the vibration. */
 int PadSetAct(int port, u8 *data, int len) {
     if (port == 0 && len >= 2) act_data = data;
     return 1;
 }
+/* Psy-Q libpad: says which byte moves each motor. */
 int PadSetActAlign(int port, u8 *data) { return 1; }
+/* Psy-Q libpad: changes the controller between digital and analogue. */
 int PadSetMainMode(int port, int offs, int lock) { return 1; }
+/* Psy-Q libpad: checks if there is a multitap. Never here. */
 int PadChkMtap(void) { return 0; }

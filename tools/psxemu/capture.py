@@ -27,6 +27,7 @@ TITLE_TASK = "titleSequenceTask"
 
 
 def boot(verbose=False, exe=None, disc=None):
+    """Starts the emulated game."""
     m = _machine.Machine(exe=exe, disc=disc)
     m.verbose = verbose
     return m
@@ -40,6 +41,7 @@ def frame_image(m, idx=-1):
 
 
 def run_until(m, cond, max_instr=400_000_000, step=_machine.VBLANK_EVERY):
+    """Runs until a condition is true."""
     c = m.cpu
     start = c.icount
     while not cond(m):
@@ -56,6 +58,7 @@ def title(m=None, log=print, settle=150):
     state = {"title": False, "best": None, "n": 0}
 
     def on_draw(mm, pk):
+        """Notes when the title appears."""
         if any(f == task for _, f in mm.opened):
             state["title"] = True
         # the title frames: landscape page + logo sprites + text; PRESS START blinks (0x20 frame bit) -> most primitives
@@ -79,6 +82,7 @@ TO_MAP = [(SELECT, 3), (0, 150)] + [(DOWN, 3), (0, 15)] * 3 + [(CROSS, 3), (0, 2
 
 
 def play(m, script, max_instr=150_000_000):
+    """Plays a list of buttons and frames."""
     for buttons, n in script:
         m.set_pad(buttons)
         m.run_frames(n, max_instr=max_instr)
@@ -105,6 +109,7 @@ def worldmap(m=None, log=print):
 
 
 def worldmap_from(m, log=print):
+    """Goes from the first room to the world map."""
     play(m, TALK + TO_MAP)
     log("worldmap: frame %d, %d primitives" % (m.frame_count, len(m.frames[-1][1])))
     return frame_image(m), m
@@ -177,11 +182,13 @@ def room_sections(m=None):
 
 
 def _running(m):
+    """Tells whether the player is in control."""
     c = m.cpu
     return c.r16(GAME_TASK + 0x4C) in RUN_MODES and c.r16(GAME_TASK + 0x4E) == 1 and c.r8(LOADED_FLAG)
 
 
 def _wait_running(m, what):
+    """Waits until the player is in control."""
     c = m.cpu
     run = None
     for i in range(LOAD_TIMEOUT):
@@ -209,6 +216,7 @@ def capture_room(m, base, area, section, log=print):
 
 
 def _grab(m, area, section):
+    """Takes what the current frame draws."""
     c = m.cpu
     pk = m.frames[-1][1]
     dep = depth_of(m)
@@ -237,6 +245,7 @@ SIBLINGS = {(11, 0): 1, (11, 3): 1, (11, 4): 2, (16, 0): 3, (16, 1): 3, (16, 2):
 
 
 def enter_via_door(m, base, area, section, sibling, spawn=0, no_wide=False):
+    """Enters a room through a neighbour's door."""
     m.load_state(base)
     m.render = False
     c = m.cpu
@@ -290,6 +299,7 @@ def capture_room_door(m, base, area, section, sibling=None, log=print):
 
 
 def room_name(area, section, kind):
+    """File name of a room's picture."""
     return "room_%02d_%d_%s.png" % (area, section, kind)
 
 
@@ -316,6 +326,7 @@ _W = {}
 
 
 def _worker(args):
+    """Captures one room (worker process)."""
     base, it, out, force, exe, disc = args
     if "m" not in _W:
         _W["m"] = boot(exe=exe, disc=disc)
@@ -351,6 +362,7 @@ SCENES = {"title": title, "area00": area00, "worldmap": worldmap}
 
 
 def main(argv=None):
+    """Command line entry."""
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "rooms":
         import argparse

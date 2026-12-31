@@ -12,8 +12,11 @@
 #include <stdarg.h>
 #include <stdlib.h>
 int port_stereo_on;
+/* Not used in this test. */
 void port_stereo_note(int x, int y, unsigned z) { (void)x; (void)y; (void)z; }
+/* Writes to the screen. */
 void port_printf(const char *fmt, ...) { va_list ap; va_start(ap, fmt); vprintf(fmt, ap); va_end(ap); }
+/* Writes an error and ends the test. */
 void port_fatal(const char *fmt, ...) { va_list ap; va_start(ap, fmt); vprintf(fmt, ap); va_end(ap); exit(1); }
 #include "../runtime/gte.c"
 #include "port_gte_inline.h"
@@ -24,13 +27,16 @@ void port_fatal(const char *fmt, ...) { va_list ap; va_start(ap, fmt); vprintf(f
 #endif
 
 static unsigned long long rs = 88172645463325252ull;
+/* Next random number. */
 static unsigned rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (unsigned)rs; }
 static int pick16(void) {   /* (the edges too: 0, +-1, the extremes) */
     static const int e[] = { 0, 1, -1, 0x7FFF, -0x8000, 0x7FFE, -0x7FFF, 4096, -4096 };
     unsigned r = rnd(); return r % 5 == 0 ? e[(r >> 8) % 9] : (short)(r >> 16);
 }
+/* Packs two random 16-bit values in one word. */
 static unsigned pack(void) { return (unsigned)(pick16() & 0xFFFF) | ((unsigned)pick16() << 16); }
 
+/* Compares the ARM version of the geometry engine with the plain C one. */
 int main(void) {
 #ifdef GTE_ARM
     printf("GTE_ARM 1\n");

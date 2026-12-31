@@ -66,6 +66,7 @@ S_END    48_Tombas_Farewell            whole
 
 
 def vlq(b, p):
+    """Reads a variable length number."""
     v = 0
     while True:
         c = b[p]
@@ -116,10 +117,12 @@ def fnv(b):
 
 
 def main():
+    """Pairs the remastered tracks with the game's sequences."""
     data, pak = sys.argv[1], sys.argv[2]
     z = zipfile.ZipFile(pak)
 
     def frames(name):
+        """Length of a track."""
         with z.open(name + ".wav") as f:
             head = f.read(4096)
         p = head.find(b"data")

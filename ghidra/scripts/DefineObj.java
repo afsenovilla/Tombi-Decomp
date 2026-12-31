@@ -1,5 +1,5 @@
-// Redefine la estructura TObj con mas campos (tipos inferidos del decompilado).
-// Ejecutar en MAIN0.EXE y en X000.BIN despues de ApplyObj.
+// Defines the TObj structure again with more fields (types guessed from the decompiled code).
+// Run it on MAIN0.EXE and X000.BIN after ApplyObj.
 // @category Tombi
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.data.*;

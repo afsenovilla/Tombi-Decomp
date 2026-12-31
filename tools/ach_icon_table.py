@@ -50,6 +50,7 @@ SPR = [
 
 
 def context(man):
+    """Reads a sprite manifest: load list, index and palette of the sprite."""
     src = man["source"]
     ld = "AR" + man["load_list"].split()[0][4:]
     idx = int(man["load_list"].split()[-1])
@@ -70,6 +71,7 @@ def rec_at(v, x, y, w=1, h=1, extra=()):
 
 
 def resolve(ext, folder, fi, tpd=0, extra=()):
+    """Finds a sprite's frame and returns its rectangle in the disc's files."""
     man = json.load(open(os.path.join(ext, "spr", folder, "manifest.json")))
     v = context(man)
     fr = man["frame_list"][fi]
@@ -121,11 +123,13 @@ def draw(W, H, parts):
 
 
 def main():
+    """Writes the C table with where each achievement icon is on the disc."""
     ext = sys.argv[1]
     check = "--check" in sys.argv
     names, rows, frames = [], [], []
 
     def nid(n):
+        """Number of a file name in the table, added when new."""
         if n not in names:
             names.append(n)
         return names.index(n)

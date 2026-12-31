@@ -68,6 +68,7 @@ def thin(p):
 
 
 def ring(c):
+    """Points of a closed outline, without repetitions."""
     p = np.array(c)
     if np.hypot(*(p[0] - p[-1])) < 1e-6:
         p = p[:-1]
@@ -82,6 +83,7 @@ def ring(c):
 
 
 def emit(name, path):
+    """Writes the shape of an SVG as a C table."""
     svg = open(path, encoding="utf-8").read()
     x0, y0, w, h = map(float, re.search(r'viewBox="([^"]*)"', svg).group(1).split())
     layers, pts = [], 0
@@ -113,6 +115,7 @@ def emit(name, path):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("tombi")
     ap.add_argument("tomba")

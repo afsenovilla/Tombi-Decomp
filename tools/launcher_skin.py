@@ -44,12 +44,15 @@ class Pic:
         self.w, self.h, self.px = w, h, [fill] * (w * h)
 
     def get(self, x, y):
+        """Pixel of a picture."""
         return self.px[y * self.w + x]
 
     def put(self, x, y, c):
+        """Changes a pixel of a picture."""
         self.px[y * self.w + x] = c
 
     def rgba(self):
+        """Picture as RGBA bytes."""
         return b"".join(bytes(c) for c in self.px)
 
 
@@ -59,6 +62,7 @@ class Rnd:
         self.s = seed
 
     def n(self, k):
+        """Next number of a simple random generator."""
         self.s = (self.s * 1103515245 + 12345) & 0x7FFFFFFF
         return (self.s >> 8) % k
 
@@ -201,6 +205,7 @@ def save(pics, out_dir):
 
 
 def cached(out_dir):
+    """Tells whether the pictures were already made with this format."""
     try:
         with open(os.path.join(out_dir, "format.txt")) as f:
             return int(f.read()) == FORMAT and all(os.path.isfile(os.path.join(out_dir, n + ".png")) for n in PIECES)
@@ -218,6 +223,7 @@ def make(src, sha1, out_dir):
 
 
 def main(argv):
+    """Command line entry."""
     if len(argv) != 3:
         print(__doc__)
         return 2

@@ -19,6 +19,7 @@ USA_TABLE = 0x699A0
 
 
 def usa_names(img, fs):
+    """Names of the American disc's files."""
     lay = C.layout_from_image(img)
     byk = {(l, C.tsize(n, s)): n for n, (l, s) in lay.items()}
     known = {l for l, s in lay.values()}
@@ -31,6 +32,7 @@ def usa_names(img, fs):
 
 
 def usa_lists(img, fs):
+    """Load lists of the American version."""
     names, out = usa_names(img, fs), {}
     for fn in sorted(os.listdir(os.path.join(fs, "SYS"))):
         b = open(os.path.join(fs, "SYS", fn), "rb").read()
@@ -51,6 +53,7 @@ def usa_lists(img, fs):
 
 
 def blocks(lst, fs):
+    """Pictures that a load list loads."""
     out, cur, pos = [], None, 0
     for r in lst:
         if r["type"] != 0xFFFFFFFF:
@@ -69,6 +72,7 @@ def blocks(lst, fs):
 
 
 def pal_hashes():
+    """Hashes of the PAL disc's pictures."""
     seen = set()
     for ld, L in A.load_lists().items():
         for i in range(len(L)):
@@ -86,6 +90,7 @@ def pal_hashes():
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser()
     ap.add_argument("image")
     ap.add_argument("fs")

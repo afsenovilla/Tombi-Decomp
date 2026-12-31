@@ -15,14 +15,17 @@ TOMBI2 = os.path.join(ROOT, "build", "port2", "tombi2")
 
 @unittest.skipUnless(os.path.isfile(DISC), "needs game/disc/Tombi.bin")
 class Catalog(unittest.TestCase):
+    """Tests of the list of texts."""
     @classmethod
     def setUpClass(cls):
+        """Opens the disc once for every test."""
         import text_core as C, text_catalog as T
         cls.C, cls.T = C, T
         cls.imp = json.load(open(IMPROVED, encoding="utf-8"))
         cls.cat = T.Catalog(C.Source(DISC), "S", cls.imp, cls.imp)
 
     def test_categories(self):
+        """Every kind of text is listed."""
         cats = {e.cat for e in self.cat.entries}
         for c in ("dialogue", "sign", "system", "item_name", "item_desc", "event_title", "event_name", "event_hint",
                   "place", "memcard", "title_menu", "pause"):
@@ -37,6 +40,7 @@ class Catalog(unittest.TestCase):
             self.assertEqual(p.get(k), self.imp.get(k), k)
 
     def test_edit_and_checks(self):
+        """A text can be changed, and its problems are found."""
         cat = self.cat
         e = next(x for x in cat.entries if x.kind == "wfm" and ("AREA00/MFNT000S.WFM", 128) in x.targets)
         old = cat.text(e)
@@ -64,7 +68,9 @@ class Catalog(unittest.TestCase):
 
 @unittest.skipUnless(os.path.isfile(DISC), "needs game/disc/Tombi.bin")
 class Editor(unittest.TestCase):
+    """Tests of the translation editor's window."""
     def test_open_edit_save(self):
+        """A translation is opened, changed and saved."""
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         tmp = tempfile.mkdtemp()
         os.environ["XDG_CONFIG_HOME"] = tmp
@@ -105,12 +111,15 @@ class Editor(unittest.TestCase):
 @unittest.skipUnless(os.path.isfile(DISC) and os.path.isfile(TOMBI2) and os.path.isfile(IMPROVED[:-len(".tombipatch.json")] + ".tpatch"),
                      "needs game/disc/Tombi.bin, build/port2/tombi2 and patches/es_mejorada.tpatch")
 class PortTranslationFile(unittest.TestCase):
+    """Tests of a translation in the port's folder."""
     def run_port(self, cwd, *extra):
+        """Runs the port for some frames."""
         r = subprocess.run([TOMBI2, "--disc", DISC, "--lang", "5", "--headless", "--frames", "2"] + list(extra),
                            cwd=cwd, capture_output=True, text=True, timeout=300)
         return r.stdout + r.stderr
 
     def test_translation_file_wins(self):
+        """The user's file is used before the built-in one."""
         tmp = tempfile.mkdtemp()
         try:
             shutil.copyfile(IMPROVED[:-len(".tombipatch.json")] + ".tpatch", os.path.join(tmp, "translation.tpatch"))

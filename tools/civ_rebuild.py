@@ -52,6 +52,7 @@ REFDIR = {"125.png": "A08000", "127.png": "A08600", "128.png": "A06100"}
 
 
 def img_path():
+    """Path of the disc image."""
     return A.IMG or os.path.join(os.path.dirname(A.FS), "Tombi.bin")
 
 
@@ -260,6 +261,7 @@ _MOS = {}
 
 
 def mosaics(L, cache):
+    """Pictures put together from the movie's frames, made once."""
     if not _MOS:
         for k, (movie, f0, f1) in L["mosaics"].items():
             _MOS[k] = mosaic(movie, f0, f1, cache)
@@ -294,6 +296,7 @@ def assemble(name, L, fill=False):
         r = 2
 
         def shift_or(m, op):
+            """Grows or shrinks a mask by r pixels."""
             pad = np.pad(m, r, constant_values=(op == "and"))
             out = m.copy()
             for dy in range(-r, r + 1):
@@ -317,6 +320,7 @@ def assemble(name, L, fill=False):
 
 
 def assembly_rgb(name, L, refs, cache, fill=False):
+    """Colour picture of a building's pieces put together."""
     names, pg_, ix, filled = assemble(name, L, fill)
     H, W = ix.shape
     rgb = np.zeros((H, W, 3), np.uint8)
@@ -377,6 +381,7 @@ def nearest(rgb, pal, allowed):
 
 
 def compose(area, L, T_, pal, cache, use_fmv=True):
+    """Puts together the whole picture of a town."""
     W, H = T_["size"]
     can = np.zeros((H, W), np.uint8)
     src = np.zeros((H, W), np.uint8)  # 1 ground, 2 FMV, 3 cut-out, 4 FMV stamp
@@ -384,6 +389,7 @@ def compose(area, L, T_, pal, cache, use_fmv=True):
     pages = {}
 
     def pg(n):
+        """Texture page by name, read once."""
         if n not in pages:
             pages[n] = page8(n, L)
         return pages[n]
@@ -400,6 +406,7 @@ def compose(area, L, T_, pal, cache, use_fmv=True):
     fmv_tiles = {}
 
     def tile_fill(tset, x0, y0, w, h):
+        """Fills a rectangle with random tiles of a set."""
         tiles = L["tilesets"][tset]
         if "mosaic" in tiles:  # tiles cut from the FMV mosaic (re-indexed); without the FMV, the fallback tileset
             if not use_fmv:
@@ -541,6 +548,7 @@ def world_rect_px(r):
 
 
 def patrol_box(var, a):
+    """Box in which a character walks."""
     x0, y0, x1, y1 = a["bx0"], a["by0"], a["bx1"], a["by1"]
     if var == 0x0E:  # set 0E stores the box relative to the start point (docs, topdown.draw_npcs)
         x0, y0, x1, y1 = a["x"] + x0, a["y"] + y0, a["x"] + x1, a["y"] + y1
@@ -718,11 +726,13 @@ def quantize15(P):
 
 
 def rgb555(c):
+    """Packs a colour into 15 bits."""
     v = q5(c[0]) | q5(c[1]) << 5 | q5(c[2]) << 10
     return v or 0x8000  # 0x0000 is transparent on the PS1: an opaque black needs the STP bit
 
 
 def tim8(pix, pal):
+    """Builds an 8-bit TIM picture."""
     H, W = pix.shape
     clut = struct.pack("<256H", 0, *[rgb555(c) for c in pal[1:]])
     return (struct.pack("<II", 0x10, 9) + struct.pack("<IHHHH", 12 + 512, 0, 0, 256, 1) + clut +
@@ -730,12 +740,14 @@ def tim8(pix, pal):
 
 
 def cells8e(c):
+    """Builds the game's 8-bit cell format from a picture."""
     ch, cw = c.shape
     b = c.tobytes()
     return struct.pack("<HH", cw, ch) + b + bytes(0x4000 - len(b))
 
 
 def font(n):
+    """Finds a font to write on the previews."""
     for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "DejaVuSans-Bold.ttf"):
         try:
             from PIL import ImageFont
@@ -747,6 +759,7 @@ def font(n):
 
 
 def overlay(area, T_, rgb):
+    """Draws the characters' boxes and names over a picture."""
     im = Image.fromarray(rgb).convert("RGB")
     dr = ImageDraw.Draw(im)
     f = font(11)
@@ -879,6 +892,7 @@ def cell_tint(rgb, cells, exits=None):
 
 
 def build(area, L, refs, out, use_fmv=True, preview=None, interiors=None):
+    """Builds a town's files and its preview."""
     T_ = L["towns"][str(area)]
     cache = os.path.join(out, "fmv")
     pal, psrc, stats = derive_clut(T_["page"], L, refs, cache)
@@ -971,6 +985,7 @@ def render_pages(L, refs, out, cache):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--area", type=int, action="append", choices=(11, 16, 17))
     ap.add_argument("--out", default=OUT)

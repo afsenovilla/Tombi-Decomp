@@ -72,6 +72,7 @@ FIX_SIZE = 0.15  # --fix: size tolerance of the near candidates (fraction)
 
 
 def progs_of(ver):
+    """Programs of a build that can be compared."""
     return [p for p in VERSIONS[ver]["progs"] if os.path.exists("config/%s/%s.yaml" % (ver, p))]
 
 
@@ -167,6 +168,7 @@ def version_sizes(hdr):
 
 
 class Sweep:
+    """Tries the C that is already matched on another build's functions."""
     def __init__(self, ver, minr=0.9):
         self.ver, self.serial, self.minr = ver, VERSIONS[ver]["serial"], minr
         self.progs = progs_of(ver)
@@ -212,6 +214,7 @@ class Sweep:
         return {"ASPSX": "2.34"} if ori and not addiu else {}
 
     def read(self, path):
+        """Header and branches of a source file, read once."""
         if path not in self.cache:
             hdr, rest = VS.split_header(open(path, errors="replace").read())
             branches, pal = VS.parse_branches(rest)
@@ -271,6 +274,7 @@ class Sweep:
         out, seen, ctx = [], set(), {"ratio": None}  # ratio: masked similarity of the row (None: symbol-table pair)
 
         def add(body, dirs, origin, palfile, palname, kind, palpair=None):
+            """Adds a candidate source."""
             body = body.strip("\n")
             if not body or "INCLUDE_ASM" in body or "#if defined(VERSION_" in body: return
             if "_%s" % JP in body:
@@ -285,6 +289,7 @@ class Sweep:
                         "kind": kind, "palpair": palpair, "own": own, "ratio": ctx["ratio"]})
 
         def pal_file(u, how=""):
+            """Adds the candidates of a PAL source file."""
             hdr, rest, branches, pal = self.read(u.file)
             rel, pair = os.path.relpath(u.file, ROOT), (u.prog.lower(), u.addr)
             if u.size == size or not exact:
@@ -296,6 +301,7 @@ class Sweep:
                 add(unwrap(t, ser), file_dirs(hdr, ser), "%s branch of %s%s" % (ser, rel, how), u.file, u.name, "branch", pair)
 
         def jp_rows(rows, how=""):
+            """Adds the candidates of other Japanese builds."""
             for path, jname, jsize, jmod, jaddr in rows:
                 if exact and jsize != size: continue
                 u2 = self.pal.get((jmod, jaddr)) if jmod else None
@@ -413,6 +419,7 @@ class Sweep:
         return self._version_only(key, name, size, dirs, cand["body"], cand["palname"], note), "version-only"
 
     def sym_path(self, prog):
+        """Path of a program's symbol file."""
         return "config/%s/symbol_addrs_%s.txt" % (self.ver, prog)
 
     def add_symbol(self, key, size, palpair, palname, ratio=None):
@@ -454,6 +461,7 @@ class Sweep:
         return p
 
     def _vline(self, key, size, hdr):
+        """Line that says that a source belongs to a build."""
         vline = "// VERSION %s %s %08X %d" % (self.serial, key[0], key[1], size)
         if vline not in hdr:
             hdr.insert(max([i + 1 for i, l in enumerate(hdr) if re.match(r"//\s*(FUNC|MATCHING|VERSION)\s", l)] or [len(hdr)]), vline)
@@ -468,6 +476,7 @@ class Sweep:
         return hdr
 
     def _header_only(self, path, key, size, dirs, hdr, rest, branches, pal):
+        """Adds the build to a file whose code already matches."""
         hdr = self._dir_lines(hdr, dirs, VS.directives(hdr))
         self._vline(key, size, hdr)
         branches = [(s, t) for s, t in branches if s != self.serial]
@@ -476,6 +485,7 @@ class Sweep:
         self.cache.pop(path, None); self.sources[key] = (path, None); self.vlines[key] = (path, size)
 
     def _branch(self, path, key, size, dirs, hdr, rest, branches, pal, body):
+        """Adds a version branch to a source file."""
         if pal is None: pal = rest  # a plain PAL file: its whole body becomes the #else branch
         hdr = self._dir_lines(hdr, dirs, VS.directives(hdr))
         self._vline(key, size, hdr)
@@ -484,6 +494,7 @@ class Sweep:
         self.cache.pop(path, None); self.sources[key] = (path, None); self.vlines[key] = (path, size)
 
     def _version_only(self, key, name, size, dirs, body, palname, note):
+        """Creates a source file only for this build."""
         prog, addr = key
         # the body exactly as it was compiled and compared (a rename or a version suffix can break a name that a
         # header declares; build_report gives the function the version symbol anyway)
@@ -506,6 +517,7 @@ _W = {}
 
 
 def _init(inc):
+    """Loads ncheck.py in a worker process."""
     s = open(os.path.join(ROOT, "tools", "ncheck.py")).read().replace("\nmain()\n", "\n")
     NC = {"__file__": os.path.join(ROOT, "tools", "ncheck.py"), "__name__": "ncheck_mod"}
     exec(compile(s, "ncheck", "exec"), NC)
@@ -513,12 +525,14 @@ def _init(inc):
 
 
 def _dump(o):
+    """Disassembly of an object file with strict relocations."""
     jpcheck.STRICT = True
     try: return jpcheck.dump(o, True)
     finally: jpcheck.STRICT = False
 
 
 def _same(a, b):
+    """Compares two disassemblies."""
     if len(a) != len(b): return False
     for x, y in zip(a, b):
         if x.endswith("RELOC") or y.endswith("RELOC"):
@@ -631,6 +645,7 @@ def spad_fix(text, a, b, serial):
 
 
 def _dumps(path, serial, target):
+    """Compiles a source and disassembles it next to the original."""
     NC = _W["nc"]
     NC["EXTRA_CPP"] = ["-DVERSION_" + serial, "-DSKIP_ASM"]
     t = open(path, errors="replace").read()
@@ -684,6 +699,7 @@ def fix_text(serial, key, size, cand, flags=None):
 
 
 def include_dir():
+    """Makes a temporary include folder."""
     inc = tempfile.mkdtemp()
     for f in os.listdir("include"):
         s = os.path.join("include", f)
@@ -728,6 +744,7 @@ def pair_rows(ver):
 
 def sweep(ver, install=True, only=None, limit=None, jobs=None, show=False, minr=0.9, fix=False, fixmin=0.8, pairs=True,
           fixmax=40, budget=None):
+    """Tries every candidate on every function that is not matched."""
     if not os.path.exists("build/%s/report.json" % ver):
         print("%s: no build/%s/report.json (python3 tools/build_report.py --version %s), skipped" % (ver, ver, ver))
         return None
@@ -764,6 +781,7 @@ def sweep(ver, install=True, only=None, limit=None, jobs=None, show=False, minr=
     matched, installed, kinds = [], [], {}
 
     def do_install(key, name, size, c, f):
+        """Writes a matching source in the repository."""
         matched.append(key)
         print("MATCH %s %s %08X %5d %-40s <- %s [%s]" % (ver, key[0], key[1], size, name, c["origin"], f), flush=True)
         if install:
@@ -831,6 +849,7 @@ def sweep(ver, install=True, only=None, limit=None, jobs=None, show=False, minr=
 
 
 def report(ver):
+    """Writes the progress report of the build after installing."""
     r = subprocess.run([sys.executable, "tools/build_report.py", "--version", ver], capture_output=True, text=True)
     if r.returncode:
         print("%s: build_report failed:\n%s" % (ver, (r.stdout + r.stderr)[-2000:])); return None
@@ -841,6 +860,7 @@ def report(ver):
 
 
 def main():
+    """Command line entry."""
     argv = sys.argv[1:]
     vers = [canon(v) for v in argv[argv.index("--version") + 1].split(",")] if "--version" in argv else \
         [v for v in DEMO_VERSIONS if os.path.exists("build/%s/report.json" % v)]

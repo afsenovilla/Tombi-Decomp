@@ -39,18 +39,23 @@ static int rec_ready;   /* rec is this game's */
 static struct { unsigned t; unsigned char r[REC_LEN]; } seen[16];
 static int nseen;
 
+/* The achievements earned in this save, one bit each. */
 static unsigned rec_earned(void) { return rec[8] | rec[9] << 8 | rec[10] << 16 | (unsigned)rec[11] << 24; }
+/* How many beads the save's record has counted. */
 static int rec_beads(void) { return rec[4] & RF_BEADS ? 0 : rec[5]; }
+/* Notes an achievement in the save's record, unless the player went back in time. */
 static void rec_earn(int bit) {
     if ((rec[4] & RF_REWOUND) && (REWIND_BLOCKS >> bit & 1)) return;
     unsigned e = rec_earned() | 1u << bit;
     rec[8] = (unsigned char)e, rec[9] = (unsigned char)(e >> 8), rec[10] = (unsigned char)(e >> 16), rec[11] = (unsigned char)(e >> 24);
 }
+/* Starts an empty record. "unknown" is for a save made before the records. */
 static void rec_clean(int unknown) {
     memset(rec, 0, sizeof rec);
     rec[0] = 'T', rec[1] = 'P', rec[2] = 'A', rec[3] = 1;
     if (unknown) rec[4] = RF_HIT | RF_FISH | RF_BEADS | RF_SAVED | RF_EQUIP, rec[6] = 255;
 }
+/* Checks if a save holds a record. */
 static int rec_valid(const unsigned char *r) { return r[0] == 'T' && r[1] == 'P' && r[2] == 'A' && r[3] == 1; }
 
 /* shims/card.c: a whole Tombi! save (0xC00 bytes at s) was read / is being written */
@@ -60,6 +65,7 @@ void port_ach_card_read(const unsigned char *s) {
     if (rec_valid(s + REC_OFF)) memcpy(seen[k].r, s + REC_OFF, REC_LEN);
     else memset(seen[k].r, 0, REC_LEN);
 }
+/* Adds the record to a save that is about to be written. */
 void port_ach_card_write(unsigned char *s) {
     unsigned char x = 0;
     if (!rec_ready || PORT_VERSION_JP) return;
@@ -77,6 +83,7 @@ void port_ach_item_chosen(int item) {
     if (!rec_ready) return;
     if ((item >= 0x15 && item <= 0x18) || item == 0x1C || item == 0x1D || item == 0x21 || item == 0x22 || item == 0x14) rec[4] |= RF_EQUIP;   /* 0x14: the umbrella (not needed to finish) */
 }
+/* Notes that the player has used one of the items that count. */
 void port_ach_item_used(int item) {
     int b = item == 5 ? 1 : item == 0x7C ? 2 : item == 0x97 ? 4 : item == 0x98 ? 8 : 0;
     if (!b || !rec_ready) return;
@@ -94,6 +101,7 @@ static struct {
     unsigned bacon_start, bacon_stop;   /* the GAME clock when Tomba could move / when the bag took the pig (0: none) */
     int bacon_hit, chain;
 } m;
+/* Looks at the state of the game for the things that the record keeps. */
 static void rec_look(unsigned t, int fresh) {
     unsigned area = G8(PV_GAME_AREA), sec = G8(PV_GAME_SECTION);
     unsigned char health = G8(PV_GAME_HEALTH), hurt = GV8(0x08), step = G8(PV_PLAYER_SUBSTATE);   /* (+5, the game's TObj.step; PV_PLAYER_STEP is +6, its state) */
@@ -183,6 +191,7 @@ static void rec_look(unsigned t, int fresh) {
     m.health = health, m.hurt = hurt, m.step = step, m.talk = talk, m.done160 = DONE(160), m.over = task[1] == 3;
     for (int k = 0; k < 10; k++) m.qty[k] = QTY(67 + k);
 }
+/* Keeps the record up to date with the game's clock. */
 static void rec_tick(unsigned t) {
     if (!t || t < m.last_t || t > m.last_t + 25) rec_ready = 0;   /* (the title, or another save loaded) */
     m.last_t = t;

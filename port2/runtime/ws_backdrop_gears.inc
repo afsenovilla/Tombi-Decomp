@@ -68,6 +68,7 @@ static int gr_sin90(int a)
         frac = a & 15;
     return deg >= 90 ? 16384 : GR_SIN[deg] + (GR_SIN[deg + 1] - GR_SIN[deg]) * frac / 16;
 }
+/* Sine of an angle in 1/16 degree, fixed point. */
 static int gr_sinq(int a)
 {
     a = fmodi(a, 360 * 16);
@@ -76,6 +77,7 @@ static int gr_sinq(int a)
     if (a < 270 * 16) return -gr_sin90(a - 180 * 16);
     return -gr_sin90(360 * 16 - a);
 }
+/* Cosine of an angle in 1/16 degree, fixed point. */
 static int gr_cosq(int a) { return gr_sinq(a + 90 * 16); }
 /* the angle of (dx, dy) from straight up (-180 .. 180 degrees) */
 static int gr_ang(int dx, int dy)
@@ -99,6 +101,7 @@ static int gr_ang(int dx, int dy)
     if (dy > 0) a = 180 * 16 - a;
     return dx < 0 ? -a : a;
 }
+/* Integer square root. */
 static int gr_isqrt(int v)
 {
     int root = 0,
@@ -114,6 +117,7 @@ static int gr_isqrt(int v)
     }
     return root;
 }
+/* Divides by 2^sh with rounding. */
 static int gr_rnd(int v, int sh) { return fdiv(v + (1 << (sh - 1)), 1 << sh); }
 
 #define GR_LCX (-34) /* the left wheel's centre and radii (x 16) */
@@ -142,6 +146,7 @@ static int gr_rnd(int v, int sh) { return fdiv(v + (1 << (sh - 1)), 1 << sh); }
 #define GR_AXR (-(18 * 16 + 8)) /* the right tooth's axis */
 #define GR_RSC 305              /* the right rim's width over the left rim's (x 256) */
 
+/* Tells whether a colour is the gear metal's blue. */
 static int gr_blue(Rgb k) { return k.b > k.r + 25 && k.b >= k.g; }
 /* a wheel texel of the quads' wheel at wheel coordinates (x, y): sx columns off (the right quad: -3) */
 static int gr_wtex(int x, int y, Rgb *o)
@@ -150,6 +155,7 @@ static int gr_wtex(int x, int y, Rgb *o)
     *o = rgb15(pic[y][x]);
     return pic_ov[y][x] || (gr_blue(*o) && lum(*o) < 60); /* (the dark faces are the picture's only) */
 }
+/* Reads a gear pixel and tells whether it is lit metal. */
 static int gr_lit(int x, int y, Rgb *o) { return gr_wtex(x, y, o) && gr_blue(*o) && lum(*o) >= 60; }
 /* Catmull-Rom weights (x 256) of the four texels around a point f sixteenths past the second */
 static void gr_cr4(int f, int *w)
@@ -168,6 +174,7 @@ static void gr_cr4(int f, int *w)
    speckle), bilinear over the 2 x 2 when only they are; else the nearest texel) */
 /* how gr_polar took its last texel: 2 cubic, 1 bilinear, 0 nearest */
 static int gr_pq;
+/* Reads the picture at a distance and angle from a gear's centre. */
 static int gr_polar(int cx, int cy, int r16, int a, int sx, Rgb *o)
 {
     /* (x 16, from the texel centres) */
@@ -221,13 +228,16 @@ static int gr_lin(int a, const short (*t)[2], int n) /* piecewise linear over de
 /* the left rim's inner edge (x 16) */
 static const short GR_PIN[][2] = { { 36, 2360 }, { 40, 2304 }, { 44, 2272 } };
 static const short GR_POUT[][2] = { { 42, 2912 }, { 44, 2880 }, { 46, 2840 }, { 48, 2824 }, { 50, 2808 }, { 52, 2792 } };
+/* Inner radius of the gear's teeth at an angle, from a table. */
 static int gr_pin(int a) { return gr_lin(a, GR_PIN, 3); }
+/* Outer radius of the gear's teeth at an angle, from a table. */
 static int gr_pout(int a) { return gr_lin(a, GR_POUT, 6); }
 /* the left rim's face is low-poly: its facets differ in tone (mean luminance 69 .. 101 over 3 degrees).  gr_rm: the
    face's mean luminance (x 16) per degree 8 .. 71, over 3 degrees and radii 152-178 (0: off the picture) */
 /* gr_rmj: the same of the picture's first 3 degrees at the join */
 static short gr_rm[64];
 static int gr_rmj;
+/* Average brightness of the gear's rim at an angle. */
 static int gr_rmean(int a)
 {
     int d = clampi(fdiv(a, 16) - 8, 0, 62),
@@ -238,6 +248,7 @@ static int gr_rmean(int a)
     if (!m1) m1 = m0;
     return m0 + (m1 - m0) * f / 16;
 }
+/* Measures the rim's brightness all round the gear. */
 static void gr_rmake(void)
 {
     Rgb k;
@@ -273,6 +284,7 @@ static int gr_rimtex(int u, int v, Rgb *o)
     if (gr_polar(GR_LCX, GR_LCY, inner + (outer - inner) * clampi(v, 0, 255) / 255, a, 0, o) && gr_blue(*o)) return 1;
     return gr_polar(GR_LCX, GR_LCY, (inner + outer) / 2, a, 0, o);
 }
+/* Multiplies each channel of a colour by its own gain. */
 static Rgb gr_gain(Rgb c, const int *g)
 {
     Rgb o = { clampi(c.r * g[0] / 256, 0, 255), clampi(c.g * g[1] / 256, 0, 255), clampi(c.b * g[2] / 256, 0, 255) };
@@ -288,6 +300,7 @@ static int gr_sl, gr_sd, gr_rd;
 typedef struct {
     int r, g, b, n;
 } GrSum;
+/* Adds a colour to a running average. */
 static void gr_add(GrSum *s, Rgb k)
 {
     s->r += k.r;
@@ -348,6 +361,7 @@ static void gr_join(void)
         }
     }
 }
+/* Reads the texture of the gear's spokes. */
 static int gr_spktex(int t, int p, int j, Rgb *o)
 {
     return gr_rimtex((t >> 4) - 75 + 37 * j, 40 + (p + GR_SPW) * 175 / GR_SPW, o);
@@ -453,6 +467,7 @@ static void gr_tones(void)
    falls on the picture's outline or off its face, the face's texel nearer the axis and the rim) */
 #define GR_TAX (15 * 16 + 8)
 #define GR_TW (12 * 16 + 8)
+/* Reads a tooth of the left gear. */
 static int gr_ltooth(int x, int y, Rgb *o)
 {
     int dx = x - GR_LCX * 8,
@@ -693,6 +708,7 @@ static int gr_cover(int side, int x, int y, Rgb *o)
 
 /* --- the background: wall, floor and the corbels */
 static int gr_cbox(int x, int y) { return (x <= 62 && y >= 44 && y <= 90) || (x >= 256 && y >= 52 && y <= 116); }
+/* Tells whether a picture pixel is free brick wall. */
 static int gr_wallc(int x, int y)
 {
     Rgb k;
@@ -700,6 +716,7 @@ static int gr_wallc(int x, int y)
     k = rgb15(pic[y][x]);
     return k.r - k.b >= 24 && k.r - k.g >= 8;
 }
+/* Tells whether a picture pixel is free floor. */
 static int gr_floorc(int x, int y)
 {
     Rgb k;
@@ -707,6 +724,7 @@ static int gr_floorc(int x, int y)
     k = rgb15(pic[y][x]);
     return k.r >= 136 && k.g >= 96 && k.r - k.b >= 40;
 }
+/* Tells whether a picture pixel is free wall inside the lit sandstone area. */
 static int gr_sandc(int x, int y)
 {
     Rgb k;
@@ -720,9 +738,11 @@ static Rgb (*gr_alb)[PW], (*gr_raw)[PW]; /* the wall's texels over their light (
 static int gr_le[PH];
 static u8 (*gr_flat)[PW]; /* the wall's light is even around (no shadow edge) */
 static int gr_okw(int x, int y) { return gr_wallc(x, y) && gr_lf[y][x]; }
+/* Tells whether a wall pixel can be used as a source for the strips. */
 static int gr_srcw(int x, int y) { return gr_okw(x, y) && gr_flat[y][x]; }
 static int (*gr_light__S)[PW + 1];
 static int (*gr_light__C)[PW + 1];
+/* Measures the light over the wall, to take it out of the source pieces. */
 static void gr_light(void)
 {
     int (*const S)[PW + 1] = gr_light__S,
@@ -839,6 +859,7 @@ static u8 gr_cr[PH];
 /* the bricks: course, first column (its joint), columns */
 static short gr_bk[GR_NB][3];
 static int gr_nb;
+/* Finds the bricks of each course in the picture; even selects which courses. */
 static void gr_bricks(int even)
 {
     gr_nb = 0;
@@ -882,6 +903,7 @@ static void gr_bricks(int even)
         }
     }
 }
+/* Finds the rows of mortar between the brick courses. */
 static void gr_courses(void)
 {
     int row_l[PH], high[PH],
@@ -996,6 +1018,7 @@ static Rgb gr_brick1(int u, int y)
 /* the wall's grain for strip column X, row y (v: its row on the back wall): a wall texel less its row's 5-texel mean,
    over the light, x GR_GRAIN / 256; one texel a pixel along the row, the next row of the brick a pixel down */
 #define GR_GRAIN 150
+/* Grain of the bricks at a strip pixel. */
 static void gr_grain(int X, int y, int v, int *d)
 {
     int c = gr_cr[clampi(v, 0, 177)],
@@ -1026,6 +1049,7 @@ static void gr_grain(int X, int y, int v, int *d)
 #define GR_MW 256
 #define GR_MH 178
 static Rgb *gr_map[2];
+/* Precomputes, for every strip pixel, the place on the wall that it shows. */
 static int gr_map_make(void)
 {
     gr_map[0] = malloc((size_t)2 * GR_MW * GR_MH * sizeof **gr_map);
@@ -1036,6 +1060,7 @@ static int gr_map_make(void)
     dir_median(gr_map[0], gr_map[1], GR_MW, GR_MH, 1, 9);
     return 1;
 }
+/* Position along the side wall that strip column X shows, in perspective. */
 static int gr_along(int side, int X)
 {
     int dx = side ? 157 * 256 + 128 + X * 256 : 162 * 256 - 128 + X * 256,
@@ -1116,6 +1141,7 @@ static int gr_fslab(int x, int y, int *sx)
     *sx = x - fdiv(n * GR_FJP * dy + 8192, 16384);
     return n;
 }
+/* Measures the floor's tone at one edge. */
 static void gr_ftone(int side)
 {
     int edge_l[PH], slab_l[PH], edge_n[PH], slab_n[PH],
@@ -1163,6 +1189,7 @@ static void gr_ftone(int side)
                        : 256;
     }
 }
+/* Floor colour at a pixel, continued from the picture's slabs. */
 static Rgb gr_floor(int x, int y)
 {
     int sx;
@@ -1230,6 +1257,7 @@ static void gr_corbel(int side, int X, int y, int *af, int *au)
    that are not the picture's edge columns again), their rows scaled to the face's height there (upright streaks: a
    row more or less does not show), at the shaded columns' tone (gr_lsh: per channel, shaded over lit, x 256) */
 static int gr_lsh[3];
+/* Measures the shade between the two faces of the left wall. */
 static void gr_lshade(void)
 {
     GrSum a = { 0 }, b = { 0 };
@@ -1244,6 +1272,7 @@ static void gr_lshade(void)
     gr_lsh[1] = clampi((a.g * 256 / a.n) / (b.g / b.n + 1), 160, 256);
     gr_lsh[2] = clampi((a.b * 256 / a.n) / (b.b / b.n + 1), 160, 256);
 }
+/* Colour of the left wall's second face at a strip pixel. */
 static Rgb gr_lface(int X, int y)
 {
     int sx = 14 - X,
@@ -1277,6 +1306,7 @@ static int gr_fpok(int x0, int y0)
         }
     return 1;
 }
+/* Lists the brick faces of the picture that can be copied. */
 static void gr_faces(void)
 {
     gr_nf = 0;
@@ -1342,6 +1372,7 @@ static void gr_faces(void)
         gr_fb[s].b = n ? m[2] / n : 100;
     }
 }
+/* Adds one sample of a copied brick face to d. */
 static void gr_face1(int cx, int cy, int i, int j, int w, int *d)
 {
     int v, k;
@@ -1364,6 +1395,7 @@ static void gr_facecol(int cx, int i, int y, int w, int *d)
     gr_face1(cx, cy, i, j, w * wy, d);
     if (wy < 3) gr_face1(cx, cy - 1, i, j + 13, w * (3 - wy), d);
 }
+/* Detail of a brick face at a wall position, blended across the borders between copies. */
 static Rgb gr_face(int side, int x, int y)
 {
     /* (thirds: this piece's share in the overlap) */
@@ -1386,6 +1418,7 @@ static int gr_kind(Rgb k)
     if (k.r >= 136 && k.g >= 96 && k.r - k.b >= 40) return 3;
     return k.r - k.b >= 24 && k.r - k.g >= 8 ? 2 : 0;
 }
+/* Row where the wall meets the floor at strip column X, in 1/16 pixel. */
 static int gr_foot16(int side, int X) { return side ? 187 * 16 + 13 + X * 16 / 5 : 187 * 16 + 10 + X * 16 / 5; }
 
 /* both strips, per texel back to front: the floor, the side wall, the corbels, the wheels, then the join */

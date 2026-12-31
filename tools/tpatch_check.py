@@ -14,6 +14,7 @@ sys.path.insert(0, HERE)
 
 
 def main():
+    """Checks that a compiled patch gives the expected files."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("disc"); ap.add_argument("patch")
     ap.add_argument("--data", default=os.path.join(ROOT, "data"), help="pristine data/ (for the data_patch comparison)")

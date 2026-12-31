@@ -33,6 +33,7 @@ def inner_functions(obj):
 
 
 def main():
+    """Writes splat's symbol files from the function lists."""
     ignored = {}   # config/symbol_ignore.txt: constants splat must not symbolize (see the file)
     for line in open(os.path.join(R, "config", "symbol_ignore.txt")):
         m = re.match(r"\s*(\w+)\s+0x([0-9A-Fa-f]+)", line)

@@ -60,7 +60,9 @@ def load_sky(path):
     im = Image.open(path).convert("RGB")
     w, h = im.size
     px = im.load()
+    # Tells whether a row is black.
     def black_row(y): return all(px[x, y] == (0, 0, 0) for x in range(w))
+    # Tells whether a column is black.
     def black_col(x): return all(px[x, y] == (0, 0, 0) for y in range(h))
     t = 0
     while t < 8 and black_row(t): t += 1
@@ -115,6 +117,7 @@ def parse_wmd_ex(d, lenient=False):
 
 
 def _parse_sector(s, out):
+    """Reads the polygons of a part of the room's model."""
     p = 0
     for _ in range(4):
         c = struct.unpack_from("<I", s, p)[0]
@@ -329,6 +332,7 @@ def _stem(seen, ld, i, nm):
 
 
 def export_glb(out, log=print):
+    """Saves every room as a GLB model."""
     n, seen = 0, set()
     for ld, lists in A.load_lists().items():
         for i in range(len(lists)):
@@ -354,6 +358,7 @@ def room_image(ld, idx, scale=1):
 
 
 def export_rooms(out, log=print, scale=2):
+    """Saves a picture of every room."""
     n, seen = 0, set()
     for ld, lists in A.load_lists().items():
         for i in range(len(lists)):
@@ -369,6 +374,7 @@ def export_rooms(out, log=print, scale=2):
 
 
 def main(argv=None):
+    """Command line entry."""
     global SKY_DIR, USE_SKY
     a = list(sys.argv[1:] if argv is None else argv)
     if "--no-sky" in a:

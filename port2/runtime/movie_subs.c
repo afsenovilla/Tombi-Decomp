@@ -23,11 +23,14 @@ static double sub_floor(double x) {
     double i = (double)(long long)x;
     return i > x ? i - 1 : i;
 }
+/* Rounds up, without the maths library. */
 static double sub_ceil(double x) {
     double i = (double)(long long)x;
     return i < x ? i + 1 : i;
 }
+/* Absolute value, without the maths library. */
 static double sub_fabs(double x) { return x < 0 ? -x : x; }
+/* Square root, without the maths library. */
 static double sub_sqrt(double x) {
     if (x <= 0) return 0;
     double r = x > 1 ? x : 1;
@@ -40,6 +43,7 @@ static double sub_sqrt(double x) {
 }
 /* (only the signed distance field functions use these, and nothing here calls them) */
 static double sub_fmod(double x, double y) { return y ? x - y * (double)(long long)(x / y) : 0; }
+/* Cosine, without the maths library. */
 static double sub_cos(double x) {
     x = sub_fmod(x, 6.283185307179586);
     double t = 1, s = 1;
@@ -136,11 +140,13 @@ void port_subs_stream(int lba, int skipped) {
         }
     }
 }
+/* Notes the frame of the movie, for the subtitles. */
 void port_subs_frame(int frame) {
     extern void port_lrgv_frame(int);
     port_lrgv_frame(frame);
     sub_frame = frame;
 }
+/* The movie ends: no more subtitles. */
 void port_subs_stream_end(void) {
     extern void port_lrgv_end(void);
     port_lrgv_end();
@@ -160,6 +166,7 @@ static int img_w, img_h, img_cap;
 static const char *shown;                   /* the cue in img (0: none) */
 static int shown_px;                        /* the picture height it was made for */
 
+/* Reads the next letter of a UTF-8 text. */
 static int utf8_next(const char **s) {
     const unsigned char *p = (const unsigned char *)*s;
     int c = *p++;
@@ -193,6 +200,7 @@ static float line_width(const char *s, float sc) {
 
 /* the cue at the picture height px: white letters, a black outline, a soft shadow below right */
 static int render_cue(const char *text, int px);
+/* Draws a text with the font. */
 static int render(const char *text, int px) {
     if (font_ok < 0) font_ok = stbtt_InitFont(&font, font_luckiest_guy, stbtt_GetFontOffsetForIndex(font_luckiest_guy, 0));
     if (!font_ok) return 0;
@@ -213,6 +221,7 @@ static int render(const char *text, int px) {
     cur_mag = 1;
     return r;
 }
+/* Draws a subtitle, smaller if it is too wide. */
 static int render_cue(const char *text, int px) {
     /* as Limited Run's: a line 55 % of the picture's width at most, lines 1/19 of its height apart */
     float size = px / 23.0f * cur_mag;
@@ -335,6 +344,7 @@ static int render_cue(const char *text, int px) {
     return 1;
 }
 
+/* Picture of the current subtitle. */
 const unsigned char *port_subs_overlay(int pic_w, int pic_h, int *w, int *h, int *changed) {
     (void)pic_w;
     *changed = 0;
@@ -571,6 +581,7 @@ static const struct {
 #define N_END_CARDS ((int)(sizeof END_CARDS / sizeof END_CARDS[0]))
 static int endcard_movie = -1;              /* the END_CARDS entry of the stream playing (shown), -1 none */
 
+/* Checks if a movie is one that ends with the port's credits. */
 void port_endcard_stream(int lba, int skipped) {
     static int range[N_END_CARDS][3];       /* looked up, first sector, sectors */
     endcard_movie = -1;

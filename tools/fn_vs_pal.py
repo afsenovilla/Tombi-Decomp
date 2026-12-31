@@ -14,6 +14,7 @@ from xmatch import mask, words, pal_funcs
 
 
 def main():
+    """Compares a function with the PAL ones most like it."""
     p = argparse.ArgumentParser()
     p.add_argument("target"); p.add_argument("csv")
     p.add_argument("--vram", type=lambda x: int(x, 0), required=True)
@@ -46,6 +47,7 @@ def main():
     # merge tiny leading pieces (alignment nops) and drop pure padding
     funcs = [(s, e) for s, e in funcs if any(w[s:e]) and (e - s) * 4 >= a.min]
     pal = pal_funcs(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    # Groups of three instructions of a function.
     def sh(seq): return {tuple(seq[k:k + 3]) for k in range(len(seq) - 2)}
     idx, psh = collections.defaultdict(list), []
     for n, (mod, name, ad, sz, mw, fb) in enumerate(pal):
@@ -60,6 +62,7 @@ def main():
         for k in range(len(om) - 4): oi[tuple(om[k:k + 4])].append(k)
         oth.append((os.path.basename(f), om, oi))
     def twin(seq):
+        """Longest stretches shared with another function."""
         r = []
         for nm, om, oi in oth:
             for k in oi.get(tuple(seq[:4]), ()):

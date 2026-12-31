@@ -51,9 +51,12 @@ typedef struct {
 static PakEntry *pak_dir;
 static int pak_n, pak_state;                /* 0: not read yet, 1: read, -1: unusable */
 
+/* Reads a little-endian 16-bit number. */
 static u32 rd16(const u8 *p) { return p[0] | p[1] << 8; }
+/* Reads a little-endian 32-bit number. */
 static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
 
+/* Opens the remastered music file the first time; returns whether it can be used. */
 static int pak_open(void) {
     if (pak_state) return pak_state > 0;
     pak_state = -1;
@@ -176,6 +179,7 @@ static s16 *pak_load(int song, u32 *frames) {
     return pcm;
 }
 
+/* Finds the remastered track that matches a music sequence. */
 static int remaster_find(const u8 *d) {
     u32 h = 0x811C9DC5u;
     for (int i = 0; i < 256; i++) h = (h ^ d[i]) * 0x01000193u;

@@ -25,6 +25,7 @@ FS = os.path.join(ROOT, "game", "disc", "fs")
 
 
 def binary():
+    """Path of the WFM program, compiled when needed."""
     exe = os.path.join(TT, "tombatools")
     srcs = [os.path.join(d, f) for d, _, fs in os.walk(TT) for f in fs
             if f.endswith(".go") or f in ("go.mod", "go.sum")]
@@ -36,6 +37,7 @@ def binary():
 
 
 def font_dirs(spec):
+    """Folders with fonts for the letters."""
     spec = spec or os.environ.get("TOMBATOOLS_FONTS") or ""
     if not spec:
         return os.path.join(TT, "fonts")
@@ -49,6 +51,7 @@ def run(args, fonts):
 
 
 def wfm_files(path):
+    """Lists the .WFM files of a path."""
     path = os.path.abspath(path)
     if os.path.isfile(path):
         return [path]
@@ -56,14 +59,17 @@ def wfm_files(path):
 
 
 def rel(path):
+    """Output name of a file."""
     base = FS if os.path.abspath(path).startswith(FS + os.sep) else os.path.dirname(os.path.abspath(path))
     return os.path.splitext(os.path.relpath(os.path.abspath(path), base))[0]
 
 
 def cmd_decode(a):
+    """Command "decode"."""
     files = wfm_files(a.path)
     out = os.path.abspath(a.out)
     def one(f):
+        """Decodes one file."""
         d = os.path.join(out, rel(f))
         os.makedirs(d, exist_ok=True)
         r = run(["wfm", "decode", f, d], a.fonts)
@@ -75,6 +81,7 @@ def cmd_decode(a):
 
 
 def cmd_encode(a):
+    """Command "encode"."""
     r = run(["wfm", "encode", os.path.abspath(a.yaml), os.path.abspath(a.wfm)], a.fonts)
     if r.returncode:
         sys.stderr.write(r.stderr)
@@ -82,9 +89,11 @@ def cmd_encode(a):
 
 
 def cmd_check(a):
+    """Command "check": decodes and encodes every file and compares."""
     files = wfm_files(a.path)
     binary()
     def one(f):
+        """Checks one file."""
         tmp = tempfile.mkdtemp(prefix="wfm_rt_")
         try:
             r = run(["wfm", "decode", f, tmp], a.fonts)
@@ -107,6 +116,7 @@ def cmd_check(a):
 
 
 def main():
+    """Command line entry."""
     argv = sys.argv[1:]
     if "--check" in argv:  # `wfm.py --check [PATH]` is the same as `wfm.py check [PATH]`
         argv.remove("--check")

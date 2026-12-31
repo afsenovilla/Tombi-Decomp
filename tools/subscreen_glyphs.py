@@ -119,6 +119,7 @@ def read_pages(data=None, disc=None):
 
 
 def texel(page, u, v):
+    """Pixel of a page."""
     b = page[v * 128 + (u >> 1)]
     return b >> 4 if u & 1 else b & 15
 
@@ -140,6 +141,7 @@ def text_mask(page, r, text):
 
 
 def near(mask, x, y):
+    """Tells whether there is ink near a pixel."""
     h, w = len(mask), len(mask[0])
     for yy in range(max(0, y - NEAR), min(h, y + NEAR + 1)):
         for xx in range(max(0, x - NEAR), min(w, x + NEAR + 1)):
@@ -162,6 +164,7 @@ def clean(pages, font, group):
             samples.append((pages[n], r, text_mask(pages[n], r, f["text"])))
 
     def mode(x, y, strict):
+        """Most frequent background colour at a pixel."""
         cnt = [0] * 16
         for pg, r, m in samples:
             if not (near(m, x, y) if strict else m[y][x]):
@@ -223,6 +226,7 @@ def letter_texels(mask, rect, seeds):
 
 
 def expect_w(c):
+    """Width expected for a letter."""
     return 10 if c in WIDE else 3 if c in NARROW else 7
 
 
@@ -347,6 +351,7 @@ def describe(texels):
 
 
 def build(pages):
+    """Finds the letters on the disc's pages."""
     table = {"page": {"file": PAGE_FILE, "file_number": "port --lang + 1", "vram_x_words": PAGE_X, "vram_y": 0,
                       "bpp": 4, "near": NEAR, "langs": {str(n): LANG[n] for n in LANG}},
              "fonts": {}}
@@ -600,6 +605,7 @@ def write_atlas(table, pages, cleans, path, zoom=4):
 
 
 def main(argv):
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=os.path.join(os.path.dirname(HERE), "data"))
     ap.add_argument("--disc")

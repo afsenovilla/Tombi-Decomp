@@ -19,6 +19,7 @@ unsigned port_nx_heap_mb;          /* what the console gave (main_nx.c: over a g
 static u8 *block;
 static u64 block_size;
 
+/* Sets the heap at the start, leaving memory for the game. */
 void __libnx_initheap(void) {
     extern char *fake_heap_start, *fake_heap_end;
     void *addr = NULL;
@@ -41,6 +42,7 @@ void __libnx_initheap(void) {
     fake_heap_end = (char *)block;
 }
 
+/* Gives the game its memory. */
 void wasm_rt_allocate_memory(wasm_rt_memory_t *m, uint64_t initial_pages, uint64_t max_pages, bool is64) {
     uint64_t cap = block_size / PAGE;
     if (cap > max_pages) cap = max_pages;
@@ -56,6 +58,7 @@ void wasm_rt_allocate_memory(wasm_rt_memory_t *m, uint64_t initial_pages, uint64
     m->max_pages = cap;
     m->is64 = is64;
 }
+/* Makes the game's memory larger, inside what is reserved. */
 uint64_t wasm_rt_grow_memory(wasm_rt_memory_t *m, uint64_t delta) {
     uint64_t old = m->pages, now = old + delta;
     if (now < old || now > m->max_pages) {
@@ -68,4 +71,5 @@ uint64_t wasm_rt_grow_memory(wasm_rt_memory_t *m, uint64_t delta) {
     m->size = now * PAGE;
     return old;
 }
+/* Lets go of the game's memory. */
 void wasm_rt_free_memory(wasm_rt_memory_t *m) { m->data = NULL; }

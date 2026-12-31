@@ -84,10 +84,12 @@ def sections(md):
 
 
 def cells(line):
+    """Cells of a table row."""
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
 def parse(md):
+    """Reads the events' document."""
     secs = sections(md)
     groups, events, top = [], {}, {}
     in_area = False
@@ -119,6 +121,7 @@ def parse(md):
 def fix_links(text):
     """Links of the doc, rewritten for a page in docs/wiki."""
     def f(m):
+        """Changes a link to the wiki's form."""
         label, target = m.group(1), m.group(2)
         if re.match(r"^[a-z]+:", target):
             return m.group(0)
@@ -129,10 +132,12 @@ def fix_links(text):
 
 
 def link(ev):
+    """Link to an event."""
     return "[%s](%s#%s)" % (ev["head"], ev["group"]["page"], ev["anchor"])
 
 
 def short_fate(f):
+    """Short text of what happened to an event."""
     if f.startswith("retail (same)"):
         return "same event"
     if f.startswith("retail (renamed)"):
@@ -143,6 +148,7 @@ def short_fate(f):
 
 
 def fmt_desc(d):
+    """Formats a line of an event's description."""
     m = re.match(r"^\*\*(.+?)\*\*: (.*)$", d)
     if not m:
         return "- " + d
@@ -150,6 +156,7 @@ def fmt_desc(d):
 
 
 def event_section(ev, prev, nxt):
+    """Text of an event."""
     g = ev["group"]
     r, f = ev["retail"], ev["fate"]
     m = re.match(r"^cut, (?:id reused for|its id went to) (.*?)(?:; Tomba! 2 .*)?$", f)
@@ -174,6 +181,7 @@ def event_section(ev, prev, nxt):
 
 
 def area_page(g, events, order):
+    """Page of an area."""
     out = ["# PrePre 8 events: %s" % g["title"], "",
            "[All PrePre 8 events](%s) · %s" % (INDEX, g["summary"]), "",
            "Source tags, evidence levels and the id rule are explained on the [index](%s#source-tags)." % INDEX, "",
@@ -191,6 +199,7 @@ def area_page(g, events, order):
 
 
 def first_table(lines):
+    """First table of some lines."""
     t, started = [], False
     for ln in lines:
         if ln.startswith("|"):
@@ -215,6 +224,7 @@ def bullets(lines):
 
 
 def tags(ev):
+    """Labels of an event's description."""
     return [re.match(r"^\*\*(.+?)\*\*", d).group(1) for d in ev["desc"] if re.match(r"^\*\*(.+?)\*\*", d)]
 
 
@@ -238,6 +248,7 @@ def paragraph_after(lines, start):
 
 
 def index_page(groups, events, top):
+    """Main page."""
     order = sorted(events)
     src_counts = {}
     for ev in events.values():
@@ -303,12 +314,14 @@ def index_page(groups, events, top):
 
 
 def extra_page(name, title, top):
+    """Page made from a section of the document."""
     body = [fix_links(ln) for ln in top.get(name, [])]
     out = ["# " + title, "", "[All PrePre 8 events](%s) · from [PREPRE8_EVENTS.md](../PREPRE8_EVENTS.md)" % INDEX, ""]
     return "\n".join(out + body).rstrip("\n") + "\n"
 
 
 def build():
+    """Makes every page."""
     md = open(DOC, encoding="utf-8").read()
     groups, events, top = parse(md)
     if len(events) != 169:
@@ -330,6 +343,7 @@ def check():
     anchors = {}
 
     def heads(path):
+        """Headings of a page, for checking the links."""
         if path not in anchors:
             seen, out = {}, set()
             for ln in open(path, encoding="utf-8"):
@@ -386,6 +400,7 @@ def check_poster():
 
 
 def poster():
+    """Makes the poster, when it can."""
     try:
         import prepre8_poster
     except ImportError as e:
@@ -396,6 +411,7 @@ def poster():
 
 
 def main():
+    """Writes the wiki's pages."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     files = build()
     print("wrote %d pages to %s" % (len(files), os.path.relpath(WIKI, ROOT)))

@@ -26,9 +26,11 @@
 #define PICA_X128 (PICA_N256 + PICA_N128 + PICA_N64)   /* the first of them */
 #define PICA_SLOTS (PICA_X128 + PICA_N128X)
 extern int pica_n128x;
+/* Size in pixels of a texture slot. */
 static inline int pica_slot_size(int slot) {
     return slot < PICA_N256 ? 256 : slot < PICA_N256 + PICA_N128 || slot >= PICA_X128 ? 128 : 64;
 }
+/* Texture page (atlas) that a slot is in. */
 static inline int pica_slot_atlas(int slot) {
     return slot >= PICA_X128 ? 2 : slot < PICA_N256 || slot >= PICA_N256 + PICA_N128 + 128;
 }

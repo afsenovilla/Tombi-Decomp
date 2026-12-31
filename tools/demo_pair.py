@@ -52,6 +52,7 @@ def tok(w):
 
 
 def jal_targets(ws, addr):
+    """Addresses that a function calls."""
     out = []
     for i, w in enumerate(ws):
         if w >> 26 == 3: out.append(((addr + 4 * i) & 0xF0000000) | ((w & 0x3FFFFFF) << 2))
@@ -59,6 +60,7 @@ def jal_targets(ws, addr):
 
 
 class Fn:
+    """A function of a build: its place, name, code and calls."""
     __slots__ = ("ver", "prog", "addr", "size", "name", "path", "words", "toks", "masked", "calls", "callseq", "pal")
 
     def __init__(self, ver, prog, addr, size, name, path, words, pal=None):
@@ -70,12 +72,14 @@ class Fn:
 
 
 def pal_image(mod):
+    """Contents of a PAL program."""
     P = mod.upper()
     if P not in U.BINS or not os.path.exists(U.BINS[P][0]): return None
     return open(U.BINS[P][0], "rb").read(), U.BINS[P][1]
 
 
 def words_at(img, a, size):
+    """Words of a program at an address."""
     if img is None or size < 4: return None
     o, size = a - img[1], size & ~3
     if o < 0 or o + size > len(img[0]): return None
@@ -93,12 +97,14 @@ class Namer:
         self.ver_maps = {}
 
     def pal_name(self, mod, a):
+        """PAL name of the function at an address."""
         for m in (mod, "main0", "x000"):
             u = self.pal_units.get((m, a))
             if u: return u.name
         return None
 
     def ver_map(self, ver):
+        """Names already known in a build, by address."""
         if ver in self.ver_maps: return self.ver_maps[ver]
         import demo_sweep as DS
         out = {}
@@ -111,11 +117,13 @@ class Namer:
         return out
 
     def name(self, ver, prog, a):
+        """Name of a function in any build."""
         if ver == REFERENCE: return self.pal_name(prog, a)
         return self.ver_map(ver).get(a)
 
 
 def report_matched(ver):
+    """Functions that a build's report gives as matched."""
     p = "build/%s/report.json" % ver
     if not os.path.exists(p): return None
     out = set()
@@ -127,6 +135,7 @@ def report_matched(ver):
 
 
 def build_pool(namer, log=print):
+    """Collects every function that can be a pair."""
     import demo_sweep as DS, build_report as BR
     pool = []
     imgs = {}
@@ -162,6 +171,7 @@ def build_pool(namer, log=print):
 
 
 def grams(toks):
+    """Vector of a function's instruction sequences, to compare quickly."""
     import numpy as np
     v = np.zeros(NB, dtype=np.float32)
     for i in range(len(toks) - 3):
@@ -174,6 +184,7 @@ _P = {}
 
 
 def _score(job):
+    """Compares a function with its candidates (worker process)."""
     ti, toks, masked, calls, size, cands = job
     pool = _P["pool"]
     sm = difflib.SequenceMatcher(None, autojunk=False)
@@ -195,6 +206,7 @@ def _score(job):
 
 
 class Pairer:
+    """Looks for the function of another build that corresponds to each one."""
     def __init__(self, log=print):
         self.log = log
         self.namer = Namer()
@@ -225,6 +237,7 @@ class Pairer:
         return out
 
     def pair(self, ver, top=8, minr=0.5, jobs=None):
+        """Pairs the functions of a build."""
         import numpy as np
         import demo_sweep as DS
         table = DS.sym_table(ver)
@@ -232,6 +245,7 @@ class Pairer:
         imgs = {}
 
         def img_of(prog):
+            """Contents of a program, read once."""
             if prog not in imgs: imgs[prog] = DS.image(ver, prog)
             return imgs[prog]
 
@@ -303,6 +317,7 @@ class Pairer:
 
 
 def main():
+    """Command line entry."""
     argv = sys.argv[1:]
     vers = [canon(v) for v in argv[argv.index("--version") + 1].split(",")] if "--version" in argv else \
         [v for v in DEMOS if os.path.exists("build/%s/report.json" % v)]

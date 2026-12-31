@@ -130,6 +130,7 @@ static void lut_fill8(u8 *len, u8 *a, const char *code, u8 va) {
     }
 }
 static int tables_ready;
+/* Builds the movie decoder's code tables the first time. */
 static void tables_init(void) {
     if (tables_ready) return;
     tables_ready = 1;
@@ -177,6 +178,7 @@ static void tables_init(void) {
 /* ------------------------------------------------------------------ bit reader (16-bit words, MSB first) */
 /* win: the next bits, MSB first; n: how many of them are valid; over: bits read past the end */
 typedef struct { const u8 *p, *end; u32 win; int n; int over; } BR;
+/* Loads more bits into the bit reader. */
 static void br_fill(BR *b) {
     while (b->n <= 16) {
         u32 w = 0;
@@ -189,14 +191,17 @@ static void br_fill(BR *b) {
         b->n += 16;
     }
 }
+/* Looks at the next k bits. */
 static u32 br_peek(BR *b, int k) {
     br_fill(b);
     return b->win >> (32 - k);
 }
+/* Skips k bits. */
 static void br_skip(BR *b, int k) {
     b->win <<= k;
     b->n -= k;
 }
+/* Reads k bits. */
 static u32 br_get(BR *b, int k) {
     u32 v = br_peek(b, k);
     br_skip(b, k);
@@ -271,12 +276,14 @@ unsigned long long port_mdec_us[2];
 unsigned port_mdec_n[2];
 extern unsigned long long port_time_us(void);
 static void vlc_run(u32 *bs, u32 *buf);
+/* Psy-Q libpress: unpacks a frame of a video. */
 void DecDCTvlc(u32 *bs, u32 *buf) {
     unsigned long long t0 = port_time_us();
     vlc_run(bs, buf);
     port_mdec_us[0] += port_time_us() - t0;
     port_mdec_n[0]++;
 }
+/* Unpacks a movie frame's variable-length codes, as DecDCTvlc does. */
 static void vlc_run(u32 *bs, u32 *buf) {
     tables_init();
     const u16 *hdr = (const u16 *)bs;
@@ -325,6 +332,7 @@ static void vlc_run(u32 *bs, u32 *buf) {
     while (o < (u16 *)(buf + 1) + 2 * words) *o++ = 0xFE00;
     buf[0] = 0x38000000u | (u32)words;
 }
+/* Psy-Q libpress: size of a frame once unpacked. */
 int DecDCTBufSize(u32 *bs) { return *(u16 *)bs; }
 
 /* ------------------------------------------------------------------ the decoder */
@@ -337,11 +345,13 @@ static u32 *pending_buf;
 static int pending_n;
 
 typedef struct { u8 iq_y[64], iq_c[64]; s16 dct[64]; } DECDCTENV;
+/* Psy-Q libpress: resets the movie decoder. */
 void DecDCTReset(int mode) {
     tables_init();
     in_p = in_end = 0;
     (void)mode;
 }
+/* Psy-Q libpress: returns the decoder's tables. */
 DECDCTENV *DecDCTGetEnv(DECDCTENV *env) {
     tables_init();
     memcpy(env->iq_y, iq_y, 64);
@@ -349,12 +359,14 @@ DECDCTENV *DecDCTGetEnv(DECDCTENV *env) {
     memset(env->dct, 0, sizeof env->dct);
     return env;
 }
+/* Psy-Q libpress: sets the decoder's tables. */
 DECDCTENV *DecDCTPutEnv(DECDCTENV *env) {
     tables_init();
     memcpy(iq_y, env->iq_y, 64);
     memcpy(iq_c, env->iq_c, 64);
     return env;
 }
+/* Psy-Q libpress: sends data to the video decoder. */
 void DecDCTin(u32 *buf, int mode) {
     tables_init();
     if (mode & 1)
@@ -372,19 +384,23 @@ void DecDCTin(u32 *buf, int mode) {
     in_p = (const u16 *)(buf + 1);
     in_end = in_p + 2 * (cmd & 0xFFFF);
 }
+/* Psy-Q libpress: waits for the data to go in. Here it is always done. */
 int DecDCTinSync(int mode) {
     (void)mode;
     return 0;
 }
+/* Psy-Q libpress: waits for the pixels. Here it is always done. */
 int DecDCToutSync(int mode) {
     (void)mode;
     return 0;
 }
+/* Psy-Q libpress: function to call when a slice is ready. */
 void *DecDCToutCallback(void *f) {
     void *prev_cb = (void *)out_cb;
     out_cb = (void (*)(void))f;
     return prev_cb;
 }
+/* Psy-Q libpress: callback for the end of the input (not used here). */
 void *DecDCTinCallback(void *f) {
     (void)f;
     return 0;
@@ -401,6 +417,7 @@ int port_mdec_fast;
 #define W5 1609
 #define W6 1108
 #define W7 565
+/* Turns an 8x8 block of frequencies into pixels. */
 static void idct_fast(s32 *b, s32 *px) {
     for (int i = 0; i < 8; i++) {   /* rows */
         s32 *r = b + i * 8, x0, x1 = r[4] << 11, x2 = r[6], x3 = r[2], x4 = r[1], x5 = r[7], x6 = r[5], x7 = r[3],
@@ -644,6 +661,7 @@ static void decode_words(u32 *buf, int n) {
         memcpy(o, tmp, (size_t)left * 4);
     }
 }
+/* Psy-Q libpress: gets pixels from the video decoder. */
 void DecDCTout(u32 *buf, int n) {
     if (in_cb) {
         pending_buf = buf;

@@ -12,16 +12,19 @@ try:
     for _v in json.load(open(os.path.join(ROOT, "tools", "blocks.json"))).values(): BLOCK_SYMS[_v["sym"]] = _v["base"]
 except Exception: pass
 def init():
+    """Loads ncheck.py's functions."""
     src = open(os.path.join(ROOT, "tools", "ncheck.py")).read().replace("\nmain()\n", "\n")
     NC.update({"__file__": os.path.join(ROOT, "tools", "ncheck.py"), "__name__": "ncheck_mod"})
     exec(compile(src, "ncheck", "exec"), NC)
 def mkinc(dst, rev):
+    """Makes an include folder from a revision."""
     shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)
     for f in os.listdir(os.path.join(ROOT, "include")):
         s = os.path.join(ROOT, "include", f)
         if os.path.isdir(s): shutil.copytree(s, os.path.join(dst, f)); continue
         for nm in {f, f.upper(), f.lower()}: shutil.copy(s, os.path.join(dst, nm))
 def comp(path, flags, inc, d):
+    """Compiles a file; returns its code."""
     os.makedirs(d, exist_ok=True)
     NC["build"](path, flags, d, inc)
     import re
@@ -42,6 +45,7 @@ def comp(path, flags, inc, d):
     o = subprocess.run(["mipsel-linux-gnu-objdump", "-ds", d + "/a.elf"], capture_output=True, text=True).stdout
     return "\n".join(l for l in o.splitlines() if "file format" not in l)
 def job(a):
+    """Compares a file's code between two revisions."""
     f, inc, tmp = a
     if not NC: init()
     path = os.path.join(ROOT, f)

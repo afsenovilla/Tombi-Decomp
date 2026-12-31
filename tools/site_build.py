@@ -20,6 +20,7 @@ LANG = "en"
 
 
 def T(en, es):
+    """Text in the language of the page."""
     return es if LANG == "es" else en
 
 
@@ -63,6 +64,7 @@ def models3d():
 
 
 def cards(items, cls=""):
+    """List of features."""
     out = [f'<ul class="cards {cls}">']
     for name, text, where in items:
         out.append(f"<li><b>{name}</b><span>{text}</span>" + (f"<i>{where}</i>" if where else "") + "</li>")
@@ -70,10 +72,12 @@ def cards(items, cls=""):
 
 
 def steps(items, cls=""):
+    """Numbered list."""
     return f'<ol class="steps {cls}">' + "".join(f"<li><b>{a}</b>{b}</li>" for a, b in items) + "</ol>"
 
 
 def faq(items):
+    """List of questions and answers."""
     return '<div class="faq">' + "".join(f'<details><summary>{q}</summary><div class="a">{a}</div></details>'
                                          for q, a in items) + "</div>"
 
@@ -85,6 +89,7 @@ def dl(asset):
 
 
 def buttons():
+    """Download buttons."""
     b = [("-windows-x64.exe", "Windows", T(".exe · 64-bit", ".exe · 64 bits")),
          ("-linux-x64.tar.gz", "Linux", ".tar.gz · x64"),
          ("-android.apk", "Android", T(".apk · Android 6.0 or newer", ".apk · Android 6.0 o posterior")),
@@ -209,6 +214,7 @@ def page_home():
 
 
 def page_start():
+    """Page "Getting started"."""
     return f"""
 <h1 class="title">{T("Getting started", "Instalación")}</h1>
 <p class="subtitle">{T("Set up the port on Windows, Linux, Android or Nintendo 3DS.", "Instala el port en Windows, Linux, Android o Nintendo 3DS.")}</p>
@@ -286,6 +292,7 @@ def page_start():
 
 
 def page_features():
+    """Page "Features"."""
     secs = [
         ("picture", T("Picture", "Imagen"), [
             (T("Widescreen", "Panorámico"),
@@ -495,12 +502,14 @@ def ach_list():
     """The achievements as the port has them: names (runtime/ach_names.inc) and descriptions (runtime/ach_desc.inc),
     English and Spanish, in the list's order (the icon of entry i is media/ach/NN.webp, NN = i + 1)."""
     def cstr(tok):
+        """Text of a C string."""
         out = b""
         for m in re.finditer(r'"((?:[^"\\]|\\.)*)"', tok):
             out += m.group(1).encode("latin1").decode("unicode_escape").encode("latin1")
         return out.decode("utf-8")
 
     def rows(name, hero):
+        """Texts of a C table."""
         s = open(os.path.join(ROOT, "port2", "runtime", name), encoding="utf-8").read().replace("ACH_HERO_EXPRESS", '"%s"' % hero)
         s = s[s.index("[6] = {"):]
         return [(m.group(1), [cstr(p) for p in re.findall(r'((?:"(?:[^"\\]|\\.)*"\s*)+)', m.group(2))])
@@ -517,6 +526,7 @@ ACH_SECRET = {"tomba_club", "speed_1h15", "leftovers"}
 
 
 def page_achievements():
+    """Page "Achievements"."""
     items = ach_list()
     steam = [a for a in items[:31]]
     speed = [a for a in items if a[1] in ACH_SPEED]
@@ -524,6 +534,7 @@ def page_achievements():
     e = lambda s: html.escape(s, quote=True)
 
     def card(a, hidden):
+        """Card of an achievement."""
         i, k, n_en, n_es, d_en, d_es = a
         n, d = T(n_en, n_es), T(d_en, d_es)
         if k.startswith("speed_3h"):
@@ -586,6 +597,7 @@ def page_achievements():
 
 
 def page_screens():
+    """Page "Two screens"."""
     return f"""<h1 class="title">{T("Two screens", "Dos pantallas")}</h1>
 <p class="subtitle">{T("On dual-screen handhelds the game fills the top screen and the bottom one becomes a live touch panel.",
                        "En las consolas de dos pantallas el juego ocupa la de arriba y la de abajo se convierte en un panel táctil en vivo.")}</p>
@@ -634,6 +646,7 @@ def page_screens():
 
 
 def page_launchers():
+    """Page about the launchers."""
     return f"""<h1 class="title">{T("A launcher for each system", "Un launcher para cada sistema")}</h1>
 <p class="subtitle">{T("The same options everywhere, in the form that suits each device.", "Las mismas opciones en todas partes, con la forma que le va a cada dispositivo.")}</p>
 <ul class="jump"><li><a href="#pc">Windows / Linux</a></li><li><a href="#android">Android</a></li><li><a href="#n3ds">Nintendo 3DS</a></li></ul>
@@ -655,6 +668,7 @@ def page_launchers():
 
 
 def page_controls():
+    """Page "Controls"."""
     keys = [(T("D-pad", "Cruceta"), "↑ ↓ ← →"), ("✕", "X"), ("○", "D"), ("□", "Z"), ("△", "S"), ("L1", "Q"), ("R1", "W"),
             ("Start", "Enter"), ("Select", T("Backspace / Right Shift", "Retroceso / Mayús derecha"))]
     pad = [("✕", "A"), ("○", "B"), ("□", "X"), ("△", "Y"), ("L1 / R1", T("Shoulder buttons", "Botones superiores")),
@@ -699,6 +713,7 @@ def page_controls():
 
 
 def page_3ds():
+    """Page about the Nintendo 3DS version."""
     return f"""<h1 class="title">Nintendo 3DS</h1>
 <p class="subtitle">{T("The port runs natively on the 3DS family as homebrew.", "El port funciona de forma nativa en la familia 3DS como homebrew.")}</p>
 <section class="first"><h2>{T("Install", "Instalación")}</h2>
@@ -741,6 +756,7 @@ def page_3ds():
 
 
 def page_steam():
+    """Page about the Steam edition."""
     a = "-steam-patcher.zip"
     return f"""<h1 class="title">Tomba! Special Edition (Steam)</h1>
 <p class="subtitle">{T("If you own Limited Run Games' Tomba! Special Edition on Steam, the patcher makes it play in the native port: started from Steam as usual, with Limited Run's menu and the Steam achievements.",
@@ -818,6 +834,7 @@ def patch_names():
 
 
 def page_translation():
+    """Page about the Spanish translation."""
     names, n_items, n_events, n_edits = patch_names()
     rows = [   # disc text (a key of the patch: the build fails if it is no longer there), what was wrong
         ("Daseo la medalla bronce", T("A typo in the disc's text.", "Una errata del texto del disco.")),
@@ -891,6 +908,7 @@ ZOOM = [
 
 
 def zoom_view():
+    """View that compares the camera's distances."""
     tabs = "".join(f'<button type="button"{" class=\"on\"" if i == 0 else ""} data-bars="{bars}" data-img="{PRE}media/{n}.webp" data-where="{T(*where)}">{T(*name)}</button>'
                    for i, (n, bars, name, where) in enumerate(ZOOM))
     snaps = "".join(f'<button type="button" data-r="{16 * k}">{k or T("Off", "No")}</button>' for k in range(5))
@@ -910,9 +928,11 @@ def zoom_view():
 
 
 def page_graphics():
+    """Page "Graphics"."""
     pair = lambda a, b, cap: (f'<div class="pair">{shot(a, T("The disc's graphic", "Gráfico del disco"))}'
                               f'{shot(b, T("Redrawn by the port", "Redibujado por el port"))}</div><p class="where">{cap}</p>')
     def asset(n, old, new, cap):
+        """Pair of pictures: original and redrawn."""
         img = lambda v, alt: f'<div><img src="{PRE}media/asset-{n}-{v}.webp" alt="{alt}" loading="lazy"></div>'
         return (f'<div class="assets">{img("disc", old)}<span aria-hidden="true">→</span>{img("new", new)}</div>'
                 f'<p class="where">{cap}</p>')
@@ -1001,6 +1021,7 @@ def page_graphics():
 
 
 def page_faq():
+    """Page "Questions"."""
     q = [
         (T("Which discs work?", "¿Qué discos sirven?"),
          T("<p>The American Tomba! (<code>SCUS-94236</code>), the European Tombi! (<code>SCES-01331</code> or <code>SCES-01330</code>, Rev 1 and Rev 0) and the Japanese Ore! Tomba (<code>SLPS-01144</code>) on PC, Android and the experimental Switch version; the 3DS takes the European Rev 1 disc. Tomba! 2 is another game.</p>",
@@ -1045,6 +1066,7 @@ def page_faq():
 
 
 def page_decomp():
+    """Page about the decompilation."""
     rows = [("Tombi! · " + T("Europe", "Europa"), "SCES-01331 / SCES-01330", "100 %"), ("Tomba! · USA", "SCUS-94236", "100 %"),
             ("Ore! Tomba · " + T("Japan", "Japón"), "SLPS-01144", "100 %")]
     tr = "".join(f"<tr><td>{a}</td><td><code>{b}</code></td><td><b>{c}</b></td></tr>" for a, b, c in rows)
@@ -1078,6 +1100,7 @@ PAGES = [("index", ("Home", "Inicio"), page_home), ("getting-started", ("Getting
 
 
 def render(slug, title, body):
+    """Whole page with its menu."""
     nav = "".join(f'<a href="{s}.html"{" class=on aria-current=page" if s == slug else ""}>{T(*t)}</a>'
                   for s, t, _ in PAGES if T(*t))
     twin = slug if all(all(t) for s, t, _ in PAGES if s == slug) else "index"      # a page of one language: the other's home
@@ -1108,6 +1131,7 @@ def render(slug, title, body):
 
 
 def check(out):
+    """Checks the pages' links."""
     bad = 0
     for d, _, files in os.walk(out):
         for f in files:
@@ -1130,6 +1154,7 @@ def check(out):
 
 
 def main():
+    """Writes the website."""
     global LANG, PRE, VERSION, STAMP
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "site"))

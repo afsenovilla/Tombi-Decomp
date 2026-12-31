@@ -46,6 +46,7 @@ MINOR = re.compile(r"\b(rebuilt|recompiled|compiled with|work in progress|wip|dr
 
 
 def section(subject):
+    """Section of the notes that a commit belongs to."""
     for name, pat in SECTIONS:
         if pat.search(subject):
             return name
@@ -53,10 +54,12 @@ def section(subject):
 
 
 def git(*a):
+    """Output of a git command."""
     return subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout
 
 
 def main():
+    """Writes the release notes from the commits."""
     prev, sha = sys.argv[1], sys.argv[2]
     log = git("log", "--reverse", "--format=%H%x1f%s%x1f%b%x1e", f"{prev}..{sha}")
     commits = []

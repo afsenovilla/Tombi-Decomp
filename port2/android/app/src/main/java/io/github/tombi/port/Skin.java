@@ -48,18 +48,26 @@ final class Skin {
     /** w x h pixels, ARGB */
     static final class Pic {
         final int w, h; final int[] px;
+        /** A picture filled with one colour. */
         Pic(int w, int h, int fill) { this.w = w; this.h = h; px = new int[w * h]; java.util.Arrays.fill(px, fill); }
+        /** A transparent picture. */
         Pic(int w, int h) { this(w, h, 0); }
+        /** Reads a pixel. */
         int get(int x, int y) { return px[y * w + x]; }
+        /** Writes a pixel. */
         void put(int x, int y, int c) { px[y * w + x] = c; }
+        /** Turns the picture into an Android bitmap. */
         Bitmap bitmap() { return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888); }
     }
     /** a small generator written out, so that the PC launcher makes the same plank */
     static final class Rnd {
         long s;
+        /** A random number generator that always gives the same numbers for a seed. */
         Rnd(int seed) { s = seed; }
+        /** Next random number, below k. */
         int n(int k) { s = (s * 1103515245L + 12345) & 0x7FFFFFFFL; return (int) ((s >> 8) % k); }
     }
+    /** Makes an opaque colour. */
     static int rgb(int r, int g, int b) { return 0xFF000000 | r << 16 | g << 8 | b; }
 
     // ---- from the disc ----
@@ -67,8 +75,10 @@ final class Skin {
      *  and offset of its 48-colour CLUT rows */
     static final class Source {
         final String[] pages; final int stride; final String clut; final int off;
+        /** Where the menu's graphics are in the files of a version. */
         Source(String[] pages, int stride, String clut, int off) { this.pages = pages; this.stride = stride; this.clut = clut; this.off = off; }
     }
+    /** Where the menu's graphics are in that version, or null if it is not known. */
     static Source source(Library.Version v) {
         if (v == null) return null;
         if (v.palFamily()) {
@@ -81,7 +91,9 @@ final class Skin {
         return null;
     }
 
+    /** Turns a colour level of 5 bits into 8 bits. */
     static int c8(int v) { return v << 3 | v >> 2; }
+    /** Cuts a sprite of 16 colours out of a texture page. */
     static Pic sprite(byte[] page, int stride, byte[] clut, int co, int u, int v, int w, int h, int row) {
         Pic out = new Pic(w, h);
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
@@ -93,9 +105,11 @@ final class Skin {
         return out;
     }
 
+    /** Checks if a pixel belongs to a letter of the drawing. */
     static boolean word(int c) { return c >>> 24 != 0 && (c & 255) > 120; }
     /** (r, g, b, a) in the order of the PC launcher's tuples */
     static long order(int c) { return (c & 0xFFFFFFL) << 8 | c >>> 24; }
+    /** Key that sorts colours by their brightness. */
     static long bySum(int c) { return (long) ((c >> 16 & 255) + (c >> 8 & 255) + (c & 255)) << 32 | order(c); }
     /** the leaf button without its word: per pixel the most common colour that is not the word's (the only thing with blue
      *  in it), and what every variant covers taken from the pixels around */
@@ -215,6 +229,7 @@ final class Skin {
             }
         return out;
     }
+    /** Reads a palette of 256 colours. */
     static int[] clut256(byte[] clut) {
         int[] pal = new int[256];
         for (int i = 0; i < 256; i++) {
@@ -283,10 +298,12 @@ final class Skin {
 
     // ---- the game's folder ----
     static File dir(Library.Game g) { return new File(g.dir, "skin"); }
+    /** Checks if the pieces are already cut, in the current format. */
     static boolean cached(File d) {
         String f = Library.readSmall(new File(d, "format.txt"));
         return f != null && f.trim().equals(String.valueOf(FORMAT));
     }
+    /** Cuts the menu's pieces out of the game's files and saves them. */
     static boolean save(Files src, Library.Game g) {
         Map<String, Pic> m;
         try { m = cut(src, g.ver); } catch (RuntimeException e) { m = null; }
@@ -350,6 +367,7 @@ final class Skin {
     private final Rect src = new Rect();
     private final RectF dst = new RectF();
 
+    /** Loads the menu's pieces of a game, or draws plain ones. */
     private Skin(File d) {
         Map<String, Pic> drawn = null;
         Bitmap[] b = new Bitmap[PIECES.length];
@@ -370,6 +388,7 @@ final class Skin {
 
     /** the size of a game pixel drawn about k units large at scale s */
     static float dot(float k, float s) { return Math.max(1, Math.round(k * s)) / s; }
+    /** Rounds a place to a whole pixel of the screen. */
     static float snap(float v, float s) { return Math.round(v * s) / s; }
 
     /** the stone wall over l, t, r, b, darker than in the game (it is behind everything) */
@@ -394,6 +413,7 @@ final class Skin {
     }
     /** a plank from l to r with its top at t (24 game pixels high); tint: an ARGB laid over it, `ends`: sawn at both sides */
     float plank(Canvas c, float s, float l, float t, float r, int shift, int tint, boolean ends) { return plank(c, s, l, t, r, shift, tint, ends, dot(2, s)); }
+    /** Draws a wooden plank. Returns its height. */
     float plank(Canvas c, float s, float l, float t, float r, int shift, int tint, boolean ends, float k) {
         l = snap(l, s); r = snap(r, s); t = snap(t, s);
         mx.setScale(k, k); mx.postTranslate(l - shift * k, t);
@@ -436,6 +456,7 @@ final class Skin {
         for (int i = 0; i < t.length(); i++) { char c = t.charAt(i); if (c >= 0x370 && !(c >= 0x410 && c < 0x450 || c == 0x401 || c == 0x451) && !(c >= 0x2000 && c < 0x2100)) return false; }
         return true;
     }
+    /** The font of the titles. */
     static Typeface titleFont(Context c) {
         Typeface t = SelvaDialog.font(c, "fonts/TombiPortTitle.ttf", 0);
         return t != null ? t : Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD);
@@ -472,6 +493,7 @@ final class Skin {
         c.drawRect(l, t, r, t + w, p); c.drawRect(l, b - w, r, b, p);
         c.drawRect(l, t + w, l + w, b - w, p); c.drawRect(r - w, t + w, r, b - w, p);
     }
+    /** Draws the outline of a rectangle. */
     static void box(Canvas c, Paint p, RectF r, int col, float w) { box(c, p, r.left, r.top, r.right, r.bottom, col, w); }
     /** a wooden button (green: the one to press); its text goes on it in PAPER */
     static void button(Canvas c, Paint p, RectF r, boolean green, boolean pressed, boolean focused) {

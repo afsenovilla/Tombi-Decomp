@@ -52,7 +52,9 @@ final class DiscArchive {
         if (cd001(h, n, 16 * 2048 + 1) || cd001(h, n, 16 * 2352 + 25) || cd001(h, n, 16 * 2352 + 17)) return IMAGE;
         return n < 16 * 2048 + 6 ? IMAGE : NOT_IMAGE;    // too short to tell: the ISO reader decides (and says why)
     }
+    /** Bytes from the start of a file that are needed to recognise a disc image. */
     static int headBytes() { return 16 * 2352 + 48; }
+    /** Checks for the "CD001" mark of a disc image at an offset. */
     private static boolean cd001(byte[] h, int n, int o) {
         return n >= o + 5 && h[o] == 'C' && h[o + 1] == 'D' && h[o + 2] == '0' && h[o + 3] == '0' && h[o + 4] == '1';
     }
@@ -63,6 +65,7 @@ final class DiscArchive {
     /** not enough room in the cache for the image (MB) */
     static final class SpaceException extends IOException {
         final long needMb, freeMb;
+        /** There is not enough free space; keeps both sizes in MB. */
         SpaceException(long need, long free) { super("space"); needMb = need >> 20; freeMb = free >> 20; }
     }
 
@@ -183,6 +186,7 @@ final class DiscArchive {
         return out;
     }
 
+    /** Recognises a folder of extracted files as one of the game's discs. */
     static void loose(Result r, String cnf, Map<String, String> exeSha) {
         if (cnf == null) return;
         r.looseFiles = true;
@@ -234,6 +238,7 @@ final class DiscArchive {
         }
         return null;
     }
+    /** Disc serial written in the name of its boot program. */
     static String serialOf(String bootBase) {
         String u = bootBase.toUpperCase(Locale.ROOT).replace(".", "");
         return u.length() == 10 && u.charAt(4) == '_' ? u.substring(0, 4) + "-" + u.substring(5) : null;
@@ -252,16 +257,20 @@ final class DiscArchive {
         }
         return null;
     }
+    /** File name without unusual characters. */
     static String safeName(String base) {
         String s = base.replaceAll("[^A-Za-z0-9._()\\[\\] !,+-]", "_");
         return s.isEmpty() || s.startsWith(".") ? "image" + s : s;
     }
+    /** File name made different with a number. */
     private static String unique(int i, String n) { return i == 0 ? n : i + "-" + n; }
+    /** Reads a short text file. */
     private static String text(InputStream in, int max) throws IOException {
         byte[] b = new byte[max]; int n = 0, r;
         while (n < max && (r = in.read(b, n, max - n)) > 0) n += r;
         return new String(b, 0, n, java.nio.charset.StandardCharsets.ISO_8859_1);
     }
+    /** SHA-1 of a stream. */
     private static String sha1(InputStream in, byte[] buf) throws IOException {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-1");

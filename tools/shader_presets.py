@@ -98,10 +98,12 @@ CURATED_IDS = [c["id"] for c in CURATED]
 
 
 def pack_dir(app):
+    """Folder of the shader pack."""
     return os.path.join(app, "shaders", "glsl")
 
 
 def pack_ready(app):
+    """Tells whether the shader pack is downloaded."""
     return os.path.isfile(os.path.join(pack_dir(app), "crt", "crt-1tap.glslp"))
 
 
@@ -148,10 +150,12 @@ def download_pack(app, progress=None, url=PACK_URL):
 
 
 def hari_ready(app):
+    """Tells whether Hari's shaders are downloaded."""
     return os.path.isfile(os.path.join(pack_dir(app), HARI_CHECK))
 
 
 def _get(url):
+    """Downloads a file."""
     req = urllib.request.Request(url, headers={"User-Agent": "TombiPort-launcher"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
@@ -188,6 +192,7 @@ def download_hari(app, progress=None, hari_url=HARI_URL, slang_url=SLANG_URL):
         lock = threading.Lock()
 
         def fetch(f):
+            """Downloads one file of the pack."""
             out = os.path.join(new, "shaders_slang", f)
             data = _get(slang_url + f)
             with lock:
@@ -382,11 +387,13 @@ def port_preset(app, choice, user_params=None):
 
 
 def preview_key(choice, params):
+    """Name of the preview of a shader with its values."""
     h = hashlib.sha1(repr((choice, sorted((params or {}).items()))).encode()).hexdigest()[:12]
     return re.sub(r"[^A-Za-z0-9]+", "_", choice)[-40:] + "_" + h
 
 
 def previews_dir(app):
+    """Folder of the previews."""
     return os.path.join(app, "shaders", "previews")
 
 
@@ -396,6 +403,7 @@ SOURCE_FRAME = 1700
 
 
 def source_frame_cmd(exe, source_args, out_dir):
+    """Command that saves the frame used for the previews."""
     return [exe] + list(source_args) + ["--headless", "--frames", str(SOURCE_FRAME), "--skip-movies",
                                         "--poke", "900:1F8001B4:1", "--poke", "1250:8009C960:0:2",
                                         "--poke", "1250:8009C962:0:2", "--pad-script", "1000:start,1300:circle:3",
@@ -404,10 +412,12 @@ def source_frame_cmd(exe, source_args, out_dir):
 
 
 def source_frame_path(out_dir):
+    """Path of that frame."""
     return os.path.join(out_dir, "frame_%06d.png" % SOURCE_FRAME)
 
 
 def preview_cmd(exe, source_args, preset, param_args, src_png, out_png, size=(640, 512)):
+    """Command that draws a preview."""
     cmd = [exe] + list(source_args) + ["--headless", "--renderer", "gl"]
     if preset:
         cmd += ["--shader", preset] + list(param_args)

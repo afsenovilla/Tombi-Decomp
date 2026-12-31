@@ -84,7 +84,9 @@ static const struct {
 };
 enum { POPUP_TEXT_MAX = 0x138 - 16 };   /* printInfoMessage's port_fit_box: box at most 0x138, 8 pixels of margin on each side */
 
+/* Reads a 16-bit value from a text bank. */
 static unsigned rd16(const unsigned char *p) { return p[0] | p[1] << 8; }
+/* Reads a 32-bit value from a text bank. */
 static unsigned rd32(const unsigned char *p) { return rd16(p) | rd16(p + 2) << 16; }
 
 /* the character of glyph g of the bank (only the 8-px letters above), 0 if none */
@@ -223,6 +225,7 @@ int port_popup_space(int bank_addr, int before, int after) {
    break is drawn whole where the game draws it.  port_popup_part says which part drawInfoMessageText draws of such a
    text: 0 before the name, 1 after it; port_popup_last is the dialogue drawn last (the verb printInfoMessage chose). */
 int port_popup_part = 1, port_popup_last = -1;
+/* Checks if a pop-up text has words both before and after the name of the item. */
 int port_popup_split_idx(int bank_addr, int idx) {
     const unsigned char *bank = (const unsigned char *)(uintptr_t)(unsigned)bank_addr;
     if (!bank || memcmp(bank, "WFM3", 4) || idx < 0 || idx > 2) return 0;
@@ -238,4 +241,5 @@ int port_popup_split_idx(int bank_addr, int idx) {
     }
     return 0;
 }
+/* Same, for the text of the items. */
 int port_popup_split(int bank_addr) { return port_popup_split_idx(bank_addr, 2); }

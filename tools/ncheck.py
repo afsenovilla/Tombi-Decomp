@@ -29,6 +29,7 @@ def with_extra_as(s):
     if not EXTRA_AS: return s
     names = set(re.findall(r"\.set\t(\w+),", EXTRA_AS))
     def la(m):
+        """Changes an address load into the form the assembler needs."""
         if m.group(2) not in names: return m.group(0)
         m3 = m.group(3) or ""
         return "\tlui\t%s,%%hi(%s)\n\taddiu\t%s,%s,%%lo(%s)" % (m.group(1), m.group(2) + m3, m.group(1), m.group(1), m.group(2) + m3)
@@ -60,6 +61,7 @@ def headers_for(src, d, inc):
 
 
 def build(src, flags, d, inc):
+    """Compiles a source file with the original compiler."""
     GCC = gcc_for(src)
     inc = headers_for(src, d, inc)
     if not os.path.exists(GCC + "/cc1"):
@@ -193,6 +195,7 @@ def bad_jumps(code, ref, addr):
 
 
 def main():
+    """Command line entry: compiles functions and compares them with the original."""
     if "--version" in sys.argv:  # non-PAL versions: single-function check against the splat target (tools/jpcheck.py)
         i = sys.argv.index("--version")
         v = sys.argv[i + 1] if i + 1 < len(sys.argv) else ""

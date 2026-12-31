@@ -55,6 +55,7 @@ namespace {
     std::mutex log_mutex;
     std::function<void(const std::string&)> log_out;   // guarded by log_mutex
 
+    /* Writes a log line. */
     void log(const std::string& line) {
         std::lock_guard<std::mutex> lock{ log_mutex };
         if (log_out) {
@@ -74,6 +75,7 @@ namespace {
         ~OurCall() { in_our_call = outer; }
     };
 
+    /* Creates an event for the game side. */
     Event make_event(EventType type, int64_t id = 0, uint32_t index = 0, bool notify = false) {
         Event e;
         e.type = type;
@@ -83,6 +85,7 @@ namespace {
         return e;
     }
 
+    /* Adds an event to the queue that the game thread reads. */
     void push_event(Event e) {
         std::lock_guard<std::mutex> lock{ queue_mutex };
         if (events.size() < max_queued) {
@@ -126,6 +129,7 @@ namespace {
 
     // ---- APCpp's callbacks, on its network thread ----
 
+    /* Callback: a log line from the Archipelago library. */
     void on_log(std::string line) {
         log(line);
         if (!in_our_call) {
@@ -149,6 +153,7 @@ namespace {
         AP_SendBounce(b);
     }
 
+    /* Callback: the server sends the item list again from the start. */
     void on_items_cleared() {
         drain_messages();
         awaiting_sender.clear();
@@ -161,6 +166,7 @@ namespace {
         events.push_back(make_event(EventType::ResetItems));
     }
 
+    /* Callback: an item arrived from the server. */
     void on_item_received(int64_t item, bool notify) {
         drain_messages();
         uint32_t index;
@@ -178,11 +184,13 @@ namespace {
         }
     }
 
+    /* Callback: a location was checked on the server. */
     void on_location_checked(int64_t location) {
         drain_messages();
         push_event(make_event(EventType::LocationChecked, location));
     }
 
+    /* Tells the server whether this client shares deaths. */
     void set_deathlink_tags(bool on) {
         deathlink_on = on;
         std::vector<std::string> tags;
@@ -190,6 +198,7 @@ namespace {
         AP_UpdateTags(tags);
     }
 
+    /* Callback: a setting of the seed arrived. */
     void on_slot_data(const std::string& key, const std::string& value) {
         if (key == "deathlink") {
             // Here, on APCpp's thread, so the tag goes out in order
@@ -201,6 +210,7 @@ namespace {
         push_event(std::move(e));
     }
 
+    /* Tells whether a server message has a tag. */
     bool has_tag(const AP_Bounce& b, const char* tag) {
         if (b.tags == nullptr) return false;
         for (const std::string& t : *b.tags)
@@ -230,6 +240,7 @@ namespace {
         push_event(std::move(e));
     }
 
+    /* Removes "ws://" and similar from an address. */
     std::string strip_scheme(const std::string& address) {
         for (const char* prefix : { "wss://", "ws://" }) {
             std::string p = prefix;
@@ -241,6 +252,7 @@ namespace {
     }
 }
 
+/* Sets the function that receives the log lines. */
 void set_log(std::function<void(const std::string&)> f) {
     std::lock_guard<std::mutex> lock{ log_mutex };
     log_out = std::move(f);
@@ -248,6 +260,7 @@ void set_log(std::function<void(const std::string&)> f) {
 
 static bool start(const ConnectInfo& info, const char* game_name);
 
+/* Connects to an Archipelago server. */
 bool connect(const ConnectInfo& info) {
     OurCall guard;
     if (info.address.empty() || info.slot.empty()) {
@@ -307,6 +320,7 @@ static bool start(const ConnectInfo& info, const char* game_name) {
     return true;
 }
 
+/* Closes the connection. */
 void disconnect() {
     OurCall guard;
     active = false;
@@ -321,6 +335,7 @@ void disconnect() {
     item_index = 0;
 }
 
+/* State of the connection. */
 Status status() {
     OurCall guard;
     if (!AP_IsInit()) {
@@ -357,11 +372,13 @@ Status status() {
     }
 }
 
+/* This player's slot number; -1 when not connected. */
 int our_slot() {
     OurCall guard;
     return AP_IsInit() ? AP_GetPlayerID() : -1;
 }
 
+/* Tells the server which locations were checked. */
 void send_locations(const std::vector<int64_t>& location_ids) {
     OurCall guard;
     if (const OfflineServer* o = offline.load(); o && !AP_IsInit()) {
@@ -374,6 +391,7 @@ void send_locations(const std::vector<int64_t>& location_ids) {
     AP_SendItem(std::set<int64_t>(location_ids.begin(), location_ids.end()));   // APCpp's name for LocationChecks
 }
 
+/* Tells the server that the game was finished. */
 void send_goal_complete() {
     OurCall guard;
     if (const OfflineServer* o = offline.load(); o && !AP_IsInit()) {
@@ -385,16 +403,19 @@ void send_goal_complete() {
     }
 }
 
+/* This player's name. */
 std::string our_name() {
     if (const OfflineServer* o = offline.load(); o && !AP_IsInit()) return o->name;
     std::lock_guard<std::mutex> lock{ queue_mutex };
     return slot_name;
 }
 
+/* Tells whether deaths are shared. */
 bool deathlink() {
     return deathlink_on;
 }
 
+/* Tells the other players that this one died. */
 void send_death(const std::string& cause) {
     OurCall guard;
     if (!active || !deathlink_on) {
@@ -413,6 +434,7 @@ void send_death(const std::string& cause) {
     AP_SendBounce(b);
 }
 
+/* Takes the next event out of the queue; false when it is empty. */
 bool poll_event(Event& out) {
     std::lock_guard<std::mutex> lock{ queue_mutex };
     if (events.empty()) {
@@ -423,6 +445,7 @@ bool poll_event(Event& out) {
     return true;
 }
 
+/* Takes the next message out of the queue; false when it is empty. */
 bool poll_message(Message& out) {
     std::lock_guard<std::mutex> lock{ queue_mutex };
     if (messages.empty()) {
@@ -435,6 +458,7 @@ bool poll_message(Message& out) {
 }
 
 namespace tombaap {
+/* Uses a local server (Solo Randomizer) instead of the network. */
 void set_offline(const OfflineServer* server) {
     OurCall guard;
     if (server && AP_IsInit()) return;   // a real room is running: it wins
@@ -447,15 +471,18 @@ void set_offline(const OfflineServer* server) {
     offline = server;
 }
 
+/* Tells whether the local server is in use. */
 bool offline_active() {
     return offline.load() != nullptr && !AP_IsInit();
 }
 
+/* Adds an event that comes from the local server. */
 void offline_push_event(Event e) {
     if (!offline_active()) return;
     push_event(std::move(e));
 }
 
+/* Adds a message that comes from the local server. */
 void offline_push_message(Message m) {
     if (!offline_active()) return;
     std::lock_guard<std::mutex> lock{ queue_mutex };

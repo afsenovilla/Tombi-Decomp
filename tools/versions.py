@@ -94,6 +94,7 @@ def pal_prog(ver, prog):
 
 
 def pal_src_dir(ver, prog):
+    """Source folder of the PAL program that corresponds to a version's."""
     p = pal_prog(ver, prog)
     return "src" if p in ("main0", "x000") else "src/" + p
 

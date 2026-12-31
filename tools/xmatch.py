@@ -17,6 +17,7 @@ MEMOPS = {0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x28, 0x29, 0x2a, 0x2b, 0x2e
 
 
 def mask(w):
+    """Leaves out the part of an instruction that the linker fills in."""
     op = w >> 26
     if op in (2, 3):
         return op << 26
@@ -28,10 +29,12 @@ def mask(w):
 
 
 def words(b):
+    """Splits bytes into words."""
     return struct.unpack("<%dI" % (len(b) // 4), b[: len(b) // 4 * 4])
 
 
 def pal_funcs(repo):
+    """Functions of the PAL programs."""
     specs = [("main0", "game/MAIN0.EXE", 0x80010000, 0x800)]
     for f in sorted(os.listdir(os.path.join(repo, "config"))):
         # area overlays x0nn and the SYSTEM overlays of tools/sysovl.py (d0spsub*, g0over, i0nfo*, o0ptsub0)
@@ -61,6 +64,7 @@ def pal_funcs(repo):
 
 
 def scan(path, funcs, K=4):
+    """Looks for the PAL functions in another program."""
     b = open(path, "rb").read()
     if b[:8] == b"PS-X EXE":
         b = b[0x800:]
@@ -80,6 +84,7 @@ def scan(path, funcs, K=4):
 
 
 def main():
+    """Command line entry."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("targets", nargs="+")
     p.add_argument("--csv")

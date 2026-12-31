@@ -81,6 +81,7 @@ constexpr uint8_t LEAF_BUTTERFLY = 0x10;
 int g_butterflies_required = 29;
 bool g_butterflies_randomized = true;
 
+/* How many of an item a rule asks for. */
 unsigned needed(const RuleNode& r) {
     unsigned n = r.b ? r.b : 1;
     if (r.a == BUNK_FLOWER && (unsigned)g_bunk_required < n) n = (unsigned)g_bunk_required;
@@ -89,6 +90,7 @@ unsigned needed(const RuleNode& r) {
     return n;
 }
 
+/* Tells whether a rule is met with the player's items and events. */
 bool eval(const GameView& v, uint16_t n) {
     const RuleNode& r = kRules[n];
     switch (r.op) {
@@ -118,12 +120,14 @@ int g_pairings_age = 1 << 30;
 uint8_t g_forced[256] = {};                    // events the client set at the start
 int g_bonus_chests = -1;                       // slot's bonus_chests_randomized, -1 no slot
 
+/* Region that a section belongs to. */
 int section_region(uint8_t area, uint8_t section) {
     for (const SectionRegion& r : kSectionRegions)
         if (r.area == area && r.section == section) return r.region;
     return -1;
 }
 
+/* Region that a passage leads to, with the randomized doors applied. */
 uint16_t edge_target(const Edge& e) {
     if (e.door_area == 0xFF) return e.to;
     for (size_t i = 0; i + 5 <= g_pairings.size(); i += 5) {
@@ -186,6 +190,7 @@ void compute(GameView& v) {
     }
 }
 
+/* Reads the game's state and works out what can be reached. */
 void refresh() {
     GameView& v = g_view;
     v = GameView();
@@ -238,22 +243,26 @@ void fresh() {
     }
 }
 
+/* Area of the tracker's list that the player is in. */
 uint8_t listed_area_here(const GameView& v) {
     if (v.area >= 0x20) return 0xFF;
     int r = v.section < 0x20 ? section_region(v.area, v.section) : -1;
     return r >= 0 ? kRegionArea[r] : kAreaAlias[v.area];
 }
 
+/* Name of an item. */
 const char* item_name(uint16_t id) {
     for (const ItemName& n : kItemNames)
         if (n.id == id) return n.name;
     return "?";
 }
+/* Name of an event. */
 const char* event_name(uint16_t id) {
     for (const EventRow& e : kEvents)
         if (e.id == id) return e.name;
     return "?";
 }
+/* Name of an area. */
 const char* area_name(uint8_t id) {
     for (const AreaRow& a : kAreas)
         if (a.id == id) return a.name;
@@ -264,10 +273,12 @@ const char* area_name(uint8_t id) {
 // a WFM3 font of 59 glyphs and, after it, one text record per event id (FFFA, five words, glyph codes 0x80nn, FFFD a
 // line break, FFFC the end). The glyphs are numbered in order of first use (kDescGlyphs, worked out from the text).
 constexpr char kDescGlyphs[] = "Find thebraclsoyKmPg.M10YOWBwkfTup?LNCEv,DIAjHSxR'VG?JUQz!-";
+/* Character of a glyph of the descriptions. */
 char desc_glyph(unsigned g) { return g < sizeof kDescGlyphs - 1 ? kDescGlyphs[g] : '?'; }
 std::string g_desc[256];
 bool g_desc_ready = false, g_desc_tried = false;
 
+/* Reads the events' descriptions from the disc, once. */
 void load_descriptions() {
     if (g_desc_tried || !psx_mod_game_started()) return;
     g_desc_tried = true;
@@ -305,6 +316,7 @@ void load_descriptions() {
     g_desc_ready = true;
 }
 
+/* Description of an event, or null. */
 const std::string* event_description(uint8_t id) {
     if (!g_desc_ready) return nullptr;
     int r = id <= 0x41 ? id : id >= 0x49 ? id - 1 : -1;
@@ -312,6 +324,7 @@ const std::string* event_description(uint8_t id) {
     return &g_desc[r];
 }
 
+/* Hint for how to do an event. */
 const char* event_how(uint8_t id) {
     switch (id) {
     case 0x77:
@@ -325,6 +338,7 @@ const char* event_how(uint8_t id) {
 struct Out {
     tombi_tracker_line* out;
     int cap, n;
+    /* Adds a line to the tracker's list. */
     void add(uint8_t kind, uint8_t status, uint8_t indent, uint8_t area, int32_t id, const char* text) {
         if (n >= cap) return;
         tombi_tracker_line& l = out[n++];
@@ -333,11 +347,14 @@ struct Out {
     }
 };
 
+/* Tells whether the filters show a kind of location. */
 bool kind_shown(unsigned f, const LocationRow& l) { return l.kind == 1 ? (f & TT_CHESTS) : (f & TT_ITEMS); }
+/* Tells whether the filters show a status. */
 bool status_shown(unsigned f, uint8_t st) {
     return !((f & TT_HIDE_UNFOUND) && st == ST_UNOBTAINED) && !((f & TT_HIDE_DONE) && st == ST_COMPLETED);
 }
 
+/* Adds the lines that explain what a rule still needs. */
 void rule_lines(Out& o, const GameView& v, uint16_t n, int self_event, int depth) {
     const RuleNode& r = kRules[n];
     if (r.op == OP_AND) {
@@ -407,6 +424,7 @@ void tombi_tracker_vblank(void) {
     load_descriptions();
 }
 
+/* Area of the list that the player is in; 0xFF when none. */
 int tombi_tracker_here(void) {
     fresh();
     return g_view.started ? listed_area_here(g_view) : 0xFF;

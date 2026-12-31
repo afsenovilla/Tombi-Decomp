@@ -49,6 +49,7 @@ __asm__(".text\n.globl " SYM("port_ctx_switch") "\n" SYM("port_ctx_switch") ":\n
 /* Windows keeps the stack bounds of the thread in the TIB (fs:[4] base, fs:[8] limit) and the exception dispatcher
    checks them: on a switch they follow the coroutine's stack (the main thread's are saved on the first switch) */
 static unsigned long tib_base[MAX_TH + 1], tib_limit[MAX_TH + 1];
+/* Tells Windows which stack is in use. */
 static void tib_set(int from, int n) {
     if (!tib_base[1])
         for (int i = 1; i <= MAX_TH; i++) {
@@ -85,6 +86,7 @@ static void note_yield(int from) {
     }
     while (k < 4) port_thread_yield_site[from][k++] = 0;
 }
+/* Checks if a task is in use. */
 int port_thread_used(int n) { return n >= 1 && n <= MAX_TH && th[n].used; }
 
 static int on_host;                       /* port_host_call is running a host function (below) */
@@ -104,8 +106,10 @@ static void switch_to(int n) {
 
 static void entry(void);
 #ifdef __wasm__
+/* First code of a task, in the 64-bit build. */
 __attribute__((export_name("port_thread_entry_wasm"))) void port_thread_entry_wasm(void) { entry(); }
 #endif
+/* First code of a task: runs its function. */
 static void entry(void) {
     th[cur].fn();
     /* a task function returned: the BIOS would run off the end; treat it as exitTask */
@@ -115,6 +119,7 @@ static void entry(void) {
     port_fatal("dead thread resumed");
 }
 
+/* Makes a task for the game. Returns its number. */
 int port_thread_open(void *fn) {
     for (int i = 1; i <= MAX_TH; i++) {
         if (th[i].used) continue;
@@ -142,6 +147,7 @@ int port_thread_open(void *fn) {
     port_fatal("OpenTh: out of threads");
 }
 
+/* Changes to another task of the game. */
 void port_thread_change(int h) {
     int n = h & 0xFF;
     port_trace("ChangeTh", n);
@@ -174,6 +180,7 @@ __asm__(".text\n.globl " SYM("port_call_on_stack") "\n" SYM("port_call_on_stack"
         "\tpushl %ebp\n\tmovl %esp, %ebp\n\tmovl 8(%ebp), %eax\n\tmovl 12(%ebp), %ecx\n\tmovl 16(%ebp), %esp\n"
         "\tsubl $12, %esp\n\tpushl %ecx\n\tcall *%eax\n\tmovl %ebp, %esp\n\tpopl %ebp\n\tret\n");
 #endif
+/* Runs a function on the main thread and waits for it. */
 void port_host_call(void (*fn)(void *), void *arg) {
     if (cur == 0 || on_host) {
         fn(arg);
@@ -188,6 +195,7 @@ void port_host_call(void (*fn)(void *), void *arg) {
 }
 #endif
 
+/* Ends a task of the game. */
 void port_thread_close(int h) {
     int n = h & 0xFF;
     if (n >= 1 && n <= MAX_TH) th[n].used = 0;
@@ -204,6 +212,7 @@ void *port_page0(void) { return port_ram; }
    division by zero where the game's tasks do them: ESP inside one of the stacks above, not the main thread's
    (Windows: the TIB limits must follow the switch, or the exception dispatcher refuses the stack). */
 static volatile int co_result = -1;
+/* Checks that a task can use the low addresses and divide by zero. */
 static void co_test(void) {
     volatile unsigned char *p = (volatile unsigned char *)0x1238;
     volatile int zero = 0, q, r;
@@ -223,6 +232,7 @@ static void co_test(void) {
     port_thread_change(0xFF000000);
     port_fatal("test coroutine resumed");
 }
+/* Runs co_test in a task (tests). */
 int port_test_null_coroutine(void) {
     int h = port_thread_open((void *)co_test);
     port_thread_change(h);
@@ -239,6 +249,7 @@ __attribute__((import_module("port"), import_name("ctx_save"))) unsigned port_w2
 __attribute__((import_module("port"), import_name("ctx_load"))) void port_w2c_ctx_load(const void *buf, unsigned len);
 static unsigned char ctx_buf[1 << 20] __attribute__((aligned(16)));
 #endif
+/* Adds the tasks to what is kept to go back in time. */
 void port_threads_rw(void) {
     port_rw_add(th, sizeof th, PORT_RW_PLAIN, "threads");
     port_rw_add(stacks, sizeof stacks, PORT_RW_PLAIN, "task stacks");
@@ -254,6 +265,7 @@ int port_threads_rw_save(void) {
     return 1;
 #endif
 }
+/* Puts the tasks back after going back in time. */
 void port_threads_rw_load(void) {
 #ifdef __wasm__
     port_w2c_ctx_load(ctx_buf, sizeof ctx_buf);

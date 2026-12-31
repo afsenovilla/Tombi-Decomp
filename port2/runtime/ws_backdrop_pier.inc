@@ -53,6 +53,7 @@ static void pr_take(const u16 *vram)
     pr_have_layers = 1;
 }
 
+/* Distance between two colours (sum of the channel differences). */
 static int pr_dist(const int *a, const int *b) { return abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]); }
 /* the frame's colours (pr_C; the water where the picture is clear), their labels (pr_lab) and the scene without the
    pier (pr_S) */
@@ -99,10 +100,12 @@ static void pr_scene(void)
 /* --- the canvas of one side: pr_cv[y][j], j = 0 next to the join, outwards */
 static int (*pr_cv)[3];
 static int pr_pad;
+/* Returns the canvas pixel at strip column j, row y. */
 static int *pr_px(int j, int y) { return pr_cv[(size_t)y * pr_pad + j]; }
 
 /* the picture carried on from its other side, from the column that matches the edge best; the tone at the join */
 static int (*pr_base__d)[3];
+/* Finds the offset at which the picture's edge repeats best, to continue its base. */
 static void pr_base(int side)
 {
     int best = 1;
@@ -142,6 +145,7 @@ static void pr_base(int side)
 /* --- the middle trunk: its flanks per row (x 256), its bark's shading (5 x 5 means of trunk texels, x 16) and grain */
 static int pr_lo[PH], pr_hi[PH], (*pr_B)[PW][3], (*pr_D)[PW][3];
 static u8 (*pr_trunk__M)[PW];
+/* Marks the pixels of the tree trunk in the picture. */
 static void pr_trunk(void)
 {
     static int lo[PH], hi[PH];
@@ -275,6 +279,7 @@ static int pr_sin(int a) /* sine x 256 of a / 4096 turns */
         f = a & 255;
     return (SIN16[i] * (256 - f) + SIN16[(i + 1) & 15] * f) >> 8;
 }
+/* Tells whether a colour is foliage green. */
 static int pr_folish(const int *c) { return c[1] >= c[0] + 16 && c[1] >= c[2] + 8; }
 
 /* the near tree of one side: the middle trunk s (x 65536) times nearer, gap columns from the join */
@@ -384,6 +389,7 @@ typedef struct {
     int col[24][3];
     u8 has[24];
 } PrLeaf;
+/* Sorts a short list of ints. */
 static void pr_sorti(int *v, int n)
 {
     for (int i = 1; i < n; i++) {
@@ -410,6 +416,7 @@ static u8 (*pr_leaves__seen)[PW];
 static int (*pr_leaves__us);
 static int (*pr_leaves__vs);
 static int (*pr_leaves__tmp);
+/* Copies whole leaves of the picture over the strip's foliage. */
 static void pr_leaves(int side)
 {
     PrLeaf (*const L) = pr_leaves__L;
@@ -651,6 +658,7 @@ static int (*pr_light__g);
 static int (*pr_light__g2);
 static int (*pr_light__hist)[32];
 static int (*pr_light__cnt);
+/* Evens out the light of the strip with the picture's. */
 static void pr_light(int side)
 {
     static int ray_edge[PH];
@@ -743,11 +751,13 @@ static void pr_light(int side)
    the picture - the glow by its radial profile (pr_light's; the layer's top value from 52 texels off G inwards, so
    the leaves still show faintly in the sun, as in the picture's corner), and the rays of the picture's first row along their lines up to C. */
 static Rgb (*pr_zsrc)[PW];
+/* Tells whether a top pixel of the picture can be used as a source. */
 static int pr_zok(int x, int y) { return y < 30 && pr_lab[y][x] != 3; }
 static int pr_zglow(int x, int y)                        /* x 256 */
 {
     return pr_light__g2[clampi(isqrt_i((x - 12) * (x - 12) + (y + 44) * (y + 44)), 0, 399)];
 }
+/* Reads the picture or its strips with the light taken out. */
 static int pr_zctx(int x, int y, Rgb *c)
 {
     if (x >= 0 && x < PW) *c = pr_zsrc[y][x];
@@ -761,6 +771,7 @@ static int pr_zctx(int x, int y, Rgb *c)
     return 1;
 }
 static const RqBand PR_ZQ = { 0, 0, 16, 8, 4, 4, 0, PW, 0, 30, -1 };
+/* Draws the rows above and below Baccus Pier for the camera zoomed out. */
 static void pr_zrows(int pad)
 {
     pr_zsrc = malloc(sizeof *pr_zsrc * PH);

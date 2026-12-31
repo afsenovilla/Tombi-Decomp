@@ -66,6 +66,7 @@ src, func, pal = sys.argv[1], sys.argv[2], int(sys.argv[3], 16)
 write = "--write" in sys.argv
 MAIN0 = open(ROOT + "/game/MAIN0.EXE", "rb").read()
 LOAD = struct.unpack("<I", MAIN0[0x18:0x1C])[0]
+# Bytes of the game at an address.
 def game(addr, n): return MAIN0[0x800 + addr - LOAD: 0x800 + addr - LOAD + n]
 sizes = {}
 for l in open(ROOT + "/notes/functions_main0.csv"):
@@ -162,6 +163,7 @@ body = re.sub(r"^__asm__\s*\(\s*\"nop\"\s*\)\s*;[ \t]*\n", "", body, flags=re.M)
 body = re.sub(r"\n{3,}", "\n\n", body)
 
 def build(txt, d):
+    """Compiles a source text."""
     inc = d + "/inc"; os.makedirs(inc)
     for f in os.listdir(ROOT + "/include"):
         s = ROOT + "/include/" + f
@@ -188,7 +190,7 @@ def build(txt, d):
 
 d = tempfile.mkdtemp()
 HEADERS = os.environ.get("TOMBA_HEADERS", "tomba24")  # include/<dir> overlaid onto include/tomba (see ncheck.headers_for)
-hdr = "// FUNC %08x %d MAIN0\n// HEADERS " + HEADERS + "\n// Portado de psx_tomba (%s, %s); licencia MIT del proyecto original.\n#define SKIP_ASM\n"
+hdr = "// FUNC %08x %d MAIN0\n// HEADERS " + HEADERS + "\n// Ported from psx_tomba (%s, %s); MIT licence of the original project.\n#define SKIP_ASM\n"
 try:
     code, rels = build(hdr % (pal, 0, rel, func) + body, d)
 except subprocess.CalledProcessError as e:

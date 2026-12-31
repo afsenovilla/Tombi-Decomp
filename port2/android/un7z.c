@@ -25,17 +25,21 @@
 
 static volatile long long un_done, un_total;
 
+/* Gives memory to the 7z library. */
 static void *un_alloc(ISzAllocPtr p, size_t n) { (void)p; return n ? malloc(n) : NULL; }
+/* Frees memory of the 7z library. */
 static void un_free(ISzAllocPtr p, void *a) { (void)p; free(a); }
 static const ISzAlloc un_mem = { un_alloc, un_free };
 
 typedef struct { ISeekInStream vt; FILE *f; } UnFile;
+/* Reads the archive for the 7z library. */
 static SRes un_read(ISeekInStreamPtr pp, void *buf, size_t *size) {
     const UnFile *p = (const UnFile *)pp;
     size_t n = *size ? fread(buf, 1, *size, p->f) : 0;
     if (n < *size && ferror(p->f)) { *size = n; return SZ_ERROR_READ; }
     *size = n; return SZ_OK;
 }
+/* Moves the reading place for the 7z library. */
 static SRes un_seek(ISeekInStreamPtr pp, Int64 *pos, ESzSeek origin) {
     const UnFile *p = (const UnFile *)pp;
     int w = origin == SZ_SEEK_SET ? SEEK_SET : origin == SZ_SEEK_CUR ? SEEK_CUR : SEEK_END;
@@ -58,9 +62,12 @@ static void un_utf8(const UInt16 *s, char *o, size_t cap) {   /* (names: ASCII /
     }
     o[k] = 0;
 }
+/* File name without its folder. */
 static const char *un_base(const char *p) { const char *b = strrchr(p, '/'); return b ? b + 1 : p; }
+/* Checks if a name ends with an extension. */
 static int un_ends(const char *s, const char *ext) { size_t a = strlen(s), b = strlen(ext); return a >= b && !strcasecmp(s + a - b, ext); }
 
+/* Copies the unpacked bytes to the files that wanted them. */
 static void un_deliver(UnWant *w, int nw, UInt64 pos, const unsigned char *b, size_t n) {
     for (int i = 0; i < nw; i++) {
         UInt64 a = pos > w[i].off ? pos : w[i].off, z = pos + n < w[i].off + w[i].size ? pos + n : w[i].off + w[i].size;
@@ -141,6 +148,7 @@ done:
     return NULL;
 }
 
+/* Unpacks a 7z archive to a folder. Returns a text with the result. */
 static const char *un7z(const char *archive, const char *outDir, char *res, int rlen) {
     un_done = 0; un_total = 0; ex_cancel = 0;
     static int crc_ready; if (!crc_ready) { CrcGenerateTable(); crc_ready = 1; }
@@ -302,6 +310,7 @@ end:
     return res;
 }
 
+/* Java side of un7z(). */
 JNIEXPORT jstring JNICALL Java_io_github_tombi_port_LauncherActivity_nativeUn7z(JNIEnv *env, jclass cls, jstring jarc, jstring jout) {
     (void)cls;
     const char *a = (*env)->GetStringUTFChars(env, jarc, NULL), *o = (*env)->GetStringUTFChars(env, jout, NULL);
@@ -310,6 +319,7 @@ JNIEXPORT jstring JNICALL Java_io_github_tombi_port_LauncherActivity_nativeUn7z(
     (*env)->ReleaseStringUTFChars(env, jarc, a); (*env)->ReleaseStringUTFChars(env, jout, o);
     return (*env)->NewStringUTF(env, res);
 }
+/* How many bytes have been unpacked, for Java. */
 JNIEXPORT jlong JNICALL Java_io_github_tombi_port_LauncherActivity_nativeUnpackBytes(JNIEnv *env, jclass cls, jint which) {
     (void)env; (void)cls;
     return which ? (jlong)un_total : (jlong)un_done;

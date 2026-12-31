@@ -6,12 +6,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 __declspec(dllimport) _Bool SteamAPI_Init(void);
+/* Writes a line to the test's log. */
 static void lg(const char *s) {
     char p[600];
     FILE *f;
     snprintf(p, sizeof p, "%s\\lrg.log", getenv("MOCK_LOG_DIR") ? getenv("MOCK_LOG_DIR") : ".");
     if ((f = fopen(p, "a"))) { fprintf(f, "%s\n", s); fclose(f); }
 }
+/* Stand-in for LRG's program, for the tests. */
 int main(int argc, char **argv) {
     wchar_t self[MAX_PATH + 16], st[64];
     char b[64];

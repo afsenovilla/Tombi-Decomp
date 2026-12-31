@@ -28,10 +28,12 @@ _S8 = struct.Struct("<b")
 
 
 class EmuError(RuntimeError):
+    """Error in the emulated program."""
     pass
 
 
 def s32(v):
+    """Reads a number as signed."""
     return (v ^ 0x80000000) - 0x80000000
 
 
@@ -50,6 +52,7 @@ REGN = ["zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "t0", "t1", "t2", "t3"
 
 
 class CPU:
+    """The console's processor and memory."""
     def __init__(self):
         self.mem = bytearray(MEM_SIZE)
         self.R = [0] * 32
@@ -77,18 +80,21 @@ class CPU:
         return self._io_r(a, 1) & 0xFF
 
     def r16(self, a):
+        """Reads a 16-bit number of memory."""
         o = phys(a)
         if o >= 0:
             return _U16.unpack_from(self.mem, o)[0]
         return self._io_r(a, 2) & 0xFFFF
 
     def r32(self, a):
+        """Reads a 32-bit number of memory."""
         o = phys(a)
         if o >= 0:
             return _U32.unpack_from(self.mem, o)[0]
         return self._io_r(a, 4) & M
 
     def w8(self, a, v):
+        """Writes a byte."""
         o = phys(a)
         if o >= 0:
             self.mem[o] = v & 0xFF
@@ -96,6 +102,7 @@ class CPU:
             self._io_w(a, v & 0xFF, 1)
 
     def w16(self, a, v):
+        """Writes a 16-bit number."""
         o = phys(a)
         if o >= 0:
             _U16.pack_into(self.mem, o, v & 0xFFFF)
@@ -103,6 +110,7 @@ class CPU:
             self._io_w(a, v & 0xFFFF, 2)
 
     def w32(self, a, v):
+        """Writes a 32-bit number."""
         o = phys(a)
         if o >= 0:
             _U32.pack_into(self.mem, o, v & M)
@@ -110,6 +118,7 @@ class CPU:
             self._io_w(a, v & M, 4)
 
     def _io_r(self, a, n):
+        """Reads a hardware register."""
         a &= 0x1FFFFFFF
         if self.io_read:
             v = self.io_read(self, a, n)
@@ -119,18 +128,21 @@ class CPU:
         return 0
 
     def _io_w(self, a, v, n):
+        """Writes a hardware register."""
         a &= 0x1FFFFFFF
         if self.io_write and self.io_write(self, a, v, n):
             return
         self.unknown_io[a] = self.unknown_io.get(a, 0) + 1
 
     def read(self, a, n):
+        """Reads a block of memory."""
         o = phys(a)
         if o >= 0 and o + n <= MEM_SIZE:
             return bytes(self.mem[o:o + n])
         return bytes(self.r8(a + i) for i in range(n))
 
     def write(self, a, data):
+        """Writes a block of memory."""
         o = phys(a)
         if o >= 0 and o + len(data) <= MEM_SIZE:
             self.mem[o:o + len(data)] = data
@@ -139,6 +151,7 @@ class CPU:
                 self.w8(a + i, b)
 
     def cstr(self, a, lim=4096):
+        """Reads a text of memory."""
         out = bytearray()
         while len(out) < lim:
             c = self.r8(a + len(out))
@@ -154,16 +167,19 @@ class CPU:
         return (old & (0x00FFFFFF >> sh)) | ((w << (24 - sh)) & M)
 
     def lwr(self, a, old):
+        """MIPS lwr instruction."""
         w = self.r32(a & ~3)
         sh = 8 * (a & 3)
         return (old & ((0xFFFFFF00 << (24 - sh)) & M)) | (w >> sh)
 
     def swl(self, a, v):
+        """MIPS swl instruction."""
         al = a & ~3
         sh = 8 * (a & 3)
         self.w32(al, (self.r32(al) & ((0xFFFFFF00 << sh) & M)) | (v >> (24 - sh)))
 
     def swr(self, a, v):
+        """MIPS swr instruction."""
         al = a & ~3
         sh = 8 * (a & 3)
         self.w32(al, (self.r32(al) & (0x00FFFFFF >> (24 - sh))) | ((v << sh) & M))
@@ -173,6 +189,7 @@ class CPU:
         return self.cop0[n]
 
     def mtc0(self, n, v):
+        """Writes a system register."""
         self.cop0[n] = v
 
     def syscall(self, pc):
@@ -293,6 +310,7 @@ class CPU:
 
 
 def _rd32(cpu, a):
+    """Reads a 32-bit number, for the translated code."""
     return cpu.r32(a)
 
 
@@ -303,6 +321,7 @@ GLOBALS = {
 
 
 def branch_kind(w):
+    """Tells whether an instruction is a jump."""
     op = w >> 26
     if op == 0:
         f = w & 0x3F
@@ -313,6 +332,7 @@ def branch_kind(w):
 
 
 def _addr(rs, imm):
+    """Python code for a memory address."""
     imm = imm - 0x10000 if imm & 0x8000 else imm
     if rs == 0:
         return "a=%d" % (imm & M)
@@ -337,10 +357,12 @@ _STORE_HOOK = False
 
 
 def _hook(pc, rt, size):
+    """Python code that tells the store hook about a write."""
     return ["cpu.store_hook(cpu,%d,a,%s,%d)" % (pc, "R[%d]" % rt if rt else "0", size)] if _STORE_HOOK else []
 
 
 def _store(rs, imm, rt, kind, pc=0):
+    """Python code for a memory write."""
     v = "R[%d]" % rt if rt else "0"
     fast = {"w": "P32(mem,o,%s)" % v, "h": "P16(mem,o,%s&0xFFFF)" % v, "b": "mem[o]=%s&0xFF" % v}[kind]
     slow = {"w": "cpu.w32(a,%s)" % v, "h": "cpu.w16(a,%s)" % v, "b": "cpu.w8(a,%s)" % v}[kind]
@@ -491,6 +513,7 @@ def gen(w, pc):
 
 
 def gen_branch(w, pc, dw):
+    """Python code for a jump."""
     op = w >> 26
     rs = (w >> 21) & 31
     rt = (w >> 16) & 31

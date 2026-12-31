@@ -34,15 +34,18 @@ final class Library {
         final String key, sha1, title, logoText, lib, saveSub, logoPage, logoClut, logoOvl;
         final String landPage, landClut; final int landY;   // the title screen's landscape (Skin.title): its files, the screen line it starts at
         final int region;          // 0 Europe, 1 USA, 2 Japan (R.array.lib_regions)
+        /** A version of the game that the launcher knows. */
         Version(String key, String sha1, String title, String logoText, int region, String lib, String saveSub, String logoPage, String logoClut, String logoOvl) {
             this.key = key; this.sha1 = sha1; this.title = title; this.logoText = logoText; this.region = region; this.lib = lib;
             boolean pal = region == 0;
             landPage = pal ? "SYSTEM/A00200.GAM" : "SYSTEM/A00010.GAM"; landClut = pal ? "SYSTEM/A00201.000" : "SYSTEM/A00011.000"; landY = pal ? 8 : 0;
             this.saveSub = saveSub; this.logoPage = logoPage; this.logoClut = logoClut; this.logoOvl = logoOvl;
         }
+        /** Checks if this is the European version. */
         boolean pal() { return "pal".equals(key); }
         /** a PAL game (Rev 1 or Rev 0): the nine languages, the text patches, the PAL options */
         boolean palFamily() { return pal() || "rev0".equals(key); }
+        /** Checks if the app has a port of this version. */
         boolean supported() { return lib != null; }
     }
     static final Version[] VERSIONS = {
@@ -61,6 +64,7 @@ final class Library {
     };
     static final String PAL_REV0_SHA1 = "118459cef9b3747f57b13a498c475ffb8ab512ec";   // July 1998 Rev 0
     static final String REV0_SUFFIX = " Rev 0";    // tools/game_library.py REV0_SUFFIX
+    /** Serial number of the disc without the mark of the first revision. */
     static String baseSerial(String serial) {
         return serial != null && serial.endsWith(REV0_SUFFIX) ? serial.substring(0, serial.length() - REV0_SUFFIX.length()) : serial;
     }
@@ -83,28 +87,37 @@ final class Library {
         if ("SCES-01330".equals(serial)) return new int[]{5, 6, 7, 8};
         return new int[0];
     }
+    /** Finds a version by the SHA-1 of its program. */
     static Version bySha1(String s) { for (Version v : VERSIONS) if (v.sha1.equalsIgnoreCase(s)) return v; return null; }
+    /** Finds a version by its short name. */
     static Version byKey(String k) { for (Version v : VERSIONS) if (v.key.equals(k)) return v; return null; }
 
     /** one disc of the library */
     static final class Game {
         String id, serial, name, info, disc; Version ver; File dir;
+        /** Folder with the files taken from the disc. */
         File data() { return new File(dir, "data"); }
+        /** Checks if the files have been taken from the disc. */
         boolean extracted() { return new File(data(), "manifest.txt").isFile(); }
+        /** The disc image kept by old imports, if it is still there. */
         File legacyDisc() { return disc != null && new File(disc).isFile() ? new File(disc) : null; }
         /** data (or an old image) present and a port of its version */
         boolean ready() { return ver != null && ver.supported() && (extracted() || legacyDisc() != null); }
+        /** Picture of the game's logo. */
         File logoFile() { return new File(dir, "logo.png"); }
     }
 
     final Context ctx;
     final SharedPreferences prefs;
+    /** Opens the list of games. */
     Library(Context ctx, SharedPreferences prefs) { this.ctx = ctx; this.prefs = prefs; }
 
+    /** Folder that holds the games. */
     File root() { return new File(ctx.getFilesDir(), "games"); }
     /** SCES-01331 -> sces01331 */
     static String idOf(String serial) { return serial.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", ""); }
 
+    /** The games that the player has imported. */
     List<Game> games() {
         List<Game> out = new ArrayList<>();
         for (String id : prefs.getString("games", "").split(",")) {
@@ -121,6 +134,7 @@ final class Library {
         }
         return out;
     }
+    /** Finds a game by its id. */
     Game get(String id) { for (Game g : games()) if (g.id.equals(id)) return g; return null; }
     /** the selected game: the stored one, else the first ready one, else the first */
     Game selected() {
@@ -130,6 +144,7 @@ final class Library {
         for (Game g : l) if (g.ready()) return g;
         return l.isEmpty() ? null : l.get(0);
     }
+    /** Chooses the game to play. */
     void select(String id) { prefs.edit().putString("game", id).apply(); }
 
     /** adds or updates an entry (the newest first in the list) and selects it */
@@ -155,6 +170,7 @@ final class Library {
         if (id.equals(prefs.getString("game", ""))) e.remove("game");
         e.apply();
     }
+    /** Removes all the games. */
     void removeAll() {
         for (Game g : games()) remove(g.id);
         LauncherActivity.deleteTree(root());
@@ -200,6 +216,7 @@ final class Library {
         }
         return "SCES-01331";
     }
+    /** Reads a small text file. Returns null if it can not. */
     static String readSmall(File f) {
         try (InputStream in = new FileInputStream(f)) {
             byte[] b = new byte[(int) Math.min(f.length(), 1 << 16)];
@@ -234,6 +251,7 @@ final class Library {
         if (b != null) { g.dir.mkdirs(); save(b, g.logoFile()); }
         return b;
     }
+    /** Saves a picture as PNG. */
     static void save(Bitmap b, File f) {
         try (FileOutputStream o = new FileOutputStream(f)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
         catch (Exception e) { f.delete(); }

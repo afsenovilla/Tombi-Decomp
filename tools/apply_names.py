@@ -44,15 +44,18 @@ OWN_PROGS = SYS_PROGS | AREA_PROGS
 
 
 def rel(p):
+    """Path relative to the repository, with forward slashes."""
     return os.path.relpath(p, ROOT).replace(os.sep, "/")
 
 
 def read(p):
+    """Reads a text file."""
     with open(p, encoding="utf-8", errors="surrogateescape") as f:
         return f.read()
 
 
 def func_header(path):
+    """Name, address and size written in a source file's header."""
     try:
         with open(path, errors="replace") as f:
             for _ in range(12):     # the header may follow a VERSION block or a comment
@@ -65,6 +68,7 @@ def func_header(path):
 
 
 def text_files(trees=TREES):
+    """Lists the text files in which names are replaced."""
     out = []
     for t in trees:
         for dp, dn, fn in os.walk(os.path.join(ROOT, t)):
@@ -76,6 +80,7 @@ def text_files(trees=TREES):
 
 
 def csv_rows(path):
+    """Lines of a CSV file, or None when it does not exist."""
     try:
         return read(path).splitlines()
     except OSError:
@@ -93,6 +98,7 @@ class Plan:
         self.log = []
 
     def edit(self, path, fn):
+        """Applies a function to a file's text and keeps the result for later."""
         if path not in self.orig:
             try:
                 self.orig[path] = read(path)
@@ -106,9 +112,11 @@ class Plan:
         return False
 
     def changed(self):
+        """Lists the files whose text changed."""
         return sorted(p for p, t in self.texts.items() if t != self.orig[p])
 
     def apply(self):
+        """Writes the changes and moves the renamed files."""
         for a, b in self.moves:
             subprocess.run(["git", "mv", a, b], check=True, cwd=ROOT)
             if a in self.texts:               # the edited content follows the moved file
@@ -120,6 +128,7 @@ class Plan:
 
 
 def load_rows(path):
+    """Reads the list of new names from a JSON file."""
     d = json.load(open(path, encoding="utf-8"))
     if isinstance(d, dict):
         d = d.get("names") or d.get("entries") or []
@@ -174,6 +183,7 @@ def csv_names(prog):
 
 
 def validate(rows):
+    """Separates the names that can be applied from those that cannot, with the reason."""
     ok, bad = [], []
     seen_new = {}
     for r in rows:
@@ -238,6 +248,7 @@ def twin_overlays(addr):
 
 
 def apply_row(r, plan, areas_of):
+    """Renames one function everywhere."""
     addr, prog, old, new = int(r["address"], 16), r["prog"], r["old"], r["new"]
     rx = re.compile(r"\b%s\b" % re.escape(old))
     sub = lambda t: rx.sub(new, t)
@@ -267,6 +278,7 @@ def apply_row(r, plan, areas_of):
     # 3. csv rows (by address)
     def csv_set(path, col, want_twin=None):
         def fn(t):
+            """Changes the name in the function's row of a CSV file."""
             lines = t.splitlines(True)
             for i, l in enumerate(lines):
                 fl = l.rstrip("\n").split(",")
@@ -312,6 +324,7 @@ def apply_row(r, plan, areas_of):
     if sysp:
         pr = re.compile(re.escape(prog), re.I)
         def lines_with_prog(t):
+            """Changes the name only in the lines that belong to the program."""
             out = []
             for l in t.splitlines(True):
                 out.append(sub(l) if rx.search(l) and pr.search(l) else l)
@@ -337,6 +350,7 @@ def apply_row(r, plan, areas_of):
 
 
 def areas_of_overlay(nn):
+    """Areas that use an overlay."""
     import objects as O
     return [a for a in O.SECTIONS if O.overlay_of(a) == nn]
 
@@ -358,6 +372,7 @@ def remaining(old, prog, plan):
 
 
 def main(argv=None):
+    """Command line entry."""
     argv = sys.argv[1:] if argv is None else argv
     dry = "--dry" in argv
     args = [a for a in argv if not a.startswith("--")]

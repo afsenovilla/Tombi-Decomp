@@ -41,6 +41,7 @@ typedef struct Sprite {
 static Sprite s_sprites[MAX_SPRITES];
 static unsigned s_n_sprites;
 
+/* Sets which sprite the pickup of each location shows. */
 void port_ap_sprites_set(const uint32_t *addresses, const uint8_t *masks, const uint16_t *shows,
                          const uint8_t *vanilla, unsigned count)
 {
@@ -94,6 +95,7 @@ typedef struct Assign {
 static Assign s_assign[MAX_ASSIGN];
 static unsigned s_assign_n;
 
+/* How well an entry fits a pickup. */
 static unsigned pickup_rank(const uint8_t *e, uint32_t address, uint8_t mask, uint8_t index)
 {
     unsigned w = 0;
@@ -131,6 +133,7 @@ static uint8_t s_icon[ICON_COUNT][12 * 12]; /* palette index, 0 transparent */
 static uint16_t s_icon_clut[ICON_COUNT][16];
 static int s_icons_state; /* 0 not read, 1 read, -1 failed */
 
+/* Loads the item icons that the pickups can show. */
 static void load_icons(void)
 {
     if (s_icons_state) return;
@@ -212,6 +215,7 @@ static int16_t s_slot_item[SLOTS] = { -1 };
 static unsigned s_next_slot = 1;
 static int s_slots_init;
 
+/* Place of an icon in VRAM. */
 static void slot_vram(unsigned s, unsigned *x, unsigned *y, unsigned *cx, unsigned *cy)
 {
     *x = 384 + 64 * (s / 10) + 6 * (s % 10);
@@ -270,6 +274,7 @@ static void *build(unsigned s, const uint8_t *original)
     return r;
 }
 
+/* Gives the place for an icon and loads it if it is not there. */
 static int slot_for(uint16_t show)
 {
     if (!s_slots_init) {

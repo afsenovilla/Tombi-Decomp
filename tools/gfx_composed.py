@@ -33,6 +33,7 @@ i18n.add({
 
 
 def cache_root():
+    """Folder for the composed rooms."""
     if os.name == "nt":
         base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
     else:
@@ -54,11 +55,13 @@ def rooms():
 
 
 def unreachable(area, section):
+    """Tells whether a room cannot be opened on its own."""
     from psxemu.rooms import UNREACHABLE
     return (area, section) in UNREACHABLE
 
 
 def file_name(area, section, kind):
+    """File name of a room's picture."""
     return "room_%02d_%d_%s.png" % (area, section, kind)
 
 

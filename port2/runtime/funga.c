@@ -116,6 +116,7 @@ static const struct { u8 page, u, v, w, h; } OWN[] = {
 };
 #define NOWN (int)(sizeof OWN / sizeof OWN[0])
 static u8 own_tbl[NOWN * 4 + NOWN * 16];
+/* Builds the port's own frames of the chief. */
 static void build_own(void)
 {
     for (int f = 0; f < NOWN; f++) {
@@ -144,6 +145,7 @@ static void build_own(void)
         q[15] = (u8)(s8)(8 - OWN[f].h);
     }
 }
+/* Loads the graphics of the chief, once. */
 static int load_chief(void)
 {
     if (chief_state) return chief_state > 0;
@@ -192,6 +194,7 @@ static int load_chief(void)
 /* the spawns, once per section load (from the gate's first update) */
 static u8 *fungas[3];
 
+/* Creates the characters of the restored scene. */
 static void spawn_npcs(void)
 {
     static u8 rec[16];
@@ -264,6 +267,7 @@ static void hold_fungas(void)
    lap stops for about two seconds talking (47 49).  The frames face left: bit 0 of +2E set = as drawn. */
 static const u16 WALK[] = {0, 1, 2, 3}, TALK[] = {6, 7};
 static u8 script[8][8];
+/* Shows a frame of a character. */
 static void show(u8 *o, int k, u16 frame)
 {
     u16 c = 0x8000 | 60;
@@ -275,6 +279,7 @@ static void show(u8 *o, int k, u16 frame)
         AnimLoadDuration(o);
     }
 }
+/* Sets up a character of the restored scene. */
 void port_funga_npc_init(u8 *o)
 {
     if (!(port_cut_content & 64) || o[0x0C] != 0x5A || chief_state <= 0) return;
@@ -289,6 +294,7 @@ void port_funga_npc_init(u8 *o)
     o[0x2E] &= ~1;
     show(o, 0, WALK[0]);
 }
+/* Runs a character of the restored scene on every frame. */
 int port_funga_npc_step(u8 *o)
 {
     if (!(port_cut_content & 64) || o[0x0C] != 0x5A || chief_state <= 0) return 0;
@@ -333,6 +339,7 @@ u8 port_funga_whm[40000];
 #define STAND_X0 1528
 #define STAND_X1 1616
 #define STAND_Y (-232)
+/* Builds the collision of the lane at the back. */
 static void back_lane(void)
 {
     extern char *WHM_DATA[];
@@ -429,6 +436,7 @@ static void back_lane(void)
    instead the lane jump (step 0x12, velY -0x570, 2.5 depth a tick) with its depth direction turned to +90, so the arc
    goes up and back and lands on the stand's top (y -232) in the back plane */
 int port_funga_lane_flip;
+/* Lets the player go up to the lane at the back. */
 int port_funga_up_lane(void *po)
 {
     extern char *WHM_DATA[];

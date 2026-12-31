@@ -36,6 +36,7 @@ extern int port_lang;
 #ifdef __ANDROID__
 #include <jni.h>
 #include <SDL2/SDL_system.h>
+/* Asks the Android app to close the game. */
 static int android_quit(void) {
     JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
     jobject act = (jobject)SDL_AndroidGetActivity();
@@ -57,6 +58,7 @@ static int android_quit(void) {
 }
 #endif
 
+/* Closes the game and goes back to the launcher. */
 void port_launcher_quit(void) {
     static int asked;
     port_clean_exit = 1;
@@ -118,6 +120,7 @@ static const char *const CONT[9] = {
 static const char *const QUEST[9] = {
     LX_EN_QUEST, "Quitter le jeu?", "Spiel beenden?", "Chiudere il gioco?", "Spel afsluiten?",
     "\xbf" "Cerrar el juego?", "Fechar o jogo?", "St\xe4ng spelet?", "Luk spillet?" };
+/* The game's language, inside the list. */
 static int lang(void) { return port_lang >= 0 && port_lang < 9 ? port_lang : 0; }
 
 /* the title carousel's label: the entry in capitals (the title font is ASCII) */
@@ -148,6 +151,7 @@ static signed char tried[9];
 static unsigned short clut[16];
 static int clut_ok = -1;
 
+/* Loads the letters of a language's menu. */
 static int load(int L) {
     if (!tried[L]) {
         char nm[32];
@@ -173,6 +177,7 @@ static int load(int L) {
     }
     return page[L] != 0;
 }
+/* Loads the colours of the menu's letters. */
 static void load_clut(void) {
     unsigned n;
     unsigned char *d;
@@ -198,10 +203,12 @@ static int from_strip(int L, int code, GLY *g) {
         }
     return 1;
 }
+/* Finds a letter in the menu words of a language. */
 static int strip_code(int L, int ch) {
     const char *p = strchr(STRIP[L], ch);
     return ch > 1 && p ? (int)(p - STRIP[L]) + 1 : 0;
 }
+/* Finds a letter in the menu words of any language. */
 static int any_strip(int ch, GLY *g) {
     static const int order[9] = { 0, 5, 1, 2, 3, 4, 6, 7, 8 };
     int c = strip_code(lang(), ch);
@@ -212,6 +219,7 @@ static int any_strip(int ch, GLY *g) {
     }
     return 0;
 }
+/* First and last used row of a letter. */
 static void rows(const GLY *g, int *top, int *bot) {
     *top = 16;
     *bot = -1;
@@ -222,6 +230,7 @@ static void rows(const GLY *g, int *top, int *bot) {
                 if (y > *bot) *bot = y;
             }
 }
+/* Builds a letter, from the menu's words or from parts of others. */
 static int build(int ch, GLY *g) {
     GLY a, b;
     memset(g, 0, sizeof *g);
@@ -393,6 +402,7 @@ extern char *NEXT_PRIM;
 extern int CURRENT_OT;
 extern void AddPrim(void *, void *);
 extern void SetDrawMode(void *, int, int, int, void *);
+/* Adds a rectangle to the drawing list. */
 static void tile(int ot, int x, int y, int w, int h, unsigned rgb, int semi) {
     unsigned char *t = (unsigned char *)NEXT_PRIM;
     t[3] = 3;
@@ -407,9 +417,11 @@ static void tile(int ot, int x, int y, int w, int h, unsigned rgb, int semi) {
     AddPrim((void *)(CURRENT_OT + ot), t);
     NEXT_PRIM += 0x10;
 }
+/* Turns a 15-bit colour into 24 bits. */
 static unsigned rgb15(unsigned short v) { return (v & 31) << 3 | ((v >> 5) & 31) << 11 | ((v >> 10) & 31) << 19; }
 /* one flat run in a VRAM colour, for runtime/stats_text.c */
 void port_lx_tile(int ot, int x, int y, int w, int h, unsigned short c) { tile(ot, x, y, w, h, rgb15(c), 0); }
+/* Draws one of the built letters. */
 static void draw_lib(int ot, int k, int x, int y) {
     load_clut();
     if (k < 0 || k >= nlib || !clut_ok) return;
@@ -434,7 +446,9 @@ typedef struct {
    them has no 4th entry */
 extern int port_pause_strip;
 extern unsigned char *port_pause_quit[2];
+/* Checks if the option to go back to the launcher is shown. */
 int port_lx_on(void) { return port_launcher_exit && (!port_pause_strip || port_pause_quit[0]); }
+/* Length of a text of the game. */
 static int plen(const unsigned char *s) {
     int n = 0;
     while (n < 40 && s[n] != 0xff) n++;
@@ -442,6 +456,7 @@ static int plen(const unsigned char *s) {
 }
 int port_lx_dy;                  /* > 0 while drawing the 4-entry pause menu: the frame grows by this many px */
 static int fy0, fy1, ent_x0, ent_x1;
+/* Left and right edge of a list of texts. */
 static int span(const ENT *e, int n, int *x0, int *x1) {
     *x0 = 0x7fff;
     *x1 = -0x7fff;
@@ -519,6 +534,7 @@ void port_lx_bar(short *x, short *w, int x0, int x1) {
 static const char *const AM_WORD[9] = { "Achievements", "Succ\xe8s", "Erfolge", "Obiettivi", "Prestaties", "Logros", "Conquistas",
                                         "Prestationer", "Bedrifter" };
 extern int port_am_entry(void);
+/* Adds the achievements to the list of the Select menu. */
 void *port_am_select_list(void *list) {
     static ENT out[8];
     static unsigned char txt[44];
@@ -541,6 +557,7 @@ void *port_am_select_list(void *list) {
 static ENT confirm[8];
 static unsigned char quest[44];
 static int nconfirm;
+/* Adds the option to go back to the launcher to the question. */
 void *port_lx_confirm_list(void *list) {
     ENT *e = (ENT *)list;
     int n, k = 0, a, b, len, qy = 0x7fff, ly = -1;
@@ -572,6 +589,7 @@ typedef struct {
     unsigned short uv3;
     signed char dx, dy;
 } PT;
+/* Notes the frame of the question's box. */
 void port_lx_frame(const void *pts, int n, int oy) {
     const PT *pt = (const PT *)pts;
     fy0 = 0x7fff;
@@ -582,12 +600,14 @@ void port_lx_frame(const void *pts, int n, int oy) {
     }
     if (fy1 - fy0 <= 16) port_lx_dy = 0;
 }
+/* Moves a height down when it is under the added row. */
 static int vmap(int y) {
     int a = fy0 + 8, b = fy1 - 8;
     if (y <= a) return y;
     if (y >= b) return y + port_lx_dy;
     return a + (y - a) * (b - a + port_lx_dy) / (b - a);
 }
+/* Stretches a part of the box to make room for the added row. */
 void port_lx_vmap(short *y0, short *y1, short *y2, short *y3) {
     *y0 = (short)vmap(*y0);
     *y1 = (short)vmap(*y1);
@@ -615,6 +635,7 @@ void port_lx_title_open(void) {
     title_open = 1;
     title_sel = 1;
 }
+/* Draws a text with the letters of the title. */
 static void title_text(const unsigned char *s, int x, int y) {
     for (; *s != 0xff; s++, x += 8) if (*s >= 0x40) draw_lib(TOT, *s - 0x40, x, y);
 }
@@ -711,6 +732,7 @@ typedef struct {
 } TGLY;
 extern TGLY TITLE_FONT[];
 extern int MulNegSin(int a, int b);
+/* Draws the dots over a letter of the title. */
 void port_lx_title_dots(int c, int idx, int pal) {
     extern unsigned short *port_vram(void);
     extern int GetGraphType(void);

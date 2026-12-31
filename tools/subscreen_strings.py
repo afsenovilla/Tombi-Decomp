@@ -14,6 +14,7 @@ EXTRA = {332: "¡", 333: "ª", 337: "¿"}
 
 
 def glyph(x):
+    """Character of a glyph."""
     if x == -3:
         return "\n"
     if x in EXTRA:
@@ -43,6 +44,7 @@ def strings(d, min_len=3):
 
 
 def main(argv):
+    """Command line entry: prints the subscreen's texts."""
     if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print(__doc__); return 2
     path, min_len, show_all = argv[1], 3, "--all" in argv

@@ -206,10 +206,12 @@ i18n.add(_S)
 
 
 def lname(letter):
+    """Name of a language."""
     return LANG_NAMES["es" if i18n.current() == "es" else "en"].get(letter, letter)
 
 
 def bundled(name):
+    """Path of a file that comes with the tool."""
     for d in (os.path.join(getattr(sys, "_MEIPASS", ""), "patches"), os.path.join(ROOT, "patches")):
         p = os.path.join(d, name)
         if os.path.isfile(p):
@@ -218,16 +220,19 @@ def bundled(name):
 
 
 def cache_dir():
+    """Folder for temporary files."""
     d = os.path.join(os.path.dirname(i18n.settings_path()), "cache")
     os.makedirs(d, exist_ok=True)
     return d
 
 
 def setting(key, default=None):
+    """Reads a setting."""
     return i18n.load_settings().get("tt_" + key, default)
 
 
 def set_setting(key, value):
+    """Saves a setting."""
     i18n.save_settings(**{"tt_" + key: value})
 
 
@@ -243,6 +248,7 @@ THEMES = {
 
 
 def theme_name():
+    """Theme in use."""
     t = setting("theme")
     if t in THEMES:
         return t
@@ -256,6 +262,7 @@ def theme_name():
 
 
 def apply_theme(app, name):
+    """Applies a theme's colours."""
     t = THEMES[name]
     p = QPalette()
     for role, key in ((QPalette.Window, "bg"), (QPalette.WindowText, "text"), (QPalette.Base, "input"),
@@ -272,17 +279,20 @@ def apply_theme(app, name):
 
 
 class TagHighlighter(QSyntaxHighlighter):
+    """Colours the tags of a text."""
     def __init__(self, doc, color):
         super().__init__(doc)
         self.f = QTextCharFormat()
         self.f.setForeground(QColor(color))
 
     def highlightBlock(self, text):
+        """Colours the tags of a line."""
         for m in re.finditer(r"\{[^}]*\}", text):
             self.setFormat(m.start(), m.end() - m.start(), self.f)
 
 
 class Worker(QThread):
+    """Runs a function without blocking the window."""
     done = Signal(object)
     failed = Signal(str)
     progress = Signal(int, int)
@@ -292,6 +302,7 @@ class Worker(QThread):
         self.fn = fn
 
     def run(self):
+        """Runs the function and sends its result."""
         try:
             self.done.emit(self.fn(lambda a, b, *_: self.progress.emit(a, b)))
         except Exception as e:      # noqa: BLE001
@@ -339,6 +350,7 @@ def friendly(level, msg):
 
 
 class EntryModel(QAbstractTableModel):
+    """Table of texts."""
     COLS = ("col.id", "col.orig", "col.imp", "col.cur", "col.state")
 
     def __init__(self, win):
@@ -347,22 +359,27 @@ class EntryModel(QAbstractTableModel):
         self.rows = []
 
     def set_rows(self, rows):
+        """Changes the rows shown."""
         self.beginResetModel()
         self.rows = rows
         self.endResetModel()
 
     def rowCount(self, parent=QModelIndex()):
+        """Qt: number of rows."""
         return 0 if parent.isValid() else len(self.rows)
 
     def columnCount(self, parent=QModelIndex()):
+        """Qt: number of columns."""
         return len(self.COLS)
 
     def headerData(self, s, o, role=Qt.DisplayRole):
+        """Qt: title of a column."""
         if role == Qt.DisplayRole and o == Qt.Horizontal:
             return tr(self.COLS[s])
         return None
 
     def data(self, idx, role=Qt.DisplayRole):
+        """Qt: contents of a cell."""
         if not idx.isValid():
             return None
         e = self.rows[idx.row()]
@@ -393,6 +410,7 @@ class EntryModel(QAbstractTableModel):
         return None
 
     def refresh_row(self, e):
+        """Refreshes the row of a text."""
         try:
             r = self.rows.index(e)
         except ValueError:
@@ -401,6 +419,7 @@ class EntryModel(QAbstractTableModel):
 
 
 class NewDialog(QDialog):
+    """Asks for the language and start of a new translation."""
     def __init__(self, parent, langs, has_imp):
         super().__init__(parent)
         self.setWindowTitle(tr("m.newtitle"))
@@ -433,6 +452,7 @@ class NewDialog(QDialog):
         self._lang()
 
     def _lang(self):
+        """Enables the options that a language has."""
         ok = self.has_imp and self.lang.currentData() == "S"
         self.r_imp.setEnabled(ok)
         if not ok:
@@ -440,6 +460,7 @@ class NewDialog(QDialog):
 
 
 class MainWindow(QMainWindow):
+    """The translation editor's window."""
     def __init__(self, disc=None, trans=None, state=None):
         super().__init__()
         self.cat = None
@@ -687,17 +708,20 @@ class MainWindow(QMainWindow):
         self.set_editing(False)
 
     def set_editing(self, on):
+        """Enables or disables the editing of the text."""
         self.e_cur.setReadOnly(not on)
         for b in (self.b_useorig, self.b_useimp, self.b_fit):
             b.setEnabled(on)
 
     def closeEvent(self, ev):
+        """Asks before closing with changes that are not saved."""
         if not self.confirm_discard():
             ev.ignore()
             return
         ev.accept()
 
     def confirm_discard(self):
+        """Asks what to do with changes that are not saved."""
         if self.cat and self.dirty:
             r = QMessageBox.question(self, tr("m.unsaved"), tr("m.unsavedq"),
                                      QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel)
@@ -721,12 +745,14 @@ class MainWindow(QMainWindow):
         self._workers.append(w)
 
         def fin(res):
+            """Runs when the background work ends."""
             if dlg:
                 dlg.close()
             self._workers.remove(w)
             done(res)
 
         def fail(msg):
+            """Runs when the background work fails."""
             if dlg:
                 dlg.close()
             self._workers.remove(w)
@@ -734,6 +760,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, tr("m.error"), msg)
 
         def prog(a, b):
+            """Updates the progress."""
             if dlg and b:
                 dlg.setMaximum(b)
                 dlg.setValue(a)
@@ -757,6 +784,7 @@ class MainWindow(QMainWindow):
         self.open_disc(p)
 
     def open_disc(self, path, trans=None, lang=None):
+        """Opens a disc."""
         if not self.confirm_discard():
             return
         try:
@@ -819,6 +847,7 @@ class MainWindow(QMainWindow):
         self.update_title()
 
     def change_game_lang(self, _):
+        """Changes the language being edited."""
         if not self.cat:
             return
         lang = self.gamelang.currentData()
@@ -833,6 +862,7 @@ class MainWindow(QMainWindow):
         self.start(lang, None, None, tr("m.defname"))
 
     def new_translation(self):
+        """Starts a new translation."""
         if not self.src:
             QMessageBox.information(self, tr("tt.new"), tr("m.nodisc"))
             return self.ask_disc()
@@ -849,6 +879,7 @@ class MainWindow(QMainWindow):
         self.update_title()
 
     def ask_open(self):
+        """Asks for a translation and opens it."""
         if not self.src:
             QMessageBox.information(self, tr("tt.open"), tr("m.nodisc"))
             return self.ask_disc()
@@ -858,6 +889,7 @@ class MainWindow(QMainWindow):
             self.open_translation(p)
 
     def open_translation(self, p):
+        """Opens a translation."""
         try:
             patch = TP.load(p)
         except C.CoreError as e:
@@ -881,6 +913,7 @@ class MainWindow(QMainWindow):
         self.start(lang, patch, os.path.abspath(p))
 
     def to_patch(self):
+        """Translation as a text patch."""
         p = self.cat.to_patch()
         p["language"] = self.cat.lang
         if self.src.image and not p.get("disc"):
@@ -891,6 +924,7 @@ class MainWindow(QMainWindow):
         return p
 
     def save(self):
+        """Saves the translation."""
         if not self.cat:
             return False
         if not self.path:
@@ -903,6 +937,7 @@ class MainWindow(QMainWindow):
         return True
 
     def save_as(self):
+        """Asks for a name and saves the translation."""
         if not self.cat:
             return False
         name = re.sub(r"[^\w-]+", "_", (self.cat.extra.get("title") or "traduccion")).strip("_") or "traduccion"
@@ -916,6 +951,7 @@ class MainWindow(QMainWindow):
         return self.save()
 
     def update_title(self):
+        """Shows the file's name in the window's title."""
         n = os.path.basename(self.path) if self.path else (self.cat.extra.get("title") if self.cat else "") or tr("m.defname")
         self.setWindowTitle("%s%s – %s" % ("*" if self.dirty else "", n, tr("tt.title")))
         if self.cat:
@@ -933,12 +969,14 @@ class MainWindow(QMainWindow):
         return "%s %d" % (tr("s." + e.key[0]), e.key[1])
 
     def group_label(self, g):
+        """Name of a group of texts."""
         if re.fullmatch(r"AREA\d\d", g or ""):
             return tr("g.area", g[4:])
         k = "g." + str(g)
         return tr(k) if k in i18n.CAT["es"] else str(g)
 
     def fill_tree(self):
+        """Fills the list of kinds and groups."""
         self.tree.blockSignals(True)
         self.tree.clear()
         counts = {}
@@ -964,6 +1002,7 @@ class MainWindow(QMainWindow):
         self.fill_table()
 
     def fill_table(self):
+        """Fills the table with the texts of the chosen group."""
         if not self.cat:
             return
         it = self.tree.currentItem()
@@ -1003,6 +1042,7 @@ class MainWindow(QMainWindow):
             self.show_entry(None)
 
     def on_row(self, idx, _prev=None):
+        """Shows the text of the chosen row."""
         if not idx.isValid() or idx.row() >= len(self.model.rows):
             return
         self.show_entry(self.model.rows[idx.row()])
@@ -1018,6 +1058,7 @@ class MainWindow(QMainWindow):
         self.table.scrollTo(self.model.index(self.model.rows.index(e), 0))
 
     def show_entry(self, e):
+        """Shows a text."""
         self.cur = e
         self._loading = True
         cat = self.cat
@@ -1062,6 +1103,7 @@ class MainWindow(QMainWindow):
         self.show_others_panel()
 
     def on_edit(self):
+        """Keeps the text as it is typed."""
         if self._loading or not self.cur or self.cur.kind == "jp":
             return
         self.cat.set_text(self.cur, self.e_cur.toPlainText())
@@ -1072,14 +1114,17 @@ class MainWindow(QMainWindow):
         self.timer.start(300)
 
     def use_orig(self):
+        """Puts the original text back."""
         if self.cur:
             self.e_cur.setPlainText(self.cat.original(self.cur) or "")
 
     def use_imp(self):
+        """Uses the improved translation's text."""
         if self.cur and self.cat.improved_text(self.cur) is not None:
             self.e_cur.setPlainText(self.cat.improved_text(self.cur))
 
     def fit_box(self):
+        """Changes the box's size to fit the text."""
         e = self.cur
         if not e or e.kind != "wfm":
             return
@@ -1096,6 +1141,7 @@ class MainWindow(QMainWindow):
         self.e_cur.setPlainText(text)
 
     def refresh_checks(self):
+        """Shows the text's problems and its picture."""
         e = self.cur
         self.checks.clear()
         self.pv.clear()
@@ -1145,12 +1191,14 @@ class MainWindow(QMainWindow):
         self.show_others_panel()
 
     def toggle_jp(self, on):
+        """Shows or hides the Japanese text."""
         self.g_others.setVisible(on or self.show_others.isChecked())
         if on and self.jp is None and self.src:
             self.load_jp()
         self.show_others_panel()
 
     def jp_disc(self):
+        """Path of the Japanese disc."""
         p = setting("jp_disc")
         if p and os.path.isfile(p):
             return p
@@ -1162,6 +1210,7 @@ class MainWindow(QMainWindow):
         return next((c for c in cands if os.path.isfile(c)), None)
 
     def ask_jp(self):
+        """Asks for the Japanese disc."""
         p, _ = QFileDialog.getOpenFileName(self, tr("m.jpask"), setting("dir", ""), "Disc (*.bin *.iso *.img);;All (*)")
         if p:
             set_setting("jp_disc", p)
@@ -1172,6 +1221,7 @@ class MainWindow(QMainWindow):
                 self.show_jp.setChecked(True)
 
     def load_jp(self):
+        """Loads the Japanese texts."""
         jp = self.jp_disc()
         pal = self.src.image if self.src else None
         if not jp or not pal:
@@ -1182,6 +1232,7 @@ class MainWindow(QMainWindow):
         cache = os.path.join(cache_dir(), key)
 
         def job(progress):
+            """Worker: reads or makes the pairs of texts."""
             try:
                 return T.JpIndex.load(cache)
             except (OSError, ValueError, KeyError):
@@ -1194,6 +1245,7 @@ class MainWindow(QMainWindow):
             return idx
 
         def done(idx):
+            """Adds the Japanese texts to the list."""
             self.jp = idx
             if self.cat:
                 self.cat.add_japanese(idx)
@@ -1203,6 +1255,7 @@ class MainWindow(QMainWindow):
         self.run(tr("d.jpbuilding"), job, done)
 
     def show_others_panel(self):
+        """Shows the text in other languages."""
         e = self.cur
         if not e or not self.g_others.isVisible():
             return
@@ -1243,6 +1296,7 @@ class MainWindow(QMainWindow):
             return
 
         def done(res):
+            """Shows the result of checking every text."""
             self.errors = {k: v for k, v in res.items() if k != "*"}
             self.model.layoutChanged.emit()
             n = len(self.errors) + (1 if "*" in res else 0)
@@ -1279,6 +1333,7 @@ class MainWindow(QMainWindow):
         self.run(tr("m.compiling"), fn, lambda _: then(jp))
 
     def compile_only(self):
+        """Compiles the translation to a file."""
         if not self.cat:
             return
         base = (self.path or "translation.tombipatch.json").replace(".tombipatch.json", "").replace(".json", "")
@@ -1287,6 +1342,7 @@ class MainWindow(QMainWindow):
             self._compile(p, lambda _: QMessageBox.information(self, tr("m.done"), tr("m.compiled", p)))
 
     def install(self, folder=None):
+        """Copies the translation to the port's folder."""
         if not self.cat:
             QMessageBox.information(self, tr("m.install"), tr("m.nodisc"))
             return
@@ -1298,6 +1354,7 @@ class MainWindow(QMainWindow):
         out = os.path.join(tmp, INSTALL_TPATCH)
 
         def then(jp):
+            """Copies the compiled file."""
             try:
                 # the .tpatch records the sha1 of the JSON it was compiled from: copy that very file
                 shutil.copyfile(jp, os.path.join(d, INSTALL_JSON))
@@ -1312,6 +1369,7 @@ class MainWindow(QMainWindow):
         self._compile(out, then)
 
     def build_iso(self):
+        """Makes a disc with the translation."""
         if not self.cat or not self.src.image:
             QMessageBox.information(self, tr("tt.iso"), tr("m.needimage"))
             return
@@ -1326,6 +1384,7 @@ class MainWindow(QMainWindow):
         proj = self.cat.proj
 
         def job(prog):
+            """Worker: makes the disc."""
             if not C.have_mkpsxiso():
                 d = os.path.splitext(out)[0] + "_archivos"
                 C.write_patched(proj, d)
@@ -1334,6 +1393,7 @@ class MainWindow(QMainWindow):
         self.run(tr("m.working"), job, lambda r: QMessageBox.information(self, tr("m.done"), tr("m.isodone", r)))
 
     def export_txt(self):
+        """Saves the texts in a text file."""
         if not self.cat:
             return
         p, _ = QFileDialog.getSaveFileName(self, tr("tt.exporttxt"), "tombi-textos.txt", "Text (*.txt)")
@@ -1346,6 +1406,7 @@ class MainWindow(QMainWindow):
             self.status.showMessage(tr("m.exported", p), 8000)
 
     def import_txt(self):
+        """Loads the texts of a text file."""
         if not self.cat:
             return
         p, _ = QFileDialog.getOpenFileName(self, tr("tt.importtxt"), "", "Text (*.txt)")
@@ -1357,6 +1418,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, tr("tt.importtxt"), tr("m.imported", n) + ("\n\n" + "\n".join(probs[:20]) if probs else ""))
 
     def help(self):
+        """Shows the help."""
         QMessageBox.information(self, tr("tt.help"), tr("m.helptext"))
 
     # ---------------------------------------------------------------- interface language / theme
@@ -1366,6 +1428,7 @@ class MainWindow(QMainWindow):
                 "show_jp": self.show_jp.isChecked(), "geom": self.saveGeometry()}
 
     def _restore(self, s):
+        """Puts back what was open after creating the window again."""
         self.src, self.cat, self.path, self.jp, self.errors = s["src"], s["cat"], s["path"], s["jp"], s["errors"]
         self.disc_path = s.get("disc")
         self.restoreGeometry(s["geom"])
@@ -1387,6 +1450,7 @@ class MainWindow(QMainWindow):
         self.update_title()
 
     def _rebuild(self):
+        """Creates the window again, in another language or theme."""
         st = self._state()
         w = MainWindow(state=st)
         self.dirty = False
@@ -1396,16 +1460,19 @@ class MainWindow(QMainWindow):
         self.close()
 
     def change_ui_lang(self, _):
+        """Changes the window's language."""
         i18n.set_language(self.uilang.currentData())
         self._rebuild()
 
     def toggle_theme(self, on):
+        """Changes between the light and dark themes."""
         set_setting("theme", "dark" if on else "light")
         apply_theme(QApplication.instance(), "dark" if on else "light")
         self._rebuild()
 
 
 def main(argv=None):
+    """Opens the editor."""
     argv = sys.argv[1:] if argv is None else argv
     i18n.init()
     if i18n.current() not in ("es", "en"):

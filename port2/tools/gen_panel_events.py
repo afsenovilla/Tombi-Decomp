@@ -30,6 +30,7 @@ ITEM_EVENTS = {0x8E: 19, 0x63: 90, 0x64: 129}
 
 
 def kind_of(handler, note):
+    """Kind of an object of an event (person, chest, item...), by the name of its function."""
     h = handler.lower()
     if "l4type1a" in h:
         return 5
@@ -45,6 +46,7 @@ def kind_of(handler, note):
 
 
 def from_objects(path):
+    """Reads the places of the events from the list of objects."""
     out = {}
     rd = csv.reader(open(path, encoding="utf-8"))
     hdr = next(rd)
@@ -99,6 +101,7 @@ def from_npcset09():
 
 
 def from_src():
+    """Looks in the sources for the functions that start or complete each event."""
     out = collections.defaultdict(set)
     pat = re.compile(r"setEvent(?:Started|Complete)\(\s*(0x[0-9A-Fa-f]+|\d+|EVENT_\w+)\b")
     names = {m.group(2): int(m.group(1), 16) for m in re.finditer(r"/\* 0x([0-9A-F]+) \*/ (EVENT_\w+)", open(os.path.join(ROOT, "include/tomba/game.h")).read())}
@@ -191,6 +194,7 @@ def from_wss():
 
 
 def main():
+    """Writes the table of places of the events for the panel."""
     objs = from_objects(sys.argv[1]) if len(sys.argv) > 1 else {}
     if objs:
         for e, v in from_npcset09().items():

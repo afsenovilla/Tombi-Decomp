@@ -103,6 +103,7 @@ i18n.add(_S)
 
 
 def sha1_file(path, chunk=1 << 22):
+    """SHA-1 of a file."""
     h = hashlib.sha1()
     with open(path, "rb") as f:
         for b in iter(lambda: f.read(chunk), b""):
@@ -111,6 +112,7 @@ def sha1_file(path, chunk=1 << 22):
 
 
 def disc_id(path):
+    """Data that identify a disc."""
     return {"name": os.path.basename(path), "size": os.path.getsize(path), "sha1": sha1_file(path)}
 
 
@@ -136,12 +138,14 @@ def make(proj, author="", title="", notes=""):
 
 
 def save(patch, path):
+    """Saves a patch."""
     with open(path, "w", encoding="utf-8") as f:
         json.dump(patch, f, ensure_ascii=False, indent=1)
         f.write("\n")
 
 
 def load(path):
+    """Reads a patch."""
     try:
         p = json.load(open(path, encoding="utf-8"))
     except (OSError, ValueError) as e:
@@ -320,6 +324,7 @@ def make_ppf(proj, out_ppf, work=None, log=print):
 
 
 def info(path):
+    """Prints what a patch contains."""
     if path.lower().endswith(".ppf"):
         desc, recs = ppf_read(path)
         return "PPF3: %s\n%d records, %d bytes" % (desc, len(recs), sum(len(r[1]) for r in recs))
@@ -333,6 +338,7 @@ def info(path):
 # ---- command line --------------------------------------------------------------------------------------------------
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("make")

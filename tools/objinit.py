@@ -33,6 +33,7 @@ _exe = {}
 
 
 def _cpu(area, reader):
+    """Emulated processor with an area loaded."""
     from psxemu import cpu as C
     c = C.CPU()
     if "exe" not in _exe:
@@ -47,18 +48,22 @@ def _cpu(area, reader):
         c.w32(SPR_SLOTS + 4 * n, SPR_MEM + n * BANK)
 
     def ret(f=None):
+        """Replacement function that returns at once."""
         def h(cpu):
+            """Runs f and returns."""
             if f:
                 f(cpu)
         return h
 
     def visible(cpu):
+        """Replacement that marks the object as visible."""
         o = cpu.R[4]
         if OBJ <= o < OBJ + 0x200:
             cpu.w8(o + 1, 1)
         cpu.R[2] = 1
 
     def clut(cpu):
+        """Replacement for GetClut."""
         cpu.R[2] = (cpu.R[5] & 511) << 6 | (cpu.R[4] >> 4) & 63
 
     for a in VISIBLE:

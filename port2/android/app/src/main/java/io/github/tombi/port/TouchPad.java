@@ -55,6 +55,7 @@ final class TouchPad extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
 
+    /** Sets up the touch buttons. */
     TouchPad(Context c) {
         super(c);
         for (int i = 0; i < MAXP; i++) pid[i] = -1;
@@ -67,10 +68,13 @@ final class TouchPad extends View {
         setHapticFeedbackEnabled(true);
     }
 
+    /** Sets who gets the state of the buttons. */
     void setListener(Listener l) { listener = l; }
+    /** Changes the look of the buttons. */
     void setStyle(int s) { style = s; invalidate(); }
     /** 0..1: how much of the controls shows (the pressed ones a bit more) */
     void setOpacity(float a) { opacity = Math.max(0.1f, Math.min(1f, a)); invalidate(); }
+    /** The buttons that are held. */
     int bits() { return bits; }
 
     /** every finger lifted (the overlay hides, the activity pauses) */
@@ -79,6 +83,7 @@ final class TouchPad extends View {
         update(false);
     }
 
+    /** Places the buttons when the size of the screen changes. */
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
         super.onSizeChanged(w, h, ow, oh);
@@ -106,6 +111,7 @@ final class TouchPad extends View {
         }
         relayout();
     }
+    /** The places of the button groups, as text to save. */
     String layoutString() {
         StringBuilder b = new StringBuilder();
         for (int g = 0; g < GROUPS; g++) {
@@ -114,11 +120,14 @@ final class TouchPad extends View {
         }
         return b.toString();
     }
+    /** Checks if the player has not moved any group. */
     boolean isDefaultLayout() { for (int g = 0; g < GROUPS; g++) if (offX[g] != 0 || offY[g] != 0) return false; return true; }
     /** percent of the default size (TombiActivity.EXTRA_TOUCH_SIZE) */
     void setSize(int pct) { size = Math.max(0.5f, Math.min(2f, pct / 100f)); relayout(); }
+    /** Places the buttons again and draws them. */
     private void relayout() { if (lastW > 0) layout(lastW, lastH); invalidate(); }
 
+    /** Works out the place and size of every button for the size of the screen. */
     void layout(int W, int H) {
         lastW = W; lastH = H;
         u = Math.min(W, H) / 100f;           // one hundredth of the short side
@@ -157,6 +166,7 @@ final class TouchPad extends View {
     private boolean edit;
     private int dragGroup = -1;
     private float dragX, dragY;
+    /** Turns on or off the mode in which the groups are moved. */
     void setEditMode(boolean e) { edit = e; dragGroup = -1; invalidate(); }
     /* the group under a finger: the owner of ownerAt, rectangles by pairs */
     private int groupAt(float x, float y) {
@@ -166,6 +176,7 @@ final class TouchPad extends View {
         int r = o - 2;
         return r < 2 ? 2 : r < 4 ? 3 : r;
     }
+    /** Moves a group of buttons with the finger. */
     private boolean editTouch(MotionEvent e) {
         int a = e.getActionMasked();
         if (a == MotionEvent.ACTION_DOWN) {
@@ -205,6 +216,7 @@ final class TouchPad extends View {
         offX[g] = (cx - bx) / u; offY[g] = (cy - by) / u;
         layout(lastW, lastH);
     }
+    /** The group that is being moved, or -1. */
     int dragGroup() { return dragGroup; }
 
     // ---- input ----
@@ -245,7 +257,9 @@ final class TouchPad extends View {
         return true;
     }
 
+    /** A free place for a new finger, or -1. */
     private int free() { for (int i = 0; i < MAXP; i++) if (pid[i] < 0) return i; return -1; }
+    /** The place of a finger, or -1. */
     private int slotOf(int id) { for (int i = 0; i < MAXP; i++) if (pid[i] == id) return i; return -1; }
 
     /** what a finger going down at (x, y) works: the closest control within reach */
@@ -260,6 +274,7 @@ final class TouchPad extends View {
         return -1;
     }
 
+    /** Buttons that a finger holds, by where it is. */
     int bitsFor(int own, float x, float y) {
         if (own == 0) {   // the d-pad: 8 ways from the centre, a small dead zone; past its edge it still steers
             float dx = x - dcx, dy = y - dcy;
@@ -298,6 +313,7 @@ final class TouchPad extends View {
         return new float[][]{{dcx + d * 0.7071f, dcy - d * 0.7071f}, {(fx[2] + fx[3]) / 2, (fy[2] + fy[3]) / 2}, {rects[3].centerX(), rects[3].centerY()}};
     }
 
+    /** Box around a group of buttons. */
     RectF groupBox(int g) {
         float p = 1.5f * u;
         switch (g) {
@@ -309,8 +325,10 @@ final class TouchPad extends View {
         }
     }
 
+    /** Distance between two points. */
     private static float dist(float x, float y, float cx, float cy) { float dx = x - cx, dy = y - cy; return (float) Math.sqrt(dx * dx + dy * dy); }
 
+    /** Joins the buttons of all the fingers and tells the listener if they changed. */
     private void update(boolean haptic) {
         int b = 0;
         for (int i = 0; i < MAXP; i++) if (pid[i] >= 0) b |= held[i];
@@ -333,6 +351,7 @@ final class TouchPad extends View {
         return (color & 0x00ffffff) | (al << 24);
     }
 
+    /** Draws the buttons. */
     @Override
     protected void onDraw(Canvas c) {
         if (u <= 0) layout(getWidth(), getHeight());
@@ -354,6 +373,7 @@ final class TouchPad extends View {
         }
     }
 
+    /** Colour inside a button. */
     private int baseFill(boolean on) {
         switch (style) {
             case 1: return on ? a(0xffffffff, 0.55f) : 0;
@@ -361,6 +381,7 @@ final class TouchPad extends View {
             default: return on ? a(0xffbfbfbf, 0.9f) : a(0xff1a1a1a, 0.75f);
         }
     }
+    /** Colour of the edge of a button. */
     private int rim(boolean on) {
         switch (style) {
             case 1: return a(0xffffffff, on ? 1.2f : 1f);
@@ -368,6 +389,7 @@ final class TouchPad extends View {
             default: return a(0xffffffff, on ? 1.1f : 0.55f);
         }
     }
+    /** Colour of the symbol of a button. */
     private int glyph(int i, boolean on) {
         switch (style) {
             case 1: return a(0xffffffff, on ? 1.3f : 1f);
@@ -376,6 +398,7 @@ final class TouchPad extends View {
         }
     }
 
+    /** Draws the direction buttons. */
     private void drawDpad(Canvas c) {
         float rimW = Math.max(1.5f, 0.55f * u);
         if (style == 3) {   // round: a base and a knob that moves to the direction held
@@ -439,6 +462,7 @@ final class TouchPad extends View {
         c.drawPath(path, fill);
     }
 
+    /** Draws one of the four round buttons. */
     private void drawFace(Canvas c, int i, boolean on) {
         float x = fx[i], y = fy[i];
         fill.setColor(baseFill(on));
@@ -467,6 +491,7 @@ final class TouchPad extends View {
         }
     }
 
+    /** Draws one of the long buttons (shoulders, Start, Select). */
     private void drawRect(Canvas c, int i, boolean on) {
         RectF r = rects[i];
         float rad = r.height() / 2;

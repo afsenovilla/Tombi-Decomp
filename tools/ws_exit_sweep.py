@@ -24,6 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def jobs(all_exits, rooms):
+    """Room ends to test."""
     out = {}
     for e in json.load(open(os.path.join(ROOT, "tools", "colview_exits.json"))):
         h = e["h"]
@@ -45,6 +46,7 @@ ADDRS = {"pal": (0x8009C960, 0x800A604A), "usa": (0x8009BCC8, 0x800A53AA)}
 
 
 def run(exe, data, ws, job, t0, extra, ver="pal"):
+    """Runs the port at one end of a room."""
     (a, s, side), (thr, ex) = job
     game, px = ADDRS[ver]
     start = thr - 70 if side == "R" else thr + 70
@@ -74,6 +76,7 @@ def run(exe, data, ws, job, t0, extra, ver="pal"):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--exe", default=os.path.join(ROOT, "build", "port2", "tombi2"))
     ap.add_argument("--data", default=os.path.join(ROOT, "data"))

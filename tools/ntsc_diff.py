@@ -27,9 +27,11 @@ try:
     import rabbitizer
 
     def dis(w):
+        """Text of an instruction."""
         return rabbitizer.Instruction(w, 0).disassemble()
 except ImportError:  # pragma: no cover
     def dis(w):
+        """Instruction as a number, without the disassembler."""
         return "%08x" % w
 
 MODS = {"main0": ("game/MAIN0.EXE", "SCUS_942.36"), "d0spsub": (None, "SYSTEM/DSPSUB.BIN"),
@@ -43,15 +45,18 @@ OPN = {8: "addi", 9: "addiu", 10: "slti", 11: "sltiu", 12: "andi", 13: "ori", 14
 
 
 def s16(x):
+    """Sign-extends a 16-bit number."""
     return x - 0x10000 if x & 0x8000 else x
 
 
 def load(path):
+    """Contents of a program, without its header."""
     b = open(path, "rb").read()
     return b[0x800:] if b[:8] == b"PS-X EXE" else b
 
 
 def pal_funcs(mod):
+    """Functions of a PAL program."""
     y = os.path.join(ROOT, "config", mod + ".yaml")
     sym = os.path.join(ROOT, "config", "symbol_addrs_%s.txt" % mod)
     if not os.path.exists(y) or not os.path.exists(sym):
@@ -134,6 +139,7 @@ def magic_divisors(words):
 
 
 def timing_hint(c):
+    """Tells whether a change looks like a 50/60 Hz correction."""
     if c[0] in ("li", "addiu", "slti", "sltiu", "lui") and c[1] and c[2]:
         r = c[2] / c[1]
         if abs(r - 1.2) < 0.02 or abs(r - 1 / 1.2) < 0.02:
@@ -142,10 +148,12 @@ def timing_hint(c):
 
 
 def fmt(c):
+    """Text that describes a change."""
     return "%s %s->%s" % (c[0], c[-2], c[-1]) if c[0] != "struct" else "struct"
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("usfs")
     ap.add_argument("--module", nargs="*")

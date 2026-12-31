@@ -65,9 +65,11 @@ static int log_fd = -1;
 static char log_dir[512];
 static struct timespec t0;
 
+/* Writes text straight to a file, with system calls only (safe inside a crash). */
 static void raw_write(int fd, const char *s, size_t n) {
     while (n > 0) { long w = syscall(SYS_write, fd, s, n); if (w <= 0) break; s += w; n -= (size_t)w; }
 }
+/* Seconds since the library was loaded. */
 static double since_start(void) {
     struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
     return (double)(t.tv_sec - t0.tv_sec) + (t.tv_nsec - t0.tv_nsec) / 1e9;
@@ -85,11 +87,13 @@ static void tlog(const char *fmt, ...) {
     __android_log_write(ANDROID_LOG_INFO, TAG, b);
     if (log_fd >= 0) { raw_write(log_fd, b, (size_t)n); fsync(log_fd); }
 }
+/* Writes a small file that tells the launcher how the last run ended. */
 static void marker(const char *name, const char *text) {
     char p[600]; snprintf(p, sizeof p, "%s/%s", log_dir, name);
     int fd = open(p, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
     if (fd >= 0) { raw_write(fd, text, strlen(text)); fsync(fd); close(fd); }
 }
+/* Reads a property of the Android system. */
 static void prop(const char *k, char *v) { v[0] = 0; __system_property_get(k, v); if (!v[0]) strcpy(v, "?"); }
 
 /* the log dir: $TOMBI_LOG_DIR (TombiActivity: getFilesDir()), else /data/data/<package>/files from /proc/self/cmdline */
@@ -151,6 +155,7 @@ static int *frame_p;                                         /* libtombi's port_
    port_clean_exit or TombiActivity.nativeCleanExit; after it a fault or exit status while the process tears down is
    logged but not written as the "crashed" marker (the launcher's crash card is for abnormal ends only) */
 static int *clean_exit_p; static volatile int clean_exit;
+/* Notes that the game is closing on purpose. */
 JNIEXPORT void JNICALL Java_io_github_tombi_port_TombiActivity_nativeCleanExit(JNIEnv *env, jclass c) { (void)env; (void)c; clean_exit = 1; }
 static int *exit_status_p;                                   /* libtombi's port_exit_status (port_fatal / port_quit) */
 #if defined(__LP64__)
@@ -160,10 +165,12 @@ static int *wvar(int *p, int id) { return wasm_var ? wasm_var(id) : p; }
 #define exit_status_p wvar(exit_status_p, PORT_WASM_VAR_port_exit_status)
 #define clean_exit_p wvar(clean_exit_p, PORT_WASM_VAR_port_clean_exit)
 #endif
+/* Checks if the game is closing on purpose. */
 static int intentional(void) { return clean_exit || (clean_exit_p && *clean_exit_p); }
 static pthread_t main_thread; static int main_thread_set;
 static volatile int in_crash;
 
+/* Name of a signal. */
 static const char *signame(int s) {
     switch (s) { case SIGSEGV: return "SIGSEGV"; case SIGBUS: return "SIGBUS"; case SIGILL: return "SIGILL";
                  case SIGABRT: return "SIGABRT"; case SIGFPE: return "SIGFPE"; case SIGTRAP: return "SIGTRAP";
@@ -175,6 +182,7 @@ static const char *signame(int s) {
    the runtime was named after the nearest game function ("FUN_8005aa74+0x9098" for port_printf) */
 static const ElfSym *st_sym; static unsigned st_n; static const char *st_str; static unsigned st_strsz;
 static unsigned long st_base;
+/* Loads the symbol table of the game's library, to name the functions in a crash. */
 static void symtab_load(const char *path, unsigned long base) {
     int fd = open(path, O_RDONLY | O_CLOEXEC); struct stat sb;
     if (fd < 0 || fstat(fd, &sb) || sb.st_size < (off_t)sizeof(ElfEhdr)) { if (fd >= 0) close(fd); return; }
@@ -196,6 +204,7 @@ static void symtab_load(const char *path, unsigned long base) {
     tlog("libtombi.so has no symbol table (stripped): crash addresses are named after exported symbols only");
     munmap((void *)f, sz);
 }
+/* Finds the function that holds an address, and how far into it. */
 static const char *symtab_near(unsigned long a, unsigned long *off) {
     if (!st_sym || a < st_base) return 0;
     unsigned long v = a - st_base, best = 0; const char *nm = 0;
@@ -224,6 +233,7 @@ static void describe(unsigned long a, char *o, size_t n) {
     } else snprintf(o, n, "%08lx ?", a);
 }
 struct bt { int n; unsigned long last; };
+/* Adds one step to the list of calls. */
 static _Unwind_Reason_Code bt_step(struct _Unwind_Context *c, void *arg) {
     struct bt *b = arg; unsigned long ip = _Unwind_GetIP(c);
     if (!ip || b->n >= 32 || (b->n && ip == b->last)) return _URC_END_OF_STACK;
@@ -261,6 +271,7 @@ static void dump_context(ucontext_t *uc) {
         describe(v, d, sizeof d); tlog("  sp+%03x %s", i * 4, d); found++;
     }
 }
+/* Writes a crash to the log: signal, registers and list of calls. */
 static void on_fatal(int sig, siginfo_t *info, void *ucv) {
     int first = !in_crash; in_crash = 1;
     if (first) {
@@ -279,6 +290,7 @@ static void on_fatal(int sig, siginfo_t *info, void *ucv) {
     /* a fault re-executes the instruction on return and reaches the previous handler */
 }
 static unsigned char alt_stack_main[65536];
+/* Sets the crash handler for the fatal signals. */
 static void install_fatal(void) {
     stack_t ss; memset(&ss, 0, sizeof ss);
     ss.ss_sp = alt_stack_main; ss.ss_size = sizeof alt_stack_main;
@@ -312,6 +324,7 @@ static void *wd_main(void *arg) {
     }
     return 0;
 }
+/* Starts the thread that notices when the game stops answering. */
 static void start_watchdog(void) {
     struct sigaction sa; memset(&sa, 0, sizeof sa);
     sa.sa_sigaction = on_usr2; sa.sa_flags = SA_SIGINFO | SA_RESTART | SA_ONSTACK;
@@ -374,6 +387,7 @@ static unsigned long tombi_span(void) {
     return hi;
 }
 
+/* Reserves a block of addresses at a fixed place. Returns nothing useful unless it is free. */
 static int try_reserve(unsigned long base, unsigned long size) {
     void *p = mmap((void *)base, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
     if (p == MAP_FAILED) {
@@ -413,6 +427,7 @@ static unsigned long find_low_gap(unsigned long size) {
 }
 /* what holds the range: a libtombi.so / libmain.so of ours (a previous game instance in a reused process) or something else */
 static int low_stale_self;
+/* Writes to the log what is using the low addresses that the game needs. */
 static void low_conflict_describe(unsigned long size) {
     FILE *f = fopen("/proc/self/maps", "re");
     if (!f) return;
@@ -430,6 +445,7 @@ static void low_conflict_describe(unsigned long size) {
     }
     tlog("low range conflict: %s%s", low_err, low_stale_self ? " (a previous game instance of this process)" : "");
 }
+/* Reserves the low addresses that the 32-bit game needs, before anything else takes them. */
 static void reserve_low(void) {
     if (low_base) return;
     unsigned long span = tombi_span();
@@ -448,6 +464,7 @@ static void reserve_low(void) {
     low_conflict_describe(size);
 }
 
+/* Runs when Android loads the library: log, crash handler and low addresses. */
 JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
     (void)vm; (void)reserved;
     open_log();
@@ -469,6 +486,7 @@ static int fail(const char *title, const char *msg) {
     return 1;
 }
 
+/* Start of the game on Android: reads the arguments, loads the game and runs it. */
 int SDL_main(int argc, char *argv[]) {
     static char msg[1024], saves[512], argsbuf[2048], filesbuf[512];
     char *args[72]; int n = 0;

@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def mnems(o):
+    """Instruction names of an object file."""
     r = subprocess.run(["mipsel-linux-gnu-objdump", "-d", "--no-show-raw-insn", o], capture_output=True, text=True).stdout
     return [l.split("\t")[1].split()[0] for l in r.split("\n") if re.match(r"^\s+[0-9a-f]+:\t", l) and len(l.split("\t")) > 1]
 
@@ -52,6 +53,7 @@ def spliced(m, jal, bodies):
 
 
 def best_of(jm, cands, minratio, best):
+    """Best candidate for a function by its instructions."""
     for tag, src, pm in cands:
         if not (0.6 <= len(pm) / len(jm) <= 1.6): continue
         sm = difflib.SequenceMatcher(None, jm, pm, autojunk=False)
@@ -62,6 +64,7 @@ def best_of(jm, cands, minratio, best):
 
 
 def main():
+    """Pairs functions by their instructions."""
     inline = "--inline" in sys.argv
     sys.argv = [a for a in sys.argv if a != "--inline"]
     minsize = int(sys.argv[1]) if len(sys.argv) > 1 else 100

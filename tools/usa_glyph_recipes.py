@@ -21,6 +21,7 @@ norm = lambda R: tuple(0 if v == 10 else v for v in R)          # 0 and 10 are b
 
 
 def usa_rows(pool):
+    """Letters of the American fonts."""
     out = []
     for ch, d in sorted(pool.by.items()):
         g = d.get(H, {}).get(CLUT)
@@ -57,6 +58,7 @@ def spans(target, rows):
 
 
 def main():
+    """Command line entry."""
     pal, usa = sys.argv[1], sys.argv[2]
     chars = sys.argv[3] if len(sys.argv) > 3 else "Zjí-"
     bs, _ = U.banks(usa)

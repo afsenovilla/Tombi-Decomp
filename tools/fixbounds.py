@@ -5,11 +5,14 @@ Output: notes/merged_todo.csv (prog,address,size,name,parts) with the merged cha
 import csv, os, struct
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def img(prog):
+    """Contents of a program and the offset of its addresses."""
     if prog == "MAIN0":
         d = open(R + "/game/MAIN0.EXE", "rb").read(); return d, 0x800 - struct.unpack("<I", d[0x18:0x1c])[0]
     return open(R + "/game/AREA00/X000.BIN", "rb").read(), -0x800E8028
+# 32-bit word at an offset; 0 outside.
 def w(d, off): return struct.unpack("<I", d[off:off + 4])[0] if 0 <= off <= len(d) - 4 else 0
 def terminal(wd):
+    """Tells whether an instruction ends a function."""
     op = wd >> 26
     if op == 2: return True                               # j
     if op == 0 and (wd & 0x3f) == 8: return True          # jr

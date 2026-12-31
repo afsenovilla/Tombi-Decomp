@@ -97,10 +97,12 @@ def area_name(area, section=0, es=True):
 
 
 class ImportError_(Exception):
+    """Error for a save that cannot be imported."""
     pass
 
 
 def xor(b):
+    """Check byte of a card's frame."""
     x = 0
     for c in b:
         x ^= c
@@ -108,6 +110,7 @@ def xor(b):
 
 
 def blank_card():
+    """Creates an empty memory card."""
     c = bytearray(CARD_SIZE)
     c[0:2] = b"MC"; c[0x7F] = xor(c[:0x7F])
     for i in range(1, 16):
@@ -147,10 +150,12 @@ def parse(raw, name=""):
 
 
 def save_name(frame):
+    """Name of a save."""
     return bytes(frame[10:30]).split(b"\0")[0].decode("ascii", "replace")
 
 
 def is_tombi(name):
+    """Tells whether a save belongs to Tombi!."""
     return any(name.startswith(p) for p in TOMBI_PRODUCTS) or "TOMBA" in name
 
 
@@ -182,6 +187,7 @@ def save_info(name, data, es=True):
 
 
 def list_saves(card):
+    """Saves of a card."""
     out = []
     for i in range(1, 16):
         f = card[i * FRAME:(i + 1) * FRAME]
@@ -211,6 +217,7 @@ def find_save(card, name):
 
 
 def free_blocks(card):
+    """Free blocks of a card."""
     return [i for i in range(1, 16) if card[i * FRAME] in (0, 0xA0, 0xA1, 0xA2, 0xA3)]
 
 
@@ -299,6 +306,7 @@ def renumber(frame, data, nn):
 
 
 def read_card(path):
+    """Reads a card's file."""
     card = bytearray(open(path, "rb").read()) if os.path.exists(path) else blank_card()
     if len(card) != CARD_SIZE or card[:2] != b"MC":
         card = blank_card()
@@ -314,6 +322,7 @@ class Conflict(ImportError_):
         ImportError_.__init__(self, "ya hay una partida «%s» en la tarjeta" % existing)
 
     def question(self, es=True):
+        """Question to ask before replacing a save."""
         if es:
             return ("Ya hay una partida «%s» en la tarjeta. ¿Reemplazarla?\n\nPartida importada: «%s»" % (self.existing, self.incoming)
                     + ("\n\nO guárdala en otra ranura: Ranura %s." % self.new_slot if self.new_slot else ""))
@@ -368,6 +377,7 @@ def import_file(src, dest, overwrite=False, new_slot=False, es=True):
 
 
 def export_card(src, out):
+    """Copies a card to another file."""
     raw = open(src, "rb").read() if os.path.exists(src) else bytes(blank_card())
     if len(raw) != CARD_SIZE or raw[:2] != b"MC":
         raise ImportError_("la tarjeta no es una imagen válida de 128 KB")

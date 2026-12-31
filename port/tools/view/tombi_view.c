@@ -21,7 +21,9 @@
 #include <windows.h>
 typedef HANDLE pipe_t;
 #define NO_PIPE NULL
+/* Reads from a pipe (Windows). */
 static long rd(pipe_t h, void *buf, size_t n) { DWORD got = 0; if (!ReadFile(h, buf, (DWORD)n, &got, NULL)) return GetLastError() == ERROR_BROKEN_PIPE ? 0 : -1; return (long)got; }
+/* Writes to a pipe (Windows). */
 static long wr(pipe_t h, const void *buf, size_t n) { DWORD put = 0; if (!WriteFile(h, buf, (DWORD)n, &put, NULL)) return -1; return (long)put; }
 #else
 #include <unistd.h>
@@ -29,7 +31,9 @@ static long wr(pipe_t h, const void *buf, size_t n) { DWORD put = 0; if (!WriteF
 #include <errno.h>
 typedef int pipe_t;
 #define NO_PIPE (-1)
+/* Reads from a pipe (Linux). */
 static long rd(pipe_t fd, void *buf, size_t n) { ssize_t r; do r = read(fd, buf, n); while (r < 0 && errno == EINTR); return (long)r; }
+/* Writes to a pipe (Linux). */
 static long wr(pipe_t fd, const void *buf, size_t n) { ssize_t r = write(fd, buf, n); return r < 0 && errno == EAGAIN ? (long)n : (long)r; }
 #endif
 
@@ -37,6 +41,7 @@ static long wr(pipe_t fd, const void *buf, size_t n) { ssize_t r = write(fd, buf
    returns as soon as any bytes are there, so a 245 KB frame arrives in pieces.  PORT_PIPE_CHUNK=N (test hook,
    both ends) caps every read at N bytes to exercise the loops. */
 static size_t pipe_chunk;
+/* Reads all the bytes asked for from a pipe. */
 static int read_all(pipe_t fd, void *buf, size_t n) {
     char *c = buf;
     while (n) {
@@ -81,6 +86,7 @@ static void audio_cb(void *ud, Uint8 *out, int len) {
     SDL_UnlockMutex(ring_lock);
     if (n < (unsigned)len) { memset(out + n, 0, len - n); audio_padded += len - n; }
 }
+/* Thread that plays the sound that the game sends. */
 static int audio_thread(void *arg) {
     (void)arg;
     unsigned char buf[FRAME_BYTES];
@@ -117,6 +123,7 @@ static void dump_frame(unsigned idx, const unsigned char *rgb, int w, int h) {
     fwrite(rgb, 1, (size_t)w * h * 3, f);
     fclose(f);
 }
+/* Thread that reads the pictures that the game sends. */
 static int video_thread(void *arg) {
     (void)arg;
     unsigned char *rgb = NULL; size_t rgb_cap = 0;
@@ -172,6 +179,7 @@ static SDL_Scancode keymap[14][2] = {
     { SDL_SCANCODE_S, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_D, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_X, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_Z, SDL_SCANCODE_UNKNOWN },
 };
+/* Buttons of the console for a key. */
 static Uint16 key_mask(SDL_Scancode k) {
     Uint16 m = 0;
     if (k == SDL_SCANCODE_UNKNOWN) return 0;
@@ -190,6 +198,7 @@ static void parse_keys(const char *spec) {
         for (int i = 0; i < 14; i++) if (!strcmp(tok, button_names[i])) { keymap[i][0] = sc; keymap[i][1] = SDL_SCANCODE_UNKNOWN; }
     }
 }
+/* Buttons of the console for a button of the controller. */
 static Uint16 ctrl_mask(SDL_GameControllerButton b) {
     switch (b) {
     case SDL_CONTROLLER_BUTTON_DPAD_UP: return P_UP; case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return P_DOWN;
@@ -202,6 +211,7 @@ static Uint16 ctrl_mask(SDL_GameControllerButton b) {
     }
 }
 
+/* Opens the window, shows the game and sends the controller back. */
 int main(int argc, char **argv) {
     int scale = 2, fullscreen = 0, stats = 0;
     pipe_t pad_fd = NO_PIPE;

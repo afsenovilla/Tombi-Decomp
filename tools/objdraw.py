@@ -103,11 +103,14 @@ class Session:
             c.hle[addr] = h
 
     def _hook(self):
+        """Replaces some functions of the emulated game, to draw chosen objects only."""
         c = self.m.cpu
         saved = {a: c.hle.get(a) for a in VISIBLE + ALLOCS}
 
         def visible(addr):
+            """Replacement for the test of what is on screen."""
             def h(cpu):
+                """Says that the chosen objects are always visible."""
                 o = cpu.R[4]
                 if o in self.ours:
                     cpu.w8(o + 1, 1)
@@ -117,7 +120,9 @@ class Session:
             return h
 
         def alloc(addr):
+            """Replacement for the reservation of drawing memory."""
             def h(cpu):
+                """Lets only the chosen objects draw."""
                 mine = self.ours and (0 in self.ours or any(r in self.ours for r in cpu.R[16:24]))   # called by code holding one of ours in s0..s7
                 v = self._passthrough(addr, cpu.R[4:8])
                 cpu.R[2] = v
@@ -132,6 +137,7 @@ class Session:
         return saved
 
     def _unhook(self, saved):
+        """Puts the original functions back."""
         c = self.m.cpu
         for a, h in saved.items():
             if h is None:
@@ -211,6 +217,7 @@ class Session:
         return out
 
     def _near(self, o, main, r=320):
+        """Tells whether an object is near the main one."""
         c = self.m.cpu
         return all(abs(struct.unpack("<h", c.read(o + k, 2))[0] - struct.unpack("<h", c.read(main + k, 2))[0]) < r for k in (0x12, 0x16))
 
@@ -306,6 +313,7 @@ def find_record(area, section, spec):
 
 
 def main(argv=None):
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("area", type=int)
     ap.add_argument("section", type=int)

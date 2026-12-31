@@ -5,6 +5,7 @@ DISCS = [("pal","game/disc/fs"),("usa","/dev/shm/usa/fs"),("jp","/dev/shm/jp/fs"
 seen = {}; idx = []; out = open("/dev/shm/clut2/corpus.u16", "wb"); pos = 0
 PAD = np.zeros(1024, np.uint16).tobytes()
 def add(name, d):
+    """Adds a file to the data to search, once per content."""
     global pos
     h = hashlib.md5(d).hexdigest()
     if h in seen: seen[h].append(name); return

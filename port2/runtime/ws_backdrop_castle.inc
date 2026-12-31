@@ -39,6 +39,7 @@ static int ic_g0, ic_g1, (*ic_sky)[3], (*ic_grow)[3], (*ic_cr)[3];
 static const int IC_GT[2] = { 346, 353 },
                  IC_T0[2] = { 264, 254 };
 
+/* qsort order for ints. */
 static int ic_icmp(const void *a, const void *b) { return *(const int *)a - *(const int *)b; }
 static int (*ic_measure__sum)[3];
 static int (*ic_measure__cnt);
@@ -258,6 +259,7 @@ static int ic_shade1(int x, int y)
     gl = (g[0] * 3 + g[1] * 6 + g[2]) / 10;
     return clampi(ic_l[y][x] * 256 / (gl > 0 ? gl : 1), 0, 256);
 }
+/* Darkness at a point of the entrance's background, from the shadow drawn in the picture. */
 static int ic_shade(int x16, int y16)
 {
     int d = 256;
@@ -823,6 +825,7 @@ static void ic_gen(u16 *ext, int pad)
 static u16 *ic_ext;
 static int ic_pad = -1;
 static u32 ic_sum;
+/* Reads a colour of the room's own texture in VRAM. */
 static u16 ic_tex(const u16 *vram, int x, int y)
 {
     if (y < 256) return x < 256 ? tex8(vram, 128, x, y, 128, 511) : tex8(vram, 256, x - 256, y, 128, 511);

@@ -39,6 +39,7 @@ PER_GRAM = 64      # places remembered per gram
 
 
 def fnv1a(data):
+    """FNV-1a hash of some bytes."""
     h = 2166136261
     for c in data:
         h = ((h ^ c) * 16777619) & 0xFFFFFFFF
@@ -51,6 +52,7 @@ def texels(data):
 
 
 def read_source(data_dir, name):
+    """Reads a file of the data folder."""
     raw = open(os.path.join(data_dir, *name.split("/")), "rb").read()
     if name.endswith(".GAM"):
         import area000
@@ -59,6 +61,7 @@ def read_source(data_dir, name):
 
 
 def read_pack(b):
+    """Reads the pictures of a pack."""
     if b[:4] != b"TBTK":
         raise ValueError("not a TBTK pack")
     n, o, rects = struct.unpack_from("<I", b, 4)[0], 8, []
@@ -72,6 +75,7 @@ def read_pack(b):
 
 
 def build(data_dir, pack):
+    """Builds the recipe that makes the pictures from the disc."""
     srcs = []
     usa = os.path.exists(os.path.join(data_dir, "SCUS_942.36"))
     main0 = os.path.join(data_dir, "EXE", "MAIN0.EXE")
@@ -92,6 +96,7 @@ def build(data_dir, pack):
         t, ops, i, lit = texels(words), bytearray(), 0, ""
 
         def flush():
+            """Writes the pending literal data."""
             nonlocal lit
             while lit:
                 part, lit = lit[:128], lit[128:]
@@ -164,6 +169,7 @@ def run(data_dir, recipe):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("data")
     ap.add_argument("file", help="PACK.tbtx (build) or RECIPE.tbtr (--run)")

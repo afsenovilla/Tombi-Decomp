@@ -17,12 +17,15 @@
 static volatile int progress;            /* 0..1000 while hashing (nativeCheckProgress) */
 static FILE *img; static int is_chd, sec_size, sec_off;
 
+/* Reads the 2048 data bytes of a sector of the image (CHD, raw or plain). */
 static int read_sector(int lba, unsigned char *out) {
     if (is_chd) { unsigned char raw[2352]; if (port_chd_read_raw(lba, raw)) return -1; memcpy(out, raw + 24, 2048); return 0; }
     if (fseeko(img, (off_t)lba * sec_size + sec_off, SEEK_SET)) return -1;
     return fread(out, 1, 2048, img) == 2048 ? 0 : -1;
 }
+/* Reads a 32-bit little-endian number. */
 static unsigned le32(const unsigned char *b) { return b[0] | b[1] << 8 | b[2] << 16 | (unsigned)b[3] << 24; }
+/* Looks for a file or folder in a folder of the disc, and gives its place and size. */
 static int find(unsigned lba, unsigned size, const char *name, unsigned *elba, unsigned *esize) {
     size_t n = strlen(name);
     for (unsigned s = 0; s < (size + 2047) / 2048; s++) {
@@ -41,6 +44,7 @@ static int find(unsigned lba, unsigned size, const char *name, unsigned *elba, u
 /* ---- SHA-1 (FIPS 180-1) */
 typedef struct { unsigned h[5]; unsigned long long len; unsigned char buf[64]; int n; } Sha1;
 #define ROL(x, c) (((x) << (c)) | ((x) >> (32 - (c))))
+/* SHA-1: works through one block of 64 bytes. */
 static void sha1_block(Sha1 *s, const unsigned char *p) {
     unsigned w[80], a = s->h[0], b = s->h[1], c = s->h[2], d = s->h[3], e = s->h[4];
     for (int i = 0; i < 16; i++) w[i] = (unsigned)p[4 * i] << 24 | p[4 * i + 1] << 16 | p[4 * i + 2] << 8 | p[4 * i + 3];
@@ -52,11 +56,14 @@ static void sha1_block(Sha1 *s, const unsigned char *p) {
     }
     s->h[0] += a; s->h[1] += b; s->h[2] += c; s->h[3] += d; s->h[4] += e;
 }
+/* SHA-1: starts a new sum. */
 static void sha1_init(Sha1 *s) { static const unsigned h[5] = { 0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0 }; memcpy(s->h, h, sizeof h); s->len = 0; s->n = 0; }
+/* SHA-1: adds data to the sum. */
 static void sha1_update(Sha1 *s, const unsigned char *p, unsigned n) {
     s->len += n;
     while (n--) { s->buf[s->n++] = *p++; if (s->n == 64) { sha1_block(s, s->buf); s->n = 0; } }
 }
+/* SHA-1: ends the sum and writes it as text. */
 static void sha1_hex(Sha1 *s, char *out) {
     unsigned long long bits = s->len * 8; unsigned char pad = 0x80, z = 0, l[8];
     sha1_update(s, &pad, 1);
@@ -124,6 +131,7 @@ static int open_img(const char *path, char *res, int rlen) {
     }
     return 0;
 }
+/* Closes the disc image. */
 static void close_img(void) { if (is_chd) port_chd_close(); else if (img) { fclose(img); img = 0; } }
 
 /* "sha1:<40 hex>", or "err:<reason>" ("nomain0" when the image has no EXE/MAIN0.EXE) */
@@ -155,6 +163,7 @@ static const char *check(const char *path, char *res, int rlen) {
    of the ISO9660 tree read (a .chd decompressed), hashed in tree order.  "ok:<files> files, <sectors> sectors read,
    volume <n> sectors, image <bytes> bytes, content sha1 <hex>" or "err:<reason>" */
 static unsigned vol_sectors, img_sectors, sectors_done, files_done; static Sha1 content; static char walk_err[200];
+/* Reads all the folders of the disc and all the files, to check that the image is whole. */
 static int walk(unsigned lba, unsigned size, int depth) {
     if (depth > 10) return 0;
     for (unsigned s = 0; s < (size + 2047) / 2048; s++) {
@@ -183,6 +192,7 @@ static int walk(unsigned lba, unsigned size, int depth) {
     }
     return 0;
 }
+/* Checks a disc image. Returns a text with the result. */
 static const char *verify(const char *path, char *res, int rlen) {
     progress = 0;
     if (open_img(path, res, rlen)) return res;
@@ -203,6 +213,7 @@ static const char *verify(const char *path, char *res, int rlen) {
     progress = 1000;
     return res;
 }
+/* Java side of verify(). */
 JNIEXPORT jstring JNICALL Java_io_github_tombi_port_LauncherActivity_nativeVerifyImage(JNIEnv *env, jclass cls, jstring jpath) {
     (void)cls;
     const char *path = (*env)->GetStringUTFChars(env, jpath, NULL);
@@ -218,6 +229,7 @@ JNIEXPORT jstring JNICALL Java_io_github_tombi_port_LauncherActivity_nativeVerif
    (`BOOT = cdrom:\SCUS_942.36;1`) and its SHA-1, as tools/extract_data.py boot_exe.  On the PAL discs the boot exe
    (SCES_013.31 / SCES_013.30) only loads EXE/MAIN0.EXE, the game: the game executable is MAIN0 there.  An open image. */
 typedef struct { char serial[16], boot[64], boot_sha1[41], main0_sha1[41]; } DiscId;
+/* SHA-1 of a file of the disc, by its place and size. */
 static int sha1_extent(unsigned lba, unsigned size, char *hex) {
     Sha1 s; sha1_init(&s);
     unsigned left = size, done = 0;
@@ -300,8 +312,10 @@ static const char *identify_image(const char *path, char *res, int rlen) {
     return res;
 }
 #ifdef PORT_DISCCHECK_ONLY
+/* Tells which version of the game a disc image holds. */
 const char *port_disc_identify(const char *path, char *res, int rlen) { return identify_image(path, res, rlen); }
 #else
+/* Java side of identify_image(). */
 JNIEXPORT jstring JNICALL Java_io_github_tombi_port_LauncherActivity_nativeIdentify(JNIEnv *env, jclass cls, jstring jpath) {
     (void)cls;
     const char *path = (*env)->GetStringUTFChars(env, jpath, NULL);
@@ -311,6 +325,7 @@ JNIEXPORT jstring JNICALL Java_io_github_tombi_port_LauncherActivity_nativeIdent
     return (*env)->NewStringUTF(env, res);
 }
 
+/* SHA-1 of the game's main program on a disc image, for Java. */
 JNIEXPORT jstring JNICALL Java_io_github_tombi_port_LauncherActivity_nativeMain0Sha1(JNIEnv *env, jclass cls, jstring jpath) {
     (void)cls;
     const char *path = (*env)->GetStringUTFChars(env, jpath, NULL);
@@ -319,6 +334,7 @@ JNIEXPORT jstring JNICALL Java_io_github_tombi_port_LauncherActivity_nativeMain0
     (*env)->ReleaseStringUTFChars(env, jpath, path);
     return (*env)->NewStringUTF(env, res);
 }
+/* How far the check or the extraction has gone, for Java. */
 JNIEXPORT jint JNICALL Java_io_github_tombi_port_LauncherActivity_nativeCheckProgress(JNIEnv *env, jclass cls) {
     (void)env; (void)cls; return progress;
 }
@@ -341,6 +357,7 @@ static unsigned char *read_file(const unsigned char *pvd, const char *path, unsi
     *len = size;
     return b;
 }
+/* Reads some files of a disc image into memory, for Java. */
 JNIEXPORT jobjectArray JNICALL Java_io_github_tombi_port_LauncherActivity_nativeReadFiles(JNIEnv *env, jclass cls, jstring jimg, jobjectArray jpaths) {
     (void)cls;
     const char *im = (*env)->GetStringUTFChars(env, jimg, NULL);
@@ -378,6 +395,7 @@ static Ent *ents; static int nents, cents;
 static volatile int ex_cancel, ex_done, ex_total;
 static char ex_err[300];
 
+/* Reads a whole raw sector of 2352 bytes, or builds it when the image only holds the data. */
 static int raw_sector(unsigned lba, unsigned char *o) {
     static const unsigned char sync[12] = { 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0 };
     if (is_chd) return port_chd_read_raw((int)lba, o) ? -1 : 0;
@@ -394,18 +412,21 @@ static int raw_sector(unsigned lba, unsigned char *o) {
     memset(o + 24 + 2048, 0, 280);
     return read_sector((int)lba, o + 24);
 }
+/* Checks if a file has sectors of the second form (sound and video). */
 static int has_form2(unsigned lba, unsigned n) {
     if (!is_chd && sec_size == 2048) return 0;
     unsigned char r[2352];
     for (unsigned i = 0; i < n; i++) { if (raw_sector(lba + i, r)) return -1; if (r[18] & 0x20) return 1; }
     return 0;
 }
+/* Adds a file to the list of files to extract. */
 static int add_ent(unsigned lba, unsigned n, unsigned stored, unsigned bytes, const char *path) {
     if (nents == cents) { int c = cents ? cents * 2 : 1024; Ent *e = realloc(ents, (size_t)c * sizeof *e); if (!e) return -1; ents = e; cents = c; }
     Ent *e = &ents[nents++]; e->lba = lba; e->n = n; e->stored = stored; e->bytes = bytes;
     snprintf(e->path, sizeof e->path, "%s", path);
     return 0;
 }
+/* Lists all the files of a folder of the disc and of the folders inside. */
 static int list_files(unsigned lba, unsigned size, const char *pre, int depth) {
     if (depth > 10) return 0;
     for (unsigned s = 0; s < (size + 2047) / 2048; s++) {
@@ -430,11 +451,13 @@ static int list_files(unsigned lba, unsigned size, const char *pre, int depth) {
     }
     return 0;
 }
+/* Sorts the files by their place on the disc. */
 static int ent_cmp(const void *a, const void *b) { const Ent *x = a, *y = b; return x->lba < y->lba ? -1 : x->lba > y->lba; }
 static int mkdirs(char *path) {     /* the directories of path (a file path) */
     for (char *p = path + 1; *p; p++) if (*p == '/') { *p = 0; if (mkdir(path, 0700) && errno != EEXIST) { *p = '/'; return -1; } *p = '/'; }
     return 0;
 }
+/* Extracts all the files of a disc image to a folder. Returns a text with the result. */
 static const char *extract(const char *image, const char *out, char *res, int rlen) {
     progress = 0; ex_cancel = 0; ex_done = 0; ex_total = 0; ex_err[0] = 0; nents = 0;
     if (open_img(image, res, rlen)) return res;
@@ -526,6 +549,7 @@ out:
     progress = 1000;
     return res;
 }
+/* Java side of extract(). */
 JNIEXPORT jstring JNICALL Java_io_github_tombi_port_LauncherActivity_nativeExtract(JNIEnv *env, jclass cls, jstring jimg, jstring jout) {
     (void)cls;
     const char *im = (*env)->GetStringUTFChars(env, jimg, NULL), *out = (*env)->GetStringUTFChars(env, jout, NULL);
@@ -538,6 +562,7 @@ JNIEXPORT jstring JNICALL Java_io_github_tombi_port_LauncherActivity_nativeExtra
 JNIEXPORT jint JNICALL Java_io_github_tombi_port_LauncherActivity_nativeExtractCount(JNIEnv *env, jclass cls) {
     (void)env; (void)cls; return (jint)((ex_done & 0xFFFF) << 16 | (ex_total & 0xFFFF));
 }
+/* Asks the extraction to stop. */
 JNIEXPORT void JNICALL Java_io_github_tombi_port_LauncherActivity_nativeCancel(JNIEnv *env, jclass cls) { (void)env; (void)cls; ex_cancel = 1; }
 
 /* .7z: the disc image inside an archive (LauncherActivity.importDisc) */

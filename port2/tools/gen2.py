@@ -44,6 +44,7 @@ MAIN0_LOAD, X000_LOAD = PV.MAIN_LOAD, PV.OVL_BASE
 
 
 def regions():
+    """The memory regions of the game's programs, with the file each one comes from."""
     m0 = os.path.getsize(MAIN0_EXE) - 0x800 if os.path.exists(MAIN0_EXE) else 0x89000
     x0 = os.path.getsize(X000_BIN) if os.path.exists(X000_BIN) else 0x53FD0
     return [
@@ -60,6 +61,7 @@ def regions():
 
 
 def region_of(a, regs):
+    """Finds the region that holds an address."""
     if 0xA0000000 <= a < 0xA0200000: a -= 0x20000000       # KSEG1 alias
     for n, s, e, f, o in regs:
         if s <= a < e: return n, a - s
@@ -111,6 +113,7 @@ class AddrMap:
         return None
 
     def is_code(self, a):
+        """Checks if an address is inside a function."""
         i = bisect.bisect_right(self.code_starts, a) - 1
         return i >= 0 and self.code[i][0] <= a < self.code[i][1]
 
@@ -141,6 +144,7 @@ class AddrMap:
         return reg, off, "blob"
 
     def _unit_native(self, a):
+        """Checks if the function that holds an address is written natively for the port."""
         i = bisect.bisect_right(self.code_starts, a) - 1
         return i >= 0 and self.code[i][0] in self.native
 
@@ -190,6 +194,7 @@ LIT_RE = re.compile(r"(?<![\w.])0[xX](8[0-9A-Fa-f]{7}|[aA]0[0-9A-Fa-f]{6}|1[fF]8
 
 
 class Resolver:
+    """Changes the addresses written as numbers in the sources into names that the port can place."""
     def __init__(self, amap):
         self.amap = amap
         self.used = {}            # symbol -> kind
@@ -201,6 +206,7 @@ class Resolver:
         self.by_sym = {}
 
     def text(self, txt, path):
+        """Changes the addresses in the text of one source file."""
         blank = GP._blank(txt)
         copies = []               # ranges of the dropped `port_copy_` initialisers (the image holds those bytes)
         for cm in re.finditer(r"port_copy_\w+[^;{]*=\s*\{", blank):
@@ -241,6 +247,7 @@ class Resolver:
         return "".join(out)
 
     def _func_at(self, a):
+        """Start of the function that holds an address, or 0."""
         i = bisect.bisect_right(self.amap.code_starts, a) - 1
         return self.amap.code[i][0] if i >= 0 else 0
 
@@ -286,6 +293,7 @@ def gte_header(txt):
 
 
 def rewrite_tree(d, res, relroot):
+    """Runs the resolver over all the sources of a folder."""
     for root, dirs, files in os.walk(d):
         for f in files:
             p = os.path.join(root, f)
@@ -319,6 +327,7 @@ ASMEXPR_RE = re.compile(r"^([ \t]*)extern\s+([^;=]*?)\s*(\**)([A-Za-z_]\w*)(\[\]
 
 
 def asm_expr(m):
+    """Declares a byte alias for an address that is a symbol plus an offset."""
     ind, typ, stars, name, arr, sym, off = m.groups()
     decl = "%sextern unsigned char port_a_%s[] PORT2_ASM(%s);" % (ind, sym, sym)
     if arr: return "%s\n%s#define %s ((%s %s*)(port_a_%s %s %s))" % (decl, ind, name, typ, stars, sym, off[0], off[1:])
@@ -370,6 +379,7 @@ def twin_source(text, mp, tname, oname):
     nearest mapped address above it within 0x400 bytes, i.e. a struct base reached through a field offset)"""
     keys = sorted(mp)
     def ren(m):
+        """Gives the name for an address, or for the closest symbol below it."""
         a = int(m.group(2), 16)
         if a in mp: na = mp[a]
         else:
@@ -426,6 +436,7 @@ def port_only_sources(outdir, progs):
 
 
 def sources(outdir, progs):
+    """Writes all the generated sources of the port."""
     import shutil, sysovl
     port_only_sources(outdir, progs)
     for name in ("inc", "inc24", "inc26"):          # materialised header copies of the previous run
@@ -561,6 +572,7 @@ def _complete_calls(txt, n, k):
 
 
 def _name_port_args(txt):
+    """Gives a name to the extra arguments that the port adds to a function."""
     grown = {}
     if "PORT_ARG(" not in txt: return txt, grown
     out, pos = [], 0
@@ -618,6 +630,7 @@ LIBC_OK = set("memcpy memset memmove memcmp strlen strcpy strncpy strcmp strncmp
 
 
 def libc_symbols(nm):
+    """Names that the C library already defines."""
     if "mingw" in nm:      # the mingw-w64 CRT: import libraries + libmingwex (names carry the Win32 "_" prefix)
         d = os.path.join(os.path.dirname(os.path.dirname(nm)), "i686-w64-mingw32", "lib")
         if not os.path.isdir(d): d = "/usr/i686-w64-mingw32/lib"
@@ -678,10 +691,12 @@ def emit_data(outdir, amap, needed):
         if rp and 0x80000000 <= rs < 0x80200000:
             with open(rp, "rb") as fh: fh.seek(rf); mem[rs] = (re_, fh.read(re_ - rs))
     def _rd(addr):
+        """Reads a 32-bit value from the game's data, or nothing if it is not there."""
         for rs, (re_, d) in mem.items():
             if rs <= addr < re_ - 3: o = addr - rs; return int.from_bytes(d[o:o + 4], "little")
         return None
     def _walk(ent):
+        """Follows an animation until its end."""
         for k in range(64):
             i0, w1 = _rd(ent), _rd(ent + 4)
             if i0 is None or w1 is None or i0 >= 0x400 or amap.is_code(ent): return
@@ -725,6 +740,7 @@ def emit_data(outdir, amap, needed):
         # flags} ended by id -1, the format of SYS/LD0*.BIN) hold destinations like 0x801E0000, the top of RAM:
         # a round word a CD read goes to, no flag (AREA02/AREA19 read a sound bank there)
         load_ptrs = set()
+        # Reads a 32-bit value of the region.
         def wd(addr): o = addr - s; return int.from_bytes(data[o:o + 4], "little") if 0 <= o < len(data) - 3 else 0
         heads = []
         def ptr_table(a):               # the list pointers of a table, while they point into this region
@@ -822,6 +838,7 @@ def full_symbol_kinds():
 
 
 def link(outdir, nm, objlist):
+    """Writes the tables that join the compiled port with the game's data."""
     amap = AddrMap(outdir)
     defined, undefined, data_defined = set(), set(), set()
     objs = [l.strip() for l in open(objlist) if l.strip()]
@@ -849,6 +866,7 @@ def link(outdir, nm, objlist):
     asm_alias = dict(l.rstrip("\n").split(" ", 1) for l in open(os.path.join(outdir, "asm_aliases.txt")) if l.strip())
 
     def addr_of(n):
+        """Address of a symbol, by its table or by its name."""
         if n in amap.syms: return amap.syms[n]
         m = re.match(r"(?:func|FUN|D|DAT|jtbl|LAB|PTR|PTR_DAT|P)_([0-9A-Fa-f]{8})$", n)
         if not m: m = re.match(r"(?:D|DAT|P)_([0-9A-Fa-f]{8})[A-Za-z_]\w*$", n)
@@ -993,6 +1011,7 @@ def link(outdir, nm, objlist):
         from units import BINS
         blobs = {}
         def blob(p):
+            """Reads the file of a program, once."""
             if p not in blobs:
                 fn = os.path.join(ROOT, BINS[p][0])
                 blobs[p] = open(fn, "rb").read() if os.path.exists(fn) else None
@@ -1105,6 +1124,7 @@ def link(outdir, nm, objlist):
 
 _LIB = None
 def GP_islib(a):
+    """Checks if an address belongs to a library function."""
     global _LIB
     if _LIB is None:
         from units import units

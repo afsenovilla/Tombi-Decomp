@@ -9,11 +9,13 @@ import hashlib, struct, sys
 
 
 def manifest(img, prefix=""):
+    """Lists the files of a disc image with their hashes."""
     f = open(img, "rb")
     f.seek(16 * 2352 + 25)
     ss, uo = (2352, 24) if f.read(5) == b"CD001" else (2048, 0)
 
     def sec(n, c=1):
+        """Reads sectors of the image."""
         b = bytearray()
         for i in range(c):
             f.seek((n + i) * ss + uo)
@@ -23,6 +25,7 @@ def manifest(img, prefix=""):
     out = []
 
     def walk(lba, size, path):
+        """Lists the files of a disc folder, going into its subfolders."""
         d, i = sec(lba, (size + 2047) // 2048), 0
         while i < len(d):
             ln = d[i]

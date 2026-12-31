@@ -35,6 +35,7 @@ class Recorder:
         self.tpage = 0
 
     def _add(self, m, tp, clut, us, vs, semi):
+        """Notes that a texture is used with a palette."""
         bpp = (tp >> 7) & 3
         if bpp > 1:
             return
@@ -47,6 +48,7 @@ class Recorder:
         d[key] = d.get(key, 0) + 1
 
     def packet(self, m, w):
+        """Reads the texture and palette of a drawing packet."""
         c = w[0] >> 24
         if c == 0xE1:
             self.tpage = w[0] & 0xFFFF
@@ -69,6 +71,7 @@ class Recorder:
                 self._add(m, self.tpage, uv >> 16, [u, u + ww - 1], [v, v + hh - 1], (c >> 1) & 1)
 
     def __call__(self, m, pk):
+        """Reads the packets of a frame."""
         if self.scene is None:
             return
         for _, p in pk:
@@ -95,6 +98,7 @@ def run(scenes=("title", "load", "area00", "menu", "item", "map"), log=print, st
     m.save_state(st_title)
 
     def scene(name, script):
+        """Plays a scene and keeps its VRAM."""
         rec.scene = name
         C.play(m, script)
         vr[name] = np.array(m.gpu.vram)
@@ -142,6 +146,7 @@ def resolve(rec, vr):
                         recs[r["name"]] = (r["arg"] & 0xFFFF, r["arg"] >> 16, a)
 
     def page_of(scene, x0, y0, x1, y1):
+        """File that a texture comes from."""
         v = vr[scene]
         best = None
         for name, (rx, ry, a) in recs.items():
@@ -153,6 +158,7 @@ def resolve(rec, vr):
         return best
 
     def pal_of(cx, cy, words):
+        """File that a palette comes from."""
         if not any(words[1:]):
             return None
         best = None
@@ -206,6 +212,7 @@ def resolve(rec, vr):
 
 
 def main(argv=None):
+    """Command line entry."""
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out")

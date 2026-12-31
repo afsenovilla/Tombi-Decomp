@@ -45,6 +45,7 @@ int port_rewilded_on;                        /* --rewilded-logo */
 enum { PAGE_X = 256, CLUT_X = 128, CLUT_Y = 510, SUB = 8 };
 typedef struct { short x, y; unsigned char u, v; short w, h, tp, cx, cy; } SprRec;   /* titleDrawSpriteRecs' */
 
+/* Sorts numbers. */
 static int cmp_float(const void *a, const void *b) {
     float d = *(const float *)a - *(const float *)b;
     return d < 0 ? -1 : d > 0;
@@ -124,6 +125,7 @@ static unsigned char *paint(int w, int h) {
 
 /* the size on the screen: as tall as the room over PRESS START allows (its row is 16 higher in the 240-line picture) */
 static int tall(void) { return port_ntsc || PORT_VERSION_USA ? 138 : 144; }
+/* Width of the logo for its height. */
 static int wide(void) { return (tall() * RL_W + RL_H / 2) / RL_H & ~1; }
 
 /* the 8 bpp page and its colours: every 15-bit colour of the picture, or its 255 commonest and the nearest of them */

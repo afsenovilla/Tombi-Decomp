@@ -23,10 +23,12 @@ static __thread int fp_main;          /* 1 on the main thread */
 
 void __cyg_profile_func_enter(void *fn, void *cs) __attribute__((no_instrument_function));
 void __cyg_profile_func_exit(void *fn, void *cs) __attribute__((no_instrument_function));
+/* Called by the compiler at the start of every function: adds it to the list of calls. */
 void __cyg_profile_func_enter(void *fn, void *cs) {
     (void)cs; int c = fp_main ? co_cur : NCO - 1; int s = co_sp[c];
     co_stack[c][s & (DEPTH - 1)] = fn; co_sp[c] = s + 1;
 }
+/* Called by the compiler at the end of every function: takes it off the list of calls. */
 void __cyg_profile_func_exit(void *fn, void *cs) { (void)fn; (void)cs; int c = fp_main ? co_cur : NCO - 1; co_sp[c]--; }
 void port_fnprof_switch(int to) __attribute__((no_instrument_function));
 void port_fnprof_switch(int to) { co_cur = to >= 0 && to < NCO - 1 ? to : NCO - 2; }   /* (runtime/threads.c switch_to) */
@@ -36,6 +38,7 @@ static struct { void *fn; unsigned n; } hist[NH];
 static unsigned total, outside;
 
 static void note(void *fn) __attribute__((no_instrument_function));
+/* Counts a sample for a function. */
 static void note(void *fn) {
     unsigned h = ((unsigned)(uintptr_t)fn >> 2) * 2654435761u >> 21;
     for (unsigned k = 0; k < NH; k++, h = (h + 1) & (NH - 1)) {
@@ -44,6 +47,7 @@ static void note(void *fn) {
     }
 }
 static void report(void) __attribute__((no_instrument_function));
+/* Writes the functions with the most samples to the log. */
 static void report(void) {
     port_printf("[prof] %u samples of the main thread (1 ms apart), %u outside any instrumented function; the top 40:\n", total, outside);
     for (int r = 0; r < 40; r++) {
@@ -56,6 +60,7 @@ static void report(void) {
     memset(hist, 0, sizeof hist); total = outside = 0;
 }
 static void sampler(void *arg) __attribute__((no_instrument_function));
+/* Thread that notes every millisecond which function is running. */
 static void sampler(void *arg) {
     (void)arg;
     for (;;) {
@@ -67,6 +72,7 @@ static void sampler(void *arg) {
 }
 /* (called by the main thread once, before the game: n3ds/main_3ds.c) */
 void port_fnprof_start(void) __attribute__((no_instrument_function));
+/* Starts the profiler. */
 void port_fnprof_start(void) {
     fp_main = 1;
     s32 prio = 0x30; svcGetThreadPriority(&prio, CUR_THREAD_HANDLE);

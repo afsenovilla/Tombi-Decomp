@@ -91,6 +91,7 @@ final class Shaders {
     /** a curated pick (the same list as tools/shader_presets.py CURATED) */
     static final class Pick {
         final String id, name; final String[] presets; final Map<String, Double> params; final int heavy;
+        /** One of the shaders that the launcher recommends. */
         Pick(String id, String name, String[] presets, Map<String, Double> params, int heavy) {
             this.id = id; this.name = name; this.presets = presets; this.params = params; this.heavy = heavy;
         }
@@ -114,6 +115,7 @@ final class Shaders {
         CURATED.add(new Pick("hari_4x", "Hari: 4x",
             new String[]{"hari/05 - Upscaled Internal Resolution/Playstation - 1080p - Slot Mask - No Scanlines - A.slangp"}, none, 3));
     }
+    /** Finds a recommended shader by the player's choice. */
     static Pick pick(String choice) {
         if (choice == null || !choice.startsWith("cur:")) return null;
         for (Pick c : CURATED) if (c.id.equals(choice.substring(4))) return c;
@@ -121,10 +123,14 @@ final class Shaders {
     }
 
     final File app;
+    /** Opens the shader collection of the app. */
     Shaders(File filesDir) { app = filesDir; }
+    /** Folder of the downloaded shaders. */
     File packDir() { return new File(new File(app, "shaders"), "glsl"); }
+    /** Checks if the shaders have been downloaded. */
     boolean ready() { return new File(packDir(), "crt/crt-1tap.glslp").isFile(); }
 
+    /** Checks if Hari's shaders are there. */
     boolean hariReady() { return new File(packDir(), HARI_CHECK).isFile(); }
     /** the picks that can be chosen now (Hari's once its pack is there) */
     List<Pick> picks() {
@@ -182,6 +188,7 @@ final class Shaders {
             if (!nw.renameTo(packDir())) throw new IOException("cannot move " + nw);
         } finally { zip.delete(); deleteTree(nw); }
     }
+    /** Downloads a small file. */
     static byte[] get(String url) throws IOException {
         java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
         h.setConnectTimeout(15000); h.setReadTimeout(60000);
@@ -196,6 +203,7 @@ final class Shaders {
             return bo.toByteArray();
         } finally { h.disconnect(); }
     }
+    /** Writes a file and makes its folder. */
     static void write(File f, byte[] data) throws IOException {
         f.getParentFile().mkdirs();
         OutputStream out = new FileOutputStream(f);
@@ -212,6 +220,7 @@ final class Shaders {
         }
         return false;
     }
+    /** Deletes the presets that ask for files that are not there. */
     static void dropBroken(File d) {
         File[] l = d.listFiles();
         if (l != null) for (File f : l) {
@@ -268,12 +277,14 @@ final class Shaders {
             }
         } finally { deleteTree(nw); }
     }
+    /** Deletes a folder and all that it holds. */
     static void deleteTree(File f) {
         File[] l = f.listFiles();
         if (l != null) for (File c : l) deleteTree(c);
         f.delete();
     }
 
+    /** Checks if a file is a shader preset by its name. */
     static boolean isPreset(String n) { return n.endsWith(".glslp") || n.endsWith(".slangp"); }
     /** (the parts Hari's presets are made of, not presets to choose) */
     static boolean isParts(File d) { return d.getName().equals("base") && d.getParentFile().getName().equals("hari"); }
@@ -291,6 +302,7 @@ final class Shaders {
         Collections.sort(out, String.CASE_INSENSITIVE_ORDER);
         return out;
     }
+    /** Checks if a folder holds any preset. */
     static boolean hasPreset(File d) {
         File[] l = d.listFiles();
         if (l != null) for (File f : l) if (f.isDirectory() ? hasPreset(f) : isPreset(f.getName())) return true;
@@ -309,6 +321,7 @@ final class Shaders {
         Collections.sort(out, String.CASE_INSENSITIVE_ORDER);
         return out;
     }
+    /** Lists the presets of a folder and of the folders inside. */
     static void walk(File d, String rel, List<String> out) {
         File[] l = d.listFiles();
         if (l == null) return;
@@ -338,6 +351,7 @@ final class Shaders {
     // ---- the preset files (.glslp / .slangp): key = value, #reference first ----
     static final Pattern REF = Pattern.compile("^#reference\\s+\"([^\"]+)\"");
     static final Pattern SHADER_N = Pattern.compile("shader\\d+");
+    /** Reads a preset, with the presets it refers to. */
     static Map<String, String> readPreset(File path, int depth) {
         Map<String, String> kv = new LinkedHashMap<>();
         java.util.Set<String> own = new java.util.HashSet<>();   // (twice in one file: the first one counts, as in RetroArch)
@@ -363,9 +377,11 @@ final class Shaders {
         }
         return kv;
     }
+    /** Full path of a file without ".." parts. */
     static File norm(File f) {
         try { return f.getCanonicalFile(); } catch (IOException e) { return f.getAbsoluteFile(); }
     }
+    /** Reads a text file. */
     static String read(File f) throws IOException {
         InputStream in = new FileInputStream(f);
         try {
@@ -391,6 +407,7 @@ final class Shaders {
         }
         return b.append(src, at, src.length()).toString();
     }
+    /** How many passes a preset has. */
     static int count(Map<String, String> kv) {
         try { return Integer.parseInt(kv.containsKey("shaders") ? kv.get("shaders").trim() : "0"); } catch (NumberFormatException e) { return 0; }
     }
@@ -398,6 +415,7 @@ final class Shaders {
     /** a parameter: #pragma parameter NAME "LABEL" DEFAULT MIN MAX [STEP] */
     static final class Param {
         final String name, label; final double dflt, min, max, step;
+        /** A parameter of a shader: name, text, default value and limits. */
         Param(String n, String l, double d, double lo, double hi, double s) { name = n; label = l; dflt = d; min = lo; max = hi; step = s; }
     }
     static final Pattern PRAGMA = Pattern.compile("^\\s*#pragma\\s+parameter\\s+(\\S+)\\s+\"([^\"]*)\"\\s+([-\\d.eE+]+)\\s+([-\\d.eE+]+)\\s+([-\\d.eE+]+)(?:[ \\t]+([-\\d.eE+]+))?", Pattern.MULTILINE);
@@ -493,6 +511,7 @@ final class Shaders {
             o.write(sb.toString().getBytes("UTF-8"));
         } finally { o.close(); }
     }
+    /** Joins texts with a separator. */
     static String join(String sep, Iterable<String> it) {
         StringBuilder sb = new StringBuilder();
         for (String s : it) { if (sb.length() > 0) sb.append(sep); sb.append(s); }
@@ -510,6 +529,7 @@ final class Shaders {
         }
         return m;
     }
+    /** Writes the player's values of the parameters as text. */
     static String formatUser(Map<String, Double> m) {
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, Double> e : m.entrySet()) { if (sb.length() > 0) sb.append(';'); sb.append(e.getKey()).append('=').append(num(e.getValue())); }

@@ -1,5 +1,5 @@
-// Exporta el decompilado de todas las funciones del programa activo a <programa>_decomp.c
-// Con argumento de script (modo headless): carpeta de salida. Sin argumento: el Escritorio.
+// Exports the decompiled code of every function of the open program to <program>_decomp.c
+// With a script argument (headless mode): the output folder. Without it: the Desktop.
 // @category Tombi
 import ghidra.app.script.GhidraScript;
 import ghidra.app.decompiler.DecompInterface;

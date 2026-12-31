@@ -21,10 +21,12 @@ SRC, OUT, NAME = os.path.join(FONTS, "LuckiestGuy-Regular.ttf"), os.path.join(FO
 
 
 def build():
+    """Builds the Armenian title font."""
     f = TTFont(SRC)
     cmap, gs = f.getBestCmap(), f.getGlyphSet()
 
     def latin(ch, a=1, b=0, c=0, d=1, e=0, g=0):
+        """Shape of a Latin letter, transformed."""
         p = pathops.Path()
         gs[cmap[ord(ch)]].draw(TransformPen(p.getPen(glyphSet=gs), (a, b, c, d, e, g)))
         p.simplify(fix_winding=True)
@@ -34,9 +36,11 @@ def build():
         return latin(ch, a=-1, e=w)
 
     def flip_y(ch, h=1452):
+        """Letter turned upside down."""
         return latin(ch, d=-1, g=h)
 
     def poly(*pts):
+        """Shape made of straight lines."""
         p = pathops.Path()
         pen = p.getPen()
         pen.moveTo(pts[0])
@@ -46,17 +50,20 @@ def build():
         return p
 
     def move(p, dx, dy=0, sx=1, sy=1):
+        """Moves and scales a shape."""
         q = pathops.Path()
         p.draw(TransformPen(q.getPen(), (sx, 0, 0, sy, dx, dy)))
         return q
 
     def add(*ps):
+        """Joins shapes."""
         q = ps[0]
         for p in ps[1:]:
             q = pathops.op(q, p, pathops.PathOp.UNION)
         return q
 
     def cut(p, *qs):
+        """Cuts shapes out of another."""
         for q in qs:
             p = pathops.op(p, q, pathops.PathOp.DIFFERENCE)
         return p

@@ -17,6 +17,7 @@ EXTRA = (0x80077C9C, 0x80077CB0)   # DAT_80077c9c/ca4/cb0: extra effect banks fo
 
 
 def main():
+    """Lists which music each part of the game uses."""
     exe = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "game", "disc", "fs", "EXE", "MAIN0.EXE")
     d = open(exe, "rb").read()
     off = lambda va: va - 0x80010000 + 0x800

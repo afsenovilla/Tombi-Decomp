@@ -33,6 +33,7 @@ K = 4
 
 
 def mask(w):
+    """Leaves out the part of an instruction that the linker fills in."""
     op = w >> 26
     if op in (2, 3):
         return op << 26
@@ -44,6 +45,7 @@ def mask(w):
 
 
 def _words(b):
+    """Splits bytes into words."""
     return struct.unpack("<%dI" % (len(b) // 4), b[: len(b) // 4 * 4])
 
 
@@ -79,6 +81,7 @@ def pal_functions(main0=None):
 
 
 def _index(tm):
+    """Positions of each group of instructions."""
     idx = collections.defaultdict(list)
     for i in range(len(tm) - K):
         idx[tuple(tm[i:i + K])].append(i)
@@ -86,6 +89,7 @@ def _index(tm):
 
 
 def _hits(tm, idx, sig):
+    """Places where a signature appears."""
     n = len(sig)
     return [i for i in idx.get(sig[:K], ()) if tuple(tm[i:i + n]) == sig]
 
@@ -122,6 +126,7 @@ LIB_PREFIXES = ("Ss", "_Ss", "Spu", "_Spu", "_spu", "Cd", "CD_", "St", "DecDCT",
 
 
 def wanted(name):
+    """Tells whether the emulator needs to know a function."""
     m = _machine
     return (name in m.STUB_NAMES or name in m.KEEP or name in m.HLE_NAMES or name.startswith(LIB_PREFIXES)
             or name in _builds.GAME_NAMES)
@@ -153,6 +158,7 @@ def movie_tasks(b):
 
 
 def build_table(build, exe=None, keep_all=False, log=print):
+    """Finds the library functions of a build."""
     prof = _builds.get(build)
     exe = exe or prof.path("exe")
     b = open(exe, "rb").read()
@@ -175,6 +181,7 @@ def build_table(build, exe=None, keep_all=False, log=print):
 
 
 def main(argv=None):
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("build")
     ap.add_argument("--exe")

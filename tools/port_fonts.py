@@ -7,6 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def dirs():
+    """Folders that may hold the fonts."""
     out = []
     if getattr(sys, "_MEIPASS", None):
         out.append(os.path.join(sys._MEIPASS, "fonts"))

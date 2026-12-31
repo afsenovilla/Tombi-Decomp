@@ -31,9 +31,12 @@ extern void *NEXT_PRIM;
 
 const char *port_pigs3d_path;
 
+/* Reads a 32-bit value from a file. */
 static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
+/* Reads a 16-bit value with sign from a file. */
 static int rd16(const u8 *p) { return (int16_t)(p[0] | p[1] << 8); }
 
+/* Square root, without the maths library. */
 float port_t3d_root(float a)
 {
     union { float f; u32 i; } u = { a };
@@ -77,6 +80,7 @@ static u16 cluts[CLUTS], colours[CLUTS][16];
 static int clut_n, state;                          /* state: 0 not tried, 1 ready, -1 no */
 static float ground;                               /* the feet under the model's origin */
 
+/* Row of a palette in the texture, added if it is new. */
 static int clut_row(u16 id)
 {
     for (int i = 0; i < clut_n; i++) if (cluts[i] == id) return i;
@@ -102,6 +106,7 @@ static int over_eye(const u8 *t, int *x, int *y)
     return 0;
 }
 
+/* Reads the 3D parts of the pig. */
 static int load_meshes(const u8 *m, u32 size)
 {
     if (size < 4 + 4 * MODELS || rd32(m) >> 16 != MODELS) return 0;
@@ -167,6 +172,7 @@ void port_t3d_turned(float *o, const float *r)
     o[3] = A * B * c + a * b * C;
 }
 
+/* Turns a rotation into a matrix. */
 void port_t3d_matrix(float (*o)[3], const float *q)
 {
     float w = q[0], x = q[1], y = q[2], z = q[3];
@@ -175,6 +181,7 @@ void port_t3d_matrix(float (*o)[3], const float *q)
     o[2][0] = 2 * (x * z - w * y), o[2][1] = 2 * (y * z + w * x), o[2][2] = 1 - 2 * (x * x + y * y);
 }
 
+/* Reads the poses of the pig. */
 static int load_poses(const u8 *b, u32 size)
 {
     poses = calloc(POSES, sizeof *poses);
@@ -203,6 +210,7 @@ static int load_poses(const u8 *b, u32 size)
     return 1;
 }
 
+/* Finds how the parts of the pig are joined. */
 static int load_tree(const u8 *x, u32 size)
 {
     static const short FIRST[8] = { -1, 0, 0, 0, 0, -4, -69, 0 };
@@ -219,6 +227,7 @@ static int load_tree(const u8 *x, u32 size)
     return 0;
 }
 
+/* Copies the pig's texture. */
 static int load_texture(u16 (*v)[1024])
 {
     for (int j = 0; j < ROWS_A; j++) memcpy(tex[j], &v[256 + 104 + j][448], 63 * 2);
@@ -311,6 +320,7 @@ static void wings(const Pose *p, float size, float spread, float back, float (*r
     }
 }
 
+/* Loads the pig from the files of Tomba! 2. */
 static int load(void)
 {
     unsigned xs = 0, is = 0, ds = 0, gs = 0;
@@ -396,6 +406,7 @@ static int turn;
 
 /* spun: turned over since the picture before (--fps: a straight line between the two would fold it up) */
 int port_pigs3d_spun(unsigned i) { return i < LISTS && list[i].spun; }
+/* The triangles of a pig that has been asked for. */
 const PortT3dTri *port_pigs3d_list(unsigned i, int *n, unsigned *clut)
 {
     if (i >= LISTS || !pool) return 0;
@@ -403,6 +414,7 @@ const PortT3dTri *port_pigs3d_list(unsigned i, int *n, unsigned *clut)
     *clut = list[i].clut;
     return pool + i * PORT_PIG_TRIS;
 }
+/* The texture of a pig, with the colours of its kind. */
 const unsigned short *port_pigs3d_texture(unsigned i, const unsigned short *clut)
 {
     const u8 (*how)[2] = list[i].purple ? PURPLE : PINK;
@@ -463,6 +475,7 @@ static int family(const u8 *bank)
     return 0;
 }
 
+/* Tilts a rotation forwards or backwards. */
 static void pitch(float *p, float angle)
 {
     float t[3] = { 0, 0, angle }, q[4], n[4];
@@ -474,6 +487,7 @@ static void pitch(float *p, float angle)
     memcpy(p, n, sizeof n);
 }
 
+/* Mixes two poses. */
 static void mix(Pose *o, const Pose *a, const Pose *b, float t)
 {
     for (int k = 0; k < 3; k++) o->root[k] = a->root[k] + (b->root[k] - a->root[k]) * t;
@@ -531,6 +545,7 @@ static void pointed(float (*o)[3], float x, float y, float z, float along)
     for (int a = 0; a < 3; a++) o[a][0] = u[a], o[a][1] = v[a], o[a][2] = w[a];
 }
 
+/* Moves a point with a part of the pig. */
 static void on(float *o, const float *p, float (*r)[3], float x, float y, float z)
 {
     for (int a = 0; a < 3; a++) o[a] = p[a] + r[a][0] * x + r[a][1] * y + r[a][2] * z;
@@ -720,6 +735,7 @@ static struct Pig {
     Pose from, now;
 } pigs[PIGS];
 
+/* Sorts the triangles by distance. */
 static int nearer(const void *a, const void *b)
 {
     float d = ((const PortT3dTri *)b)->z - ((const PortT3dTri *)a)->z;

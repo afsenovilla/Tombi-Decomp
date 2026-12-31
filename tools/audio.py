@@ -98,6 +98,7 @@ def split_wvd(d):
     """-> list of (vab_header_bytes, vb_body_bytes), one per bank."""
     bt, ht, _ = struct.unpack("<3I", d[:12])
     def tbl(t):
+        """Reads a table of offsets."""
         n = struct.unpack("<I", d[t:t + 4])[0] // 4
         return struct.unpack("<%dI" % n, d[t:t + 4 * n])
     bo, ho = tbl(bt), tbl(ht)
@@ -113,6 +114,7 @@ def split_wvd(d):
 
 
 def parse_vab(h):
+    """Reads the header of a VAB sound bank."""
     if h[:4] != b"pBAV": raise ValueError("no pBAV")
     ver, vid, fsz, _, ps, ts, vs, mvol, pan, a1, a2 = struct.unpack("<IIIHHHHBBBB", h[4:28])
     progs = []; o = 32
@@ -130,6 +132,7 @@ def parse_vab(h):
 
 
 def extract_wvd(path, outdir, rate=VAG_RATE, fmt="wav", log=print):
+    """Extracts the samples of a WVD file."""
     d = open(path, "rb").read()
     os.makedirs(outdir, exist_ok=True)
     info = []; n = 0
@@ -424,12 +427,14 @@ def iso_files(img):
     """{path: (lba, size)} from the ISO9660 directory tree of a raw 2352 byte/sector image."""
     f = open(img, "rb")
     def rd(lba, size):
+        """Reads a file of the disc image by sector."""
         b = []
         for i in range((size + 2047) // 2048):
             f.seek((lba + i) * 2352 + 24); b.append(f.read(2048))
         return b"".join(b)
     root = rd(16, 2048)[156:190]; res = {}
     def walk(lba, size, path):
+        """Lists the files of a disc folder, going into its subfolders."""
         d = rd(lba, size); i = 0
         while i < size:
             l = d[i]
@@ -466,6 +471,7 @@ class XADecoder:
         self.out = [[] for _ in range(self.nc)]; self.st = [[0, 0] for _ in range(self.nc)]
 
     def feed(self, pay):
+        """Decodes the sound of an XA sector."""
         for g in range(18):
             grp = pay[g * 128:(g + 1) * 128]
             for u in range(8):
@@ -500,6 +506,7 @@ def extract_xa(img, name, lba, size, outprefix, log=print, fmt="wav", bitrate=MP
 
 
 def wav_stats(path):
+    """Length and volume of a WAV file."""
     w = wave.open(path); n = w.getnframes(); nc = w.getnchannels(); raw = w.readframes(n); w.close()
     v = struct.unpack("<%dh" % (len(raw) // 2), raw)
     rms = (sum(x * x for x in v) / max(len(v), 1)) ** .5
@@ -547,6 +554,7 @@ def export_all(img, out, log=print, xa=True, banks=True, music=True, music_audio
 
 
 def extract_wvd_bytes(d, outdir, rate=VAG_RATE, fmt="wav", log=print):
+    """Extracts the samples of a WVD file that is in memory."""
     import tempfile
     tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".WVD"); tmp.write(d); tmp.close()
     try: return extract_wvd(tmp.name, outdir, rate, fmt, log)
@@ -554,6 +562,7 @@ def extract_wvd_bytes(d, outdir, rate=VAG_RATE, fmt="wav", log=print):
 
 
 def main():
+    """Command line entry."""
     a = sys.argv[1:]; fmt = "wav"; br = MP3_BITRATE; rest = []
     it = iter(a)
     for x in it:

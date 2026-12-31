@@ -34,7 +34,9 @@ def comps(px, x0, y0, w, h):
 
 
 def cut_letters(px):
+    """Cuts the letters out of the "try again" picture."""
     def cut(c, keep=lambda p, v: True):
+        """Moves a letter to position 0, 0."""
         m = {p: px(*p) for p in c if keep(p, px(*p))}
         x0 = min(p[0] for p in m); return {(x-x0, y): v for (x, y), v in m.items()}
     t1 = comps(px, 184, 192, 40, 16); t2 = comps(px, 184, 208, 56, 16)
@@ -52,6 +54,7 @@ def cut_letters(px):
 
 
 def recolour(m, fam):
+    """Changes a letter's colour family."""
     cnt = {}
     for v in m.values():
         if v not in HL: cnt[v] = cnt.get(v, 0) + 1
@@ -81,6 +84,7 @@ def render(strokes, w, h, rot, seed, wid, flat=False):
     im = Image.new('L', ((w+6)*S, (h+6)*S), 0); dr = ImageDraw.Draw(im)
     cx, cy = w/2, h/2; ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
     def tf(p):
+        """Moves, rotates and scales a point, with a little randomness."""
         x, y = p[0]+rnd.uniform(-.35, .35)-cx, p[1]+rnd.uniform(-.35, .35)-cy
         return ((x*ca-y*sa+cx+3)*S, (x*sa+y*ca+cy+3)*S)
     for pl in strokes:
@@ -119,6 +123,7 @@ def render(strokes, w, h, rot, seed, wid, flat=False):
 
 
 def colour(body, fam, seed, dy):
+    """Colours a shape."""
     rnd = random.Random(seed)
     f, s = FAM[fam]; hl = 15 if fam == 'blue' else 13
     h = max(y for _, y in body)+1; m = {}
@@ -180,6 +185,7 @@ def glyph(ch):
 
 
 def letter(ch, fam, seed, rot, dy, wid=3.7, flat=False):
+    """Draws a letter."""
     st, w, h = glyph(ch); k = 1 if ch in FULL else .85; st = [[(x, y*k) for x, y in pl] for pl in st]; h = round(h*k)
     return colour(render(st, w, h, rot, seed, wid, flat), fam, seed, dy)
 
@@ -220,6 +226,7 @@ LINES = {
 
 
 def _line(L, items):
+    """Letters of a line of text."""
     out = []
     for it in items:
         if it is None: out.append(None)

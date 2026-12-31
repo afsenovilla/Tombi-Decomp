@@ -19,6 +19,7 @@ import gam_py, jp_text
 
 
 def parse_wfm1(b):
+    """Reads a WFM1 text file."""
     if len(b) < 0x10 or b[:4] != b"WFM1":
         return None
     dpt, nd, ng = struct.unpack_from("<IHH", b, 8)
@@ -42,6 +43,7 @@ def parse_wfm1(b):
 
 
 def containers(files):
+    """Finds the text files inside other files."""
     out = []
     for name in sorted(files):
         d = files[name]
@@ -64,10 +66,12 @@ PLACEHOLDER = re.compile("^(アイテム|イベント)[０-９]+$")   # unfilled
 
 
 def key(t):
+    """Text without tags or spaces, for comparing."""
     return re.sub(r"\{[^}]*\}|\s", "", jp_text.flat(t))
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("demo")
     ap.add_argument("out")

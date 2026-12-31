@@ -74,7 +74,9 @@ static float scroll;                /* pixels of 1280 x 720 */
 static int low_mem, sys_lang;
 static char sd_root[256], err_text[256];
 
+/* Language of the menu. */
 static int ui(void) { return nx_opt[O_uilang] > 0 ? nx_opt[O_uilang] - 1 : sys_lang; }
+/* A text of the menu, in its language. */
 const char *nx_menu_str(int s) { return nx_str[ui()][s]; }
 #define T nx_menu_str
 
@@ -91,6 +93,7 @@ static int row_shown(const Row *r) {
     }
     return 1;
 }
+/* Lists the rows of a page that are shown now. */
 static int rows_of(int p, const Row **out) {
     int n = 0;
     for (int i = 0; i < pages[p].n; i++) if (row_shown(&pages[p].rows[i])) out[n++] = &pages[p].rows[i];
@@ -119,6 +122,7 @@ void nx_opts_load(const char *path) {
     }
     fclose(f);
 }
+/* Saves the options. */
 void nx_opts_save(const char *path) {
     FILE *f = fopen(path, "w");
     if (!f) return;
@@ -135,10 +139,12 @@ typedef struct {
 static Ent *ent;
 static int nent;
 static char cur[1024] = "/";
+/* Checks if a file is a disc image by its name. */
 static int is_image(const char *n) {
     const char *e = strrchr(n, '.');
     return e && (!strcasecmp(e, ".bin") || !strcasecmp(e, ".iso") || !strcasecmp(e, ".chd") || !strcasecmp(e, ".img"));
 }
+/* Sorts the files: folders first, then by name. */
 static int ent_cmp(const void *a, const void *b) {
     const Ent *x = a, *y = b;
     return x->dir != y->dir ? y->dir - x->dir : strcasecmp(x->name, y->name);
@@ -199,6 +205,7 @@ static TTF_Font *fonts[3];           /* big (Lilita), text, small */
 static int font_px[3];
 static char font_dir[256];
 #define COL(rgb) (Uint32)(0xFF000000u | (rgb))
+/* Mixes a colour with a pixel. */
 static void blend(int x, int y, Uint32 c, float a) {
     if (a <= 0 || x < 0 || y < 0 || x >= S->w || y >= S->h) return;
     Uint8 *d = (Uint8 *)S->pixels + y * S->pitch + x * 4;
@@ -246,6 +253,7 @@ static void tri(float cx, float cy, float s, int dir, Uint32 c) {
         }
     }
 }
+/* Loads one of the menu's fonts the first time it is needed. */
 static TTF_Font *font(int k) {
     static const char *const file[3] = {"LilitaOne-Regular.ttf", "Nunito-ExtraBold.ttf", "Nunito-ExtraBold.ttf"};
     static const float size[3] = {46, 24, 17};
@@ -263,6 +271,7 @@ static TTF_Font *font(int k) {
     }
     return fonts[k];
 }
+/* Width of a text. */
 static float text_w(int k, const char *t) {
     int w = 0;
     if (font(k)) TTF_SizeUTF8(font(k), t, &w, NULL);
@@ -329,23 +338,28 @@ enum {
 #define ROW_GAP 10.0f
 #define LIST_Y1 664.0f
 
+/* Top of the list. */
 static float list_y0(void) {
     if (!picking) return 96;
     return 104 + text_wrap(2, T(S_copy_here), X0 + 8, 0, X1 - X0 - 16, 24, 0, 0);
 }
+/* How many rows the list has. */
 static int list_n(void) {
     const Row *r[16];
     return picking ? nent : rows_of(page, r);
 }
+/* How far the list can scroll. */
 static float max_scroll(void) {
     const float h = list_n() * (ROW_H + ROW_GAP) + 8, v = LIST_Y1 - list_y0();
     return h > v ? h - v : 0;
 }
+/* Keeps the scroll inside its limits. */
 static void clamp_scroll(void) {
     const float m = max_scroll();
     if (scroll > m) scroll = m;
     if (scroll < 0) scroll = 0;
 }
+/* Scrolls the list so that the chosen row is seen. */
 static void show_sel(void) {
     const float y = sel * (ROW_H + ROW_GAP), v = LIST_Y1 - list_y0();
     if (y - scroll < 0) scroll = y;
@@ -384,6 +398,7 @@ static const char *value(const Row *r, int v, char *b, size_t cap) {
     }
     return v ? T(S_on) : T(S_off);
 }
+/* Draws the icon of a page in the side bar. */
 static void rail_icon(int p, float cx, float cy, Uint32 c, Uint32 hole) {
     switch (p) {
     case 0: tri(cx + 2, cy, 17, 1, c); break;
@@ -418,8 +433,10 @@ static void rail_icon(int p, float cx, float cy, Uint32 c, Uint32 hole) {
             }
     }
 }
+/* Place of a button of the side bar. */
 static float rail_y(int p) { return 72 + p * 118.0f; }
 
+/* Draws a row of the list. */
 static void draw_row(float y, int on, const char *label, const Row *r) {
     const int pinkrow = on || (r && r->opt == K_PLAY);
     if (on) {
@@ -466,12 +483,14 @@ static void draw_row(float y, int on, const char *label, const Row *r) {
         text(1, value(r, nx_opt[r->opt], b, sizeof b), X1 - 187, my, 1, ink, 270);
     }
 }
+/* Draws the background of the menu. */
 static void background(void) {
     clip_y0 = 0, clip_y1 = 720;
     rrect(-4, -4, 1288, 728, 0, C_BG, 1);
     rrect(850, -420, 860, 700, 350, C_BG_LIGHT, 1);
     rrect(-300, 390, 800, 760, 380, C_BG_DARK, 1);
 }
+/* Draws the menu. */
 void nx_menu_draw(SDL_Surface *s) {
     S = s;
     Z = s->h / 720.0f;
@@ -520,12 +539,14 @@ void nx_menu_draw(SDL_Surface *s) {
     else if (low_mem && page == 0 && !picking) text(2, T(S_applet), X0 + 8, 692, 0, C_HINT, X1 - X0);
     else text(2, T(picking ? S_hint_files : S_hint), X0 + 8, 692, 0, C_HINT, X1 - X0);
 }
+/* Draws a screen with only one message. */
 void nx_menu_notice(SDL_Surface *s, int string) {
     S = s;
     Z = s->h / 720.0f;
     background();
     text(1, T(string), 640, 360, 1, C_CREAM, 1200);
 }
+/* Sets the error that the menu shows. */
 void nx_menu_error(const char *t) { snprintf(err_text, sizeof err_text, "%s", t); }
 
 /* ---- input */
@@ -542,12 +563,14 @@ static void open_picker(void) {
         list_dir();
     }
 }
+/* Closes the list of files. */
 static void close_picker(void) {
     picking = 0;
     page = 0;
     sel = nx_disc[0] ? 0 : 1;
     scroll = 0;
 }
+/* Starts the game, or asks for the disc image first. */
 static int play(void) {
     if (nx_disc[0]) return NM_PLAY;
     open_picker();
@@ -583,6 +606,7 @@ static int activate(int dir) {   /* dir 0: A */
     nx_opt[k->opt] = (nx_opt[k->opt] + (dir ? dir : 1) + k->n) % k->n;
     return NM_REDRAW;
 }
+/* Handles a button of the controller. */
 int nx_menu_key(int k) {
     const int n = list_n();
     err_text[0] = 0;
@@ -624,6 +648,7 @@ int nx_menu_key(int k) {
     }
     return NM_NONE;
 }
+/* Handles the touch screen. */
 int nx_menu_touch(int phase, float x, float y) {
     static float sx, sy, s0;
     static int dragging;
@@ -666,6 +691,7 @@ int nx_menu_touch(int phase, float x, float y) {
     return activate(0);
 }
 
+/* Sets up the menu: folders, language and options. */
 int nx_menu_open(const char *sd, const char *fdir, const char *lang, int low_memory) {
     snprintf(sd_root, sizeof sd_root, "%s", sd);
     snprintf(font_dir, sizeof font_dir, "%s", fdir);
@@ -677,6 +703,7 @@ int nx_menu_open(const char *sd, const char *fdir, const char *lang, int low_mem
     close_picker();
     return 0;
 }
+/* Frees the menu's fonts and lists. */
 void nx_menu_close(void) {
     for (int k = 0; k < 3; k++) {
         if (fonts[k]) TTF_CloseFont(fonts[k]);

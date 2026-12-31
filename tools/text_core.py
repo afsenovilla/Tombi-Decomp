@@ -28,6 +28,7 @@ PROJECT_VERSION = 1
 
 
 class CoreError(Exception):
+    """Error with a message for the user."""
     pass
 
 
@@ -41,6 +42,7 @@ def lang_of(path):
 
 
 def is_main_lang(path):
+    """Tells whether a file is in the main language."""
     return lang_of(path) == LANG_MAIN
 
 
@@ -52,6 +54,7 @@ def norm(text):
 # ---- sources -----------------------------------------------------------------------------------------------------
 
 class Source:
+    """A disc image or a folder with the game's files."""
     def __init__(self, path):
         path = os.path.abspath(path)
         self.path = path
@@ -91,6 +94,7 @@ class Source:
             raise CoreError(tr("tc.nowfm", path))
 
     def names(self):
+        """Names of the files."""
         return sorted(self.files)
 
     def all_names(self):
@@ -103,6 +107,7 @@ class Source:
         return self._all
 
     def read(self, name):
+        """Contents of a file."""
         if self.kind == "folder":
             return open(self.files[name], "rb").read()
         lba, size = self.files[name]
@@ -136,10 +141,12 @@ def plain(text, n=60):
 
 
 def fold(s):
+    """Text without accents or capitals, for searching."""
     return "".join(c for c in unicodedata.normalize("NFD", s.casefold()) if unicodedata.category(c) != "Mn")
 
 
 class Project:
+    """The game's texts with their changes."""
     def __init__(self, source):
         self.src = source
         self.edits = {}            # path -> {idx: text}
@@ -162,6 +169,7 @@ class Project:
         return sorted(have, key=lambda l: (list(LANG_NAMES).index(l) if l in LANG_NAMES else 99, l))
 
     def selected(self, path):
+        """Tells whether a file's language is being edited."""
         return lang_of(path) in self.langs
 
     # decoded files
@@ -174,6 +182,7 @@ class Project:
         return self._wfm[path]
 
     def count(self, path):
+        """Number of texts of a file."""
         return len(self.wfm(path).dialogues)
 
     def layout(self, path):
@@ -189,6 +198,7 @@ class Project:
         return self._layouts[path]
 
     def original(self, path, idx):
+        """Original text."""
         key = (path, idx)
         if key not in self._orig:
             w = self.wfm(path)
@@ -307,12 +317,15 @@ class Project:
         return 0 if want is None else max(0, want - TL.text_to_lines(text)[1])
 
     def text(self, path, idx):
+        """Current text."""
         return self.edits.get(path, {}).get(idx, self.original(path, idx))
 
     def edited(self, path, idx):
+        """Tells whether a text was changed."""
         return idx in self.edits.get(path, {})
 
     def set_text(self, path, idx, text):
+        """Changes a text."""
         if norm(text) == norm(self.original(path, idx)):
             e = self.edits.get(path)
             if e and idx in e:
@@ -353,6 +366,7 @@ class Project:
         rx = re.compile(pat, 0 if case else re.I)
 
         def sub(text, repl):
+            """Replaces words without touching the tags."""
             if tags:
                 return rx.sub(lambda m: repl, text)
             parts = re.split(r"(\{[^}]*\})", text)       # tags {..} are left alone
@@ -403,6 +417,7 @@ class Project:
         return 1
 
     def n_edits(self):
+        """Number of changed texts."""
         return sum(len(v) for v in self.edits.values())
 
     # glyph pool (characters a file lacks are borrowed from other files)
@@ -427,6 +442,7 @@ class Project:
         return words, wc
 
     def validate(self, path, idx, text):
+        """Looks for errors in a text."""
         try:
             self.words(path, idx, text)
         except W.WfmError as e:
@@ -489,6 +505,7 @@ class Project:
         return applied, problems
 
     def export_json(self):
+        """Every text, for saving as JSON."""
         out = {}
         for n in self.src.names():
             if self.selected(n):
@@ -496,6 +513,7 @@ class Project:
         return out
 
     def export_txt(self):
+        """Every text, for editing in a text file."""
         lines = ["# Tombi! textos. Cada diálogo empieza con '=== ARCHIVO #n ==='; los saltos de línea reales se ignoran,",
                  "# usa {NL} {CLEAR} {WAIT} ... (ver ayuda del editor).", ""]
         for n in self.src.names():
@@ -507,6 +525,7 @@ class Project:
         return "\n".join(lines)
 
     def import_txt(self, txt):
+        """Reads the texts of an edited file."""
         data, cur = {}, None
         for ln in txt.splitlines():
             m = re.fullmatch(r"=== (\S+) #(\d+) ===", ln)
@@ -747,6 +766,7 @@ class Project:
 
 
 def clone(w):
+    """Copy of a text file that can be changed."""
     c = W.Wfm()
     c.__dict__.update(w.__dict__)
     c.glyphs = list(w.glyphs)
@@ -758,6 +778,7 @@ def clone(w):
 # ---- disc build ----------------------------------------------------------------------------------------------------
 
 def have_mkpsxiso():
+    """Tells whether the tools for making a disc are installed."""
     import mkdisc
     try:
         mkdisc.tool("mkpsxiso")
@@ -856,6 +877,7 @@ def build_report(proj, out_bin, work, disc=None, log=print):
 
 
 def write_patched(proj, out_dir):
+    """Writes the changed files to a folder."""
     files, errors = proj.encode_edited()
     if errors:
         raise CoreError("\n".join(errors[:20]))
@@ -869,6 +891,7 @@ def write_patched(proj, out_dir):
 # ---- command line --------------------------------------------------------------------------------------------------
 
 def main():
+    """Command line entry."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("render")

@@ -36,16 +36,19 @@ CROSS, CIRCLE, UP, LEFT, START = 0x4000, 0x2000, 0x10, 0x80, 0x8
 
 
 def s32(v):
+    """Reads a number as signed."""
     return v - (1 << 32) if v & 0x80000000 else v
 
 
 def player(m):
+    """The player's position and state."""
     c = m.cpu
     return dict(b04=c.r8(PLAYER + 4), step=c.r8(PLAYER + 5), x=s32(c.r32(PLAYER + 0x10)) >> 16, y=s32(c.r32(PLAYER + 0x14)) >> 16,
                 area=c.r16(GAME), section=c.r16(GAME + 2))
 
 
 class Run:
+    """A session of the emulated demo."""
     def __init__(self, out=None):
         self.m = _machine.Machine(build="prepre9")
         self.out = out
@@ -54,6 +57,7 @@ class Run:
             os.makedirs(out, exist_ok=True)
 
     def frames(self, n, pad=0):
+        """Runs n frames with some buttons pressed."""
         m = self.m
         m.set_pad(pad)
         for _ in range(n):
@@ -64,9 +68,11 @@ class Run:
                 m.png_area(x, y, w, min(h, 512 - y)).save(os.path.join(self.out, "f%05d.png" % m.frame_count))
 
     def mark(self, what):
+        """Notes what happens at the current frame."""
         self.marks.append((self.m.frame_count, what))
 
     def task(self):
+        """State numbers of the game's main task."""
         c = self.m.cpu
         t = c.r32(GAME_TASK_PTR)
         return c.r16(t + 0x4C), c.r16(t + 0x4E)
@@ -113,6 +119,7 @@ class Run:
         self.frames(8)
 
     def examine(self, hold=210, tail=120):
+        """Makes the player examine the rock."""
         self.mark("hold UP")
         self.frames(6, UP)
         self.mark("UP + CIRCLE: examine")
@@ -128,6 +135,7 @@ class Run:
 
 
 def cmd_frames(out):
+    """Command "frames": saves the frames as pictures."""
     r = Run()
     r.to_village()
     r.out = out
@@ -154,6 +162,7 @@ CARD = ["PlayStation Club PrePre Vol. 9 (PCPX-96093), Tombi demo",
 
 
 def _font(size):
+    """Finds a font."""
     from PIL import ImageFont
     for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "DejaVuSans.ttf"):
         try:
@@ -164,6 +173,7 @@ def _font(size):
 
 
 def cmd_video(out):
+    """Command "video": records the scene."""
     import shutil
     import subprocess
     import tempfile
@@ -241,6 +251,7 @@ def _traced(state_run, examine):
     rock = state_run["rock"]
 
     def is_call(prev):
+        """Tells whether a block of code ends in a call."""
         b = c.blocks.get(prev)
         if not b:
             return False
@@ -248,6 +259,7 @@ def _traced(state_run, examine):
         return (w >> 26) == 3 or ((w >> 26) == 0 and (w & 0x3F) == 9)
 
     def tr(cc, pc):
+        """Follows the calls and returns."""
         stk = st["stack"]
         while stk and pc == stk[-1][1] and (cc.R[29] & 0xFFFFFFFF) >= stk[-1][2]:
             stk.pop()
@@ -259,6 +271,7 @@ def _traced(state_run, examine):
                 st["states"][(cc.r8(rock + 5), cc.r8(rock + 6))] += 1
 
     def store(cc, pc, a, v, sz):
+        """Notes the writes to memory."""
         a &= 0xFFFFFFFF
         if st["vb"]:
             return
@@ -285,6 +298,7 @@ def _traced(state_run, examine):
     m.vblank = vblank
     for a, f in list(c.hle.items()):
         def g(cc, f=f, a=a):
+            """Notes a call to a replaced function, then runs it."""
             if st["stack"]:
                 st["hle"][(tuple(s[0] for s in st["stack"]), a)] += 1
             f(cc)
@@ -296,6 +310,7 @@ def _traced(state_run, examine):
 
 
 def cmd_trace(out):
+    """Command "trace": lists the functions that run and what they write."""
     import tempfile
     r = Run()
     r.to_village()
@@ -318,9 +333,11 @@ def cmd_trace(out):
     names = {a: n for n, al in ra.m.names.items() for a in al}
 
     def nm(a):
+        """Address with the function's name."""
         return "%08X%s" % (a, " " + names[a] if a in names else "")
 
     def region(a):
+        """Name of the object that an address belongs to."""
         if rock <= a < rock + 0xC0:
             return "ROCK+%X" % (a - rock)
         if PLAYER <= a < PLAYER + 0x100:
@@ -362,6 +379,7 @@ def cmd_trace(out):
 
 
 def main(argv=None):
+    """Command line entry."""
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) == 2 and argv[0] == "frames":
         return cmd_frames(argv[1])

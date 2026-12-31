@@ -2,6 +2,7 @@
  * division helpers gcc calls (no libgcc in the freestanding build). */
 #include "port_runtime.h"
 
+/* Length of a text. */
 static int slen(const char *s) { int n = 0; while (s[n]) n++; return n; }
 
 /* ------------------------------------------------------------------------------------------- printf */
@@ -48,11 +49,13 @@ int port_vsnprintf(char *buf, int n, const char *f, __builtin_va_list ap) {
 #undef PUT
 }
 
+/* Writes a formatted text to the log. */
 void port_printf(const char *f, ...) {
     char b[1024]; __builtin_va_list ap; __builtin_va_start(ap, f);
     port_vsnprintf(b, sizeof b, f, ap); __builtin_va_end(ap); port_puts(b);
 }
 
+/* Writes an error and ends the program. */
 void port_fatal(const char *f, ...) {
     char b[1024]; __builtin_va_list ap; __builtin_va_start(ap, f);
     port_vsnprintf(b, sizeof b, f, ap); __builtin_va_end(ap);
@@ -67,7 +70,9 @@ void port_fatal(const char *f, ...) {
 #define SYM_MAX 8192
 static struct { unsigned long a; const char *n; } syms[SYM_MAX];
 static int nsyms = -1;
+/* Adds a function to the list of names. */
 static void sym_add(void *fn, const char *n) { if (nsyms < SYM_MAX && fn) { syms[nsyms].a = (unsigned long)fn; syms[nsyms].n = n; nsyms++; } }
+/* Builds the sorted list of function names. */
 static void sym_init(void) {
     nsyms = 0;
     for (int i = 0; i < port_funcmap_count; i++) sym_add(port_funcmap[i].fn, port_funcmap[i].name);
@@ -83,6 +88,7 @@ static void sym_init(void) {
             syms[j].a = a; syms[j].n = n;
         }
 }
+/* Name of the function that holds an address, and how far into it. */
 const char *port_sym_near(unsigned long a, unsigned long *off) {
     if (nsyms < 0) sym_init();
     int lo = 0, hi = nsyms - 1, best = -1;
@@ -95,12 +101,14 @@ const char *port_sym_near(unsigned long a, unsigned long *off) {
    when EIP is a bogus address the resolver's answer is the first suspect */
 u32p port_last_resolve_addr; const char *port_last_resolve_name; void *port_last_resolve_fn;
 static struct { u32p a; const char *n; void *f; int frame; } resolve_ring[8]; static unsigned resolve_count;
+/* Notes the last call that was looked up, for the crash report. */
 void port_note_resolve(u32p addr, const char *name, void *fn) {
     port_last_resolve_addr = addr; port_last_resolve_name = name; port_last_resolve_fn = fn;
     unsigned i = resolve_count++ & 7;
     resolve_ring[i].a = addr; resolve_ring[i].n = name; resolve_ring[i].f = fn; resolve_ring[i].frame = port_frame;
     if (port_verbose > 2) port_printf("[port] call thunk: %s (%08x) -> %p (frame %d)\n", name ? name : "?", addr, fn, port_frame);
 }
+/* Writes the return addresses found on the stack to the log. */
 void port_dump_stack(const unsigned long *sp, unsigned long lo, unsigned long hi) {
     for (int i = 0, n = 0; i < 256 && n < 16; i++)
         if (sp[i] >= lo && sp[i] < hi) {
@@ -135,14 +143,19 @@ static unsigned long long udivmod(unsigned long long n, unsigned long long d, un
     if (rem) *rem = r;
     return q;
 }
+/* 64-bit division without sign, for the compiler. */
 unsigned long long __udivdi3(unsigned long long a, unsigned long long b) { return udivmod(a, b, 0); }
+/* 64-bit remainder without sign, for the compiler. */
 unsigned long long __umoddi3(unsigned long long a, unsigned long long b) { unsigned long long r; udivmod(a, b, &r); return r; }
+/* 64-bit division and remainder, for the compiler. */
 unsigned long long __udivmoddi4(unsigned long long a, unsigned long long b, unsigned long long *r) { return udivmod(a, b, r); }
+/* 64-bit division with sign, for the compiler. */
 long long __divdi3(long long a, long long b) {
     int neg = (a < 0) ^ (b < 0);
     unsigned long long q = udivmod(a < 0 ? -a : a, b < 0 ? -b : b, 0);
     return neg ? -(long long)q : (long long)q;
 }
+/* 64-bit remainder with sign, for the compiler. */
 long long __moddi3(long long a, long long b) {
     unsigned long long r; udivmod(a < 0 ? -a : a, b < 0 ? -b : b, &r);
     return a < 0 ? -(long long)r : (long long)r;
@@ -161,6 +174,7 @@ long long __moddi3(long long a, long long b) {
 #define LOW_SITES 160
 static struct { unsigned long eip; unsigned long n; unsigned long first; } low_sites[LOW_SITES];
 static int low_nsites; static unsigned long low_total, low_other;
+/* Counts a fixed access to a low address, by the place in the code. */
 static void low_tally(unsigned long eip, unsigned long fault, int op, int len) {
     int i;
     low_total++;
@@ -172,6 +186,7 @@ static void low_tally(unsigned long eip, unsigned long fault, int op, int len) {
         port_printf("[port] low access at %08lx (%s+0x%lx) -> %08lx: op %02x len %d (frame %d)\n", eip, nm ? nm : "?", nm ? off : 0, fault, op, len, port_frame);
     }
 }
+/* Writes how many reads and writes to low addresses were fixed. */
 void port_low_report(void) {
     { extern unsigned long port_interp_kuseg; if (port_interp_kuseg) port_printf("[port] %lu interpreted KUSEG accesses served from KSEG0 (mips_interp)\n", port_interp_kuseg); }
     if (!low_total) { if (port_kuseg_strict == 2 || port_verbose) port_printf("[port] 0 emulated accesses below 0x200000\n"); return; }
@@ -181,6 +196,7 @@ void port_low_report(void) {
         port_printf("  %10lu  %08lx %s+0x%lx (first address %08lx)\n", low_sites[i].n, low_sites[i].eip, nm ? nm : "?", nm ? off : 0, low_sites[i].first);
     }
 }
+/* Does the work of an instruction that used a low address. */
 int port_low_emulate(unsigned long eip, unsigned long fault, unsigned char *scratch, unsigned long *neweip) {
     const unsigned char *p = (const unsigned char *)eip;
     int i = 0, opsize16 = 0;

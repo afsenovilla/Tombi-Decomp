@@ -30,6 +30,7 @@ FALLBACK = {"Bold": "DejaVuSans-Bold.ttf", "SemiBold": "DejaVuSans-Bold.ttf", "M
 
 
 def font(weight, size):
+    """Finds a font."""
     for d in FONT_DIRS:
         for ext in ("otf", "ttf"):
             p = os.path.join(d, "Inter-%s.%s" % (weight, ext))
@@ -102,6 +103,7 @@ SMALL = ("Pig Town", "Title cluster: sky", "Title cluster: caves", "Title cluste
 
 
 def wrap(text, fnt, width):
+    """Splits a text into lines that fit a width."""
     words, lines, cur = text.split(" "), [], ""
     for w_ in words:
         t = (cur + " " + w_).strip()
@@ -181,6 +183,7 @@ def desc_lines(ev):
 
 
 def group_sub(g, events):
+    """Line under a group's title: how many events reached the final game."""
     ids = g["ids"]
     ret = sum(1 for i in ids if in_retail(events[i]))
     fixed = next((s for pre, s in SUMMARY if g["title"].startswith(pre)), None)
@@ -226,6 +229,7 @@ def layout(groups, events):
 
 
 def draw(groups, events):
+    """Draws the poster."""
     cols = layout(groups, events)
     LEG_TOP = 60
     title_h = 80 + 40 + 40
@@ -337,6 +341,7 @@ def source_hash():
 
 
 def stored_hash(path):
+    """Hash of the data with which a poster was made."""
     try:
         return Image.open(path).text.get(HASH_KEY)
     except (OSError, AttributeError):
@@ -360,6 +365,7 @@ def ramp_palette(steps=6):
 
 
 def build(out=OUT):
+    """Makes the poster when the data changed."""
     groups, events, _top = W.parse(open(W.DOC, encoding="utf-8").read())
     img = draw(groups, events)
     q = img.quantize(palette=ramp_palette(), dither=Image.Dither.NONE)
@@ -371,6 +377,7 @@ def build(out=OUT):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("-o", "--out", default=OUT)
     a = ap.parse_args()

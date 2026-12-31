@@ -9,7 +9,9 @@ extern w2c_tombi port_w2c_inst;             /* the module (game thread) */
 #define WMEM (port_w2c_inst.w2c_memory.data)
 static inline void *wptr(u32 a) { return a ? (void *)(WMEM + a) : (void *)0; }   /* linear address -> native (0 stays NULL) */
 static inline u32 waddr(const void *p) { return p ? (u32)((const uint8_t *)p - WMEM) : 0; }
+/* Writes a 32-bit value to the game's memory. */
 static inline void wput32(u32 a, u32 v) { memcpy(WMEM + a, &v, 4); }
+/* Reads a 32-bit value from the game's memory. */
 static inline u32 wget32(u32 a) { u32 v; memcpy(&v, WMEM + a, 4); return v; }
 
 int port_host_on_game_thread(void);        /* the thread that runs the module (the audio callback's does not) */

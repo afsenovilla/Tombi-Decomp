@@ -15,6 +15,7 @@ import argparse, collections, sys
 
 
 def load(path):
+    """Reads a log of drawn objects."""
     frames = collections.OrderedDict()
     pad = 0
     cur = None
@@ -35,6 +36,7 @@ def load(path):
 
 
 def events(frames, pad, margin=16, ytop=0, ybot=240):
+    """Objects that appear or disappear inside the picture."""
     fr = list(frames.items())
     out = []
     for (f0, a), (f1, b) in zip(fr, fr[1:]):
@@ -57,6 +59,7 @@ def events(frames, pad, margin=16, ytop=0, ybot=240):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser()
     ap.add_argument('log')
     ap.add_argument('--margin', type=int, default=16, help='a part narrower than this (columns) counts as scrolling in')

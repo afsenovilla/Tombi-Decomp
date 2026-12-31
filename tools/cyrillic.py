@@ -15,6 +15,7 @@ _S13 = "13...13."
 
 
 def _t(s):
+    """Splits a drawing into rows."""
     return s.split()
 
 
@@ -128,6 +129,7 @@ _SL = {                                                                 # rows 0
 
 
 def is_cyrillic(ch):
+    """Tells whether there is a drawing for a letter."""
     return ch in CAPS or ch in LOWS or ch in LATIN
 
 
@@ -141,6 +143,7 @@ def squeeze(rows, n):
 
 
 def _vals(rows):
+    """Turns a drawing's characters into numbers."""
     return [[0 if c == "." else int(c) for c in r] for r in rows]
 
 

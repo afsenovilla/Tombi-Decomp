@@ -24,6 +24,7 @@ MEMOPS = {0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x28, 0x29, 0x2a, 0x2b, 0x2e
 
 
 def mask(w):
+    """Leaves out the part of an instruction that the linker fills in."""
     op = w >> 26
     if op in (2, 3):
         return op << 26
@@ -35,11 +36,13 @@ def mask(w):
 
 
 def masked(b):
+    """Instructions of a program without those parts."""
     n = len(b) // 4
     return [mask(w) for w in struct.unpack("<%dI" % n, b[:n * 4])]
 
 
 def syms(mod, funcs_only=True):
+    """Symbols of a program."""
     out = []
     for line in open(os.path.join(R, "config", "symbol_addrs_%s.txt" % mod)):
         m = re.match(r"\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+);.*type:func.*size:0x([0-9A-Fa-f]+)", line)
@@ -49,6 +52,7 @@ def syms(mod, funcs_only=True):
 
 
 def names(paths):
+    """Names by address."""
     d = {}
     for p in paths:
         if os.path.exists(p):
@@ -60,6 +64,7 @@ def names(paths):
 
 
 def exe(p):
+    """Contents of an executable, without its header."""
     return open(p, "rb").read()[0x800:]
 
 
@@ -94,6 +99,7 @@ def align(mod, b0, base0, b1, base1, lo=0):
 
 
 def area_files():
+    """Overlays of the areas in both revisions."""
     for f in sorted(os.listdir(os.path.join(R, "config"))):
         m = re.fullmatch(r"x0(\d\d)\.yaml", f)
         if m:
@@ -119,6 +125,7 @@ def programs():
 
 
 def cmd_funcs():
+    """Command "funcs": lists the functions that changed."""
     for label, mod, b0, b1n, ref in programs():
         base = 0x80010000 if mod == "main0" else OVL1
         base0 = 0x80010000 if mod == "main0" else OVL0
@@ -132,6 +139,7 @@ def cmd_funcs():
 
 
 def module_files(mod):
+    """Contents of a program in both revisions."""
     if mod == "main0":
         return exe(os.path.join(G0, "EXE", "MAIN0.EXE")), 0x80010000, exe(os.path.join(G1, "MAIN0.EXE")), 0x80010000
     if mod.startswith("x0"):
@@ -143,6 +151,7 @@ def module_files(mod):
 
 
 def disasm(b, base, a, s, nm):
+    """Text of a function's instructions."""
     import rabbitizer
     out, hi = [], {}
     for i in range(s // 4):
@@ -167,6 +176,7 @@ def disasm(b, base, a, s, nm):
 
 
 def cmd_diff(mod, name):
+    """Command "diff": compares a function."""
     b0, base0, b1, base1 = module_files(mod)
     lo = 0x80115000 if mod.startswith("x0") and mod != "x000" else 0
     res = align(mod, b0, base0, b1, base1, lo)
@@ -191,6 +201,7 @@ def cmd_diff(mod, name):
 
 
 def cmd_text():
+    """Command "text": compares the texts."""
     sys.path.insert(0, os.path.join(R, "tools"))
     import wfm_py
     norm = lambda s: re.sub(r"\{G:\d+\}|[\u2715\u25b3\u25a1\u25cb]", "#", s)   # button glyphs (LRG redraws)

@@ -20,22 +20,27 @@ static void plog(const char *fmt, const char *a, const char *b, int w, int h) {
         fclose(l);
     }
 }
+/* Writes the achievement pop-up to the log instead of showing it. */
 void port_toast_push(const char *title, const char *name, const unsigned char *icon, int iw, int ih) {
     plog("toast %s|%s|%dx%d\n", title, name, icon ? iw : 0, icon ? ih : 0);
 }
+/* Gives a test title for the pop-up. */
 const char *port_toast_title(const char *lang) {
     static char b[64];
     snprintf(b, sizeof b, "title(%s)", lang);
     return b;
 }
+/* Writes the achievement's picture to the log. */
 void port_ach_art_steam(const char *id, const unsigned char *rgba, unsigned w, unsigned h) {
     plog("art %s%s%dx%d\n", id, "", rgba ? (int)w : 0, rgba ? (int)h : 0);
 }
+/* Writes the pop-up's sound to the log. */
 int port_toast_sound_wav(const unsigned char *d, long n) {
     (void)d;
     plog("sound %s%s%d bytes (%d)\n", "", "", (int)n, 0);
     return 1;
 }
+/* Stand-in for the port, for the tests. */
 int main(int argc, char **argv) {
     char p[600], cwd[MAX_PATH];
     const char *ach = getenv("TOMBI_STEAM_ACH");

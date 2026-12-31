@@ -7,6 +7,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 addr = int(sys.argv[1], 16); prog = sys.argv[2] if len(sys.argv) > 2 else ("X000" if addr >= 0x800E8028 else "MAIN0")
 csv = "notes/functions_%s.csv" % prog.lower()
 def _size():
+    """Size of the function, from the function list."""
     for l in open(os.path.join(R, csv)):
         if l.startswith("%08x," % addr):  # MAIN0/X000: address,name,size,typed; overlays: address,size,name,twin
             c = l.split(","); return int(c[2] if prog in ("MAIN0", "X000") else c[1])

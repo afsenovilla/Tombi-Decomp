@@ -53,6 +53,7 @@ def usa_charmap():
 
 
 class Bank:
+    """A group of texts of the American version."""
     def __init__(self, rel, off, data, sizes):
         """data: the container from the bank on; sizes: the sizes of the bank sections of the area's load list (the
         bank's own end is not in its header: it is the one size that decodes and encodes back to the same bytes)"""
@@ -78,6 +79,7 @@ def load_patch(path):
     words = patch.pop("usaWords", [])
 
     def change(v):
+        """Changes some words of a text."""
         if isinstance(v, str):
             for old, new in words: v = v.replace(old, new)
             return v
@@ -241,6 +243,7 @@ def fix_list(lst, area_rel, old, new):
 
 
 def cmd_list(a):
+    """Command "list": prints the groups of texts."""
     bs, _ = banks(a.fs)
     for b in bs:
         print("%-18s @%05X  %5d bytes  %3d dialogues  %3d glyphs  %s" % (b.rel, b.off, b.size, len(b.w.dialogues),
@@ -249,6 +252,7 @@ def cmd_list(a):
 
 
 def cmd_dump(a):
+    """Command "dump": prints a group's texts."""
     bs, _ = banks(a.fs)
     b = next(b for b in bs if b.pal == a.name)
     for k, d in enumerate(b.w.dialogues[:a.n or None]):
@@ -401,6 +405,7 @@ def new_offset(bs, new, rel, off):
 
 
 def cmd_build(a):
+    """Command "build": puts a translation in the American version."""
     patch = load_patch(a.patch)
     bs, cont, new, newcont, lists, done, plain = rebuild(a.fs, patch)
     for rel, d in plain.items():
@@ -432,6 +437,7 @@ def cmd_build(a):
 
 
 def cached_spans(TB, gp, d, o, w, h, memo={}):
+    """Glyph description, computed once."""
     if h != 24:
         return None
     k = (w, h, d[o:o + (w * h + 1) // 2])
@@ -445,6 +451,7 @@ class BankGlyphs:
     index: [(bank offset, bank size)]})"""
 
     def __new__(cls, TB, sources, where):
+        """Creates the set of glyphs without reading a disc."""
         g = TB.Glyphs([])
         g.sources = sources
         for si, spans in where.items():
@@ -622,6 +629,7 @@ def cmd_tpatch(a):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("list"); p.add_argument("fs"); p.set_defaults(f=cmd_list)

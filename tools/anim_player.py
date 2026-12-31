@@ -87,16 +87,19 @@ class AnimWindow:
         self.entries.pack(fill="x", padx=6, pady=(0, 6))
 
     def alive(self):
+        """Tells whether the window still exists."""
         try:
             return bool(self.win.winfo_exists())
         except tk.TclError:
             return False
 
     def close(self):
+        """Stops the animation and closes the window."""
         self.stop()
         self.win.destroy()
 
     def zoom_n(self):
+        """Zoom chosen in the window, as a number."""
         return int(self.zoom.get()[1:])
 
     def rename(self):
@@ -116,6 +119,7 @@ class AnimWindow:
         self.show(self.owner, self.an["id"])
 
     def show(self, owner, aid):
+        """Shows an animation of an owner."""
         if owner != self.owner:
             self.owner = owner
             self.ow, self.spr = self.provider(owner)
@@ -145,6 +149,7 @@ class AnimWindow:
         self.play()
 
     def draw(self):
+        """Draws the current frame."""
         if not self.an:
             return
         e = self.an["entries"][self.k]
@@ -168,12 +173,14 @@ class AnimWindow:
         return an["loop"] if an["loop"] is not None else 0
 
     def step(self, d):
+        """Moves d frames forward or back, paused."""
         self.pause()
         n = len(self.an["entries"])
         self.k = (self.k + d) % n
         self.draw()
 
     def tick(self):
+        """Shows the next frame and programs the one after."""
         self.job = None
         if not self.playing or not self.alive():
             return
@@ -186,11 +193,13 @@ class AnimWindow:
         self.schedule()
 
     def schedule(self):
+        """Programs the next frame by its duration and the chosen speed."""
         f = float(self.speed.get()[:-1])
         ms = max(int(max(self.an["entries"][self.k]["dur"], 1) * anim.TICK_MS / f), 10)
         self.job = self.win.after(ms, self.tick)
 
     def play(self):
+        """Starts playing."""
         self.playing = True
         self.play_txt.set(tr("an.pause"))
         if self.job:
@@ -198,6 +207,7 @@ class AnimWindow:
         self.schedule()
 
     def pause(self):
+        """Pauses the animation."""
         self.playing = False
         self.play_txt.set(tr("an.play"))
         if self.job:
@@ -205,14 +215,17 @@ class AnimWindow:
             self.job = None
 
     def stop(self):
+        """Stops the animation."""
         self.pause()
 
     def toggle(self):
+        """Switches between playing and paused."""
         if self.an is None:
             return
         self.pause() if self.playing else self.play()
 
     def export_gif(self):
+        """Asks for a file name and saves the animation as a GIF."""
         if not self.an:
             return
         p = filedialog.asksaveasfilename(parent=self.win, title=tr("an.savegif"), defaultextension=".gif", initialfile=anim.fname(self.an, self.owner) + ".gif",

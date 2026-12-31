@@ -1,5 +1,5 @@
-// Crea funciones en MAIN0 en direcciones que solo llama un overlay y exporta su decompilado.
-// Ejecutar con MAIN0.EXE abierto. Salida: Escritorio\main0_missing.c
+// Creates functions in MAIN0 at addresses that only an overlay calls, and exports their decompiled code.
+// Run it with MAIN0.EXE open. Output: Desktop\main0_missing.c
 // @category Tombi
 import ghidra.app.script.GhidraScript;
 import ghidra.app.decompiler.DecompInterface;

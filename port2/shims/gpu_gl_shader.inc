@@ -12,6 +12,7 @@
 extern const char *port_shader_path;   /* gpu.c (main.c sets them in every build) */
 extern char port_shader_params[32][96];
 extern int port_n_shader_params;
+/* Copies a string into a limited buffer. */
 static void sh_cpy(char *d, const char *s, size_t cap) {
     size_t n = strlen(s);
     if (n >= cap) n = cap - 1;
@@ -89,6 +90,7 @@ typedef struct { char k[96], v[512]; int file; } ShKV;   /* file: which file set
 #define SH_MAXKV 2048
 static ShKV *sh_kv;
 static int n_sh_kv, sh_file, sh_files;
+/* Reads a whole text file. */
 static char *sh_read(const char *path, long *len) {
     FILE *f = fopen(path, "rb");
     if (!f) return 0;
@@ -102,12 +104,14 @@ static char *sh_read(const char *path, long *len) {
     if (len) *len = n;
     return b;
 }
+/* Folder of a file path. */
 static void sh_dir(const char *path, char *dir, size_t cap) {
     sh_cpy(dir, path, cap);
     char *s = strrchr(dir, '/'), *b = strrchr(dir, '\\');
     if (b > s) s = b;
     if (s) s[1] = 0; else dir[0] = 0;
 }
+/* Joins a folder and a relative path. */
 static void sh_join(char *out, size_t cap, const char *dir, const char *rel) {
     if (rel[0] == '/' || rel[0] == '\\' || (rel[0] && rel[1] == ':')) sh_cpy(out, rel, cap);
     else snprintf(out, cap, "%s%s", dir, rel);
@@ -121,16 +125,20 @@ static void sh_join(char *out, size_t cap, const char *dir, const char *rel) {
         from = out + (out[0] != 0);
     }
 }
+/* Value of a preset setting, or 0. */
 static const char *sh_get(const char *k) {
     for (int i = n_sh_kv - 1; i >= 0; i--) if (!strcmp(sh_kv[i].k, k)) return sh_kv[i].v;
     return 0;
 }
+/* Value of a numbered preset setting (name followed by a number). */
 static const char *sh_getn(const char *k, int n) {
     char b[96];
     snprintf(b, sizeof b, "%s%d", k, n);
     return sh_get(b);
 }
+/* Reads a true/false setting. */
 static int sh_bool(const char *v, int dflt) { return !v ? dflt : !strcmp(v, "true") || !strcmp(v, "1"); }
+/* Stores a preset setting, with its path made absolute when it is a file. */
 static void sh_set(const char *k, const char *v, const char *dir, int is_path) {
     /* a key twice in one file: the first one counts, as in RetroArch (a file over its #references: the last) */
     for (int i = 0; sh_file && i < n_sh_kv; i++) if (sh_kv[i].file == sh_file && !strcmp(sh_kv[i].k, k)) return;
@@ -210,6 +218,7 @@ static int sh_param_index(const char *name) {
     for (int i = 0; i < n_sh_par; i++) if (!strcmp(sh_par[i].name, name)) return i;
     return -1;
 }
+/* Finds the "#pragma parameter" lines of a shader. */
 static void sh_scan_params(const char *src) {
     for (const char *l = src; l; l = strchr(l, '\n'), l = l ? l + 1 : 0) {
         while (*l == ' ' || *l == '\t') l++;
@@ -235,16 +244,19 @@ static void sh_scan_params(const char *src) {
    (Adreno) take it and give the global another value (crt-royale-pal came out green on the AYN Thor, 2026-12-18).
    If the changed pass does not compile, the pass as written is tried. */
 static int sh_isw(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'; }
+/* Tells whether a whole word is at a position of the text. */
 static int sh_word_at(const char *s, const char *p, const char *w, size_t n) {
     return !strncmp(p, w, n) && (p == s || !(sh_isw(p[-1])))
         && !(sh_isw(p[n]));
 }
 static const char *sh_types[] = { "bool", "int", "float", "vec2", "vec3", "vec4", "mat2", "mat3", "mat4",
                                   "float2", "float3", "float4", 0 };
+/* Tells whether a word is a GLSL type. */
 static int sh_is_type(const char *w, size_t n) {
     for (int t = 0; sh_types[t]; t++) if (strlen(sh_types[t]) == n && !strncmp(w, sh_types[t], n)) return 1;
     return 0;
 }
+/* Tells whether the shader assigns a value to a name after a position. */
 static int sh_assigned(const char *src, const char *from, const char *name) {
     size_t n = strlen(name);
     for (const char *p = strstr(from, name); p; p = strstr(p + 1, name)) {
@@ -342,6 +354,7 @@ static void sh_es_highp(char **psrc) {
 static void sh_no_interlace(char *src) {
     for (char *p = src; (p = strstr(p, "> 288.5")); p += 7) memcpy(p + 2, "999.5", 5);
 }
+/* Compiles one part of a shader preset's pass. */
 static GLuint sh_compile(GLenum kind, const char *hdr, const char *src, const char *file, int quiet) {
     const char *parts[2] = { hdr, src };
     GLuint s = p_glCreateShader(kind);
@@ -360,6 +373,7 @@ static GLuint sh_compile(GLenum kind, const char *hdr, const char *src, const ch
     }
     return s;
 }
+/* Links a pass's two parts. */
 static GLuint sh_link(GLuint vs, GLuint fs, const char *file) {
     GLuint p = p_glCreateProgram();
     p_glAttachShader(p, vs);
@@ -377,6 +391,7 @@ static GLuint sh_link(GLuint vs, GLuint fs, const char *file) {
     }
     return p;
 }
+/* Loads and builds a pass's shader file, trying the GLSL versions it may need. */
 static GLuint sh_program(const char *file) {
     char *src = sh_read(file, 0);
     if (!src) { port_printf("[shader] cannot read %s\n", file); return 0; }
@@ -408,6 +423,7 @@ static GLuint sh_program(const char *file) {
     if (!vs || !fs) return 0;
     return sh_link(vs, fs, file);
 }
+/* Looks up the uniforms that describe one input texture. */
 static void sh_tex_uniforms(GLuint p, ShTexU *u, const char *prefix, ShPass *ps) {
     char b[96];
     snprintf(b, sizeof b, "%sTexture", prefix);
@@ -420,6 +436,7 @@ static void sh_tex_uniforms(GLuint p, ShTexU *u, const char *prefix, ShPass *ps)
     GLint a = p_glGetAttribLocation(p, b);
     if (a >= 0 && ps->n_tc < 64) ps->tc_loc[ps->n_tc++] = a;
 }
+/* Creates an empty texture with its filter and edge mode. */
 static GLuint sh_new_tex(int linear, GLenum wrap) {
     GLuint t = 0;
     p_glGenTextures(1, &t);
@@ -430,6 +447,7 @@ static GLuint sh_new_tex(int linear, GLenum wrap) {
     p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
     return t;
 }
+/* GL edge mode for a preset's name. */
 static GLenum sh_wrap(const char *v) {
     if (!v) return gl_es ? GL_CLAMP_TO_EDGE : GL_CLAMP_TO_BORDER;
     if (!strcmp(v, "repeat")) return GL_REPEAT;
@@ -447,6 +465,7 @@ unsigned char *port_png_rgba(const char *path, int *w, int *h);   /* texpack.c *
 #include <stddef.h>
 #include "gpu_gl_slang.inc"
 
+/* Loads the chosen shader preset with its passes, textures and parameters. */
 static int sh_load(void) {
     const char *path = port_shader_path;
     size_t pl = strlen(path);
@@ -622,6 +641,7 @@ static GLuint sh_tex_of(int k, int *w, int *h) {
     return shp[k - 1].tex;
 }
 static int sh_unit;
+/* Binds an input texture and sets its uniforms. */
 static void sh_bind(const ShTexU *u, GLuint tex, int w, int h, int linear) {
     if (u->tex < 0 && u->isize < 0 && u->tsize < 0) return;
     if (u->tex >= 0 && sh_unit < 15) {
@@ -816,6 +836,7 @@ static int sh_present(GLuint tex, float u0, float v0, float u1, float v1, int dh
    --shader preset into a W x H picture, written as OUT; then the port exits (0 = written).  Runs at the end of
    gl_start, before the game: needs only the GL context. */
 extern const char *port_shader_preview;
+/* Draws a test picture through the shader and writes it to a file, for the launcher's preview. */
 static void sh_preview_run(void) {
     extern int port_gpu_write_png(const char *, const u8 *, int, int);
     char src[512], out[512];

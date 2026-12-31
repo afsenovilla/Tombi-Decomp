@@ -114,6 +114,7 @@ def build(out, LANG, data=None, patch=None):
         return paint(o, [(fx, y), (fx - 1, y + 1), (fx, y + 1)])
 
     def stroke():
+        """Draws the letter with a stroke across it."""
         o = cell(*LAT('L'))
         return paint(o, [(3, 8), (4, 7), (5, 6), (0, 9)])
 
@@ -160,6 +161,7 @@ def build(out, LANG, data=None, patch=None):
         comma = [r for r in ocell(96, 0) if any(r)][:2]
 
         def o_mark(base, mark):
+            """Outline font: letter with an accent."""
             b = OCAP(base); rows = [r for r in b if any(r)]; top = next(i for i, r in enumerate(b) if any(r))
             body = squeeze(rows, len(mark))
             o = [[0] * 8 for _ in range(16)]
@@ -177,6 +179,7 @@ def build(out, LANG, data=None, patch=None):
             return o
 
         def o_stroke():
+            """Outline font: L with a stroke."""
             o = OCAP('L')
             for (x, y), v in {(4, 6): 3, (3, 6): 1, (3, 7): 1, (0, 8): 1, (0, 9): 3}.items(): o[y][x] = v
             return o
@@ -268,12 +271,14 @@ def build(out, LANG, data=None, patch=None):
         UVTAB = [0x70b02, 0x70b02, 0x70b02, 0x70b02, 0x70b02, 0x70aea, 0x70b02, 0x70b02, 0x70b02]   # in EXE/MAINn.EXE: (u, v) of code 1..
         _pages, _exes = {}, {}
         def _cell9(n, k):
+            """Letter number k of a page of the 9-pixel font."""
             if n not in _pages:
                 _pages[n] = _A.read_resource("SYSTEM/A%d0003" % (n + 1), data)
                 _exes[n] = rd("EXE/MAIN%d.EXE" % n)
             pg = _pages[n]; u, v = _exes[n][UVTAB[n] + 2 * k], _exes[n][UVTAB[n] + 2 * k + 1]
             return [[(pg[(v + r) * 128 + ((u + c) >> 1)] >> (4 * ((u + c) & 1))) & 15 for c in range(8)] for r in range(16)]
         def pick(ch):
+            """Finds a letter in the disc's fonts."""
             for n, st in enumerate(STRIPS9):
                 if ch in st: return _cell9(n, st.index(ch))
             return None
@@ -283,6 +288,7 @@ def build(out, LANG, data=None, patch=None):
             for k, r in enumerate(body): o[6 + k] = r
             return o
         def p_letter(ch):
+            """Letter for the preview, built from others when missing."""
             g = pick(ch)
             if g: return g
             if ch == "W":                     # the M turned over
@@ -336,6 +342,7 @@ def build(out, LANG, data=None, patch=None):
         l_comma = [r for r in lcell(96, 48) if any(r)][:2]
 
         def l_mark(b, mark, small):
+            """Large font: letter with an accent."""
             rows = [r for r in b if any(r)]; top = next(i for i, r in enumerate(b) if any(r))
             o = [[0] * 8 for _ in range(16)]
             if small:                                       # the mark over the letter, which keeps its height
@@ -348,6 +355,7 @@ def build(out, LANG, data=None, patch=None):
             return o
 
         def l_tail(b):
+            """Large font: letter with a tail."""
             o = [list(r) for r in b]; low = max(i for i, r in enumerate(o) if any(r))
             foot = max(x for x in range(8) if o[low][x])
             for k, r in enumerate(l_comma):
@@ -357,6 +365,7 @@ def build(out, LANG, data=None, patch=None):
             return o
 
         def l_stroke(b, small):
+            """Large font: letter with a stroke."""
             o = [list(r) for r in b]
             for (x, y), v in ({(5, 6): 3, (4, 6): 1, (4, 7): 1, (2, 8): 1, (2, 9): 3} if small else {(4, 6): 3, (3, 6): 1, (3, 7): 1, (0, 8): 1, (0, 9): 3}).items(): o[y][x] = v
             return o
@@ -411,9 +420,12 @@ def build(out, LANG, data=None, patch=None):
         SG = lambda ch: sc_(ord(ch) - 32 if ord(ch) < 0x80 else ord(ch) - 0x60)
         BG = 14                                              # the accented rows' background value
 
+        # Tells whether a colour number is ink.
         def s_ink(v): return v in (1, 2, 3, 4, 5)
+        # Small font: leaves only the letter's ink.
         def s_norm(c): return [[v if s_ink(v) else BG for v in r] for r in c]
         def s_squeeze(rows, n):
+            """Removes n rows from a letter."""
             rows = [list(r) for r in rows]
             for _ in range(n):
                 k = min(range(1, len(rows) - 1), key=lambda i: (sum(a != c for a, c in zip(rows[i], rows[i - 1])), abs(i - len(rows) // 2)))
@@ -423,12 +435,14 @@ def build(out, LANG, data=None, patch=None):
         s_dot = [[BG, BG, BG, 1, 2, BG, BG, BG], [BG] * 8]
 
         def s_mark(ch, mark):
+            """Small font: letter with an accent."""
             c = s_norm(SG(ch)); rows = [r for r in c if any(s_ink(v) for v in r)]
             room = 8 - len(mark)                              # the letter in rows 2..7 (1..7 under a one-row mark)
             body = s_squeeze(rows, max(0, len(rows) - room))
             return [list(r) for r in mark] + [[BG] * 8] * (room - len(body)) + body
 
         def s_tail(ch):
+            """Small font: letter with a tail."""
             c = s_norm(SG(ch)); rows = [r for r in c if any(s_ink(v) for v in r)]
             top = next(i for i, r in enumerate(c) if any(s_ink(v) for v in r))
             body = s_squeeze(rows, 1)
@@ -438,6 +452,7 @@ def build(out, LANG, data=None, patch=None):
             return [[BG] * 8] * top + body + [tail]
 
         def s_stroke(ch, stem):
+            """Small font: letter with a stroke."""
             c = s_norm(SG(ch))
             for (x, y), v in {(stem + 2, 2): 2, (stem + 1, 3): 1, (stem - 2, 5): 1 if stem >= 2 else 0}.items():
                 if 0 <= x < 8 and v: c[y][x] = v

@@ -41,6 +41,7 @@ NAMED = re.compile(r"(?:D|func|FUN|DAT|LAB|jtbl|data)_([0-9A-Fa-f]{8})$")
 
 
 def _compile(job):
+    """Compiles a source file (worker process)."""
     path, out, inc = job
     NC = _compile.__dict__.setdefault("nc", {})
     if not NC:
@@ -145,12 +146,14 @@ class Maps:
         self.pal_names = {}  # PAL module -> {name: PAL addr}
 
     def pal_name(self, mod, name):
+        """Name of a PAL symbol, with its known alias."""
         if mod not in self.pal_names: self.pal_names[mod] = BF.symbol_names(mod)
         m = NAMED.match(name)
         return int(m.group(1), 16) if m else self.pal_names[mod].get(name)
 
 
 def masked(e, sec):
+    """Contents of a section without the parts that the linker fills in."""
     b = bytearray(e.data(sec))
     rel = e.relocs(sec)
     for off, ty, _ in rel:
@@ -183,12 +186,14 @@ class Placer:
         self.inferred = placed_global.setdefault("_inferred", {})  # name -> version addr
 
     def free(self, a, n):
+        """Tells whether a range has no owner yet."""
         if not (self.gbase <= a and a + n <= self.end): return False
         for c, d in self.busy:
             if c < a + n and a < d: return False
         return True
 
     def mod_of(self, pa):
+        """Program that an address belongs to."""
         return "main0" if pa < OVL_BASE_PAL else self.mod
 
     def vaddr(self, pa):
@@ -292,9 +297,11 @@ class Placer:
         return None, dict(place={sec: a}, all_place={sec: a}, syms=syms)
 
     def taken(self, out):
+        """Ranges already placed."""
         return [(o[5], o[5] + o[3]) for o in out]
 
     def masked_ok(self, e, sec, a):
+        """Tells whether a section matches the game at an address."""
         n = e.size(sec)
         if not self.free(a, n): return False
         b, rel = masked(e, sec)
@@ -310,6 +317,7 @@ class Placer:
 
 
 def _mask_words(buf, rel):
+    """Clears the relocated words."""
     b = bytearray(buf)
     for off in rel: struct.pack_into("<I", b, off, 0)
     return b
@@ -386,6 +394,7 @@ def gen(ver, progs):
 
 
 def write_file(d, ver, prog, a, data):
+    """Writes a data file for a version."""
     os.makedirs(d, exist_ok=True)
     lines = ["// DATA %08x %d %s/%s" % (a, len(data), ver, prog),
              "// Data of %s %s that no C defines (yet): the bytes the report leaves (tools/version_data.py gen), as words"
@@ -403,6 +412,7 @@ def write_file(d, ver, prog, a, data):
 
 
 def arr(ty, name, items, per):
+    """C text of an array."""
     out = ["%s %s[%d] = {" % (ty, name, len(items))]
     for i in range(0, len(items), per):
         out.append("    " + ", ".join(items[i:i + per]) + ",")
@@ -410,6 +420,7 @@ def arr(ty, name, items, per):
 
 
 def main():
+    """Command line entry."""
     ver = sys.argv[sys.argv.index("--version") + 1]
     if "gen" in sys.argv:
         os.chdir(ROOT)

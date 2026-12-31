@@ -39,6 +39,7 @@ static int glyph_index(char c) {
 static unsigned char buf[400 * 64 * 4];   /* "999/999 FPS" at scale 8 is 360 x 56 */
 static int buf_w, buf_h;
 
+/* Draws the frame counter. Returns its picture and size. */
 const unsigned char *port_fps_overlay(int img_h, int *w, int *h, int *changed) {
     static unsigned long long t0;
     static int n0, presents, last_scale;

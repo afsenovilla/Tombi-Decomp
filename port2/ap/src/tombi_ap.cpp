@@ -31,25 +31,37 @@ static const tombi_ap_host* H = nullptr;
 
 // ---- the recomp's mod API, on the host table
 extern "C" uint8_t psx_mod_read_byte(uint32_t a) { return H->read8(a); }
+/* Writes a byte of the game's memory through the host. */
 extern "C" void psx_mod_write_byte(uint32_t a, uint8_t v) { H->write8(a, v); }
+/* Reads a 32-bit number of the game's memory through the host. */
 extern "C" uint32_t psx_mod_read_word(uint32_t a) {
     return (uint32_t)H->read8(a) | (uint32_t)H->read8(a + 1) << 8 | (uint32_t)H->read8(a + 2) << 16 |
            (uint32_t)H->read8(a + 3) << 24;
 }
+/* Tells whether the game is running. */
 extern "C" int psx_mod_game_started(void) { return H->game_started(); }
+/* Reads a pointer of the game's memory as a console address. */
 uint32_t tombi_read_ptr(uint32_t a) { return H->read_ptr(a); }
+/* Writes a pointer in the game's memory from a console address. */
 void tombi_write_ptr(uint32_t a, uint32_t retail) { H->write_ptr(a, retail); }
+/* Tells whether the randomizer's game changes are on. */
 int tombi_host_patched(void) { return H->patched(); }
+/* Turns on the randomizer's game changes. */
 void tombi_host_set_patched(void) { H->set_patched(); }
+/* Turns the clear fog change on or off. */
 void tombi_host_fog(int on) { H->set_clear_fog(on); }
+/* Reads a file of the disc through the host. */
 unsigned char* tombi_read_file(const char* path, unsigned* size) { return H->read_file ? H->read_file(path, size) : nullptr; }
+/* Frees a file read by tombi_read_file. */
 void tombi_free_file(void* p) { if (p && H->free_file) H->free_file(p); }
+/* Folder for the randomizer's files. */
 std::filesystem::path tombi_data_dir(void) {
     const char* d = std::getenv("TOMBI_DATA_DIR");   // the launcher's game folder
     std::error_code ec;
     if (d && *d) return std::filesystem::path(d);
     return std::filesystem::current_path(ec);
 }
+/* Milliseconds of a steady clock. */
 uint64_t tombi_ticks_ms(void) {
     return (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(
                std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -57,9 +69,13 @@ uint64_t tombi_ticks_ms(void) {
 
 // ---- the option hooks game.cpp calls (the game's runtime/fuzzy_ap.c)
 extern "C" void tomba_warp_rules_apply(unsigned flags) { H->warp_rules_apply(flags); }
+/* Sets how many bunk flowers the seed asks for. */
 extern "C" void tomba_bunk_flowers_apply(unsigned required) { H->bunk_flowers_apply(required); }
+/* Sets how many chicks the seed asks for. */
 extern "C" void tomba_chicks_apply(unsigned required) { H->chicks_apply(required); }
+/* Says whether the coconut is still missing. */
 extern "C" void tomba_coconut_apply(int missing) { H->coconut_apply(missing); }
+/* Gives the game the list of chests and items to mark. */
 extern "C" void tomba_ap_sprites_set(const uint32_t* addresses, const uint8_t* masks, const uint16_t* shows,
                                      const uint8_t* vanilla, unsigned count) {
     H->sprites_set(addresses, masks, shows, vanilla, count);
@@ -90,12 +106,14 @@ namespace {
 bool g_ap = false, g_solo = false;
 std::atomic<bool> g_feature_active{ false };
 
+/* Writes a log line through the host. */
 void log_line(const std::string& line) {
     std::string s = "archipelago: " + line;
     if (H && H->log) H->log(s.c_str());
     else { std::fprintf(stdout, "%s\n", s.c_str()); std::fflush(stdout); }
 }
 
+/* Connects with the server and slot given in environment variables. */
 void connect_from_env() {
     const char* server = std::getenv("TOMBA_AP_SERVER");
     const char* slot = std::getenv("TOMBA_AP_SLOT");
@@ -114,6 +132,7 @@ void connect_from_env() {
     if (!tombaap::connect(info)) log_line("Could not start the connection.");
 }
 
+/* Once per frame: runs the tracker and the client; an error turns them off. */
 void api_vblank(void) {
     static bool failed = false;
     if (failed) return;
@@ -127,11 +146,13 @@ void api_vblank(void) {
     }
 }
 
+/* Tells whether there is a session. */
 int api_active(void) {
     tombaap::Status s = tombaap::status();
     return s != tombaap::Status::Idle && s != tombaap::Status::Refused;
 }
 
+/* State of the session as text. */
 const char* api_status(void) {
     static std::string line;
     switch (tombaap::status()) {
@@ -144,6 +165,7 @@ const char* api_status(void) {
     return line.c_str();
 }
 
+/* Closes the session. */
 void api_stop(void) {
     try { tombaap::disconnect(); } catch (const std::exception&) {}
 }
@@ -160,12 +182,16 @@ const tombi_ap_api kApi = {
 
 /* the recomp's client entry points the Solo Randomizer calls */
 extern "C" void tomba_ap_client_start(void) {}
+/* Runs the game side when the network client is not running. */
 extern "C" void tomba_ap_client_vblank_if_off(void) {
     if (!g_ap) tomba_ap_game::on_vblank();
 }
+/* Tells whether the Archipelago changes are active. */
 extern "C" int tomba_ap_feature_active(void) { return g_feature_active ? 1 : 0; }
+/* Tells whether there is a session. */
 extern "C" int tomba_ap_active(void) { return api_active(); }
 
+/* Entry of the library: receives the host's functions and returns its own. */
 TOMBI_EXPORT const tombi_ap_api* tombi_ap_init(const tombi_ap_host* host, const char* mode) {
     if (!host || host->version != TOMBI_AP_VERSION) return nullptr;
     H = host;

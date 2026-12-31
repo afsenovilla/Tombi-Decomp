@@ -67,16 +67,21 @@ static int g_err;    /* set by anything the Python would have raised on: that pa
 static double g_fabs(double x) { return x < 0 ? -x : x; }
 /* exact for |x| < 2^31 (every use here); larger values are returned as they are */
 static double g_trunc(double x) { return (x > -2147483648.0 && x < 2147483647.0) ? (double)(int)x : x; }
+/* floor() computed the same way on every platform. */
 static double g_floor(double x) {
     double t = g_trunc(x);
     return t > x ? t - 1.0 : t;
 }
+/* ceil() computed the same way on every platform. */
 static double g_ceil(double x) {
     double t = g_trunc(x);
     return t < x ? t + 1.0 : t;
 }
+/* The larger of two numbers. */
 static double g_fmax(double a, double b) { return a > b ? a : b; }
+/* The smaller of two numbers. */
 static double g_fmin(double a, double b) { return a < b ? a : b; }
+/* Rounds to the nearest whole number, halves away from zero. */
 static long g_lround(double x) {
     double t = g_trunc(x),
            d = x - t;
@@ -84,6 +89,7 @@ static long g_lround(double x) {
     else if (d <= -0.5) t -= 1.0;
     return (long)t;
 }
+/* Rounds a float to the nearest whole number, halves away from zero. */
 static float g_roundf(float x) {
     float t = (float)g_trunc(x),
           d = x - t;
@@ -114,6 +120,7 @@ static void dl_mul(double x, double y, double *hi, double *lo) {
     *hi = z;
     *lo = ((xh * yh - z) + xh * yl + xl * yh) + xl * yl;
 }
+/* Distance between two points, computed as Python's math.dist does. */
 static double py_dist(double ax, double ay, double bx, double by) {
     double v[2], mx, scale, csum = 1.0, frac1 = 0.0, frac2 = 0.0, h, x, ph, pl, sh;
     uint64_t u;
@@ -153,12 +160,14 @@ static uint32_t g_hi(double x) {
     memcpy(&u, &x, 8);
     return (uint32_t)(u >> 32);
 }
+/* Builds a double from its high 32 bits. */
 static double g_with_hi(uint32_t hi) {
     uint64_t u = (uint64_t)hi << 32;
     double x;
     memcpy(&x, &u, 8);
     return x;
 }
+/* Sine of a small angle (polynomial core). */
 static double k_sin(double x, double y, int iy) {
     const double S1 = -1.66666666666666324348e-01, S2 = 8.33333333332248946124e-03, S3 = -1.98412698298579493134e-04,
                  S4 = 2.75573137070700676789e-06, S5 = -2.50507602534068634195e-08, S6 = 1.58969099521155010221e-10;
@@ -170,6 +179,7 @@ static double k_sin(double x, double y, int iy) {
     if (iy == 0) return x + v * (S1 + z * r);
     return x - ((z * (0.5 * y - v * r) - y) - v * S1);
 }
+/* Cosine of a small angle (polynomial core). */
 static double k_cos(double x, double y) {
     const double C1 = 4.16666666666666019037e-02, C2 = -1.38888888888741095749e-03, C3 = 2.48015872894767294178e-05,
                  C4 = -2.75573143513906633035e-07, C5 = 2.08757232129817482790e-09, C6 = -1.13596475577881948265e-11;
@@ -224,6 +234,7 @@ static int rem_pio2(double x, double *y) {     /* pi/4 < |x| < 2^19 * pi / 2 */
     }
     return n;
 }
+/* Sine, with the same result on every platform. */
 static double g_sin(double x) {
     double y[2];
     if ((g_hi(x) & 0x7fffffff) <= 0x3fe921fb) return k_sin(x, 0.0, 0);
@@ -234,6 +245,7 @@ static double g_sin(double x) {
         default: return -k_cos(y[0], y[1]);
     }
 }
+/* Cosine, with the same result on every platform. */
 static double g_cos(double x) {
     double y[2];
     if ((g_hi(x) & 0x7fffffff) <= 0x3fe921fb) return k_cos(x, 0.0);
@@ -246,15 +258,18 @@ static double g_cos(double x) {
 }
 #ifdef GFX_ES_CHECKMATH
 #include <math.h>
+/* Test build: reports when a result differs from the C library's. */
 static double chk(const char *f, double x, double a, double b) {
     if (a != b) fprintf(stderr, "MATH MISMATCH %s(%.17g): %.17g vs libm %.17g\n", f, x, a, b);
     return a;
 }
 static long chk_sin, chk_cos;
+/* Test build: g_sin checked against sin(). */
 static double g_sin_chk(double x) {
     chk_sin++;
     return chk("sin", x, g_sin(x), sin(x));
 }
+/* Test build: g_cos checked against cos(). */
 static double g_cos_chk(double x) {
     chk_cos++;
     return chk("cos", x, g_cos(x), cos(x));
@@ -272,6 +287,7 @@ static int py_round(double x) {             /* round(x): half to even */
     if (d > 0.5 || (d == 0.5 && g_fmod(f, 2.0) != 0)) f += 1.0;
     return (int)f;
 }
+/* Integer division that rounds down, as Python's //. */
 static int py_floordiv(int a, int b) {
     int q = a / b;
     if ((a % b) && ((a < 0) != (b < 0))) q--;
@@ -288,6 +304,7 @@ typedef struct {
     u32 mt[624];
     int mti;
 } PyRand;
+/* Starts the random generator from a seed, as Python's random does. */
 static void pr_seed(PyRand *r, u32 seed) {
     u32 *mt = r->mt;
     int i, j, k;
@@ -316,6 +333,7 @@ static void pr_seed(PyRand *r, u32 seed) {
     mt[0] = 0x80000000u;
     r->mti = 624;
 }
+/* Next 32 random bits of Python's generator (Mersenne Twister). */
 static u32 pr_u32(PyRand *r) {
     u32 y,
         *mt = r->mt;
@@ -334,11 +352,13 @@ static u32 pr_u32(PyRand *r) {
     y ^= y >> 18;
     return y;
 }
+/* Next random number from 0 to 1, as Python's random(). */
 static double pr_random(PyRand *r) {
     u32 a = pr_u32(r) >> 5,
         b = pr_u32(r) >> 6;
     return (a * 67108864.0 + b) * (1.0 / 9007199254740992.0);
 }
+/* Random number between a and b, as Python's uniform(). */
 static double pr_uniform(PyRand *r, double a, double b) { return a + (b - a) * pr_random(r); }
 
 /* a CPython set of (int, int) tuples: insertion and iteration order exactly as setobject.c (64-bit hashes) */
@@ -351,6 +371,7 @@ typedef struct {
     uint64_t mask;
     long fill, used;
 } PySet;
+/* Hash that Python gives the pair (x, y). */
 static uint64_t tuple_hash(int x, int y) {
     const uint64_t P1 = 11400714785074694791ull, P2 = 14029467366897019727ull, P5 = 2870177450012600261ull;
     uint64_t acc = P5, lane;
@@ -366,16 +387,19 @@ static uint64_t tuple_hash(int x, int y) {
     if (acc == (uint64_t)-1) return 1546275796;
     return acc;
 }
+/* Creates an empty set that keeps Python's iteration order. */
 static void ps_init(PySet *s) {
     s->mask = 7;
     s->t = (SetEnt *)calloc(8, sizeof(SetEnt));
     s->fill = s->used = 0;
     if (!s->t) g_err = 1;
 }
+/* Frees a set. */
 static void ps_free(PySet *s) {
     free(s->t);
     s->t = 0;
 }
+/* Puts an entry in a table known to have room and no equal entry. */
 static void ps_insert_clean(SetEnt *t, uint64_t mask, const SetEnt *e) {
     uint64_t perturb = e->h,
              i = e->h & mask,
@@ -393,6 +417,7 @@ static void ps_insert_clean(SetEnt *t, uint64_t mask, const SetEnt *e) {
         i = (i * 5 + 1 + perturb) & mask;
     }
 }
+/* Moves the set to a bigger table. */
 static void ps_resize(PySet *s, long minused) {
     uint64_t n = 8, k;
     SetEnt *old = s->t,
@@ -408,6 +433,7 @@ static void ps_resize(PySet *s, long minused) {
     s->t = nt;
     s->mask = n - 1;
 }
+/* Adds a point whose hash is known. */
 static void ps_add_h(PySet *s, int x, int y, uint64_t h) {
     uint64_t mask = s->mask,
              i = h & mask,
@@ -438,6 +464,7 @@ static void ps_add_h(PySet *s, int x, int y, uint64_t h) {
         i = (i * 5 + 1 + perturb) & mask;
     }
 }
+/* Adds a point to the set. */
 static void ps_add(PySet *s, int x, int y) { ps_add_h(s, x, y, tuple_hash(x, y)); }
 static void ps_merge(PySet *s, const PySet *o) {      /* s |= o (s not empty) */
     uint64_t k;
@@ -451,6 +478,7 @@ typedef struct {
     int w, h;
     u8 *p;
 } Img;
+/* Creates an empty 8-bit image. */
 static Img img_new(int w, int h) {
     Img im;
     im.w = w;
@@ -462,6 +490,7 @@ static Img img_new(int w, int h) {
     }
     return im;
 }
+/* Frees an image. */
 static void img_free(Img *im) {
     free(im->p);
     im->p = 0;
@@ -479,6 +508,7 @@ static void hline8(Img *im, int x0, int y0, int x1) {
         if (x0 <= x1) memset(&PIX(im, x0, y0), g_ink, (size_t)(x1 - x0 + 1));
     }
 }
+/* Fills a rectangle, as Pillow's ImageDraw does. */
 static void draw_rectangle(Img *im, double fx0, double fy0, double fx1, double fy1) {
     int x0 = (int)fx0,
         y0 = (int)fy0,
@@ -507,6 +537,7 @@ typedef struct {
     int64_t a2, b2, a2b2;
     int8_t finished;
 } quarter_state;
+/* Starts drawing a quarter of an ellipse. */
 static void quarter_init(quarter_state *s, int32_t a, int32_t b) {
     if (a < 0 || b < 0) s->finished = 1;
     else {
@@ -522,10 +553,12 @@ static void quarter_init(quarter_state *s, int32_t a, int32_t b) {
         s->finished = 0;
     }
 }
+/* How far a point is from the ellipse. */
 static int64_t quarter_delta(quarter_state *s, int64_t x, int64_t y) {
     int64_t v = s->a2 * y * y + s->b2 * x * x - s->a2b2;
     return v < 0 ? -v : v;
 }
+/* Next point of the quarter; -1 at the end. */
 static int8_t quarter_next(quarter_state *s, int32_t *ret_x, int32_t *ret_y) {
     if (s->finished) return -1;
     *ret_x = s->cx;
@@ -558,6 +591,7 @@ typedef struct {
     int32_t py, pl, pr, cy[4], cl[4], cr[4];
     int8_t bufcnt, finished, leftmost;
 } ellipse_state;
+/* Starts drawing an ellipse row by row. */
 static void ellipse_init(ellipse_state *s, int32_t a, int32_t b, int32_t w) {
     s->bufcnt = 0;
     s->leftmost = a % 2;
@@ -569,6 +603,7 @@ static void ellipse_init(ellipse_state *s, int32_t a, int32_t b, int32_t w) {
         s->pl = s->leftmost;
     }
 }
+/* Next horizontal line of the ellipse; -1 at the end. */
 static int8_t ellipse_next(ellipse_state *s, int32_t *ret_x0, int32_t *ret_y, int32_t *ret_x1) {
     if (s->bufcnt == 0) {
         int32_t y, l, r, cx = 0, cy = 0;
@@ -651,6 +686,7 @@ static int clip_half(double A, double B, double C, int32_t y, int32_t *px0, int3
     *px1 = x1;
     return x0 <= x1;
 }
+/* Brings an arc's start and end angles into one turn. */
 static void normalize_angles(float *al, float *ar) {
     if (*ar - *al >= 360) {
         *al = 0;
@@ -774,12 +810,14 @@ typedef struct {
     int d, x0, y0, xmin, ymin, xmax, ymax;
     float dx;
 } Edge;
+/* qsort order for floats. */
 static int x_cmp(const void *a, const void *b) {
     float diff = *((const float *)a) - *((const float *)b);
     return diff < 0 ? -1 : diff > 0 ? 1 : 0;
 }
 #define ROUND_UP(f) ((int)((f) >= 0.0 ? g_floor((f) + 0.5F) : -g_floor(g_fabs(f) + 0.5F)))
 #define ROUND_DOWN(f) ((int)((f) >= 0.0 ? g_ceil((f) - 0.5F) : -g_ceil(g_fabs(f) - 0.5F)))
+/* Fills in one edge of a polygon. */
 static void add_edge(Edge *e, int x0, int y0, int x1, int y1) {
     if (x0 <= x1) e->xmin = x0, e->xmax = x1;
     else e->xmin = x1, e->xmax = x0;
@@ -795,6 +833,7 @@ static void add_edge(Edge *e, int x0, int y0, int x1, int y1) {
     e->x0 = x0;
     e->y0 = y0;
 }
+/* Fills a polygon from its edges, as Pillow does. */
 static void polygon_generic(Img *im, int n, Edge *e) {
     Edge **edge_table;
     float *xx, adjacent_line_x, adjacent_line_x_other_edge;
@@ -864,6 +903,7 @@ static void polygon_generic(Img *im, int n, Edge *e) {
     free(xx);
     free(edge_table);
 }
+/* Fills a polygon given its points. */
 static void draw_polygon(Img *im, int count, const double *fxy) {
     int *xy, i, n, x0, y0, x1, y1;
     Edge *e;
@@ -915,6 +955,7 @@ static void draw_polygon(Img *im, int count, const double *fxy) {
         double p4 = -v1 + v2 - v3 + v4;              \
         v = p1 + (d) * (p2 + (d) * (p3 + (d) * p4)); \
     }
+/* Reads an image at a fractional position with bicubic filtering. */
 static int bicubic_filter8(u8 *out, const Img *im, double xin, double yin) {
     int x, y, x0, x1, x2, x3;
     double v1, v2, v3, v4, dx, dy;
@@ -950,6 +991,7 @@ static int bicubic_filter8(u8 *out, const Img *im, double xin, double yin) {
     out[0] = v1 <= 0.0 ? 0 : v1 >= 255.0 ? 255 : (u8)v1;
     return 1;
 }
+/* Rotates, scales or skews an image, as Pillow's Image.transform. */
 static Img transform_affine(const Img *in, int w, int h, const double a[6]) {
     Img out = img_new(w, h);
     int x, y;
@@ -1036,11 +1078,14 @@ static Img rotate_expand(const Img *in, double angle) {
 
 /* ---- Resample.c: Image.resize(size, BOX) */
 #define PRECISION_BITS (32 - 8 - 2)
+/* Turns a fixed-point sum into a 0-255 value. */
 static u8 clip8(int in) {
     int v = in >> PRECISION_BITS;
     return v < 0 ? 0 : v > 255 ? 255 : (u8)v;
 }
+/* Box resampling filter. */
 static double box_filter(double x) { return (x > -0.5 && x <= 0.5) ? 1.0 : 0.0; }
+/* Precomputes the source range and weights of every output pixel of a resize. */
 static int precompute_coeffs(int inSize, float in0, float in1, int outSize, int **boundsp, int **kkp) {
     double support, scale, filterscale, *kk, *k, inv_filterscale;
     int xx, x, ksize, xmin, xmax, *bounds, *ik;
@@ -1085,6 +1130,7 @@ static int precompute_coeffs(int inSize, float in0, float in1, int outSize, int 
     *kkp = ik;
     return ksize;
 }
+/* Shrinks an image by averaging, as Pillow's BOX resize. */
 static Img resize_box(const Img *in, int xsize, int ysize) {
     float box[4];
     int need_h, need_v, ybox_first, ybox_last, ksv, ksh, *bv, *kv, *bh, *kh, i, xx, yy, x, y;
@@ -1223,6 +1269,7 @@ static void horizontal_box_blur(Img *im, float floatRadius) {     /* in place, r
     }
     free(line);
 }
+/* Radius of the box blur that, repeated, imitates a Gaussian blur. */
 static float gaussian_blur_radius(float radius, int passes) {
     float sigma2, L, l, a;
     sigma2 = radius * radius / passes;
@@ -1232,12 +1279,14 @@ static float gaussian_blur_radius(float radius, int passes) {
     a /= 6 * (sigma2 - (l + 1) * (l + 1));
     return l + a;
 }
+/* Swaps an image's rows and columns. */
 static Img transpose(const Img *in) {
     Img out = img_new(in->h, in->w);
     int x, y;
     if (!g_err) for (y = 0; y < in->h; y++) for (x = 0; x < in->w; x++) PIX(&out, y, x) = PIX(in, x, y);
     return out;
 }
+/* Blurs an image, as Pillow's GaussianBlur. */
 static Img gaussian_blur(const Img *in, float radius) {
     float r = gaussian_blur_radius(radius, 3);
     Img out = img_new(in->w, in->h),
@@ -1261,6 +1310,7 @@ static Img gaussian_blur(const Img *in, float radius) {
 #define MAPN 320
 #define MOFF 32                                   /* coordinates -32 .. 287 */
 typedef struct { signed char v[MAPN * MAPN]; } Map;
+/* Creates an empty pixel map (positions with a colour number, or none). */
 static Map *map_new(void) {
     Map *m = (Map *)malloc(sizeof(Map));
     if (!m) {
@@ -1270,12 +1320,14 @@ static Map *map_new(void) {
     memset(m->v, -1, sizeof m->v);
     return m;
 }
+/* Colour number at a position; -1 when empty. */
 static int mget(const Map *m, int x, int y) {
     x += MOFF;
     y += MOFF;
     if (!m || x < 0 || y < 0 || x >= MAPN || y >= MAPN) return -1;
     return m->v[y * MAPN + x];
 }
+/* Sets the colour number at a position. */
 static void mset(Map *m, int x, int y, int v) {
     x += MOFF;
     y += MOFF;
@@ -1285,6 +1337,7 @@ static void mset(Map *m, int x, int y, int v) {
     }
     m->v[y * MAPN + x] = (signed char)v;
 }
+/* Tells whether a position has a pixel. */
 static int mhas(const Map *m, int x, int y) { return mget(m, x, y) >= 0; }
 #define MFOR(m, x, y) for (y = -MOFF; y < MAPN - MOFF; y++) for (x = -MOFF; x < MAPN - MOFF; x++) if (mhas(m, x, y))
 static int mbbox(const Map *m, int *x0, int *y0, int *x1, int *y1) {     /* -> count; min / max coordinates */
@@ -1301,15 +1354,18 @@ static int mbbox(const Map *m, int *x0, int *y0, int *x1, int *y1) {     /* -> c
     if (!n) g_err = 1;                            /* (min() / max() of an empty sequence) */
     return n;
 }
+/* Copies a map moved by dx, dy. */
 static Map *map_shift(const Map *m, int dx, int dy) {
     Map *o = map_new();
     int x, y;
     if (o) MFOR(m, x, y) mset(o, x + dx, y + dy, mget(m, x, y));
     return o;
 }
+/* Counts the neighbours (up, down, left, right) that have a pixel. */
 static int n4(const Map *m, int x, int y) {
     return mhas(m, x + 1, y) + mhas(m, x - 1, y) + mhas(m, x, y + 1) + mhas(m, x, y - 1);
 }
+/* Frees a map and clears the pointer. */
 static void map_free(Map **m) {
     free(*m);
     *m = 0;
@@ -1317,6 +1373,7 @@ static void map_free(Map **m) {
 
 /* ================================================================== CARGAR / GUARDAR (cargar_guardar.py) */
 static const int CG_BAND[16] = {0, 0, 9, 9, 9, 7, 7, 6, 6, 6, 1, 1, 8, 8, 0, 0};
+/* Colour number of the softened edge next to colour b; -1 when it has none. */
 static int cg_aa(int b) { return b == 9 ? 6 : b == 7 ? 6 : b == 6 ? 5 : b == 1 ? 5 : b == 8 ? 5 : -1; }
 /* GRIDS: the letters drawn on the bands ('&' is the AE ligature) */
 typedef struct {
@@ -1365,6 +1422,7 @@ typedef struct {
     int w;
     char r[10][16];
 } CgLetter;
+/* Makes a letter narrower by removing columns that repeat, until it fits w. */
 static void cg_narrow(CgLetter *L, int w) {
     while (L->w > w) {
         int i, c, r, found = -1;
@@ -1381,6 +1439,7 @@ static void cg_narrow(CgLetter *L, int w) {
         L->w--;
     }
 }
+/* Tells whether a pixel of the letter is ink. */
 static int cg_ink(char m[16][CG_MAXW], int w, int a, int b) {
     return b >= 0 && b < 16 && a >= 0 && a < w && (m[b][a] == '#' || m[b][a] == '+');
 }
@@ -1472,6 +1531,7 @@ typedef struct {
     size_t n, cap;
     int count;
 } Out;
+/* Appends bytes to the output. */
 static void out_put(Out *o, const void *d, size_t n) {
     if (o->n + n > o->cap) {
         size_t c = o->cap ? o->cap * 2 : 65536;
@@ -1488,6 +1548,7 @@ static void out_put(Out *o, const void *d, size_t n) {
     memcpy(o->b + o->n, d, n);
     o->n += n;
 }
+/* Appends a 16-bit number to the output. */
 static void out_u16(Out *o, unsigned v) {
     u8 b[2];
     b[0] = (u8)v;
@@ -1514,6 +1575,7 @@ static int page_key(Key *k, const u8 *page, size_t n, int stride, int vx, int vy
     k->hash = hh;
     return 1;
 }
+/* Appends a VRAM rectangle, with the check of the picture it belongs to. */
 static void out_rect(Out *o, int x, int y, int w, int h, const u16 *words, const Key *k) {
     int i;
     u8 hb[4];
@@ -1534,6 +1596,7 @@ static void out_rect(Out *o, int x, int y, int w, int h, const u16 *words, const
     o->count++;
 }
 
+/* Redraws the save menu's words for loading and saving in another language, from the disc's own letters. */
 static int part_cargar_guardar(Out *o, const u8 *page, size_t n, int lang) {
     Key k;
     u16 w1[CG_MAXW / 4 * 16], w2[CG_MAXW / 4 * 16];
@@ -1564,8 +1627,11 @@ static int part_cargar_guardar(Out *o, const u8 *page, size_t n, int lang) {
 #define CA_PH 64
 #define CA_K 8
 static const u8 *ca_raw;
+/* Reads a pixel of the "loading" picture. */
 static int ca_px(int x, int y) { return (ca_raw[y * 128 + (x >> 1)] >> (4 * (x & 1))) & 15; }
+/* Tells whether a colour number is background in that picture. */
 static int ca_bg(int v) { return v == 0 || v == 2 || v == 3 || v == 10 || v == 11; }
+/* Collects the connected pixels that start at a point. */
 static Map *ca_comp(int sx, int sy) {
     Map *c = map_new();
     int *st = (int *)malloc(sizeof(int) * 2 * (CA_PW * CA_PH + 8)),
@@ -1598,6 +1664,7 @@ static Map *ca_comp(int sx, int sy) {
     free(st);
     return c;
 }
+/* Distance to the nearest pixel of a given set of colours. */
 static int ca_near(int x, int y, unsigned cols) {
     int best = 99, xx, yy;
     for (yy = y - 3; yy <= y + 3; yy++) for (xx = x - 3; xx <= x + 3; xx++)
@@ -1676,6 +1743,7 @@ static Map *ca_grab(int sx, int sy, int keep) {
     map_free(&out);
     return res;
 }
+/* Recolours a letter with a fill and a shadow colour. */
 static Map *ca_shade(const Map *m, int fill, int shd) {
     int cnt[16] = {0}, first[16], order = 0, x, y, top = -1, c;
     Map *o;
@@ -1701,6 +1769,7 @@ static Map *ca_shade(const Map *m, int fill, int shd) {
     }
     return o;
 }
+/* Enlarges a letter and smooths its edges. */
 static Map *ca_upscale(const Map *m, double sc) {
     int x0, y0, W0, H0, W1, H1, x, y, i, j;
     Img im, bl, sm;
@@ -1744,6 +1813,7 @@ static Map *ca_upscale(const Map *m, double sc) {
     img_free(&sm);
     return out;
 }
+/* Rotates a shape by some degrees. */
 static Map *ca_rot_mask(const Map *pts, double deg) {
     const int k = 8;
     int x0, y0, W0, H0, x, y, W1, H1;
@@ -1784,6 +1854,7 @@ static Map *despike(Map *body) {      /* takes body */
     }
     return body;
 }
+/* Colours a shape: body, holes and shadow. */
 static Map *ca_colour(const Map *body, const Map *holes, int fill, int shd) {
     Map *m = map_new();
     int x, y;
@@ -1806,6 +1877,7 @@ static Map *ca_colour(const Map *body, const Map *holes, int fill, int shd) {
     if (holes) MFOR(holes, x, y) mset(m, x, y, 2);
     return m;
 }
+/* Adds the orange streak of the original lettering. */
 static void ca_orange_streak(Map *m) {
     Map *snap = map_new();
     int x, y;
@@ -1814,6 +1886,7 @@ static void ca_orange_streak(Map *m) {
     MFOR(snap, x, y) if (mget(snap, x, y) == 8 && mget(snap, x - 1, y) == 9) mset(m, x, y, 12);
     map_free(&snap);
 }
+/* Builds the big letter C from the picture's G. */
 static Map *ca_big_c(const Map *G) {
     Map *c = map_new(),
         *up,
@@ -1842,6 +1915,7 @@ static Map *ca_big_c(const Map *G) {
     return res;
 }
 typedef void (*ca_draw_fn)(Img *);
+/* Draws a shape at a large size and reduces it, so that its edges are smooth. */
 static Map *ca_ss_mask(ca_draw_fn fn, int w, int h, double shear) {
     Img im = img_new(w * CA_K, h * CA_K),
         sm;
@@ -1869,6 +1943,7 @@ static Map *ca_ss_mask(ca_draw_fn fn, int w, int h, double shear) {
     img_free(&sm);
     return m;
 }
+/* Adds the points of a Bezier curve to a polygon. */
 static void ca_bez(double *out, double p0x, double p0y, double p1x, double p1y, double p2x, double p2y) {
     int i;
     for (i = 0; i <= 12; i++) {
@@ -1878,6 +1953,7 @@ static void ca_bez(double *out, double p0x, double p0y, double p1x, double p1y, 
         out[2 * i + 1] = (u * u * p0y + 2 * u * t * p1y + t * t * p2y) * CA_K;
     }
 }
+/* Draws the outline of the big letter R. */
 static void ca_r_draw(Img *im) {
     double poly[52];
     draw_rectangle(im, 1 * CA_K, 0.5 * CA_K, 6.5 * CA_K, 20 * CA_K);
@@ -1886,7 +1962,9 @@ static void ca_r_draw(Img *im) {
     ca_bez(poly + 26, 11.3, 20, 8.8, 14.6, 6.5, 14);
     draw_polygon(im, 26, poly);
 }
+/* Draws the hole of the big letter R. */
 static void ca_r_hole(Img *im) { draw_rounded_rectangle(im, 6.3 * CA_K, 4 * CA_K, 11 * CA_K, 8.5 * CA_K, 1.9 * CA_K); }
+/* Builds the big letter R. */
 static Map *ca_big_r(void) {
     Map *body = ca_ss_mask(ca_r_draw, 18, 21, -0.12),
         *hh = ca_ss_mask(ca_r_hole, 18, 21, -0.12),
@@ -2008,6 +2086,7 @@ static const char *const CA_R_GRID[] = {
     "9777222777e9....", "9777222777e9....", "97777777e99.....", "977777777e99....", "977777977777e9..",
     "97779.97777777e9", "97779..9777777e9", "97779...9777779.", "97779....97779..", "97779.....999...",
     "99999...........", 0};
+/* Builds a map from rows of characters. */
 static Map *ca_grid(const char *const *rows) {
     Map *m = map_new();
     int x, y;
@@ -2019,6 +2098,7 @@ static Map *ca_grid(const char *const *rows) {
 }
 #define CA2_W 180
 #define CA2_H 60
+/* Redraws the loading screen's "NOW LOADING" as "CARGANDO" from the disc's own letters. */
 static int part_cargando(Out *o, const u8 *raw, size_t n) {
     Key k;
     Map *O, *A, *D, *N, *G, *row[8] = {0};
@@ -2129,6 +2209,7 @@ done:
 /* ---- the other languages (cargando.py _word and image_v2 with lang != 5) */
 enum { CF_RED, CF_YELLOW, CF_ORANGE, CF_GREEN, CF_BLUE, CF_PINK };     /* FAMS order */
 static const int CA_FAM[6][2] = {{8, 12}, {5, 5}, {4, 11}, {6, 15}, {7, 14}, {1, 1}};
+/* Colour family that a colour number belongs to. */
 static int ca_fam_of(int v) {
     return v == 8 ? CF_RED : v == 5 ? CF_YELLOW : v == 4 ? CF_ORANGE : v == 6 ? CF_GREEN : v == 7 ? CF_BLUE
          : v == 1 ? CF_PINK : -1;
@@ -2156,6 +2237,7 @@ static Map *ca_norm(Map *m) {     /* takes m */
     map_free(&m);
     return r;
 }
+/* Copies a map. */
 static Map *ca_copy(const Map *m) { return map_shift(m, 0, 0); }
 /* _fill(rows, fam): F the fill, S the shade, a digit its own index */
 static Map *ca_fill(const char *const *rows, int fam) {
@@ -2487,6 +2569,7 @@ typedef struct {
     Map *m;
     int dy, has_dy, dx, ddy;
 } CaItem;
+/* Height of letter i in a word of n letters set on an arch. */
 static int ca_arch(int n, int i) {
     static const int A8[8] = {11, 6, 2, 0, 0, 2, 6, 11};
     double c, top, d;
@@ -2498,6 +2581,7 @@ static int ca_arch(int n, int i) {
     d = i - c;
     return (int)(top * (d * d) / (c * c) + 0.5);
 }
+/* Redraws the loading screen's word in the other languages. */
 static int part_cargando_loc(Out *o, const u8 *raw, size_t n, int lang) {
     static const int seeds[10][2] = {{32, 45}, {48, 45}, {60, 45}, {80, 45}, {93, 47}, {36, 9}, {51, 14}, {70, 36},
                                      {15, 42}, {58, 12}};
@@ -2757,7 +2841,9 @@ done:
 /* ================================================================== VUELVE A INTENTARLO (tryagain.py) */
 #define TA_S 8
 static const u8 *ta_page;
+/* Reads a pixel of the "try again" picture. */
 static int ta_px(int x, int y) { return (ta_page[y * 128 + (x >> 1)] >> (4 * (x & 1))) & 15; }
+/* Tells whether a colour number is the letters' highlight. */
 static int ta_hl(int v) { return v == 13 || v == 15; }
 enum { F_RED, F_YELLOW, F_ORANGE, F_PINK, F_GREEN, F_BLUE };
 static const int TA_FAM[6][2] = {{8, 9}, {5, 4}, {4, 14}, {1, 10}, {6, 11}, {7, 12}};
@@ -2832,11 +2918,13 @@ static Map *ta_cut(const Map *c, int keep, int top) {
     map_free(&m);
     return res;
 }
+/* Counts the pixels of a map. */
 static int ta_count(const Map *m) {
     int x, y, n = 0;
     MFOR(m, x, y) n++;
     return n;
 }
+/* Leftmost column of a map. */
 static int ta_minx(const Map *m) {
     int x,
         y,
@@ -2844,6 +2932,7 @@ static int ta_minx(const Map *m) {
     MFOR(m, x, y) if (x < b) b = x;
     return b;
 }
+/* Recolours a letter to another colour family. */
 static Map *ta_recolour(const Map *m, int fam) {
     int cnt[16] = {0},
         x,
@@ -2908,12 +2997,14 @@ typedef struct {
     double p[TA_MAXST][2 * TA_MAXPT];
     int n[TA_MAXST], nst, w, h;
 } TaShape;
+/* Finds the strokes of a letter. */
 static const TaGlyph *ta_g(char ch) {
     int i;
     for (i = 0; TA_G[i].ch; i++) if (TA_G[i].ch == ch) return &TA_G[i];
     g_err = 1;
     return 0;
 }
+/* Adds a letter's strokes, scaled and moved, to a shape. */
 static int ta_add_strokes(TaShape *s, const double *p, double sx, double sy, double lift, double k) {
     while (p[0] != TA_END) {
         int n = 0;
@@ -3148,6 +3239,7 @@ static int ta_render(const TaShape *g, double rot, int seed, double wid, int fla
     map_free(&mm);
     return !g_err;
 }
+/* Draws a letter of the "try again" screen from its strokes; flat leaves out the shading. */
 static Map *ta_letter_f(char ch, int fam, int seed, double rot, int dy, double wid, int flat) {
     TaShape g;
     int x,
@@ -3200,6 +3292,7 @@ static Map *ta_letter_f(char ch, int fam, int seed, double rot, int dy, double w
     map_free(&m);
     return res;
 }
+/* Draws a letter of the "try again" screen from its strokes. */
 static Map *ta_letter(char ch, int fam, int seed, double rot, int dy, double wid) {
     return ta_letter_f(ch, fam, seed, rot, dy, wid, 0);
 }
@@ -3286,6 +3379,7 @@ static const TaItem TA_LINES[9][2][12] = {
       TEND},
      {TC(LI, -1), TC(LG, -1), TD('E', F_ORANGE, 11, -4, 0, 3.0), TD('N', F_BLUE, 120, 4, 2, 3.3), TEND}},
 };
+/* Redraws the "try again" screen's words in another language. */
 static int part_tryagain(Out *o, const u8 *page, size_t n, int lang) {
     Key k;
     Map *t1[16], *t2[16], *L[8] = {0}, *l1[12] = {0}, *l2[12] = {0}, *r1 = 0, *r2 = 0;
@@ -3547,6 +3641,7 @@ u8 *gfx_es_build(gfx_es_reader read, gfx_es_logger log, size_t *len, int *count,
 #ifdef GFX_ES_MAIN
 /* standalone build for the check in the header comment: gfx_es DATA_DIR OUT.tbtx */
 static const char *g_dir;
+/* Reads a file from the test folder. */
 static u8 *dir_read(const char *name, unsigned *size) {
     char path[2048];
     FILE *f;
@@ -3567,7 +3662,9 @@ static u8 *dir_read(const char *name, unsigned *size) {
     *size = (unsigned)n;
     return d;
 }
+/* Writes a log line to stderr (test program). */
 static void stderr_log(const char *m) { fprintf(stderr, "%s\n", m); }
+/* Test program: builds the redrawn pictures from a folder of extracted files and writes them out. */
 int main(int argc, char **argv) {
     size_t n;
     int count;
@@ -3596,6 +3693,7 @@ int main(int argc, char **argv) {
 extern unsigned char *port_cd_read_named(const char *path, unsigned *size);
 extern void port_printf(const char *fmt, ...);
 extern int port_tex_patch_add_mem(const char *name, unsigned char *buf, unsigned n);
+/* Writes a log line to the port's log. */
 static void port_log(const char *m) { port_printf("[gfx_es] %s\n", m); }
 /* a .GAM file unpacked (malloc'd, *out_n bytes; 0 when it is not one): shims/gfx_recipe.c reads its sources with it */
 unsigned char *port_gam_unpack(const unsigned char *d, unsigned n, unsigned *out_n) {

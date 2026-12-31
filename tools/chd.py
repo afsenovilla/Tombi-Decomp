@@ -20,10 +20,12 @@ SYNC = b"\0" + b"\xff" * 10 + b"\0"
 
 
 class ChdError(ValueError):
+    """Error for a CHD that is damaged or not supported."""
     pass
 
 
 def is_chd(path):
+    """Tells whether a file is a CHD."""
     try:
         with open(path, "rb") as f:
             return f.read(8) == b"MComprHD"
@@ -34,11 +36,13 @@ def is_chd(path):
 # ---- bit reader and Huffman (MAME util/bitstream.h, util/huffman.cpp) ----------------------------------------------
 
 class Bits:
+    """Reads bits from bytes, highest first."""
     def __init__(self, data):
         self.d = data
         self.p = 0              # bit position
 
     def read(self, n):
+        """Reads n bits."""
         if n == 0:
             return 0
         v = 0
@@ -87,6 +91,7 @@ def huffman_rle_tree(bits, numcodes=16, maxbits=8):
 
 
 def huffman_decode(bits, codes):
+    """Reads one Huffman code."""
     v, n = 0, 0
     while n < 32:
         v = v << 1 | bits.read(1)
@@ -108,6 +113,7 @@ for _i in range(256):
 
 
 def _ecc_block(s, major_count, minor_count, major_mult, minor_inc, dest):
+    """Computes one of the error correction codes of a CD sector."""
     size = major_count * minor_count
     for major in range(major_count):
         index = (major >> 1) * major_mult + (major & 1)
@@ -138,25 +144,31 @@ def ecc_generate(sector):
 # ---- FLAC frames (enough for chdman's cdfl: 2 channels, 16 bits) ---------------------------------------------------
 
 def _rice_signed(u):
+    """Turns a Rice code into a signed number."""
     return (u >> 1) ^ -(u & 1)
 
 
 class FlacBits(Bits):
+    """Bit reader with the kinds of numbers FLAC uses."""
     def unary(self):
+        """Counts zeros up to the next one."""
         n = 0
         while self.read(1) == 0:
             n += 1
         return n
 
     def signed(self, n):
+        """Reads a signed n-bit number."""
         v = self.read(n)
         return v - (1 << n) if n and v >> (n - 1) else v
 
     def align(self):
+        """Skips to the next whole byte."""
         self.p = (self.p + 7) & ~7
 
 
 def _residual(bits, blocksize, order, out):
+    """Decodes the residual of a FLAC subframe."""
     method = bits.read(2)
     if method > 1:
         raise ChdError("FLAC: reserved residual coding")
@@ -179,6 +191,7 @@ _FIXED = [[], [1], [2, -1], [3, -3, 1], [4, -6, 4, -1]]
 
 
 def _subframe(bits, blocksize, bps):
+    """Decodes one channel of a FLAC frame."""
     if bits.read(1):
         raise ChdError("FLAC: bad subframe")
     typ = bits.read(6)
@@ -283,6 +296,7 @@ def flac_decode(data, nsamples, blocksize_default):
 # ---- codecs --------------------------------------------------------------------------------------------------------
 
 def inflate(data, n):
+    """Unpacks zlib data of a known size."""
     d = zlib.decompressobj(-15)
     out = d.decompress(data, n)
     if len(out) != n:
@@ -301,6 +315,7 @@ def lzma_dict_size(hunkbytes):
 
 
 def unlzma(data, n, hunkbytes):
+    """Unpacks LZMA data of a known size."""
     f = [{"id": lzma.FILTER_LZMA1, "dict_size": max(lzma_dict_size(hunkbytes), 4096), "lc": 3, "lp": 0, "pb": 2}]
     out = lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=f).decompress(data, n)
     if len(out) != n:
@@ -309,6 +324,7 @@ def unlzma(data, n, hunkbytes):
 
 
 def cd_decompress(codec, src, hunkbytes):
+    """Unpacks a hunk of CD sectors with the given codec."""
     frames = hunkbytes // FRAME
     if codec == b"cdfl":
         bsize = frames * SECTOR
@@ -346,6 +362,7 @@ RAW = ("MODE1_RAW", "MODE2_RAW", "AUDIO", "MODE2_FORM_MIX")
 
 
 class Chd:
+    """CHD disc image: reads its hunks and sectors."""
     def __init__(self, path):
         self.path = path
         self.f = open(path, "rb")
@@ -367,9 +384,11 @@ class Chd:
         self.tracks = self._tracks()
 
     def close(self):
+        """Closes the file."""
         self.f.close()
 
     def _map(self):
+        """Reads the map of where each hunk is."""
         if self.codecs[0] == b"\0\0\0\0":       # uncompressed: 4-byte hunk offsets in units of hunkbytes
             self.f.seek(self.mapoff)
             raw = self.f.read(4 * self.hunks)
@@ -427,6 +446,7 @@ class Chd:
         self.map = out
 
     def _meta(self):
+        """Goes through the file's metadata."""
         off = self.metaoff
         while off:
             self.f.seek(off)
@@ -436,6 +456,7 @@ class Chd:
             off = nxt
 
     def _tracks(self):
+        """Reads the list of tracks."""
         tr = []
         for tag, data in self._meta():
             if tag in (b"CHT2", b"CHTR"):
@@ -448,6 +469,7 @@ class Chd:
         return tr
 
     def hunk(self, n):
+        """Contents of hunk n, unpacked."""
         h = self.cache.get(n)
         if h is not None:
             return h
@@ -482,6 +504,7 @@ class Chd:
         return data
 
     def frame(self, n):
+        """Contents of sector n."""
         per = self.hunkbytes // FRAME
         h = self.hunk(n // per)
         o = (n % per) * FRAME
@@ -509,13 +532,16 @@ class ChdFile:
         self.pos = 0
 
     def seek(self, off, whence=0):
+        """Moves the read position."""
         self.pos = off if whence == 0 else self.pos + off if whence == 1 else self.size + off
         return self.pos
 
     def tell(self):
+        """Read position."""
         return self.pos
 
     def read(self, n=-1):
+        """Reads n bytes."""
         if n < 0:
             n = self.size - self.pos
         n = max(0, min(n, self.size - self.pos))
@@ -529,12 +555,15 @@ class ChdFile:
         return bytes(out)
 
     def close(self):
+        """Closes the CHD."""
         self.chd.close()
 
     def __enter__(self):
+        """Start of a "with" block."""
         return self
 
     def __exit__(self, *a):
+        """Closes the CHD at the end of a "with" block."""
         self.close()
 
 
@@ -546,6 +575,7 @@ def open_image(path):
 
 
 def main(argv):
+    """Command line entry: information or conversion to an image."""
     if len(argv) >= 2 and argv[0] == "info":
         c = ChdFile(argv[1])
         ch = c.chd

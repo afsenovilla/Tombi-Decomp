@@ -63,6 +63,7 @@ def read_routes(d, o, nnodes):
 def find_links(d, o, nnodes):
     """The MAP_LINKS run after o: 6-byte records {a b c d e f} with plausible fields, at least 20 of them."""
     def ok(q):
+        """Tells whether six bytes are a valid map record."""
         a, b, c, e, f, g = d[q:q + 6]
         return a < nnodes and b < nnodes and c < 24 and e < 24 and f < 16 and g == 0
     p = o
@@ -136,6 +137,7 @@ def scan(path):
 
 
 def report(name, a, ref=None, dump=False):
+    """Text that describes an area's tables."""
     if a.get("partial"):
         out = [f"### {name} (no parseable graph)", ""]
         for k, o in a["hits"]:
@@ -179,6 +181,7 @@ def report(name, a, ref=None, dump=False):
 
 
 def main(argv):
+    """Command line entry."""
     if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print(__doc__); return 2
     path = argv[1]; ref_path = None; dump = "--dump" in argv

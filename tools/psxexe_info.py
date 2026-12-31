@@ -8,6 +8,7 @@ import sys
 
 
 def main():
+    """Prints an executable's header."""
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     with open(sys.argv[1], "rb") as f:

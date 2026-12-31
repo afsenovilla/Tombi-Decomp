@@ -1,5 +1,5 @@
-// Aplica la estructura TObj (definida con DefineObj) como tipo del primer parametro de las
-// funciones cuyo decompilado accede a >=3 campos conocidos. Ejecutar en MAIN0.EXE y X000.BIN.
+// Sets the TObj structure (made by DefineObj) as the type of the first parameter of the functions whose
+// decompiled code uses 3 or more known fields. Run it on MAIN0.EXE and X000.BIN.
 // @category Tombi
 import ghidra.app.script.GhidraScript;
 import ghidra.app.decompiler.DecompInterface;

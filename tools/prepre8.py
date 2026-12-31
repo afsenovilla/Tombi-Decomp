@@ -24,11 +24,13 @@ EXE_VRAM, EXE_HDR = 0x80010000, 0x800
 
 
 def extract(img, out):
+    """Extracts the files of the disc image."""
     f = open(img, "rb")
     f.seek(16 * 2352 + 25)
     ss, uo = (2352, 24) if f.read(5) == b"CD001" else (2048, 0)
 
     def sec(n, c=1):
+        """Reads sectors of the image."""
         b = b""
         for i in range(c):
             f.seek((n + i) * ss + uo)
@@ -36,6 +38,7 @@ def extract(img, out):
         return b
 
     def walk(lba, size, path):
+        """Extracts the files of a disc folder, going into its subfolders."""
         d, i = sec(lba, (size + 2047) // 2048), 0
         while i < size:
             ln = d[i]
@@ -66,6 +69,7 @@ def extract(img, out):
 
 
 def unpack(src, out):
+    """Unpacks the disc's compressed files."""
     import gam_py
     os.makedirs(out, exist_ok=True)
     for dp, _, fs in os.walk(src):
@@ -75,6 +79,7 @@ def unpack(src, out):
 
 
 def names(d):
+    """File names in the program's table."""
     out, o = [], FILE_TABLE
     while d[o:o + 6] == b"\\TOMBA":
         out.append(d[o:o + 0x30].split(b"\0")[0].decode().rsplit("\\", 1)[1].split(";")[0])
@@ -83,6 +88,7 @@ def names(d):
 
 
 def loadlist(exe):
+    """Prints the program's load lists."""
     d = open(exe, "rb").read()
     nm = names(d)
     for i, n in enumerate(nm):
@@ -108,6 +114,7 @@ def loadlist(exe):
 
 
 def _grey(a):
+    """Picture in greys of a 4-bit page."""
     import numpy as np
     g = np.empty((a.shape[0], a.shape[1] * 2), np.uint8)
     g[:, 0::2] = (a & 15) * 17
@@ -116,12 +123,14 @@ def _grey(a):
 
 
 def _rgb(h):
+    """Turns 15-bit colours into RGB."""
     import numpy as np
     h = h.astype(np.uint32)
     return np.stack([(h & 31) << 3, ((h >> 5) & 31) << 3, ((h >> 10) & 31) << 3], -1).astype(np.uint8)
 
 
 def pages(un, out, sysdir=None):
+    """Saves the texture pages as pictures."""
     import numpy as np
     from PIL import Image
     os.makedirs(out, exist_ok=True)
@@ -148,6 +157,7 @@ def pages(un, out, sysdir=None):
 
 
 def player(wpp, out):
+    """Saves the player's frames."""
     import numpy as np
     import wpp as W
     from PIL import Image
@@ -173,6 +183,7 @@ ROOMS = {"village": ([("TIM003", 320, 0, 64), ("TIM004", 448, 0, 64)], "DATA001"
 
 
 def rooms(un, out):
+    """Draws the rooms."""
     import room, vram as V, jpdemo_rooms as J
     os.makedirs(out, exist_ok=True)
     rd = lambda n: open(os.path.join(un, n + ".bin"), "rb").read()
@@ -187,6 +198,7 @@ def rooms(un, out):
 
 
 def main():
+    """Command line entry."""
     a = sys.argv[1:]
     if len(a) < 2:
         sys.exit(__doc__)

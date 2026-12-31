@@ -117,11 +117,13 @@ def load_records(fs=None):
             d = open(os.path.join(sysdir, fn), "rb").read()
 
             def rec(o):
+                """Reads the load record at an offset."""
                 if o < 0 or o + 20 > len(d):
                     return None
                 return struct.unpack_from("<hBBIIhhI", d, o)
 
             def plausible(r):
+                """Tells whether a record looks like a real load record."""
                 return r is not None and (r[0] == -1 or r[0] in names) and ((r[2] & 0xF0) in KIND_NAMES or r[2] == 0)
 
             for o in range(0, len(d) - 20, 4):
@@ -147,6 +149,7 @@ def load_records(fs=None):
 
 
 def rel_name(path):
+    """Name of a file inside the disc (folder/file)."""
     p = os.path.abspath(path).replace(os.sep, "/").split("/")
     return "/".join(p[-2:])
 
@@ -289,6 +292,7 @@ def find_clut(name):
 
 
 def rgb555(v):
+    """Turns a 15-bit colour into RGB bytes."""
     return bytes(((v & 31) * 255 // 31, (v >> 5 & 31) * 255 // 31, (v >> 10 & 31) * 255 // 31))
 
 
@@ -356,6 +360,7 @@ def unpack_part(d, rec, png, pre, clut=None):
     files, secs = {}, []
 
     def sec(fn, off, size, note=""):
+        """Adds a section to the part being described."""
         secs.append({"file": pre + fn, "off": off, "size": size, "note": note})
         files[pre + fn] = d[off:off + size]
 
@@ -396,6 +401,7 @@ def split_parts(d, rec):
 
 
 def unpack_bytes(d, name="", rec=None, png=False, clut=None):
+    """Splits an area file into its parts; returns the manifest and the files."""
     man = {"format": "area000", "name": name, "size": len(d), "sha1": hashlib.sha1(d).hexdigest(), "parts": []}
     if rec:
         man["load_record"] = {"file": rec[0], "kind": "0x%02X" % rec[1], "type": rec[2], "arg": "0x%X" % rec[3]}
@@ -412,6 +418,7 @@ def unpack_bytes(d, name="", rec=None, png=False, clut=None):
 
 
 def pack_part(part, files):
+    """Joins the sections of a part again."""
     secs = part["sections"]
     parts = [files[s["file"]] for s in secs]
     if part["kind"] == "table":
@@ -430,10 +437,12 @@ def pack_part(part, files):
 
 
 def pack_bytes(man, files):
+    """Builds an area file from its manifest and files."""
     return b"".join(pack_part(p, files) for p in man["parts"])
 
 
 def read_dir(dirpath):
+    """Reads an unpacked folder."""
     man = json.load(open(os.path.join(dirpath, "manifest.json")))
     return man, {s["file"]: open(os.path.join(dirpath, s["file"]), "rb").read() for p in man["parts"] for s in p["sections"]}
 
@@ -452,6 +461,7 @@ def get_rec(nm):
 
 
 def describe(p, d, off, part):
+    """Lines of text that describe a part."""
     m, k = part["meta"], part["kind"]
     secs = part["sections"]
     pre = "  " if off == 0 else "  [part at 0x%X, %d bytes] " % (off, part["size"])
@@ -473,6 +483,7 @@ def describe(p, d, off, part):
 
 
 def cmd_info(a):
+    """Command "info": describes area files."""
     for p in a.files:
         d = open(p, "rb").read()
         nm = rel_name(p)
@@ -491,6 +502,7 @@ def cmd_info(a):
 
 
 def cmd_unpack(a):
+    """Command "unpack": splits an area file into a folder."""
     d = open(a.file, "rb").read()
     nm = rel_name(a.file)
     rec = get_rec(nm)
@@ -509,6 +521,7 @@ def cmd_unpack(a):
 
 
 def cmd_pack(a):
+    """Command "pack": builds an area file from a folder."""
     man, files = read_dir(a.dir)
     out = pack_bytes(man, files)
     same = hashlib.sha1(out).hexdigest() == man["sha1"]
@@ -519,6 +532,7 @@ def cmd_pack(a):
 
 
 def cmd_page(a):
+    """Command "page": saves a texture page as a picture."""
     nm = a.name
     for ext in (".GAM", ".000"):
         if nm.endswith(ext):
@@ -576,6 +590,7 @@ def cmd_room(a):
 
 
 def cmd_check(paths):
+    """Checks that every area file is the same after unpacking and packing it."""
     todo = []
     for p in paths or [FS]:
         if os.path.isdir(p):
@@ -601,6 +616,7 @@ def cmd_check(paths):
 
 
 def main():
+    """Command line entry."""
     if len(sys.argv) > 1 and sys.argv[1] == "--check":
         return cmd_check(sys.argv[2:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

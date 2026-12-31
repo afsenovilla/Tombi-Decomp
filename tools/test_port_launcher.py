@@ -49,6 +49,7 @@ CASES = {
 
 
 def subst(v, d):
+    """Replaces the test folder's mark in some settings."""
     if isinstance(v, str):
         return v.replace("{APP}", d)
     if isinstance(v, dict):
@@ -60,20 +61,25 @@ def subst(v, d):
 
 @unittest.skipIf(PySide6 is None, "PySide6 not installed")
 class TestLauncher(unittest.TestCase):
+    """Tests of the launcher."""
     @classmethod
     def setUpClass(cls):
+        """Creates the application once for every test."""
         cls.app = L.make_app(["test"])
         cls.app_dir = L.app_dir
 
     @classmethod
     def tearDownClass(cls):
+        """Restores the launcher's folder."""
         L.app_dir = cls.app_dir
 
     def setUp(self):
+        """Creates the test's folder."""
         self.tmp = tempfile.mkdtemp()
         self.w = None
 
     def tearDown(self):
+        """Closes the launcher."""
         if self.w is not None:
             self.w.close()
             self.w.deleteLater()
@@ -81,6 +87,7 @@ class TestLauncher(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def launcher(self, name, cfg, ui="en", data=False):
+        """Opens a launcher with some settings."""
         d = os.path.join(self.tmp, name)
         os.makedirs(d)
         with open(os.path.join(d, "tombi-port.json"), "w") as f:
@@ -106,9 +113,11 @@ class TestLauncher(unittest.TestCase):
         return d
 
     def args(self):
+        """Options with which the game would start."""
         return self.w.command()[1:]
 
     def test_command_lines_as_the_tk_launcher(self):
+        """The options are the same as in the old launcher."""
         for name, c in CASES.items():
             with self.subTest(name):
                 d = self.launcher(name, c["cfg"], c.get("ui", "en"), c.get("data", False))
@@ -188,6 +197,7 @@ class TestLauncher(unittest.TestCase):
         self.assertEqual(L.translation_files(d), (None, None))
 
     def test_settings_written_back(self):
+        """The settings are saved."""
         d = self.launcher("saved", {"keys_on": True, "keys": {"up": "W"}, "prompts_style": "thor_abxy", "rumble": "abc",
                                     "scale": "3", "lang": "6"})
         self.w.collect()
@@ -200,6 +210,7 @@ class TestLauncher(unittest.TestCase):
         self.assertEqual(s["pad_map"], L.PAD_DEFAULTS)
 
     def test_key_capture(self):
+        """A key can be assigned."""
         self.launcher("keys", {})
         b = self.w.key_btns["cross"]
         QTest.mouseClick(b, Qt.LeftButton)
@@ -221,6 +232,7 @@ class TestLauncher(unittest.TestCase):
         self.assertNotIn("--keys", self.args())
 
     def test_widgets_change_the_command(self):
+        """The controls change the options."""
         self.launcher("widgets", {})
         w = self.w
         seg = [b for b in w.pages["gfx"].findChildren(L.QPushButton) if b.text() == "3x"][0]
@@ -288,6 +300,7 @@ class TestLauncher(unittest.TestCase):
     MODELS = ("--tomba3d", "--pigs3d", "--birds3d")
 
     def models(self):
+        """Options of 3D models that are on."""
         a = self.args()
         return [o for o in self.MODELS if o in a]
 
@@ -337,6 +350,7 @@ class TestLauncher(unittest.TestCase):
         names = L.WINGS_DISCS["tomba2"][1]
 
         def extract(image, want, out):
+            """Stand-in for the extraction."""
             for n in want:
                 fn = os.path.join(out, *n.split("/"))
                 os.makedirs(os.path.dirname(fn), exist_ok=True)
@@ -373,6 +387,7 @@ class TestLauncher(unittest.TestCase):
         self.assertIn("--rewilded-logo", self.args())
 
     def test_language_rebuild_keeps_settings(self):
+        """Changing the language keeps the settings."""
         self.launcher("rebuild", {"scale": 3})
         i18n.set_language("es", save=False)
         self.w.rebuild()
@@ -381,6 +396,7 @@ class TestLauncher(unittest.TestCase):
         i18n.set_language("en", save=False)
 
     def test_save_editor_window(self):
+        """The save editor opens."""
         try:
             import tombi_save_editor as SE
             import save_import as SI
@@ -641,6 +657,7 @@ class TestLauncher(unittest.TestCase):
             self._unsupported_game()
 
     def _unsupported_game(self):
+        """A game that the port does not support cannot be started."""
         self.library("jp", "SLPS-01144")
         self.assertFalse(self.w.play_btn.isEnabled())
         self.assertIn("オレっ！トンバ", self.w.status_msg)
@@ -743,6 +760,7 @@ class TestLauncher(unittest.TestCase):
                     self.assertTrue(shown and os.path.basename(f) in shown[0] and want in shown[0], shown)
 
     def test_remove_game(self):
+        """A game can be removed."""
         d = self.library("rm", "SCUS-94236")
         answers = [True, True]
         self.w.ask = lambda t: answers.pop(0)
@@ -829,6 +847,7 @@ def make_iso(files):
     total = lba
 
     def rec(name, at, size, isdir):
+        """Directory record of a test disc."""
         n = name.encode()
         r = bytearray(33 + len(n) + (1 - len(n) % 2))
         r[0] = len(r)
@@ -841,6 +860,7 @@ def make_iso(files):
         return bytes(r)
 
     def dir_sector(me, parent, entries):
+        """Directory sector of a test disc."""
         b = rec("\0", me, S, True) + rec("\1", parent, S, True) + b"".join(entries)
         return b.ljust(S, b"\0")
     img = bytearray(total * S)
@@ -866,6 +886,7 @@ class TestGameLibrary(unittest.TestCase):
     """tools/game_library.py without Qt: identification, data folder names, the art from the overlay's sprite list."""
 
     def test_describe(self):
+        """Each disc gets its description."""
         import game_library as GL
         pal = GL.describe("SCES_013.31", "1" * 40, GL.PAL_SHA1)
         self.assertEqual((pal["serial"], pal["version"]["key"], pal["game_sha1"]), ("SCES-01331", "pal", GL.PAL_SHA1))
@@ -882,6 +903,7 @@ class TestGameLibrary(unittest.TestCase):
         self.assertEqual(GL.binary_name(GL.USA_SHA1, windows=True), "tombi-pc-usa.exe")
 
     def test_data_names(self):
+        """Each disc gets its data folder."""
         import game_library as GL
         es = []
         for serial, sha in (("SCUS-94236", GL.USA_SHA1), ("SCES-01331", GL.PAL_SHA1), ("SCES-01330", GL.PAL_SHA1)):
@@ -897,10 +919,12 @@ class TestGameLibrary(unittest.TestCase):
         import game_library as GL
 
         class Src:
+            """Test source with files in memory."""
             def __init__(self, files):
                 self.files = files
 
             def read(self, n):
+                """Reads a file."""
                 return self.files[n]
         page = bytearray(256 * 256)
         for y in range(10, 20):

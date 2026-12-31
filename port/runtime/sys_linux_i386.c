@@ -22,16 +22,19 @@
 #define SYS_llseek 140
 #define SYS_pread64 180
 
+/* Linux system call with three arguments. */
 static long sys3(long n, long a, long b, long c) {
     long r;
     __asm__ volatile("int $0x80" : "=a"(r) : "a"(n), "b"(a), "c"(b), "d"(c) : "memory");
     return r;
 }
+/* Linux system call with five arguments. */
 static long sys5(long n, long a, long b, long c, long d, long e) {
     long r;
     __asm__ volatile("int $0x80" : "=a"(r) : "a"(n), "b"(a), "c"(b), "d"(c), "S"(d), "D"(e) : "memory");
     return r;
 }
+/* Linux system call with six arguments. */
 static long sys6(long n, long a, long b, long c, long d, long e, long f) {
     long r;
     /* ebp carries the 6th argument */
@@ -40,13 +43,17 @@ static long sys6(long n, long a, long b, long c, long d, long e, long f) {
     return r;
 }
 
+/* Ends the program. */
 void port_exit(int code) { for (;;) sys3(SYS_exit_group, code, 0, 0); }
 
+/* Length of a text. */
 static int slen(const char *s) { int n = 0; while (s[n]) n++; return n; }
+/* Writes a text to the log. */
 void port_puts(const char *s) { sys3(SYS_write, 2, (long)s, slen(s)); }
 
 /* ------------------------------------------------------------------------------------------- files, time */
 int port_open(const char *p) { long r = sys3(SYS_open, (long)p, 0 /* O_RDONLY */, 0); return r < 0 ? -1 : (int)r; }
+/* Reads from a file. */
 int port_read(int fd, void *b, int n) { return (int)sys3(SYS_read, fd, (long)b, n); }
 int port_create(const char *p) { long r = sys3(SYS_open, (long)p, 0x241 /* O_WRONLY|O_CREAT|O_TRUNC */, 0644); return r < 0 ? -1 : (int)r; }
 /* a pipe for a player: O_RDWR on a FIFO never blocks in open() (so players that open their inputs one after the
@@ -56,12 +63,14 @@ int port_open_pipe(const char *p) {
     if (r >= 0) sys3(55 /* fcntl */, r, 1031 /* F_SETPIPE_SZ */, 1 << 20);   /* a FIFO: 1 MB of slack (fails harmlessly on files) */
     return r < 0 ? -1 : (int)r;
 }
+/* Writes to a file. */
 int port_write(int fd, const void *b, int n) { return (int)sys3(SYS_write, fd, (long)b, n); }
 /* --window: pipes to a viewer process.  port_spawn runs PATH with ARGV; its stdin is the read end of a pipe we
    write (fd 0 in the child), ARGV may name more fds.  fds[0] = our write end for the child's stdin (video),
    fds[1] = our write end for the child's fd 3 (audio), fds[2] = our read end of the child's fd 4 (pad), made
    non-blocking.  Returns the child's pid or -1. */
 extern char **port_envp;
+/* Starts another program and gives pipes to talk to it. */
 int port_spawn(const char *path, char *const argv[], int fds[3]) {
     int v[2], a[2], p[2];
     if (sys3(42 /* pipe */, (long)v, 0, 0) < 0 || sys3(42, (long)a, 0, 0) < 0 || sys3(42, (long)p, 0, 0) < 0) return -1;
@@ -95,28 +104,35 @@ int port_write_all(int fd, const void *b, int n) {   /* a pipe write may be shor
     return n;
 }
 int port_mkdir(const char *p) { return (int)sys3(39 /* SYS_mkdir */, (long)p, 0755, 0); }
+/* Closes a file. */
 void port_close(int fd) { sys3(SYS_close, fd, 0, 0); }
+/* Writes at a place of a file. */
 int port_pwrite(int fd, const void *b, int n, long long off) {
     return (int)sys5(181 /* SYS_pwrite64 */, fd, (long)b, n, (long)(unsigned)off, (long)(off >> 32));
 }
 static int last_error;
+/* Error number of the last file call. */
 int port_last_error(void) { return last_error; }
+/* Reads at a place of a file. */
 int port_pread(int fd, void *b, int n, long long off) {
     int r = (int)sys5(SYS_pread64, fd, (long)b, n, (long)(unsigned)off, (long)(off >> 32));
     if (r < 0) { last_error = -r; return -1; }
     last_error = 0;
     return r;
 }
+/* Size of a file. */
 long long port_filesize(int fd) {
     long long res = 0;
     sys5(SYS_llseek, fd, 0, 0, (long)&res, 2 /* SEEK_END */);
     return res;
 }
 struct ts { long s, ns; };
+/* Time in microseconds. */
 unsigned long long port_time_us(void) {
     struct ts t; sys3(SYS_clock_gettime, 1 /* MONOTONIC */, (long)&t, 0);
     return (unsigned long long)t.s * 1000000ull + t.ns / 1000;
 }
+/* Waits some microseconds. */
 void port_sleep_us(unsigned long long us) {
     struct ts t = { (long)(us / 1000000ull), (long)(us % 1000000ull) * 1000 };
     sys3(SYS_nanosleep, (long)&t, 0, 0);
@@ -133,6 +149,7 @@ void port_sleep_until_us(unsigned long long deadline) {
     while (port_time_us() < deadline) ;
 }
 
+/* Reserves memory at a fixed address. */
 static void *map_fixed(unsigned addr, unsigned size) {
     /* PROT_READ|PROT_WRITE (no exec: a call into it faults and is resolved below),
        MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE */
@@ -143,16 +160,19 @@ static void *map_fixed(unsigned addr, unsigned size) {
 
 /* ------------------------------------------------------------------------------------------- calls to retail addresses */
 static int funcs_sorted;
+/* Checks if a value is the mark of one of the game's programs. */
 static int is_ovl_id(u32p id) {
     for (const PortOvl *o = port_ovls; o->name; o++) if (o->id == id) return 1;
     return 0;
 }
+/* Name of the program that is loaded in the overlay area. */
 const char *port_resident_overlay(void) {
     u32p id = *(volatile u32p *)PORT_OVL_BASE;
     for (const PortOvl *o = port_ovls; o->name; o++) if (o->id == id) return o->name;
     int ar = port_areas_count ? port_current_area() : 0;
     return ar >= 0 && port_areas_count ? port_areas[ar].name : ar >= 0 ? "X000" : "?";
 }
+/* Checks if an address holds different functions in different areas. */
 static int is_vary(u32p a) {
     int l = 0, h = port_vary_count - 1;
     while (l <= h) {
@@ -162,11 +182,13 @@ static int is_vary(u32p a) {
     }
     return 0;
 }
+/* Checks if the code of an area is the one loaded. */
 static int area_matches(int i) {
     const PortArea *r = &port_areas[i];
     return *(volatile u32p *)r->sig[0][0] == r->sig[0][1] && *(volatile u32p *)r->sig[1][0] == r->sig[1][1];
 }
 static int cur_area = -1;
+/* The game area whose code and data are loaded. */
 int port_current_area(void) {
     if (cur_area >= 0 && area_matches(cur_area)) return cur_area;
     int prev = cur_area;
@@ -214,11 +236,13 @@ void *port_lookup(u32p a) {
     return 0;
 }
 
+/* Used for the functions that are missing: returns 0. */
 static int stub_ret0(void) { return 0; }
 #define MAX_STUBS 1024
 static const char *stub_seen[MAX_STUBS];
 static int stub_count[MAX_STUBS];
 static int n_stub_seen;
+/* Called for a function that the port does not have: notes it once. */
 void port_stub(const char *name, u32p addr) {
     int i;
     for (i = 0; i < n_stub_seen; i++) if (stub_seen[i] == name) break;
@@ -227,15 +251,18 @@ void port_stub(const char *name, u32p addr) {
     if (i < MAX_STUBS && (stub_count[i] == 1 || port_verbose > 1))
         port_printf("[port] stub %s (%08x) frame %d\n", name, addr, port_frame);
 }
+/* Writes the functions that were missing or ran in the interpreter. */
 void port_stub_report(void) {
     port_printf("[port] %d calls ran in the MIPS interpreter (code without C)\n", port_mips_calls());
     port_printf("[port] %d distinct stubbed functions were called:\n", n_stub_seen);
     for (int i = 0; i < n_stub_seen; i++) port_printf("  %6d  %s\n", stub_count[i], stub_seen[i]);
 }
 
+/* Checks if an address can run in the MIPS interpreter. */
 static int interpretable(u32p a) {
     return port_interp && a >= 0x80010000u && a < 0x80200000u && !(a & 3) && !port_is_lib_addr(a);
 }
+/* Looks up the function for a call: the port's own, the interpreter or a stub. */
 static void *resolve_call_1(u32p addr, const char *name) {
     void *f = addr ? port_lookup(addr) : 0;
     port_last_resolve_addr = addr; port_last_resolve_name = name;
@@ -247,6 +274,7 @@ static void *resolve_call_1(u32p addr, const char *name) {
     port_stub(name ? name : "?", addr);
     return port_last_resolve_fn = (void *)stub_ret0;
 }
+/* Finds the function for a call to an address, or stops with an error. */
 void *port_resolve_call(u32p addr, const char *name) {
     void *f = resolve_call_1(addr, name);
     port_note_resolve(addr, name, f);   /* the last 8 answers are printed by a fault report */
@@ -269,6 +297,7 @@ __asm__(".text\n.globl port_sigreturn\nport_sigreturn:\n\tmovl $173, %eax\n\tint
 #define UC_ESI(uc) (((unsigned long *)(uc))[5 + 5])
 static unsigned char *low_scratch;   /* executable page for port_low_emulate (port_setup_memory) */
 
+/* Handles a memory error: fixes a low address or writes a crash report. */
 static void on_segv(int sig, void *info, void *uc) {
     unsigned long eip = UC_EIP(uc);
     unsigned long fault = ((unsigned long *)info)[3];
@@ -325,6 +354,7 @@ static void on_fpe(int sig, void *info, void *uc) {
     (void)sig; (void)info;
 }
 
+/* Sets the handler of a signal. */
 static void install(int sig, void *h) {
     struct ksigaction sa = { h, 4 /* SA_SIGINFO */ | 0x04000000 /* SA_RESTORER */ | 0x40000000 /* SA_NODEFER */,
                              (void *)port_sigreturn, { 0, 0 } };
@@ -336,6 +366,7 @@ int port_verbose, port_kuseg_strict;
 char **port_envp;
 extern int port_main(int argc, char **argv);
 
+/* Maps a part of a file at a fixed address. */
 static void map_shared(int fd, unsigned addr, unsigned size, unsigned off) {
     long r = sys6(SYS_mmap2, addr, size, 3, 0x01 /* MAP_SHARED */ | 0x100000, fd, off >> 12);
     if ((unsigned long)r != addr) port_fatal("cannot map PS1 RAM mirror at %08x (got %lx)", addr, r);
@@ -374,6 +405,7 @@ void port_setup_memory(void) {
     }
 }
 
+/* First C code of the program: finds the arguments and calls the port. */
 __attribute__((used, noreturn)) static void cstart(unsigned long *sp) {
     int argc = (int)sp[0];
     char **argv = (char **)(sp + 1);

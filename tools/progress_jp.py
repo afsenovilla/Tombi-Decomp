@@ -40,6 +40,7 @@ def bar(p, w=10):
 
 
 def block(r, ver="slps01144"):
+    """Text with a Japanese build's progress."""
     g = OrderedDict()
     for u in r["units"]:
         m = u.get("measures", {})
@@ -61,6 +62,7 @@ def block(r, ver="slps01144"):
 
 
 def main():
+    """Writes the progress in the documentation."""
     ver = version_arg(sys.argv[1:], "slps01144")
     if ver not in INFO:
         sys.exit("no README block for version %s (%s)" % (ver, ", ".join(INFO)))

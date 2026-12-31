@@ -42,6 +42,7 @@ def jp_names():
 
 
 def unmatched():
+    """Functions of the build that are not matched yet."""
     rep = json.load(open("build/%s/report.json" % VER))
     out = set()
     for un in rep["units"]:
@@ -88,6 +89,7 @@ def candidates(minr):
 
 
 def pool_entry(pool, mod, addr):
+    """Entry of a function in the pool of known ones."""
     for x in pool:
         if x[0] == mod and x[2] == addr: return x
     return None
@@ -101,6 +103,7 @@ def pal_text(path):
 
 
 def jp_source(hdr, body, palname, jname, prog, addr, size):
+    """Text of a new source file for the Japanese build."""
     head = [l for l in hdr if re.match(r"//\s*(FLAGS|CC|HEADERS|AS|ASPSX)\b", l)]
     body = re.sub(r"\b%s\b" % re.escape(palname), jname, body)
     return "\n".join(["// VERSION %s %s %08X %d" % (SERIAL, prog, addr, size)] + head +
@@ -108,6 +111,7 @@ def jp_source(hdr, body, palname, jname, prog, addr, size):
 
 
 def diff_lines(r):
+    """Lines that differ in a comparison."""
     return [l for l in r.split("\n") if l[:1] in "-+" and not l.startswith(("---", "+++"))]
 
 
@@ -146,6 +150,7 @@ def literal_spots(text, val):
 
 
 def fmt_like(old_tok, new_val):
+    """Writes a number in the same style as the old one."""
     if old_tok.lower().startswith("0x"): return "0x%x" % (new_val & 0xffffffff if new_val < 0 else new_val)
     return str(new_val)
 
@@ -161,6 +166,7 @@ def check(path, prog, strict=False):
 
 
 def all_literals(text):
+    """Every number of a text, with its position."""
     spots = []
     for m in re.finditer(r"0x[0-9a-fA-F]+|\b\d+\b", text):
         line_start = text.rfind("\n", 0, m.start()) + 1
@@ -225,6 +231,7 @@ def generic_fix(path, prog, text, r, best, budget=200, delete_first=False):
     """Edits kept only when the diff shrinks, in order: pad bits, immediates, a statement moved up to three statements
     away, one statement deleted (stores, calls and flags the JP build lacks)."""
     def run(cand):
+        """Tries a version of the source."""
         open(path, "w").write(cand)
         r2 = check(path, prog)
         return r2, (0 if r2 == "IDENTICAL" else (10 ** 6 if r2.startswith("ERROR") else len(diff_lines(r2))))
@@ -311,6 +318,7 @@ def install_files(files, sources, force=False):
 
 
 def main():
+    """Command line entry: corrects constants until the functions match."""
     argv = sys.argv[1:]
     if "--install-file" in argv:
         import build_report as BR
@@ -328,6 +336,7 @@ def main():
     tmp = tempfile.mkdtemp()
     done = []
     if "--pair" in argv:  # --pair prog:addr:size:palfile [...]: explicit pairs, no candidate search
+        # Source unit with only the fields that the installer needs.
         class _U: pass
         cands = []
         for a in argv[argv.index("--pair") + 1:]:

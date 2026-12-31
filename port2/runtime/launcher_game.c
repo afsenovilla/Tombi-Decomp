@@ -26,7 +26,9 @@ static u8 *sq, *font, *logo;          /* the squares' page (8 bpp), the font pag
 static u32 sq_pal[256], font_pal[16], logo_pal[256]; /* 0xRRGGBB */
 static unsigned sq_n, font_n, logo_n;
 
+/* Turns a 15-bit colour into the screen's format. */
 static u32 c15(unsigned v) { return (v & 31) << 19 | (v >> 5 & 31) << 11 | (v >> 10 & 31) << 3; }
+/* Reads a palette of the disc. */
 static int read_pal(const char *name, u32 *pal, int n) {
     unsigned len;
     u8 *d = pa_read(name, &len);
@@ -41,6 +43,7 @@ static int read_pal(const char *name, u32 *pal, int n) {
 /* the screens' parts that never change (port_launcher_game_draw) */
 static u8 *bg_top, *bg_bot;
 static int bg_ok;
+/* Frees the graphics of the launcher. */
 void port_launcher_game_end(void) {
     free(sq);
     free(font);
@@ -73,6 +76,7 @@ typedef struct {
     u8 *p;
     int w, h;
 } Cv;
+/* Writes a pixel. */
 static void put(Cv *c, int x, int y, u32 col) {
     if (x < 0 || y < 0 || x >= c->w || y >= c->h) return;
     u8 *d = c->p + (y * c->w + x) * 3;
@@ -105,6 +109,7 @@ static void blend(Cv *c, int x, int y, u32 col, int a) {
     d[1] = (u8)(((col >> 8 & 255) * a + d[1] * (255 - a)) / 255);
     d[2] = (u8)(((col & 255) * a + d[2] * (255 - a)) / 255);
 }
+/* Draws a frame. */
 static void box(Cv *c, int x0, int y0, int x1, int y1) {
     static const u32 ring[3] = { 0x0000FF, 0x393939, 0xFFEFDE };   /* rim, line, inside */
     const float r = 5.5f;
@@ -135,6 +140,7 @@ static void box(Cv *c, int x0, int y0, int x1, int y1) {
         blend(c, x, y, ring[2], a[2] * 255 / 16);
     }
 }
+/* Place of a letter in the font. */
 static int glyph_cell(unsigned ch, int *u, int *v) {
     if (ch >= 0x20 && ch < 0x80) {
         *u = (ch & 31) * 8;
@@ -158,6 +164,7 @@ static int logo_at(int x, int y) {
 /* the logo at half its size (each pixel the mean of four, its edge blended by how many of them are opaque), its top
    left at (x0, y0); 148 x 56 */
 static void blend(Cv *c, int x, int y, u32 col, int a);
+/* Draws the logo at half its size. */
 static void logo_half(Cv *c, int x0, int y0) {
     for (int y = 0; y < 56; y++) for (int x = 0; x < 148; x++) {
         int r = 0, g = 0, b = 0, n = 0;
@@ -173,6 +180,7 @@ static void logo_half(Cv *c, int x0, int y0) {
         if (n) blend(c, x0 + x, y0 + y, (u32)(r / n) << 16 | (u32)(g / n) << 8 | (u32)(b / n), n * 255 / 4);
     }
 }
+/* Draws a text. */
 static void text(Cv *c, int x, int y, const char *s) {
     for (; *s; s++, x += 8) {
         int u, v;
@@ -184,7 +192,9 @@ static void text(Cv *c, int x, int y, const char *s) {
         }
     }
 }
+/* Width of a text. */
 static int text_w(const char *s) { return 8 * (int)strlen(s); }
+/* Writes a text in capitals. */
 static void upper(char *d, const char *s, int cap) {
     int n = 0;
     for (; *s && n < cap - 1; s++) {
@@ -207,6 +217,7 @@ static void bar(Cv *c, int x0, int y0, int x1, int y1, int down) {
 }
 /* lines of at most w pixels, broken at spaces (a word longer than a line is broken where it has to be) */
 static int wrap_dry;
+/* Draws a text on several lines. */
 static int wrap(Cv *c, int x, int y, int w, const char *s, int maxl) {
     int n = 0, per = w / 8;
     while (*s && n < maxl) {
@@ -233,6 +244,7 @@ static const int START_X0 = 40,
                  START_Y0 = 172,
                  START_X1 = 279,
                  START_Y1 = 201;
+/* Place of a button, for the touch screen. */
 int port_launcher_game_button(int i, int *x0, int *y0, int *x1, int *y1) {
     if (i) return 0;
     *x0 = START_X0;
@@ -288,6 +300,7 @@ static float seg_d2(float px, float py, float ax, float ay, float bx, float by) 
    strokes drawn here (not the game font: the A key's look), w x 16 from (x0, y0); each pixel from 8 x 8 samples */
 static int exit_style;
 static float seg_d2(float px, float py, float ax, float ay, float bx, float by);
+/* Draws the Start key. */
 static void startkey_draw(Cv *c, int x0, int y0, int w) {
     /* the letters on a 4 x 7 grid (y down), as polylines; NaN-free: a pair (-1, -1) breaks a line */
     static const float S_[] = { 4, 1, 3, 0, 1, 0, 0, 1, 0, 2.4f, 1, 3.4f, 3, 3.6f, 4, 4.6f, 4, 6, 3, 7, 1, 7, 0, 6 };
@@ -352,6 +365,7 @@ typedef struct {
     int w, h, ok;
     u8 rgb[64 * 16 * 3], a[64 * 16];
 } Spr;
+/* Draws something once and keeps it as a sprite. */
 static void spr_make(Spr *sp, int w, int h, void (*draw)(Cv *, int, int, int), int arg) {
     static u8 k0[64 * 16 * 3], k1[64 * 16 * 3];
     Cv c0 = { k0, w, h }, c1 = { k1, w, h };
@@ -371,6 +385,7 @@ static void spr_make(Spr *sp, int w, int h, void (*draw)(Cv *, int, int, int), i
     sp->h = h;
     sp->ok = 1;
 }
+/* Draws a kept sprite. */
 static void spr_put(Cv *c, const Spr *sp, int x0, int y0) {
     for (int y = 0; y < sp->h; y++) for (int x = 0; x < sp->w; x++) {
         const int i = y * sp->w + x;
@@ -379,6 +394,7 @@ static void spr_put(Cv *c, const Spr *sp, int x0, int y0) {
                   sp->a[i]);
     }
 }
+/* Draws the A button around a point. */
 static void abutton_draw(Cv *c, int cx, int cy, int n) {
     /* radius, scale, half the stroke */
     const float R = n / 2.0f,
@@ -417,18 +433,22 @@ static void abutton_draw(Cv *c, int cx, int cy, int n) {
         blend(c, cx - n / 2 + x, cy - n / 2 + y, col, disc * 255 / 64);
     }
 }
+/* Draws the A button from its corner. */
 static void abutton_at(Cv *c, int x0, int y0, int n) { abutton_draw(c, x0 + n / 2, y0 + n / 2, n); }
+/* Draws the A button from its kept sprite. */
 static void abutton(Cv *c, int cx, int cy, int n) {
     static Spr sp;
     if (!sp.ok || sp.w != n) spr_make(&sp, n, n, abutton_at, n);
     spr_put(c, &sp, cx - n / 2, cy - n / 2);
 }
+/* Draws the Start key from its kept sprite. */
 static void startkey(Cv *c, int x0, int y0, int w) {
     static Spr sp;
     if (!sp.ok || sp.w != w) spr_make(&sp, w, 16, startkey_draw, w);
     spr_put(c, &sp, x0, y0);
 }
 
+/* Draws the launcher with the game's own graphics. */
 void port_launcher_game_draw(unsigned char *top, unsigned char *bot, const LuiState *s) {
     static const char *lab[4] = { "LANGUAGE:", "MOVIES:", "SPEED:", "PICTURE:" },
                       *name[4] = { "LANGUAGE", "MOVIES", "SPEED", "PICTURE" };
@@ -556,6 +576,7 @@ void SsSeqSetVol(short id, short l, short r);
 void SsSetMVol(short l, short r);
 short SsUtKeyOnV(short voice, short vabid, short prog, short tone, short note, short fine, short voll, short volr);
 char SsSetReservedVoice(char n);
+/* Reads a 32-bit little-endian number. */
 static unsigned rd32le(const u8 *d) { return d[0] | d[1] << 8 | d[2] << 16 | (unsigned)d[3] << 24; }
 static u8 *mus_wvd, *mus_seq;
 static short mus_vab = -1,
@@ -608,6 +629,7 @@ static void sfx_load(void) {
 void port_launcher_sfx_move(void) {   /* (the caller holds the audio device's lock) */
     if (sfx_vab >= 0) SsUtKeyOnV(23, sfx_vab, 0, 0, 8, 0, 100, 100);
 }
+/* Stops the launcher's music. */
 void port_launcher_music_stop(void) {
     if (mus_id >= 0) {
         SsSeqStop(mus_id);

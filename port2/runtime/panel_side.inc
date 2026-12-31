@@ -87,6 +87,7 @@ static int sky_period(const u32 *r) {   /* 0: none */
     }
     return 0;
 }
+/* Finds the main colours of the sky, row by row. */
 static void sky_bands(void) {
     /* the clear colour: the most common one of the top row */
     u32 best = sky_px[0];
@@ -112,6 +113,7 @@ static void sky_bands(void) {
                 }
     }
 }
+/* Copies the game's sky for the map's background. */
 void port_panel_sky_take(const unsigned short *vr, int x, int y, int w, int h) {
     if (w > SKY_W) {
         x += (w - SKY_W) / 2;
@@ -142,6 +144,7 @@ void port_panel_sky_take(const unsigned short *vr, int x, int y, int w, int h) {
     sky_scroll0 = SKY_SCROLL(P_X);
     sky_bands();
 }
+/* Asks for the sky again when the room changes. */
 static void sky_tick(int key) {
     if (key != sky_key) {
         sky_key = key;
@@ -160,6 +163,7 @@ static void sky_tick(int key) {
         sky_next = port_frame + 30;
     }
 }
+/* Draws the sky behind the map. */
 static void sky_draw(u32 *dst, int vw, int vh, float scroll) {
     if (sky_h <= 0 && sky_tries >= 6) {
         for (int i = 0; i < vw * vh; i++) dst[i] = RGB(8, 6, 12);
@@ -232,7 +236,9 @@ static unsigned side_model;           /* id of the model the view shows (changes
 static unsigned side_geom, side_tex;
 /* per section of the area: the model signature seen there (events of those sections) */
 static int side_secs[32];
+/* Sorts the map's faces by distance. */
 static int sp_cmp(const void *a, const void *b) { return ((const SPoly *)b)->z - ((const SPoly *)a)->z; }
+/* The 3D data of the current room, if they are loaded. */
 static const u8 *side_wmd(void) {
     u32 a = SPAD32(0x330);
     const u8 *d = (const u8 *)(uintptr_t)a;
@@ -244,6 +250,7 @@ static int side_signature(const u8 *d) {   /* cheap: the sector count, offsets a
     for (int i = 0; i < 64; i++) h = (h ^ d[i]) * 16777619u;
     return (int)(h & 0x7FFFFFFF);
 }
+/* Reads the room's 3D faces for the side view. */
 static int side_build(const u8 *d) {
     unsigned ns = rd32(d, 0);
     if (ns == 0 || ns > 2048) return 0;
@@ -537,6 +544,7 @@ static struct {
 /* --log-fps (panel.c panel_time_log) */
 static unsigned long long sc_build_us, sc_build_max;
 static int sc_build_tiles, sc_build_n;
+/* Division that rounds down. */
 static int sc_fdiv(int a, int b) { return a >= 0 ? a / b : -((-a + b - 1) / b); }
 /* the hash bucket of a tile */
 static unsigned sc_h(unsigned img, int tx, int ty) {
@@ -551,6 +559,7 @@ static STile *sc_find(unsigned img, unsigned tex, int tx, int ty, int any) {   /
         }
     return best;
 }
+/* Frees a tile of the map's picture. */
 static void sc_free_tile(STile *t) {
     STile **pp = &sc_hash[sc_h(t->img, t->tx, t->ty)];
     while (*pp != t) pp = &(*pp)->next;
@@ -561,12 +570,14 @@ static void sc_free_tile(STile *t) {
     free(t->part);
     free(t);
 }
+/* Frees the tiles that meet a condition. */
 static void sc_drop(int (*f)(const STile *, unsigned), unsigned arg) {
     for (int i = 0; i < 1024; i++) for (STile *t = sc_hash[i], *n; t; t = n) {
         n = t->next;
         if (f(t, arg)) sc_free_tile(t);
     }
 }
+/* Checks if a tile belongs to a picture. */
 static int sc_of_img(const STile *t, unsigned img) { return t->img == img; }
 static void sc_evict(void) {   /* the least recently used tiles, never one of the view's */
     while (sc_bytes > SC_MEM) {
@@ -599,6 +610,7 @@ static SImg *sc_image(unsigned geom, float upp, int nx, int ny) {
     old->done = 0;
     return old;
 }
+/* Finds a picture of the map by its number. */
 static SImg *sc_img_by_id(unsigned id) {
     for (int i = 0; i < SC_IMGS; i++) if (sc_img[i].id == id && id) return &sc_img[i];
     return 0;
@@ -909,7 +921,9 @@ static void side_cache_desc(char *b, int n) {   /* --log-fps */
 
 /* ---------------------------------------------------------------- view, zoom, input */
 static int map_topdown(void) { return in_gameplay() && G_AREA < 20 && td_section(G_AREA, G_SECTION); }
+/* Name of the map's page, by the kind of room. */
 static const char *map_tab_name(void) { return map_topdown() ? T("Top-down", "Cenital") : T("Map", "Mapa"); }
+/* Changes the zoom of the map. */
 static void map_set_zoom(int z) {
     if (z < 0) z = 0;
     if (z > PANEL_MAP_ZOOMS - 1) z = PANEL_MAP_ZOOMS - 1;
@@ -992,6 +1006,7 @@ static int map_action(int a) {   /* keys / pad on the map tab (1: used) */
     }
     return 0;
 }
+/* Handles a touch on the zoom buttons. */
 static void map_hit(int k) {
     if (k == 16) map_step(-1);
     else if (k == 17) map_step(1);
@@ -1140,6 +1155,7 @@ static void zoom_bar(int W) {   /* [<L1  -]  Zoom n/N  [+  R1>] */
 static int map_focus_ev = -1,
            map_flash_ev = -1,
            map_flash_t;
+/* Checks if the map can show the place of an event. */
 static int map_shows_event(int e) {
     const PanelEventLoc *L = ev_loc(e);
     if (!L || !in_gameplay() || G_AREA >= 20 || L->area != G_AREA || L->x == -32768 || ev_hidden_now(e)) return 0;
@@ -1148,7 +1164,9 @@ static int map_shows_event(int e) {
     return L->sec == sec ||
            (side_area == G_AREA && L->sec < 31 && side_secs[L->sec] >= 0 && side_secs[L->sec] == side_secs[31]);
 }
+/* Centres the map on an event. */
 static void map_focus(int e) { if (map_shows_event(e)) map_focus_ev = e; }
+/* Draws the marks on the map: the player and the events. */
 static void map_marks(int vx, int vy, int vh, float wx0, float wy0, float upp, int here, int area, int sec,
                       int topdown) {
     int sc = mk_scale(vh);
@@ -1175,6 +1193,7 @@ static void map_marks(int vx, int vy, int vh, float wx0, float wy0, float upp, i
 #undef WY
 }
 
+/* Draws the page of the map. */
 static void page_side(int play) {
     int W = pa_cw,
         H = pa_ch;

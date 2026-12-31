@@ -61,9 +61,11 @@ class Store:
         self.names = unnamed.read_user(unnamed.user_path())
 
     def get(self, key):
+        """Name and comment of an entry."""
         return self.names.get(key, {"new": "", "comment": ""})
 
     def set(self, key, new, comment, entries):
+        """Changes the name and comment of an entry."""
         new, comment = new.strip(), comment.strip()
         if new or comment:
             self.names[key] = dict(new=new, comment=comment)
@@ -75,6 +77,7 @@ class Store:
             pass
 
     def counts(self):
+        """Number of entries with a name and with a comment."""
         return sum(1 for v in self.names.values() if v.get("new")), sum(1 for v in self.names.values() if v.get("comment"))
 
 
@@ -147,6 +150,7 @@ class NamesPanel(ttk.Frame):
         self.info.insert("end", text, tag) if tag else self.info.insert("end", text)
 
     def show(self, key):
+        """Shows an entry."""
         e = self.entries.get(key)
         if not e:
             return
@@ -197,6 +201,7 @@ class NamesPanel(ttk.Frame):
             return None
 
     def draw_frames(self, e):
+        """Draws the entry's pictures."""
         import anim
         self.canvas.delete("all")
         self._photo = None
@@ -239,6 +244,7 @@ class NamesPanel(ttk.Frame):
             self.canvas.create_text(i * (w + 4) + 4, 2, anchor="nw", text=str(f), fill="#ddd", font=("TkFixedFont", 8))
 
     def animate(self):
+        """Plays the entry's animation."""
         e = self.entries.get(self.key)
         if not e or not self._owner:
             return
@@ -255,6 +261,7 @@ class NamesPanel(ttk.Frame):
             self.say(tr("un.generic", nm))
 
     def save(self):
+        """Saves the name and comment."""
         if not self.key:
             return
         self.store.set(self.key, self.name_var.get(), self.comment.get("1.0", "end"), list(self.entries.values()))
@@ -262,9 +269,11 @@ class NamesPanel(ttk.Frame):
         self.refresh_counts()
 
     def refresh_counts(self):
+        """Shows how many entries have a name."""
         self.counts.set(tr("un.saved", *self.store.counts()))
 
     def export(self):
+        """Saves the names to a file."""
         p = filedialog.asksaveasfilename(title=tr("un.export"), defaultextension=".json", initialfile="names_user.json", filetypes=[("JSON", "*.json")])
         if not p:
             return
@@ -275,6 +284,7 @@ class NamesPanel(ttk.Frame):
         self.say(tr("un.exported", n, p))
 
     def import_(self):
+        """Loads names from a file."""
         p = filedialog.askopenfilename(title=tr("un.import"), filetypes=[("JSON", "*.json")])
         if not p:
             return

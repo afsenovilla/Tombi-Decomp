@@ -52,6 +52,7 @@ void port_gte_op(unsigned long op);
 void port_gte_mtc2(int reg, unsigned long v);
 unsigned long port_gte_mfc2(int reg);
 
+/* Closes a notice and goes back to the state from before it. */
 static void msg_notify_close(void) {
     D_8009D00F = 0;
     switch (D_800A603A) {
@@ -73,6 +74,7 @@ static void msg_notify_close(void) {
  * ~3 blank rows, so descenders of one line nearly touch the accents of the next). {BOX w h} heights follow the retail
  * rule h = 16 + 13 * lines, so a box grows by extra * (lines - 1) to keep its bottom margin. 0 = retail. */
 int port_msg_line_extra = 2;
+/* Height of a message box, with the extra space between lines that a translation asks for. */
 static u16 msg_box_h(u16 h) {
     int lines = h >= 16 ? (h - 16 + 6) / 13 : 0;
     return lines > 1 ? h + port_msg_line_extra * (lines - 1) : h;
@@ -375,6 +377,7 @@ int func_800406E8(void *o, int x, int y) {
 extern char *getCollisionPlaneAt(short x, short y);
 extern int angleFromDelta(int a, int b);
 extern u8 *COLLISION_COLUMN_TABLE[];
+/* Finds the column of the collision data for a place. */
 static u16 *probe_column(void *o, int x, int mode, u8 *tbl) {
     if (mode != -1) {
         u8 *b = tbl + *(u16 *)(tbl + 8);
@@ -384,6 +387,7 @@ static u16 *probe_column(void *o, int x, int mode, u8 *tbl) {
     }
     return (u16 *)getCollisionPlaneAt((s16)x, S16(F32(o, 0x44), 2));
 }
+/* Collision of an object with the slopes and walls at a place. */
 int func_800416B8(void *o, int x, int y, int mode) {
     u16 *p = SPAD(u16 *, 0x278);
     int n = (s16)*p;
@@ -469,6 +473,7 @@ int func_800416B8(void *o, int x, int y, int mode) {
  * or 6 bytes. */
 extern u8 *D_8009F0F0;
 extern u32 D_8009D60C;
+/* Script command: copies a variable or a number into a variable. */
 void func_80038184(int imm) {
     u8 *ctx = D_8009F0F0;
     u8 *rec = (u8 *)(F16(ctx, 0x8A) + D_8009D60C);
@@ -497,6 +502,7 @@ extern u8 D_8009CFF9;
 #define ANIM_40 ((u32)PORT_M0(0x80015040u))
 #define ANIM_54 ((u32)PORT_M0(0x80015054u))
 #define ANIM_6C ((u32)PORT_M0(0x8001506Cu))
+/* Chooses the animation and the kind of an event's character, by the area and the room. */
 static void evactor_pick(u8 *o) {
     int area = *(volatile u16 *)PORT_M0(0x8009C960u),
         sec = *(volatile u16 *)PORT_M0(0x8009C962u);
@@ -628,6 +634,7 @@ static void evactor_pick(u8 *o) {
     F32(o, 0xA8) = anim;
     if (kind >= 0) F8(o, 0x6A) = kind;
 }
+/* Update of the character of an event. */
 void func_8004AE7C(u8 *o) {
     u8 *pl = D_800A6038;
     switch (F8(o, 4)) {
@@ -718,6 +725,7 @@ int port_msg_line_extra = 2;   /* (the same look tweak for the Rev 0 message box
  *    the extra runs do only the block selection of the hook (area3_blocks), nothing else. */
 /* animateArea3Palettes (src/x003) sections 2/3, the block selection alone: blocks base..base+10 of the WMD list */
 extern short getScrollOffsetX(void);
+/* Draws the blocks of the area's scenery that are near the camera. */
 static void area3_blocks(u32 *o, const u8 *tbl)
 {
     int n = tbl[0];
@@ -733,6 +741,7 @@ static void area3_blocks(u32 *o, const u8 *tbl)
     }
 }
 extern int port_ws_cull;
+/* Draws the area's models again for the parts that only a wide picture shows. */
 void port_ws_area_model_link(void (*hook)(char *, int), char *list, int wmd, int game, u16 *origin_x)
 {
     hook(list, wmd);
@@ -837,6 +846,7 @@ static struct {
     int period, frame;
 } ws_rep[32];
 static void port_ws_cat7_draw(void *o, void (*draw)(void *));
+/* Notes every how many pixels a backdrop repeats. */
 int port_ws_backdrop_period(void *o, int period)
 {
     int k, free_k = -1;
@@ -852,6 +862,7 @@ int port_ws_backdrop_period(void *o, int period)
     }
     return 1;
 }
+/* Draws a backdrop and repeats it on the sides of a wide picture. */
 void port_ws_cat7(void *o, void (*draw)(void *))
 {
     extern unsigned long port_pop_begin(void);
@@ -860,6 +871,7 @@ void port_ws_cat7(void *o, void (*draw)(void *))
     port_ws_cat7_draw(o, draw);
     port_pop_end(pb, o, 0);
 }
+/* Draws a backdrop, and its copies on the sides when the picture is wide. */
 static void port_ws_cat7_draw(void *o, void (*draw)(void *))
 {
     draw(o);

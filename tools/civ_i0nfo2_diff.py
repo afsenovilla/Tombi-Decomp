@@ -39,14 +39,17 @@ OUT = []
 
 
 def say(s=""):
+    """Adds a line to the report."""
     OUT.append(s)
 
 
 def words(b):
+    """Splits bytes into 32-bit words."""
     return list(struct.unpack("<%dI" % (len(b) // 4), b[:len(b) // 4 * 4]))
 
 
 def symbols():
+    """Functions and data with a name, by address."""
     syms = {}
     for r in csv.DictReader(open(os.path.join(ROOT, "notes", "functions_i0nfo2.csv"))):
         syms[int(r["address"], 16)] = r["name"]
@@ -58,6 +61,7 @@ def symbols():
 
 
 def find_candidates(tree, pal):
+    """Finds the files of a build that contain a version of I0NFO2."""
     win = set()
     for o in range(0xB00, 0x16BA8 - 16, 4):
         c = pal[o:o + 16]
@@ -101,6 +105,7 @@ class Map:
         mp, mt = [mask(w) for w in P], [mask(w) for w in T]
 
         def uniq(m):
+            """Positions of the groups of words that appear only once."""
             c = {}
             for i in range(len(m) - K):
                 k = tuple(m[i:i + K])
@@ -148,6 +153,7 @@ class Map:
         self.ops = ops
 
     def addr(self, pa, tbase):
+        """Address in the other build of an address of the PAL one."""
         i = (pa - BASE) // 4
         if i in self.fwd:
             return tbase + 4 * self.fwd[i] + (pa - BASE) % 4
@@ -155,6 +161,7 @@ class Map:
 
 
 def symbol_report(m, syms, pal, tgt, tbase):
+    """Reports which functions changed."""
     P, T = m.P, m.T
     ranges = []
     for n, (a, name) in enumerate(syms):
@@ -194,6 +201,7 @@ def reloc_deltas(m):
 
 
 def imm_diffs(m, a, e, rel, limit=8):
+    """Lists the constants that differ in a function."""
     out = []
     for i in range((a - BASE) // 4, (e - BASE) // 4):
         j = m.fwd.get(i)
@@ -205,11 +213,13 @@ def imm_diffs(m, a, e, rel, limit=8):
 
 
 def u32(b, base, a):
+    """32-bit number at an address, or None outside."""
     o = a - base
     return struct.unpack_from("<I", b, o)[0] if 0 <= o <= len(b) - 4 else None
 
 
 def parse_list(b, base, p, n, fields, maxn=64):
+    """Reads a list of records."""
     out = []
     while p is not None and 0 <= p - base <= len(b) - 2 * n and len(out) < maxn:
         r = struct.unpack_from("<%dh" % n, b, p - base)
@@ -221,6 +231,7 @@ def parse_list(b, base, p, n, fields, maxn=64):
 
 
 def cmp_records(label, pr, tr):
+    """Reports the differences between two lists of records."""
     if tr is None:
         say("- %s: not parsable in target" % label)
         return
@@ -240,6 +251,7 @@ def cmp_records(label, pr, tr):
 
 
 def civ_tables(m, pal, tgt, tbase):
+    """Compares the tables of the Village of Civilization."""
     say("**Civ tables (through the alignment)**")
     for var, (pa, pbs) in sorted(NPC_SETS.items()):
         pl = u32(pal, BASE, pa)
@@ -303,6 +315,7 @@ def scripts(b, base, p):
 
 
 def warps(pal_exe, exe):
+    """Reports the doors of the village's areas in an executable."""
     say("**Warp records (PAL MAIN0 0x80079A48) of AREA11/16/17/18 in the target exe**")
     tab = [struct.unpack_from("<I", pal_exe, 0x80079A48 - MAIN0_BASE + 4 * a)[0] for a in range(20)]
     starts = sorted(set(x for x in tab if 0x80070000 < x < 0x80090000))
@@ -337,6 +350,7 @@ def load_base(m, lp, lt):
 
 
 def analyse(path, b, pal, syms, tree):
+    """Compares one build with the PAL version."""
     off, ln = blob_region(b, pal)
     tgt = b[off:off + ln]
     rel = os.path.relpath(path, tree)
@@ -389,6 +403,7 @@ def analyse(path, b, pal, syms, tree):
 
 
 def main():
+    """Command line entry."""
     p = argparse.ArgumentParser()
     p.add_argument("tree")
     p.add_argument("--pal", default=os.path.join(ROOT, "game", "disc", "fs", "SYSTEM", "I0NFO2.BIN"))

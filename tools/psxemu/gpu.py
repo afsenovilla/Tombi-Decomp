@@ -14,12 +14,14 @@ VW, VH = 1024, 512
 
 
 class GPU:
+    """The console's graphics chip."""
     def __init__(self):
         self.vram = np.zeros((VH, VW), dtype=np.uint16)
         self.reset_state()
         self.stats = {}
 
     def reset_state(self):
+        """Puts the drawing state back to its start."""
         self.tpage = 0
         self.tw = (0, 0, 0, 0)
         self.clip = (0, 0, VW - 1, VH - 1)
@@ -41,6 +43,7 @@ class GPU:
                     self.vram[yy, (x + c) % VW] = a[r, c]
 
     def store_image(self, x, y, w, h):
+        """Reads a rectangle of VRAM."""
         out = np.zeros((h, w), dtype=np.uint16)
         for r in range(h):
             yy = (y + r) % VH
@@ -52,12 +55,14 @@ class GPU:
         return out.astype("<u2").tobytes()
 
     def fill(self, x, y, w, h, word):
+        """Fills a rectangle."""
         x0, y0 = max(0, x), max(0, y)
         x1, y1 = min(VW, x + w), min(VH, y + h)
         if x1 > x0 and y1 > y0:
             self.vram[y0:y1, x0:x1] = word
 
     def move(self, sx, sy, dx, dy, w, h):
+        """Copies a rectangle inside VRAM."""
         blk = self.store_image(sx, sy, w, h)
         self.load_image(dx, dy, w, h, blk)
 
@@ -109,6 +114,7 @@ class GPU:
             self.set_mask = words[0] & 1
 
     def run_packets(self, packets):
+        """Runs a list of drawing packets."""
         for p in packets:
             # a packet can hold several commands (DR_MODE = E1 + E2, DR_ENV ...): split by command length
             i = 0
@@ -211,6 +217,7 @@ class GPU:
         self._plot(xs, ys, t, semi, tp, trans_bits=(t & 0x8000) != 0 if semi else None)
 
     def _poly(self, cmd, w):
+        """Draws a polygon."""
         gouraud = bool(cmd & 0x10)
         quad = bool(cmd & 8)
         textured = bool(cmd & 4)
@@ -250,6 +257,7 @@ class GPU:
             self._tri(tri, textured, semi, raw, gouraud, tp, clut)
 
     def _tri(self, tri, textured, semi, raw, gouraud, tp, clut):
+        """Draws a triangle."""
         (x0, y0, *_), (x1, y1, *_), (x2, y2, *_) = tri
         area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
         if area == 0:
@@ -282,6 +290,7 @@ class GPU:
         A = float(area)
         l0, l1, l2 = w0 / A, w1 / A, w2 / A
         def interp(k):
+            """Value of a vertex field at each pixel."""
             return l0 * tri[0][k] + l1 * tri[1][k] + l2 * tri[2][k]
         if gouraud:
             r, g, b = interp(2).astype(np.int32), interp(3).astype(np.int32), interp(4).astype(np.int32)
@@ -302,6 +311,7 @@ class GPU:
             self._plot(gx, gy, c, semi, self.tpage)
 
     def _line(self, cmd, w):
+        """Draws a line."""
         gouraud = bool(cmd & 0x10)
         poly = bool(cmd & 8)
         semi = bool(cmd & 2)
@@ -347,20 +357,24 @@ class GPU:
 
 
 def sxy(w):
+    """Position of a vertex."""
     x = w & 0x7FF
     y = (w >> 16) & 0x7FF
     return (x - 0x800 if x & 0x400 else x), (y - 0x800 if y & 0x400 else y)
 
 
 def rgb15(c):
+    """Turns a 24-bit colour into 15 bits."""
     return ((c & 0xFF) >> 3) | (((c >> 8) & 0xFF) >> 3) << 5 | (((c >> 16) & 0xFF) >> 3) << 10
 
 
 def modulate(t, r, g, b):
+    """Multiplies a texture by a colour."""
     return modulate_arr(t, np.int32(r), np.int32(g), np.int32(b))
 
 
 def modulate_arr(t, r, g, b):
+    """Multiplies a texture by the colour of each pixel."""
     t = t.astype(np.int32)
     tr, tg, tb = t & 31, (t >> 5) & 31, (t >> 10) & 31
     tr = np.clip((tr * r) >> 7, 0, 31)

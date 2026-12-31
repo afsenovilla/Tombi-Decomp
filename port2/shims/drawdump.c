@@ -55,6 +55,7 @@ static u64 fnv(u64 h, const void *p, int n) {
     return h;
 }
 
+/* Debug aid: writes the texture page of a drawing command with its palette to a file, once per texture. */
 void port_drawdump(const u16 *vram, int tx, int ty, int depth, int cx, int cy, int tpage, int clut,
                    int u0, int v0, int w, int h, int sx, int sy, int sw, int sh, int semi, int kind) {
     static u16 tex[256 * 256];

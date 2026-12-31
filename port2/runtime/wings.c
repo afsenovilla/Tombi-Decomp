@@ -85,6 +85,7 @@ static void *saved_wpp, *player;
 static int saved_d3c;
 extern unsigned char *PLAYER_EXT;
 
+/* Reads a file of a folder. */
 static unsigned char *read_file(const char *dir, const char *name, long *len) {
     char p[1024];
     FILE *f;
@@ -109,7 +110,9 @@ static unsigned char *read_file(const char *dir, const char *name, long *len) {
     return b;
 }
 
+/* Reads a 32-bit value from a file. */
 static unsigned int u32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | p[3] << 24; }
+/* Writes a 32-bit value. */
 static void put32(unsigned char *p, unsigned int v) {
     p[0] = v;
     p[1] = v >> 8;
@@ -318,6 +321,7 @@ static int compose(void *o, Set *st) {
 static int want_b04, want_step;     /* the player step the glide belongs to: tables restored once it moves on */
 
 static void restore(void *o);
+/* Starts the wings' scene of a demo disc. */
 static void start(void *o, Set *st) {
     if (!port_wings_dir || !port_wings_pre9_dir) return;     /* its own option, not tied to --cut-content */
     if (!load_set(st)) return;
@@ -371,10 +375,12 @@ void port_wings_side_begin(void *o) {
     if (O_SUBSTEP(o) == 0) start(o, &SETS[1]);
     else port_printf("wings: the rise is not the Charity Wings (sub %d)\n", O_SUBSTEP(o));
 }
+/* Starts the scene of the landing with the wings. */
 void port_wings_side_land(void *o) { start(o, &SETS[1]); }
 /* playerEventStepRiseFadeOut: while our glide runs, the retail air spin (playerAirSpinToFall) must not set the anim */
 int port_wings_side_active(void *o) { return active && o == player && cur == &SETS[1]; }
 
+/* Puts the game's own graphics back after the scene. */
 static void restore(void *o) {
     /* write back only what nobody else changed in the meantime (a room load replaces both) */
     if (cur && WPP_DATA[cur->slot] == (char *)wpp_table) WPP_DATA[cur->slot] = saved_wpp;

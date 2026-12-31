@@ -40,6 +40,7 @@ static void ev_hid_load(void) {
     fclose(f);
     port_printf("[panel] %d hidden events (%s)\n", n, path);
 }
+/* Saves the list of hidden events. */
 static void ev_hid_save(void) {
     char path[1100];
     FILE *f = fopen(port_save_file("panel_hidden.txt", path, sizeof path), "w");
@@ -51,6 +52,7 @@ static void ev_hid_save(void) {
     fprintf(f, "\n");
     fclose(f);
 }
+/* Checks if the player has hidden an event. */
 static int ev_hidden(int e) {
     ev_hid_load();
     return e >= 0 && e < EVENTS && ev_hid[e];
@@ -67,6 +69,7 @@ static void ev_hide_toggle(int e) {
    order) */
 #define NPINS 4
 static int ev_pin[NPINS], ev_npin, ev_pin_loaded;
+/* Reads the list of pinned events, once. */
 static void ev_pin_load(void) {
     char path[1100];
     FILE *f;
@@ -77,11 +80,13 @@ static void ev_pin_load(void) {
     while (ev_npin < NPINS && fscanf(f, "%d", &e) == 1) if (e >= 0 && e < EVENTS) ev_pin[ev_npin++] = e;
     fclose(f);
 }
+/* Checks if an event is pinned. */
 static int ev_pinned(int e) {
     ev_pin_load();
     for (int i = 0; i < ev_npin; i++) if (ev_pin[i] == e) return 1;
     return 0;
 }
+/* Gives the pinned events. */
 static int ev_pins(int *ids) {
     ev_pin_load();
     for (int i = 0; i < ev_npin; i++) ids[i] = ev_pin[i];
@@ -89,6 +94,7 @@ static int ev_pins(int *ids) {
 }
 static char pin_msg[64];
 static int pin_msg_t;
+/* Pins or unpins an event. */
 static void ev_pin_toggle(int e) {
     if (e < 0 || e >= EVENTS) return;
     ev_pin_load();
@@ -113,6 +119,7 @@ static void ev_pin_toggle(int e) {
     }
     port_printf("[panel] event %d %s (%d pinned)\n", e, ev_pinned(e) ? "pinned" : "unpinned", ev_npin);
 }
+/* How many events are hidden. */
 static int ev_hidden_count(void) {
     int n = 0;
     ev_hid_load();
@@ -120,11 +127,13 @@ static int ev_hidden_count(void) {
     return n;
 }
 
+/* The place of an event, if it is known. */
 static const PanelEventLoc *ev_loc(int e) {
     for (unsigned i = 0; i < sizeof panel_event_locs / sizeof panel_event_locs[0]; i++)
         if (panel_event_locs[i].ev == e) return &panel_event_locs[i];
     return NULL;
 }
+/* State of an event: pending, in progress or done. */
 static int ev_state(int e) {
     int v = G_EVENT(e);
     return v == 0xFF ? F_DONE : v ? F_PROGRESS : F_PENDING;
@@ -148,6 +157,7 @@ static int ev_link_state(int link) {
 /* how far an event is from Tomba: 0 this room, 1 this area, 2 another area, 3 anywhere (an item from the menu), 4 not
    known; the grandfather's bracelet (event 0: in progress all game long) last */
 enum { D_HERE, D_AREA, D_AWAY, D_ANY, D_UNKNOWN, D_LAST = 6 };
+/* How far an event is from the player: here, near or far. */
 static int ev_dist(int e) {
     const PanelEventLoc *L = ev_loc(e);
     if (e == 0) return D_LAST;
@@ -180,6 +190,7 @@ static void ev_near_sort(int *ids, int n) {
         ids[j - 1] = t;
     }
 }
+/* Lists the events of the current filter. */
 static int ev_list(int *ids) {
     int n = 0;
     for (int k = 0; k < ev_count(); k++) {
@@ -189,11 +200,13 @@ static int ev_list(int *ids) {
     if (ev_filter == F_PROGRESS) ev_near_sort(ids, n);
     return n;
 }
+/* Name of a filter. */
 static const char *filter_name(int f) {
     return f == F_PROGRESS ? T("In progress", "En curso")
          : f == F_DONE     ? T("Completed", "Completados")
                            : T("Not started", "Pendientes");
 }
+/* Name of the state of an event. */
 static const char *state_name(int f) {
     return f == F_PROGRESS ? T("In progress", "En curso")
          : f == F_DONE     ? T("Completed", "Completado")
@@ -215,11 +228,13 @@ static const char *place_area(int area, int sec) {
     if (l < 0 && area < 20) for (int s = 0; s < 24 && l < 0; s++) l = roomlink[area][s];
     return l >= 0 && links[l][2] < 12 ? area_name[links[l][2]] : NULL;
 }
+/* Name of a room. */
 static const char *place_room(int area, int sec) {
     if (area == 14) return sec < 24 ? a14_room[sec] : NULL;
     int l = area < 20 && sec < 24 ? roomlink[area][sec] : -1;
     return l >= 0 && links[l][2] < 12 && links[l][3] < 24 ? room_name[links[l][2]][links[l][3]] : NULL;
 }
+/* Name of a distance. */
 static const char *dist_name(int d) {
     switch (d) {
     case D_HERE: return T("Here", "Aqu\xED");
@@ -275,6 +290,7 @@ static const char *ev_giver(int e) {   /* panel_givers.h, in the panel's languag
     }
     return NULL;
 }
+/* Text for the kind of an event's place. */
 static const char *kind_name(int k) {
     switch (k) {
     case EK_NPC: return T("Someone here", "Alguien de aqu\xED");
@@ -286,6 +302,7 @@ static const char *kind_name(int k) {
     }
 }
 
+/* Draws the row of filters. */
 static void filters(int y) {
     int W = pa_cw,
         n = NFILTERS,
@@ -307,10 +324,12 @@ typedef struct {
     char t[96], p[160];
     int pw, tr, tl, pl, h;
 } EvRow;
+/* Width of the plate that shows the distance. */
 static int dist_plate_w(int e) {
     const char *s = dist_name(ev_dist(e));
     return s ? pa_text_w(8, s) + 8 : 0;
 }
+/* Measures a row of the event list. */
 static void ev_row(int e, EvRow *R) {
     int W = pa_cw,
         st = ev_state(e),
@@ -339,10 +358,12 @@ static void ev_row(int e, EvRow *R) {
    cleanly at the window's edges; the D-pad moves the selection and the strip follows it */
 static Scroll ev_sc;
 static int ev_follow;
+/* Goes back to the start of the event list. */
 static void ev_reset(void) {
     ev_sel = 0;
     scr_reset(&ev_sc);
 }
+/* Draws the list of events. */
 static void event_list(void) {
     int ids[EVENTS],
         n = ev_list(ids),
@@ -484,6 +505,7 @@ static int ev_plank_mode(int w, const char *s) {
     }
     return 2;
 }
+/* Draws a wooden button. */
 static void ev_plank(int x, int y, int w, int h, const char *s, int mode, int id) {
     plank_h(x, y, w, h);
     hot(x, y, w, h, id);
@@ -539,6 +561,7 @@ static int ev_where(int x, int y, int w, int h, int e) {
     }
     return cy - y + 8 + (map ? 30 : 0);
 }
+/* Draws the page of one event. */
 static void event_detail(int e) {
     char b[160];
     int W = pa_cw,
@@ -647,6 +670,7 @@ static void event_detail(int e) {
     text_wrap(16, my + dh + 28, 16, W - 32, 16, 6, 0, who, C_DARK, C_EDGE);
 }
 
+/* Draws the page of the events. */
 static void page_events(int play) {
     if (!play) {
         window_(8, 56, pa_cw - 16, pa_ch - 64);
@@ -660,6 +684,7 @@ static void page_events(int play) {
 /* ---------------------------------------------------------------- input */
 enum { IN_UP = 1, IN_DOWN, IN_LEFT, IN_RIGHT, IN_OK, IN_BACK, IN_TAB_L, IN_TAB_R, IN_ZOOM_OUT, IN_ZOOM_IN, IN_HIDE,
        IN_SHOW_HIDDEN, IN_PIN };
+/* Handles a button of the panel. */
 static void panel_action(int a) {
     if (a == IN_TAB_L) {
         do page = (page + NPAGES - 1) % NPAGES;
@@ -718,6 +743,7 @@ static void panel_action(int a) {
     } else if (a == IN_OK && n) ev_detail = ids[ev_sel];
 }
 static int touch_long;
+/* Handles a touch on an area of the panel. */
 static void panel_hit(int id) {
     int k = id & 0xFF;
     if (id >= 0x700) {

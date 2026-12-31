@@ -50,6 +50,7 @@ extern void *D_8009D540;
 extern void port_setup_memory(void);
 extern int port_realtime;
 
+/* The game's own main function: sets up the console and starts the first task. */
 static void game_main(void) {
     u8 param[8];
     u16 *dispx, *dispy;
@@ -136,9 +137,12 @@ static void game_main(void) {
     }
 }
 
+/* Checks if two texts are the same. */
 static int streq(const char *a, const char *b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
+/* Reads a decimal number. */
 static int atoi_(const char *s) { int v = 0; while (*s >= '0' && *s <= '9') v = v * 10 + *s++ - '0'; return v; }
 
+/* Loads the game's program into memory. */
 static void load_exe(const char *path) {
     int fd = port_open(path);
     if (fd < 0) port_fatal("cannot open %s (your own copy of EXE/MAIN0.EXE; see docs/PORT.md)", path);
@@ -247,11 +251,13 @@ static int parse_options(int argc, char **argv) {
     }
     return 0;
 }
+/* Reads the command line again, after a saved state is loaded. */
 void port_reparse_options(void) {
     parse_options(port_argc, port_argv);
     { extern const char *port_load_path; port_load_path = 0; }   /* restored once */
 }
 
+/* Start of the port: reads the options, sets up memory and runs the game. */
 int port_main(int argc, char **argv) {
     port_argc = argc; port_argv = argv;
     { extern const char port_build_id[], port_build_date[]; port_printf("[port] build %s %s\n", port_build_id, port_build_date); }

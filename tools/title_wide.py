@@ -42,11 +42,13 @@ PAL=np.stack([(_c&31)<<3,((_c>>5)&31)<<3,((_c>>10)&31)<<3],-1).astype(np.uint8)
 RGB=PAL[IDX].astype(np.float32)
 M=267; W=320+2*M; H=240
 class Canvas:
+    """Picture that remembers where each pixel comes from."""
     def __init__(s):
         s.sx=np.full((H,W),-1,np.int16); s.sy=np.full((H,W),-1,np.int16)
         s.sx[:,M:M+320]=np.arange(320)[None,:]; s.sy[:,M:M+320]=np.arange(H)[:,None]
         s.fixed=np.zeros((H,W),bool); s.fixed[:,M:M+320]=True; s.center=s.fixed.copy()
     def rgb(s):
+        """Picture as RGB."""
         o=np.zeros((H,W,3),np.uint8); m=s.sx>=0
         o[m]=PAL[IDX[s.sy[m],s.sx[m]]]; return o
     def paste(s,sx0,sy0,w,h,dx,dy,flip=False,mask=None,force=None,hard=False,grad=True,noborder=False,tnew=None,told=None,edgek=3.0,freeborder=False):
@@ -120,6 +122,7 @@ class Canvas:
         a[:-1,:]|=(dxs!=0)|(dys!=1)
         return a
     def save(s,path,scale=2,seams=False,crop=None):
+        """Saves the picture."""
         o=s.rgb()
         if seams: o[s.seams()]=(255,0,255)
         im=Image.fromarray(o)
@@ -127,17 +130,21 @@ class Canvas:
         im.resize((im.width*scale,im.height*scale),Image.NEAREST).save(path)
 
 def poly(w,h,pts):
+    """Mask of a polygon."""
     im=Image.new('1',(w,h),0); ImageDraw.Draw(im).polygon(pts,fill=1); return np.array(im,bool)
 def box(w,h,x0=None,x1=None,y0=None,y1=None):
+    """Mask of a rectangle."""
     m=np.zeros((h,w),bool); m[slice(y0,y1),slice(x0,x1)]=True; return m
 
 def dil(m,n=1):
+    """Makes a mask bigger."""
     for _ in range(n):
         o=m.copy(); o[1:]|=m[:-1]; o[:-1]|=m[1:]; o[:,1:]|=m[:,:-1]; o[:,:-1]|=m[:,1:]; m=o
     return m
 GREEN=(RGB[:,:,1]-RGB[:,:,0]>24)&(RGB[:,:,1]-RGB[:,:,2]>24)
 BLUE=(RGB[:,:,2]-RGB[:,:,1]>20)
 def green(sx0,sx1,sy0,sy1,flip=False):
+    """Mask of the leaves."""
     m=GREEN[sy0:sy1,sx0:sx1]; return m[:,::-1] if flip else m
 
 FG=(RGB[:,:,2]<=76)&(RGB[:,:,1]-RGB[:,:,2]>=80)&(np.arange(H)[:,None]>190)
@@ -149,13 +156,17 @@ FG=_f
 # ---- left margin ----
 c=Canvas()
 def P(sx0,sx1,sy0,sy1,dx,dy=None,flip=False,**k):
+    """Pastes a piece of the title."""
     return c.paste(sx0,sy0,sx1-sx0,sy1-sy0,dx,sy0 if dy is None else dy,flip=flip,**k)
 def fbox(sx0,sx1,sy0,sy1,fx0,fx1,fy0,fy1,flip=False):
+    """Mask of a rectangle in the final picture's coordinates."""
     w=sx1-sx0;h=sy1-sy0; m=np.zeros((h,w),bool); m[max(fy0-sy0,0):max(fy1-sy0,0),max(fx0-sx0,0):max(fx1-sx0,0)]=True
     return m[:,::-1] if flip else m
 def spoly(sx0,sx1,sy0,sy1,pts,flip=False):
+    """Mask of a polygon in the original's coordinates."""
     m=poly(sx1-sx0,sy1-sy0,[(x-sx0,y-sy0) for x,y in pts]); return m[:,::-1] if flip else m
 def left(stop=99):
+    """Draws the left side."""
     c.paste(53,0,267,240,-267,0,hard=True)          # 1 wrap (dest = src - 320)
     # 2 from the low clouds down, left of -126: the wrap mirrored about -126.5 (dest = 67 - src), and again about -253.5
     P(194,320,60,240,-253,flip=True,force=fbox(194,320,60,240,194,320,86,240,True))
@@ -201,6 +212,7 @@ def deblue(X0,X1,y0,y1,d):
                 c.sx[y,X]=c.sx[y,X+d]; c.sy[y,X]=c.sy[y,X+d]
 R2Y=74;R2F=76
 def right(stop=99):
+    """Draws the right side."""
     c.paste(0,0,267,240,320,0,hard=True)            # 1 wrap (dest = src + 320)
     # 2 from the low clouds down: the picture's right part (src 194..319) mirrored about 319.5, 445.5 and 571.5
     P(194,320,R2Y,240,320,flip=True,force=fbox(194,320,R2Y,240,194,320,R2F,240,True),noborder=True)
@@ -241,6 +253,7 @@ def right(stop=99):
 # ---- sky next to the edges ----
 SKYB=np.array([74,90,206],np.float32)
 def reps():
+    """Colours of the sky that can replace others."""
     cols={}
     for y in range(0,62):
         for x in range(320):
@@ -266,6 +279,7 @@ def skyfade(side,k0=4,k1=40,y1=62,ty=8,clean=False):
             if np.abs(d-m).max()<4 and not (clean and y>=6): c.sy[y,X]=y; c.sx[y,X]=ms; continue
             i=int(((C-d)**2).sum(1).argmin()); c.sy[y,X],c.sx[y,X]=R[i]
 def reps2():
+    """Same as reps, for the lower part."""
     ok=np.ones((98,320),bool); ok[85:,:60]=False; ok[85:,148:174]=False; ok[85:,290:312]=False
     n=np.bincount(IDX[:98][ok],minlength=256); cols={}
     for y in range(98):

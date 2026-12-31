@@ -159,6 +159,7 @@ THEMES = {
 
 
 def qss(t):
+    """Style sheet of a theme."""
     a = ASSETS.replace("\\", "/")
     g = t["glyph"]
     return """
@@ -309,6 +310,7 @@ ICONS = {
 
 
 def svg_pixmap(name, color, size=18, ratio=1.0):
+    """Picture of an icon."""
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%s" stroke-width="2" '
            'stroke-linecap="round" stroke-linejoin="round">%s</svg>' % (color, ICONS[name]))
     r = QSvgRenderer(QByteArray(svg.encode()))
@@ -322,6 +324,7 @@ def svg_pixmap(name, color, size=18, ratio=1.0):
 
 
 def svg_icon(name, color, size=18):
+    """Icon by its name."""
     return QIcon(svg_pixmap(name, color, size, 2.0))
 
 
@@ -396,10 +399,12 @@ def bundled_patch(name="es_mejorada.tombipatch.json"):
 
 
 def scaled(img, size):
+    """Picture at another size."""
     return QPixmap.fromImage(img.scaled(size, size, Qt.KeepAspectRatio, Qt.FastTransformation))
 
 
 def fmt_time(vb, hz=50):
+    """Playing time as text."""
     t = vb // hz          # vblanks: 50 per second PAL, 60 USA / JP (tombi_save.LAYOUTS)
     return "%d:%02d:%02d" % (t // 3600, t // 60 % 60, t % 60)
 
@@ -415,6 +420,7 @@ def label(text, name=None, wrap=False):
 
 
 def hbox(*ws, spacing=8, margins=(0, 0, 0, 0)):
+    """Row of controls."""
     l = QHBoxLayout()
     l.setSpacing(spacing)
     l.setContentsMargins(*margins)
@@ -431,20 +437,24 @@ def hbox(*ws, spacing=8, margins=(0, 0, 0, 0)):
 
 
 def repolish(w):
+    """Applies the style again after a change."""
     w.style().unpolish(w)
     w.style().polish(w)
 
 
 class Clickable(QFrame):
+    """Panel that can be clicked."""
     clicked = Signal()
 
     def mousePressEvent(self, e):
+        """Sends the click."""
         if e.button() == Qt.LeftButton:
             self.clicked.emit()
         super().mousePressEvent(e)
 
 
 class Panel(QFrame):
+    """Panel with a title."""
     def __init__(self, title=None, icon=None, theme=None):
         super().__init__()
         self.setObjectName("panel")
@@ -505,6 +515,7 @@ class FieldRow(QWidget):
         self._quiet = False
 
     def set(self, v):
+        """Changes the value without counting as an edit."""
         self._quiet = True
         self.spin.setValue(v)
         if self.slider:
@@ -515,6 +526,7 @@ class FieldRow(QWidget):
         self.show_error(None)
 
     def _changed(self, v):
+        """Keeps the number and the slider equal."""
         if self.slider:
             self.slider.blockSignals(True)
             self.slider.setValue(v)
@@ -523,6 +535,7 @@ class FieldRow(QWidget):
             self.on_commit(self, v)
 
     def show_error(self, msg):
+        """Shows an error under the field."""
         self.err.setText(msg or "")
         self.err.setVisible(bool(msg))
         self.spin.setProperty("invalid", bool(msg))
@@ -536,12 +549,15 @@ class EventModel(QAbstractTableModel):
         self.win = win
 
     def rowCount(self, parent=QModelIndex()):
+        """Qt: number of rows."""
         return T.EVENT_USED if self.win.save else 0
 
     def columnCount(self, parent=QModelIndex()):
+        """Qt: number of columns."""
         return 4
 
     def headerData(self, s, o, role=Qt.DisplayRole):
+        """Qt: title of a column."""
         if o == Qt.Horizontal and role == Qt.DisplayRole:
             L = self.win.L
             return [L["id"], L["title"], L["state"], L["value"]][s].upper()
@@ -549,6 +565,7 @@ class EventModel(QAbstractTableModel):
             return int(Qt.AlignLeft | Qt.AlignVCenter) if s in (1, 2) else int(Qt.AlignRight | Qt.AlignVCenter)
 
     def data(self, ix, role=Qt.DisplayRole):
+        """Qt: contents of a cell."""
         i, c = ix.row(), ix.column()
         if role == Qt.DisplayRole:
             if c == 0:
@@ -569,20 +586,24 @@ class EventModel(QAbstractTableModel):
             return self.win.L["tip_cycle"]
 
     def refresh(self):
+        """Reads every row again."""
         self.beginResetModel()
         self.endResetModel()
 
     def changed(self):
+        """Refreshes the cells."""
         if self.rowCount():
             self.dataChanged.emit(self.index(0, 0), self.index(self.rowCount() - 1, 3))
 
 
 class EventFilter(QSortFilterProxyModel):
+    """Filters the events by text, state and kind."""
     def __init__(self):
         super().__init__()
         self.text, self.state, self.cut = "", -1, True
 
     def filterAcceptsRow(self, r, parent):
+        """Tells whether an event is shown."""
         m = self.sourceModel()
         v = m.data(m.index(r, 0), Qt.UserRole)
         if not self.cut and r in T.UNUSED_EVENTS:
@@ -596,11 +617,13 @@ class EventFilter(QSortFilterProxyModel):
 
 
 class EventDelegate(QStyledItemDelegate):
+    """Paints the events' state."""
     def __init__(self, win):
         super().__init__()
         self.win = win
 
     def paint(self, p, opt, ix):
+        """Paints a cell."""
         c = ix.column()
         if c not in (1, 2):
             return super().paint(p, opt, ix)
@@ -712,9 +735,11 @@ class Editor(QMainWindow):
 
     @property
     def theme(self):
+        """Theme in use."""
         return THEMES[self.theme_name]
 
     def names_lang(self):
+        """Language of the names."""
         n = self.cfg.get("names_lang")
         return n if n in T.LANGS else NAMES_LANG.get(self.lang, "B")
 
@@ -727,6 +752,7 @@ class Editor(QMainWindow):
         return bundled_patch()
 
     def set_improved(self, on):
+        """Uses the improved translation's names, or the disc's."""
         self.improved = bool(on)
         if self.text_patch is None:
             self.cfg["improved_names"] = self.improved
@@ -735,12 +761,14 @@ class Editor(QMainWindow):
             self.load_data(self.data_path)
 
     def save_cfg(self):
+        """Saves the editor's settings."""
         try:
             json.dump(self.cfg, open(CFG, "w", encoding="utf-8"), indent=1)
         except Exception:
             pass
 
     def apply_theme(self):
+        """Applies the theme."""
         if self.hosted:
             self.setFont(QFont("Nunito", 10))
             self.setStyleSheet(qss(self.theme))
@@ -748,12 +776,15 @@ class Editor(QMainWindow):
             QApplication.instance().setStyleSheet(qss(self.theme))
 
     def icon(self, name, size=18, color=None):
+        """Icon with the theme's colour."""
         return svg_icon(name, color or self.theme["text"], size)
 
     def item_name(self, i):
+        """Name of an item."""
         return self.names["items"].get(i) or self.L["item_n"].format(i)
 
     def event_title(self, i):
+        """Title of an event."""
         t = self.names["events"].get(i)
         if t:
             return t
@@ -762,6 +793,7 @@ class Editor(QMainWindow):
         return self.L["event_n"].format(i)
 
     def state_name(self, v):
+        """Name of an event's state."""
         L = self.L
         return L["done"] if v == 255 else ("%s · %d" % (L["st"], v)) if v else L["ns"]
 
@@ -808,6 +840,7 @@ class Editor(QMainWindow):
             self.addAction(a)
 
     def build_topbar(self):
+        """Creates the top bar."""
         L, t = self.L, self.theme
         bar = QFrame()
         bar.setObjectName("topbar")
@@ -828,6 +861,7 @@ class Editor(QMainWindow):
         h.addStretch(1)
 
         def btn(text, icon, fn, name=None, tip=None):
+            """Creates a button."""
             b = QPushButton(text)
             if name:
                 b.setObjectName(name)
@@ -882,6 +916,7 @@ class Editor(QMainWindow):
                 break
 
     def resizeEvent(self, e):
+        """Adjusts the top bar to the width."""
         super().resizeEvent(e)
         if getattr(self, "topbar", None):
             self.fit_topbar()
@@ -917,6 +952,7 @@ class Editor(QMainWindow):
         return px
 
     def build_sidebar(self):
+        """Creates the side bar."""
         L = self.L
         side = QFrame()
         side.setObjectName("sidebar")
@@ -956,6 +992,7 @@ class Editor(QMainWindow):
         return side
 
     def build_empty(self):
+        """Creates the page shown without a card."""
         L = self.L
         w = QWidget()
         v = QVBoxLayout(w)
@@ -989,6 +1026,7 @@ class Editor(QMainWindow):
         return w
 
     def build_main(self):
+        """Creates the pages of a save."""
         L = self.L
         w = QWidget()
         v = QVBoxLayout(w)
@@ -1021,11 +1059,13 @@ class Editor(QMainWindow):
         return w
 
     def show_page(self, k):
+        """Shows a page."""
         self.pages.setCurrentIndex(k)
         if k == 2:
             QTimer.singleShot(0, self.layout_items)
 
     def scroll(self, inner):
+        """Makes a page scroll."""
         s = QScrollArea()
         s.setWidgetResizable(True)
         s.setWidget(inner)
@@ -1107,6 +1147,7 @@ class Editor(QMainWindow):
         return f
 
     def build_player(self):
+        """Creates the player's page."""
         L, t = self.L, self.theme
         self.fields = {}
         inner = QWidget()
@@ -1198,6 +1239,7 @@ class Editor(QMainWindow):
         return w
 
     def make_item_cards(self):
+        """Creates a card for each item."""
         for c in self.item_cards.values():
             c.setParent(None)
             c.deleteLater()
@@ -1208,6 +1250,7 @@ class Editor(QMainWindow):
         self.layout_items()
 
     def item_card(self, i):
+        """Creates an item's card."""
         L, t = self.L, self.theme
         c = QFrame()
         c.setObjectName("itemCard")
@@ -1256,6 +1299,7 @@ class Editor(QMainWindow):
         return c
 
     def eventFilter(self, obj, e):
+        """Places the cards again when the size changes."""
         try:
             if e.type() == e.Type.Resize and obj is self.item_scroll.viewport():
                 QTimer.singleShot(0, self.layout_items)
@@ -1264,6 +1308,7 @@ class Editor(QMainWindow):
         return super().eventFilter(obj, e)
 
     def visible_items(self):
+        """Items that the filter shows."""
         flt = self.item_search.text().strip().lower()
         out = []
         for i, c in self.item_cards.items():
@@ -1277,6 +1322,7 @@ class Editor(QMainWindow):
         return out
 
     def layout_items(self, force=False):
+        """Places the items' cards."""
         if not self.item_cards:
             return
         width = max(self.item_scroll.viewport().width(), self.pages.width() - 14) - 8
@@ -1302,6 +1348,7 @@ class Editor(QMainWindow):
         self.item_count.setText(self.L["shown"].format(len(vis)))
 
     def filter_items(self, *a):
+        """Applies the items' filter."""
         self.layout_items()
 
     # events
@@ -1362,6 +1409,7 @@ class Editor(QMainWindow):
         self.ev_cut.toggled.connect(self.filter_events)
 
         def b(text, icon, fn, name=None):
+            """Creates a button."""
             x = QPushButton(text)
             if name:
                 x.setObjectName(name)
@@ -1383,16 +1431,19 @@ class Editor(QMainWindow):
         return w
 
     def set_ev_state_filter(self, k):
+        """Filters the events by state."""
         self.ev_proxy.state = k
         self.filter_events()
 
     def filter_events(self, *a):
+        """Applies the events' filter."""
         self.ev_proxy.text = self.ev_search.text().strip()
         self.ev_proxy.cut = self.ev_cut.isChecked()
         self.ev_proxy.invalidateFilter()
         self.ev_count.setText(self.L["shown"].format(self.ev_proxy.rowCount()))
 
     def event_menu(self, pos):
+        """Opens an event's menu."""
         L = self.L
         m = QMenu(self)
         for txt, v in ((L["ns"], 0), (L["st"], 1), (L["done"], 255)):
@@ -1400,6 +1451,7 @@ class Editor(QMainWindow):
         m.exec(self.ev_view.viewport().mapToGlobal(pos))
 
     def selected_events(self, shown=False):
+        """Selected events, or all those shown."""
         if shown:
             return [self.ev_proxy.mapToSource(self.ev_proxy.index(r, 0)).row() for r in range(self.ev_proxy.rowCount())]
         return sorted({self.ev_proxy.mapToSource(ix).row() for ix in self.ev_view.selectionModel().selectedRows()})
@@ -1494,11 +1546,13 @@ class Editor(QMainWindow):
         return None
 
     def commit_field(self, row, v):
+        """Saves a changed field."""
         k, s = row.key, self.save
         if s is None or self.loading:
             return
 
         def fn():
+            """Changes the value after checking it."""
             if k == "health" and v > s.get("max_health"):
                 raise T.SaveError(self.L["hpmax"].format(s.get("max_health")))
             if k == "max_health" and s.get("health") > v:
@@ -1514,10 +1568,12 @@ class Editor(QMainWindow):
             self.fields["max_health"].show_error(None)
 
     def commit_area(self, ix):
+        """Saves the changed area."""
         if self.save and not self.loading:
             self.edit(FIELD_LABELS[self.lang]["area"], "f:area", lambda: self.save.set("area", self.area_cb.itemData(ix)))
 
     def commit_time(self, *a):
+        """Saves the changed playing time."""
         if not self.save or self.loading:
             return
         h, m, s = (x.value() for x in self.time_spins)
@@ -1530,6 +1586,7 @@ class Editor(QMainWindow):
         self.time_err.setVisible(bool(err))
 
     def commit_item(self, i, have=None, qty=None):
+        """Saves a changed item."""
         if not self.save or self.loading:
             return
         s, c = self.save, self.item_cards[i]
@@ -1542,6 +1599,7 @@ class Editor(QMainWindow):
             self.sync_item(i)
 
     def sync_item(self, i):
+        """Shows an item's current amount."""
         s, c = self.save, self.item_cards[i]
         self.loading = True
         own = i in s.inventory()
@@ -1552,6 +1610,7 @@ class Editor(QMainWindow):
         self.loading = False
 
     def set_events(self, v, shown=False):
+        """Changes the state of the chosen events."""
         ids = self.selected_events(shown)
         if not ids:
             return
@@ -1560,7 +1619,9 @@ class Editor(QMainWindow):
         self.filter_events()
 
     def cycle_events(self, *a):
+        """Moves the chosen events to their next state."""
         def fn():
+            """Changes the events."""
             for i in self.selected_events():
                 e = self.save.event(i)
                 self.save.set_event(i, 1 if e == 0 else 255 if e != 255 else 0)
@@ -1569,11 +1630,13 @@ class Editor(QMainWindow):
         self.filter_events()
 
     def after_edit(self):
+        """Refreshes the window after an edit."""
         self.refresh_chrome()
         self.refresh_overview()
         self.refresh_slots(light=True)
 
     def undo(self):
+        """Undoes the last edit."""
         if not self.history or not self.card:
             self.set_status(self.L["nothing"], "info")
             return
@@ -1583,6 +1646,7 @@ class Editor(QMainWindow):
         self.set_status(self.L["undone"].format(lab), "info")
 
     def dirty(self):
+        """Tells whether there are changes that are not saved."""
         return bool(self.card) and bytes(self.card.data) != self.clean
 
     # ---- refresh
@@ -1598,6 +1662,7 @@ class Editor(QMainWindow):
         self.filter_events()
 
     def refresh_chrome(self):
+        """Refreshes the bars and buttons."""
         L = self.L
         d = self.dirty()
         self.dirty_chip.setVisible(d)
@@ -1612,6 +1677,7 @@ class Editor(QMainWindow):
             self.status_right.setText("%s: %s" % (L["checksum"], L["ok"] if ok else L["bad"]))
 
     def refresh_data_card(self):
+        """Shows where the names come from."""
         L, t = self.L, self.theme
         if self.data_path:
             self.data_icon.setPixmap(svg_pixmap("disc", t["ok"], 18, 2))
@@ -1624,6 +1690,7 @@ class Editor(QMainWindow):
             self.data_text.setText(L["nodata2"])
 
     def refresh_slots(self, light=False):
+        """Refreshes the list of saves."""
         L, t = self.L, self.theme
         if self.card:
             self.card_name.setText(os.path.basename(self.card.path))
@@ -1670,6 +1737,7 @@ class Editor(QMainWindow):
             self.slot_cards.append(c)
 
     def fill_slot_card(self, c, s):
+        """Shows a save's data on its card."""
         L = self.L
         c.title.setText("%s %02d" % (L["slot"], s.slot))
         c.loc.setText(self.area_name(s.get("area")))   # the card is narrow: the area alone; the Overview adds the room
@@ -1677,6 +1745,7 @@ class Editor(QMainWindow):
                                                      format(s.get("ap"), ",")))
 
     def refresh_overview(self):
+        """Refreshes the summary page."""
         if not self.save:
             return
         s, L, t = self.save, self.L, self.theme
@@ -1717,6 +1786,7 @@ class Editor(QMainWindow):
         self.progress["itemsown"][1].setValue(min(n_inv, tot_i))
 
     def load_fields(self):
+        """Shows the save's values."""
         s = self.save
         self.loading = True
         try:
@@ -1740,6 +1810,7 @@ class Editor(QMainWindow):
         self.diag.setPlainText(self.diagnostics())
 
     def diagnostics(self):
+        """Technical data of the save."""
         s = self.save
         lines = ["%s  %s" % (self.card.path, self.card.kind)]
         for b, n, sz in self.card.directory():
@@ -1773,11 +1844,13 @@ class Editor(QMainWindow):
         self.refresh_chrome()
 
     def ask_open(self):
+        """Asks for a card and opens it."""
         p, _ = QFileDialog.getOpenFileName(self, self.L["open"], self.cfg.get("last_dir", ""), CARD_FILTER)
         if p:
             self.open_card(p)
 
     def confirm_discard(self):
+        """Asks what to do with changes that are not saved."""
         if not self.dirty():
             return True
         r = QMessageBox.question(self, APP, self.L["quit"] + "\n" + self.L["quit2"],
@@ -1785,6 +1858,7 @@ class Editor(QMainWindow):
         return r == QMessageBox.Discard
 
     def open_card(self, path, confirm=True):
+        """Opens a card."""
         if confirm and not self.confirm_discard():
             return False
         try:
@@ -1806,6 +1880,7 @@ class Editor(QMainWindow):
         return True
 
     def ask_data(self):
+        """Asks for the disc from which the names are read."""
         L = self.L
         p, _ = QFileDialog.getOpenFileName(self, L["pickdata"], self.cfg.get("data", ""),
                                            "Disc image (*.bin *.cue *.iso *.img);;All files (*)")
@@ -1815,6 +1890,7 @@ class Editor(QMainWindow):
             self.load_data(p)
 
     def load_data(self, path, quiet=False):
+        """Reads the names from a disc."""
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             names = T.names_from_disc(path, self.names_lang(), patch=self.names_patch())
@@ -1840,12 +1916,14 @@ class Editor(QMainWindow):
         return ok
 
     def set_names_lang(self, ix):
+        """Changes the language of the names."""
         self.cfg["names_lang"] = self.names_cb.itemData(ix)
         self.save_cfg()
         if self.data_path:
             self.load_data(self.data_path)
 
     def rebuild(self):
+        """Creates the window again."""
         tab = self.tab_group.checkedId() if hasattr(self, "tab_group") else 0
         self.cfg["tab"] = tab
         self.item_cards = {}
@@ -1859,6 +1937,7 @@ class Editor(QMainWindow):
         self.set_status(*msg)
 
     def set_lang(self, code):
+        """Changes the editor's language."""
         if code == self.lang:
             return
         self.lang = self.cfg["ui"] = code
@@ -1866,12 +1945,14 @@ class Editor(QMainWindow):
         self.rebuild()
 
     def toggle_theme(self):
+        """Changes between the light and dark themes."""
         self.theme_name = self.cfg["theme"] = "light" if self.theme_name == "dark" else "dark"
         self.save_cfg()
         self.apply_theme()
         self.rebuild()
 
     def validate(self):
+        """Looks for impossible values before saving."""
         for s in self.saves:
             if s.get("health") > s.get("max_health"):
                 raise T.SaveError("%s %02d: %s" % (self.L["slot"], s.slot, self.L["hpmax"].format(s.get("max_health"))))
@@ -1881,6 +1962,7 @@ class Editor(QMainWindow):
                 s.fix_checksum()
 
     def write(self, out):
+        """Writes the card."""
         why = self.write_guard() if self.write_guard else None
         if why:
             self.set_status(self.L["busy"].format(why), "err")
@@ -1916,10 +1998,12 @@ class Editor(QMainWindow):
         return True
 
     def do_save(self):
+        """Saves the card."""
         if self.save and self.dirty():
             self.write(self.card.path)
 
     def do_save_as(self):
+        """Asks for a name and saves the card."""
         if not self.save:
             return
         base, ext = os.path.splitext(self.card.path)
@@ -1934,6 +2018,7 @@ class Editor(QMainWindow):
             e.acceptProposedAction()
 
     def dropEvent(self, e):
+        """Opens a file dropped on the window."""
         for u in e.mimeData().urls():
             p = u.toLocalFile()
             if os.path.isfile(p):
@@ -1941,6 +2026,7 @@ class Editor(QMainWindow):
                 break
 
     def closeEvent(self, e):
+        """Asks before closing with changes that are not saved."""
         if self.confirm_discard():
             self.cfg["tab"] = self.tab_group.checkedId()
             self.save_cfg()
@@ -1953,6 +2039,7 @@ class Editor(QMainWindow):
 
 
 def load_fonts(app):
+    """Loads the editor's fonts."""
     if not getattr(app, "_tombi_fonts", False):
         for f in ("Nunito-Regular.ttf", "Nunito-Bold.ttf", "Nunito-ExtraBold.ttf", "LilitaOne-Regular.ttf"):
             QFontDatabase.addApplicationFont(os.path.join(ASSETS, "fonts", f))
@@ -1960,6 +2047,7 @@ def load_fonts(app):
 
 
 def make_app(argv=None):
+    """Creates the Qt application."""
     app = QApplication.instance() or QApplication(argv or sys.argv)
     load_fonts(app)
     app.setFont(QFont("Nunito", 10))
@@ -1999,6 +2087,7 @@ def host_in_qt(parent=None, card=None, lang=None, write_guard=None, on_closed=No
     load_fonts(app)
 
     def closed():
+        """Runs when the editor is closed."""
         if on_closed:
             on_closed()
         w.deleteLater()
@@ -2016,6 +2105,7 @@ def host_in_qt(parent=None, card=None, lang=None, write_guard=None, on_closed=No
 
 
 def main():
+    """Opens the editor."""
     app = make_app()
     w = Editor(sys.argv[1] if len(sys.argv) > 1 else None)
     app.setWindowIcon(QIcon(w.logo_pixmap(64)))

@@ -38,6 +38,7 @@ public class RenderTest {
         if (z != null) { W = Integer.parseInt(z.split("x")[0]); H = Integer.parseInt(z.split("x")[1]); }
     }
 
+    /** Copies a file. */
     static void copy(File a, File b) throws Exception {
         b.getParentFile().mkdirs();
         try (InputStream in = new FileInputStream(a); OutputStream o = new FileOutputStream(b)) {
@@ -56,11 +57,13 @@ public class RenderTest {
         l.addAll(java.util.Arrays.asList(Skin.source(v).pages));
         for (String f : l) if (new File(fs, f).isFile()) copy(new File(fs, f), new File(d, f));
     }
+    /** Writes a text file for the test. */
     static void put(java.io.File root, String rel, String text) throws Exception {
         java.io.File f = new java.io.File(root, rel);
         f.getParentFile().mkdirs();
         try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(text.getBytes("UTF-8")); }
     }
+    /** Puts the focus on the row of the shaders. */
     static void focusShader(LauncherActivity a) {
         for (int i = 0; i < a.view.items.size(); i++) if (a.getString(R.string.sh_row).equals(a.view.items.get(i).label)) { a.view.focus = i; break; }
     }
@@ -75,6 +78,7 @@ public class RenderTest {
         System.out.println("preview " + c + ": " + (f.isFile() ? "drawn" : "failed") + " in " + (System.currentTimeMillis() - t0) + " ms");
         shot(a, name);
     }
+    /** Draws the launcher and saves the picture. */
     static void shot(LauncherActivity a, String name) throws Exception {
         Bitmap b = draw(a);
         File out = new File(System.getProperty("out"), name + ".png");
@@ -97,6 +101,7 @@ public class RenderTest {
         }
         return b;
     }
+    /** Finds the row of the Play button. */
     static int indexOfPlay(LauncherActivity a) {
         a.view.build();
         for (int i = 0; i < a.view.items.size(); i++) if (a.view.items.get(i).primary) return i;
@@ -336,6 +341,7 @@ public class RenderTest {
             shot(a, "zoom_hint_" + l);
         }
     }
+    /** Which 3D model options the launcher sends to the game. */
     static String models(LauncherActivity a) {
         String r = "";
         for (String o : new String[]{"--tomba3d", "--pigs3d", "--birds3d"}) if (java.util.Arrays.asList(a.buildArgs()).contains(o)) r += " " + o;
@@ -416,6 +422,7 @@ public class RenderTest {
         c.pause().stop().destroy();
     }
 
+    /** Draws every screen of the launcher and checks what it sends to the game. */
     @Test
     public void render() throws Exception {
         Application app = RuntimeEnvironment.getApplication();

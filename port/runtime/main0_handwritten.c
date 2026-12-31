@@ -43,6 +43,7 @@ void port_gte_op(unsigned long op);
 void port_gte_mtc2(int reg, unsigned long v);
 unsigned long port_gte_mfc2(int reg);
 
+/* Closes a notice and goes back to the state from before it. */
 static void msg_notify_close(void) {
     D_8009D00F = 0;
     switch (D_800A603A) {
@@ -327,6 +328,7 @@ int func_800406E8(void *o, int x, int y) {
 extern char *getCollisionPlaneAt(short x, short y);
 extern int angleFromDelta(int a, int b);
 extern u8 *COLLISION_COLUMN_TABLE[];
+/* Finds the column of the collision data for a place. */
 static u16 *probe_column(void *o, int x, int mode, u8 *tbl) {
     if (mode != -1) {
         u8 *b = tbl + *(u16 *)(tbl + 8);
@@ -336,6 +338,7 @@ static u16 *probe_column(void *o, int x, int mode, u8 *tbl) {
     }
     return (u16 *)getCollisionPlaneAt((s16)x, S16(F32(o, 0x44), 2));
 }
+/* Collision of an object with the slopes and walls at a place. */
 int func_800416B8(void *o, int x, int y, int mode) {
     u16 *p = SPAD(u16 *, 0x278);
     int n = (s16)*p;
@@ -416,6 +419,7 @@ int func_800416B8(void *o, int x, int y, int mode) {
  * or 6 bytes. */
 extern u8 *D_8009F0F0;
 extern u32 D_8009D60C;
+/* Script command: copies a variable or a number into a variable. */
 void func_80038184(int imm) {
     u8 *ctx = D_8009F0F0;
     u8 *rec = (u8 *)(F16(ctx, 0x8A) + D_8009D60C);
@@ -444,6 +448,7 @@ extern u8 D_8009CFF9;
 #define ANIM_40 0x80015040u
 #define ANIM_54 0x80015054u
 #define ANIM_6C 0x8001506Cu
+/* Chooses the animation and the kind of an event's character, by the area and the room. */
 static void evactor_pick(u8 *o) {
     int area = *(volatile u16 *)0x8009C960u, sec = *(volatile u16 *)0x8009C962u;
     int t = -1, kind = -1;                        /* -1: leave +0x1E / +0x6A as they are */
@@ -501,6 +506,7 @@ static void evactor_pick(u8 *o) {
     F32(o, 0xA8) = anim;
     if (kind >= 0) F8(o, 0x6A) = kind;
 }
+/* Update of the character of an event. */
 void func_8004AE7C(u8 *o) {
     u8 *pl = D_800A6038;
     switch (F8(o, 4)) {

@@ -12,6 +12,7 @@ import os, struct, sys, zlib
 
 
 def find(fs, name):
+    """Finds a file in the extracted disc."""
     for root, _, files in os.walk(fs):
         for f in files:
             if f.upper() == name and os.path.basename(root).upper() == "SYSTEM":
@@ -20,7 +21,9 @@ def find(fs, name):
 
 
 def png(path, w, h, rgba):
+    """Writes RGBA pixels as a PNG file."""
     def chunk(t, d):
+        """One chunk of a PNG file."""
         return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
     raw = b"".join(b"\0" + bytes(rgba[y * w * 4:(y + 1) * w * 4]) for y in range(h))
     with open(path, "wb") as f:
@@ -28,6 +31,7 @@ def png(path, w, h, rgba):
 
 
 def main():
+    """Makes the 3DS banner's logo from the disc."""
     fs, out = sys.argv[1], sys.argv[2]
     pix = open(find(fs, "A00202.000"), "rb").read()
     pal = struct.unpack("<256H", open(find(fs, "A00203.000"), "rb").read()[:512])

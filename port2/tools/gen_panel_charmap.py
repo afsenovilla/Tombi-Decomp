@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 
 
 def main():
+    """Writes the table of the letters that the panel can draw."""
     m = json.load(open(os.path.join(ROOT, "tools/wfm_charmap.json"), encoding="utf-8"))
     # then the USA disc's retouched glyphs (tools/wfm_charmap_usa.py), after the PAL ones
     usa = json.load(open(os.path.join(ROOT, "tools/wfm_charmap_usa.json"), encoding="utf-8"))

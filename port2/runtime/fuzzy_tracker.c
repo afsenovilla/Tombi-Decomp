@@ -22,8 +22,11 @@
  * Without --check-tracker nothing here runs. */
 #if defined(__wasm__) || defined(__3DS__)   /* Android / Switch / 3DS: no randomizer library, no tracker */
 void port_tracker_options(const char *o) { (void)o; }
+/* Not in this build. */
 void port_tracker_vblank(void) {}
+/* Not in this build. */
 void port_tracker_placed(int x, int y, int w, int h) { (void)x, (void)y, (void)w, (void)h; }
+/* Not in this build. */
 const unsigned char *port_tracker_overlay(int pic_w, int pic_h, int *w, int *h, int *changed, int *x, int *y, int *dw, int *dh)
 {
     (void)pic_w, (void)pic_h, (void)w, (void)h, (void)changed, (void)x, (void)y, (void)dw, (void)dh;
@@ -31,9 +34,13 @@ const unsigned char *port_tracker_overlay(int pic_w, int pic_h, int *w, int *h, 
 }
 #ifdef __3DS__   /* runtime/sdl.c's calls (the wasm2c build has them in wasm/host_sdl.c) */
 int port_tracker_key(int sc, int rep) { (void)sc, (void)rep; return 0; }
+/* Not in this build. */
 int port_tracker_wheel(int y) { (void)y; return 0; }
+/* Not in this build. */
 int port_tracker_click(unsigned id, int main, int x, int y) { (void)id, (void)main, (void)x, (void)y; return 0; }
+/* Not in this build. */
 int port_tracker_drag(int x, int y, int held) { (void)x, (void)y, (void)held; return 0; }
+/* Not in this build. */
 int port_tracker_window_closed(unsigned id) { (void)id; return 0; }
 #endif
 #else
@@ -56,6 +63,7 @@ static int size_opt = 2;         /* 1 big, 2 medium, 3 small text */
 static int want_window;          /* in its own window */
 
 static void size_load(void);
+/* Reads the options of the tracker. */
 void port_tracker_options(const char *o)
 {
     unsigned kinds = 0;
@@ -90,6 +98,7 @@ void port_tracker_options(const char *o)
 static volatile int in_move, in_home, in_details, in_filter, in_scroll, in_dirty;
 static volatile int in_click, click_x, click_y;   /* a click, on the panel (its own pixels) */
 
+/* Handles the tracker's keys. Returns 1 if the key was used. */
 int port_tracker_key(int scancode, int repeat)
 {
     if (!on) return 0;
@@ -110,6 +119,7 @@ int port_tracker_key(int scancode, int repeat)
     return 1;
 }
 
+/* Scrolls the tracker with the wheel. */
 int port_tracker_wheel(int y)
 {
     if (!on || !visible) return 0;
@@ -120,8 +130,10 @@ int port_tracker_wheel(int y)
 
 /* where the presenter drew the panel (window pixels), and its size in its own pixels then */
 static volatile int at_x, at_y, at_w, at_h, at_cw, at_ch;
+/* Notes where the tracker is on the screen. */
 void port_tracker_placed(int x, int y, int w, int h) { at_x = x, at_y = y, at_w = w, at_h = h; }
 
+/* Notes a click on the tracker. */
 static void click_at(int x, int y)
 {
     click_x = x, click_y = y;
@@ -144,8 +156,10 @@ static int hit_top;                                       /* the list's first ro
 #define SIZE_FILE "tomba_tracker.ini"
 #define EDGE 5
 
+/* Keeps a value inside its limits. */
 static int in(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 
+/* Opens the file that keeps the tracker's size. */
 static FILE *size_file(const char *mode)
 {
     const char *d = getenv("TOMBI_DATA_DIR");   /* the launcher's: the game folder */
@@ -154,6 +168,7 @@ static FILE *size_file(const char *mode)
     return fopen(path, mode);
 }
 
+/* Reads the tracker's size. */
 static void size_load(void)
 {
     FILE *f = size_file("r");
@@ -174,6 +189,7 @@ static void size_load(void)
     fclose(f);
 }
 
+/* Saves the tracker's size. */
 static void size_save(void)
 {
     FILE *f = size_file("w");
@@ -183,6 +199,7 @@ static void size_save(void)
     fclose(f);
 }
 
+/* Which edge of the tracker is under the mouse. */
 static int edge_at(int x, int y)
 {
     if (!visible || want_window || at_w <= 0 || at_h <= 0 || at_ch <= 0) return 0;
@@ -195,6 +212,7 @@ static int edge_at(int x, int y)
     return e;
 }
 
+/* Changes the mouse pointer for an edge. */
 static void cursor(int e)
 {
     static SDL_Cursor *c[17];
@@ -210,6 +228,7 @@ static void cursor(int e)
     now = e;
 }
 
+/* Starts to pull an edge of the tracker. */
 static int grab(int x, int y)
 {
     int e = edge_at(x, y);
@@ -282,14 +301,17 @@ static int first;                           /* the first line shown */
 static int free_view;                       /* scrolled with the mouse: the view stays, wherever the selection is */
 static int show_sel;                        /* once: the view moves so that the selection shows */
 
+/* A number that names a line of the list. */
 static int32_t line_key(const tombi_tracker_line *l) { return l->kind == TT_K_HEADER ? (l->id | 0x40000000) : l->id; }
 
+/* Checks if an area is shown open. */
 static int open_area(int area, int sel_area)
 {
     int p = pinned[area & 255];
     return p ? p == 1 : area == here || area == sel_area;
 }
 
+/* Lists the lines that are shown. */
 static void build_visible(void)
 {
     int sel_area = -1;
@@ -302,6 +324,7 @@ static void build_visible(void)
     }
 }
 
+/* Place of the chosen line in the list. */
 static int sel_index(void)
 {
     for (int i = 0; i < n_vis; i++)
@@ -309,6 +332,7 @@ static int sel_index(void)
     return -1;
 }
 
+/* Chooses the area where the player is. */
 static void select_here(void)
 {
     for (int i = 0; i < n_lines; i++)
@@ -321,6 +345,7 @@ static void select_here(void)
 
 static void apply_input(void);
 
+/* Asks for the list again with the current filters. */
 static void refresh_list(const tombi_ap_api *api)
 {
     unsigned f = flags;
@@ -355,6 +380,7 @@ static void refresh_list(const tombi_ap_api *api)
 static int32_t hit_key[MAX_HITS];
 static int hit_n, hit_foot, hit_foot_x[4];
 
+/* Does what a click on the tracker asks for. */
 static void apply_click(int x, int y)
 {
     if (y >= hit_foot) {
@@ -385,6 +411,7 @@ static void apply_click(int x, int y)
     sel_id = key;
 }
 
+/* Handles the clicks, keys and scroll that are waiting. */
 static void apply_input(void)
 {
     if (in_click) {
@@ -445,6 +472,7 @@ static const uint32_t C_STATUS[] = {
 static uint32_t *cv;
 static int cw, ch;
 
+/* Draws a text that fits a width. */
 static void text(int x, int y, int w, const char *s, uint32_t c)
 {
     if (w <= 4) return;
@@ -477,6 +505,7 @@ static int wrapped(int x, int y, int w, const char *s, uint32_t c, int draw, int
     return n;
 }
 
+/* Draws the tracker. */
 static void render(void)
 {
     char buf[200];
@@ -563,14 +592,18 @@ static void render(void)
 
 /* ---- handing the frame to the presenter (spin lock: the presenters may run elsewhere) ---- */
 static volatile int lock_;
+/* Takes the lock of the picture. */
 static void lk(void) { while (__sync_lock_test_and_set(&lock_, 1)); }
+/* Lets go of the lock of the picture. */
 static void ulk(void) { __sync_lock_release(&lock_); }
 static uint32_t *ready;
 static int ready_w, ready_h, ready_base, seq, shown;   /* base: the panel's pixels in the picture's height */
 static int want_aspect_x1000 = 1333;
 
+/* Height of the tracker for the chosen size. */
 static int base_h(void) { return size_opt == 1 ? 270 : size_opt == 3 ? 480 : 360; }
 
+/* Size of the tracker's picture. */
 static void sizes(int *w, int *h)
 {
     int H = base_h();
@@ -589,6 +622,7 @@ static void sizes(int *w, int *h)
     *w = W, *h = H;
 }
 
+/* Saves the tracker's picture to a file (tests). */
 static void dump(void)
 {
     const char *p = getenv("TOMBI_TRACKER_DUMP");   /* tests: the panel as a PPM over grey, every 60 vblanks */
@@ -645,6 +679,7 @@ static void test_clicks(void)   /* tests: TOMBI_TRACKER_CLICK=frame:x:y,... clic
     if (p) p++;
 }
 
+/* Work of the tracker on every frame. */
 void port_tracker_vblank(void)
 {
     static int tick;
@@ -759,6 +794,7 @@ const unsigned char *port_tracker_overlay(int pic_w, int pic_h, int *w, int *h, 
 /* ---- its own window (window option): the panel through the window surface, as the second screen does ---- */
 static int twin_closed;
 
+/* A click on the tracker's own window. */
 static int window_click(unsigned window_id, int x, int y)
 {
     if (!twin || window_id != SDL_GetWindowID(twin)) return 0;
@@ -766,6 +802,7 @@ static int window_click(unsigned window_id, int x, int y)
     return 1;
 }
 
+/* Shows the tracker in its own window, on the main thread. */
 static void window_frame_h(void *a)
 {
     (void)a;
@@ -820,6 +857,7 @@ static void window_frame_h(void *a)
     ulk();
 }
 
+/* Asks for the tracker's window to be drawn when it changes. */
 static void window_vblank(void)
 {
     static int last_seq = -1, last_visible = -1, still;

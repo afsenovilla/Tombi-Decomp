@@ -57,6 +57,7 @@ def kind(path):
 
 
 def is_archive(path):
+    """Tells whether a file is a zip, 7z or rar."""
     return kind(path) in ("zip", "7z", "rar")
 
 
@@ -73,6 +74,7 @@ def _num(b, i):
 
 
 def _bits(b, i, n):
+    """Reads n bits of a 7z header."""
     out = []
     for k in range(n):
         out.append(bool(b[i + k // 8] & (0x80 >> (k % 8))))
@@ -80,6 +82,7 @@ def _bits(b, i, n):
 
 
 def _defined(b, i, n):
+    """Reads which of n entries have a value (7z header)."""
     all_ = b[i]; i += 1
     if all_:
         return [True] * n, i
@@ -114,6 +117,7 @@ class SevenZip:
             raise
 
     def close(self):
+        """Closes the file."""
         self.f.close()
 
     # -- parsing
@@ -198,6 +202,7 @@ class SevenZip:
         return st, i
 
     def _folder(self, b, i):
+        """Reads how a 7z folder is compressed."""
         nc, i = _num(b, i)
         coders, nin, nout = [], 0, 0
         for _ in range(nc):
@@ -227,6 +232,7 @@ class SevenZip:
 
     @staticmethod
     def unpack_size(fo):
+        """Size of a 7z folder once unpacked."""
         bound = {c for _, c in fo["bonds"]}
         for k in range(fo["nout"]):
             if k not in bound:
@@ -234,6 +240,7 @@ class SevenZip:
         return 0
 
     def _header(self, b):
+        """Reads the header of a 7z file."""
         i = 1
         st = dict(folders=[], pack_sizes=[], pack_pos=0, sub_counts=[], sub_sizes=[])
         while True:
@@ -272,6 +279,7 @@ class SevenZip:
                 self.entries.append(dict(name=nm, size=size, folder=folder, off=off, dir=False))
 
     def _files(self, b, i):
+        """Reads the file list of a 7z header."""
         n, i = _num(b, i)
         self.names, self.empty, self.dirs = [""] * n, [False] * n, [False] * n
         empty_file = []
@@ -366,6 +374,7 @@ class SevenZip:
         return dec.decompress
 
     def _pack_offset(self, st, folder):
+        """Position of a folder's compressed data."""
         k = sum(len(fo["packed"]) for fo in st["folders"][:folder])
         return 32 + st["pack_pos"] + sum(st["pack_sizes"][:k]), st["pack_sizes"][k]
 
@@ -396,9 +405,11 @@ class SevenZip:
             raise ArchiveError("bad", "7z data ends early (%d of %d bytes)" % (done, total))
 
     def _folder_bytes(self, st, folder):
+        """Contents of a 7z folder, unpacked."""
         return b"".join(self._folder_chunks(st, folder))
 
     def members(self):
+        """Names and sizes of the files."""
         return [(e["name"], e["size"]) for e in self.entries if not e["dir"]]
 
     def read_members(self, wanted, sink, cancel=None):
@@ -440,14 +451,17 @@ class Archive:
             raise ArchiveError("notimage", "%s is not an archive" % os.path.basename(path))
 
     def close(self):
+        """Closes the archive."""
         self.z.close()
 
     def members(self):
+        """Names and sizes of the files, in any format."""
         if self.k == "zip":
             return [(i.filename.replace("\\", "/"), i.file_size) for i in self.z.infolist() if not i.is_dir()]
         return self.z.members()
 
     def read_members(self, wanted, sink, cancel=None):
+        """Reads the wanted files and passes them to sink."""
         if self.k == "7z":
             return self.z.read_members(wanted, sink, cancel)
         for name in wanted:
@@ -477,6 +491,7 @@ def cue_data(text):
 
 
 def boot_of(cnf):
+    """Name of the executable in SYSTEM.CNF."""
     for line in cnf.splitlines():
         k, _, v = line.partition("=")
         if k.strip().upper() == "BOOT":
@@ -486,6 +501,7 @@ def boot_of(cnf):
 
 
 def _base(n):
+    """File name without its folder."""
     return n.rsplit("/", 1)[-1]
 
 
@@ -536,6 +552,7 @@ def inspect(path, cancel=None):
 
 
 def free_space(d):
+    """Free space of a disk."""
     try:
         import shutil
         return shutil.disk_usage(d).free
@@ -572,6 +589,7 @@ def extract_image(path, out_dir, progress=None, cancel=None, reserve=64 << 20):
     try:
         with open(dst, "wb") as o:
             def sink(_n, b):
+                """Writes a piece of the file and reports the progress."""
                 o.write(b)
                 done[0] += len(b)
                 if progress:
@@ -592,6 +610,7 @@ def extract_image(path, out_dir, progress=None, cancel=None, reserve=64 << 20):
 
 
 def main(argv):
+    """Command line entry: says what an archive contains."""
     if len(argv) < 2:
         print(__doc__)
         return 2

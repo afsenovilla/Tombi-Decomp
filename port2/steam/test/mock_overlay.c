@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+/* Stand-in for Steam's overlay, for the tests. */
 BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID r) {
     char p[600], exe[MAX_PATH], *b;
     FILE *f;

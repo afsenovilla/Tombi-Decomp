@@ -43,10 +43,12 @@ LETTERS = "BFGIHSPWD"
 
 
 def layout(text):
+    """Lengths of the words of each line of a title."""
     return "/".join(" ".join(str(len(w)) for w in line.split()) for line in text.split("/"))
 
 
 def main():
+    """Checks how the port splits the event titles."""
     import text_core as C
     disc = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "game/disc/Tombi.bin")
     p = C.Project(C.Source(disc))

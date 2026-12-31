@@ -36,6 +36,7 @@ a = ap.parse_args()
 T = 8
 
 def load_boxes(path):
+    """Reads the boxes of the moving objects."""
     box = collections.defaultdict(list); cam = {}
     if not os.path.exists(path): return box, cam
     f = None
@@ -48,9 +49,11 @@ def load_boxes(path):
     return box, cam
 
 def img(f):
+    """Picture of a frame."""
     return np.asarray(Image.open('%s/fr/frame_%06d.png' % (a.run, f)).convert('RGB'), dtype=np.int16)
 
 def half(x):
+    """Picture at half size."""
     H, W, _ = x.shape
     return x[:H // 2 * 2, :W // 2 * 2].reshape(H // 2, 2, W // 2, 2, 3).mean((1, 3)).astype(np.float32)
 
@@ -86,6 +89,7 @@ def unexplained(cur, prev, gdy=None):
     return best > a.thr, gdy
 
 def mask_for(boxes, pad, H, W):
+    """Mask of the moving objects."""
     th, tw = H // T, W // T
     m = np.zeros((th, tw), bool)
     for x0, x1, y0, y1 in boxes:
@@ -95,6 +99,7 @@ def mask_for(boxes, pad, H, W):
     return m
 
 def clusters(u):
+    """Groups the neighbouring cells that changed."""
     seen = np.zeros_like(u); out = []
     for y, x in zip(*np.nonzero(u)):
         if seen[y, x]: continue
@@ -112,6 +117,7 @@ frames = [f for f in frames if a.f0 <= f <= a.f1]
 box, cam = load_boxes(a.run + '/pop.txt')
 
 def work(i):
+    """Compares a frame with the previous one."""
     f0, f1 = frames[i - 1], frames[i]
     A, B = img(f0), img(f1)
     H, W, _ = B.shape; pad = (W - 320) // 2

@@ -49,14 +49,17 @@ SMALL = 168
 
 
 class MenuError(Exception):
+    """Error in the title menu's texts."""
     pass
 
 
 def _u32(d, o):
+    """Reads a 32-bit number."""
     return struct.unpack_from("<I", d, o)[0]
 
 
 def _string(d, o):
+    """Glyphs of a text."""
     g = []
     while True:
         c = struct.unpack_from("<h", d, o + 2 * len(g))[0]
@@ -66,6 +69,7 @@ def _string(d, o):
 
 
 class Layout:
+    """Finds the texts and tables of the title menu's program."""
     def __init__(self, data):
         d = self.d = bytes(data)
         cop = d.find(struct.pack("<4h", 32, 0, 160, 161))        # "(c) 1997 ..." = TITLE_STRINGS[1]
@@ -92,12 +96,15 @@ class Layout:
         self.font_o_n = (min(self.options) - base - self.font_o) // 5
 
     def off(self, a):
+        """File offset of an address."""
         return a - self.base
 
     def string(self, a):
+        """Glyphs of a text."""
         return _string(self.d, self.off(a))
 
     def width_o(self, glyphs):
+        """Width of a text in the outline font."""
         w = 0
         for c in glyphs:
             if c >= 0:
@@ -134,6 +141,7 @@ def encode(text, small=False):
 
 
 def decode(glyphs):
+    """Turns glyphs into a text."""
     s = []
     for c in glyphs:
         if c in (-3, -1):
@@ -157,6 +165,7 @@ def _short(glyphs):
 
 
 def _pack(glyphs):
+    """Glyphs as bytes."""
     return struct.pack("<%dh" % len(glyphs), *glyphs)
 
 
@@ -298,8 +307,10 @@ def usa_lang(spec):
 
 
 def _usa_text(text, lang):
+    """Changes the American version's glyph tags into letters."""
     big, small = USA_TOKENS[lang]
     def tok(m):
+        """Letter of one tag."""
         g = int(m.group(1))
         if 96 <= g < 96 + len(big): return big[g - 96]
         if 264 <= g < 264 + len(small): return small[g - 264]
@@ -308,6 +319,7 @@ def _usa_text(text, lang):
 
 
 class UsaLayout:
+    """Finds the texts and tables in the American program."""
     def __init__(self, data):
         d = self.d = bytes(data)
         f = d.find(bytes([0, 0, 8, 16, 0, 8, 0, 8, 16, 0]))
@@ -334,6 +346,7 @@ class UsaLayout:
         self.rects = r
 
     def string(self, a):
+        """Glyphs of a text."""
         return _string(self.d, a - self.base)
 
 
@@ -438,7 +451,9 @@ def usa_title_plan(data, spec, lang):
     toks = TITLE_TOKENS[lang]
 
     def text(s):
+        """Text with the tags changed into letters."""
         def tok(m):
+            """Letter of one tag."""
             g = int(m.group(1))
             return "\x01" if g == 176 else toks[g - 96] if 96 <= g < 96 + len(toks) else m.group(0)
         s = re.sub(r"\{(\d+)\}", tok, s)
@@ -497,6 +512,7 @@ def apply_usa_title(data, spec, lang, onto=None):
 
 
 def dump(data):
+    """Prints the program's texts."""
     L = Layout(data)
     print("load address %08x, TITLE_STRINGS at file %#x, options font at %#x" % (L.base, L.ts, L.font_o))
     for i, a in enumerate(L.title):

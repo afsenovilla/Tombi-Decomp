@@ -45,6 +45,7 @@ TRY_AGAIN = ("try_again", "SYSTEM/A10003.GAM", 64, "AREA00/CLUT01.GAM", 29 * 256
 
 
 def _words(d):
+    """Bytes as 16-bit words."""
     return memoryview(bytes(d[:len(d) // 2 * 2])).cast("H")
 
 
@@ -91,6 +92,7 @@ def render(pages, clut, crop, opaque, hide=()):
 
 
 def font_sheet(name, page, wwords, strips, crop):
+    """Saves the picture of a font."""
     d = vram.resource(page)
     if d is None:
         return None
@@ -172,6 +174,7 @@ def export_screens(out, log=lambda m: None):
 
 
 def now_loading(name, page, wwords, clutf, first, crop):
+    """Saves the loading picture."""
     d, c = vram.resource(page), vram.resource(clutf)
     if d is None or c is None:
         return None
@@ -194,6 +197,7 @@ def _pagew(f, pages):
 
 
 def main(argv=None):
+    """Command line entry."""
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out")

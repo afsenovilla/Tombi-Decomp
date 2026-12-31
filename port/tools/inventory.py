@@ -19,6 +19,7 @@ for prog, us in U.items():
 
 
 def strip_comments(s):
+    """Takes the comments out of a source."""
     s = re.sub(r"/\*.*?\*/", " ", s, flags=re.S)
     return re.sub(r"//[^\n]*", " ", s)
 

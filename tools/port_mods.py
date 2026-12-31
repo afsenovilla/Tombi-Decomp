@@ -159,10 +159,12 @@ F_START, F_NEWGAME, F_SELECT, F_CIRCLE = 1000, 1100, 1250, 1300
 
 
 def args_skipintro(s):
+    """Options for skipping the introduction."""
     return ["--skip-intro"] if s.get("skipintro", True) else []
 
 
 def args_hz60(s):
+    """Option for the game's speed."""
     return ["--hz", "60"] if s.get("hz60") else ["--hz", "50"]
 
 
@@ -173,6 +175,7 @@ def civ_town(s):
 
 
 def civ_wanted(s):
+    """Tells whether a town of the Village of Civilization was asked for."""
     return bool(civ_town(s) or s.get("civ_route"))
 
 
@@ -191,6 +194,7 @@ def civ_args(s, maps, wfm):
 
 
 def args_areasel(s):
+    """Options for starting in an area."""
     if not s.get("areasel") or civ_town(s):
         return []
     area, section = int(s.get("area", 0)), int(s.get("section", 0))
@@ -199,24 +203,29 @@ def args_areasel(s):
 
 
 def args_titledebug(s):
+    """Option for the title's debug menu."""
     return ["--title-debug"] if s.get("titledebug") else []
 
 
 def args_ap(s):
+    """Option for the starting AP."""
     v = int(s.get("ap", 0))
     return ["--poke", "g1:GAME+C:%X:4" % v] if s.get("ap_on") and v > 0 else []
 
 
 def args_lives(s):
+    """Option for the starting lives."""
     v = int(s.get("lives", 3))
     return ["--poke", "g1:GAME+20:%X:1" % v] if s.get("lives_on") else []
 
 
 def args_inflives(s):
+    """Option for infinite lives."""
     return ["--poke-every", "50:GAME+20:63:1"] if s.get("inflives") else []
 
 
 def args_infhealth(s):
+    """Option for infinite vitality."""
     return ["--poke-every", "1:GAME+10:4:1"] if s.get("infhealth") else []
 
 
@@ -247,14 +256,17 @@ def args_fasttomba(s):
 
 
 def args_debugmenu(s):
+    """Option for the debug menu."""
     return ["--debug-menu"] if s.get("debugmenu") else []
 
 
 def args_showcoll(s):
+    """Option for showing the collision."""
     return ["--show-collision"] if s.get("showcoll") else []
 
 
 def args_events(s):
+    """Option for starting with every event done."""
     return ["--poke", "g1:SCRIPT_FLAGS:FF:1x%d" % EVENT_COUNT] if s.get("events") else []
 
 
@@ -279,6 +291,7 @@ def args_prompts(s, out_dir=None):
 
 
 def args_keys(s):
+    """Options for the keys."""
     if not s.get("keys_on"):
         return []
     keys = saved_keys(s.get("keys"))
@@ -334,6 +347,7 @@ def mod_args(settings, out_dir=None, allowed=None, usa=True):
 
 
 def default_settings():
+    """Settings of a new user."""
     return {"skipintro": True, "hz60": True, "areasel": False, "titledebug": False, "area": 0, "section": 0, "ap_on": False, "ap": 10000,
             "lives_on": False, "lives": 5, "inflives": False, "infhealth": False, "nosaveheal": False, "fasttomba": False, "warpanywhere": False, "instanttext": False, "holdskip": False, "events": False, "debugmenu": False, "showcoll": False, "keys_on": False,
             "keys": dict(DEFAULT_KEYS), "autostart": False, "prompts": "playstation", "civ_collision": False, "civ_route": False}

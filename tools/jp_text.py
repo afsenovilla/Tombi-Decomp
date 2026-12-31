@@ -45,6 +45,7 @@ def read_disc(path):
 
 
 def parse_wfm2(b):
+    """Reads a WFM2 text file."""
     if len(b) < 0x90:
         return None
     dpt, nd, ng = struct.unpack_from("<IHH", b, 8)
@@ -91,21 +92,25 @@ def containers(files):
 def compose(t):
     """kana + separate dakuten/handakuten glyph (the font has no voiced kana) -> composed kana."""
     def f(m):
+        """Joins a letter and its accent mark."""
         c = unicodedata.normalize("NFC", m.group(1) + MARKS[m.group(2)])
         return c if len(c) == 1 else m.group(0)
     return re.sub("([\u3041-\u30fe])([゛゜])", f, t)
 
 
 def gkey(g):
+    """Key that identifies a glyph's drawing."""
     return "%d:%d:%s" % (g[1], g[0], hashlib.sha1(g[3]).hexdigest()[:12])
 
 
 class Decoder:
+    """Turns the game's text into characters by the drawing of each glyph."""
     def __init__(self):
         self.cm = json.load(open(CHARMAP, encoding="utf-8"))
         self.unknown = {}      # key -> (id, glyph)
 
     def ch(self, g):
+        """Character of a glyph."""
         k = gkey(g)
         c = self.cm.get(k)
         if c is None:
@@ -115,6 +120,7 @@ class Decoder:
         return c
 
     def text(self, glyphs, ws):
+        """Text of a list of glyph numbers."""
         out, i = [], 0
         while i < len(ws):
             v = ws[i]
@@ -156,6 +162,7 @@ def skeleton(ws):
 
 
 def nglyphs(ws):
+    """Number of glyphs of a text."""
     if 0xFFF4 in ws:            # "<item>{F4}をつかった": PAL keeps only the name, the verb lives elsewhere
         ws = ws[:ws.index(0xFFF4)]
     return sum(1 for v in ws if 0x8000 <= v < 0xFFF0 and v >> 12 in (8, 0xD))
@@ -171,6 +178,7 @@ def align(jp, pal_dl):
     gap = -1.5
 
     def sc(x, y):
+        """Score of pairing two texts."""
         s = 2.0 if x[0] == y[0] else -2.0
         if x[1] == 0 and y[1] == 0:
             return s + 1.5
@@ -202,6 +210,7 @@ def align(jp, pal_dl):
 
 
 def sjis_strings(files):
+    """Finds the Shift-JIS texts of the programs."""
     out = []
     for name in sorted(files):
         if name != "SYSTEM/DSPSUB2.BIN":
@@ -217,6 +226,7 @@ def sjis_strings(files):
 
 
 def atlas(dec, path):
+    """Draws a sheet of the glyphs that are not known."""
     from PIL import Image, ImageDraw
     items = sorted(dec.unknown.values())
     if not items:
@@ -248,6 +258,7 @@ def pal_wfms(path, lang):
     f = open(path, "rb")
 
     def rd(n):
+        """Reads a file of the disc."""
         lba, size = lay[n]
         b = bytearray()
         for i in range((size + 2047) // 2048):
@@ -281,6 +292,7 @@ def real(t):
 
 
 def flat(t):
+    """Text without its layout tags."""
     t = re.sub(r"\{(NL|CLEAR|WAIT|BOX[^}]*|VOICE[^}]*|POSE[^}]*|PAUSE[^}]*|COLOR[^}]*|MOVE[^}]*|F4|HALT|C0..)\}", " ", t)
     return re.sub(r"\s+", " ", t).strip()
 
@@ -344,6 +356,7 @@ def align_disc(jp_disc, pal_disc=None, lang="S"):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("disc")
     ap.add_argument("out")

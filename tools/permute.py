@@ -11,6 +11,7 @@ import os, random, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 a = sys.argv[1:]
+# Value of a command line option.
 def opt(n, d): return a[a.index(n) + 1] if n in a else d
 SRC = [x for x in a if x.endswith(".c")][0]
 ROUNDS = int(opt("--rounds", 200)); POP = int(opt("--pop", 24))
@@ -26,6 +27,7 @@ COMM = re.compile(r"\b([\w>.\-\[\]]+)\s*([+*&|^])\s*([\w>.\-\[\]]+)\b")
 
 
 def m_local_type(L):
+    """Change: type of a local variable."""
     idx = [i for i, l in enumerate(L) if DECL.match(l)]
     if not idx: return False
     i = random.choice(idx); m = DECL.match(L[i])
@@ -33,12 +35,14 @@ def m_local_type(L):
     L[i] = "%s%s%s%s" % (m.group(1), reg, t, m.group(3)); return True
 
 def m_extern_type(L):
+    """Change: type of an external variable."""
     idx = [i for i, l in enumerate(L) if EXTERN.match(l)]
     if not idx: return False
     i = random.choice(idx); m = EXTERN.match(L[i])
     L[i] = "%s%s%s" % (m.group(1), random.choice(TYPES), m.group(3)); return True
 
 def m_cast(L):
+    """Change: a cast."""
     i = random.randrange(len(L)); m = list(CAST.finditer(L[i]))
     if m:  # change or remove an existing cast
         c = random.choice(m); new = "" if random.random() < 0.4 else "(%s)" % random.choice(TYPES)
@@ -49,17 +53,20 @@ def m_cast(L):
     return False
 
 def m_swap_operands(L):
+    """Change: order of an operation."""
     i = random.randrange(len(L)); ms = list(COMM.finditer(L[i]))
     if not ms: return False
     m = random.choice(ms)
     L[i] = L[i][:m.start()] + "%s %s %s" % (m.group(3), m.group(2), m.group(1)) + L[i][m.end():]; return True
 
 def m_swap_decls(L):
+    """Change: order of two declarations."""
     idx = [i for i in range(len(L) - 1) if DECL.match(L[i]) and DECL.match(L[i + 1])]
     if not idx: return False
     i = random.choice(idx); L[i], L[i + 1] = L[i + 1], L[i]; return True
 
 def m_compound(L):
+    """Change: "a = a + b" to "a += b" or back."""
     i = random.randrange(len(L))
     m = re.search(r"(\S+)\s*([+\-|&^]|<<|>>)=\s*([^;]+);", L[i])
     if m:
@@ -70,6 +77,7 @@ def m_compound(L):
     return False
 
 def m_param_type(L):
+    """Change: type of a parameter."""
     for i, l in enumerate(L):
         m = re.match(r"^(\w[\w\s\*]*?\b\w+)\(([^)]*)\)\s*$", l)
         if m and m.group(2).strip() not in ("", "void"):
@@ -81,6 +89,7 @@ def m_param_type(L):
     return False
 
 def m_flags(L):
+    """Change: compiler options."""
     for i, l in enumerate(L):
         if l.startswith("// FLAGS"):
             L[i] = "// FLAGS " + random.choice(FLAGS); return True
@@ -106,6 +115,7 @@ OPS = [m_abs_addr, m_abs_addr, m_local_type, m_local_type, m_extern_type, m_cast
        m_compound, m_param_type, m_flags]
 
 def mutate(text):
+    """Applies some random changes to a source."""
     for _ in range(20):
         L = text.split("\n"); n = 0
         for _ in range(random.choice((1, 1, 2, 3))):
@@ -116,6 +126,7 @@ def mutate(text):
 
 
 def score_all(cands):
+    """Compiles the candidates and measures how near they are."""
     shutil.rmtree(WORK + "/c", ignore_errors=True); os.makedirs(WORK + "/c")
     files = []
     for k, t in enumerate(cands):
@@ -130,6 +141,7 @@ def score_all(cands):
 
 
 def main():
+    """Looks for a version of a function that compiles like the original."""
     base = open(SRC).read()
     hm = re.search(r"//\s*FUNC\s+([0-9a-fA-F]+)", base)
     if not hm: sys.exit("missing // FUNC")

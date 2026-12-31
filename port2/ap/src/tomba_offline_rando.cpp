@@ -63,6 +63,7 @@ using namespace tor;
 
 constexpr const char* kPackage = "tomba.solo-randomizer";
 
+/* Writes a log line. */
 void log(const std::string& line) {
     std::fprintf(stdout, "solo randomizer: %s\n", line.c_str());
     std::fflush(stdout);
@@ -73,6 +74,7 @@ void log(const std::string& line) {
 
 struct Rng {
     uint64_t s;
+    /* Starts the random generator from a seed. */
     explicit Rng(uint64_t seed) : s(seed * 0x9E3779B97F4A7C15ull + 0x632BE59BD9B4E019ull) {}
     uint64_t next() {   // splitmix64
         uint64_t z = (s += 0x9E3779B97F4A7C15ull);
@@ -82,6 +84,7 @@ struct Rng {
     }
     // 0 .. n-1
     uint32_t below(uint32_t n) { return n ? (uint32_t)(next() % n) : 0; }
+    /* Shuffles a list. */
     template <class T> void shuffle(std::vector<T>& v) {
         for (size_t i = v.size(); i > 1; --i) std::swap(v[i - 1], v[below((uint32_t)i)]);
     }
@@ -101,10 +104,12 @@ struct Logic {
     std::vector<uint8_t> reached;           // reachable rows
     std::vector<uint8_t> collected;         // rows whose item is in counts
 
+    /* Prepares the rules for a configuration. */
     explicit Logic(const Config& c) : cfg(c), row_by_name(kNameCount, -1) {
         for (int i = 0; i < cfg.nlocs; ++i) row_by_name[cfg.locs[i].name] = i;
     }
 
+    /* Tells whether a rule is met with the items collected so far. */
     bool eval(uint16_t n) const {
         const Node& r = kNodes[n];
         switch (r.op) {
@@ -252,6 +257,7 @@ bool fill_once(const Config& cfg, Rng& rng, std::vector<int>& placed) {
     return logic.eval(cfg.goal);
 }
 
+/* Creates a seed: places every item so that the game can be finished. */
 Seed generate(uint32_t seed, uint8_t config, uint16_t run) {
     Seed out;
     out.seed = seed;
@@ -362,6 +368,7 @@ std::filesystem::path exe_dir() {
     return tombi_data_dir();
 }
 
+/* Picks a random seed number. */
 uint32_t random_seed() {
     std::random_device rd;
     return 1 + (uint32_t)((((uint64_t)rd() << 32) | rd()) % 999999999ull);
@@ -379,8 +386,10 @@ std::mutex g_settings_lock;
 Settings g_settings;
 bool g_settings_loaded = false;
 
+/* Path of the settings file. */
 std::filesystem::path settings_path() { return exe_dir() / "solo_randomizer.ini"; }
 
+/* Reads the settings file, once. */
 void load_settings() {
     std::lock_guard<std::mutex> lock{ g_settings_lock };
     if (g_settings_loaded) return;
@@ -398,6 +407,7 @@ void load_settings() {
     }
 }
 
+/* Writes the settings file. */
 void save_settings() {
     Settings s;
     {
@@ -437,27 +447,32 @@ std::filesystem::path spoiler_folder() {
     return exe_dir() / "Spoiler Log";
 }
 
+/* File name of a seed and its configuration. */
 std::string seed_stem(uint32_t seed, uint8_t config) {
     char buf[64];
     std::snprintf(buf, sizeof buf, "seed%09u-options%u", seed, config);
     return buf;
 }
 
+/* File name of one game of a seed. */
 std::string stem(const Seed& s) {
     char buf[32];
     std::snprintf(buf, sizeof buf, "-run%05u", s.run);
     return seed_stem(s.seed, s.config) + buf;
 }
 
+/* Path of a seed's spoiler file. */
 std::filesystem::path spoiler_path(uint32_t seed, uint8_t config) {
     return spoiler_folder() / (seed_stem(seed, config) + "-spoiler.txt");
 }
 
+/* Tells whether a file is a spoiler. */
 bool is_spoiler(const std::filesystem::path& p) {
     const std::string name = p.filename().string();
     return name.size() >= 12 && name.compare(name.size() - 12, 12, "-spoiler.txt") == 0;
 }
 
+/* Reads which locations were already checked. */
 std::vector<int64_t> read_checks(const Seed& s) {
     std::vector<int64_t> out;
     std::ifstream in(folder() / (stem(s) + ".checks"));
@@ -466,6 +481,7 @@ std::vector<int64_t> read_checks(const Seed& s) {
     return out;
 }
 
+/* Notes a checked location in the file. */
 void append_check(const Seed& s, int64_t id) {
     std::error_code ec;
     std::filesystem::create_directories(folder(), ec);
@@ -551,6 +567,7 @@ constexpr uint32_t GUIDE_VAR = 0x8009C212u;   // 0 until the guide's first talk:
 
 struct Marker { bool valid; uint8_t config; uint32_t seed; uint16_t run; };
 
+/* Reads the mark of the seed from the game's memory. */
 Marker read_marker() {
     uint8_t b[8];
     for (int i = 0; i < 8; ++i) b[i] = psx_mod_read_byte(MARKER + i);
@@ -563,6 +580,7 @@ Marker read_marker() {
     return m;
 }
 
+/* Writes the mark of the seed in the game's memory, so that it is saved with it. */
 void write_marker(const Seed& s) {
     uint8_t b[8] = { MARKER_MAGIC, s.config,
                      (uint8_t)s.seed, (uint8_t)(s.seed >> 8), (uint8_t)(s.seed >> 16), (uint8_t)(s.seed >> 24),
@@ -583,10 +601,12 @@ bool g_through_title = true;            // seen the title since the last decisio
 int g_in_game_frames = 0;
 unsigned g_frame = 0;
 
+/* Local server: state of the connection. */
 tombaap::Status server_status() {
     return g_playing ? tombaap::Status::Authenticated : tombaap::Status::Idle;
 }
 
+/* Local server: sends an item to the game side. */
 void push_item(int64_t item, bool notify) {
     tombaap::Event e;
     e.type = tombaap::EventType::ItemReceived;
@@ -596,6 +616,7 @@ void push_item(int64_t item, bool notify) {
     tombaap::offline_push_event(e);
 }
 
+/* Local server: tells the game side that a location is checked. */
 void push_checked(int64_t location) {
     tombaap::Event e;
     e.type = tombaap::EventType::LocationChecked;
@@ -603,6 +624,7 @@ void push_checked(int64_t location) {
     tombaap::offline_push_event(e);
 }
 
+/* Local server: receives the checked locations and gives their items. */
 void server_send_locations(const std::vector<int64_t>& ids) {
     if (!g_playing) return;
     for (int64_t id : ids) {
@@ -625,12 +647,14 @@ void server_send_locations(const std::vector<int64_t>& ids) {
     }
 }
 
+/* Local server: the game was finished. */
 void server_send_goal() {
     log("goal complete: seed " + std::to_string(g_seed.seed) + " finished!");
 }
 
 const tombaap::OfflineServer kServer = { server_status, server_send_locations, server_send_goal, "Tomba" };
 
+/* Local server: sends a setting of the seed. */
 void push_slot(const char* key, const std::string& json) {
     tombaap::Event e;
     e.type = tombaap::EventType::SlotData;
@@ -639,6 +663,7 @@ void push_slot(const char* key, const std::string& json) {
     tombaap::offline_push_event(e);
 }
 
+/* Writes a list of numbers as JSON. */
 std::string json_list(const uint8_t* v, int n) {
     std::string s = "[";
     for (int i = 0; i < n; ++i) s += (i ? "," : "") + std::to_string(v[i]);
@@ -709,6 +734,7 @@ void start_session() {
         ", " + std::to_string(g_checked.size()) + " checks so far)");
 }
 
+/* Starts or continues a game of a seed. */
 void play(uint32_t seed, uint8_t config, uint16_t run) {
     if (g_playing && g_seed.seed == seed && g_seed.config == config && g_seed.run == run) return;
     g_playing = false;
@@ -718,6 +744,7 @@ void play(uint32_t seed, uint8_t config, uint16_t run) {
     start_session();
 }
 
+/* Leaves the current seed. */
 void stop() {
     if (!g_playing) return;
     g_playing = false;
@@ -736,6 +763,7 @@ constexpr uint32_t kFogPatch[3] = { 0x340200FFu, 0xA022C10Eu, 0xA025C42Cu };
 uint32_t g_fog_original[3] = {};
 bool g_fog_known = false;
 
+/* Kept from the recomp; the port does not need it. */
 void capture_fog_original() {
     return;   // tombi: the new-game hook, see set_fog_patch
     uint32_t w[3];
@@ -745,6 +773,7 @@ void capture_fog_original() {
     g_fog_known = true;
 }
 
+/* Turns the clear fog change on or off. */
 void set_fog_patch(bool on) {
     tombi_host_fog(on);
     return;
@@ -762,6 +791,7 @@ uint8_t next_new_game_config() {
 
 void offline_decide(void);
 
+/* Once per frame: runs the randomizer when it is on. */
 void offline_vblank(void) {
     offline_decide();
     // The client that plays the seed runs from the Archipelago mod's plugin;
@@ -769,6 +799,7 @@ void offline_vblank(void) {
     if (g_enabled && !g_gave_way) tomba_ap_client_vblank_if_off();
 }
 
+/* Decides, once a game starts, whether to play a seed or leave the game as it is. */
 void offline_decide(void) {
     if (!g_enabled || g_gave_way || !psx_mod_game_started()) return;
     if (!g_installed) {
@@ -829,6 +860,7 @@ void offline_decide(void) {
     else if (!new_game) stop();
 }
 
+/* Turns the randomizer on. */
 void offline_activate(void) {
     g_enabled = true;
     tomba_ap_client_start();   // the client plays the seed: it starts with us too
@@ -838,6 +870,7 @@ void offline_activate(void) {
 
 /* tombi_ap.cpp: the Solo Randomizer's start and vblank */
 void tombi_solo_activate(void) { offline_activate(); }
+/* Once per frame, called by the port. */
 void tombi_solo_vblank(void) { offline_vblank(); }
 
 #endif   // TOR_STANDALONE_TEST
@@ -845,6 +878,7 @@ void tombi_solo_vblank(void) { offline_vblank(); }
 #ifdef TOR_STANDALONE_TEST
 }   // namespace
 
+/* Test program: creates seeds or plays one without the game. */
 int main(int argc, char** argv) {
     if (argc > 3 && !std::strcmp(argv[1], "play")) {   // filltest play <seed> <options>
         unsigned seed = (unsigned)std::atoi(argv[2]), c = (unsigned)std::atoi(argv[3]);

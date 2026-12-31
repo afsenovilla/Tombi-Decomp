@@ -10,11 +10,13 @@ import base64, json, os, re, struct, sys, urllib.request
 
 
 def b64d(s):
+    """Decodes MEGA's base64."""
     s = s.replace("-", "+").replace("_", "/")
     return base64.b64decode(s + "=" * (-len(s) % 4))
 
 
 def ctr(key, iv):
+    """Creates an AES-CTR decoder."""
     try:
         from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
         return Cipher(algorithms.AES(key), modes.CTR(iv)).decryptor()
@@ -22,11 +24,13 @@ def ctr(key, iv):
         from Crypto.Cipher import AES                      # pycryptodome
         c = AES.new(key, AES.MODE_CTR, initial_value=iv, nonce=b"")
         class D:                                            # the same .update() shape
+            # Decodes the next bytes.
             def update(self, b): return c.decrypt(b)
         return D()
 
 
 def main(argv):
+    """Downloads a public MEGA link."""
     if len(argv) != 2:
         print(__doc__); return 2
     link, out = argv

@@ -24,11 +24,13 @@ TBTX_NAME = "port_gfx_es.tbtx"
 
 
 def _gam(data_dir, name):
+    """Reads a file of the data folder, unpacked."""
     import area000 as A
     return A.read_resource(name, data_dir)
 
 
 def _raw(data_dir, name):
+    """Reads a file of the data folder as it is."""
     return open(os.path.join(data_dir, *name.split("/")), "rb").read()
 
 
@@ -41,6 +43,7 @@ PARTS = [
 
 
 def fnv1a(data):
+    """FNV-1a hash of some bytes."""
     h = 2166136261
     for c in data:
         h = ((h ^ c) * 16777619) & 0xFFFFFFFF

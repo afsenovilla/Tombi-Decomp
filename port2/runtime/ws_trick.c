@@ -78,6 +78,7 @@ static int room_relief;                  /* the end is a relief (the cliff's col
 /* the wall that ends inside the 4:3 picture goes on too (wall() below); ROOMS `wall`: 1 = a preview (only with
    --ws-trick-rooms / --ws-trick on), 2 = approved (whenever the room is extended) */
 static int room_wall;
+/* Tells whether one end of a room gets the extra pieces. */
 static int room_enabled(int area, int sec, int end)
 {
     for (unsigned i = 0; i < sizeof ROOMS / sizeof ROOMS[0]; i++) {
@@ -139,10 +140,12 @@ static void trick_reset(void)            /* (the room changed: the blocks go) */
 }
 
 static const u8 RING3[3] = {0, 1, 2}, RING4[4] = {0, 1, 3, 2};
+/* Absolute value. */
 static int iabs(int a) { return a < 0 ? -a : a; }
 
 /* the 4:3 frame's left edge at depth z with the camera at its left limit, rounded outwards; the wide frame's (+ 8) */
 static int x43(int z) { return lo - (160 * (z + H) + H - 1) / H; }
+/* World x that the wide picture reaches at depth z. */
 static int xwide(int z) { return lo - ((160 + port_ws_cull + 8) * (z + H) + H - 1) / H; }
 
 /* the model's polygons near the left end -> model_polys[]; 0 if the model is not what this file expects */
@@ -208,7 +211,9 @@ static int parse(const u8 *tbl)
     return poly_count;
 }
 
+/* Tells whether two vertices are at the same place. */
 static int same_pos(const Vx *a, const Vx *b) { return a->x == b->x && a->y == b->y && a->z == b->z; }
+/* Tells whether a polygon has a vertex at that place. */
 static int has_vertex(const Poly *q, const Vx *a)
 {
     for (int j = 0; j < q->nv; j++)
@@ -305,6 +310,7 @@ static int join_kind(const Poly *p, int t0, int t1)
 
 /* a texel of p's page through its palette, as VRAM holds them now (0 = see-through) */
 extern const unsigned short *port_gpu_vram(int x, int y, int w, int h);
+/* Reads the VRAM colour that a polygon shows at texture position u, v. */
 static int texel(const unsigned short *vr, const Poly *p, int u, int v)
 {
     int tx = (p->tpage & 15) * 64, ty = (p->tpage & 16) ? 256 : 0, depth = (p->tpage >> 7) & 3;
@@ -396,6 +402,7 @@ static const Vx *ring_next(const Poly *q, const Vx *v, const Vx *not)
     }
     return 0;
 }
+/* Returns the polygon's vertex at that place, or 0. */
 static const Vx *find_vertex(const Poly *q, const Vx *a)
 {
     for (int j = 0; j < q->nv; j++)
@@ -428,6 +435,7 @@ static void put_poly(const Poly *q, const Vx *const *from, const Vx *const *to, 
         pkt += 8;
     }
 }
+/* Continues the ground's relief past the room's edge from its last rows of polygons. */
 static int relief(void)
 {
     static struct { const Poly *b, *a; const Vx *o[2], *j[2]; } row[160];
@@ -611,6 +619,7 @@ static int grid_rho(const Poly *p, int t0, int t1, int wz)
     }
     return w[n / 2];
 }
+/* Continues the wall past the room's edge. */
 static int wall(void)
 {
     static struct { const Poly *p; u8 ia, ib; } wall_edges[64];
@@ -816,6 +825,7 @@ pack:
 /* called from port_ws_area_model_link with the game's (merged) block list of this frame (list[3] = count, u32
    pointers from +4, room for 88) and the area model's table */
 static void blocks(char *list, const u8 *tbl, int area, int section);
+/* Adds the extra pieces to the list of room blocks to draw. */
 void port_ws_trick_blocks(char *list, const u8 *tbl, int area, int section)
 {
     if (ws_heap_failed) return;
@@ -823,6 +833,7 @@ void port_ws_trick_blocks(char *list, const u8 *tbl, int area, int section)
     blocks(list, tbl, area, section);
     ws_free(WS_GEN);
 }
+/* Builds and adds the extra pieces of the current room, one end at a time. */
 static void blocks(char *list, const u8 *tbl, int area, int section)
 {
     if (!port_ws_cull || !tbl) return;

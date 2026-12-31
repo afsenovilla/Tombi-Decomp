@@ -44,6 +44,7 @@ def _flat(path, f):
 
 
 class Sheet:
+    """Picture on which the new letters are painted."""
     def __init__(self, im):
         self.im = im                                  # RGBA, alpha 0 or 255
 
@@ -71,6 +72,7 @@ class Sheet:
         self.im = Image.merge("RGBA", (*rgb.split(), ImageChops.lighter(solid, hard)))
 
     def letter(self, path, hole, colour, stroke):
+        """Paints a letter with its hole and border."""
         self.paint(self.mask(path, stroke), BLACK)
         # the fill: the shape less half a stroke all round
         w, h = self.im.size
@@ -86,11 +88,13 @@ class Sheet:
             self.paint(self.mask(hole, .6), BLACK)
 
     def rim(self, path, r):
+        """Paints a white border with a black edge."""
         self.paint(self.mask(path, r + 1), BLACK)
         self.paint(self.mask(path, r), WHITE)
 
 
 def _ellipses(size, boxes):
+    """Mask made of ellipses."""
     m = Image.new("L", (size[0] * SS, size[1] * SS), 0)
     d = ImageDraw.Draw(m)
     for b in boxes: d.ellipse([v * SS for v in b], fill=255)
@@ -98,6 +102,7 @@ def _ellipses(size, boxes):
 
 
 def _rgba(page, clut):
+    """Page as RGBA with its palette."""
     im = Image.new("RGBA", (256, 256))
     im.putdata([(*clut[i][:3], 255) if clut[i][3] else (0, 0, 0, 0) for i in page[:65536]])
     return im
@@ -165,10 +170,12 @@ def _hair(im, f):
 
 
 def usa_sheet(im):
+    """Paints the new letters on the American logo."""
     return _be(im, lambda x, y: (x, y), ((190.2, 31.4, 207.8, 52.4), (203, 27.4, 222, 50.6)), BODY)
 
 
 def usa(page, clut):
+    """American logo page with the Russian title."""
     im = _rgba(page, clut)
     return _index(usa_sheet(im), im, page, clut)
 
@@ -218,6 +225,7 @@ def pal_sheets(old):
 
 
 def pal(page, clut):
+    """European logo page with the Russian title."""
     old = _rgba(page, clut)
     _, new, tm = pal_sheets(old)
     new.alpha_composite(tm, (270 + 14, 28 - 7))
@@ -308,6 +316,7 @@ def card_rects(pages, logo, logo_clut_file, is_pal, sheets=None):
 
 
 def _clut(data):
+    """Colours of a palette file."""
     import struct
     return [((c & 31) * 255 // 31, (c >> 5 & 31) * 255 // 31, (c >> 10 & 31) * 255 // 31, 255 if c else 0)
             for (c,) in struct.iter_unpack("<H", data[:512])]

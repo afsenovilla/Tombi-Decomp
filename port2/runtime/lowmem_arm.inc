@@ -37,6 +37,7 @@ static unsigned udiv32(unsigned a, unsigned b, unsigned *rem) {
     *rem = a;
     return q;
 }
+/* Division with sign, with the console's result for a division by zero. */
 static int sdiv32(int a, int b, int *rem) {
     unsigned ua = a < 0 ? 0u - (unsigned)a : (unsigned)a,
              ub = b < 0 ? 0u - (unsigned)b : (unsigned)b,
@@ -45,10 +46,12 @@ static int sdiv32(int a, int b, int *rem) {
     *rem = a < 0 ? -(int)r : (int)r;
     return (a < 0) != (b < 0) ? -(int)q : (int)q;
 }
+/* Division with sign, for the compiler. */
 int __aeabi_idiv(int a, int b) {
     int r;
     return b ? sdiv32(a, b, &r) : (a < 0 ? 1 : -1);
 }
+/* Division without sign, for the compiler. */
 unsigned __aeabi_uidiv(unsigned a, unsigned b) {
     unsigned r;
     return b ? udiv32(a, b, &r) : 0xFFFFFFFFu;
@@ -59,12 +62,14 @@ unsigned long long __aeabi_idivmod(int a, int b) {
         q = b ? sdiv32(a, b, &r) : (a < 0 ? 1 : -1);
     return (unsigned)q | (unsigned long long)(unsigned)r << 32;
 }
+/* Division and remainder without sign, for the compiler. */
 unsigned long long __aeabi_uidivmod(unsigned a, unsigned b) {
     unsigned r = a,
              q = b ? udiv32(a, b, &r) : 0xFFFFFFFFu;
     return q | (unsigned long long)r << 32;
 }
 
+/* Writes the return addresses found on the stack to the log. */
 void port_dump_stack(unsigned long esp) {
     const unsigned long *sp = (const unsigned long *)esp;
 #ifdef __3DS__
@@ -84,6 +89,7 @@ void port_dump_stack(unsigned long esp) {
         }
 }
 
+/* Works out the shifted operand of an ARM instruction. */
 static unsigned long arm_shift(unsigned long v, int type, int amt, unsigned long cpsr) {
     switch (type) {
     case 0: return amt ? v << amt : v;                                           /* LSL */
@@ -92,13 +98,16 @@ static unsigned long arm_shift(unsigned long v, int type, int amt, unsigned long
     default: return amt ? (v >> amt) | (v << (32 - amt)) : (((cpsr >> 29) & 1) << 31) | (v >> 1);   /* ROR / RRX */
     }
 }
+/* Checks if an access is inside the low addresses. */
 static int low_ok(unsigned long ea, int n) { return ea < 0x10000ul && ea + n <= 0x10000ul; }
+/* Reads from the game's memory for a low address. */
 static unsigned long low_rd(unsigned long ea, int n) {
     const unsigned char *m = (const unsigned char *)port_ram + ea;
     return n == 1   ? m[0]
            : n == 2 ? (unsigned long)(m[0] | m[1] << 8)
                     : (unsigned long)(m[0] | m[1] << 8 | m[2] << 16 | (unsigned long)m[3] << 24);
 }
+/* Writes to the game's memory for a low address. */
 static void low_wr(unsigned long ea, int n, unsigned long v) {
     unsigned char *m = (unsigned char *)port_ram + ea;
     for (int i = 0; i < n; i++) m[i] = (unsigned char)(v >> (8 * i));
@@ -213,6 +222,7 @@ static int arm_low_emulate(unsigned long *r, unsigned long cpsr, unsigned long f
 #include <3ds.h>
 static unsigned char exc_stack[0x8000] __attribute__((aligned(8)));
 static ERRF_ExceptionData exc_data;
+/* Goes back to the program after a fixed access. */
 __attribute__((naked, noreturn)) static void exc_resume(CpuRegisters *c) {
     (void)c;
     __asm__ volatile(
@@ -221,6 +231,7 @@ __attribute__((naked, noreturn)) static void exc_resume(CpuRegisters *c) {
         "str r2, [r1, #-4]\n\tstr r3, [r1, #-8]\n\tsub sp, r1, #8\n\t"
         "add r0, r0, #4\n\tldm r0, {r1-r12}\n\tpop {r0, pc}\n");
 }
+/* 3DS: fixes an access to a low address, or reports the crash. */
 static void exc_handler(ERRF_ExceptionInfo *e, CpuRegisters *c) {
     unsigned long *r = (unsigned long *)c;
     unsigned long eip = c->pc,
@@ -252,9 +263,11 @@ static void exc_handler(ERRF_ExceptionInfo *e, CpuRegisters *c) {
     port_flush_log();
     exit(3);
 }
+/* 3DS: sets the handler of memory errors. */
 void port_lowmem_install(void) { threadOnException(exc_handler, exc_stack + sizeof exc_stack, &exc_data); }
 #else
 static struct sigaction prev_segv, prev_bus;
+/* Calls the crash handler that was there before. */
 static void chain_prev(int sig) {
     struct sigaction *p = sig == SIGBUS ? &prev_bus : &prev_segv;
     if (p->sa_handler == SIG_IGN || (!(p->sa_flags & SA_SIGINFO) && p->sa_handler == SIG_DFL)) {
@@ -264,6 +277,7 @@ static void chain_prev(int sig) {
     }
     sigaction(sig, p, 0);
 }
+/* Linux and Android: fixes an access to a low address, or reports the crash. */
 static void on_segv(int sig, siginfo_t *info, void *ucv) {
     ucontext_t *uc = ucv;
     unsigned long *r = (unsigned long *)&uc->uc_mcontext.arm_r0;
@@ -302,6 +316,7 @@ static void on_segv(int sig, siginfo_t *info, void *ucv) {
     chain_prev(sig);
 }
 static unsigned char alt_stack[65536];
+/* Linux and Android: sets the handler of memory errors. */
 void port_lowmem_install(void) {
     stack_t ss = { alt_stack, 0, sizeof alt_stack };
     sigaltstack(&ss, 0);

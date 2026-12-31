@@ -105,6 +105,7 @@ static int im_rg[3];
 static int im_pg[3];
 static u16 (*im_qc);
 static u8 (*im_qh);
+/* Divides by 256 rounding down. */
 static int im_fl8(int v) { return v >= 0 ? v >> 8 : -((-v + 255) >> 8); }
 /* a texel: column xn from the end inwards; xn < 0: the canvas */
 static Rgb im_tx(int side, int xn, int y)
@@ -264,6 +265,7 @@ static Rgb im_mix(Rgb a, Rgb b, int w) /* a to b, w of 256 */
     o.b = (a.b * (256 - w) + b.b * w + 128) >> 8;
     return o;
 }
+/* Smooth step from 0 to 256. */
 static int im_smooth(int x)
 {
     x = clampi(x, 0, 256);
@@ -334,6 +336,7 @@ static Rgb im_cornq(int side, int u2, int y, long long q)
     }
     return c;
 }
+/* Colour of the ceiling's cornice at a strip pixel. */
 static Rgb im_cornice(int side, int u2, int y, long long t)
 {
     long long phase = (IM_T0 - t) % (IM_CLB + IM_CLA + 2 * IM_CW);
@@ -357,6 +360,7 @@ static u16 im_direct(Rgb c)
         k = r | g << 5 | b << 10;
     return (u16)(k ? k : 1 << 10);
 }
+/* Draws one side's strip of the Iron Castle's main room. */
 static void im_gen_side(int side, int pad)
 {
     im_measure(side);
@@ -412,6 +416,7 @@ static void im_gen_side(int side, int pad)
         }
     }
 }
+/* Draws both strips of the Iron Castle's main room; returns 0 without memory. */
 static int im_gen(int pad)
 {
     if (!ws_need_im_gen()) return 0;
@@ -470,6 +475,7 @@ static const Piece IM_P[] = {                            /* the picture's column
     { 128, 0, 224, 128, 32, 512, 0 }, { 128, 128, 224, 128, 32, 512, 32 }, { 256, 0, 224, 128, 32, 512, 64 },
     { 256, 128, 224, 128, 32, 512, 96 }, { 512, 0, 152, 128, 96, 512, 128 },
 };
+/* Copies the room's picture and palette out of VRAM. */
 static void im_grab_vram(const u16 *vram)
 {
     for (int i = 0; i < 256; i++) im_clut[i] = vram[(size_t)511 * 1024 + 128 + i];
@@ -484,6 +490,7 @@ static void im_grab_vram(const u16 *vram)
 static int im_pad = -1;
 static u32 im_sum;
 static u16 *im_buf;
+/* Hash of the room's palette and picture in VRAM, to notice a change. */
 static u32 im_check(const u16 *vram)
 {
     u32 fnv = 2166136261u;

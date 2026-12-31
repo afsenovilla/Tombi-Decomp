@@ -17,6 +17,7 @@ static int (*rq_ok)(int x, int y);                      /* may a source texel be
 static int (*rq_ctx)(int side, int x, int y, Rgb *c);
 static u8 *rq_have;                                      /* canvas texels filled */
 static int *rq_map;
+/* Reads a known pixel: from the picture, or from the part of the strip done so far. */
 static int rq_get(int side, int wx, int y, Rgb *c)
 {
     if (y < 0 || y >= PH) return 0;
@@ -31,6 +32,7 @@ static int (*rq_quilt__cand);
 static int (*rq_quilt__em)[VB_MAXW];
 static int (*rq_quilt__errs);
 static int (*rq_quilt__ev)[VB_MAXW];
+/* Fills a band of the strip with overlapping pieces of the picture, joined along the path of least difference. */
 static void rq_quilt(int side, const RqBand *b, int seed)
 {
     int W = b->BW + b->OV,
@@ -189,6 +191,7 @@ static void zq_close(void)
     zq_cv = 0;
     zq_hv = 0;
 }
+/* Reserves the canvas for the rows above and below the picture; returns 0 without memory. */
 static int zq_open(int pad)
 {
     zq_pad = pad;
@@ -204,6 +207,7 @@ static int zq_at(int x, int y)                           /* the canvas index of 
     if (x < -zq_pad || x >= PW + zq_pad || y < -HL_ZT || y >= PH + HL_ZB || (y >= 0 && y < PH)) return -1;
     return (y < 0 ? y + HL_ZT : y - PH + HL_ZT) * zq_w + x + zq_pad;
 }
+/* Reads a known pixel of the zoomed out image: the picture, its strips or the rows done so far. */
 static int zq_get(int x, int y, Rgb *c)
 {
     int i;
@@ -342,6 +346,7 @@ static int zr_raw(int x, int y, Rgb *c)                  /* the frame's wall tex
     } else *c = rgb15(strip[(size_t)y * 2 * zq_pad + (x < 0 ? zq_pad + x : zq_pad + x - PW)]);
     return 1;
 }
+/* Reads a context pixel with its light taken out. */
 static int zr_ctx(int x, int y, Rgb *c)
 {
     int l = ZR_L(x, y);
@@ -355,6 +360,7 @@ static int zr_ctx(int x, int y, Rgb *c)
     return 1;
 }
 static int zr_own;
+/* Frees what zr_open and its steps reserved. */
 static void zr_close(void)
 {
     free(zr_l);
@@ -368,6 +374,7 @@ static void zr_close(void)
     }
     zq_close();
 }
+/* Reserves the canvas and the light map of the zoomed out rows. */
 static int zr_open(int pad)
 {
     if (!zq_open(pad)) return 0;
@@ -508,11 +515,13 @@ static int zr_framelight(void)
     }
     return 1;
 }
+/* Fills the light map over the strips with the light that the room's own function gives. */
 static void zr_striplight(int side, int (*want)(int side, int X, int y))
 {
     for (int X = 1; X <= zq_pad; X++)
         for (int y = -HL_ZT; y < PH + HL_ZB; y++) ZR_L(side ? PW - 1 + X : -X, y) = (short)want(side, X, y);
 }
+/* Fills in the light where it was not measured, by spreading it from the known pixels. */
 static void zr_lit(void)
 {
     int pad = zq_pad;
@@ -658,6 +667,7 @@ static void zr_flame(int fx, int fy, int sx, int sy)
                 *p = mix(*p, rgb15(pic[ys][xs]), d <= 12 * 4 ? 256 : (24 * 4 - d) * 256 / (12 * 4));
         }
 }
+/* Writes the finished rows, with their light and the staircase on top. */
 static void zr_store(int (*stair)(int x, int y, Rgb *o))
 {
     int pad = zq_pad;
@@ -685,10 +695,15 @@ static void zr_store(int (*stair)(int x, int y, Rgb *o))
 #define ST_ZFX 209                                       /* the top sconce's flame */
 #define ST_ZFY 7
 static Rgb (*st_zalb)[PW];
+/* Tells whether a point must not be used as a source when zooming out (brick wall with the staircase). */
 static int st_zexcl(int x, int y) { return x >= 0 && x < PW && y >= 0 && y < PH ? vb_excl(x, y) : st_exf(x, y); }
+/* Tells whether a pixel can be a source for the lit part, above the staircase. */
 static int st_zok_lit(int x, int y) { return !vb_excl(x, y) && st_lf[y][x] && st_t16(x, y) < -48 * 16; }
+/* Tells whether a pixel can be a source for the dark part, under the staircase. */
 static int st_zok_dark(int x, int y) { return !vb_excl(x, y) && st_lf[y][x] && st_t16(x, y) > st_h16(x) + 48 * 16; }
+/* Light that a pixel of the zoomed out image should have. */
 static int st_zwant(int side, int X, int y) { return st_want(side, X, side ? y : clampi(y, 0, PH - 1)); }
+/* Continues the staircase above and below the picture. */
 static int st_zstair(int x, int y, Rgb *o)
 {
     int side = y < 0,
@@ -706,6 +721,7 @@ static int st_zstair(int x, int y, Rgb *o)
     return 1;
 }
 static const RqBand ST_ZQ = { 0, 0, 28, 16, 6, 6, 0, PW, 0, PH, -1 };
+/* Draws the rows above and below the brick wall with the staircase. */
 static void st_zrows(int pad)
 {
     st_zalb = malloc(sizeof *st_zalb * PH);
@@ -752,9 +768,11 @@ static void st_zrows(int pad)
  * 0-39, the floor from its rows 190 on left of column 200 (right of it the floor is under the wall's shadow), on
  * their texels over the frame's measured light (zr_framelight). */
 static int cv_zexcl(int x, int y) { return x >= 0 && x < PW && y >= 0 && y < PH && vb_excl(x, y); }
+/* Tells whether a pixel of the cave can be a source for the rows above. */
 static int cv_zok_top(int x, int y) { return !vb_excl(x, y); }
 static const RqBand CV_ZQT = { 0, 0, 28, 16, 6, 6, 0, PW, 0, 40, -1 },
                     CV_ZQB = { 0, 0, 28, 16, 6, 6, 0, 200, 190, PH, -1 };
+/* Draws the rows above and below the cave with the brick tower. */
 static void cv_zrows(int pad)
 {
     if (!zr_open(pad)) return;
@@ -799,6 +817,7 @@ static Rgb zh_f(int x, int y)                            /* the frame's texel */
     if (x >= 0 && x < PW) return rgb15(pic[y][x]);
     return rgb15(strip[(size_t)y * 2 * zh_pad + (x < 0 ? zh_pad + x : zh_pad + x - PW)]);
 }
+/* Reads the zoomed out image at a fractional position. */
 static Rgb zh_bil(int x256, int y256)
 {
     int x0 = x256 >> 8,
@@ -846,6 +865,7 @@ static int zh_tier(int y, long long q, long long *s0, long long *s1)
     w = (int)((R - lo) * 256 / (*s0 - lo));              /* along the tier: 0 next to the frame's side */
     return w > 154 ? (w - 154) * 256 / 102 : 0;
 }
+/* Draws the rows above and below the treasure hall. */
 static void th_zrows(int pad)
 {
     const int vy = TH_VY16 * 16,
@@ -962,6 +982,7 @@ static void th_zrows(int pad)
  *     next to it.) */
 #define SR_ZA0 92                                         /* the top course's clean stretch */
 #define SR_ZA1 232
+/* Tells whether a colour is ivy green. */
 static int sr_zgreen(Rgb c) { return c.g > c.r + 12 && c.g > c.b + 12; }
 static Rgb sr_zlit(Rgb c, int k)                         /* a course's lit rows */
 {
@@ -987,13 +1008,16 @@ static const short SR_FL[4][4] = { { 92, 178, 58, 14 }, { 161, 178, 69, 14 }, { 
 #define SR_NF 64                                         /* f -2..2 */
 static int sr_fm[SR_NF + 1][3];                          /* the floor's mean colour by f (x 16) */
 static int sr_f16(int x, int y) { return clampi(((x * 16 + 8 - VPX16) * 256 / (y * 16 + 8 - VPY16) + 512) , 0, 1023); }
+/* Average floor colour at a point, one channel. */
 static int sr_mean(int x, int y, int ch)
 {
     int f = sr_f16(x, y),
         i = f >> 4;
     return (sr_fm[i][ch] * (16 - (f & 15)) + sr_fm[i + 1][ch] * (f & 15)) / 16;
 }
+/* One channel of a colour by number. */
 static int sr_ch(Rgb c, int k) { return k == 0 ? c.r : k == 1 ? c.g : c.b; }
+/* Tells whether a floor pixel is free of objects. */
 static int sr_clean(int x, int y)
 {
     for (int i = 0; i < 4; i++)
@@ -1003,14 +1027,17 @@ static int sr_clean(int x, int y)
 /* the picture's floor texels over their mean colour (x 128), rows SR_AY on (made once: sr_floor) */
 #define SR_AY 178
 static short (*sr_tab)[PW][3];
+/* Reads the floor with its light taken out, at a fractional position. */
 static Rgb sr_alb(int x256, int y256)
 {
     const short *t = sr_tab[clampi(y256 >> 8, SR_AY, PH - 1) - SR_AY][clampi(x256 >> 8, 0, PW - 1)];
     return (Rgb){ t[0], t[1], t[2] };
 }
+/* Distance between two colours. */
 static int sr_d(Rgb a, Rgb b) { return abs(a.r - b.r) + 2 * abs(a.g - b.g) + abs(a.b - b.b); }
 /* one window at column wx: its shared columns are its first (dir 1) or its last ones (dir -1) */
 enum { SR_W = 24, SR_S = 16, SR_OV = SR_W - SR_S, SR_TH = 8, SR_USED = 256 };
+/* Picks the piece of floor that joins best at a position. */
 static void sr_window(int wx, int y0, int dir, short (*used)[2], int *nused)
 {
     int bx = 0,
@@ -1102,6 +1129,7 @@ static int sr_at(int x, int y, Rgb *c)
     c->b = clampi(sr_cv[k].b * sr_mean(x, y, 2) / (16 * 128), 0, 255);
     return 1;
 }
+/* Frees the floor's working memory. */
 static void sr_floor_free(void)
 {
     free(sr_cv);
@@ -1111,6 +1139,7 @@ static void sr_floor_free(void)
     sr_set = 0;
     sr_tab = 0;
 }
+/* Fills the floor's texture with pieces of the picture's floor. */
 static void sr_floor(void)
 {
     static short used[SR_USED][2];
@@ -1180,6 +1209,7 @@ static void sr_under(int side, int pad)
             hl_xs[(size_t)(HL_ZT + j) * 2 * pad + (side ? pad + (X - 1) : pad - X)] = quant(c);
         }
 }
+/* Draws the rows above and below the Small Strange Room. */
 static void sr_zrows(int pad)
 {
     static const short SH[8] = { 0, 14, 56, 98, 28, 42, 84, 126 };   /* a course's slide: half a block when odd */
@@ -1331,11 +1361,13 @@ static int rw_okR(int x, int y)
 {
     return x >= 0 && x < PW && y >= 0 && y < PH && rw_lf[y][x] && !rw_sconce(x, y) && rw_t16(x, y) < -52 * 16;
 }
+/* Tells whether a pixel is wall under the stair that can be copied. */
 static int rw_okL(int x, int y)
 {
     return x >= 0 && x < PW && y >= 0 && y < PH && rw_lf[y][x] && !rw_sconce(x, y)
         && rw_t16(x, y) > rw_h16(x * 16 + 8) + 3 * 16;
 }
+/* Reads a wall pixel with its light taken out, when it can be used as context. */
 static int rw_ctx(int side, int x, int y, Rgb *c)
 {
     (void)side;
@@ -1345,6 +1377,7 @@ static int rw_ctx(int side, int x, int y, Rgb *c)
 }
 static int (*rw_light__S)[PW + 1];
 static int (*rw_light__C)[PW + 1];
+/* Measures the light over the rock wall. */
 static void rw_light(void)
 {
     int (*const S)[PW + 1] = rw_light__S,
@@ -1579,7 +1612,9 @@ static const RqBand RW_BL = { 0, PH, 16, 28, 6, 6, 0, PW, 0, PH, -1 };
    the picture's last columns and the right strip (two steps at least there: one step up is 15 rows, not the 16
    needed). */
 static int rw_zexcl(int x, int y) { return rw_band(x, y) || (x >= 0 && x < PW && y >= 0 && y < PH && rw_sconce(x, y)); }
+/* Light that a pixel of the zoomed out image should have. */
 static int rw_zwant(int side, int X, int y) { return rw_want(side, X, side ? clampi(y, 0, PH - 1) : y); }
+/* Continues the stair above and below the picture. */
 static int rw_zstair(int x, int y, Rgb *o)
 {
     int up = y < 0,
@@ -1599,6 +1634,7 @@ static int rw_zstair(int x, int y, Rgb *o)
     return 0;
 }
 static const RqBand RW_ZQ = { 0, 0, 28, 16, 6, 6, 0, PW, 0, PH, -1 };
+/* Draws the rows above and below the rock wall with the stair. */
 static void rw_zrows(int pad)
 {
     if (!zr_open(pad)) return;
@@ -1623,6 +1659,7 @@ static void rw_zrows(int pad)
     zr_store(rw_zstair);
     zr_close();
 }
+/* Draws the side strips of the rock wall with the stair. */
 static void gen_rw(int pad)
 {
     if (!ws_need_gen_rw()) return;
@@ -1703,6 +1740,7 @@ static u32 tw_sum;
 static u16 tex8(const u16 *vram, int tx, int u, int v, int cx, int cy);
 static void gen_tw(int pad) { (void)pad; }              /* (the table's gen: tw_build makes the strips) */
 static void tw_build(int pad);
+/* Copies the green tower's picture out of VRAM and returns its hash. */
 static u32 tw_grab(const u16 *vram, int cx, int cy)
 {
     u32 h = 2166136261u;
@@ -1786,11 +1824,13 @@ static u16 tw_foot_px(int pad, int x, int i)
     if (sx < lo || sx >= hi) sx = lo + fmodi(x - lo + k, hi - lo);
     return tw_cx(pad, sx, r0 + i % n);
 }
+/* Tells whether a 15-bit colour is the sky's blue. */
 static int tw_sky15(u16 c)
 {
     Rgb k = rgb15(c);
     return k.b >= k.g + 48 && k.b >= k.r + 64;
 }
+/* Draws the rows above and below the green tower for the camera zoomed out. */
 static void tw_extend(int pad)
 {
     int W2 = 2 * pad;
@@ -1937,6 +1977,7 @@ static int tw_cls(Rgb k, int y)
 static int (*tw_analyse__cnt)[TW_H + 1][PW + 1];
 static int (*tw_analyse__sl)[PW + 1];
 static int (*tw_analyse__sn)[PW + 1];
+/* Marks which pixels of the picture can be copied, and counts them for quick checks of whole blocks. */
 static void tw_analyse(void)
 {
     int (*const cnt)[TW_H + 1][PW + 1] = tw_analyse__cnt;                 /* integral images per label */
@@ -1992,6 +2033,7 @@ static void tw_analyse(void)
             tw_bad[y + 1][x + 1] = tw_bad[y][x + 1] + tw_bad[y + 1][x] - tw_bad[y][x] + bad;
         }
 }
+/* Tells whether a whole block of the picture can be copied. */
 static int tw_okwin(int sx, int sy, int w, int h)
 {
     if (sx < 0 || sy < 0 || sx + w > PW || sy + h > TW_H) return 0;
@@ -2026,6 +2068,7 @@ static void tw_outline_make(int side)
 /* the outline per column, its slope limited to 1.5 rows a column (no sheer side where a lump meets a lower one), x 2 */
 #define TW_OLW 512
 static short (*tw_ol);
+/* Works out the row where the trees' outline starts in each column. */
 static void tw_outline_cols(int side)
 {
     for (int X = 0; X < TW_OLW; X++) {
@@ -2124,6 +2167,7 @@ static int tw_owner(int side, int X, int y)               /* the front-most crow
 static const u8 TW_LIGHT[8][5] = {
     { 110, 125, 138, 140, 132 }, { 80, 92, 112, 130, 128 }, { 66, 72, 84, 110, 112 }, { 70, 66, 64, 80, 92 },
     { 54, 52, 50, 60, 72 }, { 60, 56, 50, 52, 56 }, { 62, 62, 57, 52, 58 }, { 68, 66, 60, 66, 74 } };
+/* Light of a tree at a strip pixel, by its distance to the trunk. */
 static int tw_light(int side, int i, int X, int y)
 {
     const TwTree *t = &TW_T[side][i];
@@ -2147,6 +2191,7 @@ static short *tw_tg;
 static int tw_tw;
 #define TW_HZ 644                                        /* the horizon where no crown is: the grey band's lower rows */
 static int tw_open(int side, int X) { return tw_owner(side, X, 634) < 0; }
+/* Decides what each strip pixel shows and how bright it should be. */
 static void tw_targets(int side)
 {
     for (int y = 0; y < TW_H; y++)
@@ -2161,18 +2206,22 @@ static void tw_targets(int side)
             tw_tg[(size_t)y * tw_tw + X] = (short)(o >= 0 ? tw_light(side, o, X, y) : -1);
         }
 }
+/* Kind of thing (cloud, tree and so on) a strip pixel shows. */
 static int tw_target(int side, int X, int y)
 {
     (void)side;
     return X < 0 || X >= tw_tw ? TL_CLOUD : tw_tl[(size_t)y * tw_tw + X];
 }
+/* Brightness wanted at a strip pixel; -1 when free. */
 static int tw_tlight(int X, int y) { return X < 0 || X >= tw_tw ? -1 : tw_tg[(size_t)y * tw_tw + X]; }
 
 /* --- the canvas of one side: tw_cv (X = 1..tw_cw outwards) */
 static Rgb *tw_cv;
 static u8 *tw_have;
 static int tw_cw;
+/* Strip column of a world column. */
 static int tw_X(int side, int wx) { return side ? wx - (PW - 1) : -wx; }
+/* Reads a known pixel: from the picture, or from the part of the strip done so far. */
 static int tw_get(int side, int wx, int y, Rgb *c)
 {
     int X;
@@ -2244,6 +2293,7 @@ static u8 (*tw_quilt__tl)[VB_MAXW];
 static u8 (*tw_quilt__hv)[VB_MAXW];
 static Rgb (*tw_quilt__ctx)[VB_MAXW];
 static short (*tw_quilt__tg)[VB_MAXW];
+/* Fills a band of the strip with pieces of the picture that show the same kind of thing. */
 static void tw_quilt(int side, const TwBand *b, int seed)
 {
     int W = b->BW + b->OV,
@@ -2418,6 +2468,7 @@ static const short TW_SP[2][2][2] = { { { 1, 12 }, { 302, 319 } }, { { 1, 47 }, 
                                                             (a slice's column before it too) */
 static int (*tw_slices__cs);
 static int (*tw_slices__ce);
+/* Fills rows with vertical slices taken from a list of places in the picture. */
 static void tw_slices(int side, int y0, int y1, const short pool[2][2], int gr, int seed)
 {
     int X = 1,
@@ -2500,6 +2551,7 @@ static int tw_leafy(Rgb k, int y)
 static int (*tw_contrast__mp);
 static int (*tw_contrast__ms);
 static int (*tw_contrast__k256);
+/* Gives the strip's rows the picture's contrast. */
 static void tw_contrast(int side)
 {
     int (*const mp) = tw_contrast__mp,
@@ -2559,6 +2611,7 @@ static void tw_contrast(int side)
 /* the join: per row and label (the texel's own class), the mean colour of the strip's first 6 columns onto the
    picture's last 6 (rows y +- 3), fading out over 24 columns */
 static int (*tw_join__d)[5][3];
+/* Smooths the difference between the strip and the picture along the join. */
 static void tw_join(int side)
 {
     int (*const d)[5][3] = tw_join__d;
@@ -2604,6 +2657,7 @@ static void tw_join(int side)
    goes on without a line */
 #define TW_RW(X) tw_cv[(size_t)y * tw_cw + (X) - 1]
 static int (*tw_soft__d)[3];
+/* Softens the strip's trees to the picture's sharpness. */
 static void tw_soft(int side)
 {
     int (*const d)[3] = tw_soft__d;
@@ -2679,6 +2733,7 @@ static void tw_soft(int side)
 }
 #undef TW_RW
 static u8 (*tw_pal__seen);
+/* Collects the picture's own colours, so the strips use no others. */
 static void tw_pal(void)
 {
     u8 (*const seen) = tw_pal__seen;
@@ -2830,6 +2885,7 @@ static void tw_flank(int side, int i)
             }
         }
 }
+/* Draws the side strips of the green tower. */
 static void tw_build(int pad)
 {
     if (!ws_need_tw_build()) return;
@@ -2976,6 +3032,7 @@ static int tw_main(int argc, char **argv)
 #define A5_ZRR 225
 #define A5_ZRK 24                                         /* its rows over the frame */
 static int a5_zgreen(int x) { return a5_green(zh_f(x, 0)) || a5_green(zh_f(x, 1)); }
+/* Draws the rows above and below the house with the stone wall. */
 static void a5_zrows(int pad)
 {
     const int zw = PW + 2 * pad;

@@ -32,15 +32,19 @@ unsigned port_n3ds_face_buttons(void) {
     u32 k = hidKeysHeld();
     return (k & KEY_B ? 1u : 0) | (k & KEY_A ? 2u : 0) | (k & KEY_Y ? 4u : 0) | (k & KEY_X ? 8u : 0);
 }
+/* Time in microseconds. */
 unsigned long long port_time_us(void) { return svcGetSystemTick() / (SYSCLOCK_ARM11 / 1000000); }
+/* Waits some microseconds. */
 void port_sleep_us(unsigned long long us) { svcSleepThread((s64)us * 1000); }
 
 #define DIR_ "sdmc:/3ds/tombi"
 
+/* Checks if a name ends with an extension. */
 static int has_ext(const char *n, const char *e) {
     size_t a = strlen(n), b = strlen(e);
     return a > b && !strcasecmp(n + a - b, e);
 }
+/* Looks for a disc image in the port's folder. */
 static int find_image(char *out, size_t cap) {
     static const char *const exts[] = { ".chd", ".bin", ".iso" };
     for (int k = 0; k < 3; k++) {
@@ -63,6 +67,7 @@ static int ent_cmp(const void *a, const void *b) {   /* folders first, then by n
     const Ent *x = a, *y = b;
     return x->dir != y->dir ? y->dir - x->dir : strcasecmp(x->name, y->name);
 }
+/* Lists the folders and disc images of a folder. */
 static void list_dir(const char *path) {
     nent = 0;
     DIR *d = opendir(path);
@@ -89,6 +94,7 @@ static void screens_black(void) {
         gfxFlushBuffers(); gfxSwapBuffers(); gspWaitForVBlank();
     }
 }
+/* Lets the player look for the disc image on the SD card. */
 static int choose_image(char *out, size_t cap) {
     static char cur[400] = "sdmc:/";
     int sel = 0, top = 0, redraw = 1, ok = 0;
@@ -146,6 +152,7 @@ static void opts_load(void) {
     if (fscanf(f, "%d %d %d", &m, &h, &w) >= 2) { opt_movies = m != 0; opt_hz = h == 50 ? 50 : 60; opt_wide = w == 1 || w == 2 ? w : 0; }
     fclose(f);
 }
+/* Saves the launcher's options. */
 static void opts_save(void) {
     FILE *f = fopen(DIR_ "/opts.txt", "w");
     if (f) { fprintf(f, "%d %d %d\n", opt_movies, opt_hz, opt_wide); fclose(f); }
@@ -180,6 +187,7 @@ extern int port_sound_pull(short *dst, int frames);
    own ndsp wave buffers of 2026-11-14 were never run on one.) */
 static void launcher_audio_cb(void *ud, Uint8 *stream, int len) { (void)ud; port_sound_pull((short *)stream, len / 4); }
 static SDL_AudioDeviceID la_dev;
+/* Opens the sound for the launcher's music. */
 static int la_start(int rate, int fr) {
     if (SDL_Init(SDL_INIT_AUDIO) != 0) return 0;
     SDL_AudioSpec want, have;
@@ -190,8 +198,11 @@ static int la_start(int rate, int fr) {
     if (la_dev) SDL_PauseAudioDevice(la_dev, 0); else SDL_QuitSubSystem(SDL_INIT_AUDIO);
     return la_dev != 0;
 }
+/* Nothing to do: SDL asks for the sound by itself. */
 static void la_feed(void) { }
+/* Stops or lets go the sound callback while the data change. */
 static void la_lock(int on) { if (la_dev) { if (on) SDL_LockAudioDevice(la_dev); else SDL_UnlockAudioDevice(la_dev); } }
+/* Closes the launcher's sound. */
 static void la_stop(void) {
     if (la_dev) { SDL_CloseAudioDevice(la_dev); SDL_QuitSubSystem(SDL_INIT_AUDIO); la_dev = 0; }
 }
@@ -309,6 +320,7 @@ static void dsp_component_for_emulators(void) {
 
 /* The heap's free bytes: what newlib's allocator holds free, and what is left of the heap above it */
 extern char *fake_heap_end;
+/* How much memory is left. */
 static size_t heap_free(void) {
     struct mallinfo mi = mallinfo();
     char *brk = sbrk(0);

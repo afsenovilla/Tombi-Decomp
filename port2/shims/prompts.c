@@ -54,6 +54,7 @@ int port_prompt_map_fixed;              /* --prompt-map given: the host does not
 /* ✕ ○ □ △ (FNV-1a of 96 bytes) */
 static const u32 ps_hash[4] = { 0xa50e3103u, 0x953416a3u, 0xbaeb4027u, 0x0557bd80u };
 
+/* Reads the button symbol style from its option. */
 int port_prompt_parse_style(const char *s) {
     if (!strcmp(s, "auto")) return PROMPT_AUTO;
     if (!strcmp(s, "playstation") || !strcmp(s, "ps")) return PROMPT_PS;
@@ -68,6 +69,7 @@ int port_prompt_parse_style(const char *s) {
     if (!strcmp(s, "keyboard") || !strcmp(s, "keys")) return PROMPT_KEYBOARD;
     return -2;
 }
+/* Reads the name of a physical button. */
 static int src_parse(const char *s, int n) {
     static const char *src_names[] = { "a", "b", "x", "y", "l1", "r1", "l2", "r2" };
     for (int i = 0; i < 8; i++) if ((int)strlen(src_names[i]) == n && !strncmp(s, src_names[i], n)) return i;
@@ -98,7 +100,9 @@ void port_prompt_map(const char *s) {
 enum { SYM_XBOX, SYM_NINTENDO, SYM_PS };
 static int custom_sym = SYM_NINTENDO;
 extern u16 port_prompt_clut[];
+/* Turns an RGB colour into the console's 15-bit format. */
 static u16 bgr_of(u32 rgb) { return (u16)((rgb >> 19 & 31) | (rgb >> 11 & 31) << 5 | (rgb >> 3 & 31) << 10); }
+/* Blends two RGB colours. */
 static u32 mix_rgb(u32 a, u32 b, int t) {
     u32 mixed = 0;
     for (int k = 0; k < 24; k += 8) {
@@ -108,6 +112,7 @@ static u32 mix_rgb(u32 a, u32 b, int t) {
     }
     return mixed;
 }
+/* Writes the palette row of one coloured button. */
 static void custom_row(int pos, u32 disc, u32 letter) {
     u16 *row_ptr = port_prompt_clut + (9 + pos) * 16;   /* ROW_CUSTOM + pos */
     for (int i = 0; i < 16; i++) row_ptr[i] = port_prompt_clut[3 * 16 + i];   /* the shared entries of a Thor row */
@@ -122,6 +127,7 @@ static void custom_row(int pos, u32 disc, u32 letter) {
     if (!row_ptr[15]) row_ptr[15] = 0x8000;
 }
 static void custom_defaults(void);
+/* Reads the four button colours from the option. */
 void port_prompt_colors(const char *s) {
     static const char *pos = "abxy";
     custom_defaults();   /* buttons not named keep the default */
@@ -256,6 +262,7 @@ static const char *disc_rows[12] = {
 };
 /* a disc_rows letter: its CLUT index */
 static int hexv(char c) { return c >= '0' && c <= '9' ? c - '0' : c - 'A' + 10; }
+/* Draws an empty button disc with a given fill. */
 static void draw_disc_col(int fill) {
     memset(img, 0, sizeof img);
     for (int y = 0; y < 12; y++) for (int x = 0; x < GW; x++) {
@@ -263,7 +270,9 @@ static void draw_disc_col(int fill) {
         img[y + 2][x] = c == '.' ? C_T : c == '6' ? (u8)fill : (u8)hexv(c);
     }
 }
+/* Draws an empty button disc. */
 static void draw_disc(void) { draw_disc_col(C_DISC); }
+/* Writes a pixel of the symbol being drawn. */
 static void put(int x, int y, int c) { if (x >= 0 && x < GW && y >= 0 && y < GH) img[y][x] = (u8)c; }
 /* 6 x 8 letters: even size, so they sit exactly in the middle of the 12 x 12 disc (x 3..8, rows 4..11) */
 static const struct {
@@ -447,16 +456,19 @@ static int black_box(u8 *p, int stride, int w, int h, int bx0, int by0, int bw, 
     letter_fx(p, stride, w, h, 7, 7, soft_c);
     return 1 + ROW_CUSTOM + (src & 3);   /* (the four rows are the same here) */
 }
+/* Draws a letter of the 6-pixel font. */
 static void letter6(char ch, int x0, int y0, int c) {
     for (unsigned i = 0; i < sizeof font6 / sizeof font6[0]; i++) if (font6[i].ch == ch)
         for (int y = 0; y < 8; y++) for (int x = 0; x < 6; x++) if (font6[i].rows[y] >> (5 - x) & 1)
             put(x0 + x, y0 + y, c);
 }
+/* Draws a letter of the 3-pixel font. */
 static void letter3(char ch, int x0, int y0, int c) {
     for (unsigned i = 0; i < sizeof font3 / sizeof font3[0]; i++) if (font3[i].ch == ch)
         for (int y = 0; y < 5; y++) for (int x = 0; x < 3; x++) if (font3[i].rows[y] >> (2 - x) & 1)
             put(x0 + x, y0 + y, c);
 }
+/* Writes the one or two letters of a button. */
 static void label(const char *s, int c) {
     if (!s[1]) letter6(s[0], 3, 4, c);          /* one letter: 6 x 8, centred on the disc */
     else {
@@ -507,6 +519,7 @@ static void ps_shape(u8 *buf, int stride, int w, int h, int ox, int oy, int whic
 }
 /* the PlayStation symbols, in the game's colours */
 static void ps_symbol_c(int which, int col);
+/* Draws a PlayStation symbol. */
 static void ps_symbol(int which) { ps_symbol_c(which, -1); }
 /* col >= 0: every shape in that colour (the custom style) */
 static void ps_symbol_c(int which, int col) {
@@ -810,6 +823,7 @@ static int keycap(u8 *p, int stride, int w, int h, int bx, int by, int bw, int b
 /* the name of key `code` when it is a wide one: *sym a key_sym symbol drawn before the name (or -1), name in Latin-1
    upper case (may be empty with a symbol); 0 = a square key */
 extern int port_lang;
+/* Finds the name to show for a key or button code. */
 static int wide_name(int code, int *sym, char name[16]) {
     *sym = -1;
     name[0] = 0;
@@ -1066,6 +1080,7 @@ static const TitleWord TW_G[] = { { 0, 0 } };   /* (German: no word to change; t
 static const TitleWord TW_P[] = { { "o BOT\x83O", "a TECLA" }, { "BOT\x83O", "TECLA" }, { "Bot\xA3o", "Tecla" }, { "Bot\xE3o", "Tecla" }, { 0, 0 } };
 static const TitleWord TW_W[] = { { "KNAPPEN", "TANGENTEN" }, { "Knappen", "Tangent" }, { 0, 0 } };
 static const TitleWord TW_D[] = { { "Button", "Tast" }, { "Tast", "Tast" }, { 0, 0 } };
+/* Words of the title screen's prompt in the current language. */
 static const TitleWord *title_words(void) {
     switch (port_lang) {
     case 0: return TW_B;
@@ -1086,15 +1101,24 @@ static const TitleWord *title_words(void) {
    106, the button icons 197..200 */
 const unsigned char *port_mc_font;   /* (PAL: mc_icon below) */
 #if PORT_VERSION_USA
+/* Character code of a letter in the menu font (version with its own table). */
 static int mc_code(unsigned char ch) { return ch + 74; }
+/* Tells whether a menu character is a given letter. */
 static int mc_is(unsigned c, unsigned char ch) { return c == (unsigned)ch + 74 || (ch >= 'A' && ch <= 'F' && c == (unsigned)ch + 35); }
+/* Tells whether a menu character is a blank or a symbol. */
 static int mc_sep(unsigned c) { return c == 106 || (c >= 197 && c <= 200); }
+/* Tells whether a menu character is a letter. */
 static int mc_letter(unsigned c) { return (c >= 139 && c <= 164) || (c >= 171 && c <= 196) || (c >= 99 && c <= 105); }
+/* Tells whether a menu character is a button symbol. */
 static int mc_icon(unsigned c) { return c >= 197 && c <= 200; }
 #else
+/* Character code of a letter in the menu font. */
 static int mc_code(unsigned char ch) { return ch >= 0xC0 ? ch - 0x60 : ch - 32; }
+/* Tells whether a menu character is a given letter. */
 static int mc_is(unsigned c, unsigned char ch) { return c == (unsigned)mc_code(ch); }
+/* Tells whether a menu character is a blank or a symbol. */
 static int mc_sep(unsigned c) { return c == 0 || c >= 0xA0; }
+/* Tells whether a menu character is a letter. */
 static int mc_letter(unsigned c) { return (c >= 33 && c <= 58) || (c >= 65 && c <= 90) || (c >= 0x60 && c <= 0x9F); }
 /* the button icons 0xA8..0xAB (12x12); 0xA0..0xA7 are 8x8 letters (0xA7 the Spanish '¿', which is not a key: "¿Quieres"
    kept its place, the user, 2026-12-16) and 0xAC.. the big font's */
@@ -1241,6 +1265,7 @@ static int key_after_word(const unsigned char *word) {
     if (port_lang == 0) return !strcmp((const char *)word, "Klawisz");
     return port_lang >= 1 && port_lang <= 8 && port_lang != 2;
 }
+/* Replaces the title screen's "press start" text with the port's own. */
 const short *port_title_text(const short *s, unsigned char **pal, unsigned short *x, const void *font) {
     static short out[4][96];
     static unsigned char out_pal[4][96];
@@ -1384,6 +1409,7 @@ const short *port_title_text(const short *s, unsigned char **pal, unsigned short
  * as one key cap as wide as the run with START in it, the keyboard style's wide key (the user's pick of four,
  * 2026-12-16): 15 rows from row 1 of the line, port CLUT row 2. */
 static int title_start_run(const short *cur, int *wsum);
+/* Draws the start button inside the title screen's text. */
 static int title_start_draw(const short *cur, unsigned short *x, int y, int pri) {
     int wsum, n = title_start_run(cur, &wsum);
     if (!n) return 0;
@@ -1719,6 +1745,7 @@ static int prompt_gen(void) {
 
 #define MW 16
 static u8 mimg[16][MW];
+/* Writes a pixel of the menu symbol being drawn. */
 static void mput(int x, int y, int c, int w, int h) { if (x >= 0 && x < w && y >= 0 && y < h) mimg[y][x] = (u8)c; }
 /* the glyph of PS button `ps` for icon i (w x h texels), into mimg; returns 1 + its port CLUT row (0 = its own CLUT) */
 static int mi_draw(int i, int w, int h) {
@@ -1884,6 +1911,7 @@ static int mi_draw(int i, int w, int h) {
     }
     return 1;
 }
+/* Draws one menu button symbol and puts it in VRAM. */
 static void mi_apply(int i) {
     const MenuIcon *m = &menu_icons[i];
     static u16 packed[16 * 4];
@@ -1983,6 +2011,7 @@ int port_prompt_big_icon(int tx, int ty, int u0, int v0, int u1, int v1, int *cx
     }
     return 0;
 }
+/* Tells whether a texture area holds button symbols, and which palette they use. */
 int port_prompt_tex_clut(int tx, int ty, int u0, int v0, int u1, int v1) {
     int g = prompt_gen();
     for (int i = 0; i < NMI; i++) {

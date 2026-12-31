@@ -1,5 +1,5 @@
-// Exporta a main0_decomp.c el decompilado de las funciones FUN_ de .text
-// Uso: Script Manager > Create New Script (Java) con nombre ExportC
+// Exports the decompiled code of the FUN_ functions of .text to main0_decomp.c
+// Use: Script Manager > Create New Script (Java), named ExportC
 // @category Tombi
 import ghidra.app.script.GhidraScript;
 import ghidra.app.decompiler.DecompInterface;
@@ -11,7 +11,7 @@ import java.io.PrintWriter;
 public class ExportC extends GhidraScript {
     @Override
     protected void run() throws Exception {
-        long lo = 0x800163f4L, hi = 0x800778efL; // .text de MAIN0
+        long lo = 0x800163f4L, hi = 0x800778efL; // .text of MAIN0
         File f = new File(System.getProperty("user.home") + "\\Desktop\\main0_decomp.c");
         DecompInterface di = new DecompInterface();
         di.openProgram(currentProgram);

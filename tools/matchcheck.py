@@ -49,6 +49,7 @@ OVERLAYS = OVERLAYS + _SO.PROGS
 
 
 def game_bytes(prog, addr, size):
+    """Bytes of a function of the original game."""
     fn, kind = IMAGES[prog]
     d = open(os.path.join(GAME, fn), "rb").read()
     if kind == "exe":
@@ -60,6 +61,7 @@ def game_bytes(prog, addr, size):
 
 
 def parse_expr(d, i):
+    """Skips an expression of a PSY-Q object file."""
     b = d[i]; i += 1
     if b == 0x00: return i + 4
     if b in (0x02, 0x04, 0x06, 0x08, 0x0C): return i + 2
@@ -103,6 +105,7 @@ def obj_text(path):
 
 
 def mask(code, relocs):
+    """Clears the parts of the code that the linker fills in."""
     c = bytearray(code)
     for off, ty in relocs:
         if off + 4 > len(c): continue
@@ -113,6 +116,7 @@ def mask(code, relocs):
 
 
 def header(src):
+    """Address, size and program written in a source file."""
     txt = open(src).read()
     m = re.search(r"//\s*FUNC\s+([0-9a-fA-F]+)\s+(\d+)\s*(MAIN0|X0\d\d|%s)?(?!\w)" % _SO.PROG_RE, txt)
     f = re.search(r"//\s*FLAGS\s+(.*)", txt)
@@ -133,6 +137,7 @@ def cc1_for(cc):
 
 
 def main():
+    """Compiles functions with the original compiler and compares them."""
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     mark = "--mark" in sys.argv; keep_asm = "--asm" in sys.argv
     files = args or sorted(os.path.join(ROOT, "src", f) for f in os.listdir(os.path.join(ROOT, "src")) if f.endswith(".c")) \
@@ -155,6 +160,7 @@ def main():
     bat = []
     CH = 20  # DOSBox fails with very long autoexecs: compile in batches
     def flush():
+        """Runs the compiler with the functions collected so far."""
         if not bat: return
         open(WORK + "/run.conf", "w").write("[sdl]\nfullscreen=false\n[cpu]\ncycles=max\n[autoexec]\n" + "\n".join(pre + bat) + "\nexit\n")
         subprocess.run(["dosbox", "-conf", WORK + "/run.conf", "-noconsole"], env=env, timeout=600,

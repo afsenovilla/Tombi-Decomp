@@ -93,6 +93,7 @@ int port_mc_advance(int tpage, int clut, int u, int v, int w, int h, int c) {
 int port_mc_mono_over;          /* the name is wider than the row at the retail cell width (USA keeps that when it fits) */
 static int fit_over, fit_n, fit_k;
 
+/* Measures a line of the memory card screen, to see if it fits. */
 void port_mc_fit(const unsigned short *str, const unsigned char *font, int tpage, int clut) {
     int w = 0, cells = 0;
     fit_n = fit_k = 0;
@@ -117,6 +118,7 @@ void port_mc_fit(const unsigned short *str, const unsigned char *font, int tpage
     fit_over = w > MC_ROW ? w - MC_ROW : 0;
 }
 
+/* How many pixels to take off the next letter so that the line fits. */
 int port_mc_trim(void) {
     if (!fit_over || fit_k >= fit_n) return 0;
     fit_k++;

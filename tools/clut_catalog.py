@@ -40,6 +40,7 @@ PP8_SYS = {"SYS001", "SYS002", "SYS004", "SYS006", "SYS007"}
 
 
 def files(fs):
+    """Lists the files of a disc folder."""
     for dp, dns, fns in os.walk(fs):
         dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
         for f in sorted(fns):
@@ -76,6 +77,7 @@ def tims(d):
 
 
 def heur(d, skip):
+    """Finds blocks that look like palettes."""
     out, run = [], []
     for o in range(0, len(d) - 31, 32):
         ok = False
@@ -116,10 +118,12 @@ def sources(disc, fs):
 
 
 def h(words):
+    """Hash of a palette."""
     return hashlib.md5(struct.pack("<%dH" % len(words), *words)).hexdigest()[:16]
 
 
 def catalog(out, discs):
+    """Collects the palettes of several discs."""
     rows = defaultdict(lambda: {"discs": set(), "where": [], "words": None})
     wins = defaultdict(lambda: {"discs": set(), "where": []})
     count = defaultdict(int)
@@ -193,6 +197,7 @@ def rgb(v):
 
 
 def sprite_colours(paths):
+    """Counts the colours of some pictures."""
     from PIL import Image
     cnt = defaultdict(int)
     for p in paths:
@@ -204,6 +209,7 @@ def sprite_colours(paths):
 
 
 def test_sprite(cat, paths, top=15):
+    """Finds the palettes that have a picture's colours."""
     import numpy as np
     cnt = sprite_colours(paths)
     C = np.array(list(cnt), float)
@@ -251,6 +257,7 @@ def test_pages(cat_words, pages, top=10):
 
 
 def render(page, words, path):
+    """Saves a texture page with a palette."""
     from PIL import Image
     I = list(page)
     w = len(I) // 256
@@ -261,6 +268,7 @@ def render(page, words, path):
 
 
 def cmd_test(a):
+    """Command "test": looks for the palettes of a sprite."""
     cat = json.load(open(os.path.join(a.out, "catalog.json")))
     os.makedirs(a.render, exist_ok=True)
     L = []
@@ -300,6 +308,7 @@ def cmd_test(a):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
     c = sp.add_parser("catalog")

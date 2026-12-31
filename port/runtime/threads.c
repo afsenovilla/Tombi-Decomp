@@ -20,6 +20,7 @@ __asm__(".text\n.globl port_ctx_switch\nport_ctx_switch:\n"
         "\tmovl %esp, (%eax)\n\tmovl %edx, %esp\n"
         "\tpopl %edi\n\tpopl %esi\n\tpopl %ebx\n\tpopl %ebp\n\tret\n");
 
+/* Changes to another task. */
 static void switch_to(int n) {
     int from = cur;
     if (n == from) return;
@@ -27,6 +28,7 @@ static void switch_to(int n) {
     port_ctx_switch(&th[from].sp, th[n].sp);
 }
 
+/* First code of a task: runs its function. */
 static void entry(void) {
     th[cur].fn();
     /* a task function returned: the BIOS would run off the end; treat it as exitTask */
@@ -36,6 +38,7 @@ static void entry(void) {
     port_fatal("dead thread resumed");
 }
 
+/* Makes a task for the game. Returns its number. */
 int port_thread_open(void *fn) {
     for (int i = 1; i <= MAX_TH; i++) {
         if (th[i].used) continue;
@@ -56,12 +59,14 @@ int port_thread_open(void *fn) {
     port_fatal("OpenTh: out of threads");
 }
 
+/* Changes to another task of the game. */
 void port_thread_change(int h) {
     int n = h & 0xFF;
     if (n > MAX_TH || (n && !th[n].used)) { port_printf("[port] ChangeTh(%08x): no such thread\n", h); return; }
     switch_to(n);
 }
 
+/* Ends a task of the game. */
 void port_thread_close(int h) {
     int n = h & 0xFF;
     if (n >= 1 && n <= MAX_TH) th[n].used = 0;
@@ -70,6 +75,7 @@ void port_thread_close(int h) {
 /* The game writes the status register field of the BIOS TCBs (kernel table pointer at 0x110): keep a dummy
    table; the coroutines above do not need it. */
 static unsigned char bios_tcbs[0xC0 * 8];
+/* The BIOS table of tasks, for the code that reads it. */
 void *port_bios_tcb_table(void) { return bios_tcbs; }
 /* the BIOS kernel area (page 0) of the game's RAM: where a store / load through a null object pointer lands on
    the PS1 (port/fixes.txt points such a pointer here instead of faulting on page 0) */

@@ -29,6 +29,7 @@ DISPLAY = {
 
 
 def read_csv(path):
+    """Rows of a CSV file."""
     if not os.path.exists(path):
         return []
     with open(path, newline="") as f:
@@ -84,6 +85,7 @@ def count_matching_c():
 
 
 def analyse(csv_f, names_f, rng):
+    """Counts a program's matched functions."""
     funcs = read_csv(N("notes", csv_f))
     ours = {}
     for r in read_csv(N("notes", names_f)):
@@ -123,6 +125,7 @@ def analyse(csv_f, names_f, rng):
 
 
 def pct(a, b):
+    """Percentage."""
     return 100.0 * a / b if b else 0.0
 
 
@@ -138,10 +141,12 @@ FONT = "font-family=\"Segoe UI,Helvetica,Arial,sans-serif\""
 
 
 def esc(t):
+    """Text for XML."""
     return t.replace("&", "&amp;").replace("<", "&lt;")
 
 
 def write_svgs(res, tot, matching, whole=(0, 1), areas=(0, 1)):
+    """Draws the progress charts."""
     hist_path = N("docs", "history.json")
     hist = json.load(open(hist_path)) if os.path.exists(hist_path) else []
     today = datetime.date.today().isoformat()
@@ -198,6 +203,7 @@ def overlays():
     new    no twin anywhere: the real new work."""
     base_cov = {p: src_ranges().get(p, []) for p in ("MAIN0", "X000")}
     def is_matched(prog, a, size):
+        """Tells how many bytes of a function are matched."""
         return sum(max(0, min(a + size, s + n) - max(a, s)) for s, n in src_ranges().get(prog, [])) >= size
     out, todo = {}, []
     for p in OVERLAYS + SYSOVL:
@@ -265,6 +271,7 @@ def summary_lines(res, cov, ovl, tot, matching):
 
 
 def update_readme(summary):
+    """Writes the summary in the documentation."""
     path = N("docs/DECOMP.md")
     a, b = "<!-- progress:start -->", "<!-- progress:end -->"
     t = open(path).read()
@@ -290,6 +297,7 @@ def data_name_counts():
 
 
 def main():
+    """Writes the progress of every program."""
     res = {k: analyse(*v) for k, v in PROGRAMS.items()}
     tot = {key: sum(r[key] for r in res.values()) for key in
            ("lib", "named", "unnamed", "typed", "game", "n_game", "n_named", "n_unnamed", "n_typed", "n_lib", "excluded", "unnamed_typed")}

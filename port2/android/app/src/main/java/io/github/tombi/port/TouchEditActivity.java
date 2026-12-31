@@ -18,6 +18,7 @@ public class TouchEditActivity extends Activity {
     private SharedPreferences prefs;
     private EditView view;
 
+    /** Opens the editor of the touch buttons. */
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -31,8 +32,10 @@ public class TouchEditActivity extends Activity {
         super.onWindowFocusChanged(f);
         if (f) Immersive.hideBars(getWindow());
     }
+    /** Saves the layout when the editor closes. */
     @Override
     protected void onPause() { save(); super.onPause(); }
+    /** Saves the layout of the touch buttons. */
     void save() {
         if (view != null) prefs.edit().putString("touch_layout", view.pad.isDefaultLayout() ? "" : view.pad.layoutString()).apply();
     }
@@ -45,6 +48,7 @@ public class TouchEditActivity extends Activity {
         final Context words;        // in the launcher's language
         private int pressed = -1;   // 0 reset, 1 done
 
+        /** The view of the editor, with its fonts and texts. */
         EditView(Context c, SharedPreferences prefs) {
             super(c);
             words = LauncherActivity.uiContext(c);
@@ -62,6 +66,7 @@ public class TouchEditActivity extends Activity {
             pad.setEditMode(true);
         }
 
+        /** Places the touch buttons and the editor's own buttons for the size of the screen. */
         @Override
         protected void onSizeChanged(int w, int h, int ow, int oh) {
             super.onSizeChanged(w, h, ow, oh);
@@ -69,6 +74,7 @@ public class TouchEditActivity extends Activity {
             pad.layout(0, 0, w, h);
         }
 
+        /** Moves the touch buttons and presses the editor's own buttons. */
         @Override
         public boolean onTouchEvent(MotionEvent e) {
             int a = e.getActionMasked();
@@ -91,6 +97,7 @@ public class TouchEditActivity extends Activity {
             return true;
         }
 
+        /** Draws the game's area, the touch buttons and the editor's own buttons. */
         @Override
         protected void onDraw(Canvas c) {
             int W = getWidth(), H = getHeight();
@@ -123,6 +130,7 @@ public class TouchEditActivity extends Activity {
             button(c, reset, rs, false, pressed == 0);
             button(c, done, ds, true, pressed == 1);
         }
+        /** Draws one of the editor's own buttons. */
         private void button(Canvas c, RectF r, String s, boolean green, boolean down) {
             Skin.button(c, p, r, green, down, false);
             p.setColor(Skin.PAPER);

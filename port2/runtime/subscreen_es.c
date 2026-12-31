@@ -61,6 +61,7 @@ static int texel_at(const unsigned char *p, int u, int v) {
     int b = p[v * 128 + (u >> 1)];
     return u & 1 ? b >> 4 : b & 15;
 }
+/* Writes a point of a texture. */
 static void set_tx(unsigned char *p, int u, int v, int t) {
     unsigned char *b = &p[v * 128 + (u >> 1)];
     *b = (unsigned char)(u & 1 ? (*b & 0x0F) | t << 4 : (*b & 0xF0) | t);
@@ -71,6 +72,7 @@ static unsigned hash_rect(const unsigned char *p, int u0, int v0, int w, int h) 
         for (int u = 0; u < w; u++) hs = (hs ^ (unsigned)texel_at(p, u0 + u, v0 + v)) * 16777619u;
     return hs;
 }
+/* Checks if a colour belongs to the letters of a font. */
 static int is_text(int font, int t) { return sub_fonts[font].text_mask >> t & 1; }
 static int label_ok(int li) {                   /* the label's file is there and is the one the table was made from */
     const SubLabel *l = &sub_labels[li];
@@ -140,6 +142,7 @@ static unsigned char (*clean_group(int group))[MW] {
 typedef struct {
     unsigned char x, y, t, letter;
 } Texel;
+/* Cuts a letter out of the menu's texture. */
 static int cut_glyph(int gi, const unsigned char *p, Texel *out) {
     const SubGlyph *g = &sub_glyphs[gi];
     const SubLabel *l = &sub_labels[g->label];
@@ -240,15 +243,18 @@ typedef struct {
     signed char x, y;
     unsigned char t, letter;
 } GTexel;
+/* Finds how to build a letter that the font does not have. */
 static int extra_of(int font, unsigned ch) {
     for (unsigned i = 0; i < sizeof sub_extra / sizeof *sub_extra; i++)
         if (sub_extra[i].font == font && sub_extra[i].ch == ch) return (int)i;
     return -1;
 }
+/* Checks if a letter has a point at a place. */
 static int gt_has(const GTexel *g, int n, int x, int y) {
     for (int i = 0; i < n; i++) if (g[i].x == x && g[i].y == y) return 1;
     return 0;
 }
+/* Adds a point to a letter. */
 static int gt_add(GTexel *g, int n, int x, int y, int t, int letter) {
     if (n >= GMAX || x < -64 || x > 63 || y < -64 || y > 63) return n;
     g[n].x = (signed char)x;
@@ -268,6 +274,7 @@ static int gt_edge(int font, GTexel *g, int n) {
             m = gt_add(g, m, g[i].x + tab_d[k][0], g[i].y + tab_d[k][1], sub_edge[font], 0);
     return m;
 }
+/* Builds a letter from others and its accent. */
 static int glyph_extra(int font, int ei, GTexel *g) {
     const SubExtra *e = &sub_extra[ei];
     int n = 0;
@@ -276,6 +283,7 @@ static int glyph_extra(int font, int ei, GTexel *g) {
             if (sub_extra_rows[e->rows + y] >> x & 1) n = gt_add(g, n, x, y - e->baseline, 1, 1);
     return gt_edge(font, g, n);
 }
+/* Reads a letter of the disc. */
 static int glyph_disc(int gi, GTexel *g) {
     static Texel cut[MH * MW];
     const SubGlyph *sg = &sub_glyphs[gi];

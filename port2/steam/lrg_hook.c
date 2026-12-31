@@ -38,6 +38,7 @@ const char tombi_hook_mark[] = "TOMBI_STEAM_HOOK 1";
    register-sized arguments cover them on x64) ---- */
 typedef INT_PTR (*Fwd)(INT_PTR, INT_PTR, INT_PTR, INT_PTR, INT_PTR, INT_PTR, INT_PTR, INT_PTR);
 static HMODULE real_version;
+/* Finds a function of Windows' own version.dll. */
 static Fwd real_fn(const char *name) {
     if (!real_version) {
         wchar_t p[MAX_PATH];
@@ -80,6 +81,7 @@ FWD(VerQueryValueW)
 static wchar_t base[MAX_PATH], port_dir[MAX_PATH];
 static FILE *logf;
 static CRITICAL_SECTION log_lock;
+/* Writes a line to the log. */
 static void logmsg(const char *fmt, ...) {
     va_list ap;
     SYSTEMTIME t;
@@ -94,6 +96,7 @@ static void logmsg(const char *fmt, ...) {
     fflush(logf);
     LeaveCriticalSection(&log_lock);
 }
+/* Checks if a file is there. */
 static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES; }
 
 /* ---- the patcher's options: TombiPort\steam_hook.ini, key=value lines ---- */
@@ -105,6 +108,7 @@ static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "a
 static char opt_shader[512], opt_shparams[2048];
 static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0, opt_overlay = 1, opt_hook_ach = 0,
            opt_popup = 1, opt_fast = 0, opt_jp_list = 1;
+/* Reads the patcher's options. */
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
     char line[2560], k[32], v[32];
@@ -166,6 +170,7 @@ static FnGetAch sGetAch;
 static FnSetAch sSetAch;
 static void *stats;
 
+/* Finds the achievement functions of Steam. */
 static void steam_open(void) {
     HMODULE m = GetModuleHandleW(L"steam_api64.dll");   /* opened (and SteamAPI_Init'ed) by Tomba.exe */
     FnUserStats us;
@@ -241,6 +246,7 @@ static BOOL CALLBACK hide_one(HWND w, LPARAM show) {
     if (pid == GetCurrentProcessId() && (show ? 1 : IsWindowVisible(w))) ShowWindow(w, show ? SW_SHOW : SW_HIDE);
     return TRUE;
 }
+/* Stops LRG's sound and picture while the port runs, and lets them go on after. */
 static void lrg_away(int away) {
     HMODULE sdl = GetModuleHandleW(L"SDL2.dll");
     typedef void (*FnPause)(int);
@@ -347,6 +353,7 @@ static int lrg_music_remastered(const wchar_t *cloud) {
     return r > 0;
 }
 
+/* Folder of the saves that Steam Cloud keeps. */
 static int cloud_saves(const wchar_t *sub, wchar_t *out) {
     static const GUID saved_games = {0x4C5C32FF, 0xBB9D, 0x43B0, {0xB5, 0xB4, 0x2D, 0x72, 0xE5, 0x4E, 0xAA, 0xA4}};
     typedef HRESULT(WINAPI * KnownFolder)(const GUID *, DWORD, HANDLE, wchar_t **);
@@ -659,6 +666,7 @@ static const BYTE jp_list_old[16] = {0x27, 0x00, 0xff, 0xf0, 0, 0, 0, 0, 0x9c, 0
 static const BYTE jp_list_size[4] = {0xc0, 0xc8, 0x03, 0x00};   /* 248000 */
 static FILE *volatile jp_car[4];
 static volatile LONG jp_fixed;
+/* Notes when LRG's program opens the Japanese data file. */
 static void jp_opened(const wchar_t *wp, const char *ap, FILE *f) {
     static const char want[] = "t_data_j.car";
     char name[MAX_PATH];
@@ -684,6 +692,7 @@ static void jp_opened(const wchar_t *wp, const char *ap, FILE *f) {
             return;
         }
 }
+/* Replaces fread: changes the data that LRG's program reads when it is needed. */
 static size_t __cdecl k_fread(void *buf, size_t size, size_t count, FILE *f) {
     __int64 at = -1;
     size_t got;
@@ -724,10 +733,12 @@ static int fixed_video(const wchar_t *wp, const char *ap, wchar_t *out) {
     logmsg("video %ls: the fixed copy %ls", b, out);
     return 1;
 }
+/* Same as fixed_video, for plain text paths. */
 static int fixed_video_a(const char *ap, char *out, UINT cp) {
     wchar_t w[MAX_PATH];
     return fixed_video(NULL, ap, w) && WideCharToMultiByte(cp, 0, w, -1, out, MAX_PATH, NULL, NULL) > 0;
 }
+/* Replaces _wfopen: notes the file and changes the path of the videos. */
 static FILE *__cdecl k_wfopen(const wchar_t *p, const wchar_t *m) {
     wchar_t f[MAX_PATH];
     FILE *r;
@@ -736,6 +747,7 @@ static FILE *__cdecl k_wfopen(const wchar_t *p, const wchar_t *m) {
     jp_opened(p, NULL, r);
     return r;
 }
+/* Replaces fopen: notes the file and changes the path of the videos. */
 static FILE *__cdecl k_fopen(const char *p, const char *m) {
     char f[MAX_PATH];
     FILE *r;
@@ -744,6 +756,7 @@ static FILE *__cdecl k_fopen(const char *p, const char *m) {
     jp_opened(NULL, p, r);
     return r;
 }
+/* Replaces _wfopen_s: notes the file and changes the path of the videos. */
 static errno_t __cdecl k_wfopen_s(FILE **o, const wchar_t *p, const wchar_t *m) {
     wchar_t f[MAX_PATH];
     errno_t r;
@@ -752,6 +765,7 @@ static errno_t __cdecl k_wfopen_s(FILE **o, const wchar_t *p, const wchar_t *m) 
     if (!r && o) jp_opened(p, NULL, *o);
     return r;
 }
+/* Replaces fopen_s: notes the file and changes the path of the videos. */
 static errno_t __cdecl k_fopen_s(FILE **o, const char *p, const char *m) {
     char f[MAX_PATH];
     errno_t r;
@@ -760,6 +774,7 @@ static errno_t __cdecl k_fopen_s(FILE **o, const char *p, const char *m) {
     if (!r && o) jp_opened(NULL, p, *o);
     return r;
 }
+/* Replaces CreateFileW: notes the file and changes the path of the videos. */
 static HANDLE WINAPI k_CreateFileW(LPCWSTR p, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD fl, HANDLE t) {
     wchar_t f[MAX_PATH];
     seen(p, NULL);
@@ -832,6 +847,7 @@ static void set_ini_language(const char *code) {   /* rewrites steam_hook.ini's 
     snprintf(opt_language, sizeof opt_language, "%s", code);
     logmsg("language menu: language=%s", code);
 }
+/* Index of a language that the patcher adds, or -1. */
 static int ext_index(const char *code) {
     for (int i = 0; i < EXT_N; i++)
         if (!strcmp(code, EXT_CODE[i])) return i;
@@ -854,6 +870,7 @@ static void menu_apply(BYTE *dlg) {
     *(int *)(dlg + 0x64) = lrg;
     *(int *)(dlg + 0x10) = lrg;
 }
+/* Opens LRG's language menu, with the added languages. */
 static void menu_open(BYTE *dlg, char open) {
     ((FnOpen)VA(0x140a01a10))(dlg, open);   /* sets the list's "Esc" language to Limited Run's current one */
     if (!open) return;
@@ -871,6 +888,7 @@ typedef void (*FnStrAssign)(void *, size_t, void *, const char *);
 typedef void (*FnSprite)(void *, const BYTE *, ULONG64, ULONG64, float, const float *, char);
 static int menu_rows;
 static float menu_row_x[7], menu_row_y[7];
+/* Gets a texture of LRG's menu by its name. */
 static int menu_texture(const char *name, BYTE out[0x28]) {
     struct { char buf[16]; size_t size, cap; } str;   /* MSVC std::string, handed over (the getter frees it) */
     size_t n = strlen(name);
@@ -882,12 +900,14 @@ static int menu_texture(const char *name, BYTE out[0x28]) {
     ((FnTexGet)VA(0x140a31720))(out, &str);
     return *(int *)(out + 4) > 0 && *(int *)(out + 8) > 0;
 }
+/* Packs two numbers as LRG's program passes a point. */
 static ULONG64 two_floats(float a, float b) {
     ULONG64 r;
     float f[2] = {a, b};
     memcpy(&r, f, 8);
     return r;
 }
+/* Draws the arrows that show there are more languages. */
 static void menu_arrows(void) {
     static const float white[4] = {1, 1, 1, 1};
     BYTE up[0x28], down[0x28];
@@ -905,6 +925,7 @@ static void menu_arrows(void) {
         ((FnSprite)VA(0x140a4da50))(renderer, down, two_floats(x, menu_row_y[6] + 12 - hh + bob), two_floats(hw, hh), 0,
                                     white, 0);
 }
+/* Draws LRG's language menu, scrolled. */
 static void menu_draw(BYTE *dlg, void *arg) {
     int c = CURSOR(dlg);
     menu_scroll_to(c);
@@ -916,6 +937,7 @@ static void menu_draw(BYTE *dlg, void *arg) {
     CURSOR(dlg) = c;
     menu_arrows();
 }
+/* Gives the text of a row of the language menu, by the scroll. */
 static const char *menu_loc(void *loc, const char *key) {
     menu_ext_text = 0;
     if (menu_in_draw && menu_scroll)
@@ -931,6 +953,7 @@ static const char *menu_loc(void *loc, const char *key) {
             }
     return ((FnLoc)VA(0x1409d1ce0))(loc, key);
 }
+/* Draws a text of the menu, also those of the added languages. */
 static void menu_text(void *font, int e, void *str, float size, float x, float y, const float *c1, int one,
                       const void *c2) {
     if (menu_ext_text) c1 = EXT_COLOUR[c1 && c1[0] > 0.7f];
@@ -949,6 +972,7 @@ static BYTE *near_page(void) {   /* within a rel32 of Tomba.exe's code */
 static int rel_ok(BYTE *site, BYTE *target) {   /* an E8 call at site to target */
     return site[0] == 0xe8 && *(INT32 *)(site + 1) == (INT32)(target - (site + 5));
 }
+/* Changes LRG's language menu in memory so that it holds more languages. */
 static void menu_extend(void) {
     static const ULONG_PTR LOC_SITES[] = {
         0x1409ff58c, 0x1409ff878, 0x1409ff8f3, 0x1409ffb0d, 0x1409ffb8e, 0x1409ffda8, 0x1409ffe29, 0x140a00043,
@@ -1023,6 +1047,7 @@ static void menu_extend(void) {
     logmsg("language menu: English (Europe), Dutch, Swedish, Danish and Russian added");
 }
 
+/* Replaces some functions that LRG's program imports. */
 static void hook_imports(HMODULE exe) {
     static const struct { const char *name; void *hook; void **orig; } H[] = {
         {"_wfopen", (void *)k_wfopen, (void **)&o_wfopen},           {"fopen", (void *)k_fopen, (void **)&o_fopen},
@@ -1063,6 +1088,7 @@ static void hook_imports(HMODULE exe) {
     logmsg("%d imports watched", hooked);
 }
 
+/* Start of the library: reads the options and puts the hooks in place. */
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD why, LPVOID reserved) {
     wchar_t p[MAX_PATH], *slash;
     (void)inst, (void)reserved;

@@ -103,6 +103,7 @@ static void end_and_wait(void) {   /* run what was recorded and wait for it: mem
    console ended that way in play.  Before anything is recorded, a frame that has filled most of it is run and waited
    for, as when the vertex buffer or the staging arena fills. */
 static unsigned st_cmd_splits;
+/* Sends the commands to the graphics chip when the buffer is almost full. */
 static void cmd_room(void) {
     u32 *buf, size, off;
     GPUCMD_GetBuffer(&buf, &size, &off);
@@ -116,6 +117,7 @@ static void proj_vram(void) {
     C3D_FVUnifMtx4x4(GPU_VERTEX_SHADER, u_proj, &m);
 }
 static int last_ok;
+/* Sets how the texture and the colour are mixed. */
 static void set_env(int textured, int mod) {
     last_ok = 0;
     C3D_TexEnv *e = C3D_GetTexEnv(0);
@@ -134,6 +136,7 @@ static void set_env(int textured, int mod) {
         C3D_TexEnvFunc(e, C3D_Alpha, GPU_REPLACE);
     }
 }
+/* Sets one of the PlayStation's transparency modes. */
 static void set_blend(int mode) {
     last_ok = 0;
     switch (mode) {
@@ -146,6 +149,7 @@ static void set_blend(int mode) {
     default: C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO); break;
     }
 }
+/* Sets which pixels are left out by their alpha. */
 static void set_atest(int at) {
     last_ok = 0;
     if (at == AT_NOTZERO) C3D_AlphaTest(true, GPU_NOTEQUAL, 0);
@@ -186,10 +190,13 @@ static void vtx(float x, float y, float s, float t, float r, float g, float b, f
 
 /* ---- textures: RGBA8 words (red low) -> the PICA's texel word (red high), 8x8 tiles in Morton order */
 static inline unsigned pix(unsigned c) { return (c << 24) | ((c << 8) & 0xFF0000u) | ((c >> 8) & 0xFF00u) | (c >> 24); }
+/* Place of a pixel inside a block of 8 x 8, in the order that the chip uses. */
 static inline unsigned morton(int x, int y) {
     return (x & 1) | ((y & 1) << 1) | ((x & 2) << 1) | ((y & 2) << 2) | ((x & 4) << 2) | ((y & 4) << 3);
 }
+/* Place of a pixel in a texture, in the order that the chip uses. */
 static inline unsigned tiled(int x, int y, int w) { return ((y >> 3) * (w >> 3) + (x >> 3)) * 64 + morton(x & 7, y & 7); }
+/* Uploads a decoded texture page to a slot. */
 static void c3d_tex_upload(int slot, const unsigned *rgba, int busy) {
     u64 t0 = svcGetSystemTick();
     begin();                                                  /* the frames before have finished */
@@ -266,6 +273,7 @@ static PState last_st;                       /* (last_ok 0: something else set s
 /* only what differs from the last batch's state is set (a semi-transparent textured primitive is two batches that
    differ in the alpha test and the blend alone); dx: the scissor moved left (the right eye's target, EYE_DX) */
 static int last_dx;
+/* Sends the drawing state that has changed. */
 static void apply_state(const PState *s, int dx) {
     const int all = !last_ok || dx != last_dx;
     const PState *l = &last_st;
@@ -311,6 +319,7 @@ static void c3d_tris(const PState *s, const PV *v, int n) {
     { extern int pica_prof_on; extern unsigned long long pica_prof[6]; if (pica_prof_on) pica_prof[4] += svcGetSystemTick() - t0; }
     tk_draw += svcGetSystemTick() - t0;
 }
+/* Draws again the recorded triangles for the other eye. */
 static void replay(void) {
     if (!nrec || !in_frame || replaying) { nrec = 0; return; }
     u64 t0 = svcGetSystemTick();
@@ -345,6 +354,7 @@ static PV *c3d_vbuf(int *room) {
 /* the staging texture, its memory from the arena: w x h rounded up to powers of two (>= 8).  (One C3D_Tex for all:
    citro3d keeps the pointer of the bound texture, and the draw has copied its fields into the command list) */
 static C3D_Tex stg;
+/* Makes the texture used to upload pictures, with room for that size. */
 static int stage_tex(C3D_Tex *t, int w, int h) {
     int tw = 8, th = 8;
     while (tw < w) tw <<= 1;
@@ -364,6 +374,7 @@ static int stage_tex(C3D_Tex *t, int w, int h) {
     C3D_TexSetWrap(t, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
     return 0;
 }
+/* Writes 32-bit pixels to VRAM. */
 static void c3d_write(int x, int y, int w, int h, const unsigned *src, int stride) {
     touch(0, x, y, w, h);
     u64 t0 = svcGetSystemTick();
@@ -453,10 +464,14 @@ static void write15_on(int wide, int x, int y, int w, int h, const unsigned shor
         }
     tk_write += svcGetSystemTick() - t0;
 }
+/* Writes 15-bit pixels to VRAM. */
 static void c3d_write15(int x, int y, int w, int h, const unsigned short *src, int stride) { write15_on(0, x, y, w, h, src, stride); }
+/* Writes 15-bit pixels to the wide picture. */
 static void c3d_wide_write(int x, int y, int w, int h, const unsigned short *src, int stride) { write15_on(1, x, y, w, h, src, stride); }
 static void fill_on(int wide, int x, int y, int w, int h, unsigned c);
+/* Fills a rectangle of VRAM. */
 static void c3d_fill(int x, int y, int w, int h, unsigned c) { fill_on(0, x, y, w, h, c); }
+/* Fills a rectangle of the wide picture. */
 static void c3d_wide_fill(int x, int y, int w, int h, unsigned c) { fill_on(1, x, y, w, h, c); }
 /* the wide plane's rectangle into VRAM's target, texel for pixel (the frame's 4:3 middle, after every ordering table:
    what the game reads back, copies or uses as a texture is there) */
@@ -465,6 +480,7 @@ static void c3d_eye_fill(int x, int y, int w, int h, unsigned c) {
     x -= EYE_DX; if (x < 0) { w += x; x = 0; }
     if (w > 0) fill_on(2, x, y, w, h, c);
 }
+/* Makes the picture of the second eye. */
 static int c3d_eye_start(void) {
     if (eye_rt) return 0;
     if (!C3D_TexInitVRAM(&eye_tex, 1024, 512, GPU_RGBA8)) { port_printf("[3ds] pica: no VRAM for the right eye (%u KB free)\n", (unsigned)(vramSpaceFree() >> 10)); return -1; }
@@ -481,6 +497,7 @@ static int c3d_eye_start(void) {
     port_printf("[3ds] pica: stereo: the right eye's target is ready (%u KB of VRAM left)\n", (unsigned)(vramSpaceFree() >> 10));
     return 0;
 }
+/* Copies a part of the wide picture to VRAM. */
 static void c3d_wide_down(int wx, int wy, int x, int y, int w, int h) {
     touch(0, x, y, w, h);
     begin(); cmd_room();
@@ -498,6 +515,7 @@ static void c3d_wide_down(int wx, int wy, int x, int y, int w, int h) {
     vtx(X1, Y0, S1, T0, 1, 1, 1, 1); vtx(X1, Y1, S1, T1, 1, 1, 1, 1); vtx(X0, Y1, S0, T1, 1, 1, 1, 1);
     QUAD_END();
 }
+/* Makes the wide picture. */
 static int c3d_wide_start(void) {
     if (wide_rt) return 0;
     if (!C3D_TexInitVRAM(&wide_tex, 1024, 512, GPU_RGBA8)) { port_printf("[3ds] pica: no VRAM for the wide plane (%u KB free)\n", (unsigned)(vramSpaceFree() >> 10)); return -1; }
@@ -508,6 +526,7 @@ static int c3d_wide_start(void) {
     port_printf("[3ds] pica: widescreen: the wide plane is ready (%u KB of VRAM left)\n", (unsigned)(vramSpaceFree() >> 10));
     return 0;
 }
+/* Fills a rectangle of VRAM or of the wide picture. */
 static void fill_on(int wide, int x, int y, int w, int h, unsigned c) {
     touch(wide, x, y, w, h);
     begin();
@@ -524,6 +543,7 @@ static void fill_on(int wide, int x, int y, int w, int h, unsigned c) {
     vtx(X1, Y0, 0, 0, r, g, b, a); vtx(X1, Y1, 0, 0, r, g, b, a); vtx(X0, Y1, 0, 0, r, g, b, a);
     QUAD_END();
 }
+/* Reads pixels back from VRAM. */
 static void c3d_read(int x, int y, int w, int h, unsigned *dst, int stride) {
     u64 t0 = svcGetSystemTick();
     if (n_rd < 4) { rd_log[n_rd][0] = (short)x; rd_log[n_rd][1] = (short)y; rd_log[n_rd][2] = (short)w; rd_log[n_rd][3] = (short)h; }
@@ -555,6 +575,7 @@ static void c3d_read(int x, int y, int w, int h, unsigned *dst, int stride) {
 static C3D_Tex *pres_tex = &vram_tex; static int pres_w = 320;   /* what a present shows, and how wide on the screen */
 static unsigned st_pres_skipped, st_pres_busy;
 static int lp_m; static C3D_Tex *lp_t;
+/* Shows a part of VRAM on the top screen. */
 static int c3d_present(int x, int y, int w, int h, int masked) {
     u64 t0 = svcGetSystemTick();
     {   /* nothing changed since the last present (a vblank whose ordering table was skipped, a still screen): the
@@ -719,6 +740,7 @@ void port_n3ds_present_pending(void) {
     c3d_present(lp_x, lp_y, lp_w, lp_h, lp_m);
     pres_tex = t; pres_w = pw;
 }
+/* Shows a part of the wide picture on the top screen. */
 static int c3d_wide_present(int x, int y, int w, int h) {
     pres_tex = &wide_tex; pres_w = w > 400 ? 400 : w;
     int r = c3d_present(x, y, w, h, 0);
@@ -762,6 +784,7 @@ void port_n3ds_panel(const unsigned char *rgba, int w, int h) {
     panel_w = w; panel_h = h;
     tk_panel += svcGetSystemTick() - t0;
 }
+/* Sends the touch screen to the panel. */
 void port_n3ds_touch(void) {
     extern void port_panel_touch(int, int, int);
     static int down, lx, ly;
@@ -896,6 +919,7 @@ static void gpu_test_picture(void) {
     free(buf);
     c3d_fill(0, 0, 1024, 512, 0);
 }
+/* Opens the graphics chip and makes its textures and buffers. */
 static int c3d_start(void) {
     if (!C3D_Init(C3D_DEFAULT_CMDBUF_SIZE)) { port_printf("[3ds] pica: C3D_Init failed\n"); return -1; }
     if (!C3D_TexInitVRAM(&vram_tex, 1024, 512, GPU_RGBA8)) { port_printf("[3ds] pica: no VRAM for the render target\n"); return -1; }
@@ -1057,7 +1081,9 @@ const PicaDev pd_c3d = { c3d_start, c3d_tex_upload, c3d_tris, c3d_fill, c3d_read
 static LightEvent wk_go;
 static void (*wk_job)(void);
 static volatile int wk_quit; static Thread wk_thread, c1_thread;
+/* Thread that does the drawing work in the background. */
 static void wk_main(void *arg) { (void)arg; for (;;) { LightEvent_Wait(&wk_go); if (wk_quit) return; wk_job(); } }
+/* Starts the drawing thread. */
 int port_n3ds_worker_start(void (*job)(void)) {
     LightEvent_Init(&wk_go, RESET_ONESHOT);
     wk_job = job;
@@ -1076,6 +1102,7 @@ int port_n3ds_worker_start(void (*job)(void)) {
     port_printf("[3ds] panel render thread: %s (core %d)\n", t ? "started" : "none", used);
     return t != 0;
 }
+/* Wakes the drawing thread. */
 void port_n3ds_worker_go(void) { LightEvent_Signal(&wk_go); }
 
 /* ---- for the rest of the port: the raw tick counter (profiling), and the audio thread's priority.  SDL's audio thread
@@ -1084,7 +1111,9 @@ void port_n3ds_worker_go(void) { LightEvent_Signal(&wk_go); }
    main one (runtime/sdl.c audio_cb): the mixer's two milliseconds a frame are taken when the DSP needs them. */
 unsigned long long port_ticks(void) { return svcGetSystemTick(); }
 static s32 main_prio = -1;
+/* Notes the priority of the main thread. */
 void port_n3ds_main_thread(void) { svcGetThreadPriority(&main_prio, CUR_THREAD_HANDLE); }
+/* Gives the sound thread more priority than the main one, once. */
 void port_n3ds_audio_thread_boost(void) {
     static int done;
     if (done || main_prio < 0) return;
@@ -1096,7 +1125,9 @@ void port_n3ds_audio_thread_boost(void) {
 
 /* a thread on the second core for the sound mixer of an Old 3DS (runtime/sdl.c), above the panel's worker */
 static void (*c1_fn)(void);
+/* Thread that runs a function on the second core. */
 static void c1_main(void *arg) { (void)arg; c1_fn(); }
+/* Runs a function on the second core. */
 int port_n3ds_thread_core1(void (*fn)(void)) {
     s32 prio = 0x30; svcGetThreadPriority(&prio, CUR_THREAD_HANDLE);
     APT_SetAppCpuTimeLimit(30);   /* (the share the panel's worker has run with; 80 starved the system's services) */

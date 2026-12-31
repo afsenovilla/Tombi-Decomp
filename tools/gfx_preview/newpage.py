@@ -5,11 +5,13 @@ import newlangs as N
 S = sys.argv[1]
 h = open(S + "/tombi_gfx.html").read()
 def uri(im):
+    """Picture as text for a web page."""
     b = io.BytesIO(); im.save(b, "PNG"); return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
 # the English originals: the first panel's "disc" images
 st = h.index('id="pfr"'); seg = h[st:h.index('</section>', st)]
 o = re.findall(r'src="(data:[^"]+)"', seg); orig = dict(loading=o[0], load=o[2], save=o[4], tryagain=o[6])
 def row(title, word, src_o, src_n, cls=""):
+    """One row of the page: the word before and after."""
     return f'''<div class="row {cls}"><div class="lab"><span class="k">{title}</span><span class="w">{word}</span></div>
 <figure><img src="{src_o}" alt="English original"><figcaption>Disc (English)</figcaption></figure>
 <div class="arrow" aria-hidden="true">→</div>

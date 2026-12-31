@@ -41,6 +41,7 @@ static int old_3ds(void)
 }
 #endif
 
+/* Reserves the work tables of one widescreen drawing module; returns 0 without memory. */
 int ws_need(int owner, const WsTab *table_list, int n)
 {
 #ifdef __3DS__
@@ -102,6 +103,7 @@ void ws_free(int owner)
     entry_count = k;
 }
 
+/* Registers a function to call when the room changes. */
 void ws_on_room(void (*reset)(void))
 {
     for (int i = 0; i < hook_count; i++)
@@ -115,6 +117,7 @@ void ws_on_room(void (*reset)(void))
 #define WS_LATE 4
 static struct { void *p; int left; } late[WS_MAXENT];
 static int late_count;
+/* Counts down the blocks waiting to be freed, and frees those that no frame uses any more. */
 static void late_age(void)
 {
     int k = 0;
@@ -124,6 +127,7 @@ static void late_age(void)
     }
     late_count = k;
 }
+/* Called when the room changes: runs the registered functions and frees the last room's tables. */
 void ws_room_change(void)
 {
     int k = 0;

@@ -50,6 +50,7 @@ static const int box_pads[9][3] = {
     { 0x60, 0x58, 0x78 }, { 0x48, 0x50, 0x60 }, { 0x58, 0x50, 0x70 }, { 0x40, 0x40, 0x50 }, { 0x68, 0x58, 0x30 },
     { 0x48, 0x58, 0x58 }, { 0x38, 0x48, 0x60 }, { 0x38, 0x50, 0x60 }, { 0x40, 0x48, 0x60 },
 };
+/* Name of a language of the game. */
 const char *port_lang_name(int n) {
     static const char *names[9] = { "English", "Francais", "Deutsch", "Italiano", "Nederlands", "Espanol",
                                     "Portugues", "Svenska", "Dansk" };
@@ -120,6 +121,7 @@ static int eq1(const unsigned char *x, const unsigned char *y) {
     if (eq_ctx && a != b && is_ram_word(a) && !ptr_pair_ok(eq_ctx, a, b)) return 0;
     return 1;
 }
+/* Checks if two runs of eight instructions are the same but for the addresses. */
 static int eq8(const unsigned char *x, const unsigned char *y) {
     for (int i = 0; i < 32; i += 4) {
         unsigned a = W(x, i),
@@ -141,6 +143,7 @@ static int distinct8(const unsigned char *x) {      /* windows with fewer than 3
     }
     return n >= 3;
 }
+/* Number that sums up eight instructions, without the addresses. */
 static unsigned hash8(const unsigned char *x) {
     unsigned h = 2166136261u;
     for (int i = 0; i < 32; i += 4) {
@@ -149,6 +152,7 @@ static unsigned hash8(const unsigned char *x) {
     }
     return h;
 }
+/* Adds a part that is the same in both programs. */
 static void push_chunk(Map *m, unsigned a, unsigned b, unsigned len) {
     if (m->nc) {    /* the previous chunk closed 28 bytes past its last window start: it may overlap this one */
         Chunk *p = &m->c[m->nc - 1];
@@ -305,6 +309,7 @@ static void align(Map *m) {
         if (j == m->ndeltas && m->ndeltas < 64) m->deltas[m->ndeltas++] = d;
     }
 }
+/* Checks if a shift between the two programs has already been seen. */
 static int is_delta(const Map *m, int d) {
     for (int j = 0; j < m->ndeltas; j++) if (m->deltas[j] == d) return 1;
     return d == m->bss_adj || d == m->bss_delta;
@@ -346,6 +351,7 @@ static int bss_pair(Map *m, u32p base_a, u32p base_b, u32p wa, u32p wb) {
     }
     return 1;
 }
+/* Chooses the shift of the empty data by the most votes. */
 static void bss_decide(Map *m, const char *what) {
     int best = -1;
     for (int j = 0; j < m->nvotes; j++) if (best < 0 || m->votes[j][1] > m->votes[best][1]) best = j;
@@ -378,6 +384,7 @@ static void align2(Map *m) {
     free(first.c);
     free(first.g);
 }
+/* Frees the map between two programs. */
 static void map_free(Map *m) {
     free(m->c);
     free(m->g);
@@ -478,6 +485,7 @@ static int cmp_u(const void *x, const void *y) {
              b = *(const unsigned *)y;
     return a < b ? -1 : a > b;
 }
+/* Adds the addresses that a program points to. */
 static void add_targets(Map *m, const unsigned char *P, unsigned np, unsigned lo, unsigned hi, int *cap) {
     for (unsigned o = 0; o + 4 <= np; o += 4) {
         unsigned v = W(P, o);
@@ -489,6 +497,7 @@ static void add_targets(Map *m, const unsigned char *P, unsigned np, unsigned lo
         m->tgt[m->ntgt++] = v - lo;
     }
 }
+/* Lists all the addresses that the two programs point to. */
 static void targets(Map *m) {
     int cap = 0;
     m->ntgt = 0;
@@ -496,6 +505,7 @@ static void targets(Map *m) {
     if (m->other && m->other->B) add_targets(m, m->other->B, m->other->nb, m->base_b, m->base_b + m->nb, &cap);
     if (m->ntgt) qsort(m->tgt, m->ntgt, sizeof *m->tgt, cmp_u);
 }
+/* Checks if an item of the other language is longer than its place. */
 static int item_spills(const Map *m, unsigned ob, unsigned oa) {
     if (m == &main_map) { if (oa < DATA_OFF) return 0; }
     else {
@@ -519,6 +529,7 @@ static int item_spills(const Map *m, unsigned ob, unsigned oa) {
     }
     return 0;
 }
+/* A copy of the other language's program that can be changed. */
 static unsigned char *bn_get(Map *m) {
     if (!m->Bn) {
         m->Bn = malloc(m->nb + 4);
@@ -575,6 +586,7 @@ static Xlat xlate(u32p v) {
    time.  (The relocator keeps round words too, ovl.c.)  Only right after another pointer, in a table, is it one: Rev 0's
    X304 and MAIN7's X701 have a title list at 0x80130000. */
 static int round_constant(u32p prev, u32p v) { return !(v & 0xFFFF) && !(is_ram_word(prev) && (prev & 0xFFFF)); }
+/* Checks if a word is the same address, moved. */
 static int same_word_moved(u32p prev, u32p v) {
     return is_ram_word(v) && !round_constant(prev, v) && xlate(v).native != 0;
 }
@@ -614,6 +626,7 @@ int port_lang_xlate_word(u32p *v, void **native) {
 }
 extern unsigned port_wfm3_len(const unsigned char *p, unsigned n);
 #define wfm3_len port_wfm3_len
+/* Changes the addresses inside a block of data. */
 static void relocate_words(unsigned char *p, unsigned n) {
     unsigned prev,
              v = 0;                                      /* the words as they were before being made native */
@@ -667,6 +680,7 @@ static void twin_bank(const Map *m, unsigned char *img, unsigned size0, unsigned
     port_printf("[port2]   --lang: WFM3 bank at %08x left composed measured %u bytes, MAIN0's %u: MAIN0's bank in "
                 "place (the language's is read in Bn)\n", m->base_a + oa, lc, la);
 }
+/* Puts the text banks of the chosen language in place. */
 static int named_blobs(const Map *m, unsigned char *img, unsigned size0, unsigned from) {
     int n = 0;
     unsigned done = 0;
@@ -755,6 +769,7 @@ static long code_xref(const Map *m, unsigned oa) {
     return res;
 }
 
+/* Gives the chosen language's version of a text or a table. */
 void *port_lang_item(void *p) {
     if (!port_lang) return p;
     const unsigned char *b = p;
@@ -802,6 +817,7 @@ unsigned short port_title_e0[16];
 struct {
     unsigned short unk0, unk2;
 } port_title_ec[16];
+/* Finds the tables of the event titles in the chosen language's program. */
 static void title_tables(const unsigned char *B, unsigned nb) {
     static const unsigned char anchor[8] = { 0, 0, 0xB4, 0, 0, 0, 0, 0 };
     unsigned at = 0;
@@ -854,9 +870,11 @@ extern unsigned char FILE_LINKS[];
    bytes, the port does not run MAINn's code) and the box width constants of its switch (moved by text_core's verb
    deltas), read from the EXE */
 int port_verb_first;
+/* Reads a 32-bit value from a program. */
 static unsigned rd32(const unsigned char *e, unsigned o) {
     return e[o] | e[o + 1] << 8 | e[o + 2] << 16 | (unsigned)e[o + 3] << 24;
 }
+/* Reads the places of the pop-up texts from the code of a program. */
 static void popup_from_exe(const unsigned char *e, unsigned n) {
     enum { FUNC = POPUP_FUNC, FLEN = 0x560 };
     if (!e || n < FUNC + FLEN || memcmp(e + FUNC, "\xd0\xff\xbd\x27\x1c\x00\xb3\xaf", 8)) return;
@@ -901,6 +919,7 @@ static void popup_from_exe(const unsigned char *e, unsigned n) {
         port_printf("[port2]   item popup: verb %s, box pads %x %x %x\n", port_verb_first ? "first" : "last",
                     port_lang_box_pad[0], port_lang_box_pad[1], port_lang_box_pad[4]);
 }
+/* Loads the texts of the chosen language. */
 void port_lang_init(void) {
     if (!port_lang) {
         unsigned n;
@@ -993,7 +1012,9 @@ void port_lang_init(void) {
 
 /* ------------------------------------------------------------------ overlays */
 static int bcd(unsigned char b) { return (b >> 4) * 10 + (b & 15); }
+/* Sector where a file of the game's table starts. */
 static int link_lba(const unsigned char *e) { return (bcd(e[0]) * 60 + bcd(e[1])) * 75 + bcd(e[2]) - 150; }
+/* Size of a file of the game's table. */
 static unsigned link_size(const unsigned char *e) { return e[4] | e[5] << 8 | e[6] << 16 | (unsigned)e[7] << 24; }
 extern const PortOvlCode *port_ovl_code_ranges(void);
 extern int port_ovl_in_ranges(const PortOvlCode *c, u32p a);

@@ -15,6 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def main():
+    """Pairs functions by the functions they call."""
     minsize = int(sys.argv[1]) if len(sys.argv) > 1 else 200
     palname = {}
     for f in glob.glob(ROOT + "/config/symbol_addrs_*.txt"):

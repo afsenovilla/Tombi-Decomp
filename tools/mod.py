@@ -25,6 +25,7 @@ FS = os.path.join(ROOT, "game", "disc", "fs")
 
 
 def order():
+    """Mods in the order in which they are applied."""
     names = sorted(d for d in os.listdir(MODS) if os.path.isfile(os.path.join(MODS, d, "mod.json"))) if os.path.isdir(MODS) else []
     lo = os.path.join(MODS, "load_order.json")
     first = json.load(open(lo)).get("order", []) if os.path.isfile(lo) else []
@@ -32,6 +33,7 @@ def order():
 
 
 def png_words(path, w, h, bpp, orig=None):
+    """Reads a PNG as VRAM words."""
     from PIL import Image
     im = Image.open(path)
     if bpp in (4, 8):
@@ -64,6 +66,7 @@ def png_words(path, w, h, bpp, orig=None):
 
 
 def patch_file(path, nm, png, frame, tmp):
+    """Puts a picture in a file of the disc."""
     import area000 as A, wpp, gam_py, vram
     d = open(path, "rb").read()
     is_gam = path.upper().endswith(".GAM")
@@ -104,6 +107,7 @@ def patch_file(path, nm, png, frame, tmp):
 
 
 def cmd_apply(a):
+    """Command "apply": applies the mods to a folder."""
     import area000 as A
     sel = a.mods.split(",") if a.mods else order()
     src, out = os.path.abspath(a.fs), os.path.abspath(a.out)
@@ -144,6 +148,7 @@ def cmd_apply(a):
 
 
 def cmd_build(a):
+    """Command "build": makes a disc with the mods."""
     a.out = os.path.join(ROOT, "build", "mod", "fs")
     a.fs = FS
     cmd_apply(a)
@@ -154,6 +159,7 @@ def cmd_build(a):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="c", required=True)
     sp.add_parser("list")

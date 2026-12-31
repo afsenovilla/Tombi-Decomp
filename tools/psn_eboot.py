@@ -37,10 +37,12 @@ LOC_1CF4 = bytes([0x67, 0x8D, 0x7F, 0xA3, 0x2A, 0x9C, 0xA0, 0xD1, 0x50, 0x8A, 0x
 
 
 def _xor(a, b):
+    """Exclusive or of two blocks."""
     return bytes(x ^ y for x, y in zip(a, b))
 
 
 def _aes_ecb_dec(key, data):
+    """Decodes with AES-ECB."""
     d = Cipher(algorithms.AES(key), modes.ECB()).decryptor()
     return d.update(data) + d.finalize()
 
@@ -79,6 +81,7 @@ def pgd_decrypt(buf, vkey):
 # GPL-2.0+).  This is what PS1 Classics use for 0x9300-byte ISO blocks.
 
 def lz_decompress(src, out_len):
+    """Unpacks Sony's LZ format."""
     src = bytes(src) + bytes(64)
     head = src[0]
     code = int.from_bytes(src[1:5], 'big')
@@ -90,6 +93,7 @@ def lz_decompress(src, out_len):
     out = bytearray()
 
     def bit(c):
+        """Reads one bit with its probability."""
         nonlocal rng, code, pos
         if not (rng >> 24):
             rng = (rng << 8) & 0xffffffff
@@ -108,6 +112,7 @@ def lz_decompress(src, out_len):
         return 0
 
     def direct(i, n):
+        """Reads bits without probability."""
         nonlocal rng, code, pos
         if not (rng >> 24):
             rng = (rng << 8) & 0xffffffff
@@ -124,6 +129,7 @@ def lz_decompress(src, out_len):
         return i
 
     def number(ptr, index, step, hi):
+        """Reads a number."""
         i = 1
         if index >= 3:
             i = (i << 1) + bit(ptr + hi)
@@ -203,6 +209,7 @@ def bcd(x):
 
 
 def read_header(pbp_path, keys_path):
+    """Reads the header of the EBOOT."""
     vk = open(keys_path, 'rb').read(16)
     with open(pbp_path, 'rb') as f:
         head = f.read(0x28)
@@ -236,6 +243,7 @@ def read_header(pbp_path, keys_path):
 
 
 def cmd_info(a):
+    """Command "info"."""
     h = read_header(a.pbp, a.keys)
     lo = h['toc'].get(0xA2)
     sectors = len(h['blocks']) * 16
@@ -253,6 +261,7 @@ def cmd_info(a):
 
 
 def cmd_extract(a):
+    """Command "extract": writes the disc image."""
     h = read_header(a.pbp, a.keys)
     base = h['psar'] + 0x100000
     with open(a.pbp, 'rb') as f, open(a.out, 'wb') as o:
@@ -264,6 +273,7 @@ def cmd_extract(a):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sp = ap.add_subparsers(dest='cmd', required=True)
     p = sp.add_parser('info')

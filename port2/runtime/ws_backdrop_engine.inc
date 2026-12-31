@@ -114,6 +114,7 @@ static Rgb en_bil(const u16 (*src)[PW], int x, int y)                      /* (1
         for (int i = 0; i < 4; i++) t[j][i] = rgb15(src[clampi(y0 - 1 + j, 0, PH - 1)][clampi(x0 - 1 + i, 0, PW - 1)]);
     return up_adapt(t, x & 255, y & 255, &en_smooth);
 }
+/* Row where the wall meets the floor at strip column X. */
 static int en_foot(int s, int X)
 {
     return EN_VY + (int)((long long)(EN_FOOT[s] - EN_VY) * (en_dxe(s) + X * 256) / en_dxe(s));
@@ -154,6 +155,7 @@ static Rgb en_wall_at(int s, int X, int yc) /* the wall a block further in, at r
    The first 16 columns go over from the old read (there the magnification is under 1.1, so it is sharp and goes on
    exactly from the picture's edge) to this. */
 static Rgb en_pw[2][PH];
+/* Measures the average colour of the wall for every row at each edge. */
 static void en_wprof(void)
 {
     for (int s = 0; s < 2; s++)
@@ -219,11 +221,13 @@ static int en_streak(int s, int X, int ye)
 }
 /* the plates' joints: an upright dark line and a lit edge beside it, every EN_PL texels (at the edge) along the wall */
 #define EN_PL 46
+/* Position along the wall that strip column X shows, in perspective. */
 static int en_wpos(int s, int X)
 {
     int dxe = en_dxe(s);
     return dxe - (int)((long long)dxe * dxe / (dxe + X * 256));
 }
+/* Darkening of the wall's vertical joints at strip column X. */
 static int en_joint_gain(int s, int X)
 {
     int ph = (s ? 17 : 29) * 256,
@@ -232,6 +236,7 @@ static int en_joint_gain(int s, int X)
         c = X > 1 ? (en_wpos(s, X - 2) + ph) / (EN_PL * 256) : b;
     return a != b ? 176 : b != c ? 282 : 256;
 }
+/* Wall colour at a strip pixel, built from the edge's profile and joints. */
 static Rgb en_wall_new(int s, int X, int yc)
 {
     int dxe = en_dxe(s),
@@ -252,6 +257,7 @@ static Rgb en_wall_new(int s, int X, int yc)
 }
 #define EN_NEW0 2 /* from this strip column the new wall comes in, whole EN_NEWN columns on */
 #define EN_NEWN 14
+/* Wall colour at a strip pixel, from the picture where it has it and from en_wall_new beyond. */
 static Rgb en_wall(int s, int X, int y)
 {
     int dx_here = en_dxe(s) + X * 256,
@@ -313,6 +319,7 @@ static int en_flat(int s, int xc, int h) /* the light at column xc (1/256), h be
     if (k > 62) return en_fl[s][63];
     return (en_fl[s][k] * (16 - (f & 15)) + en_fl[s][k + 1] * (f & 15)) / 16;
 }
+/* Floor colour at a strip pixel, continued from the picture in perspective. */
 static Rgb en_floor(int s, int X, int y)
 {
     int yc = y * 256 + 128,
@@ -331,6 +338,7 @@ static Rgb en_floor(int s, int X, int y)
 
 /* --- the things the edges cut */
 static int en_edge(int s) { return s ? PW * 256 - 128 : 128; }
+/* Paints a colour over a canvas pixel with opacity a. */
 static void en_over(int X, int y, Rgb c, int a)
 {
     Rgb *p = px_at(X, y);
@@ -369,6 +377,7 @@ static const EnS EN_S[] = {
 #define EN_TL 96
 static short (*en_tp)[EN_TL][40][3];
 static int en_tl[3], en_tw[3];
+/* Takes the metal's grain samples from the picture. */
 static void en_grain(void)
 {
     memset(en_tl, 0, sizeof en_tl);
@@ -402,6 +411,7 @@ static void en_grain(void)
 }
 /* the mottle's strength (x 256): the rust pipe's elbow is smoother than its stretch under the flange */
 static int en_amp = 256;
+/* Reads the grain sample as an endless texture, turned round from tile to tile so that it does not repeat. */
 static void en_tile(int g, int n, int lane, int a, int i, int f, int *m)
 {
     if ((n + lane) & 1) {
@@ -437,6 +447,7 @@ static Rgb en_grained(Rgb c, int g, int t, int v, int H) /* t along (texels), v 
     c.b = clampi(c.b + mottle[2] * amount / (5 * 4096), 0, 255);
     return c;
 }
+/* Adds the grain along a stretch of a pipe. */
 static void en_run(int s, int X, int r0, int r1, int d, int g)
 {
     for (int y = r0 - 3; y <= r1; y++) {
@@ -471,6 +482,7 @@ static int en_lerp(const int *xs, const int *ys, int n, int x256) /* piecewise l
     if (x256 >= xs[n - 1] * 256) return ys[n - 1];
     return ys[i] + (int)((long long)(ys[i + 1] - ys[i]) * (x256 - xs[i] * 256) / ((xs[i + 1] - xs[i]) * 256));
 }
+/* Measures the shading across the big pipe. */
 static void en_bprof(void)
 {
     static const int GX[] = { 280, 294, 300, 306, 319 },
@@ -519,6 +531,7 @@ static int en_lerpx(const int *xs, const int *ys, int n, int x256) /* as en_lerp
     while (i < n - 2 && x256 > xs[i + 1] * 256) i++;
     return ys[i] + (int)((long long)(ys[i + 1] - ys[i]) * (x256 - xs[i] * 256) / ((xs[i + 1] - xs[i]) * 256));
 }
+/* Shape of a pipe joint at a pixel. */
 static int en_jn(int k, int X, int y)
 {
     static const int J2X[] = { 288, 304, 315, 320, 326, 330 },
@@ -529,6 +542,7 @@ static int en_jn(int k, int X, int y)
         ys = (y - EN_T[k][1]) * 256 + 128;
     return ys - (k ? en_lerpx(J1X, J1Y, 9, xs) : en_lerpx(J2X, J2Y, 6, xs));
 }
+/* Draws one column of the pipe that runs along the ceiling. */
 static void en_crun(int X)
 {
     int top = EN_CTOP(X);
@@ -562,6 +576,7 @@ static const int EN_B1X[] = { 266, 268, 271, 275, 283, 288, 294, 300, 305, 308, 
 #define EN_RTX 300
 #define EN_RTY 17
 #define EN_RTN 15
+/* Works out the rows of the round platform's rim at column X. */
 static int en_ring_geo(int X, int *ytf, int *yrim, int *yg, int *ylow)
 {
     int x = X * 256 - 128,
@@ -578,6 +593,7 @@ static int en_ring_geo(int X, int *ytf, int *yrim, int *yg, int *ylow)
     *ylow = 167 * 256 + 128 - 269 * x / 256;
     return 1;
 }
+/* Draws one column of the round platform. */
 static void en_ring(int X)
 {
     int ytf, yrim, yg, ylow,
@@ -608,6 +624,7 @@ static void en_ring(int X)
 /* --- the pipes' turns and fittings: the picture's own parts
    An upright stretch's cross-section, limb to limb from the left (columns [x0, x1) over rows [y0, y1)) */
 static Rgb (*en_vp)[64];
+/* Measures the shading of a vertical pipe in a box of the picture. */
 static void en_vprof(int g, int x0, int x1, int y0, int y1)
 {
     for (int k = 0; k < 64; k++) {
@@ -665,6 +682,7 @@ static void en_rise(int X, int xc, int r0, int r1, int d, int w, int g)
    seam turned half round (so it bows the other way, as a turn the other way does), each texel as its luminance over
    the pipe's either side of it (the line between the texels 5 columns before and 4 after), laid over the run */
 static short en_sx[32], en_sr[32][8];
+/* Measures how dark a pipe's seam is in the picture. */
 static void en_seam_k(void)
 {
     for (int y = 94; y <= 122; y++) {
@@ -686,6 +704,7 @@ static void en_seam_k(void)
         }
     }
 }
+/* Draws a pipe seam at column xc. */
 static void en_seam(int xc)
 {
     /* (the picture's rows 101-120: the pipe's outlines left out) */
@@ -716,6 +735,7 @@ static void en_flange(int X, int xo, int yo)
 /* a joint, as the grey pipes have: a light line across, a paler texel before it and a darker one after (the upright
    pipe's at rows 111-113, columns 33-47, over the rows around: the measured contrast) */
 static int en_jk[3];
+/* Measures how dark a pipe joint's lines are in the picture. */
 static void en_joint_k(void)
 {
     int line[3] = { 0, 0, 0 },
@@ -726,6 +746,7 @@ static void en_joint_k(void)
     }
     for (int k = 0; k < 3; k++) en_jk[k] = clampi(line[k] * 1024 / (around > 0 ? around : 1), 200, 340);
 }
+/* Draws one of a joint's lines on a pixel. */
 static void en_joint(int X, int y, int k)
 {
     Rgb *p = px_at(X, y);
@@ -737,6 +758,7 @@ static void en_joint(int X, int y, int k)
 #define EN_BY (133 * 256)
 #define EN_AX ((PW + 22) * 256 + 128) /* the upright piece's left limb */
 #define EN_AW (39 * 256)
+/* Draws one column of the bend of the ceiling pipe. */
 static void en_cturn(int X)
 {
     int x_cur = PW * 256 - 128 + X * 256;
@@ -821,6 +843,7 @@ static int en_block(int s, int X)
         if ((int)((long long)dxt * 65536 / (65536 + (int)(((long long)n * EN_C[s] * dxt) >> 16))) <= en_dxe(s))
             return n;
 }
+/* Evens out the brightness of the rows where the strip meets the picture. */
 static void en_seams(int s, int pad)
 {
     static int seam_gain[PH], lum_before[PH], lum_after[PH];

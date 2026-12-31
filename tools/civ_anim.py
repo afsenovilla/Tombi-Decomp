@@ -21,6 +21,7 @@ IRON = [7, 13, 20] + list(range(7, 13)) + list(range(13, 19)) + list(range(1, 7)
 
 
 def anchor(p, box):
+    """Point of a figure used to line up its frames."""
     x0, y0, x1, y1 = box
     xs = []
     for y in range(y0, y1 + 1):
@@ -32,6 +33,7 @@ def anchor(p, box):
 
 
 def table(name, page, seq, pick):
+    """Writes the C table of an animation."""
     p = S.page(page)
     out = []
     for k in seq:
@@ -42,6 +44,7 @@ def table(name, page, seq, pick):
 
 
 def main():
+    """Writes the tables of the Village of Civilization's characters."""
     a = S.comps(S.page('A06100')); table('port_civ_worker', 'A06100', WORKER, lambda k: a[k])
     b = S.comps(S.page('A07600')); table('port_civ_woman', 'A07600', WOMAN, lambda k: b[k])
     bo = [c for i, c in sorted(enumerate(b), key=lambda t: (t[1][1] // 40, t[1][0])) if i in BOY_COMPS]

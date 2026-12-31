@@ -10,8 +10,10 @@ for y,r in enumerate(g):
     for x,v in enumerate(r): im.putpixel((x,y),pal[v])
 rows=[im.resize((im.width*6,im.height*6),Image.NEAREST)]
 def vp(f,cx,cy):
+    """Colours of a palette in a VRAM dump."""
     v=open(f,"rb").read(); return [BG]+[((c&31)*255//31,((c>>5)&31)*255//31,((c>>10)&31)*255//31) for c in (struct.unpack_from("<H",v,2*(cy*1024+cx+i))[0] for i in range(1,16))]
 def wi(rect,p,sc):
+    """Picture of a VRAM rectangle, enlarged."""
     x,y,w,h,ws=rect; i2=Image.new("RGB",(w*4,h))
     for i,wd in enumerate(ws):
         for k in range(4): i2.putpixel(((i%w)*4+k,i//w),p[(wd>>(4*k))&15])

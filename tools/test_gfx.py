@@ -10,25 +10,31 @@ IMG = os.path.join(ROOT, "game", "disc", "Tombi.bin")
 
 @unittest.skipUnless(os.path.isfile(IMG), "needs game/disc/Tombi.bin")
 class T(unittest.TestCase):
+    """Tests of the graphics editor's core."""
     @classmethod
     def setUpClass(cls):
+        """Opens the disc once for every test."""
         import gfx_core
         cls.G = gfx_core
         cls.core = gfx_core.Core(IMG)
 
     @classmethod
     def tearDownClass(cls):
+        """Closes the disc."""
         cls.core.disc.close()
 
     def setUp(self):
+        """Undoes every edit before a test."""
         while self.core.undo():
             pass
         self.tmp = tempfile.mkdtemp()
 
     def tearDown(self):
+        """Deletes the test's files."""
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def test_ui_table(self):
+        """The on-screen display's table is found."""
         t = self.core.ui_table()
         self.assertEqual(len(t), 3)
         self.assertEqual(t[1], (1, 184, 192, 40, 16, 352, 509))     # TRY
@@ -37,6 +43,7 @@ class T(unittest.TestCase):
         self.assertEqual(r["TRY"].pal.key(), ("AREA00/CLUT01.GAM", 29 * 256 + 224, 16))
 
     def test_palette_choice(self):
+        """A chosen palette is remembered."""
         c, G = self.core, self.G
         for it in (("screen", "now_loading"), ("screen", "title_landscape"), ("screen", "backdrop_L9")):
             try:
@@ -62,6 +69,7 @@ class T(unittest.TestCase):
 
 
     def test_backdrop_layout_and_fill(self):
+        """A background is put together and can be changed."""
         c = self.core
         s = c.surface_for(("screen", "backdrop_L77"))
         self.assertEqual(s.layers[0][4:], (0, 64))        # the 64 px strip of page 1 goes at the left edge
@@ -71,6 +79,7 @@ class T(unittest.TestCase):
         self.assertFalse(any(ws[i] == 0 for i in set(b for y in range(240) for b in pl[y * s22.W:y * s22.W + 320]) if i))
 
     def test_labels(self):
+        """Names are saved and loaded."""
         import labels
         old = labels.user_path
         labels.user_path = lambda: os.path.join(self.tmp, "u.json")
@@ -88,6 +97,7 @@ class T(unittest.TestCase):
             self.assertEqual(labels.name("backdrop:L22"), "Bosque")
             ids = []
             def walk(ns):
+                """Collects the identifiers of a tree."""
                 for n in ns:
                     ids.append(n.get("id"))
                     walk(n["children"])
@@ -101,6 +111,7 @@ class T(unittest.TestCase):
             labels.reload()
 
     def test_backdrops(self):
+        """Every background gets a palette."""
         import palinfer
         ks = palinfer.backdrop_lists(self.core)
         self.assertIn(51, ks)
@@ -110,6 +121,7 @@ class T(unittest.TestCase):
         self.assertEqual(sf.pal.key(), ("AREA09/CLUT03.GAM", 31 * 256, 256))
 
     def test_page_roundtrip(self):
+        """A page is the same after exporting and importing it."""
         for item in (("page", "SYSTEM/A10003.GAM", "SYS", 0), ("screen", "title_landscape"), ("screen", "menu_atlas_save_load"),
                      ("page", "SYSTEM/A00204.000", "SYS", 2)):
             s = self.core.surface_for(item)
@@ -126,6 +138,7 @@ class T(unittest.TestCase):
             self.assertEqual(self.core.edits, {})
 
     def test_rgba_import_quantizes(self):
+        """An RGBA picture is brought to the palette's colours."""
         from PIL import Image
         s = self.core.surface_for(("ui", 1))
         r = s.selected
@@ -142,6 +155,7 @@ class T(unittest.TestCase):
         self.assertEqual(self.core.edits, {})
 
     def test_palette_roundtrip_and_edit(self):
+        """A palette is saved, loaded and edited."""
         s = self.core.surface_for(("clut", "SYSTEM/A00802.000"))
         p = os.path.join(self.tmp, "c.png")
         s.export_png(p)
@@ -158,6 +172,7 @@ class T(unittest.TestCase):
         self.assertEqual(self.core.pal_words(ref), old)
 
     def test_mod_matches_core_and_touches_one_file(self):
+        """A mod changes only the edited file."""
         import mod
         c = self.core
         s = c.surface_for(("ui", 1))
@@ -202,6 +217,7 @@ class T(unittest.TestCase):
             shutil.rmtree(folder, ignore_errors=True)
 
     def test_gam_repack_unchanged_is_identical(self):
+        """Packing without changes gives the same file."""
         import gam_py
         raw = self.core.disc.raw(self.G.UI_PAGE)
         self.assertEqual(gam_py.pack(gam_py.unpack(raw), raw), raw)
@@ -209,6 +225,7 @@ class T(unittest.TestCase):
         self.assertEqual(gam_py.unpack(gam_py.encode(d)), d)
 
     def test_wpp_frame_edit(self):
+        """A WPP frame can be edited."""
         c = self.core
         nm = "AREA00/A004.000"
         s = c.surface_for(("wppframe", nm, 12))

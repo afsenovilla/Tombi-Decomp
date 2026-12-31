@@ -130,6 +130,7 @@ static void mirror(void);
    being tried, has them on (--no-achievements) */
 int port_ach_off = 1;
 
+/* Reads the unlocked achievements from their file. */
 static void load(void) {
     char path[1100], id[64];
     long long t;
@@ -147,6 +148,7 @@ static void load(void) {
     fclose(f);
     mirror();
 }
+/* Writes the unlocked achievements to a file. */
 static void write_list(const char *path) {
     FILE *f = fopen(path, "w");
     if (!f) {
@@ -163,6 +165,7 @@ static void mirror(void) {
     const char *m = getenv("TOMBI_STEAM_ACH");
     if (m && *m) write_list(m);
 }
+/* Saves the unlocked achievements. */
 static void save(void) {
     char path[1100];
     write_list(port_save_file("achievements.txt", path, sizeof path));
@@ -182,6 +185,7 @@ void port_ach_plaque_read(int k) {
     if ((rec[4] & (RF_PLAQUE2 | RF_PLAQUE5)) == (RF_PLAQUE2 | RF_PLAQUE5)) rec_earn(16);
 }
 
+/* Checks if the condition of an achievement is met. */
 static int holds(int i) {
     const Ach *a = &list[i];
     switch (a->kind) {
@@ -227,6 +231,7 @@ static int name_col(const char **title_lang) {
     if (!strcmp(port_ach_lang, "pl")) *title_lang = "polish";
     return col[l];
 }
+/* Name of an achievement in the game's language. */
 const char *port_ach_name(int i) {
     const char *tl;
     return i >= 0 && i < N ? ACH_NAMES[i][name_col(&tl)] : "";
@@ -262,6 +267,7 @@ static int icon_of(int i, int *item) {
 #define ICON_K 4              /* every texel ICON_K x ICON_K: the pop-up averages the area under each of its pixels */
 #define IC 32                 /* the drawing canvas, game pixels */
 static int icon_side;
+/* Gives the icon of an achievement from the game's own item icons. */
 static unsigned char *icon_rgba(int i) {
     static unsigned cv[IC * IC];
     static unsigned char out[IC * ICON_K * IC * ICON_K * 4];
@@ -335,6 +341,7 @@ void port_ach_sound_make(void) {   /* the sound, made once from the disc unless 
         if (!port_toast_has_sound() && (pcm = ach_sound_render(&fr))) port_toast_sound_set(pcm, fr, AS_RATE);
     }
 }
+/* Shows the port's own pop-up for an achievement. */
 static void own_popup(int i) {
     extern void port_toast_push(const char *title, const char *name, const unsigned char *icon, int iw, int ih);
     extern const char *port_toast_title(const char *steam_lang);
@@ -420,7 +427,9 @@ void port_ach_restored(void) {
 
 /* for whoever shows them */
 int port_ach_count(void) { return N; }
+/* Short name of an achievement. */
 const char *port_ach_id(int i) { return i >= 0 && i < N ? list[i].id : ""; }
+/* Checks if an achievement is unlocked. */
 int port_ach_unlocked(int i) {
     return i >= 0 && i < N && got[i];
 }
@@ -429,6 +438,7 @@ int port_ach_unlocked(int i) {
    their description hidden until Square (ach_menu.c; the user, 2026-12-18; the platinum is not one of them: it may be
    seen as it is) */
 int port_ach_own(int i) { return i > ALL_I && i < N; }
+/* Checks if an achievement is hidden until it is unlocked. */
 int port_ach_secret(int i) {
     const char *id = port_ach_id(i);
     return !strcmp(id, "tomba_club") || !strcmp(id, "speed_1h15") || !strcmp(id, "leftovers");
@@ -454,6 +464,7 @@ int port_ach_index(const char *id) {
         if (!strcmp(list[i].id, id)) return i;
     return -1;
 }
+/* Icon of an achievement, and the item it comes from. */
 int port_ach_icon(int i, int *item) {
     *item = 0;
     return i >= 0 && i < N ? icon_of(i, item) : -1;
@@ -498,4 +509,5 @@ void port_ach_progress(int i, int *cur, int *max, int *ev, int *st) {
     if (*cur > *max) *cur = *max;
     if (*ev >= 0) *st = DONE(*ev) ? 2 : EV(*ev) ? 1 : 0;
 }
+/* Checks if the achievements are off. */
 int port_ach_is_off(void) { return port_ach_off || PORT_VERSION_JP; }

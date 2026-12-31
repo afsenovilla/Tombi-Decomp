@@ -40,7 +40,9 @@ final class ShaderPreview {
         } catch (Throwable t) { return null; }
     }
 
+    /** Folder with the pictures of the previews. */
     static File dir(File filesDir) { return new File(new File(filesDir, "shaders"), "previews"); }
+    /** The picture of the game used for the previews. */
     static File source(File filesDir) { return new File(dir(filesDir), String.format(java.util.Locale.ROOT, "frame_%06d.png", SOURCE_FRAME)); }
 
     /** one preview, W x H (the whole picture at 4:3, as the game shows it), into out (PNG); false when it could not

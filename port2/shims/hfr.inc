@@ -99,6 +99,7 @@ static u16 *h_workV, *h_workW;
 typedef struct { double m, d; } HEst;
 static HEst he_cost, he_pc;
 static unsigned long long h_cost, h_pc;
+/* Updates a running average of a time and of how much it varies. */
 static unsigned long long h_est(HEst *e, unsigned long long us) {
     double x = (double)us,
            dv = x > e->m ? x - e->m : e->m - x;
@@ -116,6 +117,7 @@ static unsigned long long hs_pair_us, hs_replay_us, hs_presents, hs_interp, hs_p
                           hs_late, hs_plain;
 static unsigned long long hs_static, hs_exact, hs_loose, hs_new;
 
+/* Makes an array bigger when it is needed. */
 static void *h_grow(void *p, int *cap, int need, size_t sz) {
     if (need <= *cap) return p;
     int c = *cap ? *cap : 1024;
@@ -125,6 +127,7 @@ static void *h_grow(void *p, int *cap, int need, size_t sz) {
     *cap = c;
     return p;
 }
+/* Adds an operation to the frame being recorded; 0 when the frame cannot be recorded. */
 static HOp *h_op(int kind) {
     HRec *r = &hrec[hcur];
     if (r->bad) return 0;
@@ -138,6 +141,7 @@ static HOp *h_op(int kind) {
     o->kind = (unsigned char)kind;
     return o;
 }
+/* Saves the drawing state when it has changed. */
 static int h_state(void) {
     HRec *r = &hrec[hcur];
     if (r->nst && !memcmp(&r->st[r->nst - 1], &gs, sizeof gs)) return r->nst - 1;
@@ -145,6 +149,7 @@ static int h_state(void) {
     r->st[r->nst] = gs;
     return r->nst++;
 }
+/* Reserves vertices for a recorded operation. */
 static GpuVtx *h_vtx(HOp *o, int n) {
     HRec *r = &hrec[hcur];
     r->v = (GpuVtx *)h_grow(r->v, &r->capv, r->nv + n, sizeof(GpuVtx));
@@ -153,6 +158,7 @@ static GpuVtx *h_vtx(HOp *o, int n) {
     r->nv += n;
     return &r->v[o->v0];
 }
+/* Records a polygon. */
 static void hfr_poly(const Vtx *v, int nv, int shade, const GpuTex *t, int semi, int raw) {
     HOp *o = h_op(H_POLY);
     if (!o) return;
@@ -165,6 +171,7 @@ static void hfr_poly(const Vtx *v, int nv, int shade, const GpuTex *t, int semi,
     }
     memcpy(h_vtx(o, nv), v, (size_t)nv * sizeof(GpuVtx));
 }
+/* Records a rectangle. */
 static void hfr_rect(int x, int y, int w, int h, u32 col, const GpuTex *t, int u0, int v0, int semi, int raw) {
     HOp *o = h_op(H_RECT);
     if (!o) return;
@@ -182,6 +189,7 @@ static void hfr_rect(int x, int y, int w, int h, u32 col, const GpuTex *t, int u
     p->u = u0;
     p->v = v0;
 }
+/* Records a line. */
 static void hfr_line(int x0, int y0, u32 c0, int x1, int y1, u32 c1, int shade, int semi) {
     HOp *o = h_op(H_LINE);
     if (!o) return;
@@ -200,6 +208,7 @@ static void hfr_line(int x0, int y0, u32 c0, int x1, int y1, u32 c1, int shade, 
     p[1].g = (c1 >> 8) & 255;
     p[1].b = (c1 >> 16) & 255;
 }
+/* Records a fill. */
 static void hfr_fill(int x, int y, int w, int h, u16 c, int wide) {
     HOp *o = h_op(H_FILL);
     if (!o) return;
@@ -210,6 +219,7 @@ static void hfr_fill(int x, int y, int w, int h, u16 c, int wide) {
     o->a[3] = h;
     o->a[4] = c;
 }
+/* Records a VRAM copy. */
 static void hfr_copy(int sx, int sy, int dx, int dy, int w, int h) {
     HOp *o = h_op(H_COPY);
     if (!o) return;
@@ -220,6 +230,7 @@ static void hfr_copy(int sx, int sy, int dx, int dy, int w, int h) {
     o->a[4] = w;
     o->a[5] = h;
 }
+/* Records a copy from the wide frame buffer. */
 static void hfr_wsdown(int wx, int wy, int vx, int vy, int w, int h) {
     HOp *o = h_op(H_WSDOWN);
     if (!o) return;
@@ -277,7 +288,9 @@ static void h_start(int i) {
         memcpy(r->snapW, wvram_store, sizeof wvram_store);
     }
 }
+/* Adds a number to a hash. */
 static u32 h_mix(u32 h, u32 v) { return (h ^ v) * 16777619u; }
+/* Prepares a recorded frame so it can be compared with the next one. */
 static void h_build(HRec *r) {
     if (r->built) return;
     r->built = 1;
@@ -638,6 +651,7 @@ static void h_wadd(HRec *r, int x1, int y1, int x2, int y2, int wide) {
     q[3] = (short)y2;
     q[4] = (short)wide;
 }
+/* Lists the areas of the wide picture that a recorded frame writes. */
 static void h_wrects(HRec *r) {
     if (r->nwr != -1) return;
     r->nwr = 0;
@@ -676,6 +690,7 @@ static void h_woverlay(HRec *r) {
     h_wadd(r, hd_x, y, x2, y + h > 512 ? 511 : y + h - 1, hd_wide);
     if (y + h > 512) h_wadd(r, hd_x, 0, x2, y + h - 513, hd_wide);
 }
+/* Selects the extra buffers to draw an in-between frame; returns 0 when it cannot. */
 static int h_replay_begin(int slot) {
     if (!h_workV && !(h_workV = (u16 *)malloc(sizeof vram_store))) return 0;
     if (port_widescreen && !h_workW && !(h_workW = (u16 *)malloc(sizeof wvram_store))) return 0;
@@ -696,6 +711,7 @@ static int h_replay_begin(int slot) {
     if (port_widescreen) wvram = (u16 (*)[WS_STRIDE])h_workW;
     return 1;
 }
+/* Goes back to the real buffers. */
 static void h_replay_end(void) {
     vram = vram_store;
     wvram = wvram_store;
@@ -708,6 +724,7 @@ static void h_replay_end(void) {
 }
 float port_gpu_subpx[3][2];
 int port_gpu_subpx_on;
+/* Draws an in-between frame: the recorded one with its positions moved by the fraction f. */
 static void h_replay(const HRec *C, float f) {
     GpuState live = gs;
     port_gpu_subpx_on = 1;
@@ -996,6 +1013,7 @@ static int hfr_present(double alpha, int blend, unsigned long long deadline) {
     if (interp) h_replay_end();
     return 1;
 }
+/* Frame rate to aim for: the option's, or the screen's. */
 static int hfr_rate(void) {
     extern int port_window_refresh(void);
     if (port_hfr_fps > 0) return port_hfr_fps;
@@ -1101,6 +1119,7 @@ void port_hfr_second(char *out, int n) {
     l0 = hs_late;
     f0 = hs_plain;
 }
+/* Logs how many in-between frames were drawn, and why others were not. */
 void port_hfr_report(void) {
     if (!h_init || !hs_vblanks) return;
     unsigned long long c = hs_static + hs_exact + hs_loose + hs_new;

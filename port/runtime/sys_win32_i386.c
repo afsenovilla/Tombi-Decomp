@@ -55,16 +55,21 @@ IMPORT(BOOL, SetEnvironmentVariableA, (const char *, const char *), "_SetEnviron
 #define MAX_FD 64
 static HANDLE fds[MAX_FD];            /* 0..2: std handles; the rest: files and pipes opened here */
 static unsigned char fd_nonblock[MAX_FD];
+/* Gives a file number to a Windows handle. */
 static int fd_new(HANDLE h) {
     if (h == INVALID_HANDLE || !h) return -1;
     for (int i = 3; i < MAX_FD; i++) if (!fds[i]) { fds[i] = h; fd_nonblock[i] = 0; return i; }
     CloseHandle(h);
     return -1;
 }
+/* The Windows handle of a file number. */
 static HANDLE hof(int fd) { return fd >= 0 && fd < MAX_FD ? fds[fd] : 0; }
 
+/* Ends the program. */
 void port_exit(int code) { for (;;) ExitProcess(code); }
+/* Length of a text. */
 static int slen(const char *s) { int n = 0; while (s[n]) n++; return n; }
+/* Writes a text to the log. */
 void port_puts(const char *s) { DWORD n; if (fds[2]) WriteFile(fds[2], s, slen(s), &n, 0); }
 
 /* ------------------------------------------------------------------------------------------- files */
@@ -75,9 +80,11 @@ void port_puts(const char *s) { DWORD n; if (fds[2]) WriteFile(fds[2], s, slen(s
 #define OPEN_EXISTING 3
 #define CREATE_ALWAYS 2
 #define FILE_ATTRIBUTE_NORMAL 0x80
+/* Opens a file to read. Returns -1 if it can not. */
 int port_open(const char *p) {
     return fd_new(CreateFileA(p, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0));
 }
+/* Makes a file to write. Returns -1 if it can not. */
 int port_create(const char *p) {
     return fd_new(CreateFileA(p, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0));
 }
@@ -86,6 +93,7 @@ int port_create(const char *p) {
 int port_open_pipe(const char *p) {
     return fd_new(CreateFileA(p, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0));
 }
+/* Reads from a file. */
 int port_read(int fd, void *b, int n) {
     HANDLE h = hof(fd); DWORD got = 0;
     if (!h) return -1;
@@ -98,12 +106,14 @@ int port_read(int fd, void *b, int n) {
     if (!ReadFile(h, b, n, &got, 0)) return GetLastError() == 109 /* ERROR_BROKEN_PIPE */ ? 0 : -1;
     return (int)got;
 }
+/* Writes to a file. */
 int port_write(int fd, const void *b, int n) {
     HANDLE h = hof(fd); DWORD put = 0;
     if (!h) return -1;
     if (!WriteFile(h, b, n, &put, 0)) return -1;
     return (int)put;
 }
+/* Writes all the data to a file, in as many steps as needed. */
 int port_write_all(int fd, const void *b, int n) {
     const char *c = b; int left = n;
     while (left > 0) {
@@ -113,11 +123,15 @@ int port_write_all(int fd, const void *b, int n) {
     }
     return n;
 }
+/* Closes a file. */
 void port_close(int fd) { HANDLE h = hof(fd); if (h && fd >= 3) { CloseHandle(h); fds[fd] = 0; } }
+/* Makes a folder. */
 int port_mkdir(const char *p) { return CreateDirectoryA(p, 0) ? 0 : -1; }
 struct overlapped { unsigned long internal, internal_high, off, off_high; HANDLE ev; };
 static int last_error;
+/* Error number of the last file call. */
 int port_last_error(void) { return last_error; }
+/* Reads at a place of a file. */
 int port_pread(int fd, void *b, int n, long long off) {
     HANDLE h = hof(fd); DWORD got = 0;
     struct overlapped o = { 0, 0, (unsigned long)off, (unsigned long)(off >> 32), 0 };
@@ -126,6 +140,7 @@ int port_pread(int fd, void *b, int n, long long off) {
     if (!ReadFile(h, b, n, &got, &o)) { last_error = (int)GetLastError(); return last_error == 38 /* ERROR_HANDLE_EOF */ ? (int)got : -1; }
     return (int)got;
 }
+/* Writes at a place of a file. */
 int port_pwrite(int fd, const void *b, int n, long long off) {
     HANDLE h = hof(fd); DWORD put = 0;
     struct overlapped o = { 0, 0, (unsigned long)off, (unsigned long)(off >> 32), 0 };
@@ -133,10 +148,12 @@ int port_pwrite(int fd, const void *b, int n, long long off) {
     if (!WriteFile(h, b, n, &put, &o)) return -1;
     return (int)put;
 }
+/* Size of a file. */
 long long port_filesize(int fd) { long long s = 0; HANDLE h = hof(fd); if (h) GetFileSizeEx(h, &s); return s; }
 
 /* ------------------------------------------------------------------------------------------- time */
 static long long qpc_freq;
+/* Time in microseconds. */
 unsigned long long port_time_us(void) {
     long long c = 0;
     if (!qpc_freq) QueryPerformanceFrequency(&qpc_freq);
@@ -160,6 +177,7 @@ static void sleep_calibrate(void) {
     port_printf("[port] timer: Sleep(1) takes up to %d.%d ms, sleeping to %d.%d ms before each vblank then spinning\n",
                 (int)(worst / 1000), (int)(worst / 100 % 10), (int)(sleep_margin_us / 1000), (int)(sleep_margin_us / 100 % 10));
 }
+/* Waits until a time, in microseconds. */
 void port_sleep_until_us(unsigned long long deadline) {
     for (;;) {
         u64 now = port_time_us();
@@ -170,6 +188,7 @@ void port_sleep_until_us(unsigned long long deadline) {
     }
     while (port_time_us() < deadline) ;
 }
+/* Waits some microseconds. */
 void port_sleep_us(unsigned long long us) { port_sleep_until_us(port_time_us() + us); }
 
 /* ------------------------------------------------------------------------------------------- the viewer process */
@@ -183,8 +202,11 @@ struct startupinfo {
 };
 struct procinfo { HANDLE process, thread; DWORD pid, tid; };
 static char cmdline[2048];
+/* Adds a text to the command line. */
 static void cat(const char *s) { int n = slen(cmdline), k = 0; while (s[k] && n < (int)sizeof cmdline - 1) cmdline[n++] = s[k++]; cmdline[n] = 0; }
+/* Adds a number to the command line. */
 static void cat_u(unsigned v) { char b[12]; int k = 0; do { b[k++] = '0' + v % 10; v /= 10; } while (v); char r[12]; int j = 0; while (k) r[j++] = b[--k]; r[j] = 0; cat(r); }
+/* Starts another program and gives pipes to talk to it. */
 int port_spawn(const char *path, char *const argv[], int out_fds[3]) {
     struct sec_attr sa = { sizeof sa, 0, 1 };
     HANDLE vr, vw, ar, aw, pr, pw;
@@ -300,12 +322,14 @@ static int is_ovl_id(u32p id) {
     for (const PortOvl *o = port_ovls; o->name; o++) if (o->id == id) return 1;
     return 0;
 }
+/* Name of the program that is loaded in the overlay area. */
 const char *port_resident_overlay(void) {
     u32p id = *(volatile u32p *)PORT_OVL_BASE;
     for (const PortOvl *o = port_ovls; o->name; o++) if (o->id == id) return o->name;
     int ar = port_areas_count ? port_current_area() : 0;
     return ar >= 0 && port_areas_count ? port_areas[ar].name : ar >= 0 ? "X000" : "?";
 }
+/* Checks if an address holds different functions in different areas. */
 static int is_vary(u32p a) {
     int l = 0, h = port_vary_count - 1;
     while (l <= h) {
@@ -315,11 +339,13 @@ static int is_vary(u32p a) {
     }
     return 0;
 }
+/* Checks if the code of an area is the one loaded. */
 static int area_matches(int i) {
     const PortArea *r = &port_areas[i];
     return *(volatile u32p *)r->sig[0][0] == r->sig[0][1] && *(volatile u32p *)r->sig[1][0] == r->sig[1][1];
 }
 static int cur_area = -1;
+/* The game area whose code and data are loaded. */
 int port_current_area(void) {
     if (cur_area >= 0 && area_matches(cur_area)) return cur_area;
     int prev = cur_area;
@@ -330,6 +356,7 @@ int port_current_area(void) {
     return cur_area;
 }
 u32p port_force_interp[8];
+/* Finds the port's function for an address of the original game. */
 void *port_lookup(u32p a) {
     int lo = 0, hi = port_funcmap_count - 1;
     for (int i = 0; i < 8 && port_force_interp[i]; i++) if (port_force_interp[i] == a) return 0;
@@ -365,11 +392,13 @@ void *port_lookup(u32p a) {
     return 0;
 }
 
+/* Used for the functions that are missing: returns 0. */
 static int stub_ret0(void) { return 0; }
 #define MAX_STUBS 1024
 static const char *stub_seen[MAX_STUBS];
 static int stub_count[MAX_STUBS];
 static int n_stub_seen;
+/* Called for a function that the port does not have: notes it once. */
 void port_stub(const char *name, u32p addr) {
     int i;
     for (i = 0; i < n_stub_seen; i++) if (stub_seen[i] == name) break;
@@ -378,14 +407,17 @@ void port_stub(const char *name, u32p addr) {
     if (i < MAX_STUBS && (stub_count[i] == 1 || port_verbose > 1))
         port_printf("[port] stub %s (%08x) frame %d\n", name, addr, port_frame);
 }
+/* Writes the functions that were missing or ran in the interpreter. */
 void port_stub_report(void) {
     port_printf("[port] %d calls ran in the MIPS interpreter (code without C)\n", port_mips_calls());
     port_printf("[port] %d distinct stubbed functions were called:\n", n_stub_seen);
     for (int i = 0; i < n_stub_seen; i++) port_printf("  %6d  %s\n", stub_count[i], stub_seen[i]);
 }
+/* Checks if an address can run in the MIPS interpreter. */
 static int interpretable(u32p a) {
     return port_interp && a >= 0x80010000u && a < 0x80200000u && !(a & 3) && !port_is_lib_addr(a);
 }
+/* Looks up the function for a call: the port's own, the interpreter or a stub. */
 static void *resolve_call_1(u32p addr, const char *name) {
     void *f = addr ? port_lookup(addr) : 0;
     port_last_resolve_addr = addr; port_last_resolve_name = name;
@@ -394,6 +426,7 @@ static void *resolve_call_1(u32p addr, const char *name) {
     port_stub(name ? name : "?", addr);
     return port_last_resolve_fn = (void *)stub_ret0;
 }
+/* Finds the function for a call to an address, or stops with an error. */
 void *port_resolve_call(u32p addr, const char *name) {
     void *f = resolve_call_1(addr, name);
     port_note_resolve(addr, name, f);   /* the last 8 answers are printed by a fault report */
@@ -429,6 +462,7 @@ static unsigned long image_delta;
 #endif
 #define EXCEPTION_CONTINUE_EXECUTION (-1)
 #define EXCEPTION_CONTINUE_SEARCH 0
+/* Handles a memory error: fixes a low address or writes a crash report. */
 static long WINAPI on_exception(void **ep) {
     unsigned long *rec = ep[0]; void *ctx = ep[1];
     unsigned long code = rec[0], eip = CTX(ctx, C_EIP);
@@ -540,6 +574,7 @@ static int kuseg_free(void) {
     }
     return 1;
 }
+/* Starts the program again with the game's addresses kept free. */
 static void relaunch_reserved(void) {
     struct startupinfo si; struct procinfo pi;
     for (unsigned i = 0; i < sizeof si; i++) ((char *)&si)[i] = 0;
@@ -563,6 +598,7 @@ static void relaunch_reserved(void) {
     port_exit((int)code);
 }
 
+/* First code of the program: opens the files, reserves the memory and calls the port. */
 __attribute__((used, noreturn)) void start(void) {
     fds[0] = GetStdHandle((DWORD)-10); fds[1] = GetStdHandle((DWORD)-11); fds[2] = GetStdHandle((DWORD)-12);
     if (fds[2] == INVALID_HANDLE) fds[2] = 0;

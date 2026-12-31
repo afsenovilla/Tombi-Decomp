@@ -28,6 +28,7 @@ SIZE = 16          # glyph cell (pixels); the manifest rect may be smaller: the 
 
 
 def font(size):
+    """Finds a font."""
     from PIL import ImageFont
     for name in ("DejaVuSans-Bold.ttf", "DejaVuSans.ttf", "arialbd.ttf", "arial.ttf"):
         try:
@@ -79,6 +80,7 @@ def draw_ps_symbol(button):
 
 
 def glyph(set_name, button, keys=None):
+    """Draws a button symbol."""
     if set_name == "playstation":
         if button in ("cross", "circle", "square", "triangle"):
             return draw_ps_symbol(button)
@@ -95,6 +97,7 @@ def glyph(set_name, button, keys=None):
 
 
 def cmd_draw():
+    """Command "draw": saves every symbol."""
     for set_name in ("playstation", "xbox", "keyboard"):
         d = os.path.join(ASSETS, set_name)
         os.makedirs(d, exist_ok=True)
@@ -134,6 +137,7 @@ def pack(set_name, out, keys=None, manifest=None):
 
 
 def main():
+    """Command line entry."""
     a = sys.argv[1:]
     if a and a[0] == "draw":
         cmd_draw()

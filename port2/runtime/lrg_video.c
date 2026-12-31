@@ -90,6 +90,7 @@ static int pic_w, pic_x;                   /* the HD picture's width and first c
 static int fix_i = -1;                      /* LRG_FIXES of this file, -1 none */
 
 static void fix_free(void);
+/* Closes the video. */
 static void close_file(void) {
     if (td) th_decode_free(td);
     td = 0;
@@ -109,6 +110,7 @@ static void close_file(void) {
     fix_free();
 }
 
+/* Reads the next page of the video file. */
 static int read_page(ogg_page *og) {
     while (ogg_sync_pageout(&oy, og) != 1) {
         char *b = ogg_sync_buffer(&oy, 65536);
@@ -119,6 +121,7 @@ static int read_page(ogg_page *og) {
     return 1;
 }
 
+/* Opens one of LRG's videos. "fixed" tells if it is the repaired copy. */
 static int open_file(const char *name, int *fixed) {
     char path[1024];
     *fixed = 0;
@@ -211,12 +214,14 @@ void port_lrgv_stream(int lba, int skipped) {
         }
     }
 }
+/* Shows LRG's frame that goes with a frame of the disc's movie. */
 void port_lrgv_frame(int frame) {
     if (frame != disc_frame) {
         disc_frame = frame;
         disc_vb = port_frame;
     }
 }
+/* Closes the video at the end of the movie. */
 void port_lrgv_end(void) {
     close_file();
     cur = -1;
@@ -294,6 +299,7 @@ static unsigned char *fx_m, *fx_ring, *fx_a, *fx_c;  /* hole (soft), pixels to f
 static int fx_key[4] = {-1, -1, -1, -1};             /* fix_i, pic_w, pic_x, hd_w they were made for */
 static float *fx_g, *fx_t;
 
+/* Frees the memory of the repair. */
 static void fix_free(void) {
     free(fx_m), free(fx_ring), free(fx_a), free(fx_c), free(fx_g), free(fx_t);
     fx_m = fx_ring = fx_a = fx_c = 0;
@@ -302,6 +308,7 @@ static void fix_free(void) {
 }
 
 #define PX(i) (hd + ((size_t)(y0 + FX_R0 + (i) / w) * hd_w + pic_x + (i) % w) * 3)
+/* Finds the damaged part of a frame. */
 static int fix_prepare(int y0) {
     int h = FX_R1 - FX_R0, w = pic_w, gw = (w + FX_G - 1) / FX_G, gh = (h + FX_G - 1) / FX_G;
     if (fx_m && fx_key[0] == fix_i && fx_key[1] == pic_w && fx_key[2] == pic_x && fx_key[3] == hd_w) return 1;
@@ -358,6 +365,7 @@ static int fix_prepare(int y0) {
     return 1;
 }
 
+/* Finds the damaged lines of a frame. */
 static void fix_lines(int y0) {
     int h = FX_R1 - FX_R0, w = pic_w, gw = (w + FX_G - 1) / FX_G, gh = (h + FX_G - 1) / FX_G, r = FX_GR;
     if (!fix_prepare(y0)) return;
@@ -485,6 +493,7 @@ const unsigned char *port_lrgv_present(const unsigned char *rgb, int w, int h, i
    through the hook (port2/steam/lrg_hook.c), the port through --lrg-fixed.  Prints "progress N/M". */
 #include <theora/theoraenc.h>
 
+/* Turns a colour into the video's format. */
 static void rgb_to_yuv(const unsigned char *p, int *y, int *u, int *v) {
     int r = p[0], g = p[1], b = p[2];
     *y = ((66 * r + 129 * g + 25 * b + 128) >> 8) + 16;
@@ -492,11 +501,13 @@ static void rgb_to_yuv(const unsigned char *p, int *y, int *u, int *v) {
     *v = ((112 * r - 94 * g - 18 * b + 128) >> 8) + 128;
 }
 
+/* Writes a page to the video file. */
 static int write_page(FILE *o, const ogg_page *og) {
     return fwrite(og->header, 1, og->header_len, o) == (size_t)og->header_len &&
            fwrite(og->body, 1, og->body_len, o) == (size_t)og->body_len;
 }
 
+/* Makes a repaired copy of one of LRG's videos. */
 int port_lrg_fix_video(const char *in, const char *out) {
     const char *base = strrchr(in, '/'), *b2 = strrchr(in, '\\');
     if (b2 > base) base = b2;

@@ -95,6 +95,7 @@ static Scene try_sc[32];
 static char try_pad[32][1024];
 static const Scene *SCENES = SCENES_BUILT_IN;
 static int NSCENES = (int)(sizeof SCENES_BUILT_IN / sizeof SCENES_BUILT_IN[0]);
+/* Reads the list of scenes to try, from the environment (tests). */
 static void try_scenes(void) {
     const char *e = getenv("TOMBI_ACH_SCENES");
     int n = 0;
@@ -145,6 +146,7 @@ const char *port_ach_scenes_dir(void) {
     return d;
 }
 
+/* Checks if the pictures of the achievements are being made. */
 int port_ach_scenes_making(void) { return making; }
 
 /* --ach-scenes-make [DIR] (main.c): the first room from the debug area select, as the launchers' preview still */
@@ -170,6 +172,7 @@ static u8 *task_main(void) {   /* the task table's entry running gameMainTask (s
     }
     return 0;
 }
+/* Checks if the player is in a room of the game. */
 static int in_gameplay(void) {
     u8 *t = task_main();
     u16 *w;

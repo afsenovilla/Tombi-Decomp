@@ -68,6 +68,7 @@ _main = None
 
 
 def main0():
+    """Contents of the main program, read once."""
     global _main
     if _main is None:
         p = os.path.join(A.FS, "EXE", "MAIN0.EXE")       # the disc copy (also there in the exe, which has no game/ folder)
@@ -78,11 +79,13 @@ def main0():
 
 
 def w32(addr):
+    """32-bit word of the main program."""
     m = main0()
     return struct.unpack_from("<I", m, addr - 0x80010000)[0]
 
 
 def handler_addr(layer, typ):
+    """Address of an object type's function."""
     return w32(TABLES[layer] + 4 * typ)
 
 
@@ -91,6 +94,7 @@ _csv = {}
 
 
 def _load_csv(path):
+    """Function names of a list, read once."""
     if path not in _csv:
         d = {}
         try:
@@ -132,6 +136,7 @@ def src_of(addr, ovl):
 
 
 def overlay_of(area):
+    """Overlay that an area uses."""
     return AREAS_WITH_OVERLAY.get(area, area)
 
 
@@ -141,6 +146,7 @@ def room_lists(area):
 
 
 def parse_records(blob):
+    """Reads a list of object records."""
     out = []
     for i in range(0, len(blob) - 15, 16):
         b = blob[i:i + 16]
@@ -153,6 +159,7 @@ def parse_records(blob):
 
 
 def is_record_block(rec, blob):
+    """Tells whether a block of a file is a list of objects."""
     if rec["kind"] & 0xF0 != 0x80 or blob is None or len(blob) % 16:
         return False
     if rec["kind"] == 0x8E or len(blob) > 0x10000:      # 0x8E = byte grid, huge 0x8F = opaque table (AREA02/05/08/19)
@@ -294,6 +301,7 @@ def dialogue_consts(s):
 
 
 def build(area=None):
+    """Collects the objects of an area, or of all."""
     rows = collect(area)
     for r in rows:
         decode(r)
@@ -306,6 +314,7 @@ COLS = ["area", "section", "list", "slot", "role", "own", "index", "layer", "typ
 
 
 def flat(r):
+    """Row with its lists as text, for CSV."""
     o = {c: r.get(c) for c in COLS}
     o["events"] = " ".join(str(e) for e in r["events"])
     o["dialogues"] = " ".join("%d/%d" % d for d in r["dialogues"])
@@ -313,6 +322,7 @@ def flat(r):
 
 
 def select(rows, a):
+    """Keeps the rows that the options ask for."""
     out = []
     for r in rows:
         if a.room is not None and r.get("section") != a.room:
@@ -330,6 +340,7 @@ def select(rows, a):
 
 
 def cmd_list(a):
+    """Command "list": prints the objects."""
     rows = select(build(a.area), a)
     if a.format == "json":
         txt = json.dumps([flat(r) for r in rows], indent=1)
@@ -359,6 +370,7 @@ DATA_DRIVEN = [0, 4, 9, 10, 11, 32, 34, 41, 42, 44, 57, 77, 85, 111, 124, 133, 1
 
 
 def cmd_events(a):
+    """Command "events": prints where each event is used."""
     rows = build(None)
     where = collections.defaultdict(list)
     for r in rows:
@@ -376,6 +388,7 @@ def cmd_events(a):
 
 
 def cmd_dialogues(a):
+    """Command "dialogues": prints who says each text."""
     rows = build(None)
     seen = collections.defaultdict(set)
     for r in rows:
@@ -387,6 +400,7 @@ def cmd_dialogues(a):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("list")

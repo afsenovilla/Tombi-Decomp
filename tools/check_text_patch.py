@@ -50,6 +50,7 @@ TAG = re.compile(r"\{[^}]*\}")
 
 
 def tags(text):
+    """Tags of a text, without line breaks."""
     return [t for t in TAG.findall(text) if not t.startswith("{NL") and not t.startswith("{BOX")]
 
 
@@ -61,6 +62,7 @@ def placeholder(text):
 
 
 def box(text):
+    """Size of the text box, when the text sets it."""
     m = re.search(r"\{BOX (\d+) (\d+)\}", text)
     return (int(m.group(1)), int(m.group(2))) if m else None
 
@@ -107,6 +109,7 @@ def tallest_box(proj, path, idx, orig):
 
 
 def check_entry(proj, path, idx, text):
+    """Checks one text of the patch; returns the errors."""
     errs = []
     orig = proj.original(path, idx)
     try:
@@ -298,6 +301,7 @@ def memcard_locations(patch):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("disc"); ap.add_argument("patch"); ap.add_argument("-v", "--verbose", action="store_true")
     ap.add_argument("--strict-glyphs", action="store_true", help="do not accept glyphs borrowed from other files")

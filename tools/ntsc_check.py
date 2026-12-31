@@ -74,6 +74,7 @@ def us_map(us_exe):
 
 
 def translate(amap, keys, a):
+    """PAL address that corresponds to an American one."""
     if a in amap:
         return amap[a]
     k = keys[max(0, bisect.bisect_right(keys, a) - 1)]
@@ -81,6 +82,7 @@ def translate(amap, keys, a):
 
 
 def run(out_path, exe=None, disc=None, us=None, us_symbols=None):
+    """Plays a recorded script in the emulator and writes what happens."""
     from psxemu import capture, machine
     player, names = PLAYER, None
     if us:
@@ -121,6 +123,7 @@ def run(out_path, exe=None, disc=None, us=None, us_symbols=None):
     t0 = m.frame_count
 
     def log():
+        """Writes the player's position."""
         c = m.cpu
         hp = c.r32(player + 0x40)
         px = c.r16(hp + 2) if 0x80000000 <= hp < 0x80200000 else -1
@@ -129,6 +132,7 @@ def run(out_path, exe=None, disc=None, us=None, us_symbols=None):
               "%04x" % (m.pad or 0), file=out, flush=True)
 
     def play(script):
+        """Plays a list of buttons and frames."""
         for buttons, n in script:
             m.set_pad(buttons)
             for _ in range(n):
@@ -143,6 +147,7 @@ def run(out_path, exe=None, disc=None, us=None, us_symbols=None):
 
 
 def load_trace(path):
+    """Reads the positions of a log."""
     tr = []
     for line in open(path):
         m = re.match(r"\[port\] frame (\d+): area \d+ section \d+, player at (-?\d+),(-?\d+)", line)
@@ -178,6 +183,7 @@ def jumps(tr):
 
 
 def main():
+    """Command line entry."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("usfs", nargs="?")
     ap.add_argument("usdisc", nargs="?")

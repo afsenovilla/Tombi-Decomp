@@ -134,6 +134,7 @@ def word(prog, addr):
 
 
 def read_csv(path):
+    """Rows of a CSV file."""
     if not os.path.exists(path):
         return []
     with open(path, newline="") as f:

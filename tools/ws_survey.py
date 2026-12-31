@@ -36,6 +36,7 @@ EARLY = {(4, 5): 1600, (4, 12): 1600, (4, 17): 1600, (9, 6): 1600}
 
 
 def room_list(args):
+    """Rooms given on the command line, or all."""
     want = []
     for a in args:
         p = a.split(":")
@@ -52,6 +53,7 @@ def room_list(args):
 
 
 def run(area, sec, frames, extra, dump_dir=None, every=100, dump_from=0, ram=None):
+    """Runs the port in a room and saves some frames."""
     cmd = [EXE, "--data", DATA, "--headless"] + SELECT + ["--poke", "1250:%08X:%X:2" % (GAME, area),
                                                          "--poke", "1250:%08X:%X:2" % (GAME + 2, sec),
                                                          "--frames", str(frames), "--widescreen", WS]
@@ -64,16 +66,20 @@ def run(area, sec, frames, extra, dump_dir=None, every=100, dump_from=0, ram=Non
 
 
 class Ram:
+    """Memory dump of the port."""
     def __init__(self, path):
         self.b = open(path, "rb").read()
 
     def s16(self, a):
+        """Signed 16-bit number at an address."""
         return struct.unpack_from("<h", self.b, a - 0x80000000)[0]
 
     def s32(self, a):
+        """Signed 32-bit number at an address."""
         return struct.unpack_from("<i", self.b, a - 0x80000000)[0]
 
     def state(self):
+        """Position of the camera and the player."""
         return dict(cam=[self.s32(CAMERA + 8) >> 16, self.s32(CAMERA + 12) >> 16, self.s32(CAMERA + 16) >> 16],
                     lim=[self.s16(CAMERA + 0x2C), self.s16(CAMERA + 0x2E), self.s16(CAMERA + 0x30), self.s16(CAMERA + 0x32)],
                     player=[self.s32(PLAYER + 0x10) >> 16, self.s32(PLAYER + 0x14) >> 16, self.s32(PLAYER + 0x18) >> 16],
@@ -90,6 +96,7 @@ def strip_stats(png):
     body = key[16:h - 16]                     # the game's picture rows
 
     def flat(a):
+        """Most frequent value and how much of the picture it fills."""
         v, c = np.unique(a, return_counts=True)
         i = int(c.argmax())
         return round(float(c[i]) / a.size, 3), "%06x" % int(v[i])
@@ -102,10 +109,12 @@ def strip_stats(png):
 
 
 def faults(log):
+    """Error lines of a log."""
     return [ln[:160] for ln in log.splitlines() if "violation" in ln or "FATAL" in ln or "watchdog" in ln or "signal" in ln][:2]
 
 
 def do_room(out, area, sec):
+    """Tests a room and saves its pictures."""
     tag = "%02d_%d" % (area, sec)
     d = os.path.join(out, "tmp_" + tag)
     ram = os.path.join(out, tag + ".ram")
@@ -126,6 +135,7 @@ def do_room(out, area, sec):
 
 
 def sweep_end(out, room, side, margin):
+    """Tests one end of a room."""
     area, sec = room["area"], room["sec"]
     tag = "%02d_%d" % (area, sec)
     lo, hi = room["lim"][0], room["lim"][1]
@@ -167,6 +177,7 @@ def do_sweep(out, room):
 
 
 def sheet(out, dst, names, cols=3):
+    """Puts several pictures on one sheet."""
     from PIL import Image, ImageDraw
     tiles = []
     for n in names:
@@ -193,6 +204,7 @@ def sheet(out, dst, names, cols=3):
 
 
 def main():
+    """Command line entry."""
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     mode, out = sys.argv[1], sys.argv[2]

@@ -13,6 +13,7 @@ ovl = open(sys.argv[2], 'rb').read() if len(sys.argv) > 2 else b''
 
 
 def rd(a, n):
+    """Reads bytes at an address of the game."""
     if a >= 0x800E8028:
         off = a - 0x800E8028
         return ovl[off:off + n]
@@ -20,6 +21,7 @@ def rd(a, n):
     return exe[off:off + n]
 
 
+# Reads a 32-bit value at an address of the game.
 def u32(a): return struct.unpack('<I', rd(a, 4))[0]
 
 
