@@ -3,7 +3,7 @@
 
   python3 tools/unused_wiki.py          write the pages
   python3 tools/unused_wiki.py --check  only check the data (ids, picture names, links)
-  python3 tools/unused_wiki.py --site DIR   write the public copy (gh-pages `unusedcontent/`, docs/AGENT_GUIDE.md section 7): no pictures
+  python3 tools/unused_wiki.py --site DIR   write the public copy (gh-pages `unusedcontent/`, docs/AGENT_GUIDE.md section 7): with the pictures and GIFs, no sounds
                                             or sounds, links to the repository, and a chooser for the visitor's own pictures
 
 Input: tools/unused_wiki_data.py (the entries), docs/unused/tables/gfx.json (where each picture is, tools/unused_gfx.py --meta) and
@@ -195,30 +195,35 @@ References built at run time are the limit of the method, which is why some entr
     return "\n".join(o)
 
 
-SITE_PICTURES = """<section><h2>Pictures and sounds</h2>
-<p>This page has no graphics or audio from the game, because they belong to its owners. It says where everything is (file, position, size, colour depth and palette), and a script from the
-<a href="%s">Tombi-Decomp</a> project draws it from your own disc:</p>
-<ol><li>Download the project and extract your European disc, as its <a href="%s/blob/master/README.md">README</a> explains.</li>
-<li>Run <code>python3 tools/unused_gfx.py</code>. It needs Python with Pillow and writes to <code>docs/unused/img</code>.</li>
-<li>Choose that folder here to see the pictures on this page. They stay in your browser and are not sent anywhere.</li></ol>
-<p><label class="pick">Choose the img folder<input type="file" id="folder" webkitdirectory multiple></label> <button id="forget" type="button" hidden>Remove my pictures</button></p>
-<p id="state" class="note" data-none="No pictures loaded in this browser."></p></section>""" % (REPO, REPO)
+SITE_PICTURES = """<section id="pictures"><h2>Pictures and sounds</h2>
+<p>The pictures and animations were drawn from the discs with each sprite's own palette, by a script of the <a href="%s">Tombi-Decomp</a> project (<code>tools/unused_gfx.py</code>).
+The game and its graphics belong to their owners. The sound samples are not here: the same script extracts them from your own disc, and the copy of these pages in the project plays them.</p></section>""" % REPO
 
 
 def site_page(page, text):
-    """A page of the public copy: links to the repository, no img/ folder, not for search engines."""
+    """A page of the public copy: links to the repository, no sounds, not for search engines."""
     text = re.sub(r'href="\.\./\.\./([^"]+)"', r'href="%s/blob/master/\1"' % REPO, text)
     text = re.sub(r'href="\.\./([^"]+)"', r'href="%s/blob/master/docs/\1"' % REPO, text)
-    text = text.replace('<script src="img/manifest.js"></script>\n', "").replace("<body ", '<body data-site="1" ')
     text = text.replace('<link rel="stylesheet"', '<meta name="robots" content="noindex">\n<link rel="stylesheet"')
-    text = text.replace('Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.',
-                        'No picture here: it belongs to the game. <a href="index.html#pictures">See it from your own disc</a>.')
     text = text.replace('not generated: run <code>python3 tools/unused_gfx.py</code>', 'not here: <a href="index.html#pictures">hear it from your own disc</a>')
-    text = text.replace(' title="Run tools/unused_gfx.py to see it"', "")
     if page == "index":
-        text, n = re.subn(r"<section><h2>Pictures and sounds</h2>.*?</section>", lambda m: SITE_PICTURES.replace("<section>", '<section id="pictures">'), text, flags=re.S)
+        text, n = re.subn(r"<section><h2>Pictures and sounds</h2>.*?</section>", lambda m: SITE_PICTURES, text, flags=re.S)
         assert n == 1
     return text
+
+
+def site_pictures(out, gfx):
+    """Copies the pictures and GIFs of the manifest (never the sounds) to the public copy.  It goes to gh-pages only."""
+    man = json.load(open(os.path.join(OUT, "img", "manifest.json")))
+    man.pop("sounds", None)
+    assert not set(gfx) - set(man), ("draw them first with tools/unused_gfx.py", set(gfx) - set(man))
+    names = {n for m in man.values() for n in [m.get("sheet")] + [a["src"] for a in m["anims"]] + list((m.get("icons") or {}).values()) if n}
+    os.makedirs(os.path.join(out, "img"), exist_ok=True)
+    for n in names:
+        shutil.copyfile(os.path.join(OUT, "img", n), os.path.join(out, "img", n))
+    with open(os.path.join(out, "img", "manifest.js"), "w") as fh:
+        fh.write("window.UNUSED_IMG = %s;\n" % json.dumps(man))
+    print("%d pictures" % len(names))
 
 
 def check(gfx, fns):
@@ -260,6 +265,7 @@ def main(argv):
         for f in ("wiki.css", "wiki.js"):
             shutil.copyfile(os.path.join(OUT, f), os.path.join(out, f))
         pages = {p: site_page(p, text) for p, text in pages.items()}
+        site_pictures(out, gfx)
     for p, text in pages.items():
         with open(os.path.join(out, p + ".html"), "w") as fh:
             fh.write(text)
