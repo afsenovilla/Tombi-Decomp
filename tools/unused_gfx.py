@@ -125,13 +125,30 @@ def spr(table, ctx, base, frames, anims=(), clut=None, sure="table"):
     return draw
 
 
-def crop(ctx, boxes, sure="model", pal_ctx=None):
-    """Rectangles of VRAM (label, tpage, u, v, w, h, clut word) drawn with a CLUT, or with the CLUT of another load list (pal_ctx)."""
+def biggest(rows):
+    """Keeps the largest connected drawing of a rectangle of colour indices and blanks the rest (corners of its neighbours)."""
+    left, best = {(x, y) for y, r in enumerate(rows) for x, i in enumerate(r) if i}, set()
+    while left:
+        todo, blob = [left.pop()], set()
+        while todo:
+            x, y = todo.pop()
+            blob.add((x, y))
+            near = {(x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1)} & left
+            left -= near
+            todo += near
+        best = max(best, blob, key=len)
+    return [[i if (x, y) in best else 0 for x, i in enumerate(r)] for y, r in enumerate(rows)]
+
+
+def crop(ctx, boxes, sure="model", pal_ctx=None, alone=False):
+    """Rectangles of VRAM (label, tpage, u, v, w, h, clut word) drawn with a CLUT, or with the CLUT of another load list (pal_ctx); alone: only the
+    largest drawing of each one."""
     def draw():
         """Draws the entry."""
         pic, v = Pic(), vram.ctx_get(*ctx)
         for label, tp, u, vv, w, h, cl in boxes:
             rows = vram.unpack_idx(v.nib, 4096, ((tp >> 4) * 256) * 4096 + (tp & 15) * 256, u, vv, w, h, False, False)
+            rows = biggest(rows) if alone else rows
             q = vram.ctx_get(*pal_ctx) if pal_ctx else v
             col = [rgba(c) for c in q.palette(cl, 16)[2]]
             im = Image.new("RGBA", (w, h))
@@ -645,7 +662,7 @@ PICS = {
             (130, 224, 4, 31), (136, 224, 9, 30), (155, 224, 10, 29), (170, 226, 10, 26), (243, 4, 11, 27), (245, 33, 10, 31), (244, 96, 10, 32)]), "table")),
     "million-man-pose": crop(("AR02", 5), [("unused pose", 7, 162, 1, 51, 47, 0x7C13)], "table"),
     "evil-pig-weapons": join(
-        crop(("AR14", 1), boxes("pig 1, no.", 5, 0x7C4D, [(93, 216, 24, 35)]), "table"),
+        crop(("AR14", 1), boxes("pig 1, no.", 5, 0x7C4D, [(93, 212, 24, 39)]), "table", alone=True),
         crop(("AR14", 2), boxes("pig 2, no.", 5, 0x7C4D, [(17, 244, 36, 8), (43, 213, 26, 27), (106, 184, 28, 19)]), "table"),
         crop(("AR14", 3), boxes("pig 3, no.", 7, 0x7C4F, [(4, 124, 27, 43), (5, 19, 49, 27), (117, 6, 50, 10), (205, 41, 34, 39)]), "table"),
         crop(("AR14", 4), boxes("pig 4, no.", 5, 0x7C4D, [(75, 233, 51, 22), (225, 66, 30, 28)]), "table"),
