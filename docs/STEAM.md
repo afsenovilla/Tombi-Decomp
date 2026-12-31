@@ -266,7 +266,7 @@ hd|subs|disc, fix_videos, prompts, crt, aa, texture_filter, fps auto|off, shader
 libretro's GLSL pack into `TombiPort/shaders/glsl` and draws its previews with the patched port from the Steam `.car`;
 the choice's preset (relative to TombiPort) and parameter values go to `shader_preset=` / `shader_params=NAME=VALUE;...`,
 which the hook turns into `--shader "<TombiPort>\PRESET"` and `--shader-param` (a path outside TombiPort, a missing file or a
-parameter that is not NAME=NUMBER is left out and logged); favourites and per-preset values in `TombiPort/shader_settings.json`. `fps=auto` (the
+parameter that is not NAME=NUMBER is left out and logged); favourites and per-preset values in `TombiPort/shader_settings.json`. `vsync=0`: `--vsync off` (default 1); `square_pixels=1`: `--pixels square` (default 0); `fps=auto` (the
 default, also when an older patcher's ini has no `fps=` line) passes `--fps auto`: the European games step 50 times a
 second, and shown one picture per step on a 60 Hz screen every fifth picture stays up twice, a jerk five times a
 second (the Steam forum's "stuttering", 2026-12-18); the in-between pictures are interpolated instead (docs/PORT.md

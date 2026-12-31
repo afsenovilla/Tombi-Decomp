@@ -64,6 +64,8 @@ grep -A1 -x -- "arg --shader" "$P" | grep -q 'TombiPort\\shaders\\glsl\\crt\\crt
 [ "$(grep -cx -- "arg --shader-param" "$P")" = 2 ] || fail "a bad shader parameter passed on"
 grep -qx -- "arg --texture-filter" "$P" && fail "texture_filter=off passed on"
 grep -A1 -x -- "arg --fps" "$P" | grep -qx "arg auto" || fail "--fps auto by default (an ini without fps=)"
+grep -qx -- "arg --pixels" "$P" && fail "--pixels passed without square_pixels=1"
+grep -qx -- "arg --vsync" "$P" && fail "--vsync passed without vsync=0"
 grep -qx -- "arg --fast-load" "$P" && fail "--fast-load passed without fast_load=1"
 grep -q 'arg .*assets\\data\\t_data_e.car' "$P" || fail "the European disc"
 grep -q 'arg .*es_mejorada.tombipatch.json' "$P" || fail "the improved Spanish"
@@ -108,9 +110,11 @@ grep -qx "toast Desc of ACH_CAPTURE_REAL_EVIL_PIG|Name of ACH_CAPTURE_REAL_EVIL_
 [ "$(grep -c '^toast ' "$P")" = 3 ] || fail "pop-up: one per new achievement"
 grep -q "^sound 16 bytes" "$P" || fail "pop-up: Steam's sound read"
 grep -qx -- "arg --no-achievement-popup" "$P" && fail "pop-up: turned off without achievement_popup=0"
-echo "achievement_popup=0" >> "$G/TombiPort/steam_hook.ini"; run es
+printf "achievement_popup=0\nvsync=0\nsquare_pixels=1\n" >> "$G/TombiPort/steam_hook.ini"; run es
+grep -A1 -x -- "arg --vsync" "$P" | grep -qx "arg off" || fail "--vsync off (vsync=0)"
+grep -A1 -x -- "arg --pixels" "$P" | grep -qx "arg square" || fail "--pixels square (square_pixels=1)"
 grep -qx -- "arg --no-achievement-popup" "$T/log/port.log" || fail "pop-up: achievement_popup=0"
-sed -i '/^achievement_popup=/d' "$G/TombiPort/steam_hook.ini"
+sed -i '/^achievement_popup=/d; /^vsync=/d; /^square_pixels=/d' "$G/TombiPort/steam_hook.ini"
 unset MOCK_STEAMCLIENT64
 
 # Steam's overlay: in Tomba.exe (as Steam starts it), so the port loads the one beside it, with Steam's game id

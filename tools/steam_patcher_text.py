@@ -65,6 +65,10 @@ TEXTS = {
                         "remasterizaron se reproducen del disco con los subtítulos del port.\nOriginales con "
                         "subtítulos: los vídeos del disco, el del anciano de 100 años con subtítulos en el idioma del "
                         "juego y en la letra de Limited Run.\nOriginales: los vídeos del disco tal cual.",
+        "o.sqpix": "Píxeles cuadrados en panorámico",
+        "o.sqpix.tip": "Apagado, la imagen tiene la forma de una tele antigua, como en la PlayStation. Encendido, cada píxel del juego es cuadrado.",
+        "o.vsync": "VSync",
+        "o.vsync.tip": "Espera a la pantalla antes de mostrar cada imagen, así no se ve partida. Desactivado responde algo antes, pero la imagen puede cortarse al moverse.",
         "o.fastload": "Carga rápida",
         "o.fastload.tip": "El port lee los archivos del juego al instante, pero el juego sigue dando un paso por fotograma para cargar cada archivo, así que una sala tardaba dos o tres segundos tras la pantalla NOW LOADING. Con esto activado los archivos se cargan en uno o dos fotogramas y la sala siguiente aparece enseguida. Desactivado: la carga del original, con su pantalla NOW LOADING.",
         "o.ach": "Mostrar los logros al desbloquearlos",
@@ -202,6 +206,10 @@ TEXTS = {
                         "remastérisées sont lues depuis le disque avec les sous-titres du portage.\nOrigine "
                         "sous-titrées : les vidéos du disque, celle du vieil homme de 100 ans sous-titrée dans la "
                         "langue du jeu avec la police de Limited Run.\nOrigine : les vidéos du disque telles quelles.",
+        "o.sqpix": "Pixels carrés en écran large",
+        "o.sqpix.tip": "Désactivé, l'image a la forme qu'elle avait sur un vieux téléviseur, comme sur la PlayStation. Activé, chaque pixel du jeu est carré.",
+        "o.vsync": "VSync",
+        "o.vsync.tip": "Attend l'écran avant d'afficher chaque image, qui n'est donc jamais coupée. Désactivée, la réponse est un peu plus rapide, mais l'image peut se déchirer en mouvement.",
         "o.fastload": "Chargement rapide",
         "o.fastload.tip": "Le port lit les fichiers du jeu instantanément, mais le jeu prend encore une étape par image pour charger chaque fichier : une salle prenait deux à trois secondes derrière l'écran NOW LOADING. Activé, les fichiers se chargent en une ou deux images et la salle suivante apparaît aussitôt. Désactivé : le chargement de l'original, écran NOW LOADING compris.",
         "o.ach": "Afficher les succès quand vous les débloquez",
@@ -335,6 +343,10 @@ TEXTS = {
                         "laufen von der Disc mit den Untertiteln des Ports.\nOriginal mit Untertiteln: die Filme der "
                         "Disc, der des 100 Jahre alten Mannes mit Untertiteln in der Spielsprache in der Schrift von "
                         "Limited Run.\nOriginal: die Filme der Disc, wie sie sind.",
+        "o.sqpix": "Quadratische Pixel im Breitbild",
+        "o.sqpix.tip": "Aus: Das Bild hat die Form wie auf einem alten Fernseher, wie auf der PlayStation. An: Jeder Pixel des Spiels ist quadratisch.",
+        "o.vsync": "VSync",
+        "o.vsync.tip": "Wartet auf den Bildschirm, bevor ein Bild gezeigt wird, damit es nie zerreißt. Ausgeschaltet reagiert das Spiel etwas schneller, aber bewegte Bilder können zerreißen.",
         "o.fastload": "Schnelles Laden",
         "o.fastload.tip": "Der Port liest die Spieldateien sofort, aber das Spiel braucht pro Datei immer noch einen Schritt pro Bild, so dass ein Raum zwei bis drei Sekunden hinter dem NOW-LOADING-Bildschirm brauchte. Damit laden die Dateien in ein bis zwei Bildern und der nächste Raum erscheint sofort. Aus: das Laden des Originals, mit dem NOW-LOADING-Bildschirm.",
         "o.ach": "Errungenschaften beim Freischalten anzeigen",
@@ -469,6 +481,10 @@ TEXTS = {
                         "rimasterizzati partono dal disco con i sottotitoli del port.\nOriginali con sottotitoli: i "
                         "filmati del disco, quello del vecchio di 100 anni sottotitolato nella lingua del gioco con il "
                         "carattere di Limited Run.\nOriginali: i filmati del disco così come sono.",
+        "o.sqpix": "Pixel quadrati in widescreen",
+        "o.sqpix.tip": "Disattivato, l'immagine ha la forma che aveva su un vecchio televisore, come sulla PlayStation. Attivato, ogni pixel del gioco è quadrato.",
+        "o.vsync": "VSync",
+        "o.vsync.tip": "Aspetta lo schermo prima di mostrare ogni immagine, che così non appare mai spezzata. Disattivato risponde un po' prima, ma l'immagine può spezzarsi in movimento.",
         "o.fastload": "Caricamento rapido",
         "o.fastload.tip": "Il port legge subito i file del gioco, ma il gioco impiega ancora un passo per fotogramma per caricare ogni file, così una stanza richiedeva due o tre secondi dietro la schermata NOW LOADING. Attivo: i file si caricano in uno o due fotogrammi e la stanza successiva appare subito. Disattivo: il caricamento dell'originale, schermata NOW LOADING compresa.",
         "o.ach": "Mostra gli obiettivi quando li sblocchi",
@@ -598,6 +614,10 @@ TEXTS = {
                         "remasterizaram passam do disco com as legendas do port.\nOriginais com legendas: os vídeos do "
                         "disco, o do velho de 100 anos legendado no idioma do jogo na letra da Limited Run.\n"
                         "Originais: os vídeos do disco tal como são.",
+        "o.sqpix": "Píxeis quadrados em ecrã largo",
+        "o.sqpix.tip": "Desligado, a imagem tem a forma que tinha numa televisão antiga, como na PlayStation. Ligado, cada píxel do jogo é quadrado.",
+        "o.vsync": "VSync",
+        "o.vsync.tip": "Espera pelo ecrã antes de mostrar cada imagem, por isso ela nunca aparece cortada. Desligado responde um pouco mais cedo, mas a imagem pode cortar-se em movimento.",
         "o.fastload": "Carregamento rápido",
         "o.fastload.tip": "O port lê os ficheiros do jogo de imediato, mas o jogo ainda dá um passo por imagem para carregar cada ficheiro, por isso uma sala demorava dois a três segundos atrás do ecrã NOW LOADING. Ligado: os ficheiros carregam em uma ou duas imagens e a sala seguinte aparece logo. Desligado: o carregamento do original, com o ecrã NOW LOADING.",
         "o.ach": "Mostrar as conquistas ao desbloqueá-las",
@@ -728,6 +748,10 @@ TEXTS = {
                         "remasterden spelen van de disc met de ondertitels van de port.\nOrigineel met ondertitels: de "
                         "filmpjes van de disc, dat van de 100 jaar oude man ondertiteld in de taal van het spel in het "
                         "lettertype van Limited Run.\nOrigineel: de filmpjes van de disc zoals ze zijn.",
+        "o.sqpix": "Vierkante pixels in breedbeeld",
+        "o.sqpix.tip": "Uit: het beeld heeft de vorm van een oude tv, zoals op de PlayStation. Aan: elke pixel van het spel is vierkant.",
+        "o.vsync": "VSync",
+        "o.vsync.tip": "Wacht op het scherm voordat elk beeld wordt getoond, zodat het nooit scheurt. Uit reageert iets sneller, maar bewegend beeld kan scheuren.",
         "o.fastload": "Snel laden",
         "o.fastload.tip": "De port leest de bestanden van het spel meteen, maar het spel neemt nog steeds één stap per beeld om elk bestand te laden, dus een kamer duurde twee à drie seconden achter het NOW LOADING-scherm. Aan: de bestanden laden in één of twee beelden en de volgende kamer verschijnt meteen. Uit: het laden van het origineel, met het NOW LOADING-scherm.",
         "o.ach": "Prestaties tonen als je ze vrijspeelt",
@@ -857,6 +881,10 @@ TEXTS = {
                         "från skivan med portens undertexter.\nOriginal med undertexter: skivans filmer, den 100-årige "
                         "mannens med undertexter på spelets språk i Limited Runs typsnitt.\nOriginal: skivans filmer "
                         "som de är.",
+        "o.sqpix": "Kvadratiska pixlar i bredbild",
+        "o.sqpix.tip": "Av: bilden har samma form som på en gammal tv, som på PlayStation. På: varje pixel i spelet är kvadratisk.",
+        "o.vsync": "VSync",
+        "o.vsync.tip": "Väntar på skärmen innan varje bild visas, så att den aldrig delas. Av svarar lite snabbare, men bilden kan delas i rörelse.",
         "o.fastload": "Snabb laddning",
         "o.fastload.tip": "Porten läser spelets filer direkt, men spelet tar fortfarande ett steg per bild för att ladda varje fil, så ett rum tog två till tre sekunder bakom NOW LOADING-skärmen. På: filerna laddas på en eller två bilder och nästa rum syns genast. Av: originalets laddning, med NOW LOADING-skärmen.",
         "o.ach": "Visa prestationer när du låser upp dem",
@@ -982,6 +1010,10 @@ TEXTS = {
                         "afspilles fra disken med portens undertekster.\nOriginale med undertekster: diskens film, den "
                         "100 år gamle mands med undertekster på spillets sprog i Limited Runs skrifttype.\nOriginale: "
                         "diskens film, som de er.",
+        "o.sqpix": "Kvadratiske pixels i bredformat",
+        "o.sqpix.tip": "Fra: billedet har samme form som på et gammelt tv, som på PlayStation. Til: hver pixel i spillet er kvadratisk.",
+        "o.vsync": "VSync",
+        "o.vsync.tip": "Venter på skærmen, før hvert billede vises, så det aldrig deles. Fra reagerer lidt hurtigere, men billedet kan deles i bevægelse.",
         "o.fastload": "Hurtig indlæsning",
         "o.fastload.tip": "Porten læser spillets filer med det samme, men spillet tager stadig ét trin pr. billede for at indlæse hver fil, så et rum tog to til tre sekunder bag NOW LOADING-skærmen. Til: filerne indlæses på et eller to billeder, og næste rum vises med det samme. Fra: originalens indlæsning, med NOW LOADING-skærmen.",
         "o.ach": "Vis præstationer, når du låser dem op",
@@ -1108,6 +1140,10 @@ TEXTS = {
                         "ディスクから移植版の字幕付きで再生します。\nオリジナル（字幕付き）：ディスクのムービー。100 歳の"
                         "老人のムービーにはゲームの言語の字幕が Limited Run のフォントで付きます。\nオリジナル："
                         "ディスクのムービーそのまま。",
+        "o.sqpix": "ワイド画面で正方形ピクセル",
+        "o.sqpix.tip": "オフ：PlayStation と同じ、昔のテレビで見たときの形になります。オン：ゲームの各ピクセルが正方形になります。",
+        "o.vsync": "VSync (垂直同期)",
+        "o.vsync.tip": "画面の更新を待ってから各フレームを表示するため、映像がずれて切れることはありません。オフにすると反応が少し速くなりますが、動きの中で映像が切れて見えることがあります。",
         "o.fastload": "高速ロード",
         "o.fastload.tip": "移植版はゲームのファイルを即座に読み込みますが、ゲームは各ファイルの読み込みに 1 フレーム 1 ステップずつ進むため、部屋の移動に NOW LOADING 画面の裏で 2〜3 秒かかっていました。オンにするとファイルは 1〜2 フレームで読み込まれ、次の部屋がすぐに現れます。オフ：オリジナルどおりの読み込み（NOW LOADING 画面あり）。",
         "o.ach": "実績を解除したときに表示する",
@@ -1224,6 +1260,10 @@ TEXTS = {
         "v.subs": "Оригинальные ролики с субтитрами",
         "v.disc": "Оригинальные ролики",
         "o.videos.tip": "HD: обновлённые ролики Limited Run, субтитры встроены в картинку. Ролики, которые они не обновили, идут с диска с субтитрами порта.\nОригинальные с субтитрами: ролики с диска, рассказ столетнего старика с субтитрами на языке игры шрифтом Limited Run.\nОригинальные: ролики с диска без изменений.",
+        "o.sqpix": "Квадратные пиксели в широком формате",
+        "o.sqpix.tip": "Выключено: форма картинки как на старом телевизоре, как на PlayStation. Включено: каждый пиксель игры квадратный.",
+        "o.vsync": "VSync",
+        "o.vsync.tip": "Ждёт экран перед показом каждого кадра, поэтому картинка никогда не рвётся. Без неё игра отвечает чуть быстрее, но в движении картинка может рваться.",
         "o.fastload": "Быстрая загрузка",
         "o.fastload.tip": "Порт читает файлы игры сразу, но сама игра тратит по шагу на кадр на каждый файл, поэтому локация загружалась две-три секунды за экраном NOW LOADING. С этой настройкой файлы загружаются за кадр-другой и следующая локация появляется сразу. Выключено: загрузка как в оригинале, вместе с экраном NOW LOADING.",
         "o.ach": "Показывать полученные достижения",

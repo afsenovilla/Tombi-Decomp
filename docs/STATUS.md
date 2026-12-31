@@ -4,6 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **dimx's four points on 0.9.17 (Steam forum, 2026-12-26; done 2026-12-31); on master, not released.**
+  Scenery that vanished at a section change in wide / zoomed-out frames (`runtime/ws_scenery.c`, docs/PORT.md "Scenery across a section
+  change"); the HD movies fill the height and keep their shape at 1:1; the 224-line picture's 4:3 is 4:3 (was 10:7, the same as 1:1); a
+  VSync setting (`--vsync off`, PC launcher and Steam patcher, on by default; Android has none: its compositor always waits).
+  Wide frames of the 224-line picture have a TV's pixels now, like PAL's (they were square), and a setting for square pixels
+  (`--pixels square`; PC launcher, Android, Steam patcher; off): the coordinator session's choice, the user may still overrule it.
+  Run: i386 PAL, USA and Rev 0 (the Steam disc's version) and the arm64 code on the PC (PAL, USA): the village crossing at 4:3, 16:9,
+  zoom 4 and square pixels gives the same frames on both; PAL at 4:3 the same as before; 22 rooms of the USA game at 16:9; HD movies soft and
+  OpenGL, full screen and window; the Steam hook under wine; launcher and patcher tests.  Japanese, i386: the crossing at 16:9 and zoom 4.  Not run: a device, the
+  APK (its launcher rendered on the PC), Windows itself, real Steam, the arm64 code of Rev 0.
 - **Japanese disc: the save and load screens work (2026-12-31, found while reading the Japanese place names); on master, not released.**
   In every JP build of the port the blocks of the save list were drawn out of place, and the list was always empty: nothing could be loaded.
   Two names the C uses had no address and became stubs: `ROWS_` (a top-level `.set NAME, D_800F2A82-2`; now `filter_src` of

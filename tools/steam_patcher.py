@@ -105,6 +105,10 @@ TEXT = {   # English; the other languages in tools/steam_patcher_text.py, shown 
                     "play from the disc with the port's subtitles.\nOriginal with subtitles: the disc's movies, the 100 "
                     "year old man with subtitles in the game's language in Limited Run's font.\nOriginal: the disc's "
                     "movies as they are.",
+    "o.sqpix": "Square pixels in widescreen",
+    "o.sqpix.tip": "Off, the picture has the shape it had on an old TV, as on the PlayStation. On, every pixel of the game is square.",
+    "o.vsync": "VSync",
+    "o.vsync.tip": "Waits for the display before showing each picture, so it is never torn. Off answers a little sooner, but the picture can tear as it moves.",
     "o.fastload": "Fast loading",
     "o.fastload.tip": "The port reads the game's files at once, but the game still takes one step a frame to load each file, so a room took two to three seconds behind the NOW LOADING screen. With this on the files load in a frame or two and the next room fades in straight away. Off: the original's loading, NOW LOADING screen included.",
     "o.ach": "Show achievements when you unlock them",
@@ -493,7 +497,7 @@ def pregen_jobs(d, options=None):
         saves = os.path.join(port, "saves", sub)
         for a, sec in WS_ROOMS:
             args = [exe, "--disc", disc, "--headless", "--ws-as-gl", "--skip-movies", "--aspect", "auto",
-                    "--display-size", "%dx%d" % (w, h), "--save-dir", saves, "--frames", str(WS_FRAMES)] + extra + \
+                    "--display-size", "%dx%d" % (w, h), "--save-dir", saves, "--frames", str(WS_FRAMES)] + extra + (["--pixels", "square"] if options.get("sqpix") else []) + \
                    ["--poke", "900:IS_DEBUG_MODE_ENABLED:1", "--poke", "1250:GAME:%X:2" % a,
                     "--poke", "1250:GAME+2:%X:2" % sec, "--pad-script", "1000:start,1300:circle:3"]
             jobs.append((exe, args, saves, None))
@@ -600,6 +604,8 @@ def get_options(d):
             "fixvid": s.get("fix_videos", "0") != "0",
             "ach": s.get("achievement_popup", "1") != "0",
             "fastload": s.get("fast_load", "0") != "0",
+            "vsync": s.get("vsync", "1") != "0",
+            "sqpix": s.get("square_pixels", "0") != "0",
             "res": int(res) if res in RES_CHOICES else 4,
             "prompts": s.get("prompts") if s.get("prompts") in PROMPTS else "auto",
             "lang": s.get("language") if s.get("language") in LANG_CODES else "auto",
@@ -611,7 +617,7 @@ def get_options(d):
 
 
 def set_options(d, wide=True, spanish=True, gfx=True, videos="hd", res=4, prompts=None, lang=None,
-                fixvid=False, ach=True, fastload=False, crt="off", aa="off", tf="off", fps="auto", shader="off"):
+                fixvid=False, ach=True, fastload=False, crt="off", aa="off", tf="off", fps="auto", shader="off", vsync=True, sqpix=False):
     """lang None: the language Limited Run's menu last wrote stays.  shader: a RetroArch preset ("off", "cur:<id>"
     or a path in the pack), its parameters from shader_settings.json."""
     if lang is None:
@@ -619,12 +625,12 @@ def set_options(d, wide=True, spanish=True, gfx=True, videos="hd", res=4, prompt
     path = os.path.join(d, PORT_DIR, INI)
     text = ("# written by the Steam patcher (tools/steam_patcher.py), read by version.dll (port2/steam/lrg_hook.c)\n"
             "mode=%s\naspect=%s\ninternal_res=%d\nspanish=%d\ngfx=%d\nvideos=%s\nfix_videos=%d\nprompts=%s\n"
-            "language=%s\nachievement_popup=%d\nfast_load=%d\ncrt=%s\naa=%s\ntexture_filter=%s\nfps=%s\n"
+            "language=%s\nachievement_popup=%d\nfast_load=%d\ncrt=%s\naa=%s\ntexture_filter=%s\nfps=%s\nvsync=%d\nsquare_pixels=%d\n"
             % ("port", "auto" if wide else "4:3", res if str(res) in RES_CHOICES else 4, bool(spanish), bool(gfx),
                videos if videos in VIDEOS else "hd", bool(fixvid),
                prompts if prompts in PROMPTS else "auto", lang if lang in LANG_CODES else "auto", bool(ach), bool(fastload),
                crt if crt in CRT_CHOICES else "off", aa if aa in AA_CHOICES else "off", tf if tf in TF_CHOICES else "off",
-               fps if fps in FPS_CHOICES else "auto"))
+               fps if fps in FPS_CHOICES else "auto", bool(vsync), bool(sqpix)))
     text += shader_ini(d, shader)
     try:
         with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:
@@ -1511,6 +1517,12 @@ def gui(start_dir=None, pregen_now=False):
     cfps.setToolTip(rich_tip("o.fps.tip"))
     add_row("picture", "o.fps", wide_combo(cfps), info("o.fps.tip"))
     fx["fps"] = cfps
+    csq = QCheckBox(tr("o.sqpix"))              # --pixels square: the wide picture with square pixels, not a TV's
+    csq.setToolTip(rich_tip("o.sqpix.tip"))
+    add_row("picture", None, csq, info("o.sqpix.tip"))
+    cvs = QCheckBox(tr("o.vsync"))              # --vsync: off = less delay, the picture may tear
+    cvs.setToolTip(rich_tip("o.vsync.tip"))
+    add_row("picture", None, cvs, info("o.vsync.tip"))
     finish("picture")
     sh = ShadersTab(pages["shaders"], path, info, w)
     tabs.currentChanged.connect(lambda i: sh.shown(tabs.widget(i) is pages["shaders"].parentWidget()))
@@ -1554,13 +1566,15 @@ def gui(start_dir=None, pregen_now=False):
             cres.setCurrentIndex(max(cres.findData(o["res"]), 0))
             cach.setChecked(o["ach"])
             cfast.setChecked(o["fastload"])
+            cvs.setChecked(o["vsync"])
+            csq.setChecked(o["sqpix"])
             for k, cb in fx.items():
                 cb.setCurrentIndex(max(cb.findData(o[k]), 0))
             i = cprompt.findData(o["prompts"])
             cprompt.setCurrentIndex(max(i, 0))
             sh.load(o["shader"])
         sh.enable(ok)
-        for c in (cw, ces, cgfx, cvid, cfix, cres, cprompt, cach, cfast) + tuple(fx.values()):
+        for c in (cw, ces, cgfx, cvid, cfix, cres, cprompt, cach, cfast, cvs, csq) + tuple(fx.values()):
             c.setEnabled(ok)
 
     def pick():
@@ -1636,7 +1650,7 @@ def gui(start_dir=None, pregen_now=False):
         try:
             o = {"wide": cw.isChecked(), "spanish": ces.isChecked(), "gfx": cgfx.isChecked(),
                  "videos": cvid.currentData(), "res": cres.currentData(), "prompts": cprompt.currentData(),
-                 "fixvid": cvid.currentData() == "hd" and cfix.isChecked(), "ach": cach.isChecked(), "fastload": cfast.isChecked(),
+                 "fixvid": cvid.currentData() == "hd" and cfix.isChecked(), "ach": cach.isChecked(), "fastload": cfast.isChecked(), "vsync": cvs.isChecked(), "sqpix": csq.isChecked(),
                  "crt": fx["crt"].currentData(), "aa": fx["aa"].currentData(), "tf": fx["tf"].currentData(),
                  "fps": fx["fps"].currentData(), "shader": sh.choice()}
             if action == "patch":
@@ -1652,7 +1666,7 @@ def gui(start_dir=None, pregen_now=False):
                                                                          "videos=" + cvid.currentData(),
                                                                          "prompts=" + cprompt.currentData()] +
                                                    ["%s=%s" % (k, o[k]) for k in ("crt", "aa", "tf", "fps")] +
-                                                   ["shader=" + o["shader"]])]
+                                                   ([] if o["vsync"] else ["vsync=off"]) + (["sqpix"] if o["sqpix"] else []) + ["shader=" + o["shader"]])]
                 if relaunch_elevated(args + ["--then-window"]):
                     app.quit()
                     return
@@ -1704,6 +1718,8 @@ def main(argv=None):
             options[k] = val if val in ok else "off"
         fps = next((x[4:] for x in on if x.startswith("fps=")), "auto")
         options["fps"] = fps if fps in FPS_CHOICES else "auto"
+        options["vsync"] = "vsync=off" not in on
+        options["sqpix"] = "sqpix" in on
         shader = next((x[7:] for x in on if x.startswith("shader=")), "off")
         options["shader"] = shader if shader_valid(shader) else "off"
         del a[i:i + 2]

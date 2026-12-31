@@ -497,6 +497,13 @@ src/d0spsub2/memCardDrawModeTitle.c | s->w = 0x28; | { extern int port_gfx_redra
 # --widescreen: the area background's block selection (camera X window of 80-unit blocks) also takes the blocks
 # just outside the 4:3 window (port2/runtime/main0_handwritten.c port_ws_area_model_link; identity when off)
 src/callAreaModelLinkHook.c | PTR_DAT_80079b3c[GAME](AREA_MODEL_DRAW_LIST, WMD_DATA); | { extern unsigned short SCREEN_ORIGIN_X; extern void port_ws_area_model_link(void (*)(char *, int), char *, int, int, unsigned short *); port_ws_area_model_link(PTR_DAT_80079b3c[GAME], AREA_MODEL_DRAW_LIST, WMD_DATA, GAME, &SCREEN_ORIGIN_X); }
+# --widescreen: scenery near the X where one scrolling section ends and the next starts lives in both, as the game's own
+# records with a negative section do for the 4:3 frame (port2/runtime/ws_scenery.c; the game's own calls at 4:3)
+src/spawnSectionObjects.c | spawnObjectFromRecord(p, -1); | { extern void port_ws_section_spawn(const void *); port_ws_section_spawn(p); }
+src/spawnSectionObjectsWithPrevious.c | if (r->f0 >= 0) spawnObjectFromRecord(r, -1); | if (r->f0 >= 0) { extern void port_ws_section_spawn(const void *); port_ws_section_spawn(r); }
+src/updateSectionSpawnManager.c | if (o->b0f == 0) { | { extern void port_ws_section_enter(int); port_ws_section_enter(o->b0f == 0 ? 1 : -1); } if (o->b0f == 0) {
+src/updateSectionSpawnManager.c | o->b5 = 0; | o->b5 = 0; { extern void port_ws_section_enter(int); port_ws_section_enter(0); }
+src/updateSectionSpawnManager.c | switch (o->b5) { | { extern void port_ws_section_neighbours(void); port_ws_section_neighbours(); } switch (o->b5) {
 # AREA04 sections 0-3 pick their background blocks by a view-frustum test (corners at x = +-z * 220 / 544, the 4:3
 # view plus margin); --widescreen widens it by the strip (identity when off)
 src/x004/area4ScriptOpSetQuad.c | x = z * 220 / 544; | x = z * (220 + port_ws_cull) / 544;

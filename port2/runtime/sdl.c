@@ -26,6 +26,8 @@ int port_window;
 int port_window_scale = 2;
 int port_window_square = 0;   /* 0: the 320x256 frame shows at 4:3 as on a PAL TV; 1: square pixels (5:4) */
 int port_window_fullscreen;        /* --fullscreen */
+int port_no_vsync;                 /* --vsync off */
+int port_window_px_lines;          /* --pixels square: the lines of the picture (224 / 256), 0: the wide frame has a TV's pixels */
 #endif
 #include "icon_rgba.h"
 static SDL_Window *win;
@@ -147,7 +149,7 @@ void port_window_start(void) {
     int ww = (port_window_square ? 320 : tvh * 4 / 3) * port_window_scale;
     if (wpad)        /* the same logical width port_window_fit uses, times the scale (scaling the rounded 4:3
                                    width came out a pixel short of k * lw, so the fit dropped to 1x) */
-        ww = (port_window_square ? 320 + 2 * wpad : tvh * 4 * (320 + 2 * wpad) / (3 * 320)) *
+        ww = (port_window_px_lines ? tvh * (320 + 2 * wpad) / port_window_px_lines : tvh * 4 * (320 + 2 * wpad) / (3 * 320)) *
              port_window_scale;
 #ifdef __3DS__
     /* the top screen */
@@ -346,7 +348,7 @@ int port_window_gl_start(void) {
         /* vsync: the swap blocks until the display's refresh; the pacing of shims/psyq.c is an absolute schedule,
            so its sleep shrinks by what the swap took (the fps line shows it as present) */
         extern int port_hfr_fps;   /* --fps unlimited: no vsync, the presents go as fast as they can */
-        if (SDL_GL_SetSwapInterval(port_hfr_fps == -2 ? 0 : 1) < 0)
+        if (SDL_GL_SetSwapInterval(port_hfr_fps == -2 || port_no_vsync ? 0 : 1) < 0)
             port_printf("[port2] vsync not available: %s\n", SDL_GetError());
     }
     return 0;
@@ -908,18 +910,22 @@ static void pump(void) {
 #ifndef PORT2_WASM_HOST   /* (port2/wasm: these live in the wasm module, port2/wasm/sdl_bridge.h) */
 int port_window_fit_wide;        /* the frame being shown is a --widescreen one (320 + 2 * pad wide) */
 int port_window_fill;            /* --fit: fill the screen with a non-integer scale (keeps the aspect) */
+int port_window_fit_w;           /* the frame being shown is h lines of this many square pixels (an HD movie), 0: a game frame */
 #endif
 /* Place and size of the picture inside the window. */
 void port_window_fit(int W, int H, int h, int *x, int *y, int *w, int *hh) {
     extern int port_widescreen;
-    /* the NTSC picture's 224 lines (--picture ntsc) are 224 of the 240 a 4:3 NTSC screen shows: 320 wide either way */
+    /* the 224-line picture (the USA / JP builds, --picture ntsc) fills a 4:3 frame: on a TV the 320 x 224 dots are 1.31:1
+       (the console's 320 dots take 48 of the line's 53 us and 224 of its 243 lines are drawn), PAL's 320 x 256 1.39:1;
+       both are shown 4:3.  Until 2026-12-31 it took 224 of 240 lines but the whole width, 10:7, the same as square
+       pixels (dimx, Steam forum).  The wide frame has the same pixels unless --pixels square (main.c port_ws_pad_for) */
     /* (--zoom-out: the rows above and below the frame are rows of the same picture: the 4:3 shape is the frame's) */
     extern int port_zoom_top, port_zoom_bot;
     int base = port_window_fit_wide ? h - port_zoom_top - port_zoom_bot : h;
-    int tv = base == 224 ? 240 : base;
-    int lw = port_window_square ? 320 : tv * 4 / 3;
+    int lw = port_window_square ? 320 : (base * 4 + 1) / 3;
     if (port_window_fit_wide)
-        lw = port_window_square ? 320 + 2 * port_widescreen : tv * 4 * (320 + 2 * port_widescreen) / (3 * 320);
+        lw = port_window_px_lines ? 320 + 2 * port_widescreen : base * 4 * (320 + 2 * port_widescreen) / (3 * 320);
+    if (port_window_fit_w) lw = port_window_fit_w;
     int k = W / lw < H / h ? W / lw : H / h;
     float ow, oh;
     /* (a full screen is always filled: PAL's 256 lines x 4 left black borders on all four sides of a 1080-line one) */
@@ -1026,7 +1032,7 @@ static void window_frame_h(void *a) {
         if (glctx) port_printf("[port2] note: an SDL_Renderer is created on the window that has the OpenGL context\n");
         extern int port_hfr_fps;
         ren = SDL_CreateRenderer(win, -1,
-                                 SDL_RENDERER_ACCELERATED | (port_hfr_fps == -2 ? 0 : SDL_RENDERER_PRESENTVSYNC));
+                                 SDL_RENDERER_ACCELERATED | (port_hfr_fps == -2 || port_no_vsync ? 0 : SDL_RENDERER_PRESENTVSYNC));
         if (!ren) ren = SDL_CreateRenderer(win, -1, 0);
         if (!ren) port_fatal("SDL_CreateRenderer: %s", SDL_GetError());
     }
@@ -1044,7 +1050,9 @@ static void window_frame_h(void *a) {
         extern int port_widescreen;
         port_window_fit_wide = port_widescreen && w == 320 + 2 * port_widescreen;
         SDL_Rect dst;
+        port_window_fit_w = h > 512 ? w : 0;   /* (--lrg-videos) */
         port_window_fit(W, H, h, &dst.x, &dst.y, &dst.w, &dst.h);
+        port_window_fit_w = 0;
         SDL_RenderCopy(ren, tex, NULL, &dst); /* 512-wide modes show at the same size */
         overlays_soft(dst.x, dst.y, dst.w, dst.h);
     }

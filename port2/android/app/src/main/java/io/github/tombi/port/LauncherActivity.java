@@ -1070,6 +1070,7 @@ public class LauncherActivity extends Activity {
         // from the disc data at startup for every --lang 1-8 (shims/gfx_es.c); --gfx-es is its default
         if (LANG_N[langIdx()] == 5) a.add("--gfx-es");
         a.add("--aspect"); a.add(ASPECTS[aspectIdx()]);
+        if (flag("squarepx", false)) { a.add("--pixels"); a.add("square"); }   // the wide frame with square pixels, not a TV's (runtime/main.c)
         a.add("--renderer"); a.add(flag("gl", false) ? "gl" : "soft");
         gfxArgs(a);
         List<String> cut = cutItems();   // the pick list (--cut-content=LIST; every item = the plain switch)
@@ -1149,6 +1150,7 @@ public class LauncherActivity extends Activity {
             }
         }
         a.add("--aspect"); a.add(ASPECTS[aspectIdx()]);
+        if (flag("squarepx", false)) { a.add("--pixels"); a.add("square"); }   // the wide frame with square pixels, not a TV's (runtime/main.c)
         a.add("--renderer"); a.add(flag("gl", false) ? "gl" : "soft");
         gfxArgs(a);
         if (usaGame()) {   // the second-screen panel, as on PAL (docs/USA.md "Second-screen panel")
@@ -2328,6 +2330,11 @@ public class LauncherActivity extends Activity {
                 }
             } else if (pg == PG_IMAGE) {
                 items.add(aspectSeg());
+                if (!"4:3".equals(ASPECTS[aspectIdx()])) {
+                    Item sq = toggle(R.string.opt_squarepx, "squarepx");
+                    sq.hint = getString(R.string.opt_squarepx_d);
+                    items.add(sq);
+                }
                 Item zm = valueRow(R.string.opt_zoom, zoomName(pick("zoom", ZOOM.length)), cycle("zoom", ZOOM.length));
                 zm.hint = getString(R.string.opt_zoom_d);   // (the few rooms that keep bars: shims/gpu.c zoom_flat)
                 items.add(zm);
